@@ -33,14 +33,60 @@ THRESHOLD="${THRESHOLD:-75}"
 GP_OFFLINE_ROOT="${GP_OFFLINE_ROOT:-/opt/gp-offline}"
 GP_ARC_ROOT="${GP_ARC_ROOT:-/var/lib/gp-arc}"
 CERT_DIR="$GP_ARC_ROOT"
+# NODE_ID default — will be overridden by .env.offline or --node-id= below.
 NODE_ID="$(hostname)-$(date +%Y%m%d)"
+_NODE_ID_FROM_ARG=""  # tracks whether --node-id= was explicitly given
 
 for arg in "$@"; do
   case "$arg" in
     --hub-url=*)    HUB_URL="${arg#*=}" ;;
+    --node-id=*)    _NODE_ID_FROM_ARG="${arg#*=}" ;;
     --threshold=*)  THRESHOLD="${arg#*=}" ;;
   esac
 done
+
+# ── Load credentials and identity from offline bundle ─────────────────────────
+# NODE_ID must match the enrolled node ID in Hub fleet tables.
+# NODE_ARC_SECRET is a per-node, least-privileged secret used ONLY for Pi cert
+# HMAC signing (ARCMN-CR trust chain).  It is distinct from SESSION_SECRET (the
+# JWT key) so a Pi with NODE_ARC_SECRET cannot mint platform/admin Bearer tokens.
+# Each Pi receives its own unique NODE_ARC_SECRET at enrollment time (written to
+# .env.offline by the Hub enrollment installer).  Using per-node credentials
+# prevents cross-node impersonation: Pi-A cannot forge a Hub-verified cert for
+# Pi-B because Pi-A does not have Pi-B's NODE_ARC_SECRET.
+# Precedence for NODE_ID:
+#   1. --node-id=<id> CLI flag (highest priority)
+#   2. KOJIE_NODE_ID env var (set before the script runs)
+#   3. KOJIE_NODE_ID in .env.offline (written by Hub installer)
+#   4. hostname-YYYYMMDD fallback (use only for first-time enrollment)
+ENV_OFFLINE="${GP_OFFLINE_ROOT}/.env.offline"
+if [[ -f "${ENV_OFFLINE}" ]]; then
+  # _load_key: extract a value from .env.offline.
+  # Returns empty string (exit 0) when the key is absent — critical for
+  # optional keys like NODE_ARC_SECRET on legacy installs (pre-enrollment).
+  # Without `|| true`, grep exits 1 on no-match and `set -euo pipefail` kills
+  # the entire script before any certification phase runs.
+  _load_key() {
+    grep -E "^${1}=" "${ENV_OFFLINE}" 2>/dev/null \
+      | head -1 | cut -d'=' -f2- | tr -d '"' | tr -d "'" | xargs \
+      || true
+  }
+
+  if [[ -z "${NODE_ARC_SECRET:-}" ]]; then
+    NODE_ARC_SECRET="$(_load_key NODE_ARC_SECRET)"
+    [[ -n "${NODE_ARC_SECRET}" ]] && echo -e "  (Loaded NODE_ARC_SECRET from ${ENV_OFFLINE})"
+  fi
+
+  if [[ -z "${KOJIE_NODE_ID:-}" ]]; then
+    KOJIE_NODE_ID="$(_load_key KOJIE_NODE_ID)"
+    [[ -n "${KOJIE_NODE_ID}" ]] && echo -e "  (Loaded KOJIE_NODE_ID=${KOJIE_NODE_ID} from ${ENV_OFFLINE})"
+  fi
+fi
+
+# Apply NODE_ID precedence (highest wins):
+if   [[ -n "${_NODE_ID_FROM_ARG}" ]];    then NODE_ID="${_NODE_ID_FROM_ARG}"
+elif [[ -n "${KOJIE_NODE_ID:-}" ]];       then NODE_ID="${KOJIE_NODE_ID}"
+fi
 
 echo
 echo -e "${BLD}${CYN}ARCS™ Automated Rapid Certification Suite — FAM-ARC GP-#1493–#1502${RST}"
@@ -327,15 +373,75 @@ info "Score:         ${ASSURANCE_SCORE}% (threshold: ${THRESHOLD}%)"
 info "Status:        ${CERT_STATUS}"
 sep
 
+# ── Write canonical node-cert.json for GET /arc/node-cert ────────────────────
+# This is the ONLY file trusted by GET /arc/node-cert as proof of certification.
+# POST /arc/node-cert never writes this file — that separation maintains the
+# trust boundary: locally-issued certs and remotely-uploaded receipts are distinct.
+# An unauthenticated remote caller cannot spoof certified status because
+# node-cert.json is only ever written by this script (the local certifier),
+# never by the public HTTP upload endpoint.
+NODE_CERT_FILE="${CERT_DIR}/node-cert.json"
+# Always overwrite — each successful run must refresh certifiedAt, status,
+# assuranceScore, and arcamSeal so GET /arc/node-cert and POST /kojie/pi/recertify
+# always see current values, never a permanently stale first-run snapshot.
+cat > "$NODE_CERT_FILE" <<NCEOF
+{
+  "certifiedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "nodeId": "${NODE_ID}",
+  "status": "${CERT_STATUS}",
+  "assuranceScore": ${ASSURANCE_SCORE},
+  "arcamSeal": "${SEAL}",
+  "source": "local-certifier"
+}
+NCEOF
+info "Canonical cert (refreshed): ${NODE_CERT_FILE}"
+
 # ── Optional: push receipt to mesh coordinator (ARCMN) ───────────────────────
+# The Hub requires an HMAC-SHA256 signature to verify the cert was issued by
+# this specific enrolled Pi.  Canonical string: "<safeNode>:<status>:<assuranceScore>:<certifiedAt>"
+#
+# NODE_ARC_SECRET is this Pi's UNIQUE per-node signing credential — assigned at
+# Hub enrollment time and stored in .env.offline.  Using a per-node secret
+# rather than a fleet-wide key means Pi-A cannot forge a Hub-verified cert for
+# Pi-B: Pi-A only knows its own NODE_ARC_SECRET, not Pi-B's.
 if [[ -n "$HUB_URL" ]]; then
   echo -e "\n${BLD}Uploading to mesh coordinator (ARCMN GP-#1495)…${RST}"
-  if curl -sf --connect-timeout 5 --max-time 10 -X POST "${HUB_URL}/api/arc/node-cert" \
-       -H "Content-Type: application/json" \
-       -d @"$RECEIPT_FILE" >/dev/null 2>&1; then
-    pass "Receipt uploaded to mesh coordinator at ${HUB_URL}"
+
+  CERT_ISSUED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  SAFE_NODE_ID="${NODE_ID//[^a-zA-Z0-9._-]/_}"
+  SAFE_NODE_ID="${SAFE_NODE_ID:0:64}"
+  NODE_ARC_SECRET="${NODE_ARC_SECRET:-}"
+
+  if [[ -z "$NODE_ARC_SECRET" ]]; then
+    warn "NODE_ARC_SECRET not set — cannot compute HMAC; Hub will reject the upload. Skipping."
+    warn "Set NODE_ARC_SECRET in ${ENV_OFFLINE:-/opt/gp-offline/.env.offline} and re-run."
+    warn "(NODE_ARC_SECRET is assigned to this Pi during Hub enrollment — not a fleet-wide key.)"
   else
-    warn "Upload failed — receipt retained locally at ${RECEIPT_FILE}"
+    CANONICAL="${SAFE_NODE_ID}:${CERT_STATUS}:${ASSURANCE_SCORE}:${CERT_ISSUED_AT}"
+    HMAC_SIG=$(echo -n "${CANONICAL}" | openssl dgst -sha256 -hmac "${NODE_ARC_SECRET}" | awk '{print $2}')
+
+    UPLOAD_JSON=$(cat <<UPEOF
+{
+  "node": "${SAFE_NODE_ID}",
+  "nodeId": "${NODE_ID}",
+  "status": "${CERT_STATUS}",
+  "assuranceScore": ${ASSURANCE_SCORE},
+  "certifiedAt": "${CERT_ISSUED_AT}",
+  "arcamSeal": "${SEAL}",
+  "source": "local-certifier",
+  "hmacSig": "${HMAC_SIG}"
+}
+UPEOF
+)
+
+    if echo "${UPLOAD_JSON}" | curl -sf --connect-timeout 5 --max-time 10 \
+         -X POST "${HUB_URL}/api/arc/node-cert" \
+         -H "Content-Type: application/json" \
+         -d @- >/dev/null 2>&1; then
+      pass "Hub-verified cert uploaded to ${HUB_URL} (HMAC confirmed)"
+    else
+      warn "Upload failed — receipt retained locally at ${RECEIPT_FILE}"
+    fi
   fi
 fi
 

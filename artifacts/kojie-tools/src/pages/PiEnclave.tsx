@@ -97,7 +97,7 @@ type Pi1StepId =
 
 const PI1_STEPS: Array<{ id: Pi1StepId; label: string; desc: string; icon: React.ReactNode }> = [
   { id: "verify-hub-connectivity",      label: "Verify Hub",            desc: "Confirm Hub API reachable on enclave subnet",       icon: <Network className="w-3.5 h-3.5" /> },
-  { id: "configure-networking",          label: "Network Config",        desc: "Apply enclave subnet 10.11.12.0/30",                icon: <Cable className="w-3.5 h-3.5" /> },
+  { id: "configure-networking",          label: "Network Config",        desc: "Apply enclave subnet 10.0.0.0/30",                  icon: <Cable className="w-3.5 h-3.5" /> },
   { id: "apply-offline-bundle",          label: "Apply Bundle",          desc: "Stream and verify offline install bundle",          icon: <Download className="w-3.5 h-3.5" /> },
   { id: "run-db-migrations",             label: "DB Migrations",         desc: "Apply schema migrations to Hub database",           icon: <Layers className="w-3.5 h-3.5" /> },
   { id: "configure-hub-identity",        label: "Hub Identity",          desc: "Set Hub identity, node ID, and signing key",        icon: <Key className="w-3.5 h-3.5" /> },
@@ -143,7 +143,7 @@ function Pi1Panel() {
   const [sealed, setSealed] = useState<Record<string, unknown> | null>(null);
   const [pingResult, setPingResult] = useState<Record<string, unknown> | null>(null);
   const [pinging, setPinging] = useState(false);
-  const [hubIp, setHubIp] = useState("10.11.12.1");
+  const [hubIp, setHubIp] = useState("10.0.0.2");
   const [hubPort, setHubPort] = useState("8080");
   const esRef = useRef<EventSource | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -272,7 +272,7 @@ function Pi1Panel() {
               <strong className="text-foreground">"The One Pi to Rule Them All."</strong>{" "}
               Connect Pi1 to the Hub via a <strong>crossover Ethernet cable</strong>.
               The physical wire is the trust anchor — the Hub grants super-admin because only a device
-              on the enclave subnet (10.11.12.0/30) can have plugged in that cable.
+              on the enclave subnet (10.0.0.0/30) can have plugged in that cable.
               No password. Cable in → full install authority.
             </p>
             <div className="flex gap-2 mt-3 flex-wrap">
@@ -291,12 +291,12 @@ function Pi1Panel() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
           <div className="bg-muted/30 rounded-lg p-3 space-y-1.5">
             <div className="text-xs font-semibold text-emerald-400">Pi1 (Installer Pi)</div>
-            <code className="text-xs font-mono text-foreground block">sudo ip addr add 10.11.12.2/30 dev eth0</code>
+            <code className="text-xs font-mono text-foreground block">sudo ip addr add 10.0.0.1/30 dev eth0</code>
             <code className="text-xs font-mono text-foreground block">sudo ip link set eth0 up</code>
           </div>
           <div className="bg-muted/30 rounded-lg p-3 space-y-1.5">
             <div className="text-xs font-semibold text-sky-400">Hub (silicon host)</div>
-            <code className="text-xs font-mono text-foreground block">sudo ip addr add 10.11.12.1/30 dev eth0</code>
+            <code className="text-xs font-mono text-foreground block">sudo ip addr add 10.0.0.2/30 dev eth0</code>
             <code className="text-xs font-mono text-foreground block">sudo ip link set eth0 up</code>
           </div>
         </div>

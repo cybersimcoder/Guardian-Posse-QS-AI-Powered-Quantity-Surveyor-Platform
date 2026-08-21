@@ -335,6 +335,11 @@ PORT=${HUB_PORT}
 HOST=0.0.0.0
 NODE_ROLE=hub
 PI_HUB_MODE=1
+# Stable node ID used by certify-pi-node.sh when uploading ARCMN-CR certs to
+# this Hub.  Must match the node_id row in wup_node_states (enrolled in step 6c).
+# The certifier reads KOJIE_NODE_ID from this file rather than using its
+# date-based fallback, so the enrolled ID and the upload ID are always identical.
+KOJIE_NODE_ID=$(hostname 2>/dev/null || echo 'hub')-hub
 #
 # ── Nucleus codec field servers ───────────────────────────────────────────────
 NUCLEUS_ENCODER_URL=http://localhost:7340
@@ -344,8 +349,18 @@ SPIDERCLAW_STATE_DIR=${REPO_ROOT}/.nucleus/state
 NUCLEUS_HUB=1
 #
 # ── Session security ──────────────────────────────────────────────────────────
-# Generate a strong secret before exposing this hub to the network:
-#   echo "SESSION_SECRET=\$(openssl rand -hex 32)" >> ${ENV_FILE}
+# Generate a strong JWT signing secret before exposing this hub to the network:
+#   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> ${ENV_FILE}
+#
+# ── ARCS Pi cert signing key ───────────────────────────────────────────────────
+# NODE_ARC_SECRET is a PER-NODE, least-privileged key used ONLY for Pi cert
+# HMAC signing (ARCMN-CR trust chain).  Each Pi receives its own unique secret
+# at enrollment time — this prevents cross-node impersonation.  It is stored in
+# wup_node_states.arc_hmac_secret (Hub DB) and written here to .env.offline.
+# It is distinct from SESSION_SECRET so a Pi cannot mint platform/admin JWT tokens.
+NODE_ARC_SECRET=$(openssl rand -hex 32 2>/dev/null \
+  || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null \
+  || echo "REPLACE_WITH_$(date +%s)")
 #
 # ── Clerk (Guardian QS browser UI) ───────────────────────────────────────────
 # Copy from https://dashboard.clerk.com → API Keys (pk_test_… for local dev).
@@ -382,6 +397,25 @@ else
     info "DATABASE_URL already customised — keeping your value"
   fi
   # SYNC-MARKER-END: hub-db-url-force
+  # Idempotent backfill: ensure NODE_ARC_SECRET and KOJIE_NODE_ID exist.
+  # DB enrollment is handled unconditionally in step 6c (after schema push).
+  if ! grep -q '^NODE_ARC_SECRET=' "$ENV_FILE" 2>/dev/null; then
+    _new_arc_secret=$(openssl rand -hex 32 2>/dev/null \
+      || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null \
+      || echo "REPLACE_WITH_$(date +%s)")
+    set_env_var "NODE_ARC_SECRET" "${_new_arc_secret}"
+    ok "NODE_ARC_SECRET generated and saved to $ENV_FILE"
+  fi
+  # KOJIE_NODE_ID: stable node ID that ties the installed Hub's .env.offline to
+  # the wup_node_states row created in step 6c.  certify-pi-node.sh reads this
+  # key and uses it instead of the date-based fallback, so the enrolled ID and
+  # the cert-upload ID are always identical.
+  if ! grep -q '^KOJIE_NODE_ID=' "$ENV_FILE" 2>/dev/null; then
+    _hub_node_id_backfill="$(hostname 2>/dev/null || echo 'hub')-hub"
+    set_env_var "KOJIE_NODE_ID" "${_hub_node_id_backfill}"
+    ok "KOJIE_NODE_ID set to ${_hub_node_id_backfill}"
+  fi
+
   # Always ensure hub-specific keys are present
   # SYNC-MARKER-BEGIN: hub-keys-update (source: install-mac-hub.sh — keep identical)
   set_env_var "HOST"                "0.0.0.0"
@@ -422,6 +456,54 @@ source "$ENV_FILE"
 set +a
 pnpm --filter @workspace/db run push
 ok "Schema up to date"
+
+# ── 6c. Enroll Hub node's NODE_ARC_SECRET in the fleet DB ─────────────────────
+# Runs on EVERY install (fresh and re-run) so the persisted secret in
+# .env.offline always matches wup_node_states.arc_hmac_secret.  This must run
+# AFTER step 6b so wup_node_states exists.
+#
+# Uses a COALESCE upsert — identical to what POST /api/arc/enroll does — so
+# the exact .env.offline value is always the one the Hub verifies certs against.
+step "6c. Registering Hub NODE_ARC_SECRET in fleet DB (ARCMN-CR enrollment)"
+
+_arc_secret_6c="$(grep '^NODE_ARC_SECRET=' "$ENV_FILE" 2>/dev/null | head -1 \
+                   | sed 's/^NODE_ARC_SECRET=//' | tr -d '"' || true)"
+_db_url_6c="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 \
+               | sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
+# Use the KOJIE_NODE_ID just written to .env.offline — the certifier reads the
+# same key, so the DB row node_id and the cert-upload node field always match.
+_hub_node_id_6c="$(grep '^KOJIE_NODE_ID=' "$ENV_FILE" 2>/dev/null | head -1 \
+                    | sed 's/^KOJIE_NODE_ID=//' | tr -d '"' || true)"
+if [[ -z "$_hub_node_id_6c" ]]; then
+  _hub_node_id_6c="$(hostname 2>/dev/null || echo 'hub')-hub"
+fi
+
+if [[ -z "$_arc_secret_6c" ]]; then
+  warn "NODE_ARC_SECRET not found in $ENV_FILE — skipping DB enrollment"
+  info "Re-run install-mac-hub.sh to generate and register the secret"
+elif [[ -z "$_db_url_6c" ]]; then
+  warn "DATABASE_URL not set — cannot register NODE_ARC_SECRET in DB"
+  info "Set DATABASE_URL in $ENV_FILE and re-run install-mac-hub.sh"
+elif command -v psql >/dev/null 2>&1; then
+  if psql "$_db_url_6c" -c "
+    INSERT INTO wup_node_states
+      (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
+    VALUES ('${_hub_node_id_6c}', '${_arc_secret_6c}', NOW(), 'hub', 'hub')
+    ON CONFLICT (node_id) DO UPDATE SET
+      arc_hmac_secret = EXCLUDED.arc_hmac_secret,
+      last_check_at   = EXCLUDED.last_check_at
+  " 2>/dev/null; then
+    ok "Hub node '${_hub_node_id_6c}' enrolled — NODE_ARC_SECRET matches fleet DB"
+    ok "Pi cert uploads signed with NODE_ARC_SECRET will be verified by this Hub"
+  else
+    warn "psql enrollment failed — is Postgres running and DATABASE_URL correct?"
+    info "Fix DATABASE_URL and re-run install-mac-hub.sh to complete enrollment"
+    info "Without enrollment, POST /api/arc/node-cert will reject cert uploads (401)"
+  fi
+else
+  warn "psql not found — install PostgreSQL client tools to enable automatic enrollment"
+  info "After psql is available, re-run install-mac-hub.sh to complete enrollment"
+fi
 
 # ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
 step "7. Hub autostart (launchd)"

@@ -4,7 +4,7 @@
  *
  * A dedicated Raspberry Pi physically cabled to the Hub via a crossover
  * Ethernet cable.  The point-to-point physical wire is the trust anchor —
- * only a device on the enclave subnet (10.11.12.x/30 or link-local
+ * only a device on the enclave subnet (10.0.0.x/30 or link-local
  * 169.254.x.x) can have plugged in this cable, so the Hub grants that
  * source IP super-admin privileges without requiring a pre-shared password.
  *
@@ -41,12 +41,12 @@ const router = Router();
 
 // ── Enclave subnet detection (PIEA-CR / PIEG-CR) ─────────────────────────────
 // Physical crossover cable topology:
-//   Pi  → eth0  10.11.12.2/30
-//   Hub → eth0  10.11.12.1/30
+//   Pi  → eth0  10.0.0.1/30
+//   Hub → eth0  10.0.0.2/30
 // Fallback: IPv4 link-local auto-config (169.254.x.x/16, APIPA)
 //
 // SECURITY notes:
-//   - The /30 subnet (10.11.12.0/30) has exactly 2 host IPs: .1 and .2.
+//   - The /30 subnet (10.0.0.0/30) has exactly 2 host IPs: .1 and .2.
 //     Prefix-based /24 matching would be too permissive; only the exact
 //     host set is trusted.
 //   - Loopback (127.x.x.x) is NOT in the trusted set in production. A
@@ -54,8 +54,14 @@ const router = Router();
 //     loopback, silently granting enclave trust. Loopback may be added in
 //     test environments via ENCLAVE_ALLOW_LOOPBACK=1.
 
-/** Exact host IPs that form the crossover /30 segment. */
-const ENCLAVE_HOST_IPS = new Set(["10.11.12.1", "10.11.12.2"]);
+/**
+ * Crossover /30 topology: Pi is always the initiating (remote) end;
+ * Hub is always the receiving (local) end.  10.0.0.0/30 hosts:
+ *   Pi  → 10.0.0.1  (SovereignPi)
+ *   Hub → 10.0.0.2  (MacBook Pro Hub)
+ */
+const PI_IP  = "10.0.0.1";
+const HUB_IP = "10.0.0.2";
 
 /** Link-local APIPA prefix — the full /16 range. */
 const LINK_LOCAL_PREFIX = "169.254.";
@@ -75,16 +81,6 @@ const ENCLAVE_ALLOW_LOOPBACK =
   process.env.ENCLAVE_ALLOW_LOOPBACK === "1" ||
   process.env.NODE_ENV === "test";
 
-function isEnclaveIp(ip: string): boolean {
-  // Primary trust boundary: the exact /30 host pair.
-  if (ENCLAVE_HOST_IPS.has(ip)) return true;
-  // Link-local: opt-in only — see security note above.
-  if (ENCLAVE_ALLOW_LINK_LOCAL && ip.startsWith(LINK_LOCAL_PREFIX)) return true;
-  // Loopback: dev/test only — never in production.
-  if (ENCLAVE_ALLOW_LOOPBACK && (ip === "127.0.0.1" || ip === "::1")) return true;
-  return false;
-}
-
 /**
  * SECURITY: never read X-Forwarded-For for trust decisions — it is fully
  * client-controlled. Physical-wire trust requires the real TCP socket address.
@@ -93,6 +89,55 @@ function isEnclaveIp(ip: string): boolean {
 function getClientIp(req: Request): string {
   const raw = req.socket?.remoteAddress ?? "unknown";
   return raw.replace(/^::ffff:/, "");
+}
+
+/**
+ * Returns the local interface IP on which this connection was received.
+ * When the Hub is correctly configured (10.0.0.2/30 on the crossover interface),
+ * crossover connections arrive with localAddress = 10.0.0.2 while connections
+ * on other interfaces (WiFi, loopback) have different localAddresses.
+ * This is not forgeable by the remote caller.
+ */
+function getLocalIp(req: Request): string {
+  const raw = req.socket?.localAddress ?? "unknown";
+  return raw.replace(/^::ffff:/, "");
+}
+
+/**
+ * Strict directional enclave check.
+ *
+ * For a connection on the physical crossover cable:
+ *   remoteAddress === PI_IP  (10.0.0.1 — the Pi initiates)
+ *   localAddress  === HUB_IP (10.0.0.2 — the Hub receives on the crossover interface)
+ *
+ * Security properties:
+ *  • A LAN peer that happens to have 10.0.0.1 as its IP is denied if it connects
+ *    via the Hub's WiFi/Ethernet (localAddress would be the WiFi IP, not HUB_IP).
+ *  • A reversed connection (Hub→Pi direction, remote=10.0.0.2 / local=10.0.0.1)
+ *    is denied — only the Pi-initiates-to-Hub direction is trusted.
+ *  • Any other source/destination combination is denied.
+ *
+ * Opt-in paths (off by default):
+ *  • Loopback: ENCLAVE_ALLOW_LOOPBACK=1 or NODE_ENV=test (dev/CI only)
+ *  • Link-local: ENCLAVE_ALLOW_LINK_LOCAL=1 (isolated crossover APIPA only)
+ */
+function isEnclave(req: Request): boolean {
+  const remote = getClientIp(req);
+  const local  = getLocalIp(req);
+
+  // Loopback — test/dev only; NEVER enabled in production
+  if (ENCLAVE_ALLOW_LOOPBACK &&
+      (remote === "127.0.0.1" || remote === "::1") &&
+      (local  === "127.0.0.1" || local  === "::1")) return true;
+
+  // Link-local — isolated crossover APIPA; opt-in only
+  if (ENCLAVE_ALLOW_LINK_LOCAL &&
+      remote.startsWith(LINK_LOCAL_PREFIX) &&
+      local.startsWith(LINK_LOCAL_PREFIX)) return true;
+
+  // Strict directional pair: Pi (remote .1) → Hub (local .2) only.
+  // Reversed (.2→.1) and same-subnet-different-interface are both denied.
+  return remote === PI_IP && local === HUB_IP;
 }
 
 // ── DB table bootstrap (PIEE-CR audit chain) ─────────────────────────────────
@@ -277,18 +322,20 @@ function removeSseClient(sessionId: string, res: Response) {
 
 // ── PIEA/PIEG: Enclave ping — Hub confirms it sees an enclave source IP ───────
 router.get("/pi-enclave/ping", (req, res) => {
-  const ip = getClientIp(req);
-  const trusted = isEnclaveIp(ip);
+  const ip      = getClientIp(req);
+  const localIp = getLocalIp(req);
+  const trusted = isEnclave(req);
   res.json({
     ok: trusted,
     sourceIp: ip,
+    localIp,
     enclaveSubnets: [
-      "10.11.12.0/30",
+      "10.0.0.0/30",
       ...(ENCLAVE_ALLOW_LINK_LOCAL ? [`${LINK_LOCAL_PREFIX}0/16 (link-local, opt-in)`] : []),
     ],
     message: trusted
-      ? "Enclave subnet confirmed — crossover cable detected (PIEA-CR)"
-      : `Source IP ${ip} is not in an enclave subnet. Connect via crossover cable to 10.11.12.1.`,
+      ? "Enclave subnet confirmed — crossover cable detected on both ends (PIEA-CR)"
+      : `Enclave trust denied: source ${ip}, Hub interface ${localIp}. Both must be on 10.0.0.0/30. Connect Pi (10.0.0.1) to Hub (10.0.0.2) via crossover cable.`,
     invention: "PIEA-CR",
   });
 });
@@ -299,8 +346,13 @@ const challenges = new Map<string, { nonce: string; expires: number }>();
 router.post("/pi-enclave/key-ceremony", async (req, res) => {
   if (!tableReady) await tableReadyPromise;
   const ip = getClientIp(req);
-  if (!isEnclaveIp(ip)) {
-    return res.status(403).json({ error: "Not on enclave subnet (PIEG-CR)", sourceIp: ip });
+  if (!isEnclave(req)) {
+    return res.status(403).json({
+      error: "Not on enclave subnet (PIEG-CR)",
+      sourceIp: ip,
+      localIp: getLocalIp(req),
+      detail: "Both source IP and Hub interface must be on 10.0.0.0/30",
+    });
   }
   const { hardwareId } = req.body as { hardwareId?: string };
   if (!hardwareId) return res.status(400).json({ error: "hardwareId required" });
@@ -346,8 +398,13 @@ router.post("/pi-enclave/announce", async (req, res) => {
   }
   if (!tableReady) await tableReadyPromise;
   const ip = getClientIp(req);
-  if (!isEnclaveIp(ip)) {
-    return res.status(403).json({ error: "Not on enclave subnet (PIEG-CR)", sourceIp: ip });
+  if (!isEnclave(req)) {
+    return res.status(403).json({
+      error: "Not on enclave subnet (PIEG-CR)",
+      sourceIp: ip,
+      localIp: getLocalIp(req),
+      detail: "Both source IP and Hub interface must be on 10.0.0.0/30",
+    });
   }
 
   const { hardwareId, ceremonyResponse, role = "installer" } = req.body as {
@@ -411,8 +468,8 @@ router.post("/pi-enclave/announce", async (req, res) => {
     expiresAt: expiresAt.toISOString(),
     receipt,
     hubConfig: {
-      enclaveSubnet: "10.11.12.1/30",
-      piSubnet: "10.11.12.2/30",
+      enclaveSubnet: "10.0.0.2/30",
+      piSubnet: "10.0.0.1/30",
       installEndpoint: `POST /api/pi-enclave/install/run-step`,
       bundleEndpoint: `POST /api/pi-enclave/install/push-bundle`,
       progressStream: `GET /api/pi-enclave/install/progress/:sessionId`,
@@ -598,7 +655,7 @@ router.post("/pi-enclave/install/run-step", requireEnclaveAuth, async (req, res)
   // Simulate step execution (real Pi executes this via the install script)
   const stepResults: Record<InstallStep, string> = {
     "verify-hub-connectivity":       "Hub API reachable on enclave subnet",
-    "configure-networking":           "Enclave subnet 10.11.12.0/30 configured",
+    "configure-networking":           "Enclave subnet 10.0.0.0/30 configured",
     "apply-offline-bundle":           "Offline bundle applied (checksum verified)",
     "run-db-migrations":              "Database schema migrations complete",
     "configure-hub-identity":         "Hub identity set and signed",
@@ -740,7 +797,7 @@ router.get("/pi-enclave/install-script", (req, res) => {
     return res.status(400).json({ error: "hubIp and hubPort must be single string values" });
   }
 
-  const rawIp   = typeof req.query.hubIp   === "string" ? req.query.hubIp   : "10.11.12.1";
+  const rawIp   = typeof req.query.hubIp   === "string" ? req.query.hubIp   : "10.0.0.2";
   const rawPort = typeof req.query.hubPort === "string" ? req.query.hubPort : "8080";
 
   // Validate hubIp:
@@ -756,14 +813,14 @@ router.get("/pi-enclave/install-script", (req, res) => {
     // Treat as IPv4: require exact 4-octet form and range check
     if (!SAFE_IP_RE.test(rawIp) || rawIp.split(".").some(o => Number(o) > 255)) {
       return res.status(400).json({
-        error: "hubIp must be a valid IPv4 address (e.g. 10.11.12.1)",
+        error: "hubIp must be a valid IPv4 address (e.g. 10.0.0.2)",
       });
     }
   } else {
     // Treat as hostname: allowlist only; reject anything outside [a-zA-Z0-9.-]
     if (!SAFE_HOST_RE.test(rawIp) || rawIp.length > 253) {
       return res.status(400).json({
-        error: "hubIp must be a valid IPv4 address (e.g. 10.11.12.1) or RFC-1123 hostname",
+        error: "hubIp must be a valid IPv4 address (e.g. 10.0.0.2) or RFC-1123 hostname",
       });
     }
   }
@@ -788,14 +845,14 @@ router.get("/pi-enclave/install-script", (req, res) => {
 # CROSSOVER Ethernet cable.  The physical wire IS the trust anchor.
 # No password required — the Hub grants super-admin because only a device
 # physically plugged into the crossover cable can be on the enclave subnet
-# (10.11.12.0/30) and pass the IP-fenced role gate (PIEG-CR).
+# (10.0.0.0/30) and pass the IP-fenced role gate (PIEG-CR).
 # ═══════════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
 # Hub address — validated server-side; only IPv4/hostname + numeric port allowed.
 GP_HUB="http://${safeHubIp}:${safeHubPort}"
 IFACE="\${GP_ENCLAVE_IFACE:-eth0}"
-PI_IP="10.11.12.2"
+PI_IP="10.0.0.1"
 NETMASK="30"
 
 echo ""
@@ -822,8 +879,9 @@ IS_TRUSTED=\$(echo "\$PING_RESP" | python3 -c "import sys,json; print(json.load(
 if [ "\$IS_TRUSTED" != "True" ]; then
   echo "  ✗ Hub not reachable or enclave IP not recognized."
   echo "    → Check crossover cable is plugged into the correct port."
-  echo "    → Hub must have 10.11.12.1/30 configured on its enclave interface."
-  echo "    → Or Hub may need: sudo ip addr add 10.11.12.1/30 dev eth0"
+  echo "    → Hub must have 10.0.0.2/30 configured on its enclave interface."
+  echo "    → Or Hub may need: sudo ifconfig en5 10.0.0.2 netmask 255.255.255.252  # macOS"
+  echo "    → Linux Hub: sudo ip addr add 10.0.0.2/30 dev eth0"
   exit 1
 fi
 echo "  ✓ Hub confirmed enclave trust (PIEA-CR)"
@@ -933,4 +991,6 @@ router.get("/pi-enclave/audit", requireEnclaveAuth, async (req, res) => {
   res.json({ sessionId: token.sessionId, chain: rows.rows, invention: "PIEE-CR" });
 });
 
+// Exported for unit tests (directional-pair validation) — not for application use.
+export { isEnclave as _testIsEnclave };
 export { router as piEnclaveRouter };

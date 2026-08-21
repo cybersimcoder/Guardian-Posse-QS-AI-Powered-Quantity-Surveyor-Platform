@@ -81,7 +81,7 @@ describe("install-script — shell injection guard (PIEH-CR / PIEA-CR security)"
   it("returns 200 with defaults when no params supplied", async () => {
     const r = await get("/api/pi-enclave/install-script");
     expect(r.status).toBe(200);
-    expect(r.text).toContain("10.11.12.1");
+    expect(r.text).toContain("10.0.0.2");  // default Hub IP standardised to 10.0.0.x
   });
 
   it("rejects a command-substitution payload in hubIp ($(...) form)", async () => {

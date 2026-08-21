@@ -185,9 +185,9 @@ export default function PiCrossoverProvision() {
       const h = window.location.hostname;
       if (h && h !== "localhost" && !/\.replit\.dev$/.test(h)) return h;
     }
-    return "10.0.0.1";
+    return "10.0.0.2";
   });
-  const [piIp,   setPiIp]   = useState("10.0.0.2");
+  const [piIp,   setPiIp]   = useState("10.0.0.1");
   const [nodeId, setNodeId] = useState("pi-direct-001");
   const [apiPort, setApiPort] = useState(3001);
 

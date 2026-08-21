@@ -237,6 +237,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Get Up and Running',
           items: [
             { label: 'InstallerPi Enclave',       href: '/installer-pi',              desc: 'Bootstrap any Pi fleet — Nucleus SDK + Platform Hub + GP OS Stack, CRTA-signed and deployed in one launch' },
+            { label: 'Crossover Live Demo',      href: '/pi-fleet',                  desc: 'MacBook Hub (10.0.0.2) ↔ SovereignPi (10.0.0.1) — plug in the crossover cable and watch telemetry appear live' },
             { label: 'DOE Convention Demo',      href: '/doe-demo',                  desc: '8 Pi nodes · power/water/air telemetry · FEMP calculators · CRTA receipt chain — live scripted demo' },
             { label: 'Pi Fleet Dashboard',      href: '/pi-fleet',                  desc: 'All your SovereignPi nodes — live status, heartbeat, and governance receipt in one view' },
             { label: 'Home Network Setup',      href: '/home-network',              desc: 'Three steps — name your network, pick zones, deploy. One-click setup, no commands required.' },

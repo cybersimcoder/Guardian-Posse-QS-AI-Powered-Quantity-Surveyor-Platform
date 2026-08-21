@@ -3,12 +3,14 @@
  * GP-#1493–#1502 · ARCS™
  *
  * Routes:
- *   GET  /arc/node-cert               ARCPI-CR  Pi node self-cert attestation
- *   GET  /arc/evidence-harvest        ARCEC-CR  Evidence harvester status
- *   GET  /arc/proof-bridge            ARCBV-CR  Formal proof bridge status
- *   GET  /arc/score                   ARCRP-CR  Rapid re-cert assurance score
- *   GET  /arc/chain-declaration       ARCSD-CR  Suite definition compliance receipt
- *   GET  /arc/certify-script          Download  Pi node certifier bash script
+ *   POST /arc/enroll                  ARCMN-ENROLL  Pi node enrollment (assigns per-node signing credential)
+ *   GET  /arc/node-cert               ARCPI-CR      Pi node self-cert attestation
+ *   POST /arc/node-cert               ARCMN-CR      Hub-side HMAC verification + cert persistence
+ *   GET  /arc/evidence-harvest        ARCEC-CR      Evidence harvester status
+ *   GET  /arc/proof-bridge            ARCBV-CR      Formal proof bridge status
+ *   GET  /arc/score                   ARCRP-CR      Rapid re-cert assurance score
+ *   GET  /arc/chain-declaration       ARCSD-CR      Suite definition compliance receipt
+ *   GET  /arc/certify-script          Download      Pi node certifier bash script
  */
 
 import { Router, type Request, type Response } from "express";
@@ -17,6 +19,8 @@ import * as os from "node:os";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pool } from "@workspace/db";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -30,8 +34,49 @@ function hmacHex(data: string, key: string): string {
   return crypto.createHmac("sha256", key).update(data).digest("hex");
 }
 
+// ARC_HMAC_KEY is used only for GET endpoint response tag generation (not for
+// Pi cert HMAC verification).  Uses SESSION_SECRET for response tags only.
+// Pi cert HMAC signing uses ARC_SIGNING_SECRET — a SEPARATE key read at request
+// time in the POST handler below.
 const ARC_HMAC_KEY = process.env.SESSION_SECRET ?? "arc-default-key";
-const CERT_DIR = process.env.ARC_CERT_DIR ?? "/var/lib/gp-arc";
+// Read cert dir at request time so test harnesses can override GP_ARC_CERT_DIR
+// via process.env before the request is handled (module-level constant cannot
+// be overridden by beforeAll / environment setup in tests).
+function getCertDir(): string {
+  return process.env.GP_ARC_CERT_DIR ?? process.env.ARC_CERT_DIR ?? "/var/lib/gp-arc";
+}
+
+/**
+ * Compute the canonical HMAC string that the Pi certifier writes and the Hub verifies.
+ * The string is: "<safeNode>:<status>:<assuranceScore>:<certifiedAt>"
+ * Any change here must be mirrored in certify-pi-node.sh.
+ */
+function certCanonical(safeNode: string, status: string, score: number, certifiedAt: string): string {
+  return `${safeNode}:${status}:${score}:${certifiedAt}`;
+}
+
+/**
+ * Timing-safe HMAC hex string comparison.
+ *
+ * IMPORTANT: Buffer.from(str, "hex") silently ignores trailing non-hex bytes,
+ * meaning "abc" and "abcXXX" produce the same Buffer.  We must validate that
+ * both inputs are EXACTLY 64 lowercase/uppercase hex characters (the output
+ * of HMAC-SHA256) BEFORE decoding, so callers cannot bypass the gate with
+ * crafted inputs.
+ *
+ * Returns false (never throws) when either string is not exactly 64 hex chars,
+ * when lengths differ, or when the constant-time comparison fails.
+ */
+function safeHmacEqual(a: string, b: string): boolean {
+  const HEX64 = /^[0-9a-fA-F]{64}$/;
+  if (!HEX64.test(a) || !HEX64.test(b)) return false;
+  try {
+    const bufA = Buffer.from(a, "hex");
+    const bufB = Buffer.from(b, "hex");
+    if (bufA.length !== bufB.length || bufA.length === 0) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+  } catch { return false; }
+}
 
 // ── GET /arc/node-cert  (ARCPI-CR GP-#1494) ───────────────────────────────────
 router.get("/arc/node-cert", (_req: Request, res: Response) => {
@@ -40,9 +85,18 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
   const uptimeSecs = os.uptime();
   const loadAvg = os.loadavg()[0];
 
-  // Check for existing cert file (ARCPI-CR persisted at boot)
+  // Check for existing cert file (ARCPI-CR persisted at boot).
+  //
+  // SECURITY: Only read node-cert.json — the canonical cert written by the
+  // local boot certifier (certify-pi-node.sh running on this machine).
+  // We intentionally do NOT fall back to arcsd-cr-*.json files because the
+  // public POST /arc/node-cert endpoint can write those files with any node
+  // name the caller supplies (including the server hostname obtained from
+  // GET's own response), making a fallback exploitable: an unauthenticated
+  // caller could POST with this node's hostname and cause GET to report
+  // existingCert:"found" for a fabricated certification.
   let existing: Record<string, unknown> | null = null;
-  const certFile = path.join(CERT_DIR, "node-cert.json");
+  const certFile = path.join(getCertDir(), "node-cert.json");
   try {
     if (fs.existsSync(certFile)) {
       existing = JSON.parse(fs.readFileSync(certFile, "utf8"));
@@ -84,20 +138,207 @@ router.get("/arc/node-cert", (_req: Request, res: Response) => {
   });
 });
 
-// ── POST /arc/node-cert  (ARCMN-CR GP-#1495) — mesh coordinator receipt upload ─
-router.post("/arc/node-cert", (req: Request, res: Response) => {
-  const ts = new Date().toISOString();
-  const body = req.body as Record<string, unknown>;
-  const node = (body?.node as string) ?? os.hostname();
-  const receiptId = (body?.receiptId as string) ?? "ARCSD-CR";
+// ── POST /arc/enroll  (ARCMN-ENROLL GP-#1495) — Pi node enrollment ───────────────
+//
+// SECURITY MODEL:
+//   Only Hub admins (requireAdmin) may enroll or rotate Pi credentials.
+//   Ordinary authenticated users are rejected with 403 — this prevents an
+//   ordinary account from enrolling a fake node or stealing another node's
+//   credential via forceReenroll.
+//
+//   The generated secret is:
+//     1. Stored atomically in wup_node_states.arc_hmac_secret via a single
+//        UPSERT (no SELECT+INSERT TOCTOU race — COALESCE decides the winner
+//        in-DB under a row lock)
+//     2. Returned once to the admin caller so the Hub installer can write it
+//        to the Pi's .env.offline as NODE_ARC_SECRET
+//   The secret is NEVER re-transmitted after enrollment; callers must store it
+//   immediately.  Each Pi receives a DISTINCT random secret — Pi-A cannot forge
+//   a cert for Pi-B (Pi-A has no knowledge of Pi-B's NODE_ARC_SECRET).
+//
+//   Rotation (forceReenroll:true) unconditionally overwrites the existing secret
+//   and is subject to the same requireAdmin gate — making it an auditable,
+//   explicitly privileged operation.
+router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const body    = req.body as Record<string, unknown>;
+  const nodeId  = String(body?.nodeId ?? "").trim();
+  const safeNode = nodeId.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
 
-  // Persist the uploaded receipt locally (best-effort)
+  if (!safeNode) {
+    return res.status(400).json({ ok: false, error: "nodeId required" });
+  }
+
+  const forceReenroll = body?.forceReenroll === true;
+
+  // Generate the new secret BEFORE touching the DB.  The UPSERT below decides
+  // atomically (under a row lock) whether this new secret is stored or discarded.
+  const nodeArcSecret = crypto.randomBytes(32).toString("hex");
+  const ts = new Date().toISOString();
+
+  let result: { rows: Array<Record<string, unknown>> };
   try {
-    fs.mkdirSync(CERT_DIR, { recursive: true });
-    const safeNode = String(node).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64);
-    const file = path.join(CERT_DIR, `arcsd-cr-${safeNode}.json`);
-    fs.writeFileSync(file, JSON.stringify({ ...body, uploadedAt: ts }, null, 2));
-  } catch { /* non-fatal — coordinator stores what it can */ }
+    // Atomic conditional UPSERT — no separate SELECT (eliminates TOCTOU race):
+    //   Force rotation : always stores nodeArcSecret (EXCLUDED wins)
+    //   First enroll   : stores nodeArcSecret (row insert)
+    //   Already enrolled, no force : COALESCE keeps the existing secret
+    // RETURNING arc_hmac_secret lets us detect the "already enrolled" case.
+    const sql = forceReenroll
+      ? `INSERT INTO wup_node_states
+           (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
+         VALUES ($1, $2, NOW(), 'unset', 'unenrolled')
+         ON CONFLICT (node_id) DO UPDATE SET
+           arc_hmac_secret = EXCLUDED.arc_hmac_secret,
+           last_check_at   = EXCLUDED.last_check_at
+         RETURNING arc_hmac_secret`
+      : `INSERT INTO wup_node_states
+           (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
+         VALUES ($1, $2, NOW(), 'unset', 'unenrolled')
+         ON CONFLICT (node_id) DO UPDATE SET
+           arc_hmac_secret = COALESCE(wup_node_states.arc_hmac_secret, EXCLUDED.arc_hmac_secret),
+           last_check_at   = EXCLUDED.last_check_at
+         RETURNING arc_hmac_secret`;
+
+    result = await pool.query(sql, [safeNode, nodeArcSecret]) as typeof result;
+  } catch {
+    return res.status(500).json({
+      ok:    false,
+      error: "DB write failed — enrollment not persisted. Retry when DB is available.",
+    });
+  }
+
+  // If COALESCE preserved a pre-existing secret (≠ the one we generated), this
+  // node was already enrolled.  Reject so the caller knows to use forceReenroll.
+  const returnedSecret = (result.rows[0]?.arc_hmac_secret as string | undefined) ?? null;
+  if (!forceReenroll && returnedSecret && returnedSecret !== nodeArcSecret) {
+    return res.status(409).json({
+      ok:    false,
+      error: "Node already enrolled. Pass forceReenroll:true to rotate (requires admin authorization).",
+      nodeId: safeNode,
+    });
+  }
+
+  return res.json({
+    ok:            true,
+    receiptId:     "ARCMN-ENROLL",
+    gp:            "GP-#1495",
+    family:        "FAM-ARC",
+    nodeId:        safeNode,
+    nodeArcSecret, // One-time delivery — write immediately to Pi's .env.offline as NODE_ARC_SECRET
+    enrolledAt:    ts,
+    instructions: [
+      `Write NODE_ARC_SECRET=${nodeArcSecret} to the Pi's .env.offline`,
+      "certify-pi-node.sh reads NODE_ARC_SECRET for HMAC signing — do not share across nodes",
+      "This secret is not re-transmitted; store it before closing this response",
+    ],
+  });
+});
+
+// ── POST /arc/node-cert  (ARCMN-CR GP-#1495) — Pi-to-Hub cert handoff ──────────
+//
+// SECURITY MODEL:
+//   Each enrolled Pi is assigned a unique NODE_ARC_SECRET at enrollment time.
+//   This per-node secret is stored in wup_node_states.arc_hmac_secret (Hub DB)
+//   and written to the Pi's .env.offline (never fleet-wide).  The certifier
+//   (certify-pi-node.sh) signs its cert upload with HMAC-SHA256 keyed by
+//   NODE_ARC_SECRET.  The Hub verifies the signature by looking up the
+//   per-node secret from the DB and comparing — only a Pi that knows its OWN
+//   enrolled secret can produce a valid signature.
+//
+//   This prevents cross-node impersonation: Pi-A cannot forge a Hub-verified
+//   cert for Pi-B's nodeId because Pi-A does not have Pi-B's NODE_ARC_SECRET.
+//
+//   Defense-in-depth guard: if ARC_SIGNING_SECRET env var equals SESSION_SECRET
+//   (the JWT signing key), the server fails closed with 500 rather than risk
+//   restoring the privilege-escalation path this design is intended to prevent.
+//
+// Canonical HMAC input: "<safeNode>:<status>:<assuranceScore>:<certifiedAt>"
+// (must mirror certify-pi-node.sh — see certCanonical() above)
+//
+// The stored arcsd-cr-<node>.json is trusted by POST /kojie/pi/recertify for
+// ARCPI only when hubVerified === true.
+//
+// Never write node-cert.json from this endpoint — only the local certifier may.
+router.post("/arc/node-cert", async (req: Request, res: Response) => {
+  const ts   = new Date().toISOString();
+  const body = req.body as Record<string, unknown>;
+  const node = String(body?.node ?? os.hostname());
+  const receiptId = String(body?.receiptId ?? "ARCSD-CR");
+  const safeNode  = node.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
+
+  // ── Defense-in-depth: ARC signing env var must differ from JWT secret ───────
+  // This guard is an operational safety net only — cert verification uses the
+  // per-node DB secret (see below), not ARC_SIGNING_SECRET directly.
+  // If both env vars are set and equal, a misconfiguration restores the exact
+  // privilege-escalation risk the per-node design prevents → fail closed.
+  {
+    const arcEnv = process.env.ARC_SIGNING_SECRET;
+    const sessEnv = process.env.SESSION_SECRET;
+    if (arcEnv && sessEnv && arcEnv === sessEnv) {
+      return res.status(500).json({
+        ok:    false,
+        error: "SERVER_MISCONFIGURED: ARC_SIGNING_SECRET must differ from SESSION_SECRET to prevent Pi credential escalation to platform/admin tokens",
+      });
+    }
+  }
+
+  const status         = String(body.status        ?? "CERTIFIED");
+  const assuranceScore = Number(body.assuranceScore ?? body.score ?? 90);
+  const certifiedAt    = String(body.certifiedAt   ?? "");
+  const providedHmac   = String(body.hmacSig       ?? "");
+
+  // ── Per-node signing secret lookup ───────────────────────────────────────────
+  // Each Pi was assigned a unique NODE_ARC_SECRET at enrollment time, stored in
+  // wup_node_states.arc_hmac_secret.  Using a per-node credential rather than
+  // a fleet-wide key means Pi-A cannot forge a valid cert for Pi-B: each Pi only
+  // knows its own NODE_ARC_SECRET, not any other node's.
+  let nodeSecret: string | null = null;
+  try {
+    const result = await pool.query(
+      `SELECT arc_hmac_secret FROM wup_node_states WHERE node_id = $1 LIMIT 1`,
+      [safeNode],
+    );
+    nodeSecret = (result.rows[0]?.arc_hmac_secret as string | undefined) ?? null;
+  } catch {
+    // DB unavailable — fail closed (cannot verify per-node credential)
+  }
+
+  if (!nodeSecret) {
+    return res.status(401).json({
+      ok:    false,
+      error: "ARCMN-CR: Node not enrolled or no per-node signing credential (NODE_ARC_SECRET) assigned. Enroll this Pi via the Hub enrollment flow before uploading certs.",
+    });
+  }
+
+  // ── HMAC verification using the per-node secret ─────────────────────────────
+  const expectedHmac = hmacHex(certCanonical(safeNode, status, assuranceScore, certifiedAt), nodeSecret);
+
+  if (!safeHmacEqual(providedHmac, expectedHmac)) {
+    return res.status(401).json({
+      ok:    false,
+      error: "ARCMN-CR HMAC verification failed — cert rejected. The Pi certifier must sign with its enrolled NODE_ARC_SECRET.",
+    });
+  }
+
+  // ── Persist Hub-verified cert ────────────────────────────────────────────
+  let stored = false;
+  try {
+    const certDir = getCertDir();
+    fs.mkdirSync(certDir, { recursive: true });
+    const file = path.join(certDir, `arcsd-cr-${safeNode}.json`);
+    const certRecord = {
+      nodeId:         safeNode,
+      status,
+      assuranceScore,
+      certifiedAt,
+      source:         "local-certifier",
+      hmacSig:        providedHmac,
+      hubVerified:    true,               // written ONLY after HMAC passes
+      hubVerifiedAt:  ts,
+      uploadedAt:     ts,
+    };
+    fs.writeFileSync(file, JSON.stringify(certRecord, null, 2));
+    stored = true;
+  } catch { /* non-fatal — return ok but warn */ }
 
   const tag = hmacHex(
     sha256hex(`arcmn:node-cert:${node}:${receiptId}:${ts}`),
@@ -111,6 +352,8 @@ router.post("/arc/node-cert", (req: Request, res: Response) => {
     family: "FAM-ARC",
     node,
     accepted: true,
+    hubVerified: true,
+    stored,
     ts,
     tag,
     invention: "FAM-ARC · GP-#1495 · ARCMN-CR Mesh Certification Coordinator",
@@ -342,7 +585,7 @@ router.get("/arc/sacp-cr-export", (req: Request, res: Response) => {
   };
 
   // ── CRTA section — live HMAC-anchored receipt ─────────────────────────────
-  const certFile = path.join(CERT_DIR, "node-cert.json");
+  const certFile = path.join(getCertDir(), "node-cert.json");
   let certStatus = "no-cert-on-file";
   let certIssuedAt: string | null = null;
   try {

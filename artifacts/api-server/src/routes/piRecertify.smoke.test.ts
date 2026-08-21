@@ -48,6 +48,18 @@ const nodeIsEnrolled  = vi.hoisted(() => ({ value: false }));
 const telemetryExists = vi.hoisted(() => ({ value: false }));
 const dbInsertFails   = vi.hoisted(() => ({ value: false }));
 
+// Cert content — controls all five ARCPI validation fields
+const certData = vi.hoisted(() => ({
+  value: {
+    nodeId:          "",                        // must prefix-match enrolled nodeId
+    status:          "CERTIFIED" as string,     // must be exactly "CERTIFIED"
+    assuranceScore:  90,                        // must be >= 75
+    certifiedAt:     new Date().toISOString(),  // must be within 30 days
+    hubVerified:     true as boolean,           // Hub wrote this after HMAC verification
+    source:          "local-certifier",
+  },
+}));
+
 // ── @workspace/db mock ────────────────────────────────────────────────────────
 vi.mock("@workspace/db", () => {
   const pool = {
@@ -92,7 +104,9 @@ vi.mock("@workspace/db", () => {
   return { pool, db: { execute: vi.fn(async () => ({ rows: [] })) } };
 });
 
-// ── node:fs mock — cert file presence controlled per test ─────────────────────
+// ── node:fs mock — per-node arcsd-cr cert presence controlled per test ────────
+// The recertify ARCPI check reads arcsd-cr-<nodeId>.json (Hub-HMAC-verified cert).
+// certFileExists controls existence; certData controls all validation fields.
 vi.mock("node:fs", async () => {
   const real = await vi.importActual<typeof import("node:fs")>("node:fs");
   return {
@@ -103,10 +117,13 @@ vi.mock("node:fs", async () => {
     },
     readFileSync: (p: unknown, enc?: unknown) => {
       if (typeof p === "string" && p.includes("arcsd-cr-")) {
-        return JSON.stringify({ tag: "mock-tag", score: 90, ts: new Date().toISOString() });
+        if (!certFileExists.value) throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+        return JSON.stringify(certData.value);
       }
       return real.readFileSync(p as string, enc as BufferEncoding);
     },
+    mkdirSync: (p: unknown, _opts?: unknown) => { /* no-op in tests */ },
+    writeFileSync: (p: unknown, _data: unknown) => { /* no-op in tests */ },
   };
 });
 
@@ -239,8 +256,16 @@ describe("POST /api/kojie/pi/recertify — edge cases", () => {
 
   it("E3 — issues non-passing receipt when node has no telemetry heartbeat", async () => {
     nodeIsEnrolled.value  = true;
-    certFileExists.value  = true;  // ARCPI passes
+    certFileExists.value  = true;  // ARCPI passes (cert valid + matching nodeId)
     telemetryExists.value = false; // ARCEC fails
+    certData.value = {
+      nodeId: "pi-node-no-telemetry-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
 
     const res = await recertify("pi-node-no-telemetry");
     expect(res.status).toBe(200);
@@ -277,6 +302,14 @@ describe("POST /api/kojie/pi/recertify — edge cases", () => {
     nodeIsEnrolled.value  = true;
     certFileExists.value  = true;
     telemetryExists.value = true;
+    certData.value = {
+      nodeId: "pi-node-healthy-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
 
     const res = await recertify("pi-node-healthy");
     expect(res.status).toBe(200);
@@ -293,11 +326,46 @@ describe("POST /api/kojie/pi/recertify — edge cases", () => {
     expect(receipt.score).toBeGreaterThanOrEqual(75);
   });
 
+  it("E7 — forged POST to /arc/node-cert cannot produce a passing recertification receipt", async () => {
+    // Security regression: an unauthenticated attacker POSTs to /arc/node-cert with a high
+    // score for an enrolled node. The recertify endpoint must NOT use that data for ARCPI.
+    // It reads node-cert.json (only writable by the local certifier), not arcsd-cr-*.json.
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = false; // node-cert.json absent — local certifier has NOT run
+    telemetryExists.value = true;  // telemetry is fine
+
+    // Attacker uploads a forged high-score cert via the public POST endpoint
+    await fetch(`${base}/api/arc/node-cert`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ node: "pi-node-healthy", score: 100, status: "CERTIFIED", certifiedAt: new Date().toISOString() }),
+    });
+
+    // Recertify must still report passed:false because node-cert.json is absent
+    const res = await recertify("pi-node-healthy");
+    expect(res.status).toBe(200);
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const { receipt } = body;
+    expect(receipt.passed, "forged POST must not produce a passing receipt").toBe(false);
+    const arcpi = receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "ARCPI must fail when node-cert.json is absent").toBe(false);
+    // Crucially: the forged score (100) must NOT appear as the ARCPI score
+    expect(arcpi?.score).toBe(0);
+  });
+
   it("E6 — returns 500 with partial:true when DB INSERT fails after phases complete", async () => {
     nodeIsEnrolled.value  = true;
     certFileExists.value  = true;
     telemetryExists.value = true;
     dbInsertFails.value   = true;
+    certData.value = {
+      nodeId: "pi-node-db-fail-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
 
     const res = await recertify("pi-node-db-fail");
     expect(res.status).toBe(500);
@@ -310,6 +378,117 @@ describe("POST /api/kojie/pi/recertify — edge cases", () => {
     expect(body.receipt.nodeId).toBe("pi-node-db-fail");
 
     dbInsertFails.value = false;
+  });
+
+  it("E8 — ARCPI fails when node-cert.json nodeId does not match the enrolled nodeId", async () => {
+    // Security: a Hub certified as "other-hub" cannot satisfy ARCPI for an enrolled
+    // node with a different identity.  nodeId mismatch must block a passing receipt.
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = true;
+    telemetryExists.value = true;
+    certData.value = {
+      nodeId: "other-hub-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
+
+    const res = await recertify("pi-node-idmismatch");
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const arcpi = body.receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "nodeId mismatch must fail ARCPI").toBe(false);
+    expect(arcpi?.result, "result must mention mismatch").toMatch(/mismatch/i);
+    expect(body.receipt.passed, "mismatch must block passing receipt").toBe(false);
+  });
+
+  it("E9 — ARCPI fails when cert status is CERTIFIED_WITH_WARNINGS (not exactly CERTIFIED)", async () => {
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = true;
+    telemetryExists.value = true;
+    certData.value = {
+      nodeId: "pi-node-warnings-20260821",
+      status: "CERTIFIED_WITH_WARNINGS",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
+
+    const res = await recertify("pi-node-warnings");
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const arcpi = body.receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "warning status must fail ARCPI").toBe(false);
+    expect(arcpi?.result).toMatch(/status-rejected/i);
+    expect(body.receipt.passed).toBe(false);
+  });
+
+  it("E10 — ARCPI fails when cert score is below the 75-point threshold", async () => {
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = true;
+    telemetryExists.value = true;
+    certData.value = {
+      nodeId: "pi-node-lowscore-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 60,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
+
+    const res = await recertify("pi-node-lowscore");
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const arcpi = body.receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "score below threshold must fail ARCPI").toBe(false);
+    expect(arcpi?.result).toMatch(/score-below-threshold/i);
+    expect(body.receipt.passed).toBe(false);
+  });
+
+  it("E12 — ARCPI fails when cert file exists but hubVerified is missing or false (unverified upload)", async () => {
+    // Security: a cert written without Hub HMAC verification (e.g. manually placed
+    // or uploaded before the HMAC gate was added) must not satisfy ARCPI.
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = true;
+    telemetryExists.value = true;
+    certData.value = {
+      nodeId: "pi-node-unverified-20260821",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: new Date().toISOString(),
+      hubVerified: false as boolean,  // explicitly false — not Hub-verified
+      source: "local-certifier",
+    };
+
+    const res = await recertify("pi-node-unverified");
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const arcpi = body.receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "unverified cert must fail ARCPI").toBe(false);
+    expect(arcpi?.result).toMatch(/hub-not-verified/i);
+    expect(body.receipt.passed).toBe(false);
+  });
+
+  it("E11 — ARCPI fails when node-cert.json is older than 30 days", async () => {
+    nodeIsEnrolled.value  = true;
+    certFileExists.value  = true;
+    telemetryExists.value = true;
+    const staleDate = new Date();
+    staleDate.setDate(staleDate.getDate() - 31); // 31 days ago
+    certData.value = {
+      nodeId: "pi-node-stale-20260721",
+      status: "CERTIFIED",
+      assuranceScore: 90,
+      certifiedAt: staleDate.toISOString(),
+      hubVerified: true,
+      source: "local-certifier",
+    };
+
+    const res = await recertify("pi-node-stale");
+    const body = await res.json() as { ok: boolean; receipt: any };
+    const arcpi = body.receipt.phases.find((p: any) => p.phase === "ARCPI");
+    expect(arcpi?.ok, "stale cert must fail ARCPI").toBe(false);
+    expect(arcpi?.result).toMatch(/stale/i);
+    expect(body.receipt.passed).toBe(false);
   });
 
 });

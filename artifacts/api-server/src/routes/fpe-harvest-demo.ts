@@ -22,6 +22,57 @@ import { ensurePiTelemetryTables } from "./pi-telemetry.js";
 
 export const fpeHarvestDemoRouter = Router();
 
+// ── Runtime table bootstrap ───────────────────────────────────────────────────
+// Deployment builds only the API bundle; @workspace/db drizzle-kit push is not
+// run in production. This guard creates the tables on first request if they are
+// absent, mirroring the pattern used by pi-telemetry.ts and sc-daily-briefing.ts.
+let harvestDemoTablesReady = false;
+async function ensureHarvestDemoTables(): Promise<void> {
+  if (harvestDemoTablesReady) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fpe_harvest_demo_actions (
+      id              SERIAL PRIMARY KEY,
+      project_id      INTEGER NOT NULL
+                        REFERENCES fpe_projects(id) ON DELETE CASCADE,
+      node_id         TEXT    NOT NULL,
+      action          TEXT    NOT NULL,
+      status          TEXT    NOT NULL DEFAULT 'pending',
+      requested_by    TEXT    NOT NULL,
+      request_reason  TEXT    NOT NULL,
+      request_receipt TEXT    NOT NULL,
+      requested_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at      TIMESTAMPTZ NOT NULL,
+      decided_by      TEXT,
+      decision        TEXT,
+      decision_reason TEXT,
+      decided_at      TIMESTAMPTZ,
+      decision_receipt TEXT
+    );
+    CREATE INDEX IF NOT EXISTS fpe_harvest_demo_actions_project_idx
+      ON fpe_harvest_demo_actions(project_id, requested_at);
+    CREATE INDEX IF NOT EXISTS fpe_harvest_demo_actions_node_idx
+      ON fpe_harvest_demo_actions(node_id, status);
+
+    CREATE TABLE IF NOT EXISTS fpe_harvest_demo_snapshots (
+      id                SERIAL PRIMARY KEY,
+      project_id        INTEGER NOT NULL
+                          REFERENCES fpe_projects(id) ON DELETE CASCADE,
+      node_id           TEXT    NOT NULL,
+      action_id         INTEGER NOT NULL
+                          REFERENCES fpe_harvest_demo_actions(id) ON DELETE CASCADE,
+      sanitized_payload JSONB   NOT NULL,
+      payload_hash      TEXT    NOT NULL,
+      receipt           TEXT    NOT NULL,
+      created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS fpe_harvest_demo_snapshots_project_idx
+      ON fpe_harvest_demo_snapshots(project_id, created_at);
+    CREATE INDEX IF NOT EXISTS fpe_harvest_demo_snapshots_action_idx
+      ON fpe_harvest_demo_snapshots(action_id);
+  `);
+  harvestDemoTablesReady = true;
+}
+
 const ACTIONS = [
   "start_collection",
   "pause_collection",
@@ -197,7 +248,8 @@ async function loadStatus(projectId: number) {
   };
 }
 
-fpeHarvestDemoRouter.get("/fpe/harvest-demo/projects/:projectId/status", async (req: Request, res: Response): Promise<void> => {
+fpeHarvestDemoRouter.get("/fpe/harvest-demo/projects/:projectId/status", requireAuth, async (req: Request, res: Response): Promise<void> => {
+  await ensureHarvestDemoTables();
   const projectId = parseProjectId(req);
   if (!projectId) {
     res.status(400).json({ error: "invalid_project_id" });
@@ -216,6 +268,7 @@ fpeHarvestDemoRouter.post(
   requireAuth,
   requireAdmin,
   async (req: Request, res: Response): Promise<void> => {
+    await ensureHarvestDemoTables();
     const projectId = parseProjectId(req);
     const nodeId = typeof req.body?.nodeId === "string" ? req.body.nodeId.trim() : "";
     const action = req.body?.action;
@@ -272,6 +325,7 @@ fpeHarvestDemoRouter.post(
   requireAuth,
   requireAdmin,
   async (req: Request, res: Response): Promise<void> => {
+    await ensureHarvestDemoTables();
     const rawId = Array.isArray(req.params.actionId) ? req.params.actionId[0] : req.params.actionId;
     const actionId = Number(rawId);
     const decision = req.body?.decision;

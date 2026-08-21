@@ -80,8 +80,16 @@ void db.execute(sql`
     wupak_cr        TEXT,
     wupsd_cr        TEXT,
     ip_addr         TEXT,
-    hostname        TEXT
+    hostname        TEXT,
+    arc_hmac_secret TEXT
   )
+`).catch(() => {});
+
+// Idempotent column addition for existing installations that were created before
+// arc_hmac_secret was added to the schema.  PostgreSQL ADD COLUMN IF NOT EXISTS
+// is safe to call multiple times and is a no-op when the column already exists.
+void db.execute(sql`
+  ALTER TABLE wup_node_states ADD COLUMN IF NOT EXISTS arc_hmac_secret TEXT
 `).catch(() => {});
 
 // ── Helpers ──────────────────────────────────────────────────────────────────

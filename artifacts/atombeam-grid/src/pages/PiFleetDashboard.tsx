@@ -36,13 +36,16 @@ interface DbNode {
 // ── Node type catalogue ────────────────────────────────────────────────────────
 
 const NODE_TYPES: Record<string, { label: string; color: string; desc: string; emoji: string }> = {
-  "hub-pi":     { label: "GP-HUB-Pi",          color: "#6366F1", desc: "Command hub — runs the fleet coordinator and relay", emoji: "🟣" },
-  "harvest-pi": { label: "Harvest Pi",          color: "#10B981", desc: "Energy harvesting and renewable monitoring", emoji: "🟢" },
-  "mint-pi":    { label: "MINT Networking Pi",  color: "#3B82F6", desc: "Mesh networking and relay bridge", emoji: "🔵" },
-  "pentest-pi": { label: "PenTest Pi",          color: "#EF4444", desc: "Penetration testing and vulnerability scanning", emoji: "🔴" },
-  "pcm-signal-pi": { label: "PCM-Signal Pi",   color: "#F59E0B", desc: "Codec-native governance and signal processing", emoji: "🟡" },
-  "pq-pi":      { label: "PostQuantum Pi",      color: "#8B5CF6", desc: "ML-KEM-768 post-quantum encryption node", emoji: "🟤" },
-  "cmmc-pi":    { label: "CMMC Pi",             color: "#00E5FF", desc: "CMMC Level 2 evidence chain node", emoji: "🩵" },
+  "hub-pi":          { label: "GP-HUB-Pi",          color: "#6366F1", desc: "Command hub — runs the fleet coordinator and relay", emoji: "🟣" },
+  "harvest-pi":      { label: "Harvest Pi",          color: "#10B981", desc: "Energy harvesting and renewable monitoring", emoji: "🟢" },
+  "mint-pi":         { label: "MINT Networking Pi",  color: "#3B82F6", desc: "Mesh networking and relay bridge", emoji: "🔵" },
+  "pentest-pi":      { label: "PenTest Pi",          color: "#EF4444", desc: "Penetration testing and vulnerability scanning", emoji: "🔴" },
+  "pcm-signal-pi":   { label: "PCM-Signal Pi",       color: "#F59E0B", desc: "Codec-native governance and signal processing", emoji: "🟡" },
+  "pq-pi":           { label: "PostQuantum Pi",      color: "#8B5CF6", desc: "ML-KEM-768 post-quantum encryption node", emoji: "🟤" },
+  "cmmc-pi":         { label: "CMMC Pi",             color: "#00E5FF", desc: "CMMC Level 2 evidence chain node", emoji: "🩵" },
+  "sovereign-pi":    { label: "SovereignPi Node",    color: "#F97316", desc: "Standalone sovereign computing node — crossover cable, CRTA-sealed, air-gap capable", emoji: "🟠" },
+  "mac-mini-edge":   { label: "Mac Mini Edge",       color: "#94A3B8", desc: "Edge compute node — Mac Mini running GP OS stack at 10.0.0.3+", emoji: "⚪" },
+  "macbook-hub":     { label: "MacBook Hub",         color: "#38BDF8", desc: "Hub node — MacBook Pro running GP Hub at 10.0.0.2 crossover", emoji: "🔷" },
 };
 
 function nodeTypeFor(id: string) {
@@ -296,13 +299,16 @@ function RegisteredNodeRow({ node }: { node: DbNode }) {
 // ── "Add a Pi" wizard ─────────────────────────────────────────────────────────
 
 const WIZARD_NODE_TYPES = [
-  { key: "hub-pi",        label: "Fleet Hub",       desc: "The brain — runs the relay and dashboard",    cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash" },
-  { key: "harvest-pi",   label: "Energy Harvest",   desc: "Monitors renewable energy and grid sensors",   cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode harvest" },
-  { key: "mint-pi",      label: "Network Mesh",     desc: "Mesh networking and relay bridge node",        cmd: "curl -fsSL install.gpcybersecurity.com/home-network | bash" },
-  { key: "pentest-pi",   label: "PenTest Node",     desc: "Penetration testing and vuln scanning",        cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pentest" },
-  { key: "pcm-signal-pi",label: "PCM Signal",       desc: "Codec-native governance at RTOS speed",       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pcm" },
-  { key: "pq-pi",        label: "Post-Quantum",     desc: "ML-KEM-768 encryption and key vault node",     cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pq" },
-  { key: "cmmc-pi",      label: "CMMC Evidence",    desc: "CMMC Level 2 evidence chain node",            cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode cmmc" },
+  { key: "sovereign-pi", label: "SovereignPi Node",  desc: "Standalone sovereign Pi — crossover cable to Hub at 10.0.0.2", cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode sovereign --hub-ip 10.0.0.2" },
+  { key: "hub-pi",       label: "Fleet Hub",          desc: "The brain — runs the relay and dashboard",                    cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash" },
+  { key: "macbook-hub",  label: "MacBook Hub",        desc: "MacBook Pro as Hub — configures crossover at 10.0.0.2",       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode hub --ip 10.0.0.2" },
+  { key: "mac-mini-edge",label: "Mac Mini Edge",      desc: "Mac Mini as edge compute — joins Pi fleet via LAN",           cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode edge" },
+  { key: "harvest-pi",   label: "Energy Harvest",     desc: "Monitors renewable energy and grid sensors",                  cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode harvest" },
+  { key: "mint-pi",      label: "Network Mesh",       desc: "Mesh networking and relay bridge node",                       cmd: "curl -fsSL install.gpcybersecurity.com/home-network | bash" },
+  { key: "pentest-pi",   label: "PenTest Node",       desc: "Penetration testing and vuln scanning",                       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pentest" },
+  { key: "pcm-signal-pi",label: "PCM Signal",         desc: "Codec-native governance at RTOS speed",                       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pcm" },
+  { key: "pq-pi",        label: "Post-Quantum",       desc: "ML-KEM-768 encryption and key vault node",                    cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pq" },
+  { key: "cmmc-pi",      label: "CMMC Evidence",      desc: "CMMC Level 2 evidence chain node",                            cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode cmmc" },
 ];
 
 function AddPiWizard({

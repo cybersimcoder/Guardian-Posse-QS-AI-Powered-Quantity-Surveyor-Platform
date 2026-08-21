@@ -252,7 +252,7 @@ router.get("/ping", (_req: Request, res: Response) => {
  *     | sudo bash -s -- --nonce=<nonce> --hmac-response=<hmac>
  */
 router.get("/install-script", (req: Request, res: Response) => {
-  const hubIp   = String(req.query.hubIp   ?? "10.11.12.1").replace(/[^0-9.]/g, "");
+  const hubIp   = String(req.query.hubIp   ?? "10.0.0.2").replace(/[^0-9.]/g, "");
   const hubPort = String(req.query.hubPort  ?? "8080").replace(/[^0-9]/g, "");
   const tier    = String(req.query.tier     ?? "enterprise").replace(/[^a-z]/g, "");
   const withMsf = req.query.withMsf === "1" ? "--with-msf" : "";

@@ -9,9 +9,18 @@ function apiBase(): string {
   return `${window.location.origin}/api`;
 }
 
+/** Read the GP platform session token from localStorage (same key as guardian-qs). */
+function getStoredToken(): string | null {
+  try { return typeof localStorage !== 'undefined' ? localStorage.getItem('gp_token') : null; }
+  catch { return null; }
+}
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
+  const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   const res = await fetch(`${apiBase()}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...authHeader, ...init?.headers },
     ...init,
   });
   if (!res.ok) {

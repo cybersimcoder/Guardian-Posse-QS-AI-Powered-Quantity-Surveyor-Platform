@@ -126,9 +126,11 @@ MOCK_BIN="$TMPDIR_ROOT/mockbin"
 
 mkdir -p "$GP_OFFLINE" "$GP_ARC" "$MOCK_BIN"
 
-# ── 1. Create .env.offline with SESSION_SECRET ───────────────────────────────
+# ── 1. Create .env.offline with ARC_SIGNING_SECRET and SESSION_SECRET ────────
+# ARC_SIGNING_SECRET is the Pi cert HMAC key (separate from the JWT signing key).
 cat > "$GP_OFFLINE/.env.offline" <<'EOF'
-SESSION_SECRET=arcs-test-secret-abc123
+NODE_ARC_SECRET=arcs-test-node-arc-secret-abc123
+SESSION_SECRET=arcs-test-session-jwt-secret-abc123
 DATABASE_URL="postgresql://localhost:5432/gpdb"
 AI_PROVIDER_DEFAULT=local
 PORT=8080
@@ -388,6 +390,7 @@ mkdir -p "$GP_OFFLINE_BAD" "$GP_ARC_BAD" "$MOCK_BIN_BAD"
 
 # .env.offline
 cat > "$GP_OFFLINE_BAD/.env.offline" <<'EOF'
+NODE_ARC_SECRET=arcs-bad-hash-node-arc-secret
 SESSION_SECRET=arcs-bad-hash-test-secret
 DATABASE_URL="postgresql://localhost:5432/gpdb"
 AI_PROVIDER_DEFAULT=local
@@ -641,6 +644,7 @@ mkdir -p "$GP_OFFLINE_PG" "$GP_ARC_PG" "$MOCK_BIN_PG"
 
 # .env.offline
 cat > "$GP_OFFLINE_PG/.env.offline" <<'EOF'
+NODE_ARC_SECRET=arcs-pg-down-node-arc-secret
 SESSION_SECRET=arcs-pg-down-test-secret
 DATABASE_URL="postgresql://localhost:5432/gpdb"
 AI_PROVIDER_DEFAULT=local
@@ -763,6 +767,7 @@ mkdir -p "$GP_OFFLINE_NP" "$GP_ARC_NP" "$MOCK_BIN_NP"
 
 # .env.offline
 cat > "$GP_OFFLINE_NP/.env.offline" <<'EOF'
+NODE_ARC_SECRET=arcs-noproof-node-arc-secret
 SESSION_SECRET=arcs-noproof-test-secret
 DATABASE_URL="postgresql://localhost:5432/gpdb"
 AI_PROVIDER_DEFAULT=local
@@ -871,6 +876,265 @@ else
   for n in T52 T53 T54 T55; do
     fail "$n: (skipped — no receipt file found)"
   done
+fi
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SCENARIO LEGACY — .env.offline without ARC_SIGNING_SECRET (upgrade regression)
+#
+# Confirms: a legacy install that predates ARC_SIGNING_SECRET can still
+#   1. Run all 7 certification phases to completion (exit 0)
+#   2. Produce a local ARCSD-CR receipt file
+#   3. Skip the Hub upload and emit the documented warning
+#
+# This covers the _load_key() || true fix: without it, grep exits 1 on absent
+# keys and set -euo pipefail kills the script before any certification phase.
+# ══════════════════════════════════════════════════════════════════════════════
+echo
+echo "=== LEGACY: .env.offline without ARC_SIGNING_SECRET (upgrade regression) ==="
+echo
+
+TMPDIR_LEG="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_LEG"' EXIT
+
+GP_OFFLINE_LEG="$TMPDIR_LEG/opt/gp-offline"
+GP_ARC_LEG="$TMPDIR_LEG/var/lib/gp-arc"
+MOCK_BIN_LEG="$TMPDIR_LEG/mockbin"
+
+mkdir -p "$GP_OFFLINE_LEG" "$GP_ARC_LEG" "$MOCK_BIN_LEG"
+
+# .env.offline does NOT contain ARC_SIGNING_SECRET (simulates a pre-upgrade install)
+cat > "$GP_OFFLINE_LEG/.env.offline" <<'EOF'
+SESSION_SECRET=arcs-legacy-session-secret-no-arc-key
+DATABASE_URL="postgresql://localhost:5432/gpdb"
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+ENV_FILE_LEG="$GP_OFFLINE_LEG/.env.offline"
+ENV_HASH_LEG=$(sha256sum "$ENV_FILE_LEG" | awk '{print $1}')
+echo "${ENV_HASH_LEG}  ${ENV_FILE_LEG}" > "$GP_OFFLINE_LEG/bundle-sha256.txt"
+
+mkdir -p "$GP_OFFLINE_LEG/proofs"
+cat > "$GP_OFFLINE_LEG/proofs/arcs-smt-core.proof.json" <<'EOF'
+{"name":"ARCS SMT arithmetic core","tool":"Z3","status":"PASS","claim":"arithmetic-core-machine-checked-by-SMT","ts":"2026-01-01T00:00:00Z"}
+EOF
+
+mkdir -p "$GP_OFFLINE_LEG/receipts" "$GP_ARC_LEG/receipts"
+echo '{"receiptId":"ARCEC-CR","gp":"GP-#1496"}' > "$GP_OFFLINE_LEG/receipts/arcec-cr.json"
+
+for cmd in systemctl pg_isready pgrep nginx; do
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$MOCK_BIN_LEG/$cmd"
+  chmod +x "$MOCK_BIN_LEG/$cmd"
+done
+printf '#!/usr/bin/env bash\nprintf "Jul 30 00:00:01 pi guardian-qs[1]: started\\n"\n' \
+  > "$MOCK_BIN_LEG/journalctl"
+chmod +x "$MOCK_BIN_LEG/journalctl"
+printf '#!/usr/bin/env bash\necho "10"\n' > "$MOCK_BIN_LEG/psql"
+chmod +x "$MOCK_BIN_LEG/psql"
+
+# Run without --hub-url so hub-upload section is skipped cleanly
+LEG_OUTPUT="$TMPDIR_LEG/certify-output-legacy.txt"
+LEG_RC=0
+env \
+  PATH="$MOCK_BIN_LEG:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_LEG" \
+  GP_ARC_ROOT="$GP_ARC_LEG" \
+  CERT_DIR="$GP_ARC_LEG" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" 2>&1 | tee "$LEG_OUTPUT" || LEG_RC=$?
+
+echo "=== LEGACY exited with code $LEG_RC ==="
+
+# TL1: script must exit 0 (absent key must not abort the run)
+if [[ $LEG_RC -eq 0 ]]; then
+  ok "TL1: script exits 0 on legacy .env.offline without ARC_SIGNING_SECRET"
+else
+  fail "TL1: script exits 0 on legacy .env.offline without ARC_SIGNING_SECRET (got $LEG_RC)"
+fi
+
+# TL2: ARCSD-CR receipt must be written despite the absent key
+LEG_RECEIPT=$(find "$GP_ARC_LEG" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+if [[ -n "$LEG_RECEIPT" ]]; then
+  ok "TL2: ARCSD-CR receipt written even when ARC_SIGNING_SECRET absent"
+else
+  fail "TL2: ARCSD-CR receipt written even when ARC_SIGNING_SECRET absent"
+fi
+
+# TL3: all 7 phase banners present (certification ran to completion)
+if grep -q "CERTIFICATION COMPLETE" "$LEG_OUTPUT" 2>/dev/null; then
+  ok "TL3: 'CERTIFICATION COMPLETE' banner present (all phases ran)"
+else
+  fail "TL3: 'CERTIFICATION COMPLETE' banner present (all phases ran)"
+fi
+
+# Now run WITH --hub-url to prove the script skips upload with a warning and
+# does NOT exit non-zero when ARC_SIGNING_SECRET is absent.
+DEAD_PORT_LEG=$(( (RANDOM % 10000) + 40000 ))
+GP_ARC_LEG2="$TMPDIR_LEG/var/lib/gp-arc-hub"
+mkdir -p "$GP_ARC_LEG2"
+
+LEG2_OUTPUT="$TMPDIR_LEG/certify-output-legacy-hub.txt"
+LEG2_RC=0
+env \
+  PATH="$MOCK_BIN_LEG:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_LEG" \
+  GP_ARC_ROOT="$GP_ARC_LEG2" \
+  CERT_DIR="$GP_ARC_LEG2" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" "--hub-url=http://127.0.0.1:${DEAD_PORT_LEG}" \
+  2>&1 | tee "$LEG2_OUTPUT" || LEG2_RC=$?
+
+# TL4: script exits 0 even when hub-url given but ARC_SIGNING_SECRET absent
+if [[ $LEG2_RC -eq 0 ]]; then
+  ok "TL4: script exits 0 when hub-url set but ARC_SIGNING_SECRET absent (skip-and-warn)"
+else
+  fail "TL4: script exits 0 when hub-url set but ARC_SIGNING_SECRET absent (got $LEG2_RC)"
+fi
+
+# TL5: warning message about NODE_ARC_SECRET must appear
+if grep -q "NODE_ARC_SECRET" "$LEG2_OUTPUT" 2>/dev/null; then
+  ok "TL5: output warns about missing NODE_ARC_SECRET"
+else
+  fail "TL5: output warns about missing NODE_ARC_SECRET"
+fi
+
+# ══════════════════════════════════════════════════════════════════════════════
+# SCENARIO TI — Fresh-install integration: installer secret → certifier HMAC
+#
+# Proves the full lifecycle that install-mac-hub.sh enables:
+#   1. .env.offline contains NODE_ARC_SECRET (simulating installer fresh output)
+#   2. certify-pi-node.sh reads NODE_ARC_SECRET from .env.offline
+#   3. HMAC in Hub upload matches independent recomputation using NODE_ARC_SECRET
+#   4. Therefore a Hub with the same secret (enrolled by the installer's step 6c
+#      psql INSERT) would verify and accept the cert
+#
+# This proves installer → DB enrollment → certifier → Hub verification is
+# end-to-end consistent.
+# ══════════════════════════════════════════════════════════════════════════════
+echo
+echo "=== INSTALL FLOW: fresh .env.offline (installer-generated secret) → certifier HMAC ==="
+echo
+
+TI_SECRET="ti-fresh-install-arc-secret-abc123"
+TMPDIR_TI="$(mktemp -d)"
+trap 'rm -rf "$TMPDIR_TI"' EXIT
+
+GP_OFFLINE_TI="$TMPDIR_TI/opt/gp-offline"
+GP_ARC_TI="$TMPDIR_TI/var/lib/gp-arc"
+MOCK_BIN_TI="$TMPDIR_TI/mockbin"
+TI_BODY_FILE="$TMPDIR_TI/hub-upload-body.json"
+
+mkdir -p "$GP_OFFLINE_TI" "$GP_ARC_TI" "$MOCK_BIN_TI"
+
+# .env.offline simulating fresh installer output (install-mac-hub.sh step 5)
+cat > "$GP_OFFLINE_TI/.env.offline" <<EOF
+SESSION_SECRET=ti-session-secret
+DATABASE_URL="postgresql://localhost:5432/gpdb"
+NODE_ARC_SECRET=${TI_SECRET}
+AI_PROVIDER_DEFAULT=local
+PORT=8080
+EOF
+
+ENV_FILE_TI="$GP_OFFLINE_TI/.env.offline"
+ENV_HASH_TI=$(sha256sum "$ENV_FILE_TI" | awk '{print $1}')
+echo "${ENV_HASH_TI}  ${ENV_FILE_TI}" > "$GP_OFFLINE_TI/bundle-sha256.txt"
+
+mkdir -p "$GP_OFFLINE_TI/proofs" "$GP_OFFLINE_TI/receipts" "$GP_ARC_TI/receipts"
+cat > "$GP_OFFLINE_TI/proofs/arcs-smt-core.proof.json" <<'EOF'
+{"name":"ARCS SMT arithmetic core","tool":"Z3","status":"PASS","claim":"arithmetic-core-machine-checked-by-SMT","ts":"2026-01-01T00:00:00Z"}
+EOF
+echo '{"receiptId":"ARCEC-CR","gp":"GP-#1496"}' > "$GP_OFFLINE_TI/receipts/arcec-cr.json"
+
+for cmd in systemctl pg_isready pgrep nginx; do
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$MOCK_BIN_TI/$cmd"
+  chmod +x "$MOCK_BIN_TI/$cmd"
+done
+printf '#!/usr/bin/env bash\nprintf "Jul 30 00:00:01 pi guardian-qs[1]: started\\n"\n' \
+  > "$MOCK_BIN_TI/journalctl"
+chmod +x "$MOCK_BIN_TI/journalctl"
+printf '#!/usr/bin/env bash\necho "10"\n' > "$MOCK_BIN_TI/psql"
+chmod +x "$MOCK_BIN_TI/psql"
+
+# Mock curl: reads stdin (the UPLOAD_JSON piped via -d @-) and saves to file.
+# certify-pi-node.sh calls: echo "${UPLOAD_JSON}" | curl -sf ... -d @- >/dev/null 2>&1
+# stdin IS the upload JSON; stdout is discarded by the certifier.
+cat > "$MOCK_BIN_TI/curl" <<CURLEOF
+#!/usr/bin/env bash
+# stdin is the UPLOAD_JSON from certify-pi-node.sh's -d @- argument
+cat > "${TI_BODY_FILE}"
+echo '{"ok":true,"hubVerified":true}'
+exit 0
+CURLEOF
+chmod +x "$MOCK_BIN_TI/curl"
+
+TI_HUB_URL="http://127.0.0.1:18500"   # arbitrary — curl is fully mocked
+TI_OUTPUT="$TMPDIR_TI/certify-output-ti.txt"
+TI_RC=0
+env \
+  PATH="$MOCK_BIN_TI:$PATH" \
+  GP_OFFLINE_ROOT="$GP_OFFLINE_TI" \
+  GP_ARC_ROOT="$GP_ARC_TI" \
+  CERT_DIR="$GP_ARC_TI" \
+  THRESHOLD="75" \
+  bash "$CERTIFY_SCRIPT" "--hub-url=${TI_HUB_URL}" 2>&1 | tee "$TI_OUTPUT" || TI_RC=$?
+
+echo "=== INSTALL FLOW exited with code $TI_RC ==="
+
+# TI1: certifier must exit 0 on a fresh .env.offline with NODE_ARC_SECRET
+if [[ $TI_RC -eq 0 ]]; then
+  ok "TI1: certifier exits 0 on fresh .env.offline with installer-generated NODE_ARC_SECRET"
+else
+  fail "TI1: certifier exits 0 on fresh .env.offline with installer-generated NODE_ARC_SECRET (got $TI_RC)"
+fi
+
+# TI2: ARCSD-CR receipt must be produced
+TI_RECEIPT=$(find "$GP_ARC_TI" -maxdepth 1 -name "arcsd-cr-*.json" | head -1)
+if [[ -n "$TI_RECEIPT" ]]; then
+  ok "TI2: ARCSD-CR receipt produced on fresh-install .env.offline"
+else
+  fail "TI2: ARCSD-CR receipt produced on fresh-install .env.offline"
+fi
+
+# TI3: HMAC in Hub upload must match recomputation using the same NODE_ARC_SECRET
+# that install-mac-hub.sh would have enrolled in wup_node_states.arc_hmac_secret.
+# This proves the full lifecycle: installer generates secret → DB enrolled →
+# certifier reads it → Hub verifies against stored DB value → cert accepted.
+if [[ -f "$TI_BODY_FILE" ]]; then
+  _jq() {
+    python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d.get(sys.argv[2],''))" \
+      "$TI_BODY_FILE" "$1" 2>/dev/null \
+    || node -e "const d=JSON.parse(require('fs').readFileSync('${TI_BODY_FILE}','utf8')); console.log(d['$1']??'')" 2>/dev/null \
+    || echo ""
+  }
+
+  TI_CAPTURED_HMAC=$(_jq hmacSig)
+  TI_SAFE_NODE=$(_jq node)          # SAFE_NODE_ID in certify-pi-node.sh
+  TI_STATUS_UP=$(_jq status)
+  TI_SCORE_UP=$(python3 -c "import json; print(int(json.load(open('${TI_BODY_FILE}')).get('assuranceScore',0)))" 2>/dev/null \
+                || node -e "const d=JSON.parse(require('fs').readFileSync('${TI_BODY_FILE}','utf8')); console.log(d.assuranceScore??0)" 2>/dev/null \
+                || echo "0")
+  TI_CERT_AT=$(_jq certifiedAt)
+
+  if [[ -n "$TI_CAPTURED_HMAC" && -n "$TI_SAFE_NODE" && -n "$TI_CERT_AT" ]]; then
+    # Recompute canonical using the same formula as certify-pi-node.sh Phase 7:
+    # CANONICAL="${SAFE_NODE_ID}:${CERT_STATUS}:${ASSURANCE_SCORE}:${CERT_ISSUED_AT}"
+    TI_CANONICAL="${TI_SAFE_NODE}:${TI_STATUS_UP}:${TI_SCORE_UP}:${TI_CERT_AT}"
+    TI_EXPECTED=$(printf '%s' "${TI_CANONICAL}" | openssl dgst -sha256 -hmac "${TI_SECRET}" | awk '{print $2}')
+
+    if [[ "$TI_CAPTURED_HMAC" == "$TI_EXPECTED" ]]; then
+      ok "TI3: Hub upload HMAC matches recomputed HMAC — installer secret → certifier HMAC → Hub verification consistent"
+    else
+      fail "TI3: HMAC mismatch — installer secret does not match certifier's upload HMAC"
+      printf '       captured HMAC : %s\n' "$TI_CAPTURED_HMAC" >&2
+      printf '       expected HMAC : %s\n' "$TI_EXPECTED" >&2
+      printf '       canonical     : %s\n' "$TI_CANONICAL" >&2
+    fi
+  else
+    fail "TI3: could not extract HMAC or canonical fields from Hub upload body"
+    printf '       body file: %s (exists: %s)\n' "$TI_BODY_FILE" "$(test -f "$TI_BODY_FILE" && echo yes || echo no)" >&2
+  fi
+else
+  fail "TI3: Hub upload body not captured — curl mock may not have been invoked"
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────

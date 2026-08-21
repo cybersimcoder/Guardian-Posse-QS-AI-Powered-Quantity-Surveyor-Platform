@@ -8031,19 +8031,90 @@ router.post("/kojie/pi/recertify", requireAuth, async (req: Request, res: Respon
   ]);
 
   // ── 3. Node-specific evidence ──────────────────────────────────────────────
-  // ARCPI — cert file must exist for this node.
-  // Use GP_ARC_CERT_DIR (matches where ARCS bash scripts write receipts).
-  const arcCertDir = process.env.GP_ARC_CERT_DIR ?? "/var/lib/gp-arc";
-  const certPath = path.join(arcCertDir, `arcsd-cr-${nodeId}.json`);
-  const certExists = fs.existsSync(certPath);
-  let arcpiScore = 0;
-  if (certExists) {
-    try {
-      const data = JSON.parse(fs.readFileSync(certPath, "utf8") as string) as { score?: number };
-      arcpiScore = Number(data.score ?? 90);
-    } catch { arcpiScore = 75; }
+  // ARCPI — per-node cert uploaded by Pi certifier and Hub-HMAC-verified.
+  //
+  // Trust chain:
+  //   1. Pi runs certify-pi-node.sh locally, computes HMAC-SHA256 of
+  //      "<safeNode>:<status>:<score>:<certifiedAt>" using its enrolled NODE_ARC_SECRET.
+  //   2. Pi POSTs cert + hmacSig to Hub POST /arc/node-cert.
+  //   3. Hub looks up the per-node arc_hmac_secret from wup_node_states, verifies
+  //      HMAC; if valid, writes arcsd-cr-<safeNode>.json with hubVerified:true.
+  //      If invalid → 401, no file written.
+  //   4. This check reads arcsd-cr-<nodeId>.json and validates hubVerified:true
+  //      plus 4 content gates (nodeId, status, score, freshness).
+  //
+  // SECURITY: an unauthenticated caller cannot forge hubVerified:true because
+  //   (a) POST /arc/node-cert rejects requests with invalid HMAC,
+  //   (b) each Pi's NODE_ARC_SECRET is unique (enrolled via POST /arc/enroll,
+  //       stored in wup_node_states.arc_hmac_secret) — Pi-A cannot sign for Pi-B.
+  const ARCPI_MIN_SCORE    = 75;
+  const ARCPI_MAX_AGE_DAYS = 30;
+  const ARCPI_MAX_AGE_MS   = ARCPI_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+
+  type HubVerifiedCert = {
+    nodeId?:         string;
+    status?:         string;
+    assuranceScore?: number;
+    score?:          number;
+    certifiedAt?:    string;
+    hubVerified?:    boolean;
+  };
+
+  // Cert dir: prefer GP_ARC_CERT_DIR (matches arc.ts); fallback ARC_CERT_DIR
+  const arcCertDir  = process.env.GP_ARC_CERT_DIR ?? process.env.ARC_CERT_DIR ?? "/var/lib/gp-arc";
+  const safeNodeId  = nodeId.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
+  const perNodeCert = path.join(arcCertDir, `arcsd-cr-${safeNodeId}.json`);
+
+  let rawCert: HubVerifiedCert | null = null;
+  try {
+    if (fs.existsSync(perNodeCert)) {
+      rawCert = JSON.parse(fs.readFileSync(perNodeCert, "utf8") as string) as HubVerifiedCert;
+    }
+  } catch { /* no cert or malformed JSON */ }
+
+  let arcpiOk     = false;
+  let arcpiScore  = 0;
+  let arcpiResult = "cert-missing";
+
+  if (rawCert && typeof rawCert === "object") {
+    const hubVerified  = rawCert.hubVerified === true;
+    const certNodeId   = String(rawCert.nodeId ?? "");
+    const certStatus   = String(rawCert.status ?? "");
+    const certScore    = Number(rawCert.assuranceScore ?? rawCert.score ?? 0);
+    const certIssuedAt = rawCert.certifiedAt ? new Date(String(rawCert.certifiedAt)) : null;
+    const certAgeMs    = certIssuedAt ? Date.now() - certIssuedAt.getTime() : Infinity;
+
+    // Both sides use the same sanitization as arc.ts POST so that enrolled IDs
+    // with URL-unsafe chars (/, @, spaces) compare equal to the stored safeNode.
+    const nodeIdMatches = certNodeId === safeNodeId || certNodeId.startsWith(safeNodeId + "-");
+    const statusOk      = certStatus === "CERTIFIED";
+    const scoreOk       = certScore >= ARCPI_MIN_SCORE;
+    const fresh         = certAgeMs < ARCPI_MAX_AGE_MS;
+
+    if (!hubVerified) {
+      arcpiResult = "hub-not-verified (cert was not HMAC-checked at upload)";
+    } else if (!nodeIdMatches) {
+      arcpiResult = `node-id-mismatch (cert:${certNodeId.slice(0, 40)}, expected:${nodeId.slice(0, 40)})`;
+    } else if (!statusOk) {
+      arcpiResult = `status-rejected (${certStatus})`;
+    } else if (!scoreOk) {
+      arcpiResult = `score-below-threshold (${certScore} < ${ARCPI_MIN_SCORE})`;
+    } else if (!fresh) {
+      arcpiResult = `cert-stale (max-age:${ARCPI_MAX_AGE_DAYS}d)`;
+    } else {
+      arcpiOk    = true;
+      arcpiScore = certScore;
+      arcpiResult = "hub-verified-cert-valid";
+    }
   }
-  const arcpi = { phase: "ARCPI", scope: "node" as const, ok: certExists, score: certExists ? arcpiScore : 0, result: certExists ? "cert-present" : "cert-missing" };
+
+  const arcpi = {
+    phase:  "ARCPI",
+    scope:  "node" as const,
+    ok:     arcpiOk,
+    score:  arcpiScore,
+    result: arcpiResult,
+  };
 
   // ARCEC — recent telemetry heartbeat for this node (within 24 h).
   // A row existing but having a stale timestamp (>24 h) is NOT sufficient —
