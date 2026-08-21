@@ -1,0 +1,526 @@
+/**
+ * FAM-HCC — Fleet Live Dashboard  (GP-#2946 · HCCB)
+ * MacBook Pro Hub sovereign cluster control — real-time Pi fleet visibility
+ */
+
+import { useEffect, useRef, useState } from "react";
+import { getApiBase, apiHeaders } from "@/lib/api";
+
+const API = getApiBase();
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type Health = "online" | "stale" | "dead";
+
+interface FleetNode {
+  node_id: string;
+  wl_id: string | null;
+  current_version: string | null;
+  target_version: string | null;
+  last_check_at: string | null;
+  last_ack_at: string | null;
+  ack_status: string | null;
+  ip_addr: string | null;
+  hostname: string | null;
+  arc_enrolled: boolean;
+  health: Health;
+  health_score: number;
+  pending_cmds: number;
+  open_alerts: number;
+}
+
+interface FleetAlert {
+  id: string;
+  node_id: string;
+  severity: string;
+  source: string | null;
+  message: string;
+  ts: string;
+  acked_at: string | null;
+}
+
+type CommandType = "ping" | "status" | "recertify" | "update" | "restart";
+type Filter = "all" | Health;
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function relativeTime(iso: string | null): string {
+  if (!iso) return "never";
+  const diff = Date.now() - new Date(iso).getTime();
+  const s = Math.floor(diff / 1000);
+  if (s < 5)  return "just now";
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
+
+const HEALTH_COLOR: Record<Health, { dot: string; badge: string; text: string; row: string }> = {
+  online: {
+    dot:   "bg-green-400 shadow-[0_0_8px_2px_rgba(74,222,128,0.5)]",
+    badge: "bg-green-500/15 text-green-400 border-green-500/30",
+    text:  "text-green-400",
+    row:   "border-green-500/10",
+  },
+  stale: {
+    dot:   "bg-yellow-400 shadow-[0_0_8px_2px_rgba(250,204,21,0.4)]",
+    badge: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+    text:  "text-yellow-400",
+    row:   "border-yellow-500/10",
+  },
+  dead: {
+    dot:   "bg-red-500",
+    badge: "bg-red-500/15 text-red-400 border-red-500/30",
+    text:  "text-red-400",
+    row:   "border-red-500/10",
+  },
+};
+
+const CMD_LABELS: Record<CommandType, { label: string; icon: string; color: string }> = {
+  ping:      { label: "Ping",       icon: "📡", color: "hover:bg-blue-500/20   text-blue-400   border-blue-500/30" },
+  status:    { label: "Status",     icon: "📊", color: "hover:bg-cyan-500/20   text-cyan-400   border-cyan-500/30" },
+  recertify: { label: "Recertify",  icon: "🔏", color: "hover:bg-indigo-500/20 text-indigo-400 border-indigo-500/30" },
+  update:    { label: "Update",     icon: "⬆",  color: "hover:bg-teal-500/20   text-teal-400   border-teal-500/30" },
+  restart:   { label: "Restart",    icon: "🔄", color: "hover:bg-orange-500/20 text-orange-400 border-orange-500/30" },
+};
+
+// ── Component ─────────────────────────────────────────────────────────────────
+
+export default function FleetLiveDashboard() {
+  const [nodes,       setNodes]       = useState<FleetNode[]>([]);
+  const [alerts,      setAlerts]      = useState<FleetAlert[]>([]);
+  const [fleetScore,  setFleetScore]  = useState(0);
+  const [total,       setTotal]       = useState(0);
+  const [online,      setOnline]      = useState(0);
+  const [stale,       setStale]       = useState(0);
+  const [dead,        setDead]        = useState(0);
+  const [connected,   setConnected]   = useState(false);
+  const [filter,      setFilter]      = useState<Filter>("all");
+  const [selected,    setSelected]    = useState<FleetNode | null>(null);
+  const [cmdLoading,  setCmdLoading]  = useState<Record<string, boolean>>({});
+  const [cmdFeedback, setCmdFeedback] = useState<Record<string, string>>({});
+  const [search,      setSearch]      = useState("");
+  const [lastUpdate,  setLastUpdate]  = useState<Date | null>(null);
+
+  const esRef = useRef<EventSource | null>(null);
+
+  // ── SSE connection (HCCA) ──────────────────────────────────────────────────
+  useEffect(() => {
+    function connect() {
+      const es = new EventSource(`${API}/hcc/fleet/stream`);
+      esRef.current = es;
+
+      es.onopen = () => setConnected(true);
+
+      es.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data as string) as {
+            type: string; nodes?: FleetNode[]; total?: number;
+            online?: number; stale?: number; dead?: number; fleetScore?: number;
+          };
+          if (msg.type === "fleet" && msg.nodes) {
+            setNodes(msg.nodes);
+            setTotal(msg.total ?? 0);
+            setOnline(msg.online ?? 0);
+            setStale(msg.stale ?? 0);
+            setDead(msg.dead ?? 0);
+            setFleetScore(msg.fleetScore ?? 0);
+            setLastUpdate(new Date());
+          }
+        } catch { /* ignore parse errors */ }
+      };
+
+      es.onerror = () => {
+        setConnected(false);
+        es.close();
+        setTimeout(connect, 5_000); // reconnect after 5s
+      };
+    }
+    connect();
+    return () => { esRef.current?.close(); };
+  }, []);
+
+  // ── Load alerts ───────────────────────────────────────────────────────────
+  const loadAlerts = async () => {
+    const res = await fetch(`${API}/hcc/alerts?limit=20&unacked=true`, {
+      headers: apiHeaders(),
+      credentials: "include",
+    }).catch(() => null);
+    if (res?.ok) {
+      const d = await res.json() as { alerts?: FleetAlert[] };
+      setAlerts(d.alerts ?? []);
+    }
+  };
+
+  useEffect(() => { void loadAlerts(); }, [lastUpdate]);
+
+  // ── Issue command (HCCC) ──────────────────────────────────────────────────
+  const issueCommand = async (nodeId: string, type: CommandType) => {
+    const key = `${nodeId}:${type}`;
+    setCmdLoading((p) => ({ ...p, [key]: true }));
+    setCmdFeedback((p) => ({ ...p, [key]: "" }));
+    try {
+      const res = await fetch(`${API}/hcc/command`, {
+        method: "POST",
+        headers: apiHeaders(),
+        credentials: "include",
+        body: JSON.stringify({ nodeId, commandType: type }),
+      });
+      const d = await res.json() as { ok?: boolean; error?: string };
+      setCmdFeedback((p) => ({
+        ...p, [key]: d.ok ? "✓ queued" : (d.error ?? "error"),
+      }));
+      setTimeout(() => setCmdFeedback((p) => ({ ...p, [key]: "" })), 3_000);
+    } catch {
+      setCmdFeedback((p) => ({ ...p, [key]: "network error" }));
+    } finally {
+      setCmdLoading((p) => ({ ...p, [key]: false }));
+    }
+  };
+
+  // ── Ack alert ─────────────────────────────────────────────────────────────
+  const ackAlert = async (alertId: string) => {
+    await fetch(`${API}/hcc/alerts/${alertId}/ack`, {
+      method: "POST",
+      headers: apiHeaders(),
+      credentials: "include",
+    }).catch(() => {});
+    void loadAlerts();
+  };
+
+  // ── Filtered nodes ────────────────────────────────────────────────────────
+  const filtered = nodes.filter((n) => {
+    if (filter !== "all" && n.health !== filter) return false;
+    if (search) {
+      const q = search.toLowerCase();
+      return (
+        n.node_id.toLowerCase().includes(q) ||
+        (n.hostname ?? "").toLowerCase().includes(q) ||
+        (n.ip_addr ?? "").includes(q)
+      );
+    }
+    return true;
+  });
+
+  const scoreColor =
+    fleetScore >= 85 ? "text-green-400" :
+    fleetScore >= 60 ? "text-yellow-400" : "text-red-400";
+
+  return (
+    <div class="min-h-screen bg-gray-950 text-gray-100">
+
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <div class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="text-lg font-bold tracking-tight text-white">Fleet Live</span>
+            <span class="text-xs text-gray-500 font-mono">Hub Cluster Command · FAM-HCC · GP-#2945–#2954</span>
+          </div>
+          <div class="flex items-center gap-4">
+            {lastUpdate && (
+              <span class="text-xs text-gray-500">
+                Updated {relativeTime(lastUpdate.toISOString())}
+              </span>
+            )}
+            <div class={`flex items-center gap-1.5 text-xs px-2 py-1 rounded-full border ${
+              connected
+                ? "bg-green-500/10 border-green-500/30 text-green-400"
+                : "bg-red-500/10 border-red-500/30 text-red-400"
+            }`}>
+              <span class={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400 animate-pulse" : "bg-red-500"}`} />
+              {connected ? "LIVE" : "RECONNECTING"}
+            </div>
+            <div class={`text-2xl font-black tabular-nums ${scoreColor}`}>
+              {fleetScore}
+              <span class="text-sm font-normal text-gray-500">/100</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats strip */}
+        <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-6">
+          {[
+            { label: "Total",  val: total,  color: "text-gray-300" },
+            { label: "Online", val: online, color: "text-green-400" },
+            { label: "Stale",  val: stale,  color: "text-yellow-400" },
+            { label: "Dead",   val: dead,   color: "text-red-400" },
+          ].map(({ label, val, color }) => (
+            <div key={label} class="flex items-baseline gap-1.5">
+              <span class={`text-xl font-bold tabular-nums ${color}`}>{val}</span>
+              <span class="text-xs text-gray-500">{label}</span>
+            </div>
+          ))}
+          {alerts.length > 0 && (
+            <div class="ml-auto flex items-center gap-1.5 text-xs text-amber-400 border border-amber-500/30 bg-amber-500/10 px-2 py-1 rounded-full">
+              <span>⚠</span>
+              <span>{alerts.length} open alert{alerts.length !== 1 ? "s" : ""}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 py-6 flex gap-6">
+
+        {/* ── Main fleet panel ────────────────────────────────────────────── */}
+        <div class="flex-1 min-w-0">
+
+          {/* Filter + search bar */}
+          <div class="flex items-center gap-3 mb-4">
+            <div class="flex rounded-lg border border-gray-800 overflow-hidden text-xs">
+              {(["all", "online", "stale", "dead"] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  onClick={() => setFilter(f)}
+                  class={`px-3 py-1.5 capitalize transition-colors ${
+                    filter === f
+                      ? "bg-gray-700 text-white"
+                      : "text-gray-400 hover:bg-gray-800"
+                  }`}
+                >
+                  {f === "all" ? `All (${total})` :
+                   f === "online" ? `Online (${online})` :
+                   f === "stale"  ? `Stale (${stale})` :
+                   `Dead (${dead})`}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={search}
+              onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
+              placeholder="Search nodes, hostnames, IPs…"
+              class="flex-1 bg-gray-900 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-gray-600"
+            />
+          </div>
+
+          {/* Node list */}
+          {filtered.length === 0 ? (
+            <div class="flex flex-col items-center justify-center py-24 text-gray-600">
+              {total === 0 ? (
+                <>
+                  <div class="text-5xl mb-4">📡</div>
+                  <p class="text-sm font-medium text-gray-500">No Pi nodes have checked in yet</p>
+                  <p class="text-xs mt-1">Nodes appear here once they connect to this Hub</p>
+                </>
+              ) : (
+                <>
+                  <div class="text-3xl mb-3">🔍</div>
+                  <p class="text-sm text-gray-500">No nodes match your filter</p>
+                </>
+              )}
+            </div>
+          ) : (
+            <div class="space-y-2">
+              {filtered.map((node) => {
+                const hc = HEALTH_COLOR[node.health];
+                const isSelected = selected?.node_id === node.node_id;
+                return (
+                  <div key={node.node_id}>
+                    <div
+                      class={`bg-gray-900 border rounded-xl px-4 py-3 cursor-pointer transition-all ${
+                        isSelected
+                          ? "border-indigo-500/50 bg-indigo-900/10"
+                          : `${hc.row} hover:border-gray-700`
+                      }`}
+                      onClick={() => setSelected(isSelected ? null : node)}
+                    >
+                      <div class="flex items-center gap-3">
+                        {/* Health dot */}
+                        <div class={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${hc.dot}`} />
+
+                        {/* Node identity */}
+                        <div class="flex-1 min-w-0">
+                          <div class="flex items-center gap-2 flex-wrap">
+                            <span class="font-mono text-sm font-semibold text-white truncate">
+                              {node.hostname ?? node.node_id}
+                            </span>
+                            {node.hostname && node.hostname !== node.node_id && (
+                              <span class="font-mono text-xs text-gray-500 truncate">
+                                {node.node_id}
+                              </span>
+                            )}
+                            <span class={`text-xs px-1.5 py-0.5 rounded-full border capitalize ${hc.badge}`}>
+                              {node.health}
+                            </span>
+                            {node.arc_enrolled && (
+                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-indigo-500/10 text-indigo-400 border-indigo-500/30">
+                                ARCS
+                              </span>
+                            )}
+                            {node.pending_cmds > 0 && (
+                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-blue-500/10 text-blue-400 border-blue-500/30">
+                                {node.pending_cmds} pending
+                              </span>
+                            )}
+                            {node.open_alerts > 0 && (
+                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/30">
+                                ⚠ {node.open_alerts}
+                              </span>
+                            )}
+                          </div>
+                          <div class="flex items-center gap-4 mt-1 text-xs text-gray-500">
+                            {node.ip_addr && <span>{node.ip_addr}</span>}
+                            {node.current_version && <span>v{node.current_version}</span>}
+                            <span>Seen {relativeTime(node.last_check_at)}</span>
+                            <span class={`font-semibold ${
+                              node.health_score >= 85 ? "text-green-500" :
+                              node.health_score >= 60 ? "text-yellow-500" : "text-red-500"
+                            }`}>Score {node.health_score}</span>
+                          </div>
+                        </div>
+
+                        {/* Quick commands */}
+                        <div
+                          class="flex items-center gap-1.5 flex-shrink-0"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {(["ping", "status", "recertify"] as CommandType[]).map((type) => {
+                            const key = `${node.node_id}:${type}`;
+                            const loading = cmdLoading[key];
+                            const feedback = cmdFeedback[key];
+                            const cmd = CMD_LABELS[type];
+                            return (
+                              <button
+                                key={type}
+                                onClick={() => void issueCommand(node.node_id, type)}
+                                disabled={loading}
+                                title={cmd.label}
+                                class={`text-xs px-2 py-1 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
+                              >
+                                {feedback ? feedback : loading ? "…" : `${cmd.icon} ${cmd.label}`}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Expanded node detail */}
+                    {isSelected && (
+                      <div class="mt-1 bg-gray-900/50 border border-indigo-500/20 rounded-xl p-4">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-xs">
+                          {[
+                            ["Node ID",       node.node_id],
+                            ["Hostname",      node.hostname ?? "—"],
+                            ["IP Address",    node.ip_addr ?? "—"],
+                            ["WL ID",         node.wl_id ?? "—"],
+                            ["Current Ver",   node.current_version ?? "—"],
+                            ["Target Ver",    node.target_version ?? "—"],
+                            ["Last Check",    relativeTime(node.last_check_at)],
+                            ["Last Ack",      relativeTime(node.last_ack_at)],
+                            ["Ack Status",    node.ack_status ?? "—"],
+                            ["ARCS Enrolled", node.arc_enrolled ? "Yes" : "No"],
+                            ["Health Score",  `${node.health_score}/100`],
+                            ["Open Alerts",   String(node.open_alerts)],
+                          ].map(([label, val]) => (
+                            <div key={label}>
+                              <div class="text-gray-600 mb-0.5">{label}</div>
+                              <div class="text-gray-200 font-mono truncate">{val}</div>
+                            </div>
+                          ))}
+                        </div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-xs text-gray-500 mr-2">Issue command:</span>
+                          {(Object.entries(CMD_LABELS) as [CommandType, typeof CMD_LABELS[CommandType]][]).map(([type, cmd]) => {
+                            const key = `${node.node_id}:${type}`;
+                            const loading = cmdLoading[key];
+                            const feedback = cmdFeedback[key];
+                            return (
+                              <button
+                                key={type}
+                                onClick={() => void issueCommand(node.node_id, type)}
+                                disabled={loading}
+                                class={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
+                              >
+                                {feedback ? feedback : loading ? "Sending…" : `${cmd.icon} ${cmd.label}`}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* ── Alert sidebar ───────────────────────────────────────────────── */}
+        {alerts.length > 0 && (
+          <div class="w-72 flex-shrink-0">
+            <div class="sticky top-28">
+              <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+                Open Alerts
+              </h3>
+              <div class="space-y-2">
+                {alerts.map((alert) => (
+                  <div
+                    key={alert.id}
+                    class={`bg-gray-900 rounded-lg p-3 border text-xs ${
+                      alert.severity === "critical"
+                        ? "border-red-500/30"
+                        : alert.severity === "warn"
+                        ? "border-yellow-500/30"
+                        : "border-gray-800"
+                    }`}
+                  >
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                      <span class={`font-semibold uppercase text-[10px] ${
+                        alert.severity === "critical" ? "text-red-400" :
+                        alert.severity === "warn" ? "text-yellow-400" : "text-gray-400"
+                      }`}>{alert.severity}</span>
+                      <button
+                        onClick={() => void ackAlert(alert.id)}
+                        class="text-gray-600 hover:text-gray-400 text-[10px] flex-shrink-0"
+                      >
+                        ✕ ack
+                      </button>
+                    </div>
+                    <p class="text-gray-300 leading-snug">{alert.message}</p>
+                    <div class="mt-1.5 flex items-center justify-between text-gray-600">
+                      <span class="font-mono truncate max-w-[120px]">{alert.node_id}</span>
+                      <span>{relativeTime(alert.ts)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── Inventory reference ─────────────────────────────────────────────── */}
+      <div class="max-w-7xl mx-auto px-4 pb-8">
+        <div class="border-t border-gray-800 pt-6">
+          <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
+            FAM-HCC Invention Register — GP-#2945–#2954
+          </h3>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+            {[
+              { gp: "GP-#2945", id: "HCCA", name: "Fleet Sentinel SSE" },
+              { gp: "GP-#2946", id: "HCCB", name: "Fleet Live Dashboard" },
+              { gp: "GP-#2947", id: "HCCC", name: "Command Dispatch Queue" },
+              { gp: "GP-#2948", id: "HCCD", name: "Pi Command Poll" },
+              { gp: "GP-#2949", id: "HCCE", name: "Command Ack Chain" },
+              { gp: "GP-#2950", id: "HCCF", name: "Node Detail & Action" },
+              { gp: "GP-#2951", id: "HCCG", name: "Fleet Alert Aggregator" },
+              { gp: "GP-#2952", id: "HCCH", name: "Remote Recertify" },
+              { gp: "GP-#2953", id: "HCCI", name: "Fleet Health Score" },
+              { gp: "GP-#2954", id: "HCCJ", name: "Cluster Audit Chain" },
+            ].map(({ gp, id, name }) => (
+              <div key={id} class="bg-gray-900 border border-gray-800 rounded-lg p-2.5">
+                <div class="text-indigo-400 font-mono font-bold">{id}</div>
+                <div class="text-gray-500 text-[10px]">{gp}</div>
+                <div class="text-gray-300 mt-0.5">{name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+}

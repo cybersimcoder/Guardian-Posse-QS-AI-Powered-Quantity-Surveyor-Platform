@@ -86,6 +86,7 @@ const HUB_SETUP = [
 ];
 
 const PI_FLEET = [
+  { title: "Fleet Live",           path: "/fleet-live",               desc: "Real-time cluster control — see every Pi's health, version, and ARCS status live. Issue commands directly from the Hub." },
   { title: "Pi Direct Provision",  path: "/pi-crossover-provision",   desc: "Adding a new Pi? Connect via crossover cable and provision it directly — no network required." },
   { title: "Fleet Sovereign Ops",  path: "/fleet-ops-panel",          desc: "Send commands to your entire Pi fleet at once, check every node's status, and verify the integrity chain." },
   { title: "Pi Telemetry Mesh",    path: "/pi-telemetry",             desc: "Live view of every Pi's heartbeat, signal strength, and performance — spot a problem before it becomes an outage." },

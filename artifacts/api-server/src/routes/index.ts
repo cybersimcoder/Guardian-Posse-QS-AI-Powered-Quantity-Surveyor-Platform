@@ -470,6 +470,12 @@ router.use(fdaCorpusRouter);
 import { hnlPublicRouter, hnlProtectedRouter } from "./hn-logs.js";
 router.use(hnlPublicRouter);            // POST /hn-logs/ingest — Pi bearer token, before auth wall
 
+// FAM-HCC — Hub Cluster Command public endpoints (GP-#2945–#2954)
+// HCCA SSE stream + HCCD Pi command poll + HCCE command-ack + HCCG Pi alert push.
+// Must stay BEFORE protectedRouter — SSE has no auth headers; Pi agents use HMAC auth.
+import { hccPublicRouter } from "./hcc.js";
+router.use(hccPublicRouter);
+
 // FAM-BBW — Bash Bunny Wizard (GP-#2385–#2394)
 import { bbwPublicRouter, bbwPrivateRouter } from "./hak5-bbw.js";
 router.use(bbwPublicRouter);            // POST /hak5-bbw/usb-report, /hak5-bbw/loot — PENTEST/KOJIE key
@@ -1617,5 +1623,11 @@ router.use(bcrRouter);
 // ── FAM-SCT — Supply Chain & Third-Party Risk (GP-#2935–#2944, GP-NP-200) ───
 import { sctRouter } from "./sct.js";
 router.use(sctRouter);
+
+// FAM-HCC — Hub Cluster Command protected endpoints (GP-#2945–#2954)
+// HCCB fleet snapshot, HCCC command dispatch, HCCG alert reads, HCCJ audit chain.
+// Each handler carries its own requireAuth + requireAdmin — safe after protectedRouter.
+import { hccRouter } from "./hcc.js";
+router.use(hccRouter);
 
 export default router;

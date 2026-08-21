@@ -32,6 +32,7 @@ import FleetCommandCryptoPanel from "@/pages/FleetCommandCryptoPanel";
 import HubNetworkControlPanel from "@/pages/HubNetworkControlPanel";
 import PqKeyRotationPanel from "@/pages/PqKeyRotationPanel";
 import SovereignHubPage from "@/pages/SovereignHubPage";
+import FleetLiveDashboard from "@/pages/FleetLiveDashboard";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import LsoaDashboard from "@/pages/LsoaDashboard";
 import AgentWatchback from "@/pages/AgentWatchback";
@@ -942,6 +943,7 @@ function GatedRouter() {
             <Route path="/fleet-command-crypto" component={FleetCommandCryptoPanel} />
             <Route path="/hub-network-control" component={HubNetworkControlPanel} />
             <Route path="/pq-key-rotation" component={PqKeyRotationPanel} />
+            <Route path="/fleet-live" component={FleetLiveDashboard} />
             <Route path="/sovereign-hub" component={SovereignHubPage} />
             <Route path="/sovereign-desktop-agent" component={SovereignDesktopAgent} />
             <Route path="/lsoa-dashboard" component={LsoaDashboard} />
