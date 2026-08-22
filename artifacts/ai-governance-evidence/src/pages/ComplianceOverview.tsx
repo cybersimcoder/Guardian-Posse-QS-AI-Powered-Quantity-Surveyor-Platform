@@ -4,7 +4,7 @@
  * Scores are computed from the same static control arrays used by each framework page.
  */
 import { Link } from 'wouter';
-import { Shield, CheckCircle2, Clock, ArrowRight, BarChart3 } from 'lucide-react';
+import { Shield, CheckCircle2, Clock, ArrowRight, BarChart3, Printer } from 'lucide-react';
 import { FrameworkMeta } from '@/components/FrameworkEvidencePage';
 import { FW as FedRAMP } from './FedRampEvidence';
 import { FW as NercCip } from './NercCipEvidence';
@@ -201,6 +201,75 @@ function AggregateBar({ frameworks }: { frameworks: FrameworkMeta[] }) {
 
 const FRAMEWORKS = [FedRAMP, NercCip, NistAiRmf, Soc2];
 
+function printScorecard() {
+  const allStats = FRAMEWORKS.map(fw => {
+    const all     = fw.families.flatMap(f => f.controls);
+    const total   = all.length;
+    const met     = all.filter(c => c.status === 'MET').length;
+    const partial = all.filter(c => c.status === 'PARTIAL').length;
+    const poam    = all.filter(c => !!c.poamId).length;
+    const score   = total > 0 ? Math.round((met / total) * 100) : 0;
+    return { fw, total, met, partial, poam, score };
+  });
+  const totalControls = allStats.reduce((s, x) => s + x.total, 0);
+  const totalMet      = allStats.reduce((s, x) => s + x.met, 0);
+  const totalPoam     = allStats.reduce((s, x) => s + x.poam, 0);
+  const avgScore      = Math.round((totalMet / totalControls) * 100);
+
+  const rows = allStats.map(({ fw, total, met, partial, poam, score }) => `
+    <tr>
+      <td><strong>${fw.badgeLabel}</strong><br><span style="font-size:11px;color:#666">${fw.name}</span></td>
+      <td style="text-align:center">${score}%</td>
+      <td style="text-align:center">${met} / ${total}</td>
+      <td style="text-align:center">${partial}</td>
+      <td style="text-align:center">${poam}</td>
+    </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><title>Compliance Scorecard — ${new Date().toLocaleDateString()}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; color: #111; font-size: 13px; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .sub { color: #555; font-size: 12px; margin-bottom: 24px; }
+    .aggregate { background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 24px; display: flex; gap: 32px; align-items: center; }
+    .big { font-size: 36px; font-weight: 700; font-family: monospace; }
+    .stat { text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 700; font-family: monospace; }
+    .stat-label { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: .05em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th { background: #222; color: #fff; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+    td { padding: 8px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .footer { margin-top: 32px; font-size: 10px; color: #888; border-top: 1px solid #ddd; padding-top: 12px; }
+    @media print { body { margin: 20px; } }
+  </style></head><body>
+  <h1>Compliance Scorecard</h1>
+  <div class="sub">Generated ${new Date().toLocaleString()} · CONFIDENTIAL</div>
+  <div class="aggregate">
+    <div><div class="big">${avgScore}%</div><div style="font-size:12px;color:#555">Aggregate Posture · 4 Frameworks</div></div>
+    <div class="stat"><div class="stat-val">${totalControls}</div><div class="stat-label">Total Controls</div></div>
+    <div class="stat"><div class="stat-val">${totalMet}</div><div class="stat-label">MET</div></div>
+    <div class="stat"><div class="stat-val">${totalPoam}</div><div class="stat-label">Open POAMs</div></div>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Framework</th><th style="text-align:center">Score</th>
+      <th style="text-align:center">MET / Total</th>
+      <th style="text-align:center">Partial</th>
+      <th style="text-align:center">POAMs</th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  <div class="footer">Score = MET ÷ Total controls. PARTIAL controls count against the score. Data as of July 31, 2026.</div>
+  </body></html>`;
+
+  const w = window.open('', '_blank', 'width=860,height=700');
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
 export default function ComplianceOverview() {
   return (
     <div className="min-h-screen bg-background pt-20 pb-16">
@@ -214,11 +283,22 @@ export default function ComplianceOverview() {
             </span>
             <span className="text-[10px] font-mono text-muted-foreground">4 frameworks · static control arrays</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-2">Compliance Scorecard</h1>
-          <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-            Side-by-side posture snapshot across FedRAMP Moderate, NERC CIP, NIST AI RMF, and SOC 2 Type II.
-            Scores are computed directly from the per-control evidence arrays — no approximation.
-          </p>
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-foreground mb-2">Compliance Scorecard</h1>
+              <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+                Side-by-side posture snapshot across FedRAMP Moderate, NERC CIP, NIST AI RMF, and SOC 2 Type II.
+                Scores are computed directly from the per-control evidence arrays — no approximation.
+              </p>
+            </div>
+            <button
+              onClick={printScorecard}
+              className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg border border-border/60 bg-card text-xs text-muted-foreground hover:text-foreground hover:border-border transition-all"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Export PDF
+            </button>
+          </div>
         </div>
 
         {/* Aggregate summary */}
