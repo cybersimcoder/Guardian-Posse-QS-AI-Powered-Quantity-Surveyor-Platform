@@ -20,6 +20,7 @@ import {
   BarChart2,
   Users,
   Home,
+  BrainCircuit,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -119,6 +120,20 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <FolderKanban className="h-4 w-4" />
             Projects
+          </Link>
+          <Link
+            href="/intelligence"
+            className={cn(
+              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+              location === '/intelligence' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+            )}
+            data-testid="link-nav-intelligence"
+          >
+            <BrainCircuit className="h-4 w-4" />
+            <span>Project Intel</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-violet-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-violet-400">
+              AI
+            </span>
           </Link>
           <Link
             href="/agentic"

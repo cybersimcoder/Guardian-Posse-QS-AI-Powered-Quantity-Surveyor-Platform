@@ -1521,6 +1521,11 @@ router.use(codesearcherBridgeRouter);
 router.use(fpeRouter);
 router.use(fpeHarvestDemoRouter);
 
+// ── FAM-FPI — Forward Plan Intelligence Hub (GP-#2975–#2984) ─────────────────
+// Schedule upload + pattern extraction + AI recommendation engine.
+import { fpeIntelligenceRouter } from "./fpe-intelligence.js";
+router.use(fpeIntelligenceRouter);
+
 // ── FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249) ───────────────
 // Public-mounted: POST /api/agentic/report is called by Pi agents and Zapier
 // without a Clerk session (they use x-api-key / HMAC CRTA signing instead).
