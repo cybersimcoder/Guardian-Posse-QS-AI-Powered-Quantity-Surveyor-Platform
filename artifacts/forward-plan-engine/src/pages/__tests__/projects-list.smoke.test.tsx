@@ -28,6 +28,7 @@ vi.mock("wouter", () => ({
   Link:        ({ children, href, ...rest }: any) => <a href={href} {...rest}>{children}</a>,
   useRoute:    () => [false, {}],
   useLocation: () => ["/projects", vi.fn()],
+  useSearch:   () => "",
 }));
 
 vi.mock("@/hooks/use-toast", () => ({

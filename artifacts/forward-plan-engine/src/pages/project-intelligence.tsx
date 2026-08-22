@@ -524,9 +524,11 @@ function RecommendPanel({
           <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-foreground">Ready to build this into a live project?</p>
-              <p className="text-xs text-muted-foreground mt-0.5">Create a new project in FPE and set the P50 values as your baseline.</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Opens the project creator pre-filled with the P50 baseline ({fmtDays(result.recommended_duration_days.p50)} · {fmtCurrency(result.recommended_budget.p50)}).
+              </p>
             </div>
-            <Link href="/projects">
+            <Link href={`/projects?from_intel=1&p50_days=${result.recommended_duration_days.p50}&p50_budget=${result.recommended_budget.p50}&wbs_phases=${result.suggested_wbs.length}`}>
               <Button size="sm" variant="outline">
                 <ArrowRight className="mr-2 h-4 w-4" /> New Project
               </Button>

@@ -20,6 +20,7 @@
 
 import { Router } from "express";
 import multer      from "multer";
+import * as XLSX   from "xlsx";
 import { pool }    from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 
@@ -230,6 +231,65 @@ function parseMspXml(content: string): ProjectPattern {
   });
 
   return computePattern(projName, activities.filter(a => a.name));
+}
+
+// ── XLSX binary parser ────────────────────────────────────────────────────────
+function parseXlsx(buffer: Buffer): ProjectPattern {
+  const workbook = XLSX.read(buffer, { type: "buffer", cellDates: true });
+  const sheetName = workbook.SheetNames[0];
+  if (!sheetName) return computePattern("Excel Project", []);
+
+  const sheet = workbook.Sheets[sheetName];
+  // Convert to array-of-arrays with raw values
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+
+  if (rows.length === 0) return computePattern("Excel Project", []);
+
+  // Try to extract the project name from a title-style cell before the header
+  const projName: string = (workbook.Props?.Title as string) || sheetName || "Excel Project";
+
+  // Column-header normaliser: strip spaces, lowercase
+  function norm(k: string): string { return k.replace(/\s+/g, "").toLowerCase(); }
+
+  // Build a normalised key → raw key lookup from the first row's keys
+  const rawKeys = Object.keys(rows[0]);
+  const nk: Record<string, string> = {};
+  for (const k of rawKeys) nk[norm(k)] = k;
+
+  // Helper: read a numeric value tolerantly
+  function num(row: Record<string, unknown>, ...candidates: string[]): number {
+    for (const c of candidates) {
+      const raw = row[nk[c] ?? c];
+      const v = typeof raw === "number" ? raw : parseFloat(String(raw ?? ""));
+      if (isFinite(v) && v !== 0) return v;
+    }
+    return 0;
+  }
+  function str(row: Record<string, unknown>, ...candidates: string[]): string {
+    for (const c of candidates) {
+      const raw = row[nk[c] ?? c];
+      if (raw && String(raw).trim()) return String(raw).trim();
+    }
+    return "";
+  }
+
+  const activities: ParsedActivity[] = rows.map((row, i) => ({
+    id:                    str(row, "activityid", "id", "taskid") || String(i + 1),
+    name:                  str(row, "activityname", "taskname", "name", "description", "activity"),
+    wbs:                   str(row, "wbs", "wbscode", "wbsname") || null,
+    planned_duration_days: num(row, "plannedduration", "duration", "baselineduration", "durationdays"),
+    actual_duration_days:  num(row, "actualduration", "actualdurationdays") || null,
+    planned_start:         str(row, "plannedstart", "baselinestart", "start", "startdate") || null,
+    planned_finish:        str(row, "plannedfinish", "baselinefinish", "finish", "finishdate") || null,
+    actual_start:          str(row, "actualstart") || null,
+    actual_finish:         str(row, "actualfinish") || null,
+    planned_cost:          num(row, "plannedcost", "baselinecost", "budgetedcost", "cost", "totalcost"),
+    actual_cost:           num(row, "actualcost", "actcost") || null,
+    complete_pct:          num(row, "percentcomplete", "complete", "pctcomplete", "%complete"),
+    float_days:            num(row, "totalfloat", "float") || null,
+  })).filter(a => a.name.length > 0);
+
+  return computePattern(projName, activities);
 }
 
 // ── CSV parser ────────────────────────────────────────────────────────────────
@@ -483,8 +543,7 @@ fpeIntelligenceRouter.post(
         pattern      = parseCsv(content);
         sourceFormat = "excel_csv";
       } else if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
-        // XLSX binary — use AI on raw text fallback
-        pattern      = parseCsv(content);
+        pattern      = parseXlsx(req.file.buffer);
         sourceFormat = "excel_csv";
       } else if (name.endsWith(".pdf") || req.file.mimetype === "application/pdf") {
         // PDF: try text-parse first, vision fallback

@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useSearch } from 'wouter';
 import {
   useListFpeProjects,
   useCreateFpeProject,
@@ -70,6 +70,29 @@ export default function ProjectsList() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const qs = useSearch();
+
+  // Pre-fill from AI recommendation (from_intel=1&p50_days=N&p50_budget=N&wbs_phases=N)
+  useEffect(() => {
+    if (!qs) return;
+    const params = new URLSearchParams(qs);
+    if (!params.get('from_intel')) return;
+    const p50Days   = Math.round(Number(params.get('p50_days')   ?? 0));
+    const p50Budget = Math.round(Number(params.get('p50_budget') ?? 0));
+    const wbsPhases = Math.round(Number(params.get('wbs_phases') ?? 0));
+    const parts: string[] = [];
+    if (p50Days   > 0) parts.push(`P50 schedule: ${p50Days} days`);
+    if (p50Budget > 0) {
+      const bLabel = p50Budget >= 1_000_000
+        ? `$${(p50Budget / 1_000_000).toFixed(1)}M`
+        : `$${(p50Budget / 1_000).toFixed(0)}K`;
+      parts.push(`P50 budget: ${bLabel}`);
+    }
+    if (wbsPhases > 0) parts.push(`${wbsPhases}-phase WBS from AI recommendation`);
+    if (parts.length > 0) setDescription(parts.join(' · '));
+    setCreateOpen(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [qs]);
 
   const { data, isLoading, isError, refetch } = useListFpeProjects();
   const createProject = useCreateFpeProject();
