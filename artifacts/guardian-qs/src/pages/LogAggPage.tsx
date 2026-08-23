@@ -5,7 +5,7 @@ import {
   Search, Filter, Clock, Zap, Brain, Shield, AlertTriangle,
   Download, ChevronDown, ChevronRight, Send, RefreshCw,
   Activity, GitBranch, FileText, Bell, BarChart3, Layers, Wrench,
-  HardDrive, Archive, Cpu, Radio, Network, CheckCircle2,
+  HardDrive, Archive, Cpu, Radio, Network, CheckCircle2, Copy, Check,
 } from "lucide-react";
 
 // ── FAM-LAG: Log Aggregation, Search & Sift Suite — GP-#1854–#1885 ──────────
@@ -567,9 +567,26 @@ export default function LogAggPage() {
                 {ingestMutation.isError && <span className="text-xs text-red-400">Error: {(ingestMutation.error as Error).message}</span>}
                 {ingestInputError && <span className="text-xs text-red-400">Error: {ingestInputError}</span>}
               </div>
-              <p className="text-[10px] text-slate-600 mt-2">
-                {`Or from a Pi: curl -X POST <API_BASE>/api/log-agg/ingest -H 'Content-Type: application/json' -d '[{...}]'`}
-              </p>
+              {/* Pi ingest command — surfaced as a copyable code block */}
+              <div className="mt-3 rounded-lg border border-slate-700/60 bg-slate-900/60 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                    From a Pi (curl)
+                  </span>
+                  <button
+                    onClick={() => navigator.clipboard.writeText(`curl -X POST <API_BASE>/api/log-agg/ingest -H 'Content-Type: application/json' -d '[{...}]'`).catch(() => {})}
+                    className="flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-300 transition-colors"
+                    title="Copy command"
+                  >
+                    <Copy className="w-3 h-3" /> Copy
+                  </button>
+                </div>
+                <code className="text-[11px] font-mono text-slate-400 break-all leading-relaxed">
+                  {`curl -X POST <API_BASE>/api/log-agg/ingest \\`}<br />
+                  {`  -H 'Content-Type: application/json' \\`}<br />
+                  {`  -d '[{...}]'`}
+                </code>
+              </div>
             </div>
           </div>
         )}

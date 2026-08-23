@@ -11,7 +11,7 @@ import {
   Server, ArrowRight, Shield, Lock, Database, Zap, Globe, CheckCircle2,
   FileText, Cpu, Network, Key, RefreshCw, ShieldCheck, Layers, Activity,
   ChevronDown, ChevronRight, Terminal, Package, ExternalLink, AlertTriangle,
-  GitBranch, Radio
+  GitBranch, Radio, Copy
 } from "lucide-react";
 
 const ACCENT   = "#00c8a0";
@@ -363,6 +363,33 @@ export default function NucleusDeploymentSDK() {
 
         {/* ── Deployment Procedure ─────────────────────────────────── */}
         <Section title="Deployment Procedure — 4 Phases" color={GOLD} icon={<GitBranch size={15} />}>
+
+          {/* Quick install — surfaced at the top of the section */}
+          <div style={{ marginBottom: 20, padding: "14px 16px", background: `${GOLD}0a`, border: `1px solid ${GOLD}30`, borderRadius: 10 }}>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: GOLD, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 10 }}>
+              QUICK INSTALL — Run on each VPS node
+            </div>
+            {[
+              { label: "VPS(PT) · otcomply.com", cmd: "npm install @kojie/nucleus-codec-sdk", color: ORANGE },
+              { label: "VPS(CO) · gpcybersecurity.com", cmd: "npm install @kojie/nucleus-codec-sdk", color: RED },
+            ].map(({ label, cmd, color }) => (
+              <div key={label} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, padding: "8px 12px", background: `${color}08`, border: `1px solid ${color}20`, borderRadius: 8 }}>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color, fontWeight: 700, flexShrink: 0, minWidth: 200 }}>{label}</span>
+                <code style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12, color: "#c8d6e5", flex: 1 }}>{cmd}</code>
+                <button
+                  onClick={() => navigator.clipboard.writeText(cmd).catch(() => {})}
+                  style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 4, padding: "3px 10px", background: `${color}12`, border: `1px solid ${color}30`, borderRadius: 6, cursor: "pointer", color, fontSize: 11, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}
+                  title="Copy"
+                >
+                  <Copy size={11} /> Copy
+                </button>
+              </div>
+            ))}
+            <p style={{ margin: "6px 0 0", fontSize: 11, color: "#6b7f96", fontFamily: "'JetBrains Mono', monospace" }}>
+              Set <code style={{ color: ORANGE }}>NUCLEUS_VPS_IN_URL</code> and <code style={{ color: ORANGE }}>NUCLEUS_SSO_PUBLIC_KEY</code> env vars on each node after install.
+            </p>
+          </div>
+
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {DEPLOY_STEPS.map(phase => (
               <div key={phase.phase} style={{ padding: "14px 16px", background: "rgba(255,255,255,0.02)", border: `1px solid ${phase.color}25`, borderLeft: `3px solid ${phase.color}`, borderRadius: 10 }}>

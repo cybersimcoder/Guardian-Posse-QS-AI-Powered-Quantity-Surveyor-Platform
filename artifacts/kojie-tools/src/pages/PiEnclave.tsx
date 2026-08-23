@@ -612,7 +612,7 @@ function Pi2Panel() {
               Pi2 uses the <strong>PIE-style ingest pattern</strong> — when Pi2 connects to the network,
               it performs a key ceremony with the Hub, receives a source-IP-bound JWT, and ingests everything
               it needs to build: pen test tools, HAK5 udev rules, PCAP watcher, offline C2, and GP API config.
-              Scripts are accessible from here or via <code className="text-xs">curl | sudo bash</code>.
+              Use the <strong className="text-orange-300">Download Installer Script</strong> card below to get the signed installer — run it on Pi2 over SSH or from a USB drive.
             </p>
             <div className="flex gap-2 mt-3 flex-wrap">
               <Badge color="orange">PTPI-CR Install Receipt</Badge>

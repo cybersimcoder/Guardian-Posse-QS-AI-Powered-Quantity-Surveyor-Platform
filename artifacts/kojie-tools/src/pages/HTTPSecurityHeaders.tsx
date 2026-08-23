@@ -190,7 +190,18 @@ export default function HTTPSecurityHeaders() {
           </div>
           <div className="bg-card border border-emerald-500/15 rounded-xl p-3 flex gap-2 text-xs text-muted-foreground mt-3">
             <Info className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-            <span>Paste raw HTTP response headers (from browser DevTools → Network tab → response headers, or <code className="text-emerald-400">curl -I https://yoursite.com</code>). Scored against OWASP Security Headers Project and NIST 800-53 SI-10/SC-8 requirements. All analysis is client-side.</span>
+            <span className="flex-1">
+              Paste raw HTTP response headers from browser DevTools → Network tab → response headers. Or grab them with curl:
+              <button
+                onClick={() => { navigator.clipboard.writeText('curl -I https://yoursite.com').catch(() => {}); }}
+                className="inline-flex items-center gap-1 ml-2 px-2 py-0.5 bg-emerald-950/60 border border-emerald-500/30 rounded text-emerald-400 font-mono hover:bg-emerald-900/60 transition-colors"
+                title="Copy curl command"
+              >
+                <code>curl -I https://yoursite.com</code>
+                <Copy className="w-2.5 h-2.5 opacity-60" />
+              </button>
+              Scored against OWASP Security Headers Project and NIST 800-53 SI-10/SC-8. All analysis is client-side.
+            </span>
           </div>
         </div>
 

@@ -516,21 +516,36 @@ function ApiKeyManager({ email }: { email: string }) {
       )}
 
       {/* Integration snippet */}
-      <div style={{
-        marginTop: 24,
-        background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.07)",
-        borderRadius: 10, padding: "16px 18px",
-      }}>
-        <p style={{ margin: "0 0 8px", fontSize: 12, color: "#64748b", letterSpacing: "0.08em", fontWeight: 600 }}>
-          INTEGRATION EXAMPLE
-        </p>
-        <pre style={{ margin: 0, fontSize: 11, color: "#94a3b8", overflowX: "auto", lineHeight: 1.7 }}>
-{`curl -s -X POST /api/verigate2/run \\
-  -H "Authorization: Bearer vg2s_<your-key>" \\
-  -H "Content-Type: application/json" \\
-  -d '{"records":[{"ts":1700000000,"val":42.1}],"source_label":"sensor-feed"}'`}
-        </pre>
-      </div>
+      {(() => {
+        const snippet = `curl -s -X POST /api/verigate2/run \\\n  -H "Authorization: Bearer vg2s_<your-key>" \\\n  -H "Content-Type: application/json" \\\n  -d '{"records":[{"ts":1700000000,"val":42.1}],"source_label":"sensor-feed"}'`;
+        return (
+          <div style={{
+            marginTop: 24,
+            background: "rgba(0,0,0,0.4)", border: "1px solid rgba(255,255,255,0.07)",
+            borderRadius: 10, padding: "16px 18px",
+          }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+              <p style={{ margin: 0, fontSize: 12, color: "#64748b", letterSpacing: "0.08em", fontWeight: 600 }}>
+                INTEGRATION EXAMPLE
+              </p>
+              <button
+                onClick={() => navigator.clipboard.writeText(snippet).catch(() => {})}
+                style={{
+                  display: "flex", alignItems: "center", gap: 5, padding: "3px 10px",
+                  background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)",
+                  borderRadius: 6, cursor: "pointer", color: "#94a3b8", fontSize: 11, fontWeight: 600,
+                }}
+                title="Copy curl snippet"
+              >
+                <Copy size={11} /> Copy
+              </button>
+            </div>
+            <pre style={{ margin: 0, fontSize: 11, color: "#94a3b8", overflowX: "auto", lineHeight: 1.7 }}>
+{snippet}
+            </pre>
+          </div>
+        );
+      })()}
     </div>
   );
 }
