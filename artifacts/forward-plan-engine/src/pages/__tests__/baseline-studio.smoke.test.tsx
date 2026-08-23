@@ -5,16 +5,24 @@ import { render, cleanup } from "@testing-library/react";
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 vi.mock("@/lib/api", () => ({
-  useGetBsBaselines:   () => ({ data: { baselines: [] }, isLoading: false }),
-  useGetBsBaseline:    () => ({ data: null, isLoading: false }),
-  useBsUpload:         () => ({ mutate: vi.fn(), isPending: false, isError: false }),
-  useBsGenerate:       () => ({ mutate: vi.fn(), isPending: false, isError: false }),
-  useBsAsk:            () => ({ mutate: vi.fn(), isPending: false, isError: false }),
-  useBsGenerateRisks:  () => ({ mutate: vi.fn(), isPending: false, isError: false }),
-  useBsDeleteBaseline: () => ({ mutate: vi.fn(), isPending: false }),
+  useGetBsBaselines:      () => ({ data: { baselines: [] }, isLoading: false, refetch: vi.fn() }),
+  useGetBsBaseline:       () => ({ data: { qa_history: [], documents: [] }, isLoading: false }),
+  useBsUpload:            () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useBsGenerate:          () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useBsAsk:               () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useBsGenerateRisks:     () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useBsDeleteBaseline:    () => ({ mutate: vi.fn(), isPending: false }),
+  useBsGenerateSchedule:  () => ({ mutate: vi.fn(), isPending: false, isError: false }),
+  useBsIndexCorpus:       () => ({ mutate: vi.fn(), isPending: false }),
+  useGetBsDocument:       () => ({ data: null, isLoading: false }),
+  useBsUpdateDocument:    () => ({ mutate: vi.fn(), isPending: false }),
+  useBsDeleteDocument:    () => ({ mutate: vi.fn(), isPending: false }),
+  useGetAiConfig:         () => ({ data: { isLocal: false } }),
 }));
 
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
 
 vi.mock("wouter", () => ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

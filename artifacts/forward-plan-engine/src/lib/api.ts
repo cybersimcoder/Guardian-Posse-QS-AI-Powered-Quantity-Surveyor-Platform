@@ -1073,6 +1073,7 @@ export function useGetBsBaseline(id: number) {
     generated: { result_json: unknown } | null;
     risks: { result_json: unknown } | null;
     qa_history: unknown[];
+    documents: unknown[];
   }>({
     queryKey: ['bs-baseline', id],
     queryFn:  () => apiFetch(`/fpe/baseline-studio/baselines/${id}`),
@@ -1127,5 +1128,60 @@ export function useBsDeleteBaseline() {
   return useMutation<unknown, Error, number>({
     mutationFn: (id: number) =>
       apiFetch(`/fpe/baseline-studio/baselines/${id}`, { method: 'DELETE' }),
+  });
+}
+
+export function useBsGenerateSchedule() {
+  return useMutation<
+    unknown,
+    Error,
+    { baselineId: number; project_start_date: string; project_type?: string }
+  >({
+    mutationFn: ({ baselineId, project_start_date, project_type }) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${baselineId}/schedule`, {
+        method: 'POST',
+        body: JSON.stringify({ project_start_date, project_type }),
+      }),
+  });
+}
+
+export function useBsIndexCorpus() {
+  return useMutation<unknown, Error, number>({
+    mutationFn: (id: number) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${id}/index-corpus`, { method: 'POST', body: '{}' }),
+  });
+}
+
+export function useGetBsDocument(id: number) {
+  return useQuery<{ ok: boolean; document: { content_json: unknown; [k: string]: unknown } | null }>({
+    queryKey: ['bs-document', id],
+    queryFn:  () => apiFetch(`/fpe/baseline-studio/documents/${id}`),
+    enabled:  !!id,
+    staleTime: 30_000,
+  });
+}
+
+export function useBsUpdateDocument() {
+  return useMutation<unknown, Error, { id: number; title?: string; user_notes?: string }>({
+    mutationFn: ({ id, ...body }) =>
+      apiFetch(`/fpe/baseline-studio/documents/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+  });
+}
+
+export function useBsDeleteDocument() {
+  return useMutation<unknown, Error, number>({
+    mutationFn: (id: number) =>
+      apiFetch(`/fpe/baseline-studio/documents/${id}`, { method: 'DELETE' }),
+  });
+}
+
+export function useGetAiConfig() {
+  return useQuery<{ isLocal: boolean }>({
+    queryKey: ['ai-config'],
+    queryFn:  () => apiFetch('/ai-config'),
+    staleTime: 120_000,
   });
 }
