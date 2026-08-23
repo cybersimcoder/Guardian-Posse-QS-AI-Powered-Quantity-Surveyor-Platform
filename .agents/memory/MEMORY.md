@@ -3,6 +3,7 @@
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
 - [FAM-ORM2/BCR/SCT families + typecheck clean](fam-orm2-bcr-sct.md) — GP-#2915–#2944, GP-NP-198–200; typecheck now 0 errors (neurpac-pcm any fix + 6 never[] fixes); nav menu updated with Security Operations + Risk & Resilience groups.
+- [Vitest vi.mock hoisting scoping](vitest-mock-hoisting-scoping.md) — vi.mock factory closures cannot reference test-file variables; use bare vi.fn() + vi.mocked().mockImplementation() in beforeEach instead.
 - [GHN script embedding pitfall](ghn-script-embedding-pitfall.md) — bash scripts embedded in TS template literals must avoid backtick template literals and unescaped ${} in heredoc content; use string concatenation arrays instead.
 - [GHN LOOTEOF heredoc escape rule](ghn-looteof-escape-rule.md) — `\\\$VAR` in TS template literals is REQUIRED for runtime bash vars in unquoted heredocs; converting to `<<'QUOTED'` heredocs breaks the typecheck and runtime expansion.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.

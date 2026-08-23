@@ -6363,12 +6363,116 @@ SyslogIdentifier=gp-nucleus-encoder
 WantedBy=multi-user.target
 SVCEOF
 
+cat > /etc/systemd/system/gp-update-checker.service <<SVCEOF
+[Unit]
+Description=Guardian Posse Pi Bundle Auto-Update (FAM-WUP)
+After=network-online.target gp-api-server.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=\$INSTALL_DIR
+EnvironmentFile=\$INSTALL_DIR/.env.offline
+ExecStart=/bin/bash \$INSTALL_DIR/gp-update.sh
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gp-update-checker
+[Install]
+WantedBy=multi-user.target
+SVCEOF
+
+cat > /etc/systemd/system/gp-update-checker.timer <<SVCEOF
+[Unit]
+Description=Guardian Posse Pi Bundle Auto-Update Timer — check nightly for new bundle
+After=network-online.target
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=24h
+Persistent=true
+RandomizedDelaySec=3600
+[Install]
+WantedBy=timers.target
+SVCEOF
+
+cat > \$INSTALL_DIR/gp-update.sh <<'UPDATEEOF'
+#!/usr/bin/env bash
+# Guardian Posse Pi Auto-Update — FAM-WUP
+# Checks the hub for a new bundle version; downloads + restarts if newer.
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "\${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="$SCRIPT_DIR/.env.offline"
+LOG_FILE="$SCRIPT_DIR/update.log"
+log() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [WUP] $*" | tee -a "$LOG_FILE"; }
+
+# Load offline env
+if [[ -f "$ENV_FILE" ]]; then
+  # shellcheck disable=SC2046
+  export $(grep -v '^#' "$ENV_FILE" | grep -v '^$' | xargs) 2>/dev/null || true
+fi
+
+GP_BASE="\${GP_BASE:-}"
+KOJIE_API_KEY="\${KOJIE_API_KEY:-}"
+NODE_ID="\${NODE_ID:-$(hostname -s)}"
+GP_VERSION="\${GP_VERSION:-unknown}"
+
+if [[ -z "$GP_BASE" || -z "$KOJIE_API_KEY" ]]; then
+  log "GP_BASE or KOJIE_API_KEY not set — skipping update check"
+  exit 0
+fi
+
+# Ask hub for latest version
+LATEST_VERSION=$(curl -fsS --max-time 15 \
+  -H "Authorization: Bearer $KOJIE_API_KEY" \
+  "$GP_BASE/api/kojie/pi/version" 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('version',''))" 2>/dev/null || echo "")
+
+if [[ -z "$LATEST_VERSION" || "$LATEST_VERSION" == "$GP_VERSION" ]]; then
+  log "Up to date (version=$GP_VERSION)"
+  exit 0
+fi
+
+log "Update available: $GP_VERSION -> $LATEST_VERSION — downloading..."
+BUNDLE_URL="$GP_BASE/api/kojie/pi/dist-bundle"
+TMP_BUNDLE=$(mktemp /tmp/gp-bundle-XXXXXX.tar.gz)
+
+curl -fsSL --max-time 300 \
+  -H "Authorization: Bearer $KOJIE_API_KEY" \
+  "$BUNDLE_URL" -o "$TMP_BUNDLE"
+
+if ! gzip -t "$TMP_BUNDLE" 2>/dev/null; then
+  log "Bundle integrity check failed — aborting update"
+  rm -f "$TMP_BUNDLE"
+  exit 1
+fi
+
+log "Stopping gp-api-server..."
+systemctl stop gp-api-server 2>/dev/null || true
+sleep 2
+
+log "Extracting bundle to $SCRIPT_DIR..."
+tar -xzf "$TMP_BUNDLE" -C "$SCRIPT_DIR" --overwrite
+rm -f "$TMP_BUNDLE"
+
+# Update GP_VERSION in .env.offline
+if grep -q "^GP_VERSION=" "$ENV_FILE" 2>/dev/null; then
+  sed -i "s/^GP_VERSION=.*/GP_VERSION=$LATEST_VERSION/" "$ENV_FILE"
+else
+  echo "GP_VERSION=$LATEST_VERSION" >> "$ENV_FILE"
+fi
+
+log "Starting gp-api-server..."
+systemctl start gp-api-server
+
+log "Update complete: $GP_VERSION -> $LATEST_VERSION on node $NODE_ID"
+UPDATEEOF
+chmod +x \$INSTALL_DIR/gp-update.sh
+
 systemctl daemon-reload
 systemctl enable gp-api-server
 systemctl enable gp-nucleus-encoder 2>/dev/null || true
+systemctl enable --now gp-update-checker.timer 2>/dev/null || true
 systemctl start gp-api-server
 sleep 2
 systemctl is-active gp-api-server >/dev/null && ok "gp-api-server started" || warn "gp-api-server not yet active -- check: journalctl -u gp-api-server -n 30"
+ok "auto-update timer enabled (nightly bundle check via gp-update-checker.timer)"
 
 # ---- phase 10: fam-pmn mesh hub ---------------------------------------------
 step "Phase 10 -- FAM-PMN mesh hub (UDP:4446)"

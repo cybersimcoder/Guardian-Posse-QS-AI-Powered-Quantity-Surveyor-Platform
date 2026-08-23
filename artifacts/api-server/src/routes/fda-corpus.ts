@@ -63,6 +63,8 @@ pool.query(`
   seedCorpusIfEmpty().catch((e: unknown) => console.warn("[FDA] seed error:", e));
   // Always-run idempotent seeder for Hak5 / BBW training corpus (BBWG)
   seedHak5Corpus().catch((e: unknown) => console.warn("[FDA] hak5 seed error:", e));
+  // Always-run idempotent seeder for Nuclear D&D domain corpus (NDDC)
+  seedNuclearDdCorpus().catch((e: unknown) => console.warn("[FDA] nuclear-dd seed error:", e));
 }).catch((e: unknown) => console.warn("[FDA] table init:", e));
 
 // ── Seed function ─────────────────────────────────────────────────────────────
@@ -257,6 +259,116 @@ async function seedHak5Corpus() {
     } catch { /* skip */ }
   }
   if (inserted > 0) console.log(`[FDA] seeded ${inserted} Hak5 BBW corpus chunks`);
+}
+
+// ── NDDC: Nuclear D&D domain corpus (always-idempotent) ──────────────────────
+async function seedNuclearDdCorpus() {
+  const inlineCompress = (text: string) => ({
+    compressedPayload: Buffer.from(text).toString("base64"),
+    sealTag: "nuclear-dd-seed",
+    cps: 55,
+  });
+
+  const seeds: { framework: string; section_id: string; title: string; content: string; tags: string[] }[] = [
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "marssim-overview",
+      title: "MARSSIM Final Status Survey — Overview (NUREG-1575)",
+      content: "MARSSIM (Multi-Agency Radiation Survey and Site Investigation Manual, NUREG-1575 Rev 1) provides a systematic, graded-approach framework for planning, conducting, and evaluating radiological final status surveys (FSS) for NRC license termination. Key elements: 1) Survey Unit Classification (Class 1 = highest potential contamination, Class 3 = least likely), 2) Statistical Design (systematic grid + random start, area ≥1000 m² per unit), 3) Decision Criteria: derived concentration guideline level DCGL_W (weighted) and DCGL_EMC (elevated measurement comparison), 4) Data Quality Objectives (DQO) process per EPA QA/G-4, 5) Null hypothesis H0: mean activity > DCGL_W, 6) Sign Test (nonparametric) for symmetrically distributed data, WRS (Wilcoxon Rank-Sum) test for two-population comparison. Pass criterion: p ≥ α (typically 0.05) for both Sign Test and DCGL_EMC checks. Final status report must include survey design, instrument list with calibration dates, measurement data, statistical results, and a conclusion statement.",
+      tags: ["nuclear", "marssim", "fss", "nureg-1575", "decommissioning", "nrc"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "marssim-wrs-sign-test",
+      title: "MARSSIM Statistical Tests — WRS and Sign Test Procedures",
+      content: "MARSSIM uses two primary nonparametric tests for final status survey acceptance. Sign Test (MARSSIM §5.5.2): for Class 1/2 survey units where reference area data is unavailable. Steps: 1) Count measurements above DCGL_W (call these '+'), 2) Compare to critical value S_α from Table 5.4, 3) Pass if number of positives ≤ S_α. MDC must be ≤ DCGL_W/3. WRS Test (MARSSIM §5.5.3): for Class 1 survey units vs reference area. Steps: 1) Rank all survey + reference measurements together, 2) Sum ranks of survey unit measurements (W_S), 3) Compare to critical value W_α, 4) Pass if W_S ≤ W_α. DCGL_EMC check applies independently of WRS/Sign: no single measurement may exceed DCGL_EMC (typically = 3× DCGL_W). Sample size N determined by DQO parameters: N = [(z_α + z_β)² × σ²] / Δ² where Δ = DCGL_W − background. Minimum N: Class 1 = 10 measurements/100 m², Class 2 = 5/100 m², Class 3 = 1/300 m².",
+      tags: ["nuclear", "marssim", "wrs", "sign-test", "statistics", "fss", "dcgl"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "nrc-rg-1-86",
+      title: "NRC Regulatory Guide 1.86 — Termination of Operating Licenses for Nuclear Reactors",
+      content: "NRC Regulatory Guide 1.86 (June 1974) specifies surface contamination release limits for decommissioning. Table 1 limits (dpm/100 cm²): U-nat/U-235/U-238/Ra-226/Ra-228/Th-nat (natural) = 5,000 avg/15,000 max/1,000 removable; Th-230/Th-232/Sr-90/Ra-223/Ra-224/U-232/I-125/I-129 = 1,000/3,000/200 removable; Transuranics/Ra-223/Ra-224/U-232/Th-228/Pa-231/Ac-227/I-125/I-129 = 100/300/20 removable; All other nuclides with >10 day half-life (beta-gamma) = 5,000/15,000/1,000 removable. Method: smear/wipe over 100 cm² area, count with proportional counter or GM probe. NOTE: RG 1.86 is superseded for license termination by 10 CFR 20 Subpart E TEDE criterion, but remains reference for interim release of equipment/materials during operations.",
+      tags: ["nuclear", "nrc", "rg-1-86", "contamination", "release-limits", "decommissioning"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "10cfr20-subpart-e",
+      title: "10 CFR 20 Subpart E — License Termination Dose Criterion",
+      content: "10 CFR 20 Subpart E (§20.1401–20.1406) establishes the NRC framework for license termination. Key provisions: §20.1401(a) — licensee must conduct final status survey (FSS) prior to termination, §20.1402 — unrestricted release: site must be decommissioned to ≤25 mrem/year TEDE (total effective dose equivalent) above background to average member of critical group, with soil DCGL values derived from dose modeling, §20.1403 — restricted release: <100 mrem/year plus intuitional controls (ICs) and financial assurance, §20.1404 — alternate criteria: >25 mrem/year requires demonstration of ALARA + NRC finding of no alternative, §20.1405 — phased decommissioning: license amendment required, §20.1406 — LTP (License Termination Plan): must be submitted ≥2 years before termination, include: site characterization, cleanup activities, FSS plan, dose assessment, ALARA analysis, public involvement record. DCGL derivation: MARSSIM Appendix E tools or NUREG/CR-5512 RESRAD code.",
+      tags: ["nuclear", "10cfr20", "subpart-e", "license-termination", "dcgl", "tede", "alara", "nrc"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "alara-optimization",
+      title: "ALARA Principles in Nuclear D&D Operations",
+      content: "ALARA (As Low As Reasonably Achievable) is the governing dose optimization principle for D&D work per 10 CFR 20.1101. ALARA review process for D&D activities: 1) Pre-job planning: estimate collective dose (person-rem), identify dose drivers (hot spots, contact dose areas), 2) Engineering controls: shielding (lead blankets, poly panels), water shielding for SFP work, remote tooling, robotics for high-dose areas, 3) Administrative controls: dose rate–stay time tables (e.g., 2 rem/hr limit = 30 min limit at 4 rem/hr area), job rotation, dose tracking, 4) Dosimetry: TLD + electronic dosimeter (ED) per worker, extremity dosimeters for hand work, 5) Dose goals: set project dose budget at 80% of design basis to allow contingency, 6) Post-job review: compare actual vs estimated dose. ALARA for contamination control: 1) Contamination zones: >5,000 dpm/100 cm² = contamination area, >100 mrad/hr = high contamination area, 2) Personnel protective equipment: Tyvek suits + gloves + respirators (CAM monitoring), 3) Source term removal before worker entry (vacuum, HEPA, fixative).",
+      tags: ["nuclear", "alara", "dose-optimization", "dd-operations", "contamination-control", "10cfr20"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "marsame-equipment-release",
+      title: "MARSAME — Equipment Release Criteria (NUREG-1575 Supplement 1)",
+      content: "MARSAME (Multi-Agency Radiation Survey and Assessment of Materials and Equipment, NUREG-1575 Supplement 1, 2000) provides survey methodology for equipment, materials, and structures during D&D. Equipment survey categories: 1) Unrestricted release: survey ALL surfaces >0.1 m², use detector appropriate for nuclide (GM for beta-gamma, ZnS(Ag) for alpha). Release criterion = NRC RG 1.86 Table 1 limits OR licensee-specific DCGLs from 10 CFR 20.1402 dose modeling. 2) Scrap/material release: NNSS/NTS criteria or NUREG-1640 dose conversion factors for scrap pathways. 3) Large equipment (pumps, HX, tanks): survey 100% of surface using scan + static measurements at 1 scan speed: typically 1 cm/s, 1–2 cm probe-to-surface distance. 4) Measurement sensitivity: MDC ≤ 50% of DCGL required for fixed measurements. 5) Free-release pathway documentation: smear results, direct measurement results, dose assessment, signature chain. GP MARSAME module automates: equipment inventory registration, surface area calculation, measurement data entry with auto-MDC check, statistical pass/fail verdict, and CRTA-sealed release certificate.",
+      tags: ["nuclear", "marsame", "equipment-release", "nureg-1575", "free-release", "rg-1-86"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "nureg-1757-guidance",
+      title: "NUREG-1757 — Consolidated Decommissioning Guidance",
+      content: "NUREG-1757 (Consolidated Decommissioning Guidance, Volumes 1–3) is the primary NRC staff guidance for power reactor and materials license decommissioning. Vol 1 (Decommissioning Process and Techniques): DECON (immediate dismantlement), SAFSTOR (safe storage up to 60 years), ENTOMB (rarely approved). Volume 2 (Characterization, Survey, and Determination of Radiological Criteria): site characterization requirements, CSA (Characterization Survey Activities), historical site assessment (HSA) using MARSSIM Chapter 3 DQO. Vol 3 (Financial Assurance, Recordkeeping, and Timeliness): minimum financial assurance = NRC formula for DECON, pre-planned decommissioning formula. Key timelines: 10 CFR 50.82(a)(3) requires submission of PSDAR (Post-Shutdown Decommissioning Activities Report) within 2 years of shutdown; license termination must be completed within 60 years of shutdown per 10 CFR 50.82(a)(3)(i). GP tracks: decommissioning milestones, PSDAR status, LTP submission, FSS completion schedule against regulatory deadlines.",
+      tags: ["nuclear", "nureg-1757", "decommissioning-guidance", "decon", "safstor", "ltp", "nrc"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "doe-order-458",
+      title: "DOE Order 458.1 — Radiological Protection of the Public and Environment",
+      content: "DOE Order 458.1 (March 2011, CRD February 2021) establishes radiological protection requirements for DOE facilities releasing property. Key release criteria for DOE sites: §4.b.1 — unrestricted release: demonstrate ≤100 mrem/year TEDE via pathway analysis, §4.b.2 — conditional/controlled release: requires land use controls (LUCs), property environmental covenants (PECs), institutional controls (ICs). DOE property release pathways: residential scenario (most restrictive, typically 15 mrem/yr TEDE), commercial/industrial scenario, recreational scenario. Radionuclide screening thresholds per DOE-STD-1153: concentrations below screening values do not require further evaluation. Key difference from NRC: DOE uses 100 mrem/yr vs NRC's 25 mrem/yr for unrestricted release; DOE Cs-137 residential DCGL ≈ 1.0–1.5 pCi/g vs NRC RESRAD-derived ~0.5 pCi/g. GP integrates MARSSIM data with RESRAD code outputs for DOE and NRC dose assessments.",
+      tags: ["nuclear", "doe", "doe-order-458", "property-release", "dcgl", "100mrem", "radiological-protection"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "waste-classification",
+      title: "Radioactive Waste Classification — 10 CFR 61.55 and Low-Level Waste Disposal",
+      content: "10 CFR 61.55 classifies low-level radioactive waste (LLW) for disposal at licensed land disposal facilities. Classes: Class A (lowest activity, near-surface disposal, 300-year containment) — concentrations for long-lived nuclides (>5 year half-life) must be below Class A limits; Class B — must meet Class B limits for long-lived nuclides; Class C (highest LLW) — must meet Class C limits, requires intruder barriers and deeper disposal. Key 61.55 Tables: Table 1 (long-lived radionuclides by concentration, Ci/m³): C-14 = A≤0.8, B≤N/A, C≤8; Ni-59 = A≤8.63; Nb-94 = A≤0.02; Tc-99 = A≤0.3, C≤3; I-129 = A≤0.008, C≤0.08; Ra-226 = A≤0.1, C≤1; Ra-228 = A≤0.1, C≤1. Table 2 (short-lived nuclides): Co-60 = A≤700, B≤150,000, C≤N/A; Cs-137 = A≤1, B≤44, C≤4,600; Sr-90 = A≤0.04, B≤150, C≤7,000. Greater Than Class C (GTCC) waste requires special NRC approval and deep geologic disposal. GP classifies each waste stream from D&D activities, estimates disposal costs, and tracks waste manifest chain-of-custody.",
+      tags: ["nuclear", "10cfr61", "llw", "waste-classification", "class-a", "class-b", "class-c", "decommissioning"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "sfp-decommissioning",
+      title: "Spent Fuel Pool (SFP) Decommissioning — Interim Storage and Dry Cask Transfer",
+      content: "Spent Fuel Pool decommissioning is a critical path item for nuclear power plant D&D. Key phases: Phase 1 — Fuel Cool-Down: spent fuel remains in SFP for minimum 5 years per 10 CFR 50.54(bb) (NRC may waive for emergency). Phase 2 — Fuel Transfer Campaign: remove fuel assemblies from SFP to dry cask storage (ISFSI — Independent Spent Fuel Storage Installation). Transfer rate typically 50–100 assemblies/year. Phase 3 — SFP Dewatering: drain, decontaminate, characterize SFP walls/floor (Co-60, Cs-137 dominate). Phase 4 — SFP Demolition: concrete cutting, size reduction, package for disposal. Key ALARA considerations: SFP water (2–3 ppm boron maintained) is primary shielding; once fuel is removed water stays for shielding during decon; remote-operated systems preferred for pool floor surveys. GP SFP module tracks: fuel assembly inventory (NRC ISFSI license), cask loading campaigns, dose estimates per campaign, SFP water chemistry, demineralizer resin disposal records.",
+      tags: ["nuclear", "sfp", "spent-fuel", "isfsi", "dry-cask", "decommissioning", "10cfr50"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "hot-cell-dd",
+      title: "Hot Cell D&D Methodology — High-Activity Radiochemical Facility Decommissioning",
+      content: "Hot cells (heavily shielded radiochemical processing facilities) present extreme D&D challenges due to high contact dose rates (10–10,000 R/hr), complex internal geometry, and diverse radionuclide inventory. Key D&D approach elements: 1) Characterization: remote video inspection, dose-rate mapping with robotics, swipe sampling via long-handled tools, isotopic analysis (Ge detector spectrometry through shield), 2) Remote dismantlement: master-slave manipulators, cutting tools (plasma arc, reciprocating saw), size reduction in-cell, waste canisters transferred via transfer ports, 3) Source term removal priority: remove liquid/semi-solid waste first (resins, liquids), then hardware, then structural surfaces, 4) Cell wall decontamination: mechanical scarification (scabbling, grinding), chemical decon (Decon 90, nitric acid), media blasting (dry ice, water), 5) Radiation protection: TCO (Total Controlled Occupancy), ALARA modeling per task, HP coverage at all times, real-time air monitoring (isokinetic sampling), 6) Waste streams: mixed LLW (organics + radioactive = Resource Conservation and Recovery Act regulated + 10 CFR 20), TRU (>100 nCi/g transuranic, requires WIPP-approved packaging), pure LLW.",
+      tags: ["nuclear", "hot-cell", "dd-methodology", "remote-dismantlement", "tru-waste", "radiochemical"],
+    },
+    {
+      framework: "NUCLEAR_DD",
+      section_id: "reactor-vessel-segmentation",
+      title: "Reactor Pressure Vessel (RPV) Segmentation — D&D Techniques",
+      content: "Reactor pressure vessel (RPV) segmentation is the most radiologically challenging step in nuclear power plant decommissioning. The RPV and internals contain activation products (Co-60, Ni-63, Fe-55, Nb-94) from 40+ years of neutron flux. Typical contact dose rate at RPV: 100–10,000 R/hr. Key segmentation technologies: 1) Plasma Arc Cutting (PAC): cuts 6–20 cm steel in water, produces plasma kerf, large cut pieces require underwater handling, 2) Abrasive Water Jet (AWJ): 40,000–60,000 psi water + garnet abrasive, cold cut (no fume), precise, used for internals and thin sections, 3) Electric Arc Saw (EAS): underwater electrodes, slower but reliable for large sections, 4) Controlled Explosive Demolition (CED): rarely used, requires NRC approval per 10 CFR 50 Appendix B. Underwater segmentation prevents airborne spread (water is 2° primary containment). RPV waste classification: core beltline region typically Class C LLW; top/bottom heads may be Class A/B. GP tracks: segmentation plan with dose estimates per cut, waste volume projections, disposal pathway (Clive UT, Andrews TX, Barnwell SC for LLW; WIPP for TRU), cost-per-pound disposal rates.",
+      tags: ["nuclear", "rpv", "reactor-vessel", "segmentation", "plasma-arc", "class-c", "water-jet", "decommissioning"],
+    },
+  ];
+
+  let inserted = 0;
+  for (const s of seeds) {
+    try {
+      const compressed = inlineCompress(s.content);
+      const r = await pool.query(
+        `INSERT INTO fda_corpus_chunks (framework, section_id, title, content, compressed_payload, seal_tag, cps, tags)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (framework, section_id) DO NOTHING`,
+        [s.framework, s.section_id, s.title, s.content, compressed.compressedPayload, compressed.sealTag, compressed.cps, s.tags]
+      );
+      if (r.rowCount && r.rowCount > 0) inserted++;
+    } catch { /* skip on conflict or schema mismatch */ }
+  }
+  if (inserted > 0) console.log(`[FDA] seeded ${inserted} Nuclear D&D corpus chunks`);
 }
 
 // ── Retrieval helper ──────────────────────────────────────────────────────────

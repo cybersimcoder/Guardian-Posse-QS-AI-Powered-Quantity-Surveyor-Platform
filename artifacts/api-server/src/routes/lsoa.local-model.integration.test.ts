@@ -1,0 +1,250 @@
+// ─── LSOA — local-model protocol & resolveOpenAICompatEndpoint wiring test ─────
+//
+// Verifies three things:
+//
+//   1. LOCAL AGENT PROTOCOL: POST /lsoa/chat with a `localResponse` in the body
+//      (the primary offline use case — the desktop agent runs local AI and
+//      provides the response to the API for CRTA sealing) returns 200.
+//
+//   2. CLOUD FALLBACK GATE: When cloud_fallback_enabled=false and no localResponse
+//      is provided, the API returns 422 (not 500, not a silent cloud escape).
+//
+//   3. RESOLVER UNIT: resolveOpenAICompatEndpoint() routes to Ollama when
+//      AI_PROVIDER_DEFAULT=local — no cloud key required.
+//
+// DB, auth, and lsoa-seal are mocked so no real database or Clerk JWT is needed.
+//
+// NOTE: vi.mock factories are hoisted and run in an isolated scope where test-file
+// variables are NOT accessible. Use vi.fn() (no impl) in the factory and set up
+// mockImplementation in beforeEach, which runs in the normal test scope.
+
+import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
+import express from "express";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+
+// ─── Mock declarations — factories use vi.fn() only (no variable references) ──
+
+vi.mock("@workspace/db", () => ({
+  pool: { query: vi.fn() },
+  db: {},
+}));
+
+vi.mock("../middleware/security.js", () => ({
+  requireAuth:        (_req: unknown, _res: unknown, next: () => void) => next(),
+  requireAdmin:       (_req: unknown, _res: unknown, next: () => void) => next(),
+  verifyToken:        (_req: unknown, _res: unknown, next: () => void) => next(),
+  requireActionToken: () => (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
+vi.mock("@clerk/express", () => ({
+  getAuth:         () => ({ userId: "test-user", sessionId: "clerk-sess" }),
+  requireAuth:     (_req: unknown, _res: unknown, next: () => void) => next(),
+  clerkMiddleware: () => (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
+
+vi.mock("../lib/mailer.js", () => ({ sendMail: vi.fn() }));
+
+vi.mock("./lsoa-seal.js", () => ({
+  buildPreSeal: () => ({ preSealHash: "pre-abc123", chainHash: "chain-def456" }),
+  verifyLink:   () => true,
+  sha256:       (s: string) => Buffer.from(s).toString("hex").slice(0, 16),
+}));
+
+// ─── Import router AFTER mock declarations ────────────────────────────────────
+
+import { pool } from "@workspace/db";
+import lsoaRouter from "./lsoa.js";
+
+// ─── Shared test state (accessible in beforeEach scope) ───────────────────────
+
+type SessionRow = { session_id: string; cloud_fallback_enabled: boolean; model_name: string; model_provider: string };
+
+function makeSession(overrides: Partial<SessionRow> = {}): SessionRow {
+  return { session_id: "test-sess-001", cloud_fallback_enabled: true, model_name: "local", model_provider: "local", ...overrides };
+}
+
+function setupPoolMock(sessionRow: SessionRow) {
+  vi.mocked(pool.query).mockImplementation((sql: unknown) => {
+    const q = (typeof sql === "string" ? sql : "").trim().toUpperCase();
+
+    // SELECT from lsoa_sessions → return the session row
+    if (q.includes("LSOA_SESSIONS") && q.startsWith("SELECT")) {
+      return Promise.resolve({ rows: [sessionRow], rowCount: 1 }) as never;
+    }
+    // getLastChainHash: SELECT from lsoa_audit_chain ORDER BY
+    if (q.includes("LSOA_AUDIT_CHAIN") && q.includes("ORDER BY")) {
+      return Promise.resolve({ rows: [{ chain_hash: "aabbcc", chain_seq: 0 }], rowCount: 1 }) as never;
+    }
+    // All other queries (CREATE TABLE, INSERT, UPDATE, ALTER)
+    return Promise.resolve({ rows: [], rowCount: 1 }) as never;
+  });
+}
+
+const ORIGINAL_ENV = { ...process.env };
+
+beforeEach(() => {
+  // Default: session with cloud_fallback_enabled: true
+  setupPoolMock(makeSession());
+});
+
+afterEach(() => {
+  process.env = { ...ORIGINAL_ENV };
+  vi.clearAllMocks();
+});
+
+// ─── App factory ─────────────────────────────────────────────────────────────
+
+async function withApp<T>(fn: (base: string) => Promise<T>): Promise<T> {
+  const app = express();
+  app.use(express.json());
+  app.use("/api", lsoaRouter);
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, resolve));
+  const { port } = server.address() as AddressInfo;
+  try {
+    return await fn(`http://127.0.0.1:${port}`);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+}
+
+// ─── Test 1: Local agent protocol (localResponse provided) ───────────────────
+//
+// The primary LSOA offline use case: the desktop agent runs its local model
+// and sends the result to the API for CRTA-sealed audit recording.
+
+describe("LSOA /lsoa/chat — local agent protocol (localResponse provided)", () => {
+
+  it("returns 200 and a sealed audit record when the agent provides localResponse", async () => {
+    await withApp(async (base) => {
+      const res = await fetch(`${base}/api/lsoa/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-lsoa-session-id": "test-sess-001",
+        },
+        body: JSON.stringify({
+          instruction: "Run ALARA dose budget for survey unit SU-7",
+          // Desktop agent ran its local model and provides the response for sealing
+          localResponse: "ALARA analysis complete. Estimated dose: 45 mrem. Recommend 4 h shift limit per NUREG-1575 §5.5.3.",
+          modelName: "llama3.2:3b",
+          modelProvider: "local",
+        }),
+      });
+
+      const json = await res.json() as {
+        ok?: boolean;
+        response?: string;
+        error?: string;
+        audit?: { chainHash: string; chainSeq: number; preSealHash: string; sealedAt: string };
+      };
+      if (res.status !== 200) console.error("[TEST] Non-200 body:", json);
+
+      expect(res.status).toBe(200);
+      expect(json.ok).toBe(true);
+      expect(json.response).toContain("ALARA analysis");
+      // Sealed evidence fields
+      expect(typeof json.audit?.chainHash).toBe("string");
+      expect(json.audit?.chainHash.length).toBeGreaterThan(0);
+      expect(json.audit?.preSealHash).toBe("pre-abc123");
+    });
+  });
+
+  it("returns 400 when instruction is missing", async () => {
+    await withApp(async (base) => {
+      const res = await fetch(`${base}/api/lsoa/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-lsoa-session-id": "test-sess-001" },
+        body: JSON.stringify({ localResponse: "some response" }),
+      });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  it("returns 400 when x-lsoa-session-id header is missing", async () => {
+    await withApp(async (base) => {
+      const res = await fetch(`${base}/api/lsoa/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ instruction: "run scan", localResponse: "result" }),
+      });
+      expect(res.status).toBe(400);
+    });
+  });
+});
+
+// ─── Test 2: Cloud fallback gate (offline safety boundary) ───────────────────
+
+describe("LSOA /lsoa/chat — cloud fallback gate (offline safety boundary)", () => {
+
+  it("returns 422 when cloud_fallback_enabled=false and no localResponse is provided", async () => {
+    // Override pool mock for this test: session has cloud_fallback_enabled: false
+    setupPoolMock(makeSession({ cloud_fallback_enabled: false }));
+
+    await withApp(async (base) => {
+      const res = await fetch(`${base}/api/lsoa/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-lsoa-session-id": "test-sess-001" },
+        // No localResponse — agent did not provide a result
+        body: JSON.stringify({ instruction: "run nuclear dose calculation" }),
+      });
+
+      const json = await res.json() as { error: string; hint?: string };
+      if (res.status !== 422) console.error("[TEST] Expected 422, body:", json);
+      expect(res.status).toBe(422);
+      // Error must reference cloud fallback being disabled — not a generic 500
+      expect(json.error).toContain("cloud fallback is disabled");
+      expect(typeof json.hint).toBe("string");
+    });
+  });
+});
+
+// ─── Test 3: Resolver unit tests ─────────────────────────────────────────────
+// Verifies resolveOpenAICompatEndpoint() — the shared resolver used by the
+// LSOA cloud-proxy path — routes correctly in local mode.
+
+describe("resolveOpenAICompatEndpoint — local-model routing for LSOA cloud-proxy path", () => {
+
+  it("returns local Ollama endpoint when AI_PROVIDER_DEFAULT=local (no cloud keys)", () => {
+    process.env.AI_PROVIDER_DEFAULT = "local";
+    process.env.AI_LOCAL_BASE_URL   = "http://127.0.0.1:11434/v1";
+    process.env.AI_LOCAL_API_KEY    = "ollama";
+    process.env.AI_LOCAL_MODEL      = "llama3.2:3b";
+    delete process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+
+    const ep = resolveOpenAICompatEndpoint();
+    expect(ep.isLocal).toBe(true);
+    expect(ep.baseUrl).toBe("http://127.0.0.1:11434/v1");
+    expect(ep.apiKey).toBe("ollama");
+    expect(ep.model).toBe("llama3.2:3b");
+    // Must NOT point at any cloud API
+    expect(ep.baseUrl).not.toContain("openai.com");
+    expect(ep.baseUrl).not.toContain("anthropic.com");
+  });
+
+  it("passes the cloud-proxy guard when AI_PROVIDER_DEFAULT=local (no cloud key needed)", () => {
+    process.env.AI_PROVIDER_DEFAULT = "local";
+    process.env.AI_LOCAL_BASE_URL   = "http://127.0.0.1:11434/v1";
+    delete process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+    delete process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+
+    const ep = resolveOpenAICompatEndpoint();
+    // Guard pattern in lsoa.ts: if (!ep.isLocal && !ep.apiKey) → block call
+    // When isLocal=true, the guard passes regardless of apiKey
+    expect(ep.isLocal).toBe(true);
+    expect(ep.apiKey ?? "").not.toContain("sk-");
+  });
+
+  it("routes to hosted endpoint when AI_PROVIDER_DEFAULT is unset", () => {
+    delete process.env.AI_PROVIDER_DEFAULT;
+    delete process.env.AI_LOCAL_BASE_URL;
+    process.env.AI_INTEGRATIONS_OPENAI_API_KEY  = "sk-test";
+    process.env.AI_INTEGRATIONS_OPENAI_BASE_URL = "https://api.openai.com/v1";
+
+    const ep = resolveOpenAICompatEndpoint();
+    expect(ep.isLocal).toBe(false);
+    expect(ep.baseUrl).toContain("openai.com");
+  });
+});
