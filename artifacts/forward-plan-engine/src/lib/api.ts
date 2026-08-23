@@ -1055,3 +1055,77 @@ export function useSimulatePiHeartbeat() {
       ),
   });
 }
+
+// ─── Baseline Studio (FAM-FBS) ────────────────────────────────────────────────
+
+export function useGetBsBaselines() {
+  return useQuery<{ ok: boolean; baselines: unknown[] }>({
+    queryKey: ['bs-baselines'],
+    queryFn:  () => apiFetch('/fpe/baseline-studio/baselines'),
+    staleTime: 60_000,
+  });
+}
+
+export function useGetBsBaseline(id: number) {
+  return useQuery<{
+    ok: boolean;
+    baseline: unknown;
+    generated: { result_json: unknown } | null;
+    risks: { result_json: unknown } | null;
+    qa_history: unknown[];
+  }>({
+    queryKey: ['bs-baseline', id],
+    queryFn:  () => apiFetch(`/fpe/baseline-studio/baselines/${id}`),
+    enabled:  !!id,
+    staleTime: 10_000,
+  });
+}
+
+export function useBsUpload() {
+  return useMutation<unknown, Error, FormData>({
+    mutationFn: (fd: FormData) => {
+      const token = getStoredToken();
+      const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      return fetch(`${apiBase()}/fpe/baseline-studio/upload`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: authHeader,
+        body: fd,
+      }).then(async r => {
+        if (!r.ok) { const t = await r.text(); throw new Error(t); }
+        return r.json();
+      });
+    },
+  });
+}
+
+export function useBsGenerate() {
+  return useMutation<unknown, Error, number>({
+    mutationFn: (id: number) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${id}/generate`, { method: 'POST', body: '{}' }),
+  });
+}
+
+export function useBsAsk() {
+  return useMutation<unknown, Error, { baselineId: number; question: string }>({
+    mutationFn: ({ baselineId, question }) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${baselineId}/ask`, {
+        method: 'POST',
+        body: JSON.stringify({ question }),
+      }),
+  });
+}
+
+export function useBsGenerateRisks() {
+  return useMutation<unknown, Error, number>({
+    mutationFn: (id: number) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${id}/risks`, { method: 'POST', body: '{}' }),
+  });
+}
+
+export function useBsDeleteBaseline() {
+  return useMutation<unknown, Error, number>({
+    mutationFn: (id: number) =>
+      apiFetch(`/fpe/baseline-studio/baselines/${id}`, { method: 'DELETE' }),
+  });
+}

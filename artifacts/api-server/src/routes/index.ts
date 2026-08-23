@@ -1526,6 +1526,11 @@ router.use(fpeHarvestDemoRouter);
 import { fpeIntelligenceRouter } from "./fpe-intelligence.js";
 router.use(fpeIntelligenceRouter);
 
+// FAM-FBS — Forward Plan Baseline Studio (AI-assisted baseline generation)
+// Upload completed project baselines → generate next baseline, lessons-learned Q&A, risk register.
+import { fpeBaselineStudioRouter } from "./fpe-baseline-studio.js";
+router.use(fpeBaselineStudioRouter);
+
 // ── FAM-SACL — Sovereign Agentic Command Loop (GP-#2240–#2249) ───────────────
 // Public-mounted: POST /api/agentic/report is called by Pi agents and Zapier
 // without a Clerk session (they use x-api-key / HMAC CRTA signing instead).

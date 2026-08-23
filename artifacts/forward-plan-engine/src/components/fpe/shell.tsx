@@ -22,6 +22,7 @@ import {
   Home,
   BrainCircuit,
   Radio,
+  Database,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -188,6 +189,20 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <Cpu className="h-4 w-4" />
             <span>SovereignPi</span>
+          </Link>
+          <Link
+            href="/baseline-studio"
+            className={cn(
+              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+              location === '/baseline-studio' ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground',
+            )}
+            data-testid="link-nav-baseline-studio"
+          >
+            <Database className="h-4 w-4" />
+            <span>Baseline Studio</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-violet-500/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-violet-400">
+              AI
+            </span>
           </Link>
           <Link
             href="/pi-connect"
