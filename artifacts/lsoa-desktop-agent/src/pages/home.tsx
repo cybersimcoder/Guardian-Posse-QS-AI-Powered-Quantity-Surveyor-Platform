@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import {
   Shield, CheckCircle, Circle, ChevronRight, ExternalLink,
   Cpu, Cloud, Zap, Network, Lock, FileText, Key, Monitor,
-  ArrowRight, Terminal, Database, Eye, Copy, Check
+  ArrowRight, Terminal, Database, Eye, Copy, Check, Download, Apple,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +41,72 @@ function CodeLine({ children }: { children: string }) {
         {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
       </button>
     </div>
+  );
+}
+
+// ── DownloadCard (needs its own useState for copy feedback) ──────────────────
+interface DownloadCardProps {
+  icon: React.ReactNode;
+  iconBg: string;
+  label: string;
+  sub: string;
+  cmdLabel: string;
+  cmd: string;
+  dlHref: string;
+  dlName: string;
+  dlColor: string;
+  accent: string;
+  dlLabel: string;
+  note?: string;
+}
+function DownloadCard({ icon, iconBg, label, sub, cmdLabel, cmd, dlHref, dlName, dlColor, accent, dlLabel, note }: DownloadCardProps) {
+  const [copied, setCopied] = useState(false);
+  const doCopy = () => {
+    navigator.clipboard.writeText(cmd).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className={`flex flex-col gap-4 p-5 border border-white/10 bg-white/3 rounded-xl transition-all ${accent}`}
+    >
+      <div className="flex items-center gap-3">
+        <div className={`w-9 h-9 rounded-lg border flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+          {icon}
+        </div>
+        <div>
+          <p className="font-semibold text-sm">{label}</p>
+          <p className="text-[10px] text-white/35 leading-tight">{sub}</p>
+        </div>
+      </div>
+      <div className="flex-1">
+        <p className="text-[10px] font-mono text-white/30 mb-1.5 uppercase tracking-wider">{cmdLabel}</p>
+        <div className="bg-black/50 border border-white/8 rounded px-3 py-2 font-mono text-[10px] text-emerald-400 break-all leading-relaxed">
+          {cmd}
+        </div>
+        {note && <p className="text-[10px] text-amber-400/70 mt-2 leading-relaxed">{note}</p>}
+      </div>
+      <div className="flex gap-2">
+        <a
+          href={dlHref}
+          download={dlName}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs border rounded-lg transition-all font-medium ${dlColor}`}
+        >
+          <Download className="w-3.5 h-3.5" />
+          {dlLabel}
+        </a>
+        <button
+          onClick={doCopy}
+          title="Copy install command"
+          className="px-3 py-2 border border-white/10 text-white/35 rounded-lg hover:text-white hover:border-white/25 transition-all"
+        >
+          {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+        </button>
+      </div>
+    </motion.div>
   );
 }
 
@@ -305,9 +371,9 @@ export default function Home() {
             <Button
               size="lg"
               className="bg-emerald-500 hover:bg-emerald-400 text-black font-semibold h-12 px-8 text-base"
-              onClick={() => document.getElementById('install')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
             >
-              Install & activate
+              Download & install
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
             <a
@@ -326,6 +392,114 @@ export default function Home() {
           </motion.div>
         </div>
       </section>
+
+      {/* ── DOWNLOAD PANEL ───────────────────────────────────────────────── */}
+      {(() => {
+        const apiBase = `${window.location.origin}/api-server`;
+        const shUrl   = `${apiBase}/api/lsoa/install.sh`;
+        const ps1Url  = `${apiBase}/api/lsoa/install.ps1`;
+        const curlMac  = `curl -fsSL ${shUrl} | bash`;
+        const curlPi   = `curl -fsSL ${shUrl} | bash`;
+        const ps1Cmd   = `Invoke-WebRequest -Uri "${ps1Url}" -OutFile lsoa-install.ps1; .\\lsoa-install.ps1`;
+
+        const cards: (DownloadCardProps & { id: string })[] = [
+          {
+            id: 'macos',
+            icon: <Apple className="w-5 h-5 text-purple-400" />,
+            iconBg: 'bg-purple-500/15 border-purple-500/30',
+            label: 'macOS',
+            sub: 'Apple Silicon · Intel · 10.14+',
+            cmdLabel: 'Terminal',
+            cmd: curlMac,
+            dlHref: shUrl,
+            dlName: 'lsoa-install.sh',
+            dlLabel: 'Download .sh',
+            dlColor: 'bg-purple-500/15 border-purple-500/30 text-purple-400 hover:bg-purple-500/25',
+            accent: 'hover:border-purple-500/35',
+          },
+          {
+            id: 'windows',
+            icon: <Monitor className="w-5 h-5 text-sky-400" />,
+            iconBg: 'bg-sky-500/15 border-sky-500/30',
+            label: 'Windows',
+            sub: 'PowerShell 5.1+ · Windows 10/11',
+            cmdLabel: 'PowerShell (as admin)',
+            cmd: ps1Cmd,
+            dlHref: ps1Url,
+            dlName: 'lsoa-install.ps1',
+            dlLabel: 'Download .ps1',
+            dlColor: 'bg-sky-500/15 border-sky-500/30 text-sky-400 hover:bg-sky-500/25',
+            accent: 'hover:border-sky-500/35',
+          },
+          {
+            id: 'linux',
+            icon: <Terminal className="w-5 h-5 text-emerald-400" />,
+            iconBg: 'bg-emerald-500/15 border-emerald-500/30',
+            label: 'Linux',
+            sub: 'Ubuntu · Debian · RHEL · x64 / ARM',
+            cmdLabel: 'Terminal',
+            cmd: curlMac,
+            dlHref: shUrl,
+            dlName: 'lsoa-install.sh',
+            dlLabel: 'Download .sh',
+            dlColor: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25',
+            accent: 'hover:border-emerald-500/35',
+          },
+          {
+            id: 'pi',
+            icon: <Cpu className="w-5 h-5 text-amber-400" />,
+            iconBg: 'bg-amber-500/15 border-amber-500/30',
+            label: 'Raspberry Pi',
+            sub: 'ARM64 · Pi 4 / 5 · Pi OS Bookworm',
+            cmdLabel: 'Pi Terminal (SSH)',
+            cmd: curlPi,
+            dlHref: shUrl,
+            dlName: 'lsoa-install.sh',
+            dlLabel: 'Download .sh',
+            dlColor: 'bg-amber-500/15 border-amber-500/30 text-amber-400 hover:bg-amber-500/25',
+            accent: 'hover:border-amber-500/35',
+            note: 'Same bash installer — auto-detects ARM64. For the full offline Hub bundle on Pi, open the Guardian Hub → Pi Fleet → Deploy.',
+          },
+        ];
+
+        return (
+          <section id="download" className="px-6 md:px-12 lg:px-20 py-16 border-b border-white/8 bg-black/25">
+            <div className="max-w-5xl mx-auto">
+
+              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+                <div>
+                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">DOWNLOAD — PICK YOUR PLATFORM</p>
+                  <h2 className="text-3xl md:text-4xl font-bold">Install the agent.</h2>
+                </div>
+                <a
+                  href={GUARDIAN_HUB_PATH}
+                  className="inline-flex items-center gap-2 text-sm font-mono text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  Open Guardian Hub <ChevronRight className="w-4 h-4" />
+                </a>
+              </div>
+
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {cards.map(({ id, ...props }) => (
+                  <DownloadCard key={id} {...props} />
+                ))}
+              </div>
+
+              {/* prereq note */}
+              <div className="mt-6 flex flex-wrap items-start gap-4 text-xs font-mono text-white/30">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle className="w-3.5 h-3.5 text-emerald-500/60" />
+                  Ollama recommended for local AI — <a href="https://ollama.ai" target="_blank" rel="noreferrer" className="text-emerald-400/70 hover:text-emerald-400 underline">ollama.ai</a>
+                </span>
+                <span className="text-white/15">·</span>
+                <span>No Docker · No Node · No Python required</span>
+                <span className="text-white/15">·</span>
+                <span>Config lives at <span className="text-white/50">~/.lsoa/config.env</span></span>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ── CANONICAL PRODUCT BRIDGE ──────────────────────────────────────── */}
       <section className="px-6 md:px-12 lg:px-20 py-20 border-b border-white/8 bg-white/[0.02]">
@@ -435,29 +609,19 @@ export default function Home() {
             ))}
           </div>
 
-          {/* quick install command */}
-          {(() => {
-            const apiBase = `${window.location.origin}/api-server`;
-            const installShUrl = `${apiBase}/api/lsoa/install.sh`;
-            const installPs1Url = `${apiBase}/api/lsoa/install.ps1`;
-            const curlCmd = `curl -fsSL ${installShUrl} | bash`;
-            return (
-              <div className="mt-10 p-6 border border-white/10 bg-black/30 rounded-xl">
-                <p className="text-xs font-mono text-white/40 mb-3 uppercase tracking-widest">Or — run the one-line installer (macOS / Linux)</p>
-                <CodeLine>{curlCmd}</CodeLine>
-                <div className="mt-3 flex items-center gap-4">
-                  <p className="text-xs text-white/30 font-mono flex-1">Windows PowerShell:</p>
-                  <a
-                    href={installPs1Url}
-                    download="lsoa-install.ps1"
-                    className="inline-flex items-center gap-1.5 text-xs text-sky-400/70 hover:text-sky-400 font-mono transition-colors"
-                  >
-                    ↓ Download lsoa-install.ps1
-                  </a>
-                </div>
-              </div>
-            );
-          })()}
+          {/* link to download panel */}
+          <div className="mt-8 flex items-center gap-3 p-4 border border-emerald-500/20 bg-emerald-500/6 rounded-xl">
+            <Download className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+            <p className="text-sm text-white/60 flex-1">
+              All platform installers — macOS, Windows, Linux, and Raspberry Pi — are above in the{' '}
+              <button
+                onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
+                className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40"
+              >
+                Download section
+              </button>.
+            </p>
+          </div>
         </div>
       </section>
 
