@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import {
   Cpu, Copy, Check, Wifi, Zap, ArrowRight, RefreshCw, Radio,
   Terminal, Activity, Database, CheckCircle2, Clock, LayoutDashboard,
+  ShieldAlert, BellRing, Wrench, XCircle, AlertTriangle, Eye,
 } from 'lucide-react';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -130,6 +131,22 @@ function HarvestPreview() {
             <div className="mt-0.5 text-[9px] text-muted-foreground/70 leading-tight">{item.label}</div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Mission use case row ──────────────────────────────────────────────────────
+
+function UseCaseRow({
+  icon: Icon, color, label, text,
+}: { icon: React.ElementType; color: string; label: string; text: string }) {
+  return (
+    <div className="flex items-start gap-2">
+      <Icon className="mt-0.5 h-3 w-3 shrink-0" style={{ color }} />
+      <div className="min-w-0">
+        <span className="font-semibold text-foreground/70" style={{ color }}>{label}: </span>
+        <span className="text-muted-foreground">{text}</span>
       </div>
     </div>
   );
@@ -402,6 +419,93 @@ export default function PiConnect() {
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* ── Mission Use Cases ─────────────────────────────────────────── */}
+          <div>
+            <div className="mb-1 flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-primary" />
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                Mission Assurance · Runtime Control
+              </span>
+            </div>
+            <p className="mb-4 text-[12px] text-muted-foreground max-w-2xl">
+              The Pi enforces sovereign boundaries on every agentic action — in real time, on the edge, without cloud dependency.
+              Each scenario below shows how a deviation is caught, who gets notified, and what remediation is required before work resumes.
+            </p>
+
+            <div className="grid gap-4 md:grid-cols-3">
+
+              {/* Use case 1 — Schedule slip */}
+              <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
+                <div className="border-b border-border px-4 py-3 bg-amber-950/20 flex items-center gap-2">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                  <span className="text-[11px] font-bold text-amber-300 leading-tight">
+                    Agent Schedule Slip — Blocked
+                  </span>
+                </div>
+                <div className="p-4 flex-1 space-y-3 text-[12px]">
+                  <p className="text-muted-foreground leading-relaxed">
+                    An AI scheduling agent auto-approves a change order that moves the critical-path milestone 21 days. The Pi checks it against the approved variance gate — anything over 5 days on a zero-float activity requires human sign-off.
+                  </p>
+                  <div className="space-y-1.5">
+                    <UseCaseRow icon={XCircle}   color="#ef4444" label="Deviation"    text="21-day slip on Activity ID 4471 — float 0, variance gate ≤5 days" />
+                    <UseCaseRow icon={BellRing}   color="#f59e0b" label="Notified"     text="Project Manager + Cost Engineer — alert within 3 seconds of rejection" />
+                    <UseCaseRow icon={Wrench}     color="#34d399" label="Remediation"  text="PM must review AI rationale, accept or modify, then countersign. No approve-without-review path." />
+                  </div>
+                  <div className="rounded bg-muted/30 border border-border px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground">
+                    CRTA receipt: <span className="text-primary/80">SCHED-GATE-4471 · sealed · non-repudiable</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Use case 2 — Unauthorized command */}
+              <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
+                <div className="border-b border-border px-4 py-3 bg-red-950/20 flex items-center gap-2">
+                  <ShieldAlert className="h-3.5 w-3.5 text-red-400 shrink-0" />
+                  <span className="text-[11px] font-bold text-red-300 leading-tight">
+                    Unauthorized Command — Rejected
+                  </span>
+                </div>
+                <div className="p-4 flex-1 space-y-3 text-[12px]">
+                  <p className="text-muted-foreground leading-relaxed">
+                    An external system attempts to push a work order through the Pi relay without a valid HMAC token. The Pi ingress guard rejects the request before it touches any data, logs the source, and fires an alert in under 2 seconds.
+                  </p>
+                  <div className="space-y-1.5">
+                    <UseCaseRow icon={XCircle}   color="#ef4444" label="Deviation"    text="POST /relay/work-order — HMAC missing or expired (relay ID not enrolled)" />
+                    <UseCaseRow icon={BellRing}   color="#f59e0b" label="Notified"     text="Security Lead — rejection reason, source IP, timestamp, and relay ID logged" />
+                    <UseCaseRow icon={Wrench}     color="#34d399" label="Remediation"  text="Re-enroll the relay node with a valid ticket. Existing sessions unaffected." />
+                  </div>
+                  <div className="rounded bg-muted/30 border border-border px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground">
+                    CRTA receipt: <span className="text-primary/80">RELAY-REJECT-001 · source IP logged · chain intact</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Use case 3 — Inference drift */}
+              <div className="rounded-lg border border-border bg-card overflow-hidden flex flex-col">
+                <div className="border-b border-border px-4 py-3 bg-violet-950/20 flex items-center gap-2">
+                  <Eye className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+                  <span className="text-[11px] font-bold text-violet-300 leading-tight">
+                    Inference Confidence Drift — Paused
+                  </span>
+                </div>
+                <div className="p-4 flex-1 space-y-3 text-[12px]">
+                  <p className="text-muted-foreground leading-relaxed">
+                    The AI cost estimator's confidence score drops below 0.70 on three consecutive runs. The Pi pauses inference mid-session, marks all pending outputs as provisional, and notifies the lead estimator before any figure reaches a report.
+                  </p>
+                  <div className="space-y-1.5">
+                    <UseCaseRow icon={XCircle}   color="#ef4444" label="Deviation"    text="Confidence 0.61 → 0.58 → 0.53 across runs — threshold 0.70, 3-strike policy" />
+                    <UseCaseRow icon={BellRing}   color="#f59e0b" label="Notified"     text="Lead Estimator + QA — drift magnitude, affected cost codes, and run IDs" />
+                    <UseCaseRow icon={Wrench}     color="#34d399" label="Remediation"  text="Roll back to last verified model checkpoint or provide corrected input data. Inference resumes only after manual approval." />
+                  </div>
+                  <div className="rounded bg-muted/30 border border-border px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground">
+                    CRTA receipt: <span className="text-primary/80">INFER-DRIFT-RUN3 · provisional flag · checkpoint pinned</span>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
 
