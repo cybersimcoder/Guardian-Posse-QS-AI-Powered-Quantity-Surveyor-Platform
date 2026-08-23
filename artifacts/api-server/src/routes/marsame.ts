@@ -14,6 +14,7 @@
 
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import {
   marsameSurveysTable,
   marsameItemsTable,
@@ -638,19 +639,17 @@ router.post("/marsame/ask", async (req, res) => {
 
   const MARSAME_KNOWLEDGE = buildMarsameKnowledge(context);
 
-  const apiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-  const baseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-
-  if (!apiKey) {
+  const ep = resolveOpenAICompatEndpoint();
+  if (!ep.isLocal && !ep.apiKey) {
     return res.json({ answer: getFallbackAnswer(question), model: "fallback", cached: false });
   }
 
   try {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
+    const response = await fetch(`${ep.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: ep.model,
         messages: [
           { role: "system", content: MARSAME_KNOWLEDGE },
           { role: "user",   content: question },
@@ -659,9 +658,9 @@ router.post("/marsame/ask", async (req, res) => {
         max_tokens: 1200,
       }),
     });
-    if (!response.ok) throw new Error(`OpenAI ${response.status}`);
+    if (!response.ok) throw new Error(`AI ${response.status}`);
     const data: any = await response.json();
-    return res.json({ answer: data.choices[0]?.message?.content ?? "No response generated.", model: "gpt-4o", cached: false });
+    return res.json({ answer: data.choices[0]?.message?.content ?? "No response generated.", model: ep.model, cached: false });
   } catch (err: any) {
     console.error("[MARSAME ask]", err.message);
     return res.json({ answer: getFallbackAnswer(question), model: "fallback", cached: false });

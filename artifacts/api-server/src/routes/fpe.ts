@@ -9,6 +9,7 @@
 import { Router, Request, Response } from "express";
 import multer from "multer";
 import { db } from "@workspace/db";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import {
   fpeProjects,
   fpeActivities,
@@ -2561,9 +2562,10 @@ fpeRouter.get("/fpe/projects/:id/spend-forensics/latest", async (req, res) => {
         res.status(422).json({ error: "Could not extract meaningful text from this file." }); return;
       }
 
-      // ── 2. OpenAI extraction ───────────────────────────────────────────────
-      const openaiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-      const openaiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
+      // ── 2. AI extraction ──────────────────────────────────────────────────
+      const fpeEp = resolveOpenAICompatEndpoint();
+      const openaiBase = fpeEp.baseUrl;
+      const openaiKey  = fpeEp.apiKey;
 
       const systemPrompt = `You are a precision document parser for a sovereign compliance CRM used by government contractors and infrastructure operators. Extract contact and compliance data from the document text.
 
@@ -2596,7 +2598,7 @@ Rules:
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          model: fpeEp.model,
           temperature: 0.1,
           max_tokens: 900,
           messages: [

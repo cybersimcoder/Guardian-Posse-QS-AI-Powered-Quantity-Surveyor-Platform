@@ -23,6 +23,7 @@ import multer      from "multer";
 import * as XLSX   from "xlsx";
 import { pool }    from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -336,10 +337,12 @@ function parseCsv(content: string): ProjectPattern {
   return computePattern("CSV Project", activities);
 }
 
-// ─── OpenAI helpers ───────────────────────────────────────────────────────────
+// ─── AI helpers ───────────────────────────────────────────────────────────────
 
-const OAI_BASE = () => process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-const OAI_KEY  = () => process.env.AI_INTEGRATIONS_OPENAI_API_KEY  ?? process.env.OPENAI_API_KEY ?? "";
+const OAI_BASE = () => resolveOpenAICompatEndpoint().baseUrl;
+const OAI_KEY  = () => resolveOpenAICompatEndpoint().apiKey;
+const OAI_MODEL = () => resolveOpenAICompatEndpoint().model;
+const OAI_IS_LOCAL = () => resolveOpenAICompatEndpoint().isLocal;
 
 const PDF_EXTRACT_PROMPT = `You are a project controls analyst. Extract schedule data from this project schedule document.
 Return ONLY a valid JSON object with this shape:
@@ -367,14 +370,14 @@ Use 0 for missing numbers. Use null for missing optional fields. No markdown.`;
 
 async function extractPdfPattern(buffer: Buffer, mimeType: string): Promise<ProjectPattern> {
   const key = OAI_KEY();
-  if (!key) throw new Error("AI_INTEGRATIONS_OPENAI_API_KEY not configured");
+  if (!OAI_IS_LOCAL() && !key) throw new Error("AI not configured — set AI_INTEGRATIONS_OPENAI_API_KEY or AI_PROVIDER_DEFAULT=local");
 
   const b64 = buffer.toString("base64");
   const res  = await fetch(`${OAI_BASE()}/chat/completions`, {
     method:  "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model:           "gpt-4o",
+      model:           OAI_MODEL(),
       messages: [{
         role:    "user",
         content: [
@@ -440,7 +443,7 @@ async function generateRecommendation(
   projectValue: number | null,
 ): Promise<Record<string, unknown>> {
   const key = OAI_KEY();
-  if (!key) throw new Error("AI_INTEGRATIONS_OPENAI_API_KEY not configured");
+  if (!OAI_IS_LOCAL() && !key) throw new Error("AI not configured — set AI_INTEGRATIONS_OPENAI_API_KEY or AI_PROVIDER_DEFAULT=local");
 
   const summaries = patterns.map(p => ({
     name:                  p.project_name,
@@ -470,7 +473,7 @@ async function generateRecommendation(
     method:  "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      model:           "gpt-4o",
+      model:           OAI_MODEL(),
       messages: [
         { role: "system", content: RECOMMEND_PROMPT(projectType) },
         { role: "user",   content: userPrompt },
@@ -483,7 +486,7 @@ async function generateRecommendation(
 
   if (!res.ok) {
     const t = await res.text();
-    throw new Error(`OpenAI recommend error ${res.status}: ${t.slice(0, 200)}`);
+    throw new Error(`AI recommend error ${res.status}: ${t.slice(0, 200)}`);
   }
   const j = await res.json() as { choices: Array<{ message: { content: string } }> };
   return JSON.parse(j.choices[0].message.content) as Record<string, unknown>;

@@ -861,7 +861,7 @@ fpeBaselineStudioRouter.post("/fpe/baseline-studio/baselines/:id/index-corpus", 
   if (!rows.length) return res.status(404).json({ ok: false, error: "Baseline not found" });
   const pattern = rows[0].pattern_json as ProjectPattern;
   try {
-    const chunksInserted = await indexBaselineCorpus(parseInt(req.params.id), pattern);
+    const chunksInserted = await indexBaselineCorpus(parseInt(req.params.id as string, 10), pattern);
     await pool.query("UPDATE fpe_bs_baselines SET corpus_indexed=TRUE WHERE id=$1", [req.params.id]);
     res.json({ ok: true, chunks_inserted: chunksInserted, message: `Indexed ${chunksInserted} lesson chunks into offline model corpus` });
   } catch (err: unknown) { res.status(500).json({ ok: false, error: String(err instanceof Error ? err.message : err) }); }

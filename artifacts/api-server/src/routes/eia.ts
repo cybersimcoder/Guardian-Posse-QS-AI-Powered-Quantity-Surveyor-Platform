@@ -33,6 +33,7 @@ import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { sendMail } from "../lib/mailer.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -426,12 +427,11 @@ async function deliverDailyDigest() {
     const { id: schedId, recipients } = schedule.rows[0];
 
     const digest = await buildDigest();
-    const aiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-    const aiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const eiaEp  = resolveOpenAICompatEndpoint();
 
     // EIAD: Executive brief
     let brief = `Posture trend: ${digest.trendLabel}. Risk score: ${digest.riskScore}/100. Top source: ${digest.topSource}.`;
-    if (aiKey) {
+    if (eiaEp.isLocal || eiaEp.apiKey) {
       try {
         const prompt = [
           `7-day posture scores (most recent last): ${digest.series.compositeScores.join(", ")}`,
@@ -439,11 +439,11 @@ async function deliverDailyDigest() {
           `Top actions: ${digest.actions.slice(0, 3).map(a => a.action).join("; ")}`,
           `Risk score: ${digest.riskScore}/100`,
         ].join("\n");
-        const r = await fetch(`${aiBase}/chat/completions`, {
+        const r = await fetch(`${eiaEp.baseUrl}/chat/completions`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiKey}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${eiaEp.apiKey}` },
           body: JSON.stringify({
-            model: "gpt-4o-mini", max_tokens: 300,
+            model: eiaEp.model, max_tokens: 300,
             messages: [
               { role: "system", content: "You are a sovereign cyber intelligence briefer for C-suite executives. 3 sentences max. Lead with trajectory. Be specific and urgent when warranted." },
               { role: "user",   content: `Write a 3-sentence executive cyber brief:\n${prompt}` },
@@ -751,24 +751,23 @@ router.post("/eia/brief", async (_req: Request, res: Response) => {
   try {
     const series   = await buildDailySeries(7);
     const actions  = await buildPriorityActions();
-    const aiKey    = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-    const aiBase   = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const briefEp  = resolveOpenAICompatEndpoint();
 
     const trends    = { posture: analyzeTrend(series.compositeScores, true), threats: analyzeTrend(series.threatCounts, false) };
     const riskScore = Math.min(100, Math.round((100 - (series.compositeScores[6] ?? 50)) * 0.5 + Math.min(50, (series.threatCounts[6] ?? 0) * 5)));
 
-    if (!aiKey) {
+    if (!briefEp.isLocal && !briefEp.apiKey) {
       return void res.json({
         brief: `7-day posture trend: ${trends.posture.direction}. Current risk: ${riskScore}/100. Top action: ${actions[0]?.action ?? "None"}.`,
         risk_score: riskScore, trend: trends.posture.direction,
       });
     }
 
-    const r = await fetch(`${aiBase}/chat/completions`, {
+    const r = await fetch(`${briefEp.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiKey}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${briefEp.apiKey}` },
       body: JSON.stringify({
-        model: "gpt-4o-mini", max_tokens: 250,
+        model: briefEp.model, max_tokens: 250,
         messages: [
           { role: "system", content: "3-sentence executive cyber brief. Lead with trend trajectory. Close with the single most important action." },
           { role: "user", content: `Posture 7d: ${series.compositeScores.join(",")} | Risk: ${riskScore}/100 | Trend: ${trends.posture.direction} | Top action: ${actions[0]?.action}` },

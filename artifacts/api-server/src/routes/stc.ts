@@ -32,6 +32,7 @@
 import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -461,14 +462,14 @@ router.post("/stc/classify", async (req: Request, res: Response) => {
   // STCC: optional AI enrichment for unknown/low-confidence
   let enrichedTactic = attack.tactic;
   let enrichedTechnique = attack.technique;
-  if ((ai_enrich || attack.confidence < 40) && process.env.AI_INTEGRATIONS_OPENAI_API_KEY) {
+  const stcEp = resolveOpenAICompatEndpoint();
+  if ((ai_enrich || attack.confidence < 40) && (stcEp.isLocal || stcEp.apiKey)) {
     try {
-      const aiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-      const r = await fetch(`${aiBase}/chat/completions`, {
+      const r = await fetch(`${stcEp.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_INTEGRATIONS_OPENAI_API_KEY}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${stcEp.apiKey}` },
         body: JSON.stringify({
-          model: "gpt-4o-mini", max_tokens: 80,
+          model: stcEp.model, max_tokens: 80,
           messages: [
             { role: "system", content: "Reply ONLY with: TACTIC_NAME|TECHNIQUE_NAME (one pipe). Use MITRE ATT&CK v14 terminology. No explanation." },
             { role: "user", content: `Classify this threat indicator: "${text}"` },

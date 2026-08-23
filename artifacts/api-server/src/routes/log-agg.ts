@@ -2,6 +2,7 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ── Public router — only endpoints that MUST be reachable without a session ──
 // Currently: POST /api/log-agg/ingest (Pi devices POST receipts without a browser session)
@@ -364,15 +365,14 @@ function getComplianceMappings(eventType: string) {
 
 // ── AI log query helper (GP-#1866 LGAI-CR) ───────────────────────────────────
 async function callLogAI(systemPrompt: string, userPrompt: string): Promise<string> {
-  const apiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? process.env.OPENAI_API_KEY ?? "";
-  const baseUrl = (process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
-  if (!apiKey) return "AI unavailable — configure AI_INTEGRATIONS_OPENAI_API_KEY to enable log Q&A.";
+  const ep = resolveOpenAICompatEndpoint();
+  if (!ep.isLocal && !ep.apiKey) return "AI unavailable — set AI_PROVIDER_DEFAULT=local or configure AI_INTEGRATIONS_OPENAI_API_KEY.";
   try {
-    const res = await fetch(`${baseUrl}/chat/completions`, {
+    const res = await fetch(`${ep.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: ep.model,
         messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
         max_tokens: 800,
         temperature: 0.2,

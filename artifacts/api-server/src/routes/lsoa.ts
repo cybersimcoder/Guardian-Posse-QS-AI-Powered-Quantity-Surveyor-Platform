@@ -39,6 +39,7 @@
 import { Router, Request, Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { buildPreSeal, verifyLink, sha256 } from "./lsoa-seal.js";
 import {
   CMMC_CONTROLS,
@@ -429,18 +430,17 @@ router.post(
           return;
         }
 
-        // Cloud proxy via OpenAI integration
+        // Cloud/local proxy via AI endpoint resolver
         try {
-          const openaiUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-          const openaiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "";
-          const completion = await fetch(`${openaiUrl}/chat/completions`, {
+          const ep = resolveOpenAICompatEndpoint();
+          const completion = await fetch(`${ep.baseUrl}/chat/completions`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${openaiKey}`,
+              Authorization: `Bearer ${ep.apiKey}`,
             },
             body: JSON.stringify({
-              model: "gpt-4o-mini",
+              model: ep.model,
               messages: [{ role: "user", content: instruction }],
               max_tokens: 2000,
             }),
@@ -454,8 +454,9 @@ router.post(
             model?: string;
           };
           response = data.choices?.[0]?.message?.content ?? "";
-          usedProvider = "openai";
-          usedModel = data.model ?? "gpt-4o-mini";
+          const ep2 = resolveOpenAICompatEndpoint();
+          usedProvider = ep2.isLocal ? "local" : "openai";
+          usedModel = data.model ?? ep2.model;
         } catch (err) {
           res.status(502).json({ error: "cloud AI request failed" });
           return;

@@ -33,6 +33,7 @@ import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { sendMail } from "../lib/mailer.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -524,8 +525,7 @@ router.post("/csc/plan", async (_req: Request, res: Response) => {
       });
     }
 
-    const aiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-    const aiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    const cscEp  = resolveOpenAICompatEndpoint();
 
     const gapSummary = gaps
       .sort((a, b) => b.severity - a.severity)
@@ -536,12 +536,12 @@ router.post("/csc/plan", async (_req: Request, res: Response) => {
     const scoreProfile = `ID:${compass.identify} PR:${compass.protect} DE:${compass.detect} RS:${compass.respond} RC:${compass.recover} (composite:${compass.composite})`;
 
     let plan: string;
-    if (aiKey) {
-      const r = await fetch(`${aiBase}/chat/completions`, {
+    if (cscEp.isLocal || cscEp.apiKey) {
+      const r = await fetch(`${cscEp.baseUrl}/chat/completions`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiKey}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${cscEp.apiKey}` },
         body: JSON.stringify({
-          model: "gpt-4o-mini",
+          model: cscEp.model,
           max_tokens: 700,
           messages: [
             { role: "system", content: "You are a CMMC Level 2 assessor and NIST CSF expert. Write concise, numbered posture improvement plans. Lead with the highest-severity gap. Be actionable and specific. 5-8 items max." },

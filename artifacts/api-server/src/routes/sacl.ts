@@ -29,6 +29,7 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import { createHash, createHmac } from "crypto";
 import { verifyToken } from "../middleware/security.js";
 import { getAuth } from "@clerk/express";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ── SACL admin credential check ───────────────────────────────────────────────
 // Priority order:
@@ -449,22 +450,21 @@ Return a JSON array of recommendation objects with this exact shape:
 
 Produce 3–7 recommendations. Be specific about which agents/nodes triggered each finding.`;
 
-    // Call OpenAI via AI integrations proxy
-    const apiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-    const baseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
+    // Call AI endpoint (local Ollama or hosted) via resolver
+    const saclEp = resolveOpenAICompatEndpoint();
 
-    if (!apiKey) {
-      return res.status(503).json({ ok: false, error: "OpenAI integration not configured" });
+    if (!saclEp.isLocal && !saclEp.apiKey) {
+      return res.status(503).json({ ok: false, error: "AI not configured — set AI_PROVIDER_DEFAULT=local or configure AI_INTEGRATIONS_OPENAI_API_KEY" });
     }
 
-    const openaiRes = await fetch(`${baseUrl}/chat/completions`, {
+    const openaiRes = await fetch(`${saclEp.baseUrl}/chat/completions`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
+        "Authorization": `Bearer ${saclEp.apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
+        model: saclEp.model,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user",   content: userPrompt },

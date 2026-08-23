@@ -32,6 +32,7 @@ import { Router, type Request, type Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { sendMail } from "../lib/mailer.js";
+import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 const router = Router();
 
@@ -485,17 +486,16 @@ router.post("/otw/brief", async (_req: Request, res: Response) => {
       `[${t.severity}/100 ${t.source.toUpperCase()}${t.escalated ? " ⚠ ESCALATED" : ""}] ${t.title}${t.device_ip ? ` from ${t.device_ip}` : ""}`
     ).join("\n");
 
-    const aiKey  = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
-    const aiBase = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL ?? "https://api.openai.com/v1";
-    if (!aiKey) {
-      return void res.json({ brief: `${threats.rowCount} threats detected. AI brief unavailable (no key). Top threat: ${(threats.rows[0] as { title: string }).title}`, threats_analyzed: threats.rowCount });
+    const otwEp = resolveOpenAICompatEndpoint();
+    if (!otwEp.isLocal && !otwEp.apiKey) {
+      return void res.json({ brief: `${threats.rowCount} threats detected. AI brief unavailable (no AI configured). Top threat: ${(threats.rows[0] as { title: string }).title}`, threats_analyzed: threats.rowCount });
     }
 
-    const completion = await fetch(`${aiBase}/chat/completions`, {
+    const completion = await fetch(`${otwEp.baseUrl}/chat/completions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${aiKey}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${otwEp.apiKey}` },
       body: JSON.stringify({
-        model: "gpt-4o-mini",
+        model: otwEp.model,
         max_tokens: 600,
         messages: [
           { role: "system", content: "You are a sovereign operator threat analyst. Write concise, actionable threat intelligence briefs. Lead with the highest-severity item. 3-5 sentences max." },
