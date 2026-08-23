@@ -10,7 +10,7 @@
  */
 
 import React from "react";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 
 afterEach(() => {
@@ -19,10 +19,17 @@ afterEach(() => {
 });
 
 const mockGetFpeDashboard = vi.fn();
+const mockGetPiNodeFleet = vi.fn();
 
 vi.mock("@/lib/api", () => ({
   useGetFpeDashboard: () => mockGetFpeDashboard(),
+  useGetPiNodeFleet: () => mockGetPiNodeFleet(),
 }));
+
+// Default fleet stub — SovereignPiStrip renders safely with an empty node list.
+beforeEach(() => {
+  mockGetPiNodeFleet.mockReturnValue({ data: { nodes: [] }, isLoading: false });
+});
 
 vi.mock("wouter", () => ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

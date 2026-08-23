@@ -105,11 +105,21 @@ router.get("/fleet", (_req: Request, res: Response) => {
 
 // ─── GET /api/pi-node/connect-command ────────────────────────────────────────
 // Returns a personalised one-line install command for demo / setup flows.
-router.get("/connect-command", (_req: Request, res: Response) => {
-  const relayId  = process.env.GP_RELAY_ID ?? null;
-  const devDomain = process.env.REPLIT_DEV_DOMAIN;
-  const domain   = devDomain
-    ? `https://${devDomain}`
+// Domain is derived from the incoming request so it works correctly in both
+// dev (REPLIT_DEV_DOMAIN) and production (the real deployment host).
+router.get("/connect-command", (req: Request, res: Response) => {
+  const relayId = process.env.GP_RELAY_ID ?? null;
+
+  // Prefer the forwarded host header (set by Replit's proxy in production),
+  // then the raw Host header, then fall back to the dev-domain env var.
+  const forwardedHost  = req.headers["x-forwarded-host"] as string | undefined;
+  const rawHost        = req.headers["host"] as string | undefined;
+  const devDomain      = process.env.REPLIT_DEV_DOMAIN;
+  const hostCandidate  = forwardedHost || rawHost || (devDomain ? `${devDomain}` : null);
+
+  const proto  = (req.headers["x-forwarded-proto"] as string | undefined) ?? "https";
+  const domain = hostCandidate
+    ? `${proto}://${hostCandidate}`
     : `http://localhost:${process.env.PORT ?? "8080"}`;
 
   const flags = [
