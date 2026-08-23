@@ -714,6 +714,33 @@ const TABLES: { name: string; ddl: string }[] = [
     name: "cmmc_ea_object_path_unique",
     ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_object_path_unique ON cmmc_evidence_artifacts (object_path) WHERE object_path IS NOT NULL`,
   },
+
+  // ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
+  // Collected by the CMMC-Pi agent, LSOA scanner, or SpiderClaw offline model.
+  // One row per collection event per Pi node; latest-per-node view via DISTINCT ON.
+  {
+    name: "cmmc_inventory_scans",
+    ddl: `CREATE TABLE IF NOT EXISTS cmmc_inventory_scans (
+      id               SERIAL PRIMARY KEY,
+      pi_id            TEXT NOT NULL,
+      pi_hostname      TEXT,
+      pi_ip            TEXT,
+      hardware_json    JSONB NOT NULL DEFAULT '{}',
+      software_json    JSONB NOT NULL DEFAULT '{}',
+      services_json    JSONB NOT NULL DEFAULT '[]',
+      pending_updates  INTEGER NOT NULL DEFAULT 0,
+      cmmc_flags       JSONB NOT NULL DEFAULT '{}',
+      ai_narrative     TEXT,
+      crta_tag         TEXT,
+      crta_prev_tag    TEXT,
+      scanned_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    name: "cmmc_inv_pi_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_inv_pi_idx ON cmmc_inventory_scans (pi_id, scanned_at DESC)`,
+  },
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [

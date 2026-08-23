@@ -4761,6 +4761,60 @@ console.log(\`[CCPI] CMMC-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
 announce();                              // announce immediately on boot
 setInterval(announce, 30_000);          // re-announce every 30 s so hub stays current
 cmmcAssessment(); setInterval(cmmcAssessment, 300_000); // every 5 min
+// ── CM.L2-3.4.1 / CM.L2-3.4.2 — Hardware & Software Inventory ───────────────
+// Runs on boot then every 6 hours. Sends hardware + installed packages +
+// running services to the Hub so assessors get a real component inventory.
+let prevInventoryCrta = "GENESIS";
+function collectHardware() {
+  const hw = {};
+  try { hw.model = execSync("cat /proc/device-tree/model 2>/dev/null | tr -d '\\0' || cat /proc/cpuinfo | grep 'Model' | head -1 | cut -d: -f2 | xargs 2>/dev/null || echo ''",{encoding:"utf8"}).trim(); } catch {}
+  try { const m = execSync("grep MemTotal /proc/meminfo",{encoding:"utf8"}); hw.ram_kb = parseInt((m.match(/([0-9]+)/)||[])[1]||"0"); } catch {}
+  try { hw.interfaces = execSync("cat /proc/net/dev 2>/dev/null | tail -n +3 | awk -F: '{print $1}' | tr -d ' '",{encoding:"utf8"}).trim().split("\\n").filter(Boolean); } catch { hw.interfaces = []; }
+  try { hw.usb = execSync("lsusb 2>/dev/null || echo ''",{encoding:"utf8"}).trim().split("\\n").filter(Boolean); } catch { hw.usb = []; }
+  try { hw.serial = execSync("cat /proc/cpuinfo | grep Serial | cut -d: -f2 | xargs 2>/dev/null || echo ''",{encoding:"utf8"}).trim(); } catch {}
+  return hw;
+}
+function collectSoftware() {
+  const sw = { packages: [], count: 0, pip: [] };
+  try {
+    const raw = execSync("dpkg -l 2>/dev/null | grep '^ii' || echo ''",{encoding:"utf8"});
+    sw.packages = raw.trim().split("\\n").filter(Boolean).map(function(l) {
+      const p = l.trim().split(/\\s+/); return { name: p[1]||"", version: p[2]||"" };
+    }).filter(function(p) { return !!p.name; });
+    sw.count = sw.packages.length;
+  } catch {}
+  try {
+    const pip = execSync("pip3 list --format=columns 2>/dev/null | tail -n +3 || echo ''",{encoding:"utf8"});
+    sw.pip = pip.trim().split("\\n").filter(Boolean).map(function(l) {
+      const p = l.trim().split(/\\s+/); return { name: p[0]||"", version: p[1]||"" };
+    }).filter(function(p) { return !!p.name; });
+  } catch {}
+  return sw;
+}
+function collectServices() {
+  try {
+    return execSync("systemctl list-units --type=service --state=running --no-legend --plain 2>/dev/null | awk '{print $1}' || echo ''",{encoding:"utf8"}).trim().split("\\n").filter(Boolean);
+  } catch { return []; }
+}
+async function submitInventory() {
+  const ts = new Date().toISOString();
+  const hw  = collectHardware();
+  const sw  = collectSoftware();
+  const services = collectServices();
+  let pendingUpdates = 0;
+  try { pendingUpdates = parseInt(execSync("apt-get -s upgrade 2>/dev/null | grep -c '^Inst' || echo 0",{encoding:"utf8"}).trim())||0; } catch {}
+  let piHostname = "unknown";
+  try { piHostname = execSync("hostname",{encoding:"utf8"}).trim(); } catch {}
+  let piIp = null;
+  try { piIp = execSync("hostname -I 2>/dev/null | awk '{print $1}'",{encoding:"utf8"}).trim()||null; } catch {}
+  const payload = { piId:NODE_ID, piHostname, piIp, hardware:hw, software:sw, services, pendingUpdates, prevCrtaTag:prevInventoryCrta };
+  const result = await post("/api/cmmc-inventory/report", payload);
+  if (result && result.crtaTag) {
+    prevInventoryCrta = result.crtaTag;
+    console.log(\`[CCPI-INV] \${ts} pkgs:\${sw.count} svcs:\${services.length} pending:\${pendingUpdates} crta:\${result.crtaTag.slice(0,12)}…\`);
+  }
+}
+submitInventory(); setInterval(submitInventory, 21600000); // inventory every 6 hours
 AGENT
 NODE_BIN="\$(command -v node)"
 cat > /etc/systemd/system/gp-cmmc-pi.service <<SVC

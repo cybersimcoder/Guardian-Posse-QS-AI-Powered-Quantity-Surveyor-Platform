@@ -1304,6 +1304,14 @@ router.use("/attestation", attestationRouter);
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
 
+// ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
+// Collected by CMMC-Pi agent, LSOA agent, or SpiderClaw offline model.
+// POST /api/cmmc-inventory/report    — Pi submits inventory
+// GET  /api/cmmc-inventory/scans     — list latest per Pi
+// POST /api/cmmc-inventory/analyze   — AI narrative via local Ollama
+import cmmcInventoryRouter from "./cmmc-inventory.js";
+router.use("/cmmc-inventory", cmmcInventoryRouter);
+
 // ── FAM-C2E: C2 Edge Sovereignty Suite (GP-#2020–#2029) ─────────────────────
 // Mac Mini C2 Edge node: ARCS self-cert, heartbeat/absence protocol,
 // delegation handshake, resume attestation, log flush, fleet orchestration,

@@ -301,4 +301,64 @@ Keep it under 300 words. Plain language, no jargon.`;
   }
 });
 
+// ── POST /cmmc-l2/inventory-analysis ─────────────────────────────────────────
+// Accepts a raw inventory object (hardware + software + services) and runs the
+// local Ollama model to produce a CMMC compliance narrative. Useful when the
+// caller already has inventory data and wants an AI opinion without first
+// storing it in cmmc_inventory_scans (e.g. SpiderClaw inline scan or LSOA push).
+router.post("/cmmc-l2/inventory-analysis", async (req, res) => {
+  const {
+    piId = "unknown",
+    hardware = {},
+    software = {},
+    services = [],
+  } = req.body as {
+    piId?: string;
+    hardware?: Record<string, unknown>;
+    software?: { packages?: { name: string; version: string }[]; count?: number };
+    services?: string[];
+  };
+
+  const pkgCount = software?.count ?? (software?.packages?.length ?? 0);
+  const svcCount = (services ?? []).length;
+  const ifaceList = Array.isArray(hardware.interfaces) ? (hardware.interfaces as string[]).join(", ") : "unknown";
+  const ramMb = hardware.ram_kb ? Math.round((hardware.ram_kb as number) / 1024) : null;
+
+  const SUSPICIOUS = ["telnet", "rsh", "vsftpd", "tftpd", "finger", "rpcbind", "nis", "xinetd"];
+  const RISKY_PKGS = ["telnet", "rsh-client", "rsh-server", "nis", "talk", "talkd", "vsftpd", "tftp"];
+  const pkgNames = (software?.packages ?? []).map(p => (p.name ?? "").toLowerCase());
+  const svcNames = (services ?? []).map(s => s.toLowerCase());
+  const flaggedSvcs = SUSPICIOUS.filter(s => svcNames.some(svc => svc.includes(s)));
+  const flaggedPkgs = RISKY_PKGS.filter(p => pkgNames.includes(p));
+
+  const prompt = `CMMC Level 2 compliance review for device: ${piId}
+
+Hardware: model=${String(hardware.model ?? "unknown")}${ramMb ? `, RAM=${ramMb}MB` : ""}, interfaces=${ifaceList}
+Software: ${pkgCount} installed packages${flaggedPkgs.length ? `, RISKY: ${flaggedPkgs.join(",")}` : ""}
+Services: ${svcCount} running${flaggedSvcs.length ? `, SUSPICIOUS: ${flaggedSvcs.join(",")}` : ""}
+Running services (sample): ${(services as string[]).slice(0, 15).join(", ")}
+
+Assess CM.L2-3.4.1 (inventory adequacy), CM.L2-3.4.2 (config settings), CM.L2-3.4.6/3.4.7 (least functionality).
+Give overall verdict: PASS / PARTIAL / ATTENTION REQUIRED. List top 3 remediations. Under 200 words.`;
+
+  try {
+    const ep = await resolveOpenAICompatEndpoint({ forceLocal: true });
+    const client = new OpenAI({ baseURL: ep.baseUrl, apiKey: ep.apiKey });
+    const completion = await client.chat.completions.create({
+      model: ep.model,
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: 350,
+    });
+    const narrative = completion.choices[0]?.message?.content ?? "Local AI unavailable. Install Ollama with llama3.2.";
+    res.json({
+      ok: true, piId, narrative,
+      flags: { flaggedServices: flaggedSvcs, flaggedPackages: flaggedPkgs },
+      summary: { packageCount: pkgCount, serviceCount: svcCount },
+    });
+  } catch (err) {
+    console.error("[sc-cmmc-l2] inventory-analysis error:", err);
+    res.status(500).json({ error: "Analysis failed" });
+  }
+});
+
 export default router;

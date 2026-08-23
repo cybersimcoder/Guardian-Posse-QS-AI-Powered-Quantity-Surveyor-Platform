@@ -10,7 +10,7 @@ import {
   Shield, FileText, Download, Mail, Upload, ChevronDown, ChevronUp,
   AlertTriangle, CheckCircle2, Clock, ExternalLink, RefreshCw,
   FileSpreadsheet, FileText as FilePdf, MessageSquare, Paperclip, Search, Filter,
-  Send, X, Plus, Loader2,
+  Send, X, Plus, Loader2, Cpu, HardDrive, Package, Activity,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
@@ -89,7 +89,7 @@ function statusBorder(s: string): string {
 
 // ── Tab nav ───────────────────────────────────────────────────────────────────
 
-type Tab = "overview" | "evidence" | "poam" | "exports" | "uploads";
+type Tab = "overview" | "evidence" | "poam" | "exports" | "uploads" | "inventory";
 
 function TabNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
@@ -98,6 +98,7 @@ function TabNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void 
     { id: "poam",      label: "PoAM",            icon: <AlertTriangle size={13} /> },
     { id: "exports",   label: "Export & Email",  icon: <Download size={13} /> },
     { id: "uploads",   label: "Evidence Uploads",icon: <Upload size={13} /> },
+    { id: "inventory", label: "System Inventory", icon: <Cpu size={13} /> },
   ];
   return (
     <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 28 }}>
@@ -802,6 +803,388 @@ function ExportsTab({ token }: { token: string | null }) {
   );
 }
 
+// ── Inventory tab ─────────────────────────────────────────────────────────────
+
+interface InventoryScan {
+  id: number;
+  pi_id: string;
+  pi_hostname: string | null;
+  pi_ip: string | null;
+  pending_updates: number;
+  cmmc_flags: Record<string, Record<string, unknown>>;
+  ai_narrative: string | null;
+  crta_tag: string | null;
+  scanned_at: string;
+  package_count: number | null;
+  service_count: number | null;
+}
+
+interface InventoryDetail {
+  id: number;
+  pi_id: string;
+  hardware_json: {
+    model?: string; ram_kb?: number;
+    interfaces?: string[]; usb?: string[]; serial?: string;
+  };
+  software_json: {
+    packages?: { name: string; version: string }[];
+    pip?: { name: string; version: string }[];
+    count?: number;
+  };
+  services_json: string[];
+  pending_updates: number;
+  scanned_at: string;
+}
+
+function InventoryTab({ token }: { token: string | null }) {
+  const [scans, setScans]           = useState<InventoryScan[]>([]);
+  const [loading, setLoading]       = useState(true);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [detail, setDetail]         = useState<Record<number, InventoryDetail>>({});
+  const [loadingDetail, setLoadingDetail] = useState<number | null>(null);
+  const [analyzing, setAnalyzing]   = useState<number | null>(null);
+  const [pkgSearch, setPkgSearch]   = useState("");
+
+  const headers = (): Record<string, string> => {
+    const h: Record<string, string> = {};
+    if (token) h["Authorization"] = `Bearer ${token}`;
+    return h;
+  };
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await fetch(`${API}/api/cmmc-inventory/scans`, { headers: headers() });
+      if (r.ok) { const d = await r.json(); setScans(d.scans ?? []); }
+    } finally { setLoading(false); }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function loadDetail(scanId: number, piId: string) {
+    if (detail[scanId]) { setExpandedId(expandedId === scanId ? null : scanId); return; }
+    setLoadingDetail(scanId);
+    try {
+      const r = await fetch(`${API}/api/cmmc-inventory/scans/${encodeURIComponent(piId)}/detail`, { headers: headers() });
+      if (r.ok) { const d = await r.json(); setDetail(prev => ({ ...prev, [scanId]: d.scan })); }
+    } finally { setLoadingDetail(null); setExpandedId(scanId); }
+  }
+
+  async function analyze(scanId: number) {
+    setAnalyzing(scanId);
+    try {
+      const r = await fetch(`${API}/api/cmmc-inventory/analyze/${scanId}`, { method: "POST", headers: { ...headers(), "Content-Type": "application/json" } });
+      if (r.ok) { const d = await r.json(); setScans(prev => prev.map(s => s.id === scanId ? { ...s, ai_narrative: d.narrative } : s)); }
+    } finally { setAnalyzing(null); }
+  }
+
+  function downloadJson(piId: string) {
+    const url = `${API}/api/cmmc-inventory/export/${encodeURIComponent(piId)}`;
+    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.click();
+  }
+
+  function formatBytes(kb: number) {
+    if (kb < 1024) return `${kb} KB`;
+    return `${(kb / 1024).toFixed(0)} MB`;
+  }
+
+  function flagColor(pass: unknown) { return pass ? emerald : rose; }
+
+  const controlLabels: Record<string, string> = {
+    "CM.L2-3.4.1": "3.4.1 Inventory",
+    "CM.L2-3.4.2": "3.4.2 Config",
+    "CM.L2-3.4.6": "3.4.6 Least-Func",
+    "CM.L2-3.4.7": "3.4.7 Services",
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+
+      {/* Header */}
+      <div style={{ background: card, border: `1px solid ${sky}30`, borderRadius: 14, padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ padding: 10, background: `${sky}15`, borderRadius: 10, color: sky }}><Cpu size={18} /></div>
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 700, color: text }}>System Hardware & Software Inventory</div>
+            <div style={{ fontSize: 11.5, color: muted, marginTop: 2 }}>
+              CM.L2-3.4.1 / 3.4.2 evidence · collected by CMMC-Pi agent, LSOA, or SpiderClaw offline model
+            </div>
+          </div>
+        </div>
+        <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, color: muted, cursor: "pointer", fontSize: 11, fontFamily: "ui-monospace, monospace" }}>
+          <RefreshCw size={11} /> Refresh
+        </button>
+      </div>
+
+      {/* Intro / install tip */}
+      {!loading && scans.length === 0 && (
+        <div style={{ background: `${amber}08`, border: `1px solid ${amber}30`, borderRadius: 12, padding: "18px 22px" }}>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: amber, marginBottom: 8 }}>No inventory collected yet</div>
+          <div style={{ fontSize: 12, color: muted, lineHeight: 1.75 }}>
+            Install the <strong style={{ color: text }}>CMMC-Pi agent</strong> on any Raspberry Pi or Ubuntu host. It will collect hardware details, installed packages (dpkg), and running services every 6 hours and report them here as CM.L2-3.4.1 evidence.
+          </div>
+          <div style={{ marginTop: 10, padding: "8px 14px", background: "rgba(0,0,0,0.3)", borderRadius: 8, fontFamily: "ui-monospace, monospace", fontSize: 11, color: sky }}>
+            Install from Guardian Hub → Pi Scripts → cmmc-pi
+          </div>
+          <div style={{ marginTop: 10, fontSize: 11.5, color: muted }}>
+            The LSOA Desktop Agent and SpiderClaw offline model also submit inventory when they perform a LAN scan.
+          </div>
+        </div>
+      )}
+
+      {/* Loading */}
+      {loading && (
+        <div style={{ textAlign: "center", padding: "40px 0", color: muted, fontSize: 13 }}>
+          <Loader2 size={20} style={{ animation: "spin 1s linear infinite", marginBottom: 8 }} /><br />Loading inventory…
+        </div>
+      )}
+
+      {/* Pi inventory cards */}
+      {!loading && scans.map(scan => {
+        const flags = scan.cmmc_flags ?? {};
+        const flag341 = flags["CM.L2-3.4.1"];
+        const flag342 = flags["CM.L2-3.4.2"];
+        const flag346 = flags["CM.L2-3.4.6"];
+        const flag347 = flags["CM.L2-3.4.7"];
+        const flaggedSvcs: string[] = (flag346?.flaggedServices as string[]) ?? [];
+        const flaggedPkgs: string[] = (flag346?.flaggedPackages as string[]) ?? [];
+        const pass342 = flag342?.pass as boolean | undefined;
+        const pass346 = flag346?.pass as boolean | undefined;
+        const isExpanded = expandedId === scan.id;
+        const det = detail[scan.id];
+
+        return (
+          <div key={scan.id} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 14, overflow: "hidden" }}>
+
+            {/* Card header */}
+            <div style={{ padding: "16px 20px", borderBottom: isExpanded ? `1px solid rgba(255,255,255,0.06)` : "none" }}>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ padding: 8, background: `${teal}15`, borderRadius: 8, color: teal }}><HardDrive size={14} /></div>
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: sky, fontFamily: "ui-monospace, monospace" }}>{scan.pi_id}</div>
+                    <div style={{ fontSize: 11, color: muted, marginTop: 2 }}>
+                      {scan.pi_hostname && <span>{scan.pi_hostname} · </span>}
+                      {scan.pi_ip && <span>{scan.pi_ip} · </span>}
+                      <span>Scanned {new Date(scan.scanned_at).toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                  <button onClick={() => analyze(scan.id)} disabled={analyzing === scan.id}
+                    style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: `${violet}15`, border: `1px solid ${violet}35`, borderRadius: 7, color: violet, fontSize: 11, fontWeight: 700, fontFamily: "ui-monospace, monospace", cursor: "pointer" }}>
+                    {analyzing === scan.id ? <Loader2 size={11} style={{ animation: "spin 1s linear infinite" }} /> : <Activity size={11} />}
+                    {analyzing === scan.id ? "Analyzing…" : "AI Analysis"}
+                  </button>
+                  <button onClick={() => downloadJson(scan.pi_id)}
+                    style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: `${teal}12`, border: `1px solid ${teal}30`, borderRadius: 7, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", cursor: "pointer" }}>
+                    <Download size={11} /> Export JSON
+                  </button>
+                  <button onClick={() => loadDetail(scan.id, scan.pi_id)}
+                    style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 12px", background: `${sky}12`, border: `1px solid ${sky}30`, borderRadius: 7, color: sky, fontSize: 11, fontFamily: "ui-monospace, monospace", cursor: "pointer" }}>
+                    {loadingDetail === scan.id ? <Loader2 size={11} style={{ animation: "spin 1s linear infinite" }} /> : (isExpanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />)}
+                    {isExpanded ? "Collapse" : "View Full Inventory"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Stats row */}
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginTop: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <Package size={12} style={{ color: sky }} />
+                  <span style={{ fontSize: 12, color: text, fontWeight: 600 }}>{scan.package_count ?? 0}</span>
+                  <span style={{ fontSize: 11, color: muted }}>packages</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <Activity size={12} style={{ color: teal }} />
+                  <span style={{ fontSize: 12, color: text, fontWeight: 600 }}>{scan.service_count ?? 0}</span>
+                  <span style={{ fontSize: 11, color: muted }}>running services</span>
+                </div>
+                {scan.pending_updates > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "2px 8px", background: `${amber}18`, border: `1px solid ${amber}40`, borderRadius: 5 }}>
+                    <AlertTriangle size={10} style={{ color: amber }} />
+                    <span style={{ fontSize: 11, color: amber, fontWeight: 700 }}>{scan.pending_updates} pending updates</span>
+                  </div>
+                )}
+                {flaggedSvcs.length > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "2px 8px", background: `${rose}18`, border: `1px solid ${rose}40`, borderRadius: 5 }}>
+                    <AlertTriangle size={10} style={{ color: rose }} />
+                    <span style={{ fontSize: 11, color: rose, fontWeight: 700 }}>{flaggedSvcs.length} suspicious service{flaggedSvcs.length > 1 ? "s" : ""}</span>
+                  </div>
+                )}
+                {flaggedPkgs.length > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "2px 8px", background: `${rose}18`, border: `1px solid ${rose}40`, borderRadius: 5 }}>
+                    <AlertTriangle size={10} style={{ color: rose }} />
+                    <span style={{ fontSize: 11, color: rose, fontWeight: 700 }}>{flaggedPkgs.length} risky package{flaggedPkgs.length > 1 ? "s" : ""}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* CMMC control badges */}
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+                {Object.entries(controlLabels).map(([ctrl, label]) => {
+                  const f = flags[ctrl];
+                  const pass = f?.pass as boolean | undefined;
+                  const color = pass === undefined ? muted : pass ? emerald : rose;
+                  return (
+                    <span key={ctrl} style={{ fontSize: 9.5, padding: "2px 7px", borderRadius: 4, background: `${color}15`, border: `1px solid ${color}40`, color, fontFamily: "ui-monospace, monospace", fontWeight: 700 }}>
+                      {pass === undefined ? "●" : pass ? "✓" : "⚠"} {label}
+                    </span>
+                  );
+                })}
+                {/* CM.L2-3.4.1 always collected */}
+                {flag341 && (
+                  <span style={{ fontSize: 9.5, padding: "2px 7px", borderRadius: 4, background: `${emerald}15`, border: `1px solid ${emerald}40`, color: emerald, fontFamily: "ui-monospace, monospace", fontWeight: 700 }}>
+                    ✓ 3.4.1 Evidence
+                  </span>
+                )}
+                <span style={{ fontSize: 9.5, color: muted, fontFamily: "ui-monospace, monospace", padding: "2px 0" }}>
+                  CRTA: {scan.crta_tag?.slice(0, 12)}…
+                </span>
+              </div>
+
+              {/* AI narrative */}
+              {scan.ai_narrative && (
+                <div style={{ marginTop: 14, padding: "12px 14px", background: `${violet}08`, border: `1px solid ${violet}25`, borderRadius: 10 }}>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: violet, fontFamily: "ui-monospace, monospace", letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>
+                    AI Compliance Narrative · SpiderClaw / Ollama
+                  </div>
+                  <div style={{ fontSize: 12, color: "rgba(240,244,255,0.85)", lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{scan.ai_narrative}</div>
+                </div>
+              )}
+            </div>
+
+            {/* Expanded detail — hardware + packages + services */}
+            {isExpanded && det && (
+              <div style={{ padding: "18px 20px", display: "flex", flexDirection: "column", gap: 18 }}>
+
+                {/* Hardware */}
+                <div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: teal, fontFamily: "ui-monospace, monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10 }}>Hardware</div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 8 }}>
+                    {det.hardware_json?.model && (
+                      <div style={{ padding: "10px 14px", background: `${teal}08`, border: `1px solid ${teal}20`, borderRadius: 8 }}>
+                        <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", marginBottom: 3 }}>Model</div>
+                        <div style={{ fontSize: 12, color: text, fontWeight: 600 }}>{det.hardware_json.model}</div>
+                      </div>
+                    )}
+                    {det.hardware_json?.ram_kb && (
+                      <div style={{ padding: "10px 14px", background: `${teal}08`, border: `1px solid ${teal}20`, borderRadius: 8 }}>
+                        <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", marginBottom: 3 }}>RAM</div>
+                        <div style={{ fontSize: 12, color: text, fontWeight: 600 }}>{formatBytes(det.hardware_json.ram_kb)}</div>
+                      </div>
+                    )}
+                    {(det.hardware_json?.interfaces ?? []).length > 0 && (
+                      <div style={{ padding: "10px 14px", background: `${teal}08`, border: `1px solid ${teal}20`, borderRadius: 8 }}>
+                        <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", marginBottom: 3 }}>Network Interfaces</div>
+                        <div style={{ fontSize: 12, color: text, fontWeight: 600 }}>{det.hardware_json.interfaces!.join(", ")}</div>
+                      </div>
+                    )}
+                    {(det.hardware_json?.usb ?? []).length > 0 && (
+                      <div style={{ padding: "10px 14px", background: `${teal}08`, border: `1px solid ${teal}20`, borderRadius: 8, gridColumn: "span 2" }}>
+                        <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", marginBottom: 3 }}>USB Devices ({det.hardware_json.usb!.length})</div>
+                        <div style={{ fontSize: 11, color: text }}>{det.hardware_json.usb!.slice(0, 5).join(" · ")}</div>
+                      </div>
+                    )}
+                    {det.hardware_json?.serial && (
+                      <div style={{ padding: "10px 14px", background: `${teal}08`, border: `1px solid ${teal}20`, borderRadius: 8 }}>
+                        <div style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace", marginBottom: 3 }}>Serial</div>
+                        <div style={{ fontSize: 11, color: violet, fontFamily: "ui-monospace, monospace" }}>{det.hardware_json.serial}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Installed packages */}
+                {(det.software_json?.packages ?? []).length > 0 && (
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                      <div style={{ fontSize: 10, fontWeight: 700, color: sky, fontFamily: "ui-monospace, monospace", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                        Installed Packages ({det.software_json.count ?? det.software_json.packages!.length})
+                      </div>
+                      <div style={{ position: "relative" }}>
+                        <Search size={11} style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: muted }} />
+                        <input
+                          value={pkgSearch}
+                          onChange={e => setPkgSearch(e.target.value)}
+                          placeholder="Filter packages…"
+                          style={{ paddingLeft: 26, paddingRight: 10, paddingTop: 5, paddingBottom: 5, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 7, color: text, fontSize: 11, fontFamily: "ui-monospace, monospace", width: 180 }}
+                        />
+                      </div>
+                    </div>
+                    <div style={{ maxHeight: 280, overflowY: "auto", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 4 }}>
+                      {(det.software_json.packages ?? [])
+                        .filter(p => !pkgSearch || p.name.toLowerCase().includes(pkgSearch.toLowerCase()))
+                        .slice(0, 200)
+                        .map((pkg, i) => {
+                          const isRisky = ["telnet","rsh-client","rsh-server","nis","talk","talkd","vsftpd","tftp"].includes(pkg.name);
+                          return (
+                            <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 10px", background: isRisky ? `${rose}10` : "rgba(255,255,255,0.02)", borderRadius: 5, border: isRisky ? `1px solid ${rose}30` : "none" }}>
+                              <span style={{ fontSize: 11, color: isRisky ? rose : text, fontFamily: "ui-monospace, monospace", fontWeight: isRisky ? 700 : 400 }}>{pkg.name}</span>
+                              <span style={{ fontSize: 10, color: muted, fontFamily: "ui-monospace, monospace" }}>{pkg.version}</span>
+                            </div>
+                          );
+                        })}
+                    </div>
+                    {(det.software_json.packages ?? []).length > 200 && (
+                      <div style={{ fontSize: 11, color: muted, textAlign: "center", padding: "8px 0" }}>
+                        Showing 200 of {det.software_json.packages!.length} — use the filter to search
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Running services */}
+                {(det.services_json ?? []).length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: violet, fontFamily: "ui-monospace, monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 10 }}>
+                      Running Services ({det.services_json.length})
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                      {det.services_json.map((svc, i) => {
+                        const isSuspicious = ["telnet","rsh","vsftpd","tftpd","finger","rpcbind","nis","xinetd"].some(s => svc.toLowerCase().includes(s));
+                        return (
+                          <span key={i} style={{ fontSize: 10.5, padding: "3px 9px", borderRadius: 5, fontFamily: "ui-monospace, monospace", background: isSuspicious ? `${rose}15` : `${violet}10`, border: `1px solid ${isSuspicious ? rose : violet}30`, color: isSuspicious ? rose : violet, fontWeight: isSuspicious ? 700 : 400 }}>
+                            {isSuspicious ? "⚠ " : ""}{svc}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Python packages */}
+                {(det.software_json?.pip ?? []).length > 0 && (
+                  <div>
+                    <div style={{ fontSize: 10, fontWeight: 700, color: amber, fontFamily: "ui-monospace, monospace", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>
+                      Python Packages — pip3 ({det.software_json.pip!.length})
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                      {det.software_json.pip!.slice(0, 60).map((p, i) => (
+                        <span key={i} style={{ fontSize: 10, padding: "2px 8px", borderRadius: 4, fontFamily: "ui-monospace, monospace", background: `${amber}10`, border: `1px solid ${amber}25`, color: amber }}>
+                          {p.name} {p.version}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {/* CM control mapping note */}
+      {!loading && scans.length > 0 && (
+        <div style={{ padding: "12px 16px", background: `${teal}08`, border: `1px solid ${teal}25`, borderRadius: 10, fontSize: 11.5, color: muted, lineHeight: 1.7 }}>
+          <strong style={{ color: teal }}>CMMC Evidence Mapping — </strong>
+          This inventory constitutes direct evidence for <strong style={{ color: text }}>CM.L2-3.4.1</strong> (baseline configuration and component inventory), <strong style={{ color: text }}>CM.L2-3.4.2</strong> (security configuration settings), and <strong style={{ color: text }}>CM.L2-3.4.6/3.4.7</strong> (least functionality). Upload the exported JSON to the Evidence Uploads tab to link it formally to these controls.
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Uploads tab ───────────────────────────────────────────────────────────────
 
 function UploadsTab({ token }: { token: string | null }) {
@@ -1014,6 +1397,7 @@ export default function CmmcEvidence() {
             {tab === "poam"      && <PoamTab token={token} />}
             {tab === "exports"   && <ExportsTab token={token} />}
             {tab === "uploads"   && <UploadsTab token={token} />}
+            {tab === "inventory" && <InventoryTab token={token} />}
           </motion.div>
         </AnimatePresence>
       </section>
