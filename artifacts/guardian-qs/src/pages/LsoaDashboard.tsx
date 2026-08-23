@@ -114,7 +114,12 @@ function Pill({ color, children }: { color: string; children: React.ReactNode })
 }
 
 // ── Setup instructions ─────────────────────────────────────────────────────────
-function SetupGuide({ sessionId, base }: { sessionId: string; base: string }) {
+function SetupGuide({ sessionId, base, os = "macos" }: { sessionId: string; base: string; os?: string }) {
+  const osName    = os === "windows" ? "Windows" : os === "linux" ? "Linux machine" : "Mac";
+  const termLabel = os === "windows" ? "PowerShell" : os === "linux" ? "Terminal (Linux)" : "Terminal (macOS)";
+  const openStep  = os === "windows" ? "Open PowerShell on your Windows machine"
+                  : os === "linux"   ? "Open Terminal on your Linux machine"
+                  : "Open Terminal on your Mac";
   const relayCmd = `curl -sX POST ${base}/lsoa/relay/connect \\
   -H 'Content-Type: application/json' \\
   -d '{"session_id":"${sessionId}"}'`;
@@ -125,13 +130,13 @@ function SetupGuide({ sessionId, base }: { sessionId: string; base: string }) {
         <div style={{ fontSize: "0.68rem", fontFamily: "monospace", color: TEAL, letterSpacing: "0.1em", marginBottom: 8 }}>NEXT STEP</div>
         <h3 style={{ fontWeight: 700, fontSize: "1.1rem", color: FG, marginBottom: 6 }}>Connect your agent to the hub</h3>
         <p style={{ color: MUTED, fontSize: "0.85rem", lineHeight: 1.6 }}>
-          Your session is ready. Run this command on the Mac where your Desktop Agent is installed to link it to this hub.
+          Your session is ready. Run this command on the {osName} where your Desktop Agent is installed to link it to this hub.
         </p>
       </div>
 
       <div style={{ background: CARDDEEP, borderRadius: 10, overflow: "hidden", border: `1px solid ${BORDER}` }}>
         <div style={{ padding: "8px 14px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontSize: "0.72rem", color: MUTED, fontFamily: "monospace" }}>Terminal — run on your Mac</span>
+          <span style={{ fontSize: "0.72rem", color: MUTED, fontFamily: "monospace" }}>{termLabel} — run on your {osName}</span>
           <CopyButton text={relayCmd} />
         </div>
         <pre style={{ margin: 0, padding: "14px 16px", fontSize: "0.78rem", color: TEAL, fontFamily: "monospace", lineHeight: 1.7, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
@@ -141,7 +146,7 @@ function SetupGuide({ sessionId, base }: { sessionId: string; base: string }) {
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {[
-          { n: "1", label: "Open Terminal on your Mac" },
+          { n: "1", label: openStep },
           { n: "2", label: "Paste and run the command above" },
           { n: "3", label: "Your agent appears live on this page" },
         ].map(s => (
@@ -212,6 +217,7 @@ export default function LsoaDashboard() {
   const [relay,      setRelay]      = useState<RelayStatus | null>(null);
   const [loading,    setLoading]    = useState(false);
   const [countdown,  setCountdown]  = useState(REFRESH_MS / 1000);
+  const [fetchError, setFetchError] = useState("");
 
   // Export helpers
   async function exportChain() {
@@ -237,6 +243,7 @@ export default function LsoaDashboard() {
     if (!sid) return;
     setLoading(true);
     try {
+      setFetchError("");
       const h = { ...apiHeaders(), "x-lsoa-session-id": sid };
       const [chainR, verifyR, cmmcR, relayR, modR] = await Promise.all([
         fetch(`${base}/lsoa/audit-chain`,        { headers: h }),
@@ -250,7 +257,9 @@ export default function LsoaDashboard() {
       if (cmmcR.ok)   setCmmc(await cmmcR.json());
       if (relayR.ok)  setRelay(await relayR.json());
       if (modR.ok)    setProviders((await modR.json()).providers ?? []);
-    } catch { /* network */ }
+    } catch {
+      setFetchError("Could not reach the hub — check your connection and try again.");
+    }
     setLoading(false);
     setCountdown(REFRESH_MS / 1000);
   }, [base]);
@@ -440,7 +449,15 @@ export default function LsoaDashboard() {
           <>
             {/* Setup guide — shown until relay connects */}
             {!relay?.connected && (
-              <SetupGuide sessionId={sessionId} base={`${base}/`} />
+              <SetupGuide sessionId={sessionId} base={base} os={advOs} />
+            )}
+
+            {/* Fetch error */}
+            {fetchError && (
+              <div style={{ background: AMBERDIM, border: "1px solid rgba(251,191,36,0.3)", borderRadius: 10, padding: "10px 16px", fontSize: "0.82rem", color: AMBER, display: "flex", gap: 8, alignItems: "center" }}>
+                <AlertCircle size={14} style={{ flexShrink: 0 }} />
+                {fetchError}
+              </div>
             )}
 
             {/* Status row */}
@@ -465,7 +482,7 @@ export default function LsoaDashboard() {
                 icon={<Monitor size={18} />}
                 title="Local AI models"
                 value={liveModel ? liveModel.name : providers.length ? "None reachable" : "Scanning…"}
-                sub={liveModel ? "Ready for inference" : providers.length ? "Start Ollama or LM Studio on your Mac" : undefined}
+                sub={liveModel ? "Ready for inference" : providers.length ? `Start Ollama or LM Studio on your ${advOs === "windows" ? "Windows machine" : advOs === "linux" ? "Linux machine" : "Mac"}` : undefined}
                 color={liveModel ? GREEN : AMBER}
               />
             </div>
@@ -549,20 +566,33 @@ export default function LsoaDashboard() {
               )}
             </div>
 
-            {/* Compliance section */}
-            {(cmmc?.practicesCovered ?? 0) > 0 && (
+            {/* Compliance section — always visible once CMMC data is loaded */}
+            {cmmc !== null && (
               <div style={{ background: CARD, border: `1px solid ${BORDER}`, borderRadius: 14, padding: 24, display: "flex", flexDirection: "column", gap: 20 }}>
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
                   <div>
                     <div style={{ fontSize: "0.68rem", fontFamily: "monospace", color: MUTED, letterSpacing: "0.08em", marginBottom: 4 }}>COMPLIANCE COVERAGE</div>
-                    <div style={{ fontWeight: 700, fontSize: "1rem" }}>Your agent is building evidence automatically</div>
-                    <div style={{ fontSize: "0.82rem", color: MUTED, marginTop: 4 }}>
-                      Every completed action maps to the security controls it satisfies.
-                    </div>
+                    {(cmmc?.practicesCovered ?? 0) > 0 ? (
+                      <>
+                        <div style={{ fontWeight: 700, fontSize: "1rem" }}>Your agent is building evidence automatically</div>
+                        <div style={{ fontSize: "0.82rem", color: MUTED, marginTop: 4 }}>
+                          Every completed action maps to the security controls it satisfies.
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div style={{ fontWeight: 700, fontSize: "1rem" }}>Compliance evidence will appear here</div>
+                        <div style={{ fontSize: "0.82rem", color: MUTED, marginTop: 4 }}>
+                          Run a task with your agent — each action auto-maps to CMMC 2.0 Level 2 and NIST SP 800-53 controls.
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <button onClick={exportCompliance} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 8, border: `1px solid ${BLUEBDR}`, background: BLUEDIM, color: BLUE, fontSize: "0.78rem", cursor: "pointer" }}>
-                    <Download size={13} /> Export JSON
-                  </button>
+                  {(cmmc?.practicesCovered ?? 0) > 0 && (
+                    <button onClick={exportCompliance} style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 14px", borderRadius: 8, border: `1px solid ${BLUEBDR}`, background: BLUEDIM, color: BLUE, fontSize: "0.78rem", cursor: "pointer" }}>
+                      <Download size={13} /> Export JSON
+                    </button>
+                  )}
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

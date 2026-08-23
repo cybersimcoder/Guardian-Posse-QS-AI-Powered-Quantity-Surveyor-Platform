@@ -784,6 +784,63 @@ if [ -f "${REPO_ROOT}/scripts/offline/first-boot-register.sh" ]; then
 fi
 echo
 
+# ---------------------------------------------------------------------------
+# 8.7. LSOA — Local Sovereign Operator Agent configuration
+#      Writes LSOA env vars to .env.offline and creates the ~/.lsoa directory
+#      structure so the Desktop Agent works out of the box in offline mode.
+#      Session registration happens from the hub dashboard (localhost:PORT/lsoa-dashboard)
+#      once the app is running.
+# ---------------------------------------------------------------------------
+bold "8.7. Configuring LSOA Desktop Agent"
+
+_lsoa_port="$(grep '^PORT=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^PORT=//' | tr -d '"' || echo "8080")"
+_lsoa_model="$(grep '^AI_LOCAL_MODEL=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^AI_LOCAL_MODEL=//' | tr -d '"' || echo "llama3.1")"
+
+# Write LSOA env vars (idempotent — set_env_var adds if absent, updates if stale)
+set_env_var "LSOA_VERSION"        "1.0.0"
+set_env_var "LSOA_DIR"            "$HOME/.lsoa"
+set_env_var "LSOA_OFFLINE_MODE"   "true"
+set_env_var "GP_HUB_URL"          "http://localhost:${_lsoa_port}"
+set_env_var "LSOA_LOCAL_AI_URL"   "http://localhost:11434"
+set_env_var "LSOA_LOCAL_AI_MODEL" "${_lsoa_model}"
+set_env_var "LSOA_EVIDENCE_SEAL"  "sha256+crta"
+set_env_var "LSOA_CMMC_MAPPING"   "true"
+info "LSOA env vars written to $ENV_FILE"
+
+# Create LSOA directory structure (~/.lsoa/{sessions,evidence,logs,keys,bin})
+mkdir -p "$HOME/.lsoa"/{sessions,evidence,logs,keys,bin}
+ok "LSOA home created at $HOME/.lsoa"
+
+# Write a minimal config.env so the Desktop Agent binary can start without
+# any manual editing — users can customise it after their first run.
+_lsoa_cfg="$HOME/.lsoa/config.env"
+if [ -f "$_lsoa_cfg" ]; then
+  info "LSOA config already exists at $_lsoa_cfg — keeping existing config"
+else
+  cat > "$_lsoa_cfg" <<LSOAEOF
+# Guardian Posse LSOA — Offline Edition Configuration
+# Generated: $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+# Docs: https://guardianposse.com/lsoa
+#
+# Session registration: open http://localhost:${_lsoa_port}/lsoa-dashboard
+# once the Hub is running, then click "Start Monitoring" to create a session.
+
+LSOA_VERSION=1.0.0
+LSOA_OFFLINE_MODE=true
+GP_HUB_URL=http://localhost:${_lsoa_port}
+LSOA_LOCAL_AI_URL=http://localhost:11434
+LSOA_LOCAL_AI_MODEL=${_lsoa_model}
+LSOA_EVIDENCE_DIR=$HOME/.lsoa/evidence
+LSOA_LOG_DIR=$HOME/.lsoa/logs
+LSOA_SESSION_DIR=$HOME/.lsoa/sessions
+LSOA_EVIDENCE_SEAL=sha256+crta
+LSOA_CMMC_MAPPING=true
+LSOA_LOG_LEVEL=info
+LSOAEOF
+  ok "LSOA config written to $_lsoa_cfg"
+fi
+echo
+
 bold "Setup complete."
 echo
 echo "Optional: run the full Isabelle formal verification at any time:"
