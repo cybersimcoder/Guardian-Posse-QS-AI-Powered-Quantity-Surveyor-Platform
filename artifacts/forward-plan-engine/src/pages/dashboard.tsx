@@ -1,5 +1,6 @@
 import { Link } from 'wouter';
-import { useGetFpeDashboard } from '@/lib/api';
+import { useGetFpeDashboard, useGetPiNodeFleet } from '@/lib/api';
+import type { PiFleetNode } from '@/lib/api';
 import { PageHeader } from '@/components/fpe/shell';
 import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
 import { CardGridSkeleton, FpeEmptyState, FpeErrorState } from '@/components/fpe/states';
@@ -13,9 +14,109 @@ import {
   Dices,
   ArrowUpRight,
   Radar,
+  Cpu,
+  Radio,
 } from 'lucide-react';
 import { formatIndex, formatDate, projectStatusLabel } from '@/lib/fpe-format';
 import { HEALTH_HSL } from '@/lib/fpe-format';
+import { cn } from '@/lib/utils';
+
+// ── SovereignPi Mini Strip ────────────────────────────────────────────────────
+
+function PiLed({ online }: { online: boolean }) {
+  return (
+    <span className="relative inline-flex h-2 w-2">
+      <span
+        className={cn(
+          'absolute inline-flex h-full w-full rounded-full',
+          online ? 'bg-emerald-400' : 'bg-slate-600',
+        )}
+        style={online ? { boxShadow: '0 0 6px #34d399' } : undefined}
+      />
+      {online && (
+        <span
+          className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60"
+          style={{ animation: 'piDashPulse 2s ease-in-out infinite' }}
+        />
+      )}
+    </span>
+  );
+}
+
+function PiNodeChip({ node }: { node: PiFleetNode }) {
+  return (
+    <div
+      className={cn(
+        'flex items-center gap-1.5 rounded-md border px-2 py-1 transition-all',
+        node.online
+          ? 'border-emerald-800/60 bg-emerald-950/30'
+          : 'border-border bg-card/50',
+      )}
+      title={node.online ? `Online · ${node.tier}` : node.lastHeartbeatTs ? 'Offline' : 'Undeployed'}
+    >
+      <PiLed online={node.online} />
+      <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[100px]">
+        {node.name.replace('Guardian Posse ', '').replace('-Pi', '')}
+      </span>
+    </div>
+  );
+}
+
+function SovereignPiStrip() {
+  const { data, isLoading } = useGetPiNodeFleet();
+  const nodes = data?.nodes ?? [];
+  const onlineCount = nodes.filter((n) => n.online).length;
+
+  return (
+    <>
+      <style>{`@keyframes piDashPulse { 0%,100%{opacity:.6;transform:scale(1)} 50%{opacity:.1;transform:scale(2)} }`}</style>
+      <div>
+        <div className="mb-2 flex items-center gap-2">
+          <SectionLabel>SovereignPi Intelligence Feed</SectionLabel>
+          {!isLoading && nodes.length > 0 && (
+            <span className="font-mono text-[9px] text-muted-foreground/50">
+              {onlineCount}/{nodes.length} online
+            </span>
+          )}
+          <Link href="/pi-connect" className="ml-auto">
+            <Button variant="outline" size="sm" className="h-6 gap-1.5 px-2 text-[10px]">
+              <Radio className="h-3 w-3" />
+              {onlineCount > 0 ? 'Manage Nodes' : 'Connect Pi'}
+            </Button>
+          </Link>
+        </div>
+
+        <div className="rounded-lg border border-card-border bg-card px-4 py-3">
+          {isLoading && (
+            <div className="flex flex-wrap gap-2">
+              {Array.from({ length: 7 }).map((_, i) => (
+                <div key={i} className="h-6 w-24 animate-pulse rounded-md bg-muted" />
+              ))}
+            </div>
+          )}
+
+          {!isLoading && nodes.length === 0 && (
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Cpu className="h-3.5 w-3.5 shrink-0" />
+              No Pi nodes registered — run an installer to enroll your first node.
+              <Link href="/pi-connect">
+                <span className="text-primary underline underline-offset-2 cursor-pointer">Connect →</span>
+              </Link>
+            </div>
+          )}
+
+          {!isLoading && nodes.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {nodes.map((node) => (
+                <PiNodeChip key={node.id} node={node} />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default function Dashboard() {
   const { data, isLoading, isError, refetch } = useGetFpeDashboard();
@@ -127,6 +228,8 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
+            <SovereignPiStrip />
 
             <div>
               <SectionLabel className="mb-3">Recent Projects</SectionLabel>

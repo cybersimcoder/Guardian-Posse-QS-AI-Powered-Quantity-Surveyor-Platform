@@ -103,6 +103,37 @@ router.get("/fleet", (_req: Request, res: Response) => {
   });
 });
 
+// ─── GET /api/pi-node/connect-command ────────────────────────────────────────
+// Returns a personalised one-line install command for demo / setup flows.
+router.get("/connect-command", (_req: Request, res: Response) => {
+  const relayId  = process.env.GP_RELAY_ID ?? null;
+  const devDomain = process.env.REPLIT_DEV_DOMAIN;
+  const domain   = devDomain
+    ? `https://${devDomain}`
+    : `http://localhost:${process.env.PORT ?? "8080"}`;
+
+  const flags = [
+    `--tier harvest`,
+    relayId ? `--relay-id ${relayId}` : null,
+  ].filter(Boolean).join(" ");
+
+  const command = `curl -fsSL "${domain}/api/pi-enclave/install-script" | bash -s -- ${flags}`;
+
+  res.json({ ok: true, command, domain, relayId });
+});
+
+// ─── POST /api/pi-node/demo-heartbeat ────────────────────────────────────────
+// Demo-only: instantly marks the FPE-HARVEST-Pi as online without a real Pi.
+router.post("/demo-heartbeat", (_req: Request, res: Response) => {
+  const node = recordPiFleetHeartbeat({
+    id:              "harvest-pi",
+    name:            "FPE-HARVEST-Pi",
+    tier:            "standard",
+    firmwareVersion: "gp-2026.08.demo",
+  });
+  res.json({ ok: true, node, demo: true });
+});
+
 // ─── File paths read from the Pi (all paths are local to the Pi's filesystem) ──
 const HW_PROFILE_PATH      = "/tmp/gp-hw-profile.json";
 const CODEBOOK_PROFILE_PATH_CANDIDATES = [

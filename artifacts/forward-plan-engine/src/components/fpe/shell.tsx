@@ -21,6 +21,7 @@ import {
   Users,
   Home,
   BrainCircuit,
+  Radio,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -187,6 +188,22 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
           >
             <Cpu className="h-4 w-4" />
             <span>SovereignPi</span>
+          </Link>
+          <Link
+            href="/pi-connect"
+            className={cn(
+              'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate',
+              location === '/pi-connect'
+                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                : 'border border-amber-700/30 bg-amber-950/20 text-amber-300 hover:bg-amber-950/40',
+            )}
+            data-testid="link-nav-pi-connect"
+          >
+            <Radio className="h-4 w-4" />
+            <span>Pi Connect</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-amber-500/20 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-amber-400">
+              DEMO
+            </span>
           </Link>
 
           {inProject && (

@@ -23,6 +23,7 @@ import ProductRevenue from '@/pages/product-revenue';
 import ClientPortfolio from '@/pages/client-portfolio';
 import HarvestDemo from '@/pages/harvest-demo';
 import ProjectIntelligence from '@/pages/project-intelligence';
+import PiConnect from '@/pages/pi-connect';
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ function Router() {
         <Route path="/projects/:id/export" component={ExportCenter} />
         <Route path="/intelligence" component={ProjectIntelligence} />
         <Route path="/upgrades" component={Upgrades} />
+        <Route path="/pi-connect" component={PiConnect} />
         <Route path="/agentic" component={AgenticIntelligence} />
         <Route path="/revenue" component={ProductRevenue} />
         <Route path="/clients" component={ClientPortfolio} />

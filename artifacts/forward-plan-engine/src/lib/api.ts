@@ -1025,3 +1025,33 @@ export function useIngestAgenticReport() {
       apiFetch<{ ok: boolean; report: AgenticReport }>('/agentic/report', { method: 'POST', body: JSON.stringify(data) }),
   });
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pi Connect — install command + demo heartbeat
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type PiConnectCommand = {
+  ok:       boolean;
+  command:  string;
+  domain:   string;
+  relayId:  string | null;
+};
+
+export function useGetPiConnectCommand() {
+  return useQuery<PiConnectCommand>({
+    queryKey: ['piConnectCommand'],
+    queryFn:  () => apiFetch<PiConnectCommand>('/pi-node/connect-command'),
+    staleTime: 300_000,
+    retry: 1,
+  });
+}
+
+export function useSimulatePiHeartbeat() {
+  return useMutation<{ ok: boolean; node: PiFleetNode; demo: boolean }, Error, void>({
+    mutationFn: () =>
+      apiFetch<{ ok: boolean; node: PiFleetNode; demo: boolean }>(
+        '/pi-node/demo-heartbeat',
+        { method: 'POST', body: '{}' },
+      ),
+  });
+}
