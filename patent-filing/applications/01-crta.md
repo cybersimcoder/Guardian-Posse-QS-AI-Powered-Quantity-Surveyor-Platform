@@ -827,21 +827,19 @@ producing an ambiguous chain state or breaking a chain of geometric keyed tags.
 
 ### ABSTRACT
 
-*(Word count: 149 — within the 150-word limit of 37 CFR 1.72(b).)*
+*(Word count: 131 — within the 150-word limit of 37 CFR 1.72(b).)*
 
-An encoder associates each codeword block of a codebook-compacted transmission with a keyed
-authentication tag computed as a keyed message authentication code over a canonical
-serialization of a codebook identifier, a codebook version, the codeword bits, and a block
-sequence number. At a decode window, a verifier holding a shared secret recomputes the tag
-from the codebook identifier and version the verifier actually applied and the codeword bits
-it consumed, and accepts the decoded payload only when the recomputed tag matches the received
-tag. Because the tag is keyed, a codebook-substitution or codebook-drift fault is detected
-even when the resulting decode satisfies schema and value-range validity checks. In a
-session-epoch embodiment, a cryptographically fresh session identifier is bound into every tag,
-preventing cross-session replay without a stateful verifier ledger. In a hash-agile embodiment,
-the keyed message authentication code function is selectable from HMAC-SHA256, HMAC-SHA384,
-or HMAC-SHA512, with the selected algorithm identified by a tag prefix enabling migration
-without protocol restructuring.
+An encoder associates each codeword block in a codebook-compacted transmission with a keyed
+authentication tag computed over a canonical serialization of a codebook identifier, codebook
+version, codeword bits, and block sequence number. At a decode window, a verifier holding a
+shared secret recomputes the tag from the codebook identity it actually applied and the
+consumed codeword bits, and accepts the decoded payload only when the recomputed tag matches
+the received tag. Because the tag is keyed, codebook substitution or drift is detected even
+when the resulting decode satisfies schema and range checks. One embodiment binds a
+cryptographically fresh session identifier into every tag, preventing cross-session replay
+without a stateful verifier ledger. Another selects HMAC-SHA256, HMAC-SHA384, or HMAC-SHA512
+and identifies the selected algorithm with a tag prefix for migration without protocol
+restructuring.
 
 ---
 

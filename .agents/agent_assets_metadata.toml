@@ -729,3 +729,10 @@ uri = "file://patent-filing/exports/verified-style-applications-58-94-docx.zip"
 type = "unspecified"
 title = "VeriGate-Style Application DOCX Batch"
 description = "Validated derived DOCX specifications for the completed single-docket application conversion wave. Original Markdown packets and drawing PDFs are unchanged; unresolved duplicate dockets are excluded."
+
+[[outputs]]
+id = "VJ_QwTZwGf7w3gwDpziqd"
+uri = "file://patent-filing/applications/01-crta.docx"
+type = "word_document"
+title = "Patent 1 — CRTA USPTO-Format DOCX"
+description = "Filing-ready CRTA specification with the VeriGate DOCX layout: cover block, numbered specification, claims, abstract, and inventor declaration."
