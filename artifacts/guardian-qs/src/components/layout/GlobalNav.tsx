@@ -26,7 +26,7 @@ import {
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
   Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
-  MoreHorizontal, Usb,
+  MoreHorizontal, Usb, Bot, Video, ClipboardCheck, TestTube2,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -173,14 +173,12 @@ const DEPLOY_MENU: DropdownMenuDef = {
       label: "Hub Management",
       items: [
         { name: "Hub Overview",               path: "/sovereign-hub",             icon: Layers },
-        { name: "Threat Monitoring",          path: "/sovereign-threat",          icon: AlertTriangle },
         { name: "Vulnerability Tracking",     path: "/sovereign-vulnerability",   icon: ShieldAlert },
         { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
         { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
         { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
         { name: "Mission Ops Center",         path: "/mac-hub-moc",               icon: Signal },
         { name: "Edge Node Setup",            path: "/c2edge-hub",                icon: Signal },
-        { name: "Gather Logs",                path: "/log-agg",                   icon: FileText },
         { name: "Downloads & Installers",     path: "/downloads",                 icon: Download },
       ],
     },
@@ -196,15 +194,88 @@ const DEPLOY_MENU: DropdownMenuDef = {
     {
       label: "Pi Device Management",
       items: [
-        { name: "⚡ Fleet Live",           path: "/fleet-live",                icon: Activity },
         { name: "Hub Automations",         path: "/hub-automations",           icon: Zap },
         { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
-        { name: "Fleet Command Center",   path: "/fleet-ops-panel",           icon: Signal },
         { name: "SovereignPi Demo",       path: "/sovereign-pi-demo",         icon: Activity },
-        { name: "Live Pi Health",         path: "/pi-telemetry",              icon: Signal },
         { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
         { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",         icon: Activity },
         { name: "Live Demo Dashboard",    path: "/demo-live",                 icon: Activity },
+      ],
+    },
+  ],
+};
+
+// ── Robot Governance — installation process + post-install operations ─────────
+// One path for a governed robot deployment: install → verify → evidence → monitor.
+const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
+  key: "robot-governance",
+  label: "Robot Governance",
+  icon: Bot,
+  twoCol: true,
+  groups: [
+    {
+      label: "① Prepare & Install — complete in order",
+      items: [
+        { name: "Robot Governance Overview", path: "/guardianposse-grid/pcm-bot",              icon: Bot,            external: true },
+        { name: "1 · Download Governance SDK", path: "/sdk-console",                           icon: Download },
+        { name: "2 · Install Encoder / Decoder", path: "/guardianposse-grid/nucleus-native-codec", icon: Cpu,          external: true },
+        { name: "3 · Configure Codebook",      path: "/codebook-sovereignty",                   icon: BookOpen },
+        { name: "4 · Validate RTOS Target",    path: "/guardianposse-grid/rtos-sdk",            icon: ClipboardCheck, external: true },
+      ],
+    },
+    {
+      label: "② Verify Installation",
+      items: [
+        { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
+        { name: "Receipt Ledger",         path: "/guardianposse-grid/receipts",            icon: FileCheck2, external: true },
+        { name: "VeriGate Pi Testbed",    path: "/guardianposse-grid/verigate-pi-testbed", icon: TestTube2,  external: true },
+        { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
+      ],
+    },
+    {
+      label: "③ Evidence & Logs",
+      items: [
+        { name: "Gather Installation Logs", path: "/log-agg",             icon: FileText },
+        { name: "VeriGate Receipt Ledger",  path: "/guardianposse-grid/receipts", icon: FileCheck2, external: true },
+        { name: "Evidence Packages",       path: "/evidence-packages",    icon: Package },
+        { name: "SIEM Receipt Bridge",     path: "/siem-bridge",          icon: Zap },
+      ],
+    },
+    {
+      label: "④ Post-Install Monitoring",
+      items: [
+        { name: "Fleet Live",              path: "/fleet-live",          icon: Activity },
+        { name: "Live Pi Health",          path: "/pi-telemetry",        icon: Signal },
+        { name: "Fleet Command Center",    path: "/fleet-ops-panel",     icon: Signal },
+        { name: "Threat Monitoring",       path: "/sovereign-threat",    icon: AlertTriangle },
+        { name: "Compliance Posture",      path: "/cpm-dashboard",       icon: ShieldCheck },
+        { name: "Security Operations",     path: "/soc-dashboard",       icon: Monitor },
+      ],
+    },
+  ],
+};
+
+// ── Secure Comms — direct access to governed video calls and messaging ────────
+const SECURE_COMMS_MENU: DropdownMenuDef = {
+  key: "secure-comms",
+  label: "Secure Comms",
+  icon: Video,
+  groups: [
+    {
+      label: "Start a Secure Call",
+      items: [
+        { name: "Start Secure Video Call", path: "/guardianposse-grid/secure-meet/start", icon: Video, external: true },
+        { name: "SecureMeet Rooms",        path: "/guardianposse-grid/secure-meet",       icon: Users, external: true },
+        { name: "Secure Comms Hub",        path: "/guardianposse-grid/secure-comms",      icon: Lock,  external: true },
+      ],
+    },
+    {
+      label: "Messages & Session Evidence",
+      items: [
+        { name: "PQ Messenger",            path: "/guardianposse-grid/pq-messenger",                icon: Lock,      external: true },
+        { name: "Sovereign Messenger",     path: "/guardianposse-grid/sovereign-messenger-service", icon: Radio,     external: true },
+        { name: "PQC Video Stream",        path: "/guardianposse-grid/pqc-video-stream",            icon: Video,     external: true },
+        { name: "VeriGate Receipts",       path: "/guardianposse-grid/receipts",                    icon: FileCheck2, external: true },
       ],
     },
   ],
@@ -300,10 +371,8 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "CMMC L1 Evidence",          path: "/demo-live/cmmc",                        icon: Shield },
         { name: "CMMC Posture Monitor",      path: "/ai-governance-evidence/cmmc-monitor",   icon: Activity, external: true },
         { name: "GP Home Network Pi",        path: "/gp-home-network",                       icon: Home },
-        { name: "Home Network Logs",         path: "/hn-logs",                               icon: Radio },
         { name: "Bash Bunny Wizard",         path: "/hak5-bunny",                            icon: Usb },
         { name: "ARC Certification",         path: "/arc-certification",                     icon: FileCheck2 },
-        { name: "Cross-Platform SDK",        path: "/sdk-console",                           icon: Package },
       ],
     },
     {
@@ -352,10 +421,7 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
     {
       label: "Codec Stack",
       items: [
-        { name: "Codebook Sovereignty",       path: "/codebook-sovereignty",        icon: BookOpen },
         { name: "Codeword Encryption",        path: "/codeword-encryption",         icon: Key },
-        { name: "Nucleus Codec Attestation",  path: "/nucleus-codec-attestation",   icon: Cpu },
-        { name: "VeriGate Sovereign Bridge",  path: "/verigate-sovereign-bridge",   icon: GitMerge },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network",  icon: Network },
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",         icon: Brain },
       ],
@@ -377,7 +443,6 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
     {
       label: "Comms & Legal",
       items: [
-        { name: "Sovereign Messenger",        path: "/sovereign-messenger-service", icon: Lock },
         { name: "MINT Networking",            path: "/mint-networking",             icon: Network },
         { name: "Emergency Management",       path: "/emergency-management",        icon: Siren },
         { name: "Sovereign Visibility",       path: "/sovereign-visibility",        icon: EyeOff },
@@ -494,7 +559,7 @@ export function GlobalNav() {
   const dropdownRef     = useRef<HTMLDivElement>(null);
   const navItemsRef     = useRef<HTMLDivElement>(null);
   const projectsLinkRef = useRef<HTMLAnchorElement>(null);
-  // One ref per menu button — sized to max possible menus (8)
+  // One ref per menu button — sized to max possible menus (10)
   const menuButtonRefs  = useRef<(HTMLButtonElement | null)[]>([]);
   const moreButtonRef   = useRef<HTMLButtonElement>(null);
 
@@ -521,6 +586,8 @@ export function GlobalNav() {
     SCHEDULES_MENU,
     NUCLEAR_MENU,
     DEPLOY_MENU,
+    ROBOT_GOVERNANCE_MENU,
+    SECURE_COMMS_MENU,
     appsMenu,
     ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
   ];

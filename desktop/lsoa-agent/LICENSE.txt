@@ -1,0 +1,5 @@
+Guardian Posse LSOA is proprietary software.
+
+This package is supplied for authorized Guardian Posse use only. No license to
+redistribute, reverse engineer, or remove product notices is granted by this
+file.

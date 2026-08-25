@@ -223,21 +223,21 @@ const INSTALL_STEPS = [
     title: 'Run the bootstrap — about 90 seconds',
     body: 'The installer creates your local LSOA directories and config, prepares Ollama when available, and writes a model customization guide.',
     cta: null,
-    detail: 'This release does not include a native desktop application.',
+    detail: 'This prepares the machine; it does not itself launch the LSOA desktop app.',
   },
   {
     n: '3',
-    title: 'Add your connections',
-    body: 'The setup wizard walks you through each connection one at a time. Every field has a tooltip. You can skip optional ones.',
+    title: 'Install Guardian Posse LSOA after release publication',
+    body: 'The native Apple Silicon app is a distinct download. Install it only after this page or the release record provides the matching package link and SHA-256 manifest; the bootstrap alone does not launch the desktop agent.',
     cta: null,
-    detail: 'Takes about 5 minutes. You can add more later.',
+    detail: 'A published macOS Apple Silicon release will provide a versioned DMG or ZIP with a SHA-256 manifest.',
   },
   {
     n: '4',
-    title: 'Launch to the Hub',
-    body: 'One click registers your agent with the Guardian Hub. Your relay ID is generated automatically. The Hub can now see your inside view.',
+    title: 'Optionally connect your Guardian Hub',
+    body: 'From the native app, you can register the local session and sync completed chat receipts to a Hub you control. Local chat continues to work when you stay disconnected.',
     cta: 'Launch to Hub →',
-    detail: 'This is optional and reversible.',
+    detail: 'This does not give the desktop app Replit, production, or terminal access.',
   },
 ];
 
@@ -1022,7 +1022,7 @@ export default function Home() {
               },
               {
                 q: 'Is this production-ready right now?',
-                a: 'The public bootstrap release is available now. It creates the local LSOA configuration and evidence directories, prepares Ollama and the default model when possible, and writes the model customization guide. It is not a native desktop application: signed .app, .exe, .dmg, .pkg, and .msi builds are a separate future deliverable. The operating capabilities described here are not presented as a mock interface.',
+                a: 'The public bootstrap release is available now. It creates the local LSOA configuration and evidence directories, prepares Ollama and the default model when possible, and writes the model customization guide. The native Guardian Posse LSOA application is a separate package that must be published with a package link and SHA-256 manifest before installation. A package is signed or notarized only when its release record explicitly says so.',
               },
             ].map(({ q, a }) => (
               <details key={q} className="group py-5">
@@ -1044,7 +1044,7 @@ export default function Home() {
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">PUBLIC BOOTSTRAP RELEASE</p>
             <h2 className="text-3xl font-bold mb-3">Start locally today.</h2>
             <p className="text-white/50 max-w-2xl mx-auto">
-              The Bash and PowerShell bootstrap installers are available without an access request. They prepare the local environment, Ollama, the default model, and configuration so you can continue setup on your own machine.
+              The Bash and PowerShell bootstrap installers are available without an access request. They prepare the local environment, Ollama, the default model, and configuration. The native Guardian Posse LSOA package remains a separate release: install it only once its package link and SHA-256 manifest are published.
             </p>
           </div>
 
@@ -1075,7 +1075,7 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 border border-amber-500/20 bg-amber-500/6 rounded-lg">
             <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0" />
             <p className="text-sm text-white/60">
-              Public now: bootstrap installers and local model setup. Not included yet: signed native desktop binaries such as <span className="font-mono text-white/75">.app</span>, <span className="font-mono text-white/75">.exe</span>, <span className="font-mono text-white/75">.dmg</span>, <span className="font-mono text-white/75">.pkg</span>, or <span className="font-mono text-white/75">.msi</span>.
+              The bootstrap is the machine-preparation step. The native LSOA app is a separate, versioned download and is not linked from this page until release validation completes. For Apple Silicon Macs, verify the published <span className="font-mono text-white/75">.dmg</span> or <span className="font-mono text-white/75">.zip</span> against <span className="font-mono text-white/75">MAC-SHA256SUMS.txt</span> before installing. Apple signing and notarization are only claimed for a release that explicitly includes them.
             </p>
           </div>
         </div>

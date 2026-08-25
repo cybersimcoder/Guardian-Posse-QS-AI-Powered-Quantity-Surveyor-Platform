@@ -1,0 +1,193 @@
+/* global lsoaAgent */
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value)
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;")
+  .replaceAll(">", "&gt;")
+  .replaceAll('"', "&quot;")
+  .replaceAll("'", "&#039;");
+
+let busy = false;
+
+function setDot(id, online) {
+  const element = $(id);
+  element.classList.remove("online", "offline");
+  element.classList.add(online ? "online" : "offline");
+}
+
+function addMessage(role, text, label = role === "user" ? "You" : "LSOA · local") {
+  const conversation = $("conversation");
+  const welcome = conversation.querySelector(".welcome");
+  if (welcome) welcome.remove();
+  const item = document.createElement("div");
+  item.className = `message ${role}`;
+  item.innerHTML = `<div class="message-label">${escapeHtml(label)}</div><div>${escapeHtml(text)}</div>`;
+  conversation.appendChild(item);
+  conversation.scrollTop = conversation.scrollHeight;
+  return item;
+}
+
+function setLoading(loading) {
+  busy = loading;
+  $("send-btn").disabled = loading;
+  $("send-btn").innerHTML = loading ? "Working…" : "Send <span>↗</span>";
+}
+
+function renderEvidence(records) {
+  const list = $("evidence-list");
+  if (!records.length) {
+    list.innerHTML = '<div class="empty-evidence">No local interactions yet. Your first chat response will create receipt #1.</div>';
+    return;
+  }
+  list.innerHTML = records.slice().reverse().map((record) => `
+    <div class="evidence-row">
+      <span class="evidence-seq">#${escapeHtml(record.seq)} · ${escapeHtml(record.syncStatus)}</span>
+      <span class="evidence-instruction" title="${escapeHtml(record.instruction)}">${escapeHtml(record.instruction)}</span>
+      <span class="evidence-meta">${escapeHtml(record.timestamp.slice(0, 19).replace("T", " "))} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
+    </div>
+  `).join("");
+}
+
+async function refresh() {
+  try {
+    const [config, status, records, info] = await Promise.all([
+      lsoaAgent.getConfig(),
+      lsoaAgent.getStatus(),
+      lsoaAgent.getEvidence(),
+      lsoaAgent.getAppInfo(),
+    ]);
+    $("app-version").textContent = info.version;
+    $("config-model").textContent = config.model;
+    $("config-ollama").textContent = config.ollamaBaseUrl;
+    $("config-path").textContent = config.configPath;
+    $("config-session").textContent = config.sessionIdHint;
+    $("model-chip").textContent = config.model;
+    $("hub-url").value = config.hubUrl || "";
+
+    setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
+    $("ollama-status").textContent = status.ollama.reachable
+      ? (status.ollama.modelAvailable ? `${config.model} ready` : "Model not downloaded")
+      : "Ollama offline";
+    $("ollama-detail").textContent = status.ollama.reachable
+      ? `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`
+      : (status.ollama.error || "Start Ollama, then refresh.");
+
+    setDot("hub-dot", status.hubConnected);
+    $("hub-status").textContent = status.hubConnected ? "Connected" : "Local-only";
+    $("hub-detail").textContent = status.hubConnected
+      ? `Receipts sync to ${status.hubUrl}`
+      : "Connection is optional and user initiated.";
+
+    $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
+    $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
+    renderEvidence(records);
+  } catch (error) {
+    $("ollama-status").textContent = "Status unavailable";
+    $("ollama-detail").textContent = error.message || "Could not read local status.";
+  }
+}
+
+async function send(event) {
+  event.preventDefault();
+  if (busy) return;
+  const input = $("instruction");
+  const instruction = input.value.trim();
+  if (!instruction) return;
+  addMessage("user", instruction);
+  input.value = "";
+  setLoading(true);
+  try {
+    const result = await lsoaAgent.chat(instruction);
+    addMessage("agent", result.response);
+    $("composer-note").textContent = result.syncStatus === "synced"
+      ? "Local response recorded · Hub receipt synced"
+      : result.syncStatus === "sync-failed"
+        ? `Local response recorded · ${result.syncError}`
+        : "Local response recorded · no Hub sync";
+    await refresh();
+  } catch (error) {
+    addMessage("error", error.message || "The local agent could not complete that request.", "LSOA · action blocked");
+  } finally {
+    setLoading(false);
+    input.focus();
+  }
+}
+
+async function verify() {
+  const message = $("verification-message");
+  message.textContent = "Verifying local hash chain…";
+  message.className = "verification-message";
+  try {
+    const result = await lsoaAgent.verifyEvidence();
+    message.textContent = result.valid
+      ? `Verified ${result.totalRecords} local receipt${result.totalRecords === 1 ? "" : "s"}; no broken links found.`
+      : `${result.broken.length} broken link${result.broken.length === 1 ? "" : "s"} found. Review the local evidence file before relying on it.`;
+    message.classList.add(result.valid ? "good" : "bad");
+    await refresh();
+  } catch (error) {
+    message.textContent = error.message || "Verification failed.";
+    message.classList.add("bad");
+  }
+}
+
+async function exportEvidence() {
+  try {
+    const document = await lsoaAgent.exportEvidence();
+    const blob = new Blob([JSON.stringify(document, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `lsoa-local-evidence-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    $("verification-message").textContent = error.message || "Export failed.";
+    $("verification-message").className = "verification-message bad";
+  }
+}
+
+async function connectHub() {
+  const message = $("hub-message");
+  const url = $("hub-url").value.trim();
+  message.textContent = "Registering this local session…";
+  message.className = "form-message";
+  try {
+    await lsoaAgent.saveHubConfig({ hubUrl: url, enabled: true });
+    const result = await lsoaAgent.connectHub();
+    message.textContent = `Connected · session ${result.sessionIdHint}`;
+    message.className = "form-message success";
+    await refresh();
+  } catch (error) {
+    message.textContent = error.message || "Hub connection failed.";
+    message.className = "form-message error";
+  }
+}
+
+async function disconnectHub() {
+  const message = $("hub-message");
+  try {
+    await lsoaAgent.disconnectHub();
+    message.textContent = "Disconnected. New receipts remain local-only.";
+    message.className = "form-message success";
+    await refresh();
+  } catch (error) {
+    message.textContent = error.message || "Could not disconnect.";
+    message.className = "form-message error";
+  }
+}
+
+$("chat-form").addEventListener("submit", send);
+$("refresh-btn").addEventListener("click", refresh);
+$("verify-btn").addEventListener("click", verify);
+$("export-btn").addEventListener("click", exportEvidence);
+$("hub-connect").addEventListener("click", connectHub);
+$("hub-disconnect").addEventListener("click", disconnectHub);
+document.querySelectorAll("[data-prompt]").forEach((button) => {
+  button.addEventListener("click", () => {
+    $("instruction").value = button.dataset.prompt;
+    $("instruction").focus();
+  });
+});
+
+refresh();

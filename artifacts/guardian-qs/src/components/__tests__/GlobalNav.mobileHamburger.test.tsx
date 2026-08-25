@@ -56,6 +56,11 @@ vi.mock("@workspace/admin-emails", () => ({
   isAdminEmail: (email: string) => email === "admin@guardianposse.com",
 }));
 
+// ── Mock Clerk — GlobalNav reads the optional Hub connection identity ─────────
+vi.mock("@clerk/react", () => ({
+  useUser: () => ({ user: { id: "test-admin" } }),
+}));
+
 // ── Mock PcmCellGrid (canvas / heavy dependency) ──────────────────────────────
 vi.mock("@/components/branding/PcmCellGrid", () => ({
   PcmCellGrid: () => React.createElement("div", { "data-testid": "pcm-cell-grid" }),
@@ -124,7 +129,7 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     expect(drawerIsOpen()).toBe(true);
   });
 
-  it("mobile drawer shows all 8 menu section labels for an admin user", () => {
+  it("mobile drawer shows all 10 menu section labels for an admin user", () => {
     render(<GlobalNav />);
 
     act(() => {
@@ -135,9 +140,11 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     // getAllByText (≥1 match) is the right query — we just need each label
     // to be present somewhere in the DOM after opening the drawer.
     const expectedLabels: RegExp[] = [
-      /^Schedules$/i,
-      /^Platform$/i,
+      /^Project Management$/i,
+      /^Cluster Control Center$/i,
       /^Nuclear$/i,
+      /^Robot Governance$/i,
+      /^Secure Comms$/i,
       /^Apps$/i,
       /^SpiderClaw$/i,
       /^Cybersecurity$/i,

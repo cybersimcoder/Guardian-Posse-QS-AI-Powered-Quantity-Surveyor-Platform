@@ -1,0 +1,17 @@
+import { contextBridge, ipcRenderer } from "electron";
+
+const lsoaAgent = {
+  getAppInfo: () => ipcRenderer.invoke("app:info"),
+  getStatus: () => ipcRenderer.invoke("agent:status"),
+  getConfig: () => ipcRenderer.invoke("agent:config"),
+  chat: (instruction: string) => ipcRenderer.invoke("agent:chat", instruction),
+  getEvidence: () => ipcRenderer.invoke("agent:evidence"),
+  verifyEvidence: () => ipcRenderer.invoke("agent:evidence:verify"),
+  exportEvidence: () => ipcRenderer.invoke("agent:evidence:export"),
+  saveHubConfig: (payload: { hubUrl: string; enabled: boolean }) =>
+    ipcRenderer.invoke("agent:hub:config", payload),
+  connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
+  disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
+};
+
+contextBridge.exposeInMainWorld("lsoaAgent", lsoaAgent);

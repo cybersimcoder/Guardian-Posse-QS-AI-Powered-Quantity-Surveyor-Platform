@@ -1,4 +1,5 @@
 - [FAM-HCC Hub Cluster Command](fam-hcc-hub-cluster-command.md) — GP-#2945–#2954; SSE fleet feed + command dispatch; hccPublicRouter MUST precede protectedRouter; Pi HMAC via arc_hmac_secret.
+- [LSOA local-model boundary](lsoa-local-model-boundary.md) — local chat is strictly HTTP loopback Ollama; a remote model URL would violate the local-only product claim.
 - [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.

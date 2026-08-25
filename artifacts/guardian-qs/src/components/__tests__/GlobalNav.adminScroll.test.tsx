@@ -5,9 +5,10 @@
  * ────────────────────
  * At 1024 px width (minimum desktop breakpoint) the nav container uses
  * `overflow-x-auto` so every button is reachable by horizontal scroll.
- * This test confirms that all 8 nav buttons — "Projects" plus the 7
- * dropdown menus (Schedules, Platform, Nuclear, Apps, SpiderClaw,
- * Cybersecurity, Sovereignty, Command) — are rendered in the DOM and
+ * This test confirms that all 11 nav buttons — "Projects" plus the 10
+ * dropdown menus (Project Management, Cluster Control Center, Nuclear, Robot Governance,
+ * Secure Comms, Apps, SpiderClaw, Cybersecurity, Sovereignty, Command) —
+ * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
  * triggers the open-state change when clicked.
  *
@@ -46,6 +47,11 @@ vi.mock("@workspace/admin-emails", () => ({
   isAdminEmail: (email: string) => email === "admin@guardianposse.com",
 }));
 
+// ── Mock Clerk — GlobalNav reads the optional Hub connection identity ─────────
+vi.mock("@clerk/react", () => ({
+  useUser: () => ({ user: { id: "test-admin" } }),
+}));
+
 // ── Mock PcmCellGrid (canvas/heavy dependency) ────────────────────────────────
 vi.mock("@/components/branding/PcmCellGrid", () => ({
   PcmCellGrid: () => React.createElement("div", { "data-testid": "pcm-cell-grid" }),
@@ -80,7 +86,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     setViewportWidth(1024);
   });
 
-  it("renders all 8 desktop nav buttons (Projects + 7 dropdown menus)", () => {
+  it("renders all 11 desktop nav buttons (Projects + 10 dropdown menus)", () => {
     render(<GlobalNav />);
 
     // Direct link
@@ -88,9 +94,11 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
 
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
-      /Schedules/i,
-      /Platform/i,
+      /Project Management/i,
+      /Cluster Control Center/i,
       /Nuclear/i,
+      /Robot Governance/i,
+      /Secure Comms/i,
       /Apps/i,
       /SpiderClaw/i,
       /Cybersecurity/i,
@@ -146,7 +154,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
 
     // Both buttons must exist in the same nav scroll container.
     // Absence of either would indicate the button was clipped out of the DOM.
-    const schedulesBtn = screen.getByRole("button", { name: /Schedules/i });
+    const schedulesBtn = screen.getByRole("button", { name: /Project Management/i });
     const commandBtn   = screen.getByRole("button", { name: /Command/i });
 
     // Both should be descendants of the same nav element
@@ -154,5 +162,31 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(navEl).not.toBeNull();
     expect(navEl!.contains(schedulesBtn)).toBe(true);
     expect(navEl!.contains(commandBtn)).toBe(true);
+  });
+
+  it("groups the robot deployment process from SDK install through monitoring", () => {
+    render(<GlobalNav />);
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Robot Governance/i }));
+    });
+
+    expect(screen.getByText(/1 · Download Governance SDK/i)).toBeTruthy();
+    expect(screen.getByText(/2 · Install Encoder \/ Decoder/i)).toBeTruthy();
+    expect(screen.getByText(/3 · Configure Codebook/i)).toBeTruthy();
+    expect(screen.getByText(/VeriGate Pi Testbed/i)).toBeTruthy();
+    expect(screen.getByText(/Gather Installation Logs/i)).toBeTruthy();
+    expect(screen.getByText(/Post-Install Monitoring/i)).toBeTruthy();
+  });
+
+  it("provides a direct secure video-call link", () => {
+    render(<GlobalNav />);
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Secure Comms/i }));
+    });
+
+    const startCallLink = screen.getByRole("link", { name: /Start Secure Video Call/i });
+    expect(startCallLink.getAttribute("href")).toMatch(/\/secure-meet\/start$/);
   });
 });

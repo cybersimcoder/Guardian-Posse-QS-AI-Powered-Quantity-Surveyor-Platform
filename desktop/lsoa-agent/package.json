@@ -1,0 +1,31 @@
+{
+  "name": "@workspace/lsoa-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Guardian Posse LSOA — local-first sovereign desktop agent.",
+  "author": {
+    "name": "Guardian Posse",
+    "email": "kojie@guardianposse.com"
+  },
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "main": "dist/main.js",
+  "scripts": {
+    "build:main": "tsc -p tsconfig.json",
+    "copy:renderer": "node scripts/copy-renderer.mjs",
+    "build": "pnpm run build:main && pnpm run copy:renderer",
+    "dev": "pnpm run build && cross-env LSOA_DEV=1 electron dist/main.js",
+    "test": "node --test test/**/*.test.mjs",
+    "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
+    "dist:mac:all": "pnpm run build && electron-builder --mac dmg zip --arm64 x64 --publish never",
+    "clean": "rimraf dist release"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "cross-env": "^7.0.3",
+    "electron": "^39.8.10",
+    "electron-builder": "^26.15.3",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.6.3"
+  }
+}

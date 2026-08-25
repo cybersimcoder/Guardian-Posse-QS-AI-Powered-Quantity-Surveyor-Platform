@@ -743,3 +743,17 @@ uri = "file://patent-filing/applications/61-nucleus-kiss-suite-drawings.pdf"
 type = "pdf"
 title = "Patent 61 — Nucleus KISS Suite USPTO Drawings"
 description = "Six-sheet black-and-white line-art drawing packet for GP-NP-61, covering the KISS suite overview, compression gate, round-trip attestation, RTOS timing, codebook sovereignty, and offline-first queue."
+
+[[outputs]]
+id = "eEjNJZe2VvLctARCYodNn"
+uri = "file://desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip"
+type = "unspecified"
+title = "Guardian Posse LSOA 0.1.0 — macOS Apple Silicon"
+description = "Verified ARM64 native Electron application ZIP. This first build is unsigned; compare it with the attached MAC-SHA256SUMS.txt before opening on a Mac."
+
+[[outputs]]
+id = "7nhdZpT28JgBK-AXpFJjg"
+uri = "file://desktop/lsoa-agent/release/MAC-SHA256SUMS.txt"
+type = "text"
+title = "LSOA 0.1.0 macOS checksum manifest"
+description = "SHA-256 manifest for the Apple Silicon ZIP package."
