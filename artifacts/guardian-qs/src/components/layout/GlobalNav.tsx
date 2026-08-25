@@ -56,18 +56,16 @@ const SCHEDULES_MENU: DropdownMenuDef = {
   twoCol: true,
   groups: [
     {
-      label: "Command Center",
+      label: "① Orient & Set Up",
       items: [
         { name: "PM & Controls Hub",       path: "/project-controls-hub", icon: Layers },
-        { name: "BFS Partner Capstone",    path: "/bfs-partner-capstone", icon: Building2 },
-        { name: "Forward Plan Engine",     path: "/forward-plan-engine/", icon: Layers, external: true },
         { name: "Program Dashboard",       path: "/program",              icon: Briefcase },
         { name: "Project Calendar",        path: "/calendar",             icon: CalendarDays },
         { name: "Project Data Hub",        path: "/project-data-hub",     icon: Database },
       ],
     },
     {
-      label: "Schedule Controls",
+      label: "② Control the Schedule",
       items: [
         { name: "Upload Schedule",         path: "/schedule-snapshot",    icon: CalendarCheck },
         { name: "Site Intelligence Brief", path: "/site-intelligence",    icon: Brain },
@@ -78,7 +76,7 @@ const SCHEDULES_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Cost & Risk",
+      label: "③ Control Cost & Risk",
       items: [
         { name: "Spend Forensics",         path: "/contractor-forensics", icon: DollarSign },
         { name: "AI Risk Register",        path: "/ai-risk-register",     icon: AlertTriangle },
@@ -112,18 +110,14 @@ const NUCLEAR_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Field Compliance",
+      label: "② Assess Field Compliance",
       items: [
         { name: "NRC Compliance Review",     path: "/nrc-compliance-review",       icon: ShieldCheck },
         { name: "Occupational Dose",         path: "/occupational-dose",           icon: Radiation },
-        { name: "Project Data Hub",          path: "/project-data-hub",            icon: Database },
-        { name: "ADAMS Search",              path: "/adams-search",                icon: BookOpen },
-        { name: "Spend Forensics",           path: "/contractor-forensics",        icon: DollarSign },
-        { name: "Doc Intelligence",          path: "/doc-intelligence",            icon: Brain },
       ],
     },
     {
-      label: "Health Physics Calculators",
+      label: "③ Calculate & Plan Work",
       items: [
         { name: "DAC Calculator",            path: "/calc/dac-calculator",                   icon: Radiation },
         { name: "Air Sample Calculator",     path: "/calc/air-sample-calculator",            icon: Activity },
@@ -138,7 +132,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Additional Tools",
+      label: "④ Run Specialist Tools",
       items: [
         { name: "All Nuclear Calculators",   path: "/kojie-tools/",                          icon: Star,      external: true },
         { name: "MARSSIM Software",          path: "/calc/marssim-software",                 icon: BookOpen },
@@ -179,11 +173,10 @@ const DEPLOY_MENU: DropdownMenuDef = {
         { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
         { name: "Mission Ops Center",         path: "/mac-hub-moc",               icon: Signal },
         { name: "Edge Node Setup",            path: "/c2edge-hub",                icon: Signal },
-        { name: "Downloads & Installers",     path: "/downloads",                 icon: Download },
       ],
     },
     {
-      label: "Governance",
+      label: "④ Review & Govern",
       items: [
         { name: "Governance Council",   path: "/govrnd-council",            icon: Users },
         { name: "Hive Mind",            path: "/govrnd-hive-mind",          icon: Brain },
@@ -196,10 +189,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
       items: [
         { name: "Hub Automations",         path: "/hub-automations",           icon: Zap },
         { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
-        { name: "SovereignPi Demo",       path: "/sovereign-pi-demo",         icon: Activity },
         { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
-        { name: "Pi ROI Calculator",      path: "/pi-roi-calculator",         icon: Activity },
-        { name: "Live Demo Dashboard",    path: "/demo-live",                 icon: Activity },
       ],
     },
   ],
@@ -216,7 +206,6 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
     {
       label: "① Prepare & Install — complete in order",
       items: [
-        { name: "Robot Governance Overview", path: "/guardianposse-grid/pcm-bot",              icon: Bot,            external: true },
         { name: "1 · Download Governance SDK", path: "/sdk-console",                           icon: Download },
         { name: "2 · Install Encoder / Decoder", path: "/guardianposse-grid/nucleus-native-codec", icon: Cpu,          external: true },
         { name: "3 · Configure Codebook",      path: "/codebook-sovereignty",                   icon: BookOpen },
@@ -227,7 +216,6 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
       label: "② Verify Installation",
       items: [
         { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
-        { name: "Receipt Ledger",         path: "/guardianposse-grid/receipts",            icon: FileCheck2, external: true },
         { name: "VeriGate Pi Testbed",    path: "/guardianposse-grid/verigate-pi-testbed", icon: TestTube2,  external: true },
         { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
       ],
@@ -236,7 +224,7 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
       label: "③ Evidence & Logs",
       items: [
         { name: "Gather Installation Logs", path: "/log-agg",             icon: FileText },
-        { name: "VeriGate Receipt Ledger",  path: "/guardianposse-grid/receipts", icon: FileCheck2, external: true },
+         { name: "Open VeriGate Receipt Ledger", path: "/guardianposse-grid/receipts", icon: FileCheck2, external: true },
         { name: "Evidence Packages",       path: "/evidence-packages",    icon: Package },
         { name: "SIEM Receipt Bridge",     path: "/siem-bridge",          icon: Zap },
       ],
@@ -287,7 +275,6 @@ const SECURE_COMMS_MENU: DropdownMenuDef = {
         { name: "PQ Messenger",            path: "/guardianposse-grid/pq-messenger",                icon: Lock,      external: true },
         { name: "Sovereign Messenger",     path: "/guardianposse-grid/sovereign-messenger-service", icon: Radio,     external: true },
         { name: "PQC Video Stream",        path: "/guardianposse-grid/pqc-video-stream",            icon: Video,     external: true },
-        { name: "VeriGate Receipts",       path: "/guardianposse-grid/receipts",                    icon: FileCheck2, external: true },
       ],
     },
   ],
@@ -301,7 +288,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
   twoCol: false,
   groups: [
     {
-      label: "GP Workspace",
+      label: "Open a GP Workspace",
       items: [
         { name: "PCM^RTOS Grid",            path: "/guardianposse-grid/",        icon: Cpu,          external: true },
         { name: "Forward Plan Engine",      path: "/forward-plan-engine/",       icon: Layers,       external: true },
@@ -315,14 +302,9 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "QS Tools",
+      label: "Open Guardian QS",
       items: [
         { name: "Dashboard",                path: "/dashboard",                  icon: LayoutDashboard },
-        { name: "Project Data Hub",         path: "/project-data-hub",           icon: Database },
-        { name: "Spend Forensics",          path: "/contractor-forensics",       icon: DollarSign },
-        { name: "Doc Intelligence",         path: "/doc-intelligence",           icon: Brain },
-        { name: "Sovereign AI Router",      path: "/sovereign-ai-router",        icon: Network },
-        { name: "AI Governer™",             path: "/ai-governer",                icon: Shield },
       ],
     },
   ],
@@ -334,9 +316,8 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
   icon: Shield,
   groups: [
     {
-      label: "Platform",
+      label: "① Configure Agent Operations",
       items: [
-        { name: "SpiderClaw V2",          path: "/spiderclaw-v2",                icon: Shield },
         { name: "Agent Hub",              path: "/spiderclaw-agent-hub",         icon: Brain },
         { name: "CMMC Coach",             path: "/spiderclaw-cmmc-coach",        icon: ShieldAlert },
         { name: "CMMC L2 Hub",            path: "/spiderclaw-cmmc-l2",           icon: ShieldCheck },
@@ -344,7 +325,7 @@ const SPIDERCLAW_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Local AI Tools",
+      label: "② Run Local AI Tools",
       items: [
         { name: "RAG Search",             path: "/spiderclaw-rag",               icon: Database },
         { name: "AI Shootout",            path: "/spiderclaw-shootout",          icon: Swords },
@@ -371,7 +352,6 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "Port Risk Reference",       path: "/calc/port-risk",                 icon: Radio },
         { name: "CVSS v3.1 Calculator",      path: "/calc/cvss-calculator",           icon: ShieldAlert },
         { name: "Pen Testing Hub",           path: "/kojie-tools/pentest-hub",        icon: Crosshair,     external: true },
-        { name: "Cybersecurity Demo Station",path: "/demo-station",                   icon: Monitor },
       ],
     },
     {
@@ -385,7 +365,6 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "NERC CIP BES Classifier",    path: "/calc/nerc-cip-classifier",      icon: BatteryCharging },
         { name: "SpiderClaw Compliance",      path: "/kojie-tools/zeroclaw-compliance", icon: Shield,      external: true },
         { name: "Security Risk Metrics",      path: "/srm-dashboard",                  icon: ShieldAlert },
-        { name: "AI Risk Register",           path: "/ai-risk-register",               icon: AlertTriangle },
       ],
     },
     {
@@ -405,13 +384,11 @@ const CYBERSEC_MENU: DropdownMenuDef = {
       items: [
         { name: "Evidence Collection",        path: "/evidence-collection-center",           icon: ClipboardList },
         { name: "Evidence Relay",             path: "/evidence-relay",                       icon: ArrowRightLeft },
-        { name: "Evidence Packages",          path: "/evidence-packages",                    icon: Package },
         { name: "CMMC L2 Evidence Hub",       path: "/cmmc-evidence",                        icon: ShieldCheck },
         { name: "CMMC L1 Evidence",           path: "/demo-live/cmmc",                       icon: Shield },
         { name: "CMMC Posture Monitor",       path: "/ai-governance-evidence/cmmc-monitor",  icon: Activity,     external: true },
         { name: "Assessor Report Generator",  path: "/assessor-report-gen",                  icon: FileText },
         { name: "Tamper-Proof Attestation",   path: "/tamper-proof-attestation",             icon: Lock },
-        { name: "SIEM Receipt Bridge",        path: "/siem-bridge",                          icon: Zap },
         { name: "SpiderClaw Platforms",       path: "/zeroclaw-platforms",                   icon: Layers },
         { name: "PCM Evidence Connector",     path: "/kojie-tools/pcm-evidence-connector",   icon: GitMerge,     external: true },
         { name: "Nucleus Audit Engine",       path: "/kojie-tools/nucleus-audit-engine",     icon: Layers,       external: true },
@@ -440,7 +417,6 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "Bash Bunny Wizard",          path: "/hak5-bunny",                    icon: Usb },
         { name: "GP Home Network Pi",         path: "/gp-home-network",               icon: Home },
         { name: "ARC Certification",          path: "/arc-certification",             icon: FileCheck2 },
-        { name: "SovereignPi Demo",           path: "/sovereign-pi-demo",             icon: Activity },
       ],
     },
   ],
@@ -481,7 +457,7 @@ const COMMAND_MENU: DropdownMenuDef = {
   icon: Crosshair,
   groups: [
     {
-      label: "Operations",
+      label: "① Run Local Operations",
       items: [
         { name: "Agent Watchback Suite",   path: "/agent-watchback",            icon: Shield },
         { name: "Compression + Intelligence", path: "/grc-dashboard",           icon: Layers },
@@ -501,9 +477,8 @@ const COMMAND_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "Fleet & White Label",
+      label: "② Govern Fleet & Sites",
       items: [
-        { name: "GP Friends™",            path: "/gp-friends",                 icon: Heart },
         { name: "WL Governance",          path: "/white-label-governance",     icon: GitMerge },
         { name: "Fleet Updates",          path: "/white-label-updates",        icon: RefreshCw },
         { name: "Sovereign Composer",     path: "/sovereign-composer",         icon: Layers },
@@ -512,7 +487,7 @@ const COMMAND_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "IP & Audit",
+      label: "③ Administer & Audit",
       items: [
         { name: "CRM Patent Chain",       path: "/crm-patent-chain",           icon: FileText },
         { name: "PCM Friend Chain",       path: "/pcm-friend-chain",           icon: Heart },

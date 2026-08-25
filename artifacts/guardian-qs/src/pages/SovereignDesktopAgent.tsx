@@ -101,6 +101,16 @@ const MODULES = [
     bullets: ["Pre-execution CRTA seal on every action", "sha256 chain links prior action", "Model provenance in every receipt", "Compliance package export (NIST SP 800-53 AU)"],
   },
   {
+    code: "LSOANC2",
+    gp: "Operational control",
+    title: "Governed Local Compression",
+    color: primary,
+    icon: "▤",
+    tagline: "Compress local data only after the codec and evidence chain agree.",
+    desc: "When LSOA is connected to its own loopback Hub, it can use the approved Nucleus Embedded NC2 codec for lossless local compression. Every run checks the approved codec fingerprint, verifies byte-for-byte restoration before releasing compressed output, and seals only the operation metadata and content hashes into the LSOA audit chain. The codebook-driven Nucleus Full path remains unavailable until it passes its independent round-trip acceptance gate.",
+    bullets: ["Loopback Hub only — source data never enters the hosted service", "Lossless-only policy with verified round trip", "Codec fingerprint + source/output hashes in every receipt", "Codebook-driven Full mode fails closed pending acceptance"],
+  },
+  {
     code: "LSOAR",
     gp: "GP-#2258",
     title: "GP Platform Relay Bridge",

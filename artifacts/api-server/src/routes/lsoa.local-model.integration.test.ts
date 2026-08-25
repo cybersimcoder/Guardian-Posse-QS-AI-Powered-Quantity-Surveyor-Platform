@@ -59,10 +59,23 @@ import lsoaRouter from "./lsoa.js";
 
 // ─── Shared test state (accessible in beforeEach scope) ───────────────────────
 
-type SessionRow = { session_id: string; cloud_fallback_enabled: boolean; model_name: string; model_provider: string };
+type SessionRow = {
+  session_id: string;
+  cloud_fallback_enabled: boolean;
+  model_name: string;
+  model_provider: string;
+  model_endpoint: string;
+};
 
 function makeSession(overrides: Partial<SessionRow> = {}): SessionRow {
-  return { session_id: "test-sess-001", cloud_fallback_enabled: true, model_name: "local", model_provider: "local", ...overrides };
+  return {
+    session_id: "test-sess-001",
+    cloud_fallback_enabled: true,
+    model_name: "local",
+    model_provider: "local",
+    model_endpoint: "http://127.0.0.1:11434",
+    ...overrides,
+  };
 }
 
 function setupPoolMock(sessionRow: SessionRow) {
@@ -197,6 +210,97 @@ describe("LSOA /lsoa/chat — cloud fallback gate (offline safety boundary)", ()
       // Error must reference cloud fallback being disabled — not a generic 500
       expect(json.error).toContain("cloud fallback is disabled");
       expect(typeof json.hint).toBe("string");
+    });
+  });
+});
+
+// ─── Test 3: Governed local compression ──────────────────────────────────────
+// Compression may only run against the local Hub, under the active approved
+// codebook fingerprint, with cloud fallback disabled for the LSOA session.
+
+describe("LSOA /lsoa/compression — governed local-only codec workflow", () => {
+  it("issues a policy and seals a verified lossless compression run", async () => {
+    setupPoolMock(makeSession({ cloud_fallback_enabled: false }));
+
+    await withApp(async (base) => {
+      const policyRes = await fetch(`${base}/api/lsoa/compression/policy`);
+      const policyJson = await policyRes.json() as {
+        ok: boolean;
+        policy: { localOnly: boolean; cloudFallback: boolean; approvedMode: string; codec: { fingerprint: string } };
+      };
+      expect(policyRes.status).toBe(200);
+      expect(policyJson.policy.localOnly).toBe(true);
+      expect(policyJson.policy.cloudFallback).toBe(false);
+      expect(policyJson.policy.approvedMode).toBe("lossless");
+
+      const encodeRes = await fetch(`${base}/api/lsoa/compression/encode`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-lsoa-session-id": "test-sess-001",
+        },
+        body: JSON.stringify({
+          data: "Telemetry frame: reactor coolant pump nominal; pressure=1420 psi.",
+          sourceLabel: "pump telemetry",
+          mode: "lossless",
+          codecFingerprint: policyJson.policy.codec.fingerprint,
+        }),
+      });
+      const encoded = await encodeRes.json() as {
+        ok?: boolean;
+        compressed?: string;
+        roundTripVerified?: boolean;
+        policy?: { codec: { fingerprint: string } };
+        audit?: { chainHash: string; sourceHash: string; compressedHash: string };
+      };
+
+      expect(encodeRes.status).toBe(200);
+      expect(encoded.ok).toBe(true);
+      expect(encoded.compressed?.length).toBeGreaterThan(0);
+      expect(encoded.roundTripVerified).toBe(true);
+      expect(encoded.policy?.codec.fingerprint).toBe(policyJson.policy.codec.fingerprint);
+      expect(encoded.audit?.chainHash).toBe("chain-def456");
+      expect(encoded.audit?.sourceHash).toBeTruthy();
+      expect(encoded.audit?.compressedHash).toBeTruthy();
+    });
+  });
+
+  it("rejects compression when the LSOA session permits cloud fallback", async () => {
+    setupPoolMock(makeSession({ cloud_fallback_enabled: true }));
+
+    await withApp(async (base) => {
+      const policy = await (await fetch(`${base}/api/lsoa/compression/policy`)).json() as {
+        policy: { codec: { fingerprint: string } };
+      };
+      const res = await fetch(`${base}/api/lsoa/compression/encode`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-lsoa-session-id": "test-sess-001" },
+        body: JSON.stringify({
+          data: "local source data",
+          mode: "lossless",
+          codecFingerprint: policy.policy.codec.fingerprint,
+        }),
+      });
+      const json = await res.json() as { error: string };
+      expect(res.status).toBe(422);
+      expect(json.error).toContain("local-only compression policy");
+    });
+  });
+
+  it("rejects a stale or substituted codec fingerprint before encoding", async () => {
+    setupPoolMock(makeSession({ cloud_fallback_enabled: false }));
+
+    await withApp(async (base) => {
+      const res = await fetch(`${base}/api/lsoa/compression/encode`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-lsoa-session-id": "test-sess-001" },
+        body: JSON.stringify({
+          data: "local source data",
+          mode: "lossless",
+          codecFingerprint: "stale-or-substituted-codec",
+        }),
+      });
+      expect(res.status).toBe(409);
     });
   });
 });

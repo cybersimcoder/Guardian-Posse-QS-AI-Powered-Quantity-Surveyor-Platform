@@ -30,4 +30,14 @@ describe("Sovereign Desktop Agent product bridge", () => {
       document.querySelector('a[href="/lsoa-dashboard"]'),
     ).not.toBeNull();
   });
+
+  it("describes governed local compression without claiming the unaccepted codebook path is live", () => {
+    render(<SovereignDesktopAgent />);
+
+    const content = document.body.textContent ?? "";
+    expect(content).toContain("Governed Local Compression");
+    expect(content).toContain("Loopback Hub only");
+    expect(content).toContain("Lossless-only policy with verified round trip");
+    expect(content).toContain("Codebook-driven Full mode fails closed pending acceptance");
+  });
 });

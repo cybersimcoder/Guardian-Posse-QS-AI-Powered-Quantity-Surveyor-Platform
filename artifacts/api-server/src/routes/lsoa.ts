@@ -39,6 +39,7 @@
 import { Router, Request, Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
+import { nc2Decode, nc2Encode } from "../lib/embeddedCodec.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { buildPreSeal, verifyLink, sha256 } from "./lsoa-seal.js";
 import {
@@ -51,6 +52,62 @@ import {
 import { sendMail } from "../lib/mailer.js";
 
 const router = Router();
+
+// ── Governed local Nucleus compression ───────────────────────────────────────
+// This codec path is deliberately local-only. It exists for an installed
+// customer Hub / desktop agent, never the hosted web service. The same
+// embedded codec is version-bound before data is transformed or exported. The
+// codebook-driven Nucleus Full path is deliberately not enabled here until it
+// passes a byte-for-byte round-trip acceptance gate.
+
+const LOCAL_NUCLEUS_CODEC_ID = "nucleus-embedded-nc2";
+const LOCAL_NUCLEUS_CODEC_VERSION = "2";
+
+function localNucleusPolicy() {
+  const fingerprint = sha256(`${LOCAL_NUCLEUS_CODEC_ID}|${LOCAL_NUCLEUS_CODEC_VERSION}|lossless`);
+  return {
+    schema: "lsoa-governed-compression-policy-v1",
+    localOnly: true,
+    cloudFallback: false,
+    approvedMode: "lossless" as const,
+    codec: {
+      id: LOCAL_NUCLEUS_CODEC_ID,
+      version: LOCAL_NUCLEUS_CODEC_VERSION,
+      fingerprint,
+      implementation: "Nucleus Embedded NC2-LZ77",
+    },
+    codebookGovernance: {
+      status: "blocked-pending-round-trip-acceptance",
+      note: "The codebook-driven Nucleus Full adapter is intentionally excluded from live compression until it proves byte-for-byte restoration under its own acceptance suite.",
+    },
+    gpRtos: {
+      taskId: "pcm-encode",
+      role: "scheduling-metadata-only",
+      note: "A local Nucleus runtime performs the actual encode. GP RTOS dispatch is not treated as codec execution.",
+    },
+    evidence: [
+      "LSOA pre-execution chain seal",
+      "codec fingerprint",
+      "source and compressed SHA-256 hashes",
+      "lossless round-trip verification",
+    ],
+  };
+}
+
+function isLoopbackModelEndpoint(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+function isLoopbackRequest(req: Request): boolean {
+  const host = (req.hostname || "").toLowerCase();
+  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(host);
+}
 
 // ── Table bootstrap ──────────────────────────────────────────────────────────
 // Run once at startup. All tables use IF NOT EXISTS so it is safe to re-run.
@@ -344,6 +401,198 @@ router.post(
     }
   },
 );
+
+// ── Governed local compression ────────────────────────────────────────────────
+// These routes intentionally reject path-routed/hosted traffic. A desktop agent
+// must call its own loopback Hub, seal the action, and perform lossless Nucleus
+// compression without transmitting the source payload to a cloud service.
+
+router.get("/lsoa/compression/policy", (req: Request, res: Response) => {
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({
+      error: "Governed compression is available only through a local loopback Hub",
+      hint: "Connect the LSOA desktop agent to http://127.0.0.1 or http://localhost.",
+    });
+    return;
+  }
+
+  res.json({ ok: true, policy: localNucleusPolicy() });
+});
+
+router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
+  await lsoaTableReady;
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({
+      error: "Governed compression is available only through a local loopback Hub",
+      hint: "This endpoint never accepts source data through the hosted Guardian QS service.",
+    });
+    return;
+  }
+
+  const sessionId = requireSession(req, res);
+  if (!sessionId) return;
+
+  const { data, codecFingerprint, mode = "lossless", sourceLabel = "local-data" } = req.body as {
+    data?: string;
+    codecFingerprint?: string;
+    mode?: string;
+    sourceLabel?: string;
+  };
+
+  if (typeof data !== "string" || !data.length) {
+    res.status(400).json({ error: "data must be a non-empty UTF-8 string" });
+    return;
+  }
+  if (Buffer.byteLength(data, "utf8") > 256 * 1024) {
+    res.status(413).json({ error: "data exceeds the 256 KiB governed compression limit" });
+    return;
+  }
+  if (mode !== "lossless") {
+    res.status(422).json({
+      error: "Only lossless compression is approved for this LSOA workflow",
+      hint: "Use a separately reviewed process before allowing near-lossless or lossy processing.",
+    });
+    return;
+  }
+
+  const policy = localNucleusPolicy();
+  if (codecFingerprint !== policy.codec.fingerprint) {
+    res.status(409).json({
+      error: "The supplied codec fingerprint is not the currently approved local codec",
+      policy,
+    });
+    return;
+  }
+
+  try {
+    const sessionResult = await pool.query(
+      `SELECT session_id, cloud_fallback_enabled, model_endpoint
+       FROM lsoa_sessions WHERE session_id = $1`,
+      [sessionId],
+    );
+    if (sessionResult.rowCount === 0) {
+      res.status(404).json({ error: "session not found — call POST /api/lsoa/session first" });
+      return;
+    }
+    const session = sessionResult.rows[0] as {
+      cloud_fallback_enabled: boolean;
+      model_endpoint: string;
+    };
+    if (session.cloud_fallback_enabled || !isLoopbackModelEndpoint(session.model_endpoint)) {
+      res.status(422).json({
+        error: "The LSOA session does not meet the local-only compression policy",
+        hint: "Disable cloud fallback and configure a loopback local-model endpoint before compressing data.",
+      });
+      return;
+    }
+
+    const source = Buffer.from(data, "utf8");
+    const sourceHash = sha256(data);
+    const actionId = uuid();
+    const sealedAt = new Date().toISOString();
+    const { hash: priorHash, seq } = await getLastChainHash(sessionId);
+    const { preSealHash, chainHash } = buildPreSeal({
+      actionId,
+      sessionId,
+      actionType: "other",
+      instruction: `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+      timestamp: sealedAt,
+      priorHash,
+    });
+
+    const sealedParams = {
+      sourceLabel: sourceLabel.slice(0, 120),
+      sourceBytes: source.byteLength,
+      sourceHash,
+      codec: policy.codec,
+      codebookGovernance: policy.codebookGovernance.status,
+      mode: policy.approvedMode,
+      gpRtosTask: policy.gpRtos.taskId,
+    };
+    await pool.query(
+      `INSERT INTO lsoa_audit_chain
+       (chain_seq, session_id, action_id, action_type, instruction,
+        resolved_tool, resolved_params, seal_ts, pre_seal_hash, prior_hash, chain_hash,
+        status, requires_confirm)
+       VALUES ($1,$2,$3,'other',$4,'nucleus-local-lossless',$5,$6,$7,$8,$9,'executing',false)`,
+      [
+        seq + 1,
+        sessionId,
+        actionId,
+        `Losslessly compress ${sourceLabel.slice(0, 120)} with the approved local Nucleus codec`,
+        JSON.stringify(sealedParams),
+        sealedAt,
+        preSealHash,
+        priorHash,
+        chainHash,
+      ],
+    );
+
+    const result = nc2Encode(data);
+    const restored = nc2Decode(result.compressed).data;
+    if (restored !== data) {
+      await pool.query(
+        `UPDATE lsoa_audit_chain
+         SET status = 'failed', result_summary = $1, executed_at = NOW()
+         WHERE action_id = $2 AND session_id = $3`,
+        ["Lossless round-trip verification failed; compressed output was not released.", actionId, sessionId],
+      );
+      res.status(500).json({ error: "Lossless round-trip verification failed; compressed output was not released" });
+      return;
+    }
+
+    const compressed = result.compressed;
+    const compressionFactor = result.compressedBytes
+      ? +(result.originalBytes / result.compressedBytes).toFixed(4)
+      : 0;
+    const resultSummary = `Local lossless Nucleus compression completed: ${result.originalBytes} B → ${result.compressedBytes} B; round-trip verified.`;
+    const resultContent = JSON.stringify({
+      compressedHash: sha256(compressed),
+      originalBytes: result.originalBytes,
+      packedBytes: result.compressedBytes,
+      compressionFactor,
+      codec: policy.codec,
+      roundTripVerified: true,
+    });
+    await pool.query(
+      `UPDATE lsoa_audit_chain
+       SET status = 'executed', result_summary = $1, result_hash = $2,
+           cmmc_controls = $3, nist_controls = $4, executed_at = NOW()
+       WHERE action_id = $5 AND session_id = $6`,
+      [
+        resultSummary,
+        sha256(resultContent),
+        CMMC_CONTROLS.other ?? [],
+        NIST_CONTROLS.other ?? [],
+        actionId,
+        sessionId,
+      ],
+    );
+
+    res.json({
+      ok: true,
+      compressed,
+      format: "nucleus-embedded-nc2",
+      originalBytes: result.originalBytes,
+      packedBytes: result.compressedBytes,
+      compressionFactor,
+      roundTripVerified: true,
+      policy,
+      audit: {
+        actionId,
+        chainHash,
+        chainSeq: seq + 1,
+        preSealHash,
+        sealedAt,
+        sourceHash,
+        compressedHash: sha256(compressed),
+      },
+    });
+  } catch (err) {
+    console.error("[LSOA] governed compression failed:", err);
+    res.status(500).json({ error: "governed local compression failed" });
+  }
+});
 
 // ── GET /api/lsoa/session/:id ────────────────────────────────────────────────
 
