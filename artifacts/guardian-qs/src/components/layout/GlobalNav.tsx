@@ -453,48 +453,23 @@ const SOVEREIGNTY_MENU: DropdownMenuDef = {
   twoCol: true,
   groups: [
     {
-      label: "Codec Stack",
+      label: "① Connect & Enroll",
       items: [
-        { name: "Codeword Encryption",        path: "/codeword-encryption",         icon: Key },
         { name: "Sovereign Platform Network", path: "/sovereign-platform-network",  icon: Network },
+        { name: "Home Network Deployment",    path: "/home-network-sovereignty",    icon: Home },
+      ],
+    },
+    {
+      label: "② Protect Local Sessions",
+      items: [
+        { name: "Encrypt Codeword Session",   path: "/codeword-encryption",         icon: Key },
+      ],
+    },
+    {
+      label: "③ Route & Verify",
+      items: [
         { name: "AI Intelligence Router",     path: "/sovereign-ai-router",         icon: Brain },
-      ],
-    },
-    {
-      label: "Infrastructure",
-      items: [
-        { name: "GP_RTOS AI Stack",           path: "/gp-rtos-ai",                  icon: Cpu },
-        { name: "PCM⁴ Sovereignty Stack",     path: "/pcm4-stack",                  icon: Layers },
-        { name: "Home Network Sovereignty",   path: "/home-network-sovereignty",    icon: Home },
-        { name: "Quadradisic Compute",        path: "/quadradisic-compute",         icon: Cpu },
-        { name: "Grid Sovereignty Chain",     path: "/grid-sovereignty",            icon: BatteryCharging },
-        { name: "AI Transparency Chain",      path: "/ai-transparency",             icon: Brain },
-        { name: "Workstation Mesh",           path: "/workstation-mesh",            icon: Monitor },
-        { name: "Financial Infrastructure",   path: "/financial-infrastructure",    icon: Landmark },
-        { name: "Nucleus KISS Suite",         path: "/nucleus-kiss-suite",          icon: Zap },
-      ],
-    },
-    {
-      label: "Comms & Legal",
-      items: [
-        { name: "MINT Networking",            path: "/mint-networking",             icon: Network },
-        { name: "Emergency Management",       path: "/emergency-management",        icon: Siren },
-        { name: "Sovereign Visibility",       path: "/sovereign-visibility",        icon: EyeOff },
-        { name: "Drone Command Hub",          path: "/drone-command",               icon: Navigation },
-        { name: "VCG Trade Governance",       path: "/vcg-trade-governance",        icon: Swords },
-      ],
-    },
-    {
-      label: "Medical",
-      items: [
-        { name: "Medical Breakthroughs",      path: "/medical-breakthroughs",       icon: Heart },
-        { name: "Sensor Fusion Chain",        path: "/sfx-chain",                   icon: Activity },
-        { name: "Psychology Chain",           path: "/psy-chain",                   icon: Brain },
-        { name: "CIED Chain",                 path: "/cied-chain",                  icon: Activity },
-        { name: "CGM Chain",                  path: "/cgm-chain",                   icon: Activity },
-        { name: "BCI Chain",                  path: "/bci-chain",                   icon: Brain },
-        { name: "EHR Chain",                  path: "/ehr-chain",                   icon: FileCheck2 },
-        { name: "Rx Chain",                   path: "/rx-chain",                    icon: FlaskConical },
+        { name: "MINT Receipt Verification",  path: "/mint-networking",             icon: Network },
       ],
     },
   ],
@@ -558,8 +533,13 @@ const MORE_KEY = "__more__";
 
 export function GlobalNav() {
   const [location] = useLocation();
-  const { userEmail, signOut, openBillingPortal } = useAuth();
+  const { userEmail, signOut, openBillingPortal, isSignedIn } = useAuth();
   const isAdmin = isAdminEmail(userEmail ?? "");
+  // Online rendering occurs inside ClerkGate, which has already verified
+  // subscription/trial/admin access. Offline/customer Hub deployments follow
+  // their existing local platform access boundary, so this menu must not be
+  // coupled to the hosted email admin allowlist.
+  const canOperateSovereignty = isOfflineMode || isSignedIn;
 
   const [open, setOpen]     = useState<string | null>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -623,7 +603,9 @@ export function GlobalNav() {
     ROBOT_GOVERNANCE_MENU,
     SECURE_COMMS_MENU,
     appsMenu,
-    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU, SOVEREIGNTY_MENU, COMMAND_MENU] : []),
+    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU] : []),
+    ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),
+    ...(isAdmin ? [COMMAND_MENU] : []),
   ];
 
   // ── ResizeObserver: recalculate overflow whenever container width changes ──
