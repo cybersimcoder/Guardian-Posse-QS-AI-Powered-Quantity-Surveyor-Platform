@@ -2,6 +2,12 @@ name: Release LSOA desktop agent
 
 on:
   workflow_dispatch:
+    inputs:
+      allow_unsigned:
+        description: "Allow an unsigned artifact for manual QA only (never use for a tagged release)"
+        required: true
+        default: false
+        type: boolean
   push:
     tags:
       - "lsoa-v*"
@@ -42,21 +48,34 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ALLOW_UNSIGNED: ${{ inputs.allow_unsigned }}
         run: |
           set -euo pipefail
           if [[ -n "${CSC_LINK:-}" && -n "${CSC_KEY_PASSWORD:-}" && -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${APPLE_TEAM_ID:-}" ]]; then
             echo "status=signed-and-notarized" >> "$GITHUB_OUTPUT"
             pnpm --filter @workspace/lsoa-agent run dist:mac
-            APP_PATH="$(find desktop/lsoa-agent/release -type d -name '*.app' -print -quit)"
+            APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
             test -n "$APP_PATH"
             codesign --verify --deep --strict --verbose=2 "$APP_PATH"
             spctl --assess --type execute --verbose=4 "$APP_PATH"
             xcrun stapler validate "$APP_PATH"
           else
+            if [[ "${GITHUB_REF:-}" == refs/tags/* && "${ALLOW_UNSIGNED:-false}" != "true" ]]; then
+              echo "::error::Refusing tagged publication without complete Apple signing and notarization secrets."
+              exit 1
+            fi
             echo "status=unsigned" >> "$GITHUB_OUTPUT"
             export CSC_IDENTITY_AUTO_DISCOVERY=false
             pnpm --filter @workspace/lsoa-agent run dist:mac
           fi
+
+      - name: Verify signed release acceptance
+        if: steps.package.outputs.status == 'signed-and-notarized'
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          bash desktop/lsoa-agent/scripts/smoke-macos-release.sh --skip-launch "$APP_PATH"
 
       - name: Hash release files
         working-directory: desktop/lsoa-agent/release
@@ -70,6 +89,7 @@ jobs:
             desktop/lsoa-agent/release/*.dmg
             desktop/lsoa-agent/release/*.zip
             desktop/lsoa-agent/release/MAC-SHA256SUMS.txt
+            desktop/lsoa-agent/scripts/smoke-macos-release.sh
           if-no-files-found: error
           retention-days: 14
 
@@ -86,6 +106,7 @@ jobs:
             desktop/lsoa-agent/release/*.dmg
             desktop/lsoa-agent/release/*.zip
             desktop/lsoa-agent/release/MAC-SHA256SUMS.txt
+            desktop/lsoa-agent/scripts/smoke-macos-release.sh
           body: |
             Guardian Posse LSOA native macOS Apple Silicon desktop agent.
 

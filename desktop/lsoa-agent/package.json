@@ -17,6 +17,7 @@
     "test": "node --test test/**/*.test.mjs",
     "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
     "dist:mac:all": "pnpm run build && electron-builder --mac dmg zip --arm64 x64 --publish never",
+    "smoke:macos": "bash scripts/smoke-macos-release.sh",
     "clean": "rimraf dist release"
   },
   "dependencies": {},
