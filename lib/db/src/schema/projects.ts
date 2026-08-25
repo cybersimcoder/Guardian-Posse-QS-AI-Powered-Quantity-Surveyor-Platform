@@ -38,6 +38,21 @@ export const auditLogsTable = pgTable("qs_audit_logs", {
   metadata: jsonb("metadata"),
 });
 
+// Durable, single-use replay ledger for signed relay callbacks. This belongs in
+// the Drizzle schema so `pnpm --filter @workspace/db run push` provisions it
+// before the API runs under a least-privileged DML-only database role.
+export const relayCallbackNoncesTable = pgTable("relay_callback_nonces", {
+  keyId: text("key_id").notNull(),
+  nonceSha256: text("nonce_sha256").notNull(),
+  requestPath: text("request_path").notNull(),
+  bodySha256: text("body_sha256").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  nonceKeyUnique: uniqueIndex("relay_callback_nonces_key_nonce_unique").on(t.keyId, t.nonceSha256),
+  expiryIndex: index("relay_callback_nonces_expiry_idx").on(t.expiresAt),
+}));
+
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({ id: true, createdAt: true });
 export type InsertProject = z.infer<typeof insertProjectSchema>;
 export type Project = typeof projectsTable.$inferSelect;

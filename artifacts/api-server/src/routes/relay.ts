@@ -12,20 +12,139 @@
  *   POST /relay/zapier/activate       — HMAC-signed: gpcybersecurity.com Zapier pushes relay credentials
  */
 
-import { createHmac } from "node:crypto";
-import { Router } from "express";
+import { createHash, createHmac } from "node:crypto";
+import { Router, type NextFunction, type Request, type Response } from "express";
+import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
 import {
+  auditLogsTable,
   measurementsTable,
   analysisJobsTable,
   photosTable,
   intelNotesTable,
+  projectsTable,
 } from "@workspace/db/schema";
-import { eq, and, gte, desc } from "drizzle-orm";
+import { eq, and, gte, desc, inArray, sql } from "drizzle-orm";
 import { relayState, forceProvision, activateWithCredentials } from "../lib/guardianPosseRelay.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { verifyRelayCallback, type VerifiedRelayCallback } from "../lib/relayCallbackAuth.js";
 
 const router = Router();
+
+type RelayRequest = Request & { relayRawBody?: Buffer; relayCallback?: VerifiedRelayCallback };
+
+class RelayRequestError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(code);
+  }
+}
+
+async function recordRelayDecision(
+  req: RelayRequest,
+  decision: "accepted" | "rejected",
+  detail: Record<string, unknown>,
+): Promise<void> {
+  const callback = req.relayCallback;
+  await db.insert(auditLogsTable).values({
+    eventType: `relay_callback_${decision}`,
+    userEmail: callback ? `service:${callback.service}:${callback.keyId}` : "service:unverified-relay",
+    ipAddress: req.ip ?? null,
+    userAgent: String(req.headers["user-agent"] ?? "").slice(0, 512) || null,
+    method: req.method,
+    path: (req.originalUrl || req.path).slice(0, 512),
+    statusCode: decision === "accepted" ? 202 : 403,
+    metadata: {
+      relayService: callback?.service ?? null,
+      keyId: callback?.keyId ?? null,
+      bodyDigest: callback?.bodyDigest ?? null,
+      nonceHash: callback ? createHash("sha256").update(callback.nonce).digest("hex") : null,
+      decision,
+      ...detail,
+    },
+  });
+}
+
+async function claimRelayNonce(callback: VerifiedRelayCallback): Promise<boolean> {
+  const nonceHash = createHash("sha256").update(callback.nonce).digest("hex");
+  await db.execute(sql`DELETE FROM relay_callback_nonces WHERE expires_at < NOW()`);
+  const claimed = await db.execute(sql`
+    INSERT INTO relay_callback_nonces (key_id, nonce_sha256, request_path, body_sha256, expires_at)
+    VALUES (
+      ${callback.keyId},
+      ${nonceHash},
+      ${callback.canonicalPath},
+      ${callback.bodyDigest},
+      NOW() + INTERVAL '10 minutes'
+    )
+    ON CONFLICT (key_id, nonce_sha256) DO NOTHING
+    RETURNING nonce_sha256
+  `);
+  return Boolean(claimed.rows?.length);
+}
+
+const relayCallbackLimiter = rateLimit({
+  windowMs: 60_000,
+  max: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "relay_callback_rate_limited" },
+  keyGenerator: req => req.ip || req.socket.remoteAddress || "unknown",
+  validate: { keyGeneratorIpFallback: false },
+});
+
+async function requireSignedRelayCallback(req: RelayRequest, res: Response, next: NextFunction): Promise<void> {
+  const rawBody = req.relayRawBody ?? (req.method === "GET" ? Buffer.alloc(0) : undefined);
+  const verification = verifyRelayCallback(req, rawBody);
+  if (!verification.ok) {
+    await recordRelayDecision(req, "rejected", { reason: verification.error }).catch(() => undefined);
+    res.status(verification.error === "relay_callback_auth_unconfigured" ? 503 : 401).json({ error: verification.error });
+    return;
+  }
+  req.relayCallback = verification.value;
+  try {
+    if (!await claimRelayNonce(verification.value)) {
+      await recordRelayDecision(req, "rejected", { reason: "relay_callback_replayed" }).catch(() => undefined);
+      res.status(409).json({ error: "relay_callback_replayed" });
+      return;
+    }
+    await recordRelayDecision(req, "accepted", { reason: "signature_verified" });
+    next();
+  } catch (error) {
+    console.error("[Relay] Callback authentication/audit infrastructure unavailable:", error);
+    res.status(503).json({ error: "relay_callback_auth_unavailable" });
+  }
+}
+
+function requireBodyScope(body: Record<string, unknown>): { projectId: number; tenantId: string } {
+  const projectId = body.project_id;
+  const tenantId = body.tenant_id;
+  if (!Number.isSafeInteger(projectId) || (projectId as number) <= 0 || typeof tenantId !== "string" || tenantId.length < 3 || tenantId.length > 320) {
+    throw new RelayRequestError(400, "relay_project_tenant_scope_required");
+  }
+  return { projectId: projectId as number, tenantId: tenantId.trim().toLowerCase() };
+}
+
+async function projectScope(projectId: number): Promise<{ projectId: number; tenantId: string } | null> {
+  const [project] = await db.select({ id: projectsTable.id, ownerEmail: projectsTable.ownerEmail })
+    .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+  if (!project?.ownerEmail) return null;
+  return { projectId: project.id, tenantId: project.ownerEmail.trim().toLowerCase() };
+}
+
+async function requireProjectScope(req: RelayRequest, supplied: { projectId: number; tenantId: string }, actualProjectId: number): Promise<void> {
+  const actual = await projectScope(actualProjectId);
+  const callback = req.relayCallback!;
+  const authorizedTenant = callback.allowedTenants.includes(actual?.tenantId ?? "");
+  const authorizedProject = callback.allowedProjectIds.includes(actualProjectId);
+  if (!actual || actual.projectId !== supplied.projectId || actual.tenantId !== supplied.tenantId || (!authorizedTenant && !authorizedProject)) {
+    await recordRelayDecision(req, "rejected", {
+      reason: "relay_project_tenant_scope_denied",
+      suppliedProjectId: supplied.projectId,
+      actualProjectId,
+    }).catch(() => undefined);
+    throw new RelayRequestError(403, "relay_project_tenant_scope_denied");
+  }
+}
 
 const RELAY_CAPABILITIES = [
   "vision_analysis", "consensus_engine", "photo_processing",
@@ -34,8 +153,12 @@ const RELAY_CAPABILITIES = [
   "intelligence_reporting", "verigate_attestation",
 ] as const;
 
+// Non-sensitive process liveness for load balancers. Detailed relay state is
+// authenticated below so anonymous callers cannot enumerate fleet posture.
+router.get("/relay/health", (_req, res) => res.json({ ok: true }));
+
 // ── Relay status — for the Settings / Kojie Core pane ────────────────────────
-router.get("/relay/status", (_req, res) => {
+router.get("/relay/status", requireAuth, (_req, res) => {
   res.json({
     online:          relayState.online,
     registered:      relayState.registered,
@@ -54,7 +177,7 @@ router.get("/relay/status", (_req, res) => {
 // ── ZeroClaw fleet-health probe: GET /relay/api/status ───────────────────────
 // ZeroClaw's fleet oversight reads this path to confirm the local relay is live.
 // Returns the shape ZeroClaw Step 6 ("relay oversight dashboard") expects.
-router.get("/relay/api/status", (_req, res) => {
+router.get("/relay/api/status", requireAuth, (_req, res) => {
   const lastSeenMs = relayState.lastCheckin
     ? Date.now() - relayState.lastCheckin.getTime()
     : null;
@@ -82,7 +205,7 @@ router.get("/relay/api/status", (_req, res) => {
 //   identity.relay_id matches env GP_RELAY_ID.
 // The platform also reads this to populate its own static/zeroclaw/IDENTITY.json.
 // Served at /relay/identity (mounted at /api, accessible as /api/relay/identity).
-router.get("/relay/identity", (_req, res) => {
+router.get("/relay/identity", requireAuth, (_req, res) => {
   res.json({
     identity: {
       version:     "2.0.0",
@@ -99,208 +222,126 @@ router.get("/relay/identity", (_req, res) => {
   });
 });
 
-// ── Inbound: gpcybersecurity.com → POST /api/qs/agent-result ─────────────────
-// Expected body:
-//   task_id       — matches qs_analysis_jobs.job_id
-//   agent_id      — which remote agent sent this (informational)
-//   confidence    — overall consensus confidence 0–1
-//   results       — { measuredValue, unit, category, itemType,
-//                     consensusMethod, sovereign144Hash, agentBreakdown }
-router.post("/qs/agent-result", async (req, res) => {
+// ── Signed inbound callbacks and data reads ───────────────────────────────────
+// Canonical signing contract: METHOD, exact /api path (including query string),
+// SHA-256(raw JSON bytes), timestamp, nonce, and key ID—one newline per field.
+// Every request also carries project_id + tenant_id (the project owner email).
+router.post("/qs/agent-result", relayCallbackLimiter, requireSignedRelayCallback, async (req: RelayRequest, res) => {
   try {
-    const { task_id, agent_id, results = {}, confidence } = req.body ?? {};
-    if (!task_id) return res.status(400).json({ error: "task_id required" });
-
-    console.log(`[Relay] Inbound agent result: task=${task_id} agent=${agent_id} confidence=${confidence}`);
-
-    // 1. Look up the analysis job to get photoId + projectId
-    const [job] = await db.select().from(analysisJobsTable)
-      .where(eq(analysisJobsTable.jobId, task_id))
-      .limit(1);
-
-    if (!job) {
-      console.warn(`[Relay] No analysis job found for task_id=${task_id}`);
-      return res.status(404).json({ error: "task_id not found", task_id });
+    const body = req.body as Record<string, unknown>;
+    const taskId = body.task_id;
+    const results = body.results;
+    const scope = requireBodyScope(body);
+    if (typeof taskId !== "string" || taskId.length < 1 || taskId.length > 160 || !results || typeof results !== "object" || Array.isArray(results)) {
+      return res.status(400).json({ error: "invalid_agent_result" });
     }
-
-    // 2. Resolve projectId via the photo FK
-    let projectId: number | null = null;
-    if (job.photoId) {
-      const [photo] = await db.select({ projectId: photosTable.projectId })
-        .from(photosTable).where(eq(photosTable.id, job.photoId)).limit(1);
-      if (photo) projectId = photo.projectId;
+    const confidence = body.confidence;
+    if (confidence !== undefined && (!Number.isFinite(confidence) || Number(confidence) < 0 || Number(confidence) > 1)) {
+      return res.status(400).json({ error: "invalid_confidence" });
     }
-
-    if (!projectId) {
-      return res.status(422).json({ error: "Cannot resolve projectId for this task" });
+    const [job] = await db.select().from(analysisJobsTable).where(eq(analysisJobsTable.jobId, taskId)).limit(1);
+    if (!job) return res.status(404).json({ error: "relay_job_not_found" });
+    const [photo] = await db.select({ projectId: photosTable.projectId }).from(photosTable).where(eq(photosTable.id, job.photoId)).limit(1);
+    if (!photo) return res.status(422).json({ error: "relay_job_project_unresolved" });
+    await requireProjectScope(req, scope, photo.projectId);
+    const result = results as Record<string, unknown>;
+    const measuredValue = Number(result.measuredValue ?? result.value);
+    const unit = result.unit ?? "ea";
+    const category = result.category ?? job.category;
+    const itemType = result.itemType ?? job.targetItem;
+    if (!Number.isFinite(measuredValue) || typeof unit !== "string" || unit.length > 32 || !unit ||
+      typeof category !== "string" || category.length > 120 || !category || typeof itemType !== "string" || itemType.length > 240 || !itemType) {
+      return res.status(400).json({ error: "invalid_measurement_result" });
     }
-
-    // 3. Extract measurement fields — use sensible defaults so partial results still land
-    const measuredValue = Number(results.measuredValue ?? results.value ?? 0);
-    const unit          = String(results.unit ?? "ea");
-    const category      = String(results.category ?? job.category ?? "general");
-    const itemType      = String(results.itemType ?? job.targetItem ?? "unknown");
-    const consensusConf = confidence != null ? Number(confidence) : null;
-    const sovereign     = results.sovereign144Hash ?? null;
-    const method        = results.consensusMethod  ?? "agent_consensus";
-
-    // 4. Persist measurement
-    const [measurement] = await db.insert(measurementsTable).values({
-      projectId,
-      photoId:             job.photoId ?? null,
-      category,
-      itemType,
-      measuredValue,
-      unit,
-      consensusConfidence: consensusConf,
-      agentResults:        results.agentBreakdown ?? { agent_id, raw: results },
-      consensusMethod:     method,
-      sovereign144Hash:    sovereign,
-      verified:            false,
-      flaggedForReview:    consensusConf != null && consensusConf < 0.7,
-    }).returning();
-
-    // 5. Update job status → completed
-    await db.update(analysisJobsTable)
-      .set({
-        status:          "completed",
-        agentResults:    results.agentBreakdown ?? { agent_id, raw: results },
-        consensusResult: { measuredValue, unit, confidence: consensusConf, method },
-        completedAt:     new Date(),
-      })
-      .where(eq(analysisJobsTable.jobId, task_id));
-
-    console.log(`[Relay] Measurement saved: id=${measurement.id} project=${projectId} value=${measuredValue} ${unit}`);
-
-    // 6. Auto-post Intel Note — keep everything internal in the notebook
-    const flagged = consensusConf != null && consensusConf < 0.7;
-    const confPct = consensusConf != null ? `${(consensusConf * 100).toFixed(0)}%` : "unknown";
-    const noteTitle = flagged
-      ? `OpenClaw Alert — Low Confidence Result: ${itemType} (${category})`
-      : `OpenClaw — Analysis Complete: ${itemType} (${category})`;
-    const noteBody = [
-      `Agent: ${agent_id ?? "external-agent"} | Task: ${task_id}`,
-      `Category: ${category} | Item: ${itemType}`,
-      `Measured: ${measuredValue} ${unit} | Confidence: ${confPct} | Method: ${method}`,
-      "",
-      flagged
-        ? "LOW CONFIDENCE — This result was flagged for human review because consensus confidence fell below 70%. Do not accept this measurement without independent verification."
-        : "Analysis completed successfully. Result has been logged to the project measurement record.",
-      "",
-      flagged
-        ? "What to do: Review the source photo or measurement, cross-check against manual readings, and either confirm the value or request re-analysis via the Project Controls dashboard."
-        : "What to do: No immediate action required. Monitor the measurement trend in the Project Controls EVM dashboard.",
-    ].join("\n");
-
-    try {
-      await db.insert(intelNotesTable).values({
-        projectId,
-        title: noteTitle.slice(0, 200),
-        body: noteBody.slice(0, 20_000),
-        noteType: flagged ? "risk" : "observation",
-        industry: "nuclear-dd",
-        tags: flagged
-          ? ["openclaw", "agent", "auto-generated", "flagged", "low-confidence"]
-          : ["openclaw", "agent", "auto-generated"],
-        linkedVendors: [],
-        linkedDocs: [],
-        isPrivate: false,
-        rationale: flagged
-          ? "OpenClaw consensus confidence was below 70%, indicating agents disagreed on the result. Human review is required before this measurement is accepted."
-          : `OpenClaw completed analysis for task ${task_id} with ${confPct} consensus confidence.`,
-        confidence: flagged ? "low" : consensusConf != null && consensusConf >= 0.9 ? "high" : "medium",
-        predictedImpact: flagged
-          ? "Accepting an unverified low-confidence measurement could produce inaccurate project data, skewing EVM outputs and compliance calculations."
-          : null,
-        dataSource: `OpenClaw agent relay — task ${task_id}`,
-      });
-      console.log(`[Relay] Intel note created for project=${projectId} flagged=${flagged}`);
-    } catch (noteErr: any) {
-      console.warn(`[Relay] Intel note creation failed (non-blocking): ${noteErr?.message}`);
-    }
-
-    return res.json({ ok: true, received: task_id, measurementId: measurement.id });
-
-  } catch (err: any) {
-    console.error("[Relay] agent-result error:", err?.message ?? err);
-    return res.status(500).json({ error: "Internal error" });
-  }
-});
-
-// ── Inbound: gpcybersecurity.com → POST /api/qs/reanalyze ────────────────────
-router.post("/qs/reanalyze", async (req, res) => {
-  try {
-    const { measurement_id, reason, requested_by } = req.body ?? {};
-    if (!measurement_id) return res.status(400).json({ error: "measurement_id required" });
-
-    // Look up the measurement to confirm it exists
-    const [m] = await db.select({ id: measurementsTable.id, photoId: measurementsTable.photoId })
-      .from(measurementsTable).where(eq(measurementsTable.id, Number(measurement_id))).limit(1);
-
-    if (!m) return res.status(404).json({ error: "measurement not found" });
-
-    // If there is a linked analysis job for this photo, reset it to queued
-    if (m.photoId) {
-      await db.update(analysisJobsTable)
-        .set({ status: "queued", completedAt: null })
-        .where(and(
-          eq(analysisJobsTable.photoId, m.photoId),
-          eq(analysisJobsTable.status, "completed"),
-        ));
-    }
-
-    // Flag the measurement for human review
-    await db.update(measurementsTable)
-      .set({ flaggedForReview: true })
-      .where(eq(measurementsTable.id, Number(measurement_id)));
-
-    console.log(`[Relay] Re-analysis queued: measurement=${measurement_id} by=${requested_by} reason=${reason}`);
-    return res.json({ ok: true, queued: measurement_id });
-
-  } catch (err: any) {
-    console.error("[Relay] reanalyze error:", err?.message ?? err);
-    return res.status(500).json({ error: "Internal error" });
-  }
-});
-
-// ── Pull measurements — for Project Controls dashboard on gpcybersecurity.com ─
-// Query params: project_id (required), since (ISO date string, optional)
-router.get("/qs/measurements", async (req, res) => {
-  try {
-    const { project_id, since } = req.query as { project_id?: string; since?: string };
-
-    if (!project_id) {
-      return res.status(400).json({ error: "project_id query param required" });
-    }
-
-    const projectId = Number(project_id);
-    if (isNaN(projectId)) return res.status(400).json({ error: "project_id must be numeric" });
-
-    const conditions: Parameters<typeof and>[0][] = [
-      eq(measurementsTable.projectId, projectId),
-    ];
-    if (since) {
-      const sinceDate = new Date(since);
-      if (!isNaN(sinceDate.getTime())) {
-        conditions.push(gte(measurementsTable.measuredAt, sinceDate));
-      }
-    }
-
-    const rows = await db.select().from(measurementsTable)
-      .where(and(...conditions))
-      .orderBy(desc(measurementsTable.measuredAt))
-      .limit(500);
-
-    return res.json({
-      project_id: projectId,
-      since:      since ?? null,
-      count:      rows.length,
-      measurements: rows,
+    const consensusConfidence = confidence === undefined ? null : Number(confidence);
+    const agentResults = result.agentBreakdown && typeof result.agentBreakdown === "object"
+      ? result.agentBreakdown : { upstreamService: req.relayCallback!.service, agentId: body.agent_id ?? null };
+    const consensusMethod = typeof result.consensusMethod === "string" && result.consensusMethod.length <= 120
+      ? result.consensusMethod : "agent_consensus";
+    const sovereign144Hash = typeof result.sovereign144Hash === "string" && result.sovereign144Hash.length <= 256
+      ? result.sovereign144Hash : null;
+    const measurement = await db.transaction(async tx => {
+      const [claimed] = await tx.update(analysisJobsTable).set({
+        status: "completed", agentResults,
+        consensusResult: { measuredValue, unit, confidence: consensusConfidence, method: consensusMethod },
+        completedAt: new Date(),
+      }).where(and(eq(analysisJobsTable.jobId, taskId), inArray(analysisJobsTable.status, ["queued", "processing", "dispatched", "in_progress"])))
+        .returning({ jobId: analysisJobsTable.jobId });
+      if (!claimed) throw new RelayRequestError(409, "relay_job_not_accepting_result");
+      const [saved] = await tx.insert(measurementsTable).values({
+        projectId: photo.projectId, photoId: job.photoId, category, itemType, measuredValue, unit,
+        consensusConfidence, agentResults, consensusMethod, sovereign144Hash, verified: false,
+        flaggedForReview: consensusConfidence !== null && consensusConfidence < 0.7,
+      }).returning();
+      return saved;
     });
+    await db.insert(intelNotesTable).values({
+      projectId: photo.projectId, title: `Signed relay analysis: ${itemType}`.slice(0, 200),
+      body: `Signed ${req.relayCallback!.service} callback completed analysis job ${taskId}.`,
+      noteType: consensusConfidence !== null && consensusConfidence < 0.7 ? "risk" : "observation",
+      industry: "nuclear-dd", tags: ["relay", "signed-callback", "auto-generated"],
+      linkedVendors: [], linkedDocs: [], isPrivate: true,
+      rationale: "A signed relay callback produced an unverified measurement; normal project review remains required.",
+      confidence: consensusConfidence !== null && consensusConfidence < 0.7 ? "low" : "medium",
+      predictedImpact: null, dataSource: "Signed Guardian Posse relay callback",
+    }).catch(() => undefined);
+    return res.json({ ok: true, received: taskId, measurementId: measurement.id });
+  } catch (error) {
+    if (error instanceof RelayRequestError) return res.status(error.status).json({ error: error.code });
+    console.error("[Relay] agent-result error:", error);
+    return res.status(500).json({ error: "relay_callback_processing_failed" });
+  }
+});
 
-  } catch (err: any) {
-    console.error("[Relay] measurements error:", err?.message ?? err);
-    return res.status(500).json({ error: "Internal error" });
+router.post("/qs/reanalyze", relayCallbackLimiter, requireSignedRelayCallback, async (req: RelayRequest, res) => {
+  try {
+    const body = req.body as Record<string, unknown>;
+    const scope = requireBodyScope(body);
+    const measurementId = body.measurement_id;
+    if (!Number.isSafeInteger(measurementId) || (measurementId as number) <= 0 || typeof body.reason !== "string" || body.reason.length < 1 || body.reason.length > 1000) {
+      return res.status(400).json({ error: "invalid_reanalysis_request" });
+    }
+    const [measurement] = await db.select({ id: measurementsTable.id, projectId: measurementsTable.projectId, photoId: measurementsTable.photoId })
+      .from(measurementsTable).where(eq(measurementsTable.id, measurementId as number)).limit(1);
+    if (!measurement) return res.status(404).json({ error: "measurement_not_found" });
+    await requireProjectScope(req, scope, measurement.projectId);
+    await db.transaction(async tx => {
+      if (measurement.photoId) {
+        await tx.update(analysisJobsTable).set({ status: "queued", completedAt: null })
+          .where(and(eq(analysisJobsTable.photoId, measurement.photoId), eq(analysisJobsTable.status, "completed")));
+      }
+      await tx.update(measurementsTable).set({ flaggedForReview: true })
+        .where(and(eq(measurementsTable.id, measurement.id), eq(measurementsTable.projectId, scope.projectId)));
+    });
+    return res.json({ ok: true, queued: measurement.id });
+  } catch (error) {
+    if (error instanceof RelayRequestError) return res.status(error.status).json({ error: error.code });
+    console.error("[Relay] reanalyze error:", error);
+    return res.status(500).json({ error: "relay_callback_processing_failed" });
+  }
+});
+
+router.get("/qs/measurements", relayCallbackLimiter, requireSignedRelayCallback, async (req: RelayRequest, res) => {
+  try {
+    const projectId = Number(req.query.project_id);
+    const tenantId = typeof req.query.tenant_id === "string" ? req.query.tenant_id.trim().toLowerCase() : "";
+    if (!Number.isSafeInteger(projectId) || projectId <= 0 || !tenantId) return res.status(400).json({ error: "relay_project_tenant_scope_required" });
+    await requireProjectScope(req, { projectId, tenantId }, projectId);
+    const since = typeof req.query.since === "string" ? new Date(req.query.since) : null;
+    if (req.query.since && (!since || Number.isNaN(since.getTime()))) return res.status(400).json({ error: "invalid_since" });
+    const conditions = [eq(measurementsTable.projectId, projectId)];
+    if (since) conditions.push(gte(measurementsTable.measuredAt, since));
+    const rows = await db.select({
+      id: measurementsTable.id, projectId: measurementsTable.projectId, photoId: measurementsTable.photoId,
+      category: measurementsTable.category, itemType: measurementsTable.itemType, measuredValue: measurementsTable.measuredValue,
+      unit: measurementsTable.unit, consensusConfidence: measurementsTable.consensusConfidence,
+      verified: measurementsTable.verified, flaggedForReview: measurementsTable.flaggedForReview, measuredAt: measurementsTable.measuredAt,
+    }).from(measurementsTable).where(and(...conditions)).orderBy(desc(measurementsTable.measuredAt)).limit(500);
+    return res.json({ project_id: projectId, since: since?.toISOString() ?? null, count: rows.length, measurements: rows });
+  } catch (error) {
+    if (error instanceof RelayRequestError) return res.status(error.status).json({ error: error.code });
+    console.error("[Relay] measurements error:", error);
+    return res.status(500).json({ error: "relay_measurements_unavailable" });
   }
 });
 
@@ -319,45 +360,22 @@ router.post("/relay/admin/provision", requireAuth, requireAdmin, async (_req, re
   }
 });
 
-// ── Zapier credential push from gpcybersecurity.com ──────────────────────────
-// POST /api/relay/zapier/activate
-// Called by a Zapier zap on gpcybersecurity.com when an admin activates this
-// relay from the platform side. Zapier sends:
-//   Header: Authorization: Bearer <CROSS_PLATFORM_SSO_SECRET>
-//   Body:   { relay_id, jwt_secret, source?: "gpcybersecurity" }
-// The relay_id + jwt_secret are loaded immediately and persisted to .env.offline.
-// Configure in Zapier: Action = Webhooks by Zapier → POST, with the Bearer header.
-const ZAPIER_BEARER = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
-
-router.post("/relay/zapier/activate", (req, res) => {
-  if (!ZAPIER_BEARER) {
-    return res.status(503).json({ error: "CROSS_PLATFORM_SSO_SECRET not configured on this server" });
-  }
-  const authHeader = (req.headers["authorization"] as string | undefined) ?? "";
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-  if (!token || token !== ZAPIER_BEARER) {
-    return res.status(401).json({ error: "Unauthorized" });
+// ── Signed credential push from gpcybersecurity.com ───────────────────────────
+// Zapier must use the same signed callback envelope as the QS write endpoints.
+// The historical static Bearer token is intentionally not accepted.
+router.post("/relay/zapier/activate", relayCallbackLimiter, requireSignedRelayCallback, (req: RelayRequest, res) => {
+  if (req.relayCallback?.service !== "gpcybersecurity") {
+    return res.status(403).json({ error: "relay_service_not_permitted" });
   }
   const { relay_id, jwt_secret } = req.body ?? {};
-  if (!relay_id || typeof relay_id !== "string") {
+  if (!relay_id || typeof relay_id !== "string" || relay_id.length > 160) {
     return res.status(400).json({ error: "relay_id (string) required" });
   }
-  if (!jwt_secret || typeof jwt_secret !== "string") {
+  if (!jwt_secret || typeof jwt_secret !== "string" || jwt_secret.length < 32 || jwt_secret.length > 4096) {
     return res.status(400).json({ error: "jwt_secret (string) required" });
   }
-  // Verify HMAC: optional extra check if gpcybersecurity.com sends X-GP-Sig header
-  const gpSig = req.headers["x-gp-sig"] as string | undefined;
-  if (gpSig) {
-    const ts = Math.floor(Date.now() / 1000);
-    const expected = createHmac("sha256", ZAPIER_BEARER)
-      .update(`POST\n/api/relay/zapier/activate\n${ts}`)
-      .digest("hex");
-    if (gpSig !== expected) {
-      return res.status(401).json({ error: "X-GP-Sig mismatch" });
-    }
-  }
   const result = activateWithCredentials(relay_id, jwt_secret);
-  console.log(`[Relay] Zapier-activated relay. relay_id=${relay_id}`);
+  console.log(`[Relay] Signed service activated relay. relay_id=${relay_id}`);
   res.json({ ...result, relay_id });
 });
 
@@ -403,10 +421,10 @@ async function proxyGp(
   }
 }
 
-router.get("/relay/gp/manifest",        (_req, res) => proxyGp("manifest",        res));
-router.get("/relay/gp/ot-intelligence", (_req, res) => proxyGp("ot-intelligence", res));
-router.get("/relay/gp/governance",      (_req, res) => proxyGp("governance",      res));
-router.get("/relay/gp/pcm-telemetry",   (_req, res) => proxyGp("pcm-telemetry",   res));
-router.get("/relay/gp/portfolio",       (_req, res) => proxyGp("portfolio",       res));
+router.get("/relay/gp/manifest",        requireAuth, (_req, res) => proxyGp("manifest",        res));
+router.get("/relay/gp/ot-intelligence", requireAuth, (_req, res) => proxyGp("ot-intelligence", res));
+router.get("/relay/gp/governance",      requireAuth, (_req, res) => proxyGp("governance",      res));
+router.get("/relay/gp/pcm-telemetry",   requireAuth, (_req, res) => proxyGp("pcm-telemetry",   res));
+router.get("/relay/gp/portfolio",       requireAuth, (_req, res) => proxyGp("portfolio",       res));
 
 export default router;

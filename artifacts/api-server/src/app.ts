@@ -250,6 +250,16 @@ app.use("/api/recruiting/me/resume",            largeJson);
 app.use("/api-server/api/recruiting/me/resume", largeJson);
 
 // Global default — tight 2 MB cap for everything else.
+// Signed relay callbacks must retain the exact JSON bytes used for their HMAC
+// envelope. Keep their payload ceiling much tighter than the general API.
+const relayCallbackJson = express.json({
+  limit: "256kb",
+  verify: (req, _res, buffer) => { (req as Request & { relayRawBody?: Buffer }).relayRawBody = Buffer.from(buffer); },
+});
+app.use("/api/qs", relayCallbackJson);
+app.use("/api-server/api/qs", relayCallbackJson);
+app.use("/api/relay/zapier/activate", relayCallbackJson);
+app.use("/api-server/api/relay/zapier/activate", relayCallbackJson);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths
