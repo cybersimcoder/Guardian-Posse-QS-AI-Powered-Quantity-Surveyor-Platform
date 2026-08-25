@@ -20,8 +20,9 @@
     "build": "pnpm run bundle:web && pnpm run build:main",
     "dev": "pnpm run build:main && cross-env FIELD_TOOLKIT_DEV=1 electron dist/main.js",
     "dist:linux": "pnpm run build && electron-builder --linux AppImage --publish never",
+    "dist:mac": "pnpm run build && electron-builder --mac dmg --publish never",
     "dist:win": "pnpm run build && electron-builder --win nsis portable --publish never",
-    "dist:all": "pnpm run build && electron-builder -lw --publish never",
+    "dist:all": "pnpm run build && electron-builder -lwm --publish never",
     "sign:linux": "bash scripts/sign-linux.sh",
     "clean": "rimraf dist resources/web release"
   },

@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 
 // ── tiny helpers ─────────────────────────────────────────────────────────────
@@ -215,16 +214,16 @@ const INSTALL_STEPS = [
   {
     n: '1',
     title: 'Download the installer',
-    body: 'One file. Windows (.exe), macOS (.dmg), or Linux (.deb). No admin rights needed.',
-    cta: 'Download for your OS',
+    body: 'Choose the public Bash installer for macOS, Linux, or Raspberry Pi, or the PowerShell installer for Windows.',
+    cta: 'View public installers',
     detail: null,
   },
   {
     n: '2',
-    title: 'Run it — takes about 90 seconds',
-    body: 'The installer sets up the local agent process, creates your config file, and opens the dashboard in your browser.',
+    title: 'Run the bootstrap — about 90 seconds',
+    body: 'The installer creates your local LSOA directories and config, prepares Ollama when available, and writes a model customization guide.',
     cta: null,
-    detail: 'No Docker. No Node. No Python required.',
+    detail: 'This release does not include a native desktop application.',
   },
   {
     n: '3',
@@ -249,27 +248,9 @@ const API_PATH = import.meta.env.PROD ? '/api' : '/api-server/api';
 // ── main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
   const { toast } = useToast();
-  const [form, setForm] = useState({ name: '', email: '', os: 'windows', loading: false, success: false });
   const [activeConn, setActiveConn] = useState(0);
   const [launchEmail, setLaunchEmail] = useState('');
   const [launching, setLaunching] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setForm(p => ({ ...p, loading: true }));
-    try {
-      const res = await fetch(`${API_PATH}/lsoa/early-access`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: form.name, email: form.email, os: form.os, usesOllama: true }),
-      });
-      if (res.ok) setForm(p => ({ ...p, success: true, loading: false }));
-      else throw new Error();
-    } catch {
-      setForm(p => ({ ...p, loading: false }));
-      toast({ title: 'Submission failed', description: 'Email hello@guardianposse.com directly.', variant: 'destructive' });
-    }
-  };
 
   const launchToHub = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,16 +264,16 @@ export default function Home() {
       });
       if (res.ok) {
         toast({
-          title: '🚀 Launch request received',
-          description: `We will email your Hub relay credentials and installer to ${launchEmail}`,
+          title: 'Hub connection request received',
+          description: `We will email Hub relay setup steps to ${launchEmail}. The public bootstrap installer is available above.`,
           className: 'bg-emerald-950 border-emerald-700 text-emerald-200',
         });
         setLaunchEmail('');
       } else {
-        toast({ title: 'Submission failed', description: 'Email hello@guardianposse.com directly.', variant: 'destructive' });
+        toast({ title: 'Submission failed', description: 'Email kojie@guardianposse.com directly.', variant: 'destructive' });
       }
     } catch {
-      toast({ title: 'Connection error', description: 'Could not reach API — email hello@guardianposse.com.', variant: 'destructive' });
+      toast({ title: 'Connection error', description: 'Could not reach API — email kojie@guardianposse.com.', variant: 'destructive' });
     } finally {
       setLaunching(false);
     }
@@ -469,8 +450,11 @@ export default function Home() {
 
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
                 <div>
-                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">DOWNLOAD — PICK YOUR PLATFORM</p>
-                  <h2 className="text-3xl md:text-4xl font-bold">Install the agent.</h2>
+                  <p className="text-xs font-mono text-emerald-400 tracking-widest mb-2">PUBLIC RELEASE — PICK YOUR PLATFORM</p>
+                  <h2 className="text-3xl md:text-4xl font-bold">Install the local bootstrap.</h2>
+                  <p className="text-white/50 text-sm mt-2 max-w-xl">
+                    Available now for macOS, Windows, Linux, and Raspberry Pi. These downloads prepare the local LSOA environment; they are not native desktop binaries.
+                  </p>
                 </div>
                 <a
                   href={GUARDIAN_HUB_PATH}
@@ -551,7 +535,7 @@ export default function Home() {
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
             <span className="text-emerald-400">● CORE SERVICES OPERATIONAL</span>
-            <span className="text-amber-300">● DESKTOP DISTRIBUTION · CONTROLLED RELEASE</span>
+            <span className="text-emerald-300">● PUBLIC BOOTSTRAP RELEASE AVAILABLE</span>
             <span className="text-white/35">No capability claim relies on a mock interface.</span>
           </div>
         </div>
@@ -594,7 +578,7 @@ export default function Home() {
                           if (step.cta?.includes('Hub')) {
                             document.getElementById('launch')?.scrollIntoView({ behavior: 'smooth' });
                           } else {
-                            document.getElementById('release-access')?.scrollIntoView({ behavior: 'smooth' });
+                            document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' });
                           }
                         }}
                       >
@@ -1038,7 +1022,7 @@ export default function Home() {
               },
               {
                 q: 'Is this production-ready right now?',
-                a: 'The operating core is live: session management, model discovery, action sealing, the audit chain, CMMC/NIST control mapping, and compliance evidence export are implemented. Desktop binaries and the Microsoft 365 Graph bridge remain in controlled release validation. This page separates what is operational now from what still requires installer access; it does not present a mock interface as a finished capability.',
+                a: 'The public bootstrap release is available now. It creates the local LSOA configuration and evidence directories, prepares Ollama and the default model when possible, and writes the model customization guide. It is not a native desktop application: signed .app, .exe, .dmg, .pkg, and .msi builds are a separate future deliverable. The operating capabilities described here are not presented as a mock interface.',
               },
             ].map(({ q, a }) => (
               <details key={q} className="group py-5">
@@ -1053,76 +1037,47 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── CONTROLLED RELEASE ACCESS ─────────────────────────────────────── */}
-      <section id="release-access" className="px-6 md:px-12 lg:px-20 py-24 bg-white/[0.02]">
-        <div className="max-w-xl mx-auto">
+      {/* ── PUBLIC BOOTSTRAP RELEASE ──────────────────────────────────────── */}
+      <section id="public-release" className="px-6 md:px-12 lg:px-20 py-24 bg-white/[0.02]">
+        <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">CONTROLLED DESKTOP RELEASE</p>
-            <h2 className="text-3xl font-bold mb-3">Request installer access</h2>
-            <p className="text-white/50">The operating core is live. Desktop binaries are distributed while release validation is completed.</p>
+            <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">PUBLIC BOOTSTRAP RELEASE</p>
+            <h2 className="text-3xl font-bold mb-3">Start locally today.</h2>
+            <p className="text-white/50 max-w-2xl mx-auto">
+              The Bash and PowerShell bootstrap installers are available without an access request. They prepare the local environment, Ollama, the default model, and configuration so you can continue setup on your own machine.
+            </p>
           </div>
 
-          {form.success ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center py-12 border border-emerald-500/25 bg-emerald-500/8 rounded-xl"
+          <div className="grid sm:grid-cols-2 gap-4 mb-6">
+            <button
+              type="button"
+              onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex items-center justify-between gap-3 p-5 border border-purple-500/30 bg-purple-500/8 rounded-xl text-left hover:bg-purple-500/15 transition-colors"
             >
-              <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto mb-3" />
-              <h3 className="text-xl font-semibold text-emerald-400 mb-2">Installer request received</h3>
-              <p className="text-white/45 text-sm">We will follow up with the appropriate release and activation path.</p>
-            </motion.div>
-          ) : (
-            <form onSubmit={submit} className="space-y-4">
-              <div>
-                <Label className="text-white/60 text-xs mb-1.5 block">Your name</Label>
-                <Input
-                  required
-                  placeholder="Alex Kim"
-                  value={form.name}
-                  onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                  className="bg-white/5 border-white/15 text-white placeholder:text-white/25"
-                />
-              </div>
-              <div>
-                <Label className="text-white/60 text-xs mb-1.5 block">Email</Label>
-                <Input
-                  type="email"
-                  required
-                  placeholder="alex@yourcompany.com"
-                  value={form.email}
-                  onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
-                  className="bg-white/5 border-white/15 text-white placeholder:text-white/25"
-                />
-              </div>
-              <div>
-                <Label className="text-white/60 text-xs mb-1.5 block">Operating system</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {['windows', 'macos', 'linux'].map(os => (
-                    <button
-                      key={os}
-                      type="button"
-                      onClick={() => setForm(p => ({ ...p, os }))}
-                      className={`py-2.5 border rounded-lg text-sm font-medium capitalize transition-all ${
-                        form.os === os
-                          ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-400'
-                          : 'border-white/10 bg-white/3 text-white/50 hover:bg-white/6'
-                      }`}
-                    >
-                      {os === 'macos' ? 'macOS' : os.charAt(0).toUpperCase() + os.slice(1)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <Button
-                type="submit"
-                disabled={form.loading}
-                className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold mt-2"
-              >
-                {form.loading ? 'Sending…' : 'Request installer access'}
-              </Button>
-            </form>
-          )}
+              <span>
+                <span className="block text-xs font-mono text-purple-300 uppercase tracking-wider mb-1">macOS · Linux · Raspberry Pi</span>
+                <span className="block text-sm font-semibold text-white">Download public Bash installer</span>
+              </span>
+              <Download className="w-5 h-5 text-purple-300 flex-shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={() => document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' })}
+              className="flex items-center justify-between gap-3 p-5 border border-sky-500/30 bg-sky-500/8 rounded-xl text-left hover:bg-sky-500/15 transition-colors"
+            >
+              <span>
+                <span className="block text-xs font-mono text-sky-300 uppercase tracking-wider mb-1">Windows 10/11</span>
+                <span className="block text-sm font-semibold text-white">Download public PowerShell installer</span>
+              </span>
+              <Download className="w-5 h-5 text-sky-300 flex-shrink-0" />
+            </button>
+          </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 border border-amber-500/20 bg-amber-500/6 rounded-lg">
+            <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+            <p className="text-sm text-white/60">
+              Public now: bootstrap installers and local model setup. Not included yet: signed native desktop binaries such as <span className="font-mono text-white/75">.app</span>, <span className="font-mono text-white/75">.exe</span>, <span className="font-mono text-white/75">.dmg</span>, <span className="font-mono text-white/75">.pkg</span>, or <span className="font-mono text-white/75">.msi</span>.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -1136,8 +1091,8 @@ export default function Home() {
           <span>•</span>
           <span>GP-#2250–#2259</span>
           <span>•</span>
-          <a href="mailto:hello@guardianposse.com" className="hover:text-white/50 transition-colors">
-            hello@guardianposse.com
+          <a href="mailto:kojie@guardianposse.com" className="hover:text-white/50 transition-colors">
+            kojie@guardianposse.com
           </a>
         </div>
       </footer>

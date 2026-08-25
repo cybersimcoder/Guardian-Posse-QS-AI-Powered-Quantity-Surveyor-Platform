@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import {
   Download, Shield, WifiOff, HardDrive, FileCheck, Lock,
   Cpu, Layers, ChevronRight, ExternalLink, CheckCircle2,
-  Sparkles, Terminal, Server,
+  Sparkles, Terminal, Server, Laptop,
 } from "lucide-react";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 /**
  * Downloads — the procurement-grade landing page for the Kojie Field
- * Toolkit Windows installer. Two audiences:
+ * Toolkit installers. Two audiences:
  *   1. Field workers / managers who need to actually get the installer.
  *   2. DOE / enterprise IT teams who need to vet it before whitelisting.
  *
@@ -43,6 +43,18 @@ const RELEASE = {
     name: `KojieFieldToolkit-${RELEASE_VERSION}-linux-x86_64.AppImage`,
     url: `#download-linux-${RELEASE_VERSION}`,
     sizeMb: "~185",
+    sha256: "pending — published with first release",
+  },
+  macArm64: {
+    name: `KojieFieldToolkit-${RELEASE_VERSION}-mac-arm64.dmg`,
+    url: `#download-mac-arm64-${RELEASE_VERSION}`,
+    sizeMb: "~190",
+    sha256: "pending — published with first release",
+  },
+  macX64: {
+    name: `KojieFieldToolkit-${RELEASE_VERSION}-mac-x64.dmg`,
+    url: `#download-mac-x64-${RELEASE_VERSION}`,
+    sizeMb: "~195",
     sha256: "pending — published with first release",
   },
 };
@@ -96,13 +108,13 @@ const SECURITY_CLAIMS = [
   },
   {
     icon: FileCheck,
-    title: "Code-signed (Windows) · SHA-256 + GPG (Linux)",
-    desc: "Windows installer is Authenticode-signed (verify with `signtool verify /pa /v`). The Linux AppImage publishes SHA-256 and a detached GPG signature — verify with `sha256sum -c` + `gpg --verify`. Linux doesn't use Authenticode; the GPG chain is the equivalent trust anchor.",
+    title: "Platform-specific verification",
+    desc: "Windows uses Authenticode when the release certificate is provisioned; Linux uses SHA-256 plus detached GPG signatures; macOS publishes SHA-256 manifests and can use Apple signing/notarization when the release account is provisioned. Verify the exact platform artifact before deployment.",
   },
   {
     icon: HardDrive,
     title: "User-profile install, no admin required",
-    desc: "Installs to %LOCALAPPDATA% by default. No registry writes outside HKCU. No services. Can be removed cleanly via Add/Remove Programs.",
+    desc: "Windows installs to %LOCALAPPDATA% by default; macOS uses the normal Applications drag-and-drop flow; Linux runs as an AppImage. No services are installed.",
   },
 ];
 
@@ -110,7 +122,7 @@ export default function Downloads() {
   const [sha256Copied, setSha256Copied] = useState(false);
 
   useEffect(() => {
-    document.title = "Downloads — Kojie Field Toolkit · Windows, Linux & Spark-ready";
+    document.title = "Downloads — Kojie Field Toolkit · Windows, macOS, Linux & Spark-ready";
   }, []);
 
   const copySha = async () => {
@@ -144,7 +156,7 @@ export default function Downloads() {
               <h1 className="text-4xl font-bold leading-tight lg:text-5xl">
                 Kojie Field Toolkit
                 <span className="block text-2xl font-normal text-slate-400 lg:text-3xl">
-                  Windows · Linux · 100% offline, procurement-ready
+                  Windows · macOS · Linux · 100% offline, procurement-ready
                 </span>
               </h1>
               <p className="mt-6 text-lg text-slate-300">
@@ -181,11 +193,28 @@ export default function Downloads() {
                   <Terminal className="h-5 w-5" />
                   Linux AppImage ({RELEASE.linux.sizeMb} MB)
                 </a>
+                <a
+                  href={RELEASE.macArm64.url}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-6 py-3 font-semibold text-slate-100 transition hover:border-slate-500"
+                  data-testid="link-download-mac-arm64"
+                >
+                  <Laptop className="h-5 w-5" />
+                  macOS Apple Silicon DMG ({RELEASE.macArm64.sizeMb} MB)
+                </a>
+                <a
+                  href={RELEASE.macX64.url}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-6 py-3 font-semibold text-slate-100 transition hover:border-slate-500"
+                  data-testid="link-download-mac-x64"
+                >
+                  <Laptop className="h-5 w-5" />
+                  macOS Intel DMG ({RELEASE.macX64.sizeMb} MB)
+                </a>
               </div>
 
               <div className="mt-4 text-xs text-slate-500">
                 Version {RELEASE.version} · Released {RELEASE.date} ·
-                Windows 10/11 x64 · Linux x86_64 (Ubuntu 22.04+, RHEL 9+, Fedora 39+)
+                Windows 10/11 x64 · macOS arm64/x64 · Linux x86_64
+                (Ubuntu 22.04+, RHEL 9+, Fedora 39+)
               </div>
             </div>
 
@@ -198,7 +227,7 @@ export default function Downloads() {
                 <div>
                   <dt className="text-slate-500">Installer SHA-256</dt>
                   <dd className="mt-1 break-all rounded bg-slate-950 p-2 font-mono text-xs text-slate-300">
-                    {RELEASE.installer.sha256}
+                     {RELEASE.installer.sha256}
                     <button
                       onClick={copySha}
                       className="ml-2 text-emerald-400 hover:text-emerald-300"
@@ -226,6 +255,12 @@ export default function Downloads() {
                     sha256sum -c {RELEASE.linux.name}.sha256
                     <br />
                     gpg --verify {RELEASE.linux.name}.asc
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Verify on macOS</dt>
+                  <dd className="mt-1 rounded bg-slate-950 p-2 font-mono text-xs text-slate-300">
+                    shasum -a 256 -c MAC-SHA256SUMS.txt
                   </dd>
                 </div>
               </dl>
@@ -346,6 +381,14 @@ export default function Downloads() {
               "chmod +x KojieFieldToolkit-*.AppImage",
               "Run directly — no install, no root, FUSE-mounted. Works on Ubuntu 22.04+, RHEL 9+, Fedora 39+.",
               "Optional: integrate into menu with AppImageLauncher.",
+            ]}
+          />
+          <DeployCard
+            title="macOS DMG"
+            steps={[
+              "Choose the Apple Silicon (arm64) or Intel (x64) DMG that matches the Mac.",
+              "Open the DMG, drag Kojie Field Toolkit to Applications, then eject the DMG.",
+              "Verify MAC-SHA256SUMS.txt first; notarization status is shown per release.",
             ]}
           />
         </div>
@@ -508,7 +551,8 @@ export default function Downloads() {
       <footer className="border-t border-slate-800 bg-slate-950">
         <div className="mx-auto max-w-6xl px-6 py-8 text-xs text-slate-500">
           Kojie Field Toolkit is a product of Brown Federal Services /
-          Kojie. © 2026. Windows + Linux x86_64 shipping; macOS build on request.
+          Kojie. © 2026. Windows, macOS (arm64/x64), and Linux x86_64 packages
+          are produced through the draft-release verification gate.
         </div>
       </footer>
     </main>

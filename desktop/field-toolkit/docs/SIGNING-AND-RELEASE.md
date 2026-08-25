@@ -18,6 +18,7 @@ deciding what to buy — skip to [Windows signing — pick a path](#windows-sign
 |---|---|---|---|
 | **Windows code-sign** (Authenticode) | SmartScreen + Group Policy trust | One of: `AZURE_TRUSTED_SIGNING_*` (preferred) **or** `WINDOWS_CERT_PFX_BASE64` + `WINDOWS_CERT_PASSWORD` | Installer ships unsigned. SmartScreen warns the user. |
 | **Linux GPG sign** | `gpg --verify` trust on the AppImage + SHA256SUMS | `GPG_PRIVATE_KEY_BASE64`, `GPG_PASSPHRASE`, `GPG_KEY_ID` | AppImage ships unsigned. `sha256sum -c` still works. |
+| **macOS code-sign / notarize** | Gatekeeper trust for Apple Silicon + Intel DMGs | `APPLE_CERTIFICATE_BASE64`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | DMGs still ship with SHA-256 hashes, but macOS may show an unidentified-developer warning. |
 | **GitHub Release** | Durable download URL for `/downloads` page | none — uses default `GITHUB_TOKEN` | Workflow fails on `softprops/action-gh-release` step. |
 | **Update check** | `Help → Check for Updates…` menu item | none — public GitHub API | User can still download manually from the Releases page. |
 
@@ -25,6 +26,23 @@ Every signing step is **gated** on its secrets being present. If a secret
 is missing, the workflow keeps running and ships an unsigned artifact
 rather than failing — so you can start releasing immediately and turn on
 signing one layer at a time as procurement catches up.
+
+### macOS signing and notarization
+
+The macOS job produces two DMGs: one for `arm64` Apple Silicon Macs and one
+for `x64` Intel Macs. Each release includes `MAC-SHA256SUMS.txt`, which can
+be checked with:
+
+```bash
+shasum -a 256 -c MAC-SHA256SUMS.txt
+```
+
+Before Apple Developer credentials are provisioned, the DMG is intentionally
+released as an unsigned, hash-verifiable build. For a normal end-user
+release, add the five Apple secrets shown in the table above. The workflow
+passes them to electron-builder so the same native artifacts can be
+code-signed and notarized without changing the app's offline runtime
+behavior.
 
 ---
 
@@ -174,6 +192,10 @@ gh run watch
 #             SmartScreen says "Verified publisher: Kojie.works".
 #    Linux:   wget the AppImage + .asc + SHA256SUMS + SHA256SUMS.asc.
 #             Run the gpg + sha256sum chain shown on the Downloads page.
+#    macOS:   download the matching arm64 or x64 DMG, run
+#             `shasum -a 256 -c MAC-SHA256SUMS.txt`, mount it, and launch
+#             the app on a clean Mac. If Apple secrets are absent, record
+#             the expected Gatekeeper unidentified-developer warning.
 
 # 6. Update the SHA-256 hashes on kojie.works/downloads (Downloads.tsx
 #    hero/verify cards).

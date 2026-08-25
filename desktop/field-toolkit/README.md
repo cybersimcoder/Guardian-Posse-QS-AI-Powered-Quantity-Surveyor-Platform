@@ -1,7 +1,8 @@
 # @workspace/field-toolkit
 
 Electron shell that bundles **Guardian-QS Field Mode**, **Kojie-Tools**, and
-**AutoSpec** into a single fully-offline Windows installer for DOE field use.
+**AutoSpec** into fully-offline Windows, Linux, and macOS packages for DOE
+field use.
 
 ## Usage
 
@@ -17,6 +18,9 @@ pnpm --filter @workspace/field-toolkit run dev
 
 # Produce a Linux AppImage (CI smoke test of the build pipeline)
 pnpm --filter @workspace/field-toolkit run dist:linux
+
+# Produce macOS DMGs for Apple Silicon and Intel (run on macOS)
+pnpm --filter @workspace/field-toolkit run dist:mac
 
 # Produce the Windows installer + portable .exe
 pnpm --filter @workspace/field-toolkit run dist:win
@@ -38,7 +42,7 @@ pnpm --filter @workspace/field-toolkit run dist:win
 
 ## Procurement / IT review
 
-See `LICENSE.txt` and `SECURITY.md` — both ship inside the installer.
+See `LICENSE.txt` and `SECURITY.md` — both ship inside every package.
 The Downloads page at `https://kojie.works/guardian-qs/downloads`
 publishes SHA-256 hashes and the IT brief.
 

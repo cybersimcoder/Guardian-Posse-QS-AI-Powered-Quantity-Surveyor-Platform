@@ -46,14 +46,19 @@ pnpm --filter @workspace/field-toolkit run dev
 # Runs on any Linux host. ~30s after the build step.
 pnpm --filter @workspace/field-toolkit run dist:linux
 
+# macOS DMGs — must run on macOS (Apple Silicon + Intel artifacts).
+# Output: desktop/field-toolkit/release/KojieFieldToolkit-X.Y.Z-mac-arm64.dmg
+#         desktop/field-toolkit/release/KojieFieldToolkit-X.Y.Z-mac-x64.dmg
+pnpm --filter @workspace/field-toolkit run dist:mac
+
 # Windows installer (NSIS) + portable .exe — MUST run on a Windows host
 # OR via the GitHub Actions workflow below. Will fail on Linux.
 # Output: desktop/field-toolkit/release/Kojie Field Toolkit-X.Y.Z-win-x64.exe
 #         desktop/field-toolkit/release/Kojie Field Toolkit-Portable-X.Y.Z.exe
 pnpm --filter @workspace/field-toolkit run dist:win
 
-# Cross-platform (Linux AppImage + Windows installer in one shot).
-# Only works on Windows or in a properly-configured CI image.
+# Cross-platform target selection. Native CI runners are preferred because
+# macOS packaging must be built on macOS and Windows packaging on Windows.
 pnpm --filter @workspace/field-toolkit run dist:all
 ```
 
@@ -86,16 +91,14 @@ git push origin main vX.Y.Z
 #        WINDOWS_CERT_PFX_BASE64  (base64-encoded .pfx)
 #        WINDOWS_CERT_PASSWORD    (the .pfx password)
 #    - Build the Linux AppImage smoke-test on ubuntu-latest.
-#    - Upload all artifacts to the workflow run (NOT auto-published
-#      to GitHub Releases — pull them down, smoke-test, then attach
-#      to a Release manually).
+#    - Build Apple Silicon + Intel DMGs on macos-latest.
+#    - Upload all artifacts to a draft GitHub Release for smoke-testing.
 
 # 4. After the workflow completes:
-#    - Download `kojie-field-toolkit-windows` artifact.
-#    - The SHA256SUMS.txt inside has the hash for the Downloads page.
-#    - Paste the hash + filename into artifacts/guardian-qs/src/pages/Downloads.tsx
-#      under the RELEASE constant.
-#    - Attach the .exe + portable .exe to a new GitHub Release named vX.Y.Z.
+#    - Download the Windows, Linux, and macOS artifacts.
+#    - Copy their SHA-256 manifests and filenames into
+#      artifacts/guardian-qs/src/pages/Downloads.tsx under RELEASE.
+#    - Promote the draft only after testing each platform.
 ```
 
 To trigger an ad-hoc build without tagging:
@@ -151,6 +154,6 @@ strace -f -e trace=connect ./release/Kojie\ Field\ Toolkit-*.AppImage 2>&1 \
 | `desktop/field-toolkit/build/icon.png`        | App icon (512×512 PNG, square)         |
 | `desktop/field-toolkit/LICENSE.txt`           | EULA shipped inside installer          |
 | `desktop/field-toolkit/SECURITY.md`           | IT review brief shipped inside installer |
-| `desktop/field-toolkit/release/`              | Build output (.exe, .AppImage)         |
+| `desktop/field-toolkit/release/`              | Build output (.exe, .AppImage, .dmg)   |
 | `.github/workflows/release-installer.yml`     | CI build + sign + upload               |
 | `artifacts/guardian-qs/src/pages/Downloads.tsx` | Public downloads landing page        |

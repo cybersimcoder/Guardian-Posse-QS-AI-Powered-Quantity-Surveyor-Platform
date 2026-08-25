@@ -3,8 +3,8 @@ name: Release Installer
 # Phase-2 release pipeline for the Kojie Field Toolkit.
 #
 # Triggered on any `v*` tag (e.g. v0.2.0). Builds Windows installer +
-# portable + Linux AppImage, signs each per-platform, computes a single
-# SHA256SUMS manifest, GPG-signs that manifest, and uploads everything
+# portable + Linux AppImage + macOS DMGs, signs each per-platform, computes
+# SHA256SUMS manifests, and uploads everything
 # to a DRAFT GitHub Release on this repo. A human promotes the draft to
 # published after smoke-testing on a clean Windows VM and Ubuntu host.
 #
@@ -186,13 +186,68 @@ jobs:
           retention-days: 7
 
   # ───────────────────────────────────────────────────────────────────
+  # macOS: Apple Silicon + Intel DMGs.
+  #
+  # The build is intentionally useful before Apple Developer credentials
+  # exist: hashes are always emitted, while signing/notarization can be
+  # enabled later through electron-builder's standard CSC_* / APPLE_* env.
+  # ───────────────────────────────────────────────────────────────────
+  macos:
+    name: Build macOS DMGs
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build macOS DMGs
+        env:
+          # These are optional until the Apple Developer account is ready.
+          CSC_LINK: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: pnpm --filter @workspace/field-toolkit run dist:mac
+
+      - name: Compute macOS SHA-256
+        working-directory: desktop/field-toolkit/release
+        run: shasum -a 256 *.dmg > MAC-SHA256SUMS.txt && cat MAC-SHA256SUMS.txt
+
+      - name: Upload macOS artifacts to job
+        uses: actions/upload-artifact@v4
+        with:
+          name: kojie-field-toolkit-macos
+          path: |
+            desktop/field-toolkit/release/*.dmg
+            desktop/field-toolkit/release/MAC-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  # ───────────────────────────────────────────────────────────────────
   # Publish: collect both jobs' artifacts and attach to a DRAFT GitHub
   # Release. Tag-triggered only — manual workflow_dispatch builds skip
   # publishing (you get artifacts from the previous jobs only).
   # ───────────────────────────────────────────────────────────────────
   publish:
     name: Publish draft GitHub Release
-    needs: [windows, linux]
+    needs: [windows, linux, macos]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     timeout-minutes: 10
@@ -209,11 +264,18 @@ jobs:
           name: kojie-field-toolkit-linux
           path: dist-linux
 
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: kojie-field-toolkit-macos
+          path: dist-macos
+
       - name: Inventory release dir
         run: |
           mkdir -p dist-release
           cp -v dist-windows/* dist-release/ 2>/dev/null || true
           cp -v dist-linux/* dist-release/ 2>/dev/null || true
+          cp -v dist-macos/* dist-release/ 2>/dev/null || true
           ls -la dist-release
 
       - name: Create / update draft release
@@ -233,9 +295,11 @@ jobs:
           files: |
             dist-release/*.exe
             dist-release/*.AppImage
+            dist-release/*.dmg
             dist-release/*.asc
             dist-release/SHA256SUMS
             dist-release/WIN-SHA256SUMS.txt
+            dist-release/MAC-SHA256SUMS.txt
           body: |
             Draft release of the Kojie Field Toolkit `${{ github.ref_name }}`.
 
@@ -256,6 +320,11 @@ jobs:
                         KojieFieldToolkit-*-linux-x86_64.AppImage
             ```
 
+            macOS:
+            ```bash
+            shasum -a 256 -c MAC-SHA256SUMS.txt
+            ```
+
             This draft is **not visible to end-users** until a maintainer
-            clicks Publish after smoke-testing on a clean Windows VM and
-            Ubuntu host.
+            clicks Publish after smoke-testing on a clean Windows VM,
+            Ubuntu host, and macOS host.

@@ -1260,7 +1260,7 @@ function getInstallScriptBash(): string {
     : "https://kojie.works/api-server";
   return `#!/usr/bin/env bash
 # Guardian Posse LSOA — Local Sovereign Operator Agent
-# Early Access Installer v1.0.0
+# Public Bootstrap Installer v1.0.0
 # https://guardianposse.com/lsoa
 #
 # Usage:
@@ -1270,7 +1270,7 @@ function getInstallScriptBash(): string {
 
 set -euo pipefail
 
-LSOA_VERSION="1.0.0-early-access"
+LSOA_VERSION="1.0.0-bootstrap"
 LSOA_DIR="\${LSOA_DIR:-$HOME/.lsoa}"
 GP_HUB="\${GP_HUB:-${apiBase}}"
 
@@ -1290,7 +1290,7 @@ err()  { echo -e "  \${C_RED}✗\${C_RESET} \$1"; exit 1; }
 echo ""
 echo -e "  \${C_BOLD}\${C_CYAN}╔══════════════════════════════════════════════════════╗\${C_RESET}"
 echo -e "  \${C_BOLD}\${C_CYAN}║  Guardian Posse — LSOA Local Sovereign Operator    ║\${C_RESET}"
-echo -e "  \${C_BOLD}\${C_CYAN}║  Early Access Installer · v\${LSOA_VERSION}          ║\${C_RESET}"
+echo -e "  \${C_BOLD}\${C_CYAN}║  Public Bootstrap Installer · v\${LSOA_VERSION}     ║\${C_RESET}"
 echo -e "  \${C_BOLD}\${C_CYAN}╚══════════════════════════════════════════════════════╝\${C_RESET}"
 echo ""
 
@@ -1493,7 +1493,7 @@ function getInstallScriptPowershell(): string {
     ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}/api-server`
     : "https://kojie.works/api-server";
   return `# Guardian Posse LSOA — Windows Installer
-# Early Access v1.0.0  |  https://guardianposse.com/lsoa
+# Public Bootstrap Installer v1.0.0  |  https://guardianposse.com/lsoa
 #
 # Usage:
 #   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
@@ -1503,7 +1503,7 @@ function getInstallScriptPowershell(): string {
 #Requires -Version 5.1
 $ErrorActionPreference = "Stop"
 
-$LsoaVersion = "1.0.0-early-access"
+$LsoaVersion = "1.0.0-bootstrap"
 $LsoaDir     = if ($env:LSOA_DIR) { $env:LSOA_DIR } else { Join-Path $env:USERPROFILE ".lsoa" }
 $GpHub       = if ($env:GP_HUB)   { $env:GP_HUB   } else { "${apiBase}" }
 $OllamaModel = if ($env:LSOA_MODEL) { $env:LSOA_MODEL } else { "llama3.2" }
@@ -1698,7 +1698,7 @@ Write-Host ""
 `;
 }
 
-// ── POST /api/lsoa/early-access ─────────────────────────────────────────────
+// ── POST /api/lsoa/early-access (legacy enrollment / Hub-request endpoint) ──
 
 router.post(
   "/lsoa/early-access",
@@ -1746,7 +1746,7 @@ router.post(
         [cleanName, cleanEmail, cleanOs, cleanOllama, cleanNotes],
       );
 
-      console.log(`[LSOA] early-access: ${cleanEmail} os=${cleanOs}`);
+      console.log(`[LSOA] public-bootstrap contact: ${cleanEmail} os=${cleanOs}`);
 
       // ── Fire-and-forget email notifications ─────────────────────────────
       const adminTo = process.env.GMAIL_EMAIL ?? "";
@@ -1755,9 +1755,9 @@ router.post(
         sendMail({
           to: adminTo,
           subject: `[LSOA] New signup: ${cleanName} (${cleanOs})`,
-          text: `New LSOA early-access signup:\n\nName: ${cleanName}\nEmail: ${cleanEmail}\nOS: ${cleanOs}\nOllama: ${cleanOllama}\nNotes: ${cleanNotes ?? "—"}\n\nTime: ${new Date().toISOString()}\n\nView all signups: ${process.env.REPLIT_DOMAINS ? "https://" + process.env.REPLIT_DOMAINS.split(",")[0] + "/lsoa-desktop-agent/admin" : "admin page"}`,
+          text: `New LSOA public-bootstrap contact:\n\nName: ${cleanName}\nEmail: ${cleanEmail}\nOS: ${cleanOs}\nOllama: ${cleanOllama}\nNotes: ${cleanNotes ?? "—"}\n\nTime: ${new Date().toISOString()}\n\nView all contacts: ${process.env.REPLIT_DOMAINS ? "https://" + process.env.REPLIT_DOMAINS.split(",")[0] + "/lsoa-desktop-agent/admin" : "admin page"}`,
           html: `<div style="font-family:monospace;max-width:500px;background:#0f172a;color:#e2e8f0;padding:24px;border-radius:8px;">
-<h2 style="color:#34d399;margin:0 0 16px">New LSOA Signup</h2>
+<h2 style="color:#34d399;margin:0 0 16px">New LSOA Public-Bootstrap Contact</h2>
 <table style="width:100%;border-collapse:collapse;">
 <tr><td style="padding:6px 0;color:#94a3b8;width:120px">Name</td><td style="padding:6px 0;font-weight:bold">${cleanName}</td></tr>
 <tr><td style="padding:6px 0;color:#94a3b8">Email</td><td style="padding:6px 0"><a href="mailto:${cleanEmail}" style="color:#60a5fa">${cleanEmail}</a></td></tr>
@@ -1773,9 +1773,9 @@ router.post(
       // Confirmation to the submitter
       sendMail({
         to: cleanEmail,
-        subject: "You're on the LSOA early access list — Guardian Posse",
-        text: `Hi ${cleanName},\n\nYou're on the list. We'll reach out before anyone else with your LSOA installer.\n\nIn the meantime:\n• Install Ollama for local AI: https://ollama.ai\n• Learn about LSOA: https://guardianposse.com/lsoa\n• Questions: hello@guardianposse.com\n\nYour details:\n  OS: ${cleanOs}\n  Email: ${cleanEmail}\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
-        html: `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>LSOA Early Access</title></head>
+        subject: "Your LSOA public bootstrap is ready — Guardian Posse",
+        text: `Hi ${cleanName},\n\nThe LSOA public bootstrap installers are available now. Download the Bash installer for macOS/Linux/Raspberry Pi or the PowerShell installer for Windows from the LSOA product page.\n\nThe bootstrap prepares your local LSOA configuration, Ollama, the default local model, and a model customization guide. It does not include a signed native desktop binary.\n\n• Product and download page: https://guardianposse.com/lsoa\n• Questions: kojie@guardianposse.com\n\nYour details:\n  OS: ${cleanOs}\n  Email: ${cleanEmail}\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
+        html: `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>LSOA Public Bootstrap</title></head>
 <body style="margin:0;padding:0;background:#070a0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 <div style="max-width:520px;margin:0 auto;background:#070a0d;color:#e2e8f0;">
   <div style="padding:36px 40px 28px;border-bottom:1px solid #1e293b;text-align:center;">
@@ -1783,15 +1783,15 @@ router.post(
     <p style="color:#34d399;font-size:12px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:8px 0 0">LSOA · Local Sovereign Operator Agent</p>
   </div>
   <div style="padding:40px;">
-    <h2 style="color:#34d399;font-size:20px;margin:0 0 12px">You're on the list, ${cleanName}.</h2>
-    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 24px">We'll reach out before anyone else with your LSOA installer binary. No marketing. Just the download and setup guide.</p>
+    <h2 style="color:#34d399;font-size:20px;margin:0 0 12px">Your LSOA public bootstrap is ready, ${cleanName}.</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 24px">Download the public bootstrap installer from the LSOA product page. It prepares the local environment and model setup; it is not a signed native desktop binary.</p>
     <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:24px;">
-      <p style="font-size:12px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">While you wait</p>
+      <p style="font-size:12px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">Next steps</p>
       <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">• <strong style="color:#e2e8f0">Install Ollama</strong> — the local AI runtime LSOA uses: <a href="https://ollama.ai" style="color:#60a5fa">ollama.ai</a></p>
       <p style="font-size:13px;color:#cbd5e1;margin:0 0 8px">• Run: <code style="background:#1e293b;padding:2px 6px;border-radius:4px;color:#34d399">ollama pull llama3.2</code></p>
       <p style="font-size:13px;color:#cbd5e1;margin:0">• Product page: <a href="https://guardianposse.com/lsoa" style="color:#60a5fa">guardianposse.com/lsoa</a></p>
     </div>
-    <p style="font-size:12px;color:#475569;margin:0">Questions? <a href="mailto:hello@guardianposse.com" style="color:#60a5fa">hello@guardianposse.com</a></p>
+    <p style="font-size:12px;color:#475569;margin:0">Questions? <a href="mailto:kojie@guardianposse.com" style="color:#60a5fa">kojie@guardianposse.com</a></p>
   </div>
   <div style="padding:20px 40px;border-top:1px solid #1e293b;text-align:center;">
     <p style="font-size:11px;color:#334155;margin:0">Guardian Posse, LLC · Provable AI Governance · guardianposse.com</p>
@@ -1808,7 +1808,7 @@ router.post(
   },
 );
 
-// ── GET /api/lsoa/early-access ───────────────────────────────────────────────
+// ── GET /api/lsoa/early-access (legacy contact list) ─────────────────────────
 
 router.get(
   "/lsoa/early-access",
@@ -1848,7 +1848,7 @@ router.get("/lsoa/install.ps1", (_req: Request, res: Response) => {
 });
 
 // ── POST /api/lsoa/early-access/:email/send-installer ───────────────────────
-// Admin endpoint: email the install script links to a specific signup.
+// Admin endpoint: email public installer links to a legacy contact.
 
 router.post(
   "/lsoa/early-access/:email/send-installer",
@@ -1886,18 +1886,18 @@ router.post(
 
       const emailSent = await sendMail({
         to: targetEmail,
-        subject: "Your LSOA Installer — Guardian Posse Early Access",
-        text: `Hi ${name},\n\nYour LSOA installer is ready. You're one of the first.\n\n${primaryLabel} installer:\n${primaryCmd}\n\nAll platforms:\n• macOS / Linux: ${shUrl}\n• Windows (PowerShell): ${ps1Url}\n\nInstallation:\n1. Install Ollama first: https://ollama.ai\n   Then: ollama pull llama3.2\n2. Run the installer above\n3. Edit ~/.lsoa/config.env with your Hub credentials\n\nNeed help? hello@guardianposse.com\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
+        subject: "Your LSOA public bootstrap installer — Guardian Posse",
+        text: `Hi ${name},\n\nYour LSOA public bootstrap installer is ready.\n\n${primaryLabel} installer:\n${primaryCmd}\n\nAll platforms:\n• macOS / Linux: ${shUrl}\n• Windows (PowerShell): ${ps1Url}\n\nThe bootstrap prepares local LSOA directories and config, Ollama, the default local model, and a model customization guide. It does not include a signed native desktop binary.\n\nNeed help? kojie@guardianposse.com\n\nGuardian Posse — Provable AI Governance\nguardianposse.com`,
         html: `<!DOCTYPE html><html><head><meta charset="UTF-8"/></head>
 <body style="margin:0;padding:0;background:#070a0d;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
 <div style="max-width:560px;margin:0 auto;color:#e2e8f0;">
   <div style="padding:36px 40px 24px;border-bottom:1px solid #1e293b;text-align:center;">
     <p style="font-size:22px;font-weight:900;color:#fff;letter-spacing:2px;margin:0">GUARDIAN POSSE</p>
-    <p style="color:#34d399;font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:8px 0 0">LSOA Early Access · Your Installer Is Ready</p>
+    <p style="color:#34d399;font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:8px 0 0">LSOA Public Bootstrap · Your Installer Is Ready</p>
   </div>
   <div style="padding:36px 40px;">
-    <h2 style="color:#34d399;font-size:20px;margin:0 0 8px">Hi ${name} — you're one of the first.</h2>
-    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 28px">Your LSOA installer is ready. Run the command below on your machine.</p>
+    <h2 style="color:#34d399;font-size:20px;margin:0 0 8px">Hi ${name} — your public bootstrap is ready.</h2>
+    <p style="color:#94a3b8;font-size:14px;line-height:1.7;margin:0 0 28px">Run the command below on your machine. It prepares the local setup and does not include a signed native desktop binary.</p>
 
     <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:20px;margin-bottom:20px;">
       <p style="font-size:11px;font-weight:700;color:#64748b;font-family:monospace;text-transform:uppercase;letter-spacing:2px;margin:0 0 12px">${primaryLabel} installer</p>
@@ -1918,7 +1918,7 @@ router.post(
       <p style="font-size:13px;color:#cbd5e1;margin:0">3. Edit <code style="background:#1e293b;padding:2px 5px;border-radius:3px;color:#94a3b8">~/.lsoa/config.env</code> with your Hub key</p>
     </div>
 
-    <p style="font-size:12px;color:#475569">Questions? <a href="mailto:hello@guardianposse.com" style="color:#60a5fa">hello@guardianposse.com</a></p>
+    <p style="font-size:12px;color:#475569">Questions? <a href="mailto:kojie@guardianposse.com" style="color:#60a5fa">kojie@guardianposse.com</a></p>
   </div>
   <div style="padding:20px 40px;border-top:1px solid #1e293b;text-align:center;">
     <p style="font-size:11px;color:#334155;margin:0">Guardian Posse, LLC · Provable AI Governance · guardianposse.com</p>
