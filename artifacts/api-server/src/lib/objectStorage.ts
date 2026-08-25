@@ -140,6 +140,40 @@ export class ObjectStorageService {
     return this.getObjectEntityUploadURL("evidence");
   }
 
+  /** Corpus source bytes may only enter the private, dedicated staging prefix. */
+  async getCorpusUploadURL(): Promise<string> {
+    return this.getObjectEntityUploadURL("cbs-corpus/staging");
+  }
+
+  /**
+   * Store already-encrypted corpus bytes at a create-only final location. Source
+   * bytes are never stored in the generic uploads path or served by the generic
+   * object route.
+   */
+  async storeEncryptedCorpusObject(
+    corpusId: string,
+    ciphertext: Buffer,
+  ): Promise<{ objectPath: string; objectGeneration: string }> {
+    if (!/^[0-9a-f-]{36}$/i.test(corpusId)) throw new Error("Invalid corpus id");
+    const objectPath = `/objects/cbs-corpus/finalized/${corpusId}`;
+    const objectFile = this.getObjectEntityFileHandle(objectPath);
+    await objectFile.save(ciphertext, {
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: {
+        contentType: "application/octet-stream",
+        cacheControl: "no-store",
+        metadata: {
+          "cbs-corpus": "encrypted-v1",
+        },
+      },
+    });
+    const [metadata] = await objectFile.getMetadata();
+    const generation = String(metadata.generation ?? "");
+    if (!/^\d+$/.test(generation)) throw new Error("Corpus object generation unavailable");
+    return { objectPath, objectGeneration: generation };
+  }
+
   private getObjectEntityFileHandle(objectPath: string, generation?: string): File {
     if (!objectPath.startsWith("/objects/")) {
       throw new ObjectNotFoundError();

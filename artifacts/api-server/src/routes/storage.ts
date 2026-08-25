@@ -96,8 +96,13 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
 
     // Block the evidence/ prefix — must use the authorized evidence endpoint.
     const normalizedWild = wildcardPath.replace(/^\/+/, "");
-    if (normalizedWild.startsWith("evidence/") || normalizedWild === "evidence") {
-      res.status(403).json({ error: "Evidence objects must be accessed via /cmmc-hub/evidence/artifacts/:id/download" });
+    if (
+      normalizedWild.startsWith("evidence/") ||
+      normalizedWild === "evidence" ||
+      normalizedWild.startsWith("cbs-corpus/") ||
+      normalizedWild === "cbs-corpus"
+    ) {
+      res.status(403).json({ error: "Protected evidence and corpus objects require their dedicated authorized route" });
       return;
     }
 

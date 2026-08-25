@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Database, Filter, Layers, BarChart3, TrendingUp, BookOpen,
@@ -10,6 +10,31 @@ import SiteMeta from "@/components/SiteMeta";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { hubFetch } from "@/lib/hubToken";
+
+type ApprovedCorpusProfile = {
+  corpusId: string;
+  profileId: string;
+  profileVersion: string;
+  domainId: string;
+  approvalStatus: "approved";
+  expiresAt: string;
+  retentionUntil: string;
+  purpose: string;
+  collectionMethod: string;
+  corpusManifestHash: string;
+  maxSampleCount: number;
+  source: { bytes: number; documentCount: number; contentType: string; sha256: string };
+};
+
+type SiftResult = {
+  ok: true;
+  codebookId: string;
+  domainId: string;
+  version: string;
+  corpusProfile: Record<string, unknown>;
+  artifact: { schema: string; sha256: string; entries: number; custody: string; codebookMode: string };
+  receipts: Record<string, string>;
+};
 
 /* ── FAM-CBS — Codebook Sovereignty Suite ─────────────────────────────────────
  * GP-#1653–#1662 · Guardian Posse IP · Filed 2026-08-01
@@ -181,23 +206,82 @@ export default function SovereignCodebookSuite() {
   const { userId } = useAuth();
   const [expanded, setExpanded] = useState<number | null>(null);
   const [siftStatus, setSiftStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
-  const [siftResult, setSiftResult] = useState<Record<string, unknown> | null>(null);
+  const [siftResult, setSiftResult] = useState<SiftResult | null>(null);
   const [siftError, setSiftError] = useState<string | null>(null);
+  const [profiles, setProfiles] = useState<ApprovedCorpusProfile[]>([]);
+  const [profilesStatus, setProfilesStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [selectedProfile, setSelectedProfile] = useState("profile-only");
+
+  useEffect(() => {
+    let active = true;
+    async function loadProfiles() {
+      setProfilesStatus("loading");
+      try {
+        const res = await hubFetch(`${getApiBase()}/api/cbs/corpora/profiles`, {
+          method: "GET",
+          headers: apiHeaders(),
+        }, userId);
+        const data = await res.json() as { profiles?: unknown };
+        if (!res.ok || !Array.isArray(data.profiles)) throw new Error("Approved corpus profiles are unavailable");
+        const approved = data.profiles.filter((value): value is ApprovedCorpusProfile => {
+          if (!value || typeof value !== "object") return false;
+          const profile = value as Partial<ApprovedCorpusProfile>;
+          return profile.approvalStatus === "approved" &&
+            typeof profile.profileId === "string" &&
+            typeof profile.profileVersion === "string" &&
+            typeof profile.corpusManifestHash === "string";
+        });
+        if (!active) return;
+        setProfiles(approved);
+        setProfilesStatus("ready");
+      } catch {
+        if (!active) return;
+        setProfiles([]);
+        setProfilesStatus("error");
+      }
+    }
+    void loadProfiles();
+    return () => { active = false; };
+  }, [userId]);
 
   async function runSiftDemo() {
     setSiftStatus("loading");
     setSiftError(null);
     try {
+      const approved = profiles.find(profile => `${profile.profileId}@${profile.profileVersion}` === selectedProfile);
+      if (selectedProfile !== "profile-only" && !approved) {
+        throw new Error("Select an approved, non-expired corpus profile before building.");
+      }
       const res = await hubFetch(`${getApiBase()}/api/cbs/sift`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
-        body: JSON.stringify({ domainId: "nuclear-safety", sampleCount: 100000, version: "1.0.0" }),
+        body: JSON.stringify(approved ? {
+          sourceMode: "approved-corpus",
+          corpusProfileId: approved.profileId,
+          corpusProfileVersion: approved.profileVersion,
+          sampleCount: Math.min(100000, approved.maxSampleCount),
+          version: "1.0.0",
+        } : {
+          sourceMode: "profile-only",
+          sampleCount: 100000,
+          version: "1.0.0",
+        }),
       }, userId);
-      const data = await res.json() as Record<string, unknown>;
-      if (!res.ok || data.ok !== true) {
+      const data = await res.json() as Partial<SiftResult> & { error?: unknown };
+      const profile = data.corpusProfile;
+      const validApprovedResult = approved &&
+        profile && typeof profile === "object" &&
+        profile.kind === "approved-corpus" &&
+        profile.approvalStatus === "approved" &&
+        profile.profileId === approved.profileId &&
+        profile.profileVersion === approved.profileVersion;
+      const validProfileOnlyResult = !approved &&
+        profile && typeof profile === "object" &&
+        profile.kind === "synthetic-provenance";
+      if (!res.ok || data.ok !== true || !data.codebookId || !data.artifact || !data.receipts || (!validApprovedResult && !validProfileOnlyResult)) {
         throw new Error(typeof data.error === "string" ? data.error : `Sifting failed (${res.status})`);
       }
-      setSiftResult(data);
+      setSiftResult(data as SiftResult);
       setSiftStatus("done");
     } catch (error) {
       setSiftError(error instanceof Error ? error.message : "Sifting failed");
@@ -397,15 +481,45 @@ export default function SovereignCodebookSuite() {
           </div>
           <h2 className="text-2xl font-bold mb-3">Live codebook sift</h2>
           <p className="text-sm text-slate-400 mb-6 max-w-lg mx-auto leading-relaxed">
-            Create a governed 256-symbol codebook for the <span className="text-amber-300 font-semibold">nuclear-safety</span> corpus profile.
-            The local artifact records the corpus manifest and all 10 CBS receipts; it does not retain source corpus bytes.
+            Build a governed 256-symbol codebook from a profile-only nuclear-safety simulation or a separately approved private corpus.
+            Source bytes are never accepted in this form, shown in the result, or sent to telemetry or a hosted AI service.
           </p>
+          <div className="mx-auto mb-6 max-w-xl rounded-xl border border-violet-500/25 bg-violet-500/5 p-4 text-left">
+            <div className="flex items-center gap-2 text-sm font-semibold text-violet-200">
+              <Lock className="h-4 w-4 text-violet-300" />
+              Corpus custody mode
+            </div>
+            <label className="mt-3 block text-[11px] font-mono uppercase tracking-wider text-slate-400" htmlFor="cbs-approved-corpus">
+              Approved corpus manifest
+            </label>
+            <select
+              id="cbs-approved-corpus"
+              value={selectedProfile}
+              onChange={event => setSelectedProfile(event.target.value)}
+              className="mt-1 w-full rounded-md border border-violet-400/25 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none focus:border-violet-300"
+            >
+              <option value="profile-only">Profile-only simulation — no source bytes retained</option>
+              {profiles.map(profile => (
+                <option key={profile.corpusId} value={`${profile.profileId}@${profile.profileVersion}`}>
+                  {profile.profileId} v{profile.profileVersion} · approved until {new Date(profile.expiresAt).toLocaleDateString()}
+                </option>
+              ))}
+            </select>
+            <p className="mt-3 text-xs leading-relaxed text-slate-400">
+              {selectedProfile === "profile-only"
+                ? "Profile-only uses a server-defined synthetic provenance profile. It is not an approved customer corpus."
+                : "The Hub verifies the private manifest, retained-byte hash, approval, expiry, and retention policy before it issues receipts."}
+            </p>
+            {profilesStatus === "loading" && <p className="mt-2 text-[11px] font-mono text-slate-500">Loading approved manifests…</p>}
+            {profilesStatus === "error" && <p className="mt-2 text-[11px] font-mono text-amber-300">Approved manifests are unavailable; profile-only mode remains available.</p>}
+            {profilesStatus === "ready" && profiles.length === 0 && <p className="mt-2 text-[11px] font-mono text-slate-500">No approved corpus manifests are available to this signed-in operator.</p>}
+          </div>
           {siftStatus === "idle" && (
             <button onClick={runSiftDemo}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all"
               style={{ background: "#f59e0b15", border: "1px solid #f59e0b40", color: "#f59e0b", boxShadow: "0 0 20px rgba(245,158,11,0.1)" }}>
               <Filter className="h-4 w-4" />
-              Sift nuclear corpus profile → CBSSD-CR
+              {selectedProfile === "profile-only" ? "Sift profile-only simulation → CBSSD-CR" : "Sift approved corpus → CBSSD-CR"}
             </button>
           )}
           {siftStatus === "error" && (
@@ -435,9 +549,15 @@ export default function SovereignCodebookSuite() {
                 <CheckCircle2 className="h-4 w-4 text-amber-400" />
                 <span className="text-sm font-semibold text-amber-300">Codebook created · CBSSD-CR issued</span>
               </div>
-              <pre className="text-[10px] font-mono text-slate-400 overflow-auto max-h-64 leading-relaxed">
-                {JSON.stringify(siftResult, null, 2)}
-              </pre>
+              <dl className="grid gap-2 text-xs sm:grid-cols-2">
+                <div><dt className="font-mono text-slate-500">CODEBOOK</dt><dd className="mt-0.5 font-mono text-slate-200">{siftResult.codebookId}</dd></div>
+                <div><dt className="font-mono text-slate-500">SOURCE MODE</dt><dd className="mt-0.5 text-slate-200">{String(siftResult.corpusProfile.kind ?? "unknown")}</dd></div>
+                <div><dt className="font-mono text-slate-500">MANIFEST</dt><dd className="mt-0.5 break-all font-mono text-slate-300">{String(siftResult.corpusProfile.corpusManifestHash ?? "not available")}</dd></div>
+                <div><dt className="font-mono text-slate-500">CUSTODY</dt><dd className="mt-0.5 text-slate-300">{siftResult.artifact.custody}</dd></div>
+              </dl>
+              <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
+                {siftResult.artifact.codebookMode} Source bytes and private storage locations are intentionally excluded from this result.
+              </p>
                <button onClick={() => { setSiftStatus("idle"); setSiftResult(null); setSiftError(null); }}
                 className="mt-3 text-xs font-mono text-slate-500 hover:text-slate-300 transition-colors">← Reset</button>
             </motion.div>
