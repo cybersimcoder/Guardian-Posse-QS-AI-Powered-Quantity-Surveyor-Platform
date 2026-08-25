@@ -1309,18 +1309,65 @@ for dep in curl bash; do
   command -v "\$dep" >/dev/null 2>&1 || err "\$dep is required but not found. Install it and retry."
 done
 
-# ── Warn about Ollama ─────────────────────────────────────────────────────────
-if command -v ollama >/dev/null 2>&1; then
-  ok "Ollama detected — local AI ready"
-else
-  warn "Ollama not found. LSOA works best with a local AI model."
-  warn "Install from: https://ollama.ai (recommended: ollama pull llama3.2)"
-fi
-
 # ── Create directory layout ───────────────────────────────────────────────────
 info "Creating LSOA home at \${LSOA_DIR}…"
 mkdir -p "\${LSOA_DIR}"/{sessions,evidence,logs,keys,bin}
 ok "Directory structure created"
+
+# ── Install and prepare Ollama ────────────────────────────────────────────────
+OLLAMA_MODEL="\${LSOA_MODEL:-llama3.2}"
+if command -v ollama >/dev/null 2>&1; then
+  ok "Ollama detected — local AI ready"
+else
+  info "Ollama not found — attempting official installation…"
+  case "\$OS_RAW" in
+    Linux)
+      if curl -fsSL https://ollama.com/install.sh | sh; then
+        ok "Ollama installed"
+      else
+        warn "Automatic Ollama installation failed. Install from: https://ollama.com/download/linux"
+      fi
+      ;;
+    Darwin)
+      if command -v brew >/dev/null 2>&1; then
+        if brew install --cask ollama --quiet; then
+          ok "Ollama installed via Homebrew"
+          command -v open >/dev/null 2>&1 && open -a Ollama >/dev/null 2>&1 || true
+        else
+          warn "Homebrew could not install Ollama. Download the official app: https://ollama.com/download/mac"
+        fi
+      else
+        warn "Automatic macOS installation requires Homebrew."
+        warn "Install the official Ollama app: https://ollama.com/download/mac"
+      fi
+      ;;
+    *)
+      warn "Install Ollama from: https://ollama.com/download"
+      ;;
+  esac
+fi
+
+if command -v ollama >/dev/null 2>&1; then
+  if ! curl -fsS --max-time 3 http://localhost:11434/api/tags >/dev/null 2>&1; then
+    info "Starting the local Ollama service…"
+    nohup ollama serve >"\${LSOA_DIR}/logs/ollama.log" 2>&1 &
+    sleep 2
+  fi
+  if curl -fsS --max-time 5 http://localhost:11434/api/tags >/dev/null 2>&1; then
+    if ollama list 2>/dev/null | awk 'NR > 1 {print $1}' | grep -Fxq "\$OLLAMA_MODEL"; then
+      ok "Ollama model ready: \$OLLAMA_MODEL"
+    elif ollama pull "\$OLLAMA_MODEL"; then
+      ok "Ollama model downloaded: \$OLLAMA_MODEL"
+    else
+      warn "Could not download \$OLLAMA_MODEL. Retry later with: ollama pull \$OLLAMA_MODEL"
+    fi
+  else
+    warn "Ollama is installed but not responding on http://localhost:11434."
+    warn "Start it with: ollama serve"
+  fi
+else
+  warn "Ollama is not installed. The local model will not be available until installation completes."
+fi
 
 # ── Write default config ──────────────────────────────────────────────────────
 CONFIG="\${LSOA_DIR}/config.env"
@@ -1335,7 +1382,7 @@ else
 LSOA_VERSION=\${LSOA_VERSION}
 GP_HUB_URL=\${GP_HUB}
 LSOA_LOCAL_AI_URL=http://localhost:11434
-LSOA_LOCAL_AI_MODEL=llama3.2
+LSOA_LOCAL_AI_MODEL=\${OLLAMA_MODEL}
 LSOA_EVIDENCE_DIR=\${LSOA_DIR}/evidence
 LSOA_LOG_DIR=\${LSOA_DIR}/logs
 LSOA_SESSION_DIR=\${LSOA_DIR}/sessions
@@ -1345,6 +1392,44 @@ LSOA_CMMC_MAPPING=true
 LSOA_LOG_LEVEL=info
 LSOA_CFG
   ok "Config written to: \$CONFIG"
+fi
+
+# ── Write model customization and fine-tuning guide ───────────────────────────
+TRAINING_GUIDE="\${LSOA_DIR}/MODEL-TRAINING.md"
+if [ ! -f "\$TRAINING_GUIDE" ]; then
+  cat > "\$TRAINING_GUIDE" <<LSOA_TRAINING
+# LSOA local model guide
+
+## 1. Download and run the base model
+
+  ollama pull \${OLLAMA_MODEL}
+  ollama run \${OLLAMA_MODEL}
+
+## 2. Customize behavior with a Modelfile
+
+Create \${LSOA_DIR}/Modelfile:
+
+  FROM \${OLLAMA_MODEL}
+  SYSTEM You are a careful local operator assistant. State uncertainty and preserve an auditable action trail.
+  PARAMETER temperature 0.2
+
+Build and run the customized model:
+
+  ollama create lsoa-local -f \${LSOA_DIR}/Modelfile
+  ollama run lsoa-local
+
+## 3. Fine-tune only when you have training data
+
+ollama pull downloads a base model; it does not train one. For actual fine-tuning,
+prepare a reviewed instruction dataset, train a LoRA or QLoRA adapter with a
+separate training tool, merge or export the resulting model to GGUF, and import
+that artifact with a Modelfile. Keep the dataset, adapter, base-model digest,
+training parameters, and evaluation results with the LSOA evidence package.
+
+Never put credentials, customer records, or regulated data in an unapproved
+training dataset.
+LSOA_TRAINING
+  ok "Model guide written to: \$TRAINING_GUIDE"
 fi
 
 # ── Register with Guardian Hub (optional) ─────────────────────────────────────
@@ -1387,14 +1472,16 @@ echo ""
 echo -e "  \${C_BOLD}\${C_GREEN}✓ LSOA installed successfully\${C_RESET}"
 echo ""
 echo "  Next steps:"
-echo -e "  \${C_CYAN}1.\${C_RESET} Install Ollama:    https://ollama.ai"
-echo    "     Then run:          ollama pull llama3.2"
+echo -e "  \${C_CYAN}1.\${C_RESET} Model ready:        \$OLLAMA_MODEL (run: ollama run \$OLLAMA_MODEL)"
 echo -e "  \${C_CYAN}2.\${C_RESET} Edit your config: \$CONFIG"
-echo -e "  \${C_CYAN}3.\${C_RESET} Get the binary:   hello@guardianposse.com"
-echo -e "  \${C_CYAN}4.\${C_RESET} Product page:     https://guardianposse.com/lsoa"
+echo -e "  \${C_CYAN}3.\${C_RESET} Agent executable: not included in this bootstrap"
+echo    "     Request the signed desktop build: kojie@guardianposse.com"
+echo -e "  \${C_CYAN}4.\${C_RESET} Model guide:      \$TRAINING_GUIDE"
+echo -e "  \${C_CYAN}5.\${C_RESET} Product page:     https://guardianposse.com/lsoa"
 echo ""
 echo "  Config:   \$CONFIG"
 echo "  Evidence: \${LSOA_DIR}/evidence"
+echo "  Model guide: \$TRAINING_GUIDE"
 echo ""
 echo -e "  \${C_CYAN}Guardian Posse · Provable AI Governance · guardianposse.com\${C_RESET}"
 echo ""
@@ -1419,6 +1506,7 @@ $ErrorActionPreference = "Stop"
 $LsoaVersion = "1.0.0-early-access"
 $LsoaDir     = if ($env:LSOA_DIR) { $env:LSOA_DIR } else { Join-Path $env:USERPROFILE ".lsoa" }
 $GpHub       = if ($env:GP_HUB)   { $env:GP_HUB   } else { "${apiBase}" }
+$OllamaModel = if ($env:LSOA_MODEL) { $env:LSOA_MODEL } else { "llama3.2" }
 
 function Write-Ok   { param($m) Write-Host "  [OK] $m" -ForegroundColor Green }
 function Write-Info { param($m) Write-Host "  [->] $m" -ForegroundColor Cyan }
@@ -1436,15 +1524,6 @@ $Arch = if ([System.Environment]::Is64BitOperatingSystem) { "x64" } else { "x86"
 $WinVer = [System.Environment]::OSVersion.Version.ToString()
 Write-Info "Platform: Windows $Arch (build $WinVer)"
 
-# Check for Ollama
-$OllamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
-if ($null -ne $OllamaCmd) {
-  Write-Ok "Ollama detected at: $($OllamaCmd.Source)"
-} else {
-  Write-Warn "Ollama not found. Install from: https://ollama.ai"
-  Write-Warn "Recommended: ollama pull llama3.2"
-}
-
 # Create directory structure
 Write-Info "Creating LSOA home at: $LsoaDir"
 foreach ($Sub in @("sessions", "evidence", "logs", "keys", "bin")) {
@@ -1452,6 +1531,59 @@ foreach ($Sub in @("sessions", "evidence", "logs", "keys", "bin")) {
   if (-not (Test-Path $D)) { New-Item -ItemType Directory -Force -Path $D | Out-Null }
 }
 Write-Ok "Directory structure created"
+
+# Install and prepare Ollama
+$OllamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
+if ($null -eq $OllamaCmd) {
+  Write-Info "Ollama not found - attempting the official Windows installation..."
+  try {
+    irm https://ollama.com/install.ps1 | iex
+    $OllamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
+    if ($null -ne $OllamaCmd) { Write-Ok "Ollama installed" }
+  } catch {
+    Write-Warn "Automatic Ollama installation failed: $($_.Exception.Message)"
+    Write-Warn "Install the official app: https://ollama.com/download/windows"
+  }
+}
+
+if ($null -ne $OllamaCmd) {
+  Write-Ok "Ollama detected at: $($OllamaCmd.Source)"
+  $OllamaReady = $false
+  try {
+    Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing -TimeoutSec 5 | Out-Null
+    $OllamaReady = $true
+  } catch {
+    Write-Info "Starting the local Ollama service..."
+    try {
+      Start-Process -FilePath $OllamaCmd.Source -ArgumentList "serve" -WindowStyle Hidden
+      Start-Sleep -Seconds 2
+      Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing -TimeoutSec 5 | Out-Null
+      $OllamaReady = $true
+    } catch {
+      Write-Warn "Ollama is installed but not responding on http://localhost:11434."
+      Write-Warn "Start it with: ollama serve"
+    }
+  }
+  if ($OllamaReady) {
+    try {
+      $Models = (& ollama list 2>$null | Out-String)
+      if ($Models -match "(?m)^$([regex]::Escape($OllamaModel))(\\s|$)") {
+        Write-Ok "Ollama model ready: $OllamaModel"
+      } else {
+        & ollama pull $OllamaModel
+        if ($LASTEXITCODE -eq 0) {
+          Write-Ok "Ollama model downloaded: $OllamaModel"
+        } else {
+          Write-Warn "Could not download $OllamaModel. Retry later with: ollama pull $OllamaModel"
+        }
+      }
+    } catch {
+      Write-Warn "Could not prepare Ollama model $OllamaModel: $($_.Exception.Message)"
+    }
+  }
+} else {
+  Write-Warn "Ollama is not installed. The local model will not be available until installation completes."
+}
 
 # Write default config
 $Config = Join-Path $LsoaDir "config.env"
@@ -1467,7 +1599,7 @@ if (Test-Path $Config) {
 LSOA_VERSION=$LsoaVersion
 GP_HUB_URL=$GpHub
 LSOA_LOCAL_AI_URL=http://localhost:11434
-LSOA_LOCAL_AI_MODEL=llama3.2
+LSOA_LOCAL_AI_MODEL=$OllamaModel
 LSOA_EVIDENCE_DIR=$LsoaDir\\evidence
 LSOA_LOG_DIR=$LsoaDir\\logs
 LSOA_SESSION_DIR=$LsoaDir\\sessions
@@ -1477,6 +1609,44 @@ LSOA_CMMC_MAPPING=true
 LSOA_LOG_LEVEL=info
 "@ | Set-Content -Path $Config -Encoding UTF8
   Write-Ok "Config written to: $Config"
+}
+
+# Write model customization and fine-tuning guide
+$TrainingGuide = Join-Path $LsoaDir "MODEL-TRAINING.md"
+if (-not (Test-Path $TrainingGuide)) {
+@"
+# LSOA local model guide
+
+## 1. Download and run the base model
+
+  ollama pull $OllamaModel
+  ollama run $OllamaModel
+
+## 2. Customize behavior with a Modelfile
+
+Create $LsoaDir\Modelfile:
+
+  FROM $OllamaModel
+  SYSTEM You are a careful local operator assistant. State uncertainty and preserve an auditable action trail.
+  PARAMETER temperature 0.2
+
+Build and run the customized model:
+
+  ollama create lsoa-local -f $LsoaDir\Modelfile
+  ollama run lsoa-local
+
+## 3. Fine-tune only when you have training data
+
+ollama pull downloads a base model; it does not train one. For actual fine-tuning,
+prepare a reviewed instruction dataset, train a LoRA or QLoRA adapter with a
+separate training tool, merge or export the resulting model to GGUF, and import
+that artifact with a Modelfile. Keep the dataset, adapter, base-model digest,
+training parameters, and evaluation results with the LSOA evidence package.
+
+Never put credentials, customer records, or regulated data in an unapproved
+training dataset.
+"@ | Set-Content -Path $TrainingGuide -Encoding UTF8
+  Write-Ok "Model guide written to: $TrainingGuide"
 }
 
 # Register with Guardian Hub (optional)
@@ -1512,14 +1682,16 @@ Write-Host ""
 Write-Host "  [OK] LSOA installed successfully" -ForegroundColor Green
 Write-Host ""
 Write-Host "  Next steps:" -ForegroundColor Cyan
-Write-Host "  1. Install Ollama:    https://ollama.ai"
-Write-Host "     Then run:          ollama pull llama3.2"
+Write-Host "  1. Model ready:        $OllamaModel (run: ollama run $OllamaModel)"
 Write-Host "  2. Edit your config: notepad \`"$Config\`""
-Write-Host "  3. Get the binary:   hello@guardianposse.com"
-Write-Host "  4. Product page:     https://guardianposse.com/lsoa"
+Write-Host "  3. Agent executable: not included in this bootstrap"
+Write-Host "     Request the signed desktop build: kojie@guardianposse.com"
+Write-Host "  4. Model guide:      $TrainingGuide"
+Write-Host "  5. Product page:     https://guardianposse.com/lsoa"
 Write-Host ""
 Write-Host "  Config:   $Config" -ForegroundColor Gray
 Write-Host "  Evidence: $(Join-Path $LsoaDir 'evidence')" -ForegroundColor Gray
+Write-Host "  Model guide: $TrainingGuide" -ForegroundColor Gray
 Write-Host ""
 Write-Host "  Guardian Posse - Provable AI Governance - guardianposse.com" -ForegroundColor Cyan
 Write-Host ""
