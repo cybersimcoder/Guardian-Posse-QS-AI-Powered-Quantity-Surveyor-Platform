@@ -244,6 +244,7 @@ const INSTALL_STEPS = [
 
 const CANONICAL_PRODUCT_PATH = '/sovereign-desktop-agent';
 const GUARDIAN_HUB_PATH = '/lsoa-dashboard';
+const API_PATH = import.meta.env.PROD ? '/api' : '/api-server/api';
 
 // ── main page ─────────────────────────────────────────────────────────────────
 export default function Home() {
@@ -257,7 +258,7 @@ export default function Home() {
     e.preventDefault();
     setForm(p => ({ ...p, loading: true }));
     try {
-      const res = await fetch('/api-server/api/lsoa/early-access', {
+      const res = await fetch(`${API_PATH}/lsoa/early-access`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.name, email: form.email, os: form.os, usesOllama: true }),
@@ -275,7 +276,7 @@ export default function Home() {
     if (!launchEmail.trim() || !launchEmail.includes('@')) return;
     setLaunching(true);
     try {
-      const res = await fetch('/api-server/api/lsoa/early-access', {
+      const res = await fetch(`${API_PATH}/lsoa/early-access`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ launchEmail: launchEmail.trim() }),
@@ -395,7 +396,7 @@ export default function Home() {
 
       {/* ── DOWNLOAD PANEL ───────────────────────────────────────────────── */}
       {(() => {
-        const apiBase = `${window.location.origin}/api-server`;
+        const apiBase = `${window.location.origin}${API_PATH}`;
         const shUrl   = `${apiBase}/api/lsoa/install.sh`;
         const ps1Url  = `${apiBase}/api/lsoa/install.ps1`;
         const curlMac  = `curl -fsSL ${shUrl} | bash`;

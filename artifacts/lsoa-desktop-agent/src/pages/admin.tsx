@@ -8,7 +8,7 @@ import {
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
-const API = '/api-server/api';
+const API = import.meta.env.PROD ? '/api' : '/api-server/api';
 
 function apiHeaders(key: string) {
   return { 'Content-Type': 'application/json', 'x-admin-key': key };
@@ -147,8 +147,8 @@ export default function Admin() {
   const [osFilter, setOsFilter] = useState<'all' | 'windows' | 'macos' | 'linux'>('all');
 
   const baseUrl = window.location.origin;
-  const shUrl   = `${baseUrl}/api-server/api/lsoa/install.sh`;
-  const ps1Url  = `${baseUrl}/api-server/api/lsoa/install.ps1`;
+  const shUrl   = `${baseUrl}${API}/lsoa/install.sh`;
+  const ps1Url  = `${baseUrl}${API}/lsoa/install.ps1`;
 
   const load = useCallback(async (key: string) => {
     setLoading(true);

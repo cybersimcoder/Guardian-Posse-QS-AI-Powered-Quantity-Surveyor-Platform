@@ -32,6 +32,7 @@
 - [FAM-LAG Local Action Guard](fam-lag-local-action-guard.md) — GP-#2270–#2279; risk-scored approve/deny queue for every Desktop Agent action; CRTA-sealed; offline-capable intent parser; GP-NP-136; next GP-#2280.
 - [FAM-LNA LAN Network Analyst](fam-lna-lan-network-analyst.md) — GP-#2260–#2269; inside-subnet ARP/mDNS/port scan + LNAI Cross-View Reconciler; discrepancy score 0–100; GP-NP-135; next GP-#2270.
 - [FAM-LSOA Local Sovereign Operator Agent](fam-lsoa-local-sovereign-operator-agent.md) — GP-#2250–#2259; local desktop agent: Ollama/M365/Zapier/MCP/inside-LAN Pi scanner/CRTA-sealed actions; GP-NP-134; early-access form live at /sovereign-desktop-agent (guardian-qs) + /lsoa-desktop-agent/ (public product page).
+- [LSOA API route prefix](lsoa-api-route-prefix.md) — production uses `/api`; the path-routed preview uses `/api-server/api`; mixing them downloads SPA HTML instead of an installer.
 - [FAM-LSOA Production API](fam-lsoa-production-api.md) — 17 live endpoints; seal_ts TEXT column fix; route prefix rule (/lsoa/* not /api/lsoa/* inside router); CMMC/NIST mapping; full smoke test green.
 - [FAM-SACL Sovereign Agentic Command Loop](fam-sacl-sovereign-agentic-command-loop.md) — GP-#2240–#2249; SSE+GPT-4o+GP Relay; sacl.ts before protectedRouter; no node-fetch; no db.query<T>; next GP-#2250.
 - [FAM-SVE Sovereign Video Engine](fam-sve-sovereign-video-engine.md) — GP-#1964–#1973; CPS (Compression Posture Score) drives all bit-allocation; SVEA–SVEQ; PATENT_1900–PATENT_1909; GP-NP-144 (preparing); TOTAL_INVENTIONS=972; next GP-#1974.
