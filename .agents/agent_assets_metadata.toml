@@ -736,3 +736,10 @@ uri = "file://patent-filing/applications/01-crta.docx"
 type = "word_document"
 title = "Patent 1 — CRTA USPTO-Format DOCX"
 description = "Filing-ready CRTA specification with the VeriGate DOCX layout: cover block, numbered specification, claims, abstract, and inventor declaration."
+
+[[outputs]]
+id = "Qciq0EfIXugto_wYTD3Iq"
+uri = "file://patent-filing/applications/61-nucleus-kiss-suite-drawings.pdf"
+type = "pdf"
+title = "Patent 61 — Nucleus KISS Suite USPTO Drawings"
+description = "Six-sheet black-and-white line-art drawing packet for GP-NP-61, covering the KISS suite overview, compression gate, round-trip attestation, RTOS timing, codebook sovereignty, and offline-first queue."
