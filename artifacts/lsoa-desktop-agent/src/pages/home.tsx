@@ -397,8 +397,8 @@ export default function Home() {
       {/* ── DOWNLOAD PANEL ───────────────────────────────────────────────── */}
       {(() => {
         const apiBase = `${window.location.origin}${API_PATH}`;
-        const shUrl   = `${apiBase}/api/lsoa/install.sh`;
-        const ps1Url  = `${apiBase}/api/lsoa/install.ps1`;
+        const shUrl   = `${apiBase}/lsoa/install.sh`;
+        const ps1Url  = `${apiBase}/lsoa/install.ps1`;
         const curlMac  = `curl -fsSL ${shUrl} | bash`;
         const curlPi   = `curl -fsSL ${shUrl} | bash`;
         const ps1Cmd   = `Invoke-WebRequest -Uri "${ps1Url}" -OutFile lsoa-install.ps1; .\\lsoa-install.ps1`;

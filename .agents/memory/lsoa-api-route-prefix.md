@@ -12,4 +12,5 @@ to the web-app fallback HTML, so installer downloads silently become `<!DOCTYPE 
 artifact-prefixed development route.
 
 **How to apply:** Use an environment-aware same-origin API prefix for LSOA fetch calls and
-terminal-download URLs. Keep terminal commands absolute by prepending `window.location.origin`.
+terminal-download URLs. The prefix already includes `/api` in production, so append `/lsoa/...`,
+never `/api/lsoa/...`. Keep terminal commands absolute by prepending `window.location.origin`.
