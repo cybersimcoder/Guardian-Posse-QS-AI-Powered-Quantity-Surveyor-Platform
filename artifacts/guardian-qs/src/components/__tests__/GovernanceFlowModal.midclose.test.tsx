@@ -75,18 +75,17 @@ afterEach(() => {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /**
- * Total simulation wall-clock time: sum of all 14 stage durations + 200 ms gap
- * after each + 200 ms final settle.
- * Stages: 1100+1000+1000+900+1100+1000+1000+1200+900+900+1000+1000+1100+1300 = 14 500 ms
- * Gaps:   14 × 200 = 2 800 ms   Final: 200 ms   Total: 17 500 ms (rounded up to 20 000)
+ * Presentation pace holds each of the 14 stages for at least 3.2 seconds,
+ * plus the 200 ms gap after each and the final settle.
+ * Total: 14 × 3,200 + 2,800 + 200 = 47,800 ms (rounded up below).
  */
-const TOTAL_SIM_MS = 20_000; // conservative upper bound
+const TOTAL_SIM_MS = 50_000; // conservative upper bound
 
 /** Time to advance before closing (mid-run — several stages still pending) */
 const MID_RUN_MS = 3_000;
 
 /** Extra drain buffer well beyond the full simulation */
-const DRAIN_MS = 25_000;
+const DRAIN_MS = 55_000;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -101,6 +100,14 @@ describe("GovernanceFlowModal — initial render", () => {
     expect(
       screen.getByRole("button", { name: /Run Simulation/i })
     ).toBeTruthy();
+  });
+
+  it("shows a presenter run-of-show before starting", () => {
+    render(<ModalHarness />);
+    expect(screen.getByText(/Presenter-led governance installation/i)).toBeTruthy();
+    expect(screen.getByText(/Establish custody/i)).toBeTruthy();
+    expect(screen.getByText(/Follow one event/i)).toBeTruthy();
+    expect(screen.getByText(/Close the evidence loop/i)).toBeTruthy();
   });
 
   it("does not show the modal when open=false", () => {
@@ -121,6 +128,18 @@ describe("GovernanceFlowModal — simulation start", () => {
       fireEvent.click(runBtn);
     });
     expect(screen.getByText(/Installing/i)).toBeTruthy();
+  });
+
+  it("shows a live presenter cue for the active stage", () => {
+    render(<ModalHarness />);
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /Run Simulation/i }));
+      vi.advanceTimersByTime(0);
+    });
+    expect(screen.getByText(/Presenter cue · step 1 of 14/i)).toBeTruthy();
+    expect(screen.getByText(/What to say/i)).toBeTruthy();
+    expect(screen.getByText(/What to point out/i)).toBeTruthy();
+    expect(screen.getByText(/We begin by establishing software custody/i)).toBeTruthy();
   });
 
   it("modal is still open after 3 s (mid-run, stages still pending)", () => {

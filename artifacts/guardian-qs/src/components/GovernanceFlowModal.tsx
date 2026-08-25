@@ -45,10 +45,10 @@ const STAGES: Stage[] = [
     sub: "gp-sovereign install --target pi",
     receipt: "PKG-CR",
     family: "GP-OS",
-    description: "gp-sovereign-governance@latest downloaded from the Kojie Hub. Bundle SHA-256 verified, WUPRL-CR receipt chain confirmed. 14 capability modules extracted.",
+    description: "Sovereign governance package fetched from the secure Kojie Hub. The installation verifies the SHA-256 bundle integrity and confirms the upstream WUPRL-CR receipt chain. 14 capability modules are extracted. This creates an installation-integrity record for reviewer verification.",
     color: "#A78BFA",
     icon: Package,
-    durationMs: 1100,
+    durationMs: 1800,
     phase: 0,
   },
   {
@@ -57,10 +57,10 @@ const STAGES: Stage[] = [
     sub: "ARCS eligibility check · threshold 75",
     receipt: "ARCSD-CR",
     family: "FAM-ARCS",
-    description: "Autonomous RTOS Certification System scores the target node: firmware integrity, network posture, hardware attestation, and RTOS compliance. Score 91/100 — PASS.",
+    description: "The Autonomous RTOS Certification System (ARCS) evaluates the target hardware before proceeding. It audits firmware integrity, network posture, hardware attestation, and RTOS compliance against a strict 75-point baseline. The node achieves a passing score of 91/100 against the configured demonstration gate.",
     color: "#34D399",
     icon: ShieldCheck,
-    durationMs: 1000,
+    durationMs: 1800,
     phase: 0,
   },
   {
@@ -69,10 +69,10 @@ const STAGES: Stage[] = [
     sub: "RTOS kernel · ZTA policy · PCM^RTOS",
     receipt: "GPOS-CR",
     family: "FAM-GPOS",
-    description: "GP_RTOS kernel initialized. Zero-Trust Architecture policy loaded. PCM^RTOS codec stack activated. SovereignPi hardware attestation issued. Node is governance-ready.",
+    description: "The GP_RTOS kernel initializes alongside the Zero-Trust Architecture policy framework. The PCM^RTOS codec stack is activated to enable high-efficiency data compression. A SovereignPi hardware attestation is issued as the scenario's governance-ready bootstrap record.",
     color: "#60A5FA",
     icon: Server,
-    durationMs: 1000,
+    durationMs: 1800,
     phase: 0,
   },
 
@@ -83,10 +83,10 @@ const STAGES: Stage[] = [
     sub: "AI inference request",
     receipt: "INPUT-CR",
     family: "Platform",
-    description: "AI decision, sensor reading, or trade signal arrives at the governance gateway. Input hash + timestamp sealed to the request. Replay guard active.",
+    description: "An AI inference request, sensor reading, or trade signal arrives at the governance gateway. A unique input hash and timestamp are immediately cryptographically sealed to the request. This activates the replay guard, ensuring this specific event cannot be duplicated or spoofed.",
     color: "#94A3B8",
     icon: Activity,
-    durationMs: 900,
+    durationMs: 1600,
     phase: 1,
   },
   {
@@ -95,10 +95,10 @@ const STAGES: Stage[] = [
     sub: "Nucleus codec · 82% compression",
     receipt: "NFSC-CR",
     family: "FAM-NCCS",
-    description: "Nucleus PCM^RTOS compresses the payload 82%. Codec lock receipt issued — compression ratio, seed hash, and field-server ID all bound. Bandwidth cost drops immediately.",
+    description: "The Nucleus PCM^RTOS engine compresses the payload by 82% to optimize transmission. A codec lock receipt is issued, binding the compression ratio, mathematical seed hash, and field-server ID. This demonstrates how a configured codec path can reduce bandwidth overhead while retaining verification context.",
     color: "#00E5FF",
     icon: Cpu,
-    durationMs: 1100,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -107,10 +107,10 @@ const STAGES: Stage[] = [
     sub: "7-layer structural check",
     receipt: "VGA-CR",
     family: "FAM-VG2",
-    description: "Seven structural layers verified: schema, type, range, dependency, version, signature, and temporal ordering. Gate A passes or the chain halts.",
+    description: "The payload undergoes a 7-layer structural verification. Gate A inspects schema validity, data types, value ranges, software dependencies, versioning, cryptographic signatures, and temporal sequence. The governance chain halts immediately if any structural anomaly is detected.",
     color: "#00E5FF",
     icon: Layers,
-    durationMs: 1000,
+    durationMs: 1700,
     phase: 1,
   },
   {
@@ -119,10 +119,10 @@ const STAGES: Stage[] = [
     sub: "6-layer semantic check",
     receipt: "VGB-CR",
     family: "FAM-VG2",
-    description: "Six semantic layers verified: intent coherence, context binding, adversarial pattern check, CRTA replay guard, drift threshold, and provenance assertion.",
+    description: "The payload advances to a 6-layer semantic verification. Gate B evaluates intent coherence, contextual binding, adversarial pattern signatures, CRTA replay guard integrity, logic drift thresholds, and provenance assertions. This ensures the behavior is not just structurally sound, but logically safe.",
     color: "#818CF8",
     icon: Shield,
-    durationMs: 1000,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -131,10 +131,10 @@ const STAGES: Stage[] = [
     sub: "Agent governance attestation",
     receipt: "GGAV-CR",
     family: "FAM-GGA",
-    description: "Gov^rnd agent governance chain verifies the AI actor's authorization scope, decision bounds, and chain authority. Agent-watches-agent receipt issued.",
+    description: "The Gov^rnd agent governance chain assesses the AI actor initiating the request. It verifies the actor's authorization scope, operational decision bounds, and overall chain authority. An 'agent-watches-agent' receipt is issued, proving the AI acted strictly within its permitted parameters.",
     color: "#F59E0B",
     icon: ShieldCheck,
-    durationMs: 1200,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -143,10 +143,10 @@ const STAGES: Stage[] = [
     sub: "Network enforcement · mTLS relay",
     receipt: "SC2VG-CR",
     family: "FAM-SC2",
-    description: "SpiderClaw V2 enforcement node intercepts the relay. mTLS-verified. Unauthorized C2 commands blocked. Relay chain receipt issued before any data leaves the node.",
+    description: "The SpiderClaw V2 enforcement node intercepts the payload for network-level validation. Operating over mTLS, it actively blocks unauthorized Command and Control (C2) directives. A relay chain receipt is generated before a single byte of data is permitted to leave the local node.",
     color: "#10B981",
     icon: Network,
-    durationMs: 900,
+    durationMs: 1700,
     phase: 1,
   },
   {
@@ -155,10 +155,10 @@ const STAGES: Stage[] = [
     sub: "Field node heartbeat · air-gap ready",
     receipt: "PCTHB-CR",
     family: "FAM-PCT",
-    description: "SovereignPi field nodes receive the governed payload via the sovereign mesh. Each node issues a heartbeat receipt binding hardware ID, firmware hash, and chain position.",
+    description: "SovereignPi field nodes receive the governed payload across the resilient, air-gap-ready sovereign mesh. Each participating node issues a synchronous heartbeat receipt. This binds the specific hardware ID, firmware hash, and chain position, validating the physical routing path.",
     color: "#10B981",
     icon: Radio,
-    durationMs: 900,
+    durationMs: 1700,
     phase: 1,
   },
   {
@@ -167,10 +167,10 @@ const STAGES: Stage[] = [
     sub: "HMAC-keyed audit record",
     receipt: "EVCC-CR",
     family: "FAM-EVC",
-    description: "Evidence Collection chain seals the HMAC-keyed audit record. Tamper-evident. Bound to the SpiderClaw relay receipt and Governer attestation. Legally defensible.",
+    description: "The Evidence Collection chain seals the transaction into an HMAC-keyed audit record. This tamper-evident log is bound to both the SpiderClaw relay receipt and the Governer attestation. The resulting record is designed for review; legal defensibility depends on the surrounding policy and evidence-handling process.",
     color: "#8B5CF6",
     icon: Database,
-    durationMs: 1000,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -179,10 +179,10 @@ const STAGES: Stage[] = [
     sub: "CMMC L2 · FedRAMP · NERC CIP",
     receipt: "OICDB-CR",
     family: "FAM-OIC",
-    description: "OTComply Intelligence Hub updates the compliance posture. 95.5% CMMC L2 coverage. Relevant controls satisfied by this chain event are auto-marked and dashboard refreshed.",
+    description: "The OTComply Intelligence Hub ingests the verified event and automatically updates the organizational compliance posture. Relevant regulatory controls satisfied by this specific chain transaction are auto-marked, instantly reflecting progress across frameworks like CMMC L2, FedRAMP, and NERC CIP.",
     color: "#3B82F6",
     icon: FileText,
-    durationMs: 1000,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -191,10 +191,10 @@ const STAGES: Stage[] = [
     sub: "Legal chain · ABA + NIST bundle",
     receipt: "SLNB-CR",
     family: "FAM-SLI",
-    description: "Verified Legal AI generates a per-decision regulatory evidence bundle: ABA compliance note, NIST AI RMF mapping, and EU AI Act category assertion — all bound to the chain.",
+    description: "Verified Legal AI dynamically generates a regulatory evidence bundle tailored to this specific decision. This includes an ABA compliance note, a NIST AI RMF mapping, and an EU AI Act category assertion. The legal documentation is cryptographically bound to the transaction chain.",
     color: "#0EA5E9",
     icon: Scale,
-    durationMs: 1100,
+    durationMs: 1800,
     phase: 1,
   },
   {
@@ -203,16 +203,76 @@ const STAGES: Stage[] = [
     sub: "Chain-of-custody · tamper-evident",
     receipt: "CRTA-CR",
     family: "PCM^RTOS",
-    description: "Cryptographic Root Trust Anchor closes the chain. Every receipt from PKG-Install → Legal is Merkle-bound. The CRTA receipt is the single verifiable proof of the entire governed event.",
+    description: "The Cryptographic Root Trust Anchor (CRTA) finalizes the chain. Every generated receipt from initial package installation to the legal evidence bundle is Merkle-bound into a single root hash. This creates one tamper-evident reference for the demonstrated event; reviewers should verify the bundle independently.",
     color: "#00E5FF",
     icon: Lock,
-    durationMs: 1300,
+    durationMs: 2000,
     phase: 1,
   },
 ];
 
 const INSTALL_STAGES = STAGES.filter(s => s.phase === 0);
 const CHAIN_STAGES   = STAGES.filter(s => s.phase === 1);
+const PRESENTER_DWELL_MS = 3_200;
+
+const PRESENTER_CUES: Record<string, { say: string; pointTo: string }> = {
+  "pkg-install": {
+    say: "We begin by establishing software custody. Before anything runs at the edge, the installer checks the package hash and the upstream receipt reference so operators can see which payload entered the environment.",
+    pointTo: "Point to PKG-CR. It is the installation event record, not a claim of third-party certification.",
+  },
+  arcs: {
+    say: "Next, the demonstration applies the ARCS self-certification gate. The gate checks the node posture against the configured baseline before the governance package is allowed to continue.",
+    pointTo: "Point to the displayed 91/100 result and the 75-point threshold. This is a product self-assessment result for the scenario.",
+  },
+  "gpos-boot": {
+    say: "With the node admitted, we load the operating and policy controls together: the RTOS layer, Zero Trust policy, compression stack, and hardware-attestation record.",
+    pointTo: "Point to GPOS-CR as the bootstrap receipt that ties this scenario to a specific node posture.",
+  },
+  input: {
+    say: "Every governed event starts with a named input. We bind the arrival time and a content hash immediately so later reviewers can distinguish this event from a replay or an altered copy.",
+    pointTo: "Point to INPUT-CR. It is the first link in the event-specific chain of custody.",
+  },
+  pcm: {
+    say: "The encoder prepares the payload for constrained links while recording the codec parameters used in this demonstration. The objective is efficient transport without losing the ability to verify what was processed.",
+    pointTo: "Point to NFSC-CR and the compression label; the receipt records the modeled codec-lock details.",
+  },
+  "vg-a": {
+    say: "Gate A asks whether the payload is structurally admissible: schema, types, signatures, dependencies, versions, and sequencing must all pass before the flow moves ahead.",
+    pointTo: "Point to VGA-CR. This receipt marks the structural check, not a blanket approval of downstream behavior.",
+  },
+  "vg-b": {
+    say: "Gate B adds a semantic check. The demonstration evaluates intent, context, provenance, replay controls, and drift indicators so the system is not relying on formatting alone.",
+    pointTo: "Point to VGB-CR as the distinct semantic-validation record.",
+  },
+  governer: {
+    say: "Here we govern the actor, not just the data. The scenario checks the AI agent's assigned authority and decision boundaries before allowing the action to proceed.",
+    pointTo: "Point to GGAV-CR. It records the modeled authorization and boundary decision for this event.",
+  },
+  spiderclaw: {
+    say: "At the relay boundary, the flow applies network enforcement. The goal is to prevent an unapproved directive from leaving the local control point without a record of the relay decision.",
+    pointTo: "Point to SC2VG-CR and the mTLS relay label as the network-boundary evidence in this scenario.",
+  },
+  "pi-mesh": {
+    say: "The delivery path is also part of governance. Each field node contributes a heartbeat record so reviewers can connect the governed event to the route and hardware that received it.",
+    pointTo: "Point to PCTHB-CR, which represents the modeled mesh heartbeat and node-route binding.",
+  },
+  evidence: {
+    say: "Now the records are assembled into an evidence entry. The important point is traceability: the event can be reviewed as a linked record instead of a collection of disconnected logs.",
+    pointTo: "Point to EVCC-CR as the evidence-vault entry that links the earlier demonstration receipts.",
+  },
+  compliance: {
+    say: "The compliance view translates a verified event into an operational work item. It shows how a program could connect event evidence to its control inventory rather than asking teams to re-enter the same facts manually.",
+    pointTo: "Point to OICDB-CR. The later posture panel is an illustrative projection, not an audit determination.",
+  },
+  legal: {
+    say: "For higher-consequence decisions, the flow can assemble a review bundle that maps the event to governance and regulatory references. It is evidence for legal and compliance review, not legal advice.",
+    pointTo: "Point to SLNB-CR and the cited reference categories that are bound to this scenario.",
+  },
+  seal: {
+    say: "Finally, the chain is closed with a root seal. The intent is to give reviewers one tamper-evident reference that links the demonstrated receipts in their recorded order.",
+    pointTo: "Point to CRTA-CR and the root hash in the receipt panel. Verify the bundle independently before relying on it.",
+  },
+};
 
 // ─── Compliance posture ───────────────────────────────────────────────────────
 
@@ -311,7 +371,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       }, elapsed);
       timerRefs.current.push(t1);
 
-      elapsed += stage.durationMs;
+      elapsed += Math.max(stage.durationMs, PRESENTER_DWELL_MS);
 
       const t2 = setTimeout(() => {
         setStatuses(s => ({ ...s, [stage.id]: "done" }));
@@ -333,6 +393,12 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
 
   const doneStages = STAGES.filter(s => statuses[s.id] === "done");
   const savings = calcSavings(devices, gbPerMonth, inferenceCalls);
+  const presenterStage = activeIdx >= 0
+    ? STAGES[activeIdx]
+    : done
+      ? STAGES[STAGES.length - 1]
+      : null;
+  const presenterCue = presenterStage ? PRESENTER_CUES[presenterStage.id] : null;
 
   if (!open) return null;
 
@@ -358,7 +424,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 <div className="text-[10px] font-mono uppercase tracking-widest" style={{ color: "#00E5FF80" }}>
                   Guardian Posse™ · Sovereign AI Governance Package
                 </div>
-                <h2 className="text-base font-bold text-white leading-tight">
+                <h2 className="text-lg font-bold text-white leading-tight">
                   Governance Flow Simulator
                 </h2>
               </div>
@@ -435,15 +501,26 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       style={{ boxShadow: "0 0 32px rgba(0,229,255,0.15)", pointerEvents: "none" }} />
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-white mb-1">gp-sovereign-governance · Package Install</p>
-                    <p className="text-sm text-white/50 max-w-lg leading-relaxed">
-                      Watch a live install of Guardian Posse's AI governance and cybersecurity package — ARCS certification,
-                      GP OS bootstrap, and the full {CHAIN_STAGES.length}-stage governance chain — 14 receipts total — issued in sequence.
+                    <p className="text-xl font-bold text-white mb-2">Presenter-led governance installation</p>
+                    <p className="text-base text-slate-200 max-w-2xl leading-relaxed">
+                      Use this guided scenario to explain how a package install and a governed event produce linked evidence. It walks through the three installation controls, then the {CHAIN_STAGES.length}-stage governance chain. The receipt sequence is a product demonstration, not an independent certification or audit result.
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 justify-center">
+                  <div className="grid w-full max-w-2xl gap-3 text-left md:grid-cols-3">
+                    {[
+                      { title: "1. Establish custody", body: "Start with package integrity, node posture, and the baseline needed before a governed workload runs." },
+                      { title: "2. Follow one event", body: "The sequence holds each step for about three seconds. Use the live cue card to explain the control and the receipt created for this scenario." },
+                      { title: "3. Close the evidence loop", body: "End at the CRTA root seal, then review the illustrative posture and savings views with their stated assumptions." },
+                    ].map(({ title, body }) => (
+                      <div key={title} className="rounded-xl border border-white/15 bg-white/[0.03] p-4">
+                        <p className="text-sm font-bold text-white">{title}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{body}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 justify-center mt-2">
                     {["PKG-CR","ARCSD-CR","GPOS-CR","INPUT-CR","NFSC-CR","VGA-CR","VGB-CR","GGAV-CR","SC2VG-CR","PCTHB-CR","EVCC-CR","OICDB-CR","SLNB-CR","CRTA-CR"].map(r => (
-                      <span key={r} className="text-[9px] font-mono px-2 py-0.5 rounded border border-white/10 text-white/30">{r}</span>
+                      <span key={r} className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded border border-white/10 text-white/50">{r}</span>
                     ))}
                   </div>
                   <button
@@ -460,6 +537,36 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               {/* Stages */}
               {(running || done) && (
                 <div className="space-y-4 max-w-3xl mx-auto">
+                  {presenterStage && presenterCue && (
+                    <motion.section
+                      key={presenterStage.id}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      aria-live="polite"
+                      className="rounded-2xl border p-5"
+                      style={{ background: `${presenterStage.color}10`, borderColor: `${presenterStage.color}55` }}
+                    >
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: presenterStage.color }}>
+                          Presenter cue · step {(activeIdx >= 0 ? activeIdx : STAGES.length - 1) + 1} of {STAGES.length}
+                        </span>
+                        <span className="rounded border px-2 py-0.5 text-xs font-mono font-bold text-white/90" style={{ borderColor: `${presenterStage.color}55` }}>
+                          {presenterStage.receipt}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 text-xl font-bold text-white">{presenterStage.label}</h3>
+                      <div className="mt-4 grid gap-4 md:grid-cols-2">
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">What to say</p>
+                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{presenterCue.say}</p>
+                        </div>
+                        <div className="border-t border-white/15 pt-4 md:border-l md:border-t-0 md:pl-4 md:pt-0">
+                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">What to point out</p>
+                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{presenterCue.pointTo}</p>
+                        </div>
+                      </div>
+                    </motion.section>
+                  )}
 
                   {/* Phase 0: Install */}
                   <div>
@@ -506,14 +613,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       <div className="px-5 py-4 border-b flex items-center gap-3" style={{ borderColor: "rgba(59,130,246,0.2)" }}>
                         <BarChart3 className="w-4 h-4" style={{ color: "#3B82F6" }} />
                         <div>
-                          <div className="text-xs font-bold text-white">Compliance Posture — Live Update</div>
-                          <div className="text-[10px] font-mono" style={{ color: "#3B82F650" }}>
-                            Posture updated by OICDB-CR event · Auto-marked controls refreshed
+                          <div className="text-xs font-bold text-white">Compliance Posture — Scenario Projection</div>
+                          <div className="text-[11px] text-blue-300/80 mt-0.5">
+                            Illustrative projection from the OICDB-CR scenario · validate controls in the system of record
                           </div>
                         </div>
                         <span className="ml-auto text-[10px] font-mono px-2 py-0.5 rounded-full"
                           style={{ background: "rgba(52,211,153,0.1)", color: "#34D399", border: "1px solid rgba(52,211,153,0.3)" }}>
-                          LIVE
+                          SCENARIO
                         </span>
                       </div>
                       <div className="p-5 space-y-5">
@@ -522,14 +629,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                         ))}
                         <div className="pt-3 border-t grid grid-cols-3 gap-3" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
                           {[
-                            { label: "Controls Auto-Marked", value: "127", note: "by this chain event" },
+                            { label: "Controls Mapped", value: "127", note: "in this scenario" },
                             { label: "Audit Evidence", value: "14 receipts", note: "Merkle-bound" },
                             { label: "Posture Drift", value: "0 items", note: "CRTA-anchored" },
                           ].map(({ label, value, note }) => (
                             <div key={label} className="rounded-lg p-3 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                               <div className="text-lg font-bold text-white">{value}</div>
-                              <div className="text-[10px] text-white/50 mt-0.5">{label}</div>
-                              <div className="text-[9px] font-mono mt-0.5" style={{ color: "rgba(255,255,255,0.25)" }}>{note}</div>
+                              <div className="text-[11px] font-semibold text-white/80 mt-1">{label}</div>
+                              <div className="text-[10px] text-white/50 mt-0.5">{note}</div>
                             </div>
                           ))}
                         </div>
@@ -547,9 +654,9 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       <div className="px-5 py-4 border-b flex items-center gap-3" style={{ borderColor: "rgba(16,185,129,0.2)" }}>
                         <Sliders className="w-4 h-4" style={{ color: "#10B981" }} />
                         <div>
-                          <div className="text-xs font-bold text-white">Cost Savings Configurator</div>
-                          <div className="text-[10px] font-mono" style={{ color: "#10B98150" }}>
-                            Real-world ROI from PCM^RTOS compression · Compliance automation · AI efficiency
+                          <div className="text-xs font-bold text-white">Modeled Savings Configurator</div>
+                          <div className="text-[11px] text-emerald-400/80 mt-0.5">
+                            Planning estimate from PCM^RTOS compression · Compliance automation · AI efficiency
                           </div>
                         </div>
                       </div>
@@ -596,10 +703,10 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                               style={{ background: `${color}08`, border: `1px solid ${color}25` }}
                             >
                               <div className="text-sm font-bold" style={{ color }}>
-                                ${value.toLocaleString()}<span className="text-[9px] font-mono text-white/30">/mo</span>
+                                ${value.toLocaleString()}<span className="text-[10px] text-white/40 ml-0.5">/mo</span>
                               </div>
-                              <div className="text-[10px] text-white/60 mt-0.5 leading-tight">{label}</div>
-                              <div className="text-[9px] font-mono mt-1" style={{ color: `${color}60` }}>{note}</div>
+                              <div className="text-[11px] font-semibold text-white/90 mt-1 leading-tight">{label}</div>
+                              <div className="text-[10px] text-white/60 mt-1 leading-tight">{note}</div>
                             </motion.div>
                           ))}
                         </div>
@@ -607,13 +714,13 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                         <div className="rounded-xl p-4 flex items-center justify-between"
                           style={{ background: "linear-gradient(135deg,rgba(16,185,129,0.08),rgba(0,229,255,0.08))", border: "1px solid rgba(16,185,129,0.25)" }}>
                           <div>
-                            <div className="text-xs text-white/50 font-mono uppercase tracking-wider">Total Monthly Savings</div>
-                            <div className="text-2xl font-bold text-white mt-0.5">
+                            <div className="text-xs text-emerald-400/80 font-semibold uppercase tracking-wider">Modeled Monthly Savings</div>
+                            <div className="text-2xl font-bold text-white mt-1">
                               ${savings.total.toLocaleString()}
-                              <span className="text-sm font-normal text-white/40"> / month</span>
+                              <span className="text-sm font-normal text-white/50 ml-1">/ month</span>
                             </div>
-                            <div className="text-[10px] font-mono mt-1" style={{ color: "#34D39980" }}>
-                              ≈ ${(savings.total * 12).toLocaleString()} / year · {devices} governed nodes
+                            <div className="text-[11px] text-emerald-300/70 mt-1.5 font-medium">
+                              ≈ ${(savings.total * 12).toLocaleString()} / year · {devices} governed nodes · validate local rates
                             </div>
                           </div>
                           <div className="text-right">
@@ -631,7 +738,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
             {/* Right: Receipt chain */}
             <div className="lg:w-80 xl:w-88 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
               <div className="px-4 py-3 border-b border-white/10 shrink-0">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-white/30 mb-0.5">
+                <div className="text-[10px] font-mono font-semibold uppercase tracking-widest text-white/50 mb-0.5">
                   Package Receipt — Live
                 </div>
                 <div className="flex items-center gap-2">
@@ -652,7 +759,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               <div ref={chainRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-1 min-h-0">
                 {/* Install receipts group */}
                 {doneStages.some(s => s.phase === 0) && (
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-white/20 mb-1 pt-1">
+                  <div className="text-[10px] font-bold font-mono uppercase tracking-widest text-white/40 mb-1 pt-1">
                     Phase 0 — Install
                   </div>
                 )}
@@ -663,7 +770,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 </AnimatePresence>
 
                 {doneStages.some(s => s.phase === 1) && (
-                  <div className="text-[9px] font-mono uppercase tracking-widest text-white/20 mb-1 pt-2">
+                  <div className="text-[10px] font-bold font-mono uppercase tracking-widest text-white/40 mb-1 pt-2">
                     Phase 1 — Governance Chain
                   </div>
                 )}
@@ -691,24 +798,24 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     <Lock className="w-4 h-4" style={{ color: "#00E5FF" }} />
                     <span className="text-xs font-bold" style={{ color: "#00E5FF" }}>Package Receipt — CRTA Sealed</span>
                   </div>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     {[
                       { label: "receipts bound", value: `${STAGES.length} / ${STAGES.length}` },
                       { label: "chain integrity", value: "Merkle-verified" },
-                      { label: "install mode", value: "ARCS-certified" },
+                      { label: "install mode", value: "ARCS self-assessed" },
                       { label: "node posture", value: "ZTA-enforced" },
-                      { label: "audit trail", value: "Legally defensible" },
+                      { label: "audit trail", value: "Review-ready record" },
                     ].map(({ label, value }) => (
-                      <div key={label} className="flex justify-between text-[10px]">
-                        <span className="font-mono text-white/35">{label}</span>
-                        <span className="font-mono font-semibold" style={{ color: "#00E5FF" }}>{value}</span>
+                      <div key={label} className="flex justify-between text-[11px]">
+                        <span className="text-white/60">{label}</span>
+                        <span className="font-bold" style={{ color: "#00E5FF" }}>{value}</span>
                       </div>
                     ))}
                   </div>
                   {/* Root hash */}
                   <div className="rounded-lg p-2.5" style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <div className="text-[8px] font-mono text-white/25 uppercase tracking-widest mb-1">CRTA root · {runTsRef.current.slice(0,19)}Z</div>
-                    <div className="text-[9px] font-mono text-white/50 break-all leading-relaxed">{rootHashRef.current}…a4f2</div>
+                    <div className="text-[10px] font-mono font-semibold text-white/40 uppercase tracking-widest mb-1">CRTA root · {runTsRef.current.slice(0,19)}Z</div>
+                    <div className="text-[11px] font-mono text-white/70 break-all leading-relaxed">{rootHashRef.current}…a4f2</div>
                   </div>
                   <button
                     onClick={() => navigator.clipboard.writeText(JSON.stringify({
@@ -741,11 +848,11 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               ].map(({ color, label }) => (
                 <div key={label} className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
-                  <span className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.30)" }}>{label}</span>
+                  <span className="text-[10px] font-mono text-white/60">{label}</span>
                 </div>
               ))}
             </div>
-            <div className="text-[9px] font-mono text-white/20">
+            <div className="text-[10px] font-mono text-white/40">
               Guardian Posse™ · {STAGES.length} stages · CRTA-anchored
             </div>
           </div>
@@ -787,19 +894,19 @@ function StageRow({ stage, status }: { stage: Stage; status: StageStatus; global
               <Icon className="w-4 h-4" style={{ color: stage.color }} />
             </motion.div>
           ) : (
-            <Icon className="w-4 h-4 text-white/15" />
+            <Icon className="w-4 h-4 text-white/30" />
           )}
         </div>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold" style={{ color: isActive || isDone ? "#fff" : "rgba(255,255,255,0.3)" }}>
+            <span className="text-base font-bold" style={{ color: isActive || isDone ? "#fff" : "rgba(255,255,255,0.5)" }}>
               {stage.label}
             </span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
               style={{
-                color: isActive || isDone ? stage.color : "rgba(255,255,255,0.15)",
-                borderColor: isActive || isDone ? `${stage.color}40` : "rgba(255,255,255,0.07)",
+                color: isActive || isDone ? stage.color : "rgba(255,255,255,0.35)",
+                borderColor: isActive || isDone ? `${stage.color}40` : "rgba(255,255,255,0.15)",
                 backgroundColor: isActive || isDone ? `${stage.color}10` : "transparent",
               }}>
               {stage.family}
@@ -814,12 +921,12 @@ function StageRow({ stage, status }: { stage: Stage; status: StageStatus; global
           </div>
           {(isActive || isDone) && (
             <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
-              className="text-[11px] text-white/45 mt-0.5 leading-relaxed">
+              className="text-sm text-slate-200 mt-2 leading-6">
               {stage.description}
             </motion.p>
           )}
           {status === "idle" && (
-            <p className="text-[10px] text-white/20">{stage.sub}</p>
+            <p className="text-[10px] text-white/40 mt-1">{stage.sub}</p>
           )}
         </div>
 
@@ -850,10 +957,10 @@ function ReceiptRow({ stage, idx }: { stage: Stage; idx: number }) {
       className="flex items-center gap-2 p-2 rounded-lg"
       style={{ backgroundColor: `${stage.color}08`, border: `1px solid ${stage.color}18` }}
     >
-      <span className="text-[9px] font-mono text-white/25 w-4 shrink-0 tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
-      <span className="text-[10px] font-mono font-bold shrink-0" style={{ color: stage.color }}>{stage.receipt}</span>
-      <span className="text-[9px] text-white/45 truncate flex-1">{stage.label}</span>
-      <CheckCircle2 className="w-3 h-3 shrink-0 opacity-60" style={{ color: stage.color }} />
+      <span className="text-xs font-mono text-white/40 w-5 shrink-0 tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
+      <span className="text-xs font-mono font-bold shrink-0" style={{ color: stage.color }}>{stage.receipt}</span>
+      <span className="text-xs text-white/80 truncate flex-1">{stage.label}</span>
+      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 opacity-80" style={{ color: stage.color }} />
     </motion.div>
   );
 }
@@ -870,9 +977,9 @@ function PostureBar({ fw, delay }: { fw: typeof POSTURE_FRAMEWORKS[0]; delay: nu
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs font-semibold text-white/80">{fw.label}</span>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-white/30">{fw.controls}</span>
+        <span className="text-[13px] font-bold text-white">{fw.label}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-[11px] text-white/60">{fw.controls}</span>
           <span className="text-sm font-bold" style={{ color: fw.color }}>
             {show ? fw.after : fw.before}%
           </span>
