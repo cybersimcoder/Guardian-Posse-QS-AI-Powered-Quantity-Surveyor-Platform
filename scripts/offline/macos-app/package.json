@@ -6,18 +6,17 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test test-transient-load.cjs",
-    "build": "electron-builder --mac --config electron-builder.json",
-    "build:dmg": "electron-builder --mac dmg --config electron-builder.json",
-    "build:mas": "electron-builder --mac mas --config electron-builder.json",
+    "test": "node --test test-transient-load.cjs release-gate.test.mjs",
+    "prebuild": "node release-gate.mjs",
+    "build": "bash ../build-macos-app.sh",
+    "build:dmg": "bash ../build-macos-app.sh",
+    "build:mas": "echo 'Mac App Store packaging is unsupported for the offline installer.' >&2; exit 1",
     "build:win": "electron-builder --win nsis --config electron-builder.json",
-    "build:all": "electron-builder --mac dmg --win nsis --config electron-builder.json"
+    "build:all": "echo 'Build signed macOS and Windows artifacts through their separate controlled release workflows.' >&2; exit 1"
   },
-  "dependencies": {
-    "electron-updater": "^6.3.9"
-  },
+  "dependencies": {},
   "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron": "^39.8.10",
+    "electron-builder": "^26.15.3"
   }
 }

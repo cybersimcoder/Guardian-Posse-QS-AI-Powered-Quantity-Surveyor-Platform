@@ -19,11 +19,11 @@
 #         --password "xxxx-xxxx-xxxx-xxxx"
 #  6. Node.js 20+ on the build host.
 #  7. Run this script from the repo root or pass --repo-root <path>.
-#  8. For auto-update publishing: a GitHub Personal Access Token with
-#     "repo" scope stored as GH_TOKEN in the environment:
+#  8. To publish the signed release artifact: a GitHub Personal Access Token
+#     with "repo" scope stored as GH_TOKEN in the environment:
 #       export GH_TOKEN=ghp_...
-#     electron-builder reads this token to upload the .dmg and the
-#     latest-mac.yml update manifest to the GitHub Release.
+#     electron-builder reads this token to upload the .dmg to the GitHub
+#     Release. The app never self-downloads it.
 #     Without GH_TOKEN the .dmg is built locally but not published.
 # ─────────────────────────────────────────────────────────────────────────────
 # Environment variables (override on the command line or export before running)
@@ -31,11 +31,11 @@
 #   APPLE_TEAM_ID        Your 10-character Apple Developer Team ID (required)
 #   NOTARY_KEYCHAIN_PROFILE  Keychain profile name set via notarytool store-credentials
 #                        (default: GP_NOTARY)
-#   SKIP_NOTARIZE        Set to 1 to build and sign but skip notarization
-#                        (useful for local smoke-tests)
+#   SKIP_NOTARIZE        Set to 1 only with ALLOW_UNVERIFIED_LOCAL_BUILD=1 for
+#                        explicit local QA; it can never publish a release.
 #   GH_TOKEN             GitHub Personal Access Token (repo scope) used by
-#                        electron-builder to publish the .dmg + latest-mac.yml
-#                        to GitHub Releases.  Omit to skip publishing.
+#                        electron-builder to publish the signed .dmg to GitHub
+#                        Releases. Omit to skip publishing.
 #   REPO_ROOT            Path to repo root (default: auto-detected)
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
@@ -52,11 +52,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="${REPO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 MACOS_APP_DIR="$SCRIPT_DIR/macos-app"
 DIST_DIR="$REPO_ROOT/dist/macos-app"
+BUILD_MARKER="$(mktemp "${TMPDIR:-/tmp}/gp-macos-build-marker.XXXXXX")"
+trap 'rm -f "$BUILD_MARKER"' EXIT
 
 # ── Required env ──────────────────────────────────────────────────────────────
 : "${APPLE_TEAM_ID:?Required: export APPLE_TEAM_ID=XXXXXXXXXX}"
 NOTARY_KEYCHAIN_PROFILE="${NOTARY_KEYCHAIN_PROFILE:-GP_NOTARY}"
 SKIP_NOTARIZE="${SKIP_NOTARIZE:-0}"
+RELEASE_TAG="${GP_RELEASE_TAG:-${GITHUB_REF_NAME:-}}"
+PUBLISH_RELEASE=0
 
 # ── Sanity checks ─────────────────────────────────────────────────────────────
 bold "Guardian Posse — macOS App Build"
@@ -66,6 +70,10 @@ echo "Team ID: $APPLE_TEAM_ID"
 echo
 
 [ "$(uname -s)" = "Darwin" ] || die "This script must be run on macOS."
+[ "$(uname -m)" = "arm64" ] || die "Legacy macOS package release is Apple Silicon-only (arm64)."
+if [ "$SKIP_NOTARIZE" = "1" ] && [ "${ALLOW_UNVERIFIED_LOCAL_BUILD:-0}" != "1" ]; then
+  die "SKIP_NOTARIZE=1 requires ALLOW_UNVERIFIED_LOCAL_BUILD=1 and is never distributable."
+fi
 
 command -v node   >/dev/null 2>&1 || die "Node.js not found. Install Node.js 20+."
 command -v pnpm   >/dev/null 2>&1 || die "pnpm not found. Run: corepack enable && corepack prepare pnpm@latest --activate"
@@ -87,8 +95,10 @@ echo
 # ── Step 1: Install Electron dependencies ────────────────────────────────────
 bold "1. Installing Electron dependencies"
 cd "$MACOS_APP_DIR"
-npm install --legacy-peer-deps
-ok "Dependencies installed"
+touch "$BUILD_MARKER"
+pnpm install --frozen-lockfile
+pnpm run release-gate
+ok "Pinned dependencies and release gate passed"
 echo
 
 # ── Step 2: Generate the app icon (.icns) ────────────────────────────────────
@@ -152,24 +162,49 @@ export APPLE_TEAM_ID
 ok "CSC_NAME='$CSC_NAME'"
 echo
 
-# ── Step 4: Build the .app and .dmg (+ publish latest-mac.yml if GH_TOKEN set)
+# ── Step 4: Build the signed Apple Silicon .app and .dmg
 bold "4. Building .app and .dmg (electron-builder)"
 info "This bundles the entire repo into the app's extraResources — may take several minutes."
 cd "$MACOS_APP_DIR"
 
-# When GH_TOKEN is present electron-builder uploads both the .dmg and the
-# auto-update manifest (latest-mac.yml) to the GitHub Release so installed
-# copies can discover the new version via electron-updater.
+# When GH_TOKEN is present electron-builder uploads the signed, notarized arm64
+# release artifacts to GitHub. The desktop app does not self-download updates:
+# operators explicitly obtain the reviewed DMG from the pinned release page.
 if [ -n "${GH_TOKEN:-}" ]; then
-  info "GH_TOKEN found — building and publishing to GitHub Releases."
-  npx electron-builder --mac dmg --config electron-builder.json --publish always
+  [ -n "$RELEASE_TAG" ] || die "GH_TOKEN requires GP_RELEASE_TAG (or GITHUB_REF_NAME) so only the validated artifact is uploaded."
+  PUBLISH_RELEASE=1
+  info "GH_TOKEN found — building locally; upload occurs only after notarization validation."
+  [ "$SKIP_NOTARIZE" = "0" ] || die "SKIP_NOTARIZE=1 cannot publish a release."
+  npx electron-builder --mac dmg --arm64 --config electron-builder.json --publish never
 else
   warn "GH_TOKEN not set — building locally only (no GitHub publish)."
-  warn "Set GH_TOKEN=ghp_... and re-run to publish the auto-update manifest."
-  npx electron-builder --mac dmg --config electron-builder.json --publish never
+  warn "Set GH_TOKEN=ghp_... and re-run to publish the signed release artifact."
+  npx electron-builder --mac dmg --arm64 --config electron-builder.json --publish never
 fi
 echo
-ok ".dmg and latest-mac.yml built in $DIST_DIR"
+NEW_APP_PATHS=()
+while IFS= read -r app_path; do
+  NEW_APP_PATHS+=("$app_path")
+done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -print)
+[ "${#NEW_APP_PATHS[@]}" -eq 1 ] \
+  || die "Expected exactly one app bundle created by this build; found ${#NEW_APP_PATHS[@]}."
+APP_PATH="${NEW_APP_PATHS[0]}"
+
+NEW_DMG_PATHS=()
+while IFS= read -r dmg_path; do
+  NEW_DMG_PATHS+=("$dmg_path")
+done < <(find "$DIST_DIR" -maxdepth 1 -type f -name '*.dmg' -newer "$BUILD_MARKER" -print)
+[ "${#NEW_DMG_PATHS[@]}" -eq 1 ] \
+  || die "Expected exactly one DMG created by this build; found ${#NEW_DMG_PATHS[@]}."
+DMG_PATH="${NEW_DMG_PATHS[0]}"
+
+codesign --verify --deep --strict --verbose=2 "$APP_PATH"
+APP_EXECUTABLE="$(find "$APP_PATH/Contents/MacOS" -maxdepth 1 -type f -print -quit)"
+[ -n "$APP_EXECUTABLE" ] || die "No macOS executable found in $APP_PATH"
+APP_ARCHITECTURES="$(lipo -archs "$APP_EXECUTABLE" | xargs)"
+[ "$APP_ARCHITECTURES" = "arm64" ] \
+  || die "Refusing non-arm64-only app bundle ($APP_ARCHITECTURES): $APP_EXECUTABLE"
+ok "Signed Apple Silicon app verified"
 echo
 
 # ── Step 5: Notarize ──────────────────────────────────────────────────────────
@@ -177,8 +212,6 @@ if [ "$SKIP_NOTARIZE" = "1" ]; then
   warn "SKIP_NOTARIZE=1 — skipping notarization (not safe for distribution)."
 else
   bold "5. Notarizing with Apple (this can take 2–10 minutes)"
-  DMG_PATH="$(ls "$DIST_DIR"/*.dmg | head -1)"
-  [ -f "$DMG_PATH" ] || die "No .dmg found in $DIST_DIR"
   info "Submitting $DMG_PATH …"
 
   xcrun notarytool submit "$DMG_PATH" \
@@ -194,22 +227,29 @@ else
   ok "Stapled: $DMG_PATH"
   echo
 
-  bold "7. Verifying Gatekeeper"
+  bold "7. Verifying notarization and Gatekeeper"
+  xcrun stapler validate "$DMG_PATH"
   spctl --assess --type open --context context:primary-signature -v "$DMG_PATH" && ok "Gatekeeper: PASS"
+  bash "$MACOS_APP_DIR/smoke-macos-release.sh" --skip-launch "$DMG_PATH"
+  if [ "$PUBLISH_RELEASE" = "1" ]; then
+    command -v gh >/dev/null 2>&1 || die "GitHub CLI (gh) is required to upload the validated release artifact."
+    gh release upload "$RELEASE_TAG" "$DMG_PATH" --clobber
+    ok "Validated notarized DMG uploaded to GitHub Release $RELEASE_TAG"
+  fi
   echo
 fi
 
 # ── Done ──────────────────────────────────────────────────────────────────────
 bold "Build complete."
 echo
-echo "  DMG:          $(ls "$DIST_DIR"/*.dmg 2>/dev/null | head -1 || echo '(none found)')"
-echo "  Update feed:  $(ls "$DIST_DIR"/latest-mac.yml 2>/dev/null | head -1 || echo '(not published — set GH_TOKEN to publish)')"
+echo "  DMG:          $DMG_PATH"
+echo "  Release source: https://github.com/kojie-works/guardian-posse/releases"
 echo
 echo "Distribute the .dmg — users drag Guardian Posse.app into /Applications."
 echo "On first launch the app runs install.sh with a native progress window."
 echo "On every subsequent launch it starts the servers and opens the app in"
 echo "the default browser, with a menu-bar icon for easy access and quit."
 echo
-echo "Auto-update: installed copies check GitHub Releases ~10 s after launch."
-echo "When a newer version is available they download it silently and show a"
-echo "\"Update available — restart to install\" item in the menu-bar tray menu."
+echo "Updates: installed copies never self-download or self-install. Use the"
+echo "menu-bar \"Check for signed update…\" item to open the pinned release page,"
+echo "then verify the signed/notarized Apple Silicon artifact before installing."

@@ -1,4 +1,5 @@
 - [LSOA macOS release acceptance](lsoa-macos-release-acceptance.md) — tagged native releases must be signed/notarized; clean Apple Silicon checks run without any app or admin credentials.
+- [Legacy macOS delivery gate](legacy-macos-delivery-gate.md) — legacy offline DMGs are manual-update, arm64-only releases; notarize and validate before, never after, publishing.
 - [Guardian QS security navigation](guardian-qs-security-navigation.md) — Guardian QS is the process hub; Kojie Tools remains the route-level calculator library.
 - [FAM-HCC Hub Cluster Command](fam-hcc-hub-cluster-command.md) — GP-#2945–#2954; SSE fleet feed + command dispatch; hccPublicRouter MUST precede protectedRouter; Pi HMAC via arc_hmac_secret.
 - [LSOA local-model boundary](lsoa-local-model-boundary.md) — local chat is strictly HTTP loopback Ollama; a remote model URL would violate the local-only product claim.

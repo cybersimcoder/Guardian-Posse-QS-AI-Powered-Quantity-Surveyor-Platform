@@ -199,6 +199,7 @@ apply_update() {
   local usb_dir="$1"
   local manifest="${usb_dir}/manifest.json"
   local bundle_tar="${usb_dir}/gp-bundle.tar.gz"
+  local safe_stage_script="${SCRIPT_DIR}/stage-safe-update.sh"
   local apply_ts
   apply_ts=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 
@@ -244,12 +245,11 @@ apply_update() {
 
   # Extract
   log "Extracting bundle to $SCRIPT_DIR..."
-  {
-    tar -xzf "$bundle_tar" -C "$SCRIPT_DIR" --strip-components=1 \
-      --exclude=".env.offline" --exclude="*.log" --exclude="backup-*" \
-      --exclude=".pi-bundle-cache.tar.gz" --exclude="gp-update-audit.log" \
-      --exclude=".gp-pending-update.json" 2>>"$LOG_FILE"
-  } || {
+  [[ -f "$safe_stage_script" ]] || {
+    log "Safe staging helper missing — refusing USB update"
+    return 1
+  }
+  bash "$safe_stage_script" "$bundle_tar" "$SCRIPT_DIR" 2>>"$LOG_FILE" || {
     log "Extraction failed — rolling back"
     rollback
     audit "{\"event\":\"apply_failed\",\"reason\":\"extract_failed\",\"releaseId\":\"${r_id}\",\"version\":\"${version}\",\"bundleHash\":\"${bundle_hash}\",\"ts\":\"${apply_ts}\",\"nodeId\":\"${NODE_ID:-$(hostname)}\",\"wupsdCr\":\"${wupsd_cr}\",\"synced\":false}"

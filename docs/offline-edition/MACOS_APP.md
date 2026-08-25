@@ -83,11 +83,17 @@ export APPLE_TEAM_ID="XXXXXXXXXX"   # your 10-char Team ID
 bash scripts/offline/build-macos-app.sh
 ```
 
+To upload the validated DMG to an existing GitHub release, additionally set
+`GH_TOKEN` and `GP_RELEASE_TAG` (or run on CI with `GITHUB_REF_NAME`). The
+build always creates the artifact locally first, notarizes, staples, validates,
+and clean-Mac-checks it; only then can it upload that exact DMG.
+
 The script:
 1. Verifies prerequisites (macOS, Xcode CLT, signing cert in Keychain).
-2. Installs Electron + electron-builder dependencies into `macos-app/`.
+2. Installs the pinned Electron + electron-builder dependency graph from the
+   workspace lockfile and rejects a package that fails the release contract.
 3. Generates `icon.icns` from `assets/icon.png` using `sips` + `iconutil`.
-4. Runs `electron-builder --mac dmg` — bundles the full repo into the app's
+4. Runs `electron-builder --mac dmg --arm64 --publish never` — bundles the full repo into the app's
    `extraResources/app/` directory and produces a `.dmg` in `dist/macos-app/`.
 5. Submits the `.dmg` to Apple's notarization service via `notarytool --wait`.
 6. Staples the notarization ticket back onto the `.dmg`.
@@ -98,12 +104,22 @@ Output: `dist/macos-app/Guardian Posse-<version>.dmg`
 ### Skip notarization (local smoke-test only)
 
 ```bash
-SKIP_NOTARIZE=1 APPLE_TEAM_ID="XXXXXXXXXX" bash scripts/offline/build-macos-app.sh
+ALLOW_UNVERIFIED_LOCAL_BUILD=1 SKIP_NOTARIZE=1 APPLE_TEAM_ID="XXXXXXXXXX" \
+  bash scripts/offline/build-macos-app.sh
 ```
 
 The `.dmg` and `.app` will be built and signed but not notarized — macOS
-Gatekeeper will block launch for users who downloaded it.  Use this only to
-check that the app opens and the setup window appears.
+Gatekeeper will block launch for users who downloaded it. The release gate
+refuses to publish these artifacts. Use this only to check that the app opens
+and the setup window appears.
+
+### Updates
+
+The legacy Offline Edition does not silently download or install application
+updates. Its menu-bar **Check for signed update…** action opens only the
+approved `https://github.com/kojie-works/guardian-posse/releases` source. An
+operator must choose a reviewed, signed, notarized Apple Silicon DMG; no
+updater credentials are carried by the app or forwarded through redirects.
 
 ### Development (without packaging)
 
@@ -184,6 +200,8 @@ building and notarizing:
 | 8 | **Notarization staple** | `spctl --assess --type open --context context:primary-signature -v GuardianPosse.dmg` exits 0 |
 | 9 | **Setup failure** | If `install.sh` exits non-zero (e.g. Homebrew not installed), an error dialog appears with the exit code; the app does not hang |
 | 10 | **App icon** | Dock, Launchpad, and Finder show the cyan-eagle GP logo (not a dark-gray square) |
+| 11 | **Release architecture** | `file Guardian Posse.app/Contents/MacOS/*` reports arm64; do not distribute a universal or x64 build from this legacy path |
+| 12 | **Update source** | Menu-bar **Check for signed update…** opens only the approved Guardian Posse GitHub Releases page; no background download occurs |
 
 ---
 

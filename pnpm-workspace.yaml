@@ -6,6 +6,7 @@ packages:
   - lib/i18n
   - lib/integrations/*
   - scripts
+  - scripts/offline/macos-app
 
 allowBuilds:
   '@clerk/shared': true

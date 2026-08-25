@@ -60,13 +60,21 @@ The principal deployment concern is not the browser UI. It is preventing a netwo
 
 ## Findings and required guarantees
 
-### P0 — Patch the legacy macOS offline package chain before use
+### P0 — Legacy macOS offline package distribution gate
 
-The dependency audit reported one critical and multiple high-severity findings under `scripts/offline/macos-app`: vulnerable `tar` (archive parsing/decompression denial of service), Electron 31.7.7 issues, `builder-util-runtime` credential-leak risk on cross-origin redirects, `app-builder-lib` search-path exposure, and `extract-zip` symlink traversal. This matters whenever that package is built, updated, or distributes an offline installer.
+The former legacy macOS package chain resolved Electron 31 and an unsafe
+installer/update dependency graph. It is now explicitly locked to the
+maintained Electron 39.8.10 and electron-builder 26.15.3 line; the app no
+longer contains `electron-updater` or self-downloads installer packages.
 
-The newer desktop projects already resolve `tar` at 7.5.22 and Electron at 39.8.10; that does not remediate the legacy `scripts/offline/macos-app` package that the scanner found.
-
-**Required guarantee:** only a maintained, patched, signed/notarized installer/update chain may be distributed. Archive extraction must reject traversal/symlink escape, and any updater must pin its trusted origin and reject credential-bearing cross-origin redirects.
+**Enforced guarantee:** customer artifacts are Apple Silicon-only and fail
+closed without a signing identity, hardened runtime, notarization, and a
+stapled release validation. The only in-app update action opens the fixed
+Guardian Posse GitHub release page with no app-held download credentials.
+Signed Hub/USB update archives are staged through a bounded extractor that
+rejects traversal, absolute paths, symlinks/hardlinks, special files, excessive
+member counts/depth, oversized compressed inputs, and oversized expanded data
+before they can affect the live installation.
 
 ### P0 — Authenticate and authorize public relay write paths
 
@@ -139,7 +147,9 @@ Archive extraction, untrusted spreadsheet imports, public callback endpoints, an
 ## Operational next sequence
 
 1. **Immediately:** disable or network-restrict the unauthenticated relay mutation/read paths until signed service authentication is implemented; do not expose the affected public paths on an internet-facing Hub.
-2. **Immediately:** block distribution of the vulnerable legacy macOS offline package; patch the installer/update dependency chain and retest signing/notarization.
+2. **Before each macOS customer release:** run the clean Apple Silicon signing,
+   Gatekeeper, stapling, launch, and release-gate acceptance checks; never
+   distribute an unsigned, unnotarized, or non-arm64 artifact.
 3. **Next readiness increment:** build the signed relay envelope with nonce storage, job/project binding, tenant authorization, tests for replay/forgery, and a migration path for legitimate upstream agents.
 4. **Next readiness increment:** add an Ohio incident runbook/report pack and tabletop evidence flow. This is conditional on serving covered Ohio political subdivisions, but it is prudent operational readiness for all public-sector deployments.
 5. **Before real corpus retention:** implement the approved-corpus vault/manifest workflow with explicit retention, access, and deletion policy.

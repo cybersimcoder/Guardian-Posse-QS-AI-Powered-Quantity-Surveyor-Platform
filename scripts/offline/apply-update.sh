@@ -48,6 +48,7 @@ INSTALL_DIR="${SCRIPT_DIR}"
 BACKUP_DIR="${SCRIPT_DIR}/backup-${RELEASE_VER}-$(date +%s)"
 TMP_DIR="$(mktemp -d)"
 TARBALL="${TMP_DIR}/gp-update.tar.gz"
+SAFE_STAGE_SCRIPT="${SCRIPT_DIR}/stage-safe-update.sh"
 
 STATUS="failed"
 HEALTH=""
@@ -118,14 +119,12 @@ rollback() {
 
 # ── Step 5: Extract tarball ────────────────────────────────────────────────────
 log "Step 5/8: Extracting update..."
-{
-  tar -xzf "$TARBALL" -C "$INSTALL_DIR" --strip-components=1 \
-    --exclude=".env.offline" \
-    --exclude="*.log" \
-    --exclude="backup-*" \
-    --exclude=".pi-bundle-cache.tar.gz" \
-    2>>"$LOG_FILE"
-} || {
+[[ -f "$SAFE_STAGE_SCRIPT" ]] || {
+  log "Safe staging helper missing — refusing update."
+  _report_ack "failed" "safe_extractor_missing"
+  exit 1
+}
+bash "$SAFE_STAGE_SCRIPT" "$TARBALL" "$INSTALL_DIR" >>"$LOG_FILE" 2>&1 || {
   log "Extraction failed — rolling back"
   rollback
   _report_ack "$STATUS" "extract_failed"

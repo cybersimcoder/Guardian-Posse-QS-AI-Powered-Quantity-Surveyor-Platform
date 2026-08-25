@@ -94,18 +94,9 @@ const mockElectron = {
   Tray: class { setToolTip(){} setContextMenu(){} on(){} },
   Menu: { buildFromTemplate: () => ({}), setApplicationMenu: () => {} },
   shell: { openExternal: () => {} },
-  ipcMain: { on: () => {} },
+  ipcMain: { on: () => {}, handle: () => {} },
   dialog: { showErrorBox: () => {}, showMessageBox: () => {} },
   nativeImage: { createFromPath: () => ({ resize: () => ({}) }) },
-};
-
-const mockAutoUpdater = {
-  autoUpdater: {
-    autoDownload: false,
-    autoInstallOnAppQuit: false,
-    on: () => {},
-    checkForUpdates: () => Promise.resolve(),
-  },
 };
 
 // ---------------------------------------------------------------------------
@@ -114,7 +105,6 @@ const mockAutoUpdater = {
 const originalLoad = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'electron')          return mockElectron;
-  if (request === 'electron-updater')  return mockAutoUpdater;
   return originalLoad.apply(this, arguments);
 };
 
@@ -138,7 +128,7 @@ const mainModule = require('./main.js');
 fs.existsSync = origExistsSync;
 // Leave Module._load patched so any lazy requires inside main.js still resolve.
 
-const { openAppWindow, APP_URL, _getState, _resetState } = mainModule;
+const { openAppWindow, APP_URL, isApprovedReleaseUrl, _getState, _resetState } = mainModule;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -276,5 +266,24 @@ test('after did-navigate resets the guard, a second -300 calls loadURL again (gu
     _getState().reconnectAttempts,
     0,
     'reconnectAttempts must still be 0 — guard is stateless wrt connection-error counter',
+  );
+});
+
+test('manual release source rejects credential-bearing and cross-origin redirect targets', () => {
+  assert.equal(
+    isApprovedReleaseUrl('https://github.com/kojie-works/guardian-posse/releases'),
+    true,
+  );
+  assert.equal(
+    isApprovedReleaseUrl('https://github.com:token@github.com/kojie-works/guardian-posse/releases'),
+    false,
+  );
+  assert.equal(
+    isApprovedReleaseUrl('https://github.com.evil.example/kojie-works/guardian-posse/releases'),
+    false,
+  );
+  assert.equal(
+    isApprovedReleaseUrl('http://github.com/kojie-works/guardian-posse/releases'),
+    false,
   );
 });

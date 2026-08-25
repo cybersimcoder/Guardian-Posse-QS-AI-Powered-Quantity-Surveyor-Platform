@@ -28,13 +28,16 @@ const {
 const path = require("path");
 const fs = require("fs");
 const { spawn, execFile } = require("child_process");
-const { autoUpdater } = require("electron-updater");
 
 // ---------------------------------------------------------------------------
 // Platform helpers
 // ---------------------------------------------------------------------------
 const IS_WIN = process.platform === "win32";
 const IS_MAC = process.platform === "darwin";
+const APPROVED_RELEASE_OWNER = "kojie-works";
+const APPROVED_RELEASE_REPOSITORY = "guardian-posse";
+const APPROVED_RELEASE_PAGE =
+  `https://github.com/${APPROVED_RELEASE_OWNER}/${APPROVED_RELEASE_REPOSITORY}/releases`;
 
 // ---------------------------------------------------------------------------
 // Paths
@@ -105,7 +108,6 @@ let pullProc = null;            // running `ollama pull` child process (non-null
 let pullCancelled = false;      // true when the user requested a cancel on pullProc
 let serverProc = null;          // the start script child process
 let appReady = false;
-let updateReady = false;        // true once an update has been downloaded
 
 // Reconnect state — reset each time a new mainWindow is created.
 const RECONNECT_DELAY_MS = 2000;
@@ -200,15 +202,11 @@ function buildTrayMenu() {
     { type: "separator" },
   ];
 
-  if (updateReady) {
-    items.push({
-      label: "Update available — restart to install",
-      click: () => {
-        autoUpdater.quitAndInstall(false, true);
-      },
-    });
-    items.push({ type: "separator" });
-  }
+  items.push({
+    label: "Check for signed update…",
+    click: () => openApprovedReleasePage(),
+  });
+  items.push({ type: "separator" });
 
   items.push({
     label: "Change Local Model…",
@@ -811,31 +809,31 @@ function waitForServer(url, maxSeconds) {
 }
 
 // ---------------------------------------------------------------------------
-// Auto-updater (electron-updater → GitHub Releases)
+// Manual update source
 // ---------------------------------------------------------------------------
-function configureAutoUpdater() {
-  // Only active in a packaged build; silently skip in dev mode.
-  if (!IS_PACKAGED) return;
+function isApprovedReleaseUrl(candidate) {
+  try {
+    const approved = new URL(candidate);
+    return (
+      approved.protocol === "https:" &&
+      approved.hostname === "github.com" &&
+      !approved.username &&
+      !approved.password &&
+      approved.pathname === `/${APPROVED_RELEASE_OWNER}/${APPROVED_RELEASE_REPOSITORY}/releases`
+    );
+  } catch (_) {
+    return false;
+  }
+}
 
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-
-  autoUpdater.on("update-downloaded", () => {
-    updateReady = true;
-    updateTray();
-  });
-
-  // Non-fatal: log errors but don't surface a dialog — the app works without updates.
-  autoUpdater.on("error", (err) => {
-    console.error("[auto-updater] error:", err == null ? "unknown" : err.message);
-  });
-
-  // Check once shortly after launch; don't block startup.
-  setTimeout(() => {
-    autoUpdater.checkForUpdates().catch((err) => {
-      console.error("[auto-updater] checkForUpdates failed:", err == null ? "unknown" : err.message);
-    });
-  }, 10_000);
+function openApprovedReleasePage() {
+  // Do not accept release URLs from configuration, IPC, query parameters, or a
+  // redirect response. The app carries no updater credentials and delegates
+  // the explicit, operator-reviewed download to the approved HTTPS origin.
+  if (!isApprovedReleaseUrl(APPROVED_RELEASE_PAGE)) {
+    throw new Error("Approved release source invariant failed");
+  }
+  shell.openExternal(APPROVED_RELEASE_PAGE);
 }
 
 // ---------------------------------------------------------------------------
@@ -1078,9 +1076,6 @@ app.whenReady().then(() => {
     else tray.popUpContextMenu();
   });
 
-  // Wire up background update checks (no-op in dev mode).
-  configureAutoUpdater();
-
   if (firstRunNeeded()) {
     runInstaller();
   } else {
@@ -1123,6 +1118,7 @@ if (process.env.NODE_ENV === "test") {
   module.exports = {
     openAppWindow,
     APP_URL,
+    isApprovedReleaseUrl,
     _getState: () => ({
       reconnectAttempts,
       transientReloadPending,

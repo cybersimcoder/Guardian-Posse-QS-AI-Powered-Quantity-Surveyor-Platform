@@ -36,13 +36,16 @@
   ],
 
   "mac": {
+    "target": [
+      { "target": "dmg", "arch": ["arm64"] },
+      { "target": "zip", "arch": ["arm64"] }
+    ],
     "category": "public.app-category.productivity",
     "icon": "assets/icon.icns",
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
     "entitlements": "assets/entitlements.mac.plist",
-    "entitlementsInherit": "assets/entitlements.mac.plist",
-    "notarize": false
+    "entitlementsInherit": "assets/entitlements.mac.plist"
   },
 
   "dmg": {
@@ -66,7 +69,7 @@
     "target": ["nsis"],
     "icon": "assets/icon.ico",
     "publisherName": "Kojie.Works",
-    "verifyUpdateCodeSignature": false
+    "verifyUpdateCodeSignature": true
   },
 
   "nsis": {
