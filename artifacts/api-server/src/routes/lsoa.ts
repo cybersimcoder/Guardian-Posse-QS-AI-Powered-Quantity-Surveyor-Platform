@@ -39,7 +39,14 @@
 import { Router, Request, Response } from "express";
 import crypto from "node:crypto";
 import { pool } from "@workspace/db";
-import { nc2Decode, nc2Encode } from "../lib/embeddedCodec.js";
+import {
+  GOVERNED_NC2_CODEC_FINGERPRINT,
+  GOVERNED_NC2_CODEC_ID,
+  GOVERNED_NC2_CODEC_VERSION,
+  GovernedRuntimeError,
+  governedNucleusRuntime,
+} from "../lib/governedNucleusRuntime.js";
+import type { GovernedCompressionStage } from "../lib/governedNucleusRuntime.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { buildPreSeal, verifyLink, sha256 } from "./lsoa-seal.js";
 import {
@@ -60,35 +67,43 @@ const router = Router();
 // codebook-driven Nucleus Full path is deliberately not enabled here until it
 // passes a byte-for-byte round-trip acceptance gate.
 
-const LOCAL_NUCLEUS_CODEC_ID = "nucleus-embedded-nc2";
-const LOCAL_NUCLEUS_CODEC_VERSION = "2";
-
 function localNucleusPolicy() {
-  const fingerprint = sha256(`${LOCAL_NUCLEUS_CODEC_ID}|${LOCAL_NUCLEUS_CODEC_VERSION}|lossless`);
+  const runtime = governedNucleusRuntime.status();
+  const manifest = runtime.manifest;
   return {
-    schema: "lsoa-governed-compression-policy-v1",
+    schema: "lsoa-governed-compression-policy-v2",
     localOnly: true,
     cloudFallback: false,
     approvedMode: "lossless" as const,
     codec: {
-      id: LOCAL_NUCLEUS_CODEC_ID,
-      version: LOCAL_NUCLEUS_CODEC_VERSION,
-      fingerprint,
+      id: GOVERNED_NC2_CODEC_ID,
+      version: GOVERNED_NC2_CODEC_VERSION,
+      fingerprint: GOVERNED_NC2_CODEC_FINGERPRINT,
       implementation: "Nucleus Embedded NC2-LZ77",
     },
     codebookGovernance: {
-      status: "blocked-pending-round-trip-acceptance",
-      note: "The codebook-driven Nucleus Full adapter is intentionally excluded from live compression until it proves byte-for-byte restoration under its own acceptance suite.",
+      status: manifest?.codebook.status ?? "runtime-unavailable",
+      fingerprint: manifest?.codebook.sha256 ?? null,
+      note: manifest?.codebook.note
+        ?? "The local governed runtime could not validate its manifest. Compression remains unavailable until it is provisioned.",
     },
     gpRtos: {
       taskId: "pcm-encode",
-      role: "scheduling-metadata-only",
-      note: "A local Nucleus runtime performs the actual encode. GP RTOS dispatch is not treated as codec execution.",
+      role: "scheduling-metadata-and-simulator-validation-only",
+      validation: manifest?.rtosValidation ?? { status: "unavailable", mode: "simulator-port", onTarget: false },
+      note: "The local Nucleus runtime performs the actual encode. The current GP RTOS record is a simulator validation signal, not direct Node executor control or an on-target certification claim.",
+    },
+    runtime: {
+      ready: runtime.ready,
+      eventIntegrity: runtime.eventIntegrity,
+      error: runtime.error,
     },
     evidence: [
       "LSOA pre-execution chain seal",
       "codec fingerprint",
+      "governance-manifest fingerprint",
       "source and compressed SHA-256 hashes",
+      "hash-linked local runtime events",
       "lossless round-trip verification",
     ],
   };
@@ -105,8 +120,13 @@ function isLoopbackModelEndpoint(value: unknown): boolean {
 }
 
 function isLoopbackRequest(req: Request): boolean {
-  const host = (req.hostname || "").toLowerCase();
-  return ["localhost", "127.0.0.1", "::1", "[::1]"].includes(host);
+  // Compression evidence is a local-Hub-only surface. Do not trust a proxied
+  // request because a forwarded chain can be client-influenced or normalized
+  // differently by deploy targets.
+  if (req.headers["x-forwarded-for"] || req.headers["forwarded"]) return false;
+  const remote = (req.socket.remoteAddress ?? "").replace(/^::ffff:/, "").toLowerCase();
+  if (!["127.0.0.1", "::1"].includes(remote)) return false;
+  return true;
 }
 
 // ── Table bootstrap ──────────────────────────────────────────────────────────
@@ -221,6 +241,20 @@ function requireSession(req: Request, res: Response): string | null {
     return null;
   }
   return sid;
+}
+
+async function requireKnownCompressionSession(req: Request, res: Response): Promise<string | null> {
+  const sessionId = requireSession(req, res);
+  if (!sessionId) return null;
+  const result = await pool.query(
+    `SELECT session_id FROM lsoa_sessions WHERE session_id = $1 LIMIT 1`,
+    [sessionId],
+  );
+  if (result.rowCount === 0) {
+    res.status(404).json({ error: "LSOA session not found" });
+    return null;
+  }
+  return sessionId;
 }
 
 function adminOnly(req: Request, res: Response): boolean {
@@ -419,6 +453,121 @@ router.get("/lsoa/compression/policy", (req: Request, res: Response) => {
   res.json({ ok: true, policy: localNucleusPolicy() });
 });
 
+router.get("/lsoa/compression/status", (req: Request, res: Response) => {
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({ error: "Governed compression status is available only through a local loopback Hub" });
+    return;
+  }
+  res.json({ ok: true, runtime: governedNucleusRuntime.status(), policy: localNucleusPolicy() });
+});
+
+router.get("/lsoa/compression/runs", async (req: Request, res: Response) => {
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({ error: "Governed compression run history is available only through a local loopback Hub" });
+    return;
+  }
+  const sessionId = await requireKnownCompressionSession(req, res);
+  if (!sessionId) return;
+  const history = governedNucleusRuntime.readEvents(undefined, 0, sessionId);
+  const runs = new Map<string, {
+    runId: string;
+    actionId: string;
+    stage: GovernedCompressionStage;
+    updatedAt: string;
+    eventCount: number;
+    verified: boolean;
+  }>();
+  for (const event of history.events) {
+    const current = runs.get(event.runId);
+    runs.set(event.runId, {
+      runId: event.runId,
+      actionId: event.actionId,
+      stage: event.stage,
+      updatedAt: event.ts,
+      eventCount: (current?.eventCount ?? 0) + 1,
+      verified: event.stage === "verify_passed" || current?.verified === true,
+    });
+  }
+  res.json({
+    ok: history.valid,
+    eventIntegrity: history.valid,
+    runs: [...runs.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 20),
+  });
+});
+
+router.get("/lsoa/compression/runs/:runId", async (req: Request, res: Response) => {
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({ error: "Governed compression run history is available only through a local loopback Hub" });
+    return;
+  }
+  const sessionId = await requireKnownCompressionSession(req, res);
+  if (!sessionId) return;
+  const runId = Array.isArray(req.params.runId) ? req.params.runId[0] : req.params.runId;
+  const events = governedNucleusRuntime.readEvents(runId, 0, sessionId);
+  if (events.events.length === 0) {
+    res.status(404).json({ error: "Governed compression run not found for this session" });
+    return;
+  }
+  res.json({ ok: events.valid, runId, eventIntegrity: events.valid, events: events.events });
+});
+
+router.get("/lsoa/compression/runs/:runId/events", async (req: Request, res: Response) => {
+  if (!isLoopbackRequest(req)) {
+    res.status(403).json({ error: "Governed compression events are available only through a local loopback Hub" });
+    return;
+  }
+  const sessionId = await requireKnownCompressionSession(req, res);
+  if (!sessionId) return;
+  const runId = Array.isArray(req.params.runId) ? req.params.runId[0] : req.params.runId;
+  const lastEventId = Number(req.headers["last-event-id"] ?? "0");
+  let cursor = Number.isSafeInteger(lastEventId) && lastEventId >= 0 ? lastEventId : 0;
+  let closed = false;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const onEvent = (event: ReturnType<typeof governedNucleusRuntime.readEvents>["events"][number]) => write(event);
+  const cleanup = () => {
+    if (timeout) clearTimeout(timeout);
+    governedNucleusRuntime.off("event", onEvent);
+  };
+  const write = (event: ReturnType<typeof governedNucleusRuntime.readEvents>["events"][number]) => {
+    if (closed || event.runId !== runId || event.sessionId !== sessionId || event.seq <= cursor) return;
+    cursor = event.seq;
+    res.write(`id: ${event.seq}\nevent: ${event.stage}\ndata: ${JSON.stringify(event)}\n\n`);
+    if (event.stage === "epoch_sealed" || event.stage === "task_failed") {
+      closed = true;
+      cleanup();
+      res.end();
+    }
+  };
+  const replay = governedNucleusRuntime.readEvents(runId, cursor, sessionId);
+  if (replay.events.length === 0) {
+    res.status(404).json({ error: "Governed compression run not found for this session" });
+    return;
+  }
+  res.status(200);
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+  for (const event of replay.events) write(event);
+  if (closed) return;
+
+  timeout = setTimeout(() => {
+    if (!closed) {
+      res.write(`event: timeout\ndata: ${JSON.stringify({ runId, lastSeq: cursor })}\n\n`);
+      closed = true;
+      cleanup();
+      res.end();
+    }
+  }, 15_000);
+  governedNucleusRuntime.on("event", onEvent);
+  req.on("close", () => {
+    if (!closed) {
+      closed = true;
+      cleanup();
+    }
+  });
+});
+
 router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
   await lsoaTableReady;
   if (!isLoopbackRequest(req)) {
@@ -456,6 +605,13 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
   }
 
   const policy = localNucleusPolicy();
+  if (!policy.runtime.ready) {
+    res.status(503).json({
+      error: "The governed local compression runtime is not ready",
+      policy,
+    });
+    return;
+  }
   if (codecFingerprint !== policy.codec.fingerprint) {
     res.status(409).json({
       error: "The supplied codec fingerprint is not the currently approved local codec",
@@ -528,30 +684,28 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       ],
     );
 
-    const result = nc2Encode(data);
-    const restored = nc2Decode(result.compressed).data;
-    if (restored !== data) {
-      await pool.query(
-        `UPDATE lsoa_audit_chain
-         SET status = 'failed', result_summary = $1, executed_at = NOW()
-         WHERE action_id = $2 AND session_id = $3`,
-        ["Lossless round-trip verification failed; compressed output was not released.", actionId, sessionId],
-      );
-      res.status(500).json({ error: "Lossless round-trip verification failed; compressed output was not released" });
-      return;
-    }
-
+    const result = governedNucleusRuntime.execute({
+      data,
+      sessionId,
+      actionId,
+      sourceHash,
+      sourceLabel,
+    });
     const compressed = result.compressed;
-    const compressionFactor = result.compressedBytes
-      ? +(result.originalBytes / result.compressedBytes).toFixed(4)
-      : 0;
+    const compressionFactor = result.compressionFactor;
     const resultSummary = `Local lossless Nucleus compression completed: ${result.originalBytes} B → ${result.compressedBytes} B; round-trip verified.`;
     const resultContent = JSON.stringify({
-      compressedHash: sha256(compressed),
+      compressedHash: result.compressedHash,
       originalBytes: result.originalBytes,
       packedBytes: result.compressedBytes,
       compressionFactor,
       codec: policy.codec,
+      manifest: {
+        codebookStatus: result.manifest.codebook.status,
+        codebookFingerprint: result.manifest.codebook.sha256,
+        rtosValidation: result.manifest.rtosValidation,
+      },
+      runId: result.runId,
       roundTripVerified: true,
     });
     await pool.query(
@@ -573,6 +727,7 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
       ok: true,
       compressed,
       format: "nucleus-embedded-nc2",
+      runId: result.runId,
       originalBytes: result.originalBytes,
       packedBytes: result.compressedBytes,
       compressionFactor,
@@ -585,10 +740,18 @@ router.post("/lsoa/compression/encode", async (req: Request, res: Response) => {
         preSealHash,
         sealedAt,
         sourceHash,
-        compressedHash: sha256(compressed),
+        compressedHash: result.compressedHash,
       },
     });
   } catch (err) {
+    if (err instanceof GovernedRuntimeError) {
+      console.error("[LSOA] governed compression runtime failed:", err.message);
+      res.status(500).json({
+        error: "Governed local compression failed; compressed output was not released",
+        runId: err.runId,
+      });
+      return;
+    }
     console.error("[LSOA] governed compression failed:", err);
     res.status(500).json({ error: "governed local compression failed" });
   }

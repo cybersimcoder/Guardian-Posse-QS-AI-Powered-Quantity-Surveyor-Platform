@@ -32,6 +32,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 cd "$REPO_ROOT"
 
+# Create/refresh the local NC2 governance manifest before any services start.
+# This fingerprints only local artifacts; it does not run a simulator or apply
+# an optional codebook to lossless NC2-LZ77.
+bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
+
 if [ ! -f "$ENV_FILE" ]; then
   echo "ERROR: $ENV_FILE not found." >&2
   echo "Run 'bash scripts/offline/install.sh' first — this sets up Postgres," >&2

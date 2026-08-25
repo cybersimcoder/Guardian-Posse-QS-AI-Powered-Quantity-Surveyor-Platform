@@ -9,7 +9,9 @@
 
 import { Router } from "express";
 import crypto from "crypto";
-import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import fs from "fs";
+import path from "path";
+import { requireSuperAdmin } from "../middleware/security.js";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 
@@ -44,9 +46,15 @@ ensureTables().catch(console.error);
 
 const sha256 = (d: string) => crypto.createHash("sha256").update(d).digest("hex");
 const hmac   = (k: string, d: string) => crypto.createHmac("sha256", k).update(d).digest("hex");
+const stateDirectory = () => path.resolve(
+  process.env.GOVERNED_NUCLEUS_STATE_DIR ?? path.join(process.cwd(), "../../.nucleus/state"),
+);
+const canonicalJson = (value: unknown) => JSON.stringify(value);
 
 // ── POST /cbs/sift — full 10-receipt codebook sifting chain ─────────────────
-router.post("/sift", requireAuth, async (req, res) => {
+// This router is mounted behind the platform's protectedRouter. Do not add the
+// legacy bearer-only guard here: it rejects an otherwise valid Clerk session.
+router.post("/sift", async (req, res) => {
   try {
     await ensureTables();
     const {
@@ -59,6 +67,12 @@ router.post("/sift", requireAuth, async (req, res) => {
       domainId?: string; sampleCount?: number; version?: string;
       airSdCr?: string; prevCbsGaCr?: string;
     };
+    if (!Number.isInteger(sampleCount) || sampleCount < 1 || sampleCount > 10_000_000) {
+      return res.status(400).json({ error: "sampleCount must be an integer from 1 to 10,000,000" });
+    }
+    if (!/^[a-z0-9][a-z0-9-]{1,63}$/i.test(domainId) || !/^\d+\.\d+\.\d+$/.test(version)) {
+      return res.status(400).json({ error: "domainId or version has an invalid format" });
+    }
 
     const ts = new Date().toISOString();
     const cbId = `cb-${domainId}-v${version}-${Date.now()}`;
@@ -94,7 +108,7 @@ router.post("/sift", requireAuth, async (req, res) => {
     const cbsvaCr = sha256(`CBSVA:${cbId}:${cbsecCr}:${outlierPool}:${outlierCount}:threshold=2sigma`);
 
     // GP-#1658 — CBSCP-CR: codebook composition (Merkle root)
-    const codewordLeaves = Array.from({ length: 8 }, (_, i) =>
+    const codewordLeaves = Array.from({ length: 256 }, (_, i) =>
       sha256(`codeword:${i}:${cbscsCr}:${cbsvaCr}:stratum-${i < 2 ? "high" : i < 6 ? "mid" : "rare"}`)
     );
     const codebookMerkleRoot = sha256(codewordLeaves.join(":"));
@@ -118,6 +132,36 @@ router.post("/sift", requireAuth, async (req, res) => {
     const airSdRef   = airSdCr ?? sha256(`AIRSD-CR:routing-stub:${ts}`);
     const domainHash = sha256(`domain:${domainId}:${sampleCount}`);
     const cbssdCr    = sha256(`${cbsgfCr}:${airSdRef}:${codebookMerkleRoot}:${domainHash}`);
+
+    // Persist the created artifact as a versioned, inspectable codebook. The
+    // API intentionally stores provenance hashes, not source corpus bytes.
+    const artifactPayload = {
+      schema: "cbs-codebook-artifact-v1",
+      codebookId: cbId,
+      domainId,
+      version,
+      sourceProfile: {
+        kind: "synthetic-provenance",
+        sampleCount,
+        corpusManifestHash: corpusManifest,
+        note: "The sifting API does not persist source corpus bytes.",
+      },
+      codebookRoot: codebookMerkleRoot,
+      entries: codewordLeaves.map((leaf, index) => ({
+        symbol: `Ω${String(index).padStart(3, "0")}`,
+        codeword: index.toString(2).padStart(8, "0"),
+        leafHash: leaf,
+        stratum: index < 2 ? "high" : index < 6 ? "mid" : "rare",
+      })),
+      receipts: { cbsdiCr, cbsftCr, cbscsCr, cbsecCr, cbsvaCr, cbscpCr, cbsgaCr, cbsrvCr, cbsgfCr, cbssdCr },
+      createdAt: ts,
+    };
+    const artifactSha256 = sha256(canonicalJson(artifactPayload));
+    const artifact = { ...artifactPayload, artifactSha256 };
+    const artifactDirectory = path.join(stateDirectory(), "codebooks");
+    fs.mkdirSync(artifactDirectory, { recursive: true, mode: 0o700 });
+    const artifactPath = path.join(artifactDirectory, `${cbId}.json`);
+    fs.writeFileSync(artifactPath, `${JSON.stringify(artifact, null, 2)}\n`, { mode: 0o600 });
 
     await db.execute(sql`
       INSERT INTO cbs_codebooks
@@ -145,7 +189,7 @@ router.post("/sift", requireAuth, async (req, res) => {
         measuredRatio: `${measuredRatio.toFixed(3)} bits/symbol`,
         compressionGap: `${(gap / theoreticalBound * 100).toFixed(1)}%`,
         outlierSymbols: outlierCount,
-        codebookSize: 8, // stub; real impl = full symbol space
+        codebookSize: codewordLeaves.length,
       },
       receipts: {
         "CBSDI-CR (GP-#1653)": cbsdiCr,
@@ -162,6 +206,12 @@ router.post("/sift", requireAuth, async (req, res) => {
       merkle: {
         codebookRoot: codebookMerkleRoot,
         leaves: codewordLeaves.length,
+      },
+      artifact: {
+        schema: artifact.schema,
+        path: artifactPath,
+        sha256: artifactSha256,
+        entries: artifact.entries.length,
       },
       loop: {
         airBinding: airSdRef,

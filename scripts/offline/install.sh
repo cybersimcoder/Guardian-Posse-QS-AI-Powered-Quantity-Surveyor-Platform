@@ -671,6 +671,12 @@ if [ "$UPDATE_URL_ONLY" = 1 ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# 5b. Governed NC2 runtime record — local state and fingerprints only.
+# ---------------------------------------------------------------------------
+bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
+echo
+
+# ---------------------------------------------------------------------------
 # 6. Install workspace dependencies and push the schema
 # ---------------------------------------------------------------------------
 bold "5. Installing dependencies"

@@ -82,6 +82,14 @@ This is one script, safe to re-run, that:
    to LM Studio/MLX or a different model.
 5. Runs `pnpm install` and pushes the database schema
    (`pnpm --filter @workspace/db run push`).
+6. Creates `.nucleus/state/governed-compression-manifest.v1.json`, a local
+   SHA-256 inventory of the NC2 codec and (if present) the optional codebook.
+   The manifest contains no payload/source data or secrets. A codebook is
+   recorded as **governance-only** and is not applied to lossless NC2-LZ77
+   compression. RTOS validation is marked unavailable unless a compatible,
+   passing FreeRTOS POSIX-simulator run record is already present; it never
+   represents on-target RTOS validation, certification, or a “Full/codebook”
+   lossless mode.
 
 **Every time after that**, just launch the app:
 
@@ -92,6 +100,24 @@ The start script loads `.env.offline`, makes sure Postgres and Ollama are
 running (starting them if not), launches the API server and Guardian QS,
 and opens `http://localhost:5173` in your browser. Press Ctrl+C in the
 terminal to stop everything.
+
+### Governed NC2 runtime manifest
+
+You can refresh the local artifact inventory independently:
+
+```bash
+bash scripts/offline/provision-governed-nucleus-runtime.sh
+```
+
+It is idempotent and writes only
+`.nucleus/state/governed-compression-manifest.v1.json`. It records SHA-256
+fingerprints rather than source/payload data. If `.nucleus/codebook.json`
+exists, its fingerprint is included solely as governance metadata; it is not
+used by lossless NC2-LZ77. The optional FreeRTOS POSIX simulator record is
+accepted only when it identifies `gp-rtos-native` / `NC2-LZ77`, passes its
+round trips, and has a PASS summary. This is simulator evidence only—not an
+on-target RTOS claim, WCET result, certification, or a lossless “Full/codebook”
+mode.
 
 This is a shell-script launcher, not a signed/notarized `.app`. A full
 Electron wrapper with a native progress window and system-tray icon is

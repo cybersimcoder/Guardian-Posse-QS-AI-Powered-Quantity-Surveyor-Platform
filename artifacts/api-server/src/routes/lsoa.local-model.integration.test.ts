@@ -22,6 +22,9 @@ import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import express from "express";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 
 // ─── Mock declarations — factories use vi.fn() only (no variable references) ──
@@ -96,14 +99,21 @@ function setupPoolMock(sessionRow: SessionRow) {
 }
 
 const ORIGINAL_ENV = { ...process.env };
+let governedRuntimeTempDir = "";
 
 beforeEach(() => {
   // Default: session with cloud_fallback_enabled: true
   setupPoolMock(makeSession());
+  governedRuntimeTempDir = fs.mkdtempSync(path.join(os.tmpdir(), "lsoa-governed-runtime-"));
+  process.env.GOVERNED_NUCLEUS_STATE_DIR = path.join(governedRuntimeTempDir, "state");
+  process.env.GOVERNED_NUCLEUS_ANCHOR_DIR = path.join(governedRuntimeTempDir, "anchor");
+  process.env.NUCLEUS_CODEBOOK_PATH = path.join(governedRuntimeTempDir, "codebook.json");
+  delete process.env.GOVERNED_NUCLEUS_RTOS_RECORD;
 });
 
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
+  fs.rmSync(governedRuntimeTempDir, { recursive: true, force: true });
   vi.clearAllMocks();
 });
 
@@ -240,7 +250,7 @@ describe("LSOA /lsoa/compression — governed local-only codec workflow", () => 
           "x-lsoa-session-id": "test-sess-001",
         },
         body: JSON.stringify({
-          data: "Telemetry frame: reactor coolant pump nominal; pressure=1420 psi.",
+          data: "Telemetry frame: reactor coolant pump nominal; pressure=1420 psi. ".repeat(20),
           sourceLabel: "pump telemetry",
           mode: "lossless",
           codecFingerprint: policyJson.policy.codec.fingerprint,
@@ -249,6 +259,7 @@ describe("LSOA /lsoa/compression — governed local-only codec workflow", () => 
       const encoded = await encodeRes.json() as {
         ok?: boolean;
         compressed?: string;
+        runId?: string;
         roundTripVerified?: boolean;
         policy?: { codec: { fingerprint: string } };
         audit?: { chainHash: string; sourceHash: string; compressedHash: string };
@@ -262,6 +273,36 @@ describe("LSOA /lsoa/compression — governed local-only codec workflow", () => 
       expect(encoded.audit?.chainHash).toBe("chain-def456");
       expect(encoded.audit?.sourceHash).toBeTruthy();
       expect(encoded.audit?.compressedHash).toBeTruthy();
+
+      const statusRes = await fetch(`${base}/api/lsoa/compression/status`, {
+        headers: { "x-lsoa-session-id": "test-sess-001" },
+      });
+      const status = await statusRes.json() as {
+        ok: boolean;
+        runtime: { ready: boolean; eventIntegrity: { valid: boolean; count: number } };
+      };
+      expect(statusRes.status).toBe(200);
+      expect(status.runtime.ready).toBe(true);
+      expect(status.runtime.eventIntegrity.valid).toBe(true);
+
+      const runsRes = await fetch(`${base}/api/lsoa/compression/runs`, {
+        headers: { "x-lsoa-session-id": "test-sess-001" },
+      });
+      const runs = await runsRes.json() as {
+        eventIntegrity: boolean;
+        runs: { runId: string; stage: string; eventCount: number; verified: boolean }[];
+      };
+      const run = runs.runs.find(candidate => candidate.runId === encoded.runId);
+      expect(runs.eventIntegrity).toBe(true);
+      expect(run).toMatchObject({ stage: "epoch_sealed", verified: true });
+      expect(run?.eventCount).toBeGreaterThanOrEqual(8);
+
+      const replayRes = await fetch(`${base}/api/lsoa/compression/runs/${encoded.runId}`, {
+        headers: { "x-lsoa-session-id": "test-sess-001" },
+      });
+      const replay = await replayRes.json() as { eventIntegrity: boolean; events: { stage: string }[] };
+      expect(replay.eventIntegrity).toBe(true);
+      expect(replay.events.map(event => event.stage)).toContain("verify_passed");
     });
   });
 

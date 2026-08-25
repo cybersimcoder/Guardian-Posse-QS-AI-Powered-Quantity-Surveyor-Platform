@@ -8,6 +8,7 @@ const isOfflineMode = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 interface AuthContextValue {
   userEmail: string;
+  userId?: string;
   signOut: () => void;
   openBillingPortal?: () => void;
   /** true once Clerk has finished its initial load (always true in offline mode) */
@@ -24,6 +25,7 @@ export { isOfflineMode };
 
 export const AuthContext = createContext<AuthContextValue>({
   userEmail: "",
+  userId: undefined,
   signOut: () => {},
   openBillingPortal: undefined,
   isLoaded: true,
@@ -73,7 +75,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ userEmail: email, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus }}>
+      <AuthContext.Provider value={{ userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus }}>
       {children}
     </AuthContext.Provider>
   );
@@ -84,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isOfflineMode) {
     // No ClerkProvider ancestor on the Pi — provide safe stub values.
     return (
-      <AuthContext.Provider value={{ userEmail: "", signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready" }}>
+      <AuthContext.Provider value={{ userEmail: "", userId: undefined, signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready" }}>
         {children}
       </AuthContext.Provider>
     );

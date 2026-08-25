@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -35,7 +35,10 @@ beforeAll(() => {
     Element.prototype.scrollIntoView = () => {};
   }
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 let Cmp: React.ComponentType;
 async function load() {
@@ -52,5 +55,24 @@ describe("SovereignCodebookSuite — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+
+  it("posts the nuclear corpus sift to the API route and keeps a completed result visible", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ok: true, codebookId: "cb-nuclear-safety-v1.0.0-test", artifact: { entries: 256 } }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const C = await load();
+    render(<C />);
+
+    fireEvent.click(screen.getByRole("button", { name: /sift nuclear corpus/i }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/cbs/sift"),
+      expect.objectContaining({ method: "POST" }),
+    ));
+    expect(await screen.findByText(/Codebook created/i)).toBeTruthy();
   });
 });

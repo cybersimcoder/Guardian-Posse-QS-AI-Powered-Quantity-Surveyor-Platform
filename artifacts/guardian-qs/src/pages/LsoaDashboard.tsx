@@ -51,6 +51,20 @@ interface AuditChain  { sessionId: string; total: number; actions: AuditAction[]
 interface VerifyResult { valid: boolean; totalRecords: number; brokenLinks: { seq: number; actionId: string; reason?: string }[] }
 interface CmmcCoverage { sessionId: string; practicesCovered: number; totalEvidenceRecords: number; practices: { control: string; label: string; evidenceCount: number; actionIds: string[] }[] }
 interface RelayStatus  { connected: boolean; endpoint?: string; sessionId?: string }
+interface CompressionRuntime {
+  ready: boolean;
+  manifest: {
+    codec: { id: string; version: string; fingerprint: string };
+    codebook: { status: string; sha256: string | null; governanceOnly: boolean };
+    rtosValidation: { status: string; mode: string; onTarget: boolean };
+  } | null;
+  eventIntegrity: { valid: boolean; count: number; head: string | null };
+  error?: string;
+}
+interface CompressionRun {
+  runId: string; actionId: string; stage: string; updatedAt: string;
+  eventCount: number; verified: boolean;
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function fmtTs(ts: string) {
@@ -215,6 +229,8 @@ export default function LsoaDashboard() {
   const [verify,     setVerify]     = useState<VerifyResult | null>(null);
   const [cmmc,       setCmmc]       = useState<CmmcCoverage | null>(null);
   const [relay,      setRelay]      = useState<RelayStatus | null>(null);
+  const [compressionRuntime, setCompressionRuntime] = useState<CompressionRuntime | null>(null);
+  const [compressionRuns, setCompressionRuns] = useState<CompressionRun[]>([]);
   const [loading,    setLoading]    = useState(false);
   const [countdown,  setCountdown]  = useState(REFRESH_MS / 1000);
   const [fetchError, setFetchError] = useState("");
@@ -245,18 +261,22 @@ export default function LsoaDashboard() {
     try {
       setFetchError("");
       const h = { ...apiHeaders(), "x-lsoa-session-id": sid };
-      const [chainR, verifyR, cmmcR, relayR, modR] = await Promise.all([
+      const [chainR, verifyR, cmmcR, relayR, modR, runtimeR, runsR] = await Promise.all([
         fetch(`${base}/lsoa/audit-chain`,        { headers: h }),
         fetch(`${base}/lsoa/audit-chain/verify`, { headers: h }),
         fetch(`${base}/lsoa/compliance/cmmc`,    { headers: h }),
         fetch(`${base}/lsoa/relay/status`,       { headers: h }),
         fetch(`${base}/lsoa/models`,             { headers: apiHeaders() }),
+        fetch(`${base}/lsoa/compression/status`, { headers: h }),
+        fetch(`${base}/lsoa/compression/runs`,   { headers: h }),
       ]);
       if (chainR.ok)  setAuditChain(await chainR.json());
       if (verifyR.ok) setVerify(await verifyR.json());
       if (cmmcR.ok)   setCmmc(await cmmcR.json());
       if (relayR.ok)  setRelay(await relayR.json());
       if (modR.ok)    setProviders((await modR.json()).providers ?? []);
+      if (runtimeR.ok) setCompressionRuntime((await runtimeR.json()).runtime ?? null);
+      if (runsR.ok) setCompressionRuns((await runsR.json()).runs ?? []);
     } catch {
       setFetchError("Could not reach the hub — check your connection and try again.");
     }
@@ -301,6 +321,7 @@ export default function LsoaDashboard() {
   function disconnect() {
     localStorage.removeItem(SESSION_KEY);
     setSessionId(""); setAuditChain(null); setVerify(null); setCmmc(null); setRelay(null);
+    setCompressionRuntime(null); setCompressionRuns([]);
   }
 
   const hasActions   = (auditChain?.total ?? 0) > 0;
@@ -461,7 +482,7 @@ export default function LsoaDashboard() {
             )}
 
             {/* Status row */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 14 }}>
               <StatusCard
                 icon={chainOk === null ? <ShieldAlert size={18} /> : chainOk ? <ShieldCheck size={18} /> : <ShieldAlert size={18} />}
                 title="Security chain"
@@ -485,6 +506,70 @@ export default function LsoaDashboard() {
                 sub={liveModel ? "Ready for inference" : providers.length ? `Start Ollama or LM Studio on your ${advOs === "windows" ? "Windows machine" : advOs === "linux" ? "Linux machine" : "Mac"}` : undefined}
                 color={liveModel ? GREEN : AMBER}
               />
+              <StatusCard
+                icon={compressionRuntime?.ready ? <ShieldCheck size={18} /> : <ShieldAlert size={18} />}
+                title="Governed NC2 runtime"
+                value={compressionRuntime === null ? "Local-only check" : compressionRuntime.ready ? "Ready · lossless" : "Needs repair"}
+                sub={compressionRuntime?.ready
+                  ? `${compressionRuntime.eventIntegrity.count} hash-linked events · ${compressionRuntime.manifest?.rtosValidation.status === "recorded-simulator-port" ? "simulator record only" : "RTOS validation unavailable"}`
+                  : "Available only from a local loopback Hub; no cloud fallback."}
+                color={compressionRuntime?.ready ? GREEN : compressionRuntime === null ? MUTED : AMBER}
+                border={compressionRuntime?.ready ? GREENBDR : undefined}
+              />
+            </div>
+
+            {/* Governed codec runtime */}
+            <div style={{ background: CARD, border: `1px solid ${compressionRuntime?.ready ? GREENBDR : BORDER}`, borderRadius: 14, overflow: "hidden" }}>
+              <div style={{ padding: "18px 22px", borderBottom: `1px solid ${BORDER}`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <div style={{ fontSize: "0.68rem", fontFamily: "monospace", color: TEAL, letterSpacing: "0.08em", marginBottom: 4 }}>GOVERNED OFFLINE CODEC</div>
+                  <div style={{ fontWeight: 700, fontSize: "1rem" }}>Nucleus Embedded NC2-LZ77</div>
+                </div>
+                <Pill color={compressionRuntime?.ready ? GREEN : AMBER}>
+                  {compressionRuntime?.ready ? "LOCAL RUNTIME READY" : "LOOPBACK HUB REQUIRED"}
+                </Pill>
+              </div>
+              <div style={{ padding: "16px 22px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(190px,1fr))", gap: 16 }}>
+                <div>
+                  <div style={{ fontSize: "0.68rem", color: MUTED, fontFamily: "monospace", marginBottom: 5 }}>MANIFEST & CODEBOOK</div>
+                  <div style={{ fontSize: "0.82rem", color: MUTEDHI }}>
+                    {compressionRuntime?.manifest?.codebook.status ?? "Not visible from this Hub"}
+                  </div>
+                  <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 4 }}>
+                    {compressionRuntime?.manifest?.codebook.governanceOnly ? "Fingerprint tracked; not applied to lossless NC2." : "No codebook claim."}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: "0.68rem", color: MUTED, fontFamily: "monospace", marginBottom: 5 }}>RTOS PROVENANCE</div>
+                  <div style={{ fontSize: "0.82rem", color: MUTEDHI }}>
+                    {compressionRuntime?.manifest?.rtosValidation.status ?? "Unavailable"}
+                  </div>
+                  <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 4 }}>
+                    {compressionRuntime?.manifest?.rtosValidation.onTarget ? "On-target record supplied" : "Simulator-port evidence is not on-target execution."}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: "0.68rem", color: MUTED, fontFamily: "monospace", marginBottom: 5 }}>EVENT CHAIN</div>
+                  <div style={{ fontSize: "0.82rem", color: compressionRuntime?.eventIntegrity.valid ? GREEN : AMBER }}>
+                    {compressionRuntime?.eventIntegrity.valid ? "Integrity verified" : "Awaiting local verification"}
+                  </div>
+                  <div style={{ fontSize: "0.72rem", color: MUTED, marginTop: 4 }}>
+                    {compressionRuns[0] ? `Latest: ${compressionRuns[0].stage.replaceAll("_", " ")} · ${fmtTs(compressionRuns[0].updatedAt)}` : "No governed run recorded yet"}
+                  </div>
+                </div>
+              </div>
+              {compressionRuns.length > 0 && (
+                <div style={{ borderTop: `1px solid ${BORDER}`, padding: "12px 22px", display: "flex", gap: 12, overflowX: "auto" }}>
+                  {compressionRuns.slice(0, 3).map(run => (
+                    <div key={run.runId} style={{ minWidth: 220, background: CARDDEEP, border: `1px solid ${BORDER}`, borderRadius: 8, padding: "9px 11px" }}>
+                      <div style={{ fontSize: "0.72rem", color: run.verified ? GREEN : AMBER, fontFamily: "monospace" }}>
+                        {run.verified ? "✓ VERIFIED" : "○ IN PROGRESS"} · {run.stage.replaceAll("_", " ").toUpperCase()}
+                      </div>
+                      <div style={{ fontSize: "0.68rem", color: MUTED, marginTop: 4 }}>{run.eventCount} events · {fmtTs(run.updatedAt)}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Audit trail */}

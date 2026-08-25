@@ -285,6 +285,24 @@ foreach ($d in $nucleusDirs) {
     }
 }
 
+# The portable provisioner produces the versioned SHA-256 governed-compression
+# manifest. It has no secrets or source payloads and only treats a codebook as
+# governance metadata, never as a lossless NC2 input.
+$portableProvisioner = Join-Path $ScriptDir "provision-governed-nucleus-runtime.sh"
+$bash = Get-Command "bash" -ErrorAction SilentlyContinue
+if ($bash) {
+    Write-Info "Provisioning governed Nucleus runtime manifest with bash"
+    & $bash.Path $portableProvisioner
+    if ($LASTEXITCODE -ne 0) {
+        Abort "Governed Nucleus runtime provisioning failed (exit code $LASTEXITCODE)."
+    }
+    Write-Ok "Governed Nucleus runtime manifest provisioned"
+} else {
+    Write-Warn "bash is unavailable; the governed Nucleus runtime manifest was not generated."
+    Write-Warn "Install Git Bash or WSL, then run manually from the repo root:"
+    Write-Warn "  bash scripts/offline/provision-governed-nucleus-runtime.sh"
+}
+
 # ── Done ──────────────────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "  ══════════════════════════════════════════════════════════" -ForegroundColor Green

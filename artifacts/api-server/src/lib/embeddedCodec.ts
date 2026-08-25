@@ -62,6 +62,7 @@ export function nc2Encode(input: string): {
   receiptId:       string;
   seq:             number;
   mode:            "embedded";
+  strategy:        "packed" | "raw-passthrough";
 } {
   const src = Buffer.from(input, "utf8");
   const n   = src.length;
@@ -146,7 +147,8 @@ export function nc2Encode(input: string): {
   }
 
   // Fall back to uncompressed if compression expanded the data
-  const packed = out.length >= n ? Array.from(src) : out;
+  const usedRawPassthrough = out.length >= n;
+  const packed = usedRawPassthrough ? Array.from(src) : out;
 
   const blockId   = crypto.randomBytes(6).toString("hex").toUpperCase();
   const receiptId = `NECB-ENC-${blockId}`;
@@ -164,6 +166,7 @@ export function nc2Encode(input: string): {
     receiptId,
     seq:             embeddedCodec.blocksEncoded,
     mode:            "embedded",
+    strategy:        usedRawPassthrough ? "raw-passthrough" : "packed",
   };
 }
 
@@ -229,4 +232,78 @@ export function nc2Decode(compressedBase64: string): {
     seq:       embeddedCodec.blocksDecoded,
     mode:      "embedded",
   };
+}
+
+/**
+ * Strict NC2 decoder for governed local operations.
+ *
+ * The legacy decoder above remains permissive for compatibility with older
+ * field payloads. New governed work must reject malformed or resource-heavy
+ * input instead of attempting a best-effort decode.
+ */
+export function nc2DecodeStrict(
+  compressedBase64: string,
+  options: { maxOutputBytes?: number } = {},
+): { data: string; outputBytes: number } {
+  const maxOutputBytes = options.maxOutputBytes ?? 256 * 1024;
+  if (
+    typeof compressedBase64 !== "string"
+    || compressedBase64.length % 4 !== 0
+    || !/^[A-Za-z0-9+/]*={0,2}$/.test(compressedBase64)
+  ) {
+    throw new Error("Invalid NC2 base64 payload");
+  }
+  if (compressedBase64.length === 0) {
+    return { data: "", outputBytes: 0 };
+  }
+
+  const src = Buffer.from(compressedBase64, "base64");
+  if (src.toString("base64") !== compressedBase64) {
+    throw new Error("Non-canonical NC2 base64 payload");
+  }
+
+  const out: number[] = [];
+  let i = 0;
+  while (i < src.length) {
+    if (src[i] !== 0xfe) {
+      out.push(src[i]!);
+      i++;
+    } else {
+      if (i + 2 >= src.length) {
+        throw new Error("Truncated NC2 token");
+      }
+
+      const offset = (src[i + 1]! << 8) | src[i + 2]!;
+      if (offset === 0) {
+        out.push(0xfe);
+        i += 3;
+      } else {
+        if (i + 3 >= src.length) {
+          throw new Error("Truncated NC2 back-reference");
+        }
+        const length = src[i + 3]!;
+        if (length < MIN_MATCH || offset > out.length) {
+          throw new Error("Invalid NC2 back-reference");
+        }
+        for (let j = 0; j < length; j++) {
+          out.push(out[out.length - offset]!);
+          if (out.length > maxOutputBytes) {
+            throw new Error("NC2 output exceeds the approved limit");
+          }
+        }
+        i += 4;
+      }
+    }
+
+    if (out.length > maxOutputBytes) {
+      throw new Error("NC2 output exceeds the approved limit");
+    }
+  }
+
+  const bytes = Buffer.from(out);
+  const data = bytes.toString("utf8");
+  if (!Buffer.from(data, "utf8").equals(bytes)) {
+    throw new Error("NC2 output is not valid UTF-8");
+  }
+  return { data, outputBytes: bytes.length };
 }

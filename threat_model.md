@@ -1,0 +1,146 @@
+# Threat Model and Ohio HB 96 Operational-Readiness Assessment
+
+**Assessment date:** August 25, 2026  
+**Scope:** Guardian Posse on-prem Hub, LSOA desktop/offline deployments, governed codec/codebook operation, relay services, Pi mesh, and Pen Testing Pi C2.  
+**Status:** Security engineering assessment, not legal advice or a certification of statutory compliance.
+
+## Ohio HB 96 applicability
+
+Ohio House Bill 96 enacted Ohio Revised Code §9.64, **Political subdivision cybersecurity**, effective September 30, 2025. It applies to an Ohio county, township, municipal corporation, or another governmental body responsible for activity in an area smaller than the state. A commercial vendor is not automatically a covered political subdivision merely because it sells software to one. However, a Guardian Posse deployment operated by such an entity, or a contract that incorporates these duties, needs to support the customer’s compliance program.
+
+The implementation dates published by the Ohio Auditor of State are:
+
+| Covered operator | Cybersecurity program due |
+| --- | --- |
+| County or city | January 1, 2026 |
+| Other covered political subdivision | July 1, 2026 |
+
+The statute requires a formally adopted program that protects the availability, confidentiality, and integrity of data and IT resources; is consistent with generally accepted practice such as NIST CSF or CIS Controls; addresses risk, impact, detection, incident communications/containment, recovery, and employee training. After discovery of a covered cybersecurity or ransomware incident, the political subdivision must report to Ohio DPS/OCIC within seven days and the Auditor of State within 30 days. A ransomware payment needs formal legislative approval that states why payment is in the subdivision’s best interest.
+
+Primary sources:
+
+- [Ohio Revised Code §9.64](https://codes.ohio.gov/ohio-revised-code/section-9.64)
+- [Ohio Auditor of State Bulletin 2025-007](https://ohioauditor.gov/publications/bulletins/2025/2025-007.pdf)
+
+## Project overview
+
+Guardian Posse combines a TypeScript/Express API, React web artifacts, PostgreSQL persistence, optional cloud integrations, and several customer-operated components:
+
+- LSOA local desktop/local-Hub services for local model operations, governed lossless NC2 compression, evidence receipts, and optional Hub synchronization.
+- A Pi/Hub mesh that handles health information, offline receipt queues, topology, and recovery events.
+- A Pen Testing Pi C2 service with explicitly configured API-key access and CIDR-scoped active scanning.
+- A public relay surface used for cross-platform callbacks and read-only proxying.
+
+The principal deployment concern is not the browser UI. It is preventing a network or local-process attacker from turning a relay, installer, receipt channel, or optional cloud integration into a command path or a data-exfiltration path.
+
+## Assets
+
+- **Operational and source corpus data** — nuclear, customer, and project records; source corpus bytes must never be silently moved to cloud services or retained outside an approved customer policy.
+- **Node and relay credentials** — enrollment tickets, node-specific bearer credentials, Hub keys, HMAC/shared relay keys, and administrator credentials.
+- **C2 authority** — command queues, scan scopes, relay results, and any path that changes a measurement, topology, firewall policy, or agent state.
+- **Evidence and audit records** — hash-linked receipts, telemetry, manifests, codebook provenance, and incident reports.
+- **Offline installer and update chain** — desktop/Pi artifacts are an administrative trust boundary because compromise can create durable access to customer infrastructure.
+
+## Trust boundaries
+
+- **Browser/operator to API** — browser input and UI authorization do not substitute for route-level server authorization.
+- **Public relay to internal project data** — a cross-platform callback must authenticate the calling service, bind it to an expected project/job, protect against replay, and be rate limited.
+- **Desktop installer to Hub** — an installer must obtain the Hub endpoint from a trusted deployment configuration, not an attacker-controlled request header.
+- **Enrolled node to Hub/C2** — per-node credentials require scope, expiration/rotation, replay protection, and telemetry integrity checks.
+- **Offline/enclave to network** — application egress protection is defense in depth; host firewall, network segmentation, and physical/administrative air-gap controls remain separate requirements.
+- **Approved source corpus to codebook artifact** — corpus bytes, manifest, artifact, and evidence must have explicit access, retention, encryption, and deletion rules.
+
+## Existing controls verified
+
+- The enclave egress guard intercepts raw TCP, TLS, DNS, and `fetch`, allowing loopback and configured destinations while recording denied attempts. This is meaningful application-level defense in depth.
+- Desktop-agent enrollment uses short-lived, single-use tickets and converts them to hashed, node-specific credentials. Telemetry and offline draining require the node credential, validate payload integrity, and reject out-of-order/replayed receipt-chain entries.
+- Pen Testing Pi C2 mutation and command endpoints require `PENTEST_API_KEY`; its active-scan path requires a registered authorization scope and validates targets against the authorized CIDR.
+- The API has a CORS allowlist, security headers, coarse API/AI rate limits, and a separate protected-router wall for many operational routes.
+- Governed NC2 execution is local-only, rejects unproved raw-passthrough behavior, performs byte-for-byte restoration checks, and preserves manifest/RTOS/codebook provenance without claiming that a codebook is used in the lossless codec path.
+
+## Findings and required guarantees
+
+### P0 — Patch the legacy macOS offline package chain before use
+
+The dependency audit reported one critical and multiple high-severity findings under `scripts/offline/macos-app`: vulnerable `tar` (archive parsing/decompression denial of service), Electron 31.7.7 issues, `builder-util-runtime` credential-leak risk on cross-origin redirects, `app-builder-lib` search-path exposure, and `extract-zip` symlink traversal. This matters whenever that package is built, updated, or distributes an offline installer.
+
+The newer desktop projects already resolve `tar` at 7.5.22 and Electron at 39.8.10; that does not remediate the legacy `scripts/offline/macos-app` package that the scanner found.
+
+**Required guarantee:** only a maintained, patched, signed/notarized installer/update chain may be distributed. Archive extraction must reject traversal/symlink escape, and any updater must pin its trusted origin and reject credential-bearing cross-origin redirects.
+
+### P0 — Authenticate and authorize public relay write paths
+
+The relay router is mounted before the global protected-router wall. Its `POST /qs/agent-result` endpoint writes measurements and notes, and `POST /qs/reanalyze` changes measurement/job state, without a route-level signature or service credential. `GET /qs/measurements` also returns project measurements based on an arbitrary numeric project identifier. This permits unauthenticated data manipulation and project-data disclosure if the API is reachable.
+
+**Required guarantee:** every inbound relay mutation must require a dedicated service credential with a cryptographic signature over canonical method, path, body digest, timestamp, and nonce. The receiver must reject stale/replayed signatures, bind the callback to an allowed job/project/tenant, and create an immutable audit entry. Measurement reads need an authenticated tenant/project authorization check. Do not rely on CORS for this boundary.
+
+### P1 — Make the Ohio incident process executable, not only documented
+
+The platform has receipts and monitoring primitives, but this review did not find a verified, customer-deployable workflow that:
+
+1. classifies the statutory incident threshold,
+2. assigns an incident owner,
+3. preserves immutable incident evidence,
+4. produces a seven-day Ohio DPS/OCIC report packet,
+5. produces a 30-day Auditor of State packet,
+6. records the required legislative approval if a customer considers ransom payment, and
+7. exercises recovery and post-incident review.
+
+**Required guarantee:** an Ohio customer can run a tabletop drill and produce the required report packets, timestamps, approval record, evidence references, and recovery status without exposing the program or reports publicly.
+
+### P1 — Stop trusting request forwarding headers to generate desktop installer endpoints
+
+The desktop installer download builds the installer’s Hub base URL from `x-forwarded-proto` and `x-forwarded-host`. Those headers are configuration inputs, not a durable deployment identity. Incorrect proxy configuration can create an installer that connects to an unintended host, exposing the issued enrollment ticket and later node credential.
+
+**Required guarantee:** installer scripts derive their Hub URL only from an approved, canonical deployment URL or an operator-supplied, validated local endpoint; the generated endpoint must be checked against an allowlist before the installer is served.
+
+### P1 — Treat offline egress as a layered, deploy-time control
+
+The code correctly describes the enclave guard as an application-layer control. It cannot prove a physically air-gapped deployment or protect against an independently compromised host process.
+
+**Required guarantee:** every offline/on-prem customer deployment documents and verifies host firewall policy, network segmentation, DNS policy, removable-media policy, update ingress, backup restoration, and a boot-time egress test. The Hub should fail closed if its declared offline profile does not match the host/network enforcement evidence.
+
+### P1 — Define source-corpus retention before enabling real corpus codebooks
+
+The current codebook workflow intentionally persists a corpus profile and manifest hash but not source corpus bytes. That is safe for the present synthetic-profile workflow. A real nuclear/customer corpus feature must not simply retain bytes “if needed.”
+
+**Required guarantee:** source retention is explicitly opt-in per customer/deployment; encrypted at rest; access-controlled and auditable; bound to a manifest/version; excluded from telemetry/logs and cloud fallback; exportable/deletable under a documented retention schedule; and unavailable to a codebook build if approval or provenance validation fails.
+
+### P2 — Replace or isolate vulnerable spreadsheet parsing
+
+The audit reported high-severity `xlsx` prototype-pollution and ReDoS issues. The API includes at least one workbook upload/import path, so this is not purely a build-time finding.
+
+**Required guarantee:** untrusted workbooks are parsed in a bounded, isolated process with file-size, sheet-count, cell-count, formula/external-link, and execution-time limits, or the maintained vulnerable library is replaced with a reviewed alternative. Export-only use has lower risk, but the import path needs remediation.
+
+### P2 — Close the static-analysis coverage gap
+
+Dependency scanning completed with **1 critical / 15 high** findings. The privacy/dataflow scanner reported one low-severity development-demo console output finding. The static scanner returned `incomplete: true` with no results, so it is not evidence of a clean static analysis result.
+
+**Required guarantee:** the SAST command must finish deterministically in CI and gate high-severity new findings for the API, installer, relay, and C2 paths.
+
+## STRIDE summary
+
+### Spoofing and elevation of privilege
+
+The public relay callback weakness is the highest risk: an unauthenticated caller can impersonate a trusted upstream agent. Installer endpoint generation and long-lived/shared service keys also require stronger origin binding, rotation, and service identity.
+
+### Tampering and repudiation
+
+Hash-linked receipts provide useful integrity evidence for accepted payloads, but they do not make an unauthenticated source trustworthy. C2 commands, measurement updates, corpus builds, and installer releases must preserve the authenticated actor, authorization scope, payload digest, and replay state.
+
+### Information disclosure
+
+Project measurement reads, topology/telemetry, source corpus bytes, installer tickets, and updater credentials require least-privilege authorization. Source corpus content must remain separate from provenance hashes and from any cloud/telemetry path.
+
+### Denial of service
+
+Archive extraction, untrusted spreadsheet imports, public callback endpoints, and resource-intensive local operations need bounded inputs, queue limits, timeouts, and incident alerts. The vulnerable archive/parser dependencies increase this risk.
+
+## Operational next sequence
+
+1. **Immediately:** disable or network-restrict the unauthenticated relay mutation/read paths until signed service authentication is implemented; do not expose the affected public paths on an internet-facing Hub.
+2. **Immediately:** block distribution of the vulnerable legacy macOS offline package; patch the installer/update dependency chain and retest signing/notarization.
+3. **Next readiness increment:** build the signed relay envelope with nonce storage, job/project binding, tenant authorization, tests for replay/forgery, and a migration path for legitimate upstream agents.
+4. **Next readiness increment:** add an Ohio incident runbook/report pack and tabletop evidence flow. This is conditional on serving covered Ohio political subdivisions, but it is prudent operational readiness for all public-sector deployments.
+5. **Before real corpus retention:** implement the approved-corpus vault/manifest workflow with explicit retention, access, and deletion policy.
+6. **Before compliance claims:** repair the SAST execution path, resolve or isolate `xlsx` import handling, and rerun the full security scan.

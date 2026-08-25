@@ -4,10 +4,12 @@ import {
   Database, Filter, Layers, BarChart3, TrendingUp, BookOpen,
   ShieldCheck, GitBranch, Fingerprint, Lock, ChevronDown,
   ChevronUp, CheckCircle2, ArrowRight, Link2, Activity,
-  FileText
+  FileText, AlertTriangle
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+import { hubFetch } from "@/lib/hubToken";
 
 /* ── FAM-CBS — Codebook Sovereignty Suite ─────────────────────────────────────
  * GP-#1653–#1662 · Guardian Posse IP · Filed 2026-08-01
@@ -176,23 +178,30 @@ const CROSS_LINKS = [
 ];
 
 export default function SovereignCodebookSuite() {
+  const { userId } = useAuth();
   const [expanded, setExpanded] = useState<number | null>(null);
-  const [siftStatus, setSiftStatus] = useState<"idle" | "loading" | "done">("idle");
+  const [siftStatus, setSiftStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [siftResult, setSiftResult] = useState<Record<string, unknown> | null>(null);
+  const [siftError, setSiftError] = useState<string | null>(null);
 
   async function runSiftDemo() {
     setSiftStatus("loading");
+    setSiftError(null);
     try {
-      const res = await fetch(`${getApiBase()}/cbs/sift`, {
+      const res = await hubFetch(`${getApiBase()}/api/cbs/sift`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
         body: JSON.stringify({ domainId: "nuclear-safety", sampleCount: 100000, version: "1.0.0" }),
-      });
-      const data = await res.json();
+      }, userId);
+      const data = await res.json() as Record<string, unknown>;
+      if (!res.ok || data.ok !== true) {
+        throw new Error(typeof data.error === "string" ? data.error : `Sifting failed (${res.status})`);
+      }
       setSiftResult(data);
       setSiftStatus("done");
-    } catch {
-      setSiftStatus("idle");
+    } catch (error) {
+      setSiftError(error instanceof Error ? error.message : "Sifting failed");
+      setSiftStatus("error");
     }
   }
 
@@ -388,16 +397,28 @@ export default function SovereignCodebookSuite() {
           </div>
           <h2 className="text-2xl font-bold mb-3">Live codebook sift</h2>
           <p className="text-sm text-slate-400 mb-6 max-w-lg mx-auto leading-relaxed">
-            Run a codebook sifting session for the <span className="text-amber-300 font-semibold">nuclear-safety</span> domain.
-            Receive all 10 CBS receipts — from CBSDI-CR corpus inventory through CBSSD-CR sovereignty declaration.
+            Create a governed 256-symbol codebook for the <span className="text-amber-300 font-semibold">nuclear-safety</span> corpus profile.
+            The local artifact records the corpus manifest and all 10 CBS receipts; it does not retain source corpus bytes.
           </p>
           {siftStatus === "idle" && (
             <button onClick={runSiftDemo}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all"
               style={{ background: "#f59e0b15", border: "1px solid #f59e0b40", color: "#f59e0b", boxShadow: "0 0 20px rgba(245,158,11,0.1)" }}>
               <Filter className="h-4 w-4" />
-              Sift nuclear corpus → CBSSD-CR
+              Sift nuclear corpus profile → CBSSD-CR
             </button>
+          )}
+          {siftStatus === "error" && (
+            <div role="alert" className="mx-auto max-w-xl rounded-xl border border-red-500/25 bg-red-500/5 p-5 text-left">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertTriangle className="h-4 w-4 text-red-400" />
+                <span className="text-sm font-semibold text-red-300">Codebook sift did not complete</span>
+              </div>
+              <p className="text-xs text-slate-400">{siftError}</p>
+              <button onClick={runSiftDemo} className="mt-3 text-xs font-mono text-amber-400 hover:text-amber-300 transition-colors">
+                Retry sift →
+              </button>
+            </div>
           )}
           {siftStatus === "loading" && (
             <div className="flex items-center justify-center gap-3 text-amber-400">
@@ -412,12 +433,12 @@ export default function SovereignCodebookSuite() {
               className="text-left rounded-xl border border-amber-500/20 bg-amber-500/5 p-5">
               <div className="flex items-center gap-2 mb-3">
                 <CheckCircle2 className="h-4 w-4 text-amber-400" />
-                <span className="text-sm font-semibold text-amber-300">Codebook sifted · CBSSD-CR issued</span>
+                <span className="text-sm font-semibold text-amber-300">Codebook created · CBSSD-CR issued</span>
               </div>
               <pre className="text-[10px] font-mono text-slate-400 overflow-auto max-h-64 leading-relaxed">
                 {JSON.stringify(siftResult, null, 2)}
               </pre>
-              <button onClick={() => { setSiftStatus("idle"); setSiftResult(null); }}
+               <button onClick={() => { setSiftStatus("idle"); setSiftResult(null); setSiftError(null); }}
                 className="mt-3 text-xs font-mono text-slate-500 hover:text-slate-300 transition-colors">← Reset</button>
             </motion.div>
           )}
