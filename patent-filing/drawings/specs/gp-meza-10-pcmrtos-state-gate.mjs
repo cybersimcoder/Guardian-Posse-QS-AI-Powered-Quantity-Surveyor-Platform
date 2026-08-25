@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-10-pcmrtos-state-gate',
-  title: 'PCM^RTOS AUTHORIZED STATE TRANSITION GATE',
+  title: 'PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-10",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the PCM^RTOS Authorized State Transition Gate candidate.',
+      caption: 'Architecture of the PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'State Record', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Task Authority', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the PCM^RTOS Authorized State Transition Gate candidate.',
+      caption: 'Ordered decision flow for the PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  READ THE CURRENT STATE PREDECESSOR', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  VALIDATE TASK AUTHORITY AND WRITE CLASS', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the PCM^RTOS Authorized State Transition Gate candidate.',
+      caption: 'Receipt relationship for the PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

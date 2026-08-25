@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Dual-View Compliance Reconciliation Engine
+## VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING
 
 **Internal docket:** GP-MEZA-03
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Dual-View Compliance Reconciliation Engine
+VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Inside Observation and its relationship to the candidate-specific Control-to-Evidence decision components.
-- FIG. 2 illustrates the ordered Dual-View Compliance Reconciliation Engine method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-04.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate resolves a dual-view compliance observation. It does not perform 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Dual-View Compliance Reconciliation Engine, comprising: an intake boundary configured to receive inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window; an Inside Observation; an Outside Observation; an Alignment Window; and an append-oriented receipt store; wherein the system applies reconciliation at the point where aligned observations are classified without allowing either observer to become the default truth source and preserves the result with its predecessor context.
-2. A computer-implemented method for Dual-View Compliance Reconciliation Engine, comprising: collecting inside and outside observations; aligning observations to a declared window; classifying agreement, delay, absence, or contradiction; selecting a bounded verification route; sealing the reconciliation record.
+1. A system for VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING, comprising: an intake boundary configured to receive inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window; an Inside Observation; an Outside Observation; an Alignment Window; and an append-oriented receipt store; wherein the system applies reconciliation at the point where aligned observations are classified without allowing either observer to become the default truth source and preserves the result with its predecessor context.
+2. A computer-implemented method for VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING, comprising: collecting inside and outside observations; aligning observations to a declared window; classifying agreement, delay, absence, or contradiction; selecting a bounded verification route; sealing the reconciliation record.
 3. The system of claim concept 1, wherein the decision component emits one of
    AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Dual-View Compliance Reconciliation Engine receives inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window. The system provides
+A computer-implemented VERIGATE DUAL-VIEW COMPLIANCE ATTESTATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION ALIGNMENT, BOUNDED DIVERGENCE CLASSIFICATION, AND REASON-CODED VERIFICATION ROUTING receives inside-node and outside-service observations with source identity, scope, confidence context, timestamps, and a declared alignment window. The system provides
 a dual-view reconciliation record that compares inside-node observations with outside-service observations using aligned observation windows, source confidence, and a bounded divergence state. The resolver preserves both observations, computes a disagreement class, and routes the class to a verification action instead of discarding one view or choosing the newer timestamp blindly. The decision state is selected from AGREEMENT, DELAY, ABSENCE, CONTRADICTION, WINDOW_MISMATCH, or VERIFICATION_REQUIRED,
 and the receipt records both source observations, alignment-window data, confidence context, divergence class, selected verification route, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Graph-Guided Remediation Planner
+# U.S. PROVISIONAL APPLICATION DRAFT — GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS
 
 **Internal docket:** GP-MEZA-32  
 **Candidate series:** GP-MEZA-32  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Graph-Guided Remediation Planner
+GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Unresolved Edge and its relationship to the candidate-specific Graph-to-Outcome Intelligence decision components.
-- FIG. 2 illustrates the ordered Graph-Guided Remediation Planner method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Graph-Guided Remediation Planner, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Unresolved Edge; a Remediation Action; an Authority Scope; and an append-oriented receipt store; wherein the system applies the planner distinguishes an action that changes a graph edge from an action that merely records a comment and requires a validation predecessor before closeout and preserves the result with its predecessor context.
-2. A computer-implemented method for Graph-Guided Remediation Planner, comprising: identifying unresolved outcome paths; generating permitted remediation actions; ranking actions by graph and resource effect; executing or deferring a selected action; binding validation to the changed path.
+1. A system for GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Unresolved Edge; a Remediation Action; an Authority Scope; and an append-oriented receipt store; wherein the system applies the planner distinguishes an action that changes a graph edge from an action that merely records a comment and requires a validation predecessor before closeout and preserves the result with its predecessor context.
+2. A computer-implemented method for GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS, comprising: identifying unresolved outcome paths; generating permitted remediation actions; ranking actions by graph and resource effect; executing or deferring a selected action; binding validation to the changed path.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Graph-Guided Remediation Planner receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a remediation planner that ranks actions by their effect on unresolved graph edges, authority scope, resource cost, and validation reach. The planner distinguishes an action that changes a graph edge from an action that merely records a comment and requires a validation predecessor before closeout. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Graph-Guided Remediation Planner
+- **Title:** GRAPH-GUIDED GOVERNANCE REMEDIATION PLANNING SYSTEM WITH UNRESOLVED-EDGE IMPACT RANKING, AUTHORITY-SCOPE VALIDATION, RESOURCE-COST EVALUATION, AND VALIDATION-REACH PLAN RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-32`

@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Graph-Indexed Video Evidence Archive
+## GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING
 
 **Internal docket:** GP-MEZA-37
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Graph-Indexed Video Evidence Archive
+GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Media Object and its relationship to the candidate-specific Cross-Domain Media Evidence decision components.
-- FIG. 2 illustrates the ordered Graph-Indexed Video Evidence Archive method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Graph-Indexed Video Evidence Archive, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Media Object; a Frame Window; an Event Node; and an append-oriented receipt store; wherein the system applies the index preserves the source window and its graph relationships separately, enabling a verifier to inspect the evidence path without treating an annotation as an alteration of the media and preserves the result with its predecessor context.
-2. A computer-implemented method for Graph-Indexed Video Evidence Archive, comprising: registering the original media object; identifying frame windows and event references; attaching typed graph edges; preserving source and index separately; issuing an archive verification receipt.
+1. A system for GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Media Object; a Frame Window; an Event Node; and an append-oriented receipt store; wherein the system applies the index preserves the source window and its graph relationships separately, enabling a verifier to inspect the evidence path without treating an annotation as an alteration of the media and preserves the result with its predecessor context.
+2. A computer-implemented method for GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING, comprising: registering the original media object; identifying frame windows and event references; attaching typed graph edges; preserving source and index separately; issuing an archive verification receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Graph-Indexed Video Evidence Archive receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented GRAPH-INDEXED VIDEO EVIDENCE ARCHIVE SYSTEM WITH FRAME-WINDOW, EVENT, OBSERVATION, CONTROL, NETWORK-PATH, AND OUTCOME EDGE BINDING WITHOUT SOURCE-MEDIA REWRITING receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a graph-indexed video archive that links frame windows to typed events, observations, controls, network paths, and outcome nodes without rewriting the original media. The index preserves the source window and its graph relationships separately, enabling a verifier to inspect the evidence path without treating an annotation as an alteration of the media. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

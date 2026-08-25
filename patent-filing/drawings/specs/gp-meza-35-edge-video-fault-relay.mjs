@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-35-edge-video-fault-relay',
-  title: 'EDGE VIDEO FAULT CONTAINMENT RELAY',
+  title: 'EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-35",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Edge Video Fault Containment Relay candidate.',
+      caption: 'Architecture of the EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Fault Signal', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Stream Scope', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Edge Video Fault Containment Relay candidate.',
+      caption: 'Ordered decision flow for the EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  DETECT A MEDIA OR NETWORK FAULT', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  RESOLVE THE AFFECTED STREAM SCOPE', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Edge Video Fault Containment Relay candidate.',
+      caption: 'Receipt relationship for the EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

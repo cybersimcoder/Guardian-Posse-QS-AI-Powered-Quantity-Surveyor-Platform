@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — PCM^RTOS Authorized State Transition Gate
+# U.S. PROVISIONAL APPLICATION DRAFT — PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION
 
 **Internal docket:** GP-MEZA-10  
 **Candidate series:** GP-MEZA-10  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-PCM^RTOS Authorized State Transition Gate
+PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the State Record and its relationship to the candidate-specific Real-Time Sovereignty decision components.
-- FIG. 2 illustrates the ordered PCM^RTOS Authorized State Transition Gate method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-11.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate is the authorized state-transition boundary within the GP_PCM^4 /
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for PCM^RTOS Authorized State Transition Gate, comprising: an intake boundary configured to receive a PCM^RTOS state-transition request containing task authority, current state predecessor, permitted write class, policy epoch, and proposed state; a State Record; a Task Authority; a Write Class; and an append-oriented receipt store; wherein the system applies persistent-state commit at the deterministic conjunction of task authority, predecessor state, write class, and policy epoch and preserves the result with its predecessor context.
-2. A computer-implemented method for PCM^RTOS Authorized State Transition Gate, comprising: reading the current state predecessor; validating task authority and write class; comparing the policy epoch; committing or rejecting the transition; sealing the transition receipt.
+1. A system for PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION, comprising: an intake boundary configured to receive a PCM^RTOS state-transition request containing task authority, current state predecessor, permitted write class, policy epoch, and proposed state; a State Record; a Task Authority; a Write Class; and an append-oriented receipt store; wherein the system applies persistent-state commit at the deterministic conjunction of task authority, predecessor state, write class, and policy epoch and preserves the result with its predecessor context.
+2. A computer-implemented method for PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION, comprising: reading the current state predecessor; validating task authority and write class; comparing the policy epoch; committing or rejecting the transition; sealing the transition receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    COMMITTED, STALE_PREDECESSOR, AUTHORITY_DENIED, WRITE_CLASS_DENIED, POLICY_EPOCH_MISMATCH, or TRANSITION_REPLAYED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented PCM^RTOS Authorized State Transition Gate receives a PCM^RTOS state-transition request containing task authority, current state predecessor, permitted write class, policy epoch, and proposed state. The system provides
+A computer-implemented PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION receives a PCM^RTOS state-transition request containing task authority, current state predecessor, permitted write class, policy epoch, and proposed state. The system provides
 a state transition gate that permits a persistent-state write only when task authority, state predecessor, write class, and policy epoch jointly match. The gate rejects stale or replayed transitions and records the exact predecessor and policy epoch that authorized a permitted state change. The decision state is selected from COMMITTED, STALE_PREDECESSOR, AUTHORITY_DENIED, WRITE_CLASS_DENIED, POLICY_EPOCH_MISMATCH, or TRANSITION_REPLAYED,
 and the receipt records the prior and proposed state digests, task authority, write class, policy epoch, gate result, and committed-state identifier when accepted. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** PCM^RTOS Authorized State Transition Gate
+- **Title:** PCM^RTOS POLICY-EPOCH STATE TRANSITION AUTHORIZATION SYSTEM WITH TASK-AUTHORITY, WRITE-CLASS, PREDECESSOR-STATE, AND PERSISTENT-STATE RECEIPT CONJUNCTION
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-10`

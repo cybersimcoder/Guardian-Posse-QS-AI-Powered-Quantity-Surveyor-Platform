@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Codec-Aware Edge Evidence Decoder
+# U.S. PROVISIONAL APPLICATION DRAFT — RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES
 
 **Internal docket:** GP-MEZA-28  
 **Candidate series:** GP-MEZA-28  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Codec-Aware Edge Evidence Decoder
+RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Decode Context and its relationship to the candidate-specific Sovereign Video Codec decision components.
-- FIG. 2 illustrates the ordered Codec-Aware Edge Evidence Decoder method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Codec-Aware Edge Evidence Decoder, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Decode Context; an Evidence Map; a Resource Ceiling; and an append-oriented receipt store; wherein the system applies the decoder separates a resource-limited decode result from a complete decode result and carries the distinction into the evidence receipt and preserves the result with its predecessor context.
-2. A computer-implemented method for Codec-Aware Edge Evidence Decoder, comprising: receiving an encoded evidence window; loading the declared decode context; scheduling frame work under resource ceilings; decoding or deferring selected work; recording complete and degraded results.
+1. A system for RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Decode Context; an Evidence Map; a Resource Ceiling; and an append-oriented receipt store; wherein the system applies the decoder separates a resource-limited decode result from a complete decode result and carries the distinction into the evidence receipt and preserves the result with its predecessor context.
+2. A computer-implemented method for RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES, comprising: receiving an encoded evidence window; loading the declared decode context; scheduling frame work under resource ceilings; decoding or deferring selected work; recording complete and degraded results.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Codec-Aware Edge Evidence Decoder receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a codec-aware evidence decoder that uses a declared evidence priority map to select decode work and reports unperformed or degraded frame operations. The decoder separates a resource-limited decode result from a complete decode result and carries the distinction into the evidence receipt. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Codec-Aware Edge Evidence Decoder
+- **Title:** RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-28`

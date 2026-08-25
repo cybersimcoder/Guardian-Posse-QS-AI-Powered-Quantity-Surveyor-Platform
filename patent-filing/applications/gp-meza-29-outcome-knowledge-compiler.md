@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Outcome Knowledge Graph Compiler
+# U.S. PROVISIONAL APPLICATION DRAFT — OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS
 
 **Internal docket:** GP-MEZA-29  
 **Candidate series:** GP-MEZA-29  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Outcome Knowledge Graph Compiler
+OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Concept Node and its relationship to the candidate-specific Graph-to-Outcome Intelligence decision components.
-- FIG. 2 illustrates the ordered Outcome Knowledge Graph Compiler method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Outcome Knowledge Graph Compiler, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Concept Node; a Constraint Edge; a Mechanism Node; and an append-oriented receipt store; wherein the system applies the compiler marks unsupported outcome edges as unresolved and preserves the path from an input concept through a technical mechanism to a declared outcome and preserves the result with its predecessor context.
-2. A computer-implemented method for Outcome Knowledge Graph Compiler, comprising: receiving scoped concepts and desired outcomes; normalizing concepts and relation types; compiling causal and dependency edges; marking unsupported paths unresolved; emitting a graph compile receipt.
+1. A system for OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Concept Node; a Constraint Edge; a Mechanism Node; and an append-oriented receipt store; wherein the system applies the compiler marks unsupported outcome edges as unresolved and preserves the path from an input concept through a technical mechanism to a declared outcome and preserves the result with its predecessor context.
+2. A computer-implemented method for OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS, comprising: receiving scoped concepts and desired outcomes; normalizing concepts and relation types; compiling causal and dependency edges; marking unsupported paths unresolved; emitting a graph compile receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Outcome Knowledge Graph Compiler receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 an outcome knowledge graph compiler that transforms scoped concepts, constraints, evidence, and actions into typed causal and dependency edges. The compiler marks unsupported outcome edges as unresolved and preserves the path from an input concept through a technical mechanism to a declared outcome. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Outcome Knowledge Graph Compiler
+- **Title:** OUTCOME KNOWLEDGE GRAPH COMPILATION SYSTEM WITH SCOPED CONCEPT NORMALIZATION, CONSTRAINT AND MECHANISM EDGES, CAUSAL PATH VALIDATION, AND UNRESOLVED-OUTCOME RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-29`

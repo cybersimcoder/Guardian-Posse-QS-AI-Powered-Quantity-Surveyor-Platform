@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Latency-Bounded Keyframe Recovery Protocol
+## LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS
 
 **Internal docket:** GP-MEZA-27
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Latency-Bounded Keyframe Recovery Protocol
+LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Recovery Budget and its relationship to the candidate-specific Sovereign Video Codec decision components.
-- FIG. 2 illustrates the ordered Latency-Bounded Keyframe Recovery Protocol method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Latency-Bounded Keyframe Recovery Protocol, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Recovery Budget; a Keyframe Candidate; a Dependency Window; and an append-oriented receipt store; wherein the system applies the protocol reports the exact recovery gap and prevents a recovered stream from being treated as continuous when intermediate frames were not available and preserves the result with its predecessor context.
-2. A computer-implemented method for Latency-Bounded Keyframe Recovery Protocol, comprising: detecting a frame dependency interruption; enumerating permitted keyframe candidates; selecting a bounded recovery window; replaying or explicitly marking the gap; sealing the recovery receipt.
+1. A system for LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Recovery Budget; a Keyframe Candidate; a Dependency Window; and an append-oriented receipt store; wherein the system applies the protocol reports the exact recovery gap and prevents a recovered stream from being treated as continuous when intermediate frames were not available and preserves the result with its predecessor context.
+2. A computer-implemented method for LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS, comprising: detecting a frame dependency interruption; enumerating permitted keyframe candidates; selecting a bounded recovery window; replaying or explicitly marking the gap; sealing the recovery receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Latency-Bounded Keyframe Recovery Protocol receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented LATENCY-BOUNDED VIDEO KEYFRAME RECOVERY SYSTEM WITH DEPENDENCY-WINDOW SELECTION, INTEGRITY-CONSTRAINED RECOVERY SOURCES, EXPLICIT REPLAY-GAP MARKING, AND RECOVERY RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a keyframe recovery protocol that selects a recovery source and bounded replay window using declared latency, dependency, and integrity constraints. The protocol reports the exact recovery gap and prevents a recovered stream from being treated as continuous when intermediate frames were not available. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

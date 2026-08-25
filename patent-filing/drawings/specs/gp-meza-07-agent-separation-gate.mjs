@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-07-agent-separation-gate',
-  title: 'MULTI-AGENT SEPARATION-OF-DUTY GATE',
+  title: 'MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-07",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Multi-Agent Separation-of-Duty Gate candidate.',
+      caption: 'Architecture of the MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Action Graph', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Role Assignment', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Multi-Agent Separation-of-Duty Gate candidate.',
+      caption: 'Ordered decision flow for the MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  CONSTRUCT THE ACTION ROLE GRAPH', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  EXPAND DELEGATED IDENTITIES', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Multi-Agent Separation-of-Duty Gate candidate.',
+      caption: 'Receipt relationship for the MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

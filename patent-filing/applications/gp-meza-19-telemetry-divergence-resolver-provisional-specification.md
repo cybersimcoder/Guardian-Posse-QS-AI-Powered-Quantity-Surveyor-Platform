@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Inside/Outside Telemetry Divergence Resolver
+## VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION
 
 **Internal docket:** GP-MEZA-19
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Inside/Outside Telemetry Divergence Resolver
+VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Observation Set and its relationship to the candidate-specific Sovereign Watchback decision components.
-- FIG. 2 illustrates the ordered Inside/Outside Telemetry Divergence Resolver method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-20.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate addresses watchback telemetry and a ranked verification plan. It 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Inside/Outside Telemetry Divergence Resolver, comprising: an intake boundary configured to receive local, Pi, and authorized service observations with source identity, trust context, timestamp uncertainty, scope, impact context, and predecessor action receipts; an Observation Set; a Trust Context; a Divergence Class; and an append-oriented receipt store; wherein the system applies verification-plan selection after observations are aligned and their disagreement is classified without silently selecting one feed and preserves the result with its predecessor context.
-2. A computer-implemented method for Inside/Outside Telemetry Divergence Resolver, comprising: collecting observations with source context; aligning timestamps and scope; classifying the divergence; ranking bounded verification actions; closing or escalating with a preserved record.
+1. A system for VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION, comprising: an intake boundary configured to receive local, Pi, and authorized service observations with source identity, trust context, timestamp uncertainty, scope, impact context, and predecessor action receipts; an Observation Set; a Trust Context; a Divergence Class; and an append-oriented receipt store; wherein the system applies verification-plan selection after observations are aligned and their disagreement is classified without silently selecting one feed and preserves the result with its predecessor context.
+2. A computer-implemented method for VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION, comprising: collecting observations with source context; aligning timestamps and scope; classifying the divergence; ranking bounded verification actions; closing or escalating with a preserved record.
 3. The system of claim concept 1, wherein the decision component emits one of
    AGREEMENT, DELAY, ABSENCE, CONTRADICTION, SOURCE_UNTRUSTED, WINDOW_MISMATCH, or VERIFICATION_PENDING and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Inside/Outside Telemetry Divergence Resolver receives local, Pi, and authorized service observations with source identity, trust context, timestamp uncertainty, scope, impact context, and predecessor action receipts. The system provides
+A computer-implemented VERIGATE TELEMETRY DIVERGENCE RECONCILIATION SYSTEM WITH INSIDE-OUTSIDE OBSERVATION WINDOWS, SOURCE-CONTEXT PRESERVATION, BOUNDED DISAGREEMENT CLASSIFICATION, AND ATTESTED VERIFICATION PLAN SELECTION receives local, Pi, and authorized service observations with source identity, trust context, timestamp uncertainty, scope, impact context, and predecessor action receipts. The system provides
 a divergence resolver that preserves each observation, classifies the disagreement, and generates a ranked verification plan instead of silently selecting a source. The plan is constrained by source trust, time uncertainty, impact, and available verification actions; it is not a truth claim based on one feed. The decision state is selected from AGREEMENT, DELAY, ABSENCE, CONTRADICTION, SOURCE_UNTRUSTED, WINDOW_MISMATCH, or VERIFICATION_PENDING,
 and the receipt records the preserved observations, source and trust context, alignment result, divergence class, impact basis, ranked verification actions, and escalation state. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

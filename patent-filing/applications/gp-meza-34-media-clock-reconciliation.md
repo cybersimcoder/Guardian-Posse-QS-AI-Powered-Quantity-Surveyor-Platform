@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Multi-Node Media Clock Reconciliation
+# U.S. PROVISIONAL APPLICATION DRAFT — MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS
 
 **Internal docket:** GP-MEZA-34  
 **Candidate series:** GP-MEZA-34  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Multi-Node Media Clock Reconciliation
+MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Clock Sample and its relationship to the candidate-specific Networked Video Edge decision components.
-- FIG. 2 illustrates the ordered Multi-Node Media Clock Reconciliation method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Multi-Node Media Clock Reconciliation, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Clock Sample; a Frame Timestamp; a Transport Window; and an append-oriented receipt store; wherein the system applies the system preserves clock uncertainty instead of inventing precision and uses the aligned window to qualify frame order and event correlation and preserves the result with its predecessor context.
-2. A computer-implemented method for Multi-Node Media Clock Reconciliation, comprising: collecting clock and frame timestamp samples; estimating alignment and uncertainty; correlating transport and evidence windows; qualifying or rejecting temporal relationships; sealing the alignment receipt.
+1. A system for MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Clock Sample; a Frame Timestamp; a Transport Window; and an append-oriented receipt store; wherein the system applies the system preserves clock uncertainty instead of inventing precision and uses the aligned window to qualify frame order and event correlation and preserves the result with its predecessor context.
+2. A computer-implemented method for MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS, comprising: collecting clock and frame timestamp samples; estimating alignment and uncertainty; correlating transport and evidence windows; qualifying or rejecting temporal relationships; sealing the alignment receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Multi-Node Media Clock Reconciliation receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a media clock reconciliation record that aligns node clock observations, frame timestamps, transport windows, and evidence events with an explicit uncertainty state. The system preserves clock uncertainty instead of inventing precision and uses the aligned window to qualify frame order and event correlation. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Multi-Node Media Clock Reconciliation
+- **Title:** MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-34`

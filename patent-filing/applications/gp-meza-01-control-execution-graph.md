@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Regulation-Aware Control Execution Graph
+# U.S. PROVISIONAL APPLICATION DRAFT — CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING
 
 **Internal docket:** GP-MEZA-01  
 **Candidate series:** GP-MEZA-01  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Regulation-Aware Control Execution Graph
+CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Control Intent Graph and its relationship to the candidate-specific Control-to-Evidence decision components.
-- FIG. 2 illustrates the ordered Regulation-Aware Control Execution Graph method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-02.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate does not determine evidence freshness, reconcile observers, or co
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Regulation-Aware Control Execution Graph, comprising: an intake boundary configured to receive a versioned control interpretation, declared system boundary, and optional predecessor digest; a Control Intent Graph; a Predicate Compiler; an Evidence Dependency Set; and an append-oriented receipt store; wherein the system applies execution admission at the point where typed predicates and evidence dependencies are resolved and preserves the result with its predecessor context.
-2. A computer-implemented method for Regulation-Aware Control Execution Graph, comprising: receiving a control interpretation and boundary context; normalizing the interpretation into typed graph nodes; compiling predicates and evidence dependencies; evaluating prerequisites and unresolved edges; emitting a signed execution receipt and evidence request.
+1. A system for CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING, comprising: an intake boundary configured to receive a versioned control interpretation, declared system boundary, and optional predecessor digest; a Control Intent Graph; a Predicate Compiler; an Evidence Dependency Set; and an append-oriented receipt store; wherein the system applies execution admission at the point where typed predicates and evidence dependencies are resolved and preserves the result with its predecessor context.
+2. A computer-implemented method for CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING, comprising: receiving a control interpretation and boundary context; normalizing the interpretation into typed graph nodes; compiling predicates and evidence dependencies; evaluating prerequisites and unresolved edges; emitting a signed execution receipt and evidence request.
 3. The system of claim concept 1, wherein the decision component emits one of
    SATISFIED, OUT_OF_BOUNDARY, VERSION_MISMATCH, MISSING_PREDICATE, or UNRESOLVED_EVIDENCE and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Regulation-Aware Control Execution Graph receives a versioned control interpretation, declared system boundary, and optional predecessor digest. The system provides
+A computer-implemented CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING receives a versioned control interpretation, declared system boundary, and optional predecessor digest. The system provides
 a control intent graph that compiles a selected control interpretation into ordered predicates, evidence dependencies, and unresolved-state edges before an execution run is allowed. The compiler keeps control meaning, executable predicates, and evidence dependencies linked by stable node identifiers; an unresolved dependency produces a non-satisfying state rather than silently passing. The decision state is selected from SATISFIED, OUT_OF_BOUNDARY, VERSION_MISMATCH, MISSING_PREDICATE, or UNRESOLVED_EVIDENCE,
 and the receipt records the control version, boundary digest, compiled node identifiers, unresolved edges, decision state, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Regulation-Aware Control Execution Graph
+- **Title:** CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-01`

@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Incident-to-Remediation Closure Proof
+# U.S. PROVISIONAL APPLICATION DRAFT — CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS
 
 **Internal docket:** GP-MEZA-20  
 **Candidate series:** GP-MEZA-20  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Incident-to-Remediation Closure Proof
+CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Incident Record and its relationship to the candidate-specific Sovereign Watchback decision components.
-- FIG. 2 illustrates the ordered Incident-to-Remediation Closure Proof method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-21.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate proves the incident-to-remediation lifecycle relationship. It doe
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Incident-to-Remediation Closure Proof, comprising: an intake boundary configured to receive an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan; an Incident Record; a Containment Record; a Corrective Action; and an append-oriented receipt store; wherein the system applies incident closeout only after a required validation predecessor exists and residual risk is explicitly accepted or remains open and preserves the result with its predecessor context.
-2. A computer-implemented method for Incident-to-Remediation Closure Proof, comprising: opening and classifying the incident; binding containment evidence; recording corrective action; validating the resulting state; closing or retaining residual risk with an authorization receipt.
+1. A system for CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS, comprising: an intake boundary configured to receive an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan; an Incident Record; a Containment Record; a Corrective Action; and an append-oriented receipt store; wherein the system applies incident closeout only after a required validation predecessor exists and residual risk is explicitly accepted or remains open and preserves the result with its predecessor context.
+2. A computer-implemented method for CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS, comprising: opening and classifying the incident; binding containment evidence; recording corrective action; validating the resulting state; closing or retaining residual risk with an authorization receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Incident-to-Remediation Closure Proof receives an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan. The system provides
+A computer-implemented CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS receives an incident record, containment receipts, corrective-action record, validation evidence, remaining-risk record, closeout authority, and predecessor verification plan. The system provides
 a closure proof that binds incident identity, containment, corrective action, validation evidence, remaining risk, and authorized closeout into one lifecycle record. The closeout gate requires a validation predecessor and preserves residual risk when remediation is incomplete; closure cannot be created by changing a status field alone. The decision state is selected from CLOSED, REMEDIATION_INCOMPLETE, VALIDATION_MISSING, RESIDUAL_RISK_OPEN, CLOSEOUT_UNAUTHORIZED, or REOPEN_REQUIRED,
 and the receipt records the incident identity, containment and corrective-action digests, validation method and result, remaining risk, closeout authority, closure state, and predecessor chain. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Incident-to-Remediation Closure Proof
+- **Title:** CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-20`

@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-28-codec-evidence-decoder',
-  title: 'CODEC-AWARE EDGE EVIDENCE DECODER',
+  title: 'RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-28",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Codec-Aware Edge Evidence Decoder candidate.',
+      caption: 'Architecture of the RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Decode Context', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Evidence Map', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Codec-Aware Edge Evidence Decoder candidate.',
+      caption: 'Ordered decision flow for the RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  RECEIVE AN ENCODED EVIDENCE WINDOW', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  LOAD THE DECLARED DECODE CONTEXT', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Codec-Aware Edge Evidence Decoder candidate.',
+      caption: 'Receipt relationship for the RESOURCE-CONSTRAINED EDGE EVIDENCE DECODING SYSTEM WITH DECLARED PRIORITY MAPS, FRAME-WORK QUEUE SCHEDULING, DEFERRED-DECODE DISCLOSURE, AND COMPLETE-VERSUS-DEGRADED RECEIPT STATES candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

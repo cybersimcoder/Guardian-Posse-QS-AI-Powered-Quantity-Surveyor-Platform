@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Networked Video Stream Admission Gate
+# U.S. PROVISIONAL APPLICATION DRAFT — NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES
 
 **Internal docket:** GP-MEZA-33  
 **Candidate series:** GP-MEZA-33  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Networked Video Stream Admission Gate
+NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Stream Request and its relationship to the candidate-specific Networked Video Edge decision components.
-- FIG. 2 illustrates the ordered Networked Video Stream Admission Gate method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Networked Video Stream Admission Gate, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Stream Request; a Network Path; a Codec Context; and an append-oriented receipt store; wherein the system applies the gate records the reason for admission, downgrade, or denial and prevents an admitted stream from silently changing its declared context and preserves the result with its predecessor context.
-2. A computer-implemented method for Networked Video Stream Admission Gate, comprising: receiving a stream request; resolving network and codec context; evaluating resource and priority constraints; admitting, downgrading, or denying the stream; sealing the admission decision.
+1. A system for NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Stream Request; a Network Path; a Codec Context; and an append-oriented receipt store; wherein the system applies the gate records the reason for admission, downgrade, or denial and prevents an admitted stream from silently changing its declared context and preserves the result with its predecessor context.
+2. A computer-implemented method for NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES, comprising: receiving a stream request; resolving network and codec context; evaluating resource and priority constraints; admitting, downgrading, or denying the stream; sealing the admission decision.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Networked Video Stream Admission Gate receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a stream admission gate that evaluates network path, codec context, frame priority, resource budget, and evidence handling before admitting a stream. The gate records the reason for admission, downgrade, or denial and prevents an admitted stream from silently changing its declared context. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Networked Video Stream Admission Gate
+- **Title:** NETWORKED VIDEO STREAM ADMISSION AND SECURE-TRANSPORT GOVERNANCE SYSTEM WITH NETWORK-PATH, CODEC-CONTEXT, FRAME-PRIORITY, RESOURCE-BUDGET, AND EVIDENCE-HANDLING GATES
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-33`

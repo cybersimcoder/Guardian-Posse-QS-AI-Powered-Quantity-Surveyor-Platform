@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-20-incident-closure-proof',
-  title: 'INCIDENT-TO-REMEDIATION CLOSURE PROOF',
+  title: 'CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-20",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Incident-to-Remediation Closure Proof candidate.',
+      caption: 'Architecture of the CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Incident Record', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Containment Record', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Incident-to-Remediation Closure Proof candidate.',
+      caption: 'Ordered decision flow for the CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  OPEN AND CLASSIFY THE INCIDENT', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  BIND CONTAINMENT EVIDENCE', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Incident-to-Remediation Closure Proof candidate.',
+      caption: 'Receipt relationship for the CRTA-BOUND INCIDENT-TO-REMEDIATION CLOSURE SYSTEM WITH RANKED VERIFICATION PREDECESSORS, CORRECTIVE-ACTION STATE VALIDATION, RESIDUAL-RISK ACCEPTANCE, AND TAMPER-EVIDENT CLOSEOUT RECEIPTS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-30-causal-outcome-ledger',
-  title: 'EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER',
+  title: 'CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-30",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Evidence-to-Outcome Causal Path Ledger candidate.',
+      caption: 'Architecture of the CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Evidence Node', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Mechanism Edge', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Evidence-to-Outcome Causal Path Ledger candidate.',
+      caption: 'Ordered decision flow for the CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  INGEST SCOPED EVIDENCE NODES', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  CONNECT EVIDENCE TO MECHANISM EDGES', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Evidence-to-Outcome Causal Path Ledger candidate.',
+      caption: 'Receipt relationship for the CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

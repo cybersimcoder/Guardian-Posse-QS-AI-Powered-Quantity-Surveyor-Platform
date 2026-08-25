@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Edge Video Fault Containment Relay
+# U.S. PROVISIONAL APPLICATION DRAFT — EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION
 
 **Internal docket:** GP-MEZA-35  
 **Candidate series:** GP-MEZA-35  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Edge Video Fault Containment Relay
+EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Fault Signal and its relationship to the candidate-specific Networked Video Edge decision components.
-- FIG. 2 illustrates the ordered Edge Video Fault Containment Relay method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Edge Video Fault Containment Relay, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Fault Signal; a Stream Scope; a Containment Boundary; and an append-oriented receipt store; wherein the system applies the relay separates containment from recovery and produces a closure state only after an independent observation confirms that the affected path is isolated and preserves the result with its predecessor context.
-2. A computer-implemented method for Edge Video Fault Containment Relay, comprising: detecting a media or network fault; resolving the affected stream scope; isolating the bounded relay path; routing recovery from a valid context; recording independent release observation.
+1. A system for EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Fault Signal; a Stream Scope; a Containment Boundary; and an append-oriented receipt store; wherein the system applies the relay separates containment from recovery and produces a closure state only after an independent observation confirms that the affected path is isolated and preserves the result with its predecessor context.
+2. A computer-implemented method for EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION, comprising: detecting a media or network fault; resolving the affected stream scope; isolating the bounded relay path; routing recovery from a valid context; recording independent release observation.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Edge Video Fault Containment Relay receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a fault containment relay that isolates a bounded stream scope, preserves a last-valid frame-window context, and routes recovery without releasing unrelated streams. The relay separates containment from recovery and produces a closure state only after an independent observation confirms that the affected path is isolated. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Edge Video Fault Containment Relay
+- **Title:** EDGE VIDEO FAULT CONTAINMENT AND LAST-VALID-WINDOW RELAY SYSTEM WITH BOUNDED STREAM ISOLATION, RECOVERY-PATH ROUTING, UNRELATED-STREAM PROTECTION, AND RELEASE OBSERVATION
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-35`

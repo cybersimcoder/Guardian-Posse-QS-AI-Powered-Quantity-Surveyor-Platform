@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-24-network-trust-handoff',
-  title: 'NETWORK TRUST-BUDGET HANDOFF CHAIN',
+  title: 'SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-24",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Network Trust-Budget Handoff Chain candidate.',
+      caption: 'Architecture of the SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Trust Budget', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Relay Identity', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Network Trust-Budget Handoff Chain candidate.',
+      caption: 'Ordered decision flow for the SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  VALIDATE THE ORIGINATING TRUST BUDGET', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  BIND A RELAY TO A SCOPED REMAINDER', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Network Trust-Budget Handoff Chain candidate.',
+      caption: 'Receipt relationship for the SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

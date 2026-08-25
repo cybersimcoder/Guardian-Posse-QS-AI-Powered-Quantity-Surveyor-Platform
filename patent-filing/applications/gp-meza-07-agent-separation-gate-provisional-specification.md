@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Multi-Agent Separation-of-Duty Gate
+## MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION
 
 **Internal docket:** GP-MEZA-07
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Multi-Agent Separation-of-Duty Gate
+MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Action Graph and its relationship to the candidate-specific AI Governor decision components.
-- FIG. 2 illustrates the ordered Multi-Agent Separation-of-Duty Gate method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-08.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ Agent alignment here means agreement on role, authority, context, timing, and re
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Multi-Agent Separation-of-Duty Gate, comprising: an intake boundary configured to receive an action graph containing proposal, authorization, intervention, execution, and attestation roles together with principal and delegation identities; an Action Graph; a Role Assignment; an Incompatibility Set; and an append-oriented receipt store; wherein the system applies whole-chain role admission after delegated identities are expanded and forbidden role combinations are evaluated and preserves the result with its predecessor context.
-2. A computer-implemented method for Multi-Agent Separation-of-Duty Gate, comprising: constructing the action role graph; expanding delegated identities; evaluating incompatible role combinations; allowing a separated chain or denying it; recording the role-level decision.
+1. A system for MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION, comprising: an intake boundary configured to receive an action graph containing proposal, authorization, intervention, execution, and attestation roles together with principal and delegation identities; an Action Graph; a Role Assignment; an Incompatibility Set; and an append-oriented receipt store; wherein the system applies whole-chain role admission after delegated identities are expanded and forbidden role combinations are evaluated and preserves the result with its predecessor context.
+2. A computer-implemented method for MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION, comprising: constructing the action role graph; expanding delegated identities; evaluating incompatible role combinations; allowing a separated chain or denying it; recording the role-level decision.
 3. The system of claim concept 1, wherein the decision component emits one of
    SEPARATED, ROLE_CONFLICT, DELEGATION_LOOP, IDENTITY_COLLISION, UNRESOLVED_ROLE, or POLICY_EPOCH_STALE and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Multi-Agent Separation-of-Duty Gate receives an action graph containing proposal, authorization, intervention, execution, and attestation roles together with principal and delegation identities. The system provides
+A computer-implemented MULTI-AGENT SEPARATION-OF-DUTY ENFORCEMENT SYSTEM WITH DELEGATED ROLE-GRAPH EXPANSION, AUTHORITY-POSITION INCOMPATIBILITY EVALUATION, AND FAIL-CLOSED ACTION-CHAIN ADMISSION receives an action graph containing proposal, authorization, intervention, execution, and attestation roles together with principal and delegation identities. The system provides
 a separation-of-duty gate that evaluates role incompatibility across an action graph and blocks a chain when the same principal occupies forbidden authority positions. The gate reasons over the whole action chain, including delegated identities and handoffs, rather than checking only the current request's token. The decision state is selected from SEPARATED, ROLE_CONFLICT, DELEGATION_LOOP, IDENTITY_COLLISION, UNRESOLVED_ROLE, or POLICY_EPOCH_STALE,
 and the receipt records the action-graph digest, expanded principal set, role assignments, incompatibility rule, detected conflict path, and allow or deny decision. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

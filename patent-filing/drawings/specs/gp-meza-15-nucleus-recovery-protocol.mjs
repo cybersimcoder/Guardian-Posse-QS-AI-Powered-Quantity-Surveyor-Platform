@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-15-nucleus-recovery-protocol',
-  title: 'NUCLEUS CODEBOOK INTEGRITY RECOVERY PROTOCOL',
+  title: 'NUCLEUS CODEBOOK DIVERGENCE RECOVERY SYSTEM WITH CONTEXT-INTEGRITY DETECTION, QUALIFIED PREDECESSOR RECEIPTS, AND AMBIGUOUS-WINDOW ACCEPTANCE PREVENTION',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-15",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Nucleus Codebook Integrity Recovery Protocol candidate.',
+      caption: 'Architecture of the NUCLEUS CODEBOOK DIVERGENCE RECOVERY SYSTEM WITH CONTEXT-INTEGRITY DETECTION, QUALIFIED PREDECESSOR RECEIPTS, AND AMBIGUOUS-WINDOW ACCEPTANCE PREVENTION candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Codebook Context', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Divergence Signal', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Nucleus Codebook Integrity Recovery Protocol candidate.',
+      caption: 'Ordered decision flow for the NUCLEUS CODEBOOK DIVERGENCE RECOVERY SYSTEM WITH CONTEXT-INTEGRITY DETECTION, QUALIFIED PREDECESSOR RECEIPTS, AND AMBIGUOUS-WINDOW ACCEPTANCE PREVENTION candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  COMPARE SENDER AND RECEIVER CONTEXT IDENTIFIERS', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  CLASSIFY DIVERGENCE', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Nucleus Codebook Integrity Recovery Protocol candidate.',
+      caption: 'Receipt relationship for the NUCLEUS CODEBOOK DIVERGENCE RECOVERY SYSTEM WITH CONTEXT-INTEGRITY DETECTION, QUALIFIED PREDECESSOR RECEIPTS, AND AMBIGUOUS-WINDOW ACCEPTANCE PREVENTION candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

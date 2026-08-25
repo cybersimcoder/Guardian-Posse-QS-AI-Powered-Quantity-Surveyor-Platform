@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Secure Video Transcode Context Gate
+## SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS
 
 **Internal docket:** GP-MEZA-36
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Secure Video Transcode Context Gate
+SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Input Context and its relationship to the candidate-specific Networked Video Edge decision components.
-- FIG. 2 illustrates the ordered Secure Video Transcode Context Gate method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Secure Video Transcode Context Gate, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Input Context; a Transcode Profile; a Metadata Map; and an append-oriented receipt store; wherein the system applies the gate produces an explicit metadata-loss or context-change state instead of presenting the output as equivalent to the input and preserves the result with its predecessor context.
-2. A computer-implemented method for Secure Video Transcode Context Gate, comprising: receiving an encoded input context; selecting an authorized transcode profile; mapping preserved and changed metadata; permitting or rejecting the transformation; sealing the output-context receipt.
+1. A system for SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Input Context; a Transcode Profile; a Metadata Map; and an append-oriented receipt store; wherein the system applies the gate produces an explicit metadata-loss or context-change state instead of presenting the output as equivalent to the input and preserves the result with its predecessor context.
+2. A computer-implemented method for SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS, comprising: receiving an encoded input context; selecting an authorized transcode profile; mapping preserved and changed metadata; permitting or rejecting the transformation; sealing the output-context receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Secure Video Transcode Context Gate receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented SECURE VIDEO TRANSCODE CONTEXT AUTHORIZATION SYSTEM WITH INPUT-OUTPUT PROFILE RESOLUTION, METADATA-MAPPING VALIDATION, EVIDENCE-POLICY ENFORCEMENT, AND TRANSFORMATION RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a transcode context gate that permits a format transformation only when input context, output context, metadata mapping, and evidence policy are jointly resolved. The gate produces an explicit metadata-loss or context-change state instead of presenting the output as equivalent to the input. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

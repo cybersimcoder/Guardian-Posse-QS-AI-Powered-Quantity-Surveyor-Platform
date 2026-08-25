@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-14-priority-evidence-transport',
-  title: 'COMPRESSION-AWARE EVIDENCE PRIORITY TRANSPORT',
+  title: 'COMPRESSION-AWARE GOVERNANCE EVIDENCE FIELD SCHEDULING SYSTEM WITH PRIORITY-ORDERED TRANSPORT, PER-FIELD SEQUENCE RECEIPTS, AND EXPLICIT LOSS-DISCLOSURE STATES',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-14",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Compression-Aware Evidence Priority Transport candidate.',
+      caption: 'Architecture of the COMPRESSION-AWARE GOVERNANCE EVIDENCE FIELD SCHEDULING SYSTEM WITH PRIORITY-ORDERED TRANSPORT, PER-FIELD SEQUENCE RECEIPTS, AND EXPLICIT LOSS-DISCLOSURE STATES candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Evidence Field', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Priority Class', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Compression-Aware Evidence Priority Transport candidate.',
+      caption: 'Ordered decision flow for the COMPRESSION-AWARE GOVERNANCE EVIDENCE FIELD SCHEDULING SYSTEM WITH PRIORITY-ORDERED TRANSPORT, PER-FIELD SEQUENCE RECEIPTS, AND EXPLICIT LOSS-DISCLOSURE STATES candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  CLASSIFY EVIDENCE FIELDS', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  ALLOCATE THE COMPRESSION BUDGET', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Compression-Aware Evidence Priority Transport candidate.',
+      caption: 'Receipt relationship for the COMPRESSION-AWARE GOVERNANCE EVIDENCE FIELD SCHEDULING SYSTEM WITH PRIORITY-ORDERED TRANSPORT, PER-FIELD SEQUENCE RECEIPTS, AND EXPLICIT LOSS-DISCLOSURE STATES candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

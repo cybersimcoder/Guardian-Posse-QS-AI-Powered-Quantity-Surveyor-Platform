@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Network Trust-Budget Handoff Chain
+# U.S. PROVISIONAL APPLICATION DRAFT — SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS
 
 **Internal docket:** GP-MEZA-24  
 **Candidate series:** GP-MEZA-24  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Network Trust-Budget Handoff Chain
+SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Trust Budget and its relationship to the candidate-specific Network Knowledge Fabric decision components.
-- FIG. 2 illustrates the ordered Network Trust-Budget Handoff Chain method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Network Trust-Budget Handoff Chain, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Trust Budget; a Relay Identity; a Scope Remainder; and an append-oriented receipt store; wherein the system applies each receiving relay can exercise only the remaining trust budget and must return a handoff receipt before the chain can close and preserves the result with its predecessor context.
-2. A computer-implemented method for Network Trust-Budget Handoff Chain, comprising: validating the originating trust budget; binding a relay to a scoped remainder; applying the network decision; revoking or returning unused authority; sealing the handoff chain.
+1. A system for SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Trust Budget; a Relay Identity; a Scope Remainder; and an append-oriented receipt store; wherein the system applies each receiving relay can exercise only the remaining trust budget and must return a handoff receipt before the chain can close and preserves the result with its predecessor context.
+2. A computer-implemented method for SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS, comprising: validating the originating trust budget; binding a relay to a scoped remainder; applying the network decision; revoking or returning unused authority; sealing the handoff chain.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Network Trust-Budget Handoff Chain receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a trust-budget handoff chain that transfers a bounded network authority remainder with scope, expiry, predecessor digest, and revocation state. Each receiving relay can exercise only the remaining trust budget and must return a handoff receipt before the chain can close. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Network Trust-Budget Handoff Chain
+- **Title:** SCOPED TRUST-BUDGET SECURE COMMUNICATIONS HANDOFF SYSTEM WITH RELAY-BOUND AUTHORITY REMAINDER, EXPIRY, REVOCATION, UNUSED-AUTHORITY RETURN, AND CHAINED HANDOFF RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-24`

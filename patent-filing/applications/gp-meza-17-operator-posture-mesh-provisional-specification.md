@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Operator-Controlled Device Safety Posture Mesh
+## OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING
 
 **Internal docket:** GP-MEZA-17
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Operator-Controlled Device Safety Posture Mesh
+OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Consent State and its relationship to the candidate-specific Sovereign Watchback decision components.
-- FIG. 2 illustrates the ordered Operator-Controlled Device Safety Posture Mesh method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-18.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate implements operator-controlled watchback, not covert surveillance
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Operator-Controlled Device Safety Posture Mesh, comprising: an intake boundary configured to receive operator-approved local signal-source registrations, visible consent scope, freshness windows, current signal observations, and predecessor transport context; a Consent State; a Signal Source; a Freshness Window; and an append-oriented receipt store; wherein the system applies posture recommendation at the point where consent, source approval, freshness, and collection scope are jointly valid and preserves the result with its predecessor context.
-2. A computer-implemented method for Operator-Controlled Device Safety Posture Mesh, comprising: registering approved signal sources; collecting signals under consent; evaluating freshness and scope; deriving a bounded posture recommendation; revoking and invalidating affected recommendations.
+1. A system for OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING, comprising: an intake boundary configured to receive operator-approved local signal-source registrations, visible consent scope, freshness windows, current signal observations, and predecessor transport context; a Consent State; a Signal Source; a Freshness Window; and an append-oriented receipt store; wherein the system applies posture recommendation at the point where consent, source approval, freshness, and collection scope are jointly valid and preserves the result with its predecessor context.
+2. A computer-implemented method for OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING, comprising: registering approved signal sources; collecting signals under consent; evaluating freshness and scope; deriving a bounded posture recommendation; revoking and invalidating affected recommendations.
 3. The system of claim concept 1, wherein the decision component emits one of
    RECOMMENDATION_VALID, CONSENT_REVOKED, SOURCE_UNAPPROVED, SIGNAL_STALE, SCOPE_DENIED, or POSTURE_UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Operator-Controlled Device Safety Posture Mesh receives operator-approved local signal-source registrations, visible consent scope, freshness windows, current signal observations, and predecessor transport context. The system provides
+A computer-implemented OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING receives operator-approved local signal-source registrations, visible consent scope, freshness windows, current signal observations, and predecessor transport context. The system provides
 a posture mesh that gathers only approved local signals, displays their sources, derives a bounded posture recommendation, and carries a revocable consent state. The recommendation is invalidated when consent, source approval, or signal freshness expires; the system does not infer permission from mere device connectivity. The decision state is selected from RECOMMENDATION_VALID, CONSENT_REVOKED, SOURCE_UNAPPROVED, SIGNAL_STALE, SCOPE_DENIED, or POSTURE_UNRESOLVED,
 and the receipt records the consent and source-registration digests, collected signal identifiers, freshness results, bounded posture vector, recommendation state, and revocation links. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

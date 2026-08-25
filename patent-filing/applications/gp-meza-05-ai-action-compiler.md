@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Policy-Bounded AI Action Compiler
+# U.S. PROVISIONAL APPLICATION DRAFT — GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS
 
 **Internal docket:** GP-MEZA-05  
 **Candidate series:** GP-MEZA-05  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Policy-Bounded AI Action Compiler
+GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Action Proposal and its relationship to the candidate-specific AI Governor decision components.
-- FIG. 2 illustrates the ordered Policy-Bounded AI Action Compiler method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-06.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ Within the Gov^rnd and AI Governor portfolio context, this candidate governs pro
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Policy-Bounded AI Action Compiler, comprising: an intake boundary configured to receive a proposed AI action, agent identity, role assignment, policy epoch, permitted tool scope, resource ceiling, and predecessor evidence context; an Action Proposal; an Authority Graph; a Capability Edge; and an append-oriented receipt store; wherein the system applies action compilation before any executor receives the action, with every authority, capability, policy, and resource edge resolved and preserves the result with its predecessor context.
-2. A computer-implemented method for Policy-Bounded AI Action Compiler, comprising: receiving a proposed action and agent identity; compiling required authority and capability edges; evaluating policy predicates and resource ceilings; denying or authorizing without partial execution; emitting an action-bound governance receipt.
+1. A system for GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS, comprising: an intake boundary configured to receive a proposed AI action, agent identity, role assignment, policy epoch, permitted tool scope, resource ceiling, and predecessor evidence context; an Action Proposal; an Authority Graph; a Capability Edge; and an append-oriented receipt store; wherein the system applies action compilation before any executor receives the action, with every authority, capability, policy, and resource edge resolved and preserves the result with its predecessor context.
+2. A computer-implemented method for GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS, comprising: receiving a proposed action and agent identity; compiling required authority and capability edges; evaluating policy predicates and resource ceilings; denying or authorizing without partial execution; emitting an action-bound governance receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    AUTHORIZED, OUT_OF_SCOPE, AUTHORITY_MISSING, CAPABILITY_DENIED, BUDGET_EXCEEDED, or POLICY_EPOCH_STALE and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Policy-Bounded AI Action Compiler receives a proposed AI action, agent identity, role assignment, policy epoch, permitted tool scope, resource ceiling, and predecessor evidence context. The system provides
+A computer-implemented GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS receives a proposed AI action, agent identity, role assignment, policy epoch, permitted tool scope, resource ceiling, and predecessor evidence context. The system provides
 an ai action compiler that transforms a proposal into an authority graph with policy predicates, capability edges, resource ceilings, and an explicit deny path. The action cannot reach an executor until every authority edge and resource predicate is resolved; a policy change invalidates the compiled action rather than modifying it in place. The decision state is selected from AUTHORIZED, OUT_OF_SCOPE, AUTHORITY_MISSING, CAPABILITY_DENIED, BUDGET_EXCEEDED, or POLICY_EPOCH_STALE,
 and the receipt records the proposal digest, agent and role identifiers, authority graph, policy epoch, capability edges, resource decision, and authorization or denial state. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Policy-Bounded AI Action Compiler
+- **Title:** GOVERNANCE-CONSTRAINED AI ACTION COMPILATION SYSTEM WITH AUTHORITY-GRAPH RESOLUTION, CAPABILITY-EDGE VALIDATION, RESOURCE-CEILING ENFORCEMENT, AND EXPLICIT DENIAL RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-05`

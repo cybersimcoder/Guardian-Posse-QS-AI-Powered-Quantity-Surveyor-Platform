@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-04-auditor-proof-composer',
-  title: 'AUDITOR-SCOPED PROOF PACKAGE COMPOSER',
+  title: 'LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-04",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Auditor-Scoped Proof Package Composer candidate.',
+      caption: 'Architecture of the LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Audit Scope', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Evidence Slice', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Auditor-Scoped Proof Package Composer candidate.',
+      caption: 'Ordered decision flow for the LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  RECEIVE AN AUTHORIZED AUDIT SCOPE', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  RESOLVE PERMITTED EVIDENCE SLICES', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Auditor-Scoped Proof Package Composer candidate.',
+      caption: 'Receipt relationship for the LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

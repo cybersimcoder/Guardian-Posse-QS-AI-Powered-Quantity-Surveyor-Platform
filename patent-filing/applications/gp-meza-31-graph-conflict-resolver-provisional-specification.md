@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Cross-Domain Concept Conflict Resolver
+## CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS
 
 **Internal docket:** GP-MEZA-31
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Cross-Domain Concept Conflict Resolver
+CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Graph Namespace and its relationship to the candidate-specific Graph-to-Outcome Intelligence decision components.
-- FIG. 2 illustrates the ordered Cross-Domain Concept Conflict Resolver method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Cross-Domain Concept Conflict Resolver, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Graph Namespace; a Concept Identity; a Source Authority; and an append-oriented receipt store; wherein the system applies the resolver avoids destructive deduplication and records why two concepts were merged, kept separate, or routed for human review and preserves the result with its predecessor context.
-2. A computer-implemented method for Cross-Domain Concept Conflict Resolver, comprising: receiving concepts from bounded namespaces; comparing identity and relation context; classifying compatible and conflicting meanings; merging, preserving, or escalating the concepts; sealing the merge decision.
+1. A system for CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Graph Namespace; a Concept Identity; a Source Authority; and an append-oriented receipt store; wherein the system applies the resolver avoids destructive deduplication and records why two concepts were merged, kept separate, or routed for human review and preserves the result with its predecessor context.
+2. A computer-implemented method for CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS, comprising: receiving concepts from bounded namespaces; comparing identity and relation context; classifying compatible and conflicting meanings; merging, preserving, or escalating the concepts; sealing the merge decision.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Cross-Domain Concept Conflict Resolver receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a concept conflict resolver that compares graph namespaces, source authority, time scope, and relation type before merging or preserving competing concepts. The resolver avoids destructive deduplication and records why two concepts were merged, kept separate, or routed for human review. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

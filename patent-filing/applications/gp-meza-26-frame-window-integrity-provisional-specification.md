@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Frame-Window Integrity Codec
+## FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS
 
 **Internal docket:** GP-MEZA-26
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Frame-Window Integrity Codec
+FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Frame Window and its relationship to the candidate-specific Sovereign Video Codec decision components.
-- FIG. 2 illustrates the ordered Frame-Window Integrity Codec method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Frame-Window Integrity Codec, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Frame Window; a Coding Context; a Predecessor Digest; and an append-oriented receipt store; wherein the system applies the decoder can identify the affected window and distinguish loss, reordering, alteration, and context mismatch without claiming that an intact digest proves scene truth and preserves the result with its predecessor context.
-2. A computer-implemented method for Frame-Window Integrity Codec, comprising: segmenting the media stream into windows; binding each window to coding context; computing predecessor and window relationships; decoding and verifying the chain; issuing a reason-coded integrity verdict.
+1. A system for FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Frame Window; a Coding Context; a Predecessor Digest; and an append-oriented receipt store; wherein the system applies the decoder can identify the affected window and distinguish loss, reordering, alteration, and context mismatch without claiming that an intact digest proves scene truth and preserves the result with its predecessor context.
+2. A computer-implemented method for FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS, comprising: segmenting the media stream into windows; binding each window to coding context; computing predecessor and window relationships; decoding and verifying the chain; issuing a reason-coded integrity verdict.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Frame-Window Integrity Codec receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented FRAME-WINDOW CRTA INTEGRITY CHAIN SYSTEM WITH CODING-CONTEXT BINDING, PREDECESSOR-DIGEST LINKAGE, WINDOW-LEVEL ALTERATION AND REPLAY DETECTION, AND REASON-CODED VERDICTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a frame-window integrity codec that binds frame order, selected coding context, predecessor digest, and frame-window digest into an append-oriented media chain. The decoder can identify the affected window and distinguish loss, reordering, alteration, and context mismatch without claiming that an intact digest proves scene truth. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

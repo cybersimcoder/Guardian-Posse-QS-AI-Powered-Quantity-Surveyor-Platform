@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-02-evidence-freshness-gate',
-  title: 'EVIDENCE FRESHNESS AND COMPETENCE GATE',
+  title: 'EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-02",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Evidence Freshness and Competence Gate candidate.',
+      caption: 'Architecture of the EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Evidence Fitness Vector', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Competence Gate', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Evidence Freshness and Competence Gate candidate.',
+      caption: 'Ordered decision flow for the EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  RECEIVE AN EVIDENCE REFERENCE AND REQUESTED CONTROL SCOPE', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  CONSTRUCT THE FITNESS VECTOR FROM COLLECTION METADATA', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Evidence Freshness and Competence Gate candidate.',
+      caption: 'Receipt relationship for the EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

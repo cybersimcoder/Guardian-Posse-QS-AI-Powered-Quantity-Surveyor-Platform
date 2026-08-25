@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-39-federated-media-consensus',
-  title: 'FEDERATED MEDIA EVIDENCE CONSENSUS',
+  title: 'FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-39",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Federated Media Evidence Consensus candidate.',
+      caption: 'Architecture of the FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Window Attestation', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Source Scope', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Federated Media Evidence Consensus candidate.',
+      caption: 'Ordered decision flow for the FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  PUBLISH BOUNDED WINDOW ATTESTATIONS', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  COLLECT SOURCE AND MISSING-WINDOW CONTEXT', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Federated Media Evidence Consensus candidate.',
+      caption: 'Receipt relationship for the FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

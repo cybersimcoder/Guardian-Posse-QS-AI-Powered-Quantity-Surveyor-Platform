@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-17-operator-posture-mesh',
-  title: 'OPERATOR-CONTROLLED DEVICE SAFETY POSTURE MESH',
+  title: 'OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-17",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Operator-Controlled Device Safety Posture Mesh candidate.',
+      caption: 'Architecture of the OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Consent State', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Signal Source', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Operator-Controlled Device Safety Posture Mesh candidate.',
+      caption: 'Ordered decision flow for the OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  REGISTER APPROVED SIGNAL SOURCES', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  COLLECT SIGNALS UNDER CONSENT', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Operator-Controlled Device Safety Posture Mesh candidate.',
+      caption: 'Receipt relationship for the OPERATOR-CONSENTED DEVICE SAFETY POSTURE COLLECTION SYSTEM WITH SOURCE APPROVAL, FRESHNESS VALIDATION, COLLECTION-SCOPE CONTROL, AND POSTURE-RELEASE RECEIPT MESHING candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

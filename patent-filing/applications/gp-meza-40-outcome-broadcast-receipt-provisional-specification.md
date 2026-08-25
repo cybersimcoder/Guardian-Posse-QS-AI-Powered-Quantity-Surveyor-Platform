@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Outcome-Bound Sovereign Broadcast Receipt
+## OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES
 
 **Internal docket:** GP-MEZA-40
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Outcome-Bound Sovereign Broadcast Receipt
+OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Broadcast Context and its relationship to the candidate-specific Cross-Domain Media Evidence decision components.
-- FIG. 2 illustrates the ordered Outcome-Bound Sovereign Broadcast Receipt method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Outcome-Bound Sovereign Broadcast Receipt, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Broadcast Context; a Media Window; a Network Route; and an append-oriented receipt store; wherein the system applies the receipt separates delivery acknowledgement from outcome verification and preserves a pending or unresolved state when the recipient cannot validate the declared path and preserves the result with its predecessor context.
-2. A computer-implemented method for Outcome-Bound Sovereign Broadcast Receipt, comprising: declaring the broadcast and outcome context; selecting and binding media windows; delivering over an authorized network route; collecting recipient acknowledgement and validation; sealing delivery and outcome states.
+1. A system for OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Broadcast Context; a Media Window; a Network Route; and an append-oriented receipt store; wherein the system applies the receipt separates delivery acknowledgement from outcome verification and preserves a pending or unresolved state when the recipient cannot validate the declared path and preserves the result with its predecessor context.
+2. A computer-implemented method for OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES, comprising: declaring the broadcast and outcome context; selecting and binding media windows; delivering over an authorized network route; collecting recipient acknowledgement and validation; sealing delivery and outcome states.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Outcome-Bound Sovereign Broadcast Receipt receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 an outcome-bound broadcast receipt that binds the broadcast context, selected media windows, network route, recipient acknowledgement, and declared outcome path. The receipt separates delivery acknowledgement from outcome verification and preserves a pending or unresolved state when the recipient cannot validate the declared path. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

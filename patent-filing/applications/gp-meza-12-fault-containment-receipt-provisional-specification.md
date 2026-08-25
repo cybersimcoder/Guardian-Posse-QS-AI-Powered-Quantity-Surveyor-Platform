@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Cross-Layer Fault Containment Receipt
+## CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION
 
 **Internal docket:** GP-MEZA-12
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Cross-Layer Fault Containment Receipt
+CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Fault Signal and its relationship to the candidate-specific Real-Time Sovereignty decision components.
-- FIG. 2 illustrates the ordered Cross-Layer Fault Containment Receipt method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-13.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate closes the Real-Time Sovereignty chain across GP_RTOS and GP_PCM^
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Cross-Layer Fault Containment Receipt, comprising: an intake boundary configured to receive a fault signal, affected task or node scope, scheduler and state receipts, isolation authority, recovery condition, and release-observer context; a Fault Signal; an Affected Scope; an Isolation Action; and an append-oriented receipt store; wherein the system applies containment closure only after required predecessors exist and an independent observation satisfies the declared release condition and preserves the result with its predecessor context.
-2. A computer-implemented method for Cross-Layer Fault Containment Receipt, comprising: capturing a fault signal; resolving the affected task or node scope; applying an isolation action; evaluating the recovery condition; recording independent release observation.
+1. A system for CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION, comprising: an intake boundary configured to receive a fault signal, affected task or node scope, scheduler and state receipts, isolation authority, recovery condition, and release-observer context; a Fault Signal; an Affected Scope; an Isolation Action; and an append-oriented receipt store; wherein the system applies containment closure only after required predecessors exist and an independent observation satisfies the declared release condition and preserves the result with its predecessor context.
+2. A computer-implemented method for CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION, comprising: capturing a fault signal; resolving the affected task or node scope; applying an isolation action; evaluating the recovery condition; recording independent release observation.
 3. The system of claim concept 1, wherein the decision component emits one of
    CONTAINED, CONTAINMENT_PENDING, SCOPE_UNRESOLVED, RECOVERY_UNVERIFIED, RELEASE_DENIED, or COMMUNICATION_LOSS and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Cross-Layer Fault Containment Receipt receives a fault signal, affected task or node scope, scheduler and state receipts, isolation authority, recovery condition, and release-observer context. The system provides
+A computer-implemented CROSS-LAYER REAL-TIME FAULT CONTAINMENT RECEIPT SYSTEM WITH DETECTION-SCOPE CHAINING, ISOLATION-ACTION RECORDING, RECOVERY-CONDITION VALIDATION, AND INDEPENDENT RELEASE OBSERVATION receives a fault signal, affected task or node scope, scheduler and state receipts, isolation authority, recovery condition, and release-observer context. The system provides
 a fault containment receipt that chains detection, affected task/node, isolation action, recovery condition, and independently observed release state. The receipt cannot close while any required containment predecessor is missing, and it preserves a pending state across restart or communication loss. The decision state is selected from CONTAINED, CONTAINMENT_PENDING, SCOPE_UNRESOLVED, RECOVERY_UNVERIFIED, RELEASE_DENIED, or COMMUNICATION_LOSS,
 and the receipt records the fault and affected-scope digests, isolation action, recovery condition, independent release observation, pending reasons, and predecessor receipts. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

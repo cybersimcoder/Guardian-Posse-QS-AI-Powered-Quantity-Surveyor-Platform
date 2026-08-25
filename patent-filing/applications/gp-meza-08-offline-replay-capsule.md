@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Offline AI Decision Reproducibility Capsule
+# U.S. PROVISIONAL APPLICATION DRAFT — OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING
 
 **Internal docket:** GP-MEZA-08  
 **Candidate series:** GP-MEZA-08  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Offline AI Decision Reproducibility Capsule
+OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Model Identity and its relationship to the candidate-specific AI Governor decision components.
-- FIG. 2 illustrates the ordered Offline AI Decision Reproducibility Capsule method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-09.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate concerns reviewability of a captured local AI decision. It does n
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Offline AI Decision Reproducibility Capsule, comprising: an intake boundary configured to receive a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits; a Model Identity; a Context Digest; a Tool Digest; and an append-oriented receipt store; wherein the system applies offline replay classification after the approved context and available dependencies are compared with the captured decision envelope and preserves the result with its predecessor context.
-2. A computer-implemented method for Offline AI Decision Reproducibility Capsule, comprising: capturing the local decision envelope; digesting approved context and tool results; recording model/configuration and budget; attempting a bounded replay; issuing a replay verdict and capsule digest.
+1. A system for OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING, comprising: an intake boundary configured to receive a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits; a Model Identity; a Context Digest; a Tool Digest; and an append-oriented receipt store; wherein the system applies offline replay classification after the approved context and available dependencies are compared with the captured decision envelope and preserves the result with its predecessor context.
+2. A computer-implemented method for OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING, comprising: capturing the local decision envelope; digesting approved context and tool results; recording model/configuration and budget; attempting a bounded replay; issuing a replay verdict and capsule digest.
 3. The system of claim concept 1, wherein the decision component emits one of
    EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Offline AI Decision Reproducibility Capsule receives a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits. The system provides
+A computer-implemented OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING receives a completed or bounded local AI decision envelope containing model/configuration identity, approved context, tool results, role receipts, and resource limits. The system provides
 a reproducibility capsule that stores model/config identity, approved context digest, tool-result digests, resource limits, and a replay verdict for a local decision. The capsule distinguishes exact replay, bounded replay, and non-reproducible outcomes and records the reason without claiming that model output is deterministic when it is not. The decision state is selected from EXACT_REPLAY, BOUNDED_REPLAY, NON_REPRODUCIBLE, MISSING_TOOL_RESULT, MODEL_CONTEXT_UNAVAILABLE, or RESOURCE_LIMIT_CHANGED,
 and the receipt records the model/configuration identifier, approved-context digest, tool-result digests, role-receipt digests, resource envelope, replay differences, and replay verdict. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Offline AI Decision Reproducibility Capsule
+- **Title:** OFFLINE AI DECISION REPRODUCIBILITY CAPSULE SYSTEM WITH MODEL-IDENTITY, CONTEXT-DIGEST, TOOL-RESULT, RESOURCE-BUDGET, AND REPLAY-VERDICT BINDING
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-08`

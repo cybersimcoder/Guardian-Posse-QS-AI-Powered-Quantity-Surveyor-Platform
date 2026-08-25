@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — GP_RTOS Task Provenance Scheduler
+# U.S. PROVISIONAL APPLICATION DRAFT — PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY
 
 **Internal docket:** GP-MEZA-09  
 **Candidate series:** GP-MEZA-09  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-GP_RTOS Task Provenance Scheduler
+PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Task Descriptor and its relationship to the candidate-specific Real-Time Sovereignty decision components.
-- FIG. 2 illustrates the ordered GP_RTOS Task Provenance Scheduler method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-10.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate covers GP_RTOS task provenance. It does not authorize persistent 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for GP_RTOS Task Provenance Scheduler, comprising: an intake boundary configured to receive a GP_RTOS task descriptor containing task identity, declared capability, priority, resource budget, timing contract, and predecessor execution state; a Task Descriptor; a Capability Budget; a Scheduler Boundary; and an append-oriented receipt store; wherein the system applies scheduler admission and transition observation without placing evidence work on the hard real-time control path and preserves the result with its predecessor context.
-2. A computer-implemented method for GP_RTOS Task Provenance Scheduler, comprising: admitting a task descriptor; validating capability and resource budget; scheduling the task under a declared priority; capturing boundary transitions; emitting timing-aware provenance.
+1. A system for PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY, comprising: an intake boundary configured to receive a GP_RTOS task descriptor containing task identity, declared capability, priority, resource budget, timing contract, and predecessor execution state; a Task Descriptor; a Capability Budget; a Scheduler Boundary; and an append-oriented receipt store; wherein the system applies scheduler admission and transition observation without placing evidence work on the hard real-time control path and preserves the result with its predecessor context.
+2. A computer-implemented method for PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY, comprising: admitting a task descriptor; validating capability and resource budget; scheduling the task under a declared priority; capturing boundary transitions; emitting timing-aware provenance.
 3. The system of claim concept 1, wherein the decision component emits one of
    ADMITTED, DEFERRED, CAPABILITY_REJECTED, BUDGET_REJECTED, PREDECESSOR_MISMATCH, or DEADLINE_UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented GP_RTOS Task Provenance Scheduler receives a GP_RTOS task descriptor containing task identity, declared capability, priority, resource budget, timing contract, and predecessor execution state. The system provides
+A computer-implemented PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY receives a GP_RTOS task descriptor containing task identity, declared capability, priority, resource budget, timing contract, and predecessor execution state. The system provides
 a task provenance scheduler that binds task identity, priority, declared capability, resource budget, and predecessor state at the scheduler boundary. Only scheduler-observed transitions receive provenance; deferred evidence work is queued separately and cannot retroactively claim execution-time facts. The decision state is selected from ADMITTED, DEFERRED, CAPABILITY_REJECTED, BUDGET_REJECTED, PREDECESSOR_MISMATCH, or DEADLINE_UNRESOLVED,
 and the receipt records the task identity, capability and budget decision, declared priority, scheduler-observed transition, timing context, and predecessor state. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** GP_RTOS Task Provenance Scheduler
+- **Title:** PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-09`

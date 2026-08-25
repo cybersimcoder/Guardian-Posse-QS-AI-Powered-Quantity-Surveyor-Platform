@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Human-Oversight Intervention Receipt
+## HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING
 
 **Internal docket:** GP-MEZA-06
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Human-Oversight Intervention Receipt
+HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Proposal Digest and its relationship to the candidate-specific AI Governor decision components.
-- FIG. 2 illustrates the ordered Human-Oversight Intervention Receipt method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-07.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate records a human intervention boundary. It does not compile agent 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Human-Oversight Intervention Receipt, comprising: an intake boundary configured to receive a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state; a Proposal Digest; a Model Context; a Human Decision; and an append-oriented receipt store; wherein the system applies human intervention at the exact action state where an authorized person can approve, hold, override, cancel, or escalate and preserves the result with its predecessor context.
-2. A computer-implemented method for Human-Oversight Intervention Receipt, comprising: capturing the proposed action context; placing the action in an interruptible state; recording an authorized human decision; resuming, canceling, or escalating the action; binding post-action verification to the decision.
+1. A system for HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING, comprising: an intake boundary configured to receive a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state; a Proposal Digest; a Model Context; a Human Decision; and an append-oriented receipt store; wherein the system applies human intervention at the exact action state where an authorized person can approve, hold, override, cancel, or escalate and preserves the result with its predecessor context.
+2. A computer-implemented method for HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING, comprising: capturing the proposed action context; placing the action in an interruptible state; recording an authorized human decision; resuming, canceling, or escalating the action; binding post-action verification to the decision.
 3. The system of claim concept 1, wherein the decision component emits one of
    APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Human-Oversight Intervention Receipt receives a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state. The system provides
+A computer-implemented HUMAN-OVERSIGHT AI INTERVENTION ATTESTATION SYSTEM WITH PROPOSAL-DIGEST, MODEL-CONTEXT, POLICY-VERSION, DECISION-STATE, AND POST-ACTION VERIFICATION RECEIPT BINDING receives a compiled action receipt, proposal digest, model and configuration context, policy version, human authority record, and interruptible action state. The system provides
 an intervention receipt that binds a human decision to the proposal digest, model/configuration context, policy version, action state, and post-action verification. The receipt preserves the exact point of intervention and distinguishes approval, hold, override, and escalation, including an explicit state when execution was prevented. The decision state is selected from APPROVED, HELD, OVERRIDDEN, CANCELLED, ESCALATED, EXECUTION_PREVENTED, or POST_ACTION_UNVERIFIED,
 and the receipt records the proposal and compiled-action digests, model/configuration context, human authority, intervention type and time, resulting action state, and post-action check. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

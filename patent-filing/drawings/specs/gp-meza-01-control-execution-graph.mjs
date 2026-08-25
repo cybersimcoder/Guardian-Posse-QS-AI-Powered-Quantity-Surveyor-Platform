@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-01-control-execution-graph',
-  title: 'REGULATION-AWARE CONTROL EXECUTION GRAPH',
+  title: 'CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-01",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Regulation-Aware Control Execution Graph candidate.',
+      caption: 'Architecture of the CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Control Intent Graph', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Predicate Compiler', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Regulation-Aware Control Execution Graph candidate.',
+      caption: 'Ordered decision flow for the CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  RECEIVE A CONTROL INTERPRETATION AND BOUNDARY CONTEXT', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  NORMALIZE THE INTERPRETATION INTO TYPED GRAPH NODES', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Regulation-Aware Control Execution Graph candidate.',
+      caption: 'Receipt relationship for the CONTROL INTENT GRAPH COMPILATION SYSTEM WITH VERSIONED CONTROL INTERPRETATION, EVIDENCE DEPENDENCY RESOLUTION, AND UNRESOLVED-STATE EXECUTION GATING candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

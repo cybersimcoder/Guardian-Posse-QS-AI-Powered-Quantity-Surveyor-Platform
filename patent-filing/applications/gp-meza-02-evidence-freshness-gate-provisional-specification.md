@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Evidence Freshness and Competence Gate
+## EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION
 
 **Internal docket:** GP-MEZA-02
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Evidence Freshness and Competence Gate
+EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Evidence Fitness Vector and its relationship to the candidate-specific Control-to-Evidence decision components.
-- FIG. 2 illustrates the ordered Evidence Freshness and Competence Gate method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-03.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate separates evidence existence from evidence usability. It does not
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Evidence Freshness and Competence Gate, comprising: an intake boundary configured to receive an evidence reference, requested control scope, collection metadata, collection-authority record, and predecessor digest; an Evidence Fitness Vector; a Competence Gate; a Collection Context; and an append-oriented receipt store; wherein the system applies evidence-use admission at the point where every fitness-vector dimension is evaluated against the requested control window and preserves the result with its predecessor context.
-2. A computer-implemented method for Evidence Freshness and Competence Gate, comprising: receiving an evidence reference and requested control scope; constructing the fitness vector from collection metadata; comparing each dimension with the control window; applying the fail-closed gate; issuing a reason-coded evidence-use receipt.
+1. A system for EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION, comprising: an intake boundary configured to receive an evidence reference, requested control scope, collection metadata, collection-authority record, and predecessor digest; an Evidence Fitness Vector; a Competence Gate; a Collection Context; and an append-oriented receipt store; wherein the system applies evidence-use admission at the point where every fitness-vector dimension is evaluated against the requested control window and preserves the result with its predecessor context.
+2. A computer-implemented method for EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION, comprising: receiving an evidence reference and requested control scope; constructing the fitness vector from collection metadata; comparing each dimension with the control window; applying the fail-closed gate; issuing a reason-coded evidence-use receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    USABLE, STALE, UNAUTHORIZED_COLLECTOR, SCOPE_MISMATCH, PREDECESSOR_MISMATCH, or CONTEXT_INCOMPETENT and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Evidence Freshness and Competence Gate receives an evidence reference, requested control scope, collection metadata, collection-authority record, and predecessor digest. The system provides
+A computer-implemented EVIDENCE FITNESS VECTOR EVALUATION SYSTEM WITH PROVENANCE, COLLECTION-AUTHORITY, VALIDITY-WINDOW, AND PREDECESSOR-INTEGRITY GATING FOR FAIL-CLOSED CONTROL EVIDENCE ADMISSION receives an evidence reference, requested control scope, collection metadata, collection-authority record, and predecessor digest. The system provides
 an evidence fitness vector and a fail-closed evidence competence gate that evaluates provenance, collection authority, time window, scope, integrity predecessor, and collector context together. The gate separates evidence existence from evidence usability and records the failing dimension, preventing a stale or context-incompatible artifact from silently satisfying a control. The decision state is selected from USABLE, STALE, UNAUTHORIZED_COLLECTOR, SCOPE_MISMATCH, PREDECESSOR_MISMATCH, or CONTEXT_INCOMPETENT,
 and the receipt records the evidence digest, fitness-vector dimensions, applicable validity window, failed dimension, use decision, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

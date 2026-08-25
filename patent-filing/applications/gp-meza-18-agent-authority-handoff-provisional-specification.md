@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Local Agent Authority and Handoff Chain
+## LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN
 
 **Internal docket:** GP-MEZA-18
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Local Agent Authority and Handoff Chain
+LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Enrollment Ticket and its relationship to the candidate-specific Sovereign Watchback decision components.
-- FIG. 2 illustrates the ordered Local Agent Authority and Handoff Chain method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-19.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate applies the role-authority-context-timing-receipt alignment disci
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Local Agent Authority and Handoff Chain, comprising: an intake boundary configured to receive a single-use enrollment or handoff ticket, local agent identity, scoped delegated authority, requested tool action, approval requirements, and predecessor posture receipt; an Enrollment Ticket; an Authority Scope; a Tool Action; and an append-oriented receipt store; wherein the system applies tool-action execution and onward handoff at the point where the current authority remainder is validated and consumed and preserves the result with its predecessor context.
-2. A computer-implemented method for Local Agent Authority and Handoff Chain, comprising: validating a single-use enrollment or handoff ticket; binding the requested action to authority scope; executing or rejecting the tool action; transferring only the remaining scope; recording rollback or completion.
+1. A system for LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN, comprising: an intake boundary configured to receive a single-use enrollment or handoff ticket, local agent identity, scoped delegated authority, requested tool action, approval requirements, and predecessor posture receipt; an Enrollment Ticket; an Authority Scope; a Tool Action; and an append-oriented receipt store; wherein the system applies tool-action execution and onward handoff at the point where the current authority remainder is validated and consumed and preserves the result with its predecessor context.
+2. A computer-implemented method for LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN, comprising: validating a single-use enrollment or handoff ticket; binding the requested action to authority scope; executing or rejecting the tool action; transferring only the remaining scope; recording rollback or completion.
 3. The system of claim concept 1, wherein the decision component emits one of
    EXECUTED, TOOL_DENIED, AUTHORITY_EXHAUSTED, HANDOFF_PENDING, HANDOFF_REJECTED, ROLLBACK_REQUIRED, or COMPLETED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Local Agent Authority and Handoff Chain receives a single-use enrollment or handoff ticket, local agent identity, scoped delegated authority, requested tool action, approval requirements, and predecessor posture receipt. The system provides
+A computer-implemented LOCAL AGENT AUTHORITY TRANSFER SYSTEM WITH SCOPED AUTHORITY-REMAINDER VALIDATION, EXPIRY AND REVOCATION STATE, PREDECESSOR-DIGEST BINDING, AND HANDOFF RECEIPT RETURN receives a single-use enrollment or handoff ticket, local agent identity, scoped delegated authority, requested tool action, approval requirements, and predecessor posture receipt. The system provides
 an authority handoff chain linking delegated authority, requested tool action, approval, execution result, secure handoff, and rollback state. Every handoff carries a scoped authority remainder and a predecessor digest, preventing a receiving agent from inheriting broader authority than was delegated. The decision state is selected from EXECUTED, TOOL_DENIED, AUTHORITY_EXHAUSTED, HANDOFF_PENDING, HANDOFF_REJECTED, ROLLBACK_REQUIRED, or COMPLETED,
 and the receipt records the enrollment or handoff ticket digest, agent identity, original and consumed scope, tool request and result, remaining authority, successor identity, and rollback state. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

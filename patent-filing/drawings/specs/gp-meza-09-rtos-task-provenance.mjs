@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-09-rtos-task-provenance',
-  title: 'GP_RTOS TASK PROVENANCE SCHEDULER',
+  title: 'PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-09",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the GP_RTOS Task Provenance Scheduler candidate.',
+      caption: 'Architecture of the PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Task Descriptor', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Capability Budget', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the GP_RTOS Task Provenance Scheduler candidate.',
+      caption: 'Ordered decision flow for the PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  ADMIT A TASK DESCRIPTOR', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  VALIDATE CAPABILITY AND RESOURCE BUDGET', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the GP_RTOS Task Provenance Scheduler candidate.',
+      caption: 'Receipt relationship for the PCM^RTOS TASK-PROVENANCE SCHEDULING SYSTEM WITH CAPABILITY-BUDGET, PRIORITY, PREDECESSOR-STATE, AND TIMING-RECEIPT VALIDATION AT A REAL-TIME SCHEDULER BOUNDARY candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

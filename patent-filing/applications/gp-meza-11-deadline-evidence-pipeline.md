@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Deadline-Aware Governance Evidence Pipeline
+# U.S. PROVISIONAL APPLICATION DRAFT — DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS
 
 **Internal docket:** GP-MEZA-11  
 **Candidate series:** GP-MEZA-11  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Deadline-Aware Governance Evidence Pipeline
+DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Control-Critical Queue and its relationship to the candidate-specific Real-Time Sovereignty decision components.
-- FIG. 2 illustrates the ordered Deadline-Aware Governance Evidence Pipeline method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-12.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ This candidate covers timing-aware evidence partitioning for GP_RTOS and GP_PCM^
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Deadline-Aware Governance Evidence Pipeline, comprising: an intake boundary configured to receive declared control-critical and evidence work items with deadline, priority, budget, predecessor receipt, and completion requirements; a Control-Critical Queue; an Evidence Queue; a Deadline Budget; and an append-oriented receipt store; wherein the system applies work partition and evidence deferral at the point where control timing would otherwise be consumed and preserves the result with its predecessor context.
-2. A computer-implemented method for Deadline-Aware Governance Evidence Pipeline, comprising: declaring control and evidence work classes; reserving the control deadline budget; executing or deferring evidence work; recording the reason and timing of deferral; reconciling completion without rewriting history.
+1. A system for DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS, comprising: an intake boundary configured to receive declared control-critical and evidence work items with deadline, priority, budget, predecessor receipt, and completion requirements; a Control-Critical Queue; an Evidence Queue; a Deadline Budget; and an append-oriented receipt store; wherein the system applies work partition and evidence deferral at the point where control timing would otherwise be consumed and preserves the result with its predecessor context.
+2. A computer-implemented method for DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS, comprising: declaring control and evidence work classes; reserving the control deadline budget; executing or deferring evidence work; recording the reason and timing of deferral; reconciling completion without rewriting history.
 3. The system of claim concept 1, wherein the decision component emits one of
    COMPLETED, DEFERRED, SKIPPED, DEADLINE_EXPIRED, BUDGET_EXHAUSTED, or RECONCILIATION_PENDING and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Deadline-Aware Governance Evidence Pipeline receives declared control-critical and evidence work items with deadline, priority, budget, predecessor receipt, and completion requirements. The system provides
+A computer-implemented DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS receives declared control-critical and evidence work items with deadline, priority, budget, predecessor receipt, and completion requirements. The system provides
 a deadline-aware evidence pipeline that partitions control-critical operations from deferred evidence work and records skipped, delayed, and completed evidence operations. The pipeline's scheduler reserves a timing budget for control work and creates an honest omission record when evidence collection cannot run within the declared window. The decision state is selected from COMPLETED, DEFERRED, SKIPPED, DEADLINE_EXPIRED, BUDGET_EXHAUSTED, or RECONCILIATION_PENDING,
 and the receipt records the work classification, deadline and budget context, execution or deferral time, omission reason, completion result, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Deadline-Aware Governance Evidence Pipeline
+- **Title:** DEADLINE-PARTITIONED GOVERNANCE EVIDENCE PIPELINE WITH CONTROL-CRITICAL AND DEFERRED WORK QUEUES, BUDGETED DEFERRAL RECORDS, AND COMPLETION-STATE RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-11`

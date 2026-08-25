@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Context-Bounded Egress Route Selector
+# U.S. PROVISIONAL APPLICATION DRAFT — DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS
 
 **Internal docket:** GP-MEZA-22  
 **Candidate series:** GP-MEZA-22  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Context-Bounded Egress Route Selector
+DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Egress Request and its relationship to the candidate-specific Network Knowledge Fabric decision components.
-- FIG. 2 illustrates the ordered Context-Bounded Egress Route Selector method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Context-Bounded Egress Route Selector, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Egress Request; a Destination Context; a Route Candidate; and an append-oriented receipt store; wherein the system applies the selector records rejected alternatives and cannot treat an unavailable route as an implicit authorization to use a broader route and preserves the result with its predecessor context.
-2. A computer-implemented method for Context-Bounded Egress Route Selector, comprising: receiving an egress request and data context; enumerating permitted route candidates; evaluating route constraints; selecting or explicitly denying a route; recording selected and rejected candidates.
+1. A system for DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Egress Request; a Destination Context; a Route Candidate; and an append-oriented receipt store; wherein the system applies the selector records rejected alternatives and cannot treat an unavailable route as an implicit authorization to use a broader route and preserves the result with its predecessor context.
+2. A computer-implemented method for DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS, comprising: receiving an egress request and data context; enumerating permitted route candidates; evaluating route constraints; selecting or explicitly denying a route; recording selected and rejected candidates.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Context-Bounded Egress Route Selector receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a context-bounded egress selector that compiles destination, data class, trust context, route cost, and authorization constraints before selecting a route. The selector records rejected alternatives and cannot treat an unavailable route as an implicit authorization to use a broader route. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Context-Bounded Egress Route Selector
+- **Title:** DATA-CLASS AND TRUST-CONTEXT BOUNDED SECURE EGRESS ROUTE SELECTION SYSTEM WITH DESTINATION AUTHORIZATION, ROUTE-COST CONSTRAINTS, REJECTED-ALTERNATIVE RECORDING, AND DENIAL RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-22`

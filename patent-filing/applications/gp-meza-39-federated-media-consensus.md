@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Federated Media Evidence Consensus
+# U.S. PROVISIONAL APPLICATION DRAFT — FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS
 
 **Internal docket:** GP-MEZA-39  
 **Candidate series:** GP-MEZA-39  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Federated Media Evidence Consensus
+FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Window Attestation and its relationship to the candidate-specific Cross-Domain Media Evidence decision components.
-- FIG. 2 illustrates the ordered Federated Media Evidence Consensus method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Federated Media Evidence Consensus, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Window Attestation; a Source Scope; a Missing Report; and an append-oriented receipt store; wherein the system applies the protocol can accept a qualified composite, preserve disagreement, or reject a composite without treating an absent node as approval and preserves the result with its predecessor context.
-2. A computer-implemented method for Federated Media Evidence Consensus, comprising: publishing bounded window attestations; collecting source and missing-window context; evaluating the consensus rule; accepting a qualified composite or preserving disagreement; sealing the composite verdict.
+1. A system for FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Window Attestation; a Source Scope; a Missing Report; and an append-oriented receipt store; wherein the system applies the protocol can accept a qualified composite, preserve disagreement, or reject a composite without treating an absent node as approval and preserves the result with its predecessor context.
+2. A computer-implemented method for FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS, comprising: publishing bounded window attestations; collecting source and missing-window context; evaluating the consensus rule; accepting a qualified composite or preserving disagreement; sealing the composite verdict.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Federated Media Evidence Consensus receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a media evidence consensus protocol that compares bounded frame-window attestations, source scope, integrity state, and missing-window reports before accepting a composite evidence view. The protocol can accept a qualified composite, preserve disagreement, or reject a composite without treating an absent node as approval. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Federated Media Evidence Consensus
+- **Title:** FEDERATED MEDIA EVIDENCE CONSENSUS SYSTEM WITH BOUNDED FRAME-WINDOW ATTESTATIONS, SOURCE-SCOPE AND INTEGRITY COMPARISON, MISSING-WINDOW HANDLING, AND QUALIFIED COMPOSITE VERDICTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-39`

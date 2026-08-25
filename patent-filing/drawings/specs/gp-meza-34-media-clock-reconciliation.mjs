@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-34-media-clock-reconciliation',
-  title: 'MULTI-NODE MEDIA CLOCK RECONCILIATION',
+  title: 'MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-34",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Multi-Node Media Clock Reconciliation candidate.',
+      caption: 'Architecture of the MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Clock Sample', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Frame Timestamp', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Multi-Node Media Clock Reconciliation candidate.',
+      caption: 'Ordered decision flow for the MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  COLLECT CLOCK AND FRAME TIMESTAMP SAMPLES', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  ESTIMATE ALIGNMENT AND UNCERTAINTY', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Multi-Node Media Clock Reconciliation candidate.',
+      caption: 'Receipt relationship for the MULTI-NODE MEDIA CLOCK AND EVIDENCE-EVENT RECONCILIATION SYSTEM WITH FRAME-TIMESTAMP ALIGNMENT, TRANSPORT-WINDOW CORRELATION, UNCERTAINTY-BOUND RECORDING, AND ALIGNMENT RECEIPTS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

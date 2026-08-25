@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## GP Video Codec Temporal Priority Encoder
+## CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS
 
 **Internal docket:** GP-MEZA-25
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-GP Video Codec Temporal Priority Encoder
+CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Frame Window and its relationship to the candidate-specific Sovereign Video Codec decision components.
-- FIG. 2 illustrates the ordered GP Video Codec Temporal Priority Encoder method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for GP Video Codec Temporal Priority Encoder, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Frame Window; a Temporal Priority; an Encoding Context; and an append-oriented receipt store; wherein the system applies the encoder preserves priority metadata through the frame window and reports which lower-priority content was delayed or degraded; it makes no unsupported performance claim and preserves the result with its predecessor context.
-2. A computer-implemented method for GP Video Codec Temporal Priority Encoder, comprising: partitioning the input into frame windows; assigning declared temporal priorities; allocating the encoding budget; encoding and annotating the window; recording delivered and degraded priority.
+1. A system for CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Frame Window; a Temporal Priority; an Encoding Context; and an append-oriented receipt store; wherein the system applies the encoder preserves priority metadata through the frame window and reports which lower-priority content was delayed or degraded; it makes no unsupported performance claim and preserves the result with its predecessor context.
+2. A computer-implemented method for CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS, comprising: partitioning the input into frame windows; assigning declared temporal priorities; allocating the encoding budget; encoding and annotating the window; recording delivered and degraded priority.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented GP Video Codec Temporal Priority Encoder receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented CONTEXT-AWARE VIDEO TEMPORAL PRIORITY ENCODING SYSTEM WITH SCENE, EVIDENCE, AND TRANSPORT CLASSIFICATION, FRAME-WINDOW BIT-BUDGET ALLOCATION, AND PRIORITY-DISPOSITION RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a temporal priority encoder that assigns frame-window priority from declared scene, evidence, and transport context before selecting a gp-owned encoding treatment. The encoder preserves priority metadata through the frame window and reports which lower-priority content was delayed or degraded; it makes no unsupported performance claim. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

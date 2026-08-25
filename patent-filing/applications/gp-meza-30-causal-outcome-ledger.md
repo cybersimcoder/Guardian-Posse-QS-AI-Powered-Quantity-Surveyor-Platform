@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Evidence-to-Outcome Causal Path Ledger
+# U.S. PROVISIONAL APPLICATION DRAFT — CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS
 
 **Internal docket:** GP-MEZA-30  
 **Candidate series:** GP-MEZA-30  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Evidence-to-Outcome Causal Path Ledger
+CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Evidence Node and its relationship to the candidate-specific Graph-to-Outcome Intelligence decision components.
-- FIG. 2 illustrates the ordered Evidence-to-Outcome Causal Path Ledger method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Evidence-to-Outcome Causal Path Ledger, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Evidence Node; a Mechanism Edge; an Outcome Path; and an append-oriented receipt store; wherein the system applies the ledger can show a conclusion with its supporting path and can refuse to promote a conclusion when a required intermediate mechanism is missing and preserves the result with its predecessor context.
-2. A computer-implemented method for Evidence-to-Outcome Causal Path Ledger, comprising: ingesting scoped evidence nodes; connecting evidence to mechanism edges; constructing candidate outcome paths; identifying missing or conflicting edges; recording the path state.
+1. A system for CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; an Evidence Node; a Mechanism Edge; an Outcome Path; and an append-oriented receipt store; wherein the system applies the ledger can show a conclusion with its supporting path and can refuse to promote a conclusion when a required intermediate mechanism is missing and preserves the result with its predecessor context.
+2. A computer-implemented method for CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS, comprising: ingesting scoped evidence nodes; connecting evidence to mechanism edges; constructing candidate outcome paths; identifying missing or conflicting edges; recording the path state.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Evidence-to-Outcome Causal Path Ledger receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a causal path ledger that stores evidence-to-mechanism-to-outcome paths with source scope, confidence context, and unresolved breaks. The ledger can show a conclusion with its supporting path and can refuse to promote a conclusion when a required intermediate mechanism is missing. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Evidence-to-Outcome Causal Path Ledger
+- **Title:** CRTA-SEALED EVIDENCE-TO-OUTCOME CAUSAL PATH LEDGER SYSTEM WITH MECHANISM-EDGE TRACEABILITY, SOURCE-SCOPE AND CONFIDENCE CONTEXT, UNRESOLVED-BREAK RECORDING, AND PATH RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-30`

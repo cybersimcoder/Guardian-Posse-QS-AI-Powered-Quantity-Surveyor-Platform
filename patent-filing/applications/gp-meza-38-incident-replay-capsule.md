@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Incident Replay Synchronization Capsule
+# U.S. PROVISIONAL APPLICATION DRAFT — CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE
 
 **Internal docket:** GP-MEZA-38  
 **Candidate series:** GP-MEZA-38  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Incident Replay Synchronization Capsule
+CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Replay Window and its relationship to the candidate-specific Cross-Domain Media Evidence decision components.
-- FIG. 2 illustrates the ordered Incident Replay Synchronization Capsule method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Incident Replay Synchronization Capsule, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Replay Window; a Clock Alignment; a Network Observation; and an append-oriented receipt store; wherein the system applies the capsule distinguishes observed material from reconstructed ordering and makes missing or uncertain segments visible to the reviewer and preserves the result with its predecessor context.
-2. A computer-implemented method for Incident Replay Synchronization Capsule, comprising: selecting an incident replay scope; aligning media and non-media observations; constructing the bounded replay sequence; marking missing or uncertain segments; sealing the replay capsule.
+1. A system for CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Replay Window; a Clock Alignment; a Network Observation; and an append-oriented receipt store; wherein the system applies the capsule distinguishes observed material from reconstructed ordering and makes missing or uncertain segments visible to the reviewer and preserves the result with its predecessor context.
+2. A computer-implemented method for CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE, comprising: selecting an incident replay scope; aligning media and non-media observations; constructing the bounded replay sequence; marking missing or uncertain segments; sealing the replay capsule.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Incident Replay Synchronization Capsule receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a replay synchronization capsule that binds selected media windows, clock alignment, network observations, agent receipts, and replay gaps into a bounded review sequence. The capsule distinguishes observed material from reconstructed ordering and makes missing or uncertain segments visible to the reviewer. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Incident Replay Synchronization Capsule
+- **Title:** CRTA-BOUND INCIDENT REPLAY SYNCHRONIZATION CAPSULE SYSTEM WITH MEDIA-WINDOW AND CLOCK ALIGNMENT, NETWORK AND AGENT RECEIPT CORRELATION, AND EXPLICIT REPLAY-GAP DISCLOSURE
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-38`

@@ -1,6 +1,6 @@
 # Provisional Application Specification Draft
 
-## Auditor-Scoped Proof Package Composer
+## LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING
 
 **Internal docket:** GP-MEZA-04
 **Inventor:** James Collins
@@ -18,7 +18,7 @@
 
 ### Title of the Invention
 
-Auditor-Scoped Proof Package Composer
+LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING
 
 ### Cross-Reference to Related Applications
 
@@ -60,7 +60,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Audit Scope and its relationship to the candidate-specific Control-to-Evidence decision components.
-- FIG. 2 illustrates the ordered Auditor-Scoped Proof Package Composer method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to GP-MEZA-05.
 
 ### Detailed Description of the Invention
@@ -144,8 +144,8 @@ This candidate concerns least-disclosure package completeness and verification. 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Auditor-Scoped Proof Package Composer, comprising: an intake boundary configured to receive an authorized audit scope, control-to-evidence receipts, reconciliation records, disclosure rules, and evidence-slice references; an Audit Scope; an Evidence Slice; a Redaction Rule; and an append-oriented receipt store; wherein the system applies package release at the point where every requested scope item is mapped to an included, redacted, or explicitly unresolved manifest entry and preserves the result with its predecessor context.
-2. A computer-implemented method for Auditor-Scoped Proof Package Composer, comprising: receiving an authorized audit scope; resolving permitted evidence slices; applying deterministic redaction rules; binding hashes and unresolved entries into a manifest; writing a verifier-oriented package.
+1. A system for LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING, comprising: an intake boundary configured to receive an authorized audit scope, control-to-evidence receipts, reconciliation records, disclosure rules, and evidence-slice references; an Audit Scope; an Evidence Slice; a Redaction Rule; and an append-oriented receipt store; wherein the system applies package release at the point where every requested scope item is mapped to an included, redacted, or explicitly unresolved manifest entry and preserves the result with its predecessor context.
+2. A computer-implemented method for LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING, comprising: receiving an authorized audit scope; resolving permitted evidence slices; applying deterministic redaction rules; binding hashes and unresolved entries into a manifest; writing a verifier-oriented package.
 3. The system of claim concept 1, wherein the decision component emits one of
    RELEASABLE, SCOPE_UNAUTHORIZED, EVIDENCE_OMITTED, REDACTION_UNRESOLVED, HASH_MISMATCH, or VERIFIER_INCOMPLETE and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -158,7 +158,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Auditor-Scoped Proof Package Composer receives an authorized audit scope, control-to-evidence receipts, reconciliation records, disclosure rules, and evidence-slice references. The system provides
+A computer-implemented LEAST-DISCLOSURE AUDITOR PROOF PACKAGE COMPOSITION SYSTEM WITH CONTROL-SCOPED EVIDENCE SLICING, DETERMINISTIC REDACTION, HASH MANIFESTING, AND VERIFIER INSTRUCTION BINDING receives an authorized audit scope, control-to-evidence receipts, reconciliation records, disclosure rules, and evidence-slice references. The system provides
 a proof package composer that creates a least-disclosure manifest binding requested controls, permitted evidence slices, redactions, hashes, and verifier instructions. The composer prevents an export from being treated as complete unless every requested scope item is mapped to an included, redacted, or explicitly unresolved package entry. The decision state is selected from RELEASABLE, SCOPE_UNAUTHORIZED, EVIDENCE_OMITTED, REDACTION_UNRESOLVED, HASH_MISMATCH, or VERIFIER_INCOMPLETE,
 and the receipt records the requested scope, included evidence-slice digests, redaction rules and reasons, unresolved entries, package hash, and independent verification instructions. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or

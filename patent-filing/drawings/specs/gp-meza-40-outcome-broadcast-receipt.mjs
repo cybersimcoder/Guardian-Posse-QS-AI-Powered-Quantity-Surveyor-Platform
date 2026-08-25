@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-40-outcome-broadcast-receipt',
-  title: 'OUTCOME-BOUND SOVEREIGN BROADCAST RECEIPT',
+  title: 'OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-40",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Outcome-Bound Sovereign Broadcast Receipt candidate.',
+      caption: 'Architecture of the OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Broadcast Context', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Media Window', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Outcome-Bound Sovereign Broadcast Receipt candidate.',
+      caption: 'Ordered decision flow for the OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  DECLARE THE BROADCAST AND OUTCOME CONTEXT', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  SELECT AND BIND MEDIA WINDOWS', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Outcome-Bound Sovereign Broadcast Receipt candidate.',
+      caption: 'Receipt relationship for the OUTCOME-BOUND SECURE MEDIA BROADCAST DELIVERY AND VERIFICATION RECEIPT SYSTEM WITH CONTEXTUAL WINDOW SELECTION, NETWORK-ROUTE BINDING, RECIPIENT ACKNOWLEDGEMENT, AND UNRESOLVED OUTCOME STATES candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

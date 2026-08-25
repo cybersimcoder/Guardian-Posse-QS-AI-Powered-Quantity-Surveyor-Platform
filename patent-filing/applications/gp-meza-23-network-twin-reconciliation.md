@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Inside/Outside Network Twin Reconciliation
+# U.S. PROVISIONAL APPLICATION DRAFT — VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING
 
 **Internal docket:** GP-MEZA-23  
 **Candidate series:** GP-MEZA-23  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Inside/Outside Network Twin Reconciliation
+VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Local Twin and its relationship to the candidate-specific Network Knowledge Fabric decision components.
-- FIG. 2 illustrates the ordered Inside/Outside Network Twin Reconciliation method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Inside/Outside Network Twin Reconciliation, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Local Twin; an Edge Twin; an External Twin; and an append-oriented receipt store; wherein the system applies the resolver emits a bounded verification action for each disagreement class instead of choosing one observer as the universal truth source and preserves the result with its predecessor context.
-2. A computer-implemented method for Inside/Outside Network Twin Reconciliation, comprising: collecting scoped network-twin observations; aligning topology and time windows; classifying agreement or divergence; selecting a verification route; sealing the reconciliation record.
+1. A system for VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Local Twin; an Edge Twin; an External Twin; and an append-oriented receipt store; wherein the system applies the resolver emits a bounded verification action for each disagreement class instead of choosing one observer as the universal truth source and preserves the result with its predecessor context.
+2. A computer-implemented method for VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING, comprising: collecting scoped network-twin observations; aligning topology and time windows; classifying agreement or divergence; selecting a verification route; sealing the reconciliation record.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Inside/Outside Network Twin Reconciliation receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a network twin reconciliation record that preserves local, edge, and external observations and classifies their disagreement against an aligned topology window. The resolver emits a bounded verification action for each disagreement class instead of choosing one observer as the universal truth source. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Inside/Outside Network Twin Reconciliation
+- **Title:** VERIGATE NETWORK-TWIN RECONCILIATION SYSTEM WITH LOCAL, EDGE, AND EXTERNAL OBSERVATION ALIGNMENT, TOPOLOGY-WINDOW COMPARISON, AND BOUNDED DIVERGENCE VERIFICATION ROUTING
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-23`

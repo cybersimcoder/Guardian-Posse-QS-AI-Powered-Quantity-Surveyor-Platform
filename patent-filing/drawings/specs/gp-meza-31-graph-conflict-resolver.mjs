@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-31-graph-conflict-resolver',
-  title: 'CROSS-DOMAIN CONCEPT CONFLICT RESOLVER',
+  title: 'CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-31",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Cross-Domain Concept Conflict Resolver candidate.',
+      caption: 'Architecture of the CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Graph Namespace', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Concept Identity', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Cross-Domain Concept Conflict Resolver candidate.',
+      caption: 'Ordered decision flow for the CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  RECEIVE CONCEPTS FROM BOUNDED NAMESPACES', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  COMPARE IDENTITY AND RELATION CONTEXT', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Cross-Domain Concept Conflict Resolver candidate.',
+      caption: 'Receipt relationship for the CROSS-DOMAIN CONCEPT CONFLICT ADJUDICATION SYSTEM WITH GRAPH-NAMESPACE NORMALIZATION, SOURCE-AUTHORITY AND TIME-SCOPE COMPARISON, CONFLICT CLASSIFICATION, AND MERGE-OR-PRESERVE DECISIONS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },

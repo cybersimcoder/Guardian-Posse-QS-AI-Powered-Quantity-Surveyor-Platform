@@ -1,4 +1,4 @@
-# U.S. PROVISIONAL APPLICATION DRAFT — Graph-Native Network Path Provenance
+# U.S. PROVISIONAL APPLICATION DRAFT — GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS
 
 **Internal docket:** GP-MEZA-21  
 **Candidate series:** GP-MEZA-21  
@@ -30,7 +30,7 @@
 
 ### Title of the Invention
 
-Graph-Native Network Path Provenance
+GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS
 
 ### Cross-Reference to Related Applications
 
@@ -72,7 +72,7 @@ mechanism that can produce evidence for a separately evaluated system boundary.
 ### Brief Description of the Several Views of the Drawing
 
 - FIG. 1 illustrates the Path Graph and its relationship to the candidate-specific Network Knowledge Fabric decision components.
-- FIG. 2 illustrates the ordered Graph-Native Network Path Provenance method steps and the explicit accepted or reason-coded non-accepted state.
+- FIG. 2 illustrates the ordered GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS method steps and the explicit accepted or reason-coded non-accepted state.
 - FIG. 3 illustrates the typed receipt handoff from predecessor context through this candidate to NEXT AUTHORIZED ACTION.
 
 ### Detailed Description of the Invention
@@ -156,8 +156,8 @@ The candidate remains limited to its named technical decision boundary and does 
 
 These are optional provisional drafting aids, not a final claim set:
 
-1. A system for Graph-Native Network Path Provenance, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Path Graph; an Interface Node; a Policy Edge; and an append-oriented receipt store; wherein the system applies the graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view and preserves the result with its predecessor context.
-2. A computer-implemented method for Graph-Native Network Path Provenance, comprising: collecting scoped topology observations; normalizing interfaces and policy edges; constructing the candidate path graph; comparing declared and observed transitions; sealing a path provenance receipt.
+1. A system for GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS, comprising: an intake boundary configured to receive a scoped input record, declared decision context, and optional predecessor digest; a Path Graph; an Interface Node; a Policy Edge; and an append-oriented receipt store; wherein the system applies the graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view and preserves the result with its predecessor context.
+2. A computer-implemented method for GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS, comprising: collecting scoped topology observations; normalizing interfaces and policy edges; constructing the candidate path graph; comparing declared and observed transitions; sealing a path provenance receipt.
 3. The system of claim concept 1, wherein the decision component emits one of
    ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED and records the applicable reason and predecessor digest.
 4. The method of claim concept 2, further comprising invalidating the decision when the
@@ -170,7 +170,7 @@ These are optional provisional drafting aids, not a final claim set:
 
 ## Abstract of the Disclosure
 
-A computer-implemented Graph-Native Network Path Provenance receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
+A computer-implemented GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS receives a scoped input record, declared decision context, and optional predecessor digest. The system provides
 a network path provenance graph that represents nodes, interfaces, policy edges, observation windows, and route transitions as a linked path object. The graph preserves the observed path and the reason for each path transition, allowing a verifier to distinguish a declared route from an observed route without collapsing either view. The decision state is selected from ACCEPTED, DENIED, DEFERRED, DEGRADED, EXPIRED, or UNRESOLVED,
 and the receipt records the input digest, applicable context, decision state, reason code, and predecessor digest. The receipt is append-oriented and may
 provide typed context to an authorized next action without rewriting an earlier result or
@@ -193,7 +193,7 @@ that the system has been built, tested, certified, or deployed.
 
 ## PART C — Application Data Sheet data
 
-- **Title:** Graph-Native Network Path Provenance
+- **Title:** GRAPH-INDEXED NETWORK PATH PROVENANCE SYSTEM WITH INTERFACE NODES, POLICY EDGES, OBSERVATION WINDOWS, ROUTE-TRANSITION REASONS, AND DECLARED-VERSUS-OBSERVED PATH RECEIPTS
 - **Inventor:** James Collins; residence and mailing address: TODO for counsel
 - **Applicant:** Guardian Posse; legal entity suffix and address: TODO for counsel
 - **Attorney docket:** `GP-MEZA-21`

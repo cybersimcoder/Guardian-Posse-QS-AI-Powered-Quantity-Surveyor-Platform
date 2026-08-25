@@ -1,13 +1,13 @@
 // Generated from the GP-MEZA candidate source of truth.
 export default {
   slug: 'gp-meza-13-nucleus-context-selector',
-  title: 'NUCLEUS CONTEXT-BOUNDED COMPRESSION SELECTOR',
+  title: 'NUCLEUS COMPRESSION MODE SELECTION SYSTEM WITH CONSTRAINT-BOUND TRANSPORT CONTEXT, MODE-SELECTION RECEIPT, AND DECODER-VERIFIABLE MODE DECLARATION FOR GOVERNED CODEC SESSIONS',
   inventor: "Inventor: James Collins",
   docket: "GP-MEZA-13",
   figures: [
     {
       n: 1,
-      caption: 'Architecture of the Nucleus Context-Bounded Compression Selector candidate.',
+      caption: 'Architecture of the NUCLEUS COMPRESSION MODE SELECTION SYSTEM WITH CONSTRAINT-BOUND TRANSPORT CONTEXT, MODE-SELECTION RECEIPT, AND DECODER-VERIFIABLE MODE DECLARATION FOR GOVERNED CODEC SESSIONS candidate.',
       nodes: [
         { id: "in", x: 14, y: 28, w: 20, h: 18, shape: "roundrect", text: 'Transport Context', size: 9 },
         { id: "ctx", x: 42, y: 28, w: 22, h: 20, shape: "rect", text: 'Mode Table', size: 9, bold: true },
@@ -24,7 +24,7 @@ export default {
     },
     {
       n: 2,
-      caption: 'Ordered decision flow for the Nucleus Context-Bounded Compression Selector candidate.',
+      caption: 'Ordered decision flow for the NUCLEUS COMPRESSION MODE SELECTION SYSTEM WITH CONSTRAINT-BOUND TRANSPORT CONTEXT, MODE-SELECTION RECEIPT, AND DECODER-VERIFIABLE MODE DECLARATION FOR GOVERNED CODEC SESSIONS candidate.',
       nodes: [
         { id: "s1", x: 50, y: 8, w: 62, h: 10, shape: "roundrect", text: '1  DECLARE THE TRANSPORT CONTEXT', size: 9 },
         { id: "s2", x: 50, y: 24, w: 62, h: 10, shape: "roundrect", text: '2  SCORE PERMITTED NUCLEUS MODES', size: 9 },
@@ -43,7 +43,7 @@ export default {
     },
     {
       n: 3,
-      caption: 'Receipt relationship for the Nucleus Context-Bounded Compression Selector candidate.',
+      caption: 'Receipt relationship for the NUCLEUS COMPRESSION MODE SELECTION SYSTEM WITH CONSTRAINT-BOUND TRANSPORT CONTEXT, MODE-SELECTION RECEIPT, AND DECODER-VERIFIABLE MODE DECLARATION FOR GOVERNED CODEC SESSIONS candidate.',
       nodes: [
         { id: "p", x: 12, y: 34, w: 20, h: 18, shape: "roundrect", text: "PREDECESSOR\nCONTEXT", size: 9 },
         { id: "d", x: 36, y: 34, w: 20, h: 18, shape: "rect", text: "CANDIDATE\nDECISION", size: 9, bold: true },
