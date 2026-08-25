@@ -102,9 +102,9 @@ describe("GovernanceFlowModal — initial render", () => {
     ).toBeTruthy();
   });
 
-  it("shows a presenter run-of-show before starting", () => {
+  it("shows the installation run-of-show before starting", () => {
     render(<ModalHarness />);
-    expect(screen.getByText(/Presenter-led governance installation/i)).toBeTruthy();
+    expect(screen.getByText(/Sovereign governance installation/i)).toBeTruthy();
     expect(screen.getByText(/Establish custody/i)).toBeTruthy();
     expect(screen.getByText(/Follow one event/i)).toBeTruthy();
     expect(screen.getByText(/Close the evidence loop/i)).toBeTruthy();
@@ -130,15 +130,15 @@ describe("GovernanceFlowModal — simulation start", () => {
     expect(screen.getByText(/Installing/i)).toBeTruthy();
   });
 
-  it("shows a live presenter cue for the active stage", () => {
+  it("shows live stage guidance for the active stage", () => {
     render(<ModalHarness />);
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /Run Simulation/i }));
       vi.advanceTimersByTime(0);
     });
-    expect(screen.getByText(/Presenter cue · step 1 of 14/i)).toBeTruthy();
-    expect(screen.getByText(/What to say/i)).toBeTruthy();
-    expect(screen.getByText(/What to point out/i)).toBeTruthy();
+    expect(screen.getByText(/Current stage · step 1 of 14/i)).toBeTruthy();
+    expect(screen.getByText(/Stage overview/i)).toBeTruthy();
+    expect(screen.getByText(/Evidence on screen/i)).toBeTruthy();
     expect(screen.getByText(/We begin by establishing software custody/i)).toBeTruthy();
   });
 

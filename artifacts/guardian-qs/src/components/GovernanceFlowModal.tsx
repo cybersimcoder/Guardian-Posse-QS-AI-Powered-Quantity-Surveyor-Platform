@@ -215,7 +215,7 @@ const INSTALL_STAGES = STAGES.filter(s => s.phase === 0);
 const CHAIN_STAGES   = STAGES.filter(s => s.phase === 1);
 const PRESENTER_DWELL_MS = 3_200;
 
-const PRESENTER_CUES: Record<string, { say: string; pointTo: string }> = {
+const STAGE_GUIDANCE: Record<string, { say: string; pointTo: string }> = {
   "pkg-install": {
     say: "We begin by establishing software custody. Before anything runs at the edge, the installer checks the package hash and the upstream receipt reference so operators can see which payload entered the environment.",
     pointTo: "Point to PKG-CR. It is the installation event record, not a claim of third-party certification.",
@@ -393,12 +393,12 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
 
   const doneStages = STAGES.filter(s => statuses[s.id] === "done");
   const savings = calcSavings(devices, gbPerMonth, inferenceCalls);
-  const presenterStage = activeIdx >= 0
+  const currentStage = activeIdx >= 0
     ? STAGES[activeIdx]
     : done
       ? STAGES[STAGES.length - 1]
       : null;
-  const presenterCue = presenterStage ? PRESENTER_CUES[presenterStage.id] : null;
+  const stageGuidance = currentStage ? STAGE_GUIDANCE[currentStage.id] : null;
 
   if (!open) return null;
 
@@ -501,16 +501,16 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       style={{ boxShadow: "0 0 32px rgba(0,229,255,0.15)", pointerEvents: "none" }} />
                   </div>
                   <div>
-                    <p className="text-xl font-bold text-white mb-2">Presenter-led governance installation</p>
+                    <p className="text-xl font-bold text-white mb-2">Sovereign governance installation</p>
                     <p className="text-base text-slate-200 max-w-2xl leading-relaxed">
-                      Use this guided scenario to explain how a package install and a governed event produce linked evidence. It walks through the three installation controls, then the {CHAIN_STAGES.length}-stage governance chain. The receipt sequence is a product demonstration, not an independent certification or audit result.
+                      This guided scenario shows how a package install and a governed event produce linked evidence. It walks through the three installation controls, then the {CHAIN_STAGES.length}-stage governance chain. The receipt sequence is a product demonstration, not an independent certification or audit result.
                     </p>
                   </div>
                   <div className="grid w-full max-w-2xl gap-3 text-left md:grid-cols-3">
                     {[
-                      { title: "1. Establish custody", body: "Start with package integrity, node posture, and the baseline needed before a governed workload runs." },
-                      { title: "2. Follow one event", body: "The sequence holds each step for about three seconds. Use the live cue card to explain the control and the receipt created for this scenario." },
-                      { title: "3. Close the evidence loop", body: "End at the CRTA root seal, then review the illustrative posture and savings views with their stated assumptions." },
+                      { title: "Establish custody", body: "Start with package integrity, node posture, and the baseline needed before a governed workload runs." },
+                      { title: "Follow one event", body: "The sequence holds each step for about three seconds while the control and its receipt appear together." },
+                      { title: "Close the evidence loop", body: "End at the CRTA root seal, then review the illustrative posture and savings views with their stated assumptions." },
                     ].map(({ title, body }) => (
                       <div key={title} className="rounded-xl border border-white/15 bg-white/[0.03] p-4">
                         <p className="text-sm font-bold text-white">{title}</p>
@@ -537,32 +537,32 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               {/* Stages */}
               {(running || done) && (
                 <div className="space-y-4 max-w-3xl mx-auto">
-                  {presenterStage && presenterCue && (
+                  {currentStage && stageGuidance && (
                     <motion.section
-                      key={presenterStage.id}
+                      key={currentStage.id}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       aria-live="polite"
                       className="rounded-2xl border p-5"
-                      style={{ background: `${presenterStage.color}10`, borderColor: `${presenterStage.color}55` }}
+                      style={{ background: `${currentStage.color}10`, borderColor: `${currentStage.color}55` }}
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: presenterStage.color }}>
-                          Presenter cue · step {(activeIdx >= 0 ? activeIdx : STAGES.length - 1) + 1} of {STAGES.length}
+                        <span className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: currentStage.color }}>
+                          Current stage · step {(activeIdx >= 0 ? activeIdx : STAGES.length - 1) + 1} of {STAGES.length}
                         </span>
-                        <span className="rounded border px-2 py-0.5 text-xs font-mono font-bold text-white/90" style={{ borderColor: `${presenterStage.color}55` }}>
-                          {presenterStage.receipt}
+                        <span className="rounded border px-2 py-0.5 text-xs font-mono font-bold text-white/90" style={{ borderColor: `${currentStage.color}55` }}>
+                          {currentStage.receipt}
                         </span>
                       </div>
-                      <h3 className="mt-2 text-xl font-bold text-white">{presenterStage.label}</h3>
+                      <h3 className="mt-2 text-xl font-bold text-white">{currentStage.label}</h3>
                       <div className="mt-4 grid gap-4 md:grid-cols-2">
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">What to say</p>
-                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{presenterCue.say}</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">Stage overview</p>
+                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{stageGuidance.say}</p>
                         </div>
                         <div className="border-t border-white/15 pt-4 md:border-l md:border-t-0 md:pl-4 md:pt-0">
-                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">What to point out</p>
-                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{presenterCue.pointTo}</p>
+                          <p className="text-xs font-bold uppercase tracking-wider text-white/70">Evidence on screen</p>
+                          <p className="mt-1.5 text-sm leading-6 text-slate-100">{stageGuidance.pointTo}</p>
                         </div>
                       </div>
                     </motion.section>

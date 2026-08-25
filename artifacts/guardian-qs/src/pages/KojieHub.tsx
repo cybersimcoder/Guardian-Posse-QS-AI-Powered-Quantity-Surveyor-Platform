@@ -566,7 +566,7 @@ function EdgePiFlow() {
         <p>• Forwards any domain sensor data (GPIO, USB, SDR) to the hub receipt chain</p>
         <p>• Queues receipts locally when hub is unreachable — drains on reconnect</p>
         <p className="pt-1 text-slate-600">For domain-specific agents (nuclear, OT, drone…) →{" "}
-          <span className="text-amber-400">Pi Scripts tab</span>
+          <span className="text-amber-400">Pi Installer &amp; Scripts tab</span>
         </p>
       </div>
     </div>
@@ -614,8 +614,69 @@ type InstallMode = "hub" | "edge";
 type HubPlatform = "mac" | "windows" | "linux";
 type EdgePlatform = "pi" | "macmini";
 
-function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void }) {
-  const [mode, setMode] = useState<InstallMode>("hub");
+type InstallProcess = InstallMode | "pi";
+
+function InstallProcessNav({
+  active,
+  onSelect,
+}: {
+  active: InstallProcess;
+  onSelect: (process: InstallProcess) => void;
+}) {
+  const processes: {
+    id: InstallProcess;
+    label: string;
+    sub: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
+    { id: "hub",  label: "Hub Installer",        sub: "Core platform",        icon: ServerIcon },
+    { id: "edge", label: "Edge Server Installer", sub: "Relay or field node",   icon: Network },
+    { id: "pi",   label: "Pi Installer",          sub: "SovereignPi deployments", icon: Cpu },
+  ];
+
+  return (
+    <section aria-label="Installation process" className="rounded-2xl border border-amber-800/40 bg-amber-950/10 p-4">
+      <div className="mb-3">
+        <p className="text-amber-300 text-sm font-bold uppercase tracking-wide">Installation process</p>
+        <p className="text-slate-500 text-xs mt-1">Choose the deployment layer, then follow its installation steps and receipt path.</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        {processes.map(process => {
+          const Icon = process.icon;
+          const selected = active === process.id;
+          return (
+            <button
+              key={process.id}
+              onClick={() => onSelect(process.id)}
+              aria-current={selected ? "step" : undefined}
+              className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                selected
+                  ? "border-amber-500/70 bg-amber-900/30 text-amber-200 shadow"
+                  : "border-slate-700/60 bg-slate-900/50 text-slate-400 hover:border-amber-700/60 hover:text-slate-200"
+              }`}
+            >
+              <Icon className={`w-5 h-5 flex-shrink-0 ${selected ? "text-amber-400" : "text-slate-500"}`} />
+              <span className="min-w-0">
+                <span className="block text-xs font-bold">{process.label}</span>
+                <span className={`block text-[10px] mt-0.5 ${selected ? "text-amber-200/70" : "text-slate-600"}`}>{process.sub}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function InstallationTab({
+  mode,
+  onModeChange,
+  onSwitchToScripts,
+}: {
+  mode: InstallMode;
+  onModeChange: (mode: InstallMode) => void;
+  onSwitchToScripts: () => void;
+}) {
   const [hubPlatform, setHubPlatform] = useState<HubPlatform>("mac");
   const [edgePlatform, setEdgePlatform] = useState<EdgePlatform>("pi");
 
@@ -633,30 +694,12 @@ function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void 
   return (
     <div className="space-y-6">
 
-      {/* ── Hub / Edge mode toggle ──────────────────────────────────────── */}
-      <div className="flex gap-1 p-1 rounded-xl bg-slate-900/70 border border-slate-800">
-        {([
-          { id: "hub"  as const, label: "🖥  Hub Install",  sub: "Full GP platform — the brains" },
-          { id: "edge" as const, label: "⚡  Edge Install", sub: "Field agent / relay — the arms" },
-        ]).map(m => (
-          <button key={m.id} onClick={() => setMode(m.id)}
-            className={`flex-1 py-2.5 px-3 rounded-lg text-xs font-bold transition-all flex flex-col items-center gap-0.5 ${
-              mode === m.id
-                ? "bg-emerald-700 text-white shadow"
-                : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/60"
-            }`}>
-            <span>{m.label}</span>
-            <span className={`text-[10px] font-normal ${mode === m.id ? "text-emerald-200/70" : "text-slate-600"}`}>{m.sub}</span>
-          </button>
-        ))}
-      </div>
-
       {/* ── HUB section ────────────────────────────────────────────────── */}
       {mode === "hub" && (
         <div className="space-y-5">
           <div className="flex items-center gap-2">
             <ServerIcon className="w-4 h-4 text-emerald-400" />
-            <span className="text-emerald-300 font-bold text-sm uppercase tracking-wide">Hub Install</span>
+            <span className="text-emerald-300 font-bold text-sm uppercase tracking-wide">Hub Installer</span>
             <span className="text-slate-600 text-xs ml-1">PostgreSQL · Ollama · API server · CRTA chain</span>
           </div>
 
@@ -715,7 +758,7 @@ function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void 
         <div className="space-y-5">
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-amber-400" />
-            <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Edge Install</span>
+            <span className="text-amber-300 font-bold text-sm uppercase tracking-wide">Edge Server Installer</span>
             <span className="text-slate-600 text-xs ml-1">Field sensor or LAN relay — connects to hub over LAN</span>
           </div>
 
@@ -754,7 +797,7 @@ function InstallationTab({ onSwitchToScripts }: { onSwitchToScripts: () => void 
                 onClick={onSwitchToScripts}
                 className="mt-2 text-amber-400 hover:text-amber-300 text-xs font-bold underline underline-offset-2 transition-colors"
               >
-                Open Pi Scripts tab →
+                Open Pi Installer &amp; Scripts tab →
               </button>
             </div>
           </div>
@@ -1139,7 +1182,7 @@ const CATEGORY_CHIPS = [
 const SECTIONS_META = [
   { id: "sovereignpi",  label: "SovereignPi Hardware Series",    cats: ["edge"],                kws: ["sovereign","pi","hardware","fpeh","ghub","mntx","ptex","pcms","pqpi","ccpi","fpe","hub","mint","pentest","pcm","postquantum","cmmc","series","1847","1848","1849","1850","1851","1852","1853"], desc: "7 production-ready SovereignPi hardware nodes — GP-#1847–#1853", color: "amber", isNew: true as const },
   { id: "log-agg",     label: "Log Aggregation & Intelligence",  cats: ["compliance","ai"],     kws: ["log","aggregation","search","sift","ai","anomaly","nerc","nrc","cmmc","fedramp","iec62443","timeframe","effect","causal","impact","oscal","siem","alert","webhook","1854","1883","fam-lag"], desc: "30-invention log intelligence suite — timeframe/effect search, AI Q&A, NERC CIP/NRC/CMMC compliance mapping", color: "amber", isNew: true as const },
-  { id: "pi-deploy",    label: "Pi Deploy Center",                cats: ["edge"],                kws: ["pi","deploy","nuclear","doe","medical","drone","water","linac","arcs","mcp","radiation","scada"],   desc: "One-click install scripts for all Pi deployment types",         color: "amber"  },
+  { id: "pi-deploy",    label: "Pi Installer & Deploy Center",    cats: ["edge"],                kws: ["pi","deploy","nuclear","doe","medical","drone","water","linac","arcs","mcp","radiation","scada"],   desc: "One-click install scripts for all Pi deployment types",         color: "amber"  },
   { id: "desktop-dcsa", label: "Desktop Cybersecurity Sovereign", cats: ["security","edge"],     kws: ["desktop","linux","macos","windows","dcsa","firewall","sovereign","agent"],                          desc: "FAM-DCSA — Linux, macOS, Windows sovereign agents",             color: "violet" },
   { id: "mac-wifi",     label: "Mac Mini — WiFi Network Defense", cats: ["security"],            kws: ["wifi","wireless","mac","mini","802.11","wpa","ap","rogue","aircrack","airport","network","evil"],   desc: "Passive 802.11 monitoring + rogue AP detection on M4 Mac Mini", color: "blue",  isNew: true  },
   { id: "pi-mesh",      label: "Pi Sovereign Mesh",               cats: ["edge"],                kws: ["mesh","network","pmn","peers","topology","partition","gossip"],                                     desc: "FAM-PMN — live mesh topology and receipt chain",                color: "cyan"   },
@@ -1280,6 +1323,7 @@ export default function KojieHub() {
   const [notifyState, setNotifyState] = useState<"idle" | "sending" | "ok" | "err">("idle");
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"installation" | "pi-scripts" | "fleet-deploy">("installation");
+  const [installMode, setInstallMode] = useState<InstallMode>("hub");
   const [showGovModal, setShowGovModal] = useState(false);
   const [showSovereignPi, setShowSovereignPi] = useState(false);
   const [hubCategory, setHubCategory] = useState<string>("all");
@@ -1507,11 +1551,25 @@ export default function KojieHub() {
           )}
         </section>
 
+        {/* ── Unified installation process ──────────────────────────────────── */}
+        <InstallProcessNav
+          active={activeTab === "pi-scripts" ? "pi" : installMode}
+          onSelect={process => {
+            if (process === "pi") {
+              setActiveTab("pi-scripts");
+              window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+            } else {
+              setInstallMode(process);
+              setActiveTab("installation");
+            }
+          }}
+        />
+
         {/* ── Hub Tab Switcher ─────────────────────────────────────────────── */}
         <div className="flex gap-1 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
           {([
-            { id: "installation" as const, label: "⬇  Installation",  sub: "SpiderClaw · Field Toolkit · SDK · scripts" },
-            { id: "pi-scripts"   as const, label: "⌘  Pi Scripts",    sub: "domain deploy cards · training packs" },
+             { id: "installation" as const, label: "⬇  Installation",  sub: "Hub · Edge Server · SDK · scripts" },
+             { id: "pi-scripts"   as const, label: "⌘  Pi Installer & Scripts",    sub: "SovereignPi deploy cards · training packs" },
             { id: "fleet-deploy" as const, label: "🚀  Fleet Deploy",  sub: "bulk deploy · placement cards · checklists" },
           ] as const).map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
@@ -1528,7 +1586,14 @@ export default function KojieHub() {
 
         {/* ── Installation Tab ─────────────────────────────────────────────── */}
         {activeTab === "installation" && (
-          <InstallationTab onSwitchToScripts={() => setActiveTab("pi-scripts")} />
+          <InstallationTab
+            mode={installMode}
+            onModeChange={setInstallMode}
+            onSwitchToScripts={() => {
+              setActiveTab("pi-scripts");
+              window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+            }}
+          />
         )}
 
         {/* ── Fleet Deploy Tab ─────────────────────────────────────────────── */}
@@ -1613,9 +1678,9 @@ export default function KojieHub() {
           )}
         </div>
 
-        {/* ── Pi Deploy Center ─────────────────────────────────────────────── */}
+        {/* ── Pi Installer & Deploy Center ──────────────────────────────────── */}
         <section id="hub-section-pi-deploy" className="flex flex-col gap-8">
-          <SectionHeader icon={Cpu} label="Pi Deploy Center — Sovereign Edge Intelligence" color="amber" />
+           <SectionHeader icon={Cpu} label="Pi Installer & Deploy Center — Sovereign Edge Intelligence" color="amber" />
           <p className="text-slate-500 text-sm -mt-4">
             One-click install scripts for every Pi deployment type. Each script installs the domain-specific PCM^RTOS agent, wires systemd auto-start, and begins generating patent-chain receipts immediately.
             Navigate here on your Pi to download — or copy the curl one-liner.
