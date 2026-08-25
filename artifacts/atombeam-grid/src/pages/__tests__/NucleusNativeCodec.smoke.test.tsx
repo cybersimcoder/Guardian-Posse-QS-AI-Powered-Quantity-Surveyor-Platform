@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -14,6 +14,10 @@ vi.mock("wouter", () => ({
   useLocation: () => ["/", vi.fn()],
   useParams:   () => ({}),
   useRoute:    () => [false, {}],
+}));
+vi.mock("@/components/SpiderClawPaywallGate", () => ({
+  SpiderClawPaywallGate: ({ children }: { children: React.ReactNode }) =>
+    React.createElement("div", null, children),
 }));
 
 beforeAll(() => {
@@ -29,5 +33,7 @@ describe("atombeam-grid NucleusNativeCodec — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../NucleusNativeCodec");
     expect(() => render(React.createElement(C))).not.toThrow();
+    expect(screen.getByText(/SDK Installation & API Key Provisioning/i)).toBeTruthy();
+    expect(screen.queryByText("Content Not Available")).toBeNull();
   });
 });

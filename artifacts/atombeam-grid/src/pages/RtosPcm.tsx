@@ -1,21 +1,7 @@
 /**
- * RtosPcm — content not publicly available.
- * This page has been de-routed; implementation detail is withheld
- * pending patent filing.
+ * Legacy route alias.
+ *
+ * /rtospcm remains the short legacy entry point for the public PCM^RTOS
+ * overview; the full explanation lives at /pcm-how-it-works.
  */
-export default function RtosPcm() {
-  return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-8">
-      <div className="text-center space-y-4 max-w-md">
-        <p className="text-xs font-mono uppercase tracking-[0.3em] text-primary/60">
-          Guardian Posse · PCM^RTOS
-        </p>
-        <h1 className="text-2xl font-bold text-foreground">Content Not Available</h1>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          This capability page is withheld pending patent filing.
-          Contact the team for partnership or licensing inquiries.
-        </p>
-      </div>
-    </div>
-  );
-}
+export { default } from "./NucleusHowItWorks";

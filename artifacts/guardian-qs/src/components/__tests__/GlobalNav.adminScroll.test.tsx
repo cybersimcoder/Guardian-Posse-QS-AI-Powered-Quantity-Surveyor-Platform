@@ -188,5 +188,27 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
 
     const startCallLink = screen.getByRole("link", { name: /Start Secure Video Call/i });
     expect(startCallLink.getAttribute("href")).toMatch(/\/secure-meet\/start$/);
+    expect(screen.getByText(/Configure PQC Posture/i)).toBeTruthy();
+    expect(screen.getByText(/PQC Inventory Scanner/i)).toBeTruthy();
+  });
+
+  it("groups cybersecurity work by the operator process", () => {
+    render(<GlobalNav />);
+
+    act(() => {
+      fireEvent.click(screen.getByRole("button", { name: /^Cybersecurity/i }));
+    });
+
+    expect(screen.getByText(/Discover & Triage/i)).toBeTruthy();
+    expect(screen.getByText(/Assess & Scope/i)).toBeTruthy();
+    expect(screen.getByText(/Harden & Govern/i)).toBeTruthy();
+    expect(screen.getByText(/Prove & Audit/i)).toBeTruthy();
+    expect(screen.getByText(/Monitor & Respond/i)).toBeTruthy();
+    expect(screen.getByText(/Field & Edge Security/i)).toBeTruthy();
+    expect(screen.getByText(/^PCAP Analyzer$/i)).toBeTruthy();
+    expect(screen.getByText(/^NIST CSF 2.0 Assessor$/i)).toBeTruthy();
+    expect(screen.getByText(/^Evidence Collection$/i)).toBeTruthy();
+    expect(screen.getByText(/^Watchdog Governance$/i)).toBeTruthy();
+    expect(screen.getByText(/^Pi Installer Enclave$/i)).toBeTruthy();
   });
 });
