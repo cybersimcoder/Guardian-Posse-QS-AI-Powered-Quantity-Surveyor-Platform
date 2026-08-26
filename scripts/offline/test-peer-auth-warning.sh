@@ -259,6 +259,7 @@ chmod +x "$MOCK_BIN/sudo"
 mkdir -p "$FAKE_ROOT/scripts/spiderclaw-pi"
 for _stub in \
     "$FAKE_ROOT/scripts/offline/start.sh" \
+    "$FAKE_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh" \
     "$FAKE_ROOT/scripts/offline/install-usb-watcher.sh" \
     "$FAKE_ROOT/scripts/offline/install-autostart.sh" \
     "$FAKE_ROOT/scripts/offline/first-boot-register.sh" \

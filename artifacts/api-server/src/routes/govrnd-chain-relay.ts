@@ -144,6 +144,24 @@ async function ensureSchema() {
       UNIQUE(run_id, receipt_id)
     )
   `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS gpcr_offline_deliveries (
+      id              SERIAL PRIMARY KEY,
+      decision_id     INTEGER REFERENCES gpcr_decisions(id),
+      delivery_mode   TEXT NOT NULL,
+        -- local|queued|replayed|failed
+      status          TEXT NOT NULL,
+      target          TEXT NOT NULL DEFAULT 'local',
+      payload         JSONB NOT NULL DEFAULT '{}',
+      error           TEXT,
+      queued_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+      delivered_at    TIMESTAMPTZ
+    )
+  `);
+  await db.execute(sql`
+    CREATE INDEX IF NOT EXISTS gpcr_offline_deliveries_status_idx
+      ON gpcr_offline_deliveries(status, queued_at)
+  `);
   // SCM council gate: add council linkage column if table exists
   try {
     await db.execute(sql`
@@ -429,6 +447,185 @@ router.get("/feedback", requireAuth, async (req: Request, res: Response) => {
     ORDER BY f.recorded_at DESC LIMIT 100
   `);
   res.json({ feedback: r.rows, count: r.rows.length });
+});
+
+// ── GPCR-OFFLINE — explicit local queue/replay delivery ───────────────────────
+// Offline mode never attempts a remote relay. A queued decision remains local
+// until an operator explicitly replays it, and every transition is auditable.
+router.post("/offline/queue", requireAuth, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const { decision_id, target = "local", payload = {} } = req.body as {
+    decision_id?: number; target?: string; payload?: Record<string, unknown>;
+  };
+  if (!decision_id) { res.status(400).json({ error: "decision_id required" }); return; }
+  const crta = seal(["gpcr:offline:queue", decision_id, target, payload, Date.now()]);
+  const r = await db.execute(sql`
+    INSERT INTO gpcr_offline_deliveries
+      (decision_id, delivery_mode, status, target, payload)
+    VALUES (${decision_id}, 'queued', 'queued', ${target}, ${JSON.stringify({ ...payload, crta_hash: crta })})
+    RETURNING id, queued_at
+  `);
+  const row = r.rows[0] as { id: number; queued_at: string };
+  await writeAudit("offline.queue", String(target),
+    { delivery_mode: "queued", target, delivery_id: row.id }, decision_id);
+  res.status(201).json({
+    delivery_id: row.id, decision_id, delivery_mode: "queued", status: "queued",
+    target, queued_at: row.queued_at, crta_hash: crta,
+    message: "Gov^rnd offline queue recorded locally; no remote delivery attempted",
+  });
+});
+
+router.post("/offline/record", requireAuth, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const { decision_id, target = "local" } = req.body as {
+    decision_id?: number; target?: string;
+  };
+  if (!decision_id) { res.status(400).json({ error: "decision_id required" }); return; }
+  const decisionR = await db.execute(sql`
+    SELECT id, agent_id, verdict, layers_affected, ai_confidence, rationale
+    FROM gpcr_decisions WHERE id = ${decision_id}
+  `);
+  const decision = decisionR.rows[0] as {
+    id: number; agent_id: string; verdict: string; layers_affected: string[];
+    ai_confidence: number; rationale: string;
+  } | undefined;
+  if (!decision) { res.status(404).json({ error: "Decision not found" }); return; }
+  const signalId = await fanOutToSta({
+    agentId: decision.agent_id, verdict: decision.verdict,
+    layersAffected: decision.layers_affected, aiConfidence: decision.ai_confidence,
+    rationale: decision.rationale, decisionId: decision.id,
+  });
+  const deliveryMode = signalId === null ? "failed" : "local";
+  const error = signalId === null ? "local governance consumer unavailable" : null;
+  const r = await db.execute(sql`
+    INSERT INTO gpcr_offline_deliveries
+      (decision_id, delivery_mode, status, target, payload, error, delivered_at)
+    VALUES (${decision_id}, ${deliveryMode}, ${deliveryMode}, ${target},
+            ${JSON.stringify({ sta_signal_id: signalId })}, ${error}, ${signalId === null ? null : new Date()})
+    RETURNING id, queued_at, delivered_at
+  `);
+  const row = r.rows[0] as { id: number; queued_at: string; delivered_at: string | null };
+  await writeAudit(`offline.${deliveryMode}`, String(target),
+    { delivery_mode: deliveryMode, target, delivery_id: row.id, error, sta_signal_id: signalId }, decision_id);
+  res.status(signalId === null ? 503 : 201).json({
+    delivery_id: row.id, decision_id, delivery_mode: deliveryMode, status: deliveryMode,
+    target, error, sta_signal_id: signalId, recorded_at: row.delivered_at ?? row.queued_at,
+    message: deliveryMode === "local"
+      ? "Gov^rnd delivery recorded as local"
+      : "Gov^rnd delivery failure recorded; no remote fallback attempted",
+  });
+});
+
+type ReplayRow = {
+  id: number; decision_id: number; target: string; agent_id: string; verdict: string;
+  layers_affected: string[]; ai_confidence: number; rationale: string;
+};
+
+type ReplayExecutor = {
+  execute: (query: Parameters<typeof db.execute>[0]) => ReturnType<typeof db.execute>;
+};
+
+type ReplayStore = {
+  transaction: <T>(callback: (tx: ReplayExecutor) => Promise<T>) => Promise<T>;
+};
+
+export type OfflineReplayResult = {
+  requested: number;
+  claimed: number;
+  replayed: number;
+  failed: number;
+};
+
+export async function replayOfflineQueueBatch(
+  limit: number,
+  store: ReplayStore = db as unknown as ReplayStore,
+): Promise<OfflineReplayResult> {
+  return store.transaction(async tx => {
+    const queued = await tx.execute(sql`
+      SELECT q.id, q.decision_id, q.target, d.agent_id, d.verdict,
+             d.layers_affected, d.ai_confidence, d.rationale
+      FROM gpcr_offline_deliveries q
+      JOIN gpcr_decisions d ON d.id = q.decision_id
+      WHERE q.status = 'queued'
+      ORDER BY q.queued_at ASC
+      FOR UPDATE OF q SKIP LOCKED
+      LIMIT ${limit}
+    `);
+    const rows = queued.rows as ReplayRow[];
+    let replayed = 0;
+
+    for (const row of rows) {
+      const signalR = await tx.execute(sql`
+        INSERT INTO sta_threat_signals(layer, source_node, signal_type, severity, raw_payload)
+        VALUES (
+          'governance', ${row.agent_id}, 'govrnd-decision',
+          ${row.verdict === "reject" || row.verdict === "escalate" ? "high" : "medium"},
+          ${JSON.stringify({
+            agent_id: row.agent_id,
+            verdict: row.verdict,
+            layers: row.layers_affected,
+            ai_confidence: row.ai_confidence,
+            rationale: row.rationale,
+            gpcr_decision: row.decision_id,
+          })}
+        )
+        RETURNING id
+      `);
+      const signalId = (signalR.rows[0] as { id: number }).id;
+      const completed = await tx.execute(sql`
+        UPDATE gpcr_offline_deliveries
+        SET delivery_mode = 'replayed', status = 'replayed', error = NULL,
+            payload = payload || ${JSON.stringify({ sta_signal_id: signalId })}::jsonb,
+            delivered_at = now()
+        WHERE id = ${row.id} AND status = 'queued'
+        RETURNING id
+      `);
+      if (completed.rows.length !== 1) {
+        throw new Error(`offline replay claim lost for delivery ${row.id}`);
+      }
+      await tx.execute(sql`
+        UPDATE gpcr_decisions SET sta_signal_id = ${signalId}
+        WHERE id = ${row.decision_id}
+      `);
+      const details = {
+        delivery_mode: "replayed", target: row.target,
+        delivery_id: row.id, sta_signal_id: signalId,
+      };
+      const hmac = seal(["offline.replayed", "admin", details]);
+      await tx.execute(sql`
+        INSERT INTO gpcr_audit(action, actor, decision_id, details, hmac)
+        VALUES ('offline.replayed', 'admin', ${row.decision_id},
+                ${JSON.stringify(details)}, ${hmac})
+      `);
+      replayed += 1;
+    }
+
+    return { requested: limit, claimed: rows.length, replayed, failed: 0 };
+  });
+}
+
+router.post("/offline/replay", requireAdmin, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const limit = Math.min(Math.max(Number(req.body?.limit ?? 100), 1), 500);
+  const result = await replayOfflineQueueBatch(limit);
+  res.json({
+    delivery_mode: "replay", status: "replayed", ...result,
+    message: "Gov^rnd offline queue processed by the local governance consumer; remote delivery remains disabled",
+  });
+});
+
+router.get("/offline/status", requireAuth, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const r = await db.execute(sql`
+    SELECT status, COUNT(*)::int AS count
+    FROM gpcr_offline_deliveries GROUP BY status ORDER BY status
+  `);
+  res.json({
+    offline: true,
+    deliveryModes: ["local", "queued", "replayed", "failed"],
+    counts: r.rows,
+    message: "Gov^rnd offline delivery status; no remote Hub fallback",
+  });
 });
 
 // ── POST /api/gpcr/scm-gate/:change_id ───────────────────────────────────────

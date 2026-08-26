@@ -74,6 +74,19 @@ describe("FAM-GPCR — Gov^rnd Chain Relay", () => {
     expect(find(m.router, "/feedback", "GET")).toBeDefined();
   });
 
+  it("POST /offline/queue — record a local Gov^rnd delivery", () => {
+    expect(find(m.router, "/offline/queue", "POST")).toBeDefined();
+  });
+  it("POST /offline/record — record local or failed delivery", () => {
+    expect(find(m.router, "/offline/record", "POST")).toBeDefined();
+  });
+  it("POST /offline/replay — replay the local Gov^rnd queue", () => {
+    expect(find(m.router, "/offline/replay", "POST")).toBeDefined();
+  });
+  it("GET /offline/status — report explicit delivery states", () => {
+    expect(find(m.router, "/offline/status", "GET")).toBeDefined();
+  });
+
   // SCM council gate
   it("POST /scm-gate/:change_id — council vote on SCM change order", () => {
     expect(find(m.router, "/scm-gate/:change_id", "POST")).toBeDefined();
@@ -117,8 +130,8 @@ describe("FAM-GPCR — Gov^rnd Chain Relay", () => {
     expect(find(m.router, "/governance-runs/:runId/replay", "POST")).toBeDefined();
   });
 
-  it("router has exactly 15 routes including proof and replay contracts", () => {
+  it("router has exactly 19 routes including proof and offline delivery contracts", () => {
     const routes = m.router.stack.filter(l => l.route);
-    expect(routes.length).toBe(15);
+    expect(routes.length).toBe(19);
   });
 });
