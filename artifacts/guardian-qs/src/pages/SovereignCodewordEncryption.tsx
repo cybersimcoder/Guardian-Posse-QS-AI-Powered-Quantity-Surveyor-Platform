@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Key, Shield, Link2, BarChart3, RefreshCw, Layers, Lock,
@@ -7,6 +7,40 @@ import {
 } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase, apiHeaders } from "@/lib/api";
+
+type EncryptionSessionResult = {
+  ok: true;
+  sessionId: string;
+  domainId: string;
+  receipts: Record<string, unknown>;
+  [key: string]: unknown;
+};
+
+type EncryptionStatus = "idle" | "loading" | "done" | "error";
+
+const CWESD_RECEIPT_KEY = "CWESD-CR (GP-#1672)";
+
+function isEncryptionSessionResult(value: unknown): value is EncryptionSessionResult {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Record<string, unknown>;
+  const receipts = candidate.receipts;
+  return candidate.ok === true
+    && typeof candidate.sessionId === "string"
+    && candidate.sessionId.length > 0
+    && typeof candidate.domainId === "string"
+    && !!receipts
+    && typeof receipts === "object"
+    && typeof (receipts as Record<string, unknown>)[CWESD_RECEIPT_KEY] === "string"
+    && ((receipts as Record<string, unknown>)[CWESD_RECEIPT_KEY] as string).length > 0;
+}
+
+function responseErrorMessage(payload: unknown, status: number): string {
+  if (payload && typeof payload === "object") {
+    const message = (payload as Record<string, unknown>).error;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return `Encryption request failed (HTTP ${status}). Please retry or contact an administrator.`;
+}
 
 /* ── FAM-CWE — Codeword Encryption & Verification Suite ───────────────────────
  * GP-#1663–#1672 · Guardian Posse IP · Filed 2026-08-01
@@ -175,22 +209,51 @@ const CROSS_LINKS = [
 
 export default function SovereignCodewordEncryption() {
   const [expanded, setExpanded] = useState<number | null>(null);
-  const [encStatus, setEncStatus] = useState<"idle" | "loading" | "done">("idle");
-  const [encResult, setEncResult] = useState<Record<string, unknown> | null>(null);
+  const [encStatus, setEncStatus] = useState<EncryptionStatus>("idle");
+  const [encResult, setEncResult] = useState<EncryptionSessionResult | null>(null);
+  const [encError, setEncError] = useState<string | null>(null);
+  const requestInFlight = useRef(false);
 
   async function runEncDemo() {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setEncStatus("loading");
+    setEncError(null);
+    setEncResult(null);
+
     try {
-      const res = await fetch(`${getApiBase()}/cwe/encrypt-session`, {
+      const res = await fetch(`${getApiBase()}/api/cwe/encrypt-session`, {
         method: "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ domainId: "nuclear-safety", codewordCount: 32 }),
       });
-      const data = await res.json();
+
+      const responseText = await res.text();
+      let data: unknown;
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        if (!res.ok) throw new Error(responseErrorMessage(null, res.status));
+        throw new Error("The encryption service returned malformed data. No receipt was accepted.");
+      }
+
+      if (!res.ok) throw new Error(responseErrorMessage(data, res.status));
+      if (!isEncryptionSessionResult(data)) {
+        throw new Error("The encryption service returned an incomplete CWESD-CR receipt. No success was recorded.");
+      }
+
       setEncResult(data);
       setEncStatus("done");
-    } catch {
-      setEncStatus("idle");
+    } catch (error) {
+      setEncError(
+        error instanceof Error && error.message
+          ? error.message
+          : "Unable to reach the encryption service. Check the API connection and try again.",
+      );
+      setEncStatus("error");
+    } finally {
+      requestInFlight.current = false;
     }
   }
 
@@ -397,20 +460,48 @@ export default function SovereignCodewordEncryption() {
             Issue a full 10-receipt CWE chain for a <span className="text-violet-300 font-semibold">nuclear-safety</span> domain session —
             genesis key through CWESD-CR sovereignty declaration.
           </p>
-          {encStatus === "idle" && (
-            <button onClick={runEncDemo}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all"
-              style={{ background: "#7c3aed15", border: "1px solid #7c3aed40", color: "#a78bfa", boxShadow: "0 0 20px rgba(124,58,237,0.1)" }}>
-              <Key className="h-4 w-4" />
-              Encrypt codeword session → CWESD-CR
+          <p className="text-[11px] font-mono text-slate-500 mb-5">
+            Requires a signed-in Guardian QS session, a reachable API, and writable receipt storage.
+          </p>
+          {encStatus !== "done" && (
+            <button
+              type="button"
+              onClick={runEncDemo}
+              disabled={encStatus === "loading"}
+              aria-busy={encStatus === "loading"}
+              className="inline-flex min-w-72 items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all disabled:cursor-wait disabled:opacity-70"
+              style={{ background: "#7c3aed15", border: "1px solid #7c3aed40", color: "#a78bfa", boxShadow: "0 0 20px rgba(124,58,237,0.1)" }}
+            >
+              {encStatus === "loading" ? (
+                <>
+                  <motion.span animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
+                    <Activity className="h-4 w-4" />
+                  </motion.span>
+                  Encrypting codewords…
+                </>
+              ) : (
+                <>
+                  <Key className="h-4 w-4" />
+                  {encStatus === "error" ? "Retry encryption session" : "Encrypt codeword session → CWESD-CR"}
+                </>
+              )}
             </button>
           )}
           {encStatus === "loading" && (
-            <div className="flex items-center justify-center gap-3 text-violet-400">
+            <div className="mt-3 flex items-center justify-center gap-2 text-violet-400" role="status" aria-live="polite">
               <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }}>
-                <Activity className="h-5 w-5" />
+                <Activity className="h-3.5 w-3.5" />
               </motion.div>
-              <span className="text-sm font-mono">Encrypting codewords…</span>
+              <span className="text-xs font-mono">Request in progress; the action is locked until it settles.</span>
+            </div>
+          )}
+          {encStatus === "error" && encError && (
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-red-500/25 bg-red-500/5 p-4 text-left"
+            >
+              <p className="text-sm font-semibold text-red-300">CWESD-CR was not issued</p>
+              <p className="mt-1 text-xs leading-relaxed text-red-200/80">{encError}</p>
             </div>
           )}
           {encStatus === "done" && encResult && (
@@ -420,10 +511,16 @@ export default function SovereignCodewordEncryption() {
                 <CheckCircle2 className="h-4 w-4 text-violet-400" />
                 <span className="text-sm font-semibold text-violet-300">Codewords encrypted · CWESD-CR issued</span>
               </div>
+              <div className="mb-3 rounded-lg border border-violet-500/20 bg-black/20 p-3">
+                <p className="text-[10px] font-mono uppercase tracking-widest text-violet-400/70">CWESD-CR (GP-#1672)</p>
+                <p className="mt-1 break-all text-xs font-mono text-violet-200">
+                  {String(encResult.receipts[CWESD_RECEIPT_KEY])}
+                </p>
+              </div>
               <pre className="text-[10px] font-mono text-slate-400 overflow-auto max-h-64 leading-relaxed">
                 {JSON.stringify(encResult, null, 2)}
               </pre>
-              <button onClick={() => { setEncStatus("idle"); setEncResult(null); }}
+              <button onClick={() => { setEncStatus("idle"); setEncResult(null); setEncError(null); }}
                 className="mt-3 text-xs font-mono text-slate-500 hover:text-slate-300 transition-colors">← Reset</button>
             </motion.div>
           )}
