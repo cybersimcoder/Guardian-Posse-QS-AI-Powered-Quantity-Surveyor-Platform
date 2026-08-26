@@ -21,7 +21,30 @@ export type ManifestComponent = {
 
 export type ManifestPlatform = { id: string; name: string; architectures: string[] };
 export type ManifestProvider = { id: string; name: string; defaultModel: string };
-export type ManifestRegulation = { id: string; name: string; description: string };
+export type ManifestRegulation = { id: string; name: string; description: string; version?: string; status?: string; source?: string; supersession?: string };
+export type ManifestDiscipline = {
+  id: string;
+  name: string;
+  description: string;
+  regulationPackIds: string[];
+  guidance: Array<{ id: string; title: string; publisher: string; version: string; status: string }>;
+  exclusions: string[];
+  recommendedModelId: string;
+};
+export type ManifestModel = {
+  id: string;
+  name: string;
+  runtime: string;
+  modelRef: string;
+  license: string;
+  source: string;
+  sourceKind: string;
+  allowlisted: boolean;
+  expectedSizeGb: number;
+  architecture: string;
+  integrityScope: string;
+  training: { context: boolean; lora: boolean; hardware: string[]; detail: string };
+};
 
 export type Manifest = {
   manifestVersion: string;
@@ -32,8 +55,39 @@ export type Manifest = {
   platforms: ManifestPlatform[];
   providers: ManifestProvider[];
   regulationPacks: ManifestRegulation[];
+  disciplines?: ManifestDiscipline[];
+  models?: ManifestModel[];
   components: ManifestComponent[];
 };
+
+export type ModelPreparation = {
+  id: string;
+  disciplineId: string;
+  modelId: string;
+  mode: "online" | "offline";
+  trainingMode: "context" | "lora";
+  status: "PLANNED" | "PREFLIGHT_FAILED" | "READY_TO_EXECUTE" | "RUNNING" | "CUSTOMIZED" | "TRAINED" | "ACTIVE" | "ROLLED_BACK" | "FAILED";
+  stage: string;
+  request: Record<string, any>;
+  preflight: Record<string, any>;
+  receipt: Record<string, any> | null;
+  command?: string | null;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export type ModelTarget = {
+  id: string;
+  name: string;
+  keyFingerprint: string;
+  status: "ACTIVE";
+  enrolledAt: string;
+};
+
+async function parsedError(res: Response, fallback: string) {
+  const data = await res.json().catch(() => ({}));
+  return new Error(typeof data.error === "string" ? data.error : fallback);
+}
 
 export type ProviderConfig = {
   id: string;
@@ -177,3 +231,75 @@ export function useGeneratePlan() {
     }
   });
 }
+
+export function useModelPreparations() {
+  return useQuery({
+    queryKey: ["sovereign-package", "preparations"],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/sovereign-package/preparations`, { headers: apiHeaders() });
+      if (!res.ok) throw await parsedError(res, "Failed to load model preparations");
+      const data = await res.json();
+      return (data.preparations ?? []) as ModelPreparation[];
+    },
+    retry: false,
+    refetchInterval: query => query.state.data?.some(item => item.status === "RUNNING") ? 2500 : false,
+  });
+}
+
+export function useModelTargets() {
+  return useQuery({
+    queryKey: ["sovereign-package", "model-targets"],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/sovereign-package/model-targets`, { headers: apiHeaders() });
+      if (!res.ok) throw await parsedError(res, "Failed to load approved model targets");
+      const data = await res.json();
+      return (data.targets ?? []) as ModelTarget[];
+    },
+    retry: false,
+  });
+}
+
+function preparationMutation<T>(path: (input: T) => string, method = "POST") {
+  return function usePreparationMutation() {
+    const qc = useQueryClient();
+    return useMutation({
+      mutationFn: async (input: T) => {
+        const res = await fetch(`${API}/api/sovereign-package/${path(input)}`, {
+          method,
+          headers: { ...apiHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        if (!res.ok) throw await parsedError(res, "Model preparation operation failed");
+        return res.json();
+      },
+      onSuccess: () => qc.invalidateQueries({ queryKey: ["sovereign-package", "preparations"] }),
+    });
+  };
+}
+
+export const useCreateModelPreparation = preparationMutation<{
+  disciplineId: string;
+  modelId: string;
+  mode: "online" | "offline";
+  trainingMode: "context" | "lora";
+  regulationPackIds: string[];
+  guidanceIds: string[];
+  target: { platform: string; architecture: string };
+  targetId: string;
+  modelSha256?: string;
+  corpusApproval?: { approved: boolean; approvalId: string; corpusSha256: string; metadataSha256: string };
+  evaluation?: { passed: boolean; reportId: string; score: number; metadataSha256: string };
+}>(() => "preparations");
+
+export const usePreparationPreflight = preparationMutation<{
+  id: string;
+  hardware: boolean;
+  storage: boolean;
+  runtime: boolean;
+  networkMode: boolean;
+}>(input => `preparations/${input.id}/preflight`);
+
+export const useExecutePreparation = preparationMutation<{ id: string }>(input => `preparations/${input.id}/execute`);
+export const useImportPreparationReceipt = preparationMutation<{ id: string; receipt: Record<string, any> }>(input => `preparations/${input.id}/receipt`);
+export const useActivatePreparation = preparationMutation<{ id: string; operatorNote?: string }>(input => `preparations/${input.id}/activate`);
+export const useRollbackPreparation = preparationMutation<{ id: string; operatorNote?: string }>(input => `preparations/${input.id}/rollback`);

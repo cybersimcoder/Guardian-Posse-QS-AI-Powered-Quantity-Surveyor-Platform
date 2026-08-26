@@ -145,3 +145,4 @@
 - [Installation readiness receipts](installation-readiness-receipts.md) — setup completion is never READY; simulators stay NOT_READY until live target evidence exists, and checksum hashes are not signatures.
 - [Package delivery proof scope](package-delivery-proof-scope.md) — package receipts must hash delivered artifacts and prove each selected component activation; generic health/source hashes are insufficient.
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
+- [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.

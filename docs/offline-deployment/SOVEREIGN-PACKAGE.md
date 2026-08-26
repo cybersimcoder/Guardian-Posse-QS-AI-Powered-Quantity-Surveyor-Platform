@@ -147,3 +147,83 @@ The command fails closed if metadata, `train.jsonl`/`valid.jsonl`, Apple
 Silicon, or the pre-provisioned `mlx_lm` runtime is absent. A successful run
 writes `adapter-identity.json` with corpus/evaluation hashes and rollback
 instructions. It does not silently substitute prompt injection for LoRA.
+
+## Discipline-grounded model preparation
+
+Guardian QS now records model preparation separately from the component
+installation plan. Open **Package Installer → Discipline-grounded local model**
+and complete these steps:
+
+1. Select one manifest discipline. Review every included guidance source,
+   version, provenance label, supersession warning, and exclusion. These are
+   bounded curated references, not complete or authoritative regulatory texts.
+2. Select an approved base model. Arbitrary URLs and unlisted model references
+   are rejected.
+3. Choose the preparation truth:
+   - **Context / Modelfile** creates `gp-governer`; it does not train weights.
+   - **MLX LoRA** trains adapter weights and requires Apple Silicon, approved
+     corpus metadata, a corpus SHA-256, and a passing evaluation record.
+4. Select an administrator-enrolled execution target. Target enrollment is a
+   separate authenticated operation that also requires `x-admin-key`; a model
+   preparation request cannot submit or replace its own signing key. The
+   Ed25519 private key remains on the target.
+5. Record and pass hardware, storage, runtime, and network-mode preflight gates.
+   A plan remains `NOT_READY` until target-side evidence is imported.
+6. Run the generated command from the repository root.
+
+For an online, allowlisted Ollama pull:
+
+```bash
+bash scripts/offline/prepare-discipline-model.sh \
+  --preparation-id <id-from-guardian-qs> \
+  --discipline nuclear-project-controls \
+  --model-id llama3.1-8b --model llama3.1:8b \
+  --plan-ticket <server-issued-plan-ticket> \
+  --receipt-signing-key /secure/target/receipt-signing-key.pem \
+  --mode online --training-mode context \
+  --regulation-pack doe-evms --regulation-pack nrc-nuclear \
+  --guidance-id doe-std-7101 --guidance-id nrc-ip-88100 \
+  --output ./preparation-receipt.json
+```
+
+The script accepts no model URL. After `ollama pull`, it records a digest of
+Ollama's local runtime manifest. This digest proves the runtime metadata that
+was observed; it is not represented as a byte-for-byte hash of one portable
+model file.
+
+For an air-gapped import:
+
+```bash
+bash scripts/offline/prepare-discipline-model.sh \
+  --preparation-id <id-from-guardian-qs> \
+  --discipline nuclear-project-controls \
+  --model-id llama3.1-8b --model llama3.1:8b \
+  --plan-ticket <server-issued-plan-ticket> \
+  --receipt-signing-key /secure/target/receipt-signing-key.pem \
+  --mode offline --training-mode context \
+  --model-path /verified-media/models/model.gguf \
+  --model-sha256 <expected-64-character-sha256> \
+  --regulation-pack doe-evms --regulation-pack nrc-nuclear \
+  --guidance-id doe-std-7101 --guidance-id nrc-ip-88100 \
+  --output ./preparation-receipt.json
+```
+
+Offline mode performs no external model or package download. It hashes the
+exact supplied model file before creating the local model and fails closed on
+any mismatch. Paste the completed receipt into Guardian QS. The API verifies
+preparation identity, source scope, expected state, integrity scope, and model
+digest, then verifies the completed receipt against the public key of the
+administrator-enrolled target before activation can be recorded.
+
+### Activation, retries, and rollback
+
+- Preparation records are tenant-scoped and durable. Reloading the page or
+  retrying a failed execution does not create an implied success.
+- `RUNNING`, `FAILED`, `CUSTOMIZED`, and `TRAINED` are distinct states.
+  Context mode can only complete as `CUSTOMIZED`; LoRA can only complete as
+  `TRAINED`.
+- Guardian QS activation records select the verified preparation in the
+  control plane. The target still must use the receipt's local model/adapter
+  identity in its approved runtime configuration.
+- Rollback is accepted only from `ACTIVE`. The receipt retains the target-side
+  rollback command and records the control-plane rollback event.

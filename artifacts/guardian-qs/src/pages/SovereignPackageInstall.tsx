@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import DisciplineModelInstaller from "@/components/DisciplineModelInstaller";
 
 export default function SovereignPackageInstall() {
   const { toast } = useToast();
@@ -480,6 +481,14 @@ export default function SovereignPackageInstall() {
             </div>
           </div>
 
+        </div>
+
+        <div className="mt-10">
+          <DisciplineModelInstaller
+            manifest={manifest}
+            packageMode={mode}
+            target={{ platform: selectedPlatform, architecture: selectedArch }}
+          />
         </div>
       </div>
     </div>

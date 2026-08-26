@@ -16,9 +16,82 @@
     {"id": "openrouter", "name": "OpenRouter", "defaultModel": "openai/gpt-4o-mini"}
   ],
   "regulationPacks": [
-    {"id": "nist-800-53", "name": "NIST SP 800-53", "description": "Control mappings and evidence requirements for NIST SP 800-53."},
-    {"id": "cmmc-l2", "name": "CMMC Level 2", "description": "CMMC Level 2 practices and evidence guidance."},
-    {"id": "hipaa", "name": "HIPAA", "description": "HIPAA Security Rule governance mappings."}
+    {"id": "nist-800-53", "name": "NIST SP 800-53", "description": "Control mappings and evidence requirements for NIST SP 800-53.", "version": "1.0.0", "status": "curated-reference", "source": "NIST", "metadataSha256": "c5bb1f2da44ba2bbd328cfb4b5fae5a062ee570a5025d917220d25e3ef10c31e", "supersession": "Check the current NIST publication before relying on a control."},
+    {"id": "cmmc-l2", "name": "CMMC Level 2", "description": "CMMC Level 2 practices and evidence guidance.", "version": "1.0.0", "status": "curated-reference", "source": "CMMC", "metadataSha256": "52afefb21c309ebcfb718a819d06917557bfe9d316066dbb73b1913b73677cad", "supersession": "Check the current CMMC rule and assessment guidance before relying on a practice."},
+    {"id": "hipaa", "name": "HIPAA", "description": "HIPAA Security Rule governance mappings.", "version": "1.0.0", "status": "curated-reference", "source": "HHS", "metadataSha256": "838907b5e6c4c28b861a29ff8d96b0055b21a840b1a8b941bec002a29e892a85", "supersession": "Check current HHS guidance before relying on a requirement."},
+    {"id": "doe-evms", "name": "DOE EVMS + ANSI/EIA-748", "description": "Curated project-controls excerpts for DOE EVMS and ANSI/EIA-748.", "version": "1.0.0", "status": "curated-reference", "source": "DOE / ANSI-EIA-748", "metadataSha256": "d2e4ceb34a0d07498b4152dd264a03525e9850eb2347064269f22b24f5f8eb23", "contentSha256": "54c6e86e7ae998a8c1887536e9d4371324411fc8f4c4f1180b63aff8c9dc2937", "supersession": "Verify the currently applicable DOE order, contract, and ANSI/EIA-748 interpretation."},
+    {"id": "nrc-nuclear", "name": "NRC IP 88100 + DOE Order 413.3B", "description": "Curated schedule and critical-decision excerpts for nuclear projects.", "version": "1.0.0", "status": "curated-reference", "source": "NRC / DOE", "metadataSha256": "06238c6a4b3780f7a211c84fff589458c321b154b9bf116ced07df722e9546cf", "contentSha256": "504b620be77a352d5b30a5f3f400fe1b15f9a97d9d065c802eef916d8338cc80", "supersession": "Verify current NRC inspection procedures, DOE orders, and site-specific licensing requirements."},
+    {"id": "marssim-dd", "name": "MARSSIM + Nuclear D&D", "description": "Curated survey-planning and decommissioning schedule excerpts.", "version": "1.0.0", "status": "curated-reference", "source": "EPA / NRC / DOE", "metadataSha256": "1eb0bc996396b84412b6327ccf255710ed414d02df8961bbc6734f6088e52705", "contentSha256": "5edd2453b1e28d146bbb7791f4b68515eb9684786b05e88e04bb02fc0c729c0f", "supersession": "Verify current MARSSIM, license, and site-specific decommissioning requirements."},
+    {"id": "ot-cmmc", "name": "OT/ICS + CMMC L2", "description": "Curated OT/ICS configuration, assessment, and risk excerpts.", "version": "1.0.0", "status": "curated-reference", "source": "CMMC / OT-ICS guidance", "metadataSha256": "86a522c85b61091f04a9a98deda7a08e6d7227072618628654e2f5d3577a4a8f", "contentSha256": "92d64c1b3a220b52e6f955b16602b8e94453ae1906873ea198f266c5d8746504", "supersession": "Verify current CMMC practices and the applicable OT/ICS authority before relying on this pack."}
+  ],
+  "disciplines": [
+    {
+      "id": "nuclear-project-controls",
+      "name": "Nuclear Project Controls",
+      "description": "EVMS, schedule, cost, and critical-decision grounding for nuclear capital projects.",
+      "regulationPackIds": ["doe-evms", "nrc-nuclear"],
+      "guidance": [
+        {"id": "doe-std-7101", "title": "DOE-STD-7101 EVMS", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"},
+        {"id": "doe-order-413-3b", "title": "DOE Order 413.3B", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"},
+        {"id": "nrc-ip-88100", "title": "NRC Inspection Procedure 88100", "publisher": "U.S. Nuclear Regulatory Commission", "version": "curated-1.0.0", "status": "curated-reference"}
+      ],
+      "exclusions": ["Not a complete copy of DOE or NRC requirements.", "Contract terms, license conditions, and site procedures remain outside this curated scope."],
+      "recommendedModelId": "llama3.1-8b"
+    },
+    {
+      "id": "nuclear-decommissioning",
+      "name": "Nuclear Decommissioning & D&D",
+      "description": "MARSSIM survey planning, decommissioning schedule, and nuclear waste project-control grounding.",
+      "regulationPackIds": ["marssim-dd", "nrc-nuclear", "doe-evms"],
+      "guidance": [
+        {"id": "marssim", "title": "MARSSIM survey design", "publisher": "EPA / NRC / DOE", "version": "curated-1.0.0", "status": "curated-reference"},
+        {"id": "nrc-rg-1-179", "title": "NRC Regulatory Guide 1.179", "publisher": "U.S. Nuclear Regulatory Commission", "version": "curated-1.0.0", "status": "curated-reference"},
+        {"id": "doe-order-435-1", "title": "DOE Order 435.1", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"}
+      ],
+      "exclusions": ["Not a license-termination determination or a complete regulatory library.", "Radiological, waste, and site-specific requirements require qualified review."],
+      "recommendedModelId": "llama3.1-8b"
+    },
+    {
+      "id": "industrial-ot-security",
+      "name": "Industrial OT/ICS Security",
+      "description": "OT/ICS configuration management, assessment, risk, and CMMC grounding.",
+      "regulationPackIds": ["ot-cmmc"],
+      "guidance": [
+        {"id": "cmmc-level-2", "title": "CMMC Level 2 OT/ICS practice excerpts", "publisher": "CMMC", "version": "curated-1.0.0", "status": "curated-reference"}
+      ],
+      "exclusions": ["Not a complete CMMC, NIST, or industrial control system standard.", "Plant safety, process safety, and authority-to-operate decisions remain outside this model scope."],
+      "recommendedModelId": "llama3.1-8b"
+    }
+  ],
+  "models": [
+    {
+      "id": "llama3.1-8b",
+      "name": "Llama 3.1 8B Instruct",
+      "runtime": "ollama",
+      "modelRef": "llama3.1:8b",
+      "license": "Llama 3.1 Community License",
+      "source": "Ollama library",
+      "sourceKind": "ollama-registry",
+      "allowlisted": true,
+      "expectedSizeGb": 4.7,
+      "architecture": "8B",
+      "integrityScope": "ollama-runtime-manifest-digest-online-or-file-sha256-airgap",
+      "training": {"context": true, "lora": true, "hardware": ["macos/aarch64 + MLX"], "detail": "Context/Modelfile works on the local Ollama runtime. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."}
+    },
+    {
+      "id": "deepseek-r1-7b",
+      "name": "DeepSeek R1 7B",
+      "runtime": "ollama",
+      "modelRef": "deepseek-r1:7b",
+      "license": "Model-specific license; operator must verify current terms",
+      "source": "Ollama library",
+      "sourceKind": "ollama-registry",
+      "allowlisted": true,
+      "expectedSizeGb": 4.7,
+      "architecture": "7B",
+      "integrityScope": "ollama-runtime-manifest-digest-online-or-file-sha256-airgap",
+      "training": {"context": true, "lora": true, "hardware": ["macos/aarch64 + MLX"], "detail": "Use only after reviewing current license terms. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."}
+    }
   ],
   "components": [
     {"id": "calculator-runtime", "name": "Calculator Runtime", "description": "Deterministic calculation service runtime.", "version": "1.0.0", "optional": false, "dependencies": [], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "container", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": [{"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "279abd3f8a7dbfe3ba2ed24c659c8e3afa1ad6acc212969aa9c16941a57dd53d", "signature": {"status": "unsigned"}}, {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-ZGYYUZDQ.mjs", "sha256": "92ff6548230cd7e4c1e928131eaedb365c6e3ceedefc46751d43724bbee479c8", "signature": {"status": "unsigned"}}]}, "settings": ["CALCULATOR_PORT", "CALCULATOR_LOG_LEVEL"], "secretReferences": [], "readinessProbes": [{"type": "http", "path": "/health", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Deterministic calculator runtime; it does not train models."}},

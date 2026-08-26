@@ -38,6 +38,7 @@ BASE_MODEL="${OFFLINE_MODEL:-llama3.1}"
 LORA_DATA=""
 CORPUS_METADATA=""
 EVALUATION_METADATA=""
+CONTEXT_FILE=""
 
 for arg in "$@"; do
   case "$arg" in
@@ -49,6 +50,7 @@ for arg in "$@"; do
     --lora-data=*) LORA_DATA="${arg#--lora-data=}" ;;
     --approved-corpus-metadata=*) CORPUS_METADATA="${arg#--approved-corpus-metadata=}" ;;
     --evaluation-metadata=*) EVALUATION_METADATA="${arg#--evaluation-metadata=}" ;;
+    --context-file=*) CONTEXT_FILE="${arg#--context-file=}" ;;
   esac
 done
 
@@ -101,26 +103,30 @@ if [ "$DO_LORA" = 1 ]; then
 fi
 
 # ── Fetch corpus from DB ──────────────────────────────────────────────────────
-log "Fetching regulation corpus from local DB..."
-
 CORPUS_TEXT=""
-PACKS_RESPONSE="$(curl -sf "${API_BASE}/fpe/training-packs" 2>/dev/null || echo '{"packs":[]}')"
+if [ -n "$CONTEXT_FILE" ]; then
+  [ -f "$CONTEXT_FILE" ] || { echo "ERROR: bounded context file not found: $CONTEXT_FILE" >&2; exit 1; }
+  CORPUS_TEXT="$(cat "$CONTEXT_FILE")"
+  log "Using the manifest-bound bounded context file; installed DB packs are not consulted."
+else
+  log "Fetching regulation corpus from local DB..."
+  PACKS_RESPONSE="$(curl -sf "${API_BASE}/fpe/training-packs" 2>/dev/null || echo '{"packs":[]}')"
 
-INSTALLED_PACKS="$(printf '%s' "$PACKS_RESPONSE" | python3 -c "
+  INSTALLED_PACKS="$(printf '%s' "$PACKS_RESPONSE" | python3 -c "
 import json, sys
 d = json.load(sys.stdin)
 packs = [p['packId'] for p in d.get('packs', []) if p.get('isInstalled')]
 print(' '.join(packs))
 " 2>/dev/null || echo "")"
 
-if [ -z "$INSTALLED_PACKS" ]; then
-  log "No packs installed. Run: bash scripts/offline/seed-regulations.ts and install packs from the FPE UI."
-  log "Proceeding with base model only (no corpus injection)."
-else
-  log "Installed packs: $INSTALLED_PACKS"
+  if [ -z "$INSTALLED_PACKS" ]; then
+    log "No packs installed. Run: bash scripts/offline/seed-regulations.ts and install packs from the FPE UI."
+    log "Proceeding with base model only (no corpus injection)."
+  else
+    log "Installed packs: $INSTALLED_PACKS"
 
-  # Build corpus text from installed packs
-  CORPUS_TEXT="$(python3 -c "
+    # Build corpus text from installed packs
+    CORPUS_TEXT="$(python3 -c "
 import urllib.request, json, sys
 
 api_base = '${API_BASE}'
@@ -139,6 +145,7 @@ for pack_id in installed:
 # Use seed data directly if API corpus endpoint not available
 print('REGULATION CORPUS LOADED FROM LOCAL DATABASE')
 " 2>/dev/null || echo "")"
+  fi
 fi
 
 # ── Create Modelfile ──────────────────────────────────────────────────────────
@@ -182,14 +189,30 @@ if ! command -v ollama >/dev/null 2>&1; then
   exit 1
 fi
 
+if [ "${GP_STRICT_OFFLINE:-0}" = "1" ]; then
+  [ -e "$BASE_MODEL" ] || { log "ERROR: strict offline mode requires a verified local base-model path."; exit 1; }
+  export HTTP_PROXY="http://127.0.0.1:9"
+  export HTTPS_PROXY="http://127.0.0.1:9"
+  export ALL_PROXY="http://127.0.0.1:9"
+  export NO_PROXY="127.0.0.1,localhost"
+fi
+
 if ! curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then
+  if [ "${GP_STRICT_OFFLINE:-0}" = "1" ]; then
+    log "ERROR: strict offline mode will not start or bootstrap Ollama; start the pre-provisioned local runtime before preparation."
+    exit 1
+  fi
   log "Starting Ollama..."
   nohup ollama serve >/tmp/ollama.log 2>&1 &
   sleep 5
 fi
 
 log "Creating gp-governer model in Ollama..."
-bold "This may take 1-3 minutes on first run (downloading base model if needed)"
+if [ "${GP_STRICT_OFFLINE:-0}" = "1" ]; then
+  bold "Using the verified local model path; external acquisition is disabled."
+else
+  bold "This may take 1-3 minutes after the approved base model is available."
+fi
 ollama create gp-governer -f "$MODELFILE" 2>&1 | tee -a "$LOG_FILE"
 
 log "gp-governer model ready!"
