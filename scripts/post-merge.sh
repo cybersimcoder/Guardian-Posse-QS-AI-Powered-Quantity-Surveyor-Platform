@@ -462,8 +462,12 @@ echo "sync-check: verify_manifest chain identical in usb-update-watcher.sh and t
 
 pnpm install --frozen-lockfile
 pnpm --filter db push-force
-pnpm --filter @workspace/api-server run gen:verifier-assets
-pnpm --filter @workspace/api-server run gen:verifier-signature
+# Rebuild the committed API dist after every merge. Dependency or source changes
+# can otherwise leave the Pi freshness smoke test launching an old bundle whose
+# external imports no longer match the installed package graph. The build also
+# regenerates verifier assets and refreshes their signature when a signing key
+# is available.
+pnpm --filter @workspace/api-server run build
 pnpm --filter @workspace/atombeam-grid run gen:oscal
 pnpm --filter @workspace/atombeam-grid run gen:whitepaper-pdf
 

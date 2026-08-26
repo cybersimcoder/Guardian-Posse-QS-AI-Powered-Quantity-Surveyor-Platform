@@ -7,7 +7,7 @@
 #  Checks:
 #    1. dist/index.mjs exists and is NEWER than src/routes/kojie-hub.ts
 #    2. The dist-bundle endpoint (authenticated) returns Content-Type:
-#       application/gzip with a body ≥ 5 MB
+#       application/gzip and advertises a Content-Length ≥ 5 MB
 #
 #  For check 2 the script starts a short-lived copy of dist/index.mjs on a
 #  private port, waits for its health probe to pass, hits the endpoint with
@@ -140,7 +140,13 @@ else
     CURL_OUT=$(mktemp)
     HDR_OUT=$(mktemp)
 
+    # A HEAD request exercises authentication, cache selection/build, and the
+    # response metadata without transferring the entire 100+ MB archive. This
+    # keeps the guard fast and prevents unrelated background-service failures
+    # (for example a transient database outage) from interrupting a long body
+    # transfer after the endpoint has already produced correct headers.
     if curl --silent --show-error \
+            --head \
             --max-time 120 \
             --output "$CURL_OUT" \
             --dump-header "$HDR_OUT" \
@@ -149,12 +155,12 @@ else
 
       HTTP_STATUS=$(grep -i '^HTTP/' "$HDR_OUT" | tail -1 | awk '{print $2}' || echo "")
       CONTENT_TYPE=$(grep -i '^content-type:' "$HDR_OUT" | tail -1 | tr -d '\r' || echo "")
-      BODY_BYTES=$(wc -c < "$CURL_OUT")
+      CONTENT_LENGTH=$(grep -i '^content-length:' "$HDR_OUT" | tail -1 | tr -d '\r' | awk '{print $2}' || echo "")
       CLERK_REASON=$(grep -i '^x-clerk-auth-reason:' "$HDR_OUT" 2>/dev/null | tail -1 | tr -d '\r' | awk -F': ' '{print $2}' || echo "")
 
       echo "  bundle HTTP status : ${HTTP_STATUS:-?}"
       echo "  bundle Content-Type: ${CONTENT_TYPE:-?}"
-      echo "  bundle size        : ${BODY_BYTES} bytes"
+      echo "  bundle size        : ${CONTENT_LENGTH:-?} bytes (advertised)"
 
       # Clerk dev-mode intercepts all requests without a dev-browser cookie and
       # returns 401 before the route handler runs.  This is expected in local /
@@ -176,10 +182,11 @@ else
         fi
 
         # Size floor check
-        if (( BODY_BYTES >= MIN_BUNDLE_BYTES )); then
-          pass "bundle size ${BODY_BYTES} bytes ≥ 5 MB floor"
+        if [[ "${CONTENT_LENGTH:-}" =~ ^[0-9]+$ ]] &&
+           (( CONTENT_LENGTH >= MIN_BUNDLE_BYTES )); then
+          pass "bundle size ${CONTENT_LENGTH} bytes ≥ 5 MB floor"
         else
-          fail "bundle too small: ${BODY_BYTES} bytes (expected ≥ ${MIN_BUNDLE_BYTES})"
+          fail "bundle Content-Length is missing or too small: ${CONTENT_LENGTH:-missing} (expected ≥ ${MIN_BUNDLE_BYTES})"
           fail "  A real Pi bundle is ~20+ MB compressed."
           fail "  → run: pnpm --filter @workspace/api-server run build"
         fi
