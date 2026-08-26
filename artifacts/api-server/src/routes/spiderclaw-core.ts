@@ -18,6 +18,11 @@ import * as os from "node:os";
 import * as crypto from "node:crypto";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
+import {
+  appendGovernanceAction,
+  findGovernanceActionByRequestId,
+  hashGovernanceValue,
+} from "../lib/governance-action.js";
 
 const router = Router();
 
@@ -525,6 +530,113 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
     return;
   }
 
+  const suppliedKey = typeof req.body?.idempotencyKey === "string" && req.body.idempotencyKey.trim()
+    ? hashGovernanceValue(req.body.idempotencyKey.trim())
+    : hashGovernanceValue({ task, context });
+  const actionId = typeof req.body?.actionId === "string" && req.body.actionId.trim()
+    ? req.body.actionId.trim().slice(0, 120)
+    : crypto.randomUUID();
+  const requestId = `spiderclaw:workflow:request:${suppliedKey}`;
+  const claimRequestId = `spiderclaw:workflow:claim:${suppliedKey}`;
+  const executionRequestId = `spiderclaw:workflow:result:${suppliedKey}`;
+  const requestedAt = new Date().toISOString();
+  try {
+    const completedReplay = await findGovernanceActionByRequestId(executionRequestId);
+    if (completedReplay) {
+      res.json({
+        ok: completedReplay.envelope.outcome === "executed",
+        replayed: true,
+        originalActionId: completedReplay.envelope.actionId,
+        governanceReceiptId: completedReplay.rowId,
+        outcome: completedReplay.envelope.outcome,
+        message: "Duplicate workflow request linked to the original execution; no second local-model run was started.",
+      });
+      return;
+    }
+    const replay = await findGovernanceActionByRequestId(requestId);
+    if (replay) {
+      res.json({
+        ok: replay.envelope.outcome === "executed",
+        replayed: true,
+        originalActionId: replay.envelope.actionId,
+        governanceReceiptId: replay.rowId,
+        outcome: replay.envelope.outcome,
+        message: "Duplicate workflow request linked to the original action; no second local-model run was started.",
+      });
+      return;
+    }
+    const receipt = await appendGovernanceAction({
+      actionId,
+      requestId,
+      agent: "spiderclaw",
+      actor: `spiderclaw-node:${os.hostname()}`,
+      actionType: "local_workflow",
+      target: "local-ollama",
+      phase: "authorization",
+      decision: "allowed",
+      outcome: "allowed",
+      requestedAt,
+      decidedAt: requestedAt,
+      approvalRequired: false,
+      payloadHashes: {
+        task: hashGovernanceValue(task),
+        context: hashGovernanceValue(context ?? null),
+      },
+      receiptIds: [actionId],
+    });
+    if (!receipt.rowId) {
+      res.status(503).json({ ok: false, error: "governance_record_unavailable", message: "Workflow was not started because its governance receipt could not be written." });
+      return;
+    }
+    if (receipt.replayed) {
+      res.status(202).json({
+        ok: false,
+        replayed: true,
+        originalActionId: receipt.envelope.actionId,
+        governanceReceiptId: receipt.rowId,
+        message: "The original workflow holds this idempotency request; no second local-model run was started.",
+      });
+      return;
+    }
+    const claim = await appendGovernanceAction({
+      actionId,
+      requestId: claimRequestId,
+      replayOf: actionId,
+      replayReferences: [requestId],
+      agent: "spiderclaw",
+      actor: `spiderclaw-node:${os.hostname()}`,
+      actionType: "local_workflow",
+      target: "local-ollama",
+      phase: "execution",
+      decision: "allowed",
+      outcome: "allowed",
+      requestedAt,
+      startedAt: new Date().toISOString(),
+      approvalRequired: false,
+      payloadHashes: {
+        task: hashGovernanceValue(task),
+        context: hashGovernanceValue(context ?? null),
+      },
+      receiptIds: [actionId],
+    });
+    if (!claim.rowId || claim.replayed) {
+      res.status(claim.rowId ? 202 : 503).json({
+        ok: false,
+        replayed: claim.replayed,
+        originalActionId: claim.envelope.actionId,
+        governanceReceiptId: claim.rowId,
+        message: claim.replayed
+          ? "The original workflow already claimed execution; no second local-model run was started."
+          : "Workflow was not started because its execution claim could not be committed.",
+      });
+      return;
+    }
+  } catch (e) {
+    console.error("[spiderclaw/workflow] governance intake failed", e);
+    res.status(503).json({ ok: false, error: "governance_record_unavailable", message: "Workflow was not started because governance intake is unavailable." });
+    return;
+  }
+
   const model = process.env.AI_LOCAL_MODEL ?? "llama3.2:3b";
 
   // Detect nuclear D&D topics in the task — local models have no trained NRC
@@ -566,9 +678,29 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
 
     if (!r.ok) {
       const errText = await r.text().catch(() => "");
+      const failureReceipt = await appendGovernanceAction({
+        actionId,
+        requestId: executionRequestId,
+        agent: "spiderclaw",
+        actor: `spiderclaw-node:${os.hostname()}`,
+        actionType: "local_workflow",
+        target: "local-ollama",
+        phase: "execution",
+        decision: "allowed",
+        outcome: "failed",
+        requestedAt,
+        startedAt: requestedAt,
+        completedAt: new Date().toISOString(),
+        payloadHashes: { task: hashGovernanceValue(task), modelError: hashGovernanceValue(`HTTP ${r.status}`) },
+        receiptIds: [actionId],
+      });
       res.status(503).json({
-        ok: false, error: "model_error",
-        message: `Local model returned HTTP ${r.status}${errText ? `: ${errText.slice(0, 200)}` : ""}`,
+        ok: false,
+        error: failureReceipt.rowId ? "model_error" : "governance_record_unavailable",
+        message: failureReceipt.rowId
+          ? `Local model returned HTTP ${r.status}${errText ? `: ${errText.slice(0, 200)}` : ""}`
+          : "The local model failed and its terminal governance receipt could not be committed.",
+        governanceReceiptId: failureReceipt.rowId,
       });
       return;
     }
@@ -578,24 +710,67 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
       model?: string;
       usage?: { prompt_tokens: number; completion_tokens: number };
     };
+    const output = data.choices?.[0]?.message?.content ?? "";
+    const executionReceipt = await appendGovernanceAction({
+      actionId,
+      requestId: executionRequestId,
+      agent: "spiderclaw",
+      actor: `spiderclaw-node:${os.hostname()}`,
+      actionType: "local_workflow",
+      target: "local-ollama",
+      phase: "execution",
+      decision: "allowed",
+      outcome: "executed",
+      requestedAt,
+      startedAt: requestedAt,
+      completedAt: new Date().toISOString(),
+      payloadHashes: { task: hashGovernanceValue(task), output: hashGovernanceValue(output) },
+      evidenceHashes: [hashGovernanceValue(output)],
+      receiptIds: [actionId],
+    });
+    if (!executionReceipt.rowId) {
+      res.status(503).json({ ok: false, error: "governance_record_unavailable", message: "Workflow result could not be committed to the governance chain." });
+      return;
+    }
 
     res.json({
       ok:       true,
       task:     task.trim(),
-      output:   data.choices?.[0]?.message?.content ?? "",
+      output,
       model:    data.model ?? model,
       usage:    data.usage ?? null,
       provider: "local",
       ts:       new Date().toISOString(),
+      actionId,
+      governanceReceiptId: executionReceipt.rowId,
     });
   } catch (e: any) {
     const isTimeout = /timeout|abort|ABORT/i.test(e.message ?? "");
-    res.status(isTimeout ? 504 : 503).json({
+    const failureReceipt = await appendGovernanceAction({
+      actionId,
+      requestId: executionRequestId,
+      agent: "spiderclaw",
+      actor: `spiderclaw-node:${os.hostname()}`,
+      actionType: "local_workflow",
+      target: "local-ollama",
+      phase: "execution",
+      decision: "allowed",
+      outcome: isTimeout ? "timed_out" : "failed",
+      requestedAt,
+      startedAt: requestedAt,
+      completedAt: new Date().toISOString(),
+      payloadHashes: { task: hashGovernanceValue(task), error: hashGovernanceValue(e.message ?? "unknown") },
+      receiptIds: [actionId],
+    });
+    res.status(failureReceipt.rowId ? isTimeout ? 504 : 503 : 503).json({
       ok: false,
-      error: isTimeout ? "model_timeout" : "model_unavailable",
-      message: isTimeout
-        ? "Local model timed out (90 s) — model may still be loading, or the task is too large"
-        : `Local model unavailable: ${e.message}`,
+      error: failureReceipt.rowId ? isTimeout ? "model_timeout" : "model_unavailable" : "governance_record_unavailable",
+      message: failureReceipt.rowId
+        ? isTimeout
+          ? "Local model timed out (90 s) — model may still be loading, or the task is too large"
+          : `Local model unavailable: ${e.message}`
+        : "The local workflow failed and its terminal governance receipt could not be committed.",
+      governanceReceiptId: failureReceipt.rowId,
     });
   }
 });

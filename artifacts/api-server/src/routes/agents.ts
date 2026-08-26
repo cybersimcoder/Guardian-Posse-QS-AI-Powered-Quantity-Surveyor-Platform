@@ -13,7 +13,7 @@
 
 import { Router, type IRouter, type Request, type Response } from "express";
 import { spawn } from "node:child_process";
-import { db, auditLogsTable } from "@workspace/db";
+import { randomUUID } from "node:crypto";
 import {
   getAgentHealth,
   listAgentHealth,
@@ -23,6 +23,12 @@ import {
   type AgentStatus,
 } from "../lib/agentRegistry.js";
 import { relayState } from "../lib/guardianPosseRelay.js";
+import {
+  appendGovernanceAction,
+  findGovernanceActionByRequestId,
+  hashGovernanceValue,
+  validateGovernanceApproval,
+} from "../lib/governance-action.js";
 
 const router: IRouter = Router();
 
@@ -38,29 +44,6 @@ function callerIdentity(req: Request) {
     origin: (req.headers["origin"] as string) ?? null,
     ua: (req.headers["user-agent"] as string)?.slice(0, 200) ?? null,
   };
-}
-
-async function auditAgentEvent(
-  eventType: string,
-  req: Request,
-  statusCode: number,
-  metadata: Record<string, unknown>,
-): Promise<void> {
-  try {
-    await db.insert(auditLogsTable).values({
-      eventType,
-      userEmail: null,
-      ipAddress: callerIdentity(req).ip,
-      userAgent: (req.headers["user-agent"] as string) ?? null,
-      method: req.method,
-      path: req.path,
-      statusCode,
-      latencyMs: null,
-      metadata: metadata as any,
-    });
-  } catch {
-    /* never throw from audit */
-  }
 }
 
 // Mirror live relay state into the registry on every health read so we surface
@@ -231,12 +214,6 @@ function runShell(
 }
 
 router.post("/exec", async (req: Request, res: Response) => {
-  if (process.env.AGENT_COMMAND_EXEC === "disabled") {
-    await auditAgentEvent("agent_exec_blocked_killswitch", req, 503, {});
-    res.status(503).json({ error: "agent_command_exec_disabled" });
-    return;
-  }
-
   const body = req.body ?? {};
   const command = typeof body.command === "string" ? body.command : "";
   const cwd =
@@ -258,6 +235,154 @@ router.post("/exec", async (req: Request, res: Response) => {
   }
 
   const caller = callerIdentity(req);
+  const agentHeader = req.headers["x-agent-id"];
+  const agent = typeof agentHeader === "string" && agentHeader.trim()
+    ? agentHeader.trim().slice(0, 120)
+    : "agents-api";
+  let actionId = typeof body.actionId === "string" && body.actionId.trim()
+    ? body.actionId.trim().slice(0, 120)
+    : randomUUID();
+  const suppliedKey = typeof body.idempotencyKey === "string" && body.idempotencyKey.trim()
+    ? hashGovernanceValue(body.idempotencyKey.trim())
+    : hashGovernanceValue({ actionId, command, cwd, timeoutMs });
+  const requestId = `agents:exec:request:${suppliedKey}`;
+  const claimRequestId = `agents:exec:claim:${suppliedKey}`;
+  const executionRequestId = `agents:exec:result:${suppliedKey}`;
+  const payloadHashes = {
+    command: hashGovernanceValue(command),
+    cwd: hashGovernanceValue(cwd),
+  };
+  let approvedBy: string | null = null;
+  let approvalReference: string | null = null;
+
+  try {
+    const completedReplay = body.approved === true
+      ? await findGovernanceActionByRequestId(executionRequestId)
+      : null;
+    if (completedReplay) {
+      res.json({
+        ok: completedReplay.envelope.outcome === "executed",
+        replayed: true,
+        originalActionId: completedReplay.envelope.actionId,
+        governanceReceiptId: completedReplay.rowId,
+        outcome: completedReplay.envelope.outcome,
+        message: "Duplicate command submission linked to the original execution; no second command was started.",
+      });
+      return;
+    }
+    const replay = await findGovernanceActionByRequestId(requestId);
+    if (replay && !(replay.envelope.outcome === "requested" && body.approved === true)) {
+      res.json({
+        ok: replay.envelope.outcome === "executed",
+        replayed: true,
+        originalActionId: replay.envelope.actionId,
+        governanceReceiptId: replay.rowId,
+        outcome: replay.envelope.outcome,
+        message: "Duplicate command submission linked to the original governance action; no second command was started.",
+      });
+      return;
+    }
+    if (replay) actionId = replay.envelope.actionId;
+
+    const requestedAt = new Date().toISOString();
+    const approved = body.approved === true;
+    if (!approved) {
+      const requestRecord = await appendGovernanceAction({
+        actionId,
+        requestId,
+        agent,
+        actor: `agent:${agent}`,
+        actionType: "shell_exec",
+        target: "local-shell",
+        phase: "authorization",
+        decision: process.env.AGENT_COMMAND_EXEC === "disabled" ? "denied" : "pending",
+        outcome: process.env.AGENT_COMMAND_EXEC === "disabled" ? "denied" : "requested",
+        requestedAt,
+        decidedAt: process.env.AGENT_COMMAND_EXEC === "disabled" ? requestedAt : null,
+        approvalRequired: true,
+        approvalSatisfied: false,
+        payloadHashes,
+        receiptIds: [actionId],
+      });
+      if (!requestRecord.rowId) {
+        res.status(503).json({ error: "governance_record_unavailable", message: "Command was not started because its governance receipt could not be written." });
+        return;
+      }
+      if (process.env.AGENT_COMMAND_EXEC === "disabled") {
+        res.status(503).json({ error: "agent_command_exec_disabled", actionId, governanceReceiptId: requestRecord.rowId });
+        return;
+      }
+      res.status(202).json({
+        ok: false,
+        error: "approval_required",
+        actionId,
+        governanceReceiptId: requestRecord.rowId,
+        message: "Shell execution is high-risk. An authenticated admin must approve this action in Governance Operations before it can run.",
+      });
+      return;
+    }
+    if (!replay) {
+      res.status(409).json({ error: "pending_action_required", message: "Submit this command without approved first so an operator can review its immutable payload hashes." });
+      return;
+    }
+    if (typeof body.approvalReference !== "string") {
+      res.status(422).json({ error: "approval_reference_required", actionId });
+      return;
+    }
+    const verifiedApprovalReference = body.approvalReference.trim();
+    approvalReference = verifiedApprovalReference;
+    const approval = await validateGovernanceApproval(actionId, verifiedApprovalReference, payloadHashes);
+    if (!approval) {
+      res.status(403).json({
+        error: "invalid_operator_approval",
+        actionId,
+        message: "The approval reference was not issued by an authenticated admin for this exact action and payload.",
+      });
+      return;
+    }
+    approvedBy = approval.envelope.approvalBoundary.approver;
+    const claim = await appendGovernanceAction({
+      actionId,
+      requestId: claimRequestId,
+      replayOf: actionId,
+      replayReferences: [requestId, verifiedApprovalReference],
+      agent,
+      actor: `agent:${agent}`,
+      actionType: "shell_exec",
+      target: "local-shell",
+      phase: "execution",
+      decision: "allowed",
+      outcome: "allowed",
+      requestedAt,
+      decidedAt: approval.envelope.decidedAt,
+      startedAt: new Date().toISOString(),
+      approvalRequired: true,
+      approvalSatisfied: true,
+      approver: approvedBy,
+      payloadHashes,
+      receiptIds: [actionId, verifiedApprovalReference],
+    });
+    if (!claim.rowId) {
+      res.status(503).json({ error: "governance_claim_unavailable", message: "Command was not started because its execution claim could not be committed." });
+      return;
+    }
+    if (claim.replayed) {
+      res.status(202).json({
+        ok: false,
+        replayed: true,
+        originalActionId: claim.envelope.actionId,
+        governanceReceiptId: claim.rowId,
+        outcome: "allowed",
+        message: "The original execution already holds this idempotency claim; no second command was started.",
+      });
+      return;
+    }
+  } catch (error) {
+    console.error("[agents/exec] governance request failed", error);
+    res.status(503).json({ error: "governance_record_unavailable", message: "Command was not started because governance intake is unavailable." });
+    return;
+  }
+
   console.warn(
     `[agents/exec] START ip=${caller.ip} origin=${caller.origin} ` +
       `len=${command.length} timeoutMs=${timeoutMs} cwd=${cwd}`,
@@ -268,13 +393,31 @@ router.post("/exec", async (req: Request, res: Response) => {
     result = await runShell(command, cwd, timeoutMs);
   } catch (err: any) {
     reportAgentError("guardian-posse-relay", `exec failed: ${err?.message ?? err}`);
-    await auditAgentEvent("agent_exec_error", req, 500, {
-      command,
-      cwd,
-      timeoutMs,
-      error: err?.message ?? String(err),
+    const failedRecord = await appendGovernanceAction({
+      actionId,
+      requestId: executionRequestId,
+      agent,
+      actor: `agent:${agent}`,
+      actionType: "shell_exec",
+      target: "local-shell",
+      phase: "execution",
+      decision: "allowed",
+      outcome: "failed",
+      requestedAt: new Date().toISOString(),
+      startedAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
+      approvalRequired: true,
+      approvalSatisfied: true,
+      approver: approvedBy,
+      payloadHashes: { ...payloadHashes, error: hashGovernanceValue(err?.message ?? String(err)) },
+      receiptIds: [actionId, ...(approvalReference ? [approvalReference] : [])],
     });
-    res.status(500).json({ error: "exec_failed", message: err?.message ?? "unknown" });
+    res.status(failedRecord.rowId ? 500 : 503).json({
+      error: failedRecord.rowId ? "exec_failed" : "governance_record_unavailable",
+      message: failedRecord.rowId ? err?.message ?? "unknown" : "Command failed and its terminal governance receipt could not be committed.",
+      actionId,
+      governanceReceiptId: failedRecord.rowId,
+    });
     return;
   }
 
@@ -283,23 +426,42 @@ router.post("/exec", async (req: Request, res: Response) => {
       `elapsedMs=${result.elapsedMs} timedOut=${result.timedOut}`,
   );
 
-  await auditAgentEvent("agent_exec", req, result.exitCode === 0 ? 200 : 200, {
-    command,
-    cwd,
-    timeoutMs,
-    exitCode: result.exitCode,
-    signal: result.signal,
-    timedOut: result.timedOut,
-    elapsedMs: result.elapsedMs,
-    stdoutBytes: result.stdout.length,
-    stderrBytes: result.stderr.length,
-    stdoutTruncated: result.stdoutTruncated,
-    stderrTruncated: result.stderrTruncated,
-    stdoutPreview: result.stdout.slice(0, 4_000),
-    stderrPreview: result.stderr.slice(0, 4_000),
-    callerIp: caller.ip,
-    callerOrigin: caller.origin,
+  const outcome = result.timedOut
+    ? "timed_out"
+    : result.signal && result.exitCode === null
+      ? "interrupted"
+      : result.exitCode === 0
+        ? "executed"
+        : "failed";
+  const completedAt = new Date().toISOString();
+  const executionRecord = await appendGovernanceAction({
+    actionId,
+    requestId: executionRequestId,
+    agent,
+    actor: `agent:${agent}`,
+    actionType: "shell_exec",
+    target: "local-shell",
+    phase: "execution",
+    decision: "allowed",
+    outcome,
+    requestedAt: completedAt,
+    startedAt: completedAt,
+    completedAt,
+    approvalRequired: true,
+    approvalSatisfied: true,
+    approver: approvedBy,
+    payloadHashes: {
+      ...payloadHashes,
+      stdout: hashGovernanceValue(result.stdout),
+      stderr: hashGovernanceValue(result.stderr),
+    },
+    evidenceHashes: [],
+    receiptIds: [actionId, ...(approvalReference ? [approvalReference] : [])],
   });
+  if (!executionRecord.rowId) {
+    res.status(503).json({ error: "governance_record_unavailable", message: "Command ran but its result receipt could not be committed.", actionId });
+    return;
+  }
 
   res.json({
     ok: result.exitCode === 0 && !result.timedOut,
@@ -311,6 +473,9 @@ router.post("/exec", async (req: Request, res: Response) => {
     stderr: result.stderr,
     stdoutTruncated: result.stdoutTruncated,
     stderrTruncated: result.stderrTruncated,
+    actionId,
+    governanceReceiptId: executionRecord.rowId,
+    outcome,
   });
 });
 

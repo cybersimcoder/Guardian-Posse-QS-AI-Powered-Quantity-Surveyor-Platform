@@ -23,6 +23,8 @@ describe("GovernanceOperations Smoke Test", () => {
     
     // Prerequisites text check
     expect(getByText(/Installation and build checks serve strictly as operational evidence/i)).toBeTruthy();
+    expect(getByText("Reviewable Agent Actions")).toBeTruthy();
+    expect(getByText(/Payloads are represented by hashes/i)).toBeTruthy();
 
     // Verify all steps are rendered
     expect(getByText("1. Prepare & Install")).toBeTruthy();

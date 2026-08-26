@@ -57,6 +57,12 @@ import {
   type LsoaActionType,
 } from "./lsoa-controls.js";
 import { sendMail } from "../lib/mailer.js";
+import {
+  appendGovernanceAction,
+  findGovernanceActionByRequestId,
+  hashGovernanceValue,
+  validateGovernanceApproval,
+} from "../lib/governance-action.js";
 
 const router = Router();
 
@@ -182,7 +188,10 @@ const lsoaTableReady: Promise<void> = (async () => {
         prior_hash      TEXT,                 -- chainHash of previous record (null = genesis)
         chain_hash      TEXT NOT NULL,        -- HMAC(preSealHash | priorHash)
         status          TEXT NOT NULL DEFAULT 'pending',
-            -- pending | approved | denied | executing | executed | failed
+            -- pending | completing | executed | failed | denied | timed_out | interrupted
+        completion_claim_id TEXT,
+        completion_payload_hash TEXT,
+        completion_claimed_at TIMESTAMPTZ,
         requires_confirm BOOLEAN NOT NULL DEFAULT false,
         user_confirmed  BOOLEAN,
         result_summary  TEXT,
@@ -217,7 +226,10 @@ const lsoaTableReady: Promise<void> = (async () => {
     // Migration: add seal_ts to existing tables that predate this column
     await pool.query(`
       ALTER TABLE lsoa_audit_chain
-        ADD COLUMN IF NOT EXISTS seal_ts TEXT NOT NULL DEFAULT '';
+        ADD COLUMN IF NOT EXISTS seal_ts TEXT NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS completion_claim_id TEXT,
+        ADD COLUMN IF NOT EXISTS completion_payload_hash TEXT,
+        ADD COLUMN IF NOT EXISTS completion_claimed_at TIMESTAMPTZ;
     `);
     console.log("[LSOA] tables ready");
   } catch (err) {
@@ -961,12 +973,14 @@ router.post(
         resolvedTool,
         resolvedParams,
         tenantId,
+        idempotencyKey,
       } = req.body as {
         actionType?: string;
         instruction?: string;
         resolvedTool?: string;
         resolvedParams?: Record<string, unknown>;
         tenantId?: string;
+        idempotencyKey?: string;
       };
 
       if (!actionType || !instruction) {
@@ -991,6 +1005,37 @@ router.post(
         return;
       }
 
+      const requestKey = `lsoa:seal:${sessionId}:${typeof idempotencyKey === "string" && idempotencyKey.trim()
+        ? hashGovernanceValue(idempotencyKey.trim())
+        : hashGovernanceValue({ sessionId, actionType: cleanType, instruction, resolvedTool, resolvedParams })}`;
+      const replay = await findGovernanceActionByRequestId(requestKey);
+      if (replay) {
+        const specialized = await pool.query(
+          `SELECT status FROM lsoa_audit_chain WHERE action_id = $1 AND session_id = $2`,
+          [replay.envelope.actionId, sessionId],
+        );
+        if (specialized.rowCount === 0) {
+          res.status(409).json({
+            ok: false,
+            error: "incomplete_original_action",
+            originalActionId: replay.envelope.actionId,
+            governanceReceiptId: replay.rowId,
+            status: "incomplete",
+            message: "The canonical request exists, but the specialized LSOA seal did not commit. No execution is authorized.",
+          });
+          return;
+        }
+        res.json({
+          ok: true,
+          replayed: true,
+          originalActionId: replay.envelope.actionId,
+          governanceReceiptId: replay.rowId,
+          status: replay.envelope.outcome,
+          message: "Duplicate submission linked to the original governance action; no second action was created.",
+        });
+        return;
+      }
+
       const actionId = uuid();
       const now = new Date().toISOString();
       const { hash: priorHash, seq } = await getLastChainHash(sessionId);
@@ -1004,6 +1049,45 @@ router.post(
       });
 
       const requiresConfirm = REQUIRES_CONFIRM.has(cleanType);
+      const governance = await appendGovernanceAction({
+        actionId,
+        requestId: requestKey,
+        agent: "lsoa",
+        actor: `lsoa-session:${sessionId}`,
+        actionType: cleanType,
+        target: cleanType,
+        phase: "request",
+        decision: requiresConfirm ? "pending" : "allowed",
+        outcome: requiresConfirm ? "requested" : "allowed",
+        requestedAt: now,
+        decidedAt: requiresConfirm ? null : now,
+        approvalRequired: requiresConfirm,
+        approvalSatisfied: false,
+        payloadHashes: {
+          instruction: hashGovernanceValue(instruction),
+          resolvedParams: hashGovernanceValue(resolvedParams ?? null),
+        },
+        evidenceHashes: [preSealHash, chainHash],
+        receiptIds: [actionId],
+      });
+      if (!governance.rowId) {
+        res.status(503).json({
+          error: "governance_record_unavailable",
+          message: "The action was not sealed because its canonical governance record could not be written.",
+        });
+        return;
+      }
+      if (governance.replayed) {
+        res.status(202).json({
+          ok: false,
+          replayed: true,
+          originalActionId: governance.envelope.actionId,
+          governanceReceiptId: governance.rowId,
+          status: "in_progress",
+          message: "The original seal owns this idempotency request. No second LSOA action was created.",
+        });
+        return;
+      }
 
       await pool.query(
         `INSERT INTO lsoa_audit_chain
@@ -1032,6 +1116,7 @@ router.post(
         sealedAt: now,
         requiresConfirm,
         status: "pending",
+        governanceReceiptId: governance.rowId,
         message: requiresConfirm
           ? "This action requires user confirmation before executing. Call action/complete with userConfirmed=true once the user approves."
           : "Seal created. Proceed with execution, then call action/complete.",
@@ -1063,6 +1148,8 @@ router.post(
         userConfirmed,
         modelName,
         modelProvider,
+        idempotencyKey,
+        approvalReference,
       } = req.body as {
         actionId?: string;
         status?: string;
@@ -1071,6 +1158,8 @@ router.post(
         userConfirmed?: boolean;
         modelName?: string;
         modelProvider?: string;
+        idempotencyKey?: string;
+        approvalReference?: string;
       };
 
       if (!actionId) {
@@ -1078,11 +1167,17 @@ router.post(
         return;
       }
 
-      const validStatuses = ["executed", "failed", "denied"];
-      const cleanStatus = validStatuses.includes(status) ? status : "executed";
+      const validStatuses = ["executed", "failed", "denied", "timed_out", "interrupted"] as const;
+      const cleanStatus = validStatuses.includes(status as typeof validStatuses[number])
+        ? status as typeof validStatuses[number]
+        : "executed";
+      const completionRequestId = `lsoa:complete:${actionId}:${typeof idempotencyKey === "string" && idempotencyKey.trim()
+        ? hashGovernanceValue(idempotencyKey.trim())
+        : "default"}`;
 
       const existing = await pool.query(
-        `SELECT action_id, action_type, requires_confirm, status
+        `SELECT action_id, action_type, requires_confirm, status, pre_seal_hash, chain_hash,
+                completion_claim_id, completion_payload_hash
          FROM lsoa_audit_chain
          WHERE action_id = $1 AND session_id = $2`,
         [actionId, sessionId],
@@ -1092,55 +1187,199 @@ router.post(
         return;
       }
       const rec = existing.rows[0];
-      if (rec.status !== "pending") {
-        res.status(409).json({ error: `action already in status: ${rec.status}` });
-        return;
-      }
-      if (rec.requires_confirm && userConfirmed !== true) {
-        res.status(422).json({
-          error: "This action requires user confirmation. Pass userConfirmed: true.",
+      if (rec.status !== "pending" && rec.status !== "completing") {
+        const original = rec.completion_claim_id
+          ? await findGovernanceActionByRequestId(rec.completion_claim_id)
+          : null;
+        res.json({
+          ok: true,
+          replayed: true,
+          originalActionId: actionId,
+          governanceReceiptId: original?.rowId ?? null,
+          status: rec.status,
+          message: "Duplicate completion linked to the original action; no second execution record was created.",
         });
         return;
+      }
+      let approvedBy: string | null = null;
+      if (rec.requires_confirm && cleanStatus !== "denied") {
+        if (typeof approvalReference !== "string" || !approvalReference.trim()) {
+          res.status(422).json({
+            error: "operator_approval_required",
+            message: "An authenticated admin must approve this action in Governance Operations before completion.",
+          });
+          return;
+        }
+        const approval = await validateGovernanceApproval(actionId, approvalReference.trim());
+        if (!approval) {
+          res.status(403).json({
+            error: "invalid_operator_approval",
+            message: "The approval reference was not issued by an authenticated admin for this action.",
+          });
+          return;
+        }
+        approvedBy = approval.envelope.approvalBoundary.approver;
       }
 
       const actionType = rec.action_type as LsoaActionType;
       const cmmcControls = CMMC_CONTROLS[actionType] ?? CMMC_CONTROLS["other"];
       const nistControls = NIST_CONTROLS[actionType] ?? NIST_CONTROLS["other"];
       const resultHash = resultContent ? sha256(resultContent) : null;
+      const completedAt = new Date().toISOString();
+      const completionPayloadHash = hashGovernanceValue({
+        status: cleanStatus,
+        resultHash,
+        resultSummary: hashGovernanceValue(resultSummary ?? null),
+        userConfirmed: userConfirmed ?? false,
+        modelName: modelName ?? null,
+        modelProvider: modelProvider ?? null,
+        approvalReference: approvalReference ?? null,
+      });
 
-      await pool.query(
-        `UPDATE lsoa_audit_chain SET
-           status          = $1,
-           result_summary  = $2,
-           result_hash     = $3,
-           user_confirmed  = $4,
-           model_name      = COALESCE($5, model_name),
-           model_provider  = COALESCE($6, model_provider),
-           cmmc_controls   = $7,
-           nist_controls   = $8,
-           executed_at     = NOW()
-         WHERE action_id = $9`,
-        [
-          cleanStatus,
-          resultSummary ? resultSummary.slice(0, 2000) : null,
-          resultHash,
-          userConfirmed ?? false,
-          modelName ?? null,
-          modelProvider ?? null,
-          cmmcControls,
-          nistControls,
+      if (rec.status === "completing") {
+        if (
+          rec.completion_claim_id !== completionRequestId
+          || rec.completion_payload_hash !== completionPayloadHash
+        ) {
+          res.status(409).json({
+            error: "completion_already_claimed",
+            actionId,
+            status: "in_progress",
+            message: "Another completion owns this action. No conflicting terminal receipt was created.",
+          });
+          return;
+        }
+      } else {
+        const claimed = await pool.query(
+          `UPDATE lsoa_audit_chain SET
+             status                  = 'completing',
+             completion_claim_id     = $1,
+             completion_payload_hash = $2,
+             completion_claimed_at   = NOW(),
+             result_summary          = $3,
+             result_hash             = $4,
+             user_confirmed          = $5,
+             model_name              = COALESCE($6, model_name),
+             model_provider          = COALESCE($7, model_provider),
+             cmmc_controls           = $8,
+             nist_controls           = $9
+           WHERE action_id = $10
+             AND session_id = $11
+             AND status = 'pending'
+           RETURNING action_id`,
+          [
+            completionRequestId,
+            completionPayloadHash,
+            resultSummary ? resultSummary.slice(0, 2000) : null,
+            resultHash,
+            userConfirmed ?? false,
+            modelName ?? null,
+            modelProvider ?? null,
+            cmmcControls,
+            nistControls,
+            actionId,
+            sessionId,
+          ],
+        );
+        if (claimed.rowCount === 0) {
+          res.status(409).json({
+            error: "completion_already_claimed",
+            actionId,
+            status: "in_progress",
+            message: "Another completion claimed this action first. No conflicting terminal receipt was created.",
+          });
+          return;
+        }
+      }
+
+      let governance: Awaited<ReturnType<typeof appendGovernanceAction>>;
+      try {
+        governance = await appendGovernanceAction({
           actionId,
+          requestId: completionRequestId,
+          replayOf: actionId,
+          replayReferences: approvalReference ? [approvalReference] : [],
+          agent: "lsoa",
+          actor: `lsoa-session:${sessionId}`,
+          actionType,
+          target: actionType,
+          phase: "execution",
+          decision: cleanStatus === "denied" ? "denied" : "allowed",
+          outcome: cleanStatus,
+          requestedAt: completedAt,
+          decidedAt: completedAt,
+          startedAt: completedAt,
+          completedAt,
+          approvalRequired: rec.requires_confirm === true,
+          approvalSatisfied: rec.requires_confirm !== true || approvedBy !== null,
+          approver: approvedBy,
+          payloadHashes: {
+            resultContent: resultHash ?? hashGovernanceValue(null),
+            resultSummary: hashGovernanceValue(resultSummary ?? null),
+          },
+          evidenceHashes: [rec.pre_seal_hash, rec.chain_hash, ...(resultHash ? [resultHash] : [])],
+          receiptIds: [actionId, ...(approvalReference ? [approvalReference] : [])],
+        });
+      } catch (error) {
+        console.error("[LSOA] canonical completion append failed:", error);
+        res.status(503).json({
+          error: "governance_record_unavailable",
+          actionId,
+          status: "completing",
+          retryReference: completionRequestId,
+          message: "The result is reserved but not complete because its canonical receipt could not be written. Retry with the same idempotency key.",
+        });
+        return;
+      }
+      if (!governance.rowId) {
+        res.status(503).json({
+          error: "governance_record_unavailable",
+          actionId,
+          status: "completing",
+          retryReference: completionRequestId,
+          message: "The result is reserved but not complete because its canonical receipt could not be written. Retry with the same idempotency key.",
+        });
+        return;
+      }
+
+      const canonicalStatus = governance.envelope.outcome;
+      const transitioned = await pool.query(
+        `UPDATE lsoa_audit_chain SET
+           status      = $1,
+           executed_at = NOW()
+          WHERE action_id = $2
+            AND session_id = $3
+            AND status = 'completing'
+            AND completion_claim_id = $4
+        RETURNING action_id`,
+        [
+          canonicalStatus,
+          actionId,
+          sessionId,
+          completionRequestId,
         ],
       );
+      if (transitioned.rowCount === 0) {
+        res.status(409).json({
+          error: "specialized_state_conflict",
+          actionId,
+          governanceReceiptId: governance.rowId,
+          status: "incomplete",
+          message: "The canonical completion exists, but its reserved LSOA transition could not be finalized. Retry with the same idempotency key to reconcile it.",
+        });
+        return;
+      }
 
       res.json({
-        ok: true,
+        ok: canonicalStatus === "executed",
+        replayed: governance.replayed,
         actionId,
-        status: cleanStatus,
+        status: canonicalStatus,
         cmmcControls,
         nistControls,
         resultHash,
-        completedAt: new Date().toISOString(),
+        completedAt,
+        governanceReceiptId: governance.rowId,
       });
     } catch (err) {
       console.error("[LSOA] action/complete error:", err);
