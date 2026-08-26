@@ -283,7 +283,7 @@ export default function ComplianceAutomation() {
 
   return (
     <div className="min-h-screen bg-background text-foreground p-6 max-w-7xl mx-auto">
-      <SiteMeta title="Compliance Automation — FAM-CAC" />
+      <SiteMeta title="Compliance Automation — FAM-CAC" description="Automate compliance evidence collection and control monitoring." />
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <div className="mb-6">

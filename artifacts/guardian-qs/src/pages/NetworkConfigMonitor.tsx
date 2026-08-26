@@ -28,6 +28,7 @@ interface Brief {
   device_count: number; avg_stig_score: number; avg_drift_score: number;
   unacknowledged_drifts: number; pending_changes: number; stig_fail_count: number;
   receipt_crta: string; generated_at: string;
+  regulatory_refs?: string[];
 }
 interface Stats {
   total_devices: number; avg_stig_score: number; avg_drift_score: number;

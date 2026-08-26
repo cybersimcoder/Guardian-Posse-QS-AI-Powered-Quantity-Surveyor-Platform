@@ -341,7 +341,7 @@ export default function PqKeyRotationPanel() {
             { label: "Key Epochs", value: (epochs ?? []).length },
             { label: "Adoptions", value: (adoptions ?? []).length },
             { label: "Schedule Cadence", value: schedCadence ?? "—" },
-            { label: "Last Completion", value: lastCompletion ?? "—" },
+            { label: "Last Completion", value: typeof lastCompletion === "string" ? lastCompletion : lastCompletion ? `Epoch ${lastCompletion.epoch} completed` : "—" },
             { label: "Evidence Status", value: evidenceStatus ?? "—" },
             { label: "Active Tab", value: tab },
           ]},

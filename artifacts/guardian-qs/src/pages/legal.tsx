@@ -59,8 +59,8 @@ function SectionBlock({ title, icon, children }: { title: string; icon: React.Re
   );
 }
 
-function P({ children }: { children: React.ReactNode }) {
-  return <p className="leading-7">{children}</p>;
+function P({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <p className={`leading-7 ${className ?? ""}`}>{children}</p>;
 }
 
 function Ul({ items }: { items: string[] }) {

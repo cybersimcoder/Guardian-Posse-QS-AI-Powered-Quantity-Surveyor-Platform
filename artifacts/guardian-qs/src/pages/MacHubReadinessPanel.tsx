@@ -36,6 +36,8 @@ interface StageResult {
   clearedForOps?: boolean;
   blockers?: string[];
   incomplete?: string[];
+  pubFingerprint?: string;
+  macosVersion?: string;
   [key: string]: unknown;
 }
 

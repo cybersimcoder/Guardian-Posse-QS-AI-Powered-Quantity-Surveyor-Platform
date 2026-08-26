@@ -16,7 +16,7 @@ const BASE = getApiBase();
 interface Stats { total_processes:number; operational_processes:number; total_plans:number; approved_plans:number; exercises_complete:number; avg_exercise_score:number; recovery_sites:number; active_sites:number; active_incidents:number; runbooks:number; }
 interface Process { process_id:string; name:string; tier:number; owner:string; rto_hours:number; rpo_hours:number; status:string; dependencies:string[]; }
 interface Plan { plan_id:string; title:string; version:string; scope:string|null; owner:string|null; status:string; next_review:string|null; crta_hash:string; }
-interface Exercise { exercise_id:string; type:string; title:string; facilitator:string|null; participants:number; score:number|null; gaps_found:number; status:string; scheduled_at:string|null; }
+interface Exercise { exercise_id:string; type:string; title:string; scenario?: string | null; facilitator:string|null; participants:number; score:number|null; gaps_found:number; status:string; scheduled_at:string|null; }
 interface Site { site_id:string; name:string; type:string; activation_hours:number; location:string|null; status:string; }
 interface Incident { incident_id:string; title:string; severity:string; status:string; rto_target:string|null; hours_elapsed:number; }
 interface Runbook { runbook_id:string; title:string; scenario:string|null; steps:string[]; owner:string|null; }

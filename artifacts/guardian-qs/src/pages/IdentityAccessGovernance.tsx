@@ -318,7 +318,7 @@ export default function IdentityAccessGovernance() {
                     <div key={c.cert_id} className={`border rounded-xl p-4 ${c.status==="active"?"border-violet-500/15":"border-white/8"}`}>
                       <div className="flex items-center gap-2 mb-2">
                         <p className="text-xs font-bold text-white/60 flex-1">{c.campaign_name}</p>
-                        <span className={`text-[9px] font-mono ${c.status==="active"?"text-violet-400":"c.status"==="complete"?"text-emerald-400":"text-white/20"}`}>{c.status}</span>
+                        <span className={`text-[9px] font-mono ${c.status==="active"?"text-violet-400":c.status==="complete"?"text-emerald-400":"text-white/20"}`}>{c.status}</span>
                         {c.due_date && <span className="text-[8px] font-mono text-white/10">Due {fmt(c.due_date)}</span>}
                       </div>
                       <div className="flex gap-4 text-[9px] font-mono">

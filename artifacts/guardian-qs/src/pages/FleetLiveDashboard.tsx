@@ -209,51 +209,51 @@ export default function FleetLiveDashboard() {
     fleetScore >= 60 ? "text-yellow-400" : "text-red-400";
 
   return (
-    <div class="min-h-screen bg-gray-950 text-gray-100">
+    <div className="min-h-screen bg-gray-950 text-gray-100">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-20">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
-            <span class="text-lg font-bold tracking-tight text-white">Fleet Live</span>
-            <span class="text-xs text-gray-500 font-mono">Hub Cluster Command · FAM-HCC · GP-#2945–#2954</span>
+      <div className="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-bold tracking-tight text-white">Fleet Live</span>
+            <span className="text-xs text-gray-500 font-mono">Hub Cluster Command · FAM-HCC · GP-#2945–#2954</span>
           </div>
-          <div class="flex items-center gap-4">
+          <div className="flex items-center gap-4">
             {lastUpdate && (
-              <span class="text-xs text-gray-500">
+              <span className="text-xs text-gray-500">
                 Updated {relativeTime(lastUpdate.toISOString())}
               </span>
             )}
-            <div class={`flex items-center gap-1.5 text-xs px-2 py-1 rounded-full border ${
+            <div className={`flex items-center gap-1.5 text-xs px-2 py-1 rounded-full border ${
               connected
                 ? "bg-green-500/10 border-green-500/30 text-green-400"
                 : "bg-red-500/10 border-red-500/30 text-red-400"
             }`}>
-              <span class={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400 animate-pulse" : "bg-red-500"}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${connected ? "bg-green-400 animate-pulse" : "bg-red-500"}`} />
               {connected ? "LIVE" : "RECONNECTING"}
             </div>
-            <div class={`text-2xl font-black tabular-nums ${scoreColor}`}>
+            <div className={`text-2xl font-black tabular-nums ${scoreColor}`}>
               {fleetScore}
-              <span class="text-sm font-normal text-gray-500">/100</span>
+              <span className="text-sm font-normal text-gray-500">/100</span>
             </div>
           </div>
         </div>
 
         {/* Stats strip */}
-        <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-6">
+        <div className="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-6">
           {[
             { label: "Total",  val: total,  color: "text-gray-300" },
             { label: "Online", val: online, color: "text-green-400" },
             { label: "Stale",  val: stale,  color: "text-yellow-400" },
             { label: "Dead",   val: dead,   color: "text-red-400" },
           ].map(({ label, val, color }) => (
-            <div key={label} class="flex items-baseline gap-1.5">
-              <span class={`text-xl font-bold tabular-nums ${color}`}>{val}</span>
-              <span class="text-xs text-gray-500">{label}</span>
+            <div key={label} className="flex items-baseline gap-1.5">
+              <span className={`text-xl font-bold tabular-nums ${color}`}>{val}</span>
+              <span className="text-xs text-gray-500">{label}</span>
             </div>
           ))}
           {alerts.length > 0 && (
-            <div class="ml-auto flex items-center gap-1.5 text-xs text-amber-400 border border-amber-500/30 bg-amber-500/10 px-2 py-1 rounded-full">
+            <div className="ml-auto flex items-center gap-1.5 text-xs text-amber-400 border border-amber-500/30 bg-amber-500/10 px-2 py-1 rounded-full">
               <span>⚠</span>
               <span>{alerts.length} open alert{alerts.length !== 1 ? "s" : ""}</span>
             </div>
@@ -261,19 +261,19 @@ export default function FleetLiveDashboard() {
         </div>
       </div>
 
-      <div class="max-w-7xl mx-auto px-4 py-6 flex gap-6">
+      <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
 
         {/* ── Main fleet panel ────────────────────────────────────────────── */}
-        <div class="flex-1 min-w-0">
+        <div className="flex-1 min-w-0">
 
           {/* Filter + search bar */}
-          <div class="flex items-center gap-3 mb-4">
-            <div class="flex rounded-lg border border-gray-800 overflow-hidden text-xs">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex rounded-lg border border-gray-800 overflow-hidden text-xs">
               {(["all", "online", "stale", "dead"] as Filter[]).map((f) => (
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  class={`px-3 py-1.5 capitalize transition-colors ${
+                  className={`px-3 py-1.5 capitalize transition-colors ${
                     filter === f
                       ? "bg-gray-700 text-white"
                       : "text-gray-400 hover:bg-gray-800"
@@ -289,82 +289,82 @@ export default function FleetLiveDashboard() {
             <input
               type="text"
               value={search}
-              onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
+              onChange={(e) => setSearch(e.currentTarget.value)}
               placeholder="Search nodes, hostnames, IPs…"
-              class="flex-1 bg-gray-900 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-gray-600"
+              className="flex-1 bg-gray-900 border border-gray-800 rounded-lg px-3 py-1.5 text-xs text-gray-200 placeholder-gray-600 focus:outline-none focus:border-gray-600"
             />
           </div>
 
           {/* Node list */}
           {filtered.length === 0 ? (
-            <div class="flex flex-col items-center justify-center py-24 text-gray-600">
+            <div className="flex flex-col items-center justify-center py-24 text-gray-600">
               {total === 0 ? (
                 <>
-                  <div class="text-5xl mb-4">📡</div>
-                  <p class="text-sm font-medium text-gray-500">No Pi nodes have checked in yet</p>
-                  <p class="text-xs mt-1">Nodes appear here once they connect to this Hub</p>
+                  <div className="text-5xl mb-4">📡</div>
+                  <p className="text-sm font-medium text-gray-500">No Pi nodes have checked in yet</p>
+                  <p className="text-xs mt-1">Nodes appear here once they connect to this Hub</p>
                 </>
               ) : (
                 <>
-                  <div class="text-3xl mb-3">🔍</div>
-                  <p class="text-sm text-gray-500">No nodes match your filter</p>
+                  <div className="text-3xl mb-3">🔍</div>
+                  <p className="text-sm text-gray-500">No nodes match your filter</p>
                 </>
               )}
             </div>
           ) : (
-            <div class="space-y-2">
+            <div className="space-y-2">
               {filtered.map((node) => {
                 const hc = HEALTH_COLOR[node.health];
                 const isSelected = selected?.node_id === node.node_id;
                 return (
                   <div key={node.node_id}>
                     <div
-                      class={`bg-gray-900 border rounded-xl px-4 py-3 cursor-pointer transition-all ${
+                      className={`bg-gray-900 border rounded-xl px-4 py-3 cursor-pointer transition-all ${
                         isSelected
                           ? "border-indigo-500/50 bg-indigo-900/10"
                           : `${hc.row} hover:border-gray-700`
                       }`}
                       onClick={() => setSelected(isSelected ? null : node)}
                     >
-                      <div class="flex items-center gap-3">
+                      <div className="flex items-center gap-3">
                         {/* Health dot */}
-                        <div class={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${hc.dot}`} />
+                        <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${hc.dot}`} />
 
                         {/* Node identity */}
-                        <div class="flex-1 min-w-0">
-                          <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-mono text-sm font-semibold text-white truncate">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-sm font-semibold text-white truncate">
                               {node.hostname ?? node.node_id}
                             </span>
                             {node.hostname && node.hostname !== node.node_id && (
-                              <span class="font-mono text-xs text-gray-500 truncate">
+                              <span className="font-mono text-xs text-gray-500 truncate">
                                 {node.node_id}
                               </span>
                             )}
-                            <span class={`text-xs px-1.5 py-0.5 rounded-full border capitalize ${hc.badge}`}>
+                            <span className={`text-xs px-1.5 py-0.5 rounded-full border capitalize ${hc.badge}`}>
                               {node.health}
                             </span>
                             {node.arc_enrolled && (
-                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-indigo-500/10 text-indigo-400 border-indigo-500/30">
+                              <span className="text-xs px-1.5 py-0.5 rounded-full border bg-indigo-500/10 text-indigo-400 border-indigo-500/30">
                                 ARCS
                               </span>
                             )}
                             {node.pending_cmds > 0 && (
-                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-blue-500/10 text-blue-400 border-blue-500/30">
+                              <span className="text-xs px-1.5 py-0.5 rounded-full border bg-blue-500/10 text-blue-400 border-blue-500/30">
                                 {node.pending_cmds} pending
                               </span>
                             )}
                             {node.open_alerts > 0 && (
-                              <span class="text-xs px-1.5 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/30">
+                              <span className="text-xs px-1.5 py-0.5 rounded-full border bg-amber-500/10 text-amber-400 border-amber-500/30">
                                 ⚠ {node.open_alerts}
                               </span>
                             )}
                           </div>
-                          <div class="flex items-center gap-4 mt-1 text-xs text-gray-500">
+                          <div className="flex items-center gap-4 mt-1 text-xs text-gray-500">
                             {node.ip_addr && <span>{node.ip_addr}</span>}
                             {node.current_version && <span>v{node.current_version}</span>}
                             <span>Seen {relativeTime(node.last_check_at)}</span>
-                            <span class={`font-semibold ${
+                            <span className={`font-semibold ${
                               node.health_score >= 85 ? "text-green-500" :
                               node.health_score >= 60 ? "text-yellow-500" : "text-red-500"
                             }`}>Score {node.health_score}</span>
@@ -373,7 +373,7 @@ export default function FleetLiveDashboard() {
 
                         {/* Quick commands */}
                         <div
-                          class="flex items-center gap-1.5 flex-shrink-0"
+                          className="flex items-center gap-1.5 flex-shrink-0"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {(["ping", "status", "recertify"] as CommandType[]).map((type) => {
@@ -387,7 +387,7 @@ export default function FleetLiveDashboard() {
                                 onClick={() => void issueCommand(node.node_id, type)}
                                 disabled={loading}
                                 title={cmd.label}
-                                class={`text-xs px-2 py-1 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
+                                 className={`text-xs px-2 py-1 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
                               >
                                 {feedback ? feedback : loading ? "…" : `${cmd.icon} ${cmd.label}`}
                               </button>
@@ -399,8 +399,8 @@ export default function FleetLiveDashboard() {
 
                     {/* Expanded node detail */}
                     {isSelected && (
-                      <div class="mt-1 bg-gray-900/50 border border-indigo-500/20 rounded-xl p-4">
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-xs">
+                      <div className="mt-1 bg-gray-900/50 border border-indigo-500/20 rounded-xl p-4">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-xs">
                           {[
                             ["Node ID",       node.node_id],
                             ["Hostname",      node.hostname ?? "—"],
@@ -416,13 +416,13 @@ export default function FleetLiveDashboard() {
                             ["Open Alerts",   String(node.open_alerts)],
                           ].map(([label, val]) => (
                             <div key={label}>
-                              <div class="text-gray-600 mb-0.5">{label}</div>
-                              <div class="text-gray-200 font-mono truncate">{val}</div>
+                              <div className="text-gray-600 mb-0.5">{label}</div>
+                              <div className="text-gray-200 font-mono truncate">{val}</div>
                             </div>
                           ))}
                         </div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <span class="text-xs text-gray-500 mr-2">Issue command:</span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs text-gray-500 mr-2">Issue command:</span>
                           {(Object.entries(CMD_LABELS) as [CommandType, typeof CMD_LABELS[CommandType]][]).map(([type, cmd]) => {
                             const key = `${node.node_id}:${type}`;
                             const loading = cmdLoading[key];
@@ -432,7 +432,7 @@ export default function FleetLiveDashboard() {
                                 key={type}
                                 onClick={() => void issueCommand(node.node_id, type)}
                                 disabled={loading}
-                                class={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
+                                 className={`text-xs px-3 py-1.5 rounded-lg border transition-colors ${cmd.color} border-current disabled:opacity-40`}
                               >
                                 {feedback ? feedback : loading ? "Sending…" : `${cmd.icon} ${cmd.label}`}
                               </button>
@@ -450,16 +450,16 @@ export default function FleetLiveDashboard() {
 
         {/* ── Alert sidebar ───────────────────────────────────────────────── */}
         {alerts.length > 0 && (
-          <div class="w-72 flex-shrink-0">
-            <div class="sticky top-28">
-              <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+          <div className="w-72 flex-shrink-0">
+            <div className="sticky top-28">
+              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 Open Alerts
               </h3>
-              <div class="space-y-2">
+              <div className="space-y-2">
                 {alerts.map((alert) => (
                   <div
                     key={alert.id}
-                    class={`bg-gray-900 rounded-lg p-3 border text-xs ${
+                     className={`bg-gray-900 rounded-lg p-3 border text-xs ${
                       alert.severity === "critical"
                         ? "border-red-500/30"
                         : alert.severity === "warn"
@@ -467,21 +467,21 @@ export default function FleetLiveDashboard() {
                         : "border-gray-800"
                     }`}
                   >
-                    <div class="flex items-start justify-between gap-2 mb-1">
-                      <span class={`font-semibold uppercase text-[10px] ${
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <span className={`font-semibold uppercase text-[10px] ${
                         alert.severity === "critical" ? "text-red-400" :
                         alert.severity === "warn" ? "text-yellow-400" : "text-gray-400"
                       }`}>{alert.severity}</span>
                       <button
                         onClick={() => void ackAlert(alert.id)}
-                        class="text-gray-600 hover:text-gray-400 text-[10px] flex-shrink-0"
+                         className="text-gray-600 hover:text-gray-400 text-[10px] flex-shrink-0"
                       >
                         ✕ ack
                       </button>
                     </div>
-                    <p class="text-gray-300 leading-snug">{alert.message}</p>
-                    <div class="mt-1.5 flex items-center justify-between text-gray-600">
-                      <span class="font-mono truncate max-w-[120px]">{alert.node_id}</span>
+                    <p className="text-gray-300 leading-snug">{alert.message}</p>
+                    <div className="mt-1.5 flex items-center justify-between text-gray-600">
+                      <span className="font-mono truncate max-w-[120px]">{alert.node_id}</span>
                       <span>{relativeTime(alert.ts)}</span>
                     </div>
                   </div>
@@ -493,12 +493,12 @@ export default function FleetLiveDashboard() {
       </div>
 
       {/* ── Inventory reference ─────────────────────────────────────────────── */}
-      <div class="max-w-7xl mx-auto px-4 pb-8">
-        <div class="border-t border-gray-800 pt-6">
-          <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
+      <div className="max-w-7xl mx-auto px-4 pb-8">
+        <div className="border-t border-gray-800 pt-6">
+          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">
             FAM-HCC Invention Register — GP-#2945–#2954
           </h3>
-          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
             {[
               { gp: "GP-#2945", id: "HCCA", name: "Fleet Sentinel SSE" },
               { gp: "GP-#2946", id: "HCCB", name: "Fleet Live Dashboard" },
@@ -511,10 +511,10 @@ export default function FleetLiveDashboard() {
               { gp: "GP-#2953", id: "HCCI", name: "Fleet Health Score" },
               { gp: "GP-#2954", id: "HCCJ", name: "Cluster Audit Chain" },
             ].map(({ gp, id, name }) => (
-              <div key={id} class="bg-gray-900 border border-gray-800 rounded-lg p-2.5">
-                <div class="text-indigo-400 font-mono font-bold">{id}</div>
-                <div class="text-gray-500 text-[10px]">{gp}</div>
-                <div class="text-gray-300 mt-0.5">{name}</div>
+              <div key={id} className="bg-gray-900 border border-gray-800 rounded-lg p-2.5">
+                <div className="text-indigo-400 font-mono font-bold">{id}</div>
+                <div className="text-gray-500 text-[10px]">{gp}</div>
+                <div className="text-gray-300 mt-0.5">{name}</div>
               </div>
             ))}
           </div>

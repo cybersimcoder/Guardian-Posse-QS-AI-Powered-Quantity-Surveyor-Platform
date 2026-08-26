@@ -273,7 +273,7 @@ export default function LocalActionGuard() {
 
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
-      <SiteMeta title="Local Action Guard — Guardian Posse" />
+      <SiteMeta title="Local Action Guard — Guardian Posse" description="Review and control local agent actions." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="mb-6">

@@ -361,6 +361,10 @@ function StepStatusDot({ status }: { status: StepStatus }) {
   return <div className={`h-2 w-2 rounded-full shrink-0 mt-1.5 ${map[status]}`} />;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 // ── Result renderer ───────────────────────────────────────────────────────────
 
 function ResultCard({ step }: { step: ReportStep }) {
@@ -372,19 +376,25 @@ function ResultCard({ step }: { step: ReportStep }) {
   }
 
   // Shared CRTA strip
-  const ctag = r.crtaTag as string | undefined;
+  const ctag = typeof r.crtaTag === "string" ? r.crtaTag : undefined;
+  const report = isRecord(r.report) ? r.report : undefined;
+  const executiveSummary = report && isRecord(report.executiveSummary) ? report.executiveSummary : undefined;
+  const findingSummary = isRecord(r.findingSummary) ? r.findingSummary : undefined;
+  const statement = isRecord(r.statement) ? r.statement : undefined;
+  const manifest = isRecord(r.manifest) ? r.manifest : undefined;
+  const deliverables = manifest && isRecord(manifest.deliverables) ? manifest.deliverables : undefined;
 
   return (
     <div className="mt-3 rounded-lg border border-[#1a1a2e] bg-[#07070e] overflow-hidden text-xs font-mono">
       {/* Header strip */}
       <div className="flex items-center gap-4 px-3 py-2 border-b border-[#1a1a2e] flex-wrap">
         {ctag && <><span className="text-slate-400">CRTA</span><span className="text-emerald-400">{ctag}</span></>}
-        {r.determination && <DetermChip det={String(r.determination)} />}
-        {r.riskColor && <span><RiskColorDot color={String(r.riskColor)} /><span className={String(r.riskColor) === "GREEN" ? "text-emerald-400" : String(r.riskColor) === "AMBER" ? "text-amber-400" : "text-red-400"}>{String(r.riskColor)}</span></span>}
-        {r.overallRisk && !r.riskColor && <span className={String(r.overallRisk) === "LOW" ? "text-emerald-400" : String(r.overallRisk) === "MODERATE" ? "text-amber-400" : "text-red-400"}>Risk: {String(r.overallRisk)}</span>}
-        {r.coverageTrend && <span className={String(r.coverageTrend) === "IMPROVING" ? "text-emerald-400" : String(r.coverageTrend) === "STABLE" ? "text-sky-400" : "text-amber-400"}>Trend: {String(r.coverageTrend)}</span>}
-        {r.submissionReady && <span className="text-emerald-400 border border-emerald-700 px-1.5 py-0.5 rounded">SUBMISSION READY</span>}
-        {r.pqTag && <><span className="text-slate-400">PQ</span><span className="text-violet-400">{String(r.pqTag).slice(0, 32)}…</span></>}
+        {typeof r.determination === "string" && r.determination && <DetermChip det={r.determination} />}
+        {typeof r.riskColor === "string" && r.riskColor && <span><RiskColorDot color={r.riskColor} /><span className={r.riskColor === "GREEN" ? "text-emerald-400" : r.riskColor === "AMBER" ? "text-amber-400" : "text-red-400"}>{r.riskColor}</span></span>}
+        {typeof r.overallRisk === "string" && r.overallRisk && !r.riskColor && <span className={r.overallRisk === "LOW" ? "text-emerald-400" : r.overallRisk === "MODERATE" ? "text-amber-400" : "text-red-400"}>Risk: {r.overallRisk}</span>}
+        {typeof r.coverageTrend === "string" && r.coverageTrend && <span className={r.coverageTrend === "IMPROVING" ? "text-emerald-400" : r.coverageTrend === "STABLE" ? "text-sky-400" : "text-amber-400"}>Trend: {r.coverageTrend}</span>}
+        {r.submissionReady === true && <span className="text-emerald-400 border border-emerald-700 px-1.5 py-0.5 rounded">SUBMISSION READY</span>}
+        {typeof r.pqTag === "string" && r.pqTag && <><span className="text-slate-400">PQ</span><span className="text-violet-400">{r.pqTag.slice(0, 32)}…</span></>}
       </div>
 
       {/* Metrics row */}
@@ -402,16 +412,16 @@ function ResultCard({ step }: { step: ReportStep }) {
       {/* Deliverable preview */}
       <div className="px-3 py-2">
         {/* SAR executive summary */}
-        {r.report && typeof r.report === "object" && (r.report as Record<string,unknown>).executiveSummary && (
+        {executiveSummary && (
           <div>
             <div className="text-slate-400 mb-1">EXECUTIVE SUMMARY EXTRACT</div>
-            {Object.entries((r.report as Record<string,unknown>).executiveSummary as Record<string,unknown>).slice(0, 5).map(([k, v]) => (
+            {Object.entries(executiveSummary).slice(0, 5).map(([k, v]) => (
               <div key={k} className="flex gap-2"><span className="text-slate-400 w-36 shrink-0">{k}</span><span className="text-slate-300 break-all">{String(v)}</span></div>
             ))}
           </div>
         )}
         {/* POAM items preview */}
-        {r.items && Array.isArray(r.items) && (
+        {Array.isArray(r.items) && (
           <div>
             <div className="text-slate-400 mb-1">POAM ITEMS</div>
             {(r.items as Array<Record<string,unknown>>).slice(0, 3).map((item) => (
@@ -424,7 +434,7 @@ function ResultCard({ step }: { step: ReportStep }) {
           </div>
         )}
         {/* Findings table preview */}
-        {r.rows && Array.isArray(r.rows) && (
+        {Array.isArray(r.rows) && (
           <div>
             <div className="text-slate-400 mb-1.5">FINDINGS TABLE (first 5 rows)</div>
             {(r.rows as Array<{controlId:string; title:string; findingCode:string; primaryEvidence:string}>).slice(0, 5).map((row) => (
@@ -434,19 +444,19 @@ function ResultCard({ step }: { step: ReportStep }) {
                 <span className="text-slate-400 truncate flex-1">{row.title}</span>
               </div>
             ))}
-            {r.findingSummary && <div className="mt-1 text-slate-400">Summary: S={String((r.findingSummary as Record<string,number>).S)} · S/P={String((r.findingSummary as Record<string,number>)["S/P"])} · NS={String((r.findingSummary as Record<string,number>).NS)}</div>}
+            {findingSummary && <div className="mt-1 text-slate-400">Summary: S={String(findingSummary.S)} · S/P={String(findingSummary["S/P"])} · NS={String(findingSummary.NS)}</div>}
           </div>
         )}
         {/* Risk posture statement */}
-        {r.statement && typeof r.statement === "object" && (r.statement as Record<string,unknown>).riskStatement && (
+        {statement && typeof statement.riskStatement === "string" && statement.riskStatement && (
           <div>
             <div className="text-slate-600 mb-1">RISK STATEMENT</div>
-            <p className="text-slate-400 italic leading-relaxed">"{String((r.statement as Record<string,unknown>).riskStatement)}"</p>
-            <div className="mt-1 text-slate-600">Recommendation: <span className="text-sky-400">{String((r.statement as Record<string,unknown>).authorizationRecommendation).slice(0, 60)}…</span></div>
+            <p className="text-slate-400 italic leading-relaxed">"{statement.riskStatement}"</p>
+            <div className="mt-1 text-slate-600">Recommendation: <span className="text-sky-400">{String(statement.authorizationRecommendation).slice(0, 60)}…</span></div>
           </div>
         )}
         {/* ECI entries preview */}
-        {r.entries && Array.isArray(r.entries) && (
+        {Array.isArray(r.entries) && (
           <div>
             <div className="text-slate-600 mb-1">ECI ENTRIES (first 3)</div>
             {(r.entries as Array<{citation:string}>).slice(0, 3).map((e, i) => (
@@ -455,7 +465,7 @@ function ResultCard({ step }: { step: ReportStep }) {
           </div>
         )}
         {/* CA report */}
-        {r.caRecommendation && !r.statement && (
+        {typeof r.caRecommendation === "string" && r.caRecommendation && !statement && (
           <div>
             <div className="text-slate-600 mb-1">CA RECOMMENDATION</div>
             <div className="text-sky-300">{String(r.caRecommendation)}</div>
@@ -463,28 +473,28 @@ function ResultCard({ step }: { step: ReportStep }) {
           </div>
         )}
         {/* Handoff manifest */}
-        {r.manifest && typeof r.manifest === "object" && (r.manifest as Record<string,unknown>).deliverables && (
+        {deliverables && (
           <div>
             <div className="text-slate-600 mb-1">HANDOFF MANIFEST</div>
-            {Object.entries((r.manifest as Record<string,unknown>).deliverables as Record<string,string>).map(([doc, id]) => (
+            {Object.entries(deliverables).map(([doc, id]) => (
               <div key={doc} className="flex items-center gap-2 mb-0.5">
-                <span className={id !== "PENDING" ? "text-emerald-400" : "text-slate-600"}>●</span>
+                <span className={String(id) !== "PENDING" ? "text-emerald-400" : "text-slate-600"}>●</span>
                 <span className="text-slate-500 flex-1">{doc}</span>
-                <span className={id !== "PENDING" ? "text-slate-400" : "text-slate-400"}>{id !== "PENDING" ? "INCLUDED" : "PENDING"}</span>
+                <span className="text-slate-400">{String(id) !== "PENDING" ? "INCLUDED" : "PENDING"}</span>
               </div>
             ))}
           </div>
         )}
         {/* JSONL preview */}
-        {r.jsonlPreview && (
+        {typeof r.jsonlPreview === "string" && r.jsonlPreview && (
           <div>
             <div className="text-slate-600 mb-1">JSONL PREVIEW (3 lines)</div>
-            <pre className="text-slate-500 text-[10px] overflow-x-auto leading-relaxed">{String(r.jsonlPreview).slice(0, 400)}</pre>
+            <pre className="text-slate-500 text-[10px] overflow-x-auto leading-relaxed">{r.jsonlPreview.slice(0, 400)}</pre>
             <div className="mt-1 text-slate-600">Compatible with: Splunk · Elastic · Archer · XACTA · Drata · Vanta · RegScale</div>
           </div>
         )}
         {/* AO instructions (quantum seal) */}
-        {r.aoInstructions && Array.isArray(r.aoInstructions) && (
+        {Array.isArray(r.aoInstructions) && (
           <div>
             <div className="text-slate-600 mb-1">AO INSTRUCTIONS</div>
             {(r.aoInstructions as string[]).map((inst, i) => (

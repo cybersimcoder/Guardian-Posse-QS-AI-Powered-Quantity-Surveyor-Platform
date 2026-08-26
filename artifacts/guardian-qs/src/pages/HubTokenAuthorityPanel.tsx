@@ -256,7 +256,7 @@ export default function HubTokenAuthorityPanel() {
             { label: "Active Tab", value: tab },
           ]},
           { title: "Last Registration", rows: [
-            { label: "Result", value: regResult ?? "not run" },
+            { label: "Result", value: regResult ? `Token issued; expires ${regResult.expiresAt}` : "not run" },
             { label: "Error", value: regError ?? "none" },
           ]},
         ]}

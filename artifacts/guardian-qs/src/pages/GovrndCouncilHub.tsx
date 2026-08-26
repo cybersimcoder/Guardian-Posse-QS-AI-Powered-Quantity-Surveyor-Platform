@@ -210,7 +210,7 @@ export default function GovrndCouncilHub() {
         getData={() => [
           { title: "Gov^rnd Council Summary", rows: [
             { label: "Bridge Records", value: (bridges ?? []).length },
-            { label: "Correlations", value: (correlate ?? []).length },
+            { label: "Correlations", value: correlate?.gov_decisions_7d.length ?? 0 },
             { label: "Council Decisions", value: (decisions ?? []).length },
             { label: "Feedback Items", value: (feedback ?? []).length },
             { label: "Pending Items", value: (pending ?? []).length },

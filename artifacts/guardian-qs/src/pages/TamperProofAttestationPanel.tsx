@@ -106,7 +106,7 @@ export default function TamperProofAttestationPanel() {
     result: StepResult,
     onRun: () => void,
     children?: React.ReactNode,
-  ) => (
+  ): React.ReactElement => (
     <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 8, padding: 20, marginBottom: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <div>
@@ -134,7 +134,7 @@ export default function TamperProofAttestationPanel() {
         </div>
       </div>
       {children}
-      {result.data && (
+      {result.data !== null && (
         <div style={{ marginTop: 12 }}>
           {result.data.ok !== undefined && (
             <div style={{ marginBottom: 8 }}>
@@ -278,7 +278,7 @@ export default function TamperProofAttestationPanel() {
         </div>,
       )}
 
-      {tpag.data && tpag.data.nistControlsCovered && (
+      {tpag.data !== null && Array.isArray(tpag.data.nistControlsCovered) && (
         <div style={{ background: PANEL, border: `1px solid ${GREEN}33`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
           <div style={{ color: GREEN, fontWeight: 700, fontSize: 12, marginBottom: 10 }}>▶ NIST SP 800-53 Controls Covered</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
@@ -311,7 +311,7 @@ export default function TamperProofAttestationPanel() {
         </div>,
       )}
 
-      {tpah.data?.statements && (
+      {tpah.data !== null && Array.isArray(tpah.data.statements) && (
         <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
           <div style={{ color: TEXT, fontWeight: 700, fontSize: 12, marginBottom: 10 }}>▶ CMMC L2 Practice Results</div>
           {(tpah.data.statements as Array<{practice: string; domain: string; title: string; result: string; evidenceStatement: string}>).map((s) => (
@@ -353,7 +353,7 @@ export default function TamperProofAttestationPanel() {
         </div>,
       )}
 
-      {tpai.data?.zoneResults && (
+      {tpai.data !== null && Array.isArray(tpai.data.zoneResults) && (
         <div style={{ background: PANEL, border: `1px solid ${BORDER}`, borderRadius: 8, padding: 16, marginBottom: 16 }}>
           <div style={{ color: TEXT, fontWeight: 700, fontSize: 12, marginBottom: 10 }}>▶ IEC 62443 Zone Assessment</div>
           {(tpai.data.zoneResults as Array<{zone: string; targetLevel: string; achievedLevel: string; coveragePct: number; compliant: boolean; description: string}>).map((z) => (

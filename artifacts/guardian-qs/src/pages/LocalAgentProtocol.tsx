@@ -295,7 +295,7 @@ echo "[LAP] Certified: \$(echo \$RECEIPT | jq -r '.receipt.certification')"`;
 
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
-      <SiteMeta title="Local Agent Protocol — Guardian Posse" />
+      <SiteMeta title="Local Agent Protocol — Guardian Posse" description="Review the Local Agent Protocol specification and registered agents." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-start gap-4 px-5 py-4 border-b border-[#1a1a24]">
@@ -437,7 +437,7 @@ echo "[LAP] Certified: \$(echo \$RECEIPT | jq -r '.receipt.certification')"`;
                       ["Session TTL", `${spec["sessionTimeoutSeconds"]}s`],
                     ].map(([k, v]) => (
                       <div key={k as string} className="bg-[#0a0d10] rounded-lg px-3 py-2">
-                        <div className="text-[9px] font-mono text-slate-700 uppercase tracking-widest">{k}</div>
+                        <div className="text-[9px] font-mono text-slate-700 uppercase tracking-widest">{String(k)}</div>
                         <div className="text-xs font-mono text-slate-300">{v as string}</div>
                       </div>
                     ))}

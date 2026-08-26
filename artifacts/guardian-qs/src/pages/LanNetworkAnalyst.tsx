@@ -53,6 +53,7 @@ interface Reconcile {
   lanOnlyPis: number;
   rogueCount: number;
   highAnomalyCount: number;
+  generated_at?: string;
   rogues: { mac: string; ip: string; hostname: string | null; ports: number[]; anomalyScore: number }[];
   lanOnlyPiList: { mac: string; ip: string; hostname: string | null; os: string; ports: number[] }[];
   crtaTag?: string;
@@ -234,7 +235,7 @@ export default function LanNetworkAnalyst() {
 
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
-      <SiteMeta title="LAN Network Analyst — Guardian Posse" />
+      <SiteMeta title="LAN Network Analyst — Guardian Posse" description="Analyze LAN network posture, devices, and reconciliation results." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="mb-6">

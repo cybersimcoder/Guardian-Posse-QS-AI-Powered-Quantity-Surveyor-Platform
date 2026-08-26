@@ -20,6 +20,7 @@ interface AtsSpec {
   modules: { id: string; gp: string; name: string; route: string }[];
   priorityClasses: string[];
   capabilities: string[];
+  compliance?: string[];
 }
 
 interface TaskType {
@@ -301,7 +302,7 @@ export default function AiTaskScheduler() {
 
   return (
     <>
-      <SiteMeta title="AI Task Scheduler — GP-#2325–#2334" />
+      <SiteMeta title="AI Task Scheduler — GP-#2325–#2334" description="Monitor and dispatch sovereign AI workloads across the Pi fleet." />
 
       {/* Toast */}
       {toast && (

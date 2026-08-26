@@ -243,16 +243,16 @@ export default function ZeroTrustNetwork() {
               <div className="grid sm:grid-cols-2 gap-5">
                 <div className="border border-white/8 bg-white/2 rounded-xl p-5 space-y-3">
                   <p className="text-[10px] font-mono text-white/20 uppercase tracking-widest">ZTNA · Access Policy Evaluation</p>
-                  {[
+                  {([
                     { label: "User ID", key: "userId", type: "text" },
                     { label: "Source IP", key: "sourceIp", type: "text" },
                     { label: "Target Resource", key: "targetResource", type: "text" },
                     { label: "Target Segment", key: "targetSegment", type: "text" },
-                  ].map(f => (
+                  ] as const).map(f => (
                     <div key={f.key}>
                       <label className="block text-xs text-white/50 mb-1">{f.label}</label>
                       <input
-                        type={f.type} value={(evalForm as Record<string, string>)[f.key]}
+                         type={f.type} value={evalForm[f.key]}
                         onChange={e => setEvalForm(prev => ({ ...prev, [f.key]: e.target.value }))}
                         className="w-full bg-white/5 border border-white/15 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-sky-400"
                       />
@@ -265,10 +265,10 @@ export default function ZeroTrustNetwork() {
                       { label: "Session Age (s)", key: "sessionAge", min: 0, max: 86400 },
                     ] as const).map(f => (
                       <div key={f.key}>
-                        <label className="block text-xs text-white/50 mb-1">{f.label} ({(evalForm as Record<string, number>)[f.key]})</label>
+                         <label className="block text-xs text-white/50 mb-1">{f.label} ({evalForm[f.key]})</label>
                         <input
                           type="range" min={f.min} max={f.max}
-                          value={(evalForm as Record<string, number>)[f.key]}
+                           value={evalForm[f.key]}
                           onChange={e => setEvalForm(prev => ({ ...prev, [f.key]: Number(e.target.value) }))}
                           className="w-full accent-sky-500"
                         />

@@ -216,7 +216,7 @@ export default function LocalChannelHub() {
 
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
-      <SiteMeta title="Local Channel Hub — Guardian Posse" />
+      <SiteMeta title="Local Channel Hub — Guardian Posse" description="Manage local communication channels and agent connectivity." />
 
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-3 px-5 py-3 border-b border-[#1a1a24]">

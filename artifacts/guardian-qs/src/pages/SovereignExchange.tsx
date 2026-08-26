@@ -241,7 +241,7 @@ export default function SovereignExchange() {
 
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
-      <SiteMeta title="Sovereign Exchange — Guardian Posse" />
+      <SiteMeta title="Sovereign Exchange — Guardian Posse" description="Manage sovereign data exchange and trusted transactions." />
       {showNew && (
         <NewChannelModal
           onClose={() => setShowNew(false)}

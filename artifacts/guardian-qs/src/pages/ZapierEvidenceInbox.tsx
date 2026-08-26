@@ -218,7 +218,7 @@ export default function ZapierEvidenceInbox() {
             { label: "Active Tab", value: tab },
             { label: "Search Filter", value: search || "none" },
             { label: "Framework Filter", value: filterFw || "all" },
-            { label: "Last Ingest Result", value: ingestResult ?? "—" },
+            { label: "Last Ingest Result", value: ingestResult ? ingestResult.primary_control : "—" },
           ]},
         ]}
       />

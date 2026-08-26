@@ -11,7 +11,7 @@ import SiteMeta from "@/components/SiteMeta";
 const BASE = getApiBase();
 
 interface Stats { total_policies:number; enabled_policies:number; critical_policies:number; total_hits:number; total_alerts:number; open_alerts:number; false_positives:number; critical_alerts:number; remediations:number; }
-interface Policy { policy_id:string; name:string; severity:string; channel:string; enabled:boolean; hit_count:number; }
+interface Policy { policy_id:string; name:string; pattern?: string; severity:string; channel:string; enabled:boolean; hit_count:number; }
 interface Alert { alert_id:string; policy_name:string|null; channel:string; user_email:string|null; destination:string|null; content_snippet:string|null; severity:string; status:string; detected_at:string; }
 interface Remediation { rem_id:string; alert_id:string; action:string; notes:string|null; performed_by:string|null; user_email:string|null; channel:string|null; performed_at:string; }
 

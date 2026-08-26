@@ -21,19 +21,25 @@ vi.mock("wouter", () => ({
 beforeAll(() => {
   // IntersectionObserver stub
   if (typeof window !== "undefined" && !window.IntersectionObserver) {
-    (window as any).IntersectionObserver = class {
-      observe() {} unobserve() {} disconnect() {}
-    };
+    Object.defineProperty(window, "IntersectionObserver", {
+      configurable: true,
+      value: class {
+        observe() {} unobserve() {} disconnect() {}
+      },
+    });
   }
   // ResizeObserver stub
   if (typeof window !== "undefined" && !window.ResizeObserver) {
-    (window as any).ResizeObserver = class {
-      observe() {} unobserve() {} disconnect() {}
-    };
+    Object.defineProperty(window, "ResizeObserver", {
+      configurable: true,
+      value: class {
+        observe() {} unobserve() {} disconnect() {}
+      },
+    });
   }
   // Canvas stub — knowledge-graph renders a canvas; jsdom doesn't support getContext
   if (typeof HTMLCanvasElement !== "undefined") {
-    HTMLCanvasElement.prototype.getContext = (() => ({
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", { configurable: true, value: () => ({
       fillStyle: "",
       clearRect: () => {},
       fillRect: () => {},
@@ -55,7 +61,7 @@ beforeAll(() => {
       createLinearGradient: () => ({ addColorStop: () => {} }),
       createRadialGradient: () => ({ addColorStop: () => {} }),
       canvas: { width: 800, height: 600 },
-    })) as typeof HTMLCanvasElement.prototype.getContext;
+    }) });
   }
   if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
     Element.prototype.scrollIntoView = () => {};

@@ -322,7 +322,7 @@ export default function GrcDashboard() {
                   <div className="flex items-center gap-3">
                     <Gauge value={Number(encodeResult["cps"] ?? 0)} size={48} label="CPS" />
                     <div className="space-y-1">
-                      <div className="text-[10px] font-mono" style={{ color: GREEN }}>{encodeResult["originalBytes"]}B → {encodeResult["compressedBytes"]}B</div>
+                      <div className="text-[10px] font-mono" style={{ color: GREEN }}>{String(encodeResult["originalBytes"])}B → {String(encodeResult["compressedBytes"])}B</div>
                       <div className="text-[9px] font-mono break-all" style={{ color: "rgba(255,255,255,0.4)" }}>sealTag: {String(encodeResult["sealTag"])}</div>
                       <div className="text-[9px] font-mono" style={{ color: "rgba(255,255,255,0.3)" }}>receiptId: {String(encodeResult["receiptId"])}</div>
                     </div>

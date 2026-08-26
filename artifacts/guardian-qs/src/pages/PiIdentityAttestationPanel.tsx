@@ -292,7 +292,7 @@ export default function PiIdentityAttestationPanel() {
             { label: "Evidence Status", value: evidenceStatus ?? "—" },
           ]},
           { title: "Last Wizard Run", rows: [
-            { label: "Wizard Result", value: wizResult ?? "not run" },
+            { label: "Wizard Result", value: wizResult ? String(wizResult["status"] ?? "completed") : "not run" },
             { label: "Golden Record Result", value: grResult ?? "not run" },
           ]},
         ]}

@@ -7,6 +7,7 @@ import { describe, it, expect } from "vitest";
 describe("guardian-qs SnapshotHistorySection — module integrity", () => {
   it("exports a default component without import-time crash", async () => {
     const mod = await import("../SnapshotHistorySection");
-    expect(mod.default === undefined || typeof mod.default === "function" || typeof mod.default === "object").toBe(true);
+    const component = Reflect.get(mod, "default");
+    expect(component === undefined || typeof component === "function" || typeof component === "object").toBe(true);
   });
 });

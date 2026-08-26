@@ -109,7 +109,7 @@ export default function GpccCrossChain() {
         getData={() => [
           { title: "Cross-Chain Attestation Summary", rows: [
             { label: "Bridge Records", value: (bridges ?? []).length },
-            { label: "Correlations", value: (correlate ?? []).length },
+            { label: "Correlations", value: correlate?.gov_decisions_7d.length ?? 0 },
             { label: "Loading", value: loading },
           ]},
         ]}

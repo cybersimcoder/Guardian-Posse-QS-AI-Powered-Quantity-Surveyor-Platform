@@ -322,10 +322,9 @@ export default function MarsamePage() {
         <td style="font-weight:bold;color:${i.releaseStatus === "pass" ? "#16a34a" : i.releaseStatus === "fail" ? "#dc2626" : "#b45309"}">${(STATUS_META[i.releaseStatus]?.label ?? i.releaseStatus).toUpperCase()}</td>
         <td>${i.tagId ?? ""}</td>
       </tr>`).join("");
-    openPrintReport({
-      title: `MARSAME Release Survey — ${survey.surveyName}`,
-      subtitle: `${FRAMEWORKS.find(f => f.id === survey.regulatoryFramework)?.name} · ${survey.releaseScenario === "unrestricted" ? "Unrestricted Release" : "Restricted Industrial Release"}`,
-      content: `
+    openPrintReport(
+      `MARSAME Release Survey — ${survey.surveyName}`,
+      `
         <h3>Survey Summary</h3>
         <p>Total Items: ${survey.totalItems} | Released: ${survey.passingItems} | Fail: ${survey.failingItems} | Pending: ${survey.pendingItems}</p>
         <h3>Item Release Status</h3>
@@ -335,7 +334,7 @@ export default function MarsamePage() {
         </table>
         <p style="margin-top:16px;font-size:10px;color:#666">Generated ${new Date().toLocaleString()} · MARSAME (NUREG-1575 Supplement 1) · ${FRAMEWORKS.find(f => f.id === survey.regulatoryFramework)?.name}</p>
       `,
-    });
+    );
   }
 
   // ═════════════════════════════════════════════════════════════════════════

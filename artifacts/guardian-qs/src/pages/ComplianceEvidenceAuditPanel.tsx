@@ -263,16 +263,16 @@ function ResultPanel({ step }: { step: AuditStep }) {
     <div className="mt-3 rounded-lg bg-[#08080f] border border-[#16162a] overflow-hidden">
       {/* CRTA strip */}
       <div className="px-3 py-2 border-b border-[#16162a] flex items-center gap-4 flex-wrap">
-        {r.crtaTag && (
+        {typeof r.crtaTag === "string" && r.crtaTag && (
           <div className="text-xs font-mono">
             <span className="text-slate-400">CRTA </span>
-            <span className="text-emerald-400">{String(r.crtaTag)}</span>
+            <span className="text-emerald-400">{r.crtaTag}</span>
           </div>
         )}
-        {r.pqTag && (
+        {typeof r.pqTag === "string" && r.pqTag && (
           <div className="text-xs font-mono">
             <span className="text-slate-400">PQ </span>
-            <span className="text-violet-400">{String(r.pqTag).slice(0, 36)}…</span>
+            <span className="text-violet-400">{r.pqTag.slice(0, 36)}…</span>
           </div>
         )}
         {r.submissionReady != null && (
@@ -304,7 +304,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       </div>
 
       {/* Coverage matrix preview — first 6 rows */}
-      {r.matrix && Array.isArray(r.matrix) && (
+        {Array.isArray(r.matrix) && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">COVERAGE PREVIEW (first 6 controls)</div>
           <div className="space-y-0.5">
@@ -323,7 +323,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       )}
 
       {/* Gap analysis preview */}
-      {r.gaps && Array.isArray(r.gaps) && (r.gaps as unknown[]).length > 0 && (
+        {Array.isArray(r.gaps) && r.gaps.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">GAPS (first 4)</div>
           <div className="space-y-0.5">
@@ -339,7 +339,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       )}
 
       {/* Remark preview */}
-      {r.remarks && Array.isArray(r.remarks) && (r.remarks as unknown[]).length > 0 && (
+        {Array.isArray(r.remarks) && r.remarks.length > 0 && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">SAMPLE REMARK — {(r.remarks as Array<{ controlId: string; remark: string }>)[0].controlId}</div>
           <p className="text-xs text-slate-400 leading-relaxed italic">
@@ -349,7 +349,7 @@ function ResultPanel({ step }: { step: AuditStep }) {
       )}
 
       {/* Cross-walk preview */}
-      {r.crosswalk && Array.isArray(r.crosswalk) && (
+        {Array.isArray(r.crosswalk) && (
         <div className="border-t border-[#16162a] px-3 py-2">
           <div className="text-xs font-mono text-slate-400 mb-1.5">CROSS-WALK SAMPLE — {(r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.op}</div>
           {Object.entries((r.crosswalk as Array<{ op: string; frameworks: Record<string, string[]> }>)[0]?.frameworks ?? {}).map(([fw, cids]) => (
