@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import {
+  deriveExecutionTerminalState,
+  executionReceiptReady,
+  resolveExecutionScope,
+  sanitizeExecutionLog,
+} from "./sovereign-package.js";
+
+const references = {
+  VERIGATE_SIGNING_KEY: "vault://customer/prod/verigate-signing-key",
+  NUCLEUS_KEY_RING: "kms://customer/prod/nucleus-key-ring",
+  AI_PROVIDER_API_KEY: "${AI_PROVIDER_API_KEY_REF}",
+  EVIDENCE_STORAGE_CREDENTIALS: "vault://customer/prod/evidence-storage",
+};
+
+function request(overrides: Record<string, unknown> = {}) {
+  return {
+    mode: "offline",
+    selectedComponentIds: ["evidence-tracking"],
+    target: { platform: "linux", architecture: "x86_64" },
+    regulationPacks: ["cmmc-l2"],
+    secretReferences: references,
+    ...overrides,
+  };
+}
+
+describe("sovereign package execution contract", () => {
+  it("recomputes dependency closure and excludes every deselected optional component", () => {
+    const scope = resolveExecutionScope(request());
+
+    expect(scope.requestedComponentIds).toEqual(["evidence-tracking"]);
+    expect(scope.includedComponentIds).toEqual([
+      "calculator-runtime",
+      "verigate",
+      "nucleus-codebooks",
+      "evidence-tracking",
+    ]);
+    expect(scope.includedComponentIds).not.toContain("spiderclaw");
+    expect(scope.includedComponentIds).not.toContain("lsoa");
+    expect(scope.executionComponents.find(component => component.id === "calculator-runtime")?.dependency).toBe(true);
+    expect(scope.executionComponents.find(component => component.id === "evidence-tracking")?.selected).toBe(true);
+  });
+
+  it("rejects online execution, stale plan digests, incompatible targets, and raw secret values", () => {
+    expect(() => resolveExecutionScope(request({ mode: "online" }))).toThrow(/plan-only/i);
+    expect(() => resolveExecutionScope(request({ planDigest: "stale" }))).toThrow(/scope changed/i);
+    expect(() => resolveExecutionScope(request({
+      target: { platform: "macos", architecture: "aarch64" },
+    }))).toThrow(/not supported/i);
+    expect(() => resolveExecutionScope(request({
+      selectedComponentIds: ["verigate"],
+      secretReferences: { VERIGATE_SIGNING_KEY: "actual-secret-value" },
+    }))).toThrow(/raw secret values/i);
+  });
+
+  it("classifies safe staging separately from successful installation", () => {
+    const scope = resolveExecutionScope(request({
+      selectedComponentIds: ["spiderclaw"],
+      target: { platform: "linux", architecture: "aarch64" },
+    }));
+    const spiderclaw = scope.executionComponents.find(component => component.id === "spiderclaw");
+
+    expect(spiderclaw?.status).toBe("staged");
+    expect(spiderclaw?.detail).toMatch(/no safe local activation executor/i);
+  });
+
+  it("bounds logs and redacts operator references and bearer credentials", () => {
+    const reference = "vault://customer/prod/signing-key";
+    const log = sanitizeExecutionLog(
+      `start --secret-ref KEY=${reference}\nAuthorization: Bearer abc.def.ghi\n${"x".repeat(20_000)}`,
+      [`KEY=${reference}`],
+    );
+
+    expect(log).not.toContain(reference);
+    expect(log).not.toContain("abc.def.ghi");
+    expect(log.length).toBeLessThanOrEqual(12_000);
+  });
+
+  it("does not call an exit-zero NOT_READY receipt a successful installation", () => {
+    const notReady = {
+      state: "NOT_READY",
+      readinessProbes: [{ ready: false, detail: "health endpoint unavailable" }],
+    };
+    const ready = {
+      state: "READY",
+      readinessProbes: [{ ready: true }],
+    };
+
+    expect(executionReceiptReady(notReady)).toBe(false);
+    expect(deriveExecutionTerminalState(false, 0, null, notReady, false)).toBe("failed");
+    expect(executionReceiptReady(ready)).toBe(true);
+    expect(deriveExecutionTerminalState(false, 0, null, ready, false)).toBe("completed");
+    expect(deriveExecutionTerminalState(true, 0, null, ready, false)).toBe("cancelled");
+  });
+});

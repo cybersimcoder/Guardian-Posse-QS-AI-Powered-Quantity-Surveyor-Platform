@@ -119,6 +119,40 @@ export type PlanResponse = {
   nextAction?: string;
 };
 
+export type ExecutionComponentState = "queued" | "running" | "installed" | "skipped" | "failed" | "staged" | "unsupported";
+export type ExecutionRunState = "queued" | "running" | "completed" | "failed" | "cancelled";
+export type ExecutionComponent = {
+  id: string;
+  name: string;
+  selected: boolean;
+  dependency: boolean;
+  status: ExecutionComponentState;
+  detail: string;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+};
+export type ExecutionRun = {
+  runId: string;
+  state: ExecutionRunState;
+  mode: "online" | "offline";
+  target: { platform: string; architecture: string };
+  provider: string | null;
+  regulationPacks: string[];
+  requestedComponentIds: string[];
+  includedComponentIds: string[];
+  scopeDigest: string;
+  components: ExecutionComponent[];
+  logs: string;
+  currentComponentId: string | null;
+  cancelRequested: boolean;
+  receipt: Record<string, any> | null;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  finishedAt: string | null;
+};
+
 export function useSovereignManifest() {
   return useQuery({
     queryKey: ["sovereign-package", "manifest"],
@@ -229,6 +263,85 @@ export function useGeneratePlan() {
       }
       return res.json() as Promise<PlanResponse>;
     }
+  });
+}
+
+export function useExecutionRuns() {
+  return useQuery({
+    queryKey: ["sovereign-package", "executions"],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/sovereign-package/executions`, { headers: apiHeaders() });
+      if (!res.ok) throw await parsedError(res, "Failed to load package execution runs");
+      const data = await res.json();
+      return (data.runs ?? []) as ExecutionRun[];
+    },
+    retry: false,
+    refetchOnMount: true,
+  });
+}
+
+export function useExecutionRun(runId: string | null) {
+  return useQuery({
+    queryKey: ["sovereign-package", "execution", runId],
+    queryFn: async () => {
+      const res = await fetch(`${API}/api/sovereign-package/executions/${runId}`, { headers: apiHeaders() });
+      if (!res.ok) throw await parsedError(res, "Failed to load package execution");
+      const data = await res.json();
+      return data.run as ExecutionRun;
+    },
+    enabled: Boolean(runId),
+    retry: false,
+    refetchInterval: query => {
+      const state = query.state.data?.state;
+      return state === "queued" || state === "running" ? 1500 : false;
+    },
+  });
+}
+
+export function useCreateExecution() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: {
+      mode: "online" | "offline";
+      selectedComponentIds: string[];
+      target: { platform: string; architecture: string };
+      provider?: string;
+      regulationPacks?: string[];
+      secretReferences?: Record<string, string>;
+      planDigest?: string;
+    }) => {
+      const res = await fetch(`${API}/api/sovereign-package/executions`, {
+        method: "POST",
+        headers: { ...apiHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw await parsedError(res, "Failed to start package execution");
+      const response = await res.json();
+      return response.run as ExecutionRun;
+    },
+    onSuccess: run => {
+      qc.setQueryData(["sovereign-package", "execution", run.runId], run);
+      qc.invalidateQueries({ queryKey: ["sovereign-package", "executions"] });
+    },
+  });
+}
+
+export function useCancelExecution() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (runId: string) => {
+      const res = await fetch(`${API}/api/sovereign-package/executions/${runId}/cancel`, {
+        method: "POST",
+        headers: apiHeaders(),
+      });
+      if (!res.ok) throw await parsedError(res, "Failed to cancel package execution");
+      const response = await res.json();
+      return response.run as ExecutionRun;
+    },
+    onSuccess: run => {
+      qc.setQueryData(["sovereign-package", "execution", run.runId], run);
+      qc.invalidateQueries({ queryKey: ["sovereign-package", "executions"] });
+    },
   });
 }
 

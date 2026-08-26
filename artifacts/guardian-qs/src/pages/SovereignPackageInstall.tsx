@@ -6,13 +6,19 @@ import {
   useTestProvider,
   useDeleteProvider,
   useGeneratePlan,
+  useCreateExecution,
+  useCancelExecution,
+  useExecutionRun,
+  useExecutionRuns,
   ProviderConfig,
-  PlanResponse
+  PlanResponse,
+  ExecutionRun
 } from "@/hooks/use-sovereign-package";
 import {
   Loader2, ShieldCheck, Key, Activity,
-  Trash2, CheckCircle2, Copy, TerminalSquare, AlertTriangle,
-  Cloud, EyeOff, Boxes, Check, RefreshCw
+  Trash2, CheckCircle2, TerminalSquare, AlertTriangle,
+  Cloud, EyeOff, Boxes, Check, RefreshCw, Play, Square,
+  FileCheck2, Clock3, XCircle, CircleDot
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -29,6 +35,8 @@ export default function SovereignPackageInstall() {
   const [selectedComponents, setSelectedComponents] = useState<string[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>("");
   const [selectedRegPacks, setSelectedRegPacks] = useState<string[]>([]);
+  const [secretReferenceValues, setSecretReferenceValues] = useState<Record<string, string>>({});
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
 
   // Set defaults once manifest loads
   useEffect(() => {
@@ -70,7 +78,17 @@ export default function SovereignPackageInstall() {
   };
 
   const generatePlan = useGeneratePlan();
+  const createExecution = useCreateExecution();
+  const cancelExecution = useCancelExecution();
+  const executionRuns = useExecutionRuns();
+  const activeExecution = useExecutionRun(activeRunId);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
+
+  useEffect(() => {
+    if (!activeRunId && executionRuns.data?.[0]?.runId) {
+      setActiveRunId(executionRuns.data[0].runId);
+    }
+  }, [activeRunId, executionRuns.data]);
 
   const handleGenerate = () => {
     if (mode === "online" && !selectedProvider) {
@@ -90,7 +108,8 @@ export default function SovereignPackageInstall() {
     }, {
       onSuccess: (data) => {
         setPlan(data);
-        toast({ title: "Plan Generated", description: "Deployment plan is ready for execution." });
+        setSecretReferenceValues(Object.fromEntries(data.secretReferences.map(reference => [reference, ""])));
+        toast({ title: "Execution scope validated", description: "Review the exact selected scope before starting the governed installer." });
       },
       onError: (err) => {
         toast({ title: "Error", description: err.message, variant: "destructive" });
@@ -98,12 +117,35 @@ export default function SovereignPackageInstall() {
     });
   };
 
-  const copyCommand = () => {
-    if (plan?.installCommand) {
-      navigator.clipboard.writeText(plan.installCommand);
-      toast({ title: "Copied", description: "Install command copied to clipboard." });
+  const handleExecute = () => {
+    if (!plan) return;
+    const missingReference = plan.secretReferences.find(reference => !secretReferenceValues[reference]?.trim());
+    if (missingReference) {
+      toast({
+        title: "Reference required",
+        description: `Supply an approved vault/KMS/environment reference for ${missingReference}.`,
+        variant: "destructive",
+      });
+      return;
     }
+    createExecution.mutate({
+      mode,
+      selectedComponentIds: selectedComponents,
+      target: { platform: selectedPlatform, architecture: selectedArch },
+      provider: mode === "online" ? selectedProvider : undefined,
+      regulationPacks: mode === "offline" ? selectedRegPacks : undefined,
+      secretReferences: secretReferenceValues,
+      planDigest: plan.planDigest,
+    }, {
+      onSuccess: run => {
+        setActiveRunId(run.runId);
+        toast({ title: "Installation started", description: "The authenticated hub is executing the exact approved scope." });
+      },
+      onError: error => toast({ title: "Execution rejected", description: error.message, variant: "destructive" }),
+    });
   };
+
+  const run = activeExecution.data ?? executionRuns.data?.find(item => item.runId === activeRunId) ?? null;
 
   if (isManifestLoading || isProvidersLoading) {
     return (
@@ -144,7 +186,7 @@ export default function SovereignPackageInstall() {
           </div>
           <h1 className="text-3xl font-display font-bold text-white mb-2">Sovereign Installer</h1>
           <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">
-            Configure and generate a governed deployment package. Every selection affects the generated cryptographic receipt and compliance posture.
+            Select, review, and execute a governed deployment package on this authenticated hub. Every executed component is bound to the durable receipt.
           </p>
         </header>
 
@@ -359,120 +401,154 @@ export default function SovereignPackageInstall() {
               </div>
 
               {!plan ? (
-                <button
-                  onClick={handleGenerate}
-                  disabled={generatePlan.isPending || (mode === "online" && !selectedProvider)}
-                  className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-emerald-950 font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {generatePlan.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <TerminalSquare className="h-5 w-5" />}
-                  Generate Manifest Plan
-                </button>
+                <div className="space-y-4">
+                  <button
+                    onClick={handleGenerate}
+                    disabled={generatePlan.isPending || (mode === "online" && !selectedProvider)}
+                    className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-emerald-950 font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {generatePlan.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileCheck2 className="h-5 w-5" />}
+                    Review Execution Scope
+                  </button>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    This validates selection and dependencies only. Nothing is installed until you review the exact scope and start execution.
+                  </p>
+                  {run && (
+                    <ExecutionRunPanel
+                      run={run}
+                      isRefreshing={activeExecution.isFetching}
+                      isCancelling={cancelExecution.isPending}
+                      onCancel={() => cancelExecution.mutate(run.runId, {
+                        onSuccess: updated => {
+                          setActiveRunId(updated.runId);
+                          toast({ title: "Cancellation requested", description: "The hub will stop at the process boundary and preserve a receipt." });
+                        },
+                        onError: error => toast({ title: "Cancellation failed", description: error.message, variant: "destructive" }),
+                      })}
+                    />
+                  )}
+                </div>
               ) : (
                 <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2">
-                  <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                    <div className="flex items-center gap-2 text-amber-400 text-sm font-medium mb-1">
-                      <AlertTriangle className="h-4 w-4" /> Readiness: {plan.readiness?.status || "NOT_READY"}
+                  <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+                    <div className="flex items-center gap-2 text-blue-300 text-sm font-medium mb-1">
+                      <FileCheck2 className="h-4 w-4" /> Scope validated — not installed
                     </div>
-                    <div className="text-xs text-amber-400/80 mb-2 leading-tight">
-                      {plan.readiness?.detail || "Pending live deployment receipt."}
+                    <div className="text-xs text-blue-300/80 mb-2 leading-tight">
+                      The server recomputed this dependency closure from manifest {plan.manifestVersion}. Starting the run will revalidate it again.
                     </div>
                     <div className="text-[10px] font-mono text-slate-500 truncate">
-                      Digest: {plan.planDigest}
+                      Scope digest: {plan.planDigest}
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-xs font-medium text-slate-400 mb-2">Installation Command</div>
-                    {plan.installCommand ? (
-                      <div className="relative">
-                        <pre className="p-3 bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg text-xs font-mono text-slate-300 overflow-x-auto whitespace-pre-wrap">
-                          {plan.installCommand}
-                        </pre>
-                        <button onClick={copyCommand} className="absolute top-2 right-2 p-1.5 bg-[#161620] border border-[#2a2a3a] rounded text-slate-400 hover:text-white transition-colors">
-                          <Copy className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      plan.nextAction ? (
-                        <div className="p-3 bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg text-xs font-mono text-slate-300 whitespace-pre-wrap">
-                          {plan.nextAction}
-                        </div>
-                      ) : (
-                        <div className="p-3 bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg text-xs font-mono text-slate-500">
-                          No automated install command available for this target.
-                        </div>
-                      )
-                    )}
+                    <div className="text-xs font-medium text-slate-400 mb-2">Exact Execution Scope</div>
+                    <div className="space-y-1.5">
+                      {plan.selectedComponents.map(component => {
+                        const dependency = !selectedComponents.includes(component.id);
+                        const stagedRequired = component.id === "spiderclaw" || component.id === "lsoa";
+                        return (
+                          <div key={component.id} className="p-2.5 bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-medium text-slate-200">{component.name}</span>
+                              <span className={cn(
+                                "text-[9px] font-mono px-1.5 py-0.5 rounded uppercase",
+                                stagedRequired ? "bg-amber-500/15 text-amber-400" : dependency ? "bg-blue-500/15 text-blue-300" : "bg-emerald-500/15 text-emerald-400",
+                              )}>
+                                {stagedRequired ? "staged-required" : dependency ? "dependency" : "selected"}
+                              </span>
+                            </div>
+                            <div className="text-[10px] text-slate-500 font-mono mt-1">{component.id}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-2 text-[11px] text-slate-500">
+                      Optional components not listed above will not be installed or staged.
+                    </div>
                   </div>
 
-                  {((Array.isArray(plan.requiredSettings) ? plan.requiredSettings.length > 0 : Object.keys(plan.requiredSettings || {}).length > 0) || (plan.secretReferences && plan.secretReferences.length > 0)) && (
+                  {plan.secretReferences.length > 0 && (
                     <div>
-                      <div className="text-xs font-medium text-slate-400 mb-1">Configuration & Secrets</div>
+                      <div className="text-xs font-medium text-slate-400 mb-2">Approved Secret References</div>
                       <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg mb-2 text-[11px] leading-relaxed text-blue-300">
-                        Operators must supply references through approved vault/KMS resolution. <strong>Never paste secret values into config or receipts.</strong>
+                        Supply vault/KMS/environment references only. Raw secret values are rejected and are never stored in logs or receipts.
                       </div>
-                      <ul className="text-xs text-slate-500 space-y-1 list-disc list-inside">
-                        {Array.isArray(plan.requiredSettings) ? plan.requiredSettings.map((s, i) => (
-                          <li key={`req-${i}`} className="font-mono text-slate-300">{s}</li>
-                        )) : Object.entries(plan.requiredSettings || {}).map(([k, v]) => (
-                          <li key={k}>
-                            <span className="font-mono text-slate-300">{k}</span> = <span className="font-mono">{v as string}</span>
-                          </li>
+                      <div className="space-y-2">
+                        {plan.secretReferences.map(reference => (
+                          <label key={reference} className="block">
+                            <span className="block text-[10px] font-mono text-amber-400/80 mb-1">{reference}</span>
+                            <input
+                              value={secretReferenceValues[reference] ?? ""}
+                              onChange={event => setSecretReferenceValues(current => ({ ...current, [reference]: event.target.value }))}
+                              placeholder={`vault://customer/${reference.toLowerCase()}`}
+                              className="w-full bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg px-3 py-2 text-xs font-mono text-white placeholder-slate-700 focus:outline-none focus:border-blue-500"
+                            />
+                          </label>
                         ))}
-                        {plan.secretReferences?.map((s, i) => (
-                          <li key={`sec-${i}`} className="font-mono text-amber-500/80">{s} (Secret)</li>
-                        ))}
-                      </ul>
+                      </div>
                     </div>
                   )}
 
-                  {plan.selectedComponents && plan.selectedComponents.length > 0 && (
+                  {mode === "online" ? (
+                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-300 leading-relaxed">
+                      Online mode remains plan-only because no safe managed hub executor is mapped. Switch to Offline / Air-Gapped to execute the governed local runner.
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleExecute}
+                      disabled={createExecution.isPending || run?.state === "queued" || run?.state === "running"}
+                      className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-emerald-950 font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {createExecution.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
+                      Execute Selected Package
+                    </button>
+                  )}
+
+                  {run && (
+                    <ExecutionRunPanel
+                      run={run}
+                      isRefreshing={activeExecution.isFetching}
+                      isCancelling={cancelExecution.isPending}
+                      onCancel={() => cancelExecution.mutate(run.runId, {
+                        onSuccess: updated => {
+                          setActiveRunId(updated.runId);
+                          toast({ title: "Cancellation requested", description: "The hub will stop at the process boundary and preserve a receipt." });
+                        },
+                        onError: error => toast({ title: "Cancellation failed", description: error.message, variant: "destructive" }),
+                      })}
+                    />
+                  )}
+
+                  {((Array.isArray(plan.requiredSettings) ? plan.requiredSettings.length > 0 : Object.keys(plan.requiredSettings || {}).length > 0)) && (
                     <div>
-                      <div className="text-xs font-medium text-slate-400 mb-1">Component Readiness Probes</div>
-                      <div className="space-y-1 mt-2">
-                        {plan.selectedComponents.flatMap(sc => {
-                          const comp = manifest.components.find(c => c.id === sc.id);
-                          if (!comp || !comp.readinessProbes || comp.readinessProbes.length === 0) return [];
-                          return comp.readinessProbes.map((probe, idx) => {
-                            const label = typeof probe === "string" ? probe : (probe.description || probe.name || probe.id || JSON.stringify(probe));
-                            return (
-                              <div key={`${sc.id}-${idx}`} className="flex items-start gap-2 bg-[#0a0a0f] border border-[#2a2a3a] p-2 rounded">
-                                <div className="text-[9px] font-mono bg-amber-500/20 text-amber-400 px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
-                                  PLANNED
-                                </div>
-                                <div>
-                                  <div className="text-xs font-medium text-slate-300">{sc.name}</div>
-                                  <div className="text-[11px] text-slate-500 leading-tight">{label as string}</div>
-                                </div>
-                              </div>
-                            );
-                          });
-                        })}
-                      </div>
+                      <div className="text-xs font-medium text-slate-400 mb-1">Runtime Settings</div>
+                      <ul className="text-xs text-slate-500 space-y-1 list-disc list-inside">
+                        {Array.isArray(plan.requiredSettings) ? plan.requiredSettings.map((setting, index) => (
+                          <li key={`req-${index}`} className="font-mono text-slate-300">{setting}</li>
+                        )) : Object.entries(plan.requiredSettings || {}).map(([key, value]) => (
+                          <li key={key}>
+                            <span className="font-mono text-slate-300">{key}</span> = <span className="font-mono">{value as string}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   )}
 
                   {plan.prerequisites.length > 0 && (
-                    <div>
-                      <div className="text-xs font-medium text-slate-400 mb-1">Prerequisites</div>
-                      <ul className="text-xs text-slate-500 space-y-1 list-disc list-inside">
-                        {plan.prerequisites.map((p, i) => <li key={i}>{p}</li>)}
+                    <details className="group">
+                      <summary className="text-xs font-medium text-slate-400 cursor-pointer">Prerequisites</summary>
+                      <ul className="text-xs text-slate-500 space-y-1 list-disc list-inside mt-2">
+                        {plan.prerequisites.map((prerequisite, index) => <li key={index}>{prerequisite}</li>)}
                       </ul>
-                    </div>
-                  )}
-                  
-                  {plan.postInstallActions.length > 0 && (
-                    <div>
-                      <div className="text-xs font-medium text-slate-400 mb-1">Post-Install</div>
-                      <ul className="text-xs text-slate-500 space-y-1 list-disc list-inside">
-                        {plan.postInstallActions.map((p, i) => <li key={i}>{p}</li>)}
-                      </ul>
-                    </div>
+                    </details>
                   )}
 
                   <button
                     onClick={() => setPlan(null)}
-                    className="w-full flex items-center justify-center gap-2 border border-[#2a2a3a] hover:bg-[#2a2a3a]/50 text-slate-300 font-medium py-2 rounded-lg transition-colors text-sm"
+                    disabled={run?.state === "queued" || run?.state === "running"}
+                    className="w-full flex items-center justify-center gap-2 border border-[#2a2a3a] hover:bg-[#2a2a3a]/50 text-slate-300 font-medium py-2 rounded-lg transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     Modify Configuration
                   </button>
@@ -490,6 +566,136 @@ export default function SovereignPackageInstall() {
             target={{ platform: selectedPlatform, architecture: selectedArch }}
           />
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ExecutionRunPanel({
+  run,
+  isRefreshing,
+  isCancelling,
+  onCancel,
+}: {
+  run: ExecutionRun;
+  isRefreshing: boolean;
+  isCancelling: boolean;
+  onCancel: () => void;
+}) {
+  const active = run.state === "queued" || run.state === "running";
+  const stateTone = run.state === "completed"
+    ? "text-emerald-300 bg-emerald-500/15 border-emerald-500/30"
+    : run.state === "failed"
+      ? "text-red-300 bg-red-500/15 border-red-500/30"
+      : run.state === "cancelled"
+        ? "text-slate-300 bg-slate-500/15 border-slate-500/30"
+        : "text-blue-300 bg-blue-500/15 border-blue-500/30";
+  const installerReceipt = run.receipt?.installerReceipt as Record<string, any> | null | undefined;
+  const probes = Array.isArray(installerReceipt?.readinessProbes) ? installerReceipt.readinessProbes : [];
+
+  return (
+    <div className="border border-[#2a2a3a] rounded-xl overflow-hidden bg-[#0a0a0f]">
+      <div className="p-3 border-b border-[#2a2a3a] flex items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <Activity className={cn("h-4 w-4", active ? "text-blue-400 animate-pulse" : "text-slate-400")} />
+            <span className="text-sm font-medium text-white">Installation Run</span>
+            {isRefreshing && <RefreshCw className="h-3 w-3 text-slate-500 animate-spin" />}
+          </div>
+          <div className="text-[10px] text-slate-600 font-mono mt-1 break-all">{run.runId}</div>
+        </div>
+        <span className={cn("text-[9px] font-mono px-2 py-1 rounded border uppercase", stateTone)}>{run.state}</span>
+      </div>
+
+      <div className="p-3 space-y-3">
+        <div className="space-y-1.5">
+          {run.components.map(component => {
+            const statusTone = component.status === "installed"
+              ? "text-emerald-400 bg-emerald-500/15"
+              : component.status === "failed"
+                ? "text-red-400 bg-red-500/15"
+                : component.status === "running"
+                  ? "text-blue-300 bg-blue-500/15"
+                  : component.status === "staged"
+                    ? "text-amber-400 bg-amber-500/15"
+                    : "text-slate-400 bg-slate-500/10";
+            return (
+              <div key={component.id} className="border border-[#20202c] rounded-lg p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {component.status === "installed" ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                      : component.status === "failed" ? <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
+                        : component.status === "running" ? <Loader2 className="h-3.5 w-3.5 text-blue-400 animate-spin shrink-0" />
+                          : component.status === "queued" ? <Clock3 className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                            : <CircleDot className="h-3.5 w-3.5 text-amber-400 shrink-0" />}
+                    <span className="text-xs font-medium text-slate-200 truncate">{component.name}</span>
+                  </div>
+                  <span className={cn("text-[9px] font-mono uppercase px-1.5 py-0.5 rounded shrink-0", statusTone)}>
+                    {component.status}
+                  </span>
+                </div>
+                <div className="text-[10px] text-slate-500 mt-1 leading-relaxed">{component.detail}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {probes.length > 0 && (
+          <div>
+            <div className="text-[10px] uppercase tracking-wider text-slate-500 mb-1.5">Readiness Probes</div>
+            <div className="space-y-1">
+              {probes.map((probe: any, index: number) => (
+                <div key={`${probe.componentId ?? "probe"}-${index}`} className="flex items-start gap-2 text-[10px] border border-[#20202c] rounded p-2">
+                  {probe.ready ? <CheckCircle2 className="h-3 w-3 text-emerald-400 mt-0.5 shrink-0" /> : <AlertTriangle className="h-3 w-3 text-amber-400 mt-0.5 shrink-0" />}
+                  <div>
+                    <span className="font-mono text-slate-300">{probe.componentId}</span>
+                    <div className="text-slate-500">{probe.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-slate-500 mb-1.5">
+            <TerminalSquare className="h-3 w-3" /> Bounded Installer Log
+          </div>
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words bg-[#050508] border border-[#20202c] rounded-lg p-2.5 text-[10px] leading-relaxed font-mono text-slate-400">
+            {run.logs || (active ? "Waiting for governed installer output…" : "No installer output was recorded.")}
+          </pre>
+        </div>
+
+        {run.error && (
+          <div className="p-2.5 bg-red-500/10 border border-red-500/30 rounded-lg text-[11px] text-red-300 whitespace-pre-wrap">
+            {run.error}
+          </div>
+        )}
+
+        {run.receipt && (
+          <details className="border border-emerald-500/20 bg-emerald-500/5 rounded-lg">
+            <summary className="cursor-pointer p-2.5 text-xs text-emerald-300 flex items-center gap-2">
+              <FileCheck2 className="h-3.5 w-3.5" /> Inspect durable execution receipt
+            </summary>
+            <div className="px-2.5 pb-2.5">
+              <div className="text-[10px] text-slate-500 font-mono mb-2 break-all">Scope: {run.scopeDigest}</div>
+              <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-words bg-[#050508] border border-[#20202c] rounded p-2 text-[9px] leading-relaxed font-mono text-slate-400">
+                {JSON.stringify(run.receipt, null, 2)}
+              </pre>
+            </div>
+          </details>
+        )}
+
+        {active && (
+          <button
+            onClick={onCancel}
+            disabled={isCancelling || run.cancelRequested}
+            className="w-full flex items-center justify-center gap-2 border border-red-500/30 hover:bg-red-500/10 text-red-300 font-medium py-2 rounded-lg transition-colors text-xs disabled:opacity-50"
+          >
+            {isCancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Square className="h-3.5 w-3.5" />}
+            {run.cancelRequested ? "Cancellation Requested" : "Cancel Safely"}
+          </button>
+        )}
       </div>
     </div>
   );

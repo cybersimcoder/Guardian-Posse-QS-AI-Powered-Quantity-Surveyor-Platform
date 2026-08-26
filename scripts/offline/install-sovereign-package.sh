@@ -21,6 +21,7 @@ Usage: bash scripts/offline/install-sovereign-package.sh --mode offline [options
   --module ID                 Alias for --component (repeatable)
   --regulation-pack ID        Select a declared regulation pack (repeatable)
   --secret-ref NAME=REF       Operator-supplied vault/KMS reference; never a secret value
+  --secret-ref-file FILE      Read NAME=REF entries from a protected local file
   --training-mode context|lora  Context/Modelfile is the default; LoRA is explicit
   --lora-data DIR             Approved local LoRA corpus (required with --training-mode lora)
   --approved-corpus-metadata FILE  Approved corpus metadata JSON (LoRA only)
@@ -41,6 +42,11 @@ while (($#)); do
     --regulation-pack=*) REGULATION_PACKS+=("${1#*=}"); shift ;;
     --secret-ref) SECRET_REFS+=("${2:-}"); shift 2 ;;
     --secret-ref=*) SECRET_REFS+=("${1#*=}"); shift ;;
+    --secret-ref-file)
+      [ -f "${2:-}" ] || die "Secret reference file is missing."
+      while IFS= read -r ref; do [ -z "$ref" ] || SECRET_REFS+=("$ref"); done <"$2"
+      shift 2
+      ;;
     --training-mode) TRAINING_MODE="${2:-}"; shift 2 ;;
     --training-mode=*) TRAINING_MODE="${1#*=}"; shift ;;
     --lora-data) LORA_DATA="${2:-}"; shift 2 ;;
@@ -224,6 +230,7 @@ fi
 STAGES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-stages.XXXXXX")"
 trap 'rm -f "$STAGES_FILE"' EXIT
 if [ "$RUN_BASE" = 1 ]; then
+  for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && echo "SOVEREIGN_COMPONENT_START:$id"; done
   echo "Running local API package installer"
   base_status=failed
   [ -f "$SCRIPT_DIR/install.sh" ] &&
@@ -271,6 +278,7 @@ fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":"")
 NODE
 fi
 if [ "$RUN_CODEBOOKS" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:nucleus-codebooks"
   echo "Running Nucleus codebook and local runtime provisioning"
   nucleus_status=failed
   if [ -f "$SCRIPT_DIR/build-codebook.sh" ] &&
@@ -283,6 +291,7 @@ if [ "$RUN_CODEBOOKS" = 1 ]; then
 fi
 # SpiderClaw's package is staged, not activated by the shared API installer.
 if has_component spiderclaw; then
+  echo "SOVEREIGN_COMPONENT_START:spiderclaw"
   SPIDER_STAGE_DIR="$CONFIG_DIR/packages/spiderclaw"
   mkdir -p "$SPIDER_STAGE_DIR"; chmod 700 "$CONFIG_DIR/packages" "$SPIDER_STAGE_DIR"
   spider_stage_ok=1
@@ -302,6 +311,7 @@ if has_component spiderclaw; then
   fi
 fi
 if has_component lsoa; then
+  echo "SOVEREIGN_COMPONENT_START:lsoa"
   printf 'lsoa\tpending\tverified desktop archive present; platform installer was not run\n' >>"$STAGES_FILE"
 fi
 # Deliberately no supercharge-install/net-discover/net-autoconfig call here.

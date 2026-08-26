@@ -2,12 +2,12 @@ import { Router } from "express";
 import { auditLogsTable, db, pool } from "@workspace/db";
 import { createHash, createHmac, createPublicKey, timingSafeEqual, verify as verifySignature } from "crypto";
 import { existsSync } from "fs";
-import { readFile } from "fs/promises";
+import { mkdir, readFile, rm, writeFile } from "fs/promises";
 import { resolve } from "path";
 import { spawn } from "child_process";
 import { decrypt, encrypt } from "../lib/dbCrypto.js";
 import { buildInstallPlan, canonicalJson, sovereignPackageManifest } from "../lib/sovereignPackage.js";
-import { requireAuth } from "../middleware/security.js";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
 
 const PROVIDER_ENDPOINTS = {
   openai: { baseUrl: "https://api.openai.com/v1", probePath: "/models", headers: (key: string) => ({ Authorization: `Bearer ${key}` }) },
@@ -75,6 +75,513 @@ function ensurePreparationTable(): Promise<void> {
   `).then(() => undefined);
   return preparationTableReady!;
 }
+
+let executionTableReady: Promise<void> | undefined;
+function ensureExecutionTable(): Promise<void> {
+  executionTableReady ??= pool.query(`
+    CREATE TABLE IF NOT EXISTS sovereign_package_runs (
+      run_id TEXT PRIMARY KEY,
+      owner_scope TEXT NOT NULL,
+      state TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      platform TEXT NOT NULL,
+      architecture TEXT NOT NULL,
+      provider TEXT,
+      regulation_packs JSONB NOT NULL DEFAULT '[]',
+      requested_component_ids JSONB NOT NULL,
+      included_component_ids JSONB NOT NULL,
+      scope_digest TEXT NOT NULL,
+      component_states JSONB NOT NULL DEFAULT '[]',
+      logs TEXT NOT NULL DEFAULT '',
+      current_component_id TEXT,
+      cancel_requested BOOLEAN NOT NULL DEFAULT FALSE,
+      receipt_json JSONB,
+      error TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      started_at TIMESTAMPTZ,
+      finished_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS sovereign_package_runs_owner_idx
+      ON sovereign_package_runs (owner_scope, created_at DESC);
+    DROP INDEX IF EXISTS sovereign_package_runs_active_owner_idx;
+    CREATE UNIQUE INDEX IF NOT EXISTS sovereign_package_runs_active_host_idx
+      ON sovereign_package_runs ((1))
+      WHERE state IN ('queued', 'running');
+    UPDATE sovereign_package_runs
+    SET state = 'failed',
+        error = COALESCE(error, 'Execution host restarted before a terminal installer result was persisted.'),
+        receipt_json = COALESCE(receipt_json, jsonb_build_object(
+          'schema', 'gp.sovereign-package-execution.receipt.v1',
+          'runId', run_id,
+          'state', 'failed',
+          'scopeDigest', scope_digest,
+          'requestedComponentIds', requested_component_ids,
+          'includedComponentIds', included_component_ids,
+          'target', jsonb_build_object('platform', platform, 'architecture', architecture),
+          'componentResults', component_states,
+          'installerReceipt', NULL,
+          'exitCode', NULL,
+          'signal', NULL,
+          'networkDeviceChanges', false,
+          'secretValuesStored', false,
+          'error', 'Execution host restarted before a terminal installer result was persisted.',
+          'finalizedAt', NOW()
+        )),
+        finished_at = COALESCE(finished_at, NOW()),
+        updated_at = NOW()
+    WHERE state IN ('queued', 'running');
+  `).then(() => undefined);
+  return executionTableReady!;
+}
+
+export type ExecutionRunState = "queued" | "running" | "completed" | "failed" | "cancelled";
+export type ExecutionComponentState = "queued" | "running" | "installed" | "skipped" | "failed" | "staged" | "unsupported";
+type ExecutionComponent = {
+  id: string;
+  name: string;
+  selected: boolean;
+  dependency: boolean;
+  status: ExecutionComponentState;
+  detail: string;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+};
+type ExecutionScope = {
+  plan: ReturnType<typeof buildInstallPlan>;
+  requestedComponentIds: string[];
+  includedComponentIds: string[];
+  requiredSecretReferences: string[];
+  executionComponents: ExecutionComponent[];
+};
+type ExecutionRequest = {
+  mode?: unknown;
+  selectedComponentIds?: unknown;
+  target?: { platform?: unknown; architecture?: unknown };
+  provider?: unknown;
+  regulationPacks?: unknown;
+  secretReferences?: unknown;
+  planDigest?: unknown;
+};
+
+const MAX_EXECUTION_LOG_BYTES = 12_000;
+const EXECUTION_TIMEOUT_MS = 20 * 60 * 1000;
+const ACTIVE_EXECUTIONS = new Map<string, { child: ReturnType<typeof spawn>; secretReferences: string[] }>();
+const CANCEL_REQUESTED = new Set<string>();
+const EXECUTION_REFERENCE_RE = /^(?:(?:vault|kms):\/\/[A-Za-z0-9][A-Za-z0-9/_.:@-]{2,255}|env:\/\/[A-Z][A-Z0-9_]{2,127}|\$\{[A-Z][A-Z0-9_]*_REF\})$/;
+
+function executionComponentPosture(id: string): { status: ExecutionComponentState; detail: string } {
+  if (id === "spiderclaw" || id === "lsoa") {
+    return { status: "staged", detail: "Verified package can be staged, but no safe local activation executor is mapped." };
+  }
+  if (["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"].includes(id)) {
+    return { status: "queued", detail: "Safe local executor is available and awaiting the run." };
+  }
+  return { status: "unsupported", detail: "No safe local executor is declared for this manifest component." };
+}
+
+export function resolveExecutionScope(body: ExecutionRequest): ExecutionScope {
+  if (body.mode !== "offline") {
+    throw new Error("Execution is limited to the governed offline hub runner; online mode remains plan-only");
+  }
+  if (!Array.isArray(body.selectedComponentIds) || body.selectedComponentIds.length === 0
+    || body.selectedComponentIds.some(id => typeof id !== "string")) {
+    throw new Error("selectedComponentIds must contain at least one manifest component");
+  }
+  const selectedComponentIds = [...new Set(body.selectedComponentIds as string[])];
+  const platform = body.target?.platform;
+  const architecture = body.target?.architecture;
+  if (typeof platform !== "string" || typeof architecture !== "string") {
+    throw new Error("A target platform and architecture are required");
+  }
+  const provider = body.provider === undefined ? undefined : String(body.provider);
+  const regulationPacks = Array.isArray(body.regulationPacks)
+    ? body.regulationPacks.filter((id): id is string => typeof id === "string")
+    : [];
+  const plan = buildInstallPlan({
+    mode: "offline",
+    selectedComponentIds,
+    target: { platform, architecture },
+    provider,
+    regulationPacks,
+  });
+  if (body.planDigest !== undefined && body.planDigest !== plan.planDigest) {
+    throw new Error("The execution scope changed since the plan was generated; regenerate the plan");
+  }
+  const requiredSecretReferences = plan.secretReferences;
+  const supplied = body.secretReferences && typeof body.secretReferences === "object"
+    ? body.secretReferences as Record<string, unknown>
+    : {};
+  for (const reference of requiredSecretReferences) {
+    const value = supplied[reference];
+    if (
+      typeof value !== "string"
+      || value.length > 500
+      || !EXECUTION_REFERENCE_RE.test(value)
+    ) {
+      throw new Error(`A vault/KMS/environment reference is required for ${reference}; raw secret values are not accepted`);
+    }
+  }
+  const requestedSet = new Set(selectedComponentIds);
+  const executionComponents = plan.selectedComponents.map(component => {
+    const posture = executionComponentPosture(component.id);
+    return {
+      id: component.id,
+      name: component.name,
+      selected: requestedSet.has(component.id),
+      dependency: !requestedSet.has(component.id),
+      status: posture.status,
+      detail: posture.detail,
+      startedAt: null,
+      finishedAt: null,
+    };
+  });
+  return {
+    plan,
+    requestedComponentIds: selectedComponentIds,
+    includedComponentIds: plan.selectedComponents.map(component => component.id),
+    requiredSecretReferences,
+    executionComponents,
+  };
+}
+
+export function sanitizeExecutionLog(value: string, secretReferences: string[] = []): string {
+  let sanitized = value;
+  for (const reference of secretReferences.filter(Boolean)) {
+    sanitized = sanitized.split(reference).join("[REDACTED_REFERENCE]");
+  }
+  return sanitized
+    .replace(/(--secret-ref\s+)[^\s]+/g, "$1[REDACTED_REFERENCE]")
+    .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, "$1[REDACTED]")
+    .slice(-MAX_EXECUTION_LOG_BYTES);
+}
+
+function jsonValue<T>(value: T | string | null | undefined, fallback: T): T {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value !== "string") return value as T;
+  try {
+    return JSON.parse(value) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function executionResponse(row: any) {
+  return {
+    runId: row.run_id,
+    state: row.state,
+    mode: row.mode,
+    target: { platform: row.platform, architecture: row.architecture },
+    provider: row.provider ?? null,
+    regulationPacks: jsonValue<string[]>(row.regulation_packs, []),
+    requestedComponentIds: jsonValue<string[]>(row.requested_component_ids, []),
+    includedComponentIds: jsonValue<string[]>(row.included_component_ids, []),
+    scopeDigest: row.scope_digest,
+    components: jsonValue<ExecutionComponent[]>(row.component_states, []),
+    logs: String(row.logs ?? "").slice(-MAX_EXECUTION_LOG_BYTES),
+    currentComponentId: row.current_component_id ?? null,
+    cancelRequested: row.cancel_requested === true,
+    receipt: jsonValue<Record<string, unknown> | null>(row.receipt_json, null),
+    error: row.error ?? null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    startedAt: row.started_at ?? null,
+    finishedAt: row.finished_at ?? null,
+  };
+}
+
+async function updateExecution(runId: string, owner: string, fields: Record<string, unknown>) {
+  const entries = Object.entries(fields);
+  if (!entries.length) return;
+  const assignments = entries.map(([key], index) => `${key}=$${index + 1}`).join(", ");
+  const values = entries.map(([, value]) => typeof value === "object" && value !== null ? JSON.stringify(value) : value);
+  values.push(runId, owner);
+  await pool.query(
+    `UPDATE sovereign_package_runs SET ${assignments}, updated_at=now() WHERE run_id=$${entries.length + 1} AND owner_scope=$${entries.length + 2}`,
+    values,
+  );
+}
+
+function executionScript(): { script: string; repoRoot: string } | null {
+  const candidates = [
+    resolve(process.cwd(), "scripts/offline/install-sovereign-package.sh"),
+    resolve(process.cwd(), "../../scripts/offline/install-sovereign-package.sh"),
+  ];
+  const script = candidates.find(existsSync);
+  return script ? { script, repoRoot: resolve(script, "../../..") } : null;
+}
+
+export function localExecutionTarget() {
+  return {
+    platform: process.platform === "darwin" ? "macos" : process.platform === "win32" ? "windows" : process.platform,
+    architecture: process.arch === "x64" ? "x86_64" : process.arch === "arm64" ? "aarch64" : process.arch,
+  };
+}
+
+export function assertLocalExecutionTarget(target: { platform: string; architecture: string }) {
+  const local = localExecutionTarget();
+  if (target.platform !== local.platform || target.architecture !== local.architecture) {
+    throw new Error(`Execution target ${target.platform}/${target.architecture} does not match this enrolled hub ${local.platform}/${local.architecture}`);
+  }
+  return local;
+}
+
+function terminateExecutionProcess(child: ReturnType<typeof spawn>, signal: NodeJS.Signals) {
+  try {
+    if (child.pid && process.platform !== "win32") process.kill(-child.pid, signal);
+    else child.kill(signal);
+  } catch {
+    child.kill(signal);
+  }
+}
+
+function stageStatusToComponentState(id: string, status: string): ExecutionComponentState {
+  if (status === "passed") return "installed";
+  if (status === "failed") return "failed";
+  if (status === "pending") {
+    if (id === "spiderclaw" || id === "lsoa") return "staged";
+    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"].includes(id)) return "unsupported";
+    return "skipped";
+  }
+  return "skipped";
+}
+
+export function executionReceiptReady(receipt: Record<string, any> | null): boolean {
+  return receipt?.state === "READY"
+    && Array.isArray(receipt.readinessProbes)
+    && receipt.readinessProbes.length > 0
+    && receipt.readinessProbes.every((probe: any) => probe?.ready === true);
+}
+
+export function deriveExecutionTerminalState(
+  cancelled: boolean,
+  exitCode: number | null,
+  signal: string | null,
+  receipt: Record<string, any> | null,
+  failedComponent: boolean,
+): ExecutionRunState {
+  if (cancelled) return "cancelled";
+  return exitCode === 0 && !signal && receipt && executionReceiptReady(receipt) && !failedComponent
+    ? "completed"
+    : "failed";
+}
+
+async function finalizeExecution(
+  context: {
+    runId: string;
+    owner: string;
+    scope: ExecutionScope;
+    logs: string;
+    secretReferences: string[];
+    cancelRequested: boolean;
+    timedOut: boolean;
+  },
+  exitCode: number | null,
+  signal: string | null,
+) {
+  const script = executionScript();
+  const receiptPath = `/tmp/${context.runId}-receipt.json`;
+  let installerReceipt: Record<string, any> | null = null;
+  try {
+    installerReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
+  } catch {
+    installerReceipt = null;
+  }
+  const now = new Date().toISOString();
+  const components = context.scope.executionComponents.map(component => ({ ...component }));
+  if (installerReceipt && Array.isArray(installerReceipt.stages)) {
+    for (const component of components) {
+      const stage = installerReceipt.stages.find((entry: any) => entry.id === component.id);
+      if (stage) {
+        component.status = stageStatusToComponentState(component.id, String(stage.status));
+        component.detail = String(stage.detail ?? "");
+        component.finishedAt = now;
+      } else if (component.status === "queued" || component.status === "running") {
+        component.status = "skipped";
+        component.detail = "No stage result was recorded for this selected component.";
+        component.finishedAt = now;
+      }
+    }
+  } else if (exitCode !== 0 || signal) {
+    for (const component of components) {
+      if (component.status === "queued" || component.status === "running") {
+        component.status = "failed";
+        component.detail = "The governed installer exited before producing a receipt.";
+        component.finishedAt = now;
+      }
+    }
+  }
+  const failedComponent = components.some(component => component.status === "failed");
+  const receiptReady = executionReceiptReady(installerReceipt);
+  if (!receiptReady) {
+    for (const component of components) {
+      if (component.status === "installed") {
+        component.status = "failed";
+        component.detail = installerReceipt
+          ? "Installer completed, but the package did not reach READY and readiness evidence is incomplete."
+          : "The governed installer exited without a terminal readiness receipt.";
+      }
+    }
+  }
+  const state = deriveExecutionTerminalState(
+    context.cancelRequested || CANCEL_REQUESTED.has(context.runId),
+    exitCode,
+    signal,
+    installerReceipt,
+    components.some(component => component.status === "failed"),
+  );
+  const receipt = {
+    schema: "gp.sovereign-package-execution.receipt.v1",
+    runId: context.runId,
+    state,
+    scopeDigest: context.scope.plan.planDigest,
+    requestedComponentIds: context.scope.requestedComponentIds,
+    includedComponentIds: context.scope.includedComponentIds,
+    target: context.scope.plan.target,
+    mode: context.scope.plan.mode,
+    componentResults: components,
+    installerReceipt,
+    exitCode,
+    signal,
+    networkDeviceChanges: false,
+    secretValuesStored: false,
+    finalizedAt: now,
+  };
+  await updateExecution(context.runId, context.owner, {
+    state,
+    component_states: components,
+    logs: context.logs,
+    current_component_id: null,
+    receipt_json: receipt,
+    error: state === "failed" ? sanitizeExecutionLog(context.logs, context.secretReferences).slice(-2000) || "The governed installer failed" : null,
+    finished_at: now,
+  });
+  if (script) {
+    await rm(receiptPath, { force: true }).catch(() => undefined);
+    await rm(`/tmp/${context.runId}-config`, { recursive: true, force: true }).catch(() => undefined);
+  }
+  CANCEL_REQUESTED.delete(context.runId);
+}
+
+async function startExecution(runId: string, owner: string, scope: ExecutionScope, secretReferences: string[]) {
+  const scriptInfo = executionScript();
+  if (!scriptInfo) {
+    await updateExecution(runId, owner, {
+      state: "failed",
+      error: "The governed offline installer is not available on this hub",
+      finished_at: new Date().toISOString(),
+    });
+    return;
+  }
+  const now = new Date().toISOString();
+  const runningComponents = scope.executionComponents.map(component => ({
+    ...component,
+    status: component.status === "staged" || component.status === "unsupported" ? component.status : "running",
+    startedAt: component.status === "queued" ? now : null,
+    detail: component.status === "queued" ? "Governed installer is executing this selected component." : component.detail,
+  }));
+  const claimed = await pool.query(
+    `UPDATE sovereign_package_runs
+     SET state='running', component_states=$1, current_component_id=$2, started_at=$3, updated_at=now()
+     WHERE run_id=$4 AND owner_scope=$5 AND state='queued' AND cancel_requested=FALSE
+     RETURNING run_id`,
+    [
+      JSON.stringify(runningComponents),
+      runningComponents.find(component => component.status === "running")?.id ?? null,
+      now,
+      runId,
+      owner,
+    ],
+  );
+  if (!claimed.rows[0]) return;
+  const configDir = `/tmp/${runId}-config`;
+  const receiptPath = `/tmp/${runId}-receipt.json`;
+  const referencePath = `/tmp/${runId}-references`;
+  await mkdir(configDir, { recursive: true, mode: 0o700 });
+  await writeFile(referencePath, `${secretReferences.join("\n")}\n`, { mode: 0o600 });
+  const args = [
+    scriptInfo.script,
+    "--mode", "offline",
+    "--non-interactive",
+    ...scope.includedComponentIds.flatMap(id => ["--component", id]),
+    ...scope.plan.regulationPacks.flatMap(pack => ["--regulation-pack", pack]),
+    "--secret-ref-file", referencePath,
+  ];
+  const context = { runId, owner, scope, logs: "", secretReferences, cancelRequested: false, timedOut: false };
+  let liveComponents = runningComponents;
+  let settled = false;
+  const child = spawn("bash", args, {
+    cwd: scriptInfo.repoRoot,
+    env: {
+      ...process.env,
+      GP_STRICT_OFFLINE: "1",
+      SOVEREIGN_REPO_ROOT: scriptInfo.repoRoot,
+      SOVEREIGN_CONFIG_DIR: configDir,
+      SOVEREIGN_RECEIPT_PATH: receiptPath,
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+  });
+  ACTIVE_EXECUTIONS.set(runId, { child, secretReferences });
+  const append = (chunk: unknown) => {
+    const text = sanitizeExecutionLog(String(chunk), secretReferences);
+    context.logs = `${context.logs}${text}`.slice(-MAX_EXECUTION_LOG_BYTES);
+    const marker = text.match(/SOVEREIGN_COMPONENT_START:([A-Za-z0-9_-]+)/);
+    const componentId = marker?.[1];
+    if (componentId) {
+      liveComponents = liveComponents.map(component => component.id === componentId
+        ? { ...component, status: "running" as const, startedAt: component.startedAt ?? new Date().toISOString() }
+        : component);
+      void updateExecution(runId, owner, { logs: context.logs, component_states: liveComponents, current_component_id: componentId });
+    } else {
+      void updateExecution(runId, owner, { logs: context.logs });
+    }
+  };
+  child.stdout?.on("data", append);
+  child.stderr?.on("data", append);
+  const cancellationPoll = setInterval(() => {
+    void pool.query(
+      "SELECT cancel_requested FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
+      [runId, owner],
+    ).then(result => {
+      if (!settled && result.rows[0]?.cancel_requested === true) {
+        context.cancelRequested = true;
+        terminateExecutionProcess(child, "SIGTERM");
+      }
+    }).catch(() => undefined);
+  }, 1000);
+  let forceKillTimer: ReturnType<typeof setTimeout> | undefined;
+  const timer = setTimeout(() => {
+    if (!settled) {
+      context.timedOut = true;
+      append("Execution timeout reached; termination requested.\n");
+      terminateExecutionProcess(child, "SIGTERM");
+      forceKillTimer = setTimeout(() => {
+        if (!settled) terminateExecutionProcess(child, "SIGKILL");
+      }, 5000);
+    }
+  }, EXECUTION_TIMEOUT_MS);
+  const finish = (code: number | null, signal: string | null) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    clearInterval(cancellationPoll);
+    if (forceKillTimer) clearTimeout(forceKillTimer);
+    ACTIVE_EXECUTIONS.delete(runId);
+    void finalizeExecution(context, code, signal).catch(async error => {
+      await updateExecution(runId, owner, {
+        state: "failed",
+        error: error instanceof Error ? error.message : "Execution finalization failed",
+        finished_at: new Date().toISOString(),
+      }).catch(() => undefined);
+    }).finally(() => rm(referencePath, { force: true }).catch(() => undefined));
+  };
+  child.once("error", (error) => {
+    append(`Governed installer process error: ${error.message}\n`);
+    finish(1, null);
+  });
+  child.once("close", (code, signal) => finish(code, signal));
+}
 function ownerOf(req: import("express").Request): string {
   const owner = (req as any).verifiedEmail;
   if (typeof owner !== "string" || !owner.trim()) throw new Error("Verified owner identity is required");
@@ -132,6 +639,180 @@ const createPlan = (req: import("express").Request, res: import("express").Respo
 };
 sovereignPackageRouter.post("/plans", createPlan);
 sovereignPackageRouter.post("/plan", createPlan);
+
+sovereignPackageRouter.get("/executions", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    await ensureExecutionTable();
+    const { rows } = await pool.query(
+      `SELECT * FROM sovereign_package_runs
+       WHERE owner_scope=$1
+       ORDER BY created_at DESC
+       LIMIT 25`,
+      [ownerOf(req)],
+    );
+    res.json({ runs: rows.map(executionResponse) });
+  } catch {
+    res.status(503).json({ error: "Sovereign package execution storage is unavailable" });
+  }
+});
+
+sovereignPackageRouter.get("/executions/:id", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    await ensureExecutionTable();
+    const { rows } = await pool.query(
+      "SELECT * FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
+      [req.params.id, ownerOf(req)],
+    );
+    if (!rows[0]) {
+      res.status(404).json({ error: "Execution run not found" });
+      return;
+    }
+    res.json({ run: executionResponse(rows[0]) });
+  } catch {
+    res.status(503).json({ error: "Sovereign package execution storage is unavailable" });
+  }
+});
+
+sovereignPackageRouter.get("/executions/:id/receipt", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    await ensureExecutionTable();
+    const { rows } = await pool.query(
+      "SELECT receipt_json FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
+      [req.params.id, ownerOf(req)],
+    );
+    if (!rows[0]) {
+      res.status(404).json({ error: "Execution run not found" });
+      return;
+    }
+    if (!rows[0].receipt_json) {
+      res.status(409).json({ error: "Execution receipt is not available until the run reaches a terminal state" });
+      return;
+    }
+    res.json({ receipt: jsonValue(rows[0].receipt_json, null) });
+  } catch {
+    res.status(503).json({ error: "Sovereign package execution storage is unavailable" });
+  }
+});
+
+sovereignPackageRouter.post("/executions", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    await ensureExecutionTable();
+    const owner = ownerOf(req);
+    const scope = resolveExecutionScope(req.body ?? {});
+    assertLocalExecutionTarget(scope.plan.target);
+    const supplied = req.body?.secretReferences && typeof req.body.secretReferences === "object"
+      ? req.body.secretReferences as Record<string, unknown>
+      : {};
+    const secretReferences = scope.requiredSecretReferences.map(reference => `${reference}=${String(supplied[reference])}`);
+    const runId = `spe_${Date.now().toString(36)}_${createHash("sha256").update(`${owner}:${Date.now()}:${Math.random()}`).digest("hex").slice(0, 18)}`;
+    const componentStates = scope.executionComponents;
+    const inserted = await pool.query(
+      `INSERT INTO sovereign_package_runs
+       (run_id, owner_scope, state, mode, platform, architecture, provider, regulation_packs,
+        requested_component_ids, included_component_ids, scope_digest, component_states)
+       VALUES ($1,$2,'queued',$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       RETURNING *`,
+      [
+        runId,
+        owner,
+        scope.plan.mode,
+        scope.plan.target.platform,
+        scope.plan.target.architecture,
+        scope.plan.provider ?? null,
+        JSON.stringify(scope.plan.regulationPacks),
+        JSON.stringify(scope.requestedComponentIds),
+        JSON.stringify(scope.includedComponentIds),
+        scope.plan.planDigest,
+        JSON.stringify(componentStates),
+      ],
+    );
+    void startExecution(runId, owner, scope, secretReferences).catch(async () => {
+      await updateExecution(runId, owner, {
+        state: "failed",
+        error: "The governed installer could not be started",
+        finished_at: new Date().toISOString(),
+      }).catch(() => undefined);
+    });
+    res.status(202).json({ run: executionResponse(inserted.rows[0]) });
+  } catch (error: any) {
+    if (error?.code === "23505") {
+      res.status(409).json({ error: "This execution host already has a sovereign package run in progress" });
+      return;
+    }
+    res.status(400).json({ error: error instanceof Error ? error.message : "Invalid sovereign package execution request" });
+  }
+});
+
+sovereignPackageRouter.post("/executions/:id/cancel", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    await ensureExecutionTable();
+    const owner = ownerOf(req);
+    const result = await pool.query<any>(
+      "SELECT * FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
+      [req.params.id, owner],
+    );
+    const row = result.rows[0];
+    if (!row) {
+      res.status(404).json({ error: "Execution run not found" });
+      return;
+    }
+    if (row.state === "queued") {
+      const now = new Date().toISOString();
+      const components = jsonValue<ExecutionComponent[]>(row.component_states, []).map(component => ({
+        ...component,
+        status: component.status === "staged" || component.status === "unsupported" ? component.status : "skipped" as const,
+        detail: "Cancelled before the installer started.",
+        finishedAt: now,
+      }));
+      const receipt = {
+        schema: "gp.sovereign-package-execution.receipt.v1",
+        runId: row.run_id,
+        state: "cancelled",
+        scopeDigest: row.scope_digest,
+        requestedComponentIds: jsonValue<string[]>(row.requested_component_ids, []),
+        includedComponentIds: jsonValue<string[]>(row.included_component_ids, []),
+        target: { platform: row.platform, architecture: row.architecture },
+        mode: row.mode,
+        componentResults: components,
+        installerReceipt: null,
+        exitCode: null,
+        signal: null,
+        networkDeviceChanges: false,
+        secretValuesStored: false,
+        finalizedAt: now,
+      };
+      const cancelled = await pool.query(
+        `UPDATE sovereign_package_runs
+         SET state='cancelled', cancel_requested=TRUE, component_states=$1, receipt_json=$2,
+             error='Cancelled before the installer started', finished_at=$3, updated_at=now()
+         WHERE run_id=$4 AND owner_scope=$5 AND state='queued'
+         RETURNING run_id`,
+        [JSON.stringify(components), JSON.stringify(receipt), now, row.run_id, owner],
+      );
+      if (!cancelled.rows[0]) {
+        CANCEL_REQUESTED.add(row.run_id);
+        await updateExecution(row.run_id, owner, { cancel_requested: true });
+        const active = ACTIVE_EXECUTIONS.get(row.run_id)?.child;
+        if (active) terminateExecutionProcess(active, "SIGTERM");
+      }
+    } else if (row.state === "running") {
+      CANCEL_REQUESTED.add(row.run_id);
+      await updateExecution(row.run_id, owner, { cancel_requested: true });
+      const active = ACTIVE_EXECUTIONS.get(row.run_id)?.child;
+      if (active) terminateExecutionProcess(active, "SIGTERM");
+    } else {
+      res.status(409).json({ error: "Only queued or running executions can be cancelled" });
+      return;
+    }
+    const updated = await pool.query(
+      "SELECT * FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
+      [row.run_id, owner],
+    );
+    res.json({ run: executionResponse(updated.rows[0]) });
+  } catch {
+    res.status(503).json({ error: "Sovereign package execution storage is unavailable" });
+  }
+});
 
 type PreparationRequest = {
   disciplineId?: unknown;

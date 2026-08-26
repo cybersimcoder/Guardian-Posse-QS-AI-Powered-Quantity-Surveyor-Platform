@@ -9,6 +9,40 @@ The package definition is
 local list of components into an installation command; use only component and
 regulation-pack identifiers declared in that manifest.
 
+## Guardian QS execution console
+
+The **Package Installer** page is the normal authenticated hub control surface:
+
+1. Select the target, regulation packs, core runtime, and optional components.
+2. Choose **Review Execution Scope**. This is validation only and is explicitly
+   shown as not installed. The API recomputes dependency closure from the
+   current manifest and returns the exact selected-plus-required scope.
+3. Review every component. Components with no safe activation executor are
+   labelled `staged-required` before execution; they are never represented as
+   installed.
+4. Supply only the required vault/KMS/environment references. The API rejects
+   raw values and the run log and receipt do not persist secret values.
+5. Choose **Execute Selected Package**. The API revalidates the plan digest,
+   selection, dependencies, platform, architecture, regulation packs, and
+   references before spawning the existing governed offline installer.
+6. Monitor the durable owner-scoped run. It reports queued, running, installed,
+   staged, skipped, failed, unsupported, cancelled, and completed states,
+   bounded redacted output, live readiness probes, and a terminal receipt.
+
+Only one run per authenticated owner may be queued or running at a time.
+Cancellation sends a bounded process termination request and preserves a
+terminal receipt. Reloading the page retrieves recent durable runs.
+
+Online mode remains plan-only because this hub has no safe managed online
+executor. It never silently falls back to the offline installer.
+
+The server passes only the reviewed component IDs and their dependencies to the
+orchestrator. A deselected optional component is neither installed nor staged.
+The execution receipt wraps the installer receipt with the plan digest, exact
+requested and included component IDs, per-component results, target identity,
+exit result, and the invariant that no network-device changes or secret-value
+storage occurred.
+
 ## Operator inputs (obtain before installation)
 
 Record these values in the deployment change record:

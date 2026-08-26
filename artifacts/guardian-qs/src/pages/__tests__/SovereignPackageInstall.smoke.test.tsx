@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import SovereignPackageInstall from "../SovereignPackageInstall";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -81,12 +81,52 @@ const mockPlan = {
   nextAction: "Copy bundle"
 };
 
+const mockExecutionRun = {
+  runId: "spe_test_123",
+  state: "running",
+  mode: "offline",
+  target: { platform: "linux", architecture: "amd64" },
+  provider: null,
+  regulationPacks: [],
+  requestedComponentIds: ["core-node"],
+  includedComponentIds: ["core-node"],
+  scopeDigest: "sha256:12345",
+  components: [{
+    id: "core-node",
+    name: "Core Node",
+    selected: true,
+    dependency: false,
+    status: "running",
+    detail: "Governed installer is executing this selected component.",
+  }],
+  logs: "Sovereign Package plan: test-package\n",
+  currentComponentId: "core-node",
+  cancelRequested: false,
+  receipt: null,
+  error: null,
+  createdAt: "2026-08-26T00:00:00Z",
+  updatedAt: "2026-08-26T00:00:00Z",
+  startedAt: "2026-08-26T00:00:00Z",
+  finishedAt: null,
+};
+
 describe("SovereignPackageInstall", () => {
+  afterEach(() => cleanup());
+
   beforeEach(() => {
     mockFetch.mockReset();
-    mockFetch.mockImplementation(async (url: string) => {
+    mockFetch.mockImplementation(async (url: string, init?: RequestInit) => {
       if (url.includes("/api/sovereign-package/manifest")) {
         return { ok: true, json: async () => mockManifest };
+      }
+      if (url.endsWith("/api/sovereign-package/executions") && init?.method === "POST") {
+        return { ok: true, status: 202, json: async () => ({ run: mockExecutionRun }) };
+      }
+      if (url.endsWith("/api/sovereign-package/executions")) {
+        return { ok: true, json: async () => ({ runs: [] }) };
+      }
+      if (url.includes(`/api/sovereign-package/executions/${mockExecutionRun.runId}`)) {
+        return { ok: true, json: async () => ({ run: mockExecutionRun }) };
       }
       if (url.includes("/api/sovereign-package/providers")) {
         return { ok: true, json: async () => mockProviders };
@@ -104,7 +144,7 @@ describe("SovereignPackageInstall", () => {
     });
   });
 
-  it("renders with manifest, generates plan, and shows required settings/secrets UI", async () => {
+  it("validates the exact execution scope without representing the plan as an installation", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={queryClient}>
@@ -117,22 +157,43 @@ describe("SovereignPackageInstall", () => {
       expect(screen.getByText("Sovereign Installer")).toBeInTheDocument();
     });
 
-    // Generate Plan
-    const generateBtn = screen.getByRole("button", { name: /Generate Manifest Plan/i });
+    const generateBtn = screen.getByRole("button", { name: /Review Execution Scope/i });
     fireEvent.click(generateBtn);
 
-    // Check for plan output
     await waitFor(() => {
-      expect(screen.getByText(/NOT_READY/i)).toBeInTheDocument();
+      expect(screen.getByText(/Scope validated — not installed/i)).toBeInTheDocument();
     });
-    
-    // Check secrets copy
-    expect(screen.getByText(/Operators must supply references through approved vault/i)).toBeInTheDocument();
-    expect(screen.getByText(/Never paste secret values into config or receipts/i)).toBeInTheDocument();
+    expect(screen.getByText("Exact Execution Scope")).toBeInTheDocument();
+    expect(screen.getByText(/Optional components not listed above will not be installed or staged/i)).toBeInTheDocument();
+    expect(screen.getByText(/Raw secret values are rejected/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Execute Selected Package/i })).toBeInTheDocument();
+  });
 
-    // Check readiness probe marker
-    expect(screen.getByText("PLANNED")).toBeInTheDocument();
-    expect(screen.getByText("Ping API")).toBeInTheDocument();
+  it("starts a governed run with the reviewed scope and a reference instead of a secret value", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SovereignPackageInstall />
+      </QueryClientProvider>
+    );
+
+    await screen.findByText("Sovereign Installer");
+    fireEvent.click(await screen.findByRole("button", { name: /Review Execution Scope/i }));
+    await screen.findByText(/Scope validated — not installed/i);
+    fireEvent.change(screen.getByPlaceholderText(/vault:\/\/customer\/api_secret/i), {
+      target: { value: "vault://customer/prod/api-secret" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Execute Selected Package/i }));
+
+    await screen.findByText("Installation Run");
+    expect(screen.getAllByText(/running/i).length).toBeGreaterThanOrEqual(2);
+    const request = mockFetch.mock.calls.find(([url, init]) =>
+      String(url).endsWith("/api/sovereign-package/executions") && init?.method === "POST");
+    expect(request).toBeDefined();
+    const body = JSON.parse(String(request?.[1]?.body));
+    expect(body.selectedComponentIds).toEqual(["core-node"]);
+    expect(body.secretReferences).toEqual({ api_secret: "vault://customer/prod/api-secret" });
+    expect(body.planDigest).toBe(mockPlan.planDigest);
   });
 
   it("distinguishes context customization from actual LoRA training", async () => {
@@ -144,7 +205,7 @@ describe("SovereignPackageInstall", () => {
     );
 
     expect(await screen.findByText("Acquire, prepare, verify, then activate")).toBeInTheDocument();
-    expect(screen.getByText("Context / Modelfile")).toBeInTheDocument();
+    expect(screen.getAllByText("Context / Modelfile").length).toBeGreaterThan(0);
     expect(screen.getByText("NOT TRAINED WEIGHTS")).toBeInTheDocument();
     expect(screen.getByText("MLX LoRA")).toBeInTheDocument();
     expect(screen.getByText("ACTUAL ADAPTER TRAINING")).toBeInTheDocument();
