@@ -18,9 +18,9 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 import crypto from "node:crypto";
-import * as XLSX from "xlsx";
 import { db, knowledgeBankTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
+import { loadSpreadsheet, worksheetToRows } from "../lib/spreadsheet.js";
 
 // Resolve the xlsx relative to this module so it works regardless of cwd
 // (api-server may be launched with cwd=repo-root in prod, cwd=package-dir
@@ -193,15 +193,15 @@ export async function ingestJdKnowledge(opts: { force?: boolean } = {}): Promise
     return { status: "skipped-no-file", inserted: 0, existing: existingCount };
   }
 
-  const wb = XLSX.read(fs.readFileSync(xlsxPath), { type: "buffer" });
-  const sheet = wb.Sheets[wb.SheetNames[0]];
+  const wb = await loadSpreadsheet(fs.readFileSync(xlsxPath));
+  const sheet = wb.worksheets[0];
+  if (!sheet) {
+    return { status: "skipped-no-file", inserted: 0, existing: existingCount };
+  }
   // Read as positional arrays so we can address the two layout zones
   // by column index (the workbook's first-row headers are noisy and
   // do not uniquely identify the title vs description columns).
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    defval: "",
-    header: 1,
-  });
+  const rows = worksheetToRows(sheet);
 
   const byTitle = new Map<string, string>();
   for (const r of rows) {

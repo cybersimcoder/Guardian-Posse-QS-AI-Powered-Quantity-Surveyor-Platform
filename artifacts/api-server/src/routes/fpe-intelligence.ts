@@ -20,10 +20,10 @@
 
 import { Router } from "express";
 import multer      from "multer";
-import * as XLSX   from "xlsx";
 import { pool }    from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { loadSpreadsheet, worksheetToObjects } from "../lib/spreadsheet.js";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -235,19 +235,17 @@ function parseMspXml(content: string): ProjectPattern {
 }
 
 // ── XLSX binary parser ────────────────────────────────────────────────────────
-function parseXlsx(buffer: Buffer): ProjectPattern {
-  const workbook = XLSX.read(buffer, { type: "buffer", cellDates: true });
-  const sheetName = workbook.SheetNames[0];
-  if (!sheetName) return computePattern("Excel Project", []);
-
-  const sheet = workbook.Sheets[sheetName];
-  // Convert to array-of-arrays with raw values
-  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" });
+async function parseXlsx(buffer: Buffer): Promise<ProjectPattern> {
+  const workbook = await loadSpreadsheet(buffer);
+  const sheet = workbook.worksheets[0];
+  if (!sheet) return computePattern("Excel Project", []);
+  const sheetName = sheet.name;
+  const rows = worksheetToObjects(sheet);
 
   if (rows.length === 0) return computePattern("Excel Project", []);
 
   // Try to extract the project name from a title-style cell before the header
-  const projName: string = (workbook.Props?.Title as string) || sheetName || "Excel Project";
+  const projName: string = workbook.title || sheetName || "Excel Project";
 
   // Column-header normaliser: strip spaces, lowercase
   function norm(k: string): string { return k.replace(/\s+/g, "").toLowerCase(); }
@@ -546,7 +544,7 @@ fpeIntelligenceRouter.post(
         pattern      = parseCsv(content);
         sourceFormat = "excel_csv";
       } else if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
-        pattern      = parseXlsx(req.file.buffer);
+        pattern      = await parseXlsx(req.file.buffer);
         sourceFormat = "excel_csv";
       } else if (name.endsWith(".pdf") || req.file.mimetype === "application/pdf") {
         // PDF: try text-parse first, vision fallback

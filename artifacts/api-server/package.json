@@ -27,6 +27,7 @@
     "@google-cloud/storage": "^7.19.0",
     "@google/genai": "^2.6.0",
     "@guardian-posse/nucleus-sdk": "workspace:*",
+    "@e965/xlsx": "^0.20.3",
     "@noble/post-quantum": "^0.6.1",
     "@paralleldrive/cuid2": "^3.3.0",
     "@replit/connectors-sdk": "^0.4.1",
@@ -69,7 +70,6 @@
     "sharp": "^0.35.0",
     "twilio": "5.3.2",
     "ws": "^8.21.0",
-    "xlsx": "^0.18.5",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -17,7 +17,7 @@
  *   Weakness/Deficiency Identified by | Risk Level (Low/Med/High) |
  *   Estimated Cost | Status | Comments
  */
-import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -142,7 +142,12 @@ function rowToArray(r: PoamRow): (string | number)[] {
   ];
 }
 
-function buildPoamSheet(rows: PoamRow[], opts: PoamWorkbookOptions): XLSX.WorkSheet {
+function buildPoamSheet(
+  workbook: ExcelJS.Workbook,
+  name: string,
+  rows: PoamRow[],
+  opts: PoamWorkbookOptions,
+): void {
   const today = new Date().toISOString().slice(0, 10);
   const aoa: (string | number | null)[][] = [
     // Row 0 — title
@@ -172,19 +177,19 @@ function buildPoamSheet(rows: PoamRow[], opts: PoamWorkbookOptions): XLSX.WorkSh
     ...rows.map(rowToArray),
   ];
 
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = COL_WIDTHS.map(wch => ({ wch }));
-  return ws;
+  const ws = workbook.addWorksheet(name);
+  aoa.forEach((row) => ws.addRow(row));
+  ws.columns = COL_WIDTHS.map((width) => ({ width }));
 }
 
-function buildColumnDescSheet(): XLSX.WorkSheet {
+function buildColumnDescSheet(workbook: ExcelJS.Workbook): void {
   const aoa = [
     ["Column", "Heading", "Contents—How to Complete"],
     ...COLUMN_DESC_ROWS,
   ];
-  const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = [{ wch: 8 }, { wch: 36 }, { wch: 100 }];
-  return ws;
+  const ws = workbook.addWorksheet("Column Desc");
+  aoa.forEach((row) => ws.addRow(row));
+  ws.columns = [{ width: 8 }, { width: 36 }, { width: 100 }];
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
@@ -196,13 +201,26 @@ function buildColumnDescSheet(): XLSX.WorkSheet {
  * const wb = buildPoamWorkbook({ openPoams, closedPoams, systemName: "My System" });
  * XLSX.writeFile(wb, `poam-${new Date().toISOString().slice(0,10)}.xlsx`);
  */
-export function buildPoamWorkbook(opts: PoamWorkbookOptions): XLSX.WorkBook {
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildPoamSheet(opts.openPoams      ?? [], opts), "Open POA&M's");
-  XLSX.utils.book_append_sheet(wb, buildPoamSheet(opts.closedPoams    ?? [], opts), "Closed POA&M's");
-  XLSX.utils.book_append_sheet(wb, buildPoamSheet(opts.completedPoams ?? [], opts), "Completed POA&M items");
-  XLSX.utils.book_append_sheet(wb, buildPoamSheet(opts.falsePositives ?? [], opts), "False Positives");
-  XLSX.utils.book_append_sheet(wb, buildPoamSheet(opts.baselineAccepted ?? [], opts), "Baseline Accepted");
-  XLSX.utils.book_append_sheet(wb, buildColumnDescSheet(), "Column Desc");
+export function buildPoamWorkbook(opts: PoamWorkbookOptions): ExcelJS.Workbook {
+  const wb = new ExcelJS.Workbook();
+  buildPoamSheet(wb, "Open POA&M's", opts.openPoams ?? [], opts);
+  buildPoamSheet(wb, "Closed POA&M's", opts.closedPoams ?? [], opts);
+  buildPoamSheet(wb, "Completed POA&M items", opts.completedPoams ?? [], opts);
+  buildPoamSheet(wb, "False Positives", opts.falsePositives ?? [], opts);
+  buildPoamSheet(wb, "Baseline Accepted", opts.baselineAccepted ?? [], opts);
+  buildColumnDescSheet(wb);
   return wb;
+}
+
+export async function downloadPoamWorkbook(workbook: ExcelJS.Workbook, filename: string): Promise<void> {
+  const bytes = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([new Uint8Array(bytes)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }

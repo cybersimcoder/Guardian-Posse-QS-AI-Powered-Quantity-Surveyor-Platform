@@ -1,6 +1,5 @@
 import { useState, useCallback } from "react";
-import * as XLSXLib from "xlsx";
-import { buildPoamWorkbook, type PoamRow } from "@/lib/poamXlsx";
+import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from "@/lib/poamXlsx";
 import { useQuery } from "@tanstack/react-query";
 import { getApiBase, apiHeaders, getStoredToken } from "@/lib/api";
 import {
@@ -594,7 +593,7 @@ export default function CmmcEvidence() {
     a.click();
   };
 
-  const handlePoamDownload = () => {
+  const handlePoamDownload = async () => {
     const today = new Date();
     const todayStr = today.toISOString().slice(0, 10);
     const assessedDate = "CMMC L2 Self-Assessment — Guardian Posse, LLC";
@@ -682,7 +681,7 @@ export default function CmmcEvidence() {
       completedPoams,
       baselineAccepted,
     });
-    XLSXLib.writeFile(wb, `gp-cmmc-poam-${todayStr}.xlsx`);
+    await downloadPoamWorkbook(wb, `gp-cmmc-poam-${todayStr}.xlsx`);
   };
 
   const counts = statusCounts();

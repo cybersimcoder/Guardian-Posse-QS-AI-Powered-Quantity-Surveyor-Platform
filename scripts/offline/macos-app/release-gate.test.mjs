@@ -5,7 +5,7 @@ import { releaseGateFailures } from "./release-gate.mjs";
 
 const packageJson = {
   dependencies: {},
-  devDependencies: { electron: "^39.8.10", "electron-builder": "^26.15.3" },
+  devDependencies: { electron: "^43.0.0", "electron-builder": "^26.15.3" },
 };
 const builder = {
   mac: {

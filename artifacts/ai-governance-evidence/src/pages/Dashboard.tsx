@@ -7,8 +7,7 @@ import {
   TrendingUp, AlertTriangle, Clock, ChevronDown, ChevronRight,
   MessageSquare, User, Send, Lock, ArrowDownToLine, FileSpreadsheet,
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
-import { buildPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
+import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
 import { getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
 
@@ -438,7 +437,7 @@ export default function Dashboard() {
         closedPoams,
         completedPoams,
       });
-      XLSX.writeFile(wb, `gp-poam-${todayStr}.xlsx`);
+      await downloadPoamWorkbook(wb, `gp-poam-${todayStr}.xlsx`);
     } catch (e) {
       console.error("POA&M export failed:", e);
       alert("POA&M export failed — check console.");

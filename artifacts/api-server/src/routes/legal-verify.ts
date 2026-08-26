@@ -32,6 +32,7 @@ import { isAdminEmail } from "@workspace/admin-emails";
 import { isGeminiConfigured } from "../lib/geminiClient.js";
 import { runGemini, buildCuratedManifest, computeInputHash, type RunManifest } from "../services/legalVerifyEngine.js";
 import { runConsensusVerification } from "../services/legalVerifyConsensusEngine.js";
+import { loadSpreadsheet, worksheetToDelimited } from "../lib/spreadsheet.js";
 import {
   recordRun,
   getRun,
@@ -1680,13 +1681,11 @@ router.post("/legal-verify/tax-intelligence", requireClerkAuth, async (req: any,
       ) {
         // Proper spreadsheet parse — each sheet becomes a tab-delimited section
         try {
-          const XLSX = await import("xlsx");
-          const wb   = XLSX.read(buf, { type: "buffer" });
+          const wb = await loadSpreadsheet(buf);
           const sections: string[] = [];
-          for (const sheetName of wb.SheetNames) {
-            const ws  = wb.Sheets[sheetName];
-            const csv = XLSX.utils.sheet_to_csv(ws);
-            if (csv.trim()) sections.push(`=== Sheet: ${sheetName} ===\n${csv}`);
+          for (const ws of wb.worksheets) {
+            const text = worksheetToDelimited(ws);
+            if (text.trim()) sections.push(`=== Sheet: ${ws.name} ===\n${text}`);
           }
           financialText = sections.join("\n\n").slice(0, 50_000);
         } catch {

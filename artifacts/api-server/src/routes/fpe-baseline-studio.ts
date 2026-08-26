@@ -23,9 +23,9 @@
 
 import { Router }            from "express";
 import multer                from "multer";
-import * as XLSX             from "xlsx";
 import { pool }              from "@workspace/db";
 import { requireAuth }       from "../middleware/security.js";
+import { loadSpreadsheet, worksheetToObjects } from "../lib/spreadsheet.js";
 import {
   resolveOpenAICompatEndpoint,
   adaptChatBodyForEndpoint,
@@ -170,13 +170,14 @@ function parseMspXml(content: string): ProjectPattern {
   return computePattern(projName, activities.filter(a => a.name));
 }
 
-function parseXlsx(buffer: Buffer): ProjectPattern {
-  const wb    = XLSX.read(buffer, { type: "buffer", cellDates: true });
-  const sName = wb.SheetNames[0];
-  if (!sName) return computePattern("Excel Project", []);
-  const rows  = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets[sName], { defval: "" });
+async function parseXlsx(buffer: Buffer): Promise<ProjectPattern> {
+  const wb = await loadSpreadsheet(buffer);
+  const sheet = wb.worksheets[0];
+  if (!sheet) return computePattern("Excel Project", []);
+  const sName = sheet.name;
+  const rows = worksheetToObjects(sheet);
   if (!rows.length) return computePattern("Excel Project", []);
-  const projName = (wb.Props?.Title as string) || sName || "Excel Project";
+  const projName = wb.title || sName || "Excel Project";
   const col = (row: Record<string, unknown>, keys: string[]): string => {
     for (const k of keys) {
       const v = Object.entries(row).find(([rk]) => rk.toLowerCase().includes(k.toLowerCase()));
@@ -718,7 +719,7 @@ fpeBaselineStudioRouter.post(
     try {
       if (name.endsWith(".xer"))                    { pattern = parseP6Xer(content);           sourceFmt = "p6_xer"; }
       else if (name.endsWith(".xml") || name.endsWith(".mpp")) { pattern = parseMspXml(content); sourceFmt = "msp_xml"; }
-      else if (name.endsWith(".xlsx") || name.endsWith(".xls")) { pattern = parseXlsx(req.file.buffer); sourceFmt = "excel"; }
+      else if (name.endsWith(".xlsx") || name.endsWith(".xls")) { pattern = await parseXlsx(req.file.buffer); sourceFmt = "excel"; }
       else                                          { pattern = parseCsv(content);             sourceFmt = "csv"; }
       const { rows } = await pool.query(
         `INSERT INTO fpe_bs_baselines (filename, source_fmt, project_name, project_type, pattern_json)
