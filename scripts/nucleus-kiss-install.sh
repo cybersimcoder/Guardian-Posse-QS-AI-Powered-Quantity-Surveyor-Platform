@@ -29,6 +29,9 @@ NUCLEUS_MODE="${NUCLEUS_MODE:-both}"        # encoder | decoder | both
 NUCLEUS_NODE_ID="${NUCLEUS_NODE_ID:-}"     # auto-generated below if empty
 NUCLEUS_API_URL="${NUCLEUS_API_URL:-}"     # required for receipt relay
 NUCLEUS_CODEBOOK_PATH="${NUCLEUS_CODEBOOK_PATH:-.nucleus/codebook.json}"
+NUCLEUS_BIND_HOST="${NUCLEUS_BIND_HOST:-127.0.0.1}"
+NUCLEUS_FIELD_API_TOKEN="${NUCLEUS_FIELD_API_TOKEN:-}"
+NUCLEUS_CODEBOOK_APPROVED_DIGEST="${NUCLEUS_CODEBOOK_APPROVED_DIGEST:-}"
 ENCODER_PORT="${ENCODER_PORT:-7340}"
 DECODER_PORT="${DECODER_PORT:-7341}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/nucleus}"
@@ -114,6 +117,7 @@ echo "  ✓ Node $(node -v)"
 
 echo "[2/5] Codebook..."
 mkdir -p "${REPO_ROOT}/.nucleus/state"
+CODEBOOK_WAS_BUILT=false
 
 if [[ -f "${REPO_ROOT}/${NUCLEUS_CODEBOOK_PATH}" ]]; then
   CODEBOOK_ENTRIES="$(node -e "
@@ -125,7 +129,38 @@ else
   echo "  Building codebook (GCQ/LBG, K=16)..."
   cd "${REPO_ROOT}"
   bash scripts/offline/build-codebook.sh
+  CODEBOOK_WAS_BUILT=true
   echo "  ✓ Codebook built"
+fi
+
+CODEBOOK_ARTIFACT_DIGEST="$(node -e "
+  const d = JSON.parse(require('fs').readFileSync('${REPO_ROOT}/${NUCLEUS_CODEBOOK_PATH}', 'utf8'));
+  if (d.version !== '2' || !/^[a-f0-9]{64}$/.test(d.artifactDigest || '')) process.exit(1);
+  console.log(d.artifactDigest);
+" 2>/dev/null || true)"
+if ! [[ "${CODEBOOK_ARTIFACT_DIGEST}" =~ ^[a-f0-9]{64}$ ]]; then
+  echo "  ✗ Codebook does not contain a valid v2 artifact digest" >&2
+  exit 1
+fi
+if [[ -n "${NUCLEUS_CODEBOOK_APPROVED_DIGEST}" && "${NUCLEUS_CODEBOOK_APPROVED_DIGEST,,}" != "${CODEBOOK_ARTIFACT_DIGEST}" ]]; then
+  echo "  ✗ Codebook does not match NUCLEUS_CODEBOOK_APPROVED_DIGEST" >&2
+  exit 1
+fi
+if [[ -z "${NUCLEUS_CODEBOOK_APPROVED_DIGEST}" ]]; then
+  if [[ "${CODEBOOK_WAS_BUILT}" == "true" ]]; then
+    echo "  ✗ Candidate codebook built but not independently approved" >&2
+    echo "    Review artifact digest ${CODEBOOK_ARTIFACT_DIGEST}, then rerun with:" >&2
+    echo "    NUCLEUS_CODEBOOK_APPROVED_DIGEST=${CODEBOOK_ARTIFACT_DIGEST} bash scripts/nucleus-kiss-install.sh" >&2
+  else
+    echo "  ✗ Existing codebook requires NUCLEUS_CODEBOOK_APPROVED_DIGEST as an independent trust anchor" >&2
+  fi
+  exit 1
+fi
+echo "  ✓ approved_artifact_digest: ${NUCLEUS_CODEBOOK_APPROVED_DIGEST:0:16}…"
+
+if [[ "${NUCLEUS_BIND_HOST}" != "127.0.0.1" && "${NUCLEUS_BIND_HOST}" != "::1" && "${NUCLEUS_BIND_HOST}" != "localhost" && "${#NUCLEUS_FIELD_API_TOKEN}" -lt 32 ]]; then
+  echo "  ✗ Non-loopback NUCLEUS_BIND_HOST requires NUCLEUS_FIELD_API_TOKEN with at least 32 characters" >&2
+  exit 1
 fi
 
 # Compute codebook hash for receipt
@@ -152,6 +187,9 @@ NEURPAC_NODE_ID=${NUCLEUS_NODE_ID}-${mode}
 NUCLEUS_API_URL=${NUCLEUS_API_URL}
 NEURPAC_SESSION_KEY_HEX=${SESSION_KEY_HEX}
 NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/${NUCLEUS_CODEBOOK_PATH}
+NUCLEUS_CODEBOOK_APPROVED_DIGEST=${NUCLEUS_CODEBOOK_APPROVED_DIGEST}
+NUCLEUS_BIND_HOST=${NUCLEUS_BIND_HOST}
+NUCLEUS_FIELD_API_TOKEN=${NUCLEUS_FIELD_API_TOKEN}
 PORT=${port}
 NODE_ENV=production
 ENV

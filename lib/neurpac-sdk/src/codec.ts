@@ -134,7 +134,10 @@ export function createSession(
     sessionId:     randomBytes(8).toString("hex"),
     sessionKeyHex: sessionKeyHex ?? randomKeyHex(),
     codebook:      initialCodebook
-      ? initialCodebook.map(e => ({ ...e }))   // deep-copy so caller's array is not mutated
+      ? initialCodebook.map(entry => ({
+          ...entry,
+          centroid: [...entry.centroid],
+        }))
       : initCodebook(),
     blocks:        [],
     prevTag:       "0000000000000000000000000000000000000000000000000000000000000000",
@@ -260,6 +263,7 @@ export interface DecodeResult {
 
 export interface EncodedPayload {
   sessionId:   string;
+  codebookArtifactDigest?: string | null;
   codewords:   number[];
   blocks:      { seq: number; prevTag: string; hexIn: string; codeword: number; crtaTag: string }[];
   originalBytes: number;

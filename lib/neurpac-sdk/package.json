@@ -12,6 +12,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test": "tsx --test src/*.test.ts",
     "start": "node dist/bin/neurpac-field.js",
     "start:encoder": "NUCLEUS_MODE=encoder node dist/bin/neurpac-field.js",
     "start:decoder": "NUCLEUS_MODE=decoder node dist/bin/neurpac-field.js",

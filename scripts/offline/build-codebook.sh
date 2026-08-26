@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Guardian Posse — Nucleus Codec Codebook Builder (S-05)
 #
-# Runs the GCQ (Geometric Centroid Quantization) LBG algorithm on synthetic
-# training data and saves an optimised codebook to .nucleus/codebook.json.
+# Runs the GCQ (Geometric Centroid Quantization) LBG algorithm on a deterministic
+# baseline or explicitly approved local corpus and saves an optimised codebook
+# to .nucleus/codebook.json. Source bytes are read locally and are not copied
+# into the codebook artifact.
 #
 # This pre-built codebook is loaded by the Nucleus encoder and decoder field
 # servers at startup (via NUCLEUS_CODEBOOK_PATH), replacing the uniform initial
@@ -10,6 +12,9 @@
 #
 # Usage:
 #   bash scripts/offline/build-codebook.sh
+#   NUCLEUS_CODEBOOK_TRAINING_PATH=./approved-corpus \
+#   NUCLEUS_CODEBOOK_APPROVAL_ID=change-approval-001 \
+#     bash scripts/offline/build-codebook.sh
 #
 # Prerequisites:
 #   - pnpm install must have been run at least once (bash scripts/offline/install.sh)
@@ -39,6 +44,11 @@ mkdir -p "$OUTPUT_DIR/state"
 
 echo "Running GCQ codebook generation..."
 echo "(K=16 centroids, 2-byte blocks, LBG with bitwise-majority centroid)"
+if [ -n "${NUCLEUS_CODEBOOK_TRAINING_PATH:-}" ]; then
+  echo "Mode: approved local corpus (raw source bytes are not retained)"
+else
+  echo "Mode: deterministic synthetic baseline"
+fi
 echo
 
 export REPO_ROOT
@@ -62,7 +72,18 @@ if [ "$ENTRY_COUNT" -ne 16 ]; then
   exit 1
 fi
 
+ARTIFACT_DIGEST="$(node -e "
+  const d = JSON.parse(require('fs').readFileSync('$OUTPUT_FILE', 'utf8'));
+  console.log(d.artifactDigest || '');
+" 2>/dev/null || true)"
+
+if ! [[ "$ARTIFACT_DIGEST" =~ ^[a-f0-9]{64}$ ]]; then
+  echo "ERROR: codebook.json does not contain a valid artifactDigest" >&2
+  exit 1
+fi
+
 echo "✓ Self-check passed: $ENTRY_COUNT entries in $OUTPUT_FILE"
+echo "✓ Artifact digest: $ARTIFACT_DIGEST"
 echo
 echo "The Nucleus encoder and decoder field servers will load this codebook"
 echo "automatically on next startup (via NUCLEUS_CODEBOOK_PATH env var)."

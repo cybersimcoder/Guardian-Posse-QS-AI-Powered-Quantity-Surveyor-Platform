@@ -62,3 +62,20 @@ export {
   createFieldServer,
   type FieldServerConfig,
 } from "./server.js";
+
+export {
+  CODEBOOK_ALGORITHM,
+  MAX_TRAINING_VECTORS,
+  buildGcqCodebook,
+  codebookArtifactDigest,
+  deterministicSyntheticBytes,
+  isValidCodebookEntries,
+  sourceDigest,
+  trainingVectorsFromBytes,
+  verifyCodebookArtifactV2,
+  type CodebookBuildResult,
+  type CodebookTrainingMode,
+  type CodebookTrainingProvenance,
+  type CodebookTrainingRequest,
+  type VerifiedCodebookArtifactV2,
+} from "./codebookBuilder.js";

@@ -14,16 +14,32 @@
  *   NUCLEUS_CODEBOOK_PATH  path to pre-built codebook JSON (from build-codebook.sh)
  *   NUCLEUS_HEARTBEAT_INTERVAL_MS  heartbeat interval (default: 30000)
  */
-import "dotenv/config";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createFieldServer } from "../server.js";
-import type { CodebookEntry } from "../codec.js";
+import {
+  type CodebookTrainingProvenance,
+  verifyCodebookArtifactV2,
+} from "../codebookBuilder.js";
+
+if (existsSync(".env")) {
+  const processWithEnvLoader = process as NodeJS.Process & {
+    loadEnvFile?: (path?: string) => void;
+  };
+  processWithEnvLoader.loadEnvFile?.(".env");
+}
 
 const mode = (process.env.NUCLEUS_MODE ?? "encoder") as "encoder" | "decoder";
 const port = parseInt(process.env.PORT ?? "7340", 10);
+const bindHost = process.env.NUCLEUS_BIND_HOST?.trim() || "127.0.0.1";
+const apiToken = process.env.NUCLEUS_FIELD_API_TOKEN?.trim() || undefined;
+const approvedCodebookArtifactDigest = process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST?.trim();
 
 if (!["encoder", "decoder"].includes(mode)) {
   console.error(`[nucleus-field] NUCLEUS_MODE must be "encoder" or "decoder", got: ${mode}`);
+  process.exit(1);
+}
+if (!["127.0.0.1", "::1", "localhost"].includes(bindHost) && (!apiToken || apiToken.length < 32)) {
+  console.error("[nucleus-field] Non-loopback binding requires NUCLEUS_FIELD_API_TOKEN with at least 32 characters");
   process.exit(1);
 }
 
@@ -36,22 +52,29 @@ if (!nucleusApiUrl) {
 }
 
 // ── Load pre-built GCQ codebook if available ──────────────────────────────────
-let initialCodebook: CodebookEntry[] | undefined;
+let initialCodebook: import("../codec.js").CodebookEntry[] | undefined;
+let codebookMetadata: CodebookTrainingProvenance & {
+  artifactDigest: string;
+} | undefined;
 const codebookPath = process.env.NUCLEUS_CODEBOOK_PATH;
 if (codebookPath) {
   try {
-    const raw = JSON.parse(readFileSync(codebookPath, "utf8")) as {
-      entries?: CodebookEntry[];
-      codebookSize?: number;
-    };
-    if (Array.isArray(raw.entries) && raw.entries.length === 16) {
-      initialCodebook = raw.entries;
-      console.log(`[nucleus-field] Loaded pre-built codebook: ${raw.entries.length} entries from ${codebookPath}`);
-    } else {
-      console.warn(`[nucleus-field] Codebook at ${codebookPath} has unexpected shape — using default`);
+    if (!approvedCodebookArtifactDigest) {
+      throw new Error("NUCLEUS_CODEBOOK_APPROVED_DIGEST is required for a configured codebook");
     }
+    const verified = verifyCodebookArtifactV2(
+      JSON.parse(readFileSync(codebookPath, "utf8")),
+      approvedCodebookArtifactDigest,
+    );
+    initialCodebook = verified.entries;
+    codebookMetadata = {
+      artifactDigest: verified.artifactDigest,
+      ...verified.provenance,
+    };
+    console.log(`[nucleus-field] Loaded provenance-bound codebook: ${verified.entries.length} entries · ${verified.artifactDigest.slice(0, 16)}…`);
   } catch (err) {
-    console.warn(`[nucleus-field] Could not load codebook from ${codebookPath}: ${err}`);
+    console.error(`[nucleus-field] Refusing configured codebook ${codebookPath}: ${err}`);
+    process.exit(1);
   }
 }
 
@@ -62,6 +85,9 @@ const { app, client } = createFieldServer({
   nodeLabel,
   sessionKeyHex:      process.env.NEURPAC_SESSION_KEY_HEX || undefined,
   initialCodebook,
+  codebookMetadata,
+  approvedCodebookArtifactDigest,
+  apiToken,
   decoderEndpointUrl: process.env.DECODER_ENDPOINT_URL    || undefined,
   nucleus: {
     nucleusApiUrl,
@@ -73,8 +99,8 @@ const { app, client } = createFieldServer({
   },
 });
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`[nucleus-field] ${nodeLabel} (${mode}) listening on 0.0.0.0:${port}`);
+app.listen(port, bindHost, () => {
+  console.log(`[nucleus-field] ${nodeLabel} (${mode}) listening on ${bindHost}:${port}`);
   console.log(`[nucleus-field] node-id=${nodeId}`);
   console.log(`[nucleus-field] nucleus=${nucleusApiUrl || "(none)"}`);
   if (mode === "encoder" && process.env.DECODER_ENDPOINT_URL) {

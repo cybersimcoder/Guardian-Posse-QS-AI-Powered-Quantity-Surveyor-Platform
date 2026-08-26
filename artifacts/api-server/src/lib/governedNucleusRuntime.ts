@@ -2,6 +2,9 @@ import { EventEmitter } from "node:events";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import {
+  verifyCodebookArtifactV2,
+} from "@guardian-posse/nucleus-sdk";
 import { nc2DecodeStrict, nc2Encode } from "./embeddedCodec.js";
 
 export const GOVERNED_NC2_CODEC_ID = "nucleus-embedded-nc2";
@@ -55,6 +58,10 @@ export type GovernedCompressionManifest = {
     status: "absent" | "present-verified";
     path: string | null;
     sha256: string | null;
+    artifactDigest: string | null;
+    approvedArtifactDigest: string | null;
+    sourceDigest: string | null;
+    approvalId: string | null;
     governanceOnly: true;
     appliesTo: "future-codebook-mode-only";
     note: string;
@@ -146,6 +153,10 @@ function readCodebook(): GovernedCompressionManifest["codebook"] {
       status: "absent",
       path: null,
       sha256: null,
+      artifactDigest: null,
+      approvedArtifactDigest: null,
+      sourceDigest: null,
+      approvalId: null,
       governanceOnly: true,
       appliesTo: "future-codebook-mode-only",
       note: "No codebook artifact is installed. Lossless NC2 remains available because it does not transform bytes through the GCQ codebook path.",
@@ -159,18 +170,23 @@ function readCodebook(): GovernedCompressionManifest["codebook"] {
   } catch {
     throw new Error("Configured codebook is not valid JSON");
   }
-  if (
-    !parsed
-    || typeof parsed !== "object"
-    || !Array.isArray((parsed as { entries?: unknown }).entries)
-    || (parsed as { entries: unknown[] }).entries.length !== 16
-  ) {
-    throw new Error("Configured codebook does not have the required 16-entry shape");
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error("Configured codebook does not have the required v2 object shape");
   }
+  const approvedArtifactDigest = process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST?.trim().toLowerCase();
+  if (!approvedArtifactDigest || !/^[a-f0-9]{64}$/.test(approvedArtifactDigest)) {
+    throw new Error("Configured codebook requires NUCLEUS_CODEBOOK_APPROVED_DIGEST as its trust anchor");
+  }
+  const verified = verifyCodebookArtifactV2(parsed, approvedArtifactDigest);
+
   return {
     status: "present-verified",
     path: file,
     sha256: sha256(content),
+    artifactDigest: verified.artifactDigest,
+    approvedArtifactDigest,
+    sourceDigest: verified.provenance.sourceDigest,
+    approvalId: verified.provenance.approvalId,
     governanceOnly: true,
     appliesTo: "future-codebook-mode-only",
     note: "The artifact is fingerprinted for governance provenance. It is not applied to the lossless NC2 byte stream; the codebook-driven Full path remains unavailable for arbitrary lossless data.",
@@ -324,6 +340,8 @@ export class GovernedNucleusRuntime extends EventEmitter {
       || existing.codec.artifactSha256 !== expected.codec.artifactSha256
       || existing.codebook.sha256 !== expected.codebook.sha256
       || existing.codebook.status !== expected.codebook.status
+      || existing.codebook.artifactDigest !== expected.codebook.artifactDigest
+      || existing.codebook.approvedArtifactDigest !== expected.codebook.approvedArtifactDigest
       || existing.rtosValidation.status !== expected.rtosValidation.status
       || existing.rtosValidation.artifactSha256 !== expected.rtosValidation.artifactSha256
       || existing.rtosValidation.onTarget !== false
@@ -353,6 +371,10 @@ export class GovernedNucleusRuntime extends EventEmitter {
       || candidate.codec?.artifactSha256 !== artifact.sha256
       || candidate.codebook?.status !== codebook.status
       || candidate.codebook?.sha256 !== codebook.sha256
+      || candidate.codebook?.artifactDigest !== codebook.artifactDigest
+      || candidate.codebook?.approvedArtifactDigest !== codebook.approvedArtifactDigest
+      || candidate.codebook?.sourceDigest !== codebook.sourceDigest
+      || candidate.codebook?.approvalId !== codebook.approvalId
       || candidate.codebook?.governanceOnly !== true
       || candidate.codebook?.appliesTo !== "future-codebook-mode-only"
       || candidate.rtosValidation?.status !== rtosValidation.status

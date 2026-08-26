@@ -15,7 +15,9 @@
  *   POST /session/reset — start a new codec session
  */
 import express, { type Application, type Request, type Response } from "express";
+import { timingSafeEqual } from "node:crypto";
 import { createSession, encodeBuffer, decodePayload, type EncodedPayload, type CodebookEntry } from "./codec.js";
+import { codebookArtifactDigest, type CodebookTrainingProvenance } from "./codebookBuilder.js";
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
 
 export interface FieldServerConfig {
@@ -25,11 +27,34 @@ export interface FieldServerConfig {
   nodeLabel:            string;
   sessionKeyHex?:       string;
   initialCodebook?:     CodebookEntry[];  // pre-built GCQ codebook (from build-codebook.sh)
+  codebookMetadata?: CodebookTrainingProvenance & {
+    artifactDigest: string;
+  };
+  approvedCodebookArtifactDigest?: string;
+  apiToken?:             string;
   nucleus:              NucleusClientConfig;
   decoderEndpointUrl?:  string;  // encoder pushes payloads here after encoding
 }
 
 export function createFieldServer(cfg: FieldServerConfig): { app: Application; client: NucleusClient } {
+  if (Boolean(cfg.initialCodebook) !== Boolean(cfg.codebookMetadata)) {
+    throw new Error("A field server codebook and its provenance metadata must be supplied together");
+  }
+  if (cfg.initialCodebook && cfg.codebookMetadata) {
+    const { artifactDigest, ...provenance } = cfg.codebookMetadata;
+    if (codebookArtifactDigest(cfg.initialCodebook, provenance) !== artifactDigest) {
+      throw new Error("Field server codebook artifact digest does not match its entries and provenance");
+    }
+    if (
+      !cfg.approvedCodebookArtifactDigest
+      || cfg.approvedCodebookArtifactDigest.toLowerCase() !== artifactDigest.toLowerCase()
+    ) {
+      throw new Error("Field server codebook is not bound to the configured approved artifact digest");
+    }
+  } else if (cfg.approvedCodebookArtifactDigest) {
+    throw new Error("An approved codebook artifact digest was configured without a codebook");
+  }
+
   const app    = express();
   const client = new NucleusClient(cfg.nucleus);
   let   session = createSession(cfg.sessionKeyHex, cfg.initialCodebook);
@@ -39,7 +64,32 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
   // ── Health ────────────────────────────────────────────────────────────────
 
   app.get("/health", (_req: Request, res: Response) => {
-    res.json({ ok: true, mode: cfg.mode, nodeId: cfg.nodeId, ts: new Date().toISOString() });
+    res.json({
+      ok: true,
+      mode: cfg.mode,
+      nodeId: cfg.nodeId,
+      codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
+      ts: new Date().toISOString(),
+    });
+  });
+
+  app.use((req: Request, res: Response, next) => {
+    if (!cfg.apiToken) {
+      next();
+      return;
+    }
+    const received = req.header("authorization") ?? "";
+    const expected = `Bearer ${cfg.apiToken}`;
+    const receivedBytes = Buffer.from(received);
+    const expectedBytes = Buffer.from(expected);
+    if (
+      receivedBytes.length !== expectedBytes.length
+      || !timingSafeEqual(receivedBytes, expectedBytes)
+    ) {
+      res.status(401).json({ ok: false, error: "field API authentication required" });
+      return;
+    }
+    next();
   });
 
   app.get("/status", (_req: Request, res: Response) => {
@@ -51,6 +101,14 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
       evoCount:      session.evoCount,
       prevTag:       session.prevTag,
       nucleusApiUrl: cfg.nucleus.nucleusApiUrl,
+      codebook: cfg.codebookMetadata ?? {
+        artifactDigest: null,
+        sourceDigest: null,
+        mode: "default-uniform",
+        sourceFileCount: 0,
+        sourceBytes: 0,
+        approvalId: null,
+      },
       ts:            new Date().toISOString(),
     });
   });
@@ -66,7 +124,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
   });
 
   app.post("/session/reset", (_req: Request, res: Response) => {
-    session = createSession(cfg.sessionKeyHex);
+    session = createSession(cfg.sessionKeyHex, cfg.initialCodebook);
     res.json({ ok: true, sessionId: session.sessionId, message: "New codec session started" });
   });
 
@@ -89,6 +147,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
       const payload: EncodedPayload = {
         sessionId:    result.sessionId,
+        codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
         codewords:    result.codewords,
         blocks:       result.blocks.map(b => ({
           seq:      b.seq,
@@ -108,6 +167,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         blockCount:       result.blockCount,
         originalBytes:    result.originalBytes,
         compressionRatio: result.compressionRatio,
+        codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
       });
 
       // Optionally forward payload to decoder endpoint
@@ -116,7 +176,10 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         try {
           const r = await fetch(cfg.decoderEndpointUrl, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(cfg.apiToken ? { Authorization: `Bearer ${cfg.apiToken}` } : {}),
+            },
             body: JSON.stringify({ payload, sessionKeyHex: session.sessionKeyHex }),
             signal: AbortSignal.timeout(30_000),
           });
@@ -144,6 +207,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
           chainHead:     result.crtaChainHead,
           blockCount:    result.blockCount,
           compressionRatio: result.compressionRatio,
+          codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
           ts:            new Date().toISOString(),
           message:       `Encoded ${result.originalBytes} bytes → ${result.blockCount} × 4-bit codewords · chain head bound`,
         },
@@ -173,6 +237,7 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         originalBytes: payload.originalBytes,
         chainValid:    result.chainValid,
         failedBlocks:  result.failedBlocks,
+        codebookArtifactDigest: payload.codebookArtifactDigest ?? null,
       });
 
       res.json({

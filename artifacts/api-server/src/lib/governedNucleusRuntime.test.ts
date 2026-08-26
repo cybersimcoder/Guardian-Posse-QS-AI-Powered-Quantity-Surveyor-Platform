@@ -3,16 +3,39 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  CODEBOOK_ALGORITHM,
+  CODEBOOK_ID,
+  buildGcqCodebook,
+  sourceDigest,
+} from "@guardian-posse/nucleus-sdk";
 import { nc2DecodeStrict, nc2Encode } from "./embeddedCodec.js";
 import { GovernedNucleusRuntime } from "./governedNucleusRuntime.js";
 
 const originalEnv = { ...process.env };
 let tempDir = "";
 
-function writeCodebook(file: string, marker = 0) {
+function writeCodebook(file: string, marker = 0, updateTrustAnchor = true) {
+  const source = Buffer.from(`approved governed runtime corpus marker=${marker}`.repeat(20));
+  const provenance = {
+    mode: "approved-local-corpus" as const,
+    sourceManifestDigest: sourceDigest(Buffer.from(`manifest:codebook-${marker}.txt`)),
+    sourceFileCount: 1,
+    approvalId: "governed-runtime-test-approval",
+  };
+  const built = buildGcqCodebook(source, provenance);
   fs.writeFileSync(file, JSON.stringify({
-    entries: Array.from({ length: 16 }, (_, index) => ({ index, value: marker + index })),
+    version: "2",
+    codebookId: CODEBOOK_ID,
+    algorithm: CODEBOOK_ALGORITHM,
+    artifactDigest: built.artifactDigest,
+    training: built.provenance,
+    entries: built.entries,
   }));
+  if (updateTrustAnchor) {
+    process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST = built.artifactDigest;
+  }
+  return built.artifactDigest;
 }
 
 beforeEach(() => {
@@ -20,6 +43,7 @@ beforeEach(() => {
   process.env.GOVERNED_NUCLEUS_STATE_DIR = path.join(tempDir, "state");
   process.env.GOVERNED_NUCLEUS_ANCHOR_DIR = path.join(tempDir, "anchor");
   process.env.NUCLEUS_CODEBOOK_PATH = path.join(tempDir, "codebook.json");
+  delete process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST;
   delete process.env.GOVERNED_NUCLEUS_RTOS_RECORD;
 });
 
@@ -67,10 +91,25 @@ describe("governed local Nucleus runtime", () => {
     writeCodebook(codebook, 0);
     const runtime = new GovernedNucleusRuntime();
     runtime.provision();
-    writeCodebook(codebook, 100);
+    writeCodebook(codebook, 100, false);
 
-    expect(() => runtime.provision()).toThrow("manifest");
+    expect(() => runtime.provision()).toThrow("approved artifact digest");
     expect(runtime.status().ready).toBe(false);
+  });
+
+  it("rejects a weak 16-item JSON shape and a recomputed digest without the trust anchor", () => {
+    const codebook = process.env.NUCLEUS_CODEBOOK_PATH!;
+    fs.writeFileSync(codebook, JSON.stringify({
+      entries: Array.from({ length: 16 }, (_, index) => ({ index })),
+    }));
+    process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST = "0".repeat(64);
+    expect(() => new GovernedNucleusRuntime().provision()).toThrow("strict v2");
+
+    writeCodebook(codebook, 5, true);
+    const approved = process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST;
+    writeCodebook(codebook, 6, false);
+    process.env.NUCLEUS_CODEBOOK_APPROVED_DIGEST = approved;
+    expect(() => new GovernedNucleusRuntime().provision()).toThrow("approved artifact digest");
   });
 
   it("detects a tampered RTOS claim and an event-log rollback", () => {

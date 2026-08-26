@@ -37,6 +37,7 @@ export interface ReceiptPayload {
   compressionRatio?: number;
   chainValid?:      boolean;
   failedBlocks?:    string[];
+  codebookArtifactDigest?: string | null;
   ts:               string;
 }
 
