@@ -1,15 +1,13 @@
 /**
  * GovernanceFlowModal.tsx
- * Sovereign Package Install + Governance Chain Simulator
+ * Sovereign Package Demonstration + Real Local Governance Proof
  *
- * Shows the complete GP AI Governance & Cybersecurity package being installed:
- *   Phase 0: Sovereign Package Install (3 stages)
- *   Phase 1: Live Governance Chain   (11 stages)
+ * Keeps 3 historical install stages as labeled demonstration references and
+ * executes 11 operational stages through the local governance-run API.
  *
- * After completion:
- *   • Full package receipt (all 14 receipt codes, root hash, timestamp)
- *   • Compliance Posture live update (CMMC L2 / NIST CSF / ZTA / FedRAMP)
- *   • Cost Savings configurator (bandwidth / storage / labor / ROI)
+ * Operational completion is shown only from backend-issued receipts and a
+ * successful run-scoped terminal chain verification. Posture and savings
+ * content remains explicitly modeled scenario material.
  */
 
 import { useState, useEffect, useRef, useCallback } from "react";
@@ -21,6 +19,7 @@ import {
   Layers, GitMerge, Copy, Check, Download, Package,
   Server, TrendingDown, BarChart3, Settings, Sliders,
 } from "lucide-react";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ─── Stage definitions ────────────────────────────────────────────────────────
 
@@ -213,8 +212,6 @@ const STAGES: Stage[] = [
 
 const INSTALL_STAGES = STAGES.filter(s => s.phase === 0);
 const CHAIN_STAGES   = STAGES.filter(s => s.phase === 1);
-const PRESENTER_DWELL_MS = 3_200;
-
 const STAGE_GUIDANCE: Record<string, { say: string; pointTo: string }> = {
   "pkg-install": {
     say: "We begin by establishing software custody. Before anything runs at the edge, the installer checks the package hash and the upstream receipt reference so operators can see which payload entered the environment.",
@@ -295,7 +292,54 @@ function calcSavings(devices: number, gbPerMonth: number, inferenceCalls: number
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type StageStatus = "idle" | "active" | "done";
+type StageStatus =
+  | "idle"
+  | "active"
+  | "done"
+  | "queued"
+  | "failed"
+  | "skipped"
+  | "demo";
+
+interface GovernanceStepReceipt {
+  index: number;
+  id: string;
+  receiptId: string;
+  capability: string;
+  status: "passed" | "queued" | "degraded" | "failed" | "skipped";
+  inputHash: string;
+  outputHash: string;
+  predecessorHash: string;
+  auditId: number | null;
+  result: Record<string, unknown>;
+  failureReason: string | null;
+  replay: { capability: string; runId: string; reason: string } | null;
+}
+
+interface GovernanceRunResult {
+  contract: "GP-GOVERNANCE-RUN-v1";
+  runId: string;
+  subject: string;
+  operation: string;
+  mode: "online" | "offline";
+  status: "completed" | "degraded" | "failed";
+  startedAt: string;
+  finishedAt: string;
+  steps: GovernanceStepReceipt[];
+  relay: { available: boolean; status: "available" | "queued"; replayable: boolean };
+  terminal: {
+    sealed: boolean;
+    candidateHash: string | null;
+    verification: {
+      valid: boolean;
+      count: number;
+      brokenAt: number;
+      reason: string;
+      truncated: boolean;
+    };
+    failureReason: string | null;
+  };
+}
 interface Props { open: boolean; onClose: () => void; autoStart?: boolean }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -307,16 +351,114 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   const [activeIdx, setActiveIdx]   = useState(-1);
   const [copied, setCopied]         = useState(false);
   const [postureVisible, setPostureVisible] = useState(false);
+  const [run, setRun]               = useState<GovernanceRunResult | null>(null);
+  const [runError, setRunError]     = useState<string | null>(null);
   // cost savings sliders
   const [devices, setDevices]       = useState(25);
   const [gbPerMonth, setGbPerMonth] = useState(500);
   const [inferenceCalls, setInferenceCalls] = useState(50000);
-  const timerRefs   = useRef<ReturnType<typeof setTimeout>[]>([]);
   const chainRef    = useRef<HTMLDivElement>(null);
+  const abortRef    = useRef<AbortController | null>(null);
 
-  // fake run timestamp for the receipt
-  const runTsRef = useRef<string>("");
-  const rootHashRef = useRef<string>("");
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setStatuses({});
+    setRunning(false);
+    setDone(false);
+    setActiveIdx(-1);
+    setCopied(false);
+    setPostureVisible(false);
+    setRun(null);
+    setRunError(null);
+  }, []);
+
+  const runProof = useCallback(async () => {
+    reset();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setRunning(true);
+    setActiveIdx(INSTALL_STAGES.length);
+    setStatuses({
+      ...Object.fromEntries(INSTALL_STAGES.map(stage => [stage.id, "demo" as const])),
+      [CHAIN_STAGES[0]!.id]: "active",
+    });
+
+    try {
+      const response = await fetch(`${getApiBase()}/api/gpcr/governance-run`, {
+        method: "POST",
+        credentials: "include",
+        headers: apiHeaders(),
+        signal: controller.signal,
+        body: JSON.stringify({
+          subject: "DOE facility governance demonstration",
+          operation: "governed-decision",
+          input: { source: "governance-operations", execution: "offline-proof" },
+        }),
+      });
+      const body = await response.json().catch(() => null) as GovernanceRunResult | { error?: string; message?: string } | null;
+      if (!body || !("contract" in body) || body.contract !== "GP-GOVERNANCE-RUN-v1") {
+        const detail = body && "message" in body
+          ? body.message
+          : body && "error" in body
+            ? body.error
+            : `governance-run returned HTTP ${response.status}`;
+        throw new Error(detail || "governance-run did not return a proof contract");
+      }
+      const proof = body as GovernanceRunResult;
+
+      const statusMap: Record<string, StageStatus> = Object.fromEntries(
+        INSTALL_STAGES.map(stage => [stage.id, "demo" as const]),
+      );
+      for (const step of proof.steps) {
+        statusMap[step.id] =
+          step.status === "passed"
+            ? "done"
+            : step.status === "queued" || step.status === "degraded"
+              ? "queued"
+              : step.status;
+      }
+      setStatuses(statusMap);
+      setRun(proof);
+      const proven =
+        proof.status === "completed" &&
+        proof.terminal.sealed &&
+        proof.terminal.verification.valid;
+      setDone(proven);
+      const firstIssue = proof.steps.findIndex(step => step.status !== "passed");
+      setActiveIdx(
+        firstIssue >= 0
+          ? INSTALL_STAGES.length + firstIssue
+          : STAGES.length - 1,
+      );
+      setPostureVisible(
+        proof.steps.some(step => step.id === "compliance" && step.status === "passed"),
+      );
+      if (!proven) {
+        setRunError(
+          proof.terminal.failureReason ??
+            "The local proof completed without a terminally verified operational result.",
+        );
+      }
+      queueMicrotask(() => {
+        if (chainRef.current) {
+          chainRef.current.scrollTop = chainRef.current.scrollHeight;
+        }
+      });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setRunError(
+        error instanceof Error ? error.message : "Local governance proof failed",
+      );
+      setStatuses(current => ({
+        ...current,
+        [CHAIN_STAGES[0]!.id]: "failed",
+      }));
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setRunning(false);
+    }
+  }, [reset]);
 
   useEffect(() => {
     if (!open) return;
@@ -326,79 +468,24 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   }, [open, onClose]);
 
   useEffect(() => {
-    if (open && autoStart) {
-      const t = setTimeout(() => runSim(), 300);
-      return () => clearTimeout(t);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, autoStart]);
+    if (open && autoStart && !running && !run) void runProof();
+  }, [open, autoStart, running, run, runProof]);
 
   useEffect(() => {
-    if (!open) {
-      timerRefs.current.forEach(clearTimeout);
-      timerRefs.current = [];
-      setStatuses({});
-      setRunning(false);
-      setDone(false);
-      setActiveIdx(-1);
-      setCopied(false);
-      setPostureVisible(false);
-    }
-  }, [open]);
+    if (!open) reset();
+  }, [open, reset]);
 
-  const reset = useCallback(() => {
-    timerRefs.current.forEach(clearTimeout);
-    timerRefs.current = [];
-    setStatuses({});
-    setRunning(false);
-    setDone(false);
-    setActiveIdx(-1);
-    setPostureVisible(false);
-  }, []);
+  useEffect(() => () => abortRef.current?.abort(), []);
 
-  const runSim = useCallback(() => {
-    reset();
-    setRunning(true);
-    runTsRef.current = new Date().toISOString();
-    rootHashRef.current = Array.from(crypto.getRandomValues(new Uint8Array(16)))
-      .map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
-
-    let elapsed = 0;
-    STAGES.forEach((stage, i) => {
-      const t1 = setTimeout(() => {
-        setActiveIdx(i);
-        setStatuses(s => ({ ...s, [stage.id]: "active" }));
-      }, elapsed);
-      timerRefs.current.push(t1);
-
-      elapsed += Math.max(stage.durationMs, PRESENTER_DWELL_MS);
-
-      const t2 = setTimeout(() => {
-        setStatuses(s => ({ ...s, [stage.id]: "done" }));
-        if (chainRef.current) chainRef.current.scrollTop = chainRef.current.scrollHeight;
-      }, elapsed);
-      timerRefs.current.push(t2);
-
-      elapsed += 200;
-    });
-
-    const tDone = setTimeout(() => {
-      setRunning(false);
-      setDone(true);
-      setActiveIdx(-1);
-      setTimeout(() => setPostureVisible(true), 600);
-    }, elapsed + 200);
-    timerRefs.current.push(tDone);
-  }, [reset]);
-
-  const doneStages = STAGES.filter(s => statuses[s.id] === "done");
+  const recordedSteps = run?.steps ?? [];
   const savings = calcSavings(devices, gbPerMonth, inferenceCalls);
   const currentStage = activeIdx >= 0
     ? STAGES[activeIdx]
-    : done
+    : run
       ? STAGES[STAGES.length - 1]
       : null;
   const stageGuidance = currentStage ? STAGE_GUIDANCE[currentStage.id] : null;
+  const hasRun = Boolean(run || runError);
 
   if (!open) return null;
 
@@ -425,18 +512,22 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                   Guardian Posse™ · Sovereign AI Governance Package
                 </div>
                 <h2 className="text-lg font-bold text-white leading-tight">
-                  Governance Flow Simulator
+                  Governance Flow — Offline Proof
                 </h2>
               </div>
-              {done && (
+              {run && (
                 <motion.div
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold"
-                  style={{ background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.35)", color: "#34D399" }}
+                  style={{
+                    background: done ? "rgba(52,211,153,0.12)" : "rgba(245,158,11,0.12)",
+                    border: `1px solid ${done ? "rgba(52,211,153,0.35)" : "rgba(245,158,11,0.35)"}`,
+                    color: done ? "#34D399" : "#F59E0B",
+                  }}
                 >
-                  <CheckCircle2 className="w-3 h-3" />
-                  INSTALLED · 14 receipts sealed
+                  {done ? <CheckCircle2 className="w-3 h-3" /> : <Activity className="w-3 h-3" />}
+                  {done ? "PROVEN" : run.status.toUpperCase()} · backend run
                 </motion.div>
               )}
             </div>
@@ -445,7 +536,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 <button
                   onClick={() => {
                     const url = new URL(window.location.href);
-                    url.searchParams.set("sim", "1");
+                    url.searchParams.set("governanceProof", run?.runId ?? "");
                     navigator.clipboard.writeText(url.toString()).then(() => {
                       setCopied(true); setTimeout(() => setCopied(false), 2000);
                     });
@@ -459,24 +550,24 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               )}
               {!running && (
                 <button
-                  onClick={done ? reset : runSim}
+                  onClick={runProof}
                   className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold transition-all"
                   style={{
-                    background: done ? "rgba(255,255,255,0.08)" : "linear-gradient(135deg,#0ea5e9,#00E5FF)",
-                    color: done ? "rgba(255,255,255,0.6)" : "#071929",
+                    background: hasRun ? "rgba(255,255,255,0.08)" : "linear-gradient(135deg,#0ea5e9,#00E5FF)",
+                    color: hasRun ? "rgba(255,255,255,0.6)" : "#071929",
                   }}
                 >
-                  {done ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                  {done ? "Run Again" : "Run Simulation"}
+                  {hasRun ? <RotateCcw className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {hasRun ? "Run Again" : "Run Offline Proof"}
                 </button>
               )}
               {running && (
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary/30 text-xs font-mono text-primary">
                   <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  Installing…
+                  Executing local contract…
                 </div>
               )}
-              <button onClick={onClose} className="p-2 rounded-lg hover:bg-white/8 text-white/40 hover:text-white transition-colors">
+              <button onClick={() => { abortRef.current?.abort(); onClose(); }} className="p-2 rounded-lg hover:bg-white/8 text-white/40 hover:text-white transition-colors">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -489,7 +580,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
             <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 min-h-0 space-y-6">
 
               {/* Pre-run hero */}
-              {!running && !done && (
+              {!running && !hasRun && (
                 <div className="flex flex-col items-center justify-center py-12 gap-5 text-center">
                   <div className="relative">
                     <div className="w-20 h-20 rounded-2xl flex items-center justify-center"
@@ -501,16 +592,16 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       style={{ boxShadow: "0 0 32px rgba(0,229,255,0.15)", pointerEvents: "none" }} />
                   </div>
                   <div>
-                    <p className="text-xl font-bold text-white mb-2">Sovereign governance installation</p>
+                    <p className="text-xl font-bold text-white mb-2">Run the local governance proof</p>
                     <p className="text-base text-slate-200 max-w-2xl leading-relaxed">
-                      This guided scenario shows how a package install and a governed event produce linked evidence. It walks through the three installation controls, then the {CHAIN_STAGES.length}-stage governance chain. The receipt sequence is a product demonstration, not an independent certification or audit result.
+                      The backend will execute the {CHAIN_STAGES.length}-step governance contract, record linked input/output receipts, and verify the terminal audit seal. The three installation controls remain visible as demonstration references; they are not reported as operationally executed by this run.
                     </p>
                   </div>
                   <div className="grid w-full max-w-2xl gap-3 text-left md:grid-cols-3">
                     {[
-                      { title: "Establish custody", body: "Start with package integrity, node posture, and the baseline needed before a governed workload runs." },
-                      { title: "Follow one event", body: "The sequence holds each step for about three seconds while the control and its receipt appear together." },
-                      { title: "Close the evidence loop", body: "End at the CRTA root seal, then review the illustrative posture and savings views with their stated assumptions." },
+                       { title: "Execute locally", body: "Each operational step calls a local backend capability. No browser timer can issue a receipt." },
+                       { title: "Queue honestly", body: "Relay-dependent work remains queued and replayable when the customer installation is offline." },
+                       { title: "Verify terminally", body: "PROVEN appears only when the backend run and its run-scoped terminal chain verification both succeed." },
                     ].map(({ title, body }) => (
                       <div key={title} className="rounded-xl border border-white/15 bg-white/[0.03] p-4">
                         <p className="text-sm font-bold text-white">{title}</p>
@@ -524,19 +615,25 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     ))}
                   </div>
                   <button
-                    onClick={runSim}
+                    onClick={runProof}
                     className="flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-bold"
                     style={{ background: "linear-gradient(135deg,#0ea5e9,#00E5FF)", color: "#071929" }}
                   >
                     <Play className="w-4 h-4" />
-                    Start Sovereign Install
+                    Run Offline Governance Proof
                   </button>
                 </div>
               )}
 
               {/* Stages */}
-              {(running || done) && (
+              {(running || hasRun) && (
                 <div className="space-y-4 max-w-3xl mx-auto">
+                  {runError && (
+                    <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-100">
+                      <div className="font-bold">Operational proof not established</div>
+                      <div className="mt-1 text-amber-100/80">{runError}</div>
+                    </div>
+                  )}
                   {currentStage && stageGuidance && (
                     <motion.section
                       key={currentStage.id}
@@ -548,7 +645,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-bold uppercase tracking-[0.16em]" style={{ color: currentStage.color }}>
-                          Current stage · step {(activeIdx >= 0 ? activeIdx : STAGES.length - 1) + 1} of {STAGES.length}
+                          Operational step {Math.max(1, activeIdx - INSTALL_STAGES.length + 1)} of {CHAIN_STAGES.length}
                         </span>
                         <span className="rounded border px-2 py-0.5 text-xs font-mono font-bold text-white/90" style={{ borderColor: `${currentStage.color}55` }}>
                           {currentStage.receipt}
@@ -573,12 +670,12 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded"
                         style={{ background: "rgba(167,139,250,0.12)", color: "#A78BFA", border: "1px solid rgba(167,139,250,0.25)" }}>
-                        Phase 0 — Package Install
+                        Demo reference — Installation prerequisites not executed
                       </span>
                       <div className="flex-1 h-px" style={{ background: "rgba(167,139,250,0.15)" }} />
                     </div>
                     <div className="space-y-2">
-                      {INSTALL_STAGES.map((stage, i) => <StageRow key={stage.id} stage={stage} status={statuses[stage.id] ?? "idle"} globalIdx={i} />)}
+                      {INSTALL_STAGES.map(stage => <StageRow key={stage.id} stage={stage} status={statuses[stage.id] ?? "idle"} />)}
                     </div>
                   </div>
 
@@ -592,7 +689,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       <div className="flex-1 h-px" style={{ background: "rgba(0,229,255,0.10)" }} />
                     </div>
                     <div className="space-y-2">
-                      {CHAIN_STAGES.map((stage, i) => <StageRow key={stage.id} stage={stage} status={statuses[stage.id] ?? "idle"} globalIdx={INSTALL_STAGES.length + i} />)}
+                      {CHAIN_STAGES.map(stage => (
+                        <StageRow
+                          key={stage.id}
+                          stage={stage}
+                          status={statuses[stage.id] ?? "idle"}
+                          step={run?.steps.find(receipt => receipt.id === stage.id)}
+                        />
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -630,8 +734,8 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                         <div className="pt-3 border-t grid grid-cols-3 gap-3" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
                           {[
                             { label: "Controls Mapped", value: "127", note: "in this scenario" },
-                            { label: "Audit Evidence", value: "14 receipts", note: "Merkle-bound" },
-                            { label: "Posture Drift", value: "0 items", note: "CRTA-anchored" },
+                            { label: "Audit Evidence", value: "11 receipts", note: "backend-issued" },
+                            { label: "Posture Drift", value: "0 items", note: "modeled only" },
                           ].map(({ label, value, note }) => (
                             <div key={label} className="rounded-lg p-3 text-center" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)" }}>
                               <div className="text-lg font-bold text-white">{value}</div>
@@ -725,7 +829,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                           </div>
                           <div className="text-right">
                             <TrendingDown className="w-10 h-10 ml-auto mb-1" style={{ color: "#34D399" }} />
-                            <div className="text-[10px] font-mono text-white/30">CRTA-anchored savings</div>
+                            <div className="text-[10px] font-mono text-white/30">scenario estimate</div>
                           </div>
                         </div>
                       </div>
@@ -739,17 +843,17 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
             <div className="lg:w-80 xl:w-88 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
               <div className="px-4 py-3 border-b border-white/10 shrink-0">
                 <div className="text-[10px] font-mono font-semibold uppercase tracking-widest text-white/50 mb-0.5">
-                  Package Receipt — Live
+                   Governance Run Receipts
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-white">{doneStages.length} / {STAGES.length} receipts issued</span>
+                  <span className="text-sm font-bold text-white">{recordedSteps.length} / {CHAIN_STAGES.length} receipts recorded</span>
                   {running && <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
                 </div>
                 <div className="mt-2 h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
                   <motion.div
                     className="h-full rounded-full"
                     style={{ background: "linear-gradient(90deg,#A78BFA,#0ea5e9,#00E5FF)" }}
-                    animate={{ width: `${(doneStages.length / STAGES.length) * 100}%` }}
+                    animate={{ width: `${(recordedSteps.length / CHAIN_STAGES.length) * 100}%` }}
                     transition={{ duration: 0.4 }}
                   />
                 </div>
@@ -757,80 +861,77 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
 
               {/* Phase labels in receipt */}
               <div ref={chainRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-1 min-h-0">
-                {/* Install receipts group */}
-                {doneStages.some(s => s.phase === 0) && (
-                  <div className="text-[10px] font-bold font-mono uppercase tracking-widest text-white/40 mb-1 pt-1">
-                    Phase 0 — Install
-                  </div>
-                )}
-                <AnimatePresence>
-                  {doneStages.filter(s => s.phase === 0).map((stage, i) => (
-                    <ReceiptRow key={stage.id} stage={stage} idx={i} />
-                  ))}
-                </AnimatePresence>
-
-                {doneStages.some(s => s.phase === 1) && (
+                {recordedSteps.length > 0 && (
                   <div className="text-[10px] font-bold font-mono uppercase tracking-widest text-white/40 mb-1 pt-2">
-                    Phase 1 — Governance Chain
+                    Backend contract — operational
                   </div>
                 )}
                 <AnimatePresence>
-                  {doneStages.filter(s => s.phase === 1).map((stage, i) => (
-                    <ReceiptRow key={stage.id} stage={stage} idx={doneStages.filter(s => s.phase === 0).length + i} />
-                  ))}
+                  {recordedSteps.map((step, i) => {
+                    const stage = CHAIN_STAGES.find(candidate => candidate.id === step.id);
+                    return stage
+                      ? <ReceiptRow key={step.id} stage={stage} step={step} idx={i} />
+                      : null;
+                  })}
                 </AnimatePresence>
 
-                {doneStages.length === 0 && !running && (
-                  <div className="text-center py-8 text-white/20 text-xs font-mono">Receipts will appear here</div>
+                {recordedSteps.length === 0 && !running && (
+                  <div className="text-center py-8 text-white/20 text-xs font-mono">Backend receipts will appear here</div>
                 )}
               </div>
 
-              {/* Full package receipt seal */}
-              {done && (
+              {/* Backend terminal seal */}
+              {run && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
                   className="mx-3 mb-3 rounded-xl border p-4 shrink-0 space-y-3"
-                  style={{ borderColor: "rgba(0,229,255,0.3)", background: "rgba(0,229,255,0.05)" }}
+                  style={{
+                    borderColor: done ? "rgba(52,211,153,0.35)" : "rgba(245,158,11,0.35)",
+                    background: done ? "rgba(52,211,153,0.05)" : "rgba(245,158,11,0.05)",
+                  }}
                 >
                   <div className="flex items-center gap-2">
-                    <Lock className="w-4 h-4" style={{ color: "#00E5FF" }} />
-                    <span className="text-xs font-bold" style={{ color: "#00E5FF" }}>Package Receipt — CRTA Sealed</span>
+                    <Lock className="w-4 h-4" style={{ color: done ? "#34D399" : "#F59E0B" }} />
+                    <span className="text-xs font-bold" style={{ color: done ? "#34D399" : "#F59E0B" }}>
+                      {done ? "Terminal seal — PROVEN" : "Terminal seal — NOT PROVEN"}
+                    </span>
                   </div>
                   <div className="space-y-1.5">
                     {[
-                      { label: "receipts bound", value: `${STAGES.length} / ${STAGES.length}` },
-                      { label: "chain integrity", value: "Merkle-verified" },
-                      { label: "install mode", value: "ARCS self-assessed" },
-                      { label: "node posture", value: "ZTA-enforced" },
-                      { label: "audit trail", value: "Review-ready record" },
+                      { label: "receipts recorded", value: `${recordedSteps.length} / ${CHAIN_STAGES.length}` },
+                      { label: "backend run", value: run.status },
+                      { label: "chain integrity", value: run.terminal.verification.valid ? "verified" : "not verified" },
+                      { label: "relay work", value: run.relay.available ? "available" : "queued / replayable" },
+                      { label: "execution mode", value: run.mode },
                     ].map(({ label, value }) => (
                       <div key={label} className="flex justify-between text-[11px]">
                         <span className="text-white/60">{label}</span>
-                        <span className="font-bold" style={{ color: "#00E5FF" }}>{value}</span>
+                        <span className="font-bold" style={{ color: done ? "#34D399" : "#F59E0B" }}>{value}</span>
                       </div>
                     ))}
                   </div>
                   {/* Root hash */}
                   <div className="rounded-lg p-2.5" style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <div className="text-[10px] font-mono font-semibold text-white/40 uppercase tracking-widest mb-1">CRTA root · {runTsRef.current.slice(0,19)}Z</div>
-                    <div className="text-[11px] font-mono text-white/70 break-all leading-relaxed">{rootHashRef.current}…a4f2</div>
+                    <div className="text-[10px] font-mono font-semibold text-white/40 uppercase tracking-widest mb-1">
+                      Terminal candidate · {run.finishedAt.slice(0, 19)}Z
+                    </div>
+                    <div className="text-[11px] font-mono text-white/70 break-all leading-relaxed">
+                      {run.terminal.candidateHash ?? "No terminal candidate produced"}
+                    </div>
+                    {!run.terminal.verification.valid && (
+                      <div className="mt-2 text-[10px] leading-relaxed text-amber-300">
+                        {run.terminal.verification.reason}
+                      </div>
+                    )}
                   </div>
                   <button
-                    onClick={() => navigator.clipboard.writeText(JSON.stringify({
-                      receiptType: "PKG-INSTALL-CRTA",
-                      ts: runTsRef.current,
-                      receipts: STAGES.map(s => s.receipt),
-                      chainIntegrity: "Merkle-verified",
-                      arcsScore: "91/100",
-                      nodePosture: "ZTA-enforced",
-                      rootHash: `${rootHashRef.current}…a4f2`,
-                    }, null, 2))}
+                    onClick={() => navigator.clipboard.writeText(JSON.stringify(run, null, 2))}
                     className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-mono font-bold transition-all hover:opacity-80"
                     style={{ background: "rgba(0,229,255,0.08)", color: "#00E5FF", border: "1px solid rgba(0,229,255,0.2)" }}
                   >
-                    <Download className="w-3 h-3" /> Copy receipt JSON
+                    <Download className="w-3 h-3" /> Copy backend proof JSON
                   </button>
                 </motion.div>
               )}
@@ -853,7 +954,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
               ))}
             </div>
             <div className="text-[10px] font-mono text-white/40">
-              Guardian Posse™ · {STAGES.length} stages · CRTA-anchored
+              Guardian Posse™ · 3 demo references · {CHAIN_STAGES.length} backend receipts
             </div>
           </div>
         </motion.div>
@@ -864,31 +965,48 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
 
 // ─── Stage row ────────────────────────────────────────────────────────────────
 
-function StageRow({ stage, status }: { stage: Stage; status: StageStatus; globalIdx: number }) {
+function StageRow({
+  stage,
+  status,
+  step,
+}: {
+  stage: Stage;
+  status: StageStatus;
+  step?: GovernanceStepReceipt;
+}) {
   const isActive = status === "active";
   const isDone   = status === "done";
+  const isDemo   = status === "demo";
+  const isQueued = status === "queued";
+  const isFailed = status === "failed";
+  const isSkipped = status === "skipped";
+  const isVisible = status !== "idle";
   const Icon     = stage.icon;
 
   return (
     <motion.div
       initial={{ opacity: 0, x: -12 }}
-      animate={{ opacity: status === "idle" ? 0.3 : 1, x: 0 }}
+      animate={{ opacity: status === "idle" ? 0.3 : isDemo ? 0.68 : 1, x: 0 }}
       transition={{ duration: 0.3 }}
       className="rounded-xl border transition-all duration-300 p-3"
       style={{
-        borderColor: isActive ? stage.color : isDone ? `${stage.color}35` : "rgba(255,255,255,0.06)",
-        backgroundColor: isActive ? `${stage.color}10` : isDone ? `${stage.color}05` : "transparent",
+        borderColor: isFailed ? "rgba(248,113,113,0.55)" : isQueued ? "rgba(245,158,11,0.45)" : isActive ? stage.color : isDone ? `${stage.color}35` : "rgba(255,255,255,0.06)",
+        backgroundColor: isFailed ? "rgba(248,113,113,0.06)" : isQueued ? "rgba(245,158,11,0.05)" : isActive ? `${stage.color}10` : isDone ? `${stage.color}05` : "transparent",
         boxShadow: isActive ? `0 0 20px ${stage.color}20` : undefined,
       }}
     >
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all"
           style={{
-            backgroundColor: isActive || isDone ? `${stage.color}18` : "rgba(255,255,255,0.03)",
-            border: `1px solid ${isActive || isDone ? stage.color : "rgba(255,255,255,0.08)"}`,
+            backgroundColor: isVisible ? `${stage.color}18` : "rgba(255,255,255,0.03)",
+            border: `1px solid ${isVisible ? stage.color : "rgba(255,255,255,0.08)"}`,
           }}>
           {isDone ? (
             <CheckCircle2 className="w-4 h-4" style={{ color: stage.color }} />
+          ) : isFailed ? (
+            <X className="w-4 h-4 text-red-400" />
+          ) : isQueued ? (
+            <Radio className="w-4 h-4 text-amber-400" />
           ) : isActive ? (
             <motion.div animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 0.6, repeat: Infinity }}>
               <Icon className="w-4 h-4" style={{ color: stage.color }} />
@@ -900,32 +1018,52 @@ function StageRow({ stage, status }: { stage: Stage; status: StageStatus; global
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-base font-bold" style={{ color: isActive || isDone ? "#fff" : "rgba(255,255,255,0.5)" }}>
+            <span className="text-base font-bold" style={{ color: isVisible ? "#fff" : "rgba(255,255,255,0.5)" }}>
               {stage.label}
             </span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border transition-all"
               style={{
-                color: isActive || isDone ? stage.color : "rgba(255,255,255,0.35)",
-                borderColor: isActive || isDone ? `${stage.color}40` : "rgba(255,255,255,0.15)",
-                backgroundColor: isActive || isDone ? `${stage.color}10` : "transparent",
+                color: isVisible ? stage.color : "rgba(255,255,255,0.35)",
+                borderColor: isVisible ? `${stage.color}40` : "rgba(255,255,255,0.15)",
+                backgroundColor: isVisible ? `${stage.color}10` : "transparent",
               }}>
               {stage.family}
             </span>
-            {(isActive || isDone) && (
+            {isVisible && (
               <motion.span initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
                 className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
                 style={{ color: "#071929", backgroundColor: stage.color }}>
                 {stage.receipt}
               </motion.span>
             )}
+            {isDemo && <span className="text-[9px] font-mono font-bold text-violet-300">DEMO ONLY</span>}
+            {isQueued && <span className="text-[9px] font-mono font-bold text-amber-300">QUEUED / REPLAYABLE</span>}
+            {isFailed && <span className="text-[9px] font-mono font-bold text-red-300">FAILED</span>}
+            {isSkipped && <span className="text-[9px] font-mono font-bold text-slate-400">SKIPPED</span>}
           </div>
-          {(isActive || isDone) && (
+          {stage.phase === 1 && status !== "idle" && (
             <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
               className="text-sm text-slate-200 mt-2 leading-6">
-              {stage.description}
+              {step ? (
+                <>
+                  <span className="font-mono text-[11px] text-white/65">
+                    {step.capability}
+                  </span>
+                  <span className="block text-xs text-white/55 mt-1 break-words">
+                    result · {JSON.stringify(step.result)}
+                  </span>
+                  {step.failureReason && (
+                    <span className="block text-xs mt-1" style={{ color: isFailed ? "#F87171" : "#F59E0B" }}>
+                      reason · {step.failureReason}
+                    </span>
+                  )}
+                </>
+              ) : (
+                "Waiting for the backend-issued operational receipt."
+              )}
             </motion.p>
           )}
-          {status === "idle" && (
+          {(status === "idle" || isDemo || isSkipped) && (
             <p className="text-[10px] text-white/40 mt-1">{stage.sub}</p>
           )}
         </div>
@@ -948,19 +1086,44 @@ function StageRow({ stage, status }: { stage: Stage; status: StageStatus; global
 
 // ─── Receipt row ──────────────────────────────────────────────────────────────
 
-function ReceiptRow({ stage, idx }: { stage: Stage; idx: number }) {
+function ReceiptRow({ stage, step, idx }: { stage: Stage; step: GovernanceStepReceipt; idx: number }) {
+  const statusColor =
+    step.status === "passed"
+      ? stage.color
+      : step.status === "failed"
+        ? "#F87171"
+        : step.status === "skipped"
+          ? "#94A3B8"
+          : "#F59E0B";
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
-      className="flex items-center gap-2 p-2 rounded-lg"
-      style={{ backgroundColor: `${stage.color}08`, border: `1px solid ${stage.color}18` }}
+      className="p-2.5 rounded-lg"
+      style={{ backgroundColor: `${statusColor}08`, border: `1px solid ${statusColor}28` }}
     >
-      <span className="text-xs font-mono text-white/40 w-5 shrink-0 tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
-      <span className="text-xs font-mono font-bold shrink-0" style={{ color: stage.color }}>{stage.receipt}</span>
-      <span className="text-xs text-white/80 truncate flex-1">{stage.label}</span>
-      <CheckCircle2 className="w-3.5 h-3.5 shrink-0 opacity-80" style={{ color: stage.color }} />
+      <div className="flex items-center gap-2">
+        <span className="text-xs font-mono text-white/40 w-5 shrink-0 tabular-nums">{String(idx + 1).padStart(2, "0")}</span>
+        <span className="text-xs font-mono font-bold shrink-0" style={{ color: statusColor }}>{step.receiptId}</span>
+        <span className="text-xs text-white/80 truncate flex-1">{stage.label}</span>
+        <span className="text-[9px] font-mono font-bold uppercase" style={{ color: statusColor }}>{step.status}</span>
+      </div>
+      <div className="mt-2 pl-7 space-y-1 text-[9px] font-mono text-white/45">
+        <div className="truncate" title={step.capability}>capability · {step.capability}</div>
+        <div className="truncate" title={step.inputHash}>input · {step.inputHash}</div>
+        <div className="truncate" title={step.predecessorHash}>predecessor · {step.predecessorHash}</div>
+        <div className="truncate" title={step.outputHash}>output · {step.outputHash}</div>
+        <div>audit row · {step.auditId ?? "append unavailable"}</div>
+        <div className="whitespace-normal break-words" title={JSON.stringify(step.result)}>
+          result · {JSON.stringify(step.result)}
+        </div>
+        {step.failureReason && (
+          <div className="whitespace-normal leading-relaxed" style={{ color: statusColor }}>
+            reason · {step.failureReason}
+          </div>
+        )}
+      </div>
     </motion.div>
   );
 }

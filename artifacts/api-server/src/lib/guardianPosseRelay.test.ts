@@ -1,5 +1,22 @@
-import { describe, it, expect } from "vitest";
-import { DEFAULT_GP_BASE, isApprovedRelayHost } from "./guardianPosseRelay.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  DEFAULT_GP_BASE,
+  dispatchGovernanceCommand,
+  isApprovedRelayHost,
+  relayState,
+} from "./guardianPosseRelay.js";
+
+beforeEach(() => {
+  relayState.registered = false;
+  relayState.online = false;
+  relayState.relayId = null;
+  relayState.jwtSecret = null;
+  relayState.relayApiKey = null;
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("isApprovedRelayHost — relay outbound trust boundary", () => {
   it("uses the JSON-serving Fleet API host as its default", () => {
@@ -39,5 +56,90 @@ describe("isApprovedRelayHost — relay outbound trust boundary", () => {
     const u = new URL("https://gpcybersecurity.com@evil.tld/local-agent/api/relay/register");
     expect(u.hostname).toBe("evil.tld");
     expect(isApprovedRelayHost(u.hostname)).toBe(false);
+  });
+});
+
+describe("dispatchGovernanceCommand — authenticated relay acknowledgement", () => {
+  const command = {
+    requestId: "GPCR-GOV-11111111-1111-4111-8111-111111111111",
+    decisionId: 42,
+    subject: "DOE facility governance demonstration",
+    operation: "governed-decision",
+    crtaHash: "c".repeat(64),
+  };
+
+  it("does not attempt transport without registered relay credentials", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await dispatchGovernanceCommand(command);
+
+    expect(result).toMatchObject({
+      accepted: false,
+      status: "unavailable",
+      dispatchId: null,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("requires a 2xx response with a concrete dispatch id", async () => {
+    relayState.registered = true;
+    relayState.online = true;
+    relayState.relayId = "relay-test";
+    relayState.jwtSecret = "test-jwt-secret";
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 202,
+      json: async () => ({ dispatch_id: "dispatch-ack-001" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await dispatchGovernanceCommand(command);
+
+    expect(result).toEqual({
+      accepted: true,
+      status: "accepted",
+      dispatchId: "dispatch-ack-001",
+      reason: null,
+      httpStatus: 202,
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://gpcybersecurity.com/local-agent/api/relay/dispatch",
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({
+          "X-Relay-ID": "relay-test",
+          "X-Idempotency-Key": command.requestId,
+          Authorization: expect.stringMatching(/^HMAC-SHA256 /),
+        }),
+        body: expect.stringContaining(
+          `"idempotency_key":"${command.requestId}"`,
+        ),
+      }),
+    );
+  });
+
+  it("rejects a successful HTTP response that omits the dispatch id", async () => {
+    relayState.registered = true;
+    relayState.online = true;
+    relayState.relayId = "relay-test";
+    relayState.relayApiKey = "test-api-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ accepted: true }),
+      }),
+    );
+
+    const result = await dispatchGovernanceCommand(command);
+
+    expect(result).toMatchObject({
+      accepted: false,
+      status: "rejected",
+      dispatchId: null,
+      reason: "relay response omitted dispatch_id",
+    });
   });
 });

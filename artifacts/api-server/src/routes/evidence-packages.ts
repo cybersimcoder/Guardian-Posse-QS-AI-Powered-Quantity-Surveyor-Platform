@@ -44,6 +44,47 @@ function merkleRoot(leaves: string[]): string {
   return level[0]!;
 }
 
+/**
+ * Project a completed governance run into an evidence reference without
+ * claiming that the projection itself is a certification. The proof runner
+ * supplies the already-recorded step hashes; this function only creates the
+ * deterministic local package reference and root.
+ */
+export function projectGovernanceEvidence(input: {
+  runId: string;
+  subject: string;
+  steps: Array<{
+    receiptId: string;
+    outputHash: string;
+    status: string;
+  }>;
+  generatedAt?: string;
+}) {
+  const generatedAt = input.generatedAt ?? nowIso();
+  const packageId = `GP-GOV-EP-${input.runId.slice(0, 24).toUpperCase()}`;
+  const chainRoot = merkleRoot([
+    packageId,
+    input.subject,
+    ...input.steps.map(step =>
+      JSON.stringify([step.receiptId, step.outputHash, step.status]),
+    ),
+  ]);
+
+  return {
+    packageId,
+    generatedAt,
+    subject: input.subject,
+    source: "governance-run",
+    chainRoot,
+    chainRootAlgorithm: "SHA-256 Merkle root over the recorded governance step outputs",
+    receiptIds: input.steps.map(step => step.receiptId),
+    status: "projected",
+    disclaimer:
+      "This is a locally generated evidence projection. It is not a certification, " +
+      "third-party audit opinion, or substitute for control-owner review.",
+  };
+}
+
 // ── Domain catalogue ───────────────────────────────────────────────────────────
 
 const DOMAINS = [

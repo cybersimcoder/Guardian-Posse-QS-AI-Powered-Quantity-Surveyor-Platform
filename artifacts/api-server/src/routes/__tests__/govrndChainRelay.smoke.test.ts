@@ -109,8 +109,16 @@ describe("FAM-GPCR — Gov^rnd Chain Relay", () => {
     expect(find(m.router, "/gpcrq", "GET")).toBeDefined();
   });
 
-  it("router has exactly 13 routes covering all 10 inventions", () => {
+  it("POST /governance-run — executes the local governance proof contract", () => {
+    expect(find(m.router, "/governance-run", "POST")).toBeDefined();
+  });
+
+  it("POST /governance-runs/:runId/replay — replays queued relay work", () => {
+    expect(find(m.router, "/governance-runs/:runId/replay", "POST")).toBeDefined();
+  });
+
+  it("router has exactly 15 routes including proof and replay contracts", () => {
     const routes = m.router.stack.filter(l => l.route);
-    expect(routes.length).toBe(13);
+    expect(routes.length).toBe(15);
   });
 });

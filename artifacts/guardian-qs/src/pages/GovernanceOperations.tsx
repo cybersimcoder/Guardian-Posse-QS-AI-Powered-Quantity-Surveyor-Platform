@@ -18,9 +18,11 @@ import {
   XCircle,
   Clock3,
   ShieldAlert,
-  Copy
+  Copy,
+  Play
 } from "lucide-react";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
+import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 import { apiHeaders, getApiBase } from "@/lib/api";
 
 type GovernanceOutcome = "requested" | "allowed" | "denied" | "executed" | "failed" | "timed_out" | "interrupted";
@@ -70,6 +72,7 @@ function formatTime(value: string | null | undefined) {
 }
 
 export default function GovernanceOperations() {
+  const [proofOpen, setProofOpen] = useState(false);
   const [actions, setActions] = useState<GovernanceAction[]>([]);
   const [selected, setSelected] = useState<GovernanceAction | null>(null);
   const [chain, setChain] = useState<ChainVerification | null>(null);
@@ -249,6 +252,14 @@ export default function GovernanceOperations() {
           <p className="text-slate-400 text-sm leading-relaxed max-w-3xl">
             A linear progression pathway for deploying and validating local governance systems. Complete these stages in sequential order to establish a secure, auditable operational baseline.
           </p>
+          <button
+            type="button"
+            onClick={() => setProofOpen(true)}
+            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-slate-950 transition-opacity hover:opacity-90"
+          >
+            <Play className="h-4 w-4" />
+            Run Offline Governance Proof
+          </button>
           <div className="mt-4 flex items-start gap-3 bg-amber-950/30 border border-amber-900/50 rounded-lg p-4 max-w-3xl">
             <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
             <p className="text-xs text-amber-200/80 leading-relaxed">
@@ -390,6 +401,10 @@ export default function GovernanceOperations() {
           <div className="absolute -left-[5px] bottom-0 w-2.5 h-2.5 rounded-full border border-slate-700 bg-slate-950" />
         </div>
       </div>
+      <GovernanceFlowModal
+        open={proofOpen}
+        onClose={() => setProofOpen(false)}
+      />
     </div>
   );
 }

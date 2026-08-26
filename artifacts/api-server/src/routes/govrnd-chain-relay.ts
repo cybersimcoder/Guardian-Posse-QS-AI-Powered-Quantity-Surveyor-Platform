@@ -38,6 +38,11 @@ import { sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { staTableReady } from "./sovereign-threat-analytics.js";
 import { scmTableReady } from "./sovereign-config-management.js";
+import {
+  replayQueuedGovernanceRun,
+  runGovernanceOfflineProof,
+  type GovernanceRunRequest,
+} from "../services/governanceOfflineProof.js";
 
 export const router = Router();
 
@@ -93,6 +98,52 @@ async function ensureSchema() {
       created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
     )
   `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS gpcr_governance_runs (
+      run_id              UUID PRIMARY KEY,
+      owner_actor         TEXT NOT NULL,
+      subject             TEXT NOT NULL,
+      operation           TEXT NOT NULL,
+      decision_id         INTEGER REFERENCES gpcr_decisions(id),
+      status              TEXT NOT NULL DEFAULT 'running',
+      relay_state         TEXT NOT NULL DEFAULT 'queued',
+      terminal_hash       TEXT,
+      terminal_verified   BOOLEAN NOT NULL DEFAULT false,
+      failure_reason      TEXT,
+      replay_claimed_at   TIMESTAMPTZ,
+      replayed_at         TIMESTAMPTZ,
+      replay_audit_id     INTEGER,
+      last_replay_error   TEXT,
+      started_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+      finished_at         TIMESTAMPTZ
+    )
+  `);
+  await db.execute(sql`
+    ALTER TABLE gpcr_governance_runs
+      ADD COLUMN IF NOT EXISTS replay_audit_id INTEGER,
+      ADD COLUMN IF NOT EXISTS last_replay_error TEXT
+  `);
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS gpcr_governance_receipts (
+      id                BIGSERIAL PRIMARY KEY,
+      run_id            UUID NOT NULL REFERENCES gpcr_governance_runs(run_id),
+      step_index        INTEGER NOT NULL,
+      step_id           TEXT NOT NULL,
+      receipt_id        TEXT NOT NULL,
+      capability        TEXT NOT NULL,
+      status            TEXT NOT NULL,
+      input_hash        TEXT NOT NULL,
+      output_hash       TEXT NOT NULL,
+      predecessor_hash  TEXT NOT NULL,
+      audit_log_id      INTEGER,
+      result            JSONB NOT NULL DEFAULT '{}',
+      failure_reason    TEXT,
+      replay            JSONB,
+      created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+      UNIQUE(run_id, step_index),
+      UNIQUE(run_id, receipt_id)
+    )
+  `);
   // SCM council gate: add council linkage column if table exists
   try {
     await db.execute(sql`
@@ -136,6 +187,68 @@ async function writeAudit(
             ${JSON.stringify(details)}, ${hmac})
   `).catch(() => {});
 }
+
+// ── Offline governance proof — POST /api/gpcr/governance-run ──────────────────
+// Browser code receives only backend-issued receipts and may claim operational
+// completion only when the returned terminal chain verification is valid.
+router.post("/governance-run", requireAuth, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const actor = String(
+    (req as Request & { verifiedEmail?: string }).verifiedEmail ??
+      "local-operator",
+  );
+  try {
+    const result = await runGovernanceOfflineProof(
+      (req.body ?? {}) as GovernanceRunRequest,
+      actor,
+    );
+    res.status(result.status === "failed" ? 422 : 200).json(result);
+  } catch (error) {
+    res.status(503).json({
+      error: "governance_run_unavailable",
+      message:
+        error instanceof Error
+          ? error.message
+          : "required local governance dependency unavailable",
+    });
+  }
+});
+
+router.post(
+  "/governance-runs/:runId/replay",
+  requireAuth,
+  async (req: Request, res: Response) => {
+    if (!ensureTable(res)) return;
+    const actor = String(
+      (req as Request & { verifiedEmail?: string }).verifiedEmail ??
+        "local-operator",
+    );
+    try {
+      const result = await replayQueuedGovernanceRun(
+        String(req.params["runId"] ?? ""),
+        actor,
+      );
+      const statusCode =
+        result.status === "completed" ||
+        result.status === "already_replayed"
+          ? 200
+          : result.status === "queued"
+            ? 409
+            : result.status === "not_found"
+              ? 404
+              : 422;
+      res.status(statusCode).json(result);
+    } catch (error) {
+      res.status(503).json({
+        error: "governance_replay_unavailable",
+        message:
+          error instanceof Error
+            ? error.message
+            : "required local replay dependency unavailable",
+      });
+    }
+  },
+);
 
 // ── GPCRS internal helper — insert into sta_threat_signals ───────────────────
 // Closes the STAG loop: Gov^rnd decisions appear in STA as governance-class signals.

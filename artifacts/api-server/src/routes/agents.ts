@@ -32,8 +32,13 @@ import {
 
 const router: IRouter = Router();
 
-// ── helpers ───────────────────────────────────────────────────────────────────
-
+export interface LocalAgentActionReview {
+  agentId: string;
+  action: string;
+  status: "passed" | "degraded" | "failed";
+  observedStatus: AgentStatus | "missing";
+  reason: string;
+}
 function callerIdentity(req: Request) {
   // `trust proxy = 1` is set in app.ts, so req.ip is the verified
   // first-hop client behind the Replit proxy. We keep the raw forwarded
@@ -480,3 +485,50 @@ router.post("/exec", async (req: Request, res: Response) => {
 });
 
 export default router;
+
+/**
+ * Local-only action review used by the governance proof runner. This does not
+ * execute an agent action or infer success from a browser animation; it
+ * records the registry's current observation and deliberately degrades when
+ * the relay agent is unavailable.
+ */
+export function reviewLocalAgentAction(
+  agentId: string,
+  action: string,
+): LocalAgentActionReview {
+  const health = getAgentHealth(agentId);
+  if (!health) {
+    return {
+      agentId,
+      action,
+      status: "degraded",
+      observedStatus: "missing",
+      reason: `local agent "${agentId}" is not registered; action remains queued for replay`,
+    };
+  }
+  if (health.status === "down") {
+    return {
+      agentId,
+      action,
+      status: "degraded",
+      observedStatus: health.status,
+      reason: `local agent "${agentId}" is down; action remains queued for replay`,
+    };
+  }
+  if (health.status === "unknown") {
+    return {
+      agentId,
+      action,
+      status: "degraded",
+      observedStatus: health.status,
+      reason: `local agent "${agentId}" has no current heartbeat; action remains queued for replay`,
+    };
+  }
+  return {
+    agentId,
+    action,
+    status: "passed",
+    observedStatus: health.status,
+    reason: `local agent "${agentId}" is ${health.status}; action review completed`,
+  };
+}

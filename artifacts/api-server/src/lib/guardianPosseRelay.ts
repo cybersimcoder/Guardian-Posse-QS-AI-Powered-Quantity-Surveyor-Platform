@@ -540,6 +540,43 @@ async function handleCommand(cmd: {
 
       await submitResult(dispatch_id, "completed", { approval_id, decision, recorded: true });
 
+    } else if (command_type === "governance_decision") {
+      const {
+        request_id,
+        decision_id,
+        subject,
+        operation,
+        crta_hash,
+      } = payload as {
+        request_id?: string;
+        decision_id?: number;
+        subject?: string;
+        operation?: string;
+        crta_hash?: string;
+      };
+      if (
+        !request_id ||
+        !decision_id ||
+        !subject ||
+        !operation ||
+        !crta_hash
+      ) {
+        await submitResult(dispatch_id, "failed", {
+          acknowledged: false,
+          error: "governance decision payload is incomplete",
+        });
+        return;
+      }
+      await submitResult(dispatch_id, "completed", {
+        acknowledged: true,
+        request_id,
+        decision_id,
+        subject,
+        operation,
+        crta_hash,
+        relay_id: relayState.relayId,
+      });
+
     } else if (command_type === "operator_command" || command_type === "zeroclaw_command") {
     // ZeroClaw operator commands — authenticated via RELAY_OPERATOR_KEY.
     // ZeroClaw brief Step 3: POST /local-agent/api/relay/operator-command
@@ -697,6 +734,118 @@ export interface RelayReceipt {
 }
 
 export type EvidenceStatus = "local-only" | "relayed" | "failed";
+
+export interface GovernanceDispatchRequest {
+  requestId: string;
+  decisionId: number;
+  subject: string;
+  operation: string;
+  crtaHash: string;
+}
+
+export interface GovernanceDispatchAck {
+  accepted: boolean;
+  status: "accepted" | "unavailable" | "rejected" | "failed";
+  dispatchId: string | null;
+  reason: string | null;
+  httpStatus: number | null;
+}
+
+/**
+ * Send a governed decision through the authenticated GP relay dispatch API.
+ * A mutable health flag is never treated as dispatch proof: success requires a
+ * 2xx response and a concrete dispatch_id from the relay.
+ */
+export async function dispatchGovernanceCommand(
+  request: GovernanceDispatchRequest,
+): Promise<GovernanceDispatchAck> {
+  const path = "/local-agent/api/relay/dispatch";
+  const credential = relayState.jwtSecret ?? relayState.relayApiKey;
+  if (
+    !relayState.registered ||
+    !relayState.relayId ||
+    !credential
+  ) {
+    return {
+      accepted: false,
+      status: "unavailable",
+      dispatchId: null,
+      reason: "registered relay credentials are unavailable",
+      httpStatus: null,
+    };
+  }
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    "X-Relay-ID": relayState.relayId,
+    "X-Idempotency-Key": request.requestId,
+  };
+  if (relayState.jwtSecret) {
+    headers["Authorization"] = hmacAuth("POST", path, relayState.jwtSecret);
+  } else if (relayState.relayApiKey) {
+    headers["X-Relay-Key"] = relayState.relayApiKey;
+  }
+
+  try {
+    const response = await fetch(`${GP_BASE}${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        idempotency_key: request.requestId,
+        command_type: "governance_decision",
+        payload: {
+          request_id: request.requestId,
+          decision_id: request.decisionId,
+          subject: request.subject,
+          operation: request.operation,
+          crta_hash: request.crtaHash,
+        },
+      }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    const body = await response.json().catch(() => ({})) as {
+      dispatch_id?: unknown;
+      error?: unknown;
+      message?: unknown;
+    };
+    const dispatchId =
+      typeof body.dispatch_id === "string" && body.dispatch_id.trim()
+        ? body.dispatch_id.trim()
+        : null;
+    if (!response.ok || !dispatchId) {
+      return {
+        accepted: false,
+        status: "rejected",
+        dispatchId: null,
+        reason:
+          typeof body.error === "string"
+            ? body.error
+            : typeof body.message === "string"
+              ? body.message
+              : response.ok
+                ? "relay response omitted dispatch_id"
+                : `relay dispatch returned HTTP ${response.status}`,
+        httpStatus: response.status,
+      };
+    }
+    return {
+      accepted: true,
+      status: "accepted",
+      dispatchId,
+      reason: null,
+      httpStatus: response.status,
+    };
+  } catch (error) {
+    return {
+      accepted: false,
+      status: "failed",
+      dispatchId: null,
+      reason:
+        error instanceof Error ? error.message : "relay dispatch failed",
+      httpStatus: null,
+    };
+  }
+}
 
 export async function submitEvidence(
   receipt: RelayReceipt,
