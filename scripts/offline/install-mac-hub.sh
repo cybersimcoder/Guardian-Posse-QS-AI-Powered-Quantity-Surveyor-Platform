@@ -734,41 +734,183 @@ HUB_HOSTNAME=$(hostname)
 HUBENV
 ok "hub-info.env written → $HUB_INFO_FILE"
 
-# ── Wait for hub + open dashboard ─────────────────────────────────────────────
-step "10. Opening dashboard"
+# ── Common installation readiness gate + receipt ──────────────────────────────
+# launchd only confirms that it accepted the plist.  Do not treat that as a
+# running Hub: every required local domain below must answer a bounded live
+# probe before this installer may describe the Mac Hub as ready.
+step "10. Installation readiness gate"
 DASHBOARD_URL="http://localhost:5173"
 API_HEALTH="http://localhost:${HUB_PORT}/health"
+RECEIPT_PATH="${GP_INSTALLATION_RECEIPT_PATH:-$REPO_ROOT/.guardian-posse/installation-readiness.json}"
+RECEIPT_CONFIG=""
+EXPECTED_ARCHITECTURE="darwin/$(uname -m)"
+READY_MODEL="${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-$OLLAMA_MODEL}}"
 
-info "Waiting for API server to be ready..."
-_waited=0
-until curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; do
-  if [ $_waited -ge 45 ]; then
-    warn "API not responding after 45s — check: tail -f /tmp/guardianposse-hub.log"
-    break
-  fi
-  printf "."; sleep 2; _waited=$((_waited + 2))
-done
-echo ""
-
-# Guardian QS Vite dev server starts after the API and takes a few extra seconds
-if curl -sf --max-time 3 "$API_HEALTH" >/dev/null 2>&1; then
-  info "API ready — waiting for Guardian QS dashboard (port 5173)..."
-  _waited=0
-  until curl -sf --max-time 3 "$DASHBOARD_URL" >/dev/null 2>&1; do
-    if [ $_waited -ge 45 ]; then
-      warn "Guardian QS not reachable after 45s."
-      warn "Try opening manually in a moment: $DASHBOARD_URL"
-      warn "Or check logs: tail -f /tmp/guardianposse-hub.log"
-      break
-    fi
-    printf "."; sleep 2; _waited=$((_waited + 2))
+_poll_url() {
+  local url="$1" attempts="${2:-30}" attempt
+  for attempt in $(seq 1 "$attempts"); do
+    curl -sf --connect-timeout 2 --max-time 3 "$url" >/dev/null 2>&1 && return 0
+    sleep 1
   done
-  echo ""
-  if curl -sf --max-time 3 "$DASHBOARD_URL" >/dev/null 2>&1; then
-    ok "Guardian QS is up — opening dashboard..."
-    open "$DASHBOARD_URL" 2>/dev/null || true
+  return 1
+}
+
+_poll_postgresql() {
+  local attempt
+  for attempt in $(seq 1 20); do
+    pg_isready >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+
+_poll_model() {
+  local attempt
+  for attempt in $(seq 1 20); do
+    ollama list 2>/dev/null | awk 'NR > 1 {print $1}' | grep -Fx -- "$READY_MODEL" >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+
+_poll_gov_rnd() {
+  local attempt
+  for attempt in $(seq 1 20); do
+    if curl -sf --connect-timeout 2 --max-time 3 \
+      "http://localhost:${HUB_PORT}/api/spiderclaw/field/status" |
+      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{JSON.parse(s);process.exit(0)}catch{process.exit(1)}})'; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+_poll_audit_storage() {
+  local attempt
+  for attempt in $(seq 1 20); do
+    if curl -sf --connect-timeout 2 --max-time 3 \
+      "http://localhost:${HUB_PORT}/api/log-agg/install-readiness" |
+      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(r.ok&&r.checks?.eventStore&&r.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+info "Polling all required Hub domains (bounded retries)..."
+_api_ready=false; _postgres_ready=false; _encoder_ready=false; _decoder_ready=false
+_ollama_ready=false; _model_ready=false; _gov_ready=false; _audit_ready=false; _web_ready=true
+_poll_url "$API_HEALTH" 45 && _api_ready=true
+_poll_postgresql && _postgres_ready=true
+_poll_url "http://localhost:7340/health" 30 && _encoder_ready=true
+_poll_url "http://localhost:7341/health" 30 && _decoder_ready=true
+_poll_url "http://localhost:11434/api/version" 30 && _ollama_ready=true
+_poll_model && _model_ready=true
+_poll_gov_rnd && _gov_ready=true
+_poll_audit_storage && _audit_ready=true
+
+# start.sh serves every Hub web artifact unless CORE_ONLY is explicitly set.
+# The Mac Hub launchd plist does not set CORE_ONLY, so each surface is required.
+WEB_SURFACES=(
+  "http://localhost:5173"
+  "http://localhost:5174/forward-plan-engine/"
+  "http://localhost:5175/gp-mastery/"
+  "http://localhost:5176/guardianposse-grid/"
+  "http://localhost:5177/guardian-crm/"
+  "http://localhost:5178/verified-legal-ai/"
+  "http://localhost:5179/ai-governance-evidence/"
+  "http://localhost:5180/kojie-tools/"
+  "http://localhost:5181/talent-scout/"
+)
+for _web_surface in "${WEB_SURFACES[@]}"; do
+  if ! _poll_url "$_web_surface" 30; then
+    _web_ready=false
   fi
+done
+
+# Write through the common receipt contract, rather than inferring readiness
+# from launchd or from the dashboard alone.  Node constructs JSON so model tags,
+# versions, and source-tree release names cannot corrupt the receipt config.
+RECEIPT_CONFIG="$(mktemp "${TMPDIR:-/tmp}/gp-mac-hub-receipt.XXXXXX.json")"
+_release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
+_bundle_digest="$(shasum -a 256 "$REPO_ROOT/pnpm-lock.yaml" 2>/dev/null | awk '{print $1}' || echo "unavailable")"
+export _api_ready _postgres_ready _encoder_ready _decoder_ready _ollama_ready _model_ready
+export _gov_ready _audit_ready _web_ready _release_version _bundle_digest EXPECTED_ARCHITECTURE
+export READY_MODEL HUB_PORT REPO_ROOT
+if ! node - "$RECEIPT_CONFIG" <<'NODE'
+const fs = require("fs");
+const cp = require("child_process");
+const env = process.env;
+const yes = (name) => env[name] === "true";
+const version = (command) => {
+  try { return cp.execSync(command, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim(); }
+  catch { return "unavailable"; }
+};
+const nucleusVersion = (() => {
+  try { return JSON.parse(fs.readFileSync(`${env.REPO_ROOT}/lib/neurpac-sdk/package.json`, "utf8")).version; }
+  catch { return "unavailable"; }
+})();
+const config = {
+  installer: "mac-hub-installer",
+  releaseVersion: env._release_version,
+  bundleDigest: `sha256:${env._bundle_digest}`,
+  targetArchitecture: env.EXPECTED_ARCHITECTURE,
+  componentVersions: {
+    api: env._release_version, node: version("node -v"), pnpm: version("pnpm -v"),
+    postgresql: version("psql --version"), nucleus: nucleusVersion,
+    ollama: version("ollama --version"), model: env.READY_MODEL,
+  },
+  dependencies: [
+    { name: "node", required: true, present: version("command -v node") !== "unavailable" },
+    { name: "pnpm", required: true, present: version("command -v pnpm") !== "unavailable" },
+    { name: "postgresql", required: true, present: version("command -v psql") !== "unavailable" },
+    { name: "ollama", required: true, present: version("command -v ollama") !== "unavailable" },
+  ],
+  readiness: {
+    api: { required: true, ready: yes("_api_ready"), detail: "API health endpoint.", endpoint: `http://localhost:${env.HUB_PORT}/health` },
+    postgresql: { required: true, ready: yes("_postgres_ready"), detail: "PostgreSQL accepted a live readiness probe." },
+    nucleusEncoder: { required: true, ready: yes("_encoder_ready"), detail: "Nucleus encoder health endpoint.", endpoint: "http://localhost:7340/health" },
+    nucleusDecoder: { required: true, ready: yes("_decoder_ready"), detail: "Nucleus decoder health endpoint.", endpoint: "http://localhost:7341/health" },
+    ollama: { required: true, ready: yes("_ollama_ready"), detail: "Ollama version endpoint.", endpoint: "http://localhost:11434/api/version" },
+    model: { required: true, ready: yes("_model_ready"), detail: "Configured local model is listed by Ollama." },
+    govRnd: { required: true, ready: yes("_gov_ready"), detail: "Governed SpiderClaw field status returned JSON." },
+    auditStorage: { required: true, ready: yes("_audit_ready"), detail: "Governance event store and write-once archive are initialized." },
+    webSurfaces: { required: true, ready: yes("_web_ready"), detail: "Guardian QS and every required Hub web surface responded." },
+  },
+};
+fs.writeFileSync(process.argv[2], `${JSON.stringify(config)}\n`, { mode: 0o600 });
+NODE
+then
+  rm -f "$RECEIPT_CONFIG"
+  echo "ERROR: installation receipt configuration could not be created." >&2
+  exit 21
 fi
+if ! node "$REPO_ROOT/scripts/offline/installation-receipt.mjs" write \
+  --config "$RECEIPT_CONFIG" --output "$RECEIPT_PATH" >/dev/null; then
+  rm -f "$RECEIPT_CONFIG"
+  echo "ERROR: installation receipt could not be written: $RECEIPT_PATH" >&2
+  exit 21
+fi
+rm -f "$RECEIPT_CONFIG"
+
+set +e
+node "$REPO_ROOT/scripts/offline/verify-installation-receipt.mjs" verify \
+  --file "$RECEIPT_PATH" --expected-architecture "$EXPECTED_ARCHITECTURE" >/dev/null
+_receipt_verify_rc=$?
+set -e
+if [ "$_receipt_verify_rc" -eq 1 ]; then
+  echo "ERROR: installation receipt verification failed: $RECEIPT_PATH" >&2
+  exit 21
+fi
+if [ "$_receipt_verify_rc" -ne 0 ]; then
+  echo "ERROR: installation is NOT_READY; see $RECEIPT_PATH" >&2
+  exit 20
+fi
+ok "All required Hub domains passed — receipt verified."
+info "Opening Guardian QS dashboard..."
+open "$DASHBOARD_URL" 2>/dev/null || true
 
 # ── 11. Menu-bar tray app (Electron) ──────────────────────────────────────────
 step "11. Menu-bar tray app"

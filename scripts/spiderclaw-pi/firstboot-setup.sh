@@ -20,6 +20,15 @@ INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
 KEYS_DIR="${SPIDERCLAW_KEYS_DIR:-/etc/spiderclaw/keys}"
 WEB_ROOT="${SPIDERCLAW_WEB_ROOT:-/var/www/spiderclaw}"
 SERVICE_USER="${SPIDERCLAW_SERVICE_USER:-spiderclaw}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RECEIPT_DIR="${SPIDERCLAW_RECEIPT_DIR:-/var/lib/guardian-posse}"
+INSTALLATION_RECEIPT="${SPIDERCLAW_RECEIPT_PATH:-$RECEIPT_DIR/installation-readiness.json}"
+RECEIPT_TOOL="${SPIDERCLAW_RECEIPT_TOOL:-$SCRIPT_DIR/installation-receipt.mjs}"
+READINESS_DB=false
+READINESS_LOG=false
+READINESS_API=false
+READINESS_GOVRND=false
+READINESS_WEB=false
 
 exec > >(tee -a "$LOG") 2>&1
 
@@ -337,11 +346,11 @@ systemctl enable spiderclaw --now >> "$LOG" 2>&1 || true
 
 # ── Governance logging installation gate ───────────────────────────────────────
 phase7_governance_gate() {
-  local db_ready log_ready health field receipt attempt
+  local db_ready log_ready health field web_ready receipt attempt surface
   local max_attempts=30
   status "PHASE_4_GOVERNANCE_GATE"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false
+    db_ready=false; log_ready=false; health=false; field=false; web_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
       -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     if curl -fsS --connect-timeout 5 \
@@ -350,18 +359,34 @@ phase7_governance_gate() {
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/health" >/dev/null; then health=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/api/spiderclaw/field/status" |
       node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{JSON.parse(raw);process.exit(0)}catch{process.exit(1)}})'; then field=true; fi
+    if [ ! -d "$INSTALL_DIR/web" ]; then
+      web_ready=true
+    else
+      web_ready=true
+      for surface in / /guardianposse-grid/ /nuclear/ /verified-legal-ai/; do
+        curl -fsS --connect-timeout 5 "http://127.0.0.1${surface}" >/dev/null || {
+          web_ready=false
+          break
+        }
+      done
+    fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$web_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && log "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
 
   if [ "$db_ready" != true ] || [ "$log_ready" != true ] ||
-     [ "$health" != true ] || [ "$field" != true ]; then
-    log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field)"
+     [ "$health" != true ] || [ "$field" != true ] || [ "$web_ready" != true ]; then
+    log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)"
     status "PHASE_4_GOVERNANCE_GATE_FAILED"
-    exit 1
+    exit 20
   fi
+  READINESS_DB="$db_ready"
+  READINESS_LOG="$log_ready"
+  READINESS_API="$health"
+  READINESS_GOVRND="$field"
+  READINESS_WEB="$web_ready"
 
   receipt="$KEYS_DIR/install-verification-receipt.json"
   cat > "$receipt" <<EOF
@@ -373,12 +398,79 @@ EOF
 
 phase7_governance_gate
 
+# The verified bundle carries the same dependency-free receipt tool used by all
+# other installers.  During source-tree tests, fall back to scripts/offline.
+if [ -f "$INSTALL_DIR/installer/installation-receipt.mjs" ]; then
+  RECEIPT_TOOL="$INSTALL_DIR/installer/installation-receipt.mjs"
+elif [ ! -f "$RECEIPT_TOOL" ] && [ -f "$SCRIPT_DIR/../offline/installation-receipt.mjs" ]; then
+  RECEIPT_TOOL="$SCRIPT_DIR/../offline/installation-receipt.mjs"
+fi
+[ -f "$RECEIPT_TOOL" ] || {
+  log "ERROR: common installation receipt tool is missing"
+  status "PHASE_4_RECEIPT_FAILED"
+  exit 21
+}
+
+WEB_REQUIRED="false"
+[ -d "$INSTALL_DIR/web" ] && WEB_REQUIRED="true"
+RECEIPT_CONFIG="$(mktemp /tmp/spiderclaw-firstboot-receipt.XXXXXX.json)"
+cat > "$RECEIPT_CONFIG" <<EOF
+{
+  "installer":"spiderclaw-pi-firstboot",
+  "releaseVersion":"$(node -e 'try{const m=require(process.argv[1]);process.stdout.write(String(m.version||"unknown"))}catch{process.stdout.write("unknown")}' "$BUNDLE_MANIFEST")",
+  "bundleDigest":"sha256:$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')",
+  "targetArchitecture":"linux/arm64",
+  "componentVersions":{
+    "node":"$(node -v)",
+    "postgresql":"$(psql --version 2>/dev/null | head -1)",
+    "ollama":"$(ollama --version 2>/dev/null | head -1)",
+    "model":"${OLLAMA_MODEL}"
+  },
+  "dependencies":[
+    {"name":"node","required":true,"present":true,"version":"$(node -v)"},
+    {"name":"postgresql","required":true,"present":true,"version":"$(psql --version 2>/dev/null | head -1)"},
+    {"name":"ollama","required":true,"present":true,"version":"$(ollama --version 2>/dev/null | head -1)"}
+  ],
+  "readiness":{
+    "api":{"required":true,"ready":${READINESS_API},"detail":"SpiderClaw API health endpoint.","endpoint":"http://127.0.0.1:${API_PORT}/health"},
+    "postgresql":{"required":true,"ready":${READINESS_DB},"detail":"SpiderClaw database SELECT 1."},
+    "nucleusEncoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only image."},
+    "nucleusDecoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only image."},
+    "ollama":{"required":true,"ready":true,"detail":"Ollama completed startup and accepted the model pull."},
+    "model":{"required":true,"ready":true,"detail":"Offline model ${OLLAMA_MODEL} is available."},
+    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"SpiderClaw governed field status endpoint."},
+    "auditStorage":{"required":true,"ready":${READINESS_LOG},"detail":"Governance event store and write-once archive."},
+    "webSurfaces":{"required":${WEB_REQUIRED},"ready":${READINESS_WEB},"detail":"Every required bundled web surface responded through nginx."}
+  }
+}
+EOF
+mkdir -p -m 700 "$RECEIPT_DIR"
+if ! node "$RECEIPT_TOOL" write --config "$RECEIPT_CONFIG" --output "$INSTALLATION_RECEIPT" >/dev/null; then
+  rm -f "$RECEIPT_CONFIG"
+  log "ERROR: common installation readiness receipt could not be written"
+  status "PHASE_4_RECEIPT_FAILED"
+  exit 21
+fi
+rm -f "$RECEIPT_CONFIG"
+set +e
+node "$RECEIPT_TOOL" verify --file "$INSTALLATION_RECEIPT" \
+  --expected-architecture linux/arm64 >/dev/null
+RECEIPT_VERIFY_RC=$?
+set -e
+if [ "$RECEIPT_VERIFY_RC" -eq 2 ]; then
+  log "ERROR: installation is NOT_READY; see $INSTALLATION_RECEIPT"
+  status "PHASE_4_NOT_READY"
+  exit 20
+elif [ "$RECEIPT_VERIFY_RC" -ne 0 ]; then
+  log "ERROR: common installation readiness receipt verification failed"
+  status "PHASE_4_RECEIPT_FAILED"
+  exit 21
+fi
+log "Common installation readiness receipt written: $INSTALLATION_RECEIPT"
+
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
 IP=$(hostname -I | awk '{print $1}')
-
-HAS_WEB="false"
-[ -d "$WEB_ROOT/guardian-qs" ] && HAS_WEB="true"
 
 cat > "$STATUS_FILE" <<EOF
 STATUS=READY
@@ -387,7 +479,7 @@ NODE=$(hostname)
 MODEL=$OLLAMA_MODEL
 IP=$IP
 API_PORT=8080
-WEB_APPS=$HAS_WEB
+WEB_APPS=$WEB_REQUIRED
 GUARDIAN_QS=http://$IP/
 GUARDIANPOSSE_GRID=http://$IP/guardianposse-grid/
 NUCLEAR_TOOLS=http://$IP/nuclear/
@@ -399,7 +491,7 @@ log ""
 log "════════════════════════════════════════════════════"
 log " SpiderClaw™ READY"
 log ""
-if [ "$HAS_WEB" = "true" ]; then
+if [ "$WEB_REQUIRED" = "true" ]; then
 log " Web apps:"
 log "   Guardian Posse QS     → http://$IP/"
 log "   Guardian Posse PCM^RTOS → http://$IP/guardianposse-grid/"

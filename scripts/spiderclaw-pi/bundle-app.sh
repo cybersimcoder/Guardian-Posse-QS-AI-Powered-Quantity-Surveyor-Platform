@@ -105,6 +105,8 @@ for helper in install.sh smoke-test.sh provision-keys.mjs provision-db.sql \
   [ -f "$SCRIPT_DIR/$helper" ] || { echo "Missing required installer helper: $helper" >&2; exit 1; }
   cp "$SCRIPT_DIR/$helper" "$STAGE/installer/$helper"
 done
+cp "$REPO_ROOT/scripts/offline/installation-receipt.mjs" \
+   "$STAGE/installer/installation-receipt.mjs"
 
 # ── 2. Web app builds (optional) ──────────────────────────────────────────────
 if [ "$API_ONLY" = "true" ]; then

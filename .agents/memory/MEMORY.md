@@ -140,3 +140,4 @@
 - [Ohio HB 96 operational readiness](ohio-hb96-operational-readiness.md) — covered Ohio political subdivisions need an adopted cyber program, timed incident reports, and public-sector deployment evidence.
 - [Approved corpus custody boundary](approved-corpus-custody.md) — retained corpus bytes require owner-scoped approval, encryption, verifiable provenance, deletion tombstones, and no generic-download path.
 - [Relay callback trust boundary](relay-callback-trust-boundary.md) — external project-data relay traffic is signed over raw bytes and constrained by durable replay claims plus explicit service scope.
+- [Installation readiness receipts](installation-readiness-receipts.md) — setup completion is never READY; simulators stay NOT_READY until live target evidence exists, and checksum hashes are not signatures.

@@ -15,6 +15,7 @@ import { Router } from "express";
 import crypto from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
 import { pool } from "@workspace/db";
+import { buildInstallationReadinessReceipt } from "../lib/installationReadiness.js";
 
 export const installerPiRouter = Router();
 
@@ -84,6 +85,7 @@ interface InMemorySession {
     sizeBytes: number; fileCount: number; signedAt: string;
     deployedTo: string[];
   }>;
+  installationReadiness?: Record<string, unknown>;
   startedAt: number;
   timer?:    ReturnType<typeof setTimeout>;
 }
@@ -97,6 +99,51 @@ function sha() { return crypto.randomBytes(16).toString("hex"); }
 function fake256() { return crypto.randomBytes(32).toString("hex"); }
 function fakeRoot() { return crypto.randomBytes(20).toString("hex"); }
 function nucleusId() { return `NUC-${createId()}`; }
+
+const INSTALLER_RELEASE_VERSION = "installer-pi-catalogue-v1";
+const INSTALLER_BUNDLE_DIGEST = crypto.createHash("sha256")
+  .update(JSON.stringify(PACKAGES))
+  .digest("hex");
+
+function sessionReadinessReceipt(
+  sess: InMemorySession,
+  targetReadinessProven: boolean,
+  predecessorHash: string | null = null,
+) {
+  const issuedAt = now();
+  const stateDetail = targetReadinessProven
+    ? "Target nodes returned live installation readiness evidence."
+    : sess.phase === "COMPLETE"
+      ? "InstallerPi simulation completed, but target nodes have not returned live readiness evidence."
+      : `InstallerPi is in ${sess.phase}; target readiness evidence has not been received.`;
+  return buildInstallationReadinessReceipt({
+    releaseVersion: INSTALLER_RELEASE_VERSION,
+    bundleDigest: INSTALLER_BUNDLE_DIGEST,
+    targetArchitecture: process.arch,
+    componentVersions: Object.fromEntries(PACKAGES.map((pkg) => [pkg.id, "catalogue-v1"])),
+    dependencies: PACKAGES.map((pkg) => ({
+      name: pkg.id,
+      present: targetReadinessProven,
+      version: "catalogue-v1",
+      detail: targetReadinessProven ? `${pkg.label} was acknowledged by the target.` : `${pkg.label} has no target runtime acknowledgement.`,
+    })),
+    readiness: {
+      api: { ready: targetReadinessProven, detail: stateDetail, endpoint: "/installer-pi/sessions" },
+      postgresql: { ready: targetReadinessProven, detail: "No live target PostgreSQL receipt has been received." },
+      nucleusEncoder: { ready: targetReadinessProven, detail: "No live target Nucleus encoder receipt has been received." },
+      nucleusDecoder: { ready: targetReadinessProven, detail: "No live target Nucleus decoder receipt has been received." },
+      ollama: { ready: targetReadinessProven, detail: "No live target Ollama receipt has been received." },
+      model: { ready: targetReadinessProven, detail: "No live target model receipt has been received." },
+      govRnd: { ready: targetReadinessProven, detail: "No live target Gov R&D receipt has been received." },
+      auditStorage: { ready: targetReadinessProven, detail: "No live target audit-storage receipt has been received." },
+      webSurfaces: { ready: targetReadinessProven, detail: "No live target web-surface receipt has been received." },
+    },
+    startedAt: new Date(sess.startedAt).toISOString(),
+    issuedAt,
+    completedAt: targetReadinessProven ? issuedAt : new Date(sess.startedAt).toISOString(),
+    installer: "InstallerPi",
+  }, predecessorHash);
+}
 
 function phaseLogs(phase: Phase, nodes: string[]): LogLine[] {
   switch (phase) {
@@ -156,6 +203,7 @@ const PHASE_DURATIONS_MS: Record<string, number> = {
 };
 
 async function persistReceipts(sess: InMemorySession) {
+  if (sess.receipts.length) return;
   for (const pkg of PACKAGES) {
     const sizePkg = pkg.files.reduce((a, f) => a + f.sizeKb * 1024, 0);
     const rec = {
@@ -185,15 +233,48 @@ async function persistReceipts(sess: InMemorySession) {
   }
 }
 
-function advancePhase(sess: InMemorySession) {
+async function persistInstallationReadiness(sess: InMemorySession) {
+  const { rows } = await pool.query<{ receipt_hash: string }>(
+    `SELECT receipt_hash FROM installer_pi_installation_readiness_receipts
+     ORDER BY created_at DESC LIMIT 1`,
+  );
+  // InstallerPi currently simulates package delivery. Completion is not live
+  // target readiness evidence, so its durable receipt must remain NOT_READY.
+  const finalReceipt = sessionReadinessReceipt(sess, false, rows[0]?.receipt_hash ?? null);
+  await pool.query(
+    `INSERT INTO installer_pi_installation_readiness_receipts (id, session_id, receipt_hash, receipt)
+     VALUES ($1, $2, $3, $4)
+     ON CONFLICT (session_id) DO NOTHING`,
+    [createId(), sess.id, finalReceipt.receiptHash, JSON.stringify(finalReceipt)],
+  );
+  sess.installationReadiness = finalReceipt;
+}
+
+async function advancePhase(sess: InMemorySession) {
   const nextIdx = sess.phaseIdx + 1;
   if (nextIdx >= PHASE_SEQ.length) {
     sess.phase = "COMPLETE";
-    sess.status = "complete";
-    persistReceipts(sess);
+    await persistReceipts(sess);
     // also append COMPLETE log
     sess.log.push(...phaseLogs("COMPLETE", sess.nodes));
-    // persist final state
+    try {
+      // A simulation is not considered complete until its honest NOT_READY
+      // target-evidence receipt is durable.
+      await persistInstallationReadiness(sess);
+      sess.status = "complete";
+    } catch (error) {
+      sess.status = "failed";
+      sess.log.push({
+        ts: now(),
+        level: "warn",
+        msg: `Installation readiness receipt could not be persisted: ${error instanceof Error ? error.message : "unknown storage error"}`,
+      });
+      await pool.query(
+        `UPDATE installer_pi_sessions SET status='failed', phase='COMPLETE', phase_index=$1 WHERE id=$2`,
+        [nextIdx, sess.id],
+      ).catch(() => {});
+      return;
+    }
     pool.query(
       `UPDATE installer_pi_sessions SET status='complete', phase='COMPLETE', phase_index=$1, completed_at=NOW() WHERE id=$2`,
       [nextIdx, sess.id],
@@ -208,7 +289,7 @@ function advancePhase(sess: InMemorySession) {
   if (sess.phase === "SIGNING") persistReceipts(sess);
 
   const dur = PHASE_DURATIONS_MS[sess.phase] ?? 3000;
-  sess.timer = setTimeout(() => advancePhase(sess), dur);
+  sess.timer = setTimeout(() => { void advancePhase(sess); }, dur);
 }
 
 function startSession(sess: InMemorySession) {
@@ -216,7 +297,7 @@ function startSession(sess: InMemorySession) {
   sess.phaseIdx = 1;
   sess.log.push(...phaseLogs("FETCHING", sess.nodes));
   const dur = PHASE_DURATIONS_MS["FETCHING"];
-  sess.timer = setTimeout(() => advancePhase(sess), dur);
+  sess.timer = setTimeout(() => { void advancePhase(sess); }, dur);
 }
 
 // ── Ensure DB tables ──────────────────────────────────────────────────────────
@@ -246,6 +327,13 @@ async function ensureTables() {
       file_count    INTEGER NOT NULL,
       signed_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
       deployed_to   JSONB NOT NULL DEFAULT '[]'
+    );
+    CREATE TABLE IF NOT EXISTS installer_pi_installation_readiness_receipts (
+      id            TEXT PRIMARY KEY,
+      session_id    TEXT NOT NULL UNIQUE,
+      receipt_hash  TEXT NOT NULL UNIQUE,
+      receipt       JSONB NOT NULL,
+      created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
     );
   `);
 }
@@ -337,6 +425,15 @@ installerPiRouter.post("/sessions", async (req, res) => {
     contactTokens.delete(tok);
   }
 
+  try {
+    await ensureTables();
+  } catch (error) {
+    return res.status(503).json({
+      error: error instanceof Error ? error.message : "Installer receipt storage is unavailable.",
+      code: "READINESS_STORAGE_UNAVAILABLE",
+    });
+  }
+
   const nodes: string[] = (req.body?.targetNodes as string[] | undefined) ?? [
     "GPOS-HUB-01",
     "GPOS-FIELD-01",
@@ -379,8 +476,27 @@ installerPiRouter.get("/sessions/:id", async (req, res) => {
     nodes:      sess.nodes,
     log:        sess.log,
     receipts:   sess.receipts,
+    installationReadiness: sess.installationReadiness ?? sessionReadinessReceipt(sess, false),
     elapsedMs:  Date.now() - sess.startedAt,
   });
+});
+
+/** GET /installer-pi/sessions/:id/readiness — persisted completed readiness receipt */
+installerPiRouter.get("/sessions/:id/readiness", async (req, res) => {
+  const sess = activeSessions.get(req.params.id);
+  if (sess?.installationReadiness) return res.json(sess.installationReadiness);
+  try {
+    const { rows } = await pool.query<{ receipt: unknown }>(
+      `SELECT receipt FROM installer_pi_installation_readiness_receipts WHERE session_id = $1 LIMIT 1`,
+      [req.params.id],
+    );
+    if (rows[0]?.receipt) {
+      const receipt = typeof rows[0].receipt === "string" ? JSON.parse(rows[0].receipt) : rows[0].receipt;
+      return res.json(receipt);
+    }
+  } catch { /* return the active non-ready view, if available, below */ }
+  if (sess) return res.json(sessionReadinessReceipt(sess, false));
+  return res.status(404).json({ error: "session not found" });
 });
 
 /** GET /installer-pi/packages — package catalogue (no session needed) */

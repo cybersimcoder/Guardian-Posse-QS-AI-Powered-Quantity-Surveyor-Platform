@@ -78,6 +78,7 @@ cp "$SCRIPT_DIR/firstboot-setup.sh"   "$BOOT_MOUNT/spiderclaw/"
 cp "$SCRIPT_DIR/provision-keys.mjs"   "$BOOT_MOUNT/spiderclaw/"
 cp "$SCRIPT_DIR/spiderclaw.service"   "$BOOT_MOUNT/spiderclaw/"
 cp "$SCRIPT_DIR/wait-for-ollama.sh"   "$BOOT_MOUNT/spiderclaw/"
+cp "$SCRIPT_DIR/../offline/installation-receipt.mjs" "$BOOT_MOUNT/spiderclaw/"
 chmod +x "$BOOT_MOUNT/spiderclaw/"*.sh
 ok "Scripts copied to boot partition"
 

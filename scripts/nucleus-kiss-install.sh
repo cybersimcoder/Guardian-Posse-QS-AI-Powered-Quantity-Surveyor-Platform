@@ -490,8 +490,57 @@ check_health() {
 }
 
 ENCODER_OK=false; DECODER_OK=false
+ENCODER_REQUIRED=false; DECODER_REQUIRED=false
+[[ "${NUCLEUS_MODE}" =~ encoder|both ]] && ENCODER_REQUIRED=true
+[[ "${NUCLEUS_MODE}" =~ decoder|both ]] && DECODER_REQUIRED=true
 [[ "${NUCLEUS_MODE}" =~ encoder|both ]] && check_health "encoder" "${ENCODER_PORT}" && ENCODER_OK=true
 [[ "${NUCLEUS_MODE}" =~ decoder|both ]] && check_health "decoder" "${DECODER_PORT}" && DECODER_OK=true
+
+# ── Common installation readiness receipt ─────────────────────────────────────
+# Nucleus KISS is a codec-only install.  The other contract domains are
+# explicitly not required rather than being silently treated as healthy.
+COMMON_RECEIPT_DIR="${GP_INSTALLATION_RECEIPT_DIR:-${REPO_ROOT}/.guardian-posse}"
+COMMON_RECEIPT="${GP_INSTALLATION_RECEIPT_PATH:-${COMMON_RECEIPT_DIR}/installation-readiness.json}"
+RECEIPT_CONFIG="$(mktemp "${TMPDIR:-/tmp}/gp-install-receipt.XXXXXX.json")"
+trap 'rm -f "$RECEIPT_CONFIG"' EXIT
+cat > "$RECEIPT_CONFIG" <<EOF
+{
+  "installer": "nucleus-kiss",
+  "releaseVersion": "${NUCLEUS_VERSION}",
+  "bundleDigest": "sha256:${CODEBOOK_HASH}",
+  "targetArchitecture": "$(uname -m)",
+  "componentVersions": {
+    "nucleus": "${NUCLEUS_VERSION}",
+    "codebook": "${CODEBOOK_HASH}"
+  },
+  "dependencies": [
+    {"name":"node","required":true,"present":true,"version":"$(node -v)"},
+    {"name":"codebook","required":true,"present":true,"version":"${CODEBOOK_HASH}"}
+  ],
+  "readiness": {
+    "api":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "postgresql":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "nucleusEncoder":{"required":${ENCODER_REQUIRED},"ready":${ENCODER_OK},"detail":"Nucleus encoder health endpoint.","endpoint":"http://localhost:${ENCODER_PORT}/health"},
+    "nucleusDecoder":{"required":${DECODER_REQUIRED},"ready":${DECODER_OK},"detail":"Nucleus decoder health endpoint.","endpoint":"http://localhost:${DECODER_PORT}/health"},
+    "ollama":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "model":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "govRnd":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "auditStorage":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."},
+    "webSurfaces":{"required":false,"ready":false,"detail":"Not part of the Nucleus KISS codec-only install."}
+  }
+}
+EOF
+if ! node "${REPO_ROOT}/scripts/offline/installation-receipt.mjs" write \
+  --config "$RECEIPT_CONFIG" --output "$COMMON_RECEIPT" >/dev/null; then
+  echo "  ERROR: installation receipt could not be written" >&2
+  exit 21
+fi
+echo "  Installation readiness receipt written to: ${COMMON_RECEIPT}"
+if [[ "$ENCODER_REQUIRED" == true && "$ENCODER_OK" != true ]] ||
+   [[ "$DECODER_REQUIRED" == true && "$DECODER_OK" != true ]]; then
+  echo "  ERROR: Nucleus installation is NOT_READY; see ${COMMON_RECEIPT}" >&2
+  exit 20
+fi
 
 # ── Emit NKSIB-CR receipt ─────────────────────────────────────────────────────
 

@@ -28,8 +28,15 @@ KEYS_DIR="/etc/spiderclaw/keys"
 LOG_DIR="/var/log/spiderclaw"
 WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
+RECEIPT_DIR="${SPIDERCLAW_RECEIPT_DIR:-/var/lib/guardian-posse}"
+INSTALLATION_RECEIPT="${SPIDERCLAW_RECEIPT_PATH:-$RECEIPT_DIR/installation-readiness.json}"
 PORT="${PORT:-8080}"
 API_ONLY=false
+READINESS_DB=false
+READINESS_LOG=false
+READINESS_API=false
+READINESS_GOVRND=false
+READINESS_WEB=false
 DB_USER="spiderclaw_db"
 DB_NAME="spiderclaw"
 DB_PASSWORD=""   # generated in phase2b_database()
@@ -345,11 +352,11 @@ phase6_web() {
 }
 
 phase7_governance_gate() {
-  local health field receipt db_ready log_ready attempt
+  local health field receipt db_ready log_ready web_ready attempt surface
   local max_attempts=30
   step "Phase 7b — Governance logging installation gate"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false
+    db_ready=false; log_ready=false; health=false; field=false; web_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     # This check is metadata-only and does not ingest a governance event. It
     # exercises the same local API readiness endpoint used by post-install smoke
@@ -358,12 +365,32 @@ phase7_governance_gate() {
       node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then log_ready=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null; then health=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{'; then field=true; fi
+    if [ "$API_ONLY" = "true" ]; then
+      web_ready=true
+    else
+      web_ready=true
+      for surface in / /guardianposse-grid/ /nuclear/ /verified-legal-ai/; do
+        curl -fsS --connect-timeout 5 "http://127.0.0.1${surface}" >/dev/null || {
+          web_ready=false
+          break
+        }
+      done
+    fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$web_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && warn "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
-  [ "$db_ready" = true ] && [ "$log_ready" = true ] && [ "$health" = true ] && [ "$field" = true ] || die "Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field)"
+  if [ "$db_ready" != true ] || [ "$log_ready" != true ] || [ "$health" != true ] ||
+     [ "$field" != true ] || [ "$web_ready" != true ]; then
+    echo "  ✗ Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)" >&2
+    exit 20
+  fi
+  READINESS_DB="$db_ready"
+  READINESS_LOG="$log_ready"
+  READINESS_API="$health"
+  READINESS_GOVRND="$field"
+  READINESS_WEB="$web_ready"
   mkdir -p -m 700 "$KEYS_DIR"
   receipt="$KEYS_DIR/install-verification-receipt.json"
   cat > "$receipt" <<EOF
@@ -372,6 +399,67 @@ EOF
   install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
   chmod 600 "$receipt"
   ok "Governance logging readiness verified; local receipt recorded"
+}
+
+write_installation_readiness_receipt() {
+  local web_required=false config verify_rc
+  if [ "$API_ONLY" = "false" ]; then
+    web_required=true
+  fi
+
+  mkdir -p -m 700 "$RECEIPT_DIR"
+  config="$(mktemp /tmp/spiderclaw-install-receipt.XXXXXX.json)"
+  cat > "$config" <<EOF
+{
+  "installer":"spiderclaw-pi",
+  "releaseVersion":"${SPIDERCLAW_VERSION}",
+  "bundleDigest":"sha256:$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')",
+  "targetArchitecture":"linux/arm64",
+  "componentVersions":{
+    "spiderclaw":"${SPIDERCLAW_VERSION}",
+    "node":"$(node -v)",
+    "postgresql":"$(psql --version 2>/dev/null | head -1)",
+    "ollama":"$(ollama --version 2>/dev/null | head -1)",
+    "model":"${OLLAMA_MODEL}"
+  },
+  "dependencies":[
+    {"name":"node","required":true,"present":true,"version":"$(node -v)"},
+    {"name":"postgresql","required":true,"present":true,"version":"$(psql --version 2>/dev/null | head -1)"},
+    {"name":"ollama","required":true,"present":true,"version":"$(ollama --version 2>/dev/null | head -1)"}
+  ],
+  "readiness":{
+    "api":{"required":true,"ready":${READINESS_API},"detail":"SpiderClaw API health endpoint.","endpoint":"http://127.0.0.1:${PORT}/health"},
+    "postgresql":{"required":true,"ready":${READINESS_DB},"detail":"SpiderClaw database SELECT 1."},
+    "nucleusEncoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only install."},
+    "nucleusDecoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only install."},
+    "ollama":{"required":true,"ready":true,"detail":"Ollama completed startup and accepted the model pull."},
+    "model":{"required":true,"ready":true,"detail":"Offline model ${OLLAMA_MODEL} is available."},
+    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"SpiderClaw governed field status endpoint."},
+    "auditStorage":{"required":true,"ready":${READINESS_LOG},"detail":"Governance event store and write-once archive."},
+    "webSurfaces":{"required":${web_required},"ready":${READINESS_WEB},"detail":"Every required bundled web surface responded through nginx."}
+  }
+}
+EOF
+  if ! node "$HELPERS_DIR/installation-receipt.mjs" write \
+    --config "$config" --output "$INSTALLATION_RECEIPT" >/dev/null; then
+    rm -f "$config"
+    echo "  ✗ Common installation readiness receipt could not be written" >&2
+    exit 21
+  fi
+  rm -f "$config"
+  set +e
+  node "$HELPERS_DIR/installation-receipt.mjs" verify \
+    --file "$INSTALLATION_RECEIPT" --expected-architecture linux/arm64 >/dev/null
+  verify_rc=$?
+  set -e
+  if [ "$verify_rc" -eq 2 ]; then
+    echo "  ✗ Installation is NOT_READY; see $INSTALLATION_RECEIPT" >&2
+    exit 20
+  elif [ "$verify_rc" -ne 0 ]; then
+    echo "  ✗ Common installation readiness receipt verification failed" >&2
+    exit 21
+  fi
+  ok "Common installation readiness receipt written → $INSTALLATION_RECEIPT"
 }
 
 # ── Phase 7 — Launch ─────────────────────────────────────────────────────────
@@ -464,5 +552,6 @@ phase5_service
 phase6_web
 phase7_launch
 phase7_governance_gate
+write_installation_readiness_receipt
 phase8_isabelle
 print_summary

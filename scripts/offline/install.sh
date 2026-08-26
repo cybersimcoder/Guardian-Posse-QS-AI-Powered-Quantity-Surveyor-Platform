@@ -815,7 +815,7 @@ info "LSOA env vars written to $ENV_FILE"
 
 # Create LSOA directory structure (~/.lsoa/{sessions,evidence,logs,keys,bin})
 mkdir -p "$HOME/.lsoa"/{sessions,evidence,logs,keys,bin}
-ok "LSOA home created at $HOME/.lsoa"
+info "LSOA home created at $HOME/.lsoa"
 
 # Write a minimal config.env so the Desktop Agent binary can start without
 # any manual editing — users can customise it after their first run.
@@ -843,8 +843,76 @@ LSOA_EVIDENCE_SEAL=sha256+crta
 LSOA_CMMC_MAPPING=true
 LSOA_LOG_LEVEL=info
 LSOAEOF
-  ok "LSOA config written to $_lsoa_cfg"
+  info "LSOA config written to $_lsoa_cfg"
 fi
+echo
+
+# ---------------------------------------------------------------------------
+# 8.8. Installation receipt — configuration is complete, runtime is not.
+# start.sh replaces this NOT_READY receipt only after bounded live checks pass.
+# ---------------------------------------------------------------------------
+bold "8.8. Writing installation readiness receipt"
+_receipt_path="${GP_INSTALLATION_RECEIPT_PATH:-$REPO_ROOT/.guardian-posse/installation-readiness.json}"
+_receipt_dir="$(dirname "$_receipt_path")"
+mkdir -p "$_receipt_dir"
+chmod 700 "$_receipt_dir"
+_receipt_config="$(mktemp "${TMPDIR:-/tmp}/gp-offline-install-receipt.XXXXXX.json")"
+_release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
+_bundle_digest="$(node -e 'const fs=require("fs"),c=require("crypto");const p=process.argv[1];process.stdout.write(c.createHash("sha256").update(fs.readFileSync(p)).digest("hex"))' "$REPO_ROOT/pnpm-lock.yaml")"
+if [ "$PLATFORM" = "mac" ]; then
+  _target_arch="darwin/$(uname -m)"
+else
+  _target_arch="linux/$(uname -m)"
+fi
+_pg_ready=false
+_pg_isready && _pg_ready=true
+_ollama_ready=false
+curl -sf http://localhost:11434/api/version >/dev/null 2>&1 && _ollama_ready=true
+_model_ready=false
+ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OLLAMA_MODEL}" && _model_ready=true
+_gov_ready=false
+[ -f "$REPO_ROOT/.nucleus/state/governed-compression-manifest.json" ] && _gov_ready=true
+cat > "$_receipt_config" <<EOF
+{
+  "installer":"offline-install-${PLATFORM}",
+  "releaseVersion":"${_release_version}",
+  "bundleDigest":"sha256:${_bundle_digest}",
+  "targetArchitecture":"${_target_arch}",
+  "componentVersions":{
+    "node":"$(node -v)",
+    "pnpm":"$(pnpm -v)",
+    "postgresql":"$(psql --version 2>/dev/null | head -1)",
+    "ollama":"$(ollama --version 2>/dev/null | head -1)",
+    "model":"${OLLAMA_MODEL}",
+    "desktopAgent":"1.0.0"
+  },
+  "dependencies":[
+    {"name":"node","required":true,"present":true,"version":"$(node -v)"},
+    {"name":"pnpm","required":true,"present":true,"version":"$(pnpm -v)"},
+    {"name":"postgresql","required":true,"present":${_pg_ready},"version":"$(psql --version 2>/dev/null | head -1)"},
+    {"name":"ollama","required":true,"present":${_ollama_ready},"version":"$(ollama --version 2>/dev/null | head -1)"}
+  ],
+  "readiness":{
+    "api":{"required":true,"ready":false,"detail":"Configured but not launched; start.sh performs the live API check."},
+    "postgresql":{"required":true,"ready":${_pg_ready},"detail":"Local PostgreSQL readiness probe."},
+    "nucleusEncoder":{"required":true,"ready":false,"detail":"Configured but not launched."},
+    "nucleusDecoder":{"required":true,"ready":false,"detail":"Configured but not launched."},
+    "ollama":{"required":true,"ready":${_ollama_ready},"detail":"Ollama local version endpoint."},
+    "model":{"required":true,"ready":${_model_ready},"detail":"Configured model ${OLLAMA_MODEL} is present locally."},
+    "govRnd":{"required":true,"ready":${_gov_ready},"detail":"Governed local runtime manifest exists."},
+    "auditStorage":{"required":true,"ready":false,"detail":"Database schema is applied, but runtime audit readiness has not been probed."},
+    "webSurfaces":{"required":true,"ready":false,"detail":"Web surfaces are installed but not launched."}
+  }
+}
+EOF
+if ! node "$REPO_ROOT/scripts/offline/installation-receipt.mjs" write \
+  --config "$_receipt_config" --output "$_receipt_path" >/dev/null; then
+  rm -f "$_receipt_config"
+  echo "ERROR: installation receipt could not be written." >&2
+  exit 21
+fi
+rm -f "$_receipt_config"
+info "NOT_READY receipt written to $_receipt_path; start.sh upgrades it only after live checks."
 echo
 
 bold "Setup complete."

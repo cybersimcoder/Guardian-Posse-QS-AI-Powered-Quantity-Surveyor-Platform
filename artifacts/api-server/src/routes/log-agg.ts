@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { buildInstallationReadinessReceipt } from "../lib/installationReadiness.js";
 
 // ── Public router — only endpoints that MUST be reachable without a session ──
 // Currently: POST /api/log-agg/ingest (Pi devices POST receipts without a browser session)
@@ -423,6 +424,31 @@ publicLogAggRouter.get("/install-readiness", async (_req: Request, res: Response
     );
     const tables = rows[0];
     const ready = Boolean(tables?.events_table && tables?.archive_table);
+    const checkedAt = new Date().toISOString();
+    const receipt = buildInstallationReadinessReceipt({
+      releaseVersion: "governance-log-aggregation",
+      bundleDigest: crypto.createHash("sha256").update("governance-log-aggregation/local-readiness/v1").digest("hex"),
+      componentVersions: { "governance-log-aggregation": "local-readiness" },
+      startedAt: checkedAt,
+      issuedAt: checkedAt,
+      completedAt: checkedAt,
+      installer: "governance-log-aggregation/install-readiness",
+      readiness: {
+        api: { ready, detail: "The local log aggregation readiness endpoint and table bootstrap completed." },
+        postgresql: { ready, detail: "PostgreSQL catalog query for local logging tables completed." },
+        auditStorage: { ready, detail: "The local write-once compliance archive table is available." },
+        nucleusEncoder: { required: false, ready: false, detail: "This logging-only probe does not test a Nucleus encoder." },
+        nucleusDecoder: { required: false, ready: false, detail: "This logging-only probe does not test a Nucleus decoder." },
+        ollama: { required: false, ready: false, detail: "This logging-only probe does not test an Ollama runtime." },
+        model: { required: false, ready: false, detail: "This logging-only probe does not test a local model." },
+        govRnd: { required: false, ready: false, detail: "This logging-only probe does not test Gov R&D services." },
+        webSurfaces: { required: false, ready: false, detail: "This logging-only probe does not test web surfaces." },
+      },
+      dependencies: [
+        { name: "log_agg_events", present: Boolean(tables?.events_table), detail: "Local event store table." },
+        { name: "log_agg_compliance_archive", present: Boolean(tables?.archive_table), detail: "Local write-once archive table." },
+      ],
+    });
     res.status(ready ? 200 : 503).json({
       ok: ready,
       service: "governance-log-aggregation",
@@ -431,15 +457,33 @@ publicLogAggRouter.get("/install-readiness", async (_req: Request, res: Response
         eventStore: Boolean(tables?.events_table),
         writeOnceArchive: Boolean(tables?.archive_table),
       },
-      checkedAt: new Date().toISOString(),
+      checkedAt,
       note: "This confirms local logging initialization only; it is not a compliance certification.",
+      ...receipt,
     });
   } catch (error) {
+    const checkedAt = new Date().toISOString();
+    const receipt = buildInstallationReadinessReceipt({
+      releaseVersion: "governance-log-aggregation",
+      bundleDigest: crypto.createHash("sha256").update("governance-log-aggregation/local-readiness/v1").digest("hex"),
+      componentVersions: { "governance-log-aggregation": "local-readiness" },
+      startedAt: checkedAt,
+      issuedAt: checkedAt,
+      completedAt: checkedAt,
+      installer: "governance-log-aggregation/install-readiness",
+      readiness: Object.fromEntries([
+        "api", "postgresql", "nucleusEncoder", "nucleusDecoder", "ollama",
+        "model", "govRnd", "auditStorage", "webSurfaces",
+      ].map((domain) => [domain, { ready: false, detail: `Readiness probe failed before ${domain} could be checked.` }])),
+      dependencies: [{ name: "postgresql", present: false, detail: "The readiness probe could not query PostgreSQL." }],
+    });
     res.status(503).json({
       ok: false,
       service: "governance-log-aggregation",
       mode: "local-readiness",
       error: error instanceof Error ? error.message : "Logging readiness check failed.",
+      checkedAt,
+      ...receipt,
     });
   }
 });

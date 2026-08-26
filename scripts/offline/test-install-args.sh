@@ -70,6 +70,9 @@ mkdir -p "$MOCK_BIN" "$STATE_DIR" "$FAKE_ROOT/scripts/offline"
 
 # Copy install.sh into the fake repo so REPO_ROOT resolves to $FAKE_ROOT
 cp "$(dirname "${BASH_SOURCE[0]}")/install.sh" "$FAKE_ROOT/scripts/offline/install.sh"
+cp "$(dirname "${BASH_SOURCE[0]}")/installation-receipt.mjs" \
+   "$FAKE_ROOT/scripts/offline/installation-receipt.mjs"
+printf 'lockfileVersion: fixture\n' > "$FAKE_ROOT/pnpm-lock.yaml"
 
 export MOCK_STATE_DIR="$STATE_DIR"
 
@@ -176,6 +179,7 @@ for _stub in \
     "$FAKE_ROOT/scripts/offline/install-autostart.sh" \
     "$FAKE_ROOT/scripts/offline/first-boot-register.sh" \
     "$FAKE_ROOT/scripts/offline/seed-reg-corpus.sh" \
+    "$FAKE_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh" \
     "$FAKE_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$_stub"

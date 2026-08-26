@@ -36,6 +36,29 @@ $EnvFile   = if ($env:OFFLINE_ENV_FILE) { $env:OFFLINE_ENV_FILE } else { Join-Pa
 function Write-Info([string]$msg) { Write-Host "  -> $msg" }
 function Write-Warn([string]$msg) { Write-Host "  !! $msg" -ForegroundColor Yellow }
 
+function Test-HttpReady([string]$Url, [int]$Attempts = 30) {
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        try {
+            Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop | Out-Null
+            return $true
+        } catch {
+            if ($attempt -lt $Attempts) { Start-Sleep -Seconds 1 }
+        }
+    }
+    return $false
+}
+
+function Test-JsonReady([string]$Url, [scriptblock]$Predicate, [int]$Attempts = 30) {
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        try {
+            $body = (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3 -ErrorAction Stop).Content | ConvertFrom-Json -ErrorAction Stop
+            if (& $Predicate $body) { return $true }
+        } catch {}
+        if ($attempt -lt $Attempts) { Start-Sleep -Seconds 1 }
+    }
+    return $false
+}
+
 # ── Shared modules ────────────────────────────────────────────────────────────
 # Get-DatabaseConnection: single source of truth for DATABASE_URL parsing.
 # Also dot-sourced by test-start-windows-pure.ps1 so the two never drift.
@@ -220,6 +243,28 @@ $apiJob = Start-Job -ScriptBlock {
     pnpm --filter "@workspace/api-server" run dev
 } -ArgumentList $RepoRoot, $ApiPort, $EnvFile
 
+Write-Host "Starting Nucleus Encoder on http://localhost:7340 ..."
+$encoderJob = Start-Job -ScriptBlock {
+    param($root, $apiPort)
+    Set-Location $root
+    $env:PORT = "7340"
+    $env:NEURPAC_MODE = "encoder"
+    $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
+    $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
+    pnpm --filter "@guardian-posse/neurpac-sdk" run dev
+} -ArgumentList $RepoRoot, $ApiPort
+
+Write-Host "Starting Nucleus Decoder on http://localhost:7341 ..."
+$decoderJob = Start-Job -ScriptBlock {
+    param($root, $apiPort)
+    Set-Location $root
+    $env:PORT = "7341"
+    $env:NEURPAC_MODE = "decoder"
+    $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
+    $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
+    pnpm --filter "@guardian-posse/neurpac-sdk" run dev
+} -ArgumentList $RepoRoot, $ApiPort
+
 Write-Host "Starting Guardian QS on http://localhost:$GuardianPort ..."
 $gqsJob = Start-Job -ScriptBlock {
     param($root, $port, $envFile)
@@ -235,6 +280,119 @@ $gqsJob = Start-Job -ScriptBlock {
     pnpm --filter "@workspace/guardian-qs" run dev
 } -ArgumentList $RepoRoot, $GuardianPort, $EnvFile
 
+# ── Common installation readiness gate + receipt ──────────────────────────────
+# A successfully-created job is not evidence that its service is usable.  Every
+# required runtime surface below is polled with a finite timeout before READY is
+# ever written.  Stable automation exit codes: 20 = readiness, 21 = receipt.
+Write-Host ""
+Write-Host "Running bounded installation readiness gate..."
+$ApiReady = Test-HttpReady "http://localhost:$ApiPort/health" 30
+$PostgresReady = $false
+try {
+    if ($_Conn.Transport -eq 'pipe') {
+        pg_isready -h . 2>$null | Out-Null
+    } else {
+        pg_isready -h $_Conn.Host -p $_Conn.Port 2>$null | Out-Null
+    }
+    if ($LASTEXITCODE -eq 0) { $PostgresReady = $true }
+} catch {}
+$EncoderReady = Test-HttpReady "http://localhost:7340/health" 20
+$DecoderReady = Test-HttpReady "http://localhost:7341/health" 20
+$OllamaReady = Test-HttpReady "http://localhost:11434/api/version" 20
+$ModelReady = $false
+if ($OllamaReady) {
+    for ($attempt = 1; $attempt -le 20; $attempt++) {
+        try {
+            $models = ollama list 2>$null
+            $configuredModel = if ($env:AI_LOCAL_MODEL) { $env:AI_LOCAL_MODEL } elseif ($env:OFFLINE_MODEL) { $env:OFFLINE_MODEL } else { "llama3.1" }
+            if ($models -match [regex]::Escape($configuredModel.Split(":")[0])) {
+                $ModelReady = $true
+                break
+            }
+        } catch {}
+        if ($attempt -lt 20) { Start-Sleep -Seconds 1 }
+    }
+}
+$GovReady = Test-JsonReady "http://localhost:$ApiPort/api/spiderclaw/field/status" { param($response) $null -ne $response } 20
+$AuditReady = Test-JsonReady "http://localhost:$ApiPort/api/log-agg/install-readiness" {
+    param($response)
+    $response.ok -eq $true -and $response.checks.eventStore -eq $true -and $response.checks.writeOnceArchive -eq $true
+} 20
+$WebReady = Test-HttpReady "http://localhost:$GuardianPort/" 30
+# Guardian QS is the required surface started by this script. Deployments that
+# require additional local surfaces can make them explicit without weakening the
+# gate: OFFLINE_REQUIRED_WEB_SURFACES is a comma-separated list of URLs.
+if ($WebReady -and $env:OFFLINE_REQUIRED_WEB_SURFACES) {
+    foreach ($surface in ($env:OFFLINE_REQUIRED_WEB_SURFACES -split ",")) {
+        $surface = $surface.Trim()
+        if ($surface -and -not (Test-HttpReady $surface 20)) { $WebReady = $false; break }
+    }
+}
+
+$ReceiptPath = if ($env:GP_INSTALLATION_RECEIPT_PATH) { $env:GP_INSTALLATION_RECEIPT_PATH } else { Join-Path $RepoRoot ".guardian-posse\installation-readiness.json" }
+$ReceiptConfig = Join-Path $env:TEMP ("gp-offline-start-receipt-{0}.json" -f $PID)
+$ReceiptFailure = $false
+try {
+    $ReleaseVersion = "source-tree"
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $gitVersion = git -C $RepoRoot describe --tags --always 2>$null
+        if ($LASTEXITCODE -eq 0 -and $gitVersion) { $ReleaseVersion = $gitVersion.Trim() }
+    }
+    $BundleDigest = "unavailable"
+    $lockFile = Join-Path $RepoRoot "pnpm-lock.yaml"
+    if (Test-Path $lockFile) { $BundleDigest = "sha256:" + (Get-FileHash -Path $lockFile -Algorithm SHA256).Hash.ToLowerInvariant() }
+    $TargetArchitecture = (node -p "process.platform + '/' + process.arch" 2>$null).Trim()
+    if (-not $TargetArchitecture) { $TargetArchitecture = "win32/unknown" }
+    $ModelName = if ($env:AI_LOCAL_MODEL) { $env:AI_LOCAL_MODEL } elseif ($env:OFFLINE_MODEL) { $env:OFFLINE_MODEL } else { "llama3.1" }
+    $receiptConfigObject = @{
+        installer = "offline-runtime-windows"; releaseVersion = $ReleaseVersion; bundleDigest = $BundleDigest; targetArchitecture = $TargetArchitecture
+        componentVersions = @{ api = $ReleaseVersion; node = (node -v 2>$null).Trim(); pnpm = (pnpm -v 2>$null).Trim(); postgresql = (psql --version 2>$null).Trim(); ollama = (ollama --version 2>$null).Trim(); model = $ModelName }
+        dependencies = @(
+            @{ name = "node"; required = $true; present = [bool](Get-Command node -ErrorAction SilentlyContinue); version = (node -v 2>$null).Trim() },
+            @{ name = "pnpm"; required = $true; present = [bool](Get-Command pnpm -ErrorAction SilentlyContinue); version = (pnpm -v 2>$null).Trim() },
+            @{ name = "postgresql"; required = $true; present = $PostgresReady; version = (psql --version 2>$null).Trim() },
+            @{ name = "ollama"; required = $true; present = $OllamaReady; version = (ollama --version 2>$null).Trim() }
+        )
+        readiness = @{
+            api = @{ required = $true; ready = $ApiReady; detail = "API health endpoint."; endpoint = "http://localhost:$ApiPort/health" }
+            postgresql = @{ required = $true; ready = $PostgresReady; detail = "Configured PostgreSQL transport accepted connections." }
+            nucleusEncoder = @{ required = $true; ready = $EncoderReady; detail = "Nucleus encoder health endpoint."; endpoint = "http://localhost:7340/health" }
+            nucleusDecoder = @{ required = $true; ready = $DecoderReady; detail = "Nucleus decoder health endpoint."; endpoint = "http://localhost:7341/health" }
+            ollama = @{ required = $true; ready = $OllamaReady; detail = "Ollama version endpoint."; endpoint = "http://localhost:11434/api/version" }
+            model = @{ required = $true; ready = $ModelReady; detail = "Configured local model is listed by Ollama." }
+            govRnd = @{ required = $true; ready = $GovReady; detail = "Governed SpiderClaw field status returned JSON." }
+            auditStorage = @{ required = $true; ready = $AuditReady; detail = "Governance event store and write-once archive are initialized." }
+            webSurfaces = @{ required = $true; ready = $WebReady; detail = "Guardian QS and configured required local web surfaces responded." }
+        }
+    }
+    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { $ReceiptFailure = $true } else {
+        node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null
+        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 2) { $ReceiptFailure = $true }
+    }
+} catch {
+    Write-Warn "Installation receipt error: $_"
+    $ReceiptFailure = $true
+} finally {
+    Remove-Item $ReceiptConfig -Force -ErrorAction SilentlyContinue
+}
+if ($ReceiptFailure) {
+    Write-Host "ERROR: installation receipt could not be written or verified: $ReceiptPath" -ForegroundColor Red
+    Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
+    Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    if ($OllamaPidStarted -gt 0) { Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue }
+    exit 21
+}
+if (-not ($ApiReady -and $PostgresReady -and $EncoderReady -and $DecoderReady -and $OllamaReady -and $ModelReady -and $GovReady -and $AuditReady -and $WebReady)) {
+    Write-Host "ERROR: installation is NOT_READY; see $ReceiptPath" -ForegroundColor Red
+    Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
+    Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    if ($OllamaPidStarted -gt 0) { Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue }
+    exit 20
+}
+Write-Info "READY receipt verified: $ReceiptPath"
+
 # ── Orphan-watchdog runspace ──────────────────────────────────────────────────
 # When Electron hard-crashes (Task Manager kill, BSOD, forced reboot) the
 # before-quit handler never fires, so taskkill is never called.  This
@@ -246,7 +404,7 @@ $gqsJob = Start-Job -ScriptBlock {
 if ($WatchParentPid -gt 0) {
     $watchdogPs = [System.Management.Automation.PowerShell]::Create()
     [void]$watchdogPs.AddScript({
-        param([int]$ppid, [int]$selfPid, [int]$apiJobId, [int]$gqsJobId, [int]$ollamaPid)
+        param([int]$ppid, [int]$selfPid, [int]$apiJobId, [int]$encoderJobId, [int]$decoderJobId, [int]$gqsJobId, [int]$ollamaPid)
         while ($true) {
             Start-Sleep -Seconds 2
             $parent = Get-Process -Id $ppid -ErrorAction SilentlyContinue
@@ -254,6 +412,10 @@ if ($WatchParentPid -gt 0) {
                 # Parent (Electron) is gone — clean up and exit.
                 Stop-Job   -Id $apiJobId -ErrorAction SilentlyContinue
                 Remove-Job -Id $apiJobId -Force -ErrorAction SilentlyContinue
+                Stop-Job   -Id $encoderJobId -ErrorAction SilentlyContinue
+                Remove-Job -Id $encoderJobId -Force -ErrorAction SilentlyContinue
+                Stop-Job   -Id $decoderJobId -ErrorAction SilentlyContinue
+                Remove-Job -Id $decoderJobId -Force -ErrorAction SilentlyContinue
                 Stop-Job   -Id $gqsJobId -ErrorAction SilentlyContinue
                 Remove-Job -Id $gqsJobId -Force -ErrorAction SilentlyContinue
                 # Kill Ollama only when we were the ones who started it.
@@ -269,6 +431,8 @@ if ($WatchParentPid -gt 0) {
         ppid      = $WatchParentPid
         selfPid   = $PID
         apiJobId  = $apiJob.Id
+        encoderJobId = $encoderJob.Id
+        decoderJobId = $decoderJob.Id
         gqsJobId  = $gqsJob.Id
         ollamaPid = $OllamaPidStarted
     })
@@ -295,7 +459,10 @@ try {
     while ($true) {
         Receive-Job -Job $apiJob -ErrorAction SilentlyContinue
         Receive-Job -Job $gqsJob -ErrorAction SilentlyContinue
-        if ($apiJob.State -eq "Failed" -or $gqsJob.State -eq "Failed") {
+        Receive-Job -Job $encoderJob -ErrorAction SilentlyContinue
+        Receive-Job -Job $decoderJob -ErrorAction SilentlyContinue
+        if ($apiJob.State -eq "Failed" -or $encoderJob.State -eq "Failed" -or
+            $decoderJob.State -eq "Failed" -or $gqsJob.State -eq "Failed") {
             Write-Host "A service stopped unexpectedly." -ForegroundColor Red
             break
         }
@@ -304,8 +471,8 @@ try {
 } finally {
     Write-Host ""
     Write-Host "Shutting down..."
-    Stop-Job -Job $apiJob, $gqsJob -ErrorAction SilentlyContinue
-    Remove-Job -Job $apiJob, $gqsJob -Force -ErrorAction SilentlyContinue
+    Stop-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -ErrorAction SilentlyContinue
+    Remove-Job -Job $apiJob, $encoderJob, $decoderJob, $gqsJob -Force -ErrorAction SilentlyContinue
     # Stop Ollama only when we were the ones who started it this session.
     if ($OllamaPidStarted -gt 0) {
         Stop-Process -Id $OllamaPidStarted -Force -ErrorAction SilentlyContinue

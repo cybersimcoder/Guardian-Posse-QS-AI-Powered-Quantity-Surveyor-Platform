@@ -35,6 +35,8 @@ EOF
 printf 'CREATE TABLE IF NOT EXISTS governance_fixture (id integer);\n' \
   > "$TMP/stage/installer/provision-db.sql"
 printf '#!/usr/bin/env node\n' > "$TMP/stage/installer/provision-keys.mjs"
+cp "$SCRIPT_DIR/../offline/installation-receipt.mjs" \
+  "$TMP/stage/installer/installation-receipt.mjs"
 printf '[Unit]\nDescription=fixture\n' > "$TMP/stage/spiderclaw.service"
 printf 'server { listen 80; }\n' > "$TMP/stage/spiderclaw-nginx.conf"
 
@@ -47,7 +49,7 @@ EOF
 
 cat > "$MOCK_BIN/node" <<'EOF'
 #!/usr/bin/env bash
-if [ "${1:-}" = "-e" ]; then
+if [ "${1:-}" = "-e" ] || [[ "${1:-}" == *.mjs ]]; then
   exec "$REAL_NODE" "$@"
 fi
 exit 0
@@ -146,6 +148,8 @@ if PATH="$MOCK_BIN:$PATH" TEST_ROOT="$TMP" REAL_NODE="$REAL_NODE" REAL_INSTALL="
   SPIDERCLAW_BUNDLE_MANIFEST="$TMP/bundle.manifest.json" \
   SPIDERCLAW_INSTALL_DIR="$TMP/install" \
   SPIDERCLAW_KEYS_DIR="$TMP/keys" \
+  SPIDERCLAW_RECEIPT_DIR="$TMP/receipts" \
+  SPIDERCLAW_RECEIPT_PATH="$TMP/receipts/installation-readiness.json" \
   SPIDERCLAW_WEB_ROOT="$TMP/web" \
   SPIDERCLAW_SERVICE_USER="spiderclaw-fixture" \
   bash "$FIRSTBOOT" > "$TMP/firstboot.stdout" 2>&1; then

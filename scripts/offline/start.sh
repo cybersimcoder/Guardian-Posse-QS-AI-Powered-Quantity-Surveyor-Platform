@@ -556,6 +556,129 @@ else
   echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
 fi
 
+# ── Common installation readiness gate + receipt ──────────────────────────────
+# Exit codes are stable for offline acceptance automation:
+#   0  receipt READY and services continue running
+#   20 one or more required readiness checks failed
+#   21 receipt could not be written or verified
+_poll_url() {
+  local url="$1" attempts="${2:-30}"
+  local attempt
+  for attempt in $(seq 1 "$attempts"); do
+    curl -sf --connect-timeout 2 --max-time 3 "$url" >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+
+echo "Running bounded installation readiness gate..."
+_api_ready=false
+_encoder_ready=false
+_decoder_ready=false
+_ollama_ready=false
+_model_ready=false
+_gov_ready=false
+_audit_ready=false
+_web_ready=false
+_postgres_ready=false
+
+_pg_isready && _postgres_ready=true
+_poll_url "http://localhost:${PORT:-8080}/health" 30 && _api_ready=true
+_poll_url "http://localhost:7340/health" 20 && _encoder_ready=true
+_poll_url "http://localhost:7341/health" 20 && _decoder_ready=true
+_poll_url "http://localhost:11434/api/version" 20 && _ollama_ready=true
+ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}" && _model_ready=true
+if curl -sf --connect-timeout 2 --max-time 3 \
+  "http://localhost:${PORT:-8080}/api/spiderclaw/field/status" 2>/dev/null |
+  node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{JSON.parse(s);process.exit(0)}catch{process.exit(1)}})'; then
+  _gov_ready=true
+fi
+if curl -sf --connect-timeout 2 --max-time 3 \
+  "http://localhost:${PORT:-8080}/api/log-agg/install-readiness" 2>/dev/null |
+  node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(r.ok&&r.checks?.eventStore&&r.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then
+  _audit_ready=true
+fi
+
+_poll_url "http://localhost:${GUARDIAN_PORT}" 30 && _web_ready=true
+if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_web_ready" = true ]; then
+  for _entry in "${SIBLING_CONFIG[@]}"; do
+    _rest="${_entry#*:}"
+    _port="${_rest%%:*}"
+    _base="${_rest#*:}"
+    if ! _poll_url "http://localhost:${_port}${_base}" 20; then
+      _web_ready=false
+      break
+    fi
+  done
+fi
+
+_receipt_path="${GP_INSTALLATION_RECEIPT_PATH:-$REPO_ROOT/.guardian-posse/installation-readiness.json}"
+_receipt_config="$(mktemp "${TMPDIR:-/tmp}/gp-offline-start-receipt.XXXXXX.json")"
+_release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
+_bundle_digest="$(node -e 'const fs=require("fs"),c=require("crypto");process.stdout.write(c.createHash("sha256").update(fs.readFileSync(process.argv[1])).digest("hex"))' "$REPO_ROOT/pnpm-lock.yaml")"
+_platform_name="$(printf '%s' "$OS" | tr '[:upper:]' '[:lower:]')"
+cat > "$_receipt_config" <<EOF
+{
+  "installer":"offline-runtime-${_platform_name}",
+  "releaseVersion":"${_release_version}",
+  "bundleDigest":"sha256:${_bundle_digest}",
+  "targetArchitecture":"${_platform_name}/$(uname -m)",
+  "componentVersions":{
+    "api":"${_release_version}",
+    "node":"$(node -v)",
+    "pnpm":"$(pnpm -v)",
+    "postgresql":"$(psql --version 2>/dev/null | head -1)",
+    "nucleus":"$(node -e 'try{process.stdout.write(require(process.argv[1]).version)}catch{process.stdout.write("unknown")}' "$REPO_ROOT/lib/neurpac-sdk/package.json")",
+    "ollama":"$(ollama --version 2>/dev/null | head -1)",
+    "model":"${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}"
+  },
+  "dependencies":[
+    {"name":"node","required":true,"present":true,"version":"$(node -v)"},
+    {"name":"pnpm","required":true,"present":true,"version":"$(pnpm -v)"},
+    {"name":"postgresql","required":true,"present":${_postgres_ready},"version":"$(psql --version 2>/dev/null | head -1)"},
+    {"name":"ollama","required":true,"present":${_ollama_ready},"version":"$(ollama --version 2>/dev/null | head -1)"}
+  ],
+  "readiness":{
+    "api":{"required":true,"ready":${_api_ready},"detail":"API health endpoint.","endpoint":"http://localhost:${PORT:-8080}/health"},
+    "postgresql":{"required":true,"ready":${_postgres_ready},"detail":"Configured PostgreSQL transport accepted connections."},
+    "nucleusEncoder":{"required":true,"ready":${_encoder_ready},"detail":"Nucleus encoder health endpoint.","endpoint":"http://localhost:7340/health"},
+    "nucleusDecoder":{"required":true,"ready":${_decoder_ready},"detail":"Nucleus decoder health endpoint.","endpoint":"http://localhost:7341/health"},
+    "ollama":{"required":true,"ready":${_ollama_ready},"detail":"Ollama version endpoint.","endpoint":"http://localhost:11434/api/version"},
+    "model":{"required":true,"ready":${_model_ready},"detail":"Configured local model is listed by Ollama."},
+    "govRnd":{"required":true,"ready":${_gov_ready},"detail":"Governed SpiderClaw field status returned JSON."},
+    "auditStorage":{"required":true,"ready":${_audit_ready},"detail":"Governance event store and write-once archive are initialized."},
+    "webSurfaces":{"required":true,"ready":${_web_ready},"detail":"Guardian QS and all required local web surfaces responded."}
+  }
+}
+EOF
+if ! node "$REPO_ROOT/scripts/offline/installation-receipt.mjs" write \
+  --config "$_receipt_config" --output "$_receipt_path" >/dev/null; then
+  rm -f "$_receipt_config"
+  echo "ERROR: installation receipt could not be written: $_receipt_path" >&2
+  exit 21
+fi
+rm -f "$_receipt_config"
+
+set +e
+node "$REPO_ROOT/scripts/offline/verify-installation-receipt.mjs" verify \
+  --file "$_receipt_path" --expected-architecture "${_platform_name}/$(uname -m)" >/dev/null
+_receipt_verify_rc=$?
+set -e
+if [ "$_receipt_verify_rc" -eq 1 ]; then
+  echo "ERROR: installation receipt verification failed: $_receipt_path" >&2
+  exit 21
+fi
+
+if [ "$_api_ready" != true ] || [ "$_postgres_ready" != true ] ||
+   [ "$_encoder_ready" != true ] || [ "$_decoder_ready" != true ] ||
+   [ "$_ollama_ready" != true ] || [ "$_model_ready" != true ] ||
+   [ "$_gov_ready" != true ] || [ "$_audit_ready" != true ] ||
+   [ "$_web_ready" != true ]; then
+  echo "ERROR: installation is NOT_READY; see $_receipt_path" >&2
+  exit 20
+fi
+echo "  -> READY receipt verified: $_receipt_path"
+
 # ── GP White Label Update Checker (FAM-WUP) ──────────────────────────────────
 # Runs silently in the background. Polls the hub every 15 min (configurable via
 # UPDATE_CHECK_INTERVAL env var). Set AUTO_UPDATE=false in .env.offline to

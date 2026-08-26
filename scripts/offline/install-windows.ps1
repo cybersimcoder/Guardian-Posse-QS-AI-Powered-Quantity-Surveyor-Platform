@@ -536,6 +536,71 @@ Push-Location $RepoRoot
 pnpm --filter "@workspace/db" run push
 Pop-Location
 
+# ── 7. Installation readiness receipt ─────────────────────────────────────────
+# Installation configures dependencies but does not start the complete runtime.
+# Deliberately record NOT_READY; start-windows.ps1 replaces this only after its
+# bounded live readiness gate succeeds.
+Write-Header "7. Writing installation readiness receipt"
+$ReceiptPath = if ($env:GP_INSTALLATION_RECEIPT_PATH) {
+    $env:GP_INSTALLATION_RECEIPT_PATH
+} else {
+    Join-Path $RepoRoot ".guardian-posse\installation-readiness.json"
+}
+$ReceiptConfig = Join-Path $env:TEMP ("gp-offline-install-receipt-{0}.json" -f $PID)
+try {
+    $ReleaseVersion = "source-tree"
+    if (Test-Command "git") {
+        $gitVersion = git -C $RepoRoot describe --tags --always 2>$null
+        if ($LASTEXITCODE -eq 0 -and $gitVersion) { $ReleaseVersion = $gitVersion.Trim() }
+    }
+    $BundleDigest = "unavailable"
+    $lockFile = Join-Path $RepoRoot "pnpm-lock.yaml"
+    if (Test-Path $lockFile) {
+        $BundleDigest = "sha256:" + (Get-FileHash -Path $lockFile -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+    $TargetArchitecture = (node -p "process.platform + '/' + process.arch" 2>$null).Trim()
+    if (-not $TargetArchitecture) { $TargetArchitecture = "win32/unknown" }
+    $PgReady = $false
+    try { pg_isready 2>$null | Out-Null; if ($LASTEXITCODE -eq 0) { $PgReady = $true } } catch {}
+    $OllamaReady = $false
+    try { Invoke-WebRequest "http://localhost:11434/api/version" -UseBasicParsing -ErrorAction Stop | Out-Null; $OllamaReady = $true } catch {}
+    $ModelReady = $false
+    try { if ((ollama list 2>$null) -match [regex]::Escape($Model.Split(":")[0])) { $ModelReady = $true } } catch {}
+    $GovReady = Test-Path (Join-Path $RepoRoot ".nucleus\state\governed-compression-manifest.json")
+    $receiptConfigObject = @{
+        installer = "offline-install-windows"; releaseVersion = $ReleaseVersion; bundleDigest = $BundleDigest
+        targetArchitecture = $TargetArchitecture
+        componentVersions = @{ node = (node -v 2>$null).Trim(); pnpm = (pnpm -v 2>$null).Trim(); postgresql = (psql --version 2>$null).Trim(); ollama = (ollama --version 2>$null).Trim(); model = $Model }
+        dependencies = @(
+            @{ name = "node"; required = $true; present = (Test-Command "node"); version = (node -v 2>$null).Trim() },
+            @{ name = "pnpm"; required = $true; present = (Test-Command "pnpm"); version = (pnpm -v 2>$null).Trim() },
+            @{ name = "postgresql"; required = $true; present = $PgReady; version = (psql --version 2>$null).Trim() },
+            @{ name = "ollama"; required = $true; present = $OllamaReady; version = (ollama --version 2>$null).Trim() }
+        )
+        readiness = @{
+            api = @{ required = $true; ready = $false; detail = "Configured but not launched; start-windows.ps1 performs the live API check." }
+            postgresql = @{ required = $true; ready = $PgReady; detail = "Local PostgreSQL readiness probe." }
+            nucleusEncoder = @{ required = $true; ready = $false; detail = "Configured but not launched." }
+            nucleusDecoder = @{ required = $true; ready = $false; detail = "Configured but not launched." }
+            ollama = @{ required = $true; ready = $OllamaReady; detail = "Ollama local version endpoint." }
+            model = @{ required = $true; ready = $ModelReady; detail = "Configured model is present locally." }
+            govRnd = @{ required = $true; ready = [bool]$GovReady; detail = "Governed local runtime manifest exists." }
+            auditStorage = @{ required = $true; ready = $false; detail = "Database schema is applied, but runtime audit readiness has not been probed." }
+            webSurfaces = @{ required = $true; ready = $false; detail = "Web surfaces are installed but not launched." }
+        }
+    }
+    $receiptConfigObject | ConvertTo-Json -Depth 8 | Set-Content -Path $ReceiptConfig -Encoding UTF8
+    node (Join-Path $ScriptDir "installation-receipt.mjs") write --config $ReceiptConfig --output $ReceiptPath | Out-Null
+    if ($LASTEXITCODE -ne 0) { Abort "Installation receipt could not be written: $ReceiptPath" }
+    node (Join-Path $ScriptDir "verify-installation-receipt.mjs") verify --file $ReceiptPath --expected-architecture $TargetArchitecture | Out-Null
+    # Exit 2 is the expected NOT_READY status; any other nonzero result means
+    # the receipt is malformed or tampered with.
+    if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 2) { Abort "Installation receipt verification failed: $ReceiptPath" }
+    Write-Ok "NOT_READY receipt written and verified: $ReceiptPath"
+} finally {
+    Remove-Item $ReceiptConfig -Force -ErrorAction SilentlyContinue
+}
+
 # ── Done ──────────────────────────────────────────────────────────────────────
 Write-Host ""
 Write-Host "Setup complete." -ForegroundColor Green
