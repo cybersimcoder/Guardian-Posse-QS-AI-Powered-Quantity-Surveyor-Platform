@@ -192,9 +192,13 @@ async function logInjectionAttempt(
   }
 }
 
-// Ensure the audit table exists. Runs once at import time.
-export const calcGuardTableReady: Promise<void> = (async () => {
-  try {
+// Ensure the audit table exists only when the ordered startup sequence invokes
+// it. Starting DDL while app.ts imports this middleware races database startup
+// and used to emit connection-timeout "initialization" errors during boot.
+let calcGuardTableInitialization: Promise<void> | null = null;
+export function initializeCalcGuardAuditTable(): Promise<void> {
+  if (calcGuardTableInitialization) return calcGuardTableInitialization;
+  calcGuardTableInitialization = (async () => {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS calc_injection_audit_log (
         id         SERIAL PRIMARY KEY,
@@ -213,10 +217,14 @@ export const calcGuardTableReady: Promise<void> = (async () => {
       CREATE INDEX IF NOT EXISTS calc_injection_audit_log_created_idx
         ON calc_injection_audit_log (created_at DESC)
     `);
-  } catch (e) {
-    console.error("[calcGuard] table bootstrap failed:", e);
-  }
-})();
+  })().catch(error => {
+    // Permit the startup coordinator to retry after a transient connection
+    // failure instead of caching a rejected promise for the process lifetime.
+    calcGuardTableInitialization = null;
+    throw error;
+  });
+  return calcGuardTableInitialization;
+}
 
 // ── Express middleware ────────────────────────────────────────────────────────
 

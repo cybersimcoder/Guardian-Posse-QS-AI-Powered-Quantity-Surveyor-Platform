@@ -264,6 +264,34 @@ async function initStripe() {
   }
 }
 
+async function waitForStartupDatabase(): Promise<boolean> {
+  if (!process.env.DATABASE_URL) {
+    console.warn("[startup] DATABASE_URL is not set; skipping DB-dependent initialization");
+    return false;
+  }
+  const { pool } = await import("@workspace/db");
+  const maxAttempts = 8;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    try {
+      await pool.query("SELECT 1");
+      if (attempt > 1) console.log(`[startup] database became ready on attempt ${attempt}`);
+      return true;
+    } catch (error) {
+      if (attempt === maxAttempts) {
+        console.error(
+          `[startup] database unavailable after ${maxAttempts} attempts; ` +
+          "skipping DB-dependent initialization until the next process start:",
+          error,
+        );
+        return false;
+      }
+      const delayMs = Math.min(attempt * 1_000, 5_000);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+  return false;
+}
+
 // DB-dependent migrations/seeds + background schedulers. These run AFTER the HTTP
 // port is already open (see loadApp) so a slow or failing step can never stop the
 // server from binding the port — which is exactly what the deploy health check
@@ -278,11 +306,23 @@ async function runStartupTasks() {
     }
   };
 
-  await step("initStripe", initStripe);
+  if (!await waitForStartupDatabase()) return;
+
+  // Schema/index bootstrap must precede every route-owned hydration or audit
+  // initializer. Route imports are intentionally DB-free.
   await step("createIndexes", async () => {
     const { createIndexes } = await import("./lib/createIndexes.js");
     await createIndexes();
   });
+  await step("initializeCalcGuardAuditTable", async () => {
+    const { initializeCalcGuardAuditTable } = await import("./services/calcPromptGuard.js");
+    await initializeCalcGuardAuditTable();
+  });
+  await step("hydrateKnowledgeBank", async () => {
+    const { hydrateKnowledgeBank } = await import("./routes/documents.js");
+    await hydrateKnowledgeBank();
+  });
+  await step("initStripe", initStripe);
   // FAM-KEV: fire-and-forget CISA KEV ingest so dashboard badges are live on boot
   step("kevIngest", async () => {
     const { ingestCisaKev } = await import("./services/kevService.js");

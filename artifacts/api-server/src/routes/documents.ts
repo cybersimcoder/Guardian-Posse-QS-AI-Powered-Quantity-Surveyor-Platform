@@ -56,9 +56,20 @@ interface KnowledgeContext {
 
 const knowledgeBank: KnowledgeEntry[] = [];
 
-// ── Seed in-memory bank from DB on startup ────────────────────────────────────
-db.select().from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).limit(200)
-  .then(rows => {
+// ── Seed in-memory bank from DB after startup schema/bootstrap is ready ────────
+//
+// Do not start database work while this route module is being imported. The API
+// intentionally loads its full route graph before its ordered, DB-dependent
+// startup sequence runs. An import-time query races that sequence and produces a
+// misleading initialization error whenever Postgres is still warming up.
+let knowledgeBankHydration: Promise<number> | null = null;
+export function hydrateKnowledgeBank(): Promise<number> {
+  if (knowledgeBankHydration) return knowledgeBankHydration;
+  knowledgeBankHydration = db.select()
+    .from(knowledgeBankTable)
+    .orderBy(desc(knowledgeBankTable.parsedAt))
+    .limit(200)
+    .then(rows => {
     for (const row of rows) {
       if (!knowledgeBank.some(e => e.id === row.id)) {
         knowledgeBank.push({
@@ -78,8 +89,15 @@ db.select().from(knowledgeBankTable).orderBy(desc(knowledgeBankTable.parsedAt)).
       }
     }
     console.log(`[KnowledgeBank] Loaded ${rows.length} persisted documents from DB`);
-  })
-  .catch(err => console.error("[KnowledgeBank] Failed to seed from DB:", err));
+      return rows.length;
+    })
+    .catch(err => {
+      // Permit an explicit later retry after a transient database failure.
+      knowledgeBankHydration = null;
+      throw err;
+    });
+  return knowledgeBankHydration;
+}
 
 // ── Smart context extractor ───────────────────────────────────────────────────
 function extractContext(text: string, filename: string): KnowledgeContext {
