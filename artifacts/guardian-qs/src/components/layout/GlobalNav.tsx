@@ -26,7 +26,7 @@ import {
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
   Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
-  MoreHorizontal, Usb, Bot, Video, ClipboardCheck, TestTube2,
+  MoreHorizontal, Usb, Bot, Video, ClipboardCheck, TestTube2, Terminal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -170,6 +170,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
         { name: "Vulnerability Tracking",     path: "/sovereign-vulnerability",   icon: ShieldAlert },
         { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
         { name: "Package Installer",          path: "/sovereign-package-install", icon: Package },
+        { name: "Scripts Directory",          path: "/scripts-directory",         icon: Terminal },
         { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
         { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
         { name: "Mission Ops Center",         path: "/mac-hub-moc",               icon: Signal },

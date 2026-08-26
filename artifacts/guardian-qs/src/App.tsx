@@ -104,6 +104,7 @@ import SovereignThreatPanel from "@/pages/SovereignThreatPanel";
 import SovereignVulnerabilityPanel from "@/pages/SovereignVulnerabilityPanel";
 import SovereignConfigPanel from "@/pages/SovereignConfigPanel";
 import SovereignPackageInstall from "@/pages/SovereignPackageInstall";
+import ScriptsDirectory from "@/pages/ScriptsDirectory";
 import GovrndCouncilHub from "@/pages/GovrndCouncilHub";
 import ZapierEvidenceInbox from "@/pages/ZapierEvidenceInbox";
 import ProjectControlsHub from "@/pages/ProjectControlsHub";
@@ -1021,6 +1022,7 @@ function GatedRouter() {
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
             <Route path="/sovereign-package-install" component={SovereignPackageInstall} />
+            <Route path="/scripts-directory" component={ScriptsDirectory} />
             <Route path="/govrnd-council" component={GovrndCouncilHub} />
             <Route path="/zapier-evidence" component={ZapierEvidenceInbox} />
             <Route path="/project-controls-hub" component={ProjectControlsHub} />
