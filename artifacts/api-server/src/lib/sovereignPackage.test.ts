@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { buildInstallPlan, sovereignPackageManifest } from "./sovereignPackage.js";
+import { maskApiKey, sovereignPackageRouter, validProvider } from "../routes/sovereign-package.js";
+
+describe("Sovereign Package contract", () => {
+  it("publishes the exact versioned manifest contract", () => {
+    expect(sovereignPackageManifest).toEqual(expect.objectContaining({
+      manifestVersion: expect.any(String), packageId: expect.any(String), title: expect.any(String),
+      minimumDiskGb: expect.any(Number), requiredTools: expect.any(Array), platforms: expect.any(Array),
+      providers: expect.arrayContaining([expect.objectContaining({ id: "openai", defaultModel: expect.any(String) })]),
+      regulationPacks: expect.any(Array), components: expect.any(Array),
+    }));
+    expect(sovereignPackageManifest.platforms.map(platform => platform.id)).toEqual(["linux", "macos", "windows"]);
+    const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+    for (const component of sovereignPackageManifest.components) {
+      expect(component.deliveryIntegrity.integrityScope).toBe("delivered-artifact");
+      expect(component.deliveryIntegrity.artifacts.length).toBeGreaterThan(0);
+      for (const artifact of component.deliveryIntegrity.artifacts) {
+        const artifactPath = resolve(workspaceRoot, artifact.path);
+        expect(artifact.sha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(artifact.signature.status).toMatch(/^(unsigned|unavailable)$/);
+        expect(existsSync(artifactPath)).toBe(true);
+        expect(createHash("sha256").update(readFileSync(artifactPath)).digest("hex")).toBe(artifact.sha256);
+      }
+    }
+    const probeTargets = sovereignPackageManifest.components.flatMap(component =>
+      component.readinessProbes.map(probe => ("path" in probe ? probe.path : "url" in probe ? probe.url : probe.command)),
+    );
+    expect(new Set(probeTargets).size).toBeGreaterThan(4);
+    expect(probeTargets.filter(target => target === "/healthz")).toHaveLength(0);
+  });
+
+  it("creates a deterministic offline plan with closure and only a local command", () => {
+    const request = {
+      mode: "offline" as const, selectedComponentIds: ["lsoa"], target: { platform: "macos", architecture: "aarch64" },
+      provider: "openai", regulationPacks: ["cmmc-l2"],
+    };
+    const one = buildInstallPlan(request);
+    const two = buildInstallPlan({ ...request, regulationPacks: ["cmmc-l2"] });
+    expect(one.planDigest).toBe(two.planDigest);
+    expect(one).toEqual(expect.objectContaining({
+      manifestVersion: sovereignPackageManifest.manifestVersion, mode: "offline", target: request.target,
+      readinessStatus: "planned", installCommand: expect.stringContaining("scripts/offline/install-sovereign-package.sh"),
+      prerequisites: expect.any(Array), requiredSettings: expect.any(Array), secretReferences: expect.any(Array),
+      postInstallActions: expect.any(Array), trainingPosture: expect.any(Array),
+    }));
+    expect(one.installCommand).toContain("--component lsoa");
+    expect(one.installCommand).toContain("--regulation-pack cmmc-l2");
+    expect(one.installCommand).toContain("--non-interactive --skip-start");
+    expect(one.installCommand).toContain("--secret-ref LSOA_DEVICE_CREDENTIAL=${LSOA_DEVICE_CREDENTIAL_REF}");
+    expect(one.readiness.status).toBe("NOT_READY");
+    expect(one.installCommand).not.toMatch(/curl|wget|\|/i);
+    expect(one.selectedComponents.map(component => component.id)).toEqual(["lsoa"]);
+    const closure = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "aarch64" },
+    });
+    expect(closure.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "spiderclaw",
+    ]);
+  });
+
+  it("returns no executable command for online managed installation", () => {
+    const plan = buildInstallPlan({
+      mode: "online", selectedComponentIds: ["lsoa"], target: { platform: "macos", architecture: "aarch64" },
+    });
+    expect(plan.installCommand).toBeNull();
+    expect(plan.postInstallActions[0]).toContain("managed installation");
+  });
+
+  it("rejects unsupported targets, providers, and regulation packs", () => {
+    expect(() => buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["lsoa"], target: { platform: "windows", architecture: "x86_64" },
+    })).toThrow("requires Bash");
+    expect(() => buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
+    })).toThrow("spiderclaw is not supported");
+    expect(() => buildInstallPlan({
+      mode: "online", selectedComponentIds: ["lsoa"], target: { platform: "linux", architecture: "x86_64" }, provider: "unknown",
+    })).toThrow("Unknown provider");
+    expect(() => buildInstallPlan({
+      mode: "online", selectedComponentIds: ["lsoa"], target: { platform: "linux", architecture: "x86_64" }, regulationPacks: ["unknown"],
+    })).toThrow("Unknown regulation pack");
+  });
+
+  it("allows only supported providers, redacts keys, and gates all routes", () => {
+    expect(validProvider("openai")).toBe(true);
+    expect(validProvider("other")).toBe(false);
+    expect(maskApiKey("secret-1234")).toBe("••••••••1234");
+    const gate = (sovereignPackageRouter as any).stack[0].handle;
+    let statusCode = 0;
+    gate({ headers: {} }, { status(code: number) { statusCode = code; return this; }, json() {} }, () => {
+      throw new Error("unauthenticated request passed the auth gate");
+    });
+    expect(statusCode).toBe(401);
+  });
+});

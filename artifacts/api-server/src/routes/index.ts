@@ -207,6 +207,7 @@ import qgxComputePathRouter from "./qgxComputePath.js";
 import aitRouter from "./ait.js";
 import grdRouter from "./grd.js";
 import wsmRouter from "./wsm.js";
+import { sovereignPackageRouter } from "./sovereign-package.js";
 
 const router: IRouter = Router();
 
@@ -510,6 +511,10 @@ router.use(whiteLabelTelemetryRouter);
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
+// Customer-scoped install planning and AI provider secrets. This is mounted
+// behind the verified-auth wall: provider configuration never accepts headers
+// that merely claim an owner identity.
+protectedRouter.use("/sovereign-package", sovereignPackageRouter);
 
 import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";

@@ -38,6 +38,8 @@ DB_URL_OVERRIDE=""
 PORT_OVERRIDE=""
 UPDATE_URL_ONLY=0
 WITH_ISABELLE=0
+STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
+SKIP_START=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --db-url)
@@ -54,6 +56,10 @@ while [[ $# -gt 0 ]]; do
       UPDATE_URL_ONLY=1; shift ;;
     --with-isabelle)
       WITH_ISABELLE=1; shift ;;
+    --strict-offline)
+      STRICT_OFFLINE=1; shift ;;
+    --skip-start)
+      SKIP_START=1; shift ;;
     -h|--help)
       sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -71,6 +77,9 @@ bold() { printf '\033[1m%s\033[0m\n' "$1"; }
 info() { printf '  -> %s\n' "$1"; }
 warn() { printf '  !! %s\n' "$1"; }
 die()  { printf 'ERROR: %s\n' "$1" >&2; printf 'Need help? Email kojie@guardianposse.com\n' >&2; exit 1; }
+offline_missing() {
+  die "Strict offline mode: $1 is missing. Provision the verified prerequisite from approved air-gapped media, then re-run."
+}
 
 OS="$(uname -s)"
 case "$OS" in
@@ -109,6 +118,7 @@ fi
 info "Node $(node -v) OK"
 
 if ! command -v pnpm >/dev/null 2>&1; then
+  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "pnpm (automatic corepack/npm installation is disabled)"
   info "pnpm not found — installing via corepack"
   corepack enable >/dev/null 2>&1 || true
   corepack prepare pnpm@latest --activate || npm install -g pnpm
@@ -304,6 +314,7 @@ _peer_auth_hint() {
 
 bold "2. PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
+  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "PostgreSQL (package-manager installation is disabled)"
   info "PostgreSQL not found — installing"
   if [ "$PLATFORM" = mac ]; then
     brew install postgresql@15
@@ -423,6 +434,7 @@ if [ "$UPDATE_URL_ONLY" = 1 ]; then
 else
 bold "3. Local model runtime (Ollama)"
 if ! command -v ollama >/dev/null 2>&1; then
+  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Ollama (network installer is disabled)"
   info "Ollama not found — installing"
   if [ "$PLATFORM" = mac ]; then
     brew install ollama
@@ -474,6 +486,7 @@ done
 if ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OLLAMA_MODEL}"; then
   info "Model '$OLLAMA_MODEL' already pulled"
 else
+  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Ollama model '$OLLAMA_MODEL' (ollama pull is disabled)"
   info "Pulling model '$OLLAMA_MODEL' (this can take a while the first time — see docs/offline-edition/MODEL_GUIDANCE.md for sizing options)"
   ollama pull "$OLLAMA_MODEL" || warn "Model pull failed or was skipped. You can pull it later with: ollama pull $OLLAMA_MODEL"
 fi
@@ -681,14 +694,19 @@ echo
 # ---------------------------------------------------------------------------
 bold "5. Installing dependencies"
 cd "$REPO_ROOT"
-pnpm install
-# Approve native build scripts (esbuild, sharp, protobufjs, etc.) that pnpm
-# blocks by default. The root package.json onlyBuiltDependencies list covers
-# the known set; this catches any extras added in future without re-prompting.
-if pnpm approve-builds --yes 2>/dev/null; then
-  info "Native build scripts approved"
+if [ "$STRICT_OFFLINE" = 1 ]; then
+  [ -d "$REPO_ROOT/node_modules" ] || offline_missing "verified workspace dependency bundle (node_modules)"
+  info "Strict offline mode: using preflighted local node_modules; skipping pnpm install and approve-builds"
 else
-  warn "pnpm approve-builds not available (pnpm < 10) — skipping"
+  pnpm install
+  # Approve native build scripts (esbuild, sharp, protobufjs, etc.) that pnpm
+  # blocks by default. The root package.json onlyBuiltDependencies list covers
+  # the known set; this catches any extras added in future without re-prompting.
+  if pnpm approve-builds --yes 2>/dev/null; then
+    info "Native build scripts approved"
+  else
+    warn "pnpm approve-builds not available (pnpm < 10) — skipping"
+  fi
 fi
 echo
 
@@ -711,6 +729,7 @@ HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 if [ ! -f "$HARNESS" ]; then
   warn "Harness script not found at $HARNESS — skipping verification"
 elif [ "$WITH_ISABELLE" = 1 ]; then
+  [ "$STRICT_OFFLINE" != 1 ] || offline_missing "Isabelle full verification assets (installer download is disabled)"
   info "Running full Isabelle install + all 6 proof gates (--with-isabelle)"
   bash "$HARNESS" || {
     warn "Isabelle full-chain harness reported failures. Review /tmp/isabelle-*.log"
@@ -932,6 +951,11 @@ echo
 #    any extra commands.
 # ---------------------------------------------------------------------------
 bold "9. Launching your dashboard..."
+
+if [ "$SKIP_START" = 1 ]; then
+  info "Skipping service start (--skip-start)."
+  exit 0
+fi
 
 # Detect a live desktop display (Raspberry Pi OS GUI, X11, Wayland).
 _HAS_DISPLAY=0

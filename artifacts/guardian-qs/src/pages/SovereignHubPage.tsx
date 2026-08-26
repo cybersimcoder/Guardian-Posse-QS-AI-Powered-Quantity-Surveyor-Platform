@@ -79,6 +79,7 @@ const CHAIN = [
 const HUB_SETUP = [
   { title: "Hub Provision Panel",  path: "/hub-provision-panel",     desc: "First time setting up? Start here to configure your Hub hardware and push the initial software bundle." },
   { title: "Mac Hub Readiness",    path: "/mac-hub-readiness",        desc: "Work through the pre-flight checklist to confirm your Mac Hub is fully ready before going live." },
+  { title: "Sovereign Installer",  path: "/sovereign-package-install", desc: "Configure and generate a governed offline or online deployment package with verifiable receipts." },
   { title: "Mission Ops Center",   path: "/mac-hub-moc",              desc: "Active mission control — start missions, respond to incidents, and file after-action reports with a sealed record." },
   { title: "C2 Edge Hub",          path: "/c2edge-hub",               desc: "Configure a remote edge node to extend Hub command coverage to disconnected or forward-deployed sites." },
   { title: "Gather Logs",          path: "/log-agg",                  desc: "Search, filter, and download logs from every Pi in your fleet. Start here when something goes wrong." },

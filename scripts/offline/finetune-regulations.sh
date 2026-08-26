@@ -16,7 +16,8 @@
 #  Usage:
 #    bash scripts/offline/finetune-regulations.sh [--domain <doe|nrc|ot|nuclear-dd>]
 #    bash scripts/offline/finetune-regulations.sh --list-packs
-#    bash scripts/offline/finetune-regulations.sh --lora  # full LoRA (slow, GPU recommended)
+#    bash scripts/offline/finetune-regulations.sh --lora --lora-data <approved-dir> \
+#      --approved-corpus-metadata <approved.json> --evaluation-metadata <passed.json>
 #
 #  Output:
 #    A custom Ollama model named "gp-governer" ready for governance scans.
@@ -34,6 +35,9 @@ DOMAIN_FILTER=""
 LIST_PACKS=0
 DO_LORA=0
 BASE_MODEL="${OFFLINE_MODEL:-llama3.1}"
+LORA_DATA=""
+CORPUS_METADATA=""
+EVALUATION_METADATA=""
 
 for arg in "$@"; do
   case "$arg" in
@@ -42,6 +46,9 @@ for arg in "$@"; do
     --list-packs) LIST_PACKS=1 ;;
     --lora) DO_LORA=1 ;;
     --base-model=*) BASE_MODEL="${arg#--base-model=}" ;;
+    --lora-data=*) LORA_DATA="${arg#--lora-data=}" ;;
+    --approved-corpus-metadata=*) CORPUS_METADATA="${arg#--approved-corpus-metadata=}" ;;
+    --evaluation-metadata=*) EVALUATION_METADATA="${arg#--evaluation-metadata=}" ;;
   esac
 done
 
@@ -66,6 +73,31 @@ for p in d.get('packs', []):
     print(f\"  {status}  {p['packId']:20} — {p['name']}\")
 " 2>/dev/null || echo "  (API not available)"
   exit 0
+fi
+
+# Context/Modelfile mode is deliberately the default. A true LoRA changes model
+# behaviour and may only use an approved, evaluated local corpus. Validate
+# before creating any deployment artifact; do not install tools or fall back.
+if [ "$DO_LORA" = 1 ]; then
+  # This gate intentionally precedes every API/corpus request, Modelfile write,
+  # Ollama startup, and model creation. LoRA never falls through to context mode.
+  [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "arm64" ] ||
+    { echo "ERROR: true LoRA requires an Apple Silicon macOS host with the approved MLX runtime." >&2; exit 1; }
+  command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 is required for LoRA." >&2; exit 1; }
+  python3 -c "import mlx_lm" 2>/dev/null ||
+    { echo "ERROR: mlx-lm is not installed. Offline mode will not download it; provision it from an approved bundle." >&2; exit 1; }
+  [ -n "$LORA_DATA" ] || { echo "ERROR: --lora requires --lora-data=<local directory>." >&2; exit 1; }
+  [ -f "$LORA_DATA/train.jsonl" ] && [ -f "$LORA_DATA/valid.jsonl" ] || { echo "ERROR: LoRA data must contain train.jsonl and valid.jsonl." >&2; exit 1; }
+  [ -f "$CORPUS_METADATA" ] || { echo "ERROR: --approved-corpus-metadata=<approved JSON> is required for LoRA." >&2; exit 1; }
+  [ -f "$EVALUATION_METADATA" ] || { echo "ERROR: --evaluation-metadata=<passing JSON> is required for LoRA." >&2; exit 1; }
+  node -e '
+    const fs=require("fs");
+    const corpus=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
+    const evaluation=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
+    if (!(corpus.approved===true && (corpus.approvalId||corpus.approval_id))) process.exit(1);
+    if (!(evaluation.approved===true || evaluation.passed===true || evaluation.result==="PASS")) process.exit(2);
+  ' "$CORPUS_METADATA" "$EVALUATION_METADATA" ||
+    { echo "ERROR: Corpus approval or evaluation metadata does not meet the LoRA gate." >&2; exit 1; }
 fi
 
 # ── Fetch corpus from DB ──────────────────────────────────────────────────────
@@ -171,23 +203,21 @@ echo
 
 # ── Optional LoRA fine-tune ───────────────────────────────────────────────────
 if [ "$DO_LORA" = 1 ]; then
-  bold "LoRA Fine-Tuning (experimental)"
+  bold "LoRA Fine-Tuning (explicit, approved corpus)"
   OS="$(uname -s)"
 
-  if [ "$OS" = "Darwin" ] && command -v python3 >/dev/null 2>&1; then
-    log "macOS detected — using mlx-lm for LoRA fine-tuning"
-    if ! python3 -c "import mlx_lm" 2>/dev/null; then
-      log "Installing mlx-lm..."
-      pip3 install mlx-lm --quiet
-    fi
-    TRAIN_DIR="${MODELFILE_DIR}/training-data"
-    mkdir -p "$TRAIN_DIR"
-    # Generate training data from corpus
-    python3 "${REPO_ROOT}/scripts/offline/mlx-lora-finetune.sh" "$TRAIN_DIR" 2>&1 | tee -a "$LOG_FILE" || true
-    log "LoRA fine-tuning complete. See $LOG_FILE for details."
-  else
-    log "LoRA fine-tuning requires macOS with MLX or a Linux host with a GPU."
-    log "The Modelfile-based system prompt injection is active and sufficient for Pi deployments."
-    log "For full LoRA fine-tuning, run this script on a Mac M-series or Linux GPU host."
-  fi
+  ADAPTER_DIR="${LORA_DATA}/adapters/gp-governer-$(date -u +%Y%m%dT%H%M%SZ)"
+  bash "${REPO_ROOT}/scripts/offline/mlx-lora-finetune.sh" --model "$BASE_MODEL" --data "$LORA_DATA" --out "$ADAPTER_DIR" 2>&1 | tee -a "$LOG_FILE"
+  [ -d "$ADAPTER_DIR" ] || { log "ERROR: LoRA completed without an adapter directory."; exit 1; }
+  node - "$ADAPTER_DIR" "$BASE_MODEL" "$CORPUS_METADATA" "$EVALUATION_METADATA" <<'NODE'
+const fs=require("fs"),crypto=require("crypto");
+const [dir,base,corpus,evaluation]=process.argv.slice(2);
+const digest=(p)=>crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+fs.writeFileSync(`${dir}/adapter-identity.json`,JSON.stringify({
+ schema:"gp-lora-adapter-identity-v1",baseModel:base,adapterPath:dir,
+ corpusMetadataSha256:digest(corpus),evaluationMetadataSha256:digest(evaluation),
+ rollback:{action:"remove adapter deployment and restore base model",baseModel:base}
+},null,2)+"\n",{mode:0o600});
+NODE
+  log "LoRA adapter identity and rollback metadata written to $ADAPTER_DIR/adapter-identity.json"
 fi

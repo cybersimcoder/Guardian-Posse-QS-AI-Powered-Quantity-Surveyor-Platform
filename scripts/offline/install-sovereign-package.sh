@@ -1,0 +1,394 @@
+#!/usr/bin/env bash
+# Install an assembled Sovereign Package without treating this script as a
+# second package manifest.  The API-owned manifest is the package definition.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${SOVEREIGN_REPO_ROOT:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
+MANIFEST="$REPO_ROOT/artifacts/api-server/src/data/sovereign-package-manifest.json"
+MODE=""
+PLAN_ONLY=0
+SKIP_START=0
+NON_INTERACTIVE=0
+TRAINING_MODE="context"
+LORA_DATA="" LORA_CORPUS_METADATA="" LORA_EVALUATION_METADATA=""
+declare -a COMPONENTS=() REGULATION_PACKS=() SECRET_REFS=()
+
+usage() {
+  cat <<'EOF'
+Usage: bash scripts/offline/install-sovereign-package.sh --mode offline [options]
+  --component ID              Include a manifest component and its dependencies (repeatable)
+  --module ID                 Alias for --component (repeatable)
+  --regulation-pack ID        Select a declared regulation pack (repeatable)
+  --secret-ref NAME=REF       Operator-supplied vault/KMS reference; never a secret value
+  --training-mode context|lora  Context/Modelfile is the default; LoRA is explicit
+  --lora-data DIR             Approved local LoRA corpus (required with --training-mode lora)
+  --approved-corpus-metadata FILE  Approved corpus metadata JSON (LoRA only)
+  --evaluation-metadata FILE  Passing evaluation metadata JSON (LoRA only)
+  --plan-only                 Validate and print a deterministic plan; make no changes
+  --skip-start                Do not start services or perform live probes
+  --non-interactive           Never prompt (required for automation)
+EOF
+}
+die() { printf 'ERROR: %s\n' "$1" >&2; exit 1; }
+while (($#)); do
+  case "$1" in
+    --mode) MODE="${2:-}"; shift 2 ;;
+    --mode=*) MODE="${1#*=}"; shift ;;
+    --component|--module) COMPONENTS+=("${2:-}"); shift 2 ;;
+    --component=*|--module=*) COMPONENTS+=("${1#*=}"); shift ;;
+    --regulation-pack) REGULATION_PACKS+=("${2:-}"); shift 2 ;;
+    --regulation-pack=*) REGULATION_PACKS+=("${1#*=}"); shift ;;
+    --secret-ref) SECRET_REFS+=("${2:-}"); shift 2 ;;
+    --secret-ref=*) SECRET_REFS+=("${1#*=}"); shift ;;
+    --training-mode) TRAINING_MODE="${2:-}"; shift 2 ;;
+    --training-mode=*) TRAINING_MODE="${1#*=}"; shift ;;
+    --lora-data) LORA_DATA="${2:-}"; shift 2 ;;
+    --lora-data=*) LORA_DATA="${1#*=}"; shift ;;
+    --approved-corpus-metadata) LORA_CORPUS_METADATA="${2:-}"; shift 2 ;;
+    --approved-corpus-metadata=*) LORA_CORPUS_METADATA="${1#*=}"; shift ;;
+    --evaluation-metadata) LORA_EVALUATION_METADATA="${2:-}"; shift 2 ;;
+    --evaluation-metadata=*) LORA_EVALUATION_METADATA="${1#*=}"; shift ;;
+    --plan-only) PLAN_ONLY=1; shift ;;
+    --skip-start) SKIP_START=1; shift ;;
+    --non-interactive) NON_INTERACTIVE=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "Unknown option: $1" ;;
+  esac
+done
+
+[ "$MODE" = offline ] || die "Only --mode offline is supported; this orchestrator never enables network installation."
+export GP_STRICT_OFFLINE=1
+[[ "$TRAINING_MODE" == context || "$TRAINING_MODE" == lora ]] || die "--training-mode must be context or lora."
+[ "$TRAINING_MODE" != lora ] || { [ -n "$LORA_DATA" ] && [ -n "$LORA_CORPUS_METADATA" ] && [ -n "$LORA_EVALUATION_METADATA" ]; } ||
+  die "LoRA requires --lora-data, --approved-corpus-metadata, and --evaluation-metadata."
+[ -f "$MANIFEST" ] || die "Package manifest is missing: $MANIFEST"
+command -v node >/dev/null 2>&1 || die "Node.js is required to read the package manifest."
+
+# Normalise the intentionally API-owned schema to a small, stable plan.  Both
+# object and string declarations are accepted so backend manifest evolution does
+# not cause this launcher to invent a package definition.
+plan_json="$(node - "$MANIFEST" "$MODE" "$TRAINING_MODE" "$(IFS=,; echo "${COMPONENTS[*]}")" "$(IFS=,; echo "${REGULATION_PACKS[*]}")" "$(uname -s)" "$(uname -m)" <<'NODE'
+const fs=require("fs");
+const [file, mode, training, componentCsv, packCsv, unameOs, unameArch]=process.argv.slice(2);
+const m=JSON.parse(fs.readFileSync(file,"utf8"));
+const list=(v)=>Array.isArray(v)?v:[];
+const named=(v)=>typeof v==="string"?{id:v}:{...v};
+const id=(x)=>x.id||x.name||x.moduleId||x.packId;
+const components=list(m.components).map(named);
+if (!m.manifestVersion || !components.length) throw Error("manifestVersion and components are required");
+const packs=list(m.regulationPacks).map(named);
+const selected=(componentCsv?componentCsv.split(","):[]).filter(Boolean);
+const selectedPacks=(packCsv?packCsv.split(","):[]).filter(Boolean);
+for (const x of selected) if (!components.some(y=>id(y)===x)) throw Error(`component not declared: ${x}`);
+for (const x of selectedPacks) if (!packs.some(y=>id(y)===x)) throw Error(`regulation pack not declared: ${x}`);
+const byId=new Map(components.map(c=>[id(c),c]));
+const roots=selected.length ? selected : components.filter(c=>!c.optional).map(id);
+const included=new Set(), visiting=new Set();
+const add=(componentId)=>{
+  if (included.has(componentId)) return;
+  if (visiting.has(componentId)) throw Error(`component dependency cycle at: ${componentId}`);
+  const c=byId.get(componentId); if (!c) throw Error(`component dependency not declared: ${componentId}`);
+  visiting.add(componentId);
+  for (const dependency of list(c.dependencies)) add(dependency);
+  visiting.delete(componentId); included.add(componentId);
+};
+roots.forEach(add);
+const aliases={linux:["linux"],darwin:["macos","darwin","mac"],arm64:["arm64","aarch64"],x86_64:["x86_64","amd64"]};
+const platformCandidates=aliases[String(unameOs).toLowerCase()]||[String(unameOs).toLowerCase()];
+const archCandidates=aliases[String(unameArch).toLowerCase()]||[String(unameArch).toLowerCase()];
+const platforms=list(m.platforms).map(named);
+const platform=platforms.find(p=>platformCandidates.includes(String(id(p)).toLowerCase()));
+if (!platform) throw Error(`unsupported OS: ${unameOs}`);
+const platformArchitectures=list(platform.architectures).map(named);
+const architecture=(platformArchitectures.length ? platformArchitectures : list(m.architecture)).map(named)
+  .find(a=>archCandidates.includes(String(id(a)).toLowerCase()));
+if (!architecture) throw Error(`unsupported architecture: ${unameArch}`);
+for (const componentId of included) {
+  const c=byId.get(componentId);
+  const cPlatforms=list(c.platforms).map(x=>String(id(named(x))).toLowerCase());
+  const cArchitectures=list(c.architectures||c.architecture).map(x=>String(id(named(x))).toLowerCase());
+  if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x))) throw Error(`component unsupported on platform: ${componentId}`);
+  if (cArchitectures.length && !cArchitectures.some(x=>archCandidates.includes(x))) throw Error(`component unsupported on architecture: ${componentId}`);
+}
+const required=[];
+for(const componentId of included) required.push(...list(byId.get(componentId).secretReferences));
+process.stdout.write(JSON.stringify({
+ manifestVersion:m.manifestVersion, packageId:m.packageId||m.id||"sovereign-package", version:m.version||m.releaseVersion||"unknown",
+ platformId:id(platform), architectureId:id(architecture), minDiskGb:Number(m.minimumDiskGb||0),
+ requiredTools:list(m.requiredTools), includedComponentIds:[...included].sort(), regulationPacks:selectedPacks.sort(),
+ requiredSecretRefs:[...new Set(required.map(x=>typeof x==="string"?x:(x.name||x.id)))].filter(Boolean).sort(), training
+}));
+NODE
+)" || die "Manifest validation failed."
+
+plan_get() { node -e 'const p=JSON.parse(process.argv[1]); const v=process.argv[2].split(".").reduce((o,k)=>o&&o[k],p); process.stdout.write(typeof v==="string"?v:JSON.stringify(v));' "$plan_json" "$1"; }
+OS="$(uname -s)"; ARCH="$(uname -m)"
+mapfile -t REQUIRED_TOOLS < <(node -e 'for (const x of JSON.parse(process.argv[1]).requiredTools) process.stdout.write((typeof x==="string"?x:(x.name||x.command||"")) + "\n")' "$plan_json")
+for tool in "${REQUIRED_TOOLS[@]}"; do [ -n "$tool" ] && command -v "$tool" >/dev/null 2>&1 || die "Required tool unavailable: $tool"; done
+MIN_DISK="$(plan_get minDiskGb)"
+if [ "$MIN_DISK" -gt 0 ] && [ "$(df -Pk "$REPO_ROOT" | awk 'NR==2{print int($4/1024/1024)}')" -lt "$MIN_DISK" ]; then
+  die "Insufficient free disk space for manifest minimum (${MIN_DISK} GiB)."
+fi
+
+CONFIG_DIR="${SOVEREIGN_CONFIG_DIR:-$REPO_ROOT/.guardian-posse}"
+CONFIG_TEMPLATE="$CONFIG_DIR/sovereign-package.env.template"
+RECEIPT="${SOVEREIGN_RECEIPT_PATH:-$CONFIG_DIR/sovereign-installation-receipt.json}"
+required_refs="$(plan_get requiredSecretRefs)"
+declare -A PROVIDED=()
+for entry in "${SECRET_REFS[@]}"; do
+  [[ "$entry" == *=* && -n "${entry%%=*}" && -n "${entry#*=}" ]] || die "--secret-ref must be NAME=VAULT_OR_KMS_REFERENCE."
+  # A reference, not a raw secret. Do not echo either portion.
+  [[ "${entry#*=}" == *://* || "${entry#*=}" == \${* || "${entry#*=}" == *"_REF"* ]] || die "Secret input must be a vault/KMS/environment reference, not a value."
+  PROVIDED["${entry%%=*}"]=1
+done
+mapfile -t REQUIRED_REFS < <(node -e 'for (const ref of JSON.parse(process.argv[1]).requiredSecretRefs) process.stdout.write(ref + "\n")' "$plan_json")
+for ref in "${REQUIRED_REFS[@]}"; do [ "${PROVIDED[$ref]:-}" = 1 ] || die "Required operator secret reference is missing: $ref"; done
+
+echo "Sovereign Package plan: $(plan_get packageId) $(plan_get version)"
+echo "Manifest version: $(plan_get manifestVersion)"
+echo "Mode: offline; platform: $(plan_get platformId)/$(plan_get architectureId); training: $TRAINING_MODE"
+echo "Included components: $(plan_get includedComponentIds); regulation packs: $(plan_get regulationPacks)"
+echo "Stages are selected from included components; network-device configuration is never invoked."
+[ "$PLAN_ONLY" = 1 ] && exit 0
+
+mkdir -p "$CONFIG_DIR"
+chmod 700 "$CONFIG_DIR"
+INTEGRITY_FILE="$(mktemp "$CONFIG_DIR/.sovereign-component-integrity.XXXXXX.json")"
+# Verify every manifest-declared delivered artifact. This does not claim that a
+# running service is signed.
+if ! node - "$MANIFEST" "$plan_json" "$REPO_ROOT" "$INTEGRITY_FILE" <<'NODE'
+const fs=require("fs"),path=require("path"),crypto=require("crypto");
+const [manifestFile,planFile,root,out]=process.argv.slice(2);
+const m=JSON.parse(fs.readFileSync(manifestFile,"utf8")), p=JSON.parse(planFile);
+const included=new Set(p.includedComponentIds), evidence=[]; let valid=true;
+for (const c of m.components||[]) if(included.has(c.id)) {
+  const d=c.deliveryIntegrity||{}, artifacts=Array.isArray(d.artifacts)?d.artifacts:[];
+  if(!artifacts.length) { valid=false; evidence.push({componentId:c.id,kind:null,path:null,integrityScope:d.integrityScope||null,expectedSha256:null,actualSha256:null,status:"failed",detail:"missing deliveryIntegrity.artifacts declaration",signature:null}); continue; }
+  for(const artifact of artifacts) {
+    const source=artifact.path, expected=artifact.sha256;
+    let actual=null,status="failed",detail="";
+    if(typeof source!=="string" || !source || typeof expected!=="string" || !/^[a-f0-9]{64}$/i.test(expected)) {
+      detail="missing or invalid delivered artifact integrity declaration";
+    } else {
+      const target=path.resolve(root,source), relative=path.relative(root,target);
+      if(relative.startsWith(".."+path.sep)||relative===".."||path.isAbsolute(relative)) detail="artifact path escapes repository";
+      else if(!fs.existsSync(target)||!fs.statSync(target).isFile()) detail="declared delivered artifact is missing";
+      else { actual=crypto.createHash("sha256").update(fs.readFileSync(target)).digest("hex"); status=actual===expected.toLowerCase()?"passed":"failed"; detail=status==="passed"?"declared artifact hash matched":"declared artifact hash mismatch"; }
+    }
+    if(status!=="passed") valid=false;
+    evidence.push({componentId:c.id,kind:artifact.kind||null,path:source||null,integrityScope:d.integrityScope||null,expectedSha256:expected||null,actualSha256:actual,status,detail,signature:artifact.signature||null});
+  }
+}
+fs.writeFileSync(out,JSON.stringify(evidence));
+process.exit(valid?0:1);
+NODE
+then
+  # Preserve failure evidence without running any installer or readiness probe.
+  node - "$RECEIPT" "$plan_json" "$MANIFEST" "$INTEGRITY_FILE" <<'NODE'
+const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,evidenceFile]=process.argv.slice(2);
+const p=JSON.parse(planFile), componentSources=JSON.parse(fs.readFileSync(evidenceFile));
+const sha=f=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+fs.writeFileSync(out,JSON.stringify({schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
+ includedComponentIds:p.includedComponentIds,networkDeviceChanges:false,secretValuesStored:false,stages:[],readinessProbes:[],
+ integrity:{manifestSha256:sha(manifest),artifacts:componentSources,verified:false},signed:false,
+ signatureReason:"No real package receipt signature was provided.",state:"NOT_READY",
+ reason:"Declared component delivered-artifact integrity verification failed; no stages were run."},null,2)+"\n",{mode:0o600});
+NODE
+  rm -f "$INTEGRITY_FILE"
+  die "Component delivered-artifact integrity verification failed; no installer was run. See $RECEIPT."
+fi
+tmp_template="$(mktemp "$CONFIG_DIR/.sovereign-template.XXXXXX")"
+{
+  echo "# Non-secret template generated from sovereign-package-manifest.json"
+  echo "# Put vault/KMS/environment references here; never put secret values in this file."
+  for ref in "${REQUIRED_REFS[@]}"; do printf '%s_REF=\n' "$ref"; done
+} >"$tmp_template"
+if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; then mv "$tmp_template" "$CONFIG_TEMPLATE"; chmod 600 "$CONFIG_TEMPLATE"; else rm -f "$tmp_template"; fi
+
+# Existing installers own implementation.  Strict mode blocks their download
+# branches; preflight makes the error deterministic before they are called.
+has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
+SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd spiderclaw evidence-tracking)
+RUN_BASE=0
+for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
+RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
+[ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
+if [ "$RUN_BASE" = 1 ]; then
+  [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
+  command -v psql >/dev/null 2>&1 || die "Strict offline prerequisite missing: PostgreSQL client/runtime."
+  command -v ollama >/dev/null 2>&1 || die "Strict offline prerequisite missing: Ollama runtime."
+  ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OFFLINE_MODEL:-llama3.1}" ||
+    die "Strict offline prerequisite missing: local Ollama model '${OFFLINE_MODEL:-llama3.1}'."
+fi
+STAGES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-stages.XXXXXX")"
+trap 'rm -f "$STAGES_FILE"' EXIT
+if [ "$RUN_BASE" = 1 ]; then
+  echo "Running local API package installer"
+  base_status=failed
+  [ -f "$SCRIPT_DIR/install.sh" ] &&
+    GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/install.sh" --strict-offline --skip-start &&
+    base_status=passed
+  # A shared package install is not component activation. Inspect only artifacts
+  # already verified above and emit concrete evidence for each bundled route.
+  node - "$plan_json" "$INTEGRITY_FILE" "$REPO_ROOT" "$base_status" "$STAGES_FILE" <<'NODE'
+const fs=require("fs"),path=require("path");
+const [planFile,evidenceFile,root,baseStatus,out]=process.argv.slice(2);
+const p=JSON.parse(planFile), evidence=JSON.parse(fs.readFileSync(evidenceFile));
+const included=new Set(p.includedComponentIds), rows=[];
+const artifacts=id=>evidence.filter(x=>x.componentId===id&&x.status==="passed");
+const runtimeFiles=id=>artifacts(id).filter(x=>["api-runtime","api-bootstrap"].includes(x.kind)&&x.path);
+const marker=(id,text)=>{
+  for(const a of runtimeFiles(id)) {
+    try { if(fs.readFileSync(path.resolve(root,a.path),"utf8").includes(text)) return a.path; } catch {}
+  }
+  return null;
+};
+const add=(id,checks)=>{
+  if(!included.has(id)) return;
+  if(baseStatus!=="passed") { rows.push([id,"failed","shared base installer failed; activation checks were not accepted"]); return; }
+  const missing=checks.filter(x=>!x.ok), detail=checks.map(x=>`${x.name}=${x.ok?"verified:"+x.value:"missing"}`).join("; ");
+  rows.push([id,missing.length?"failed":"passed",detail]);
+};
+let hit;
+hit=marker("calculator-runtime","recommend-calculators");
+add("calculator-runtime",[{name:"compiled-route-marker",ok:!!hit,value:hit}]);
+hit=marker("verigate","relay-status");
+add("verigate",[{name:"compiled-relay-status-marker",ok:!!hit,value:hit}]);
+const govMarker=marker("ai-governance-govrnd","governance-feed");
+const govWeb=artifacts("ai-governance-govrnd").find(x=>/^web-/.test(x.kind||""));
+add("ai-governance-govrnd",[
+  {name:"compiled-governance-feed-marker",ok:!!govMarker,value:govMarker},
+  {name:"verified-web-artifact",ok:!!govWeb,value:govWeb&&govWeb.path}
+]);
+const evidenceEngine=artifacts("evidence-tracking").find(x=>/evidencehubengine/i.test(`${x.kind||""} ${x.path||""}`));
+const evidenceMarker=marker("evidence-tracking","install-readiness")||marker("evidence-tracking","evidenceHubEngine");
+add("evidence-tracking",[
+  {name:"verified-evidenceHubEngine-artifact",ok:!!evidenceEngine,value:evidenceEngine&&evidenceEngine.path},
+  {name:"compiled-readiness-registration-marker",ok:!!evidenceMarker,value:evidenceMarker}
+]);
+fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
+NODE
+fi
+if [ "$RUN_CODEBOOKS" = 1 ]; then
+  echo "Running Nucleus codebook and local runtime provisioning"
+  nucleus_status=failed
+  if [ -f "$SCRIPT_DIR/build-codebook.sh" ] &&
+     [ -f "$SCRIPT_DIR/provision-governed-nucleus-runtime.sh" ] &&
+     GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/build-codebook.sh" &&
+     GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/provision-governed-nucleus-runtime.sh"; then
+    nucleus_status=passed
+  fi
+  printf 'nucleus-codebooks\t%s\tcodebook build and local governed Nucleus provisioning completed\n' "$nucleus_status" >>"$STAGES_FILE"
+fi
+# SpiderClaw's package is staged, not activated by the shared API installer.
+if has_component spiderclaw; then
+  SPIDER_STAGE_DIR="$CONFIG_DIR/packages/spiderclaw"
+  mkdir -p "$SPIDER_STAGE_DIR"; chmod 700 "$CONFIG_DIR/packages" "$SPIDER_STAGE_DIR"
+  spider_stage_ok=1
+  mapfile -t SPIDER_ARTIFACTS < <(node -e '
+    const e=JSON.parse(require("fs").readFileSync(process.argv[1]));
+    for(const x of e) if(x.componentId==="spiderclaw"&&["package-archive","checksum","manifest"].includes(x.kind)&&x.status==="passed") console.log(x.path);
+  ' "$INTEGRITY_FILE")
+  [ "${#SPIDER_ARTIFACTS[@]}" -ge 3 ] || spider_stage_ok=0
+  for rel in "${SPIDER_ARTIFACTS[@]}"; do
+    cp "$REPO_ROOT/$rel" "$SPIDER_STAGE_DIR/$(basename "$rel")" || spider_stage_ok=0
+  done
+  chmod 600 "$SPIDER_STAGE_DIR"/* 2>/dev/null || true
+  if [ "$spider_stage_ok" = 1 ]; then
+    printf 'spiderclaw\tpending\tverified archive/checksum/manifest staged at %s; operator/root standalone service activation required; no network configuration was run\n' "$SPIDER_STAGE_DIR" >>"$STAGES_FILE"
+  else
+    printf 'spiderclaw\tfailed\tverified standalone archive/checksum/manifest set was incomplete or could not be staged\n' >>"$STAGES_FILE"
+  fi
+fi
+if has_component lsoa; then
+  printf 'lsoa\tpending\tverified desktop archive present; platform installer was not run\n' >>"$STAGES_FILE"
+fi
+# Deliberately no supercharge-install/net-discover/net-autoconfig call here.
+for id in $(node -e 'JSON.parse(process.argv[1]).includedComponentIds.forEach(x=>console.log(x))' "$plan_json"); do
+  grep -q "^${id}" "$STAGES_FILE" 2>/dev/null || printf '%s\tpending\tno safe local installer is mapped; operator action required\n' "$id" >>"$STAGES_FILE"
+done
+
+LOCAL_API_PORT="${PORT:-}"
+if ! [[ "$LOCAL_API_PORT" =~ ^[0-9]+$ ]]; then
+  LOCAL_API_PORT="$(grep '^PORT=' "$REPO_ROOT/.env.offline" 2>/dev/null | head -1 | sed 's/^PORT=//' | tr -d '"' || true)"
+fi
+[[ "$LOCAL_API_PORT" =~ ^[0-9]+$ ]] || LOCAL_API_PORT=8080
+start_pid=""
+start_ready=0
+if [ "$SKIP_START" = 1 ]; then
+  printf 'runtime-start\tpending\tstart and all runtime probes skipped by operator\t\n' >>"$STAGES_FILE"
+else
+  echo "Starting local runtime for bounded readiness probes"
+  if [ -f "$SCRIPT_DIR/start.sh" ]; then
+    GP_STRICT_OFFLINE=1 OFFLINE_NO_BROWSER=1 bash "$SCRIPT_DIR/start.sh" --no-open &
+    start_pid=$!
+    for _ in $(seq 1 30); do
+      if ! kill -0 "$start_pid" 2>/dev/null; then break; fi
+      if curl -fsS --connect-timeout 1 --max-time 2 "http://localhost:${LOCAL_API_PORT}/health" >/dev/null 2>&1; then start_ready=1; break; fi
+      sleep 1
+    done
+  fi
+  if [ "$start_ready" = 1 ]; then
+    printf 'runtime-start\tpassed\tstart process remains active and API startup gate passed\t%s\n' "$start_pid" >>"$STAGES_FILE"
+  else
+    printf 'runtime-start\tfailed\tstart process missing/exited or bounded API startup gate failed\t%s\n' "$start_pid" >>"$STAGES_FILE"
+  fi
+fi
+
+PROBES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-probes.XXXXXX.json")"
+node - "$MANIFEST" "$plan_json" "$PROBES_FILE" "$SKIP_START" "$LOCAL_API_PORT" <<'NODE'
+const fs=require("fs"), cp=require("child_process");
+const [manifestFile,planFile,out,skipped,apiPort]=process.argv.slice(2), m=JSON.parse(fs.readFileSync(manifestFile)), p=JSON.parse(planFile);
+let authToken=process.env.SOVEREIGN_PROBE_AUTH_TOKEN||"";
+if(!authToken && process.env.SOVEREIGN_PROBE_AUTH_TOKEN_FILE) {
+  try { authToken=fs.readFileSync(process.env.SOVEREIGN_PROBE_AUTH_TOKEN_FILE,"utf8").trim(); } catch {}
+}
+const included=new Set(p.includedComponentIds), probes=[];
+for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.readinessProbes||[]) {
+  let ok=false, detail="unknown probe";
+  try {
+    if(skipped==="1") detail="probe pending: start/probes skipped";
+    else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
+    else if(probe.type==="command" && typeof probe.command==="string" &&
+       /^(nucleus-codebook|lsoa-agent)\s/.test(probe.command) &&
+       /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
+      cp.execSync(probe.command,{stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
+    }
+    else if(probe.type==="http") {
+      let target=null;
+      if(typeof probe.path==="string" && /^\/[^/]/.test(probe.path)) target=`http://localhost:${apiPort}${probe.path}`;
+      else if(typeof probe.url==="string") {
+        const u=new URL(probe.url), local=["localhost","127.0.0.1","::1"].includes(u.hostname);
+        if(local && !u.username && !u.password && ["http:","https:"].includes(u.protocol)) target=u.toString();
+      }
+      const expected=Number(probe.expectedStatus);
+      if(!target) detail="HTTP probe rejected: only relative API paths or explicit localhost URLs are allowed";
+      else if(!Number.isInteger(expected)||expected<100||expected>599) detail="HTTP probe rejected: invalid expectedStatus";
+      else {
+        const args=["-sS","-o","/dev/null","-w","%{http_code}","--connect-timeout","1","--max-time","3"];
+        if(probe.authRequired===true) args.push("-H",`Authorization: Bearer ${authToken}`);
+        args.push(target);
+        const actual=Number(cp.execFileSync("curl",args,{encoding:"utf8"}).trim());
+        ok=actual===expected; detail=ok?`local HTTP status ${actual} matched`:`local HTTP status ${actual} did not match expected ${expected}`;
+      }
+    } else detail="unsupported or unavailable probe";
+  } catch { detail=probe.type==="command" ? "command unavailable or failed" : "local HTTP probe failed"; }
+  probes.push({componentId:c.id,type:probe.type||"unknown",probe,ready:ok,detail});
+}
+fs.writeFileSync(out,JSON.stringify(probes));
+NODE
+node - "$RECEIPT" "$plan_json" "$MANIFEST" "$STAGES_FILE" "$PROBES_FILE" "$INTEGRITY_FILE" <<'NODE'
+const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,stagesFile,probesFile,evidenceFile]=process.argv.slice(2);
+const p=JSON.parse(planFile), sha=(f)=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+const stages=fs.readFileSync(stagesFile,"utf8").trim().split("\n").filter(Boolean).map(x=>{const [id,status,detail,pid]=x.split("\t");return{id,status,detail,pid:pid?Number(pid):null};});
+const probes=JSON.parse(fs.readFileSync(probesFile)); const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready);
+const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
+ includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networkDeviceChanges:false,secretValuesStored:false,
+ stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(require("path").join(require("path").dirname(out),"sovereign-package.env.template"))?sha(require("path").join(require("path").dirname(out),"sovereign-package.env.template")):null,verified:true},
+ signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
+ reason:ready?"All selected stages and manifest readiness probes passed.":"One or more selected stages or manifest readiness probes are pending or failed."};
+fs.writeFileSync(out,JSON.stringify(r,null,2)+"\n",{mode:0o600});
+NODE
+rm -f "$INTEGRITY_FILE"
+echo "Installation receipt: $RECEIPT"
