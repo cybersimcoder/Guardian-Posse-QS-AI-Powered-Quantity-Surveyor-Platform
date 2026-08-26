@@ -72,13 +72,13 @@ resolve_and_extract_bundle() {
   [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || die "Malformed bundle SHA-256 file"
   actual="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
   [ "$expected" = "$actual" ] || die "Bundle SHA-256 mismatch; refusing extraction"
-  grep -Fq '"schema": "spiderclaw.bundle-manifest.v1"' "$BUNDLE_MANIFEST" || die "Malformed or unsupported bundle manifest"
-  grep -Fq '"architectureTarget": "linux/arm64"' "$BUNDLE_MANIFEST" || die "Manifest is not an ARM64 SpiderClaw bundle"
-  manifest_hash="$(sed -n 's/.*"sha256": "\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
+  grep -Eq '"schema"[[:space:]]*:[[:space:]]*"spiderclaw\.bundle-manifest\.v1"' "$BUNDLE_MANIFEST" || die "Malformed or unsupported bundle manifest"
+  grep -Eq '"architectureTarget"[[:space:]]*:[[:space:]]*"linux/arm64"' "$BUNDLE_MANIFEST" || die "Manifest is not an ARM64 SpiderClaw bundle"
+  manifest_hash="$(sed -n 's/.*"sha256"[[:space:]]*:[[:space:]]*"\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
   [ "$manifest_hash" = "$actual" ] || die "Manifest hash does not authenticate bundle bytes"
   tar -tzf "$BUNDLE_PATH" >/dev/null || die "Bundle is not a readable gzip tar archive"
   tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)installer/(smoke-test\.sh|install\.sh)$' || die "Bundle lacks required installer helpers"
-  if tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.?(/|$)|^/'; then
+  if tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.(/|$)|^/'; then
     die "Bundle contains unsafe extraction paths"
   fi
   stage="$(mktemp -d /tmp/spiderclaw-bundle.XXXXXX)"
@@ -345,19 +345,24 @@ phase6_web() {
 }
 
 phase7_governance_gate() {
-  local health field receipt db_ready log_ready
+  local health field receipt db_ready log_ready attempt
+  local max_attempts=30
   step "Phase 7b — Governance logging installation gate"
-  db_ready=false; log_ready=false
-  if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
-  # This check is metadata-only and does not ingest a governance event. It
-  # exercises the same local API readiness endpoint used by post-install smoke
-  # checks, with no browser credential or privileged data access.
-  if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/log-agg/install-readiness" |
-    node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then
-    log_ready=true
-  fi
-  health="$(curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null && echo true || echo false)"
-  field="$(curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{' && echo true || echo false)"
+  for attempt in $(seq 1 "$max_attempts"); do
+    db_ready=false; log_ready=false; health=false; field=false
+    if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
+    # This check is metadata-only and does not ingest a governance event. It
+    # exercises the same local API readiness endpoint used by post-install smoke
+    # checks, with no browser credential or privileged data access.
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/log-agg/install-readiness" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then log_ready=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null; then health=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{'; then field=true; fi
+    [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
+      [ "$health" = true ] && [ "$field" = true ] && break
+    [ "$attempt" -lt "$max_attempts" ] && warn "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
+    sleep 2
+  done
   [ "$db_ready" = true ] && [ "$log_ready" = true ] && [ "$health" = true ] && [ "$field" = true ] || die "Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field)"
   mkdir -p -m 700 "$KEYS_DIR"
   receipt="$KEYS_DIR/install-verification-receipt.json"

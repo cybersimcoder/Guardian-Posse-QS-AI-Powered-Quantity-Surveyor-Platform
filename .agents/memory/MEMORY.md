@@ -62,6 +62,7 @@
 - [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
 - [Pi1 dist-bundle route fix](pi1-dist-bundle-fix.md) — stream-before-verify race: pipe stdout directly to res → truncated 200 gzip -t failure; fix = temp file + Content-Length; register "finish" listener BEFORE pipe().
 - [Pi bundle _WORKSPACE_ROOT calculation](pi-bundle-workspace-root.md) — pnpm sets CWD to package dir; process.cwd()+"../.." is correct; testing from shell workspace root is a false diagnostic.
+- [SpiderClaw first-boot governance gate](spiderclaw-firstboot-governance-gate.md) — extract verified bundle before schema; poll readiness boundedly; allow tar `./` root but reject traversal.
 - [Nucleus Local Production Build](nucleus-local-prod-build.md) — field servers encoder:7340 decoder:7341; build-codebook.sh → .nucleus/codebook.json; proxy at /api/nucleus/*; NucleusStatus on dashboard; start.sh now 4 services.
 - [Nuclear D&D Regulatory Compliance Pipeline](nuclear-dd-reg-compliance-pipeline.md) — schedule-reg-mapper.ts: 20-pattern keyword mapper on activity names → NRC citations; RegCompliancePanel in schedule-snapshot.tsx after DCMA sweep.
 - [Whop paywall stack](whop-paywall-stack.md) — 5-free-trial → paid subscription; whop_memberships + whop_trial_usage; /api/whop/* routes; PaywallGate.

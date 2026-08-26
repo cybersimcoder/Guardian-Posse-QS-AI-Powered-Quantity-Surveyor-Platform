@@ -4,8 +4,10 @@
  * Verifies at source-parse level that:
  *  1. A global router.use(requireAuth, requireAdmin) is present in the
  *     protected router — and appears before any non-ingest route registration.
- *  2. The ingest route is registered on publicLogAggRouter, not on router.
- *  3. No protected route accidentally ends up on publicLogAggRouter.
+ *  2. The ingest route and metadata-only install-readiness route are registered
+ *     on publicLogAggRouter, not on router.
+ *  3. No protected or mutable maintenance route accidentally ends up on
+ *     publicLogAggRouter.
  *  4. publicLogAggRouter is exported (so index.ts can mount it separately).
  *
  * Source-analysis tests don't require a running server or database, and they
@@ -81,11 +83,12 @@ describe("log-agg.ts auth structure", () => {
     expect(authGateLine).toBeLessThan(firstProtectedRoute);
   });
 
-  it("maintenance mutation routes (POST/DELETE) are NOT on publicLogAggRouter", () => {
-    // publicLogAggRouter should only have ingest
+  it("maintenance mutation routes are NOT on publicLogAggRouter", () => {
+    // The one permitted public mutation is Pi ingest. Installation readiness is
+    // intentionally a metadata-only GET so offline installers can verify it.
     const publicRoutes = lines
       .map((l, i) => ({ line: l, num: i + 1 }))
-      .filter(({ line }) => /publicLogAggRouter\.(get|post|put|delete|patch)/.test(line));
+      .filter(({ line }) => /publicLogAggRouter\.(post|put|delete|patch)/.test(line));
 
     for (const { line } of publicRoutes) {
       expect(line).toMatch(/ingest/);
@@ -102,11 +105,16 @@ describe("log-agg.ts auth structure", () => {
     expect(publicFleet).toBe(-1);
   });
 
-  it("no route on publicLogAggRouter other than ingest", () => {
-    const publicRouteCount = lines.filter(l =>
-      /publicLogAggRouter\.(get|post|put|delete|patch)\s*\(/.test(l)
-    ).length;
-    // Only one route: ingest
-    expect(publicRouteCount).toBe(1);
+  it("publicLogAggRouter exposes only ingest and metadata-only install readiness", () => {
+    const publicRoutes = lines
+      .map(line => line.match(/publicLogAggRouter\.(get|post|put|delete|patch)\s*\(\s*["']([^"']+)/))
+      .filter((match): match is RegExpMatchArray => match !== null)
+      .map(match => `${match[1]}:${match[2]}`);
+
+    expect(publicRoutes).toHaveLength(2);
+    expect(publicRoutes).toEqual(expect.arrayContaining([
+      "post:/ingest",
+      "get:/install-readiness",
+    ]));
   });
 });

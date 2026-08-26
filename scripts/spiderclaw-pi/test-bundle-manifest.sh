@@ -15,6 +15,7 @@ done
 
 mkdir -p "$TMP/stage/installer"
 printf 'fixture\n' > "$TMP/stage/installer/smoke-test.sh"
+printf 'CREATE TABLE governance_fixture (id integer);\n' > "$TMP/stage/installer/provision-db.sql"
 tar -czf "$TMP/bundle.tar.gz" -C "$TMP/stage" .
 hash="$(sha256sum "$TMP/bundle.tar.gz" | awk '{print $1}')"
 printf '%s\n' "$hash" > "$TMP/bundle.tar.gz.sha256"
@@ -28,6 +29,34 @@ if grep -Fq '"schema":"spiderclaw.bundle-manifest.v1"' "$TMP/bundle.manifest.jso
   ok "fixture manifest authenticates local bundle"
 else
   bad "fixture manifest authenticates local bundle"
+fi
+
+if tar -tzf "$TMP/bundle.tar.gz" | grep -Eq '(^|/)\./?installer/provision-db\.sql$'; then
+  ok "bundle carries provision-db.sql under installer/"
+else
+  bad "bundle carries provision-db.sql under installer/"
+fi
+
+FIRSTBOOT="$SCRIPT_DIR/firstboot-setup.sh"
+SCHEMA_LINE="$(grep -n 'SCHEMA_SQL=.*INSTALL_DIR/installer/provision-db.sql' "$FIRSTBOOT" | head -n1 | cut -d: -f1 || true)"
+GATE_CALL_LINE="$(grep -n '^phase7_governance_gate$' "$FIRSTBOOT" | tail -n1 | cut -d: -f1 || true)"
+READY_LINE="$(grep -n '^STATUS=READY$' "$FIRSTBOOT" | tail -n1 | cut -d: -f1 || true)"
+if [ -n "$SCHEMA_LINE" ]; then
+  ok "firstboot reads schema from installer/"
+else
+  bad "firstboot reads schema from installer/"
+fi
+if [ -n "$GATE_CALL_LINE" ] && [ -n "$READY_LINE" ] && [ "$GATE_CALL_LINE" -lt "$READY_LINE" ]; then
+  ok "firstboot governance gate runs before STATUS=READY"
+else
+  bad "firstboot governance gate runs before STATUS=READY"
+fi
+if grep -qF 'install-verification-receipt.json' "$FIRSTBOOT" &&
+   grep -qF '"logAggregationReady":true' "$FIRSTBOOT" &&
+   grep -qF '"bundleSha256":"' "$FIRSTBOOT"; then
+  ok "firstboot receipt binds readiness and bundle hash"
+else
+  bad "firstboot receipt binds readiness and bundle hash"
 fi
 
 printf '%064d\n' 0 > "$TMP/bundle.tar.gz.sha256"

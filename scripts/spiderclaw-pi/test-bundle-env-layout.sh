@@ -192,6 +192,14 @@ else
   pass "dist/index.js absent from app/dist/ path"
 fi
 
+# 2c. The first-boot database bootstrap must follow the self-contained
+# installer helper layout used by firstboot-setup.sh.
+if echo "$MEMBERS" | grep -qE '(^|/)\./?installer/provision-db\.sql$'; then
+  pass "installer/provision-db.sql present in generated bundle"
+else
+  fail "installer/provision-db.sql missing from generated bundle"
+fi
+
 # ─────────────────────────────────────────────────────────────────────────────
 # STEP 3 — Extract tarball and assert filesystem layout
 # ─────────────────────────────────────────────────────────────────────────────
@@ -215,6 +223,10 @@ assert_file_exists "$INSTALL_DIR/dist/index.js" \
 # 3d. dist/index.js NOT at $INSTALL_DIR/app/dist/index.js
 assert_file_absent "$INSTALL_DIR/app/dist/index.js" \
   "dist/index.js absent from \$INSTALL_DIR/app/dist/index.js"
+
+# 3e. Schema helper at the exact location firstboot uses
+assert_file_exists "$INSTALL_DIR/installer/provision-db.sql" \
+  "installer/provision-db.sql at \$INSTALL_DIR/installer/provision-db.sql"
 
 # ─────────────────────────────────────────────────────────────────────────────
 # STEP 4 — Simulate firstboot .env provisioning

@@ -12,14 +12,14 @@
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
-LOG="/var/log/spiderclaw-firstboot.log"
-STATUS_FILE="/boot/firmware/spiderclaw-status.txt"
-BUNDLE_PATH="/boot/firmware/spiderclaw-bundle.tar.gz"
-BUNDLE_MANIFEST="/boot/firmware/spiderclaw-bundle.manifest.json"
-INSTALL_DIR="/opt/spiderclaw"
-KEYS_DIR="/etc/spiderclaw/keys"
-WEB_ROOT="/var/www/spiderclaw"
-SERVICE_USER="spiderclaw"
+LOG="${SPIDERCLAW_FIRSTBOOT_LOG:-/var/log/spiderclaw-firstboot.log}"
+STATUS_FILE="${SPIDERCLAW_FIRSTBOOT_STATUS_FILE:-/boot/firmware/spiderclaw-status.txt}"
+BUNDLE_PATH="${SPIDERCLAW_BUNDLE_PATH:-/boot/firmware/spiderclaw-bundle.tar.gz}"
+BUNDLE_MANIFEST="${SPIDERCLAW_BUNDLE_MANIFEST:-${BUNDLE_PATH%.tar.gz}.manifest.json}"
+INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
+KEYS_DIR="${SPIDERCLAW_KEYS_DIR:-/etc/spiderclaw/keys}"
+WEB_ROOT="${SPIDERCLAW_WEB_ROOT:-/var/www/spiderclaw}"
+SERVICE_USER="${SPIDERCLAW_SERVICE_USER:-spiderclaw}"
 
 exec > >(tee -a "$LOG") 2>&1
 
@@ -29,6 +29,49 @@ status() {
   echo "$*" > "$STATUS_FILE"
   echo "TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$STATUS_FILE"
   log "STATUS: $*"
+}
+
+extract_verified_bundle() {
+  local checksum_file expected_sum actual_sum manifest_sum
+
+  [ -f "$BUNDLE_PATH" ] && [ -f "$BUNDLE_MANIFEST" ] || {
+    log "ERROR: verified bundle and manifest are required for first boot"
+    status "PHASE_1_APP_DEPLOY_FAILED_EVIDENCE"
+    exit 1
+  }
+
+  checksum_file="${BUNDLE_PATH}.sha256"
+  [ -f "$checksum_file" ] || {
+    log "ERROR: bundle SHA-256 evidence is required for first boot"
+    status "PHASE_1_APP_DEPLOY_FAILED_EVIDENCE"
+    exit 1
+  }
+
+  expected_sum="$(tr -d '[:space:]' < "$checksum_file")"
+  actual_sum="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
+  manifest_sum="$(sed -n 's/.*"sha256"[[:space:]]*:[[:space:]]*"\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
+  if ! [[ "$expected_sum" =~ ^[a-fA-F0-9]{64}$ ]] ||
+     [ "$expected_sum" != "$actual_sum" ] || [ "$manifest_sum" != "$actual_sum" ] ||
+     ! grep -Eq '"schema"[[:space:]]*:[[:space:]]*"spiderclaw\.bundle-manifest\.v1"' "$BUNDLE_MANIFEST" ||
+     ! grep -Eq '"architectureTarget"[[:space:]]*:[[:space:]]*"linux/arm64"' "$BUNDLE_MANIFEST"; then
+    log "ERROR: bundle evidence does not authenticate local bytes"
+    status "PHASE_1_APP_DEPLOY_FAILED_EVIDENCE"
+    exit 1
+  fi
+
+  tar -tzf "$BUNDLE_PATH" >/dev/null &&
+    ! tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.(/|$)|^/' ||
+    { log "ERROR: malformed or unsafe bundle archive"; status "PHASE_1_APP_DEPLOY_FAILED_ARCHIVE"; exit 1; }
+
+  mkdir -p "$INSTALL_DIR"
+  tar -xzf "$BUNDLE_PATH" -C "$INSTALL_DIR"
+  [ -f "$INSTALL_DIR/installer/provision-db.sql" ] || {
+    log "ERROR: verified bundle is missing installer/provision-db.sql"
+    status "PHASE_1_APP_DEPLOY_FAILED_SCHEMA"
+    exit 1
+  }
+  install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
+  log "Bundle SHA-256 and ARM64 manifest verified; extracted to $INSTALL_DIR"
 }
 
 log "════════════════════════════════════════════════════"
@@ -66,6 +109,10 @@ cat > "$KEYS_DIR/scsl-receipt.json" <<EOF
 }
 EOF
 log "SCSL-CR lace receipt written"
+
+# Extract before database provisioning: the verified installer helper contains
+# the schema bootstrap that establishes the governance event store.
+extract_verified_bundle
 
 # ── Install Node.js ───────────────────────────────────────────────────────────
 log "Installing Node.js 20 LTS…"
@@ -113,15 +160,18 @@ su - postgres -c "psql -c \"ALTER USER ${DB_USER} WITH PASSWORD '${DB_PASSWORD}'
 su - postgres -c "psql -tc \"SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'\"" | grep -q 1 || \
   su - postgres -c "psql -c \"CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};\"" >> "$LOG" 2>&1
 
-# Apply schema bootstrap if provision-db.sql is in the bundle
-SCHEMA_SQL="$INSTALL_DIR/scripts/provision-db.sql"
-if [ -f "$SCHEMA_SQL" ]; then
-  PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
-    -f "$SCHEMA_SQL" >> "$LOG" 2>&1
-  log "Schema applied from provision-db.sql"
-else
-  log "provision-db.sql not in bundle — drizzle will apply schema on first API start"
+# Apply the schema bootstrap from the self-contained installer helpers.
+# A missing helper is a failed installation, not a reason to defer schema
+# creation until the API starts: governance readiness must be explicit.
+SCHEMA_SQL="$INSTALL_DIR/installer/provision-db.sql"
+if [ ! -f "$SCHEMA_SQL" ]; then
+  log "ERROR: provision-db.sql missing from verified installer helpers"
+  status "PHASE_2_DB_FAILED_SCHEMA"
+  exit 1
 fi
+PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
+  -f "$SCHEMA_SQL" >> "$LOG" 2>&1
+log "Schema applied from installer/provision-db.sql"
 
 log "PostgreSQL ready: postgresql://${DB_USER}:***@127.0.0.1:5432/${DB_NAME}"
 
@@ -143,63 +193,30 @@ log "Pulling $OLLAMA_MODEL — this may take 10–20 minutes on first boot…"
 ollama pull "$OLLAMA_MODEL" >> "$LOG" 2>&1
 log "Model $OLLAMA_MODEL ready"
 
-# ── Deploy app bundle ─────────────────────────────────────────────────────────
+# ── Deploy web apps from the verified bundle ───────────────────────────────────
 status "PHASE_3_APP_DEPLOY"
-if [ -f "$BUNDLE_PATH" ]; then
-  log "Deploying SpiderClaw bundle from $BUNDLE_PATH…"
-
-  # Fail closed: first boot only accepts local bytes authenticated by both the
-  # checksum and the ARM64 build manifest copied by prep-sdcard.sh.
-  CHECKSUM_FILE="${BUNDLE_PATH}.sha256"
-  [ -f "$CHECKSUM_FILE" ] && [ -f "$BUNDLE_MANIFEST" ] || {
-    log "ERROR: verified bundle evidence (.sha256 and manifest) is required"
-    status "PHASE_3_APP_DEPLOY_FAILED_EVIDENCE"; exit 1; }
-  EXPECTED_SUM="$(tr -d '[:space:]' < "$CHECKSUM_FILE")"
-  ACTUAL_SUM="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
-  MANIFEST_SUM="$(sed -n 's/.*"sha256": "\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
-  if [[ "$EXPECTED_SUM" =~ ^[a-fA-F0-9]{64}$ ]] &&
-     [ "$EXPECTED_SUM" = "$ACTUAL_SUM" ] && [ "$MANIFEST_SUM" = "$ACTUAL_SUM" ] &&
-     grep -Fq '"schema": "spiderclaw.bundle-manifest.v1"' "$BUNDLE_MANIFEST" &&
-     grep -Fq '"architectureTarget": "linux/arm64"' "$BUNDLE_MANIFEST"; then
-    log "Bundle SHA-256 and ARM64 manifest verified: $ACTUAL_SUM"
-  else
-    log "ERROR: bundle evidence does not authenticate local bytes"
-    status "PHASE_3_APP_DEPLOY_FAILED_EVIDENCE"; exit 1
-  fi
-  tar -tzf "$BUNDLE_PATH" >/dev/null &&
-    ! tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.?(/|$)|^/' ||
-    { log "ERROR: malformed or unsafe bundle archive"; status "PHASE_3_APP_DEPLOY_FAILED_ARCHIVE"; exit 1; }
-
-  mkdir -p "$INSTALL_DIR"
-  tar -xzf "$BUNDLE_PATH" -C "$INSTALL_DIR"
-  install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
-  log "Bundle extracted to $INSTALL_DIR"
-
-  # ── Deploy web apps (if included in bundle) ───────────────────────────────
-  if [ -d "$INSTALL_DIR/web" ]; then
-    log "Deploying web apps to $WEB_ROOT…"
-    mkdir -p "$WEB_ROOT"
-    # guardian-qs → /var/www/spiderclaw/guardian-qs/
-    [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
-      cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
-      log "  guardian-qs deployed → $WEB_ROOT/guardian-qs"
-    # guardianposse-grid → /var/www/spiderclaw/guardianposse-grid/
-    [ -d "$INSTALL_DIR/web/guardianposse-grid" ] && \
-      cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/" && \
-      log "  guardianposse-grid deployed → $WEB_ROOT/guardianposse-grid"
-    # nuclear → /var/www/spiderclaw/nuclear/
-    [ -d "$INSTALL_DIR/web/nuclear" ] && \
-      cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
-      log "  nuclear tools deployed → $WEB_ROOT/nuclear"
-    [ -d "$INSTALL_DIR/web/verified-legal-ai" ] && \
-      cp -r "$INSTALL_DIR/web/verified-legal-ai" "$WEB_ROOT/" && \
-      log "  verified-legal-ai deployed → $WEB_ROOT/verified-legal-ai"
-    chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
-  else
-    log "No web/ directory in bundle — API-only deployment"
-  fi
+# ── Deploy web apps (if included in bundle) ─────────────────────────────────
+if [ -d "$INSTALL_DIR/web" ]; then
+  log "Deploying web apps to $WEB_ROOT…"
+  mkdir -p "$WEB_ROOT"
+  # guardian-qs → /var/www/spiderclaw/guardian-qs/
+  [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
+    cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
+    log "  guardian-qs deployed → $WEB_ROOT/guardian-qs"
+  # guardianposse-grid → /var/www/spiderclaw/guardianposse-grid/
+  [ -d "$INSTALL_DIR/web/guardianposse-grid" ] && \
+    cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/" && \
+    log "  guardianposse-grid deployed → $WEB_ROOT/guardianposse-grid"
+  # nuclear → /var/www/spiderclaw/nuclear/
+  [ -d "$INSTALL_DIR/web/nuclear" ] && \
+    cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
+    log "  nuclear tools deployed → $WEB_ROOT/nuclear"
+  [ -d "$INSTALL_DIR/web/verified-legal-ai" ] && \
+    cp -r "$INSTALL_DIR/web/verified-legal-ai" "$WEB_ROOT/" && \
+    log "  verified-legal-ai deployed → $WEB_ROOT/verified-legal-ai"
+  chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
 else
-  log "No bundle found at $BUNDLE_PATH — app will need to be deployed separately"
+  log "No web/ directory in verified bundle — API-only deployment"
 fi
 
 # Write .env at $INSTALL_DIR/.env — the canonical location expected by
@@ -235,6 +252,9 @@ EOF
   chmod 600 "$INSTALL_DIR/.env"
   log ".env written (no template found, used inline defaults)"
 fi
+
+API_PORT="$(sed -n 's/^PORT=//p' "$INSTALL_DIR/.env" | head -n1 || true)"
+[[ "$API_PORT" =~ ^[0-9]+$ ]] || API_PORT=8080
 
 # ── Provision keys ────────────────────────────────────────────────────────────
 status "PHASE_2_KEY_PROVISION"
@@ -314,6 +334,44 @@ fi
 
 systemctl daemon-reload
 systemctl enable spiderclaw --now >> "$LOG" 2>&1 || true
+
+# ── Governance logging installation gate ───────────────────────────────────────
+phase7_governance_gate() {
+  local db_ready log_ready health field receipt attempt
+  local max_attempts=30
+  status "PHASE_4_GOVERNANCE_GATE"
+  for attempt in $(seq 1 "$max_attempts"); do
+    db_ready=false; log_ready=false; health=false; field=false
+    if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
+      -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
+    if curl -fsS --connect-timeout 5 \
+      "http://127.0.0.1:${API_PORT}/api/log-agg/install-readiness" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then log_ready=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/health" >/dev/null; then health=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/api/spiderclaw/field/status" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{JSON.parse(raw);process.exit(0)}catch{process.exit(1)}})'; then field=true; fi
+    [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
+      [ "$health" = true ] && [ "$field" = true ] && break
+    [ "$attempt" -lt "$max_attempts" ] && log "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
+    sleep 2
+  done
+
+  if [ "$db_ready" != true ] || [ "$log_ready" != true ] ||
+     [ "$health" != true ] || [ "$field" != true ]; then
+    log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field)"
+    status "PHASE_4_GOVERNANCE_GATE_FAILED"
+    exit 1
+  fi
+
+  receipt="$KEYS_DIR/install-verification-receipt.json"
+  cat > "$receipt" <<EOF
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"attestation":"local installation verification only; not an independent certification"}
+EOF
+  chmod 600 "$receipt"
+  log "Governance logging readiness verified; local installation receipt recorded"
+}
+
+phase7_governance_gate
 
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
