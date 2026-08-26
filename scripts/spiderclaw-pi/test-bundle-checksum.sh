@@ -8,7 +8,7 @@
 #  Test cases:
 #    1. Corrupted tarball → non-zero exit + "checksum mismatch" in log
 #    2. Valid tarball + matching .sha256 → exit 0 + "SHA-256 verified" in log
-#    3. Missing .sha256 file → exit 0 + "older bundle" warning in log
+#    3. Missing .sha256 file → fail closed with a required-evidence error
 #
 #  Usage:
 #    bash scripts/spiderclaw-pi/test-bundle-checksum.sh
@@ -33,7 +33,7 @@ fail() { printf ' FAIL %s — %s\n' "$1" "$2"; FAIL=$((FAIL+1)); }
 #
 # Behaviour mirrors firstboot-setup.sh lines ~146–162 exactly:
 #   - If .sha256 is present: compare; on mismatch log + exit 1.
-#   - If .sha256 is absent: log "older bundle" warning, continue (exit 0).
+#   - If .sha256 is absent: reject the bundle before extraction.
 #
 # Output is written to stdout so callers can capture it.
 # ---------------------------------------------------------------------------
@@ -53,7 +53,8 @@ _verify_bundle_checksum() {
       return 1
     fi
   else
-    echo "No .sha256 file found — skipping checksum verification (older bundle)"
+    echo "ERROR: Bundle SHA-256 evidence is required — aborting deployment"
+    return 1
   fi
 }
 
@@ -118,7 +119,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# TEST 3: missing .sha256 → exit 0 + "older bundle" in output (no abort)
+# TEST 3: missing .sha256 → non-zero exit + required-evidence error
 # ---------------------------------------------------------------------------
 T3="$_TMPDIR/t3"
 mkdir -p "$T3"
@@ -127,16 +128,16 @@ bundle3="$(_make_bundle "$T3")"
 
 output3="$(_verify_bundle_checksum "$bundle3" 2>&1)" && exit_code3=0 || exit_code3=$?
 
-if [ "$exit_code3" -eq 0 ]; then
-  pass "test3: missing .sha256 → exit code 0 (no abort)"
+if [ "$exit_code3" -ne 0 ]; then
+  pass "test3: missing .sha256 → non-zero exit code"
 else
-  fail "test3: missing .sha256 → exit code 0 (no abort)" "got exit code $exit_code3"
+  fail "test3: missing .sha256 → non-zero exit code" "got exit code 0"
 fi
 
-if echo "$output3" | grep -qF "older bundle"; then
-  pass "test3: missing .sha256 → 'older bundle' warning in output"
+if echo "$output3" | grep -qF "SHA-256 evidence is required"; then
+  pass "test3: missing .sha256 → required-evidence error in output"
 else
-  fail "test3: missing .sha256 → 'older bundle' warning in output" "output was: $output3"
+  fail "test3: missing .sha256 → required-evidence error in output" "output was: $output3"
 fi
 
 # ---------------------------------------------------------------------------

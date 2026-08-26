@@ -3,7 +3,8 @@
 #  SpiderClaw™ — App Bundle Builder
 #  Run this from the REPO ROOT on your build machine before prepping SD cards.
 #
-#  Output: scripts/spiderclaw-pi/dist/spiderclaw-bundle.tar.gz
+#  Output: scripts/spiderclaw-pi/dist/spiderclaw-bundle-<version>.tar.gz
+#          and its adjacent .sha256 and .manifest.json evidence files.
 #          (~80–250 MB depending on web apps included)
 #
 #  Included artifacts:
@@ -22,8 +23,18 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-OUT_DIR="$SCRIPT_DIR/dist"
-BUNDLE="$OUT_DIR/spiderclaw-bundle.tar.gz"
+OUT_DIR="${SPIDERCLAW_BUNDLE_OUT_DIR:-$SCRIPT_DIR/dist}"
+SOURCE_REVISION="$(git -C "$REPO_ROOT" rev-parse --verify HEAD 2>/dev/null || echo "unavailable")"
+SOURCE_TREE_STATE="clean"
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain 2>/dev/null || true)" ]; then
+  SOURCE_TREE_STATE="dirty"
+fi
+BUILD_EPOCH="${SOURCE_DATE_EPOCH:-$(date -u +%s)}"
+BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+VERSION="${SPIDERCLAW_VERSION:-${SOURCE_REVISION:0:12}-${BUILD_EPOCH}}"
+VERSION="${VERSION//[^A-Za-z0-9._-]/_}"
+BUNDLE="$OUT_DIR/spiderclaw-bundle-${VERSION}.tar.gz"
+MANIFEST="$OUT_DIR/spiderclaw-bundle-${VERSION}.manifest.json"
 APP_DIR="$REPO_ROOT/artifacts/api-server"
 WEB_STAGE="$OUT_DIR/stage-web"
 
@@ -83,6 +94,17 @@ fi
 cp "$SCRIPT_DIR/spiderclaw-nginx.conf" "$STAGE/spiderclaw-nginx.conf"
 cp "$SCRIPT_DIR/spiderclaw.service"    "$STAGE/spiderclaw.service"
 cp "$SCRIPT_DIR/wait-for-ollama.sh"   "$STAGE/wait-for-ollama.sh"
+cp "$SCRIPT_DIR/run-api.sh"           "$STAGE/run-api.sh"
+
+# Keep the offline installer self-contained.  These are source helpers, not
+# generated credentials; no .env, keys, or build-host configuration is copied.
+mkdir -p "$STAGE/installer"
+for helper in install.sh smoke-test.sh provision-keys.mjs provision-db.sql \
+              spiderclaw-nginx.conf spiderclaw.service wait-for-ollama.sh \
+              run-api.sh install-isabelle-harness.sh; do
+  [ -f "$SCRIPT_DIR/$helper" ] || { echo "Missing required installer helper: $helper" >&2; exit 1; }
+  cp "$SCRIPT_DIR/$helper" "$STAGE/installer/$helper"
+done
 
 # ── 2. Web app builds (optional) ──────────────────────────────────────────────
 if [ "$API_ONLY" = "true" ]; then
@@ -123,8 +145,8 @@ fi
 # ── 3. Pack ───────────────────────────────────────────────────────────────────
 step "Packaging bundle"
 cd "$OUT_DIR"
-tar -czf spiderclaw-bundle.tar.gz -C stage .
-rm -rf "$STAGE"
+tar --sort=name --mtime="@${BUILD_EPOCH}" --owner=0 --group=0 --numeric-owner \
+  -cf - -C stage . | gzip -n > "$BUNDLE"
 
 BUNDLE_MB=$(du -m "$BUNDLE" | cut -f1)
 ok "Bundle: $BUNDLE ($BUNDLE_MB MB)"
@@ -133,6 +155,36 @@ ok "Bundle: $BUNDLE ($BUNDLE_MB MB)"
 # can verify integrity before extraction (step 6 tarball verify).
 sha256sum "$BUNDLE" | awk '{print $1}' > "${BUNDLE}.sha256"
 ok "Checksum: ${BUNDLE}.sha256 — $(cat "${BUNDLE}.sha256")"
+
+# The manifest is intentionally outside the archive: it is evidence used to
+# authenticate the bytes before tar is allowed to parse them.
+ARTIFACTS_FILE="$(mktemp)"
+(
+  cd "$STAGE"
+  find . -type f -print0 | sort -z | while IFS= read -r -d '' file; do
+    rel="${file#./}"
+    printf '%s\t%s\t%s\n' "$rel" "$(sha256sum "$file" | awk '{print $1}')" "$(wc -c < "$file" | tr -d ' ')"
+  done
+) > "$ARTIFACTS_FILE"
+node - "$MANIFEST" "$VERSION" "$BUILD_TIME" "$BUILD_EPOCH" "$SOURCE_REVISION" "$SOURCE_TREE_STATE" \
+  "$(sha256sum "$BUNDLE" | awk '{print $1}')" "$API_ONLY" "$ARTIFACTS_FILE" <<'NODE'
+const [output, version, createdAt, epoch, revision, sourceTreeState, sha256, apiOnly, artifactFile] = process.argv.slice(2);
+const fs = require("fs");
+const artifacts = fs.readFileSync(artifactFile, "utf8").trim().split("\n").filter(Boolean).map(line => {
+  const [path, sha256, size] = line.split("\t");
+  return { path, sha256, size: Number(size) };
+});
+fs.writeFileSync(output, JSON.stringify({
+  schema: "spiderclaw.bundle-manifest.v1",
+  version, createdAt, sourceDateEpoch: Number(epoch), sourceRevision: revision, sourceTreeState,
+  architectureTarget: "linux/arm64",
+  bundle: { file: `spiderclaw-bundle-${version}.tar.gz`, sha256 },
+  apiOnly: apiOnly === "true", artifacts,
+}, null, 2) + "\n", { mode: 0o644 });
+NODE
+rm -f "$ARTIFACTS_FILE"
+rm -rf "$STAGE"
+ok "Manifest: $MANIFEST"
 
 echo ""
 echo -e "${BOLD}Includes:${RESET}"

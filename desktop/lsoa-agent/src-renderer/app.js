@@ -16,13 +16,16 @@ function setDot(id, online) {
   element.classList.add(online ? "online" : "offline");
 }
 
-function addMessage(role, text, label = role === "user" ? "You" : "LSOA · local") {
+function addMessage(role, text, label = role === "user" ? "You" : "LSOA · local", sources = [], pack = null) {
   const conversation = $("conversation");
   const welcome = conversation.querySelector(".welcome");
   if (welcome) welcome.remove();
   const item = document.createElement("div");
   item.className = `message ${role}`;
-  item.innerHTML = `<div class="message-label">${escapeHtml(label)}</div><div>${escapeHtml(text)}</div>`;
+  const sourceContext = sources.length
+    ? `<div class="regulation-context"><strong>Local regulation context · pack ${escapeHtml(pack?.version || "—")}</strong>${sources.map((source) => `<div class="retrieved-source"><code>${escapeHtml(source.sourceId)}</code> · ${escapeHtml(source.citation)} — ${escapeHtml(source.sourceTitle)}${source.sourceUrl ? ` · <span title="${escapeHtml(source.sourceUrl)}">reference URL</span>` : ""}<br><span>${escapeHtml(source.contentExcerpt)}</span></div>`).join("")}</div>`
+    : "";
+  item.innerHTML = `<div class="message-label">${escapeHtml(label)}</div><div>${escapeHtml(text)}</div>${sourceContext}`;
   conversation.appendChild(item);
   conversation.scrollTop = conversation.scrollHeight;
   return item;
@@ -44,7 +47,7 @@ function renderEvidence(records) {
     <div class="evidence-row">
       <span class="evidence-seq">#${escapeHtml(record.seq)} · ${escapeHtml(record.syncStatus)}</span>
       <span class="evidence-instruction" title="${escapeHtml(record.instruction)}">${escapeHtml(record.instruction)}</span>
-      <span class="evidence-meta">${escapeHtml(record.timestamp.slice(0, 19).replace("T", " "))} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
+      <span class="evidence-meta" title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
     </div>
   `).join("");
 }
@@ -62,6 +65,7 @@ async function refresh() {
     $("config-ollama").textContent = config.ollamaBaseUrl;
     $("config-path").textContent = config.configPath;
     $("config-session").textContent = config.sessionIdHint;
+    $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
     $("model-chip").textContent = config.model;
     $("hub-url").value = config.hubUrl || "";
 
@@ -99,7 +103,7 @@ async function send(event) {
   setLoading(true);
   try {
     const result = await lsoaAgent.chat(instruction);
-    addMessage("agent", result.response);
+    addMessage("agent", result.response, "LSOA · local grounded response", result.retrievedSources, result.regulationPack);
     $("composer-note").textContent = result.syncStatus === "synced"
       ? "Local response recorded · Hub receipt synced"
       : result.syncStatus === "sync-failed"

@@ -6,9 +6,10 @@
 #  Plug in the Pi → run this script → SpiderClaw + web apps start on every boot.
 #
 #  Usage (as root on a fresh Raspberry Pi OS / Ubuntu ARM64):
-#    curl -fsSL https://deploy.guardianposse.com/spiderclaw/install.sh | sudo bash
-#  Or locally:
-#    sudo bash install.sh [--model llama3.2:3b] [--port 8080] [--api-only]
+#    sudo bash install.sh --bundle /media/usb/spiderclaw-bundle-<version>.tar.gz \
+#      --bundle-sha256 /media/usb/spiderclaw-bundle-<version>.tar.gz.sha256 \
+#      --bundle-manifest /media/usb/spiderclaw-bundle-<version>.manifest.json
+#  All bundle bytes are local; the installer refuses an absent or unverified bundle.
 #
 #  What it does:
 #    1. SITE LACE   — detects hardware, selects model for available RAM
@@ -32,6 +33,10 @@ API_ONLY=false
 DB_USER="spiderclaw_db"
 DB_NAME="spiderclaw"
 DB_PASSWORD=""   # generated in phase2b_database()
+BUNDLE_PATH=""
+BUNDLE_SHA256_FILE=""
+BUNDLE_MANIFEST=""
+HELPERS_DIR=""
 
 WITH_ISABELLE=false
 for arg in "$@"; do
@@ -40,6 +45,9 @@ for arg in "$@"; do
     --model=*)         OVERRIDE_MODEL="${arg#--model=}" ;;
     --port=*)          PORT="${arg#--port=}" ;;
     --with-isabelle)   WITH_ISABELLE=true ;;
+    --bundle=*)        BUNDLE_PATH="${arg#--bundle=}" ;;
+    --bundle-sha256=*) BUNDLE_SHA256_FILE="${arg#--bundle-sha256=}" ;;
+    --bundle-manifest=*) BUNDLE_MANIFEST="${arg#--bundle-manifest=}" ;;
   esac
 done
 
@@ -51,8 +59,50 @@ ok()    { echo -e "${GREEN}  ✓ $*${RESET}"; }
 warn()  { echo -e "${AMBER}  ⚠ $*${RESET}"; }
 die()   { echo -e "${RED}  ✗ $*${RESET}"; exit 1; }
 
+resolve_and_extract_bundle() {
+  local script_dir expected actual manifest_hash stage
+  script_dir="$(cd "$(dirname "$0")" && pwd)"
+  BUNDLE_PATH="${BUNDLE_PATH:-$script_dir/spiderclaw-bundle.tar.gz}"
+  BUNDLE_SHA256_FILE="${BUNDLE_SHA256_FILE:-${BUNDLE_PATH}.sha256}"
+  BUNDLE_MANIFEST="${BUNDLE_MANIFEST:-${BUNDLE_PATH%.tar.gz}.manifest.json}"
+  [ -f "$BUNDLE_PATH" ] || die "Verified local bundle is required (--bundle PATH); not found: $BUNDLE_PATH"
+  [ -f "$BUNDLE_SHA256_FILE" ] || die "Bundle SHA-256 evidence is required: $BUNDLE_SHA256_FILE"
+  [ -f "$BUNDLE_MANIFEST" ] || die "Bundle manifest is required: $BUNDLE_MANIFEST"
+  expected="$(tr -d '[:space:]' < "$BUNDLE_SHA256_FILE")"
+  [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || die "Malformed bundle SHA-256 file"
+  actual="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
+  [ "$expected" = "$actual" ] || die "Bundle SHA-256 mismatch; refusing extraction"
+  grep -Fq '"schema": "spiderclaw.bundle-manifest.v1"' "$BUNDLE_MANIFEST" || die "Malformed or unsupported bundle manifest"
+  grep -Fq '"architectureTarget": "linux/arm64"' "$BUNDLE_MANIFEST" || die "Manifest is not an ARM64 SpiderClaw bundle"
+  manifest_hash="$(sed -n 's/.*"sha256": "\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
+  [ "$manifest_hash" = "$actual" ] || die "Manifest hash does not authenticate bundle bytes"
+  tar -tzf "$BUNDLE_PATH" >/dev/null || die "Bundle is not a readable gzip tar archive"
+  tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)installer/(smoke-test\.sh|install\.sh)$' || die "Bundle lacks required installer helpers"
+  if tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.?(/|$)|^/'; then
+    die "Bundle contains unsafe extraction paths"
+  fi
+  stage="$(mktemp -d /tmp/spiderclaw-bundle.XXXXXX)"
+  trap 'rm -rf "$stage"' EXIT
+  tar -xzf "$BUNDLE_PATH" -C "$stage" --no-same-owner --no-same-permissions
+  [ -d "$stage/installer" ] || die "Verified bundle has no installer directory"
+  mkdir -p "$INSTALL_DIR"
+  cp -a "$stage/." "$INSTALL_DIR/"
+  HELPERS_DIR="$INSTALL_DIR/installer"
+  [ -x "$HELPERS_DIR/smoke-test.sh" ] || chmod 755 "$HELPERS_DIR/smoke-test.sh"
+  ok "Local bundle and manifest verified before extraction"
+}
+
+helper_path() { printf '%s/%s\n' "$HELPERS_DIR" "$1"; }
+
 require_root() {
   [ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash install.sh"
+}
+
+require_arm64_host() {
+  local arch
+  arch="$(uname -m)"
+  [ "$arch" = "aarch64" ] || [ "$arch" = "arm64" ] ||
+    die "Unsupported architecture '$arch'. This Raspberry Pi package supports 64-bit ARM hosts only."
 }
 
 # ── Phase 1 — Site Lace ──────────────────────────────────────────────────────
@@ -180,7 +230,7 @@ phase2b_database() {
   ok "Database ${DB_NAME} ready"
 
   # Run schema bootstrap SQL
-  SCHEMA_SQL="$(dirname "$0")/provision-db.sql"
+  SCHEMA_SQL="$(helper_path provision-db.sql)"
   if [ -f "$SCHEMA_SQL" ]; then
     PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -f "$SCHEMA_SQL"
     ok "Schema applied from provision-db.sql"
@@ -203,7 +253,7 @@ phase3_model() {
 phase4_keys() {
   step "Phase 4 — Provisioning SCGN signing keys"
   mkdir -p "$INSTALL_DIR/scripts"
-  cp "$(dirname "$0")/provision-keys.mjs" "$INSTALL_DIR/scripts/"
+  cp "$(helper_path provision-keys.mjs)" "$INSTALL_DIR/scripts/"
   node "$INSTALL_DIR/scripts/provision-keys.mjs" --keys-dir "$KEYS_DIR"
   ok "SCGN-CR genesis bundle written — keys anchored"
 }
@@ -236,9 +286,9 @@ EOF
   chmod 600 "$INSTALL_DIR/.env"
   ok ".env written (includes DATABASE_URL)"
 
-  install -m 755 "$(dirname "$0")/wait-for-ollama.sh" "$INSTALL_DIR/wait-for-ollama.sh"
-  install -m 755 "$(dirname "$0")/run-api.sh" "$INSTALL_DIR/run-api.sh"
-  install -m 644 "$(dirname "$0")/spiderclaw.service"  /etc/systemd/system/spiderclaw.service
+  install -m 755 "$(helper_path wait-for-ollama.sh)" "$INSTALL_DIR/wait-for-ollama.sh"
+  install -m 755 "$(helper_path run-api.sh)" "$INSTALL_DIR/run-api.sh"
+  install -m 644 "$(helper_path spiderclaw.service)"  /etc/systemd/system/spiderclaw.service
   sed -i "s|/opt/spiderclaw|$INSTALL_DIR|g" /etc/systemd/system/spiderclaw.service
 
   systemctl daemon-reload
@@ -277,8 +327,8 @@ phase6_web() {
   fi
 
   # Install nginx site config
-  if [ -f "$(dirname "$0")/spiderclaw-nginx.conf" ]; then
-    install -m 644 "$(dirname "$0")/spiderclaw-nginx.conf" \
+  if [ -f "$(helper_path spiderclaw-nginx.conf)" ]; then
+    install -m 644 "$(helper_path spiderclaw-nginx.conf)" \
       /etc/nginx/sites-available/spiderclaw
   else
     warn "spiderclaw-nginx.conf not found alongside install.sh"
@@ -292,6 +342,31 @@ phase6_web() {
   nginx -t && ok "nginx config valid"
   systemctl enable nginx --now
   ok "nginx enabled and started (port 80)"
+}
+
+phase7_governance_gate() {
+  local health field receipt db_ready log_ready
+  step "Phase 7b — Governance logging installation gate"
+  db_ready=false; log_ready=false
+  if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
+  # This check is metadata-only and does not ingest a governance event. It
+  # exercises the same local API readiness endpoint used by post-install smoke
+  # checks, with no browser credential or privileged data access.
+  if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/log-agg/install-readiness" |
+    node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then
+    log_ready=true
+  fi
+  health="$(curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null && echo true || echo false)"
+  field="$(curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{' && echo true || echo false)"
+  [ "$db_ready" = true ] && [ "$log_ready" = true ] && [ "$health" = true ] && [ "$field" = true ] || die "Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field)"
+  mkdir -p -m 700 "$KEYS_DIR"
+  receipt="$KEYS_DIR/install-verification-receipt.json"
+  cat > "$receipt" <<EOF
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"attestation":"local installation verification only; not an independent certification"}
+EOF
+  install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
+  chmod 600 "$receipt"
+  ok "Governance logging readiness verified; local receipt recorded"
 }
 
 # ── Phase 7 — Launch ─────────────────────────────────────────────────────────
@@ -346,7 +421,7 @@ print_summary() {
 
 # ── Phase 8 — Isabelle Formal Verification ───────────────────────────────────
 phase8_isabelle() {
-  HARNESS="$(dirname "$0")/install-isabelle-harness.sh"
+  HARNESS="$(helper_path install-isabelle-harness.sh)"
 
   if [ ! -f "$HARNESS" ]; then
     warn "Isabelle harness script not found at $HARNESS — skipping"
@@ -373,6 +448,8 @@ phase8_isabelle() {
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 require_root
+require_arm64_host
+resolve_and_extract_bundle
 phase1_site_lace
 phase2_deps
 phase2b_database
@@ -381,5 +458,6 @@ phase4_keys
 phase5_service
 phase6_web
 phase7_launch
+phase7_governance_gate
 phase8_isabelle
 print_summary

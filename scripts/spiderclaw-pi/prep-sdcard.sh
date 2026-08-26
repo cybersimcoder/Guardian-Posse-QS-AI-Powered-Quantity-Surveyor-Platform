@@ -12,7 +12,7 @@
 #  Prerequisites:
 #    - Raspberry Pi OS Lite 64-bit (Bookworm) flashed with Pi Imager
 #    - SD card mounted (Pi Imager mounts it automatically when done)
-#    - Run bundle-app.sh first to build scripts/spiderclaw-pi/dist/spiderclaw-bundle.tar.gz
+#    - Run bundle-app.sh first to build a versioned bundle and manifest
 #
 #  Usage:
 #    bash scripts/spiderclaw-pi/prep-sdcard.sh [BOOT_MOUNT] [ROOTFS_MOUNT]
@@ -53,13 +53,22 @@ fi
 
 # ── Copy app bundle ───────────────────────────────────────────────────────────
 step "Copying SpiderClaw app bundle"
-BUNDLE="$SCRIPT_DIR/dist/spiderclaw-bundle.tar.gz"
-if [ -f "$BUNDLE" ]; then
+shopt -s nullglob
+BUNDLES=("$SCRIPT_DIR"/dist/spiderclaw-bundle-*.tar.gz)
+shopt -u nullglob
+if [ "${#BUNDLES[@]}" -eq 1 ]; then
+  BUNDLE="${BUNDLES[0]}"
+  MANIFEST="${BUNDLE%.tar.gz}.manifest.json"
+  CHECKSUM="${BUNDLE}.sha256"
+  [ -f "$MANIFEST" ] && [ -f "$CHECKSUM" ] || die "Bundle evidence missing: build manifest and .sha256 are required"
   cp "$BUNDLE" "$BOOT_MOUNT/spiderclaw-bundle.tar.gz"
+  cp "$MANIFEST" "$BOOT_MOUNT/spiderclaw-bundle.manifest.json"
+  cp "$CHECKSUM" "$BOOT_MOUNT/spiderclaw-bundle.tar.gz.sha256"
   ok "Bundle copied ($(du -sh "$BUNDLE" | cut -f1))"
+elif [ "${#BUNDLES[@]}" -gt 1 ]; then
+  die "Multiple versioned bundles found; keep exactly one in $SCRIPT_DIR/dist"
 else
-  warn "Bundle not found at $BUNDLE — run bundle-app.sh first"
-  warn "SpiderClaw will start but the app won't be deployed on first boot"
+  die "No versioned bundle found — run bundle-app.sh first"
 fi
 
 # ── Copy scripts onto boot partition ─────────────────────────────────────────

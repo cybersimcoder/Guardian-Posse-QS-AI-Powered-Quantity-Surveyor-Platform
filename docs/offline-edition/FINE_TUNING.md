@@ -6,6 +6,18 @@ training job for you.** Fine-tuning needs your own Mac's GPU/unified memory
 and your own judgment about training data — both have to happen on your
 machine, by you.
 
+## Grounding is not a trained adapter
+
+The LSOA desktop agent's versioned local regulation pack is retrieved at
+inference time and placed into a bounded prompt with source identifiers. It
+does **not** train, modify, or attest an Ollama model or LoRA adapter. Treat
+the displayed excerpts as reference aids, not complete or authoritative text.
+
+Before deploying an actual LoRA adapter, use approved curated training data,
+document evaluation results, assign a signed adapter identity, register that
+identity in the deployment inventory, and retain a tested rollback path to the
+previous approved adapter/base model.
+
 ## What's provided
 
 1. `artifacts/api-server/scripts/export-offline-training-data.ts` — pulls

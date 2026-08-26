@@ -270,6 +270,7 @@ const CALC_CATEGORIES = [
     key: "cybersecurity",
     label: "Cybersecurity",
     tools: [
+      { name: "Governance Operations",     path: "/governance-operations",                 icon: ShieldCheck },
       { name: "CISA KEV Catalog",          path: "/kev-catalog",                           icon: Radio },
       { name: "Evidence Relay Bridge",       path: "/evidence-relay",                        icon: Radio },
       { name: "Evidence Collection",         path: "/evidence-collection-center",            icon: ClipboardList },

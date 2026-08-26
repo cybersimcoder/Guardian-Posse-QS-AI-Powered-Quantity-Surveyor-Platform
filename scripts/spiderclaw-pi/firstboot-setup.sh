@@ -15,6 +15,7 @@ set -euo pipefail
 LOG="/var/log/spiderclaw-firstboot.log"
 STATUS_FILE="/boot/firmware/spiderclaw-status.txt"
 BUNDLE_PATH="/boot/firmware/spiderclaw-bundle.tar.gz"
+BUNDLE_MANIFEST="/boot/firmware/spiderclaw-bundle.manifest.json"
 INSTALL_DIR="/opt/spiderclaw"
 KEYS_DIR="/etc/spiderclaw/keys"
 WEB_ROOT="/var/www/spiderclaw"
@@ -39,6 +40,10 @@ status "PHASE_1_SITE_LACE"
 TOTAL_RAM_MB=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
 PI_MODEL=$(grep -m1 "^Model" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | xargs || echo "unknown")
 log "Board: $PI_MODEL | RAM: ${TOTAL_RAM_MB} MB | Arch: $(uname -m)"
+case "$(uname -m)" in
+  aarch64|arm64) ;;
+  *) log "ERROR: SpiderClaw Pi bundle supports 64-bit ARM hosts only"; status "PHASE_1_UNSUPPORTED_ARCH"; exit 1 ;;
+esac
 
 if   [ "$TOTAL_RAM_MB" -ge 7500 ]; then OLLAMA_MODEL="llama3.1:8b"
 elif [ "$TOTAL_RAM_MB" -ge 3500 ]; then OLLAMA_MODEL="llama3.2:3b"
@@ -143,26 +148,31 @@ status "PHASE_3_APP_DEPLOY"
 if [ -f "$BUNDLE_PATH" ]; then
   log "Deploying SpiderClaw bundle from $BUNDLE_PATH…"
 
-  # ── Step 6: Verify tarball integrity before extraction ──────────────────────
+  # Fail closed: first boot only accepts local bytes authenticated by both the
+  # checksum and the ARM64 build manifest copied by prep-sdcard.sh.
   CHECKSUM_FILE="${BUNDLE_PATH}.sha256"
-  if [ -f "$CHECKSUM_FILE" ]; then
-    EXPECTED_SUM="$(cat "$CHECKSUM_FILE" | tr -d '[:space:]')"
-    ACTUAL_SUM="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
-    if [ "$EXPECTED_SUM" = "$ACTUAL_SUM" ]; then
-      log "Bundle SHA-256 verified: $ACTUAL_SUM"
-    else
-      log "ERROR: Bundle checksum mismatch — aborting deployment"
-      log "  Expected: $EXPECTED_SUM"
-      log "  Actual:   $ACTUAL_SUM"
-      status "PHASE_3_APP_DEPLOY_FAILED_CHECKSUM"
-      exit 1
-    fi
+  [ -f "$CHECKSUM_FILE" ] && [ -f "$BUNDLE_MANIFEST" ] || {
+    log "ERROR: verified bundle evidence (.sha256 and manifest) is required"
+    status "PHASE_3_APP_DEPLOY_FAILED_EVIDENCE"; exit 1; }
+  EXPECTED_SUM="$(tr -d '[:space:]' < "$CHECKSUM_FILE")"
+  ACTUAL_SUM="$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')"
+  MANIFEST_SUM="$(sed -n 's/.*"sha256": "\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
+  if [[ "$EXPECTED_SUM" =~ ^[a-fA-F0-9]{64}$ ]] &&
+     [ "$EXPECTED_SUM" = "$ACTUAL_SUM" ] && [ "$MANIFEST_SUM" = "$ACTUAL_SUM" ] &&
+     grep -Fq '"schema": "spiderclaw.bundle-manifest.v1"' "$BUNDLE_MANIFEST" &&
+     grep -Fq '"architectureTarget": "linux/arm64"' "$BUNDLE_MANIFEST"; then
+    log "Bundle SHA-256 and ARM64 manifest verified: $ACTUAL_SUM"
   else
-    log "No .sha256 file found — skipping checksum verification (older bundle)"
+    log "ERROR: bundle evidence does not authenticate local bytes"
+    status "PHASE_3_APP_DEPLOY_FAILED_EVIDENCE"; exit 1
   fi
+  tar -tzf "$BUNDLE_PATH" >/dev/null &&
+    ! tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.?(/|$)|^/' ||
+    { log "ERROR: malformed or unsafe bundle archive"; status "PHASE_3_APP_DEPLOY_FAILED_ARCHIVE"; exit 1; }
 
   mkdir -p "$INSTALL_DIR"
   tar -xzf "$BUNDLE_PATH" -C "$INSTALL_DIR"
+  install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
   log "Bundle extracted to $INSTALL_DIR"
 
   # ── Deploy web apps (if included in bundle) ───────────────────────────────

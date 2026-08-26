@@ -128,6 +128,33 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
+# SECTION 1b — Verified bundle installation evidence
+# ─────────────────────────────────────────────────────────────────────────────
+section "VERIFIED BUNDLE · Installation evidence"
+
+MANIFEST_EVIDENCE="${KEYS_DIR}/bundle-manifest.json"
+INSTALL_RECEIPT="${KEYS_DIR}/install-verification-receipt.json"
+if [ -f "$MANIFEST_EVIDENCE" ] && node -e '
+const m=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
+if (m.schema !== "spiderclaw.bundle-manifest.v1" || m.architectureTarget !== "linux/arm64" ||
+    !/^[a-f0-9]{64}$/i.test(m.bundle?.sha256 || "") || !Array.isArray(m.artifacts)) process.exit(1);
+' "$MANIFEST_EVIDENCE" 2>/dev/null; then
+  check_pass "Bundle manifest evidence valid" "ARM64 manifest retained"
+else
+  check_fail "Bundle manifest evidence missing or invalid"
+fi
+if [ -f "$INSTALL_RECEIPT" ] && node -e '
+const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
+if (r.schema !== "spiderclaw.install-verification.v1" || !r.databaseAccessible ||
+    !r.logAggregationReady || !r.apiHealth || !r.fieldStatus ||
+    !/^[a-f0-9]{64}$/i.test(r.bundleSha256 || "")) process.exit(1);
+' "$INSTALL_RECEIPT" 2>/dev/null; then
+  check_pass "Local installation verification receipt valid" "not independent certification"
+else
+  check_fail "Installation verification receipt missing or invalid"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
 # SECTION 2 — Phase 2 dependencies (services running)
 # ─────────────────────────────────────────────────────────────────────────────
 section "PHASE 2 · Dependencies"
@@ -424,6 +451,23 @@ if [ -n "$DB_URL" ]; then
   fi
 else
   check_fail "DATABASE_URL not set in .env"
+fi
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SECTION 10b — Governance logging readiness (non-destructive)
+# ─────────────────────────────────────────────────────────────────────────────
+section "PHASE 10b · Governance logging"
+
+LOG_AGG_READINESS="$(curl -fsS --connect-timeout 5 \
+  "${API_BASE}/api/log-agg/install-readiness" 2>/dev/null || echo "")"
+if echo "$LOG_AGG_READINESS" | node -e '
+let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{
+  const body=JSON.parse(raw);
+  process.exit(body.ok && body.checks?.eventStore && body.checks?.writeOnceArchive ? 0 : 1);
+}catch{process.exit(1)}})' 2>/dev/null; then
+  check_pass "Governance logging initialized and API-ready" "metadata-only readiness probe"
+else
+  check_fail "Governance logging readiness" "event store or write-once archive is unavailable"
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────

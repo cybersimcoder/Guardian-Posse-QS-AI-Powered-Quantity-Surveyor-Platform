@@ -13,6 +13,7 @@ directories:
 
 files:
   - "dist/**/*"
+  - "regulations/**/*"
   - "package.json"
   - "LICENSE.txt"
   - "SECURITY.md"

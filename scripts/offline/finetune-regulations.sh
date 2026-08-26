@@ -3,13 +3,15 @@
 #  finetune-regulations.sh — Offline LoRA fine-tuning of the governance model
 #
 #  Creates a custom Ollama Modelfile that:
-#    1. Injects the installed regulation corpus as permanent system context
+#    1. Optionally injects local corpus text as system context (not a trained adapter)
 #    2. Sets governance-optimized parameters (temperature, repeat_penalty)
 #    3. Creates a named model "gp-governer" that persists across reboots
 #
 #  For Pi hardware: uses Modelfile-based system prompt injection (no GPU needed).
 #  For higher-end hardware: optionally runs a LoRA fine-tune via mlx-lm (macOS)
 #  or llama.cpp (Linux/Pi with sufficient RAM).
+#  A production LoRA requires approved curated data, evaluation, a signed adapter
+#  identity, deployment registration, and a tested rollback path.
 #
 #  Usage:
 #    bash scripts/offline/finetune-regulations.sh [--domain <doe|nrc|ot|nuclear-dd>]

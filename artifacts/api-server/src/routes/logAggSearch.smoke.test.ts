@@ -11,6 +11,15 @@ describe("log-agg search — fixed filter params (LGSP-CR GP-#1870)", () => {
     expect(typeof publicLogAggRouter).toBe("function");
   });
 
+  it("exposes a metadata-only installer readiness route", () => {
+    const stack = (publicLogAggRouter as unknown as {
+      stack?: Array<{ route?: { path?: string; methods?: Record<string, boolean> } }>;
+    }).stack ?? [];
+    expect(stack.some((layer) =>
+      layer.route?.path === "/install-readiness" && layer.route.methods?.get === true
+    )).toBe(true);
+  });
+
   it("receipt-type classification logic: pi prefix", () => {
     // Inline test of the classification logic used in /capacity
     function classifyReceiptType(source: string, nodeId: string): string {

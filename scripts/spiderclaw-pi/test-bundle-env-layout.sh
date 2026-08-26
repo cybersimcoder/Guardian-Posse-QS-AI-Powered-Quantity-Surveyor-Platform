@@ -76,9 +76,9 @@ assert_file_contains() {
 WORK="$(mktemp -d)"
 STUB_BIN="$WORK/stub-bin"
 INSTALL_DIR="$WORK/install"
-BUNDLE_OUT_DIR="$SCRIPT_DIR/dist"   # bundle-app.sh always writes here
+BUNDLE_OUT_DIR="$WORK/bundle-output"
 
-mkdir -p "$STUB_BIN" "$INSTALL_DIR"
+mkdir -p "$STUB_BIN" "$INSTALL_DIR" "$BUNDLE_OUT_DIR"
 
 # Ensure we clean up on exit (restore real artifacts/api-server/dist and
 # remove the stub bin from PATH)
@@ -92,10 +92,6 @@ cleanup() {
     rmdir "$REPO_ROOT/artifacts/api-server/dist" 2>/dev/null || true
   fi
   rm -rf "$WORK"
-  # Remove the test bundle (but keep any pre-existing bundle)
-  [ "${_BUNDLE_CREATED:-0}" = "1" ] && \
-    rm -f "$BUNDLE_OUT_DIR/spiderclaw-bundle.tar.gz" \
-          "$BUNDLE_OUT_DIR/spiderclaw-bundle.tar.gz.sha256" 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -128,16 +124,14 @@ else
 fi
 echo "// stub bundle entry" > "$API_DIST/index.js"
 
-# Detect whether a bundle pre-exists so we know whether to clean up
-[ ! -f "$BUNDLE_OUT_DIR/spiderclaw-bundle.tar.gz" ] && _BUNDLE_CREATED=1 || true
-
 # ─────────────────────────────────────────────────────────────────────────────
 # STEP 1 — Run bundle-app.sh --api-only with the pnpm stub on PATH
 # ─────────────────────────────────────────────────────────────────────────────
 echo ""
 echo "── Step 1: Running bundle-app.sh --api-only (pnpm stubbed) ──"
 
-if PATH="$STUB_BIN:$PATH" bash "$SCRIPT_DIR/bundle-app.sh" --api-only > "$WORK/bundle.log" 2>&1; then
+if PATH="$STUB_BIN:$PATH" SPIDERCLAW_BUNDLE_OUT_DIR="$BUNDLE_OUT_DIR" \
+  bash "$SCRIPT_DIR/bundle-app.sh" --api-only > "$WORK/bundle.log" 2>&1; then
   pass "bundle-app.sh exited 0"
 else
   EXIT_CODE=$?
@@ -150,12 +144,12 @@ else
   exit 1
 fi
 
-BUNDLE="$BUNDLE_OUT_DIR/spiderclaw-bundle.tar.gz"
+BUNDLE="$(find "$BUNDLE_OUT_DIR" -maxdepth 1 -type f -name 'spiderclaw-bundle-*.tar.gz' -print | sort | tail -n 1)"
 
-if [ -f "$BUNDLE" ]; then
-  pass "tarball produced: spiderclaw-bundle.tar.gz"
+if [ -n "$BUNDLE" ] && [ -f "$BUNDLE" ]; then
+  pass "versioned tarball produced: $(basename "$BUNDLE")"
 else
-  fail "tarball not produced" "$BUNDLE"
+  fail "versioned tarball not produced" "$BUNDLE_OUT_DIR"
   exit 1
 fi
 

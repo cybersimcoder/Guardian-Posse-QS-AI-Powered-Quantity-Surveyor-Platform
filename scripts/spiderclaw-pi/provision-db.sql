@@ -33,6 +33,27 @@ CREATE TABLE IF NOT EXISTS audit_logs (
 CREATE INDEX IF NOT EXISTS idx_audit_logs_run_id   ON audit_logs(run_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created  ON audit_logs(created_at DESC);
 
+-- ── Log aggregation readiness (FAM-LAG) ──────────────────────────────────────
+-- The API expands this schema with indexes and auxiliary tables on first use.
+-- Creating the event store here lets an offline installer verify that the
+-- governance logging path is locally writable before declaring success.
+CREATE TABLE IF NOT EXISTS log_agg_events (
+    id             SERIAL PRIMARY KEY,
+    node_id        TEXT NOT NULL,
+    source         TEXT NOT NULL,
+    event_type     TEXT NOT NULL,
+    severity       TEXT NOT NULL DEFAULT 'info',
+    effect         TEXT[] NOT NULL DEFAULT '{}',
+    message        TEXT NOT NULL,
+    metadata       JSONB DEFAULT '{}',
+    batch_id       TEXT,
+    crta_hash      TEXT,
+    prev_crta_hash TEXT,
+    ts             TEXT NOT NULL,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS log_agg_events_created_at_idx ON log_agg_events(created_at);
+
 -- ── OTP / Admin Action Tokens (per-action email OTP gate) ────────────────────
 CREATE TABLE IF NOT EXISTS admin_action_otps (
     key           TEXT PRIMARY KEY,   -- "_adm_:<email>:<action>"

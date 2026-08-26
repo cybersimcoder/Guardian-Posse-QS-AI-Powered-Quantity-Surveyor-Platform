@@ -184,6 +184,7 @@ import Blogs from "@/pages/blogs";
 import Community from "@/pages/community";
 import SiteIntelligenceBrief from "@/pages/site-intelligence";
 import KnowledgeGraph from "@/pages/knowledge-graph";
+import GovernanceOperations from "@/pages/GovernanceOperations";
 import AdminPanel from "@/pages/admin";
 import DatabaseIntelligence from "@/pages/DatabaseIntelligence";
 import ProjectTimeline from "@/pages/timeline";
@@ -838,6 +839,7 @@ function GatedRouter() {
             <Route path="/adams-search" component={AdamsSearch} />
             <Route path="/occupational-dose" component={OccupationalDose} />
             <Route path="/recruiting">{() => { window.location.href = "/kojie-tools/recruiting"; return null; }}</Route>
+            <Route path="/governance-operations" component={GovernanceOperations} />
             <Route path="/admin" component={AdminPanel} />
             <Route path="/evidence-collection-center" component={EvidenceCollectionCenter} />
             <Route path="/cmmc-evidence" component={CmmcEvidence} />

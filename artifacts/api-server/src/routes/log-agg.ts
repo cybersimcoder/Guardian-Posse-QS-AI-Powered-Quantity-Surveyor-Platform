@@ -409,6 +409,41 @@ function requireIngestKey(req: Request, res: Response): boolean {
   return true;
 }
 
+// Public, metadata-only readiness probe for an on-device installer and the
+// post-install smoke test. It intentionally exposes neither event data nor
+// configuration values, and it is kept separate from authenticated search,
+// export, and maintenance endpoints below.
+publicLogAggRouter.get("/install-readiness", async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const { rows } = await pool.query<{ events_table: string | null; archive_table: string | null }>(
+      `SELECT
+        to_regclass('public.log_agg_events')::text AS events_table,
+        to_regclass('public.log_agg_compliance_archive')::text AS archive_table`
+    );
+    const tables = rows[0];
+    const ready = Boolean(tables?.events_table && tables?.archive_table);
+    res.status(ready ? 200 : 503).json({
+      ok: ready,
+      service: "governance-log-aggregation",
+      mode: "local-readiness",
+      checks: {
+        eventStore: Boolean(tables?.events_table),
+        writeOnceArchive: Boolean(tables?.archive_table),
+      },
+      checkedAt: new Date().toISOString(),
+      note: "This confirms local logging initialization only; it is not a compliance certification.",
+    });
+  } catch (error) {
+    res.status(503).json({
+      ok: false,
+      service: "governance-log-aggregation",
+      mode: "local-readiness",
+      error: error instanceof Error ? error.message : "Logging readiness check failed.",
+    });
+  }
+});
+
 publicLogAggRouter.post("/ingest", async (req: Request, res: Response) => {
   if (!requireIngestKey(req, res)) return;
   try {

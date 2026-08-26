@@ -1,0 +1,174 @@
+{
+  "packVersion": "2026.1.0",
+  "packHash": "c493c2278deb750050faee121d237a4b57add99ac6d8c9cd19b652aaa953aa0a",
+  "title": "LSOA Curated Local Regulation Excerpt Pack",
+  "status": "Curated reference excerpts; not complete source text and not legal, regulatory, or authoritative advice.",
+  "sources": [
+    {
+      "sourceId": "ansi-eia-748-g06",
+      "sourceTitle": "ANSI/EIA-748 Earned Value Management Systems",
+      "citation": "Guideline 6 — Schedule",
+      "scope": "Earned-value scheduling and network logic",
+      "versionOrStatus": "Curated excerpt; verify against the applicable licensed edition",
+      "sourceUrl": "https://www.ndia.org/divisions/ipmd/standards",
+      "contentExcerpt": "Schedule the authorized work in a manner that describes the sequence of work and identifies significant task interdependencies. Maintain a time-phased plan with traceable network logic.",
+      "keywords": [
+        "evms",
+        "earned value",
+        "schedule",
+        "network",
+        "critical path",
+        "float"
+      ],
+      "sourceHash": "79af7ad116622419f4371e4280d17ef09b7fb93e66339515206678c38a6fae59"
+    },
+    {
+      "sourceId": "doe-std-7101-evms",
+      "sourceTitle": "DOE-STD-7101, Performance Measurement Baseline",
+      "citation": "DOE-STD-7101 (project EVMS reference)",
+      "scope": "DOE capital asset project performance management",
+      "versionOrStatus": "Curated excerpt; confirm current DOE applicability",
+      "sourceUrl": "https://www.directives.doe.gov/",
+      "contentExcerpt": "DOE project controls use an integrated performance measurement baseline, schedule, budget, and management review. Requirements and thresholds must be confirmed for the specific project and contract.",
+      "keywords": [
+        "doe",
+        "evms",
+        "performance measurement baseline",
+        "pmb",
+        "capital asset",
+        "ibr"
+      ],
+      "sourceHash": "96c29d817c3bacf5bb016fb2478b8db8826dc43117d1e41287772ce5608a5e8f"
+    },
+    {
+      "sourceId": "doe-o-413-3b-cd2",
+      "sourceTitle": "DOE Order 413.3B, Program and Project Management",
+      "citation": "Critical Decision-2 (CD-2), Performance Baseline Approval",
+      "scope": "DOE project critical decisions and baseline governance",
+      "versionOrStatus": "Curated excerpt; confirm current order and project tailoring",
+      "sourceUrl": "https://www.directives.doe.gov/directives-documents/400-series/0413.3-BOrder-b",
+      "contentExcerpt": "CD-2 establishes the performance baseline, including technical scope, schedule, and cost. Changes after approval are subject to formal change control.",
+      "keywords": [
+        "doe",
+        "413.3b",
+        "cd-2",
+        "critical decision",
+        "baseline",
+        "change control"
+      ],
+      "sourceHash": "94c10c7c6f8587e9aa72d8666d6d5e6f7a17f60f028a2edc2060148c7d8c2e9f"
+    },
+    {
+      "sourceId": "nrc-ip-88100-schedule",
+      "sourceTitle": "NRC Inspection Procedure 88100",
+      "citation": "IP 88100 — schedule oversight reference",
+      "scope": "Nuclear project schedule oversight",
+      "versionOrStatus": "Curated excerpt; inspection procedures change",
+      "sourceUrl": "https://www.nrc.gov/reading-rm/doc-collections/insp-manual/inspection-procedure/",
+      "contentExcerpt": "Project oversight considers an approved, logic-driven schedule, regulatory milestones, update discipline, and formal control of baseline changes. Confirm the applicable inspection procedure revision.",
+      "keywords": [
+        "nrc",
+        "inspection",
+        "schedule",
+        "baseline",
+        "milestone",
+        "nuclear"
+      ],
+      "sourceHash": "efd52bdb77723ae5dea9c55c36e03ed28034b6e2f9f61c7e8eb9f7a90894f3b3"
+    },
+    {
+      "sourceId": "marssim-fss-planning",
+      "sourceTitle": "MARSSIM, Multi-Agency Radiation Survey and Site Investigation Manual",
+      "citation": "MARSSIM, Final Status Survey planning",
+      "scope": "Radiological final status survey planning for decommissioning",
+      "versionOrStatus": "Curated excerpt; confirm applicable revision and license conditions",
+      "sourceUrl": "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr1575/",
+      "contentExcerpt": "Final status survey planning applies a graded approach, survey-unit classification, data quality objectives, quality control, and documented evaluation before a license termination decision.",
+      "keywords": [
+        "marssim",
+        "final status survey",
+        "fss",
+        "decommissioning",
+        "survey unit",
+        "dqos",
+        "nuclear"
+      ],
+      "sourceHash": "5c6d3992d67ff4629d5e43ec16a5fb9a89667e70377fa32f2d0c117c50dcc914"
+    },
+    {
+      "sourceId": "cmmc-l2-cm-baseline",
+      "sourceTitle": "CMMC Model, Level 2",
+      "citation": "CM.L2 configuration management practices",
+      "scope": "Configuration management for systems handling CUI",
+      "versionOrStatus": "Curated excerpt; use current DoD assessment guidance",
+      "sourceUrl": "https://dodcio.defense.gov/CMMC/Model/",
+      "contentExcerpt": "Establish and maintain baseline configurations and inventories, and control changes through defined configuration-management processes. Assessment evidence and applicability must be evaluated for the environment.",
+      "keywords": [
+        "cmmc",
+        "configuration",
+        "baseline",
+        "inventory",
+        "change control",
+        "cui"
+      ],
+      "sourceHash": "97bc40699f436101415eb4d88cfb690cb2bbc00e763fc8702bf31c1f533ef4db"
+    },
+    {
+      "sourceId": "nist-sp-800-171-3-4",
+      "sourceTitle": "NIST SP 800-171 Rev. 3",
+      "citation": "Configuration Management requirements (3.4)",
+      "scope": "Protecting CUI in nonfederal systems and organizations",
+      "versionOrStatus": "Curated excerpt; consult the current publication",
+      "sourceUrl": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+      "contentExcerpt": "Establish and maintain baseline configurations, configure systems using secure settings, and analyze and control changes. Organizations determine implementation details for their systems and risk context.",
+      "keywords": [
+        "nist",
+        "800-171",
+        "configuration management",
+        "secure configuration",
+        "cui",
+        "change"
+      ],
+      "sourceHash": "f32dbd9b500dbab8a7c3e359d96b62230ee73751079f0d85f0e80169d75f718b"
+    },
+    {
+      "sourceId": "iec-62443-3-3-sr11",
+      "sourceTitle": "IEC 62443-3-3",
+      "citation": "SR 1.1 — Human user identification and authentication",
+      "scope": "Industrial automation and control system security requirements",
+      "versionOrStatus": "Curated excerpt; IEC standards are copyrighted; consult licensed standard",
+      "sourceUrl": "https://webstore.iec.ch/publication/7033",
+      "contentExcerpt": "Control systems should provide capability to identify and authenticate human users as appropriate to the security level and system context. This is a short reference excerpt, not standard text.",
+      "keywords": [
+        "iec",
+        "62443",
+        "ot",
+        "ics",
+        "authentication",
+        "industrial control",
+        "identity"
+      ],
+      "sourceHash": "51d93d1fdd1a3bdfb7b1d8db133871d9d1dfc7ddd3f5a6e965b059cfed4ad64a"
+    },
+    {
+      "sourceId": "ohio-hb-96-public-sector-cyber",
+      "sourceTitle": "Ohio House Bill 96 — Public-sector cybersecurity readiness",
+      "citation": "Ohio HB 96 — covered political-subdivision cybersecurity program and incident readiness",
+      "scope": "Ohio public-sector cybersecurity program, incident readiness, and deployment evidence",
+      "versionOrStatus": "Curated excerpt; verify enacted language, effective dates, covered entities, and agency guidance",
+      "sourceUrl": "https://www.legislature.ohio.gov/legislation/136/hb96",
+      "contentExcerpt": "Covered public entities should confirm whether they must adopt a documented cybersecurity program, maintain incident-response readiness for applicable reporting timelines, and retain deployment evidence. Applicability, deadlines, and reporting duties require review against enacted law and current state guidance.",
+      "keywords": [
+        "ohio",
+        "hb 96",
+        "public sector",
+        "political subdivision",
+        "cybersecurity program",
+        "incident reporting",
+        "readiness",
+        "deployment evidence"
+      ],
+      "sourceHash": "751cf22514a963c795dac08d34221fe984da6ce0212e90d80e35cdbfe4bd8624"
+    }
+  ]
+}

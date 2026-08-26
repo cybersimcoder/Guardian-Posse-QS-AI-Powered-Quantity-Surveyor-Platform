@@ -178,6 +178,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
     {
       label: "④ Review & Govern",
       items: [
+        { name: "Governance Operations", path: "/governance-operations",    icon: ShieldCheck },
         { name: "Governance Council",   path: "/govrnd-council",            icon: Users },
         { name: "Hive Mind",            path: "/govrnd-hive-mind",          icon: Brain },
         { name: "Cross-Chain",          path: "/govrnd-cross-chain",        icon: GitMerge },

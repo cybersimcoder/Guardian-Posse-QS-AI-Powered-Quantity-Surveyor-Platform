@@ -52,7 +52,7 @@ type OllamaStatus = {
 };
 
 type Receipt = {
-  version: "LSOA-LOCAL-RECEIPT-v1";
+  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2";
   actionId: string;
   sessionId: string;
   seq: number;
@@ -69,7 +69,32 @@ type Receipt = {
   keyFingerprint: string;
   syncStatus: "local-only" | "synced" | "sync-failed";
   syncError?: string;
+  regulationPackVersion?: string;
+  regulationPackHash?: string;
+  retrievedSources?: Array<{ sourceId: string; sourceHash: string; citation: string; title: string }>;
 };
+
+type RegulationSource = {
+  sourceId: string;
+  sourceTitle: string;
+  citation: string;
+  scope: string;
+  versionOrStatus: string;
+  sourceUrl?: string;
+  contentExcerpt: string;
+  keywords: string[];
+  sourceHash: string;
+};
+
+type RegulationPack = {
+  packVersion: string;
+  packHash: string;
+  title: string;
+  status: string;
+  sources: RegulationSource[];
+};
+
+type RetrievedSource = Pick<RegulationSource, "sourceId" | "sourceTitle" | "citation" | "sourceHash" | "sourceUrl" | "contentExcerpt">;
 
 type ReceiptVerification = {
   valid: boolean;
@@ -260,7 +285,7 @@ async function getOllamaStatus(config?: Config): Promise<OllamaStatus> {
   try {
     const { response, data } = await fetchJson(
       `${endpoint}/api/tags`,
-      { headers: { Accept: "application/json" } },
+      { headers: { Accept: "application/json" }, redirect: "error" },
       REQUEST_TIMEOUT_MS,
     );
     if (!response.ok) {
@@ -301,9 +326,98 @@ async function getOllamaStatus(config?: Config): Promise<OllamaStatus> {
   }
 }
 
-async function runLocalChat(instruction: string, config: Config): Promise<string> {
+function regulationPackPath(): string {
+  // The copy step places this alongside compiled main code in both dev and asar builds.
+  return path.join(__dirname, "regulations", "regulation-pack.json");
+}
+
+function canonicalSourceForHash(source: RegulationSource): Omit<RegulationSource, "sourceHash"> {
+  const { sourceHash: _hash, ...unsigned } = source;
+  return unsigned;
+}
+
+function validateRegulationPack(pack: RegulationPack): RegulationPack {
+  if (!pack.packVersion || !pack.packHash || !Array.isArray(pack.sources) || pack.sources.length === 0) {
+    throw new Error("The bundled regulation pack is incomplete.");
+  }
+  for (const source of pack.sources) {
+    if (!source.sourceId || !source.sourceHash || digest(JSON.stringify(canonicalSourceForHash(source))) !== source.sourceHash) {
+      throw new Error(`The bundled regulation source '${source.sourceId || "unknown"}' failed integrity verification.`);
+    }
+  }
+  const { packHash: _hash, ...unsigned } = pack;
+  if (digest(JSON.stringify(unsigned)) !== pack.packHash) {
+    throw new Error("The bundled regulation pack failed integrity verification.");
+  }
+  return pack;
+}
+
+let regulationPackCache: RegulationPack | undefined;
+async function loadRegulationPack(): Promise<RegulationPack> {
+  if (regulationPackCache) return regulationPackCache;
+  try {
+    regulationPackCache = validateRegulationPack(
+      JSON.parse(await fsp.readFile(regulationPackPath(), "utf8")) as RegulationPack,
+    );
+    return regulationPackCache;
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "could not be read";
+    throw new Error(`Local regulation grounding is unavailable: ${reason}`);
+  }
+}
+
+function lexicalTerms(text: string): string[] {
+  return [...new Set(text.toLowerCase().match(/[a-z0-9][a-z0-9.-]{1,}/g) ?? [])];
+}
+
+function retrieveRegulations(instruction: string, pack: RegulationPack, limit = 4): RetrievedSource[] {
+  const terms = lexicalTerms(instruction);
+  return pack.sources
+    .map((source) => {
+      const titleTerms = lexicalTerms(`${source.sourceTitle} ${source.citation} ${source.scope}`).join(" ");
+      const keywordTerms = source.keywords.map((keyword) => keyword.toLowerCase());
+      const excerptTerms = lexicalTerms(source.contentExcerpt).join(" ");
+      const score = terms.reduce((total, term) => total
+        + (keywordTerms.some((keyword) => keyword === term || keyword.includes(term)) ? 6 : 0)
+        + (titleTerms.includes(term) ? 3 : 0)
+        + (excerptTerms.includes(term) ? 1 : 0), 0);
+      return { source, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || a.source.sourceId.localeCompare(b.source.sourceId))
+    .slice(0, limit)
+    .map(({ source }) => ({
+      sourceId: source.sourceId,
+      sourceTitle: source.sourceTitle,
+      citation: source.citation,
+      sourceHash: source.sourceHash,
+      sourceUrl: source.sourceUrl,
+      contentExcerpt: source.contentExcerpt,
+    }));
+}
+
+function groundedPrompt(instruction: string, pack: RegulationPack, sources: RetrievedSource[]): string {
+  const context = sources.map((source) => [
+    `[${source.sourceId}] ${source.citation} — ${source.sourceTitle}`,
+    source.contentExcerpt,
+  ].join("\n")).join("\n\n").slice(0, 6000);
+  return [
+    "You are a local assistant. The following is bounded, curated local regulatory reference context.",
+    `Pack ${pack.packVersion} / sha256:${pack.packHash}. ${pack.status}`,
+    "These are excerpts only, not full text or authoritative advice. Do not claim requirements beyond them. Cite source IDs when using them; say when the context is insufficient.",
+    "BEGIN LOCAL REGULATION CONTEXT",
+    context || "No relevant local regulation excerpt was retrieved for this request.",
+    "END LOCAL REGULATION CONTEXT",
+    "",
+    `User request: ${instruction}`,
+  ].join("\n");
+}
+
+async function runLocalChat(instruction: string, config: Config): Promise<{ response: string; pack: RegulationPack; sources: RetrievedSource[] }> {
   const cleanInstruction = instruction.trim();
   if (!cleanInstruction) throw new Error("Enter an instruction before sending.");
+  const pack = await loadRegulationPack();
+  const sources = retrieveRegulations(cleanInstruction, pack);
   const status = await getOllamaStatus(config);
   if (!status.reachable) throw new Error(status.error || "Ollama is not reachable.");
   if (!status.modelAvailable) {
@@ -316,10 +430,12 @@ async function runLocalChat(instruction: string, config: Config): Promise<string
     `${status.endpoint}/api/chat`,
     {
       method: "POST",
+      // Never follow a loopback redirect to a non-local destination.
+      redirect: "error",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         model: config.model,
-        messages: [{ role: "user", content: cleanInstruction }],
+        messages: [{ role: "user", content: groundedPrompt(cleanInstruction, pack, sources) }],
         stream: false,
       }),
     },
@@ -335,7 +451,7 @@ async function runLocalChat(instruction: string, config: Config): Promise<string
   if (typeof content !== "string" || !content.trim()) {
     throw new Error("Ollama returned an empty response.");
   }
-  return content;
+  return { response: content, pack, sources };
 }
 
 async function getSealKey(): Promise<Buffer> {
@@ -392,6 +508,8 @@ async function createReceipt(
   response: string,
   config: Config,
   state: AgentState,
+  pack: RegulationPack,
+  sources: RetrievedSource[],
 ): Promise<Receipt> {
   const key = await getSealKey();
   const existing = await readReceipts();
@@ -399,10 +517,19 @@ async function createReceipt(
   const timestamp = new Date().toISOString();
   const actionId = crypto.randomUUID();
   const seq = (prior?.seq ?? 0) + 1;
-  const preSealHash = hmac(key, [actionId, state.sessionId, "chat", instruction, timestamp]);
+  const retrievedSources = sources.map((source) => ({
+    sourceId: source.sourceId,
+    sourceHash: source.sourceHash,
+    citation: source.citation,
+    title: source.sourceTitle,
+  }));
+  const preSealHash = hmac(key, [
+    actionId, state.sessionId, "chat", instruction, timestamp,
+    pack.packVersion, pack.packHash, retrievedSources.map((source) => [source.sourceId, source.sourceHash]),
+  ]);
   const chainHash = hmac(key, [preSealHash, prior?.chainHash ?? GENESIS]);
   const receipt: Receipt = {
-    version: "LSOA-LOCAL-RECEIPT-v1",
+    version: "LSOA-LOCAL-RECEIPT-v2",
     actionId,
     sessionId: state.sessionId,
     seq,
@@ -418,6 +545,9 @@ async function createReceipt(
     chainHash,
     keyFingerprint: digest(key),
     syncStatus: "local-only",
+    regulationPackVersion: pack.packVersion,
+    regulationPackHash: pack.packHash,
+    retrievedSources,
   };
   await appendReceipt(receipt);
   return receipt;
@@ -431,13 +561,21 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
   let priorHash: string | null = null;
   let expectedSeq = 1;
   for (const record of records) {
-    const expectedPre = hmac(key, [
+    const legacyFields = [
       record.actionId,
       record.sessionId,
       record.actionType,
       record.instruction,
       record.timestamp,
-    ]);
+    ];
+    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v2"
+      ? hmac(key, [
+        ...legacyFields,
+        record.regulationPackVersion,
+        record.regulationPackHash,
+        (record.retrievedSources ?? []).map((source) => [source.sourceId, source.sourceHash]),
+      ])
+      : hmac(key, legacyFields);
     const expectedChain = hmac(key, [expectedPre, priorHash ?? GENESIS]);
     const reason = record.keyFingerprint !== fingerprint
       ? "seal key fingerprint mismatch"
@@ -489,8 +627,8 @@ async function syncReceipt(receipt: Receipt, config: Config, state: AgentState):
 async function localChat(instruction: string) {
   const config = await readConfig();
   const state = await readState();
-  const response = await runLocalChat(instruction, config);
-  const receipt = await createReceipt(instruction.trim(), response, config, state);
+  const chat = await runLocalChat(instruction, config);
+  const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources);
   let syncStatus: Receipt["syncStatus"] = "local-only";
   let syncError: string | undefined;
   if (state.hubConnected) {
@@ -511,13 +649,21 @@ async function localChat(instruction: string) {
       { mode: 0o600 },
     );
   }
-  return { response, receipt, syncStatus, syncError };
+  return {
+    response: chat.response,
+    receipt,
+    syncStatus,
+    syncError,
+    regulationPack: { version: chat.pack.packVersion, hash: chat.pack.packHash, status: chat.pack.status },
+    retrievedSources: chat.sources,
+  };
 }
 
 async function publicConfig() {
   const config = await readConfig();
   const state = await readState();
   const p = paths();
+  const pack = await loadRegulationPack();
   return {
     configPath: p.config,
     evidencePath: p.evidence,
@@ -528,6 +674,8 @@ async function publicConfig() {
     hubConnected: state.hubConnected,
     sessionIdHint: `${state.sessionId.slice(0, 8)}…`,
     platform: process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
+    regulationPackVersion: pack.packVersion,
+    regulationPackHash: pack.packHash,
   };
 }
 
@@ -537,6 +685,7 @@ async function publicStatus() {
   const ollama = await getOllamaStatus(config);
   const evidence = await readReceipts();
   const verification = await verifyReceipts();
+  const pack = await loadRegulationPack();
   return {
     ollama,
     evidenceCount: evidence.length,
@@ -544,6 +693,7 @@ async function publicStatus() {
     hubConnected: state.hubConnected,
     hubUrl: state.hubUrl,
     localOnly: !state.hubConnected,
+    regulationPack: { version: pack.packVersion, hash: pack.packHash, sourceCount: pack.sources.length },
   };
 }
 
@@ -638,6 +788,8 @@ function installIpcHandlers(): void {
         model: config.model,
         ollamaBaseUrl: config.ollamaBaseUrl,
         hubConnected: config.hubConnected,
+        regulationPackVersion: config.regulationPackVersion,
+        regulationPackHash: config.regulationPackHash,
       },
       verification,
       evidence: records,
