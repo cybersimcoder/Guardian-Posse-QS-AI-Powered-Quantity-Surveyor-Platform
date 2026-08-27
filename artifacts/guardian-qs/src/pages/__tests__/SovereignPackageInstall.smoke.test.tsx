@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/re
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import SovereignPackageInstall from "../SovereignPackageInstall";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { getComponentSupport } from "@/hooks/use-sovereign-package";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
@@ -111,6 +112,49 @@ const mockExecutionRun = {
 };
 
 describe("SovereignPackageInstall", () => {
+  it("uses the canonical matrix for Windows shared runtime and Linux desktop delivery", () => {
+    const manifest = {
+      ...mockManifest,
+      supportMatrix: {
+        "windows/x86_64": {
+          sharedRuntimeComponentIds: ["core-node"],
+          separateDesktopComponentIds: [],
+          stagedComponentIds: [],
+          unsupportedComponentIds: ["lsoa"],
+          detail: "Windows shared runtime",
+        },
+        "linux/x86_64": {
+          sharedRuntimeComponentIds: ["core-node"],
+          separateDesktopComponentIds: ["lsoa"],
+          stagedComponentIds: [],
+          unsupportedComponentIds: [],
+          detail: "Linux desktop package",
+        },
+      },
+    } as any;
+    const core = mockManifest.components[0];
+    const lsoa = {
+      ...core,
+      id: "lsoa",
+      name: "LSOA",
+      platforms: ["macos", "linux"],
+      architecture: ["aarch64", "x86_64"],
+      deliveryMode: "desktop-archive",
+    };
+
+    expect(getComponentSupport(manifest, core, "windows", "x86_64")).toMatchObject({
+      supported: true,
+      mode: "shared-runtime",
+    });
+    expect(getComponentSupport(manifest, lsoa, "windows", "x86_64")).toMatchObject({
+      supported: false,
+      mode: "unsupported",
+    });
+    expect(getComponentSupport(manifest, lsoa, "linux", "x86_64")).toMatchObject({
+      supported: true,
+      mode: "separate-desktop",
+    });
+  });
   afterEach(() => cleanup());
 
   beforeEach(() => {

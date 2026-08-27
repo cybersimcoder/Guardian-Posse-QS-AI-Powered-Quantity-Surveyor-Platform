@@ -31,6 +31,14 @@ mac:
   gatekeeperAssess: false
   artifactName: "GuardianPosse-LSOA-${version}-mac-${arch}.${ext}"
 
+linux:
+  target:
+    - target: tar.gz
+      arch: [x64]
+  category: Utility
+  executableName: guardian-posse-lsoa
+  artifactName: "GuardianPosse-LSOA-${version}-linux-${arch}.${ext}"
+
 dmg:
   title: "Guardian Posse LSOA"
   window:

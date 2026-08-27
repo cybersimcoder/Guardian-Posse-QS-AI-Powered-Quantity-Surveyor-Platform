@@ -3,10 +3,11 @@ import { auditLogsTable, db, pool } from "@workspace/db";
 import { createHash, createHmac, createPublicKey, timingSafeEqual, verify as verifySignature } from "crypto";
 import { existsSync } from "fs";
 import { mkdir, readFile, rm, writeFile } from "fs/promises";
+import { tmpdir } from "os";
 import { resolve } from "path";
 import { spawn } from "child_process";
 import { decrypt, encrypt } from "../lib/dbCrypto.js";
-import { buildInstallPlan, canonicalJson, sovereignPackageManifest } from "../lib/sovereignPackage.js";
+import { buildInstallPlan, canonicalJson, componentSupportStatus, sovereignPackageManifest } from "../lib/sovereignPackage.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 
 const PROVIDER_ENDPOINTS = {
@@ -170,11 +171,16 @@ const ACTIVE_EXECUTIONS = new Map<string, { child: ReturnType<typeof spawn>; sec
 const CANCEL_REQUESTED = new Set<string>();
 const EXECUTION_REFERENCE_RE = /^(?:(?:vault|kms):\/\/[A-Za-z0-9][A-Za-z0-9/_.:@-]{2,255}|env:\/\/[A-Z][A-Z0-9_]{2,127}|\$\{[A-Z][A-Z0-9_]*_REF\})$/;
 
-function executionComponentPosture(id: string): { status: ExecutionComponentState; detail: string } {
-  if (id === "spiderclaw" || id === "lsoa") {
-    return { status: "staged", detail: "Verified package can be staged, but no safe local activation executor is mapped." };
+function executionComponentPosture(
+  component: (typeof sovereignPackageManifest.components)[number],
+  target: { platform: string; architecture: string },
+): { status: ExecutionComponentState; detail: string } {
+  const support = componentSupportStatus(component, target);
+  if (!support.supported) return { status: "unsupported", detail: support.detail };
+  if (support.mode === "separate-desktop" || support.mode === "staged") {
+    return { status: "staged", detail: support.detail };
   }
-  if (["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"].includes(id)) {
+  if (support.mode === "shared-runtime") {
     return { status: "queued", detail: "Safe local executor is available and awaiting the run." };
   }
   return { status: "unsupported", detail: "No safe local executor is declared for this manifest component." };
@@ -224,7 +230,7 @@ export function resolveExecutionScope(body: ExecutionRequest): ExecutionScope {
   }
   const requestedSet = new Set(selectedComponentIds);
   const executionComponents = plan.selectedComponents.map(component => {
-    const posture = executionComponentPosture(component.id);
+    const posture = executionComponentPosture(component, plan.target);
     return {
       id: component.id,
       name: component.name,
@@ -302,13 +308,17 @@ async function updateExecution(runId: string, owner: string, fields: Record<stri
   );
 }
 
-function executionScript(): { script: string; repoRoot: string } | null {
+function executionScript(): { script: string; repoRoot: string; runner: string; runnerArgs: string[] } | null {
+  const file = process.platform === "win32" ? "install-sovereign-package.ps1" : "install-sovereign-package.sh";
   const candidates = [
-    resolve(process.cwd(), "scripts/offline/install-sovereign-package.sh"),
-    resolve(process.cwd(), "../../scripts/offline/install-sovereign-package.sh"),
+    resolve(process.cwd(), "scripts/offline", file),
+    resolve(process.cwd(), "../../scripts/offline", file),
   ];
   const script = candidates.find(existsSync);
-  return script ? { script, repoRoot: resolve(script, "../../..") } : null;
+  if (!script) return null;
+  return process.platform === "win32"
+    ? { script, repoRoot: resolve(script, "../../.."), runner: "powershell.exe", runnerArgs: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"] }
+    : { script, repoRoot: resolve(script, "../../.."), runner: "bash", runnerArgs: [] };
 }
 
 export function localExecutionTarget() {
@@ -328,11 +338,22 @@ export function assertLocalExecutionTarget(target: { platform: string; architect
 
 function terminateExecutionProcess(child: ReturnType<typeof spawn>, signal: NodeJS.Signals) {
   try {
-    if (child.pid && process.platform !== "win32") process.kill(-child.pid, signal);
+    if (child.pid && process.platform === "win32") {
+      spawn("taskkill.exe", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+      child.kill(signal);
+    } else if (child.pid) process.kill(-child.pid, signal);
     else child.kill(signal);
   } catch {
     child.kill(signal);
   }
+}
+
+function executionPaths(runId: string) {
+  return {
+    configDir: resolve(tmpdir(), `${runId}-config`),
+    receiptPath: resolve(tmpdir(), `${runId}-receipt.json`),
+    referencePath: resolve(tmpdir(), `${runId}-references`),
+  };
 }
 
 function stageStatusToComponentState(id: string, status: string): ExecutionComponentState {
@@ -348,8 +369,13 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
 
 export function executionReceiptReady(receipt: Record<string, any> | null, expectedRunId?: string): boolean {
   const activation = receipt?.activation;
+  const noSharedRuntime = Array.isArray(receipt?.includedComponentIds)
+    && receipt.includedComponentIds.length > 0
+    && receipt.includedComponentIds.every((id: unknown) => id === "lsoa");
+  const activationReady = activation?.state === "ready"
+    || (activation?.state === "not_applicable" && noSharedRuntime);
   return receipt?.state === "READY"
-    && activation?.state === "ready"
+    && activationReady
     && typeof activation?.runId === "string"
     && typeof activation?.releaseId === "string"
     && (!expectedRunId || activation.runId === expectedRunId)
@@ -389,7 +415,7 @@ async function finalizeExecution(
   signal: string | null,
 ) {
   const script = executionScript();
-  const receiptPath = `/tmp/${context.runId}-receipt.json`;
+  const { receiptPath, configDir } = executionPaths(context.runId);
   let installerReceipt: Record<string, any> | null = null;
   try {
     installerReceipt = JSON.parse(await readFile(receiptPath, "utf8"));
@@ -468,7 +494,7 @@ async function finalizeExecution(
   });
   if (script) {
     await rm(receiptPath, { force: true }).catch(() => undefined);
-    await rm(`/tmp/${context.runId}-config`, { recursive: true, force: true }).catch(() => undefined);
+    await rm(configDir, { recursive: true, force: true }).catch(() => undefined);
   }
   CANCEL_REQUESTED.delete(context.runId);
 }
@@ -504,23 +530,32 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
     ],
   );
   if (!claimed.rows[0]) return;
-  const configDir = `/tmp/${runId}-config`;
-  const receiptPath = `/tmp/${runId}-receipt.json`;
-  const referencePath = `/tmp/${runId}-references`;
+  const { configDir, receiptPath, referencePath } = executionPaths(runId);
   await mkdir(configDir, { recursive: true, mode: 0o700 });
   await writeFile(referencePath, `${secretReferences.join("\n")}\n`, { mode: 0o600 });
-  const args = [
-    scriptInfo.script,
-    "--mode", "offline",
-    "--non-interactive",
-    ...scope.includedComponentIds.flatMap(id => ["--component", id]),
-    ...scope.plan.regulationPacks.flatMap(pack => ["--regulation-pack", pack]),
-    "--secret-ref-file", referencePath,
-  ];
+  const args = process.platform === "win32"
+    ? [
+        ...scriptInfo.runnerArgs,
+        scriptInfo.script,
+        "-Mode", "offline",
+        "-NonInteractive",
+        "-Component", scope.includedComponentIds.join(","),
+        ...(scope.plan.regulationPacks.length ? ["-RegulationPack", scope.plan.regulationPacks.join(",")] : []),
+        "-SecretReferenceFile", referencePath,
+      ]
+    : [
+        ...scriptInfo.runnerArgs,
+        scriptInfo.script,
+        "--mode", "offline",
+        "--non-interactive",
+        ...scope.includedComponentIds.flatMap(id => ["--component", id]),
+        ...scope.plan.regulationPacks.flatMap(pack => ["--regulation-pack", pack]),
+        "--secret-ref-file", referencePath,
+      ];
   const context = { runId, owner, scope, logs: "", secretReferences, cancelRequested: false, timedOut: false };
   let liveComponents = runningComponents;
   let settled = false;
-  const child = spawn("bash", args, {
+  const child = spawn(scriptInfo.runner, args, {
     cwd: scriptInfo.repoRoot,
     env: {
       ...process.env,

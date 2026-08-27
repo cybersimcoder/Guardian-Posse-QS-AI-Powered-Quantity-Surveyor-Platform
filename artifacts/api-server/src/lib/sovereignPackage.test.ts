@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
-import { buildInstallPlan, sovereignPackageManifest } from "./sovereignPackage.js";
+import { buildInstallPlan, componentSupportStatus, sovereignPackageManifest } from "./sovereignPackage.js";
 import { maskApiKey, sovereignPackageRouter, validProvider } from "../routes/sovereign-package.js";
 
 describe("Sovereign Package contract", () => {
@@ -18,6 +18,15 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.platforms.find(platform => platform.id === "macos")?.architectures).toEqual(["aarch64"]);
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
+      separateDesktopComponentIds: ["lsoa"],
+      unsupportedComponentIds: ["spiderclaw"],
+    }));
+    expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
+      separateDesktopComponentIds: [],
+      unsupportedComponentIds: ["lsoa", "spiderclaw"],
+    }));
+    expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       unsupportedComponentIds: ["spiderclaw"],
     }));
@@ -87,6 +96,18 @@ describe("Sovereign Package contract", () => {
     expect(closure.selectedComponents.map(component => component.id)).toEqual([
       "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "spiderclaw",
     ]);
+    const windows = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "windows", architecture: "x86_64" },
+    });
+    expect(windows.installCommand).toContain("install-sovereign-package.ps1");
+    expect(windows.installCommand).toContain("-Component calculator-runtime");
+    expect(windows.installCommand).not.toContain("bash ");
+    expect(windows.prerequisites).toContain("powershell:5.1+");
+    const lsoa = sovereignPackageManifest.components.find(component => component.id === "lsoa")!;
+    expect(componentSupportStatus(lsoa, { platform: "linux", architecture: "x86_64" })).toMatchObject({
+      supported: true,
+      mode: "separate-desktop",
+    });
   });
 
   it("returns no executable command for online managed installation", () => {
@@ -100,7 +121,7 @@ describe("Sovereign Package contract", () => {
   it("rejects unsupported targets, providers, and regulation packs", () => {
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["lsoa"], target: { platform: "windows", architecture: "x86_64" },
-    })).toThrow("requires Bash");
+    })).toThrow("lsoa is not supported");
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
     })).toThrow("spiderclaw is not supported");

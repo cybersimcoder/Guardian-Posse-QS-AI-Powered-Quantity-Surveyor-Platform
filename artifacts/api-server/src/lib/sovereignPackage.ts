@@ -20,17 +20,70 @@ export interface PlanRequest {
   regulationPacks?: string[];
 }
 
+export type ComponentSupportMode = "shared-runtime" | "separate-desktop" | "staged" | "unsupported";
+
+export function componentSupportStatus(
+  component: SovereignManifest["components"][number],
+  target: { platform: string; architecture: string },
+): { supported: boolean; mode: ComponentSupportMode; detail: string } {
+  const matrix = sovereignPackageManifest.supportMatrix[
+    `${target.platform}/${target.architecture}` as keyof typeof sovereignPackageManifest.supportMatrix
+  ] as {
+    sharedRuntimeComponentIds?: readonly string[];
+    separateDesktopComponentIds?: readonly string[];
+    stagedComponentIds?: readonly string[];
+    unsupportedComponentIds?: readonly string[];
+    detail?: string;
+  } | undefined;
+  if (matrix?.unsupportedComponentIds?.includes(component.id)) {
+    return {
+      supported: false,
+      mode: "unsupported",
+      detail: `${component.name} has no verified ${target.platform}/${target.architecture} delivery and readiness path.`,
+    };
+  }
+  if (matrix?.sharedRuntimeComponentIds?.includes(component.id)) {
+    return {
+      supported: true,
+      mode: "shared-runtime",
+      detail: "Activates through the identity-bound shared runtime supervisor.",
+    };
+  }
+  if (matrix?.separateDesktopComponentIds?.includes(component.id)) {
+    return {
+      supported: true,
+      mode: "separate-desktop",
+      detail: "Delivered and verified as a separate desktop package; it does not replace the shared runtime.",
+    };
+  }
+  if (matrix?.stagedComponentIds?.includes(component.id)) {
+    return {
+      supported: true,
+      mode: "staged",
+      detail: "The verified package can be staged, but host-level activation remains a separate operator action.",
+    };
+  }
+  const declared = component.platforms.includes(target.platform) && component.architecture.includes(target.architecture);
+  if (declared) {
+    const mode: ComponentSupportMode = component.deliveryMode === "desktop-archive"
+      ? "separate-desktop"
+      : component.deliveryMode === "package-archive"
+        ? "staged"
+        : "shared-runtime";
+    return { supported: true, mode, detail: "Supported by the component delivery contract for this target." };
+  }
+  return {
+    supported: false,
+    mode: "unsupported",
+    detail: `${component.name} is not supported on ${target.platform}/${target.architecture}.`,
+  };
+}
+
 export function componentSupportsTarget(
   component: SovereignManifest["components"][number],
   target: { platform: string; architecture: string },
 ): boolean {
-  const declared = component.platforms.includes(target.platform) && component.architecture.includes(target.architecture);
-  if (declared) return true;
-  const matrix = sovereignPackageManifest.supportMatrix[
-    `${target.platform}/${target.architecture}` as keyof typeof sovereignPackageManifest.supportMatrix
-  ];
-  const sharedIds = matrix?.sharedRuntimeComponentIds as readonly string[] | undefined;
-  return Boolean(sharedIds?.includes(component.id));
+  return componentSupportStatus(component, target).supported;
 }
 
 /** Canonical JSON makes an install receipt reproducible independent of input key order. */
@@ -59,11 +112,6 @@ export function buildInstallPlan(request: PlanRequest) {
   if (!targetPlatform || !targetPlatform.architectures.includes(request.target?.architecture)) {
     throw new Error("Unsupported target platform or architecture");
   }
-  // The offline launcher is Bash. Windows remains a valid target for managed
-  // LSOA installation, but cannot produce an executable offline command.
-  if (request.mode === "offline" && targetPlatform.id === "windows") {
-    throw new Error("Offline installation is not supported on Windows because the launcher requires Bash");
-  }
   const componentById = new Map(manifest.components.map(component => [component.id, component]));
   const requested = assertIds(request.selectedComponentIds, new Set(componentById.keys()), "component");
   if (request.provider !== undefined) assertIds([request.provider], new Set(manifest.providers.map(provider => provider.id)), "provider");
@@ -86,6 +134,7 @@ export function buildInstallPlan(request: PlanRequest) {
   const secretReferences = [...new Set(selectedComponents.flatMap(component => component.secretReferences))].sort();
   const prerequisites = [...new Set([
     ...manifest.requiredTools,
+    targetPlatform.id === "windows" ? "powershell:5.1+" : "bash",
     `disk:${manifest.minimumDiskGb}GB`,
     `${targetPlatform.name}/${request.target.architecture}`,
   ])];
@@ -96,7 +145,9 @@ export function buildInstallPlan(request: PlanRequest) {
     componentId: component.id, ...component.trainingCapability,
   }));
   const installCommand = request.mode === "offline"
-    ? `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --non-interactive --skip-start`
+    ? targetPlatform.id === "windows"
+      ? `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\offline\\install-sovereign-package.ps1 -Mode offline -Component ${selectedComponents.map(component => component.id).join(",")}${regulationPacks.length ? ` -RegulationPack ${regulationPacks.join(",")}` : ""}${secretReferences.length ? ` -SecretReference "${secretReferences.map(secret => `${secret}=\${${secret}_REF}`).join(",")}"` : ""} -NonInteractive -SkipStart`
+      : `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --non-interactive --skip-start`
     : null;
   const planContent = {
     manifestVersion: manifest.manifestVersion,

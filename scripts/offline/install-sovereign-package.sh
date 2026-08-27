@@ -188,7 +188,10 @@ for (const c of m.components||[]) if(included.has(c.id)) {
     ?componentArtifacts.filter(x=>["package-archive","checksum","manifest"].includes(x.kind))
     :[];
   const d=usesShared?{...shared,artifacts:[...(shared.artifacts||[]),...componentOnly]}:(c.deliveryIntegrity||{});
-  const artifacts=Array.isArray(d.artifacts)?d.artifacts:[];
+  const artifacts=(Array.isArray(d.artifacts)?d.artifacts:[]).filter(artifact =>
+    (!artifact.platform || artifact.platform===p.platformId) &&
+    (!artifact.architecture || artifact.architecture===p.architectureId)
+  );
   if(!artifacts.length) { valid=false; evidence.push({componentId:c.id,kind:null,path:null,integrityScope:d.integrityScope||null,expectedSha256:null,actualSha256:null,status:"failed",detail:"missing deliveryIntegrity.artifacts declaration",signature:null}); continue; }
   for(const artifact of artifacts) {
     const source=artifact.path, expected=artifact.sha256;
@@ -331,7 +334,17 @@ if has_component spiderclaw; then
 fi
 if has_component lsoa; then
   echo "SOVEREIGN_COMPONENT_START:lsoa"
-  printf 'lsoa\tpending\tverified desktop archive present; platform installer was not run\n' >>"$STAGES_FILE"
+  lsoa_status=failed
+  lsoa_detail="no safe local desktop installer is mapped for this target"
+  if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] &&
+     bash "$SCRIPT_DIR/install-lsoa-linux.sh" install; then
+    lsoa_status=passed
+    lsoa_detail="verified Linux x86_64 desktop archive installed with a user launcher and desktop startup entry"
+  elif [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+    lsoa_status=pending
+    lsoa_detail="verified signed/notarized desktop archive present; interactive macOS app installation remains an operator action"
+  fi
+  printf 'lsoa\t%s\t%s\n' "$lsoa_status" "$lsoa_detail" >>"$STAGES_FILE"
 fi
 # Deliberately no supercharge-install/net-discover/net-autoconfig call here.
 for id in $(node -e 'JSON.parse(process.argv[1]).includedComponentIds.forEach(x=>console.log(x))' "$plan_json"); do
@@ -359,7 +372,7 @@ elif [ "$RUN_BASE" != 1 ] && [ "$RUN_CODEBOOKS" != 1 ]; then
 const fs=require("fs"); const [out,runId,releaseId]=process.argv.slice(2);
 fs.writeFileSync(out,JSON.stringify({schema:"gp.sovereign-runtime-activation.v1",state:"not_applicable",runId,releaseId,rollback:{outcome:"not_applicable",detail:"Selected components do not use the shared runtime."},activePort:null,ports:null},null,2));
 NODE
-  printf 'runtime-start\tpending\tshared runtime activation is not applicable to the separately packaged desktop component\t\n' >>"$STAGES_FILE"
+  printf 'runtime-start\tpassed\tshared runtime activation is not applicable to the separately packaged desktop component\t\n' >>"$STAGES_FILE"
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
@@ -394,9 +407,9 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
   try {
     if(skipped==="1") detail="probe pending: start/probes skipped";
     else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
-    else if(probe.type==="command" && typeof probe.command==="string" &&
-       /^(nucleus-codebook|lsoa-agent)\s/.test(probe.command) &&
-       /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
+     else if(probe.type==="command" && typeof probe.command==="string" &&
+        /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-linux\.sh --verify-install)(\s|$)/.test(probe.command) &&
+        /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
       cp.execSync(probe.command,{stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
     }
     else if(probe.type==="http") {
@@ -422,7 +435,7 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
   } catch { detail=probe.type==="command" ? "command unavailable or failed" : "local HTTP probe failed"; }
   probes.push({componentId:c.id,type:probe.type||"unknown",probe,ready:ok,detail});
 }
-probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",ready:activation.state==="ready",
+probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",ready:["ready","not_applicable"].includes(activation.state),
   runId:activation.runId,releaseId:activation.releaseId,
   detail:activation.state==="ready"?"Supervisor proved the requested run/release identity before cutover.":`Supervisor activation state: ${activation.state}`});
 fs.writeFileSync(out,JSON.stringify(probes));
@@ -432,7 +445,7 @@ const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,st
 const p=JSON.parse(planFile), sha=(f)=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const stages=fs.readFileSync(stagesFile,"utf8").trim().split("\n").filter(Boolean).map(x=>{const [id,status,detail,pid]=x.split("\t");return{id,status,detail,pid:pid?Number(pid):null};});
 const probes=JSON.parse(fs.readFileSync(probesFile)), activation=JSON.parse(fs.readFileSync(activationFile));
-const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&activation.state==="ready";
+const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&["ready","not_applicable"].includes(activation.state);
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
   runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,
  includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networkDeviceChanges:false,secretValuesStored:false,

@@ -221,7 +221,15 @@ if ($ollamaUp) {
 Set-Location $RepoRoot
 
 $ApiPort      = if ($env:PORT) { $env:PORT } else { "8080" }
-$GuardianPort = "5173"
+$GuardianPort = if ($env:GUARDIAN_PORT) { $env:GUARDIAN_PORT } else { "5173" }
+$EncoderPort  = if ($env:NUCLEUS_ENCODER_PORT) { $env:NUCLEUS_ENCODER_PORT } else { "7340" }
+$DecoderPort  = if ($env:NUCLEUS_DECODER_PORT) { $env:NUCLEUS_DECODER_PORT } else { "7341" }
+$RuntimeEntrypoint = $env:SOVEREIGN_RUNTIME_ENTRYPOINT
+$RuntimeRunId = $env:SOVEREIGN_RUN_ID
+$RuntimeReleaseId = $env:SOVEREIGN_RELEASE_ID
+if ($RuntimeEntrypoint -and -not (Test-Path $RuntimeEntrypoint)) {
+    throw "SOVEREIGN_RUNTIME_ENTRYPOINT does not exist: $RuntimeEntrypoint"
+}
 
 # NOTE: Start-Job spawns a new PowerShell session that does NOT inherit
 # Process-scoped env vars set above.  Pass $EnvFile into each job and
@@ -230,7 +238,7 @@ $GuardianPort = "5173"
 Write-Host ""
 Write-Host "Starting api-server on http://localhost:$ApiPort ..."
 $apiJob = Start-Job -ScriptBlock {
-    param($root, $port, $envFile)
+    param($root, $port, $envFile, $entrypoint, $runId, $releaseId)
     Set-Location $root
     if (Test-Path $envFile) {
         Get-Content $envFile | Where-Object { $_ -match "^[A-Z_]+=.+" -and $_ -notmatch "^#" } | ForEach-Object {
@@ -240,30 +248,32 @@ $apiJob = Start-Job -ScriptBlock {
         }
     }
     $env:PORT = $port
-    pnpm --filter "@workspace/api-server" run dev
-} -ArgumentList $RepoRoot, $ApiPort, $EnvFile
+    $env:SOVEREIGN_RUN_ID = $runId
+    $env:SOVEREIGN_RELEASE_ID = $releaseId
+    if ($entrypoint) { node $entrypoint } else { pnpm --filter "@workspace/api-server" run dev }
+} -ArgumentList $RepoRoot, $ApiPort, $EnvFile, $RuntimeEntrypoint, $RuntimeRunId, $RuntimeReleaseId
 
-Write-Host "Starting Nucleus Encoder on http://localhost:7340 ..."
+Write-Host "Starting Nucleus Encoder on http://localhost:$EncoderPort ..."
 $encoderJob = Start-Job -ScriptBlock {
-    param($root, $apiPort)
+    param($root, $apiPort, $port)
     Set-Location $root
-    $env:PORT = "7340"
+    $env:PORT = $port
     $env:NEURPAC_MODE = "encoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
     pnpm --filter "@guardian-posse/neurpac-sdk" run dev
-} -ArgumentList $RepoRoot, $ApiPort
+} -ArgumentList $RepoRoot, $ApiPort, $EncoderPort
 
-Write-Host "Starting Nucleus Decoder on http://localhost:7341 ..."
+Write-Host "Starting Nucleus Decoder on http://localhost:$DecoderPort ..."
 $decoderJob = Start-Job -ScriptBlock {
-    param($root, $apiPort)
+    param($root, $apiPort, $port)
     Set-Location $root
-    $env:PORT = "7341"
+    $env:PORT = $port
     $env:NEURPAC_MODE = "decoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
     pnpm --filter "@guardian-posse/neurpac-sdk" run dev
-} -ArgumentList $RepoRoot, $ApiPort
+} -ArgumentList $RepoRoot, $ApiPort, $DecoderPort
 
 Write-Host "Starting Guardian QS on http://localhost:$GuardianPort ..."
 $gqsJob = Start-Job -ScriptBlock {
@@ -296,8 +306,8 @@ try {
     }
     if ($LASTEXITCODE -eq 0) { $PostgresReady = $true }
 } catch {}
-$EncoderReady = Test-HttpReady "http://localhost:7340/health" 20
-$DecoderReady = Test-HttpReady "http://localhost:7341/health" 20
+$EncoderReady = Test-HttpReady "http://localhost:$EncoderPort/health" 20
+$DecoderReady = Test-HttpReady "http://localhost:$DecoderPort/health" 20
 $OllamaReady = Test-HttpReady "http://localhost:11434/api/version" 20
 $ModelReady = $false
 if ($OllamaReady) {
@@ -356,8 +366,8 @@ try {
         readiness = @{
             api = @{ required = $true; ready = $ApiReady; detail = "API health endpoint."; endpoint = "http://localhost:$ApiPort/health" }
             postgresql = @{ required = $true; ready = $PostgresReady; detail = "Configured PostgreSQL transport accepted connections." }
-            nucleusEncoder = @{ required = $true; ready = $EncoderReady; detail = "Nucleus encoder health endpoint."; endpoint = "http://localhost:7340/health" }
-            nucleusDecoder = @{ required = $true; ready = $DecoderReady; detail = "Nucleus decoder health endpoint."; endpoint = "http://localhost:7341/health" }
+            nucleusEncoder = @{ required = $true; ready = $EncoderReady; detail = "Nucleus encoder health endpoint."; endpoint = "http://localhost:$EncoderPort/health" }
+            nucleusDecoder = @{ required = $true; ready = $DecoderReady; detail = "Nucleus decoder health endpoint."; endpoint = "http://localhost:$DecoderPort/health" }
             ollama = @{ required = $true; ready = $OllamaReady; detail = "Ollama version endpoint."; endpoint = "http://localhost:11434/api/version" }
             model = @{ required = $true; ready = $ModelReady; detail = "Configured local model is listed by Ollama." }
             govRnd = @{ required = $true; ready = $GovReady; detail = "Governed SpiderClaw field status returned JSON." }

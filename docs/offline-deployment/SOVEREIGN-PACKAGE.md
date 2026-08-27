@@ -152,8 +152,35 @@ to the protected `.guardian-posse/packages/spiderclaw` staging directory, and
 the component remains pending until an operator performs an approved root
 service activation. Staging never runs network discovery or network-device
 configuration. LSOA likewise remains pending unless its platform installer
-actually runs. Every selected component stage must pass before the receipt can
-be `READY`.
+actually runs. On Linux x86_64, the installer extracts the verified Electron
+archive, installs a user launcher and desktop startup entry, and then verifies
+those exact installed paths. This proves package readiness, not that a GUI
+session, Ollama endpoint, or model is currently running. Every selected
+component stage must pass before the receipt can be `READY`.
+
+### Linux and Windows support boundaries
+
+Linux supports the shared runtime on x86_64 and aarch64. The LSOA desktop
+package is available only on Linux x86_64; Linux aarch64 remains unsupported
+until a separately built and verified native archive exists. SpiderClaw remains
+Linux aarch64/Pi-oriented and staged for its separate privileged service path.
+Context/Modelfile customization is available on Linux, but MLX LoRA training is
+not.
+
+Windows support is x86_64 only. The PowerShell 5.1-native package installer and
+supervisor preserve the same host lock, candidate lanes, collision checks,
+exact run/release identity, stable proxy ingress, bounded readiness receipt,
+rollback, and process-tree termination contract as the Bash path:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File scripts\offline\install-sovereign-package.ps1 `
+  -Mode offline `
+  -Component calculator-runtime,verigate,nucleus-codebooks,ai-governance-govrnd,evidence-tracking
+```
+
+Windows ARM64, Windows LSOA, and Windows SpiderClaw are not declared targets.
+The Windows path never silently falls back to Bash or a network installer.
 
 ### macOS support boundary
 

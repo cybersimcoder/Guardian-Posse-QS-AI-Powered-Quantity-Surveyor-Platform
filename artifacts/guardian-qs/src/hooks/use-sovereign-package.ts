@@ -55,6 +55,7 @@ export type Manifest = {
   supportMatrix?: Record<string, {
     sharedRuntimeComponentIds: string[];
     separateDesktopComponentIds: string[];
+    stagedComponentIds?: string[];
     unsupportedComponentIds: string[];
     detail: string;
   }>;
@@ -65,6 +66,44 @@ export type Manifest = {
   models?: ManifestModel[];
   components: ManifestComponent[];
 };
+
+export type ComponentSupportMode = "shared-runtime" | "separate-desktop" | "staged" | "unsupported";
+export type ComponentSupport = { supported: boolean; mode: ComponentSupportMode; detail: string };
+
+export function getComponentSupport(
+  manifest: Manifest,
+  component: Pick<ManifestComponent, "id" | "name" | "platforms" | "architecture" | "deliveryMode">,
+  platform: string,
+  architecture: string,
+): ComponentSupport {
+  const matrix = manifest.supportMatrix?.[`${platform}/${architecture}`];
+  if (matrix?.unsupportedComponentIds.includes(component.id)) {
+    return {
+      supported: false,
+      mode: "unsupported",
+      detail: `${component.name} has no verified ${platform}/${architecture} delivery and readiness path.`,
+    };
+  }
+  if (matrix?.sharedRuntimeComponentIds.includes(component.id)) {
+    return { supported: true, mode: "shared-runtime", detail: "Identity-bound shared runtime" };
+  }
+  if (matrix?.separateDesktopComponentIds.includes(component.id)) {
+    return { supported: true, mode: "separate-desktop", detail: "Verified separate desktop package" };
+  }
+  if (matrix?.stagedComponentIds?.includes(component.id)) {
+    return { supported: true, mode: "staged", detail: "Verified package; separate host activation required" };
+  }
+  const declared = component.platforms.includes(platform) && component.architecture.includes(architecture);
+  if (declared) {
+    const mode: ComponentSupportMode = component.deliveryMode === "desktop-archive"
+      ? "separate-desktop"
+      : component.deliveryMode === "package-archive"
+        ? "staged"
+        : "shared-runtime";
+    return { supported: true, mode, detail: "Supported for this target" };
+  }
+  return { supported: false, mode: "unsupported", detail: `Unavailable on ${platform}/${architecture}` };
+}
 
 export type ModelPreparation = {
   id: string;

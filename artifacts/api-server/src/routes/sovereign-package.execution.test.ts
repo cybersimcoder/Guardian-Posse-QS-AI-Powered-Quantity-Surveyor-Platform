@@ -68,7 +68,13 @@ describe("sovereign package execution contract", () => {
     const spiderclaw = scope.executionComponents.find(component => component.id === "spiderclaw");
 
     expect(spiderclaw?.status).toBe("staged");
-    expect(spiderclaw?.detail).toMatch(/no safe local activation executor/i);
+    expect(spiderclaw?.detail).toMatch(/separate operator action/i);
+    const linuxLsoa = resolveExecutionScope(request({
+      selectedComponentIds: ["lsoa"],
+      target: { platform: "linux", architecture: "x86_64" },
+      secretReferences: { LSOA_DEVICE_CREDENTIAL: "vault://customer/lsoa/device" },
+    })).executionComponents.find(component => component.id === "lsoa");
+    expect(linuxLsoa).toMatchObject({ status: "staged", selected: true });
   });
 
   it("bounds logs and redacts operator references and bearer credentials", () => {
@@ -99,11 +105,34 @@ describe("sovereign package execution contract", () => {
       ...ready,
       activation: { state: "ready", runId: "spe_other", releaseId: "spr_test" },
     };
+    const desktopReady = {
+      state: "READY",
+      runId: "spe_desktop",
+      runtimeReleaseId: "spr_desktop",
+      includedComponentIds: ["lsoa"],
+      activation: { state: "not_applicable", runId: "spe_desktop", releaseId: "spr_desktop" },
+      stages: [{ id: "lsoa", status: "passed" }],
+      readinessProbes: [{ ready: true, type: "command" }],
+    };
+    const windowsReady = {
+      ...ready,
+      includedComponentIds: ["calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking"],
+      stages: [
+        { id: "calculator-runtime", status: "passed" },
+        { id: "verigate", status: "passed" },
+        { id: "nucleus-codebooks", status: "passed" },
+        { id: "evidence-tracking", status: "passed" },
+        { id: "runtime-start", status: "passed" },
+      ],
+    };
 
     expect(executionReceiptReady(notReady)).toBe(false);
     expect(deriveExecutionTerminalState(false, 0, null, notReady, false)).toBe("failed");
     expect(executionReceiptReady(ready, "spe_test")).toBe(true);
     expect(executionReceiptReady(wrongIdentity, "spe_test")).toBe(false);
+    expect(executionReceiptReady(desktopReady, "spe_desktop")).toBe(true);
+    expect(executionReceiptReady(windowsReady, "spe_test")).toBe(true);
+    expect(deriveExecutionTerminalState(false, 0, null, windowsReady, false, "spe_test")).toBe("completed");
     expect(deriveExecutionTerminalState(false, 0, null, ready, false)).toBe("completed");
     expect(deriveExecutionTerminalState(true, 0, null, ready, false, "spe_test")).toBe("completed");
     expect(deriveExecutionTerminalState(true, 0, null, wrongIdentity, false, "spe_test")).toBe("cancelled");

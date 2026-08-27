@@ -18,6 +18,14 @@ const smoke = fs.readFileSync(
   path.join(packageRoot, "scripts", "smoke-macos-release.sh"),
   "utf8",
 );
+const linuxPackageCheck = fs.readFileSync(
+  path.join(packageRoot, "scripts", "check-linux-x64-package.sh"),
+  "utf8",
+);
+const mainSource = fs.readFileSync(
+  path.join(packageRoot, "src-main", "main.ts"),
+  "utf8",
+);
 
 test("macOS release is Apple Silicon-only and has a clean-Mac smoke command", () => {
   assert.match(packageJson.scripts["dist:mac"], /--arm64/);
@@ -37,8 +45,28 @@ test("tagged releases refuse the unsigned fallback", () => {
 });
 
 test("native release surface does not reference admin credentials", () => {
-  for (const source of [packageJson, builder, workflow, smoke]) {
+  for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);
   }
-  assert.doesNotMatch(smoke, /process\.env|ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);
+  assert.doesNotMatch(
+    `${smoke}\n${linuxPackageCheck}`,
+    /process\.env|ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/,
+  );
+});
+
+test("Linux release is x86_64-only and exposes a non-launch package contract", () => {
+  assert.match(packageJson.scripts["dist:linux:x64"], /electron-builder --linux tar\.gz --x64/);
+  assert.match(packageJson.scripts["check:linux:x64-package"], /check-linux-x64-package\.sh/);
+  assert.match(builder, /linux:\n\s+target:\n\s+- target: tar\.gz\n\s+arch: \[x64\]/);
+  assert.match(builder, /executableName: guardian-posse-lsoa/);
+  assert.match(builder, /GuardianPosse-LSOA-\$\{version\}-linux-\$\{arch\}\.\$\{ext\}/);
+  assert.match(linuxPackageCheck, /Linux x86_64 host/);
+  assert.match(linuxPackageCheck, /"\$\{1:-\}" == "--"/);
+  assert.match(linuxPackageCheck, /resources\/app\.asar/);
+  assert.match(linuxPackageCheck, /Advanced Micro Devices X86-64/);
+  assert.match(linuxPackageCheck, /PACKAGE_STAGED_NOT_RUNNING/);
+  assert.match(linuxPackageCheck, /does not launch or claim the GUI is running/);
+  assert.match(linuxPackageCheck, /no Ollama endpoint or trained-model support is claimed/);
+  assert.doesNotMatch(linuxPackageCheck, /Linux arm64|Windows LSOA|trained-model support is available/i);
+  assert.match(mainSource, /os: process\.platform/);
 });

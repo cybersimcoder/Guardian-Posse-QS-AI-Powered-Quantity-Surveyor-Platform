@@ -14,6 +14,7 @@ import {
   PlanResponse,
   ExecutionRun
 } from "@/hooks/use-sovereign-package";
+import { getComponentSupport } from "@/hooks/use-sovereign-package";
 import {
   Loader2, ShieldCheck, Key, Activity,
   Trash2, CheckCircle2, TerminalSquare, AlertTriangle,
@@ -38,11 +39,10 @@ export default function SovereignPackageInstall() {
   const [secretReferenceValues, setSecretReferenceValues] = useState<Record<string, string>>({});
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const matrixEntry = manifest?.supportMatrix?.[`${selectedPlatform}/${selectedArch}`];
-  const isComponentCompatible = (component: { id: string; platforms: string[]; architecture: string[] }) => {
-    const declared = (!component.platforms?.length || component.platforms.includes(selectedPlatform) || component.platforms.includes("all"))
-      && (!component.architecture?.length || component.architecture.includes(selectedArch) || component.architecture.includes("all"));
-    return declared || Boolean(matrixEntry?.sharedRuntimeComponentIds.includes(component.id));
-  };
+  const componentSupport = (component: NonNullable<typeof manifest>["components"][number]) =>
+    manifest
+      ? getComponentSupport(manifest, component, selectedPlatform, selectedArch)
+      : { supported: false, mode: "unsupported" as const, detail: "Manifest unavailable" };
 
   // Set defaults once manifest loads
   useEffect(() => {
@@ -56,16 +56,20 @@ export default function SovereignPackageInstall() {
     }
   }, [manifest, selectedPlatform]);
 
-  // Remove incompatible optional components when platform/arch changes
+  // Keep required selections aligned with the exact target contract and remove
+  // every incompatible selection, including required components.
   useEffect(() => {
     if (manifest && selectedPlatform && selectedArch) {
-      setSelectedComponents(prev => prev.filter(id => {
-        const comp = manifest.components.find(c => c.id === id);
-        if (!comp) return false;
-        if (!comp.optional) return true; // Keep required components
-        
-        return isComponentCompatible(comp);
-      }));
+      setSelectedComponents(prev => {
+        const supported = prev.filter(id => {
+          const comp = manifest.components.find(c => c.id === id);
+          return Boolean(comp && componentSupport(comp).supported);
+        });
+        for (const comp of manifest.components) {
+          if (!comp.optional && componentSupport(comp).supported && !supported.includes(comp.id)) supported.push(comp.id);
+        }
+        return supported;
+      });
     }
   }, [selectedPlatform, selectedArch, manifest]);
 
@@ -328,7 +332,8 @@ export default function SovereignPackageInstall() {
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {manifest.components.map(c => {
-                  const isCompatible = isComponentCompatible(c);
+                  const support = componentSupport(c);
+                  const isCompatible = support.supported;
 
                   const isSelected = selectedComponents.includes(c.id);
                   const depsMet = c.dependencies.every(d => selectedComponents.includes(d));
@@ -354,10 +359,22 @@ export default function SovereignPackageInstall() {
                           <span className="text-[10px] font-mono text-slate-500 shrink-0">v{c.version}</span>
                         </div>
                         <p className="text-xs text-slate-500 line-clamp-2">{c.description}</p>
+                        <div className={cn(
+                          "mt-1 text-[10px] font-mono uppercase tracking-wide",
+                          support.mode === "shared-runtime" ? "text-emerald-400/80"
+                            : support.mode === "separate-desktop" ? "text-blue-300/80"
+                              : support.mode === "staged" ? "text-amber-400/80"
+                                : "text-red-400/80",
+                        )}>
+                          {support.mode === "shared-runtime" ? "Shared runtime"
+                            : support.mode === "separate-desktop" ? "Desktop package"
+                              : support.mode === "staged" ? "Stage only"
+                                : "Unavailable"}
+                        </div>
                         
                         {!isCompatible && (
                           <div className="text-[10px] text-red-400/80 mt-1 flex items-center gap-1">
-                            <AlertTriangle className="h-3 w-3" /> Incompatible with {selectedPlatform}_{selectedArch}
+                            <AlertTriangle className="h-3 w-3" /> {support.detail}
                           </div>
                         )}
                         {isCompatible && !depsMet && !isSelected && c.dependencies.length > 0 && (
@@ -454,7 +471,9 @@ export default function SovereignPackageInstall() {
                     <div className="space-y-1.5">
                       {plan.selectedComponents.map(component => {
                         const dependency = !selectedComponents.includes(component.id);
-                        const stagedRequired = component.id === "spiderclaw" || component.id === "lsoa";
+                        const manifestComponent = manifest.components.find(item => item.id === component.id);
+                        const support = manifestComponent ? componentSupport(manifestComponent) : null;
+                        const stagedRequired = support?.mode === "staged" || support?.mode === "separate-desktop";
                         return (
                           <div key={component.id} className="p-2.5 bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg">
                             <div className="flex items-center justify-between gap-2">

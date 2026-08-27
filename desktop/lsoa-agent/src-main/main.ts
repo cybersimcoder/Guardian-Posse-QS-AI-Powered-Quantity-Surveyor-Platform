@@ -715,7 +715,7 @@ async function connectHub() {
       modelName: config.model,
       modelEndpoint: config.ollamaBaseUrl,
       cloudFallbackEnabled: false,
-      os: "macos",
+      os: process.platform,
     }),
   });
   if (!response.ok) {
