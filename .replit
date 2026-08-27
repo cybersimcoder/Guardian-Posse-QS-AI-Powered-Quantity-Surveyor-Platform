@@ -264,6 +264,7 @@ WORLDSOCIAL_APP_ID = "6989e2832a115b6e8df33851"
 WORLDSOCIAL_BASE_URL = "https://worldsocialnet.com/api"
 TOBEN_SDK_URL = "https://sdk.toben.io/neurpac"
 ALERT_PHONE_NUMBER = "+14793242884"
+GP_RELAY_BASE = "https://ai-comic-art.replit.app"
 
 [userenv.development]
 

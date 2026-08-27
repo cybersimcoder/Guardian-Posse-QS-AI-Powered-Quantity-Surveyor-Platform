@@ -311,6 +311,15 @@ async function register(): Promise<void> {
   // to heartbeat. ZeroClaw's Step 2 does a checkin against the platform directly —
   // registration is just how we get these credentials the first time.
   if (STATIC_RELAY_ID && JWT_SECRET) {
+    // A publish of the Fleet API can rotate the server-side relay credential
+    // while this autoscale deployment still has the prior values in its
+    // environment. Synchronize first on every cold start when fleet authority is
+    // available; if synchronization is unavailable, retain the static credential
+    // and let the normal checkin recovery path handle it.
+    if (fleetApiKey() && await fleetSync()) {
+      console.log(`[Relay] Static credential refreshed at startup. relay_id=${relayState.relayId}`);
+      return;
+    }
     relayState.relayId   = STATIC_RELAY_ID;
     relayState.jwtSecret = JWT_SECRET;
     relayState.registered = true;
@@ -374,7 +383,8 @@ async function register(): Promise<void> {
 //   Body: { relay_id, token (HS256 JWT), status: "active", ...metrics }
 // Fallback: legacy X-Relay-ID / X-Relay-Key header auth (pre-ZeroClaw protocol).
 export function isStaleRelayCredentialResponse(status: number, body: string): boolean {
-  return status === 401 && /invalid\s+(?:relay\s+)?token/i.test(body);
+  if (status !== 401) return false;
+  return /(invalid|expired|revoked).*(token|credential|signature)|unauthori[sz]ed|relay.*(?:unknown|not found)/i.test(body);
 }
 
 export async function checkin(allowCredentialRecovery = true): Promise<void> {

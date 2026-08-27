@@ -62,9 +62,11 @@ describe("isApprovedRelayHost — relay outbound trust boundary", () => {
 });
 
 describe("relay credential recovery", () => {
-  it("recognizes the Fleet API stale-token rejection without treating every 401 as rotatable", () => {
+  it("recognizes the Fleet API credential-rejection variants without treating every 401 as rotatable", () => {
     expect(isStaleRelayCredentialResponse(401, '{"error":"Invalid token","success":false}')).toBe(true);
     expect(isStaleRelayCredentialResponse(401, '{"error":"Invalid relay token"}')).toBe(true);
+    expect(isStaleRelayCredentialResponse(401, '{"error":"Unauthorized"}')).toBe(true);
+    expect(isStaleRelayCredentialResponse(401, '{"error":"relay not found"}')).toBe(true);
     expect(isStaleRelayCredentialResponse(401, '{"error":"tenant denied"}')).toBe(false);
     expect(isStaleRelayCredentialResponse(403, '{"error":"Invalid token"}')).toBe(false);
   });
