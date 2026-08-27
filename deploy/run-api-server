@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+for node_bin in \
+  /nix/store/*-nodejs-24*-wrapped/bin/node \
+  /nix/store/*-nodejs-24*/bin/node
+do
+  if [ -x "$node_bin" ]; then
+    exec "$node_bin" artifacts/api-server/dist/index.mjs
+  fi
+done
+
+echo "API startup failed: Node.js 24 was not found in the deployment image." >&2
+exit 127

@@ -13,7 +13,7 @@ paths = ["/api"]
 run = "pnpm --filter @workspace/api-server run dev"
 
 [services.production.run]
-args = ["deploy/runtime/node", "artifacts/api-server/dist/index.mjs"]
+args = ["deploy/run-api-server"]
 
 [services.production.run.env]
 PORT = "8080"
