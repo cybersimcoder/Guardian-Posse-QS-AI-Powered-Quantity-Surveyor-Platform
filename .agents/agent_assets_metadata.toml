@@ -769,5 +769,5 @@ description = "A print-friendly customer brief mapping the FBI's 2026 Allen-Brad
 id = "BUtUivTPsTAsvED2otn-c"
 uri = "file://docs/customer-briefs/water-ot-allen-bradley-defense.pdf"
 type = "pdf"
-title = "Water & Wastewater OT Defense Brief — PDF"
-description = "A four-page, letter-size customer brief mapping the FBI's 2026 Allen-Bradley PLC alert to Guardian Posse Enterprise Networking, V3 OT/PLC assurance, and governed package deployment."
+title = "Water & Wastewater OT Defense Brief — Revised PDF"
+description = "Revised four-page, letter-size brief with a shorter FBI incident summary, Guardian Posse branding, and clearly separated online and offline solution sections."
