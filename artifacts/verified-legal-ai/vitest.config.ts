@@ -26,6 +26,12 @@ export default defineConfig({
     environment: "jsdom",
     globals: false,
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    // This suite is small but its Clerk/React/jsdom module graphs are heavy.
+    // Run files serially so concurrent validation jobs cannot starve FileReader
+    // and dynamic-import assertions into timing out.
+    fileParallelism: false,
+    maxWorkers: 1,
+    minWorkers: 1,
     setupFiles: ["./src/test/setup.ts"],
     restoreMocks: true,
     clearMocks: true,

@@ -71,9 +71,5 @@ gcp-key.json
 .pi-bundle-cache.tar.gz
 .pi-bundle-cache.tar.gz.tmp
 
-# Retired slide artifacts — keep platform-managed metadata only.
-/artifacts/gp-executive-briefing/src/data/.slide-thumbnails/
-/artifacts/gp-platform-tech-brief/src/data/.slide-thumbnails/
-
 # Task-only visual references, not product assets.
 /attached_assets/Screenshot_2026-08-27_at_9.57.11_AM_1787842635107.png

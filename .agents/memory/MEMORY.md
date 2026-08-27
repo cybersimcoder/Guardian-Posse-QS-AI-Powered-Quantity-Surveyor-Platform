@@ -149,3 +149,4 @@
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipt-linked events are historical evidence, not live activity or cryptographic verification.
+- [Retired artifact deregistration](retired-artifact-deregistration.md) — removing a retired artifact directory triggers platform registry/workflow cleanup when no unregister callback exists.

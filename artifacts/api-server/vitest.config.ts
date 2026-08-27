@@ -12,6 +12,11 @@ export default defineConfig({
     environment: "node",
     globals: false,
     include: ["src/**/*.test.ts"],
+    // Completion validation runs several independent suites concurrently.
+    // Worker forks can be killed under that aggregate load and surface only as
+    // ERR_IPC_CHANNEL_CLOSED before a single assertion runs. Threads retain
+    // Vitest's per-file isolation while avoiding the extra forked runtimes.
+    pool: "threads",
     restoreMocks: true,
     clearMocks: true,
     // The offline-verifier page smoke tests boot a full jsdom page, dispatch a
