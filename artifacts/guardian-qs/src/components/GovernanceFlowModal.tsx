@@ -478,6 +478,12 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const recordedSteps = run?.steps ?? [];
+  const allStepReceiptsPassed =
+    recordedSteps.length === CHAIN_STAGES.length &&
+    recordedSteps.every(step => step.status === "passed");
+  const runFinalizationFailed = Boolean(
+    run && run.status === "failed" && allStepReceiptsPassed,
+  );
   const savings = calcSavings(devices, gbPerMonth, inferenceCalls);
   const currentStage = activeIdx >= 0
     ? STAGES[activeIdx]
@@ -527,7 +533,11 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                   }}
                 >
                   {done ? <CheckCircle2 className="w-3 h-3" /> : <Activity className="w-3 h-3" />}
-                  {done ? "PROVEN" : run.status.toUpperCase()} · backend run
+                  {done
+                    ? "PROVEN · terminal verification"
+                    : runFinalizationFailed
+                      ? "FAILED · run finalization"
+                      : `${run.status.toUpperCase()} · backend run`}
                 </motion.div>
               )}
             </div>
@@ -846,7 +856,10 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                    Governance Run Receipts
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-white">{recordedSteps.length} / {CHAIN_STAGES.length} receipts recorded</span>
+                  <span className="text-sm font-bold text-white">
+                    {recordedSteps.length} / {CHAIN_STAGES.length} step receipts recorded
+                    {allStepReceiptsPassed ? " · all step checks passed" : ""}
+                  </span>
                   {running && <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />}
                 </div>
                 <div className="mt-2 h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
@@ -920,9 +933,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                     <div className="text-[11px] font-mono text-white/70 break-all leading-relaxed">
                       {run.terminal.candidateHash ?? "No terminal candidate produced"}
                     </div>
+                    {run.terminal.failureReason && (
+                      <div className="mt-2 text-[10px] leading-relaxed text-amber-300">
+                        Run failure · {run.terminal.failureReason}
+                      </div>
+                    )}
                     {!run.terminal.verification.valid && (
                       <div className="mt-2 text-[10px] leading-relaxed text-amber-300">
-                        {run.terminal.verification.reason}
+                        Verification · {run.terminal.verification.reason}
                       </div>
                     )}
                   </div>

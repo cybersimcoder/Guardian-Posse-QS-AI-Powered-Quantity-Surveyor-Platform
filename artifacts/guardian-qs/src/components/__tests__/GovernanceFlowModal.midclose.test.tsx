@@ -204,7 +204,7 @@ describe("GovernanceFlowModal — offline proof contract", () => {
       screen.getByRole("button", { name: /Run Offline Proof/i }),
     );
 
-    expect(await screen.findByText("PROVEN · backend run")).toBeTruthy();
+    expect(await screen.findByText("PROVEN · terminal verification")).toBeTruthy();
     expect(screen.getByText("Terminal seal — PROVEN")).toBeTruthy();
     expect(screen.getAllByText(/input · 1111/i)).toHaveLength(11);
     expect(screen.getAllByText(/predecessor · 3333/i)).toHaveLength(11);
@@ -219,10 +219,26 @@ describe("GovernanceFlowModal — offline proof contract", () => {
     );
 
     expect(await screen.findByText("DEGRADED · backend run")).toBeTruthy();
-    expect(screen.queryByText("PROVEN · backend run")).toBeNull();
+    expect(screen.queryByText("PROVEN · terminal verification")).toBeNull();
     expect(screen.getByText("Terminal seal — NOT PROVEN")).toBeTruthy();
     expect(screen.getAllByText(/QUEUED \/ REPLAYABLE/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/relay unavailable; queued for replay/i).length).toBeGreaterThan(0);
+  });
+
+  it("distinguishes passed step receipts from failed run finalization", async () => {
+    const proof = proofResponse();
+    proof.status = "failed";
+    proof.terminal.failureReason = "run finalization persistence failed";
+    vi.stubGlobal("fetch", jsonFetch(proof, false));
+    render(<ModalHarness />);
+    fireEvent.click(
+      screen.getByRole("button", { name: /Run Offline Proof/i }),
+    );
+
+    expect(await screen.findByText("FAILED · run finalization")).toBeTruthy();
+    expect(screen.getByText(/11 \/ 11 step receipts recorded · all step checks passed/i)).toBeTruthy();
+    expect(screen.getByText(/Run failure · run finalization persistence failed/i)).toBeTruthy();
+    expect(screen.queryByText("PROVEN · terminal verification")).toBeNull();
   });
 
   it("aborts the in-flight backend request when closed", async () => {

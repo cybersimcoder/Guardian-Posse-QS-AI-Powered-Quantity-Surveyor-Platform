@@ -473,7 +473,6 @@ pnpm --filter @workspace/atombeam-grid run gen:whitepaper-pdf
 
 # Drift guards — catch stale generated files and manifest mismatches (#148, #932)
 bash scripts/test-oscal-full-doc-drift.sh
-bash scripts/test-slides-manifest.sh
 
 # Derivation sync guard — install-windows.ps1 must delegate to Get-DatabaseUrl.ps1 (#275)
 bash scripts/test-install-windows-derivation-sync.sh

@@ -565,22 +565,6 @@
       "comment": "workspace package"
     },
     {
-      "SPDXID": "SPDXRef-Package--workspace-gp-executive-briefing-0.0.0",
-      "name": "@workspace/gp-executive-briefing",
-      "versionInfo": "0.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "workspace package"
-    },
-    {
-      "SPDXID": "SPDXRef-Package--workspace-gp-platform-tech-brief-0.0.0",
-      "name": "@workspace/gp-platform-tech-brief",
-      "versionInfo": "0.0.0",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "comment": "workspace package"
-    },
-    {
       "SPDXID": "SPDXRef-Package--workspace-guardian-crm-0.0.0",
       "name": "@workspace/guardian-crm",
       "versionInfo": "0.0.0",

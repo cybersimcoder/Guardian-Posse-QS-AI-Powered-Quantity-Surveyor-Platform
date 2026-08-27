@@ -148,3 +148,4 @@
 - [Package delivery proof scope](package-delivery-proof-scope.md) — package receipts must hash delivered artifacts and prove each selected component activation; generic health/source hashes are insufficient.
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
+- [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipt-linked events are historical evidence, not live activity or cryptographic verification.

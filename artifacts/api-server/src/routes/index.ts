@@ -208,10 +208,15 @@ import aitRouter from "./ait.js";
 import grdRouter from "./grd.js";
 import wsmRouter from "./wsm.js";
 import { sovereignPackageRouter } from "./sovereign-package.js";
+import operationalConvergenceRouter from "./operational-convergence.js";
 
 const router: IRouter = Router();
 
 router.use(auditMiddleware);
+
+// Authenticated tenant-scoped convergence must precede broad/public routers and
+// the protectedRouter wall so no catch-all middleware can shadow its exact path.
+router.use(operationalConvergenceRouter);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
