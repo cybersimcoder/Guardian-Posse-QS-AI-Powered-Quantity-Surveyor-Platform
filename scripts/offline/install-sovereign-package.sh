@@ -110,11 +110,13 @@ const platformArchitectures=list(platform.architectures).map(named);
 const architecture=(platformArchitectures.length ? platformArchitectures : list(m.architecture)).map(named)
   .find(a=>archCandidates.includes(String(id(a)).toLowerCase()));
 if (!architecture) throw Error(`unsupported architecture: ${unameArch}`);
+const matrix=m.supportMatrix?.[`${id(platform)}/${id(architecture)}`];
+const matrixShared=new Set(list(matrix?.sharedRuntimeComponentIds));
 for (const componentId of included) {
   const c=byId.get(componentId);
   const cPlatforms=list(c.platforms).map(x=>String(id(named(x))).toLowerCase());
   const cArchitectures=list(c.architectures||c.architecture).map(x=>String(id(named(x))).toLowerCase());
-  if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x))) throw Error(`component unsupported on platform: ${componentId}`);
+  if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x)) && !matrixShared.has(componentId)) throw Error(`component unsupported on platform: ${componentId}`);
   if (cArchitectures.length && !cArchitectures.some(x=>archCandidates.includes(x))) throw Error(`component unsupported on architecture: ${componentId}`);
 }
 const required=[];
@@ -167,9 +169,26 @@ if ! node - "$MANIFEST" "$plan_json" "$REPO_ROOT" "$INTEGRITY_FILE" <<'NODE'
 const fs=require("fs"),path=require("path"),crypto=require("crypto");
 const [manifestFile,planFile,root,out]=process.argv.slice(2);
 const m=JSON.parse(fs.readFileSync(manifestFile,"utf8")), p=JSON.parse(planFile);
+const sharedPath=typeof m.sharedRuntimeDeliveryIntegrityPath==="string"?path.resolve(root,m.sharedRuntimeDeliveryIntegrityPath):null;
+let shared=null;
+if(sharedPath) {
+  if(!fs.existsSync(sharedPath)) throw new Error("Shared runtime integrity record is unavailable");
+  const sharedBytes=fs.readFileSync(sharedPath);
+  const sharedHash=crypto.createHash("sha256").update(sharedBytes).digest("hex");
+  if(!/^[a-f0-9]{64}$/.test(m.sharedRuntimeDeliveryIntegritySha256||"")||sharedHash!==m.sharedRuntimeDeliveryIntegritySha256) {
+    throw new Error("Shared runtime integrity record does not match the manifest trust root");
+  }
+  shared=JSON.parse(sharedBytes);
+}
 const included=new Set(p.includedComponentIds), evidence=[]; let valid=true;
 for (const c of m.components||[]) if(included.has(c.id)) {
-  const d=c.deliveryIntegrity||{}, artifacts=Array.isArray(d.artifacts)?d.artifacts:[];
+  const usesShared=Array.isArray(shared?.componentIds)&&shared.componentIds.includes(c.id);
+  const componentArtifacts=Array.isArray(c.deliveryIntegrity?.artifacts)?c.deliveryIntegrity.artifacts:[];
+  const componentOnly=c.id==="spiderclaw"
+    ?componentArtifacts.filter(x=>["package-archive","checksum","manifest"].includes(x.kind))
+    :[];
+  const d=usesShared?{...shared,artifacts:[...(shared.artifacts||[]),...componentOnly]}:(c.deliveryIntegrity||{});
+  const artifacts=Array.isArray(d.artifacts)?d.artifacts:[];
   if(!artifacts.length) { valid=false; evidence.push({componentId:c.id,kind:null,path:null,integrityScope:d.integrityScope||null,expectedSha256:null,actualSha256:null,status:"failed",detail:"missing deliveryIntegrity.artifacts declaration",signature:null}); continue; }
   for(const artifact of artifacts) {
     const source=artifact.path, expected=artifact.sha256;
@@ -326,30 +345,45 @@ fi
 [[ "$LOCAL_API_PORT" =~ ^[0-9]+$ ]] || LOCAL_API_PORT=8080
 start_pid=""
 start_ready=0
+ACTIVATION_FILE="$(mktemp "$CONFIG_DIR/.sovereign-activation.XXXXXX.json")"
+RUNTIME_RUN_ID="${SOVEREIGN_RUN_ID:-spr_$(date +%s)_$$}"
+RUNTIME_RELEASE_ID="${SOVEREIGN_RELEASE_ID:-spr_$(node -e 'const c=require("crypto");process.stdout.write(c.createHash("sha256").update(process.argv[1]).digest("hex").slice(0,32))' "$plan_json")}"
 if [ "$SKIP_START" = 1 ]; then
-  printf 'runtime-start\tpending\tstart and all runtime probes skipped by operator\t\n' >>"$STAGES_FILE"
+  node - "$ACTIVATION_FILE" "$RUNTIME_RUN_ID" "$RUNTIME_RELEASE_ID" <<'NODE'
+const fs=require("fs"); const [out,runId,releaseId]=process.argv.slice(2);
+fs.writeFileSync(out,JSON.stringify({schema:"gp.sovereign-runtime-activation.v1",state:"pending",runId,releaseId,rollback:{outcome:"not_attempted",detail:"Activation skipped by operator."},activePort:null,ports:null},null,2));
+NODE
+  printf 'runtime-start\tpending\tsupervisor activation and all runtime probes skipped by operator\t\n' >>"$STAGES_FILE"
+elif [ "$RUN_BASE" != 1 ] && [ "$RUN_CODEBOOKS" != 1 ]; then
+  node - "$ACTIVATION_FILE" "$RUNTIME_RUN_ID" "$RUNTIME_RELEASE_ID" <<'NODE'
+const fs=require("fs"); const [out,runId,releaseId]=process.argv.slice(2);
+fs.writeFileSync(out,JSON.stringify({schema:"gp.sovereign-runtime-activation.v1",state:"not_applicable",runId,releaseId,rollback:{outcome:"not_applicable",detail:"Selected components do not use the shared runtime."},activePort:null,ports:null},null,2));
+NODE
+  printf 'runtime-start\tpending\tshared runtime activation is not applicable to the separately packaged desktop component\t\n' >>"$STAGES_FILE"
 else
-  echo "Starting local runtime for bounded readiness probes"
-  if [ -f "$SCRIPT_DIR/start.sh" ]; then
-    GP_STRICT_OFFLINE=1 OFFLINE_NO_BROWSER=1 bash "$SCRIPT_DIR/start.sh" --no-open &
-    start_pid=$!
-    for _ in $(seq 1 30); do
-      if ! kill -0 "$start_pid" 2>/dev/null; then break; fi
-      if curl -fsS --connect-timeout 1 --max-time 2 "http://localhost:${LOCAL_API_PORT}/health" >/dev/null 2>&1; then start_ready=1; break; fi
-      sleep 1
-    done
+  echo "Activating candidate runtime through the blue/green supervisor"
+  if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.join(","))' "$plan_json")"
+    if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
+      --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
+      --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then
+      start_ready=1
+      LOCAL_API_PORT="$(node -e 'const x=require(process.argv[1]);process.stdout.write(String(x.activePort||""))' "$ACTIVATION_FILE")"
+      start_pid="$(node -e 'const x=require(process.argv[1]);process.stdout.write(String(x.supervisorPid||""))' "$ACTIVATION_FILE")"
+    fi
   fi
   if [ "$start_ready" = 1 ]; then
-    printf 'runtime-start\tpassed\tstart process remains active and API startup gate passed\t%s\n' "$start_pid" >>"$STAGES_FILE"
+    printf 'runtime-start\tpassed\tcandidate proved the requested full-load identity before atomic cutover\t%s\n' "$start_pid" >>"$STAGES_FILE"
   else
-    printf 'runtime-start\tfailed\tstart process missing/exited or bounded API startup gate failed\t%s\n' "$start_pid" >>"$STAGES_FILE"
+    printf 'runtime-start\tfailed\tcandidate activation failed; supervisor preserved the previous runtime when present\t%s\n' "$start_pid" >>"$STAGES_FILE"
   fi
 fi
 
 PROBES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-probes.XXXXXX.json")"
-node - "$MANIFEST" "$plan_json" "$PROBES_FILE" "$SKIP_START" "$LOCAL_API_PORT" <<'NODE'
+node - "$MANIFEST" "$plan_json" "$PROBES_FILE" "$SKIP_START" "$LOCAL_API_PORT" "$ACTIVATION_FILE" <<'NODE'
 const fs=require("fs"), cp=require("child_process");
-const [manifestFile,planFile,out,skipped,apiPort]=process.argv.slice(2), m=JSON.parse(fs.readFileSync(manifestFile)), p=JSON.parse(planFile);
+const [manifestFile,planFile,out,skipped,apiPort,activationFile]=process.argv.slice(2), m=JSON.parse(fs.readFileSync(manifestFile)), p=JSON.parse(planFile);
+const activation=JSON.parse(fs.readFileSync(activationFile));
 let authToken=process.env.SOVEREIGN_PROBE_AUTH_TOKEN||"";
 if(!authToken && process.env.SOVEREIGN_PROBE_AUTH_TOKEN_FILE) {
   try { authToken=fs.readFileSync(process.env.SOVEREIGN_PROBE_AUTH_TOKEN_FILE,"utf8").trim(); } catch {}
@@ -370,6 +404,8 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
       if(typeof probe.path==="string" && /^\/[^/]/.test(probe.path)) target=`http://localhost:${apiPort}${probe.path}`;
       else if(typeof probe.url==="string") {
         const u=new URL(probe.url), local=["localhost","127.0.0.1","::1"].includes(u.hostname);
+        if(local && activation.ports && u.port==="7340") u.port=String(activation.ports.nucleusEncoder);
+        if(local && activation.ports && u.port==="7341") u.port=String(activation.ports.nucleusDecoder);
         if(local && !u.username && !u.password && ["http:","https:"].includes(u.protocol)) target=u.toString();
       }
       const expected=Number(probe.expectedStatus);
@@ -386,14 +422,19 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
   } catch { detail=probe.type==="command" ? "command unavailable or failed" : "local HTTP probe failed"; }
   probes.push({componentId:c.id,type:probe.type||"unknown",probe,ready:ok,detail});
 }
+probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",ready:activation.state==="ready",
+  runId:activation.runId,releaseId:activation.releaseId,
+  detail:activation.state==="ready"?"Supervisor proved the requested run/release identity before cutover.":`Supervisor activation state: ${activation.state}`});
 fs.writeFileSync(out,JSON.stringify(probes));
 NODE
-node - "$RECEIPT" "$plan_json" "$MANIFEST" "$STAGES_FILE" "$PROBES_FILE" "$INTEGRITY_FILE" <<'NODE'
-const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,stagesFile,probesFile,evidenceFile]=process.argv.slice(2);
+node - "$RECEIPT" "$plan_json" "$MANIFEST" "$STAGES_FILE" "$PROBES_FILE" "$INTEGRITY_FILE" "$ACTIVATION_FILE" <<'NODE'
+const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,stagesFile,probesFile,evidenceFile,activationFile]=process.argv.slice(2);
 const p=JSON.parse(planFile), sha=(f)=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const stages=fs.readFileSync(stagesFile,"utf8").trim().split("\n").filter(Boolean).map(x=>{const [id,status,detail,pid]=x.split("\t");return{id,status,detail,pid:pid?Number(pid):null};});
-const probes=JSON.parse(fs.readFileSync(probesFile)); const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready);
+const probes=JSON.parse(fs.readFileSync(probesFile)), activation=JSON.parse(fs.readFileSync(activationFile));
+const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&activation.state==="ready";
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
+  runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,
  includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networkDeviceChanges:false,secretValuesStored:false,
  stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(require("path").join(require("path").dirname(out),"sovereign-package.env.template"))?sha(require("path").join(require("path").dirname(out),"sovereign-package.env.template")):null,verified:true},
  signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
@@ -401,4 +442,5 @@ const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVe
 fs.writeFileSync(out,JSON.stringify(r,null,2)+"\n",{mode:0o600});
 NODE
 rm -f "$INTEGRITY_FILE"
+rm -f "$ACTIVATION_FILE"
 echo "Installation receipt: $RECEIPT"

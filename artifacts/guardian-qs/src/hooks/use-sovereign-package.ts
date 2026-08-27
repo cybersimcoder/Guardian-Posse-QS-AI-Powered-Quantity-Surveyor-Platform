@@ -52,6 +52,12 @@ export type Manifest = {
   title: string;
   minimumDiskGb: number;
   requiredTools: string[];
+  supportMatrix?: Record<string, {
+    sharedRuntimeComponentIds: string[];
+    separateDesktopComponentIds: string[];
+    unsupportedComponentIds: string[];
+    detail: string;
+  }>;
   platforms: ManifestPlatform[];
   providers: ManifestProvider[];
   regulationPacks: ManifestRegulation[];

@@ -37,6 +37,12 @@ export default function SovereignPackageInstall() {
   const [selectedRegPacks, setSelectedRegPacks] = useState<string[]>([]);
   const [secretReferenceValues, setSecretReferenceValues] = useState<Record<string, string>>({});
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const matrixEntry = manifest?.supportMatrix?.[`${selectedPlatform}/${selectedArch}`];
+  const isComponentCompatible = (component: { id: string; platforms: string[]; architecture: string[] }) => {
+    const declared = (!component.platforms?.length || component.platforms.includes(selectedPlatform) || component.platforms.includes("all"))
+      && (!component.architecture?.length || component.architecture.includes(selectedArch) || component.architecture.includes("all"));
+    return declared || Boolean(matrixEntry?.sharedRuntimeComponentIds.includes(component.id));
+  };
 
   // Set defaults once manifest loads
   useEffect(() => {
@@ -58,9 +64,7 @@ export default function SovereignPackageInstall() {
         if (!comp) return false;
         if (!comp.optional) return true; // Keep required components
         
-        const platformMatch = !comp.platforms || comp.platforms.length === 0 || comp.platforms.includes(selectedPlatform) || comp.platforms.includes("all");
-        const archMatch = !comp.architecture || comp.architecture.length === 0 || comp.architecture.includes(selectedArch) || comp.architecture.includes("all");
-        return platformMatch && archMatch;
+        return isComponentCompatible(comp);
       }));
     }
   }, [selectedPlatform, selectedArch, manifest]);
@@ -317,11 +321,14 @@ export default function SovereignPackageInstall() {
               <h2 className="text-xs font-sans font-semibold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                 <Boxes className="h-4 w-4" /> Subsystem Components
               </h2>
+              {matrixEntry && (
+                <div className="mb-4 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2 text-[11px] leading-relaxed text-blue-200/80">
+                  {matrixEntry.detail}
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {manifest.components.map(c => {
-                  const platformMatch = !c.platforms || c.platforms.length === 0 || c.platforms.includes(selectedPlatform) || c.platforms.includes("all");
-                  const archMatch = !c.architecture || c.architecture.length === 0 || c.architecture.includes(selectedArch) || c.architecture.includes("all");
-                  const isCompatible = platformMatch && archMatch;
+                  const isCompatible = isComponentCompatible(c);
 
                   const isSelected = selectedComponents.includes(c.id);
                   const depsMet = c.dependencies.every(d => selectedComponents.includes(d));

@@ -94,15 +94,35 @@ artifact of every included component. It is explicitly `signed: false` unless
 a real receipt signature is supplied and verified. An unsigned receipt is
 integrity evidence, not a signed attestation.
 
+Shared-runtime payload hashes live in the external integrity record named by
+the manifest. The manifest anchors that record by SHA-256. Installation fails
+closed if the record is missing, its digest differs, or any payload differs.
+Keeping payload hashes outside the API bundle avoids a self-referential hash.
+
 ### Local start and readiness probes
 
-Without `--skip-start`, the sovereign installer launches
-`scripts/offline/start.sh --no-open` after installation, waits for a bounded
-local API startup gate, and then evaluates each selected component's unique
-manifest probe. Relative HTTP paths use the configured local API port. Explicit
+Without `--skip-start`, the sovereign installer invokes the blue/green runtime
+supervisor. The supervisor starts the candidate on dedicated API, Nucleus, and
+web ports; it never asks the running control API to bind its own port again.
+The candidate must return the exact API-generated run ID and release ID from
+`/health/runtime-identity`, which is unavailable until the complete application
+graph has loaded. Both Nucleus processes and the web surface must also respond
+before the active-runtime record changes.
+
+Only after that evidence passes does the supervisor retire a previous runtime,
+and only when that process proves the identity in the prior active record. A
+failed candidate is terminated while the previous runtime and active record are
+preserved. The activation and rollback outcome are embedded in the receipt.
+The customer-facing control API port remains stable: package-control and health
+routes stay local, while normal API traffic follows the atomically selected
+active lane. Stable loopback endpoints also expose the active API, Nucleus, and
+web services to local consumers.
+
+The installer then evaluates each selected component's unique manifest probe
+against the active lane. Relative HTTP paths use the active API port. Explicit
 URLs are accepted only for `localhost`, `127.0.0.1`, or `::1`, including
-component-specific local ports. The returned status must equal
-`expectedStatus`; arbitrary hosts are rejected without a request.
+component-specific local ports. The returned status must equal `expectedStatus`;
+arbitrary hosts are rejected without a request.
 
 An `authRequired` probe needs an approved token supplied through
 `SOVEREIGN_PROBE_AUTH_TOKEN` or a local token file named by
@@ -134,6 +154,31 @@ service activation. Staging never runs network discovery or network-device
 configuration. LSOA likewise remains pending unless its platform installer
 actually runs. Every selected component stage must pass before the receipt can
 be `READY`.
+
+### macOS support boundary
+
+The first shared-runtime macOS target is Apple Silicon only
+(`macos/aarch64`). Calculator Runtime, VeriGate, Nucleus Codebooks, AI
+Governance / Gov^rnd, and Evidence Tracking use the same verified built
+Node/API assets and supervisor-owned runtime lanes. Intel macOS is not a
+declared target.
+
+LSOA is separate from the shared runtime. Its existing Apple Silicon desktop
+archive is staged for the native installer and remains pending until that
+installer actually runs. SpiderClaw remains Linux arm64/Pi-only; macOS planning
+rejects it rather than representing it as installed.
+
+Native release acceptance remains:
+
+```bash
+bash desktop/lsoa-agent/scripts/smoke-macos-release.sh
+bash scripts/offline/build-macos-app.sh
+node scripts/offline/macos-app/release-gate.mjs
+```
+
+The build and release-gate commands must run on an approved macOS arm64 release
+host with signing/notarization configured. This Linux host cannot produce or
+claim a new notarized macOS release.
 
 ## Air-gapped installation procedure
 

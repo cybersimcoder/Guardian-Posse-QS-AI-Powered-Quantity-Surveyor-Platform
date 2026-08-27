@@ -1,7 +1,16 @@
 import crypto from "node:crypto";
-import manifest from "../data/sovereign-package-manifest.json";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import type manifestShape from "../data/sovereign-package-manifest.json";
 
-export type SovereignManifest = typeof manifest;
+export type SovereignManifest = typeof manifestShape;
+const manifestPath = [
+  resolve(process.cwd(), "src/data/sovereign-package-manifest.json"),
+  resolve(process.cwd(), "artifacts/api-server/src/data/sovereign-package-manifest.json"),
+  resolve(process.cwd(), "../../artifacts/api-server/src/data/sovereign-package-manifest.json"),
+].find(existsSync);
+if (!manifestPath) throw new Error("Sovereign Package manifest is unavailable");
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as SovereignManifest;
 export type PlanMode = "online" | "offline";
 export interface PlanRequest {
   mode: PlanMode;
@@ -9,6 +18,19 @@ export interface PlanRequest {
   target: { platform: string; architecture: string };
   provider?: string;
   regulationPacks?: string[];
+}
+
+export function componentSupportsTarget(
+  component: SovereignManifest["components"][number],
+  target: { platform: string; architecture: string },
+): boolean {
+  const declared = component.platforms.includes(target.platform) && component.architecture.includes(target.architecture);
+  if (declared) return true;
+  const matrix = sovereignPackageManifest.supportMatrix[
+    `${target.platform}/${target.architecture}` as keyof typeof sovereignPackageManifest.supportMatrix
+  ];
+  const sharedIds = matrix?.sharedRuntimeComponentIds as readonly string[] | undefined;
+  return Boolean(sharedIds?.includes(component.id));
 }
 
 /** Canonical JSON makes an install receipt reproducible independent of input key order. */
@@ -57,9 +79,7 @@ export function buildInstallPlan(request: PlanRequest) {
   };
   requested.forEach(visit);
   const selectedComponents = manifest.components.filter(component => included.has(component.id));
-  const unsupported = selectedComponents.find(component =>
-    !component.platforms.includes(targetPlatform.id) || !component.architecture.includes(request.target.architecture),
-  );
+  const unsupported = selectedComponents.find(component => !componentSupportsTarget(component, request.target));
   if (unsupported) throw new Error(`${unsupported.id} is not supported on ${targetPlatform.id}/${request.target.architecture}`);
 
   const requiredSettings = [...new Set(selectedComponents.flatMap(component => component.settings))].sort();

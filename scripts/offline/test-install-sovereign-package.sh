@@ -9,6 +9,29 @@ cp "$ROOT/scripts/offline/install-sovereign-package.sh" "$FAKE/scripts/offline/"
 for s in install.sh build-codebook.sh provision-governed-nucleus-runtime.sh finetune-regulations.sh start.sh; do
   printf '#!/usr/bin/env bash\necho %s >> "${STAGE_MARKER:?}"\nexit 0\n' "$s" >"$FAKE/scripts/offline/$s"; chmod +x "$FAKE/scripts/offline/$s"
 done
+cat >"$FAKE/scripts/offline/sovereign-runtime-supervisor.sh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+result="" run="" release="" components=""
+shift
+while (($#)); do
+  case "$1" in
+    --result) result="$2"; shift 2 ;;
+    --run-id) run="$2"; shift 2 ;;
+    --release-id) release="$2"; shift 2 ;;
+    --components) components="$2"; shift 2 ;;
+    --control-port) shift 2 ;;
+  esac
+done
+node - "$result" "$run" "$release" "$components" "$$" <<'NODE'
+const fs=require("fs"); const [out,runId,releaseId,components,pid]=process.argv.slice(2);
+fs.writeFileSync(out,JSON.stringify({schema:"gp.sovereign-runtime-activation.v1",state:"ready",runId,releaseId,
+ rollback:{outcome:"previous_runtime_retired_after_cutover",detail:"fixture cutover"},
+ activePort:18080,ports:{api:18080,nucleusEncoder:17340,nucleusDecoder:17341,web:15173},
+ supervisorPid:Number(pid),componentIds:components.split(",").filter(Boolean)}));
+NODE
+SH
+chmod +x "$FAKE/scripts/offline/sovereign-runtime-supervisor.sh"
 printf '#!/usr/bin/env bash\necho start.sh >> "${STAGE_MARKER:?}"\nsleep 3\n' >"$FAKE/scripts/offline/start.sh"
 printf '#!/usr/bin/env bash\necho "psql (PostgreSQL) 15"\n' >"$TMP/bin/psql"
 printf '#!/usr/bin/env bash\n[ "$1" = list ] && { echo "llama3.1 latest"; exit 0; }\nexit 0\n' >"$TMP/bin/ollama"
@@ -81,7 +104,7 @@ node -e '
  const start=r.stages.find(x=>x.id==="runtime-start");
  process.exit(s.length===1&&s[0].status==="passed"&&!r.stages.some(x=>x.id==="calculator-runtime"&&x.status==="pending")&&
    !r.stages.some(x=>x.id==="base-package"||x.id==="local-governance-provisioning")&&
-   start&&start.status==="pending"&&r.readinessProbes.length===4&&r.readinessProbes.every(x=>x.ready===false&&/skipped/.test(x.detail))&&
+    start&&start.status==="pending"&&r.readinessProbes.length===5&&r.readinessProbes.every(x=>x.ready===false)&&
    r.integrity.artifacts.length===4&&r.integrity.artifacts.every(x=>x.status==="passed"&&x.path&&x.expectedSha256===x.actualSha256)?0:1);
 ' "$receipt" || { echo "FAIL mapped component duplicated as pending"; exit 1; }
 grep -qx 'install.sh' "$STAGE_MARKER" && ! grep -q 'build-codebook.sh\|provision-governed-nucleus-runtime.sh' "$STAGE_MARKER" ||
@@ -94,7 +117,7 @@ printf '%s\n' "$*" >>"${CURL_MARKER:?}"
 last="${!#}"
 case "$last" in
   *"/relative") status=204 ;;
-  "http://localhost:7340/distinct"*) status=201 ;;
+  "http://localhost:17340/distinct"*) status=201 ;;
   *) status=200 ;;
 esac
 [[ " $* " == *" -w "* ]] && printf '%s' "$status"
@@ -107,10 +130,11 @@ node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const start=r.stages.find(x=>x.id==="runtime-start"), probes=r.readinessProbes;
  process.exit(start&&start.status==="passed"&&Number.isInteger(start.pid)&&
-   probes.some(x=>x.probe.path==="/relative"&&x.ready)&&
-   probes.some(x=>x.probe.url==="http://localhost:7340/distinct"&&x.ready)&&
-   probes.some(x=>x.probe.url==="https://example.com/forbidden"&&!x.ready&&/rejected/.test(x.detail))&&
-   probes.some(x=>x.probe.path==="/private"&&!x.ready&&/authentication/.test(x.detail))?0:1);
+    probes.some(x=>x.type==="supervisor-identity"&&x.ready&&x.runId===r.runId&&x.releaseId===r.runtimeReleaseId)&&
+    probes.some(x=>x.probe?.path==="/relative"&&x.ready)&&
+    probes.some(x=>x.probe?.url==="http://localhost:7340/distinct"&&x.ready)&&
+    probes.some(x=>x.probe?.url==="https://example.com/forbidden"&&!x.ready&&/rejected/.test(x.detail))&&
+    probes.some(x=>x.probe?.path==="/private"&&!x.ready&&/authentication/.test(x.detail))?0:1);
 ' "$receipt" || { echo "FAIL local URL/start/auth readiness lifecycle"; exit 1; }
 ! grep -q 'example.com\\|/private' "$CURL_MARKER" || { echo "FAIL forbidden/authless probe reached curl"; exit 1; }
 # Integrity can pass while activation fails: replace the runtime with a
@@ -152,4 +176,74 @@ lora="$(bash "$FAKE/scripts/offline/finetune-regulations-real.sh" --lora 2>&1)";
 set -e
 [ "$rc" -ne 0 ] && grep -q 'Apple Silicon macOS' <<<"$lora" && [ ! -e "$FAKE/.nucleus/modelfiles/gp-governer.Modelfile" ] ||
   { echo "FAIL unsupported LoRA created context fallback"; exit 1; }
+
+# Exercise the real supervisor: refuse the control port, prove a candidate's
+# identity before cutover, and preserve that runtime when a replacement lies.
+SROOT="$TMP/supervisor-repo"
+mkdir -p "$SROOT/scripts/offline" "$SROOT/artifacts/api-server/dist" "$SROOT/.guardian-posse"
+cp "$ROOT/scripts/offline/sovereign-runtime-supervisor.sh" "$SROOT/scripts/offline/"
+cp "$ROOT/scripts/offline/sovereign-runtime-proxy.mjs" "$SROOT/scripts/offline/"
+printf 'fixture entrypoint\n' >"$SROOT/artifacts/api-server/dist/index.mjs"
+cat >"$SROOT/scripts/offline/start.sh" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+if [ "${SOVEREIGN_RELEASE_ID:-}" = "bad-release" ]; then
+  sleep 30
+  exit 1
+fi
+node - <<'NODE' &
+const http=require("http");
+const runId=process.env.SOVEREIGN_RUN_ID;
+const releaseId=process.env.SOVEREIGN_RELEASE_ID;
+const ports=[Number(process.env.PORT),Number(process.env.NUCLEUS_ENCODER_PORT),Number(process.env.NUCLEUS_DECODER_PORT),Number(process.env.GUARDIAN_PORT)];
+for(const [i,port] of ports.entries()) http.createServer((req,res)=>{
+  res.setHeader("content-type","application/json");
+  res.end(i===0&&req.url==="/health/runtime-identity"
+    ?JSON.stringify({status:"ok",ready:true,runId,releaseId,pid:process.pid})
+    :JSON.stringify({status:"ok"}));
+}).listen(port,"127.0.0.1");
+NODE
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null || true' EXIT INT TERM
+wait "$server_pid"
+SH
+chmod +x "$SROOT/scripts/offline/start.sh"
+LANE_PORTS="SOVEREIGN_LANE_A_API_PORT=28080 SOVEREIGN_LANE_A_ENCODER_PORT=27340 SOVEREIGN_LANE_A_DECODER_PORT=27341 SOVEREIGN_LANE_A_WEB_PORT=25173 SOVEREIGN_LANE_B_API_PORT=28081 SOVEREIGN_LANE_B_ENCODER_PORT=27342 SOVEREIGN_LANE_B_DECODER_PORT=27343 SOVEREIGN_LANE_B_WEB_PORT=25174 SOVEREIGN_STABLE_API_PORT=28100 SOVEREIGN_STABLE_ENCODER_PORT=27400 SOVEREIGN_STABLE_DECODER_PORT=27401 SOVEREIGN_STABLE_WEB_PORT=25200"
+collision_result="$TMP/collision-result.json"
+set +e
+env $LANE_PORTS SOVEREIGN_REPO_ROOT="$SROOT" SOVEREIGN_RUNTIME_STATE_DIR="$SROOT/.guardian-posse/runtime" \
+  bash "$SROOT/scripts/offline/sovereign-runtime-supervisor.sh" activate \
+  --run-id collision-run --release-id collision-release --control-port 28080 \
+  --result "$collision_result" --components calculator-runtime >/dev/null 2>&1
+collision_rc=$?
+set -e
+[ "$collision_rc" -ne 0 ] && node -e 'const x=require(process.argv[1]);process.exit(x.state==="failed"&&x.rollback.outcome==="no_previous_runtime"?0:1)' "$collision_result" ||
+  { echo "FAIL supervisor did not refuse control-port collision"; exit 1; }
+
+ready_result="$TMP/ready-result.json"
+env $LANE_PORTS SOVEREIGN_REPO_ROOT="$SROOT" SOVEREIGN_RUNTIME_STATE_DIR="$SROOT/.guardian-posse/runtime" \
+  SOVEREIGN_ACTIVATION_ATTEMPTS=10 \
+  bash "$SROOT/scripts/offline/sovereign-runtime-supervisor.sh" activate \
+  --run-id ready-run --release-id ready-release --control-port 8080 \
+  --result "$ready_result" --components calculator-runtime >/dev/null
+active_pid="$(node -e 'const x=require(process.argv[1]);process.stdout.write(String(x.supervisorPid))' "$ready_result")"
+node -e 'const x=require(process.argv[1]);process.exit(x.state==="ready"&&x.runId==="ready-run"&&x.releaseId==="ready-release"&&x.activePort===28100?0:1)' "$ready_result" ||
+  { echo "FAIL supervisor did not record identity-bound cutover"; kill "$active_pid" 2>/dev/null || true; exit 1; }
+
+failed_result="$TMP/failed-replacement.json"
+set +e
+env $LANE_PORTS SOVEREIGN_REPO_ROOT="$SROOT" SOVEREIGN_RUNTIME_STATE_DIR="$SROOT/.guardian-posse/runtime" \
+  SOVEREIGN_ACTIVATION_ATTEMPTS=2 \
+  bash "$SROOT/scripts/offline/sovereign-runtime-supervisor.sh" activate \
+  --run-id bad-run --release-id bad-release --control-port 8080 \
+  --result "$failed_result" --components calculator-runtime >/dev/null 2>&1
+failed_rc=$?
+set -e
+[ "$failed_rc" -ne 0 ] && kill -0 "$active_pid" 2>/dev/null &&
+  node -e 'const fs=require("fs"),x=require(process.argv[1]),a=JSON.parse(fs.readFileSync(process.argv[2]));process.exit(x.state==="failed"&&x.rollback.outcome==="preserved_previous"&&a.runId==="ready-run"?0:1)' \
+    "$failed_result" "$SROOT/.guardian-posse/runtime/active.json" ||
+  { echo "FAIL failed cutover did not preserve previous runtime"; kill "$active_pid" 2>/dev/null || true; exit 1; }
+kill "$active_pid" 2>/dev/null || true
+proxy_pid="$(cat "$SROOT/.guardian-posse/runtime/proxy.pid" 2>/dev/null || true)"
+[ -z "$proxy_pid" ] || kill "$proxy_pid" 2>/dev/null || true
 echo "PASS sovereign orchestration focused tests"

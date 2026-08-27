@@ -27,6 +27,10 @@ for arg in "$@"; do
 done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+_CALLER_PORT="${PORT:-}"
+_CALLER_NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-}"
+_CALLER_NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-}"
+_CALLER_GUARDIAN_PORT="${GUARDIAN_PORT:-}"
 # OFFLINE_ENV_FILE can be set by tests to point at a synthetic env file
 # without touching the real workspace root.  Normal users never set this.
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
@@ -52,6 +56,13 @@ set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 set +a
+[ -z "$_CALLER_PORT" ] || PORT="$_CALLER_PORT"
+[ -z "$_CALLER_NUCLEUS_ENCODER_PORT" ] || NUCLEUS_ENCODER_PORT="$_CALLER_NUCLEUS_ENCODER_PORT"
+[ -z "$_CALLER_NUCLEUS_DECODER_PORT" ] || NUCLEUS_DECODER_PORT="$_CALLER_NUCLEUS_DECODER_PORT"
+[ -z "$_CALLER_GUARDIAN_PORT" ] || GUARDIAN_PORT="$_CALLER_GUARDIAN_PORT"
+NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
+NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
+GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 
 # Validate that DATABASE_URL was set by the env file.  A missing or empty
 # value means the file is corrupt / partially written and the server will
@@ -413,7 +424,11 @@ trap cleanup EXIT INT TERM
 
 echo
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
-pnpm --filter @workspace/api-server run dev &
+if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
+  node "$SOVEREIGN_RUNTIME_ENTRYPOINT" &
+else
+  pnpm --filter @workspace/api-server run dev &
+fi
 API_PID=$!
 
 # Wait for API server to be ready before starting Nucleus field servers.
@@ -436,27 +451,27 @@ _NUCLEUS_CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$REPO_ROOT/.nucleus/codebook.json}"
 _API_BASE="http://localhost:${PORT:-8080}/api"
 
 if [ -f "$_NUCLEUS_CODEBOOK" ]; then
-  echo "Starting Nucleus Encoder on http://localhost:7340 (pre-built codebook loaded) ..."
+  echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} (pre-built codebook loaded) ..."
 else
-  echo "Starting Nucleus Encoder on http://localhost:7340 ..."
+  echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} ..."
   echo "  !! TIP: run 'bash scripts/offline/build-codebook.sh' to generate an optimised codebook"
 fi
 
-PORT=7340 NEURPAC_MODE=encoder \
+PORT=$NUCLEUS_ENCODER_PORT NEURPAC_MODE=encoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
   pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-encoder.log 2>&1 &
 ENCODER_PID=$!
 
-echo "Starting Nucleus Decoder on http://localhost:7341 ..."
-PORT=7341 NEURPAC_MODE=decoder \
+echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
+PORT=$NUCLEUS_DECODER_PORT NEURPAC_MODE=decoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
   pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-decoder.log 2>&1 &
 DECODER_PID=$!
 
 # Wait for both field servers (up to 15 s each)
-for _fport in 7340 7341; do
+for _fport in "$NUCLEUS_ENCODER_PORT" "$NUCLEUS_DECODER_PORT"; do
   for _ in $(seq 1 15); do
     if curl -sf "http://localhost:${_fport}/health" >/dev/null 2>&1; then break; fi
     sleep 1
@@ -468,7 +483,6 @@ echo "  -> Nucleus field servers ready"
 # Port 5000 is reserved by macOS AirPlay Receiver on macOS 12+, causing a
 # silent connection failure if the user hasn't disabled that feature.  Use
 # 5173 (Vite's own default) which is safe on macOS and Linux.
-GUARDIAN_PORT=5173
 GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
 
 # Build the production bundle if it doesn't exist yet.  The build only needs
@@ -584,8 +598,8 @@ _postgres_ready=false
 
 _pg_isready && _postgres_ready=true
 _poll_url "http://localhost:${PORT:-8080}/health" 30 && _api_ready=true
-_poll_url "http://localhost:7340/health" 20 && _encoder_ready=true
-_poll_url "http://localhost:7341/health" 20 && _decoder_ready=true
+_poll_url "http://localhost:${NUCLEUS_ENCODER_PORT}/health" 20 && _encoder_ready=true
+_poll_url "http://localhost:${NUCLEUS_DECODER_PORT}/health" 20 && _decoder_ready=true
 _poll_url "http://localhost:11434/api/version" 20 && _ollama_ready=true
 ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}" && _model_ready=true
 if curl -sf --connect-timeout 2 --max-time 3 \
@@ -620,6 +634,8 @@ _platform_name="$(printf '%s' "$OS" | tr '[:upper:]' '[:lower:]')"
 cat > "$_receipt_config" <<EOF
 {
   "installer":"offline-runtime-${_platform_name}",
+  "runId":"${SOVEREIGN_RUN_ID:-unmanaged}",
+  "runtimeReleaseId":"${SOVEREIGN_RELEASE_ID:-unmanaged}",
   "releaseVersion":"${_release_version}",
   "bundleDigest":"sha256:${_bundle_digest}",
   "targetArchitecture":"${_platform_name}/$(uname -m)",
@@ -641,8 +657,8 @@ cat > "$_receipt_config" <<EOF
   "readiness":{
     "api":{"required":true,"ready":${_api_ready},"detail":"API health endpoint.","endpoint":"http://localhost:${PORT:-8080}/health"},
     "postgresql":{"required":true,"ready":${_postgres_ready},"detail":"Configured PostgreSQL transport accepted connections."},
-    "nucleusEncoder":{"required":true,"ready":${_encoder_ready},"detail":"Nucleus encoder health endpoint.","endpoint":"http://localhost:7340/health"},
-    "nucleusDecoder":{"required":true,"ready":${_decoder_ready},"detail":"Nucleus decoder health endpoint.","endpoint":"http://localhost:7341/health"},
+    "nucleusEncoder":{"required":true,"ready":${_encoder_ready},"detail":"Nucleus encoder health endpoint.","endpoint":"http://localhost:${NUCLEUS_ENCODER_PORT}/health"},
+    "nucleusDecoder":{"required":true,"ready":${_decoder_ready},"detail":"Nucleus decoder health endpoint.","endpoint":"http://localhost:${NUCLEUS_DECODER_PORT}/health"},
     "ollama":{"required":true,"ready":${_ollama_ready},"detail":"Ollama version endpoint.","endpoint":"http://localhost:11434/api/version"},
     "model":{"required":true,"ready":${_model_ready},"detail":"Configured local model is listed by Ollama."},
     "govRnd":{"required":true,"ready":${_gov_ready},"detail":"Governed SpiderClaw field status returned JSON."},
@@ -684,7 +700,7 @@ echo "  -> READY receipt verified: $_receipt_path"
 # UPDATE_CHECK_INTERVAL env var). Set AUTO_UPDATE=false in .env.offline to
 # disable automatic applies (manual confirm path — not yet implemented).
 _WUP_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update-checker.sh"
-if [[ -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" ]]; then
+if [[ -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" && "${SOVEREIGN_RUNTIME_LANE:-0}" != "1" ]]; then
   echo "Starting GP Update Checker (polls hub every ${UPDATE_CHECK_INTERVAL:-900}s)..."
   bash "$_WUP_SCRIPT" >>"$(dirname "$_WUP_SCRIPT")/update-checker.log" 2>&1 &
   UPDATE_CHECKER_PID=$!
@@ -698,8 +714,8 @@ _TOTAL_SERVICES=$((5 + _SIBLING_COUNT))
 echo
 echo "Offline edition is running (${_TOTAL_SERVICES} services). Press Ctrl+C to stop."
 echo "  API server:             http://localhost:${PORT:-8080}"
-echo "  Nucleus Encoder:        http://localhost:7340  (POST /encode, GET /health)"
-echo "  Nucleus Decoder:        http://localhost:7341  (POST /decode, GET /health)"
+echo "  Nucleus Encoder:        http://localhost:${NUCLEUS_ENCODER_PORT}  (POST /encode, GET /health)"
+echo "  Nucleus Decoder:        http://localhost:${NUCLEUS_DECODER_PORT}  (POST /decode, GET /health)"
 echo "  Guardian QS:            http://localhost:${GUARDIAN_PORT}"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"

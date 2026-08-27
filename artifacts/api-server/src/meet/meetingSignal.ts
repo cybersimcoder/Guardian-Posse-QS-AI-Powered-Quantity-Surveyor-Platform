@@ -51,6 +51,7 @@ export function attachMeetingSignalServer(server: Server): void {
   const wss = new WebSocketServer({ noServer: true, perMessageDeflate: false });
 
   server.on("upgrade", (req, socket, head) => {
+    if ((socket as typeof socket & { __sovereignRelayed?: boolean }).__sovereignRelayed) return;
     const url = req.url ?? "";
     // Match /meet/signal/:roomId anywhere in the path (handles proxy prefixes)
     const match = url.match(/\/meet\/signal\/([^?#/]+)/);

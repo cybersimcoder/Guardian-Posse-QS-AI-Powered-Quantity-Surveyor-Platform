@@ -1,12 +1,22 @@
 {
-  "manifestVersion": "1.1.0",
+  "manifestVersion": "1.2.0",
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
   "requiredTools": ["bash", "node", "pnpm"],
+  "supportMatrix": {
+    "macos/aarch64": {
+      "sharedRuntimeComponentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"],
+      "separateDesktopComponentIds": ["lsoa"],
+      "unsupportedComponentIds": ["spiderclaw"],
+      "detail": "Apple Silicon only. Shared Node/API subsystems activate through the blue/green runtime supervisor. LSOA remains a separate desktop archive; SpiderClaw remains Linux arm64/Pi-only."
+    }
+  },
+  "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
+  "sharedRuntimeDeliveryIntegritySha256": "8145abf80d8ade299bfd85eb04174087686dfb9210c72ab7ec74196876aaffd5",
   "platforms": [
     {"id": "linux", "name": "Linux", "architectures": ["x86_64", "aarch64"]},
-    {"id": "macos", "name": "macOS", "architectures": ["x86_64", "aarch64"]},
+    {"id": "macos", "name": "macOS (Apple Silicon)", "architectures": ["aarch64"]},
     {"id": "windows", "name": "Windows", "architectures": ["x86_64"]}
   ],
   "providers": [

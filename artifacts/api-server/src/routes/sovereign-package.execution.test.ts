@@ -46,6 +46,13 @@ describe("sovereign package execution contract", () => {
     expect(() => resolveExecutionScope(request({ planDigest: "stale" }))).toThrow(/scope changed/i);
     expect(() => resolveExecutionScope(request({
       target: { platform: "macos", architecture: "aarch64" },
+    }))).not.toThrow();
+    expect(() => resolveExecutionScope(request({
+      target: { platform: "macos", architecture: "x86_64" },
+    }))).toThrow(/unsupported target/i);
+    expect(() => resolveExecutionScope(request({
+      selectedComponentIds: ["spiderclaw"],
+      target: { platform: "macos", architecture: "aarch64" },
     }))).toThrow(/not supported/i);
     expect(() => resolveExecutionScope(request({
       selectedComponentIds: ["verigate"],
@@ -83,13 +90,24 @@ describe("sovereign package execution contract", () => {
     };
     const ready = {
       state: "READY",
-      readinessProbes: [{ ready: true }],
+      runId: "spe_test",
+      runtimeReleaseId: "spr_test",
+      activation: { state: "ready", runId: "spe_test", releaseId: "spr_test" },
+      readinessProbes: [{ ready: true, type: "supervisor-identity" }],
+    };
+    const wrongIdentity = {
+      ...ready,
+      activation: { state: "ready", runId: "spe_other", releaseId: "spr_test" },
     };
 
     expect(executionReceiptReady(notReady)).toBe(false);
     expect(deriveExecutionTerminalState(false, 0, null, notReady, false)).toBe("failed");
-    expect(executionReceiptReady(ready)).toBe(true);
+    expect(executionReceiptReady(ready, "spe_test")).toBe(true);
+    expect(executionReceiptReady(wrongIdentity, "spe_test")).toBe(false);
     expect(deriveExecutionTerminalState(false, 0, null, ready, false)).toBe("completed");
-    expect(deriveExecutionTerminalState(true, 0, null, ready, false)).toBe("cancelled");
+    expect(deriveExecutionTerminalState(true, 0, null, ready, false, "spe_test")).toBe("completed");
+    expect(deriveExecutionTerminalState(true, 0, null, wrongIdentity, false, "spe_test")).toBe("cancelled");
+    expect(deriveExecutionTerminalState(false, 0, null, wrongIdentity, false, "spe_test")).toBe("failed");
+    expect(deriveExecutionTerminalState(true, 0, null, ready, true, "spe_test")).toBe("cancelled");
   });
 });

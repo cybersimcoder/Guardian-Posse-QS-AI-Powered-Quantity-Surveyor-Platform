@@ -16,6 +16,8 @@ import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey } from "./middleware/security.js";
 import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
 import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 
 const app: Express = express();
@@ -147,12 +149,69 @@ app.use(generalLimiter);
 const healthHandler = (_req: Request, res: Response) => {
   res.json({ status: "ok", ts: Date.now(), uptime: process.uptime() });
 };
+const runtimeIdentityHandler = (_req: Request, res: Response) => {
+  const runId = process.env.SOVEREIGN_RUN_ID;
+  const releaseId = process.env.SOVEREIGN_RELEASE_ID;
+  if (!runId || !releaseId) {
+    res.status(404).json({ status: "unmanaged", ready: false });
+    return;
+  }
+  res.json({
+    status: "ok",
+    ready: true,
+    runId,
+    releaseId,
+    pid: process.pid,
+    uptime: process.uptime(),
+  });
+};
 app.get("/health", healthHandler);
 app.get("/healthz", healthHandler);
 app.get("/api/health", healthHandler);
 app.get("/api/healthz", healthHandler);
 app.get("/api-server/api/health", healthHandler);
 app.get("/api-server/api/healthz", healthHandler);
+// Deliberately absent from the bootstrap responder in index.ts. A supervisor
+// can only receive this identity after the complete application graph loaded.
+app.get("/health/runtime-identity", runtimeIdentityHandler);
+app.get("/api/health/runtime-identity", runtimeIdentityHandler);
+
+// The installed control plane keeps the customer-facing API port. Once a
+// supervisor-managed runtime is active, normal API traffic follows its atomic
+// active record; health and package-control endpoints remain local so a
+// candidate can never replace its own execution authority.
+const runtimeActiveFile = process.env.SOVEREIGN_RUNTIME_ACTIVE_FILE
+  ?? path.resolve(process.env.SOVEREIGN_RUNTIME_STATE_DIR ?? ".guardian-posse/runtime-supervisor", "active.json");
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (process.env.SOVEREIGN_RUNTIME_LANE === "1"
+    || req.path.startsWith("/health")
+    || req.path.startsWith("/api/health")
+    || req.path.startsWith("/api-server/api/health")
+    || req.path.startsWith("/api/sovereign-package")
+    || req.path.startsWith("/api-server/api/sovereign-package")) return next();
+  let targetPort: number | undefined;
+  try {
+    targetPort = JSON.parse(fs.readFileSync(runtimeActiveFile, "utf8"))?.ports?.api;
+  } catch {
+    return next();
+  }
+  if (!Number.isInteger(targetPort) || targetPort === Number(process.env.PORT ?? 8080)) return next();
+  const upstream = http.request({
+    hostname: "127.0.0.1",
+    port: targetPort,
+    method: req.method,
+    path: req.originalUrl,
+    headers: { ...req.headers, host: `127.0.0.1:${targetPort}` },
+  }, upstreamResponse => {
+    res.status(upstreamResponse.statusCode ?? 502);
+    for (const [name, value] of Object.entries(upstreamResponse.headers)) {
+      if (value !== undefined) res.setHeader(name, value);
+    }
+    upstreamResponse.pipe(res);
+  });
+  upstream.on("error", next);
+  req.pipe(upstream);
+});
 
 // ── Declared autoscale service-path liveness (deploy promote gate) ───────────
 // artifact.toml declares [[services]] paths = ["/api", "/api/voice/stream"].

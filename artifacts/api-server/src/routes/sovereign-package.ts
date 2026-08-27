@@ -346,8 +346,15 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
   return "skipped";
 }
 
-export function executionReceiptReady(receipt: Record<string, any> | null): boolean {
+export function executionReceiptReady(receipt: Record<string, any> | null, expectedRunId?: string): boolean {
+  const activation = receipt?.activation;
   return receipt?.state === "READY"
+    && activation?.state === "ready"
+    && typeof activation?.runId === "string"
+    && typeof activation?.releaseId === "string"
+    && (!expectedRunId || activation.runId === expectedRunId)
+    && receipt.runId === activation.runId
+    && receipt.runtimeReleaseId === activation.releaseId
     && Array.isArray(receipt.readinessProbes)
     && receipt.readinessProbes.length > 0
     && receipt.readinessProbes.every((probe: any) => probe?.ready === true);
@@ -359,9 +366,11 @@ export function deriveExecutionTerminalState(
   signal: string | null,
   receipt: Record<string, any> | null,
   failedComponent: boolean,
+  expectedRunId?: string,
 ): ExecutionRunState {
+  if (!failedComponent && executionReceiptReady(receipt, expectedRunId)) return "completed";
   if (cancelled) return "cancelled";
-  return exitCode === 0 && !signal && receipt && executionReceiptReady(receipt) && !failedComponent
+  return exitCode === 0 && !signal && receipt && executionReceiptReady(receipt, expectedRunId) && !failedComponent
     ? "completed"
     : "failed";
 }
@@ -412,7 +421,7 @@ async function finalizeExecution(
     }
   }
   const failedComponent = components.some(component => component.status === "failed");
-  const receiptReady = executionReceiptReady(installerReceipt);
+  const receiptReady = executionReceiptReady(installerReceipt, context.runId);
   if (!receiptReady) {
     for (const component of components) {
       if (component.status === "installed") {
@@ -429,6 +438,7 @@ async function finalizeExecution(
     signal,
     installerReceipt,
     components.some(component => component.status === "failed"),
+    context.runId,
   );
   const receipt = {
     schema: "gp.sovereign-package-execution.receipt.v1",
@@ -516,6 +526,8 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
       ...process.env,
       GP_STRICT_OFFLINE: "1",
       SOVEREIGN_REPO_ROOT: scriptInfo.repoRoot,
+      SOVEREIGN_RUN_ID: runId,
+      SOVEREIGN_RELEASE_ID: `spr_${sovereignPackageManifest.manifestVersion}_${scope.plan.planDigest.slice(0, 32)}`,
       SOVEREIGN_CONFIG_DIR: configDir,
       SOVEREIGN_RECEIPT_PATH: receiptPath,
     },

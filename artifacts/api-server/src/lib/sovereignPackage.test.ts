@@ -15,11 +15,31 @@ describe("Sovereign Package contract", () => {
       regulationPacks: expect.any(Array), components: expect.any(Array),
     }));
     expect(sovereignPackageManifest.platforms.map(platform => platform.id)).toEqual(["linux", "macos", "windows"]);
+    expect(sovereignPackageManifest.platforms.find(platform => platform.id === "macos")?.architectures).toEqual(["aarch64"]);
+    expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
+      separateDesktopComponentIds: ["lsoa"],
+      unsupportedComponentIds: ["spiderclaw"],
+    }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+    const shared = JSON.parse(readFileSync(
+      resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
+      "utf8",
+    )) as { componentIds: string[]; integrityScope: string; artifacts: Array<{ path: string; sha256: string; signature: { status: string } }> };
+    expect(createHash("sha256").update(readFileSync(
+      resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
+    )).digest("hex")).toBe(sovereignPackageManifest.sharedRuntimeDeliveryIntegritySha256);
     for (const component of sovereignPackageManifest.components) {
-      expect(component.deliveryIntegrity.integrityScope).toBe("delivered-artifact");
-      expect(component.deliveryIntegrity.artifacts.length).toBeGreaterThan(0);
-      for (const artifact of component.deliveryIntegrity.artifacts) {
+      const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
+      const componentOnly = component.id === "spiderclaw"
+        ? component.deliveryIntegrity.artifacts.filter(artifact => ["package-archive", "checksum", "manifest"].includes(artifact.kind))
+        : [];
+      const delivery = usesShared
+        ? { ...shared, artifacts: [...shared.artifacts, ...componentOnly] }
+        : component.deliveryIntegrity;
+      expect(delivery.integrityScope).toBe("delivered-artifact");
+      expect(delivery.artifacts.length).toBeGreaterThan(0);
+      for (const artifact of delivery.artifacts) {
         const artifactPath = resolve(workspaceRoot, artifact.path);
         expect(artifact.sha256).toMatch(/^[a-f0-9]{64}$/);
         expect(artifact.signature.status).toMatch(/^(unsigned|unavailable)$/);
@@ -55,6 +75,12 @@ describe("Sovereign Package contract", () => {
     expect(one.readiness.status).toBe("NOT_READY");
     expect(one.installCommand).not.toMatch(/curl|wget|\|/i);
     expect(one.selectedComponents.map(component => component.id)).toEqual(["lsoa"]);
+    const macShared = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "macos", architecture: "aarch64" },
+    });
+    expect(macShared.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking",
+    ]);
     const closure = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "aarch64" },
     });
@@ -78,6 +104,12 @@ describe("Sovereign Package contract", () => {
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
     })).toThrow("spiderclaw is not supported");
+    expect(() => buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "macos", architecture: "aarch64" },
+    })).toThrow("spiderclaw is not supported");
+    expect(() => buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "macos", architecture: "x86_64" },
+    })).toThrow("Unsupported target");
     expect(() => buildInstallPlan({
       mode: "online", selectedComponentIds: ["lsoa"], target: { platform: "linux", architecture: "x86_64" }, provider: "unknown",
     })).toThrow("Unknown provider");

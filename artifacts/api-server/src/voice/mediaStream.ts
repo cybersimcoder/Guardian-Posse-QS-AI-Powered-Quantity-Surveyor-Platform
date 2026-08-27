@@ -204,6 +204,7 @@ export function attachMediaStreamServer(server: import("node:http").Server): Web
   });
 
   server.on("upgrade", (req, socket, head) => {
+    if ((socket as typeof socket & { __sovereignRelayed?: boolean }).__sovereignRelayed) return;
     // Only handle our stream path. We are currently the SOLE upgrade
     // handler on this server, so anything that isn't ours must be
     // actively closed — otherwise an unmatched upgrade attempt (port

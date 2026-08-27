@@ -178,6 +178,31 @@ async function loadApp() {
 
     const { default: app } = await import("./app.js");
 
+    if (process.env.SOVEREIGN_RUNTIME_LANE !== "1") {
+      const [{ default: fs }, { default: path }, { default: net }] = await Promise.all([
+        import("node:fs"), import("node:path"), import("node:net"),
+      ]);
+      const activeFile = process.env.SOVEREIGN_RUNTIME_ACTIVE_FILE
+        ?? path.resolve(process.env.SOVEREIGN_RUNTIME_STATE_DIR ?? ".guardian-posse/runtime-supervisor", "active.json");
+      server.prependListener("upgrade", (req, socket, head) => {
+        let targetPort: number | undefined;
+        try { targetPort = JSON.parse(fs.readFileSync(activeFile, "utf8"))?.ports?.api; } catch { return; }
+        if (!Number.isInteger(targetPort) || targetPort === port) return;
+        const relayPort = targetPort as number;
+        (socket as typeof socket & { __sovereignRelayed?: boolean }).__sovereignRelayed = true;
+        const upstream = net.connect(relayPort, "127.0.0.1", () => {
+          const headers = req.rawHeaders.reduce<string[]>((lines, value, index, all) => {
+            if (index % 2 === 0) lines.push(`${value}: ${all[index + 1] ?? ""}`);
+            return lines;
+          }, []);
+          upstream.write(`${req.method} ${req.url} HTTP/${req.httpVersion}\r\n${headers.join("\r\n")}\r\n\r\n`);
+          if (head.length) upstream.write(head);
+          socket.pipe(upstream).pipe(socket);
+        });
+        upstream.on("error", () => socket.destroy());
+      });
+    }
+
     // Twilio Media Streams WebSocket — attaches to the same http.Server via the
     // `upgrade` event so it bypasses the Express middleware chain entirely
     // (helmet/CORS/rate-limit never see WS upgrades). Independent of the request
