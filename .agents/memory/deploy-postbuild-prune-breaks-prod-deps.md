@@ -45,3 +45,17 @@ resolve and the bundle boots with `/api/healthz`, `/api`, `/api/voice/stream` â†
 
 Note: isabelle is already gone from replit.nix, so the original 8 GiB bloat is
 handled; the prune was only for devDep slimming, which `install --prod` still does.
+
+## Generated workspace payloads also count toward the image limit
+
+The publishing image can include large generated, gitignored workspace directories.
+Electron caches, local pnpm state, and unpacked desktop release staging trees pushed
+an otherwise successful image over 8 GiB.
+
+**Why:** `.gitignore` is not a sufficient deployment-size boundary; local build
+state can still reach the Repl image layer.
+
+**How to apply:** clean `.cache`, `.local`, attachments, and unpacked desktop staging
+trees in `postBuild`. Preserve the final platform archives when API manifests or
+download/install flows reference them; deleting the whole release directory fixes
+image size by breaking production delivery.
