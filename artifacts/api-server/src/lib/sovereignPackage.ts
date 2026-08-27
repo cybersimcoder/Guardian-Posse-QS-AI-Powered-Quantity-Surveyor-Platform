@@ -12,15 +12,26 @@ const manifestPath = [
 if (!manifestPath) throw new Error("Sovereign Package manifest is unavailable");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as SovereignManifest;
 export type PlanMode = "online" | "offline";
+export type NetworkingMode = "none" | "discovery" | "configure";
+export type NetworkingRequest = {
+  mode?: NetworkingMode;
+  /** A named, operator-selected device/site; never an implicit network sweep. */
+  target?: string;
+  operatorAcknowledged?: boolean;
+  rollbackAcknowledged?: boolean;
+};
 export interface PlanRequest {
   mode: PlanMode;
   selectedComponentIds: string[];
   target: { platform: string; architecture: string };
   provider?: string;
   regulationPacks?: string[];
+  networking?: NetworkingRequest;
+  /** Compatibility spelling for API clients; the canonical plan field is networking.mode. */
+  networkingMode?: NetworkingMode;
 }
 
-export type ComponentSupportMode = "shared-runtime" | "separate-desktop" | "staged" | "unsupported";
+export type ComponentSupportMode = "shared-runtime" | "native-service" | "separate-desktop" | "staged" | "unsupported";
 
 export function componentSupportStatus(
   component: SovereignManifest["components"][number],
@@ -30,6 +41,7 @@ export function componentSupportStatus(
     `${target.platform}/${target.architecture}` as keyof typeof sovereignPackageManifest.supportMatrix
   ] as {
     sharedRuntimeComponentIds?: readonly string[];
+    nativeServiceComponentIds?: readonly string[];
     separateDesktopComponentIds?: readonly string[];
     stagedComponentIds?: readonly string[];
     unsupportedComponentIds?: readonly string[];
@@ -47,6 +59,13 @@ export function componentSupportStatus(
       supported: true,
       mode: "shared-runtime",
       detail: "Activates through the identity-bound shared runtime supervisor.",
+    };
+  }
+  if (matrix?.nativeServiceComponentIds?.includes(component.id)) {
+    return {
+      supported: true,
+      mode: "native-service",
+      detail: "Delivered as a verified native service and requires live service readiness evidence.",
     };
   }
   if (matrix?.separateDesktopComponentIds?.includes(component.id)) {
@@ -69,6 +88,8 @@ export function componentSupportStatus(
       ? "separate-desktop"
       : component.deliveryMode === "package-archive"
         ? "staged"
+        : component.deliveryMode === "native-service"
+          ? "native-service"
         : "shared-runtime";
     return { supported: true, mode, detail: "Supported by the component delivery contract for this target." };
   }
@@ -77,6 +98,37 @@ export function componentSupportStatus(
     mode: "unsupported",
     detail: `${component.name} is not supported on ${target.platform}/${target.architecture}.`,
   };
+}
+
+/** Normalizes and enforces the explicit network-device mutation boundary. */
+export function resolveNetworkingContract(request: Pick<PlanRequest, "networking" | "networkingMode">) {
+  const supplied = request.networking;
+  if (supplied !== undefined && (!supplied || typeof supplied !== "object" || Array.isArray(supplied))) {
+    throw new Error("networking must be an object");
+  }
+  const mode = supplied?.mode ?? request.networkingMode ?? "none";
+  if (mode !== "none" && mode !== "discovery" && mode !== "configure") {
+    throw new Error("networking mode must be none, discovery, or configure");
+  }
+  const target = supplied?.target;
+  if (target !== undefined && (typeof target !== "string" || !target.trim() || target.length > 240)) {
+    throw new Error("networking target must be a non-empty, bounded operator label");
+  }
+  if (mode === "configure") {
+    if (!target?.trim()) throw new Error("networking configure mode requires an explicit target");
+    if (supplied?.operatorAcknowledged !== true) throw new Error("networking configure mode requires operator acknowledgement");
+    if (supplied?.rollbackAcknowledged !== true) throw new Error("networking configure mode requires rollback acknowledgement");
+  } else if (target !== undefined || supplied?.operatorAcknowledged === true || supplied?.rollbackAcknowledged === true) {
+    throw new Error(`networking ${mode} mode must not include device configuration acknowledgements or a target`);
+  }
+  return {
+    mode,
+    target: mode === "configure" ? target!.trim() : null,
+    operatorAcknowledged: mode === "configure",
+    rollbackAcknowledged: mode === "configure",
+    deviceMutationAllowed: mode === "configure",
+    noDeviceMutationAsserted: mode !== "configure",
+  } as const;
 }
 
 export function componentSupportsTarget(
@@ -116,6 +168,7 @@ export function buildInstallPlan(request: PlanRequest) {
   const requested = assertIds(request.selectedComponentIds, new Set(componentById.keys()), "component");
   if (request.provider !== undefined) assertIds([request.provider], new Set(manifest.providers.map(provider => provider.id)), "provider");
   const regulationPacks = assertIds(request.regulationPacks ?? [], new Set(manifest.regulationPacks.map(pack => pack.id)), "regulation pack");
+  const networking = resolveNetworkingContract(request);
 
   const included = new Set<string>();
   const visit = (id: string) => {
@@ -144,14 +197,22 @@ export function buildInstallPlan(request: PlanRequest) {
   const trainingPosture = selectedComponents.map(component => ({
     componentId: component.id, ...component.trainingCapability,
   }));
+  const windowsSpiderRuntime = selectedComponents.some(component => component.id === "spiderclaw")
+    ? manifest.components.find(component => component.id === "spiderclaw")?.deliveryIntegrity.artifacts.find(
+      artifact => artifact.kind === "native-service-runtime"
+        && (!("platform" in artifact) || artifact.platform === "windows")
+        && (!("architecture" in artifact) || artifact.architecture === request.target.architecture),
+    )?.path.replaceAll("/", "\\")
+    : undefined;
   const installCommand = request.mode === "offline"
     ? targetPlatform.id === "windows"
-      ? `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\offline\\install-sovereign-package.ps1 -Mode offline -Component ${selectedComponents.map(component => component.id).join(",")}${regulationPacks.length ? ` -RegulationPack ${regulationPacks.join(",")}` : ""}${secretReferences.length ? ` -SecretReference "${secretReferences.map(secret => `${secret}=\${${secret}_REF}`).join(",")}"` : ""} -NonInteractive -SkipStart`
-      : `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --non-interactive --skip-start`
+      ? `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\offline\\install-sovereign-package.ps1 -Mode offline -Component ${selectedComponents.map(component => component.id).join(",")}${regulationPacks.length ? ` -RegulationPack ${regulationPacks.join(",")}` : ""}${secretReferences.length ? ` -SecretReference "${secretReferences.map(secret => `${secret}=\${${secret}_REF}`).join(",")}"` : ""}${windowsSpiderRuntime ? ` -SpiderClawExecutable "${windowsSpiderRuntime}"` : ""} -NetworkingMode ${networking.mode}${networking.target ? ` -NetworkTarget ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " -OperatorApproval -RollbackAcknowledgment" : ""} -NonInteractive -SkipStart`
+      : `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --networking-mode ${networking.mode}${networking.target ? ` --network-target ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " --operator-approval --rollback-acknowledgment" : ""} --non-interactive --skip-start`
     : null;
   const planContent = {
     manifestVersion: manifest.manifestVersion,
     mode: request.mode,
+    networking,
     target: { platform: targetPlatform.id, architecture: request.target.architecture },
     selectedComponents,
     prerequisites,

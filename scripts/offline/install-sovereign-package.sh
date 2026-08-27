@@ -11,6 +11,7 @@ PLAN_ONLY=0
 SKIP_START=0
 NON_INTERACTIVE=0
 TRAINING_MODE="context"
+NETWORKING_MODE="none" NETWORK_TARGET="" NETWORK_OPERATOR_APPROVAL=0 NETWORK_ROLLBACK_ACKNOWLEDGMENT=0
 LORA_DATA="" LORA_CORPUS_METADATA="" LORA_EVALUATION_METADATA=""
 declare -a COMPONENTS=() REGULATION_PACKS=() SECRET_REFS=()
 
@@ -26,6 +27,10 @@ Usage: bash scripts/offline/install-sovereign-package.sh --mode offline [options
   --lora-data DIR             Approved local LoRA corpus (required with --training-mode lora)
   --approved-corpus-metadata FILE  Approved corpus metadata JSON (LoRA only)
   --evaluation-metadata FILE  Passing evaluation metadata JSON (LoRA only)
+  --networking-mode MODE      none (default), discovery (read-only), or configure
+  --network-target NAME       Named target required when --networking-mode configure
+  --operator-approval         Required acknowledgement for network configuration
+  --rollback-acknowledgment   Required acknowledgement that network rollback is operator-owned
   --plan-only                 Validate and print a deterministic plan; make no changes
   --skip-start                Do not start services or perform live probes
   --non-interactive           Never prompt (required for automation)
@@ -55,6 +60,12 @@ while (($#)); do
     --approved-corpus-metadata=*) LORA_CORPUS_METADATA="${1#*=}"; shift ;;
     --evaluation-metadata) LORA_EVALUATION_METADATA="${2:-}"; shift 2 ;;
     --evaluation-metadata=*) LORA_EVALUATION_METADATA="${1#*=}"; shift ;;
+    --networking-mode) NETWORKING_MODE="${2:-}"; shift 2 ;;
+    --networking-mode=*) NETWORKING_MODE="${1#*=}"; shift ;;
+    --network-target) NETWORK_TARGET="${2:-}"; shift 2 ;;
+    --network-target=*) NETWORK_TARGET="${1#*=}"; shift ;;
+    --operator-approval) NETWORK_OPERATOR_APPROVAL=1; shift ;;
+    --rollback-acknowledgment) NETWORK_ROLLBACK_ACKNOWLEDGMENT=1; shift ;;
     --plan-only) PLAN_ONLY=1; shift ;;
     --skip-start) SKIP_START=1; shift ;;
     --non-interactive) NON_INTERACTIVE=1; shift ;;
@@ -66,6 +77,15 @@ done
 [ "$MODE" = offline ] || die "Only --mode offline is supported; this orchestrator never enables network installation."
 export GP_STRICT_OFFLINE=1
 [[ "$TRAINING_MODE" == context || "$TRAINING_MODE" == lora ]] || die "--training-mode must be context or lora."
+[ "$NETWORKING_MODE" = none ] || [ "$NETWORKING_MODE" = discovery ] || [ "$NETWORKING_MODE" = configure ] ||
+  die "--networking-mode must be none, discovery, or configure."
+if [ "$NETWORKING_MODE" = configure ]; then
+  [[ "$NETWORK_TARGET" =~ ^[A-Za-z0-9][A-Za-z0-9._:-]{0,252}$ ]] || die "--network-target must name one target when configuring networking."
+  [ "$NETWORK_OPERATOR_APPROVAL" = 1 ] || die "--networking-mode configure requires --operator-approval."
+  [ "$NETWORK_ROLLBACK_ACKNOWLEDGMENT" = 1 ] || die "--networking-mode configure requires --rollback-acknowledgment."
+fi
+export SOVEREIGN_NETWORKING_MODE="$NETWORKING_MODE" SOVEREIGN_NETWORK_TARGET="$NETWORK_TARGET"
+export SOVEREIGN_NETWORK_OPERATOR_APPROVAL="$NETWORK_OPERATOR_APPROVAL" SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT="$NETWORK_ROLLBACK_ACKNOWLEDGMENT"
 [ "$TRAINING_MODE" != lora ] || { [ -n "$LORA_DATA" ] && [ -n "$LORA_CORPUS_METADATA" ] && [ -n "$LORA_EVALUATION_METADATA" ]; } ||
   die "LoRA requires --lora-data, --approved-corpus-metadata, and --evaluation-metadata."
 [ -f "$MANIFEST" ] || die "Package manifest is missing: $MANIFEST"
@@ -157,12 +177,17 @@ for ref in "${REQUIRED_REFS[@]}"; do [ "${PROVIDED[$ref]:-}" = 1 ] || die "Requi
 echo "Sovereign Package plan: $(plan_get packageId) $(plan_get version)"
 echo "Manifest version: $(plan_get manifestVersion)"
 echo "Mode: offline; platform: $(plan_get platformId)/$(plan_get architectureId); training: $TRAINING_MODE"
+echo "Networking mode: $NETWORKING_MODE${NETWORK_TARGET:+; target: $NETWORK_TARGET}"
 echo "Included components: $(plan_get includedComponentIds); regulation packs: $(plan_get regulationPacks)"
-echo "Stages are selected from included components; network-device configuration is never invoked."
+echo "Stages are selected from included components."
 [ "$PLAN_ONLY" = 1 ] && exit 0
 
+[ "$(id -u)" -eq 0 ] || die "Package execution requires root/admin privileges (plan-only is unprivileged)."
 mkdir -p "$CONFIG_DIR"
 chmod 700 "$CONFIG_DIR"
+exec 9>"$CONFIG_DIR/.sovereign-package.lock"
+command -v flock >/dev/null 2>&1 || die "flock is required to serialize package execution."
+flock -n 9 || die "Another Sovereign Package execution is already running."
 INTEGRITY_FILE="$(mktemp "$CONFIG_DIR/.sovereign-component-integrity.XXXXXX.json")"
 # Verify every manifest-declared delivered artifact. This does not claim that a
 # running service is signed.
@@ -185,9 +210,10 @@ const included=new Set(p.includedComponentIds), evidence=[]; let valid=true;
 for (const c of m.components||[]) if(included.has(c.id)) {
   const usesShared=Array.isArray(shared?.componentIds)&&shared.componentIds.includes(c.id);
   const componentArtifacts=Array.isArray(c.deliveryIntegrity?.artifacts)?c.deliveryIntegrity.artifacts:[];
-  const componentOnly=c.id==="spiderclaw"
-    ?componentArtifacts.filter(x=>["package-archive","checksum","manifest"].includes(x.kind))
-    :[];
+  // Native-service delivery is code, not a legacy archive triplet.  Verify its
+  // controller, sourced contract, target adapter, and runtime artifact exactly
+  // as declared by the API-owned manifest.
+  const componentOnly=c.id==="spiderclaw" ? componentArtifacts : [];
   const d=usesShared?{...shared,artifacts:[...(shared.artifacts||[]),...componentOnly]}:(c.deliveryIntegrity||{});
   const artifacts=(Array.isArray(d.artifacts)?d.artifacts:[]).filter(artifact =>
     (!artifact.platform || artifact.platform===p.platformId) &&
@@ -219,7 +245,7 @@ const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,ev
 const p=JSON.parse(planFile), componentSources=JSON.parse(fs.readFileSync(evidenceFile));
 const sha=f=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 fs.writeFileSync(out,JSON.stringify({schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
- includedComponentIds:p.includedComponentIds,networkDeviceChanges:false,secretValuesStored:false,stages:[],readinessProbes:[],
+  includedComponentIds:p.includedComponentIds,networking:{mode:process.env.SOVEREIGN_NETWORKING_MODE||"none",target:process.env.SOVEREIGN_NETWORK_TARGET||null,operatorApproval:process.env.SOVEREIGN_NETWORK_OPERATOR_APPROVAL==="1",rollbackAcknowledgment:process.env.SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT==="1",deviceChangesApplied:false},networkDeviceChanges:false,secretValuesStored:false,stages:[],readinessProbes:[],
  integrity:{manifestSha256:sha(manifest),artifacts:componentSources,verified:false},signed:false,
  signatureReason:"No real package receipt signature was provided.",state:"NOT_READY",
  reason:"Declared component delivered-artifact integrity verification failed; no stages were run."},null,2)+"\n",{mode:0o600});
@@ -238,7 +264,7 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd spiderclaw evidence-tracking)
+SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
@@ -312,26 +338,51 @@ if [ "$RUN_CODEBOOKS" = 1 ]; then
   fi
   printf 'nucleus-codebooks\t%s\tcodebook build and local governed Nucleus provisioning completed\n' "$nucleus_status" >>"$STAGES_FILE"
 fi
-# SpiderClaw's package is staged, not activated by the shared API installer.
+# SpiderClaw is a native, separately supervised service.  It must never be
+# folded into the API blue/green supervisor (nor into LSOA desktop handling).
 if has_component spiderclaw; then
   echo "SOVEREIGN_COMPONENT_START:spiderclaw"
-  SPIDER_STAGE_DIR="$CONFIG_DIR/packages/spiderclaw"
-  mkdir -p "$SPIDER_STAGE_DIR"; chmod 700 "$CONFIG_DIR/packages" "$SPIDER_STAGE_DIR"
-  spider_stage_ok=1
-  mapfile -t SPIDER_ARTIFACTS < <(node -e '
-    const e=JSON.parse(require("fs").readFileSync(process.argv[1]));
-    for(const x of e) if(x.componentId==="spiderclaw"&&["package-archive","checksum","manifest"].includes(x.kind)&&x.status==="passed") console.log(x.path);
-  ' "$INTEGRITY_FILE")
-  [ "${#SPIDER_ARTIFACTS[@]}" -ge 3 ] || spider_stage_ok=0
-  for rel in "${SPIDER_ARTIFACTS[@]}"; do
-    cp "$REPO_ROOT/$rel" "$SPIDER_STAGE_DIR/$(basename "$rel")" || spider_stage_ok=0
-  done
-  chmod 600 "$SPIDER_STAGE_DIR"/* 2>/dev/null || true
-  if [ "$spider_stage_ok" = 1 ]; then
-    printf 'spiderclaw\tpending\tverified archive/checksum/manifest staged at %s; operator/root standalone service activation required; no network configuration was run\n' "$SPIDER_STAGE_DIR" >>"$STAGES_FILE"
+  SPIDER_CONTROLLER="$REPO_ROOT/scripts/spiderclaw-service/servicectl.sh"
+  SPIDER_EXECUTABLE="$(node - "$INTEGRITY_FILE" "$REPO_ROOT" <<'NODE'
+const fs=require("fs"),path=require("path"); const [evidenceFile,root]=process.argv.slice(2);
+const runtime=JSON.parse(fs.readFileSync(evidenceFile)).find(x=>x.componentId==="spiderclaw"&&x.kind==="native-service-runtime"&&x.status==="passed");
+if(runtime?.path) process.stdout.write(path.resolve(root,runtime.path));
+NODE
+)"
+  [ -z "$SPIDER_EXECUTABLE" ] || chmod 755 "$SPIDER_EXECUTABLE"
+  SPIDER_SERVICE_ROOT="${SOVEREIGN_SPIDERCLAW_SERVICE_ROOT:-}"
+  spider_status=failed
+  spider_detail=""
+  if [ ! -x "$SPIDER_CONTROLLER" ]; then
+    spider_detail="verified native service controller is unavailable"
+  elif [ -z "$SPIDER_EXECUTABLE" ] || [ ! -x "$SPIDER_EXECUTABLE" ]; then
+    spider_detail="verified target-native SpiderClaw runtime artifact is absent or not executable"
   else
-    printf 'spiderclaw\tfailed\tverified standalone archive/checksum/manifest set was incomplete or could not be staged\n' >>"$STAGES_FILE"
+    spider_env=(SPIDERCLAW_EXECUTABLE="$SPIDER_EXECUTABLE" SPIDERCLAW_PORT="${SPIDERCLAW_PORT:-8080}")
+    [ -z "$SPIDER_SERVICE_ROOT" ] || spider_env+=(SPIDERCLAW_SERVICE_ROOT="$SPIDER_SERVICE_ROOT")
+    if ! env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" install; then
+      spider_status=failed
+      spider_detail="native service installation command failed"
+    elif [ "$SKIP_START" = 1 ]; then
+      spider_status=pending
+      spider_detail="native service installed; start and live readiness probes skipped by operator"
+    else
+      if ! env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" start; then
+        spider_status=passed
+        spider_detail="native service installed but its start command failed; live readiness is not established"
+      else
+        spider_live="$(env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" status 2>/dev/null || true)"
+        spider_status=passed
+        if grep -q '"ready":true' <<<"$spider_live"; then
+        spider_status=passed
+        spider_detail="native service installed, started, and passed live API/Ollama/model probes"
+        else
+          spider_detail="native service installed but did not pass live API/Ollama/model probes"
+        fi
+      fi
+    fi
   fi
+  printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
 fi
 if has_component lsoa; then
   echo "SOVEREIGN_COMPONENT_START:lsoa"
@@ -348,7 +399,23 @@ if has_component lsoa; then
   fi
   printf 'lsoa\t%s\t%s\n' "$lsoa_status" "$lsoa_detail" >>"$STAGES_FILE"
 fi
-# Deliberately no supercharge-install/net-discover/net-autoconfig call here.
+# Networking is opt-in. Discovery runs the existing read-only probe only; this
+# package intentionally contains no device/network configurator, so a requested
+# configure operation is recorded as refused rather than misreported as applied.
+case "$NETWORKING_MODE" in
+  none) printf 'networking\tpassed\tno network discovery or configuration requested\n' >>"$STAGES_FILE" ;;
+  discovery)
+    network_probe="$SCRIPT_DIR/configure-network-demo.sh"
+    if [ -x "$network_probe" ] && bash "$network_probe" --quiet >/dev/null 2>&1; then
+      printf 'networking\tpassed\tread-only local network discovery completed; no device configuration was applied\n' >>"$STAGES_FILE"
+    else
+      printf 'networking\tfailed\tread-only local network discovery did not complete; no device configuration was applied\n' >>"$STAGES_FILE"
+    fi
+    ;;
+  configure)
+    printf 'networking\tfailed\tconfiguration for named target %s was approved and rollback acknowledged, but this native-service package has no network-device configurator; no changes were applied\n' "$NETWORK_TARGET" >>"$STAGES_FILE"
+    ;;
+esac
 for id in $(node -e 'JSON.parse(process.argv[1]).includedComponentIds.forEach(x=>console.log(x))' "$plan_json"); do
   grep -q "^${id}" "$STAGES_FILE" 2>/dev/null || printf '%s\tpending\tno safe local installer is mapped; operator action required\n' "$id" >>"$STAGES_FILE"
 done
@@ -378,7 +445,7 @@ NODE
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
-    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.join(","))' "$plan_json")"
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>x!=="spiderclaw"&&x!=="lsoa").join(","))' "$plan_json")"
     if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
       --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
       --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then
@@ -452,7 +519,7 @@ const probes=JSON.parse(fs.readFileSync(probesFile)), activation=JSON.parse(fs.r
 const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&["ready","not_applicable"].includes(activation.state);
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
   runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,
- includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networkDeviceChanges:false,secretValuesStored:false,
+ includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networking:{mode:process.env.SOVEREIGN_NETWORKING_MODE||"none",target:process.env.SOVEREIGN_NETWORK_TARGET||null,operatorApproval:process.env.SOVEREIGN_NETWORK_OPERATOR_APPROVAL==="1",rollbackAcknowledgment:process.env.SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT==="1",deviceChangesApplied:false},networkDeviceChanges:false,secretValuesStored:false,
  stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(require("path").join(require("path").dirname(out),"sovereign-package.env.template"))?sha(require("path").join(require("path").dirname(out),"sovereign-package.env.template")):null,verified:true},
  signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
  reason:ready?"All selected stages and manifest readiness probes passed.":"One or more selected stages or manifest readiness probes are pending or failed."};

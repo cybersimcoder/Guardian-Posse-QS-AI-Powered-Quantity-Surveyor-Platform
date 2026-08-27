@@ -118,6 +118,7 @@ describe("SovereignPackageInstall", () => {
       supportMatrix: {
         "windows/x86_64": {
           sharedRuntimeComponentIds: ["core-node"],
+          nativeServiceComponentIds: ["spiderclaw"],
           separateDesktopComponentIds: ["lsoa"],
           stagedComponentIds: [],
           unsupportedComponentIds: [],
@@ -125,6 +126,7 @@ describe("SovereignPackageInstall", () => {
         },
         "linux/x86_64": {
           sharedRuntimeComponentIds: ["core-node"],
+          nativeServiceComponentIds: ["spiderclaw"],
           separateDesktopComponentIds: ["lsoa"],
           stagedComponentIds: [],
           unsupportedComponentIds: [],
@@ -141,6 +143,12 @@ describe("SovereignPackageInstall", () => {
       architecture: ["aarch64", "x86_64"],
       deliveryMode: "desktop-archive",
     };
+    const spiderClaw = {
+      ...core,
+      id: "spiderclaw",
+      name: "SpiderClaw",
+      deliveryMode: "native-service",
+    };
 
     expect(getComponentSupport(manifest, core, "windows", "x86_64")).toMatchObject({
       supported: true,
@@ -153,6 +161,10 @@ describe("SovereignPackageInstall", () => {
     expect(getComponentSupport(manifest, lsoa, "linux", "x86_64")).toMatchObject({
       supported: true,
       mode: "separate-desktop",
+    });
+    expect(getComponentSupport(manifest, spiderClaw, "linux", "x86_64")).toMatchObject({
+      supported: true,
+      mode: "native-service",
     });
   });
   afterEach(() => cleanup());
@@ -238,6 +250,36 @@ describe("SovereignPackageInstall", () => {
     expect(body.selectedComponentIds).toEqual(["core-node"]);
     expect(body.secretReferences).toEqual({ api_secret: "vault://customer/prod/api-secret" });
     expect(body.planDigest).toBe(mockPlan.planDigest);
+    expect(body.networking).toEqual({ mode: "none" });
+  });
+
+  it("requires governed acknowledgements and sends the bounded networking contract", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SovereignPackageInstall />
+      </QueryClientProvider>
+    );
+
+    await screen.findByText("Sovereign Installer");
+    fireEvent.click(screen.getByTestId("button-networking-configure"));
+    expect(screen.getByTestId("button-review-execution-scope")).toBeDisabled();
+    fireEvent.change(screen.getByTestId("input-networking-target"), { target: { value: "edge-gateway-07" } });
+    fireEvent.click(screen.getByTestId("input-operator-approved"));
+    fireEvent.click(screen.getByTestId("input-rollback-acknowledged"));
+    expect(screen.getByTestId("button-review-execution-scope")).toBeEnabled();
+    fireEvent.click(screen.getByTestId("button-review-execution-scope"));
+    await screen.findByText(/Scope validated — not installed/i);
+
+    const request = mockFetch.mock.calls.find(([url, init]) =>
+      String(url).includes("/api/sovereign-package/plans") && init?.method === "POST");
+    expect(JSON.parse(String(request?.[1]?.body)).networking).toEqual({
+      mode: "configure",
+      target: "edge-gateway-07",
+      operatorAcknowledged: true,
+      rollbackAcknowledged: true,
+    });
+    expect(screen.getByTestId("panel-plan-networking")).toHaveTextContent("Readiness: not established");
   });
 
   it("distinguishes context customization from actual LoRA training", async () => {

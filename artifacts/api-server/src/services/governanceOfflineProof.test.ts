@@ -113,6 +113,33 @@ beforeEach(() => {
 });
 
 describe("runGovernanceOfflineProof", () => {
+  it.each([
+    ["empty object", {}],
+    ["null", null],
+    ["array", ["not", "a", "governed", "object"]],
+    ["primitive", "raw text"],
+  ])("fails closed at INPUT-CR for explicit %s input", async (_label, input) => {
+    const result = await runGovernanceOfflineProof(
+      {
+        subject: "DOE facility governance demonstration",
+        operation: "governed-decision",
+        input: input as never,
+      },
+      "operator@example.test",
+    );
+
+    expect(result.steps).toHaveLength(11);
+    expect(result.steps[0]).toMatchObject({
+      id: "input",
+      receiptId: "INPUT-CR",
+      status: "failed",
+    });
+    expect(result.steps[0]?.failureReason).toMatch(/input must/i);
+    expect(result.steps.find(step => step.id === "governer")?.status).toBe("skipped");
+    expect(result.terminal.sealed).toBe(false);
+    expect(result.status).toBe("failed");
+  });
+
   it("records all 11 receipts with predecessor linkage and honest offline degradation", async () => {
     const result = await runGovernanceOfflineProof(
       {

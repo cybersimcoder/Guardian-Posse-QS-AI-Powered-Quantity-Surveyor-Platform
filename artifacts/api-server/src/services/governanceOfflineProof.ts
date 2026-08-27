@@ -221,9 +221,23 @@ function normalizeRequest(body: GovernanceRunRequest) {
     typeof body.operation === "string" && body.operation.trim()
       ? body.operation.trim().slice(0, 120)
       : "governed-decision";
-  const input =
-    body.input && typeof body.input === "object" ? body.input : {};
+  // Omitted input uses the documented demonstration fixture. Explicit input is
+  // preserved exactly so the INPUT-CR boundary can reject null, arrays,
+  // primitives, and empty objects instead of silently replacing them.
+  const input = Object.prototype.hasOwnProperty.call(body, "input")
+    ? body.input
+    : { source: "guardian-posse-governance-demonstration" };
   return { subject, operation, input };
+}
+
+function rawInputErrors(input: unknown): string[] {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return ["input must be a non-empty JSON object"];
+  }
+  if (Object.keys(input as Record<string, unknown>).length === 0) {
+    return ["input must contain at least one governed field"];
+  }
+  return [];
 }
 
 /**
@@ -392,17 +406,23 @@ export async function runGovernanceOfflineProof(
     try {
       switch (definition.id) {
         case "input":
+          {
+          const inputErrors = rawInputErrors(input);
           await addStep(definition, index, {
-            status: "passed",
+            status: inputErrors.length ? "failed" : "passed",
             input: payload,
             result: {
               subject,
               operation,
               inputHash: digest(payload),
               capturedAt: startedAt,
+              inputErrors,
             },
+            failureReason: inputErrors.length ? inputErrors.join("; ") : null,
           });
+          if (inputErrors.length) halted = true;
           break;
+          }
 
         case "pcm": {
           const raw = Buffer.from(JSON.stringify(payload), "utf8");
@@ -474,7 +494,12 @@ export async function runGovernanceOfflineProof(
               rationale, ai_confidence, crta_hash
             )
             VALUES (
-              'GGAV', 'approve', ${runId}, ${JSON.stringify(["governance-proof"])},
+              'GGAV', 'approve', ${runId},
+              ARRAY(
+                SELECT jsonb_array_elements_text(
+                  ${JSON.stringify(["governance-proof"])}::jsonb
+                )
+              ),
               ${`Local governance proof for ${subject}`}, 1, ${crtaHash}
             )
             RETURNING id, created_at

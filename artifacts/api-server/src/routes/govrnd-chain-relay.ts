@@ -318,7 +318,12 @@ router.post("/decision", requireAuth, async (req: Request, res: Response) => {
     INSERT INTO gpcr_decisions(agent_id, verdict, council_epoch, layers_affected,
                                 rationale, ai_confidence, crta_hash, scm_change_id)
     VALUES (${agent_id}, ${verdict}, ${council_epoch ?? null},
-            ${JSON.stringify(layers_affected)}, ${rationale},
+            ARRAY(
+              SELECT jsonb_array_elements_text(
+                ${JSON.stringify(layers_affected)}::jsonb
+              )
+            ),
+            ${rationale},
             ${ai_confidence}, ${crta}, ${scm_change_id ?? null})
     RETURNING id, created_at
   `);

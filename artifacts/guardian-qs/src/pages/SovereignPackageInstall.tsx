@@ -12,7 +12,8 @@ import {
   useExecutionRuns,
   ProviderConfig,
   PlanResponse,
-  ExecutionRun
+   ExecutionRun,
+   NetworkingPlan
 } from "@/hooks/use-sovereign-package";
 import { getComponentSupport } from "@/hooks/use-sovereign-package";
 import {
@@ -36,6 +37,10 @@ export default function SovereignPackageInstall() {
   const [selectedComponents, setSelectedComponents] = useState<string[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>("");
   const [selectedRegPacks, setSelectedRegPacks] = useState<string[]>([]);
+  const [networkingMode, setNetworkingMode] = useState<"none" | "discovery" | "configure">("none");
+  const [networkingTarget, setNetworkingTarget] = useState("");
+  const [operatorApproved, setOperatorApproved] = useState(false);
+  const [rollbackAcknowledged, setRollbackAcknowledged] = useState(false);
   const [secretReferenceValues, setSecretReferenceValues] = useState<Record<string, string>>({});
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const matrixEntry = manifest?.supportMatrix?.[`${selectedPlatform}/${selectedArch}`];
@@ -92,6 +97,14 @@ export default function SovereignPackageInstall() {
   const activeExecution = useExecutionRun(activeRunId);
   const [plan, setPlan] = useState<PlanResponse | null>(null);
 
+  // A reviewed scope is valid only for the exact governed inputs that produced it.
+  useEffect(() => {
+    setPlan(null);
+  }, [
+    mode, selectedPlatform, selectedArch, selectedComponents, selectedProvider,
+    selectedRegPacks, networkingMode, networkingTarget, operatorApproved, rollbackAcknowledged,
+  ]);
+
   useEffect(() => {
     if (!activeRunId && executionRuns.data?.[0]?.runId) {
       setActiveRunId(executionRuns.data[0].runId);
@@ -106,13 +119,29 @@ export default function SovereignPackageInstall() {
     if (mode === "offline" && selectedRegPacks.length === 0) {
       toast({ title: "Regulation Pack Recommended", description: "Offline mode usually requires at least one regulation pack for compliance.", variant: "default" });
     }
+    if (networkingMode === "configure" && (!networkingTarget.trim() || !operatorApproved || !rollbackAcknowledged)) {
+      toast({
+        title: "Network configuration approval required",
+        description: "Approved configuration requires a specific target and both operator and rollback acknowledgements.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     generatePlan.mutate({
       mode,
       selectedComponentIds: selectedComponents,
       target: { platform: selectedPlatform, architecture: selectedArch },
       provider: mode === "online" ? selectedProvider : undefined,
-      regulationPacks: mode === "offline" ? selectedRegPacks : undefined
+      regulationPacks: mode === "offline" ? selectedRegPacks : undefined,
+      networking: {
+        mode: networkingMode,
+        ...(networkingMode === "configure" ? {
+          target: networkingTarget.trim(),
+          operatorAcknowledged: operatorApproved,
+          rollbackAcknowledged,
+        } : {}),
+      },
     }, {
       onSuccess: (data) => {
         setPlan(data);
@@ -142,6 +171,14 @@ export default function SovereignPackageInstall() {
       target: { platform: selectedPlatform, architecture: selectedArch },
       provider: mode === "online" ? selectedProvider : undefined,
       regulationPacks: mode === "offline" ? selectedRegPacks : undefined,
+      networking: {
+        mode: networkingMode,
+        ...(networkingMode === "configure" ? {
+          target: networkingTarget.trim(),
+          operatorAcknowledged: operatorApproved,
+          rollbackAcknowledged,
+        } : {}),
+      },
       secretReferences: secretReferenceValues,
       planDigest: plan.planDigest,
     }, {
@@ -279,6 +316,58 @@ export default function SovereignPackageInstall() {
               </div>
             </section>
 
+            {/* Governed Networking */}
+            <section className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-6">
+              <h2 className="text-xs font-sans font-semibold text-slate-500 uppercase tracking-widest mb-2">Governed Networking</h2>
+              <p className="text-xs text-slate-500 mb-4">Networking is separately governed. Package installation does not establish pairing or service readiness.</p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  { id: "none" as const, title: "None / Default", detail: "No network discovery or configuration is requested." },
+                  { id: "discovery" as const, title: "Read-only discovery", detail: "Inspect approved-visible network state only; no changes." },
+                  { id: "configure" as const, title: "Approved configuration", detail: "Apply a bounded change only after target and acknowledgements." },
+                ].map(option => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    data-testid={`button-networking-${option.id}`}
+                    aria-pressed={networkingMode === option.id}
+                    onClick={() => setNetworkingMode(option.id)}
+                    className={cn(
+                      "relative flex flex-col items-start p-3 rounded-lg border text-left transition-colors",
+                      networkingMode === option.id ? "border-cyan-500/50 bg-cyan-500/10" : "border-[#2a2a3a] bg-[#0a0a0f] hover:border-slate-600/50",
+                    )}
+                  >
+                    <span className={cn("text-sm font-medium mb-1", networkingMode === option.id ? "text-cyan-200" : "text-slate-300")}>{option.title}</span>
+                    <span className="text-[11px] text-slate-500 leading-relaxed">{option.detail}</span>
+                    {networkingMode === option.id && <CheckCircle2 className="absolute top-3 right-3 h-4 w-4 text-cyan-400" />}
+                  </button>
+                ))}
+              </div>
+              {networkingMode === "configure" && (
+                <div className="mt-4 space-y-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-4">
+                  <div>
+                    <label htmlFor="networking-target" className="block text-[13px] font-medium text-slate-300 mb-1.5">Specific configuration target</label>
+                    <input
+                      id="networking-target"
+                      data-testid="input-networking-target"
+                      value={networkingTarget}
+                      onChange={event => setNetworkingTarget(event.target.value)}
+                      placeholder="e.g. edge-gateway-07 / 10.40.8.12"
+                      className="w-full bg-[#0a0a0f] border border-[#2a2a3a] rounded-lg px-3 py-2 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-cyan-500"
+                    />
+                  </div>
+                  <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input data-testid="input-operator-approved" type="checkbox" checked={operatorApproved} onChange={event => setOperatorApproved(event.target.checked)} className="mt-0.5 accent-cyan-400" />
+                    <span>I am the authorized operator and approve this specific network configuration target.</span>
+                  </label>
+                  <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer">
+                    <input data-testid="input-rollback-acknowledged" type="checkbox" checked={rollbackAcknowledged} onChange={event => setRollbackAcknowledged(event.target.checked)} className="mt-0.5 accent-cyan-400" />
+                    <span>I acknowledge the rollback procedure and accept responsibility for restoring the prior configuration.</span>
+                  </label>
+                </div>
+              )}
+            </section>
+
             {/* Dynamic Section based on Mode */}
             {mode === "online" ? (
               <section className="bg-[#161620] border border-[#2a2a3a] rounded-xl p-6">
@@ -362,11 +451,13 @@ export default function SovereignPackageInstall() {
                         <div className={cn(
                           "mt-1 text-[10px] font-mono uppercase tracking-wide",
                           support.mode === "shared-runtime" ? "text-emerald-400/80"
+                            : support.mode === "native-service" ? "text-cyan-300/80"
                             : support.mode === "separate-desktop" ? "text-blue-300/80"
                               : support.mode === "staged" ? "text-amber-400/80"
                                 : "text-red-400/80",
                         )}>
                           {support.mode === "shared-runtime" ? "Shared runtime"
+                            : support.mode === "native-service" ? "Native service package"
                             : support.mode === "separate-desktop" ? "Desktop package"
                               : support.mode === "staged" ? "Stage only"
                                 : "Unavailable"}
@@ -410,6 +501,18 @@ export default function SovereignPackageInstall() {
                   <span className="text-slate-500">Components</span>
                   <span className="text-slate-300">{selectedComponents.length} selected</span>
                 </div>
+                <div className="flex justify-between border-b border-[#2a2a3a] pb-2 gap-3">
+                  <span className="text-slate-500">Networking</span>
+                  <span data-testid="text-networking-summary" className="text-cyan-200 text-right">
+                    {networkingMode === "none" ? "None / default" : networkingMode === "discovery" ? "Read-only discovery" : "Approved configuration"}
+                  </span>
+                </div>
+                {networkingMode === "configure" && (
+                  <div className="flex justify-between border-b border-[#2a2a3a] pb-2 gap-3">
+                    <span className="text-slate-500">Network target</span>
+                    <span className="text-slate-300 font-mono text-right break-all">{networkingTarget || "Required"}</span>
+                  </div>
+                )}
                 {mode === "online" && (
                   <div className="flex justify-between border-b border-[#2a2a3a] pb-2">
                     <span className="text-slate-500">Provider</span>
@@ -428,7 +531,8 @@ export default function SovereignPackageInstall() {
                 <div className="space-y-4">
                   <button
                     onClick={handleGenerate}
-                    disabled={generatePlan.isPending || (mode === "online" && !selectedProvider)}
+                    data-testid="button-review-execution-scope"
+                    disabled={generatePlan.isPending || (mode === "online" && !selectedProvider) || (networkingMode === "configure" && (!networkingTarget.trim() || !operatorApproved || !rollbackAcknowledged))}
                     className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-emerald-950 font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {generatePlan.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileCheck2 className="h-5 w-5" />}
@@ -480,9 +584,9 @@ export default function SovereignPackageInstall() {
                               <span className="text-xs font-medium text-slate-200">{component.name}</span>
                               <span className={cn(
                                 "text-[9px] font-mono px-1.5 py-0.5 rounded uppercase",
-                                stagedRequired ? "bg-amber-500/15 text-amber-400" : dependency ? "bg-blue-500/15 text-blue-300" : "bg-emerald-500/15 text-emerald-400",
+                                support?.mode === "native-service" ? "bg-cyan-500/15 text-cyan-300" : stagedRequired ? "bg-amber-500/15 text-amber-400" : dependency ? "bg-blue-500/15 text-blue-300" : "bg-emerald-500/15 text-emerald-400",
                               )}>
-                                {stagedRequired ? "staged-required" : dependency ? "dependency" : "selected"}
+                                 {support?.mode === "native-service" ? "native-service" : stagedRequired ? "staged-required" : dependency ? "dependency" : "selected"}
                               </span>
                             </div>
                             <div className="text-[10px] text-slate-500 font-mono mt-1">{component.id}</div>
@@ -493,6 +597,14 @@ export default function SovereignPackageInstall() {
                     <div className="mt-2 text-[11px] text-slate-500">
                       Optional components not listed above will not be installed or staged.
                     </div>
+                  </div>
+
+                  <NetworkingDetails networking={plan.networking ?? {
+                    mode: networkingMode,
+                    ...(networkingMode === "configure" ? { target: networkingTarget, operatorAcknowledged: operatorApproved, rollbackAcknowledged } : {}),
+                  }} />
+                  <div data-testid="text-plan-readiness" className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] leading-relaxed text-amber-200">
+                    <span className="font-medium">Package readiness: {plan.readiness.status}</span> — {plan.readiness.detail}. Installation is not evidence of service readiness.
                   </div>
 
                   {plan.secretReferences.length > 0 && (
@@ -618,6 +730,8 @@ function ExecutionRunPanel({
         : "text-blue-300 bg-blue-500/15 border-blue-500/30";
   const installerReceipt = run.receipt?.installerReceipt as Record<string, any> | null | undefined;
   const probes = Array.isArray(installerReceipt?.readinessProbes) ? installerReceipt.readinessProbes : [];
+  const receiptNetworking = (run.networking ?? installerReceipt?.networking ?? run.receipt?.networking ?? { mode: "none" }) as NetworkingPlan;
+  const receiptReadiness = (installerReceipt?.readiness ?? run.receipt?.readiness) as { status?: string; detail?: string } | undefined;
 
   return (
     <div className="border border-[#2a2a3a] rounded-xl overflow-hidden bg-[#0a0a0f]">
@@ -634,6 +748,15 @@ function ExecutionRunPanel({
       </div>
 
       <div className="p-3 space-y-3">
+        <NetworkingDetails networking={receiptNetworking} receipt />
+        {receiptReadiness && (
+          <div data-testid="text-receipt-readiness" className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-[11px] text-amber-200">
+            Receipt readiness: {receiptReadiness.status ?? "not established"}{receiptReadiness.detail ? ` — ${receiptReadiness.detail}` : ""}
+          </div>
+        )}
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-2.5 text-[11px] text-amber-200 leading-relaxed">
+          Installation status is not service readiness. Pairing and readiness are reported independently when the governed target supplies evidence.
+        </div>
         <div className="space-y-1.5">
           {run.components.map(component => {
             const statusTone = component.status === "installed"
@@ -723,6 +846,27 @@ function ExecutionRunPanel({
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+function NetworkingDetails({ networking, receipt = false }: { networking: NetworkingPlan; receipt?: boolean }) {
+  const modeLabel = networking.mode === "none"
+    ? "None / default"
+    : networking.mode === "discovery"
+      ? "Read-only discovery"
+      : "Approved configuration";
+  return (
+    <div data-testid={receipt ? "panel-receipt-networking" : "panel-plan-networking"} className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3 space-y-1.5">
+      <div className="text-[10px] uppercase tracking-wider text-cyan-300">{receipt ? "Receipt Networking & Pairing" : "Planned Networking & Pairing"}</div>
+      <div className="text-xs text-slate-200">Mode: <span className="font-medium text-cyan-200">{modeLabel}</span></div>
+      {networking.target && <div className="text-[11px] text-slate-400">Target: <span className="font-mono text-slate-200 break-all">{networking.target}</span></div>}
+      {networking.mode === "configure" && (
+        <div className="text-[11px] text-slate-400">Operator approval: {networking.operatorAcknowledged ? "acknowledged" : "not recorded"} · Rollback: {networking.rollbackAcknowledged ? "acknowledged" : "not recorded"}</div>
+      )}
+      {networking.detail && <div className="text-[11px] text-slate-400">{networking.detail}</div>}
+      <div className="text-[11px] text-slate-400">Pairing: <span className="text-slate-200">{networking.pairing?.status ?? "not established"}</span>{networking.pairing?.detail ? ` — ${networking.pairing.detail}` : ""}</div>
+      <div className="text-[11px] text-slate-400">Readiness: <span className="text-amber-200">{networking.readiness?.status ?? "not established"}</span>{networking.readiness?.detail ? ` — ${networking.readiness.detail}` : ""}</div>
     </div>
   );
 }

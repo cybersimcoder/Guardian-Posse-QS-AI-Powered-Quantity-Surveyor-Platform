@@ -12,6 +12,8 @@ const lsoaAgent = {
     ipcRenderer.invoke("agent:hub:config", payload),
   connectHub: () => ipcRenderer.invoke("agent:hub:connect"),
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
+  enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
+    ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
 };
 
 contextBridge.exposeInMainWorld("lsoaAgent", lsoaAgent);

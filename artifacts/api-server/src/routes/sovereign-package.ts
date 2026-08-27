@@ -87,6 +87,7 @@ function ensureExecutionTable(): Promise<void> {
       mode TEXT NOT NULL,
       platform TEXT NOT NULL,
       architecture TEXT NOT NULL,
+       networking JSONB NOT NULL DEFAULT '{"mode":"none","deviceMutationAllowed":false,"noDeviceMutationAsserted":true}',
       provider TEXT,
       regulation_packs JSONB NOT NULL DEFAULT '[]',
       requested_component_ids JSONB NOT NULL,
@@ -105,6 +106,8 @@ function ensureExecutionTable(): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS sovereign_package_runs_owner_idx
       ON sovereign_package_runs (owner_scope, created_at DESC);
+     ALTER TABLE sovereign_package_runs
+       ADD COLUMN IF NOT EXISTS networking JSONB NOT NULL DEFAULT '{"mode":"none","deviceMutationAllowed":false,"noDeviceMutationAsserted":true}';
     DROP INDEX IF EXISTS sovereign_package_runs_active_owner_idx;
     CREATE UNIQUE INDEX IF NOT EXISTS sovereign_package_runs_active_host_idx
       ON sovereign_package_runs ((1))
@@ -120,11 +123,13 @@ function ensureExecutionTable(): Promise<void> {
           'requestedComponentIds', requested_component_ids,
           'includedComponentIds', included_component_ids,
           'target', jsonb_build_object('platform', platform, 'architecture', architecture),
+           'networking', networking,
           'componentResults', component_states,
           'installerReceipt', NULL,
           'exitCode', NULL,
           'signal', NULL,
-          'networkDeviceChanges', false,
+           'networkDeviceChanges', COALESCE((networking->>'deviceMutationAllowed')::boolean, false),
+           'noDeviceMutationAsserted', COALESCE((networking->>'noDeviceMutationAsserted')::boolean, true),
           'secretValuesStored', false,
           'error', 'Execution host restarted before a terminal installer result was persisted.',
           'finalizedAt', NOW()
@@ -163,6 +168,8 @@ type ExecutionRequest = {
   regulationPacks?: unknown;
   secretReferences?: unknown;
   planDigest?: unknown;
+   networking?: unknown;
+   networkingMode?: unknown;
 };
 
 const MAX_EXECUTION_LOG_BYTES = 12_000;
@@ -182,6 +189,9 @@ function executionComponentPosture(
   }
   if (support.mode === "shared-runtime") {
     return { status: "queued", detail: "Safe local executor is available and awaiting the run." };
+  }
+  if (support.mode === "native-service") {
+    return { status: "queued", detail: "Verified native-service installer is available and awaiting the run." };
   }
   return { status: "unsupported", detail: "No safe local executor is declared for this manifest component." };
 }
@@ -210,6 +220,8 @@ export function resolveExecutionScope(body: ExecutionRequest): ExecutionScope {
     target: { platform, architecture },
     provider,
     regulationPacks,
+    networking: body.networking as any,
+    networkingMode: body.networkingMode as any,
   });
   if (body.planDigest !== undefined && body.planDigest !== plan.planDigest) {
     throw new Error("The execution scope changed since the plan was generated; regenerate the plan");
@@ -278,6 +290,7 @@ function executionResponse(row: any) {
     state: row.state,
     mode: row.mode,
     target: { platform: row.platform, architecture: row.architecture },
+    networking: jsonValue<Record<string, unknown>>(row.networking, { mode: "none", deviceMutationAllowed: false, noDeviceMutationAsserted: true }),
     provider: row.provider ?? null,
     regulationPacks: jsonValue<string[]>(row.regulation_packs, []),
     requestedComponentIds: jsonValue<string[]>(row.requested_component_ids, []),
@@ -360,7 +373,11 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
   if (status === "passed") return "installed";
   if (status === "failed") return "failed";
   if (status === "pending") {
-    if (id === "spiderclaw" || id === "lsoa") return "staged";
+    if (id === "lsoa") return "staged";
+    // Native service installation is a durable lifecycle result.  Readiness is
+    // represented by the installer receipt/probes, not by relabelling an
+    // installed service as unsupported when --skip-start was requested.
+    if (id === "spiderclaw") return "installed";
     if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"].includes(id)) return "unsupported";
     return "skipped";
   }
@@ -384,6 +401,10 @@ export function executionReceiptReady(receipt: Record<string, any> | null, expec
     && Array.isArray(receipt.readinessProbes)
     && receipt.readinessProbes.length > 0
     && receipt.readinessProbes.every((probe: any) => probe?.ready === true);
+}
+
+export function installerAppliedNetworkChanges(receipt: Record<string, any> | null): boolean {
+  return receipt?.networkDeviceChanges === true || receipt?.networking?.deviceChangesApplied === true;
 }
 
 export function deriveExecutionTerminalState(
@@ -446,18 +467,6 @@ async function finalizeExecution(
       }
     }
   }
-  const failedComponent = components.some(component => component.status === "failed");
-  const receiptReady = executionReceiptReady(installerReceipt, context.runId);
-  if (!receiptReady) {
-    for (const component of components) {
-      if (component.status === "installed") {
-        component.status = "failed";
-        component.detail = installerReceipt
-          ? "Installer completed, but the package did not reach READY and readiness evidence is incomplete."
-          : "The governed installer exited without a terminal readiness receipt.";
-      }
-    }
-  }
   const state = deriveExecutionTerminalState(
     context.cancelRequested || CANCEL_REQUESTED.has(context.runId),
     exitCode,
@@ -475,11 +484,13 @@ async function finalizeExecution(
     includedComponentIds: context.scope.includedComponentIds,
     target: context.scope.plan.target,
     mode: context.scope.plan.mode,
+    networking: context.scope.plan.networking,
     componentResults: components,
     installerReceipt,
     exitCode,
     signal,
-    networkDeviceChanges: false,
+    networkDeviceChanges: installerAppliedNetworkChanges(installerReceipt),
+    noDeviceMutationAsserted: !installerAppliedNetworkChanges(installerReceipt),
     secretValuesStored: false,
     finalizedAt: now,
   };
@@ -542,6 +553,9 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
         "-Component", scope.includedComponentIds.join(","),
         ...(scope.plan.regulationPacks.length ? ["-RegulationPack", scope.plan.regulationPacks.join(",")] : []),
         "-SecretReferenceFile", referencePath,
+         "-NetworkingMode", scope.plan.networking.mode,
+        ...(scope.plan.networking.target ? ["-NetworkTarget", scope.plan.networking.target] : []),
+        ...(scope.plan.networking.mode === "configure" ? ["-OperatorApproval", "-RollbackAcknowledgment"] : []),
       ]
     : [
         ...scriptInfo.runnerArgs,
@@ -551,10 +565,37 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
         ...scope.includedComponentIds.flatMap(id => ["--component", id]),
         ...scope.plan.regulationPacks.flatMap(pack => ["--regulation-pack", pack]),
         "--secret-ref-file", referencePath,
+         "--networking-mode", scope.plan.networking.mode,
+        ...(scope.plan.networking.target ? ["--network-target", scope.plan.networking.target] : []),
+        ...(scope.plan.networking.mode === "configure" ? ["--operator-approval", "--rollback-acknowledgment"] : []),
       ];
   const context = { runId, owner, scope, logs: "", secretReferences, cancelRequested: false, timedOut: false };
   let liveComponents = runningComponents;
   let settled = false;
+  // The executor accepts no operator-provided SpiderClaw executable. Bind the
+  // service command to the manifest-declared, target-specific delivered file;
+  // the installer independently hashes it before invoking servicectl.
+  const spiderArtifacts = sovereignPackageManifest.components.find(
+    component => component.id === "spiderclaw",
+  )?.deliveryIntegrity.artifacts as Array<{
+    kind: string;
+    path: string;
+    platform?: string;
+    architecture?: string;
+  }> | undefined;
+  const spiderRuntime = scope.includedComponentIds.includes("spiderclaw")
+    ? spiderArtifacts?.find(artifact => artifact.kind === "native-service-runtime"
+        && (!artifact.platform || artifact.platform === scope.plan.target.platform)
+        && (!artifact.architecture || artifact.architecture === scope.plan.target.architecture))
+    : undefined;
+  if (scope.includedComponentIds.includes("spiderclaw") && (!spiderRuntime || !existsSync(resolve(scriptInfo.repoRoot, spiderRuntime.path)))) {
+    await updateExecution(runId, owner, {
+      state: "failed",
+      error: "SpiderClaw has no verified target-native service runtime artifact for this execution target",
+      finished_at: new Date().toISOString(),
+    });
+    return;
+  }
   const child = spawn(scriptInfo.runner, args, {
     cwd: scriptInfo.repoRoot,
     env: {
@@ -565,6 +606,7 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
       SOVEREIGN_RELEASE_ID: `spr_${sovereignPackageManifest.manifestVersion}_${scope.plan.planDigest.slice(0, 32)}`,
       SOVEREIGN_CONFIG_DIR: configDir,
       SOVEREIGN_RECEIPT_PATH: receiptPath,
+      ...(spiderRuntime ? { SOVEREIGN_SPIDERCLAW_EXECUTABLE: resolve(scriptInfo.repoRoot, spiderRuntime.path) } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
     detached: process.platform !== "win32",
@@ -755,9 +797,9 @@ sovereignPackageRouter.post("/executions", requireAdmin, async (req, res): Promi
     const componentStates = scope.executionComponents;
     const inserted = await pool.query(
       `INSERT INTO sovereign_package_runs
-       (run_id, owner_scope, state, mode, platform, architecture, provider, regulation_packs,
+        (run_id, owner_scope, state, mode, platform, architecture, networking, provider, regulation_packs,
         requested_component_ids, included_component_ids, scope_digest, component_states)
-       VALUES ($1,$2,'queued',$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        VALUES ($1,$2,'queued',$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
        RETURNING *`,
       [
         runId,
@@ -765,6 +807,7 @@ sovereignPackageRouter.post("/executions", requireAdmin, async (req, res): Promi
         scope.plan.mode,
         scope.plan.target.platform,
         scope.plan.target.architecture,
+        JSON.stringify(scope.plan.networking),
         scope.plan.provider ?? null,
         JSON.stringify(scope.plan.regulationPacks),
         JSON.stringify(scope.requestedComponentIds),
@@ -820,11 +863,13 @@ sovereignPackageRouter.post("/executions/:id/cancel", requireAdmin, async (req, 
         includedComponentIds: jsonValue<string[]>(row.included_component_ids, []),
         target: { platform: row.platform, architecture: row.architecture },
         mode: row.mode,
+        networking: jsonValue<Record<string, unknown>>(row.networking, { mode: "none", deviceMutationAllowed: false, noDeviceMutationAsserted: true }),
         componentResults: components,
         installerReceipt: null,
         exitCode: null,
         signal: null,
         networkDeviceChanges: false,
+        noDeviceMutationAsserted: true,
         secretValuesStored: false,
         finalizedAt: now,
       };

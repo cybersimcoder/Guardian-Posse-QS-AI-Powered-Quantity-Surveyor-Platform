@@ -19,20 +19,20 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
       separateDesktopComponentIds: ["lsoa"],
-      unsupportedComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
       separateDesktopComponentIds: ["lsoa"],
-      unsupportedComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      unsupportedComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      unsupportedComponentIds: [],
+      nativeServiceComponentIds: ["spiderclaw"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -86,6 +86,7 @@ describe("Sovereign Package contract", () => {
     expect(one.installCommand).toContain("--non-interactive --skip-start");
     expect(one.installCommand).toContain("--secret-ref LSOA_DEVICE_CREDENTIAL=${LSOA_DEVICE_CREDENTIAL_REF}");
     expect(one.readiness.status).toBe("NOT_READY");
+    expect(one.networking).toMatchObject({ mode: "none", noDeviceMutationAsserted: true, deviceMutationAllowed: false });
     expect(one.installCommand).not.toMatch(/curl|wget|\|/i);
     expect(one.selectedComponents.map(component => component.id)).toEqual(["lsoa"]);
     const macShared = buildInstallPlan({
@@ -127,6 +128,16 @@ describe("Sovereign Package contract", () => {
     });
     expect(windowsLsoa.installCommand).toContain("install-sovereign-package.ps1");
     expect(windowsLsoa.installCommand).toContain("-Component lsoa");
+    const windowsSpiderclaw = buildInstallPlan({
+      mode: "offline",
+      selectedComponentIds: ["spiderclaw"],
+      target: { platform: "windows", architecture: "x86_64" },
+      regulationPacks: [],
+      secretReferences: {},
+      networking: { mode: "none" },
+    });
+    expect(windowsSpiderclaw.installCommand).toContain("-SpiderClawExecutable");
+    expect(windowsSpiderclaw.installCommand).toContain("artifacts\\api-server\\dist\\index.mjs");
   });
 
   it("returns no executable command for online managed installation", () => {
@@ -137,13 +148,24 @@ describe("Sovereign Package contract", () => {
     expect(plan.postInstallActions[0]).toContain("managed installation");
   });
 
-  it("rejects unsupported targets, providers, and regulation packs", () => {
+  it("binds explicit networking posture into the plan digest and command", () => {
+    const configure = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
+      networking: { mode: "configure", target: "plant-floor-gateway-01", operatorAcknowledged: true, rollbackAcknowledged: true },
+    });
+    expect(configure.networking).toMatchObject({ mode: "configure", target: "plant-floor-gateway-01", deviceMutationAllowed: true });
+    expect(configure.installCommand).toContain("--networking-mode configure");
+    expect(configure.installCommand).toContain("--operator-approval --rollback-acknowledgment");
+    expect(configure.planDigest).not.toBe(buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
+    }).planDigest);
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
-    })).toThrow("spiderclaw is not supported");
-    expect(() => buildInstallPlan({
-      mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "macos", architecture: "aarch64" },
-    })).toThrow("spiderclaw is not supported");
+      networking: { mode: "configure", target: "plant-floor-gateway-01" },
+    })).toThrow(/acknowledgement/);
+  });
+
+  it("rejects unsupported targets, providers, and regulation packs", () => {
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "macos", architecture: "x86_64" },
     })).toThrow("Unsupported target");

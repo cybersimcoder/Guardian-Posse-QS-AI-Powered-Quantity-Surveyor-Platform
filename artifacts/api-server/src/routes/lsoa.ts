@@ -222,6 +222,24 @@ const lsoaTableReady: Promise<void> = (async () => {
         created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+       -- Pairing secrets are per-node and only their hashes are retained.
+       -- This is deliberately separate from browser/session and platform keys.
+       CREATE TABLE IF NOT EXISTS lsoa_spiderclaw_pairing_tickets (
+         ticket_hash TEXT PRIMARY KEY,
+         session_id TEXT NOT NULL REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
+         issued_by TEXT NOT NULL,
+         expires_at TIMESTAMPTZ NOT NULL,
+         used_at TIMESTAMPTZ,
+         node_id TEXT
+       );
+       CREATE TABLE IF NOT EXISTS lsoa_spiderclaw_pairings (
+         node_id TEXT PRIMARY KEY,
+         session_id TEXT NOT NULL REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
+         credential_hash TEXT NOT NULL,
+         paired_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+         last_seen_at TIMESTAMPTZ,
+         UNIQUE (session_id, node_id)
+       );
     `);
     // Migration: add seal_ts to existing tables that predate this column
     await pool.query(`
@@ -276,6 +294,12 @@ function adminOnly(req: Request, res: Response): boolean {
     return false;
   }
   return true;
+}
+
+function bearerCredential(req: Request): string | null {
+  const authorization = req.get("authorization");
+  const match = authorization?.match(/^Bearer ([A-Za-z0-9_-]{32,256})$/);
+  return match?.[1] ?? null;
 }
 
 async function getLastChainHash(sessionId: string): Promise<{ hash: string | null; seq: number }> {
@@ -447,6 +471,119 @@ router.post(
     }
   },
 );
+
+// ── Scoped LSOA ↔ SpiderClaw pairing ─────────────────────────────────────────
+// Installation is never an enrollment or readiness signal. An authenticated
+// operator issues a short-lived ticket for one existing LSOA session; consuming
+// it produces a distinct node credential whose plaintext is returned once.
+router.post("/lsoa/spiderclaw/pairing/tickets", async (req: Request, res: Response) => {
+  if (!adminOnly(req, res)) return;
+  const sessionId = req.body?.sessionId;
+  if (typeof sessionId !== "string" || sessionId.length < 10 || sessionId.length > 200) {
+    res.status(400).json({ error: "valid LSOA sessionId required" });
+    return;
+  }
+  try {
+    await lsoaTableReady;
+    const known = await pool.query("SELECT session_id FROM lsoa_sessions WHERE session_id=$1", [sessionId]);
+    if (!known.rows[0]) {
+      res.status(404).json({ error: "LSOA session not found; installation alone cannot be paired or marked ready" });
+      return;
+    }
+    const ticket = crypto.randomBytes(32).toString("base64url");
+    await pool.query(
+      `INSERT INTO lsoa_spiderclaw_pairing_tickets (ticket_hash, session_id, issued_by, expires_at)
+       VALUES ($1,$2,$3,NOW() + INTERVAL '15 minutes')`,
+      [sha256(ticket), sessionId, "admin"],
+    );
+    res.status(201).json({
+      ticket,
+      credentialType: "single-use-pairing-ticket",
+      expiresInSeconds: 900,
+      readiness: { status: "NOT_READY", detail: "Pairing and live SpiderClaw readiness evidence are still required." },
+    });
+  } catch {
+    res.status(503).json({ error: "LSOA-SpiderClaw pairing ticket storage unavailable" });
+  }
+});
+
+router.post("/lsoa/spiderclaw/pairing/enroll", async (req: Request, res: Response) => {
+  const ticket = bearerCredential(req);
+  const nodeId = req.body?.nodeId;
+  if (!ticket) {
+    res.status(401).json({ error: "single-use pairing ticket required" });
+    return;
+  }
+  if (typeof nodeId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.-]{2,127}$/.test(nodeId)) {
+    res.status(400).json({ error: "valid SpiderClaw nodeId required" });
+    return;
+  }
+  try {
+    await lsoaTableReady;
+    const credential = crypto.randomBytes(32).toString("base64url");
+    const result = await pool.query<{ session_id: string | null }>(
+      `WITH node_lock AS (
+         SELECT pg_advisory_xact_lock(hashtextextended($1, 0))
+       ), consumed AS (
+         UPDATE lsoa_spiderclaw_pairing_tickets SET used_at=NOW(), node_id=$1
+          FROM node_lock
+          WHERE ticket_hash=$2 AND used_at IS NULL AND expires_at > NOW()
+            AND NOT EXISTS (
+              SELECT 1 FROM lsoa_spiderclaw_pairings WHERE node_id=$1
+            )
+          RETURNING session_id
+       ), paired AS (
+         INSERT INTO lsoa_spiderclaw_pairings (node_id, session_id, credential_hash)
+         SELECT $1, session_id, $3 FROM consumed
+         ON CONFLICT (node_id) DO NOTHING
+         RETURNING session_id
+       ) SELECT session_id FROM paired`,
+      [nodeId, sha256(ticket), sha256(credential)],
+    );
+    if (!result.rows[0]?.session_id) {
+      const conflict = await pool.query(
+        "SELECT 1 FROM lsoa_spiderclaw_pairings WHERE node_id=$1",
+        [nodeId],
+      );
+      if (conflict.rowCount) {
+        res.status(409).json({ error: "SpiderClaw node is already paired" });
+        return;
+      }
+      res.status(401).json({ error: "invalid_expired_used_or_conflicting_pairing_ticket" });
+      return;
+    }
+    res.status(201).json({
+      nodeId,
+      sessionId: result.rows[0].session_id,
+      credential,
+      credentialType: "node-specific-bearer",
+      readiness: { status: "NOT_READY", detail: "Enrollment succeeded; report and verify live SpiderClaw readiness separately." },
+    });
+  } catch {
+    res.status(503).json({ error: "LSOA-SpiderClaw pairing unavailable" });
+  }
+});
+
+router.get("/lsoa/spiderclaw/pairing/:nodeId", async (req: Request, res: Response) => {
+  if (!adminOnly(req, res)) return;
+  try {
+    await lsoaTableReady;
+    const paired = await pool.query(
+      "SELECT node_id, session_id, paired_at, last_seen_at FROM lsoa_spiderclaw_pairings WHERE node_id=$1",
+      [req.params.nodeId],
+    );
+    if (!paired.rows[0]) {
+      res.status(404).json({ error: "LSOA-SpiderClaw pairing not found" });
+      return;
+    }
+    res.json({
+      pairing: paired.rows[0],
+      readiness: { status: "NOT_READY", detail: "A pairing record is not live SpiderClaw service readiness evidence." },
+    });
+  } catch {
+    res.status(503).json({ error: "LSOA-SpiderClaw pairing storage unavailable" });
+  }
+});
 
 // ── Governed local compression ────────────────────────────────────────────────
 // These routes intentionally reject path-routed/hosted traffic. A desktop agent

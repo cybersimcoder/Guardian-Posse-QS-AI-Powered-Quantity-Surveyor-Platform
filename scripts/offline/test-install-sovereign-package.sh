@@ -40,6 +40,21 @@ cat >"$FAKE/artifacts/api-server/src/data/sovereign-package-manifest.json" <<'JS
 {"manifestVersion":"1.0.0","packageId":"test-sovereign","version":"1","minimumDiskGb":0,"requiredTools":["bash","node"],"platforms":[{"id":"linux","architectures":[{"id":"x86_64"}]}],"regulationPacks":[{"id":"nrc"}],"components":[{"id":"calculator-runtime","dependencies":[],"secretReferences":["DATABASE_URL"],"readinessProbes":[{"type":"http","path":"/relative","expectedStatus":204,"authRequired":false}]},{"id":"evidence","optional":true,"dependencies":["calculator-runtime"],"secretReferences":["EVIDENCE_KEY"],"readinessProbes":[{"type":"http","url":"http://localhost:7340/distinct","expectedStatus":201,"authRequired":false},{"type":"http","url":"https://example.com/forbidden","expectedStatus":200,"authRequired":false},{"type":"http","path":"/private","expectedStatus":200,"authRequired":true}]}]}
 JSON
 export STAGE_MARKER="$TMP/stages"
+# The production native-service declaration must authenticate every sourced
+# controller dependency and the target Linux runtime, not a legacy archive
+# triplet. This is independent of the minimal fixture manifest below.
+if ! node - "$ROOT/artifacts/api-server/src/data/sovereign-package-manifest.json" "$ROOT" <<'NODE'
+const fs=require("fs"),path=require("path"),crypto=require("crypto");
+const [file,root]=process.argv.slice(2), component=JSON.parse(fs.readFileSync(file)).components.find(x=>x.id==="spiderclaw");
+const artifacts=component.deliveryIntegrity.artifacts, required=["native-service-controller","native-service-contract","native-service-systemd","native-service-runtime"];
+for(const kind of required) {
+ const a=artifacts.find(x=>x.kind===kind&&(!x.platform||x.platform==="linux"));
+ if(!a||crypto.createHash("sha256").update(fs.readFileSync(path.join(root,a.path))).digest("hex")!==a.sha256) process.exit(1);
+}
+NODE
+then
+  echo "FAIL native service controller/contract/adapter/runtime integrity declaration"; exit 1
+fi
 printf 'approved fixture bootstrap\n' >"$FAKE/bootstrap.bin"
 printf 'compiled recommend-calculators route marker\n' >"$FAKE/runtime.bin"
 BOOT_HASH="$(sha256sum "$FAKE/bootstrap.bin" | awk '{print $1}')"
@@ -53,6 +68,14 @@ for(const c of m.components) c.deliveryIntegrity={integrityScope:"delivered-arti
 fs.writeFileSync(file,JSON.stringify(m));
 NODE
 run() { PATH="$TMP/bin:$PATH" SOVEREIGN_REPO_ROOT="$FAKE" SOVEREIGN_CONFIG_DIR="$FAKE/.guardian-posse" bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"; }
+run_root() {
+  PATH="$TMP/bin:$PATH" unshare -Ur env \
+    PATH="$TMP/bin:$PATH" \
+    SOVEREIGN_REPO_ROOT="$FAKE" \
+    SOVEREIGN_CONFIG_DIR="$FAKE/.guardian-posse" \
+    STAGE_MARKER="$STAGE_MARKER" \
+    bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"
+}
 plan1="$(run --mode offline --component evidence --regulation-pack nrc --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --plan-only)"
 plan2="$(run --mode offline --regulation-pack nrc --component evidence --secret-ref EVIDENCE_KEY=vault://evidence --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only)"
 [ "$plan1" = "$plan2" ] || { echo "FAIL deterministic plan"; exit 1; }
@@ -61,6 +84,25 @@ grep -q 'Manifest version: 1.0.0' <<<"$plan1" && grep -q 'Included components: \
 [ "$(run --mode offline --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only | grep 'Included components:')" = 'Included components: ["calculator-runtime"]; regulation packs: []' ] ||
   { echo "FAIL default non-optional components"; exit 1; }
 [ ! -e "$FAKE/.guardian-posse" ] || { echo "FAIL plan-only mutation"; exit 1; }
+# Networking defaults to none and configuration is fail-closed until all three
+# explicit operator inputs are present. These are plan-only checks: no scanner
+# or network/device command can be invoked.
+grep -q 'Networking mode: none' <<<"$plan1" || { echo "FAIL networking default"; exit 1; }
+set +e
+network_guard="$(run --mode offline --networking-mode configure --component calculator-runtime --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only 2>&1)"; rc=$?
+set -e
+[ "$rc" -ne 0 ] && grep -q 'NetworkTarget\|network-target' <<<"$network_guard" ||
+  { echo "FAIL network configure target guard"; exit 1; }
+set +e
+network_guard="$(run --mode offline --networking-mode configure --network-target hub-a --component calculator-runtime --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only 2>&1)"; rc=$?
+set -e
+[ "$rc" -ne 0 ] && grep -q 'operator-approval' <<<"$network_guard" ||
+  { echo "FAIL network operator approval guard"; exit 1; }
+set +e
+network_guard="$(run --mode offline --networking-mode configure --network-target hub-a --operator-approval --component calculator-runtime --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only 2>&1)"; rc=$?
+set -e
+[ "$rc" -ne 0 ] && grep -q 'rollback-acknowledgment' <<<"$network_guard" ||
+  { echo "FAIL network rollback acknowledgment guard"; exit 1; }
 set +e
 leak="$(run --mode offline --secret-ref DATABASE_URL=actual-secret-value --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --plan-only 2>&1)"; rc=$?
 set -e
@@ -89,14 +131,16 @@ dependency_block="$(awk '/^bold "5\\. Installing dependencies"/{on=1} /^bold "6\
 PNPM_MARKER="$TMP/pnpm-calls" PATH="$TMP/dependency-bin:$PATH" REPO_ROOT="$TMP/dependency-root" STRICT_OFFLINE=1 \
   /bin/bash -c 'bold(){ :; }; info(){ :; }; warn(){ :; }; offline_missing(){ exit 90; }; eval "$1"' _ "$dependency_block"
 [ ! -e "$TMP/pnpm-calls" ] || { echo "FAIL strict existing node_modules invoked pnpm install/approve-builds"; exit 1; }
-run --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
+run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
 cfg="$FAKE/.guardian-posse/sovereign-package.env.template"; receipt="$FAKE/.guardian-posse/sovereign-installation-receipt.json"
 sum1="$(sha256sum "$cfg" | awk '{print $1}')"
-run --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
+run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
 [ "$sum1" = "$(sha256sum "$cfg" | awk '{print $1}')" ] || { echo "FAIL config idempotence"; exit 1; }
 grep -q '"state": "NOT_READY"' "$receipt" || { echo "FAIL NOT_READY receipt"; exit 1; }
 grep -q '"signed": false' "$receipt" && grep -q '"integrity"' "$receipt" && grep -q '"readinessProbes"' "$receipt" ||
   { echo "FAIL receipt integrity/signature/probe evidence"; exit 1; }
+node -e 'const r=require(process.argv[1]);process.exit(r.networking?.mode==="none"&&r.networking.deviceChangesApplied===false&&r.networkDeviceChanges===false?0:1)' "$receipt" ||
+  { echo "FAIL truthful default networking receipt"; exit 1; }
 grep -q '"ready": false' "$receipt" || { echo "FAIL selected missing probe did not keep receipt NOT_READY"; exit 1; }
 node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
@@ -125,7 +169,7 @@ exit 0
 SH
 chmod +x "$TMP/bin/curl"
 export CURL_MARKER="$TMP/curl-calls"
-run --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive >/dev/null
+run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive >/dev/null
 node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const start=r.stages.find(x=>x.id==="runtime-start"), probes=r.readinessProbes;
@@ -146,7 +190,7 @@ const fs=require("fs"); const [file,hash]=process.argv.slice(2),m=JSON.parse(fs.
 for(const c of m.components) for(const a of c.deliveryIntegrity.artifacts) if(a.path==="runtime.bin") a.sha256=hash;
 fs.writeFileSync(file,JSON.stringify(m));
 NODE
-run --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
+run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start >/dev/null
 node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const s=r.stages.filter(x=>x.id==="calculator-runtime");
@@ -164,7 +208,7 @@ NODE
 stage_count="$(wc -l <"$STAGE_MARKER")"
 printf 'tampered fixture runtime\n' >"$FAKE/runtime.bin"
 set +e
-integrity_out="$(run --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start 2>&1)"; integrity_rc=$?
+integrity_out="$(run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start 2>&1)"; integrity_rc=$?
 set -e
 [ "$integrity_rc" -ne 0 ] && [ "$stage_count" = "$(wc -l <"$STAGE_MARKER")" ] &&
   grep -q 'delivered-artifact integrity verification failed' <<<"$integrity_out" &&

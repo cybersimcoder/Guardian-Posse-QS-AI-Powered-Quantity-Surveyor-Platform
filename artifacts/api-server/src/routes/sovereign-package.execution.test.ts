@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deriveExecutionTerminalState,
   executionReceiptReady,
+  installerAppliedNetworkChanges,
   resolveExecutionScope,
   sanitizeExecutionLog,
 } from "./sovereign-package.js";
@@ -53,28 +54,53 @@ describe("sovereign package execution contract", () => {
     expect(() => resolveExecutionScope(request({
       selectedComponentIds: ["spiderclaw"],
       target: { platform: "macos", architecture: "aarch64" },
-    }))).toThrow(/not supported/i);
+    }))).not.toThrow();
     expect(() => resolveExecutionScope(request({
       selectedComponentIds: ["verigate"],
       secretReferences: { VERIGATE_SIGNING_KEY: "actual-secret-value" },
     }))).toThrow(/raw secret values/i);
   });
 
-  it("classifies safe staging separately from successful installation", () => {
+  it("classifies native SpiderClaw service execution separately from LSOA desktop delivery", () => {
     const scope = resolveExecutionScope(request({
       selectedComponentIds: ["spiderclaw"],
       target: { platform: "linux", architecture: "aarch64" },
     }));
     const spiderclaw = scope.executionComponents.find(component => component.id === "spiderclaw");
 
-    expect(spiderclaw?.status).toBe("staged");
-    expect(spiderclaw?.detail).toMatch(/separate operator action/i);
+    expect(spiderclaw).toMatchObject({ status: "queued", selected: true });
+    expect(spiderclaw?.detail).toMatch(/native-service/i);
     const linuxLsoa = resolveExecutionScope(request({
       selectedComponentIds: ["lsoa"],
       target: { platform: "linux", architecture: "x86_64" },
       secretReferences: { LSOA_DEVICE_CREDENTIAL: "vault://customer/lsoa/device" },
     })).executionComponents.find(component => component.id === "lsoa");
     expect(linuxLsoa).toMatchObject({ status: "staged", selected: true });
+  });
+
+  it("requires acknowledged, scoped network configuration and binds it to scope", () => {
+    expect(() => resolveExecutionScope(request({
+      networking: { mode: "configure", target: "ot-gateway-1" },
+    }))).toThrow(/operator acknowledgement/i);
+    const scope = resolveExecutionScope(request({
+      networking: {
+        mode: "configure", target: "ot-gateway-1",
+        operatorAcknowledged: true, rollbackAcknowledged: true,
+      },
+    }));
+    expect(scope.plan.networking).toMatchObject({
+      mode: "configure", target: "ot-gateway-1", deviceMutationAllowed: true,
+    });
+    expect(resolveExecutionScope(request()).plan.networking).toMatchObject({
+      mode: "none", noDeviceMutationAsserted: true,
+    });
+    expect(installerAppliedNetworkChanges({
+      networking: { mode: "configure", deviceChangesApplied: false },
+      networkDeviceChanges: false,
+    })).toBe(false);
+    expect(installerAppliedNetworkChanges({
+      networking: { mode: "configure", deviceChangesApplied: true },
+    })).toBe(true);
   });
 
   it("bounds logs and redacts operator references and bearer credentials", () => {

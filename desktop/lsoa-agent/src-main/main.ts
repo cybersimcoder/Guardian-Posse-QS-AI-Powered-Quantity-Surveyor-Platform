@@ -33,6 +33,7 @@ type Config = {
   model: string;
   hubUrl: string;
   hubEnabled: boolean;
+  spiderClawNodeCredential?: string;
 };
 
 type AgentState = {
@@ -135,6 +136,11 @@ async function ensureLocalHome(): Promise<void> {
       { mode: 0o600 },
     );
   }
+  try {
+    await fsp.chmod(p.config, 0o600);
+  } catch {
+    // Windows development hosts may not support POSIX modes.
+  }
 }
 
 function parseEnv(content: string): Record<string, string> {
@@ -167,6 +173,7 @@ async function readConfig(): Promise<Config> {
     model: values.LSOA_MODEL || values.OLLAMA_MODEL || DEFAULT_MODEL,
     hubUrl: values.GP_HUB_URL || values.GUARDIAN_HUB_URL || DEFAULT_HUB_URL,
     hubEnabled: values.GP_HUB_ENABLED === "true",
+    spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
   };
 }
 
@@ -758,6 +765,79 @@ async function disconnectHub() {
   return { ok: true, hubConnected: false };
 }
 
+async function enrollSpiderClaw(payload: unknown) {
+  const value = payload as { ticket?: unknown; nodeId?: unknown };
+  const ticket = typeof value?.ticket === "string" ? value.ticket.trim() : "";
+  const nodeId = typeof value?.nodeId === "string" ? value.nodeId.trim() : "";
+  if (!/^[A-Za-z0-9_-]{32,256}$/.test(ticket)) {
+    throw new Error("A valid single-use SpiderClaw pairing ticket is required.");
+  }
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{2,127}$/.test(nodeId)) {
+    throw new Error("A valid SpiderClaw node ID is required.");
+  }
+
+  const config = await readConfig();
+  const hubUrl = normalizeHubApiUrl(config.hubUrl);
+  if (!hubUrl || !isAllowedHubUrl(hubUrl)) {
+    throw new Error("Enter an HTTPS Guardian Hub URL before enrolling SpiderClaw.");
+  }
+  if (!config.hubEnabled) {
+    throw new Error("Enable the Guardian Hub connection before enrolling SpiderClaw.");
+  }
+
+  // The ticket exists only in this invocation: it is never written to state,
+  // configuration, receipts, or an error. The Hub consumes it atomically.
+  const { response, data } = await fetchJson(
+    `${hubUrl}/lsoa/spiderclaw/pairing/enroll`,
+    {
+      method: "POST",
+      redirect: "error",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ticket}`,
+      },
+      body: JSON.stringify({ nodeId }),
+    },
+  );
+  if (!response.ok) {
+    const detail = typeof (data as { error?: unknown }).error === "string"
+      ? (data as { error: string }).error
+      : `HTTP ${response.status}`;
+    throw new Error(`SpiderClaw enrollment failed: ${detail}`);
+  }
+  const enrolled = data as {
+    nodeId?: unknown;
+    sessionId?: unknown;
+    credential?: unknown;
+    credentialType?: unknown;
+    readiness?: { status?: unknown; detail?: unknown };
+  };
+  if (
+    enrolled.nodeId !== nodeId
+    || typeof enrolled.sessionId !== "string"
+    || typeof enrolled.credential !== "string"
+    || !/^[A-Za-z0-9_-]{32,256}$/.test(enrolled.credential)
+    || enrolled.credentialType !== "node-specific-bearer"
+    || enrolled.readiness?.status !== "NOT_READY"
+  ) {
+    throw new Error("SpiderClaw enrollment returned an invalid response.");
+  }
+
+  await writeConfigValue("SPIDERCLAW_NODE_CREDENTIAL", enrolled.credential);
+  return {
+    ok: true,
+    nodeId,
+    sessionIdHint: `${enrolled.sessionId.slice(0, 8)}…`,
+    credentialStored: true,
+    readiness: {
+      status: "NOT_READY",
+      detail: typeof enrolled.readiness.detail === "string"
+        ? enrolled.readiness.detail
+        : "Enrollment does not establish live SpiderClaw readiness.",
+    },
+  };
+}
+
 function installIpcHandlers(): void {
   ipcMain.handle("app:info", () => ({
     name: "Guardian Posse LSOA",
@@ -808,6 +888,7 @@ function installIpcHandlers(): void {
   });
   ipcMain.handle("agent:hub:connect", () => connectHub());
   ipcMain.handle("agent:hub:disconnect", () => disconnectHub());
+  ipcMain.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
 }
 
 function hardenRenderer(): void {

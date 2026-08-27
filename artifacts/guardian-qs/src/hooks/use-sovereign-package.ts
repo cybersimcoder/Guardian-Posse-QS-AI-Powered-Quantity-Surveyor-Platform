@@ -54,6 +54,7 @@ export type Manifest = {
   requiredTools: string[];
   supportMatrix?: Record<string, {
     sharedRuntimeComponentIds: string[];
+    nativeServiceComponentIds?: string[];
     separateDesktopComponentIds: string[];
     stagedComponentIds?: string[];
     unsupportedComponentIds: string[];
@@ -67,7 +68,7 @@ export type Manifest = {
   components: ManifestComponent[];
 };
 
-export type ComponentSupportMode = "shared-runtime" | "separate-desktop" | "staged" | "unsupported";
+export type ComponentSupportMode = "shared-runtime" | "native-service" | "separate-desktop" | "staged" | "unsupported";
 export type ComponentSupport = { supported: boolean; mode: ComponentSupportMode; detail: string };
 
 export function getComponentSupport(
@@ -87,6 +88,9 @@ export function getComponentSupport(
   if (matrix?.sharedRuntimeComponentIds.includes(component.id)) {
     return { supported: true, mode: "shared-runtime", detail: "Identity-bound shared runtime" };
   }
+  if (matrix?.nativeServiceComponentIds?.includes(component.id)) {
+    return { supported: true, mode: "native-service", detail: "Verified native service package; activation and pairing remain separate." };
+  }
   if (matrix?.separateDesktopComponentIds.includes(component.id)) {
     return { supported: true, mode: "separate-desktop", detail: "Verified separate desktop package" };
   }
@@ -97,6 +101,8 @@ export function getComponentSupport(
   if (declared) {
     const mode: ComponentSupportMode = component.deliveryMode === "desktop-archive"
       ? "separate-desktop"
+      : component.deliveryMode === "native-service"
+        ? "native-service"
       : component.deliveryMode === "package-archive"
         ? "staged"
         : "shared-runtime";
@@ -162,6 +168,20 @@ export type PlanResponse = {
   };
   installCommand: string | null;
   nextAction?: string;
+  networking?: NetworkingPlan;
+};
+
+export type NetworkingMode = "none" | "discovery" | "configure";
+export type NetworkingRequest = {
+  mode: NetworkingMode;
+  target?: string;
+  operatorAcknowledged?: boolean;
+  rollbackAcknowledged?: boolean;
+};
+export type NetworkingPlan = NetworkingRequest & {
+  pairing?: { status?: string; detail?: string };
+  readiness?: { status?: string; detail?: string };
+  detail?: string;
 };
 
 export type ExecutionComponentState = "queued" | "running" | "installed" | "skipped" | "failed" | "staged" | "unsupported";
@@ -196,6 +216,7 @@ export type ExecutionRun = {
   updatedAt: string;
   startedAt: string | null;
   finishedAt: string | null;
+  networking?: NetworkingPlan;
 };
 
 export function useSovereignManifest() {
@@ -297,6 +318,7 @@ export function useGeneratePlan() {
       target: { platform: string; architecture: string };
       provider?: string;
       regulationPacks?: string[];
+      networking: NetworkingRequest;
     }) => {
       const res = await fetch(`${API}/api/sovereign-package/plans`, {
         method: "POST",
@@ -352,6 +374,7 @@ export function useCreateExecution() {
       target: { platform: string; architecture: string };
       provider?: string;
       regulationPacks?: string[];
+      networking: NetworkingRequest;
       secretReferences?: Record<string, string>;
       planDigest?: string;
     }) => {
