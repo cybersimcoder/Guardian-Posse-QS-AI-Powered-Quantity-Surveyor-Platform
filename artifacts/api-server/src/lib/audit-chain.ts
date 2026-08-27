@@ -47,6 +47,12 @@ export interface ChainedAuditInput {
   statusCode?: number | null;
   /** Free-form structured payload. `chain` and `integrity` keys are reserved. */
   metadata?: Record<string, unknown>;
+  /**
+   * Optional per-stream key. This does not alter the global audit key authority
+   * and is intended for isolated streams whose own contract already requires a
+   * secret, such as a governance proof run.
+   */
+  signingKey?: string;
 }
 
 // Per-stream in-process serialization so concurrent appends cannot interleave
@@ -93,7 +99,7 @@ export async function appendChainedAudit(
           statusCode: input.statusCode ?? 200,
           metadata: baseMetadata,
         },
-        undefined,
+        input.signingKey,
         { prevMac },
       );
       const [row] = await db
@@ -263,6 +269,7 @@ export async function loadAndVerifyChain(
   stream: string,
   batchSize = 2000,
   hardMax = 200_000,
+  options: { explicitKey?: string } = {},
 ): Promise<ChainStreamVerification> {
   const entries: ChainedAuditEntry[] = [];
   let lastId = 0;
@@ -288,7 +295,10 @@ export async function loadAndVerifyChain(
       break;
     }
   }
-  const base = applyTruncationHonesty(await verifyAuditChain(entries), truncated);
+  const base = applyTruncationHonesty(
+    await verifyAuditChain(entries, options.explicitKey),
+    truncated,
+  );
   return {
     ...base,
     ids: entries.map((e) => e.id),

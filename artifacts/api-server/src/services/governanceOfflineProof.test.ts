@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@workspace/db", () => ({
   db: {
@@ -64,8 +64,10 @@ const appendMock = vi.mocked(appendChainedAudit);
 const verifyMock = vi.mocked(loadAndVerifyChain);
 const reviewMock = vi.mocked(reviewLocalAgentAction);
 const dispatchMock = vi.mocked(dispatchGovernanceCommand);
+const originalSessionSecret = process.env["SESSION_SECRET"];
 
 beforeEach(() => {
+  process.env["SESSION_SECRET"] = "governance-proof-test-session-secret";
   vi.clearAllMocks();
   relayState.online = false;
   relayState.registered = false;
@@ -110,6 +112,14 @@ beforeEach(() => {
     reason: "relay unavailable",
     httpStatus: null,
   });
+});
+
+afterAll(() => {
+  if (originalSessionSecret === undefined) {
+    delete process.env["SESSION_SECRET"];
+  } else {
+    process.env["SESSION_SECRET"] = originalSessionSecret;
+  }
 });
 
 describe("runGovernanceOfflineProof", () => {
@@ -184,6 +194,17 @@ describe("runGovernanceOfflineProof", () => {
       }
     }
     expect(appendMock).toHaveBeenCalledTimes(11);
+    expect(appendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        signingKey: "governance-proof-test-session-secret",
+      }),
+    );
+    expect(verifyMock).toHaveBeenCalledWith(
+      expect.stringMatching(/^governance-proof:/),
+      2000,
+      200_000,
+      { explicitKey: "governance-proof-test-session-secret" },
+    );
   });
 
   it("reports completed only when relay work and terminal verification succeed", async () => {

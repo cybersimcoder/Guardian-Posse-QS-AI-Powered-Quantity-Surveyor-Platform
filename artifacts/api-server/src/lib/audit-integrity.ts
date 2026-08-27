@@ -342,7 +342,10 @@ export interface ChainVerification {
  *
  * @param entries records in ascending chain order (oldest first).
  */
-export async function verifyAuditChain(entries: ChainedAuditEntry[]): Promise<ChainVerification> {
+export async function verifyAuditChain(
+  entries: ChainedAuditEntry[],
+  explicitKey?: string,
+): Promise<ChainVerification> {
   if (entries.length === 0) {
     return { valid: true, count: 0, brokenAt: -1, reason: "empty chain" };
   }
@@ -376,7 +379,7 @@ export async function verifyAuditChain(entries: ChainedAuditEntry[]): Promise<Ch
             : `entry ${i} prevMac does not match entry ${i - 1} mac — reorder, splice, or deletion`,
       };
     }
-    const link = await verifyAuditRecord(record, integrity);
+    const link = await verifyAuditRecord(record, integrity, explicitKey);
     if (!link.valid) {
       return {
         valid: false,

@@ -180,6 +180,22 @@ describe("GovernanceFlowModal — offline proof contract", () => {
     expect(screen.getByText(/installation controls remain visible as demonstration references/i)).toBeTruthy();
   });
 
+  it("stacks receipts below the chain until the extra-wide desktop breakpoint", () => {
+    render(<ModalHarness />);
+
+    const body = screen.getByTestId("governance-flow-body");
+    const stages = screen.getByTestId("governance-flow-stages");
+    const receipts = screen.getByTestId("governance-flow-receipts");
+
+    expect(body.className).toContain("xl:flex-row");
+    expect(body.className).not.toContain("lg:flex-row");
+    expect(stages.className).toContain("min-w-0");
+    expect(receipts.className).toContain("w-full");
+    expect(receipts.className).toContain("h-[42vh]");
+    expect(receipts.className).toContain("xl:w-88");
+    expect(receipts.className).toContain("xl:border-l");
+  });
+
   it("POSTs the real local governance-run contract", async () => {
     render(<ModalHarness />);
     fireEvent.click(

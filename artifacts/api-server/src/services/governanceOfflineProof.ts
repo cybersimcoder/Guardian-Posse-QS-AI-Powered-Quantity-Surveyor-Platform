@@ -257,6 +257,7 @@ export async function runGovernanceOfflineProof(
   const startedAt = new Date().toISOString();
   const payload = { subject, operation, input };
   const stream = `governance-proof:${runId}`;
+  const governanceAuditKey = process.env["SESSION_SECRET"];
   const relayAvailable = relayState.online === true && relayState.registered === true;
   const steps: GovernanceStepReceipt[] = [];
   let predecessorHash = digest(`${stream}:genesis`);
@@ -344,6 +345,7 @@ export async function runGovernanceOfflineProof(
 
     step.auditId = await appendChainedAudit({
       stream,
+      signingKey: governanceAuditKey,
       eventType: "governance.proof.step",
       userEmail: actor,
       method: "POST",
@@ -783,7 +785,9 @@ export async function runGovernanceOfflineProof(
 
   let verification: GovernanceRunResult["terminal"]["verification"];
   try {
-    verification = await loadAndVerifyChain(stream);
+    verification = await loadAndVerifyChain(stream, 2000, 200_000, {
+      explicitKey: governanceAuditKey,
+    });
   } catch (error) {
     verification = {
       valid: false,

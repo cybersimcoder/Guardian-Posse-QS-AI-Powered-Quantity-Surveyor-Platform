@@ -584,10 +584,16 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
           </div>
 
           {/* ── Body: 2-column ── */}
-          <div className="flex-1 overflow-hidden flex flex-col lg:flex-row min-h-0">
+          <div
+            data-testid="governance-flow-body"
+            className="flex-1 overflow-hidden flex flex-col xl:flex-row min-h-0"
+          >
 
             {/* Left: Stages + post-completion demo */}
-            <div className="flex-1 overflow-y-auto px-4 md:px-6 py-5 min-h-0 space-y-6">
+            <div
+              data-testid="governance-flow-stages"
+              className="flex-1 min-w-0 overflow-y-auto px-4 md:px-6 py-5 min-h-0 space-y-6"
+            >
 
               {/* Pre-run hero */}
               {!running && !hasRun && (
@@ -850,7 +856,10 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
             </div>
 
             {/* Right: Receipt chain */}
-            <div className="lg:w-80 xl:w-88 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col shrink-0 min-h-0">
+            <div
+              data-testid="governance-flow-receipts"
+              className="h-[42vh] min-h-[18rem] w-full border-t border-white/10 flex flex-col shrink-0 xl:h-auto xl:min-h-0 xl:w-88 xl:border-t-0 xl:border-l"
+            >
               <div className="px-4 py-3 border-b border-white/10 shrink-0">
                 <div className="text-[10px] font-mono font-semibold uppercase tracking-widest text-white/50 mb-0.5">
                    Governance Run Receipts
