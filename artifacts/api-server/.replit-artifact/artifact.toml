@@ -13,7 +13,7 @@ paths = ["/api", "/api/voice/stream"]
 run = "pnpm --filter @workspace/api-server run dev"
 
 [services.production.run]
-args = ["node", "artifacts/api-server/dist/index.mjs"]
+args = ["deploy/runtime/node", "artifacts/api-server/dist/index.mjs"]
 
 [services.production.run.env]
 PORT = "8080"
