@@ -150,3 +150,4 @@
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipt-linked events are historical evidence, not live activity or cryptographic verification.
 - [Retired artifact deregistration](retired-artifact-deregistration.md) — removing a retired artifact directory triggers platform registry/workflow cleanup when no unregister callback exists.
+- [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.

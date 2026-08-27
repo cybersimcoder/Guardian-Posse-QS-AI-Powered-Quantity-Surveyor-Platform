@@ -362,6 +362,8 @@ function EventsPanel({ events }: { events?: ConvergenceSummary["events"] }) {
   );
 }
 
+import { GovernedEvidenceSection } from "@/components/sovereign-hub/GovernedEvidenceSection";
+
 export default function SovereignHubPage() {
   const { data, isLoading, isError, isFetching } = useQuery({
     queryKey: ["operational-convergence-summary"],
@@ -549,6 +551,8 @@ export default function SovereignHubPage() {
             </div>
           </div>
         </div>
+
+        <GovernedEvidenceSection />
       </div>
     </div>
   );

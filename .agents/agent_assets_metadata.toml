@@ -771,3 +771,10 @@ uri = "file://docs/customer-briefs/water-ot-allen-bradley-defense.pdf"
 type = "pdf"
 title = "Guardian Posse & BFS — Water and Wastewater OT Defense Brief"
 description = "Expanded four-page customer brief with dual branding, added BFS and Guardian Posse solution layers, and online V3 VPS versus offline governed-package installation timelines."
+
+[[outputs]]
+id = "Kamt0NdR-ODrdcU6Zkceb"
+uri = "file://deliverables/HiveMind_Water_Wastewater_OT_Defense.pdf"
+type = "pdf"
+title = "HiveMind Water & Wastewater OT Defense"
+description = "Five-page government-facing executive handout with Guardian Posse, HiveMind, and Brown Federal Services branding; 12-agent governance model; local and C2 overwatch story; verified capability boundaries; and FBI PSA source context."
