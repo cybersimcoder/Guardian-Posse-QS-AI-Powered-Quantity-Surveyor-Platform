@@ -34,10 +34,16 @@ mac:
 linux:
   target:
     - target: tar.gz
-      arch: [x64]
+      arch: [x64, arm64]
   category: Utility
   executableName: guardian-posse-lsoa
   artifactName: "GuardianPosse-LSOA-${version}-linux-${arch}.${ext}"
+
+win:
+  target:
+    - target: zip
+      arch: [x64]
+  artifactName: "GuardianPosse-LSOA-${version}-win-${arch}.${ext}"
 
 dmg:
   title: "Guardian Posse LSOA"

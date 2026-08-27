@@ -112,15 +112,15 @@ const mockExecutionRun = {
 };
 
 describe("SovereignPackageInstall", () => {
-  it("uses the canonical matrix for Windows shared runtime and Linux desktop delivery", () => {
+  it("uses the canonical matrix for Windows and Linux desktop delivery", () => {
     const manifest = {
       ...mockManifest,
       supportMatrix: {
         "windows/x86_64": {
           sharedRuntimeComponentIds: ["core-node"],
-          separateDesktopComponentIds: [],
+          separateDesktopComponentIds: ["lsoa"],
           stagedComponentIds: [],
-          unsupportedComponentIds: ["lsoa"],
+          unsupportedComponentIds: [],
           detail: "Windows shared runtime",
         },
         "linux/x86_64": {
@@ -137,7 +137,7 @@ describe("SovereignPackageInstall", () => {
       ...core,
       id: "lsoa",
       name: "LSOA",
-      platforms: ["macos", "linux"],
+      platforms: ["macos", "linux", "windows"],
       architecture: ["aarch64", "x86_64"],
       deliveryMode: "desktop-archive",
     };
@@ -147,8 +147,8 @@ describe("SovereignPackageInstall", () => {
       mode: "shared-runtime",
     });
     expect(getComponentSupport(manifest, lsoa, "windows", "x86_64")).toMatchObject({
-      supported: false,
-      mode: "unsupported",
+      supported: true,
+      mode: "separate-desktop",
     });
     expect(getComponentSupport(manifest, lsoa, "linux", "x86_64")).toMatchObject({
       supported: true,

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Water &amp; Wastewater OT Defense Brief | Guardian Posse</title>
+  <style>
+    :root {
+      --ink: #10243e;
+      --muted: #58708c;
+      --paper: #f5f8fb;
+      --card: #ffffff;
+      --line: #d7e2ec;
+      --navy: #0c2748;
+      --blue: #1377b8;
+      --aqua: #05a9a1;
+      --amber: #efad39;
+      --red: #bc4b4b;
+      --shadow: 0 16px 34px rgba(16, 36, 62, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 16px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 34px 22px 52px; }
+    .eyebrow { color: var(--aqua); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1, h2, h3 { margin: 0; line-height: 1.12; }
+    h1 { max-width: 850px; margin-top: 12px; color: #fff; font-size: clamp(2.1rem, 5vw, 4.5rem); letter-spacing: -.045em; }
+    h2 { margin-bottom: 16px; font-size: clamp(1.45rem, 2.8vw, 2.2rem); letter-spacing: -.025em; }
+    h3 { font-size: 1.06rem; }
+    p { margin: 0 0 12px; }
+    .hero {
+      position: relative; overflow: hidden; padding: 42px 42px 40px; border-radius: 24px;
+      background: radial-gradient(circle at 93% 12%, rgba(5, 169, 161, .33), transparent 25%),
+                  linear-gradient(135deg, #0b2442 0%, #123f6d 62%, #0d617a 100%);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 240px; height: 240px; right: -70px; bottom: -100px;
+      border: 1px solid rgba(255,255,255,.2); border-radius: 50%;
+      box-shadow: 0 0 0 26px rgba(255,255,255,.04), 0 0 0 52px rgba(255,255,255,.035);
+    }
+    .hero .eyebrow, .hero p { position: relative; z-index: 1; }
+    .hero p { max-width: 720px; margin-top: 18px; color: #dcecf8; font-size: 1.08rem; }
+    .stamp { display: inline-block; margin-top: 22px; padding: 6px 10px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #eaf8f6; font-size: 12px; font-weight: 750; }
+    section { margin-top: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { padding: 23px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 8px 20px rgba(16,36,62,.045); }
+    .alert-card { border-left: 5px solid var(--amber); }
+    .alert-card strong { color: #8d5e0e; }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+    .stat { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; }
+    .stat b { display: block; color: var(--navy); font-size: 1.45rem; }
+    .stat span { color: var(--muted); font-size: .83rem; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .step { position: relative; padding: 19px 17px 17px; border-top: 4px solid var(--blue); border-radius: 12px; background: var(--card); box-shadow: 0 8px 20px rgba(16,36,62,.045); }
+    .step:nth-child(2) { border-color: var(--aqua); }
+    .step:nth-child(3) { border-color: var(--amber); }
+    .step:nth-child(4) { border-color: var(--navy); }
+    .num { display: inline-grid; place-items: center; width: 27px; height: 27px; margin-bottom: 12px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; font-size: .84rem; }
+    .step p, .solution p, li { color: var(--muted); font-size: .92rem; }
+    .solution { display: grid; grid-template-columns: 145px 1fr; gap: 18px; align-items: start; }
+    .solution + .solution { margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .tag { display: inline-block; padding: 7px 9px; border-radius: 9px; background: #eaf5fc; color: #0f5a8d; font-size: .73rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .solution:nth-child(3) .tag { background: #e7f8f4; color: #08736e; }
+    .solution:nth-child(4) .tag { background: #fff5dc; color: #8d5e0e; }
+    .checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; padding-left: 19px; margin: 10px 0 0; }
+    .checklist li { margin: 8px 0; padding-left: 4px; }
+    .checklist li::marker { color: var(--aqua); }
+    .boundary { border-color: #f0d6d6; background: #fffafa; }
+    .boundary h3 { color: var(--red); }
+    .boundary p { color: #765b5b; }
+    .footer { margin-top: 30px; padding-top: 17px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    a { color: #0d679d; }
+    @media (max-width: 760px) {
+      main { padding: 16px 14px 35px; }
+      .hero { padding: 28px 24px; border-radius: 18px; }
+      .grid, .flow, .stat-row, .checklist { grid-template-columns: 1fr; }
+      .solution { grid-template-columns: 1fr; gap: 8px; }
+    }
+    @media print {
+      body { background: #fff; }
+      main { max-width: none; padding: 0; }
+      .hero, .card, .step { box-shadow: none; }
+      .hero { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Guardian Posse · Customer Brief</div>
+      <h1>Reduce the path from an exposed PLC to a water-operations outage.</h1>
+      <p>A plain-language response to the FBI warning about malicious actors targeting internet-facing Rockwell Automation / Allen-Bradley PLCs in the water and wastewater sector.</p>
+      <span class="stamp">Based on FBI PSA · July 30, 2026</span>
+    </header>
+
+    <section class="grid">
+      <article class="card alert-card">
+        <h2>What happened</h2>
+        <p>The FBI reported actors reaching internet-exposed <strong>Allen-Bradley / Rockwell MicroLogix 1100 and 1400</strong> PLCs. The reported actions included changing IP addresses and enabling or setting passwords, which caused loss of monitoring and, in some cases, control.</p>
+        <p>One victim also reported modified PLC project files and ladder-logic discrepancies across sites. The warning says similar precautions should be applied to other PLC brands too.</p>
+        <div class="stat-row">
+          <div class="stat"><b>7+</b><span>states with reported WWS incidents since July 27</span></div>
+          <div class="stat"><b>2</b><span>MicroLogix families named in the alert</span></div>
+          <div class="stat"><b>1 goal</b><span>remove direct paths into control equipment</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h2>The simple answer</h2>
+        <p><strong>Do not let the PLC be reachable from the public internet.</strong> Then make every remote connection, configuration change, and recovery action controlled, visible, and provable.</p>
+        <p>Our solution stack supports that sequence. It does not replace Rockwell guidance, a utility's safety procedures, or incident-response leadership; it helps make those controls operational and auditable.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2>How the defense interrupts the attack</h2>
+      <div class="flow">
+        <article class="step"><span class="num">1</span><h3>Remove exposure</h3><p>Put PLCs behind a secure gateway or jump host. Remove inbound port exposure and mediate remote access.</p></article>
+        <article class="step"><span class="num">2</span><h3>Limit who can talk</h3><p>Use segmentation and ACLs so only expected engineering, HMI, and control-system paths can communicate.</p></article>
+        <article class="step"><span class="num">3</span><h3>Spot change</h3><p>Baseline approved project, configuration, firmware, and engineering-workstation state; flag unexpected drift.</p></article>
+        <article class="step"><span class="num">4</span><h3>Prove &amp; recover</h3><p>Deploy approved controls with integrity checks, preserve receipts, and recover through a reviewed release—not an ad-hoc replacement.</p></article>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Where our solutions fit</h2>
+      <div class="solution">
+        <div><span class="tag">Enterprise Networking</span></div>
+        <div><h3>Close the front door to the OT network</h3><p>Design the control boundary around secure gateways, firewalls, segmentation, ACLs, and controlled remote access. This is the primary mitigation for the FBI-described internet-facing exposure.</p></div>
+      </div>
+      <div class="solution">
+        <div><span class="tag">V3 OT / PLC assurance</span></div>
+        <div><h3>Make unauthorized control changes visible</h3><p>Use the V3 OT/ICS assurance layer for configuration and engineering-change governance, integrity evidence, and a cryptographic chain around approved state. Confirm model-specific Rockwell coverage and deployment boundaries during the site assessment.</p></div>
+      </div>
+      <div class="solution">
+        <div><span class="tag">Sovereign Package Installer</span></div>
+        <div><h3>Deploy the defense without creating a new risk</h3><p>Use the governed offline package flow to verify delivered artifacts, separate desktop components from shared runtime services, produce readiness receipts, and activate reviewed releases with rollback protection. This supports trusted deployment; it is not itself the PLC firewall.</p></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>First 24 hours</h2>
+        <ul class="checklist">
+          <li>Inventory every internet-facing PLC, HMI, engineering workstation, and remote-access path.</li>
+          <li>Remove direct exposure; preserve logs and evidence before making broad changes.</li>
+          <li>Change unique PLC and remote-access credentials through approved procedures.</li>
+          <li>Check IP addresses, passwords, project files, ladder logic, and run/program mode.</li>
+          <li>Review connected devices for lateral movement; reimage affected endpoints when indicated.</li>
+          <li>Coordinate with the FBI, CISA, EPA, and Rockwell PSIRT as appropriate.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>Next 30 days</h2>
+        <ul class="checklist">
+          <li>Put the OT remote-access design through an Enterprise Networking review.</li>
+          <li>Establish approved PLC/project baselines and an engineering change gate.</li>
+          <li>Run a V3 OT/PLC integrity and evidence assessment on representative assets.</li>
+          <li>Deploy the package through a verified, offline-capable release and record readiness.</li>
+          <li>Build a rolling EOL forecast and isolate or replace unsupported equipment.</li>
+          <li>Exercise manual operations and recovery with water-operations leadership.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="card boundary">
+      <h3>Important boundary</h3>
+      <p>This brief describes a defensible architecture and control mapping—not a guarantee of prevention, a claim that Guardian Posse is endorsed by the FBI, or a substitute for Rockwell documentation, utility safety controls, or an incident-response investigation. Validate the exact PLC model, firmware, network topology, and operational constraints before any change.</p>
+    </section>
+
+    <footer class="footer">
+      <strong>Primary source:</strong>
+      <a href="https://www.fbi.gov/investigate/cyber/alerts/2026/malicious-cyber-actors-targeting-water-and-wastewater-sector-internet--facing-programmable-logic-controllers-causing-operational-disruptions">FBI: Malicious Cyber Actors Targeting Water and Wastewater Sector Internet-Facing Programmable Logic Controllers, Causing Operational Disruptions</a>.
+      Accessed August 27, 2026. This handout paraphrases the alert for planning use.
+    </footer>
+  </main>
+</body>
+</html>

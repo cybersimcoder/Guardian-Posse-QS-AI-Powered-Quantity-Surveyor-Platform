@@ -112,11 +112,12 @@ const architecture=(platformArchitectures.length ? platformArchitectures : list(
 if (!architecture) throw Error(`unsupported architecture: ${unameArch}`);
 const matrix=m.supportMatrix?.[`${id(platform)}/${id(architecture)}`];
 const matrixShared=new Set(list(matrix?.sharedRuntimeComponentIds));
+const matrixSeparate=new Set(list(matrix?.separateDesktopComponentIds));
 for (const componentId of included) {
   const c=byId.get(componentId);
   const cPlatforms=list(c.platforms).map(x=>String(id(named(x))).toLowerCase());
   const cArchitectures=list(c.architectures||c.architecture).map(x=>String(id(named(x))).toLowerCase());
-  if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x)) && !matrixShared.has(componentId)) throw Error(`component unsupported on platform: ${componentId}`);
+  if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x)) && !matrixShared.has(componentId) && !matrixSeparate.has(componentId)) throw Error(`component unsupported on platform: ${componentId}`);
   if (cArchitectures.length && !cArchitectures.some(x=>archCandidates.includes(x))) throw Error(`component unsupported on architecture: ${componentId}`);
 }
 const required=[];
@@ -336,13 +337,14 @@ if has_component lsoa; then
   echo "SOVEREIGN_COMPONENT_START:lsoa"
   lsoa_status=failed
   lsoa_detail="no safe local desktop installer is mapped for this target"
-  if [ "$(uname -s)" = Linux ] && [ "$(uname -m)" = x86_64 ] &&
+  if [ "$(uname -s)" = Linux ] && [[ "$(uname -m)" == x86_64 || "$(uname -m)" == aarch64 ]] &&
      bash "$SCRIPT_DIR/install-lsoa-linux.sh" install; then
     lsoa_status=passed
-    lsoa_detail="verified Linux x86_64 desktop archive installed with a user launcher and desktop startup entry"
-  elif [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
-    lsoa_status=pending
-    lsoa_detail="verified signed/notarized desktop archive present; interactive macOS app installation remains an operator action"
+    lsoa_detail="verified Linux $(uname -m) desktop archive installed with a user launcher and desktop startup entry"
+  elif [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ] &&
+       bash "$SCRIPT_DIR/install-lsoa-macos.sh" install; then
+    lsoa_status=passed
+    lsoa_detail="verified macOS arm64 desktop archive installed as a user application with a command launcher"
   fi
   printf 'lsoa\t%s\t%s\n' "$lsoa_status" "$lsoa_detail" >>"$STAGES_FILE"
 fi
@@ -403,14 +405,16 @@ if(!authToken && process.env.SOVEREIGN_PROBE_AUTH_TOKEN_FILE) {
 }
 const included=new Set(p.includedComponentIds), probes=[];
 for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.readinessProbes||[]) {
+  if(probe.platform && probe.platform!==p.platformId) continue;
+  if(probe.architecture && probe.architecture!==p.architectureId) continue;
   let ok=false, detail="unknown probe";
   try {
     if(skipped==="1") detail="probe pending: start/probes skipped";
     else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
      else if(probe.type==="command" && typeof probe.command==="string" &&
-        /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-linux\.sh --verify-install)(\s|$)/.test(probe.command) &&
+        /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install)(\s|$)/.test(probe.command) &&
         /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
-      cp.execSync(probe.command,{stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
+      cp.execSync(probe.command,{cwd:process.env.SOVEREIGN_REPO_ROOT||process.cwd(),stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
     }
     else if(probe.type==="http") {
       let target=null;

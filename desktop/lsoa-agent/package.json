@@ -18,8 +18,12 @@
     "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
     "dist:mac:all": "pnpm run build && electron-builder --mac dmg zip --arm64 x64 --publish never",
     "dist:linux:x64": "pnpm run build && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux:arm64": "pnpm run build && electron-builder --linux tar.gz --arm64 --publish never",
+    "dist:win:x64": "pnpm run build && electron-builder --win zip --x64 --publish never",
     "smoke:macos": "bash scripts/smoke-macos-release.sh",
     "check:linux:x64-package": "bash scripts/check-linux-x64-package.sh",
+    "check:linux:arm64-package": "bash scripts/check-linux-arm64-package.sh",
+    "check:windows:x64-package": "node scripts/check-windows-x64-package.mjs",
     "clean": "rimraf dist release"
   },
   "dependencies": {},

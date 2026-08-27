@@ -22,6 +22,18 @@ const linuxPackageCheck = fs.readFileSync(
   path.join(packageRoot, "scripts", "check-linux-x64-package.sh"),
   "utf8",
 );
+const linuxArm64PackageCheck = fs.readFileSync(
+  path.join(packageRoot, "scripts", "check-linux-arm64-package.sh"),
+  "utf8",
+);
+const windowsPackageCheck = fs.readFileSync(
+  path.join(packageRoot, "scripts", "check-windows-x64-package.mjs"),
+  "utf8",
+);
+const releaseHashCheck = fs.readFileSync(
+  path.join(packageRoot, "scripts", "verify-release-hash.mjs"),
+  "utf8",
+);
 const mainSource = fs.readFileSync(
   path.join(packageRoot, "src-main", "main.ts"),
   "utf8",
@@ -45,7 +57,7 @@ test("tagged releases refuse the unsigned fallback", () => {
 });
 
 test("native release surface does not reference admin credentials", () => {
-  for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck]) {
+  for (const source of [packageJson, builder, workflow, smoke, linuxPackageCheck, linuxArm64PackageCheck, windowsPackageCheck, releaseHashCheck]) {
     assert.doesNotMatch(JSON.stringify(source), /ADMIN_KEY|SESSION_SECRET|RELAY_OPERATOR_KEY/);
   }
   assert.doesNotMatch(
@@ -54,19 +66,40 @@ test("native release surface does not reference admin credentials", () => {
   );
 });
 
-test("Linux release is x86_64-only and exposes a non-launch package contract", () => {
+test("Linux releases expose architecture-specific non-launch package contracts", () => {
   assert.match(packageJson.scripts["dist:linux:x64"], /electron-builder --linux tar\.gz --x64/);
   assert.match(packageJson.scripts["check:linux:x64-package"], /check-linux-x64-package\.sh/);
-  assert.match(builder, /linux:\n\s+target:\n\s+- target: tar\.gz\n\s+arch: \[x64\]/);
+  assert.match(builder, /linux:\n\s+target:\n\s+- target: tar\.gz\n\s+arch: \[x64, arm64\]/);
   assert.match(builder, /executableName: guardian-posse-lsoa/);
   assert.match(builder, /GuardianPosse-LSOA-\$\{version\}-linux-\$\{arch\}\.\$\{ext\}/);
-  assert.match(linuxPackageCheck, /Linux x86_64 host/);
+  assert.match(linuxPackageCheck, /requires Linux tooling/);
   assert.match(linuxPackageCheck, /"\$\{1:-\}" == "--"/);
   assert.match(linuxPackageCheck, /resources\/app\.asar/);
   assert.match(linuxPackageCheck, /Advanced Micro Devices X86-64/);
   assert.match(linuxPackageCheck, /PACKAGE_STAGED_NOT_RUNNING/);
   assert.match(linuxPackageCheck, /does not launch or claim the GUI is running/);
   assert.match(linuxPackageCheck, /no Ollama endpoint or trained-model support is claimed/);
-  assert.doesNotMatch(linuxPackageCheck, /Linux arm64|Windows LSOA|trained-model support is available/i);
+  assert.match(packageJson.scripts["dist:linux:arm64"], /electron-builder --linux tar\.gz --arm64/);
+  assert.match(packageJson.scripts["check:linux:arm64-package"], /check-linux-arm64-package\.sh/);
+  assert.match(builder, /arch: \[x64, arm64\]/);
+  assert.match(linuxArm64PackageCheck, /requires Linux tooling/);
+  assert.match(linuxArm64PackageCheck, /AArch64/);
+  assert.match(windowsPackageCheck, /from "node:os"/);
+  assert.match(windowsPackageCheck, /0x8664/);
   assert.match(mainSource, /os: process\.platform/);
+});
+
+test("tagged releases publish every declared target only after manifest hash verification", () => {
+  assert.match(workflow, /verify-release-hash\.mjs --platform linux --architecture x86_64/);
+  assert.match(workflow, /verify-release-hash\.mjs --platform linux --architecture aarch64/);
+  assert.match(workflow, /verify-release-hash\.mjs --platform macos --architecture aarch64/);
+  assert.match(workflow, /verify-release-hash\.mjs --platform windows --architecture x86_64/);
+  assert.match(workflow, /needs: \[linux, windows-x64, macos-arm64\]/);
+  assert.match(workflow, /actions\/download-artifact@v4/);
+  assert.match(workflow, /merge-multiple: true/);
+  assert.match(workflow, /release-artifacts\/GuardianPosse-LSOA-\*/);
+  assert.match(workflow, /release-artifacts\/sovereign-package-manifest\.json/);
+  assert.match(workflow, /\$hash  GuardianPosse-LSOA-0\.1\.0-win-x64\.zip/);
+  assert.match(releaseHashCheck, /deliveryIntegrity/);
+  assert.match(releaseHashCheck, /SHA-256 mismatch/);
 });

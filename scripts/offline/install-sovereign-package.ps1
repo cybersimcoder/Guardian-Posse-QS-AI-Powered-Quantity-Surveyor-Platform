@@ -1,7 +1,6 @@
 #Requires -Version 5.1
 <# Windows x86_64, offline-only Sovereign Package executor.  The API manifest
-remains the package definition; this launcher deliberately does not support
-Windows ARM64 or LSOA activation. #>
+remains the package definition. Windows ARM64 remains outside this contract. #>
 [CmdletBinding()]
 param(
  [Parameter(Mandatory=$true)][string]$Mode,
@@ -36,8 +35,8 @@ const ar=a(p.architectures).find(x=>["x86_64","amd64"].includes(String(id(x)).to
 const matrix=m.supportMatrix&&m.supportMatrix[`${id(p)}/${id(ar)}`];if(!matrix)throw Error("supportMatrix entry is required for windows/x86_64");
 const shared=new Set(a(matrix.sharedRuntimeComponentIds)),unsupported=new Set(a(matrix.unsupportedComponentIds)),separate=new Set(a(matrix.separateDesktopComponentIds));
 for(const componentId of have){const c=by.get(componentId),platforms=a(c.platforms).map(x=>String(id(x)).toLowerCase()),architectures=a(c.architectures||c.architecture).map(x=>String(id(x)).toLowerCase());
- if(unsupported.has(componentId)||separate.has(componentId)||!shared.has(componentId))throw Error("component unsupported by supportMatrix windows/x86_64: "+componentId);
- if(platforms.length&&!platforms.some(x=>x==="windows"||x==="win32")&&!shared.has(componentId))throw Error("component unsupported on platform: "+componentId);
+ if(unsupported.has(componentId)||(!separate.has(componentId)&&!shared.has(componentId)))throw Error("component unsupported by supportMatrix windows/x86_64: "+componentId);
+ if(platforms.length&&!platforms.some(x=>x==="windows"||x==="win32")&&!shared.has(componentId)&&!separate.has(componentId))throw Error("component unsupported on platform: "+componentId);
  if(architectures.length&&!architectures.some(x=>x==="x86_64"||x==="amd64"))throw Error("component unsupported on architecture: "+componentId);}
 process.stdout.write(JSON.stringify({manifestVersion:m.manifestVersion,packageId:m.packageId||m.id||"sovereign-package",version:m.version||m.releaseVersion||"unknown",includedComponentIds:[...have].sort(),regulationPacks:(packs||"").split(",").filter(Boolean).sort(),requiredSecretRefs:[...new Set([...have].flatMap(x=>a(by.get(x).secretReferences).map(y=>typeof y==="string"?y:(y.name||y.id))).filter(Boolean))].sort()}));
 '@
@@ -64,11 +63,18 @@ $manifestHash = (Get-FileHash $manifest -Algorithm SHA256).Hash.ToLowerInvariant
 if(-not $integrityOk){Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";state="NOT_READY";reason="Declared component delivered-artifact integrity verification failed; no stages were run.";integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$false}} $receipt;Remove-Item $evidenceFile -Force;Fail "Component delivered-artifact integrity verification failed; no installer was run. See $receipt."}
 $template=Join-Path $config "sovereign-package.env.template";("# Non-secret references only`r`n"+(($plan.requiredSecretRefs|%{"$($_)_REF="}) -join "`r`n")+"`r`n")|Set-Content $template -Encoding UTF8
 $run=if($env:SOVEREIGN_RUN_ID){$env:SOVEREIGN_RUN_ID}else{"spr_"+[Guid]::NewGuid().ToString("N")};$release=if($env:SOVEREIGN_RELEASE_ID){$env:SOVEREIGN_RELEASE_ID}else{"spr_"+$manifestHash.Substring(0,32)}
-$activation=@{state="pending";runId=$run;releaseId=$release;rollback=@{outcome="not_attempted";detail="Activation skipped by operator."}}
-if(-not $SkipStart){$result=Join-Path $config ".sovereign-activation-$PID.json";& (Join-Path $scriptDir "sovereign-runtime-supervisor.ps1") activate -RunId $run -ReleaseId $release -ControlPort ([int]$(if($env:PORT){$env:PORT}else{8080})) -Result $result -Components ($plan.includedComponentIds -join ",");if(Test-Path $result){$activation=Get-Content $result -Raw|ConvertFrom-Json}}
-$ready=($activation.state -eq "ready")
-$stages=@($plan.includedComponentIds|ForEach-Object{@{id=$_;status=$(if($ready){"passed"}else{"failed"});detail=$(if($ready){"Declared artifacts verified and component activated through the identity-bound shared runtime."}else{"Runtime activation did not reach READY."})}})
-$stages+=@{id="runtime-start";status=$(if($ready){"passed"}else{"failed"});detail=$(if($ready){"Candidate proved the requested run/release identity through stable ingress."}else{"Candidate activation failed or was skipped."})}
-$readinessProbes=@(@{componentId="runtime-activation";type="supervisor-identity";ready=$ready;runId=$activation.runId;releaseId=$activation.releaseId;detail=$(if($ready){"Supervisor proved exact run/release identity and a READY candidate receipt before cutover."}else{"Supervisor activation state: "+$activation.state})})
-Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";manifestVersion=$plan.manifestVersion;packageId=$plan.packageId;version=$plan.version;mode="offline";runId=$run;runtimeReleaseId=$release;includedComponentIds=$plan.includedComponentIds;networkDeviceChanges=$false;secretValuesStored=$false;activation=$activation;stages=$stages;readinessProbes=$readinessProbes;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$true};signed=$false;signatureReason="No real package receipt signature was provided.";state=$(if($ready){"READY"}else{"NOT_READY"});reason=$(if($ready){"All selected Windows stages and the identity-bound supervisor probe passed."}else{"One or more selected Windows stages or readiness probes failed."})} $receipt
+$runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa"})
+$stages=@();$readinessProbes=@();$desktopReady=$true
+if($plan.includedComponentIds -contains "lsoa"){
+  try{& (Join-Path $scriptDir "install-lsoa-windows.ps1");$stages+=@{id="lsoa";status="passed";detail="Verified Windows x86_64 desktop archive installed with Start Menu and desktop launchers."};$readinessProbes+=@{componentId="lsoa";type="command";ready=$true;detail="Installed PE executable and both user launchers were verified."}}
+  catch{$desktopReady=$false;$stages+=@{id="lsoa";status="failed";detail=$_.Exception.Message};$readinessProbes+=@{componentId="lsoa";type="command";ready=$false;detail=$_.Exception.Message}}
+}
+$activation=@{state=$(if($runtimeComponents.Count -eq 0){"not_applicable"}else{"pending"});runId=$run;releaseId=$release;rollback=@{outcome=$(if($runtimeComponents.Count -eq 0){"not_applicable"}else{"not_attempted"});detail=$(if($runtimeComponents.Count -eq 0){"Selected components do not use the shared runtime."}else{"Activation skipped by operator."})}}
+if(-not $SkipStart -and $runtimeComponents.Count -gt 0){$result=Join-Path $config ".sovereign-activation-$PID.json";& (Join-Path $scriptDir "sovereign-runtime-supervisor.ps1") activate -RunId $run -ReleaseId $release -ControlPort ([int]$(if($env:PORT){$env:PORT}else{8080})) -Result $result -Components ($runtimeComponents -join ",");if(Test-Path $result){$activation=Get-Content $result -Raw|ConvertFrom-Json}}
+$runtimeReady=($activation.state -eq "ready" -or $activation.state -eq "not_applicable")
+$stages+=@($runtimeComponents|ForEach-Object{@{id=$_;status=$(if($runtimeReady){"passed"}else{"failed"});detail=$(if($runtimeReady){"Declared artifacts verified and component activated through the identity-bound shared runtime."}else{"Runtime activation did not reach READY."})}})
+$stages+=@{id="runtime-start";status=$(if($runtimeReady){"passed"}else{"failed"});detail=$(if($activation.state -eq "not_applicable"){"Shared runtime activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Candidate proved the requested run/release identity through stable ingress."}else{"Candidate activation failed or was skipped."})}
+$readinessProbes+=@{componentId="runtime-activation";type="supervisor-identity";ready=$runtimeReady;runId=$activation.runId;releaseId=$activation.releaseId;detail=$(if($activation.state -eq "not_applicable"){"Supervisor activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Supervisor proved exact run/release identity and a READY candidate receipt before cutover."}else{"Supervisor activation state: "+$activation.state})}
+$ready=$desktopReady -and $runtimeReady
+Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";manifestVersion=$plan.manifestVersion;packageId=$plan.packageId;version=$plan.version;mode="offline";runId=$run;runtimeReleaseId=$release;includedComponentIds=$plan.includedComponentIds;networkDeviceChanges=$false;secretValuesStored=$false;activation=$activation;stages=$stages;readinessProbes=$readinessProbes;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$true};signed=$false;signatureReason="No real package receipt signature was provided.";state=$(if($ready){"READY"}else{"NOT_READY"});reason=$(if($ready){"All selected Windows stages and applicable readiness probes passed."}else{"One or more selected Windows stages or readiness probes failed."})} $receipt
 Remove-Item $evidenceFile -Force -ErrorAction SilentlyContinue;Write-Output "Installation receipt: $receipt"

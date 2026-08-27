@@ -16,6 +16,71 @@ permissions:
   contents: write
 
 jobs:
+  linux:
+    name: Build LSOA Linux packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and verify Linux x86_64 and aarch64 archives
+        run: |
+          set -euo pipefail
+          pnpm --filter @workspace/lsoa-agent run dist:linux:x64
+          pnpm --filter @workspace/lsoa-agent run dist:linux:arm64
+          pnpm --filter @workspace/lsoa-agent run check:linux:x64-package -- release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz
+          pnpm --filter @workspace/lsoa-agent run check:linux:arm64-package -- release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
+          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz
+          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform linux --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz
+          cd desktop/lsoa-agent/release
+          sha256sum GuardianPosse-LSOA-0.1.0-linux-*.tar.gz > LINUX-SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-posse-lsoa-linux
+          path: |
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-*.tar.gz
+            desktop/lsoa-agent/release/LINUX-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-x64:
+    name: Build LSOA Windows x86_64 package
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build and verify Windows archive
+        shell: pwsh
+        run: |
+          pnpm --filter @workspace/lsoa-agent run dist:win:x64
+          pnpm --filter @workspace/lsoa-agent run check:windows:x64-package -- release/GuardianPosse-LSOA-0.1.0-win-x64.zip
+          node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform windows --architecture x86_64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip
+          $hash = (Get-FileHash desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  GuardianPosse-LSOA-0.1.0-win-x64.zip" | Set-Content desktop/lsoa-agent/release/WINDOWS-SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guardian-posse-lsoa-windows-x64
+          path: |
+            desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip
+            desktop/lsoa-agent/release/WINDOWS-SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
   macos-arm64:
     name: Build LSOA macOS Apple Silicon package
     runs-on: macos-14
@@ -54,6 +119,7 @@ jobs:
           if [[ -n "${CSC_LINK:-}" && -n "${CSC_KEY_PASSWORD:-}" && -n "${APPLE_ID:-}" && -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" && -n "${APPLE_TEAM_ID:-}" ]]; then
             echo "status=signed-and-notarized" >> "$GITHUB_OUTPUT"
             pnpm --filter @workspace/lsoa-agent run dist:mac
+            node desktop/lsoa-agent/scripts/verify-release-hash.mjs --platform macos --architecture aarch64 --file desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip
             APP_PATH="$(find desktop/lsoa-agent -path '*/node_modules' -prune -o -type d -name '*.app' -print -quit)"
             test -n "$APP_PATH"
             codesign --verify --deep --strict --verbose=2 "$APP_PATH"
@@ -93,27 +159,43 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  publish:
+    name: Attach all target packages to the tagged release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [linux, windows-x64, macos-arm64]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: guardian-posse-lsoa-*
+          path: release-artifacts
+          merge-multiple: true
+      - name: Build release checksum index
+        run: |
+          set -euo pipefail
+          cp artifacts/api-server/src/data/sovereign-package-manifest.json release-artifacts/sovereign-package-manifest.json
+          cd release-artifacts
+          sha256sum GuardianPosse-LSOA-* > RELEASE-SHA256SUMS.txt
+          cat RELEASE-SHA256SUMS.txt
       - name: Attach draft tagged release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           tag_name: ${{ github.ref_name }}
           name: Guardian Posse LSOA ${{ github.ref_name }}
           generate_release_notes: true
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
           files: |
-            desktop/lsoa-agent/release/*.dmg
-            desktop/lsoa-agent/release/*.zip
-            desktop/lsoa-agent/release/MAC-SHA256SUMS.txt
+            release-artifacts/GuardianPosse-LSOA-*
+            release-artifacts/*-SHA256SUMS.txt
+            release-artifacts/sovereign-package-manifest.json
             desktop/lsoa-agent/scripts/smoke-macos-release.sh
           body: |
-            Guardian Posse LSOA native macOS Apple Silicon desktop agent.
+            Guardian Posse LSOA native desktop packages for macOS Apple Silicon,
+            Linux x86_64, Linux aarch64, and Windows x86_64.
 
-            This draft must be smoke-tested on a clean Apple Silicon Mac before
-            publication. Compare the downloaded package to
-            MAC-SHA256SUMS.txt.
-
-            Build status: ${{ steps.package.outputs.status }}. Only a release
-            marked signed-and-notarized has passed macOS signing, Gatekeeper,
-            and notarization-ticket validation in this workflow.
+            Verify downloads against RELEASE-SHA256SUMS.txt. The included
+            sovereign-package-manifest.json is the package contract used by the
+            offline installers. macOS publication still requires the
+            signed-and-notarized build acceptance recorded by the macOS job.

@@ -23,12 +23,16 @@ describe("Sovereign Package contract", () => {
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
-      separateDesktopComponentIds: [],
-      unsupportedComponentIds: ["lsoa", "spiderclaw"],
+      separateDesktopComponentIds: ["lsoa"],
+      unsupportedComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       unsupportedComponentIds: ["spiderclaw"],
+    }));
+    expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
+      separateDesktopComponentIds: ["lsoa"],
+      unsupportedComponentIds: [],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -108,6 +112,21 @@ describe("Sovereign Package contract", () => {
       supported: true,
       mode: "separate-desktop",
     });
+    for (const target of [
+      { platform: "linux", architecture: "aarch64" },
+      { platform: "macos", architecture: "aarch64" },
+      { platform: "windows", architecture: "x86_64" },
+    ]) {
+      expect(componentSupportStatus(lsoa, target)).toMatchObject({
+        supported: true,
+        mode: "separate-desktop",
+      });
+    }
+    const windowsLsoa = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["lsoa"], target: { platform: "windows", architecture: "x86_64" },
+    });
+    expect(windowsLsoa.installCommand).toContain("install-sovereign-package.ps1");
+    expect(windowsLsoa.installCommand).toContain("-Component lsoa");
   });
 
   it("returns no executable command for online managed installation", () => {
@@ -119,9 +138,6 @@ describe("Sovereign Package contract", () => {
   });
 
   it("rejects unsupported targets, providers, and regulation packs", () => {
-    expect(() => buildInstallPlan({
-      mode: "offline", selectedComponentIds: ["lsoa"], target: { platform: "windows", architecture: "x86_64" },
-    })).toThrow("lsoa is not supported");
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "x86_64" },
     })).toThrow("spiderclaw is not supported");

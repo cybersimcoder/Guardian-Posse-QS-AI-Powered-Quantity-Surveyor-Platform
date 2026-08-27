@@ -151,19 +151,22 @@ service. Its already verified archive, checksum, and package manifest are copied
 to the protected `.guardian-posse/packages/spiderclaw` staging directory, and
 the component remains pending until an operator performs an approved root
 service activation. Staging never runs network discovery or network-device
-configuration. LSOA likewise remains pending unless its platform installer
-actually runs. On Linux x86_64, the installer extracts the verified Electron
-archive, installs a user launcher and desktop startup entry, and then verifies
-those exact installed paths. This proves package readiness, not that a GUI
-session, Ollama endpoint, or model is currently running. Every selected
-component stage must pass before the receipt can be `READY`.
+configuration. LSOA likewise remains pending unless its target-native installer
+actually runs. Linux x86_64 and aarch64 install the matching Electron archive,
+a user launcher, and a desktop entry. macOS arm64 installs the application under
+the user's Applications directory plus a command launcher. Windows x86_64 uses
+PowerShell to install the native ZIP and create Start Menu and desktop
+shortcuts. Each path verifies the installed executable architecture and exact
+launcher target. This proves package readiness, not that a GUI session, Ollama
+endpoint, or model is currently running. Every selected component stage must
+pass before the receipt can be `READY`.
 
 ### Linux and Windows support boundaries
 
-Linux supports the shared runtime on x86_64 and aarch64. The LSOA desktop
-package is available only on Linux x86_64; Linux aarch64 remains unsupported
-until a separately built and verified native archive exists. SpiderClaw remains
-Linux aarch64/Pi-oriented and staged for its separate privileged service path.
+Linux supports the shared runtime and LSOA desktop package on x86_64 and
+aarch64. Each LSOA archive contains and is checked for a native executable of
+the selected architecture. SpiderClaw remains Linux aarch64/Pi-oriented and
+staged for its separate privileged service path.
 Context/Modelfile customization is available on Linux, but MLX LoRA training is
 not.
 
@@ -179,8 +182,10 @@ powershell -NoProfile -ExecutionPolicy Bypass `
   -Component calculator-runtime,verigate,nucleus-codebooks,ai-governance-govrnd,evidence-tracking
 ```
 
-Windows ARM64, Windows LSOA, and Windows SpiderClaw are not declared targets.
-The Windows path never silently falls back to Bash or a network installer.
+Windows LSOA is a separate native x86_64 ZIP installed by
+`install-lsoa-windows.ps1`; it is never passed to the shared runtime supervisor.
+Windows ARM64 and Windows SpiderClaw are not declared targets. The Windows path
+never silently falls back to Bash or a network installer.
 
 ### macOS support boundary
 
@@ -190,10 +195,11 @@ Governance / Gov^rnd, and Evidence Tracking use the same verified built
 Node/API assets and supervisor-owned runtime lanes. Intel macOS is not a
 declared target.
 
-LSOA is separate from the shared runtime. Its existing Apple Silicon desktop
-archive is staged for the native installer and remains pending until that
-installer actually runs. SpiderClaw remains Linux arm64/Pi-only; macOS planning
-rejects it rather than representing it as installed.
+LSOA is separate from the shared runtime. Its Apple Silicon desktop archive is
+installed by `install-lsoa-macos.sh` under the user's Applications directory
+with an architecture-checked command launcher. SpiderClaw remains Linux
+arm64/Pi-only; macOS planning rejects it rather than representing it as
+installed.
 
 Native release acceptance remains:
 

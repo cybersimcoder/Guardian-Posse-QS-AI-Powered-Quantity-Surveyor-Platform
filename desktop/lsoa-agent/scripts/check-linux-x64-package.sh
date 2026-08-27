@@ -20,8 +20,8 @@ if [[ -z "$input" || ! -e "$input" ]]; then
   exit 2
 fi
 
-if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
-  echo "FAIL: this package check must run on a Linux x86_64 host." >&2
+if [[ "$(uname -s)" != "Linux" ]]; then
+  echo "FAIL: this package check requires Linux tooling." >&2
   exit 1
 fi
 
