@@ -40,7 +40,18 @@ relay is always hot on restart without any manual copy step.
   Zapier zap on gpcybersecurity.com to POST credentials to `/api/relay/zapier/activate`.
 - Subsequent restarts: relay reads GP_RELAY_ID + GP_RELAY_JWT_SECRET from .env.offline
   (already on lines 199-206 of guardianPosseRelay.ts — skip-registration fast path).
-- Stale relay_id (404 on checkin): relay auto-calls fleetProvision() + persistRelayCredentials().
+- Stale relay credentials (401 `Invalid token`): pull the existing relay set from
+  `/local-agent/api/relay/fleet-sync`, prefer the current relay when usable, otherwise
+  select the newest ready relay, persist its returned JWT, and retry check-in once.
+- A 409 from fleet provisioning means the instance already has the allowed relay count;
+  synchronize existing credentials instead of repeatedly provisioning more relays.
+
+**Why:** The Fleet API intentionally rejects duplicate provisioning after the instance
+reaches its relay limit. Treating a stale JWT as a first-provision event creates conflicts
+and leaves the relay offline even though recoverable credentials already exist.
+
+**How to apply:** Use fleet provisioning only when fleet sync has no usable credential.
+Never log synchronized JWTs or other returned credential values.
 
 ## Security notes
 

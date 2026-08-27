@@ -3,7 +3,9 @@ import {
   DEFAULT_GP_BASE,
   dispatchGovernanceCommand,
   isApprovedRelayHost,
+  isStaleRelayCredentialResponse,
   relayState,
+  selectFleetSyncRelay,
 } from "./guardianPosseRelay.js";
 
 beforeEach(() => {
@@ -56,6 +58,26 @@ describe("isApprovedRelayHost — relay outbound trust boundary", () => {
     const u = new URL("https://gpcybersecurity.com@evil.tld/local-agent/api/relay/register");
     expect(u.hostname).toBe("evil.tld");
     expect(isApprovedRelayHost(u.hostname)).toBe(false);
+  });
+});
+
+describe("relay credential recovery", () => {
+  it("recognizes the Fleet API stale-token rejection without treating every 401 as rotatable", () => {
+    expect(isStaleRelayCredentialResponse(401, '{"error":"Invalid token","success":false}')).toBe(true);
+    expect(isStaleRelayCredentialResponse(401, '{"error":"Invalid relay token"}')).toBe(true);
+    expect(isStaleRelayCredentialResponse(401, '{"error":"tenant denied"}')).toBe(false);
+    expect(isStaleRelayCredentialResponse(403, '{"error":"Invalid token"}')).toBe(false);
+  });
+
+  it("prefers the current relay and otherwise selects the newest usable relay", () => {
+    const relays = [
+      { relay_id: "relay-old", jwt_secret: "old-secret", status: "ready", created_at: "2026-08-01T00:00:00Z" },
+      { relay_id: "relay-new", jwt_secret: "new-secret", status: "ready", created_at: "2026-08-27T00:00:00Z" },
+      { relay_id: "relay-revoked", jwt_secret: "revoked-secret", status: "revoked", created_at: "2026-08-28T00:00:00Z" },
+    ];
+
+    expect(selectFleetSyncRelay(relays, "relay-old")?.relay_id).toBe("relay-old");
+    expect(selectFleetSyncRelay(relays, "relay-missing")?.relay_id).toBe("relay-new");
   });
 });
 

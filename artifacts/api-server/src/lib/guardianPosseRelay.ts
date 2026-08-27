@@ -72,7 +72,9 @@ function resolveGpBase(): string {
   return `${u.protocol}//${u.host}`;
 }
 const GP_BASE    = resolveGpBase();
-const SSO_SECRET     = process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
+function fleetApiKey(): string {
+  return process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
+}
 // GP_RELAY_ID: static relay ID injected at deploy time (matches identity.relay_id in
 //   guardianposse.com/static/zeroclaw/IDENTITY.json). Dynamic registration falls back
 //   when not set. ZeroClaw Step 1 asserts identity.relay_id == GP_RELAY_ID, so this
@@ -177,21 +179,90 @@ export const relayState: RelayState = {
 // off the heartbeat interval so the warning doesn't flood logs every 30 s.
 let consecutiveHtmlResponses = 0;
 
+interface FleetSyncRelay {
+  relay_id?: string;
+  jwt_secret?: string;
+  status?: string;
+  auto_reconnect?: boolean;
+  created_at?: string;
+}
+
+export function selectFleetSyncRelay(
+  relays: FleetSyncRelay[],
+  preferredRelayId: string | null,
+): FleetSyncRelay | null {
+  const usable = relays.filter(relay =>
+    typeof relay.relay_id === "string" &&
+    typeof relay.jwt_secret === "string" &&
+    relay.jwt_secret.length > 0 &&
+    relay.status !== "revoked",
+  );
+  const preferred = usable.find(relay => relay.relay_id === preferredRelayId);
+  if (preferred) return preferred;
+  return usable.sort((a, b) =>
+    Date.parse(b.created_at ?? "") - Date.parse(a.created_at ?? ""),
+  )[0] ?? null;
+}
+
+async function fleetSync(): Promise<boolean> {
+  const ssoSecret = fleetApiKey();
+  if (!ssoSecret) return false;
+  const path = "/local-agent/api/relay/fleet-sync";
+  try {
+    const res = await fetch(`${GP_BASE}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Fleet-API-Key": ssoSecret,
+        Authorization: hmacAuth("POST", path, ssoSecret),
+      },
+      body: JSON.stringify({
+        instance_id: RELAY_NAME,
+        platform: "quantity_surveyor",
+        home_domain: "kojie.works",
+      }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      console.warn(`[Relay] Fleet sync HTTP ${res.status}`);
+      return false;
+    }
+    const data = await res.json() as { relays?: FleetSyncRelay[] };
+    const selected = selectFleetSyncRelay(data.relays ?? [], relayState.relayId);
+    if (!selected?.relay_id || !selected.jwt_secret) {
+      console.warn("[Relay] Fleet sync returned no usable relay credential.");
+      return false;
+    }
+    relayState.relayId = selected.relay_id;
+    relayState.jwtSecret = selected.jwt_secret;
+    relayState.relayApiKey = null;
+    relayState.registered = true;
+    relayState.online = true;
+    persistRelayCredentials(selected.relay_id, selected.jwt_secret);
+    console.log(`[Relay] Fleet synchronized. relay_id=${selected.relay_id}`);
+    return true;
+  } catch (err: any) {
+    console.warn("[Relay] Fleet sync unreachable:", err?.message ?? err);
+    return false;
+  }
+}
+
 // ── Fleet provisioning (ZeroClaw 404 self-heal) ───────────────────────────────
 // Called when checkin returns 404 (relay_id not registered on the platform).
 // POST /local-agent/api/relay/fleet-provision returns a fresh relay_id + jwt_secret.
 // ZeroClaw brief: "Store returned relay_id + jwt_secret → set as GP_RELAY_ID +
 // GP_RELAY_JWT_SECRET, Retry checkin — should now succeed."
 async function fleetProvision(): Promise<void> {
-  if (!SSO_SECRET) return;
+  const ssoSecret = fleetApiKey();
+  if (!ssoSecret) return;
   const path = "/local-agent/api/relay/fleet-provision";
   try {
     const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
       headers: {
         "Content-Type":   "application/json",
-        "X-Fleet-API-Key": SSO_SECRET,
-        Authorization:    hmacAuth("POST", path, SSO_SECRET),
+        "X-Fleet-API-Key": ssoSecret,
+        Authorization:    hmacAuth("POST", path, ssoSecret),
       },
       body: JSON.stringify({
         instance_id: RELAY_NAME,
@@ -210,10 +281,14 @@ async function fleetProvision(): Promise<void> {
       if (data.jwt_secret) relayState.jwtSecret = data.jwt_secret;
       if (data.api_key)    relayState.relayApiKey = data.api_key;
       relayState.registered = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
+      relayState.online = relayState.registered;
       console.log(`[Relay] Fleet provisioned. relay_id=${relayState.relayId}`);
       if (relayState.relayId) {
         persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
       }
+    } else if (res.status === 409) {
+      console.log("[Relay] Fleet already provisioned — synchronizing existing credentials.");
+      await fleetSync();
     } else {
       console.warn(`[Relay] Fleet provision HTTP ${res.status}`);
     }
@@ -224,7 +299,8 @@ async function fleetProvision(): Promise<void> {
 
 // ── Relay registration ────────────────────────────────────────────────────────
 async function register(): Promise<void> {
-  if (!SSO_SECRET) {
+  const ssoSecret = fleetApiKey();
+  if (!ssoSecret) {
     console.log("[Relay] CROSS_PLATFORM_SSO_SECRET not set — relay operates in local-only mode");
     relayState.online = true;
     return;
@@ -249,7 +325,7 @@ async function register(): Promise<void> {
       method: "POST",
       headers: {
         "Content-Type":  "application/json",
-        Authorization:   `Bearer ${SSO_SECRET}`,
+        Authorization:   `Bearer ${ssoSecret}`,
       },
       body: JSON.stringify({
         relay_name:   RELAY_NAME,
@@ -297,7 +373,11 @@ async function register(): Promise<void> {
 // ZeroClaw Step 2 expects: POST /local-agent/api/relay/checkin
 //   Body: { relay_id, token (HS256 JWT), status: "active", ...metrics }
 // Fallback: legacy X-Relay-ID / X-Relay-Key header auth (pre-ZeroClaw protocol).
-async function checkin(): Promise<void> {
+export function isStaleRelayCredentialResponse(status: number, body: string): boolean {
+  return status === 401 && /invalid\s+(?:relay\s+)?token/i.test(body);
+}
+
+export async function checkin(allowCredentialRecovery = true): Promise<void> {
   relayState.lastCheckin = new Date();
 
   if (!relayState.relayId) return; // nothing to check in with
@@ -355,6 +435,24 @@ async function checkin(): Promise<void> {
       console.warn("[Relay] Checkin 404 — relay_id not registered, attempting fleet-provision…");
       await fleetProvision();
       return; // next heartbeat will retry with new credentials
+    }
+
+    if (res.status === 401) {
+      const responseBody = await res.text().catch(() => "");
+      if (allowCredentialRecovery && isStaleRelayCredentialResponse(res.status, responseBody) && fleetApiKey()) {
+        relayState.registered = false;
+        relayState.online = false;
+        console.warn("[Relay] Checkin credential rejected — synchronizing a fresh fleet credential…");
+        const synchronized = await fleetSync();
+        if (!synchronized) await fleetProvision();
+        if (relayState.registered) {
+          console.log("[Relay] Fleet credential rotated — retrying checkin.");
+          await checkin(false);
+        }
+        return;
+      }
+      console.warn(`[Relay] Checkin HTTP ${res.status}`);
+      return;
     }
 
     if (!res.ok) {

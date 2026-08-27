@@ -9,4 +9,15 @@ describe("nucleus-field route — module integrity", () => {
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");
   });
+
+  it("keeps the authenticated legacy field-heartbeat alias available", async () => {
+    const mod = await import("./nucleus-field.js");
+    const router = mod.default;
+    const paths = router.stack
+      .map((layer: { route?: { path?: string } }) => layer.route?.path)
+      .filter(Boolean);
+
+    expect(paths).toContain("/nucleus/field/heartbeat");
+    expect(paths).toContain("/neurpac/field/heartbeat");
+  });
 });

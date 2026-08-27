@@ -549,9 +549,11 @@ const FIELD_WRITE_PATHS = new Set([
   "/api/nucleus/field/register-node",
   "/api/nucleus/field/heartbeat",
   "/api/nucleus/field/receipt",
+  "/api/neurpac/field/heartbeat",
   "/api-server/api/nucleus/field/register-node",
   "/api-server/api/nucleus/field/heartbeat",
   "/api-server/api/nucleus/field/receipt",
+  "/api-server/api/neurpac/field/heartbeat",
   // Legacy alias: field devices configured before path was standardised
 ]);
 

@@ -193,6 +193,9 @@ function handleFieldHeartbeat(req: Request, res: Response): void {
 }
 
 router.post("/nucleus/field/heartbeat", handleFieldHeartbeat);
+// Legacy compatibility for field nodes provisioned before the Nucleus path
+// standardization. Authentication is still enforced by app.ts.
+router.post("/neurpac/field/heartbeat", handleFieldHeartbeat);
 
 // ── POST /api/nucleus/field/receipt ───────────────────────────────────────────
 
