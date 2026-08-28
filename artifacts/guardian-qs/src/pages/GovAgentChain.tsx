@@ -150,7 +150,7 @@ function WatchdogRing() {
           );
         })}
       </svg>
-      <p className="text-[10px] font-mono text-slate-600 text-center max-w-[200px]">
+      <p className="text-[10px] font-mono text-slate-400 text-center max-w-[200px]">
         Circular mutual accountability ring — each node watches its neighbour
       </p>
     </div>
@@ -164,35 +164,39 @@ function InvCard({ inv }: { inv: Inv }) {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="rounded-xl border border-border/60 bg-card/60 cursor-pointer hover:border-violet-500/30 hover:bg-card transition-all"
+      whileHover={{ y: -2, scale: 1.005 }}
+      transition={{ type: "spring", stiffness: 320, damping: 25 }}
+      className="rounded-xl border border-violet-400/25 bg-card/70 cursor-pointer hover:border-violet-400/55 hover:bg-card transition-colors shadow-[0_12px_34px_rgba(76,29,149,0.08)]"
       onClick={() => setOpen(o => !o)}
     >
       <div className="flex items-center justify-between px-4 py-3 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="p-1.5 rounded-lg shrink-0 bg-violet-500/10 text-violet-400">{inv.icon}</div>
           <span className="font-mono text-[10px] text-violet-400 shrink-0 font-bold">{inv.gp}</span>
-          <span className="font-mono text-[11px] text-slate-300 shrink-0 font-bold">{inv.code}</span>
-          <span className="text-xs text-slate-400 truncate">{inv.title}</span>
+          <span className="font-mono text-[11px] text-slate-100 shrink-0 font-bold">{inv.code}</span>
+          <span className="text-xs text-slate-200 truncate">{inv.title}</span>
         </div>
         {open
           ? <ChevronUp className="w-3.5 h-3.5 shrink-0 text-violet-400" />
-          : <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-600" />}
+          : <ChevronDown className="w-3.5 h-3.5 shrink-0 text-slate-400" />}
       </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div key="body"
-            initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
+            initial={{ height: 0, opacity: 0, y: -10 }}
+            animate={{ height: "auto", opacity: 1, y: 0 }}
+            exit={{ height: 0, opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden border-t border-violet-500/12"
           >
             <div className="px-4 pb-4 pt-3 space-y-2.5">
-              <div className="text-xs text-slate-400 leading-relaxed">
-                <span className="text-slate-300 font-semibold">Gap: </span>{inv.gap}
+              <div className="text-xs text-slate-200 leading-relaxed">
+                <span className="text-slate-100 font-semibold">Gap: </span>{inv.gap}
               </div>
               <div className="text-xs text-violet-300 leading-relaxed">
                 <span className="font-semibold">Chain: </span>{inv.chain}
               </div>
-              <div className="font-mono text-[9px] text-slate-600 pt-1">{inv.std}</div>
+              <div className="font-mono text-[9px] text-slate-400 pt-1">{inv.std}</div>
             </div>
           </motion.div>
         )}
@@ -248,7 +252,7 @@ export default function GovAgentChain() {
           <div className="flex flex-wrap gap-2.5 mb-6">
             {[
               { label: "GP-#1195–#1202 · FAM-GGA", color: "bg-violet-500/10 border-violet-500/30 text-violet-300" },
-              { label: "8 inventions · stage: preparing", color: "bg-slate-800/80 border-slate-700 text-slate-400" },
+              { label: "8 inventions · stage: preparing", color: "bg-slate-800/80 border-slate-600 text-slate-300" },
               { label: "NIST AI RMF · EU AI Act · ISO/IEC 42001", color: "bg-sky-500/10 border-sky-500/30 text-sky-300" },
               { label: "ML-DSA-65 dual co-sig · NSA CNSA 2.0", color: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" },
             ].map(b => (
@@ -267,7 +271,7 @@ export default function GovAgentChain() {
 
         {/* ── The Gap ── */}
         <section className="rounded-2xl border border-violet-500/20 bg-violet-500/4 p-7">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-4">
+          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-300 mb-4">
             The gaps FAM-GGA closes — and the gap FAM-CTF closes above it
           </div>
           <div className="grid sm:grid-cols-2 gap-6">
@@ -290,7 +294,7 @@ export default function GovAgentChain() {
                   {g.icon}
                   <span className="font-semibold text-sm">{g.title}</span>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">{g.body}</p>
+                <p className="text-xs text-slate-200 leading-relaxed">{g.body}</p>
               </div>
             ))}
           </div>
@@ -300,7 +304,7 @@ export default function GovAgentChain() {
         <section>
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-display font-semibold text-white">8 Inventions</h2>
-            <span className="text-xs font-mono text-slate-500">GP-#1195–#1202</span>
+            <span className="text-xs font-mono text-slate-300">GP-#1195–#1202</span>
           </div>
           <div className="grid lg:grid-cols-[200px_1fr] gap-8 items-start">
             {/* ring diagram */}
@@ -308,7 +312,7 @@ export default function GovAgentChain() {
               <WatchdogRing />
               <div className="text-center space-y-1">
                 <p className="text-xs font-semibold text-violet-300">Mutual Accountability Ring</p>
-                <p className="text-[10px] text-slate-500 leading-relaxed">
+                <p className="text-[10px] text-slate-300 leading-relaxed">
                   GGAW watchdog agents monitor each other in a circle.
                   No watchdog can silently fail — its neighbour issues WATCHDOG-FAULT-CR.
                 </p>
@@ -323,7 +327,7 @@ export default function GovAgentChain() {
 
         {/* ── How it works ── */}
         <section className="rounded-2xl border border-border/60 bg-card/40 p-7">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-6">
+          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-300 mb-6">
             How the chain executes · one council epoch
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -350,7 +354,7 @@ export default function GovAgentChain() {
                   <div style={{ color: s.color }}>{s.icon}</div>
                   <span className="text-sm font-semibold text-white">{s.title}</span>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">{s.body}</p>
+                <p className="text-xs text-slate-200 leading-relaxed">{s.body}</p>
               </div>
             ))}
           </div>
@@ -358,7 +362,7 @@ export default function GovAgentChain() {
 
         {/* ── Standards ── */}
         <section className="rounded-xl border border-border/50 bg-card/30 p-5">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-600 mb-4">
+          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-400 mb-4">
             Regulatory & standards alignment
           </div>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -377,8 +381,8 @@ export default function GovAgentChain() {
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                   <span className="text-sm font-semibold text-white">{f.framework}</span>
                 </div>
-                <p className="text-[11px] font-mono text-slate-500">{f.pillars}</p>
-                <p className="text-xs text-slate-400 leading-relaxed">{f.note}</p>
+                <p className="text-[11px] font-mono text-slate-300">{f.pillars}</p>
+                <p className="text-xs text-slate-200 leading-relaxed">{f.note}</p>
               </div>
             ))}
           </div>
@@ -400,7 +404,7 @@ export default function GovAgentChain() {
                     <h3 className="text-base font-semibold text-white mb-1.5">
                       CTFSD-CR feeds GGASD-CR — character alignment is the foundation
                     </h3>
-                    <p className="text-sm text-slate-400 leading-relaxed max-w-xl">
+                    <p className="text-sm text-slate-200 leading-relaxed max-w-xl">
                       FAM-GGA proves agents watched each other. FAM-CTF proves agents are worth watching —
                       because their values are attested, their alignment is receipted, and their consensus
                       is provably character-based rather than instruction-compliant. CTFSD-CR Sovereignty
@@ -442,7 +446,7 @@ export default function GovAgentChain() {
         {/* ── Receipt strip ── */}
         <section className="rounded-xl border border-violet-500/15 bg-violet-500/4 px-6 py-4">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="font-mono text-[10px] text-slate-500">
+            <div className="font-mono text-[10px] text-slate-300">
               FAM-GGA · Gov^rnd Agent Governance Attestation Chain · GP-#1195–#1202 · 8 inventions · stage: preparing · submitted 2026-07-25
             </div>
             <div className="flex flex-wrap gap-2">

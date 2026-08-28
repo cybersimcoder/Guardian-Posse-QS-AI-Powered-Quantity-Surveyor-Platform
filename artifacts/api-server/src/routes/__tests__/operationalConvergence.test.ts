@@ -36,8 +36,10 @@ describe("operational convergence honesty", () => {
       { id: 2, event_type: "audit", user_email: "tenant@example.test", created_at: new Date(), metadata: { crta_hash: "r2", agentId: "made-up-agent" } },
       { id: 3, event_type: "hivemind_watchback", user_email: null, created_at: new Date(), metadata: { crta_hash: "r3", agentId: "GPGV-08" } },
       { id: 4, event_type: "generic_audit", user_email: "tenant@example.test", created_at: new Date(), metadata: { crta_hash: "r4", agentId: "GPGV-02" } },
+      { id: 5, event_type: "hivemind_watchback", user_email: "tenant@example.test", created_at: new Date(), metadata: { agentId: "GPGV-03" } },
     ];
     expect(renderableEvents(events)).toHaveLength(3);
+    expect(renderableEvents(events).every(event => typeof event.receipt === "string")).toBe(true);
     expect(receiptBackedAgents(events)).toEqual([expect.objectContaining({ agentId: "GPGV-01", eventId: 1, receipt: "r1" })]);
   });
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  ACTIVE_GP_BASE,
   DEFAULT_GP_BASE,
   dispatchGovernanceCommand,
   isApprovedRelayHost,
@@ -128,7 +129,7 @@ describe("dispatchGovernanceCommand — authenticated relay acknowledgement", ()
       httpStatus: 202,
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://gpcybersecurity.com/local-agent/api/relay/dispatch",
+      `${ACTIVE_GP_BASE}/local-agent/api/relay/dispatch`,
       expect.objectContaining({
         method: "POST",
         headers: expect.objectContaining({

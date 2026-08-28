@@ -11,6 +11,33 @@ const manifestPath = [
 ].find(existsSync);
 if (!manifestPath) throw new Error("Sovereign Package manifest is unavailable");
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as SovereignManifest;
+const sharedIntegrityPath = [
+  resolve(process.cwd(), manifest.sharedRuntimeDeliveryIntegrityPath),
+  resolve(process.cwd(), "..", manifest.sharedRuntimeDeliveryIntegrityPath),
+  resolve(process.cwd(), "../..", manifest.sharedRuntimeDeliveryIntegrityPath),
+].find(existsSync);
+if (sharedIntegrityPath) {
+  const sharedBytes = readFileSync(sharedIntegrityPath);
+  const sharedHash = crypto.createHash("sha256").update(sharedBytes).digest("hex");
+  if (sharedHash === manifest.sharedRuntimeDeliveryIntegritySha256) {
+    const shared = JSON.parse(sharedBytes.toString("utf8")) as {
+      integrityScope: "delivered-artifact";
+      componentIds: string[];
+      artifacts: SovereignManifest["components"][number]["deliveryIntegrity"]["artifacts"];
+    };
+    const sharedArtifactKinds = new Set(shared.artifacts.map(artifact => artifact.kind));
+    for (const component of manifest.components) {
+      if (!shared.componentIds.includes(component.id)) continue;
+      const componentOnly = component.deliveryIntegrity.artifacts.filter(
+        artifact => !sharedArtifactKinds.has(artifact.kind),
+      );
+      component.deliveryIntegrity = {
+        integrityScope: shared.integrityScope,
+        artifacts: [...shared.artifacts, ...componentOnly],
+      };
+    }
+  }
+}
 export type PlanMode = "online" | "offline";
 export type NetworkingMode = "none" | "discovery" | "configure";
 export type NetworkingRequest = {

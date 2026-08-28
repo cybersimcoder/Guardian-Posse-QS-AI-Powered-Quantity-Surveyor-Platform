@@ -308,9 +308,13 @@ export function regulationRows(signal: Signal): Array<Record<string, unknown>> {
   });
 }
 
-/** Do not leak anonymous/shared records: a tenant event must retain an identity. */
+/** Do not leak anonymous/shared or unreceipted records: visible events retain tenant identity and receipt linkage. */
 export function renderableEvents(events: Array<any>): Array<Record<string, unknown>> {
-  return events.filter(event => typeof event.user_email === "string" && event.user_email.length > 0).map(event => ({
+  return events.filter(event =>
+    typeof event.user_email === "string"
+    && event.user_email.length > 0
+    && receiptReference(event.metadata),
+  ).map(event => ({
     eventId: event.id,
     eventType: event.event_type,
     receipt: receiptReference(event.metadata),

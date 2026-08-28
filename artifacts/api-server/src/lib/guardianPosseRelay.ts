@@ -71,7 +71,8 @@ function resolveGpBase(): string {
   }
   return `${u.protocol}//${u.host}`;
 }
-const GP_BASE    = resolveGpBase();
+export const ACTIVE_GP_BASE = resolveGpBase();
+const GP_BASE = ACTIVE_GP_BASE;
 function fleetApiKey(): string {
   return process.env.CROSS_PLATFORM_SSO_SECRET ?? "";
 }

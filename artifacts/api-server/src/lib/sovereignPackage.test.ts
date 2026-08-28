@@ -42,6 +42,8 @@ describe("Sovereign Package contract", () => {
     expect(createHash("sha256").update(readFileSync(
       resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
     )).digest("hex")).toBe(sovereignPackageManifest.sharedRuntimeDeliveryIntegritySha256);
+    expect(sovereignPackageManifest.components.find(component => component.id === "calculator-runtime")
+      ?.deliveryIntegrity.artifacts).toEqual(shared.artifacts);
     for (const component of sovereignPackageManifest.components) {
       const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
       const componentOnly = component.id === "spiderclaw"
