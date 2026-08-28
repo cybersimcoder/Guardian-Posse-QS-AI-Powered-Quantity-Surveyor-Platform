@@ -125,8 +125,9 @@ describe("sovereign package execution contract", () => {
       state: "READY",
       runId: "spe_test",
       runtimeReleaseId: "spr_test",
+      includedComponentIds: ["calculator-runtime"],
       activation: { state: "ready", runId: "spe_test", releaseId: "spr_test" },
-      readinessProbes: [{ ready: true, type: "supervisor-identity" }],
+      readinessProbes: [{ componentId: "calculator-runtime", ready: true, live: true, type: "http" }],
     };
     const wrongIdentity = {
       ...ready,
@@ -139,7 +140,7 @@ describe("sovereign package execution contract", () => {
       includedComponentIds: ["lsoa"],
       activation: { state: "not_applicable", runId: "spe_desktop", releaseId: "spr_desktop" },
       stages: [{ id: "lsoa", status: "passed" }],
-      readinessProbes: [{ ready: true, type: "command" }],
+      readinessProbes: [{ componentId: "lsoa", ready: true, live: true, type: "command" }],
     };
     const windowsReady = {
       ...ready,
@@ -151,11 +152,24 @@ describe("sovereign package execution contract", () => {
         { id: "evidence-tracking", status: "passed" },
         { id: "runtime-start", status: "passed" },
       ],
+      readinessProbes: [
+        { componentId: "calculator-runtime", ready: true, live: true, type: "http" },
+        { componentId: "verigate", ready: true, live: true, type: "http" },
+        { componentId: "nucleus-codebooks", ready: true, live: true, type: "http" },
+        { componentId: "evidence-tracking", ready: true, live: true, type: "http" },
+      ],
     };
     const gpMezaReady = {
       ...ready,
       includedComponentIds: ["calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "gp-meza-critical-demo"],
       gpMezaCriticalDemonstration: runCriticalInstallDemo(),
+      readinessProbes: [
+        { componentId: "calculator-runtime", ready: true, live: true },
+        { componentId: "verigate", ready: true, live: true },
+        { componentId: "nucleus-codebooks", ready: true, live: true },
+        { componentId: "evidence-tracking", ready: true, live: true },
+        { componentId: "gp-meza-critical-demo", ready: true, live: true },
+      ],
     };
     const tamperedReportHash = {
       ...gpMezaReady,
@@ -183,5 +197,62 @@ describe("sovereign package execution contract", () => {
     expect(deriveExecutionTerminalState(true, 0, null, wrongIdentity, false, "spe_test")).toBe("cancelled");
     expect(deriveExecutionTerminalState(false, 0, null, wrongIdentity, false, "spe_test")).toBe("failed");
     expect(deriveExecutionTerminalState(true, 0, null, ready, true, "spe_test")).toBe("cancelled");
+  });
+
+  it("fails closed unless every exact included component has live, component-bound evidence", () => {
+    const base = {
+      state: "READY",
+      runId: "spe_live",
+      runtimeReleaseId: "spr_live",
+      includedComponentIds: ["calculator-runtime", "verigate"],
+      activation: { state: "ready", runId: "spe_live", releaseId: "spr_live" },
+    };
+    expect(executionReceiptReady({ ...base, readinessProbes: [
+      { componentId: "calculator-runtime", ready: true, live: true },
+    ] }, "spe_live")).toBe(false);
+    expect(executionReceiptReady({ ...base, readinessProbes: [
+      { componentId: "runtime-activation", ready: true, live: true },
+      { componentId: "calculator-runtime", ready: true, live: true },
+    ] }, "spe_live")).toBe(false);
+    expect(executionReceiptReady({ ...base, readinessProbes: [
+      { componentId: "calculator-runtime", ready: true, live: true },
+      { componentId: "verigate", ready: false, live: true },
+    ] }, "spe_live")).toBe(false);
+    expect(executionReceiptReady({ ...base, readinessProbes: [
+      { componentId: "calculator-runtime", ready: true, live: true },
+      { componentId: "calculator-runtime", ready: true, live: true },
+      { componentId: "unrelated", ready: true, live: true },
+    ] }, "spe_live")).toBe(false);
+    expect(executionReceiptReady({ ...base, includedComponentIds: ["calculator-runtime", "calculator-runtime", "verigate"], readinessProbes: [
+      { componentId: "calculator-runtime", ready: true, live: true },
+      { componentId: "verigate", ready: true, live: true },
+    ] }, "spe_live")).toBe(true);
+    expect(executionReceiptReady({ ...base, readinessProbes: [
+      { componentId: "calculator-runtime", ready: true, live: true },
+      { componentId: "verigate", ready: true, live: true },
+    ] }, "spe_live")).toBe(true);
+  });
+
+  it("binds terminal readiness to the server-authorized scope, not a receipt subset", () => {
+    const receipt = {
+      state: "READY",
+      runId: "spe_scope",
+      runtimeReleaseId: "spr_scope",
+      includedComponentIds: ["calculator-runtime"],
+      activation: { state: "ready", runId: "spe_scope", releaseId: "spr_scope" },
+      readinessProbes: [{ componentId: "calculator-runtime", ready: true, live: true }],
+    };
+    const authorizedScope = ["calculator-runtime", "verigate"];
+
+    expect(executionReceiptReady(receipt, "spe_scope", authorizedScope)).toBe(false);
+    expect(deriveExecutionTerminalState(false, 0, null, receipt, false, "spe_scope", authorizedScope)).toBe("failed");
+    expect(executionReceiptReady({
+      ...receipt,
+      includedComponentIds: ["calculator-runtime", "unrelated"],
+      readinessProbes: [
+        { componentId: "calculator-runtime", ready: true, live: true },
+        { componentId: "unrelated", ready: true, live: true },
+      ],
+    }, "spe_scope", authorizedScope)).toBe(false);
   });
 });

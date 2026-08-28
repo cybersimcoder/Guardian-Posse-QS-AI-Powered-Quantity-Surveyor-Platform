@@ -25,6 +25,8 @@ point the live sites will lawfully display **"Patent Pending"**.
 
 **#67 (FAM-PTR) in preparation — Pen Testing Remediation & Compliance Chain (GP-#1796–#1805). Disclosure date: 2026-08-04. Bar date: 2027-08-04.**
 
+**Letter I portfolio draft (unnumbered; Patent application in preparation):** Cybersecurity-by-Design, Governed Multi-Agent Evidence, and Installer-Enforced Continuous Posture. Counsel-review coverage matrix: `portfolio/LETTER-I-CYBERSECURITY-BY-DESIGN-GOVERNED-MULTI-AGENT-EVIDENCE-INSTALLER-ENFORCED-CONTINUOUS-POSTURE.md`. This is not a filing, application number, or change to any existing row, stage, or count.
+
 | # | Invention | Stage | Type | App. No. | Filing date | Notes |
 |---|-----------|-------|------|----------|-------------|-------|
 | 56 | Sovereign Codebook Sifting Chain (FAM-CBS) | submitted | non-provisional | — | 2026-08-01 | Live: /cbs/sift; PATENT_1653–1662; packet at `applications/56-*.md` |

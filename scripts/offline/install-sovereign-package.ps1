@@ -50,6 +50,7 @@ process.stdout.write(JSON.stringify({manifestVersion:m.manifestVersion,packageId
 '@
 $plan = & node -e $planScript $manifest ($requested -join ",") ($RegulationPack -join ",")
 if($LASTEXITCODE -ne 0){Fail "Manifest validation failed."}; $plan=$plan|ConvertFrom-Json
+$manifestDefinition=Get-Content $manifest -Raw|ConvertFrom-Json
 foreach($entry in @($SecretReference)){if($entry -notmatch '^[^=]+=(.+)$' -or $Matches[1] -notmatch '(:\/\/|\$\{|_REF)'){Fail "Secret input must be a vault/KMS/environment reference, not a value."}}
 if($SecretReferenceFile){if(-not(Test-Path $SecretReferenceFile)){Fail "Secret reference file is missing."};$SecretReference+=Get-Content $SecretReferenceFile|?{$_}}
 $provided=@{};foreach($entry in $SecretReference){$provided[$entry.Split("=",2)[0]]=$true};foreach($required in $plan.requiredSecretRefs){if(-not $provided.ContainsKey($required)){Fail "Required operator secret reference is missing: $required"}}
@@ -105,11 +106,11 @@ $runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa" -and 
 $stages=@();$readinessProbes=@();$desktopReady=$true
 if($plan.includedComponentIds -contains "gp-meza-critical-demo"){
   $stages+=@{id="gp-meza-critical-demo";status=$(if($mezaReady){"passed"}else{"failed"});detail=$mezaDetail}
-  $readinessProbes+=@{componentId="gp-meza-critical-demo";type="command";ready=$mezaReady;detail=$mezaDetail}
+  $readinessProbes+=@{componentId="gp-meza-critical-demo";type="command";ready=$mezaReady;live=$true;detail=$mezaDetail}
 }
 if($plan.includedComponentIds -contains "lsoa"){
-  try{& (Join-Path $scriptDir "install-lsoa-windows.ps1");$stages+=@{id="lsoa";status="passed";detail="Verified Windows x86_64 desktop archive installed with Start Menu and desktop launchers."};$readinessProbes+=@{componentId="lsoa";type="command";ready=$true;detail="Installed PE executable and both user launchers were verified."}}
-  catch{$desktopReady=$false;$stages+=@{id="lsoa";status="failed";detail=$_.Exception.Message};$readinessProbes+=@{componentId="lsoa";type="command";ready=$false;detail=$_.Exception.Message}}
+  try{& (Join-Path $scriptDir "install-lsoa-windows.ps1");$stages+=@{id="lsoa";status="passed";detail="Verified Windows x86_64 desktop archive installed with Start Menu and desktop launchers."};$readinessProbes+=@{componentId="lsoa";type="command";ready=$true;live=$false;detail="Install verification passed, but no live GUI/session readiness probe exists; this component cannot establish READY."}}
+  catch{$desktopReady=$false;$stages+=@{id="lsoa";status="failed";detail=$_.Exception.Message};$readinessProbes+=@{componentId="lsoa";type="command";ready=$false;live=$false;detail=$_.Exception.Message}}
 }
 $networkDeviceChanges=$false
 switch($NetworkingMode){
@@ -121,6 +122,7 @@ switch($NetworkingMode){
  "configure" {$stages+=@{id="networking";status="failed";detail="Configuration for named target $NetworkTarget was approved and rollback acknowledged, but this native-service package has no network-device configurator; no changes were applied."}}
 }
 if($plan.includedComponentIds -contains "spiderclaw"){
+ $spiderLiveReady=$false;$spiderLiveDetail="Native service was not started or did not report live readiness."
  $controller=Join-Path $root "scripts\spiderclaw-service\windows\SpiderClawService.ps1"
  if(-not(Test-Path $controller)){$stages+=@{id="spiderclaw";status="failed";detail="Verified native service controller is unavailable."}}
  elseif(-not $SpiderClawExecutable -or -not(Test-Path $SpiderClawExecutable)){$stages+=@{id="spiderclaw";status="failed";detail="SpiderClawExecutable must name an executable native SpiderClaw runtime."}}
@@ -133,18 +135,79 @@ if($plan.includedComponentIds -contains "spiderclaw"){
      $serviceArgs[0]="start";& $controller @serviceArgs
      $serviceArgs[0]="status";$live=& $controller @serviceArgs 2>$null
      $liveJson=@($live|Where-Object{$_ -match '"ready"'}|Select-Object -Last 1)
-     if($liveJson -and (($liveJson|ConvertFrom-Json).ready -eq $true)){$stages+=@{id="spiderclaw";status="passed";detail="Native service installed, started, and passed live API/Ollama/model probes."}}
+      if($liveJson -and (($liveJson|ConvertFrom-Json).ready -eq $true)){$spiderLiveReady=$true;$spiderLiveDetail="Native service status reported live API/Ollama/model readiness.";$stages+=@{id="spiderclaw";status="passed";detail="Native service installed, started, and passed live API/Ollama/model probes."}}
      else{$stages+=@{id="spiderclaw";status="passed";detail="Native service installed but did not pass live API/Ollama/model probes; readiness remains NOT_READY."}}
    }
  }
+  $readinessProbes+=@{componentId="spiderclaw";type="native-service-status";ready=$spiderLiveReady;live=$true;detail=$spiderLiveDetail}
 }
+$controlPort=[int]$(if($env:PORT){$env:PORT}else{8080})
+$result=Join-Path $config ".sovereign-activation-$PID.json"
 $activation=@{state=$(if($runtimeComponents.Count -eq 0){"not_applicable"}else{"pending"});runId=$run;releaseId=$release;rollback=@{outcome=$(if($runtimeComponents.Count -eq 0){"not_applicable"}else{"not_attempted"});detail=$(if($runtimeComponents.Count -eq 0){"Selected components do not use the shared runtime."}else{"Activation skipped by operator."})}}
-if(-not $SkipStart -and $runtimeComponents.Count -gt 0){$result=Join-Path $config ".sovereign-activation-$PID.json";& (Join-Path $scriptDir "sovereign-runtime-supervisor.ps1") activate -RunId $run -ReleaseId $release -ControlPort ([int]$(if($env:PORT){$env:PORT}else{8080})) -Result $result -Components ($runtimeComponents -join ",");if(Test-Path $result){$activation=Get-Content $result -Raw|ConvertFrom-Json}}
+if(-not $SkipStart -and $runtimeComponents.Count -gt 0){& (Join-Path $scriptDir "sovereign-runtime-supervisor.ps1") activate -RunId $run -ReleaseId $release -ControlPort $controlPort -Result $result -Components ($runtimeComponents -join ",");if(Test-Path $result){$activation=Get-Content $result -Raw|ConvertFrom-Json}}
+Write-JsonAtomic $activation $result
 $runtimeReady=($activation.state -eq "ready" -or $activation.state -eq "not_applicable")
 $stages+=@($runtimeComponents|ForEach-Object{@{id=$_;status=$(if($runtimeReady){"passed"}else{"failed"});detail=$(if($runtimeReady){"Declared artifacts verified and component activated through the identity-bound shared runtime."}else{"Runtime activation did not reach READY."})}})
 $stages+=@{id="runtime-start";status=$(if($runtimeReady){"passed"}else{"failed"});detail=$(if($activation.state -eq "not_applicable"){"Shared runtime activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Candidate proved the requested run/release identity through stable ingress."}else{"Candidate activation failed or was skipped."})}
-$readinessProbes+=@{componentId="runtime-activation";type="supervisor-identity";ready=$runtimeReady;runId=$activation.runId;releaseId=$activation.releaseId;detail=$(if($activation.state -eq "not_applicable"){"Supervisor activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Supervisor proved exact run/release identity and a READY candidate receipt before cutover."}else{"Supervisor activation state: "+$activation.state})}
+$readinessProbes+=@{componentId="runtime-activation";type="supervisor-identity";ready=$runtimeReady;live=$true;runId=$activation.runId;releaseId=$activation.releaseId;detail=$(if($activation.state -eq "not_applicable"){"Supervisor activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Supervisor proved exact run/release identity and a READY candidate receipt before cutover."}else{"Supervisor activation state: "+$activation.state})}
+$componentProbeFile=Join-Path $config ".sovereign-component-probes-$PID.json"
+$componentProbeScript=@'
+const fs=require("fs"),http=require("http"),https=require("https");
+const [manifestFile,activationFile,componentCsv,out]=process.argv.slice(1);
+const manifest=JSON.parse(fs.readFileSync(manifestFile)),activation=JSON.parse(fs.readFileSync(activationFile));
+const components=new Set(componentCsv.split(",").filter(Boolean)),localHosts=new Set(["localhost","127.0.0.1","::1"]);
+const apiPort=Number(activation.activePort),ports=activation.ports||{};
+const nucleusEncoder=Number(ports.nucleusEncoder||17400),nucleusDecoder=Number(ports.nucleusDecoder||17401);
+const requestStatus=(url,headers)=>new Promise((resolve,reject)=>{
+  const client=url.protocol==="https:"?https:http,request=client.request(url,{method:"GET",headers,timeout:3000},response=>{response.resume();resolve(response.statusCode)});
+  request.on("timeout",()=>request.destroy(new Error("timeout")));request.on("error",reject);request.end();
+});
+(async()=>{
+  const rows=[];
+  for(const component of manifest.components||[])if(components.has(component.id)){
+    const probes=(component.readinessProbes||[]).filter(probe=>(!probe.platform||probe.platform==="windows")&&(!probe.architecture||probe.architecture==="x86_64"));
+    let ready=activation.state==="ready"&&Number.isInteger(apiPort)&&apiPort>0&&apiPort<65536&&probes.length>0;
+    for(const probe of probes){
+      let target=null;
+      try{
+        if(typeof probe.path==="string"&&/^\/[^/]/.test(probe.path))target=new URL(`http://localhost:${apiPort}${probe.path}`);
+        else if(typeof probe.url==="string"){
+          const url=new URL(probe.url);
+          if(localHosts.has(url.hostname)&&url.port==="7340")url.port=String(nucleusEncoder);
+          if(localHosts.has(url.hostname)&&url.port==="7341")url.port=String(nucleusDecoder);
+          if(localHosts.has(url.hostname)&&!url.username&&!url.password&&["http:","https:"].includes(url.protocol))target=url;
+        }
+        const expected=Number(probe.expectedStatus);
+        if(!target||!Number.isInteger(expected)||expected<100||expected>599)ready=false;
+        else {
+          const headers={};if(probe.authRequired===true&&process.env.SOVEREIGN_PROBE_AUTH_TOKEN)headers.Authorization=`Bearer ${process.env.SOVEREIGN_PROBE_AUTH_TOKEN}`;
+          if(probe.authRequired===true&&!headers.Authorization)ready=false;
+          else if(await requestStatus(target,headers)!==expected)ready=false;
+        }
+      }catch{ready=false}
+    }
+    rows.push({componentId:component.id,type:"component-local-readiness",ready,live:true,detail:ready?"All declared local HTTP readiness checks passed on supervisor-activated ports.":"One or more declared local HTTP readiness checks failed on supervisor-activated ports."});
+  }
+  fs.writeFileSync(out,JSON.stringify(rows));
+})().catch(error=>{console.error(error);process.exit(1)});
+'@
+& node -e $componentProbeScript $manifest $result ($runtimeComponents -join ",") $componentProbeFile
+if($LASTEXITCODE -ne 0 -or -not(Test-Path $componentProbeFile)){Fail "Component readiness probe evaluation failed."}
+$componentProbeResults=@(Get-Content $componentProbeFile -Raw|ConvertFrom-Json)
+$readinessProbes+=@($componentProbeResults)
+foreach($componentProbe in $componentProbeResults) {
+  if(-not $componentProbe.ready){(@($stages|Where-Object{$_.id -eq $componentProbe.componentId})|ForEach-Object{$_.status="failed";$_.detail+=" Component-specific live readiness did not pass."})}
+}
+Remove-Item $componentProbeFile -Force -ErrorAction SilentlyContinue
 $stageReady=(@($stages|Where-Object{$_.status -ne "passed"}).Count -eq 0)
-$ready=$desktopReady -and $runtimeReady -and $stageReady -and $mezaReady
+$included=@($plan.includedComponentIds|Select-Object -Unique)
+$componentsWithoutLiveProbe=@()
+foreach($includedComponentId in $included) {
+  if(@($readinessProbes|Where-Object{$_.componentId -eq $includedComponentId -and $_.ready -eq $true -and $_.live -eq $true}).Count -eq 0) {
+    $componentsWithoutLiveProbe+=$includedComponentId
+  }
+}
+$componentLiveReady=$included.Count -gt 0 -and $componentsWithoutLiveProbe.Count -eq 0
+$ready=$desktopReady -and $runtimeReady -and $stageReady -and $mezaReady -and $componentLiveReady
 Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";manifestVersion=$plan.manifestVersion;packageId=$plan.packageId;version=$plan.version;mode="offline";runId=$run;runtimeReleaseId=$release;includedComponentIds=$plan.includedComponentIds;gpMezaCriticalDemonstration=$mezaReport;networking=@{mode=$NetworkingMode;target=$(if($NetworkTarget){$NetworkTarget}else{$null});operatorApproval=[bool]$OperatorApproval;rollbackAcknowledgment=[bool]$RollbackAcknowledgment;deviceChangesApplied=$networkDeviceChanges};networkDeviceChanges=$networkDeviceChanges;secretValuesStored=$false;activation=$activation;stages=$stages;readinessProbes=$readinessProbes;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$true};signed=$false;signatureReason="No real package receipt signature was provided.";state=$(if($ready){"READY"}else{"NOT_READY"});reason=$(if($ready){"All selected Windows stages, applicable readiness probes, and GP-MEZA evidence checks passed."}else{"One or more selected Windows stages, readiness probes, or GP-MEZA evidence checks failed."})} $receipt
 Remove-Item $evidenceFile -Force -ErrorAction SilentlyContinue;Write-Output "Installation receipt: $receipt"

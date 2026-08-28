@@ -175,11 +175,16 @@ node -e '
  const start=r.stages.find(x=>x.id==="runtime-start"), probes=r.readinessProbes;
  process.exit(start&&start.status==="passed"&&Number.isInteger(start.pid)&&
     probes.some(x=>x.type==="supervisor-identity"&&x.ready&&x.runId===r.runId&&x.releaseId===r.runtimeReleaseId)&&
-    probes.some(x=>x.probe?.path==="/relative"&&x.ready)&&
-    probes.some(x=>x.probe?.url==="http://localhost:7340/distinct"&&x.ready)&&
+     probes.some(x=>x.probe?.path==="/relative"&&x.ready&&x.live===true)&&
+     probes.some(x=>x.probe?.url==="http://localhost:7340/distinct"&&x.ready&&x.live===true)&&
     probes.some(x=>x.probe?.url==="https://example.com/forbidden"&&!x.ready&&/rejected/.test(x.detail))&&
     probes.some(x=>x.probe?.path==="/private"&&!x.ready&&/authentication/.test(x.detail))?0:1);
 ' "$receipt" || { echo "FAIL local URL/start/auth readiness lifecycle"; exit 1; }
+node -e '
+ const r=JSON.parse(require("fs").readFileSync(process.argv[1])), included=[...new Set(r.includedComponentIds)];
+ const allLive=included.every(id=>r.readinessProbes.some(p=>p.componentId===id&&p.ready===true&&p.live===true));
+ process.exit(r.state==="READY"&&!allLive?1:0);
+' "$receipt" || { echo "FAIL receipt reported READY without every component-specific live probe"; exit 1; }
 ! grep -q 'example.com\\|/private' "$CURL_MARKER" || { echo "FAIL forbidden/authless probe reached curl"; exit 1; }
 # Integrity can pass while activation fails: replace the runtime with a
 # correctly declared fixture that lacks the calculator route marker.

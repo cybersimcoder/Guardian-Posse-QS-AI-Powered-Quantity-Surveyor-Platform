@@ -25,6 +25,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import DisciplineModelInstaller from "@/components/DisciplineModelInstaller";
+import SovereignInstallationOverlook from "@/components/SovereignInstallationOverlook";
 
 export default function SovereignPackageInstall() {
   const { toast } = useToast();
@@ -234,6 +235,15 @@ export default function SovereignPackageInstall() {
             Select, review, and execute a governed deployment package on this authenticated hub. Every executed component is bound to the durable receipt.
           </p>
         </header>
+        <SovereignInstallationOverlook
+          manifest={manifest}
+          plan={plan}
+          run={run}
+          selectedComponentIds={selectedComponents}
+          target={{ platform: selectedPlatform, architecture: selectedArch }}
+          networking={{ mode: networkingMode, target: networkingTarget || undefined }}
+          secretReferences={secretReferenceValues}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           

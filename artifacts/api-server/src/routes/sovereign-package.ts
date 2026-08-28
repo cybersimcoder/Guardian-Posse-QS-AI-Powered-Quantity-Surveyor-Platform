@@ -385,15 +385,27 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
   return "skipped";
 }
 
-export function executionReceiptReady(receipt: Record<string, any> | null, expectedRunId?: string): boolean {
+export function executionReceiptReady(
+  receipt: Record<string, any> | null,
+  expectedRunId?: string,
+  authorizedIncludedComponentIds?: readonly string[],
+): boolean {
   const activation = receipt?.activation;
-  const noSharedRuntime = Array.isArray(receipt?.includedComponentIds)
-    && receipt.includedComponentIds.length > 0
-    && receipt.includedComponentIds.every((id: unknown) => id === "lsoa");
+  const receiptIncludedComponentIds = Array.isArray(receipt?.includedComponentIds)
+    ? [...new Set(receipt.includedComponentIds.filter((id: unknown): id is string => typeof id === "string" && id.length > 0))]
+    : [];
+  const includedComponentIds = authorizedIncludedComponentIds
+    ? [...new Set(authorizedIncludedComponentIds.filter((id): id is string => typeof id === "string" && id.length > 0))]
+    : receiptIncludedComponentIds;
+  const exactScopeMatch = !authorizedIncludedComponentIds || (
+    includedComponentIds.length === receiptIncludedComponentIds.length
+    && includedComponentIds.every(componentId => receiptIncludedComponentIds.includes(componentId))
+  );
+  const noSharedRuntime = includedComponentIds.length > 0
+    && includedComponentIds.every(id => id === "lsoa");
   const activationReady = activation?.state === "ready"
     || (activation?.state === "not_applicable" && noSharedRuntime);
-  const mezaRequired = Array.isArray(receipt?.includedComponentIds)
-    && receipt.includedComponentIds.includes("gp-meza-critical-demo");
+  const mezaRequired = includedComponentIds.includes("gp-meza-critical-demo");
   const meza = receipt?.gpMezaCriticalDemonstration;
   const expectedDecisions = new Map([
     ["GP-MEZA-01", "EXECUTABLE"],
@@ -423,9 +435,15 @@ export function executionReceiptReady(receipt: Record<string, any> | null, expec
     && (!expectedRunId || activation.runId === expectedRunId)
     && receipt.runId === activation.runId
     && receipt.runtimeReleaseId === activation.releaseId
+    // A supervisor/generic probe establishes only shared-runtime identity. It
+    // cannot stand in for a selected capability. Each exact, deduplicated
+    // component ID must have independently emitted live evidence.
+    && includedComponentIds.length > 0
+    && exactScopeMatch
     && Array.isArray(receipt.readinessProbes)
-    && receipt.readinessProbes.length > 0
-    && receipt.readinessProbes.every((probe: any) => probe?.ready === true);
+    && includedComponentIds.every(componentId =>
+      receipt.readinessProbes.some((probe: any) =>
+        probe?.componentId === componentId && probe?.ready === true && probe?.live === true));
 }
 
 export function installerAppliedNetworkChanges(receipt: Record<string, any> | null): boolean {
@@ -439,10 +457,11 @@ export function deriveExecutionTerminalState(
   receipt: Record<string, any> | null,
   failedComponent: boolean,
   expectedRunId?: string,
+  authorizedIncludedComponentIds?: readonly string[],
 ): ExecutionRunState {
-  if (!failedComponent && executionReceiptReady(receipt, expectedRunId)) return "completed";
+  if (!failedComponent && executionReceiptReady(receipt, expectedRunId, authorizedIncludedComponentIds)) return "completed";
   if (cancelled) return "cancelled";
-  return exitCode === 0 && !signal && receipt && executionReceiptReady(receipt, expectedRunId) && !failedComponent
+  return exitCode === 0 && !signal && receipt && executionReceiptReady(receipt, expectedRunId, authorizedIncludedComponentIds) && !failedComponent
     ? "completed"
     : "failed";
 }
@@ -499,6 +518,7 @@ async function finalizeExecution(
     installerReceipt,
     components.some(component => component.status === "failed"),
     context.runId,
+    context.scope.includedComponentIds,
   );
   const receipt = {
     schema: "gp.sovereign-package-execution.receipt.v1",

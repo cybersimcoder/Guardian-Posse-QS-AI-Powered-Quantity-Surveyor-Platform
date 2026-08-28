@@ -44,6 +44,18 @@ are reconciled:
 - `67-fam-ptr-remediation-compliance-chain`
 - `67-icr-incident-closure-receipt`
 
+## Letter I — cybersecurity-by-design, governed multi-agent evidence, and installer-enforced continuous posture
+
+Letter I is a **counsel-review portfolio candidate**, not an application, filing, or
+claim merger. Its proposed integration boundary is an installer-enforced local posture
+cycle that moves bounded Pi/device observations through an enclave and governed
+multi-agent evidence gate into an explicit accepted, degraded, rejected, or indeterminate
+posture receipt. It must distinguish, rather than absorb, filed #11/#14/#15; preparing
+#55/#67/#87; and code-only preparing FAM-PCLC/FAM-GPGV materials. See
+`LETTER-I-CYBERSECURITY-BY-DESIGN-GOVERNED-MULTI-AGENT-EVIDENCE-INSTALLER-ENFORCED-CONTINUOUS-POSTURE.md`.
+No CMMC, NIST, certification, deployment, partner, ownership, or filing claim is created
+by this presentation entry. Counsel review is required before any application is prepared.
+
 GP-MEZA-01 through GP-MEZA-40 are not changed by this conversion wave.
 
 ## Umbrella 1 — Nucleus codec sovereignty

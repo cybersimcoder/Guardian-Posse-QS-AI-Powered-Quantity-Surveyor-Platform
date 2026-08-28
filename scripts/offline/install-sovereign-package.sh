@@ -520,9 +520,13 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
       }
     } else detail="unsupported or unavailable probe";
   } catch { detail=probe.type==="command" ? "command unavailable or failed" : "local HTTP probe failed"; }
-  probes.push({componentId:c.id,type:probe.type||"unknown",probe,ready:ok,detail});
+  // HTTP probes exercise the active local service. GP-MEZA's self-verifier is
+  // an explicit local execution check. Installation-only desktop verification
+  // is retained as evidence, but is not represented as live service evidence.
+  const live=probe.type==="http"||c.id==="gp-meza-critical-demo";
+  probes.push({componentId:c.id,type:probe.type||"unknown",probe,ready:ok,live,detail});
 }
-probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",ready:["ready","not_applicable"].includes(activation.state),
+probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",ready:["ready","not_applicable"].includes(activation.state),live:true,
   runId:activation.runId,releaseId:activation.releaseId,
   detail:activation.state==="ready"?"Supervisor proved the requested run/release identity before cutover.":`Supervisor activation state: ${activation.state}`});
 fs.writeFileSync(out,JSON.stringify(probes));
@@ -543,13 +547,16 @@ const verifyReport=mezaRequired
   : ()=>false;
 const expected=new Map([["GP-MEZA-01","EXECUTABLE"],["GP-MEZA-02","ACCEPTED"],["GP-MEZA-03","AGREED"],["GP-MEZA-04","COMPOSED"]]);
 const mezaReady=!mezaRequired||(meza?.passed===true&&verifyReport(meza)&&Array.isArray(meza.receipts)&&meza.receipts.length===expected.size&&meza.receipts.every(x=>expected.get(x.candidateId)===x.decision));
-const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&["ready","not_applicable"].includes(activation.state)&&mezaReady;
+const included=[...new Set(p.includedComponentIds.filter(x=>typeof x==="string"&&x.length))];
+const componentLiveReady=included.length>0&&included.every(componentId=>
+  probes.some(probe=>probe.componentId===componentId&&probe.ready===true&&probe.live===true));
+const ready=stages.every(x=>x.status==="passed")&&componentLiveReady&&["ready","not_applicable"].includes(activation.state)&&mezaReady;
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
   runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,gpMezaCriticalDemonstration:meza,
  includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networking:{mode:process.env.SOVEREIGN_NETWORKING_MODE||"none",target:process.env.SOVEREIGN_NETWORK_TARGET||null,operatorApproval:process.env.SOVEREIGN_NETWORK_OPERATOR_APPROVAL==="1",rollbackAcknowledgment:process.env.SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT==="1",deviceChangesApplied:false},networkDeviceChanges:false,secretValuesStored:false,
  stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(path.join(path.dirname(out),"sovereign-package.env.template"))?sha(path.join(path.dirname(out),"sovereign-package.env.template")):null,verified:true},
   signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
-  reason:ready?"All selected stages, GP-MEZA demonstrations, and manifest readiness probes passed.":"One or more selected stages, GP-MEZA demonstrations, or manifest readiness probes are pending or failed."};
+   reason:ready?"Every selected component has distinct successful live local evidence.":"One or more selected components lacks successful live component-specific evidence, or a stage failed."};
 fs.writeFileSync(out,JSON.stringify(r,null,2)+"\n",{mode:0o600});
 NODE
 rm -f "$INTEGRITY_FILE"

@@ -56,12 +56,12 @@ const MILESTONES = [
 ];
 
 const MOAT_PILLARS = [
-  { icon:<Layers className="w-4 h-4" />, title:'80+ Patent Families', desc:'Inventions organized into interlocking families — defeating one family does not clear the others. Each family covers a distinct governance layer from codec to compliance.', color:'text-violet-400', border:'border-violet-500/30' },
-  { icon:<Lock className="w-4 h-4" />, title:'Overlapping Coverage', desc:'Multiple patents cover each key mechanism — claim-level redundancy ensures the moat holds even if individual claims are challenged. Depth protects where breadth fails.', color:'text-cyan-400', border:'border-cyan-500/30' },
-  { icon:<ShieldCheck className="w-4 h-4" />, title:'Clean IP Ownership', desc:'Guardian Posse / Kojie.Works families contain zero third-party IP. Clear ownership boundaries prevent external IP from constraining platform licensing.', color:'text-emerald-400', border:'border-emerald-500/30' },
-  { icon:<BarChart3 className="w-4 h-4" />, title:'Standards-Anchored Claims', desc:'Each claim is anchored to a specific federal standard (NIST SP 800-171, CMMC, FISMA, ITAR). Standards-anchored claims are harder to design around — the standard constrains the design space.', color:'text-orange-400', border:'border-orange-500/30' },
-  { icon:<TrendingUp className="w-4 h-4" />, title:'First-Mover on Receipt Chain', desc:'The receipt chain governance model is a new category. There are no direct prior art competitors — the wall secures a novel mechanism, not a crowded space.', color:'text-amber-400', border:'border-amber-500/30' },
-  { icon:<FileText className="w-4 h-4" />, title:'Prosecution Strategy', desc:'All inventions filed with § 119(e) provisional priority from 2026-07-07. Standard patent pending → granted track. Continuation strategy planned for emerging use cases.', color:'text-indigo-400', border:'border-indigo-500/30' },
+  { icon:<Layers className="w-4 h-4" />, title:'80+ Portfolio Families', desc:'Invention disclosures are organized into interlocking families across governance layers, from codec to compliance. Application-specific scope requires filing-record and counsel review.', color:'text-violet-400', border:'border-violet-500/30' },
+  { icon:<Lock className="w-4 h-4" />, title:'Mechanism Mapping', desc:'The portfolio maps multiple disclosed mechanisms to key operating areas. This mapping is a disclosure aid, not a conclusion about claim validity, enforceability, or coverage.', color:'text-cyan-400', border:'border-cyan-500/30' },
+  { icon:<ShieldCheck className="w-4 h-4" />, title:'IP Boundary Disclosure', desc:'Portfolio records distinguish claimed work from external and partner-system boundaries. Ownership, licensing, and freedom-to-operate require agreement-specific and counsel review.', color:'text-emerald-400', border:'border-emerald-500/30' },
+  { icon:<BarChart3 className="w-4 h-4" />, title:'Standards References', desc:'Portfolio disclosures reference NIST SP 800-171, CMMC, FISMA, and ITAR where relevant to an operating context. Those references do not imply certification, exclusivity, or a legal conclusion about claim scope.', color:'text-orange-400', border:'border-orange-500/30' },
+  { icon:<TrendingUp className="w-4 h-4" />, title:'Receipt Chain Disclosure', desc:'The portfolio describes receipt-chain governance mechanisms and related evidence patterns. Novelty, prior art, and patentability require application-specific search and counsel review.', color:'text-amber-400', border:'border-amber-500/30' },
+  { icon:<FileText className="w-4 h-4" />, title:'Prosecution Strategy', desc:'Application status varies by invention and must be verified against the relevant filing record. Continuation strategy is proposed for emerging use cases.', color:'text-indigo-400', border:'border-indigo-500/30' },
 ];
 
 const KEY_FAMILIES = [
@@ -98,6 +98,20 @@ const TECHNICAL_PROOF_TRACK = [
   { docket:'GP-MEZA-30', title:'Causal outcome ledger', state:'implemented', detail:'Complete, broken, and intermediate-missing path states', color:'text-cyan-400' },
 ];
 
+const LETTER_I_STAGES = [
+  { number:'01', title:'See the risk', detail:'Capture the operational context, boundary, and asserted concern.' },
+  { number:'02', title:'Prove the control', detail:'Attach testable control evidence and record its limits.' },
+  { number:'03', title:'Govern the AI', detail:'Apply authority, review, and escalation rules before reliance.' },
+  { number:'04', title:'Install the guardrails', detail:'Configure enforceable checks at the applicable product or process boundary.' },
+  { number:'05', title:'Keep checking', detail:'Reassess evidence freshness, exceptions, and operating assumptions.' },
+];
+
+const LETTER_I_AGENTS = [
+  'Risk intake steward', 'Control mapper', 'Evidence custodian', 'Source provenance reviewer',
+  'AI policy coordinator', 'Human oversight coordinator', 'OT boundary reviewer', 'Fleet posture reviewer',
+  'Package assembly specialist', 'Exception and escalation recorder', 'Verification reviewer', 'Disclosure recorder',
+];
+
 export default function PatentWall() {
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -109,22 +123,22 @@ export default function PatentWall() {
           <div className="flex flex-wrap gap-2 justify-center">
             <span className="text-[13px] font-mono border border-indigo-500/50 text-indigo-400 rounded px-2 py-1">{TOTAL_INVENTIONS} INVENTIONS</span>
             <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">80+ PATENT FAMILIES</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">§ 119(e) PRIORITY · 2026-07-07</span>
-            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">ZERO THIRD-PARTY IP EXPOSURE</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">FILING STATUS VARIES BY INVENTION</span>
+            <span className="text-[13px] font-mono border border-border/40 text-muted-foreground/70 rounded px-2 py-1">IP BOUNDARIES REQUIRE REVIEW</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-none">
-            The IP Moat
+            Patent Portfolio
           </h1>
           <p className="text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
             {TOTAL_INVENTIONS} inventions across 80+ interlocking patent families covering the full governance stack —
             from codec to compliance, from continuous authorization to sovereign mesh networking.
-            A competitor cannot replicate the platform without navigating the entire wall.
+            This public portfolio describes mechanisms across the governance stack; application-specific status and claim scope require filing-record and counsel review.
           </p>
           <div className="flex flex-wrap gap-6 justify-center">
             {[
               { val:String(TOTAL_INVENTIONS), sub:'total inventions', label:'GP-#1 through GP-#1963' },
               { val:'80+', sub:'patent families',  label:'interlocking coverage' },
-              { val:'2026', sub:'all filed',       label:'§ 119(e) priority date' },
+              { val:'2026', sub:'portfolio record', label:'filing status varies' },
             ].map(s => (
               <div key={s.label} className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-4 min-w-[130px] text-center">
                 <p className="text-3xl font-black text-indigo-400">{s.val}</p>
@@ -169,7 +183,7 @@ export default function PatentWall() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
           <h2 className="text-xl font-bold">Filing Milestones</h2>
-          <p className="text-sm text-muted-foreground mt-1">Portfolio grew from 28 to {TOTAL_INVENTIONS} inventions in a single year.</p>
+          <p className="text-sm text-muted-foreground mt-1">Portfolio planning record spans 28 to {TOTAL_INVENTIONS} invention entries; filing status must be verified per application.</p>
         </div>
         <div className="relative">
           <div className="absolute left-6 top-0 bottom-0 w-px bg-border/30" />
@@ -201,8 +215,8 @@ export default function PatentWall() {
       {/* Moat pillars */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-8">
-          <h2 className="text-xl font-bold">Why This Wall Holds</h2>
-          <p className="text-sm text-muted-foreground mt-1">Six structural properties that make the portfolio a durable competitive moat.</p>
+          <h2 className="text-xl font-bold">Portfolio Disclosure Notes</h2>
+          <p className="text-sm text-muted-foreground mt-1">Six bounded notes describing the portfolio’s organization and operating references.</p>
         </div>
         <motion.div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
           variants={{ show:{ transition:{ staggerChildren:0.06 } } }}
@@ -221,7 +235,7 @@ export default function PatentWall() {
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="mb-6">
           <h2 className="text-xl font-bold">Key Patent Families</h2>
-          <p className="text-sm text-muted-foreground mt-1">Each family links to its live platform page — the wall is the product.</p>
+          <p className="text-sm text-muted-foreground mt-1">Each family links to a related platform page; the links are product references, not a statement of claim scope.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {KEY_FAMILIES.map(f => (
@@ -238,6 +252,76 @@ export default function PatentWall() {
               </div>
             </a>
           ))}
+        </div>
+      </section>
+
+      {/* Letter I public portfolio presentation */}
+      <section id="letter-i" className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30 scroll-mt-24">
+        <div className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-5 sm:p-6">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap gap-2 mb-3">
+                <span data-testid="status-letter-i" className="text-[10px] font-mono uppercase tracking-widest rounded border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-amber-300">Patent application in preparation</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest rounded border border-emerald-500/30 px-2 py-1 text-emerald-300">Built: governed evidence workflow surfaces</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest rounded border border-sky-500/30 px-2 py-1 text-sky-300">Proposed: Letter I application</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest rounded border border-amber-500/30 px-2 py-1 text-amber-300">Disclosure: public portfolio summary</span>
+              </div>
+              <h2 className="text-xl font-bold">Letter I — Governed Evidence Operating Model</h2>
+              <p data-testid="text-letter-i-value" className="text-base font-semibold text-foreground mt-2 leading-relaxed">
+                See the risk. Prove the control. Govern the AI. Install the guardrails. Keep checking.
+              </p>
+              <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
+                A proposed operating model for accountable specialist roles to exchange governed evidence. These agents are bounded tools and assigned roles—not sentient actors, autonomous authorities, or infallible decision-makers. Human owners retain review and approval responsibility.
+              </p>
+            </div>
+            <div className="shrink-0 md:text-right">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-violet-300">Public disclosure</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-xs">Counsel reference: <span className="font-mono">LETTER-I-CYBERSECURITY-BY-DESIGN-GOVERNED-MULTI-AGENT-EVIDENCE-INSTALLER-ENFORCED-CONTINUOUS-POSTURE.md</span></p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-6">
+            {LETTER_I_STAGES.map(stage => (
+              <div key={stage.number} data-testid={`card-letter-i-stage-${stage.number}`} className="border-l-2 border-violet-400/60 bg-background/40 px-3 py-3">
+                <p className="text-[10px] font-mono text-violet-300">{stage.number}</p>
+                <h3 className="text-xs font-semibold mt-1">{stage.title}</h3>
+                <p className="text-[11px] leading-relaxed text-muted-foreground mt-1">{stage.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-5 mt-6 pt-5 border-t border-border/30">
+            <div>
+              <h3 className="text-xs font-mono uppercase tracking-widest text-violet-300">Twelve accountable specialist roles</h3>
+              <p className="text-xs text-muted-foreground mt-2 leading-relaxed">Each role may produce, challenge, route, or retain evidence within assigned authority. Evidence exchanges are governed by provenance, review, and escalation rules; they do not replace professional judgment.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 mt-3">
+                {LETTER_I_AGENTS.map((agent, index) => (
+                  <p key={agent} data-testid={`text-letter-i-agent-${index + 1}`} className="text-xs text-foreground/80">
+                    <span className="font-mono text-violet-300 mr-2">{String(index + 1).padStart(2, '0')}</span>{agent}
+                  </p>
+                ))}
+              </div>
+            </div>
+            <div className="border border-border/30 bg-background/30 p-4">
+              <h3 className="text-xs font-mono uppercase tracking-widest text-amber-300">Scope &amp; disclosures</h3>
+              <p className="text-xs text-muted-foreground mt-2 leading-relaxed">This is not a certification, assessment, legal opinion, or assurance of compliance. It may or may not require updates / revision as operational data arrives.</p>
+              <p className="text-xs text-muted-foreground mt-2 leading-relaxed">References to partner systems or IP describe integration boundaries only. No license, ownership, endorsement, partnership, or freedom-to-operate conclusion is implied; third-party and partner IP remain subject to their respective terms and counsel review.</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-x-4 gap-y-2 mt-5 pt-4 border-t border-border/30">
+            {[
+              { label:'CMMC readiness', href:'/cmmc' },
+              { label:'AI Governor', href:'/ai-governor' },
+              { label:'OTComply bridge', href:'/nucleus-otcomply-bridge' },
+              { label:'Pi Fleet', href:'/pi-fleet' },
+              { label:'Package installer', href:'/installer-pi' },
+            ].map(link => (
+              <a key={link.href} data-testid={`link-letter-i-${link.label.toLowerCase().replaceAll(' ', '-')}`} href={link.href} className="inline-flex items-center gap-1 text-xs font-mono text-violet-300 hover:text-violet-200 transition-colors">
+                {link.label} <ArrowRight className="w-3 h-3" />
+              </a>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -277,13 +361,13 @@ export default function PatentWall() {
       {/* Competitive position */}
       <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
         <div className="text-center mb-6">
-          <h2 className="text-xl font-bold">What the Wall Protects</h2>
+          <h2 className="text-xl font-bold">Portfolio Disclosure Scope</h2>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { title:'The Receipt Chain Mechanism', desc:'The core receipt-chain governance model — chain-native evidence, epoch-bound receipts, Merkle package roots — is the fundamental innovation. No competitor can deploy it without licensing the wall.', color:'text-violet-400', border:'border-violet-500/30' },
-            { title:'The Compliance Automation Stack', desc:'Every regulatory automation layer — cATO, FedRAMP package, CMMC C3PAO, ITAR provenance, cyber insurance — is independently receipted and independently patented. Each layer is defensible individually and collectively.', color:'text-emerald-400', border:'border-emerald-500/30' },
-            { title:'The Standards Anchor', desc:'Claims anchored to NIST SP 800-171, CMMC, FISMA, ITAR § 120–130, and ACORD 800 standards cannot be designed around by rewriting the product — the standard constrains the design space for every would-be competitor.', color:'text-orange-400', border:'border-orange-500/30' },
+            { title:'Receipt Chain Mechanism', desc:'The portfolio describes receipt-chain governance mechanisms, including chain-native evidence, epoch-bound receipts, and Merkle package roots. This description does not state exclusivity, license requirements, or enforceability.', color:'text-violet-400', border:'border-violet-500/30' },
+            { title:'The Compliance Automation Stack', desc:'The portfolio describes receipt-oriented regulatory automation layers — cATO, FedRAMP package, CMMC C3PAO, ITAR provenance, and cyber insurance. Their implementation, filing, licensing, and assessment status must be evaluated separately.', color:'text-emerald-400', border:'border-emerald-500/30' },
+            { title:'Standards References', desc:'Portfolio materials reference NIST SP 800-171, CMMC, FISMA, ITAR § 120–130, and ACORD 800 as applicable operating contexts. Standards references do not imply certification, exclusivity, or a conclusion about patent claim scope.', color:'text-orange-400', border:'border-orange-500/30' },
           ].map(b => (
             <div key={b.title} className={`rounded-xl border p-5 ${b.border} bg-background/40`}>
               <h3 className={`text-sm font-semibold ${b.color} mb-2`}>{b.title}</h3>
@@ -292,7 +376,7 @@ export default function PatentWall() {
           ))}
         </div>
         <p className="text-[13px] font-mono text-muted-foreground/50 mt-4 text-center">
-          Patent markers indicate inventions at "preparing" stage — all filed 2026-07-07 with § 119(e) provisional priority. "Pending" on USPTO receipt.
+          Patent markers are portfolio planning references, not a universal filing assertion. Verify the status, filing date, priority, and USPTO receipt for each application with counsel.
         </p>
       </section>
 

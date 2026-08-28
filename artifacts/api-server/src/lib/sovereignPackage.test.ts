@@ -69,6 +69,51 @@ describe("Sovereign Package contract", () => {
     expect(probeTargets.filter(target => target === "/healthz")).toHaveLength(0);
   });
 
+  it("verifies real default Linux and Windows delivery declarations before installation", () => {
+    const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+    const rawManifest = JSON.parse(readFileSync(
+      resolve(workspaceRoot, "artifacts/api-server/src/data/sovereign-package-manifest.json"),
+      "utf8",
+    )) as typeof sovereignPackageManifest;
+    const shared = JSON.parse(readFileSync(
+      resolve(workspaceRoot, rawManifest.sharedRuntimeDeliveryIntegrityPath),
+      "utf8",
+    )) as { componentIds: string[]; artifacts: Array<{ path: string; sha256: string }> };
+
+    for (const target of [
+      { platform: "linux", architecture: "x86_64" },
+      { platform: "windows", architecture: "x86_64" },
+    ]) {
+      const matrix = rawManifest.supportMatrix[`${target.platform}/${target.architecture}`];
+      const selectedIds = new Set([
+        ...(matrix.sharedRuntimeComponentIds ?? []),
+        ...(matrix.nativeServiceComponentIds ?? []),
+        ...(matrix.separateDesktopComponentIds ?? []),
+        ...(matrix.stagedComponentIds ?? []),
+      ]);
+      const defaultComponents = rawManifest.components.filter(component =>
+        !component.optional && selectedIds.has(component.id),
+      );
+      expect(defaultComponents.length).toBeGreaterThan(0);
+
+      for (const component of defaultComponents) {
+        const declared = component.deliveryIntegrity.artifacts;
+        if (shared.componentIds.includes(component.id)) {
+          expect(declared).toEqual(shared.artifacts);
+        }
+        const targetArtifacts = declared.filter(artifact =>
+          !("platform" in artifact) || !artifact.platform || artifact.platform === target.platform,
+        );
+        expect(targetArtifacts.length).toBeGreaterThan(0);
+        for (const artifact of targetArtifacts) {
+          const artifactPath = resolve(workspaceRoot, artifact.path);
+          expect(existsSync(artifactPath)).toBe(true);
+          expect(createHash("sha256").update(readFileSync(artifactPath)).digest("hex")).toBe(artifact.sha256);
+        }
+      }
+    }
+  });
+
   it("creates a deterministic offline plan with closure and only a local command", () => {
     const request = {
       mode: "offline" as const, selectedComponentIds: ["lsoa"], target: { platform: "macos", architecture: "aarch64" },
