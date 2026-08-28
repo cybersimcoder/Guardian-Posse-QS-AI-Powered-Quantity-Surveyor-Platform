@@ -589,8 +589,8 @@ const KOJIE_M2M_PATHS_RE = /^\/(api|api-server\/api)\/kojie\/pi\/dist-bundle(\/|
 // Pi devices, gpos-install.sh, and AtomBeam Grid health monitor poll these
 // without a browser session. Dispatch (POST) is gated by KOJIE_API_KEY inside
 // the route handler itself; read paths are intentionally public.
-const GP_RTOS_PUBLIC_RE = /^\/(api|api-server\/api)\/gp-rtos\/(status|capabilities|manifest|tasks|dispatch-log|meza-10\/state|meza-09-10\/proof)(\/|$)?(\?.*)?$/;
-const GP_RTOS_DISPATCH_RE = /^\/(api|api-server\/api)\/gp-rtos\/(dispatch|meza-09\/admit|meza-10\/transition)(\/|$)?(\?.*)?$/;
+const GP_RTOS_PUBLIC_RE = /^\/(api|api-server\/api)\/gp-rtos\/(status|capabilities|manifest|tasks|dispatch-log|meza-10\/state|meza-09-10\/proof|meza-21-24\/proof)(\/|$)?(\?.*)?$/;
+const GP_RTOS_DISPATCH_RE = /^\/(api|api-server\/api)\/gp-rtos\/(dispatch|meza-09\/admit|meza-10\/transition|meza-21\/path|meza-22\/select|meza-23\/reconcile|meza-24\/(issue|transfer|revoke|close|chain\/[^/]+))(\/|$)?(\?.*)?$/;
 
 // ARTrails VCG Bridge — FAM-ARTB GP-NP-106
 // ARtrails.replit.app sends/receives without a browser session.

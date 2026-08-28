@@ -28,3 +28,17 @@ state transition. Combining them would overstate the evidence.
 **How to apply:** Exercise shared gate logic from tests and live tools, bind deterministic
 proof records to hashes, and label host-process runs as simulator evidence rather than
 MCU timing, WCET, certification, compliance, or patentability evidence.
+
+Candidate-bound proofs must bind to the exact immutable disclosure bytes plus a mechanism
+revision, not merely to restated acceptance criteria. If replay or terminal identifiers are
+kept in a bounded process-local harness, use fixed-memory fail-closed reservation state so
+payload eviction cannot silently reauthorize an old identifier, and explicitly declare that
+the state does not survive restart.
+
+**Why:** Bounded FIFO payload retention can otherwise forget consumed or revoked identities,
+while an unbounded tombstone set creates a memory-exhaustion path. A fixed-memory reservation
+filter may reject a fresh identifier on collision, but it must never permit a known identifier
+to become reusable during that process lifetime.
+
+**How to apply:** Treat durable restart-surviving authorization as a separate production
+capability requiring atomic persistent state. Do not imply it from a process-local proof harness.

@@ -1500,6 +1500,8 @@ router.use("/compliance-repo", complianceRepoRouter);
 // unauthenticated callers. Pi devices and gpos-install.sh carry no Clerk session.
 import gpRtosRouter from "./gp-rtos.js";
 router.use(gpRtosRouter);
+import gpMeza2124Router from "./gp-meza-21-24.js";
+router.use(gpMeza2124Router);
 
 // ── GP Writing Platform Bridge — FAM-GPWB GP-#2005–#2009 · GP-NP-112 ──────────
 // Bidirectional relay between gpwriting.replit.app (GP Creative Platform) and GP.
