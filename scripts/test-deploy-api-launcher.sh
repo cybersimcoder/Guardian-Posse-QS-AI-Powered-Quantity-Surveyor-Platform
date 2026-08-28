@@ -19,23 +19,23 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-cd "$ROOT"
-
 # Mirror the publish build hook: resolve Node while the build environment still
 # has its configured PATH, then prove startup works after PATH is stripped.
-if [ ! -x deploy/runtime-node ]; then
-  ln -sfn "$(command -v node)" deploy/runtime-node
+if [ ! -x "$ROOT/deploy/runtime-node" ]; then
+  ln -sfn "$(command -v node)" "$ROOT/deploy/runtime-node"
   RUNTIME_LINK_CREATED=1
 fi
 
-# Reproduce the autoscale runner's minimal PATH. The launcher must locate an
-# executable runtime without relying on the interactive development shell.
+# Reproduce the autoscale runner's minimal PATH and launch from outside the
+# workspace. The launcher must locate both the bundle and runtime without
+# relying on the runner's current directory or interactive development shell.
+cd /tmp
 env -i \
   HOME="${HOME:-/tmp}" \
   PATH="/usr/bin:/bin" \
   PORT="$PORT_TO_TEST" \
   NODE_ENV="production" \
-  ./deploy/run-api-server >"$LOG_FILE" 2>&1 &
+  "$ROOT/deploy/run-api-server" >"$LOG_FILE" 2>&1 &
 PID=$!
 
 i=0

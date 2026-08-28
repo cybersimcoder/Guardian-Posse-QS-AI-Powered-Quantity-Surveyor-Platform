@@ -1,19 +1,26 @@
 #!/bin/sh
 set -eu
 
-ENTRYPOINT="artifacts/api-server/dist/index.mjs"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)"
+ENTRYPOINT="$ROOT/artifacts/api-server/dist/index.mjs"
+RUNTIME_NODE="$ROOT/deploy/runtime-node"
 
 if [ ! -r "$ENTRYPOINT" ]; then
   echo "API startup failed: $ENTRYPOINT is missing or unreadable." >&2
   exit 126
 fi
 
+# Preserve the repository-root working directory expected by runtime assets,
+# while making launcher discovery independent of the publish runner's cwd.
+cd "$ROOT"
+
 # Autoscale runners may start with a minimal PATH and the exact Node package
 # name can differ from the build image. Prefer the runtime PATH, then stable
 # system locations, then any versioned Node executable in the Nix store.
 path_node="$(command -v node 2>/dev/null || true)"
 for node_bin in \
-  deploy/runtime-node \
+  "$RUNTIME_NODE" \
   "$path_node" \
   /usr/local/bin/node \
   /usr/bin/node \
