@@ -27,10 +27,15 @@ for node_bin in \
   /bin/node \
   /nix/var/nix/profiles/default/bin/node \
   /nix/profile/bin/node \
-  /run/current-system/sw/bin/node
+  /run/current-system/sw/bin/node \
+  /nix/store/*-nodejs-*/bin/node
 do
   [ -n "$node_bin" ] || continue
-  if [ -x "$node_bin" ]; then
+  # A published runtime may preserve deploy/runtime-node as a dangling
+  # symlink when its build-image Nix store is not copied into the service
+  # image. `test -x` is not sufficient for that case; prove the candidate can
+  # actually execute before selecting it.
+  if [ -x "$node_bin" ] && "$node_bin" --version >/dev/null 2>&1; then
     echo "Starting API with $node_bin on ${PORT:-8080}" >&2
     exec "$node_bin" "$ENTRYPOINT"
   fi
