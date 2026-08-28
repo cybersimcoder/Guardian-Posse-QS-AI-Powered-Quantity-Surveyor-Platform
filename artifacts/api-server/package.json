@@ -15,6 +15,7 @@
     "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
     "export:offline-training-data": "tsx ./scripts/export-offline-training-data.ts",
     "build": "tsx ./build.ts",
+    "start": "node ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
