@@ -208,13 +208,6 @@ async function computeOccReceipt(inv: OccInvention, prevTag: string): Promise<st
   return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
-// ── Scoring summary ──────────────────────────────────────────────────────────
-
-const BEFORE_SCORE = 69;
-const L1_GAIN = INVENTIONS.filter(i => i.lift === "L1→L2").reduce((s, i) => s + Math.round(i.weight * 0.775), 0);
-const L2_GAIN = INVENTIONS.filter(i => i.lift === "L2→L3").reduce((s, i) => s + Math.round(i.weight * 0.225), 0);
-const AFTER_SCORE = BEFORE_SCORE + L1_GAIN + L2_GAIN;
-
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function OfflineComplianceChain() {
@@ -252,7 +245,7 @@ export default function OfflineComplianceChain() {
           <Link href="/" className="flex items-center gap-2.5">
             <Shield className="w-4 h-4 text-primary" />
             <span className="font-mono font-bold text-sm tracking-widest uppercase text-primary">
-              FAM-OCC · Offline CMMC Compliance Chain
+              FAM-OCC · Illustrative Offline Chain
             </span>
           </Link>
           <nav className="flex items-center gap-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">
@@ -273,34 +266,19 @@ export default function OfflineComplianceChain() {
             <span className="font-mono text-[13px] text-amber-400/80 border border-amber-500/25 rounded px-2 py-px">stage: preparing</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-2">
-            Offline CMMC Compliance Chain
+            Offline structural-chain demonstration
           </h1>
           <p className="text-sm text-muted-foreground/80 leading-relaxed max-w-3xl">
-            8 machine-verifiable CRTA-bound compliance chain receipts closing CMMC L2 gaps —
-            lifting 5 families from L1→L2 and 3 families from L2→L3. Each receipt is
-            re-derivable offline from the same inputs; no external service required.
+            An illustrative, local browser computation of linked records. It demonstrates structural
+            re-derivation only; it does not collect evidence, validate scope, obtain human review, or
+            adjudicate any CMMC L2 or NIST SP 800-171 control.
           </p>
-
-          {/* Score tiles */}
-          <div className="mt-6 grid grid-cols-3 gap-4">
-            {[
-              { label: "Before FAM-OCC", value: `${BEFORE_SCORE}/110`, sub: "baseline posture", color: "text-rose-400" },
-              { label: "FAM-OCC Impact", value: `+${L1_GAIN + L2_GAIN} pts`, sub: `5 L1→L2 (+${L1_GAIN}) · 3 L2→L3 (+${L2_GAIN})`, color: "text-amber-400" },
-              { label: "Estimated After", value: `~${AFTER_SCORE}/110`, sub: `~${Math.round(AFTER_SCORE / 110 * 100)}% coverage`, color: "text-primary" },
-            ].map(m => (
-              <div key={m.label} className="rounded-xl border border-border/25 bg-card/20 p-4 text-center">
-                <div className={`text-xl md:text-2xl font-bold font-mono ${m.color} mb-1`}>{m.value}</div>
-                <div className="text-[13px] font-mono uppercase tracking-widest text-muted-foreground/60">{m.label}</div>
-                <div className="text-[13px] text-muted-foreground/50 mt-0.5">{m.sub}</div>
-              </div>
-            ))}
-          </div>
 
           {/* Chain root */}
           <div className="mt-4 flex items-center gap-3 rounded-lg bg-muted/10 border border-border/20 p-3">
             <Lock className="w-3.5 h-3.5 text-primary/60 shrink-0" />
             <div className="min-w-0">
-              <span className="font-mono text-[13px] text-muted-foreground/50">OCC CHAIN ROOT (8-link CRTA) · </span>
+              <span className="font-mono text-[13px] text-muted-foreground/50">LOCAL DEMO CHAIN · STRUCTURAL {computing ? "CHECKING" : "PASS"} · </span>
               <span className="font-mono text-[13px] text-primary/80 break-all">
                 {computing ? "computing…" : chainRoot}
               </span>
@@ -313,21 +291,20 @@ export default function OfflineComplianceChain() {
               <div key={inv.id}
                 className={`rounded-lg border ${inv.border} ${inv.bg} p-2 text-center`}>
                 <div className={`font-mono text-xs font-bold ${inv.color}`}>{inv.family}</div>
-                <div className="text-[8px] font-mono text-muted-foreground/50 mt-0.5">{inv.lift}</div>
-                <div className="text-[8px] text-muted-foreground/40">w{inv.weight}</div>
+                <div className="text-[8px] font-mono text-muted-foreground/50 mt-0.5">illustrative</div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* L1 → L2 section */}
+        {/* Illustrative scenarios */}
         <section>
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-border/30" />
             <div className="text-center">
-              <div className="font-mono text-xs uppercase tracking-widest text-amber-400">L1 → L2 Lifts</div>
+              <div className="font-mono text-xs uppercase tracking-widest text-amber-400">Illustrative record set A</div>
               <div className="font-mono text-[13px] text-muted-foreground/50 mt-0.5">
-                {l1Invs.length} families · {l1Invs.reduce((s,i) => s+i.weight, 0)} practices · +{L1_GAIN} pts estimated
+                Local receipt inputs; not observations or control outcomes
               </div>
             </div>
             <div className="h-px flex-1 bg-border/30" />
@@ -339,14 +316,14 @@ export default function OfflineComplianceChain() {
           </div>
         </section>
 
-        {/* L2 → L3 section */}
+        {/* More illustrative scenarios */}
         <section>
           <div className="flex items-center gap-3 mb-5">
             <div className="h-px flex-1 bg-border/30" />
             <div className="text-center">
-              <div className="font-mono text-xs uppercase tracking-widest text-primary">L2 → L3 Lifts</div>
+              <div className="font-mono text-xs uppercase tracking-widest text-primary">Illustrative record set B</div>
               <div className="font-mono text-[13px] text-muted-foreground/50 mt-0.5">
-                {l2Invs.length} families · {l2Invs.reduce((s,i) => s+i.weight, 0)} practices · +{L2_GAIN} pts estimated
+                Local receipt inputs; not observations or control outcomes
               </div>
             </div>
             <div className="h-px flex-1 bg-border/30" />
@@ -362,19 +339,16 @@ export default function OfflineComplianceChain() {
         <div className="rounded-xl border border-border/25 bg-card/15 p-5 space-y-2.5">
           <p className="font-mono text-[13px] uppercase tracking-widest text-muted-foreground/50">Honesty Boundary</p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
-            CRTA receipts are computed with a demo HMAC key (all-zero, 32-byte). They demonstrate the
-            <strong className="text-foreground/80"> structural pattern</strong> of a CRTA-bound compliance chain —
-            machine-verifiable, re-derivable, tamper-evident — not a FIPS 140-3 validated cryptographic posture.
+            Demo/local receipts use an all-zero, 32-byte HMAC key. A displayed structural PASS means only that
+            this browser recomputed its illustrative links; it is not evidence collection, acceptance, or SAT.
           </p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
-            FAM-OCC lifts each family where the described code nexus <em>genuinely exists</em> — not aspirational claims.
-            Rung changes reflect real evidence: the egress guard, hash-chain, Clerk identity gate, VeriGate REJECTED events,
-            and dep-audit CVE surface are all real, running code. Score estimates use the Guardian Posse internal
-            readiness ladder (L0–L4), not the SPRS deduction methodology.
+            Text in the cards is implementation guidance and test input description, not collected evidence.
+            Framework/control references are orientation only. A qualified reviewer must evaluate a captured,
+            fresh, in-scope observation before any separate SAT/UNSAT adjudication.
           </p>
           <p className="text-xs text-muted-foreground/70 leading-relaxed">
-            CMMC certification (L4) requires a C3PAO assessment — these receipts are self-assessed evidence, not
-            a C3PAO finding. No SPRS score has been submitted.
+            CMMC certification requires a C3PAO assessment. This demonstration makes no compliance finding.
           </p>
           <div className="flex gap-3 pt-1">
             <Link href="/cmmc"
@@ -409,11 +383,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
           </div>
           <h3 className="text-sm font-semibold text-foreground/90 leading-snug">{inv.title}</h3>
         </div>
-        <span className={`shrink-0 rounded px-2 py-0.5 text-[13px] font-mono font-bold border whitespace-nowrap ${
-          inv.lift === "L1→L2"
-            ? "text-amber-400 border-amber-500/30 bg-amber-500/10"
-            : "text-primary border-primary/30 bg-primary/10"
-        }`}>{inv.lift}</span>
+        <span className="shrink-0 rounded px-2 py-0.5 text-[13px] font-mono font-bold border whitespace-nowrap text-amber-400 border-amber-500/30 bg-amber-500/10">ILLUSTRATIVE</span>
       </div>
 
       {/* Family + weight */}
@@ -422,7 +392,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
         <span className="text-muted-foreground/40">·</span>
         <span className="text-muted-foreground/70">{inv.familyName}</span>
         <span className="text-muted-foreground/40">·</span>
-        <span className="text-muted-foreground/60">{inv.weight} practices</span>
+        <span className="text-muted-foreground/60">framework references only</span>
       </div>
 
       {/* Controls chips */}
@@ -443,7 +413,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
         className="flex items-center gap-1 text-[13px] font-mono text-muted-foreground/60 hover:text-foreground/80 transition-colors"
       >
         <ChevronRight className={`w-3 h-3 transition-transform ${expanded ? "rotate-90" : ""}`} />
-        Evidence nexus
+        Implementation guidance / local inputs
       </button>
 
       {expanded && (
@@ -461,7 +431,7 @@ function InventionCard({ inv, receipt }: { inv: OccInvention; receipt?: string }
       <div className="rounded bg-black/20 border border-border/15 px-3 py-2 flex items-center gap-2">
         <Lock className="w-3 h-3 shrink-0 text-muted-foreground/30" />
         <div className="min-w-0">
-          <span className="font-mono text-[13px] text-muted-foreground/40">CRTA tag · </span>
+          <span className="font-mono text-[13px] text-muted-foreground/40">LOCAL DEMO TAG · </span>
           <span className="font-mono text-[13px] text-primary/70 break-all">
             {receipt ?? "computing…"}
           </span>

@@ -1,0 +1,91 @@
+{
+  "contract": "GP-COMPLIANCE-EVIDENCE/v1",
+  "receipt": {
+    "fcpr_serial": 1,
+    "owner_actor": "owner@example.test",
+    "predicate_id": "CMMC-ACCESS-CONTROL",
+    "predicate_hash": "b273c6b7281d85334ea0dc1a25cc2b6343f3332a225fdc6b171894bfbdb60d4b",
+    "observation_ids": "[\"123e4567-e89b-42d3-a456-426614174010\",\"123e4567-e89b-42d3-a456-426614174011\"]",
+    "scope": "fixture/system",
+    "governance_run_id": "123e4567-e89b-42d3-a456-426614174001",
+    "governance_evidence_digest": "d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4",
+    "z3_verdict": "SAT",
+    "witness_json": "{\"CMMC:AC.2.006\":{\"contentDigest\":\"0e7a1c32d52c6e02e8ab96e6c8a57e91ef8932521f3d380c8f497f9bd6283202\",\"observationDigest\":\"763f9616bc9221b3c588138cc9cf16db46785974655c4c97d37ab978d876d3f3\",\"observationId\":\"123e4567-e89b-42d3-a456-426614174010\"},\"CMMC:AC.2.007\":{\"contentDigest\":\"857f69555ed81633b2fe0fa08a5b560675544cc945481a1afeb9d6b6c9fd6f22\",\"observationDigest\":\"8d55a7ac90db20571d9ac94dbaf598a0cf6986529dcc1bd0c952df3d9e5e7a53\",\"observationId\":\"123e4567-e89b-42d3-a456-426614174011\"},\"governance\":{\"evidenceDigest\":\"d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4\",\"runId\":\"123e4567-e89b-42d3-a456-426614174001\",\"terminalHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}",
+    "reason_json": "[]",
+    "receipt_payload_json": "{\"contract\":\"GP-COMPLIANCE-EVIDENCE/v1\",\"governanceEvidenceDigest\":\"d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4\",\"governanceRunId\":\"123e4567-e89b-42d3-a456-426614174001\",\"issuedAt\":\"2025-02-01T00:00:00.000Z\",\"observationIds\":[\"123e4567-e89b-42d3-a456-426614174010\",\"123e4567-e89b-42d3-a456-426614174011\"],\"predicateHash\":\"b273c6b7281d85334ea0dc1a25cc2b6343f3332a225fdc6b171894bfbdb60d4b\",\"predicateId\":\"CMMC-ACCESS-CONTROL\",\"prevFcprTag\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"reasons\":[],\"reviewBinding\":null,\"scope\":\"fixture/system\",\"verdict\":\"SAT\",\"witness\":{\"CMMC:AC.2.006\":{\"contentDigest\":\"0e7a1c32d52c6e02e8ab96e6c8a57e91ef8932521f3d380c8f497f9bd6283202\",\"observationDigest\":\"763f9616bc9221b3c588138cc9cf16db46785974655c4c97d37ab978d876d3f3\",\"observationId\":\"123e4567-e89b-42d3-a456-426614174010\"},\"CMMC:AC.2.007\":{\"contentDigest\":\"857f69555ed81633b2fe0fa08a5b560675544cc945481a1afeb9d6b6c9fd6f22\",\"observationDigest\":\"8d55a7ac90db20571d9ac94dbaf598a0cf6986529dcc1bd0c952df3d9e5e7a53\",\"observationId\":\"123e4567-e89b-42d3-a456-426614174011\"},\"governance\":{\"evidenceDigest\":\"d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4\",\"runId\":\"123e4567-e89b-42d3-a456-426614174001\",\"terminalHash\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}}}",
+    "fcpr_tag": null,
+    "prev_fcpr_tag": "0000000000000000000000000000000000000000000000000000000000000000",
+    "issued_at": "2025-02-01T00:00:00.000Z"
+  },
+  "observations": [
+    {
+      "id": "123e4567-e89b-42d3-a456-426614174010",
+      "owner_actor": "owner@example.test",
+      "created_by": "creator@example.test",
+      "framework": "CMMC",
+      "control_id": "AC.2.006",
+      "source": "fixture",
+      "scope": "fixture/system",
+      "captured_at": "2025-01-01T00:00:00.000Z",
+      "expires_at": "2030-01-01T00:00:00.000Z",
+      "content_digest": "0e7a1c32d52c6e02e8ab96e6c8a57e91ef8932521f3d380c8f497f9bd6283202",
+      "evidence_artifact_id": "123e4567-e89b-42d3-a456-426614174020",
+      "collection_method": "fixture",
+      "status": "observed",
+      "review_state": "accepted",
+      "reviewer_id": "reviewer@example.test",
+      "reviewed_at": "2025-01-02T00:00:00.000Z",
+      "governance_run_id": "123e4567-e89b-42d3-a456-426614174001",
+      "governance_evidence_digest": "d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4",
+      "human_oversight_serial": null,
+      "human_oversight_tag": null,
+      "canonical_digest": "763f9616bc9221b3c588138cc9cf16db46785974655c4c97d37ab978d876d3f3",
+      "review_binding_digest": "dc5f8c233758245bd7e0aea9cb65592d61e372f0304cb15295bb8e51b87922e4"
+    },
+    {
+      "id": "123e4567-e89b-42d3-a456-426614174011",
+      "owner_actor": "owner@example.test",
+      "created_by": "creator@example.test",
+      "framework": "CMMC",
+      "control_id": "AC.2.007",
+      "source": "fixture",
+      "scope": "fixture/system",
+      "captured_at": "2025-01-01T00:00:00.000Z",
+      "expires_at": "2030-01-01T00:00:00.000Z",
+      "content_digest": "857f69555ed81633b2fe0fa08a5b560675544cc945481a1afeb9d6b6c9fd6f22",
+      "evidence_artifact_id": "123e4567-e89b-42d3-a456-426614174021",
+      "collection_method": "fixture",
+      "status": "observed",
+      "review_state": "accepted",
+      "reviewer_id": "reviewer@example.test",
+      "reviewed_at": "2025-01-02T00:00:00.000Z",
+      "governance_run_id": "123e4567-e89b-42d3-a456-426614174001",
+      "governance_evidence_digest": "d097efd7647c66d80a6835a7bb4ba943a0c88db1c631f3967a1a046b96fb7ab4",
+      "human_oversight_serial": null,
+      "human_oversight_tag": null,
+      "canonical_digest": "8d55a7ac90db20571d9ac94dbaf598a0cf6986529dcc1bd0c952df3d9e5e7a53",
+      "review_binding_digest": "80884554052e7d790767920e24620b5172c9270ed49bf3d19826a35719543fb2"
+    }
+  ],
+  "governance": {
+    "run_id": "123e4567-e89b-42d3-a456-426614174001",
+    "status": "completed",
+    "terminal_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "terminal_verified": true,
+    "evidence_projection": {
+      "projection": "fixed"
+    }
+  },
+  "crosswalkVersion": "CROSSWALK/v1",
+  "trustBoundaries": {
+    "structuralOnly": true,
+    "artifactBytesAuthenticatedOffline": false,
+    "signerAuthenticatedOffline": false,
+    "complianceCertification": false
+  },
+  "warnings": [
+    "Artifact bytes and signers are not authenticated by this portable structural export.",
+    "This is not a compliance certification."
+  ],
+  "exportDigest": "ad2739eca48dfb1880a9c25fea217a121a3dd603e3aea45c2581adb638a481ac"
+}

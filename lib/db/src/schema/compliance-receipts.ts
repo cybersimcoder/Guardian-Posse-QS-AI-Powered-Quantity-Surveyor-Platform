@@ -743,6 +743,16 @@ export const formalCompliancePredicateReceiptsTable = pgTable("formal_compliance
   prevFcprTag: text("prev_fcpr_tag").notNull(),
   keyed: boolean("keyed").notNull().default(false),
   issuedAt: text("issued_at").notNull(),
+  // GP-COMPLIANCE-EVIDENCE/v1 fields. chainReceiptIds is legacy compatibility only.
+  ownerActor: text("owner_actor"),
+  observationIds: text("observation_ids"),
+  scope: text("scope"),
+  governanceRunId: text("governance_run_id"),
+  governanceEvidenceDigest: text("governance_evidence_digest"),
+  humanOversightTag: text("human_oversight_tag"),
+  witnessJson: text("witness_json"),
+  reasonJson: text("reason_json"),
+  receiptPayloadJson: text("receipt_payload_json"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 export const insertFormalCompliancePredicateReceiptSchema = createInsertSchema(formalCompliancePredicateReceiptsTable).omit({

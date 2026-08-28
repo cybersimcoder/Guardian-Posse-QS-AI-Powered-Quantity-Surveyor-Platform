@@ -1,15 +1,15 @@
 import { Link } from "wouter";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
 import type { ReactNode } from "react";
 import { buildGpCyberBundle, openGpCyberWithBundle, GP_CYBER_URL } from "@/lib/messengerBridge";
 import { ComplianceTerminal } from "@/components/ComplianceTerminal";
 import { RungBadge, RungLadder } from "@/components/RungBadge";
 import {
   itemsByDomain,
-  rungCounts,
-  RUNGS,
-  RUNG_ORDER,
 } from "@/data/readiness";
+import { normalizeEvidenceObservations, observationAuthHeaders, type EvidenceObservation } from "@/lib/complianceObservation";
+import { API_BASE } from "@/lib/api";
 
 const DOD_ITEMS = itemsByDomain("dod");
 
@@ -579,7 +579,6 @@ const PRACTICE_FAMILIES: PracticeFamily[] = [
 
 /** Earned rung per family, sourced from the shared readiness model so this map,
  * the dashboard, and the terminal all speak the same ladder. */
-const CMMC_RUNG_COUNTS = rungCounts(itemsByDomain("cmmc"));
 const RUNG_BY_CODE = new Map(
   itemsByDomain("cmmc").map((i) => [i.code, i.rung] as const),
 );
@@ -670,7 +669,31 @@ const OFFLINE_POSTURE: Posture[] = [
 
 export default function CmmcReadiness() {
   const issued = new Date().getFullYear();
+  const { getToken } = useAuth();
   const [gpCopied, setGpCopied] = useState(false);
+  const [observations, setObservations] = useState<EvidenceObservation[]>([]);
+  const [observationState, setObservationState] = useState<"loading" | "unavailable" | "ready">("loading");
+
+  useEffect(() => {
+    let active = true;
+    if (typeof fetch !== "function") {
+      setObservationState("unavailable");
+      return () => { active = false; };
+    }
+    const loadObservations = async () => {
+      const headers = await observationAuthHeaders(getToken);
+      return fetch(`${API_BASE}formal-compliance-predicate/observations`, { credentials: "include", headers });
+    };
+    loadObservations()
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)))
+      .then((payload) => {
+        if (!active) return;
+        setObservations(normalizeEvidenceObservations(payload));
+        setObservationState("ready");
+      })
+      .catch(() => { if (active) setObservationState("unavailable"); });
+    return () => { active = false; };
+  }, [getToken]);
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground">
@@ -764,6 +787,8 @@ export default function CmmcReadiness() {
           certification.
         </div>
 
+        <EvidenceAdjudicationPanel observations={observations} state={observationState} />
+
         {/* Offline Verification Enclave */}
         <div className="mt-4 border-l-2 border-emerald-500/60 bg-emerald-500/5 px-4 py-3 text-sm leading-relaxed text-emerald-100/90 [&_strong]:text-emerald-200">
           <strong>Offline Verification Enclave.</strong> A defined air-gap-capable
@@ -781,36 +806,11 @@ export default function CmmcReadiness() {
           physical air gap remains an operator responsibility.
         </div>
 
-        {/* Summary — by earned rung, from the shared readiness model */}
-        <div className="mt-4 grid grid-cols-3 md:grid-cols-5 gap-px bg-border border border-border">
-          {RUNG_ORDER.map((r) => (
-            <div key={r} className="bg-card px-4 py-4 text-center">
-              <div className="font-mono text-2xl font-bold text-foreground">
-                {CMMC_RUNG_COUNTS[r]}
-              </div>
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">
-                {RUNGS[r].key} · {RUNGS[r].label}
-              </div>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
-          No family is assessed as fully met. The technical{" "}
-          <strong className="text-foreground">integrity (SI)</strong>,{" "}
-          <strong className="text-foreground">audit (AU)</strong>, and{" "}
-          <strong className="text-foreground">authentication (AC/IA)</strong>{" "}
-          families are the most mature; the dominant remaining effort is
-          organizational.
-        </p>
-
-        {/* Legend — the shared readiness ladder */}
-        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          {RUNG_ORDER.map((r) => (
-            <span key={r} className="flex items-center gap-2">
-              <span className={`h-2 w-2 rounded-full ${RUNGS[r].dot}`} />
-              {RUNGS[r].key} · {RUNGS[r].label}
-            </span>
-          ))}
+        <div className="mt-4 border border-border bg-muted/10 p-4 text-xs leading-relaxed text-muted-foreground" data-testid="guidance-boundary">
+          <strong className="text-foreground">Implementation guidance boundary.</strong> The family narrative and
+          practice crosswalk below describe implementation hypotheses and assessment prompts. They are not collected
+          observations, accepted evidence, control results, scores, or readiness rungs. CMMC L2 and NIST SP 800-171
+          adjudication appears only in the evidence-observation register above.
         </div>
 
         {/* Family rows */}
@@ -1149,6 +1149,52 @@ export default function CmmcReadiness() {
   );
 }
 
+function EvidenceAdjudicationPanel({ observations, state }: {
+  observations: EvidenceObservation[];
+  state: "loading" | "unavailable" | "ready";
+}) {
+  return (
+    <section className="mt-4 border-2 border-primary/40 bg-primary/[0.03]" data-testid="evidence-observation-register">
+      <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-5 py-2 text-xs font-mono uppercase tracking-[0.2em]">
+        <span className="text-primary/90">Auditor evidence-observation register</span>
+        <span className="text-muted-foreground">CMMC L2 · NIST SP 800-171</span>
+      </div>
+      <div className="p-5 text-xs leading-relaxed text-muted-foreground">
+        <p><strong className="text-foreground">Legend and decision boundary:</strong> implementation guidance is not an observation;
+          an observation is not accepted evidence until human review is <em>accepted</em>; structural verification only checks
+          record linkage/integrity; SAT/UNSAT is a separate control adjudication. Crosswalks, source paths, receipt names,
+          browser/demo state, scores, and readiness labels are never evidence or compliance findings.</p>
+        {state === "loading" && <p className="mt-3" data-testid="status-observations-loading">Loading evidence observations; no control adjudication is displayed.</p>}
+        {state === "unavailable" && <p className="mt-3" data-testid="status-observations-unavailable">Evidence observations are unavailable. No collected or accepted observation is asserted.</p>}
+        {state === "ready" && observations.length === 0 && <p className="mt-3" data-testid="status-observations-empty">No collected observations were returned. Guidance remains unadjudicated.</p>}
+        <div className="mt-4 space-y-3">
+          {observations.map((observation) => (
+            <article key={observation.id} className="border border-border/60 bg-card p-4" data-testid={`observation-${observation.id}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong className="text-foreground">{observation.framework} · {observation.control}</strong>
+                <span className={observation.adjudication === "SAT" ? "text-emerald-300 font-mono" : observation.adjudication === "UNSAT" ? "text-red-300 font-mono" : "text-amber-300 font-mono"} data-testid={`status-adjudication-${observation.id}`}>
+                  {observation.adjudication === "PENDING ADJUDICATION" && observation.reviewState === "accepted"
+                    ? "OBSERVED / ACCEPTED · PENDING ADJUDICATION"
+                    : `CONTROL ${observation.adjudication}`}
+                </span>
+              </div>
+              <dl className="mt-3 grid gap-x-5 gap-y-1 sm:grid-cols-2">
+                <div><dt className="inline">Source / scope: </dt><dd className="inline">{observation.source} / {observation.scope}</dd></div>
+                <div><dt className="inline">Captured / freshness: </dt><dd className="inline">{observation.capturedAt ?? "Unavailable"} / {observation.freshness}</dd></div>
+                <div><dt className="inline">Digest: </dt><dd className="inline font-mono break-all">{observation.digest}</dd></div>
+                <div><dt className="inline">Collection method: </dt><dd className="inline">{observation.collectionMethod}</dd></div>
+                <div><dt className="inline">Human review: </dt><dd className="inline uppercase">{observation.reviewState}</dd></div>
+                <div><dt className="inline">Structural chain: </dt><dd className="inline">Not adjudicated by this register</dd></div>
+              </dl>
+              {observation.unsatReason && <p className="mt-2 text-red-300" data-testid={`reason-unsat-${observation.id}`}>UNSAT reason: {observation.unsatReason}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ── DownloadCard ─────────────────────────────────────────────────────────────
 interface DownloadCardProps {
   title: string;
@@ -1228,23 +1274,15 @@ function PracticeBreakdown() {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  const totals = PRACTICE_FAMILIES.reduce(
-    (acc, pf) => {
-      pf.practices.forEach((p) => acc[p.status]++);
-      return acc;
-    },
-    { met: 0, partial: 0, gap: 0 }
-  );
-
   const dot: Record<PS, string> = {
     met: "bg-emerald-400",
     partial: "bg-amber-400",
     gap: "bg-zinc-500",
   };
   const label: Record<PS, string> = {
-    met: "Implemented / Evidenced",
-    partial: "Partial code nexus",
-    gap: "Organizational gap",
+    met: "Implementation guidance — review required",
+    partial: "Implementation guidance — partial hypothesis",
+    gap: "Implementation guidance — gap prompt",
   };
   const text: Record<PS, string> = {
     met: "text-emerald-300",
@@ -1264,22 +1302,14 @@ function PracticeBreakdown() {
             Full practice breakdown
           </div>
           <div className="font-serif text-lg font-bold text-foreground">
-            All 110 NIST SP 800-171 Practices — GP Evidence Map
+            NIST SP 800-171 implementation guidance — not an evidence register
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-4">
           <div className="hidden sm:flex items-center gap-3 text-xs font-mono">
             <span className="inline-flex items-center gap-1.5 text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              {totals.met} met
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-amber-300">
-              <span className="h-2 w-2 rounded-full bg-amber-400" />
-              {totals.partial} partial
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-zinc-400">
-              <span className="h-2 w-2 rounded-full bg-zinc-500" />
-              {totals.gap} gap
+              Guidance only
             </span>
           </div>
           <span className="text-muted-foreground text-lg leading-none">
@@ -1302,10 +1332,6 @@ function PracticeBreakdown() {
 
           {/* Family accordions */}
           {PRACTICE_FAMILIES.map((pf) => {
-            const pfTotals = pf.practices.reduce(
-              (acc, p) => { acc[p.status]++; return acc; },
-              { met: 0, partial: 0, gap: 0 }
-            );
             const isOpen = expanded === pf.code;
             return (
               <div key={pf.code} className="border-b border-border last:border-b-0">
@@ -1326,17 +1352,6 @@ function PracticeBreakdown() {
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <div className="hidden sm:flex items-center gap-2 text-xs font-mono">
-                      {pfTotals.met > 0 && (
-                        <span className="text-emerald-300">{pfTotals.met}✓</span>
-                      )}
-                      {pfTotals.partial > 0 && (
-                        <span className="text-amber-300">{pfTotals.partial}~</span>
-                      )}
-                      {pfTotals.gap > 0 && (
-                        <span className="text-zinc-400">{pfTotals.gap}✗</span>
-                      )}
-                    </div>
                     <span className="text-muted-foreground text-sm">
                       {isOpen ? "▲" : "▼"}
                     </span>
@@ -1407,13 +1422,13 @@ function FamilyRow({ family }: { family: Family }) {
       <div className="grid md:grid-cols-2 gap-x-6 gap-y-3 md:pl-8">
         <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
           <div className="text-xs font-mono uppercase tracking-widest text-emerald-300/80 mb-1">
-            In the codebase
+            Implementation guidance — unverified
           </div>
           {family.built}
         </div>
         <div className="text-sm leading-relaxed text-muted-foreground [&_strong]:text-foreground">
           <div className="text-xs font-mono uppercase tracking-widest text-amber-300/80 mb-1">
-            Still required
+            Assessment gap / review prompt
           </div>
           {family.gap}
         </div>
