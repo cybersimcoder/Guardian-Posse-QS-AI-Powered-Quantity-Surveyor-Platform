@@ -71,3 +71,16 @@ mechanism, and isolated receipts cannot prove ordering across operations.
 **How to apply:** Derive scope only after verifying the retained upstream bundle and graph,
 give boundary failures precedence when classifying mixed path defects, and publish each
 operation's own final receipt when exporting snapshots from a cumulative bounded log.
+
+An unsigned offline fixture can establish only independently recomputed structural
+consistency. It cannot establish origin, signer identity, or malicious-tamper resistance
+when every anchor travels inside the same fixture and process-local HMAC keys are absent.
+
+**Why:** Unkeyed hashes detect accidental or partial alteration, but an attacker can rewrite
+the evidence and all colocated hashes. Calling that authenticated evidence would overstate
+the trust boundary before detached signing is implemented.
+
+**How to apply:** Label unsigned verification as structural, expose provenance and HMAC
+limitations in machine-readable output, validate graph paths against retained evidence
+rather than only re-hashing them, and treat all fixture-provided file paths as hostile:
+confine real paths to an explicit root and hash only bounded regular files.

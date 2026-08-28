@@ -13,6 +13,7 @@
     "gen:verifier-assets": "tsx ./scripts/gen-verifier-assets.ts",
     "gen:verifier-signature": "tsx ./scripts/gen-verifier-signature.ts",
     "gen:telemetry-fixture": "tsx ./scripts/gen-telemetry-fixture.ts",
+    "verify:meza-offline": "node ./scripts/verify-meza-offline.mjs ./fixtures/gp-meza-26-30-lossless-fixed-v1.json",
     "export:offline-training-data": "tsx ./scripts/export-offline-training-data.ts",
     "build": "tsx ./build.ts",
     "start": "node ./dist/index.mjs",

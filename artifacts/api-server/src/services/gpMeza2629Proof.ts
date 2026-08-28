@@ -649,6 +649,7 @@ export type Meza2629ProofOptions = {
   maxWorkItems?: number;
   maxMemoryBytes?: number;
   securityObservation?: SecurityObservation;
+  clock?: () => number;
 };
 
 export function runMeza2629Proof(options: Meza2629ProofOptions = {}) {
@@ -659,21 +660,21 @@ export function runMeza2629Proof(options: Meza2629ProofOptions = {}) {
   const frameIntegrity = runFrameWindowIntegrity(
     frames,
     candidateBindingDigest("GP-MEZA-26"),
-    undefined,
+    new ProcessEvidenceLog("GP-MEZA-26", options.clock),
     captureContextDigest(seed, mode, frameCount),
   );
   const recovery = runKeyframeRecovery(
     frames,
     frameIntegrity,
     candidateBindingDigest("GP-MEZA-27"),
-    undefined,
+    new ProcessEvidenceLog("GP-MEZA-27", options.clock),
     { gapIndexes: options.gapIndexes },
   );
   const decode = runEvidenceDecode(
     frames,
     recovery,
     candidateBindingDigest("GP-MEZA-28"),
-    undefined,
+    new ProcessEvidenceLog("GP-MEZA-28", options.clock),
     {
       maxWorkItems: options.maxWorkItems ?? frameCount,
       maxMemoryBytes: options.maxMemoryBytes ?? 256 * 1024,
@@ -684,7 +685,7 @@ export function runMeza2629Proof(options: Meza2629ProofOptions = {}) {
     recovery,
     decode,
     candidateBindingDigest("GP-MEZA-29"),
-    undefined,
+    new ProcessEvidenceLog("GP-MEZA-29", options.clock),
     options.securityObservation,
   );
   const stages = {

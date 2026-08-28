@@ -1,0 +1,1188 @@
+{
+  "schema": "gp-meza-offline-fixture/v1",
+  "fixtureId": "gp-meza-26-30-lossless-fixed-v1",
+  "sourceScope": "synthetic-linac",
+  "honesty": "Technical, bounded, deterministic synthetic host evidence only; not physical camera evidence, hardware-rooted provenance, a latency guarantee, certification, legal conclusion, compliance conclusion, or patentability determination.",
+  "filingInputs": {
+    "GP-MEZA-26": {
+      "applicationSourcePath": "patent-filing/applications/gp-meza-26-frame-window-integrity.md",
+      "applicationSha256": "9bec6a6d99c07517a8da1c05a9e57dc67879174d284e8834ae3175da21d76c9c",
+      "drawingSourcePath": "patent-filing/drawings/specs/gp-meza-26-frame-window-integrity.mjs",
+      "drawingSha256": "f7d2d36089cc747a7d8c088bbe15914cfebbb01a741d97fc2e8b4f76e19aa821",
+      "mechanismRevision": "frame-window-integrity/v1",
+      "candidateBindingDigest": "d7817b8c5b5fb0cc202d6f26e68632f2102c7feb4e50e6a15744accdb997720c"
+    },
+    "GP-MEZA-27": {
+      "applicationSourcePath": "patent-filing/applications/gp-meza-27-low-latency-keyframe-recovery.md",
+      "applicationSha256": "f5aaac77c52f30151286e82671367d9e9c637b0ab85fd7db6f4b4cf858b62f9a",
+      "drawingSourcePath": "patent-filing/drawings/specs/gp-meza-27-low-latency-keyframe-recovery.mjs",
+      "drawingSha256": "a3dcabb54fbf75779f0d0f06e1efa420b369e9ecb1cb67e5a0e3ee75c42662e2",
+      "mechanismRevision": "latency-bounded-keyframe-recovery/v1",
+      "candidateBindingDigest": "3ae3bb16dafe7c8d4f00033061e57e67c2cb69ac4ac5b43a5b71bc06d172b7e7"
+    },
+    "GP-MEZA-28": {
+      "applicationSourcePath": "patent-filing/applications/gp-meza-28-codec-evidence-decoder.md",
+      "applicationSha256": "4d22439d4ee6aa33ea7d1e261fa584a493d7c4da27529725d1f61b0d0f36a5ae",
+      "drawingSourcePath": "patent-filing/drawings/specs/gp-meza-28-codec-evidence-decoder.mjs",
+      "drawingSha256": "b09e56291efc692ed1c592c2cc24d46f29996f5056e56adc3568bdaff592069d",
+      "mechanismRevision": "resource-constrained-evidence-decoder/v1",
+      "candidateBindingDigest": "52d894de1a4393697a19eb707cf644594ee8abfbe52685eb83312079a9159f1f"
+    },
+    "GP-MEZA-29": {
+      "applicationSourcePath": "patent-filing/applications/gp-meza-29-outcome-knowledge-compiler.md",
+      "applicationSha256": "b8a491ba150abfa0f8ba8385ee83c43961e0dde713960a3e99a153a203392b68",
+      "drawingSourcePath": "patent-filing/drawings/specs/gp-meza-29-outcome-knowledge-compiler.mjs",
+      "drawingSha256": "e2558cfe8e9edea9fc64e86fea7f57c428d633b81a6c9c49d233c94582bdf46b",
+      "mechanismRevision": "outcome-knowledge-compiler/v1",
+      "candidateBindingDigest": "be8746d5b4e975b1251f638ee938c3e7c176ca4beca8e6fe4bb2df57b3a6aa52"
+    },
+    "GP-MEZA-30": {
+      "docket": "GP-MEZA-30",
+      "applicationSourcePath": "patent-filing/applications/gp-meza-30-causal-outcome-ledger.md",
+      "applicationSha256": "f8ee8dd8297551b6eff698fe1985c1183d6e4fb004171b5ec5e86e13192014e9",
+      "drawingSourcePath": "patent-filing/drawings/specs/gp-meza-30-causal-outcome-ledger.mjs",
+      "drawingSha256": "17b0f97f2298cdcf07f3c07fc73e628c1756f79891882fa950f2d1a66a646b61",
+      "mechanismRevision": "evidence-to-outcome-causal-path-ledger/v1",
+      "candidateBindingDigest": "4bdd2cf036cfe1a2f165e696cb060d4e513699b22f6a91b628410879fb096517"
+    }
+  },
+  "meza2629": {
+    "runId": "ecdf8b22-20d4-4f22-895f-c2217b0cf494",
+    "sourceScope": "synthetic-linac",
+    "resultDigest": "c04a6797f76cb79cf02bc5239274eb5e3f6c920fc2a1ecf576124e0edd53689c",
+    "result": {
+      "schema": "gp-meza-26-29-proof/v1",
+      "seed": "meza-offline-fixed-fixture",
+      "mode": "lossless",
+      "frameCount": 24,
+      "codebookDigest": "52233d24924396daa3f44a250a9c01eac2d7467faff456014e5ab75d3b673caf",
+      "exactFrameRecovery": true,
+      "stages": {
+        "GP-MEZA-26": {
+          "decision": "ACCEPTED",
+          "receipt": {
+            "timestampMs": 1704067200000,
+            "sequence": 6,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "07b2652359ea54375553776da4f9ae62e85d5702cd07ab0d3fa1e5a9fbd3e032",
+            "artifactDigests": {
+              "window": "0c486d8fe85cce0bcc72e259bf591619a5f609f5385b905d92e6795c15ea22f2",
+              "firstFrame": "2eacd0d2ea1be587c5d5edd43659b8d9cdbacc98bf56e1562d98a5c1562db14c",
+              "lastFrame": "4ab926c726211d964b5bc41d1ec2b2fa56703a4ea0653e50cb623bdc66b736da"
+            },
+            "predecessorHash": "c744fb9ec817e541f562a67698700385762231892b20a0c5ba0e16e85669cf55",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "bundle": {
+            "schema": "gp-meza-26-29-evidence/v1",
+            "docket": "GP-MEZA-26",
+            "events": [
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 1,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "accc0fee8c8a44b7c9f894680f0aece35ef3c058db0987df2c1fc9d9e4108d9d",
+                "artifactDigests": {
+                  "window": "299c4c4d62a147623d5a58f0221ff7a2c2db6080908b6e405409d0fba9e54557",
+                  "firstFrame": "19e8d97d98d71f0f19ad04a8b331909c3eef289847022cdc0c917d799fc57620",
+                  "lastFrame": "80a0c6d4100bb43439bf8bfcc1c5c8b0a5a3af58249c1f85848972024f2396ab"
+                },
+                "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "d66dd96aed48fad8614358ae5ec82681e1d96b6de64e4dd73dcb8b307aa2ee08",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 2,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "5df830480e6c59a038c1244a7912c915d4df9590534129423174b9e0342523d7",
+                "artifactDigests": {
+                  "window": "c15ba875748fdffbd8d3f2515631d6e4b2985db35ad4d22c8d5d44629115a901",
+                  "firstFrame": "674283bd679c26922d0542c2ef2dbbb2deb9fb0f9ec1a7bf2eff3aa52420ee33",
+                  "lastFrame": "7f797f9530687b410636847f44272fca8799e36770bf2f5b51a8d3aba969a47f"
+                },
+                "predecessorHash": "d66dd96aed48fad8614358ae5ec82681e1d96b6de64e4dd73dcb8b307aa2ee08",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "7096b3a8db31ffed94322c6ccb6dd277eea8abdc0017f940c0141ca135d2ba0a",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 3,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "3e5777efe22dcf7a8ffd8b4955e68aae4740fa6819d4a11f41889984857d1cbb",
+                "artifactDigests": {
+                  "window": "86ce18ecea27823b875df75c4547eed2ba1df2619e93daa9cb38a7ecd2b1d579",
+                  "firstFrame": "e780f7abf5f78b8c775e7235ba0cfeeaa0cdfe156a4524c7441c6182fc3adfd0",
+                  "lastFrame": "63f9284f66d0fd252df609e9213195125068fc95102dada394b8c12ca2a0c941"
+                },
+                "predecessorHash": "7096b3a8db31ffed94322c6ccb6dd277eea8abdc0017f940c0141ca135d2ba0a",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "6fab6ebbaff780a972dffc5b112eabc4e8a670eb77c309d7c0224e5bb2ee3b24",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 4,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "d479f6327e60b7fcfe64427e4b1f26599ad77f8ed1702a48dc33c400e7c8c3eb",
+                "artifactDigests": {
+                  "window": "a6f01360b4a18b37bec515a0188b055805058a66c6e3eeb266b93a6ce6abd1b6",
+                  "firstFrame": "be2225cd88be47aab80d7ab1d986a8be6d7d8cdf4588d82d7d9813bf8a91f261",
+                  "lastFrame": "7bc26607bf9bcde3e70b2ff1858c91d208d252d5d4bf64be75067ba26db445cf"
+                },
+                "predecessorHash": "6fab6ebbaff780a972dffc5b112eabc4e8a670eb77c309d7c0224e5bb2ee3b24",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "78e0b42d31a359d036b71f64f11ecfebc34598523236222e841f730ef4aa6181",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 5,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "4d3ef63ef5e8f660df1bb230c313a885f247cb436bba42e7aa408d398ea2cf79",
+                "artifactDigests": {
+                  "window": "469354051524b1e4e97b9558011b922631c818e43760d9ea69af29c9354a2fc9",
+                  "firstFrame": "3b22ea0027a8f856710052ecfbaba11a005f0e35b17c881f9ce402a7e29cf968",
+                  "lastFrame": "10c9181869614859933b22b878bcc8b5670d92b09f878c8ca9db67574523a6ad"
+                },
+                "predecessorHash": "78e0b42d31a359d036b71f64f11ecfebc34598523236222e841f730ef4aa6181",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "c744fb9ec817e541f562a67698700385762231892b20a0c5ba0e16e85669cf55",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              },
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 6,
+                "docket": "GP-MEZA-26",
+                "decision": "ACCEPTED",
+                "inputDigest": "07b2652359ea54375553776da4f9ae62e85d5702cd07ab0d3fa1e5a9fbd3e032",
+                "artifactDigests": {
+                  "window": "0c486d8fe85cce0bcc72e259bf591619a5f609f5385b905d92e6795c15ea22f2",
+                  "firstFrame": "2eacd0d2ea1be587c5d5edd43659b8d9cdbacc98bf56e1562d98a5c1562db14c",
+                  "lastFrame": "4ab926c726211d964b5bc41d1ec2b2fa56703a4ea0653e50cb623bdc66b736da"
+                },
+                "predecessorHash": "c744fb9ec817e541f562a67698700385762231892b20a0c5ba0e16e85669cf55",
+                "references": [
+                  "MEZA-26-FRAME-WINDOW"
+                ],
+                "eventHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "retainedFromSequence": 1,
+            "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "headHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+            "totalEmitted": 6,
+            "expectedCount": 6,
+            "bounded": true
+          },
+          "detail": {
+            "frameCount": 24,
+            "windowCount": 6,
+            "acceptedWindows": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "rejectedWindows": [],
+            "reasons": [],
+            "exactFrameRecovery": true,
+            "windowDigests": [
+              {
+                "windowIndex": 0,
+                "frameIndexes": [
+                  0,
+                  1,
+                  2,
+                  3
+                ],
+                "digest": "299c4c4d62a147623d5a58f0221ff7a2c2db6080908b6e405409d0fba9e54557",
+                "decision": "ACCEPTED"
+              },
+              {
+                "windowIndex": 1,
+                "frameIndexes": [
+                  4,
+                  5,
+                  6,
+                  7
+                ],
+                "digest": "c15ba875748fdffbd8d3f2515631d6e4b2985db35ad4d22c8d5d44629115a901",
+                "decision": "ACCEPTED"
+              },
+              {
+                "windowIndex": 2,
+                "frameIndexes": [
+                  8,
+                  9,
+                  10,
+                  11
+                ],
+                "digest": "86ce18ecea27823b875df75c4547eed2ba1df2619e93daa9cb38a7ecd2b1d579",
+                "decision": "ACCEPTED"
+              },
+              {
+                "windowIndex": 3,
+                "frameIndexes": [
+                  12,
+                  13,
+                  14,
+                  15
+                ],
+                "digest": "a6f01360b4a18b37bec515a0188b055805058a66c6e3eeb266b93a6ce6abd1b6",
+                "decision": "ACCEPTED"
+              },
+              {
+                "windowIndex": 4,
+                "frameIndexes": [
+                  16,
+                  17,
+                  18,
+                  19
+                ],
+                "digest": "469354051524b1e4e97b9558011b922631c818e43760d9ea69af29c9354a2fc9",
+                "decision": "ACCEPTED"
+              },
+              {
+                "windowIndex": 5,
+                "frameIndexes": [
+                  20,
+                  21,
+                  22,
+                  23
+                ],
+                "digest": "0c486d8fe85cce0bcc72e259bf591619a5f609f5385b905d92e6795c15ea22f2",
+                "decision": "ACCEPTED"
+              }
+            ]
+          }
+        },
+        "GP-MEZA-27": {
+          "decision": "ACCEPTED",
+          "receipt": {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-27",
+            "decision": "ACCEPTED",
+            "inputDigest": "ee469ac485369b35457551010be07d4c10fbfcb2edeb99165d6d74f92d6b142d",
+            "artifactDigests": {
+              "gap": "43a2d66e5f850f64677fc2fae986fcdbdf190e6b6f026167f70b21d8860826b3",
+              "dependency": "7d0ceec09c87c140b838b0528e566d53df878626e97d6f6ff22e2037c2c32996",
+              "upstream": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-27-RECOVERY"
+            ],
+            "eventHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "bundle": {
+            "schema": "gp-meza-26-29-evidence/v1",
+            "docket": "GP-MEZA-27",
+            "events": [
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 1,
+                "docket": "GP-MEZA-27",
+                "decision": "ACCEPTED",
+                "inputDigest": "ee469ac485369b35457551010be07d4c10fbfcb2edeb99165d6d74f92d6b142d",
+                "artifactDigests": {
+                  "gap": "43a2d66e5f850f64677fc2fae986fcdbdf190e6b6f026167f70b21d8860826b3",
+                  "dependency": "7d0ceec09c87c140b838b0528e566d53df878626e97d6f6ff22e2037c2c32996",
+                  "upstream": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+                },
+                "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                "references": [
+                  "MEZA-27-RECOVERY"
+                ],
+                "eventHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "retainedFromSequence": 1,
+            "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "headHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+            "totalEmitted": 1,
+            "expectedCount": 1,
+            "bounded": true
+          },
+          "detail": {
+            "latencyBudgetMs": 8,
+            "observedLatencyMs": 1.99,
+            "measurementBasis": "deterministic-host-simulation",
+            "gapIndexes": [
+              10,
+              11
+            ],
+            "selectedKeyframe": 8,
+            "dependencyWindow": [
+              8,
+              9,
+              10,
+              11
+            ],
+            "continuityRestored": true,
+            "sourceFramesAvailable": 2,
+            "reason": null
+          }
+        },
+        "GP-MEZA-28": {
+          "decision": "ACCEPTED",
+          "receipt": {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-28",
+            "decision": "ACCEPTED",
+            "inputDigest": "39c7e5c010892461f865fb334d7b060609d426686d28ef3dfa2c7892f7f7a2db",
+            "artifactDigests": {
+              "encodedStream": "20c5d30186f2bfde23d799822a59a3c48d0771cae37bdadace32cb74d9093a6c",
+              "queue": "16f98079b43c150b8ad625aefa7fc91fc09014e79ed6e110dc66993c7b292c6b",
+              "upstream": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-28-DECODE"
+            ],
+            "eventHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "bundle": {
+            "schema": "gp-meza-26-29-evidence/v1",
+            "docket": "GP-MEZA-28",
+            "events": [
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 1,
+                "docket": "GP-MEZA-28",
+                "decision": "ACCEPTED",
+                "inputDigest": "39c7e5c010892461f865fb334d7b060609d426686d28ef3dfa2c7892f7f7a2db",
+                "artifactDigests": {
+                  "encodedStream": "20c5d30186f2bfde23d799822a59a3c48d0771cae37bdadace32cb74d9093a6c",
+                  "queue": "16f98079b43c150b8ad625aefa7fc91fc09014e79ed6e110dc66993c7b292c6b",
+                  "upstream": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3"
+                },
+                "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                "references": [
+                  "MEZA-28-DECODE"
+                ],
+                "eventHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "retainedFromSequence": 1,
+            "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "headHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+            "totalEmitted": 1,
+            "expectedCount": 1,
+            "bounded": true
+          },
+          "detail": {
+            "resourceCeiling": {
+              "maxWorkItems": 24,
+              "maxMemoryBytes": 262144
+            },
+            "priorityMap": {
+              "keyframe": 100,
+              "recovery": 90,
+              "ordinary": 40
+            },
+            "queue": [
+              {
+                "index": 0,
+                "priority": 100,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 1,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 2,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 3,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 4,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 5,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 6,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 7,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 8,
+                "priority": 100,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 9,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 10,
+                "priority": 90,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 11,
+                "priority": 90,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 12,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 13,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 14,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 15,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 16,
+                "priority": 100,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 17,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 18,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 19,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 20,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 21,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 22,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              },
+              {
+                "index": 23,
+                "priority": 40,
+                "status": "DECODED",
+                "reason": null
+              }
+            ],
+            "complete": true,
+            "deferredIndexes": [],
+            "degradedIndexes": [],
+            "estimatedMemoryBytes": 4221,
+            "quality": "BYTE_EXACT"
+          }
+        },
+        "GP-MEZA-29": {
+          "decision": "ACCEPTED",
+          "receipt": {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-29",
+            "decision": "ACCEPTED",
+            "inputDigest": "099a287e321611adbb4ff284dc6bf090b14127fae614fc530df2e309a59a3d21",
+            "artifactDigests": {
+              "graph": "fe769ca5a0d7a95512325c7f0ef11b95c59150249ff09b7e1dacafef43024d08",
+              "frame": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+              "recovery": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+              "decode": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-29-OUTCOME-GRAPH"
+            ],
+            "eventHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "bundle": {
+            "schema": "gp-meza-26-29-evidence/v1",
+            "docket": "GP-MEZA-29",
+            "events": [
+              {
+                "timestampMs": 1704067200000,
+                "sequence": 1,
+                "docket": "GP-MEZA-29",
+                "decision": "ACCEPTED",
+                "inputDigest": "099a287e321611adbb4ff284dc6bf090b14127fae614fc530df2e309a59a3d21",
+                "artifactDigests": {
+                  "graph": "fe769ca5a0d7a95512325c7f0ef11b95c59150249ff09b7e1dacafef43024d08",
+                  "frame": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+                  "recovery": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+                  "decode": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+                },
+                "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                "references": [
+                  "MEZA-29-OUTCOME-GRAPH"
+                ],
+                "eventHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+                "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "retainedFromSequence": 1,
+            "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "headHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+            "totalEmitted": 1,
+            "expectedCount": 1,
+            "bounded": true
+          },
+          "detail": {
+            "nodes": [
+              {
+                "id": "concept:synthetic-linac-frame",
+                "type": "concept",
+                "label": "synthetic Linac frame",
+                "evidenceDigest": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+              },
+              {
+                "id": "constraint:frame-window",
+                "type": "constraint",
+                "label": "ordered frame window",
+                "evidenceDigest": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+              },
+              {
+                "id": "mechanism:keyframe-recovery",
+                "type": "mechanism",
+                "label": "bounded keyframe recovery",
+                "evidenceDigest": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3"
+              },
+              {
+                "id": "mechanism:resource-decode",
+                "type": "mechanism",
+                "label": "resource-constrained decode",
+                "evidenceDigest": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+              },
+              {
+                "id": "outcome:technical-result",
+                "type": "outcome",
+                "label": "technical video result",
+                "evidenceDigest": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+              }
+            ],
+            "edges": [
+              {
+                "from": "concept:synthetic-linac-frame",
+                "to": "constraint:frame-window",
+                "type": "CONSTRAINS",
+                "status": "SUPPORTED",
+                "evidenceDigest": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+              },
+              {
+                "from": "constraint:frame-window",
+                "to": "mechanism:keyframe-recovery",
+                "type": "ENABLES",
+                "status": "SUPPORTED",
+                "evidenceDigest": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3"
+              },
+              {
+                "from": "mechanism:keyframe-recovery",
+                "to": "mechanism:resource-decode",
+                "type": "ENABLES",
+                "status": "SUPPORTED",
+                "evidenceDigest": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+              },
+              {
+                "from": "mechanism:resource-decode",
+                "to": "outcome:technical-result",
+                "type": "PRODUCES",
+                "status": "SUPPORTED",
+                "evidenceDigest": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+              }
+            ],
+            "unresolvedPaths": [
+              "cybersecurity-posture-not-established-by-video-proof"
+            ],
+            "securityLink": null
+          }
+        }
+      },
+      "pipeline": {
+        "sourceFrameDigests": [
+          "ed4abd6c668bf355e13aa9dfb5950d162eece824d89cd63eaf2bea42799f4573",
+          "b2d097df297f6b87554e41e2563efeb4e56a9a55cff9ec41cd0e33142c67841d",
+          "e205271e5fa129e45d54233034679ff1557a01c630ccf9ffeb5b041b8ed929c8",
+          "3ee57c244e3315606b333cefbb45b00c3f851610f5965ab6cbbab0652cb391fe",
+          "c87d170a068122720558a3a4ea699fbf477cbcfb881f7454e2967fbb87806177",
+          "3718ae5b4e180981406df4cec2112cc09405d6149c5d0f455a5f8264e1b6c4dc",
+          "71f8ef5f9d620316e6be4472837dcd91759033412966715ac9f9139c689f927f",
+          "3580c8196644f595bbd042b1106ea8e47b2de102df5d1eb4de00859841a77cc5",
+          "92232513d91ecf4afd4289ca1771eb021b5ff0b2809f382f2f6cc3d5fe6ae766",
+          "f0476a38cfef5b967ac08107b5fe9e4fe98763e32747e8110d5bacbfcfa62885",
+          "d2b4ee1f5a4c45330511ad169c0b58d00791a32ad75a68d5de1ab6201e7bb3fb",
+          "1291647e58b4343568d92590e104e41c2d4281d9ac22296af360147c3b2f85f8",
+          "3c0ff66fed22d8803a97cbdeff3769c34eafd430d06ea7c33fe99092d74051ad",
+          "45eb08bee1b502dcfe8e7e76c286dede95b4a6f03e24a29278d73634e63df2da",
+          "1679b68e2a3112315762d6f3c269286b4dff61d9e8a84247abd22f97964b82a6",
+          "2740a16f0b76103f2071afdba4243e376c2aff5c15c0af04e4bda47a7b81bad3",
+          "82fbfadc280e25494be35f6e1f494e8e0e469a3c8222bf958856942b1d634960",
+          "0cbc2716f448b0137505c812799b029e8b13cf3335de177c49f744c5a4b57a3d",
+          "1191b984b6e7f4914203ec22a935fb3eba22a54144129d40893607260fe72cac",
+          "4897384bfda28a007760f0bc2e2839aac7483e7c0dd15c427923ddf929f330a4",
+          "e86742f08aa4a6f433ddb3d1a909e3773a1c845725637f4cc274de8ae4778c76",
+          "83921b2210648755f37b2908826acaab4bcb02dcfbb7a6186b29eac2fdb914cb",
+          "c00d78f2b79761deda722dd1bb8a744e1221557632bab5006f9625084209419b",
+          "880bb66b06638dc8dfaacf5d702e37c6b475e1dff0bea9a0140656ee66c30ec2"
+        ],
+        "encodedFrameDigests": [
+          "752b30050f04094bb0cb781cf96949ed13f81ea0ad1c03e86504e9c1005f538e",
+          "5f4b8043b80b63825a2cc5b79f1643dd909af7859885a7ce641e5aff80ff2c70",
+          "a7052cd75dfb757d123dd73bbf468e75da44c097d40bbca1383f4988e36cfb85",
+          "7c872b89ebab1ac3944f002934ead4aac5004b897bb9b79eb2852d63cadff4f0",
+          "baefdaa751f6bba78201f3f73548a6fd68e75ff8736e6b041c0818e3b6e75bee",
+          "8fbf3ea66dd91a57e2a3d0ee6bc9b8c318f7e05a53a83ef6817eb21475324430",
+          "c98ca7f8d467c95f49c3cb924ab248c6f886b3c9485578c2cb43b30f442c5ec9",
+          "0ab24b6dbacaf8f4a0b2f616b2979ba9c11e693b3eae03d362c21258637af173",
+          "618b07e5efd99bc2e1ab01ff38ff23242df5749dc59d1ab2e7f26483bb9b2d59",
+          "7de578580fc7079791a87e276abd86d47a6a3c89f77c78d5602ebdf02a71a18b",
+          "141dd3b1194dc4b24f80118ca570fd862e94dcf2ac88219bc3dbdf6beb2ba1f5",
+          "812ba8a1746fe04e1d79ff2be3d1412403c6b49855dfa3a38140cb3a86c9268f",
+          "e30e7d700cf10db5fcb833ed779cf0728c39a877817133154a3ad832fc4fbb92",
+          "8dd7eed006890a808f4d0d4fbc1fe7b989a9851f295b34c873bbb5f5b4f4973f",
+          "d820ae67b719e3ba8e883f001e639f44789177aa4d3d0d03f0d32461d35caa7c",
+          "33086d1dde759685e9cab6a4ccf0695cfcaa753a287b02b81703c71ee6794627",
+          "c5f734bb4acbbea9b03335a20ec24dfc0a3564612e7b4dd5c1f0c6302d0e38d1",
+          "44250c40ceadf68ab79110ea057af8132f27d1fdeeb56f3d8b220b7c30df7dda",
+          "d3025c222a9d3e971716653c682fd5a4c7789c7cfb756015c630c15a382efce7",
+          "f8d65647af95d21c1136649d706d3d7bfc674375829261e99e4f46d44f6177e9",
+          "d0ef92b22163beb9cea6d3eca3ceed0d98dc3b90a69a6a4c381531345117d9b0",
+          "03711f1d1c513673860381b4cde990c0c5b1534c1099eda244e5e423c66e616c",
+          "aa8fbc588fcf17667f395f04a0e4a4e5845caf5edeb34ad3b6ff6f00309a7e96",
+          "ed27163ed418ed4f605b431c3d37a0bf1bafe08f70f84248137d887f3724fe0c"
+        ],
+        "decodedFrameDigests": [
+          "ed4abd6c668bf355e13aa9dfb5950d162eece824d89cd63eaf2bea42799f4573",
+          "b2d097df297f6b87554e41e2563efeb4e56a9a55cff9ec41cd0e33142c67841d",
+          "e205271e5fa129e45d54233034679ff1557a01c630ccf9ffeb5b041b8ed929c8",
+          "3ee57c244e3315606b333cefbb45b00c3f851610f5965ab6cbbab0652cb391fe",
+          "c87d170a068122720558a3a4ea699fbf477cbcfb881f7454e2967fbb87806177",
+          "3718ae5b4e180981406df4cec2112cc09405d6149c5d0f455a5f8264e1b6c4dc",
+          "71f8ef5f9d620316e6be4472837dcd91759033412966715ac9f9139c689f927f",
+          "3580c8196644f595bbd042b1106ea8e47b2de102df5d1eb4de00859841a77cc5",
+          "92232513d91ecf4afd4289ca1771eb021b5ff0b2809f382f2f6cc3d5fe6ae766",
+          "f0476a38cfef5b967ac08107b5fe9e4fe98763e32747e8110d5bacbfcfa62885",
+          "d2b4ee1f5a4c45330511ad169c0b58d00791a32ad75a68d5de1ab6201e7bb3fb",
+          "1291647e58b4343568d92590e104e41c2d4281d9ac22296af360147c3b2f85f8",
+          "3c0ff66fed22d8803a97cbdeff3769c34eafd430d06ea7c33fe99092d74051ad",
+          "45eb08bee1b502dcfe8e7e76c286dede95b4a6f03e24a29278d73634e63df2da",
+          "1679b68e2a3112315762d6f3c269286b4dff61d9e8a84247abd22f97964b82a6",
+          "2740a16f0b76103f2071afdba4243e376c2aff5c15c0af04e4bda47a7b81bad3",
+          "82fbfadc280e25494be35f6e1f494e8e0e469a3c8222bf958856942b1d634960",
+          "0cbc2716f448b0137505c812799b029e8b13cf3335de177c49f744c5a4b57a3d",
+          "1191b984b6e7f4914203ec22a935fb3eba22a54144129d40893607260fe72cac",
+          "4897384bfda28a007760f0bc2e2839aac7483e7c0dd15c427923ddf929f330a4",
+          "e86742f08aa4a6f433ddb3d1a909e3773a1c845725637f4cc274de8ae4778c76",
+          "83921b2210648755f37b2908826acaab4bcb02dcfbb7a6186b29eac2fdb914cb",
+          "c00d78f2b79761deda722dd1bb8a744e1221557632bab5006f9625084209419b",
+          "880bb66b06638dc8dfaacf5d702e37c6b475e1dff0bea9a0140656ee66c30ec2"
+        ],
+        "codewordDigests": [
+          "7fbe1b5ebdeab23fa40918aae299331586222fca37af003e3007c5e67073a9f4",
+          "61450659dcee0e4de6fa455401c6c46c94ff9d07d55e7e3c299cacc05cd1e584",
+          "4fe9f244cb355a16cbf1a604284913b198f4f19b3e0d0ac8a470cb18e085009a",
+          "c807e8214fb6267a2267b43543d801de28de97e05bc03093d2f708e6019cd48b",
+          "62565f36ea174e90b1d2d4fd841b149f5d2d0ef57a1f3cce94941d924301c5e0",
+          "0c689eb6f49becd406b1a886c6816228799d950cd9de5203349e741ebf55bdc9",
+          "1672bf11f68c32309e577ade8e93a5d4ae11bad5ee024cdd4aa2f3f6d0fa165f",
+          "f874eef8dd39f0f384fc0dba1b674fe67fb432a856d8c29df49a98cd1f3f9140",
+          "2a4637483837cb3497baff9934d320126fdfa51df37f3dd05086d76a55a75259",
+          "9205d3da1823af6576c67ddfea99ebaa08611022fc9cee262e4d937f1bc937a7",
+          "d7f05d0481b0b42a65d769c1946200726bd4aac0af244d503ee0acc74a395920",
+          "3162a028872fff409f2ad71f5205bf01d1386fadae0f3d59fbd021fac3e8abf3",
+          "132944fb3a921f29cfd8e56e3166d0dff365b807ff3530085f50a481e0efeacf",
+          "0d73de2241c0a59273c8df4cdb3c37c22e8dd44a6b53e9c838cf95fcce49e74c",
+          "fc3b0a649c6c36c6c55c6b9fe6be5785d27e30eac95d6f2caf5081f1629ace21",
+          "0148118c010f4c6a203c07645e95c520f08822e7468b00c788238316ad9032a0",
+          "adf5d3472d502a73f73bd2eb4fcc907f7713cd5f804a43a2c5f2c03e5766952e",
+          "d51720db527cd9c3f7b5b524128bc957d665cc6e27df8b9b307e9d93d0f8af73",
+          "d27e8d4b259cfb59b9a9219de9dc2b6d1724475f4739cb7058a49bd77a921e3b",
+          "6c5bfd1f4f7ba66cf08658ec70c2a4da3938b7549ce2d8ea30b5015729c1b638",
+          "1ef9bb0987bc27a297aec70c63ac3c3988ca6556abd4770301525b330b29eb72",
+          "84238516f1c59ad52199776a7a0a5641d8aa0865d8ca194ea905a212e12cb2d7",
+          "225c686d03c679929f9f89b27d28875cda5558a90f5c3f799aa53c21c69c3596",
+          "54d5985665e6562375e68e6a67640f44537ef3bee2befbb72bf5a51813e680ec"
+        ],
+        "rawFramesReturned": false,
+        "keysReturned": false
+      },
+      "invariants": {
+        "losslessRoundTrip": true,
+        "lossyBoundary": false,
+        "frameWindowReceipt": true,
+        "recoveryGapReported": true,
+        "recoveryTimingBounded": true,
+        "decodeStateHonest": true,
+        "unresolvedCybersecurityWithoutObservation": true
+      },
+      "honesty": "Technical, bounded, process-local synthetic host evidence only; not physical camera evidence, hardware-rooted provenance, a latency guarantee, certification, legal conclusion, compliance conclusion, or patentability determination.",
+      "recordHash": "ec9a948d130b6a6e6987edbc701908f04bf70a6468b08ef56ffbea5c61492db4"
+    },
+    "bundles": [
+      {
+        "schema": "gp-meza-26-29-evidence/v1",
+        "docket": "GP-MEZA-26",
+        "events": [
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "accc0fee8c8a44b7c9f894680f0aece35ef3c058db0987df2c1fc9d9e4108d9d",
+            "artifactDigests": {
+              "window": "299c4c4d62a147623d5a58f0221ff7a2c2db6080908b6e405409d0fba9e54557",
+              "firstFrame": "19e8d97d98d71f0f19ad04a8b331909c3eef289847022cdc0c917d799fc57620",
+              "lastFrame": "80a0c6d4100bb43439bf8bfcc1c5c8b0a5a3af58249c1f85848972024f2396ab"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "d66dd96aed48fad8614358ae5ec82681e1d96b6de64e4dd73dcb8b307aa2ee08",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 2,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "5df830480e6c59a038c1244a7912c915d4df9590534129423174b9e0342523d7",
+            "artifactDigests": {
+              "window": "c15ba875748fdffbd8d3f2515631d6e4b2985db35ad4d22c8d5d44629115a901",
+              "firstFrame": "674283bd679c26922d0542c2ef2dbbb2deb9fb0f9ec1a7bf2eff3aa52420ee33",
+              "lastFrame": "7f797f9530687b410636847f44272fca8799e36770bf2f5b51a8d3aba969a47f"
+            },
+            "predecessorHash": "d66dd96aed48fad8614358ae5ec82681e1d96b6de64e4dd73dcb8b307aa2ee08",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "7096b3a8db31ffed94322c6ccb6dd277eea8abdc0017f940c0141ca135d2ba0a",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 3,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "3e5777efe22dcf7a8ffd8b4955e68aae4740fa6819d4a11f41889984857d1cbb",
+            "artifactDigests": {
+              "window": "86ce18ecea27823b875df75c4547eed2ba1df2619e93daa9cb38a7ecd2b1d579",
+              "firstFrame": "e780f7abf5f78b8c775e7235ba0cfeeaa0cdfe156a4524c7441c6182fc3adfd0",
+              "lastFrame": "63f9284f66d0fd252df609e9213195125068fc95102dada394b8c12ca2a0c941"
+            },
+            "predecessorHash": "7096b3a8db31ffed94322c6ccb6dd277eea8abdc0017f940c0141ca135d2ba0a",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "6fab6ebbaff780a972dffc5b112eabc4e8a670eb77c309d7c0224e5bb2ee3b24",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 4,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "d479f6327e60b7fcfe64427e4b1f26599ad77f8ed1702a48dc33c400e7c8c3eb",
+            "artifactDigests": {
+              "window": "a6f01360b4a18b37bec515a0188b055805058a66c6e3eeb266b93a6ce6abd1b6",
+              "firstFrame": "be2225cd88be47aab80d7ab1d986a8be6d7d8cdf4588d82d7d9813bf8a91f261",
+              "lastFrame": "7bc26607bf9bcde3e70b2ff1858c91d208d252d5d4bf64be75067ba26db445cf"
+            },
+            "predecessorHash": "6fab6ebbaff780a972dffc5b112eabc4e8a670eb77c309d7c0224e5bb2ee3b24",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "78e0b42d31a359d036b71f64f11ecfebc34598523236222e841f730ef4aa6181",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 5,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "4d3ef63ef5e8f660df1bb230c313a885f247cb436bba42e7aa408d398ea2cf79",
+            "artifactDigests": {
+              "window": "469354051524b1e4e97b9558011b922631c818e43760d9ea69af29c9354a2fc9",
+              "firstFrame": "3b22ea0027a8f856710052ecfbaba11a005f0e35b17c881f9ce402a7e29cf968",
+              "lastFrame": "10c9181869614859933b22b878bcc8b5670d92b09f878c8ca9db67574523a6ad"
+            },
+            "predecessorHash": "78e0b42d31a359d036b71f64f11ecfebc34598523236222e841f730ef4aa6181",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "c744fb9ec817e541f562a67698700385762231892b20a0c5ba0e16e85669cf55",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 6,
+            "docket": "GP-MEZA-26",
+            "decision": "ACCEPTED",
+            "inputDigest": "07b2652359ea54375553776da4f9ae62e85d5702cd07ab0d3fa1e5a9fbd3e032",
+            "artifactDigests": {
+              "window": "0c486d8fe85cce0bcc72e259bf591619a5f609f5385b905d92e6795c15ea22f2",
+              "firstFrame": "2eacd0d2ea1be587c5d5edd43659b8d9cdbacc98bf56e1562d98a5c1562db14c",
+              "lastFrame": "4ab926c726211d964b5bc41d1ec2b2fa56703a4ea0653e50cb623bdc66b736da"
+            },
+            "predecessorHash": "c744fb9ec817e541f562a67698700385762231892b20a0c5ba0e16e85669cf55",
+            "references": [
+              "MEZA-26-FRAME-WINDOW"
+            ],
+            "eventHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retainedFromSequence": 1,
+        "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "headHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+        "totalEmitted": 6,
+        "expectedCount": 6,
+        "bounded": true
+      },
+      {
+        "schema": "gp-meza-26-29-evidence/v1",
+        "docket": "GP-MEZA-27",
+        "events": [
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-27",
+            "decision": "ACCEPTED",
+            "inputDigest": "ee469ac485369b35457551010be07d4c10fbfcb2edeb99165d6d74f92d6b142d",
+            "artifactDigests": {
+              "gap": "43a2d66e5f850f64677fc2fae986fcdbdf190e6b6f026167f70b21d8860826b3",
+              "dependency": "7d0ceec09c87c140b838b0528e566d53df878626e97d6f6ff22e2037c2c32996",
+              "upstream": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-27-RECOVERY"
+            ],
+            "eventHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retainedFromSequence": 1,
+        "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "headHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+        "totalEmitted": 1,
+        "expectedCount": 1,
+        "bounded": true
+      },
+      {
+        "schema": "gp-meza-26-29-evidence/v1",
+        "docket": "GP-MEZA-28",
+        "events": [
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-28",
+            "decision": "ACCEPTED",
+            "inputDigest": "39c7e5c010892461f865fb334d7b060609d426686d28ef3dfa2c7892f7f7a2db",
+            "artifactDigests": {
+              "encodedStream": "20c5d30186f2bfde23d799822a59a3c48d0771cae37bdadace32cb74d9093a6c",
+              "queue": "16f98079b43c150b8ad625aefa7fc91fc09014e79ed6e110dc66993c7b292c6b",
+              "upstream": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-28-DECODE"
+            ],
+            "eventHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retainedFromSequence": 1,
+        "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "headHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+        "totalEmitted": 1,
+        "expectedCount": 1,
+        "bounded": true
+      },
+      {
+        "schema": "gp-meza-26-29-evidence/v1",
+        "docket": "GP-MEZA-29",
+        "events": [
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-29",
+            "decision": "ACCEPTED",
+            "inputDigest": "099a287e321611adbb4ff284dc6bf090b14127fae614fc530df2e309a59a3d21",
+            "artifactDigests": {
+              "graph": "fe769ca5a0d7a95512325c7f0ef11b95c59150249ff09b7e1dacafef43024d08",
+              "frame": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+              "recovery": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+              "decode": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-29-OUTCOME-GRAPH"
+            ],
+            "eventHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retainedFromSequence": 1,
+        "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "headHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+        "totalEmitted": 1,
+        "expectedCount": 1,
+        "bounded": true
+      }
+    ],
+    "anchors": [
+      {
+        "docket": "GP-MEZA-26",
+        "headHash": "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+        "count": 6
+      },
+      {
+        "docket": "GP-MEZA-27",
+        "headHash": "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+        "count": 1
+      },
+      {
+        "docket": "GP-MEZA-28",
+        "headHash": "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+        "count": 1
+      },
+      {
+        "docket": "GP-MEZA-29",
+        "headHash": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d",
+        "count": 1
+      }
+    ]
+  },
+  "meza30": {
+    "runId": "de8b9ef4-9c1c-4b37-8f5e-7a8a8bcf1b43",
+    "sourceScope": "synthetic-linac",
+    "resultDigest": "25729bed857868a3369c1d1cd2dfeba31b055e5a4588f9836795499cbbdd47f9",
+    "result": {
+      "decision": "ACCEPTED",
+      "receipt": {
+        "timestampMs": 1704067200000,
+        "sequence": 1,
+        "docket": "GP-MEZA-30",
+        "decision": "ACCEPTED",
+        "inputDigest": "6091dad541c98330e2b7576d157c8b27b27a474e10d9a7ca90c170c36058cd95",
+        "artifactDigests": {
+          "graph": "c07960b7931d99a0660a04fd888a6010e1d9e08657c9532cd0e02565370d902d",
+          "paths": "4a9250b4b1f3db0c8365aa9008aac48118e085469cadd051cb41e2cf0efa1e8c",
+          "upstream": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d"
+        },
+        "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "references": [
+          "MEZA-30-CAUSAL-PATH-LEDGER"
+        ],
+        "eventHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+        "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "bundle": {
+        "schema": "gp-meza-30-evidence/v1",
+        "docket": "GP-MEZA-30",
+        "events": [
+          {
+            "timestampMs": 1704067200000,
+            "sequence": 1,
+            "docket": "GP-MEZA-30",
+            "decision": "ACCEPTED",
+            "inputDigest": "6091dad541c98330e2b7576d157c8b27b27a474e10d9a7ca90c170c36058cd95",
+            "artifactDigests": {
+              "graph": "c07960b7931d99a0660a04fd888a6010e1d9e08657c9532cd0e02565370d902d",
+              "paths": "4a9250b4b1f3db0c8365aa9008aac48118e085469cadd051cb41e2cf0efa1e8c",
+              "upstream": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d"
+            },
+            "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+            "references": [
+              "MEZA-30-CAUSAL-PATH-LEDGER"
+            ],
+            "eventHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+            "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "retainedFromSequence": 1,
+        "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+        "headHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+        "totalEmitted": 1,
+        "expectedCount": 1,
+        "bounded": true
+      },
+      "detail": {
+        "upstreamRunId": "ecdf8b22-20d4-4f22-895f-c2217b0cf494",
+        "upstreamResultDigest": "c04a6797f76cb79cf02bc5239274eb5e3f6c920fc2a1ecf576124e0edd53689c",
+        "sourceScope": "synthetic-linac",
+        "confidenceContext": {
+          "level": 0.8,
+          "basis": "retained synthetic MEZA-29 evidence"
+        },
+        "graphDigest": "c07960b7931d99a0660a04fd888a6010e1d9e08657c9532cd0e02565370d902d",
+        "paths": [
+          {
+            "pathId": "synthetic-result",
+            "scope": "synthetic-linac",
+            "nodeIds": [
+              "concept:synthetic-linac-frame",
+              "constraint:frame-window",
+              "mechanism:keyframe-recovery",
+              "mechanism:resource-decode",
+              "outcome:technical-result"
+            ],
+            "edgeIds": [
+              "concept:synthetic-linac-frame→constraint:frame-window",
+              "constraint:frame-window→mechanism:keyframe-recovery",
+              "mechanism:keyframe-recovery→mechanism:resource-decode",
+              "mechanism:resource-decode→outcome:technical-result"
+            ],
+            "nodeEvidenceDigests": [
+              "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+              "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+              "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+              "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+              "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+            ],
+            "edgeEvidenceDigests": [
+              "cb357ae6e1c055c14afada0c34891fb0ff95b77c27c957743b317d8bf4e1a6de",
+              "7a4bc11f54c4c17351e1b3121cc03561411c22998dd3544e1e65f0fe8bf707c3",
+              "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1",
+              "7b884323fbdbe9fa2014cea1968acaf34fbaf805346a3e8216db918061045fe1"
+            ],
+            "state": "PATH_COMPLETE",
+            "reasons": [],
+            "missingNodeIds": [],
+            "missingEdgeIds": [],
+            "confidenceContext": {
+              "level": 0.8,
+              "basis": "retained synthetic MEZA-29 evidence"
+            },
+            "pathDigest": "fa50d78252641e37394ffba59963248b306ab36a55ae2052ca7f9abc9a39829c"
+          }
+        ],
+        "unresolvedPaths": []
+      }
+    },
+    "bundle": {
+      "schema": "gp-meza-30-evidence/v1",
+      "docket": "GP-MEZA-30",
+      "events": [
+        {
+          "timestampMs": 1704067200000,
+          "sequence": 1,
+          "docket": "GP-MEZA-30",
+          "decision": "ACCEPTED",
+          "inputDigest": "6091dad541c98330e2b7576d157c8b27b27a474e10d9a7ca90c170c36058cd95",
+          "artifactDigests": {
+            "graph": "c07960b7931d99a0660a04fd888a6010e1d9e08657c9532cd0e02565370d902d",
+            "paths": "4a9250b4b1f3db0c8365aa9008aac48118e085469cadd051cb41e2cf0efa1e8c",
+            "upstream": "65ae6c40237db547ac0b86a00cc51a087bc8448c256ba2c64814bb8dcf6bfc1d"
+          },
+          "predecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+          "references": [
+            "MEZA-30-CAUSAL-PATH-LEDGER"
+          ],
+          "eventHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+          "authTag": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "retainedFromSequence": 1,
+      "firstPredecessorHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "headHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+      "totalEmitted": 1,
+      "expectedCount": 1,
+      "bounded": true
+    },
+    "anchor": {
+      "headHash": "b7e56d7a5d3172969504f9f782064b6396b04a009dcd1cb29e8f1459dbf1367a",
+      "count": 1
+    }
+  }
+}
