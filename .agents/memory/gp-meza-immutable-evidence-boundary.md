@@ -42,3 +42,16 @@ to become reusable during that process lifetime.
 
 **How to apply:** Treat durable restart-surviving authorization as a separate production
 capability requiring atomic persistent state. Do not imply it from a process-local proof harness.
+
+For linked candidate proofs, a syntactically valid receipt hash is not evidence of an
+upstream run. Downstream proofs may consume only an accepted upstream receipt resolved by
+the same verifier, and archived evidence must be copied as an immutable snapshot rather
+than retaining references to a live bounded log.
+
+**Why:** Caller-supplied hashes can fabricate an otherwise internally consistent downstream
+chain, while a live-array reference lets later appends or eviction silently change the
+historical bundle that was originally issued.
+
+**How to apply:** Re-hash disclosure bytes at live execution time, fail closed on drift,
+resolve upstream receipts from the verified run registry, require exact docket and chain
+matches, and snapshot bundle heads, counts, events, and claims when the run is archived.
