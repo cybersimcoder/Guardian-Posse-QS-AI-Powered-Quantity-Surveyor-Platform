@@ -30,7 +30,16 @@ type ArchivedRun = {
   resultDigest: string;
   result: ReturnType<typeof runMeza2629Proof>;
   bundles: EvidenceBundle[];
-  anchors: Array<{ docket: Meza2629Docket; headHash: string; count: number }>;
+  anchors: Array<{ docket: string; headHash: string; count: number }>;
+};
+
+export type VerifiedMeza29Run = {
+  runId: string;
+  resultDigest: string;
+  sourceScope: "synthetic-linac";
+  result: ReturnType<typeof runMeza2629Proof>;
+  bundle: EvidenceBundle;
+  anchor: { headHash: string; count: number };
 };
 
 const runs = new Map<string, ArchivedRun>();
@@ -73,6 +82,35 @@ function archive(result: ReturnType<typeof runMeza2629Proof>) {
     if (evicted) runs.delete(evicted);
   }
   return { record, bundles };
+}
+
+export function resolveVerifiedMeza29Run(runId: string): VerifiedMeza29Run | null {
+  const record = runs.get(runId);
+  if (!record) return null;
+  const stage = record.result.stages["GP-MEZA-29"];
+  const bundle = record.bundles.find((candidate) => candidate.docket === "GP-MEZA-29");
+  const anchor = record.anchors.find((candidate) => candidate.docket === "GP-MEZA-29");
+  if (!bundle || !anchor) return null;
+  if (
+    sha256(record.result) !== record.resultDigest ||
+    stage.decision !== "ACCEPTED" ||
+    stage.receipt?.eventHash !== bundle.headHash ||
+    !verifyEvidenceBundle(bundle, anchor).valid ||
+    !stage.detail.nodes.some((node) =>
+      node.id === "concept:synthetic-linac-frame" &&
+      node.type === "concept"
+    )
+  ) {
+    return null;
+  }
+  return {
+    runId: record.runId,
+    resultDigest: record.resultDigest,
+    sourceScope: "synthetic-linac",
+    result: record.result,
+    bundle: structuredClone(bundle),
+    anchor: structuredClone(anchor),
+  };
 }
 
 function invalid(res: Parameters<Parameters<typeof gpMeza2629Router.post>[1]>[1], issues: unknown) {

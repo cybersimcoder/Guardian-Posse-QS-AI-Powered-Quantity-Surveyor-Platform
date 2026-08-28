@@ -55,3 +55,19 @@ historical bundle that was originally issued.
 **How to apply:** Re-hash disclosure bytes at live execution time, fail closed on drift,
 resolve upstream receipts from the verified run registry, require exact docket and chain
 matches, and snapshot bundle heads, counts, events, and claims when the run is archived.
+
+For graph-to-outcome proofs, scope must come from the verified upstream evidence context,
+not from agreement between two caller-controlled fields. Path-state labels also carry
+specific semantics: absent origin or terminal nodes break the path, while
+`INTERMEDIATE_MISSING` is reserved for absent interior/mechanism nodes. A process-local
+ledger is append-oriented only if successive operations share one bounded chain (or
+explicitly link to its prior head); separate one-event bundles do not establish operation
+history.
+
+**Why:** Caller-supplied scope can make an internally consistent record misleading, broad
+missing-node labels erase the distinction between a broken boundary and an absent
+mechanism, and isolated receipts cannot prove ordering across operations.
+
+**How to apply:** Derive scope only after verifying the retained upstream bundle and graph,
+give boundary failures precedence when classifying mixed path defects, and publish each
+operation's own final receipt when exporting snapshots from a cumulative bounded log.

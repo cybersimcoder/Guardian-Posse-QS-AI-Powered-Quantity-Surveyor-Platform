@@ -98,7 +98,7 @@ export function verifyFilingBytes(
 export type EvidenceEvent = {
   timestampMs: number;
   sequence: number;
-  docket: Meza2629Docket;
+  docket: string;
   decision: MezaDecision;
   inputDigest: string;
   artifactDigests: Record<string, string>;
@@ -109,8 +109,8 @@ export type EvidenceEvent = {
 };
 
 export type EvidenceBundle = {
-  schema: "gp-meza-26-29-evidence/v1";
-  docket: Meza2629Docket;
+  schema: "gp-meza-26-29-evidence/v1" | "gp-meza-30-evidence/v1";
+  docket: string;
   events: readonly EvidenceEvent[];
   retainedFromSequence: number;
   firstPredecessorHash: string;
@@ -127,9 +127,10 @@ export class ProcessEvidenceLog {
   private next = 1;
 
   constructor(
-    private readonly docket: Meza2629Docket,
+    private readonly docket: string,
     private readonly clock = Date.now,
     private readonly limit = 256,
+    private readonly schema: EvidenceBundle["schema"] = "gp-meza-26-29-evidence/v1",
   ) {
     if (!Number.isInteger(limit) || limit < 1) {
       throw new Error("evidence log limit must be positive");
@@ -168,7 +169,7 @@ export class ProcessEvidenceLog {
 
   bundle(): EvidenceBundle {
     return {
-      schema: "gp-meza-26-29-evidence/v1",
+      schema: this.schema,
       docket: this.docket,
       events: structuredClone(this.events),
       retainedFromSequence: this.events[0]?.sequence ?? this.next,
@@ -186,7 +187,10 @@ export function verifyEvidenceBundle(
   anchor?: { headHash: string; count: number },
 ): { valid: boolean; reason: string } {
   if (
-    bundle.schema !== "gp-meza-26-29-evidence/v1" ||
+    ![
+      "gp-meza-26-29-evidence/v1",
+      "gp-meza-30-evidence/v1",
+    ].includes(bundle.schema) ||
     !bundle.bounded ||
     bundle.events.length !== bundle.expectedCount ||
     !isDigest(bundle.headHash) ||
