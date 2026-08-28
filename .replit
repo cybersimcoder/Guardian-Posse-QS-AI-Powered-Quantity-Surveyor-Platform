@@ -22,7 +22,7 @@ env = { "CI" = "true" }
 args = [
   "bash",
   "-lc",
-  "pnpm install --prod --frozen-lockfile --filter @workspace/api-server...; rm -rf attached_assets .cache .local desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true",
+  "set -e; pnpm install --prod --frozen-lockfile --filter @workspace/api-server...; rm -rf attached_assets .cache .local desktop/lsoa-agent/release/mac-arm64 desktop/lsoa-agent/release/linux-unpacked desktop/lsoa-agent/release/linux-arm64-unpacked desktop/lsoa-agent/release/win-unpacked desktop/*/resources/web desktop/*/dist; pnpm store prune || true",
 ]
 env = { "CI" = "true" }
 

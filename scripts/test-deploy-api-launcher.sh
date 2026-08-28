@@ -5,6 +5,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PORT_TO_TEST="${DEPLOY_LAUNCHER_TEST_PORT:-18981}"
 STABILITY_SECONDS="${DEPLOY_LAUNCHER_STABILITY_SECONDS:-5}"
 LOG_FILE="$(mktemp)"
+HEALTH_FILE="$(mktemp)"
 PID=""
 RUNTIME_LINK_CREATED=0
 
@@ -16,7 +17,7 @@ cleanup() {
   if [ "$RUNTIME_LINK_CREATED" -eq 1 ]; then
     rm -f "$ROOT/deploy/runtime-node"
   fi
-  rm -f "$LOG_FILE"
+  rm -f "$LOG_FILE" "$HEALTH_FILE"
 }
 trap cleanup EXIT INT TERM
 
@@ -46,8 +47,11 @@ while [ "$i" -lt 30 ]; do
     echo "FAIL: deploy API launcher exited before opening port $PORT_TO_TEST" >&2
     exit 1
   fi
-  if curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" >/dev/null 2>&1; then
-    curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api" >/dev/null
+  if curl -fs --max-time 5 \
+    -o "$HEALTH_FILE" \
+    "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" 2>/dev/null &&
+    grep -q '"uptime"' "$HEALTH_FILE"; then
+    curl -fs --max-time 5 "http://127.0.0.1:${PORT_TO_TEST}/api" >/dev/null
     if command -v ss >/dev/null 2>&1; then
       ss -ltn | grep -Eq "[:.]${PORT_TO_TEST}[[:space:]]"
     fi
@@ -59,7 +63,7 @@ while [ "$i" -lt 30 ]; do
         echo "FAIL: deploy launcher became healthy, then exited during the ${STABILITY_SECONDS}s stability window" >&2
         exit 1
       fi
-      curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" >/dev/null
+      curl -fs --max-time 5 "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" >/dev/null
       stable=$((stable + 1))
     done
     echo "PASS: deploy launcher opened $PORT_TO_TEST; health stayed 2xx for ${STABILITY_SECONDS}s"
