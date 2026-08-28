@@ -1,13 +1,13 @@
 /**
  * Drawing spec — Patent 34: Lattice-Constrained LBG Codebook Training via Bitwise Majority Centroid (GCQ, PCM-XV).
- * Figures match applications/34-gcq-geometric-centroid-quantization.md (3 sheets).
+ * Expanded attorney-review figures (6 sheets).
  * Coordinates normalized 0..100. See drawings/README.md.
  */
 export default {
   slug: "34-gcq-geometric-centroid-quantization",
   title:
-    "COMPUTER-IMPLEMENTED SYSTEM AND METHOD FOR TRAINING A BINARY-ALPHABET PHASE-CHANGE MEMORY CODEC CODEBOOK USING A LATTICE-CONSTRAINED LBG ALGORITHM WITH A BITWISE MAJORITY CENTROID THAT MINIMIZES TOTAL HAMMING DISTANCE WITHIN EACH CLUSTER",
-  inventor: "Inventor: James Michael Collins",
+    "COMPUTER-IMPLEMENTED BINARY-LATTICE CODEBOOK TRAINING, DEPLOYMENT, AND ATTESTATION FOR PHASE-CHANGE-MEMORY CODEC PIPELINES",
+  inventor: "Inventors: Travis Adrian Taylor; James Michael Collins",
   docket: "GP-NP-34",
   figures: [
     // FIG. 1 — GCQ training system block diagram
@@ -93,6 +93,95 @@ export default {
         { op: "rect", x: 28, y: 93, w: 44, h: 7, round: true, bold: true, size: 7.5,
           text: "CENTROID UPDATED" },
         { op: "text", x: 64, y: 82, w: 24, align: "center", size: 7, ital: true, text: "yes \u2192 j++" },
+      ],
+    },
+    {
+      n: 4,
+      nodes: [
+        { id: "trained", x: 50, y: 8, w: 56, h: 10, shape: "rect", bold: true,
+          text: "TRAINED BINARY REPRESENTATIVES\n+ policy identifiers" },
+        { id: "serialize", x: 50, y: 25, w: 58, h: 10, shape: "rect",
+          text: "CANONICAL SERIALIZER\nfixed entry and bit order" },
+        { id: "digest", x: 50, y: 42, w: 52, h: 10, shape: "rect",
+          text: "VERSION DIGEST\nhash(canonical bytes)" },
+        { id: "stage", x: 50, y: 59, w: 52, h: 10, shape: "rect",
+          text: "STAGE EXACT BYTES\nrecompute digest + test vectors" },
+        { id: "valid", x: 50, y: 76, w: 42, h: 11, shape: "diamond",
+          text: "VALIDATION\nSATISFIED?" },
+        { id: "active", x: 22, y: 92, w: 34, h: 9, shape: "rect", bold: true,
+          text: "ATOMIC ACTIVATE" },
+        { id: "rollback", x: 78, y: 92, w: 34, h: 9, shape: "rect",
+          text: "REJECT / RETAIN PRIOR" },
+      ],
+      edges: [
+        { from: "trained", to: "serialize" },
+        { from: "serialize", to: "digest" },
+        { from: "digest", to: "stage" },
+        { from: "stage", to: "valid" },
+        { from: "valid", to: "active", label: "yes" },
+        { from: "valid", to: "rollback", label: "no" },
+      ],
+    },
+    {
+      n: 5,
+      nodes: [
+        { id: "pcm", x: 18, y: 15, w: 28, h: 12, shape: "cylinder",
+          text: "PHASE-CHANGE\nMEMORY" },
+        { id: "codec", x: 50, y: 15, w: 32, h: 12, shape: "rect", bold: true,
+          text: "ACTIVE CODEBOOK\nENCODER / DECODER" },
+        { id: "output", x: 82, y: 15, w: 28, h: 12, shape: "rect",
+          text: "VERSION-BOUND\nOUTPUT RECORD" },
+        { id: "signals", x: 28, y: 44, w: 40, h: 13, shape: "rect",
+          text: "MISMATCH · DISTRIBUTION\nQUALITY · WEAR SIGNALS" },
+        { id: "propose", x: 72, y: 44, w: 38, h: 13, shape: "rect",
+          text: "PROPOSE RETRAINING\n(no auto-activation)" },
+        { id: "train", x: 50, y: 68, w: 48, h: 13, shape: "rect",
+          text: "GCQ TRAINER\nnew canonical artifact" },
+        { id: "gate", x: 50, y: 89, w: 48, h: 12, shape: "diamond",
+          text: "STAGED ACTIVATION\nPOLICY PASSES?" },
+      ],
+      edges: [
+        { from: "pcm", to: "codec" },
+        { from: "codec", to: "output" },
+        { from: "codec", to: "signals" },
+        { from: "pcm", to: "signals" },
+        { from: "signals", to: "propose" },
+        { from: "propose", to: "train" },
+        { from: "train", to: "gate" },
+        { from: "gate", to: "codec", label: "approved version" },
+      ],
+    },
+    {
+      n: 6,
+      nodes: [
+        { id: "sources", x: 16, y: 14, w: 25, h: 18, shape: "rect",
+          text: "OPTIONAL SOURCES\nbinary telemetry\nrotation adapter\nvideo residuals" },
+        { id: "gcq", x: 50, y: 14, w: 30, h: 18, shape: "rect", bold: true,
+          text: "PATENT 34 CORE\nbinary-lattice\ncodebook trainer" },
+        { id: "codec", x: 84, y: 14, w: 25, h: 18, shape: "rect",
+          text: "CODEC OUTPUT\nversion identified" },
+        { id: "orientation", x: 20, y: 49, w: 31, h: 16, shape: "rect",
+          text: "OPTIONAL ORIENTATION\nSTATE BINDING" },
+        { id: "temporal", x: 50, y: 49, w: 31, h: 16, shape: "rect",
+          text: "OPTIONAL TEMPORAL\nRESIDUAL GATE" },
+        { id: "quality", x: 80, y: 49, w: 31, h: 16, shape: "rect",
+          text: "OPTIONAL QUALITY\nMETRIC RECORD" },
+        { id: "chain", x: 50, y: 80, w: 56, h: 15, shape: "rect", bold: true,
+          text: "DOWNSTREAM VERIFICATION RECORD\npayload · sequence · version · prior tag" },
+      ],
+      edges: [
+        { from: "sources", to: "gcq" },
+        { from: "gcq", to: "codec" },
+        { from: "codec", to: "orientation" },
+        { from: "codec", to: "temporal" },
+        { from: "codec", to: "quality" },
+        { from: "orientation", to: "chain" },
+        { from: "temporal", to: "chain" },
+        { from: "quality", to: "chain" },
+      ],
+      draw: [
+        { op: "text", x: 8, y: 93, w: 84, align: "center", ital: true,
+          text: "Optional modules may be practiced separately; they are not required by every Patent 34 claim." },
       ],
     },
   ],

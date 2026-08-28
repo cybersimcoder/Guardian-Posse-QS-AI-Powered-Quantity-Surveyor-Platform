@@ -5,17 +5,28 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PORT_TO_TEST="${DEPLOY_LAUNCHER_TEST_PORT:-18981}"
 LOG_FILE="$(mktemp)"
 PID=""
+RUNTIME_LINK_CREATED=0
 
 cleanup() {
   if [ -n "$PID" ]; then
     kill "$PID" 2>/dev/null || true
     wait "$PID" 2>/dev/null || true
   fi
+  if [ "$RUNTIME_LINK_CREATED" -eq 1 ]; then
+    rm -f "$ROOT/deploy/runtime-node"
+  fi
   rm -f "$LOG_FILE"
 }
 trap cleanup EXIT INT TERM
 
 cd "$ROOT"
+
+# Mirror the publish build hook: resolve Node while the build environment still
+# has its configured PATH, then prove startup works after PATH is stripped.
+if [ ! -x deploy/runtime-node ]; then
+  ln -sfn "$(command -v node)" deploy/runtime-node
+  RUNTIME_LINK_CREATED=1
+fi
 
 # Reproduce the autoscale runner's minimal PATH. The launcher must locate an
 # executable runtime without relying on the interactive development shell.

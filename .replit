@@ -14,7 +14,7 @@ deploymentTarget = "autoscale"
 args = [
   "bash",
   "-lc",
-  "pnpm --filter @workspace/api-server run build",
+  "pnpm --filter @workspace/api-server run build && ln -sfn \"$(command -v node)\" deploy/runtime-node",
 ]
 env = { "CI" = "true" }
 
