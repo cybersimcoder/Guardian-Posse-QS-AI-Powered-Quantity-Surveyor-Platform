@@ -1504,6 +1504,8 @@ import gpMeza2124Router from "./gp-meza-21-24.js";
 router.use(gpMeza2124Router);
 import gpMeza5358Router from "./gp-meza-53-58.js";
 router.use(gpMeza5358Router);
+import { gpMeza2629Router } from "./gp-meza-26-29.js";
+router.use(gpMeza2629Router);
 
 // ── GP Writing Platform Bridge — FAM-GPWB GP-#2005–#2009 · GP-NP-112 ──────────
 // Bidirectional relay between gpwriting.replit.app (GP Creative Platform) and GP.

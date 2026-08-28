@@ -30,6 +30,7 @@ import {
   GitBranch, ExternalLink, Activity, ChevronRight, Camera,
   BarChart2,
 } from "lucide-react";
+import LinacMezaProofModal from "@/components/LinacMezaProofModal";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -191,6 +192,7 @@ export default function LinacOpticalLab() {
   const [totalCount, setTotalCount] = useState(0);
   const [rejected,   setRejected]   = useState(0);
   const [caveated,   setCaveated]   = useState(0);
+  const [proofOpen,  setProofOpen]  = useState(false);
 
   // Session ID: stable across re-renders
   const [sessionId] = useState(() =>
@@ -444,6 +446,13 @@ export default function LinacOpticalLab() {
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cyan-500/30 text-cyan-400 text-sm hover:bg-cyan-500/10 transition-colors">
                 FAM-LCC · Comms Chain Hub <ChevronRight className="w-3 h-3" />
               </a>
+              <button
+                type="button"
+                onClick={() => setProofOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-sm font-bold hover:bg-emerald-500/15 transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4" /> Run MEZA 26–29 Proof
+              </button>
             </div>
           </div>
 
@@ -1112,6 +1121,7 @@ export default function LinacOpticalLab() {
 
         </div>
       </main>
+      <LinacMezaProofModal open={proofOpen} onClose={() => setProofOpen(false)} />
     </div>
   );
 }
