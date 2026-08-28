@@ -156,3 +156,4 @@
 - [Retired artifact deregistration](retired-artifact-deregistration.md) — removing a retired artifact directory triggers platform registry/workflow cleanup when no unregister callback exists.
 - [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.
 - [Deployment runtime Node path](deploy-runtime-node-path.md) — resolve Node during build and launch through a stable link; autoscale runners may not inherit the Nix PATH.
+- [Autoscale pre-launch failure signature](autoscale-prelaunch-failure.md) — image creation can succeed while service creation stalls before the artifact process starts; distinguish this from app startup failure.
