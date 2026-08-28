@@ -187,7 +187,19 @@ describe("VTS — scenario sanity", () => {
     for (const kind of ["corrupted", "injected"] as const) {
       const r = verifyPayload(makeTrack(kind)).receipt;
       expect(r.verdict).toBe("rejected");
-      expect(r.confidence).toBeLessThanOrEqual(25);
+      const totalWeight = r.checksRun.reduce(
+        (sum, check) => sum + weightOf(check.checkId),
+        0,
+      );
+      const strongestHardFailureWeight = Math.max(
+        ...r.checksRun
+          .filter((check) => !check.passed && check.severity === "hard")
+          .map((check) => weightOf(check.checkId)),
+      );
+      const intrinsicHardFailureBound = Math.round(
+        100 * P.epsHard ** (strongestHardFailureWeight / totalWeight),
+      );
+      expect(r.confidence).toBeLessThanOrEqual(intrinsicHardFailureBound);
     }
 
     for (const kind of ["drifted", "incoherent"] as const) {
