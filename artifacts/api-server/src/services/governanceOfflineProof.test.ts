@@ -139,6 +139,11 @@ describe("runGovernanceOfflineProof", () => {
     );
 
     expect(result.steps).toHaveLength(11);
+    expect(result.steps[0]?.inputPayload).toEqual({
+      subject: "DOE facility governance demonstration",
+      operation: "governed-decision",
+      input,
+    });
     expect(result.steps[0]).toMatchObject({
       id: "input",
       receiptId: "INPUT-CR",

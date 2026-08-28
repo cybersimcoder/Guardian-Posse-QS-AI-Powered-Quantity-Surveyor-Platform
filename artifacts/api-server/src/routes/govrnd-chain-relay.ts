@@ -39,12 +39,22 @@ import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { staTableReady } from "./sovereign-threat-analytics.js";
 import { scmTableReady } from "./sovereign-config-management.js";
 import {
+  GOVERNANCE_PROOF_STEPS,
   replayQueuedGovernanceRun,
   runGovernanceOfflineProof,
   type GovernanceRunRequest,
 } from "../services/governanceOfflineProof.js";
 
 export const router = Router();
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  return `{${Object.keys(value as Record<string, unknown>)
+    .sort()
+    .map(key => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`)
+    .join(",")}}`;
+}
 
 // ── Runtime-bootstrapped tables ───────────────────────────────────────────────
 
@@ -104,6 +114,7 @@ async function ensureSchema() {
       owner_actor         TEXT NOT NULL,
       subject             TEXT NOT NULL,
       operation           TEXT NOT NULL,
+      input_payload       JSONB NOT NULL DEFAULT '{}',
       decision_id         INTEGER REFERENCES gpcr_decisions(id),
       status              TEXT NOT NULL DEFAULT 'running',
       relay_state         TEXT NOT NULL DEFAULT 'queued',
@@ -121,7 +132,8 @@ async function ensureSchema() {
   await db.execute(sql`
     ALTER TABLE gpcr_governance_runs
       ADD COLUMN IF NOT EXISTS replay_audit_id INTEGER,
-      ADD COLUMN IF NOT EXISTS last_replay_error TEXT
+      ADD COLUMN IF NOT EXISTS last_replay_error TEXT,
+      ADD COLUMN IF NOT EXISTS input_payload JSONB NOT NULL DEFAULT '{}'
   `);
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS gpcr_governance_receipts (
@@ -133,7 +145,9 @@ async function ensureSchema() {
       capability        TEXT NOT NULL,
       status            TEXT NOT NULL,
       input_hash        TEXT NOT NULL,
+      input_payload     JSONB NOT NULL DEFAULT '{}',
       output_hash       TEXT NOT NULL,
+      output_payload    JSONB NOT NULL DEFAULT '{}',
       predecessor_hash  TEXT NOT NULL,
       audit_log_id      INTEGER,
       result            JSONB NOT NULL DEFAULT '{}',
@@ -143,6 +157,11 @@ async function ensureSchema() {
       UNIQUE(run_id, step_index),
       UNIQUE(run_id, receipt_id)
     )
+  `);
+  await db.execute(sql`
+    ALTER TABLE gpcr_governance_receipts
+      ADD COLUMN IF NOT EXISTS input_payload JSONB NOT NULL DEFAULT '{}',
+      ADD COLUMN IF NOT EXISTS output_payload JSONB NOT NULL DEFAULT '{}'
   `);
   await db.execute(sql`
     CREATE TABLE IF NOT EXISTS gpcr_offline_deliveries (
@@ -267,6 +286,113 @@ router.post(
     }
   },
 );
+
+// ── Portable structural evidence export ──────────────────────────────────────
+// This endpoint deliberately exports commitments and local state, not audit
+// keys, raw private evidence, or a claim that the exported audit HMAC is
+// independently authenticated.
+router.get("/governance-runs/:runId/export", requireAuth, async (req: Request, res: Response) => {
+  if (!ensureTable(res)) return;
+  const runId = String(req.params["runId"] ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(runId)) {
+    res.status(400).json({ error: "invalid_governance_run_id" });
+    return;
+  }
+  const actor = String((req as Request & { verifiedEmail?: string }).verifiedEmail ?? "local-operator");
+  try {
+    const runResult = await db.execute(sql`
+      SELECT run_id, subject, operation, input_payload, status, relay_state,
+             terminal_hash, terminal_verified, failure_reason, started_at,
+             finished_at, replayed_at, replay_audit_id, last_replay_error
+      FROM gpcr_governance_runs
+      WHERE run_id = ${runId} AND owner_actor = ${actor}
+      LIMIT 1
+    `);
+    const run = runResult.rows[0] as Record<string, unknown> | undefined;
+    if (!run) { res.status(404).json({ error: "governance_run_not_found" }); return; }
+    const receiptResult = await db.execute(sql`
+      SELECT step_index, step_id, receipt_id, capability, status, input_hash,
+              input_payload, output_hash, output_payload, predecessor_hash, audit_log_id, result,
+             failure_reason, replay, created_at
+      FROM gpcr_governance_receipts
+      WHERE run_id = ${runId}
+      ORDER BY step_index ASC
+    `);
+    const receipts = receiptResult.rows;
+    const receiptContractMatches =
+      receipts.length === GOVERNANCE_PROOF_STEPS.length &&
+      receipts.every((row, index) => {
+        const receipt = row as Record<string, unknown>;
+        const expected = GOVERNANCE_PROOF_STEPS[index]!;
+        return receipt["step_index"] === index &&
+          receipt["step_id"] === expected.id &&
+          receipt["receipt_id"] === expected.receiptId &&
+          receipt["capability"] === expected.capability;
+      });
+    if (!receiptContractMatches) {
+      res.status(409).json({ error: "governance_receipts_incomplete" });
+      return;
+    }
+    const evidenceReceipt = receipts[7] as { result?: unknown } | undefined;
+    const request = run["input_payload"];
+    if (
+      !request ||
+      typeof request !== "object" ||
+      Array.isArray(request) ||
+      (request as Record<string, unknown>)["subject"] !== run["subject"] ||
+      (request as Record<string, unknown>)["operation"] !== run["operation"]
+    ) {
+      res.status(409).json({ error: "governance_request_preimage_unavailable" });
+      return;
+    }
+    const exported = {
+      contract: "GP-GOVERNANCE-EVIDENCE/v1",
+      runId,
+      status: run["status"],
+      request,
+      receipts,
+      evidenceProjection: evidenceReceipt?.result ?? null,
+      relay: {
+        state: run["relay_state"],
+        replayedAt: run["replayed_at"],
+        replayAuditId: run["replay_audit_id"],
+        lastReplayError: run["last_replay_error"],
+      },
+      terminal: {
+        candidateHash: run["terminal_hash"],
+        verified: run["terminal_verified"],
+        failureReason: run["failure_reason"],
+      },
+      timestamps: { startedAt: run["started_at"], finishedAt: run["finished_at"] },
+      trustBoundaries: {
+        structuralOnly: true,
+        provenanceAuthenticated: false,
+        auditHmacVerifiedOffline: false,
+        hardwareRooted: false,
+        legalConclusion: false,
+        complianceCertification: false,
+      },
+      verification: {
+        status: "PASS",
+        summary:
+          "The server reconstructed the complete owner-scoped eleven-receipt export. Run the independent offline verifier to recompute structural integrity.",
+        boundaries: [
+          "structural consistency only",
+          "origin and signer authenticity not established",
+          "audit HMAC not verified offline",
+        ],
+        failures: [],
+      },
+    };
+    const exportDigest = crypto.createHash("sha256").update(canonicalJson(exported)).digest("hex");
+    res
+      .attachment(`governance-evidence-${runId}.json`)
+      .type("application/json")
+      .json({ ...exported, exportDigest });
+  } catch {
+    res.status(503).json({ error: "governance_evidence_export_unavailable" });
+  }
+});
 
 // ── GPCRS internal helper — insert into sta_threat_signals ───────────────────
 // Closes the STAG loop: Gov^rnd decisions appear in STA as governance-class signals.

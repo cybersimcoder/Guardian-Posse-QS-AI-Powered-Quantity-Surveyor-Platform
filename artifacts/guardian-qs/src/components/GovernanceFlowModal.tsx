@@ -342,6 +342,255 @@ interface GovernanceRunResult {
 }
 interface Props { open: boolean; onClose: () => void; autoStart?: boolean }
 
+type EvidenceActionState = "idle" | "loading" | "success" | "error";
+
+interface StructuralVerification {
+  passed: boolean | null;
+  summary: string;
+  boundaries: string[];
+  failures: string[];
+}
+
+const EVIDENCE_STEPS = [
+  ["input", "INPUT-CR", "local.input.hash"],
+  ["pcm", "NFSC-CR", "local.codec.deflate"],
+  ["vg-a", "VGA-CR", "local.verigate.structural"],
+  ["vg-b", "VGB-CR", "local.verigate.semantic"],
+  ["governer", "GGAV-CR", "local.govrnd.decision"],
+  ["spiderclaw", "SC2VG-CR", "local.agent.action-review"],
+  ["pi-mesh", "PCTHB-CR", "local.govrnd.dispatch-feedback"],
+  ["evidence", "EVCC-CR", "local.evidence.projection"],
+  ["compliance", "OICDB-CR", "local.compliance.posture"],
+  ["legal", "SLNB-CR", "local.legal.references"],
+  ["seal", "CRTA-CR", "local.audit.terminal-verification"],
+] as const;
+
+export function governanceEvidenceUrl(runId: string): string {
+  return `${getApiBase()}/api/gpcr/governance-runs/${encodeURIComponent(runId)}/export`;
+}
+
+export function evidenceDownloadFilename(runId: string): string {
+  return `governance-evidence-${runId}.json`;
+}
+
+function readableEvidenceError(body: unknown, status: number): string {
+  if (body && typeof body === "object") {
+    const candidate = body as { message?: unknown; error?: unknown };
+    if (typeof candidate.message === "string") return candidate.message;
+    if (typeof candidate.error === "string") return candidate.error;
+  }
+  return `Evidence export returned HTTP ${status}.`;
+}
+
+export async function fetchGovernanceEvidence(runId: string): Promise<{ text: string; payload: unknown }> {
+  const response = await fetch(governanceEvidenceUrl(runId), {
+    credentials: "include",
+    headers: apiHeaders(),
+  });
+  const text = await response.text();
+  let payload: unknown = null;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    if (!response.ok) throw new Error(`Evidence export returned HTTP ${response.status}.`);
+    throw new Error("Evidence export was not readable JSON.");
+  }
+  if (!response.ok) throw new Error(readableEvidenceError(payload, response.status));
+  return { text, payload };
+}
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value === "boolean" || typeof value === "number" || typeof value === "string") {
+    return JSON.stringify(value);
+  }
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (typeof value !== "object") throw new Error("unsupported JSON value");
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(",")}}`;
+}
+
+async function sha256(value: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(canonicalJson(value));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function recordOf(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
+function canonicalEqual(left: unknown, right: unknown): boolean {
+  try {
+    return canonicalJson(left) === canonicalJson(right);
+  } catch {
+    return false;
+  }
+}
+
+export async function verifyGovernanceEvidence(payload: unknown, expectedRunId?: string): Promise<StructuralVerification> {
+  const failures: string[] = [];
+  const evidence = recordOf(payload);
+  const fail = (condition: boolean, message: string) => { if (!condition) failures.push(message); };
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const hashPattern = /^[0-9a-f]{64}$/;
+  if (!evidence) {
+    return { passed: false, summary: "Export is not a JSON object.", boundaries: [], failures: ["Use an unmodified GP governance evidence JSON export."] };
+  }
+
+  const runId = typeof evidence.runId === "string" ? evidence.runId : "";
+  fail(evidence.contract === "GP-GOVERNANCE-EVIDENCE/v1", "Contract identifier is invalid.");
+  fail(uuidPattern.test(runId), "Run identifier is not a valid UUID v1-v5.");
+  fail(!expectedRunId || (uuidPattern.test(expectedRunId) && runId === expectedRunId), "Run identifier does not match the requested run.");
+  const request = recordOf(evidence.request);
+  fail(Boolean(request) &&
+    typeof request!.subject === "string" &&
+    typeof request!.operation === "string" &&
+    Object.prototype.hasOwnProperty.call(request, "input"),
+  "Request must contain string subject/operation fields and its own input property.");
+
+  const receipts = Array.isArray(evidence.receipts) ? evidence.receipts : [];
+  fail(receipts.length === EVIDENCE_STEPS.length, "Exactly 11 ordered receipts are required.");
+  const receiptIds = new Set<unknown>();
+  let predecessor = runId ? await sha256(`governance-proof:${runId}:genesis`) : "";
+  for (let index = 0; index < EVIDENCE_STEPS.length; index += 1) {
+    const receipt = recordOf(receipts[index]);
+    const expected = EVIDENCE_STEPS[index]!;
+    if (!receipt) {
+      failures.push(`Receipt ${index + 1} is missing or invalid.`);
+      continue;
+    }
+    fail(receipt.step_index === index, `Receipt ${index + 1} has an invalid index.`);
+    fail(receipt.step_id === expected[0] && receipt.receipt_id === expected[1] && receipt.capability === expected[2], `Receipt ${index + 1} identity or capability is invalid.`);
+    fail(["passed", "queued", "degraded", "failed", "skipped"].includes(String(receipt.status)), `Receipt ${index + 1} has an invalid status.`);
+    fail(!receiptIds.has(receipt.receipt_id), `Receipt ID ${String(receipt.receipt_id)} is duplicated.`);
+    receiptIds.add(receipt.receipt_id);
+    fail(hashPattern.test(String(receipt.input_hash)), `Receipt ${index + 1} input hash syntax is invalid.`);
+    fail(hashPattern.test(String(receipt.output_hash)), `Receipt ${index + 1} output hash syntax is invalid.`);
+    fail(hashPattern.test(String(receipt.predecessor_hash)), `Receipt ${index + 1} predecessor hash syntax is invalid.`);
+    fail(recordOf(receipt.result) !== null, `Receipt ${index + 1} result must be an object.`);
+    fail(receipt.failure_reason === null || typeof receipt.failure_reason === "string", `Receipt ${index + 1} failure reason is invalid.`);
+    fail(receipt.audit_log_id === null || (Number.isInteger(receipt.audit_log_id) && Number(receipt.audit_log_id) > 0), `Receipt ${index + 1} audit ID is invalid.`);
+    fail(receipt.predecessor_hash === predecessor, `Receipt ${index + 1} breaks the predecessor chain.`);
+    try {
+      fail(receipt.input_hash === await sha256(receipt.input_payload), `Receipt ${index + 1} input commitment does not match.`);
+      fail(receipt.output_hash === await sha256(receipt.output_payload), `Receipt ${index + 1} output commitment does not match.`);
+    } catch {
+      failures.push(`Receipt ${index + 1} contains a non-canonical payload.`);
+    }
+    const output = recordOf(receipt.output_payload);
+    fail(Boolean(output) &&
+      output!.runId === runId &&
+      output!.receiptId === receipt.receipt_id &&
+      output!.status === receipt.status &&
+      canonicalEqual(output!.result, receipt.result) &&
+      output!.failureReason === receipt.failure_reason,
+    `Receipt ${index + 1} output identity or result binding is invalid.`);
+    if (typeof receipt.output_hash === "string") predecessor = receipt.output_hash;
+
+    fail(receipt.replay === null || recordOf(receipt.replay) !== null, `Receipt ${index + 1} replay metadata is invalid.`);
+    if (receipt.replay !== null) {
+      const replay = recordOf(receipt.replay);
+      fail(Boolean(replay) &&
+        replay!.capability === "relay.replay" &&
+        replay!.runId === runId &&
+        typeof replay!.reason === "string" &&
+        replay!.method === "POST" &&
+        replay!.endpoint === `/api/gpcr/governance-runs/${encodeURIComponent(runId)}/replay`,
+      `Receipt ${index + 1} replay binding is invalid.`);
+    }
+  }
+
+  const firstReceipt = recordOf(receipts[0]);
+  fail(Boolean(firstReceipt) && canonicalEqual(firstReceipt!.input_payload, evidence.request), "The request does not bind to INPUT-CR.");
+  const evidenceReceipt = recordOf(receipts[7]);
+  fail(Boolean(evidenceReceipt) && canonicalEqual(evidence.evidenceProjection, evidenceReceipt!.result), "The evidence projection does not bind to EVCC-CR.");
+
+  const sealReceipt = recordOf(receipts[10]);
+  const sealResult = recordOf(sealReceipt?.result);
+  const requestRecord = request;
+  const terminal = recordOf(evidence.terminal);
+  fail(Boolean(terminal), "Terminal record is missing or invalid.");
+  fail(typeof terminal?.verified === "boolean", "Terminal verified flag must be boolean.");
+  fail(terminal?.failureReason === null || typeof terminal?.failureReason === "string", "Terminal failure reason is invalid.");
+  fail(typeof terminal?.candidateHash === "string" && hashPattern.test(terminal.candidateHash), "Terminal candidate hash syntax is invalid.");
+  if (runId && requestRecord && receipts.length >= 10) {
+    try {
+      const candidateHash = await sha256({
+        runId,
+        subject: requestRecord.subject,
+        steps: receipts.slice(0, 10).map(item => {
+          const receipt = recordOf(item);
+          return [receipt?.receipt_id, receipt?.output_hash, receipt?.status];
+        }),
+      });
+      fail(sealResult?.candidateHash === candidateHash && terminal?.candidateHash === candidateHash, "Terminal candidate or seal binding does not match the receipt chain.");
+      fail(sealResult?.stream === `governance-proof:${runId}`, "Terminal seal stream is not bound to the run.");
+    } catch {
+      failures.push("Terminal candidate contains non-canonical values.");
+    }
+  } else {
+    failures.push("Terminal candidate cannot be recomputed.");
+  }
+
+  const statuses = receipts.map(item => recordOf(item)?.status);
+  const everyAuditIdFinalized = receipts.every(item => {
+    const auditId = recordOf(item)?.audit_log_id;
+    return Number.isInteger(auditId) && Number(auditId) > 0;
+  });
+  const sealAuditId = sealReceipt?.audit_log_id;
+  const sealStructurallyValid =
+    sealReceipt?.status === "passed" &&
+    Number.isInteger(sealAuditId) &&
+    Number(sealAuditId) > 0 &&
+    everyAuditIdFinalized &&
+    terminal?.verified === true;
+  const hasQueued = statuses.some(status => status === "queued" || status === "degraded");
+  const expectedStatus = sealStructurallyValid ? hasQueued ? "degraded" : "completed" : "failed";
+  fail(evidence.status === expectedStatus, "Run status is inconsistent with receipt and terminal semantics.");
+  if (evidence.status === "completed" || evidence.status === "degraded") {
+    fail(everyAuditIdFinalized, "Completed or degraded runs require positive audit IDs for every receipt.");
+    fail(terminal?.verified === true, "Completed or degraded runs require a verified terminal.");
+    fail(terminal?.failureReason === null, "Completed or degraded runs cannot have a terminal failure reason.");
+  }
+  if (evidence.status === "completed") fail(statuses.every(status => status === "passed"), "A completed run must contain only passed receipts.");
+  if (evidence.status === "degraded") fail(hasQueued && !statuses.some(status => status === "failed" || status === "skipped"), "A degraded run must contain queued work without failed or skipped receipts.");
+
+  const relay = recordOf(evidence.relay);
+  fail(Boolean(relay) && (relay!.state === "available" || relay!.state === "queued"), "Relay state is invalid.");
+  const boundaries = recordOf(evidence.trustBoundaries);
+  fail(Boolean(boundaries) &&
+    boundaries!.structuralOnly === true &&
+    boundaries!.provenanceAuthenticated === false &&
+    boundaries!.auditHmacVerifiedOffline === false &&
+    boundaries!.hardwareRooted === false &&
+    boundaries!.legalConclusion === false &&
+    boundaries!.complianceCertification === false,
+  "Trust boundary flags are missing or unsafe.");
+
+  const timestamps = recordOf(evidence.timestamps);
+  const startedAt = typeof timestamps?.startedAt === "string" ? Date.parse(timestamps.startedAt) : NaN;
+  const finishedAt = typeof timestamps?.finishedAt === "string" ? Date.parse(timestamps.finishedAt) : NaN;
+  fail(Number.isFinite(startedAt) && Number.isFinite(finishedAt) && startedAt <= finishedAt, "Run timestamps are invalid or out of order.");
+
+  const { exportDigest, ...digestPayload } = evidence;
+  try {
+    fail(typeof exportDigest === "string" && exportDigest === await sha256(digestPayload), "Export digest does not match the canonical export.");
+  } catch {
+    failures.push("Export contains non-canonical values.");
+  }
+
+  return {
+    passed: failures.length === 0,
+    summary: failures.length === 0
+      ? "Browser recomputation found the export structurally consistent."
+      : `Browser recomputation found ${failures.length} structural issue${failures.length === 1 ? "" : "s"}.`,
+    boundaries: ["structural consistency only", "origin and signer authenticity not established", "audit HMAC not verified offline"],
+    failures,
+  };
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
@@ -353,6 +602,10 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
   const [postureVisible, setPostureVisible] = useState(false);
   const [run, setRun]               = useState<GovernanceRunResult | null>(null);
   const [runError, setRunError]     = useState<string | null>(null);
+  const [downloadState, setDownloadState] = useState<EvidenceActionState>("idle");
+  const [evidenceAction, setEvidenceAction] = useState<"download" | "verify" | null>(null);
+  const [evidenceError, setEvidenceError] = useState<string | null>(null);
+  const [structuralVerification, setStructuralVerification] = useState<StructuralVerification | null>(null);
   // cost savings sliders
   const [devices, setDevices]       = useState(25);
   const [gbPerMonth, setGbPerMonth] = useState(500);
@@ -371,6 +624,10 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
     setPostureVisible(false);
     setRun(null);
     setRunError(null);
+    setDownloadState("idle");
+    setEvidenceAction(null);
+    setEvidenceError(null);
+    setStructuralVerification(null);
   }, []);
 
   const runProof = useCallback(async () => {
@@ -492,6 +749,40 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       : null;
   const stageGuidance = currentStage ? STAGE_GUIDANCE[currentStage.id] : null;
   const hasRun = Boolean(run || runError);
+  const downloadEvidence = useCallback(async () => {
+    if (!run) return;
+    setDownloadState("loading");
+    setEvidenceAction("download");
+    setEvidenceError(null);
+    try {
+      const { text } = await fetchGovernanceEvidence(run.runId);
+      const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = evidenceDownloadFilename(run.runId);
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setDownloadState("success");
+    } catch (error) {
+      setEvidenceError(error instanceof Error ? error.message : "Evidence download failed.");
+      setDownloadState("error");
+    }
+  }, [run]);
+  const verifyEvidence = useCallback(async () => {
+    if (!run) return;
+    setEvidenceError(null);
+    setStructuralVerification(null);
+    setDownloadState("loading");
+    setEvidenceAction("verify");
+    try {
+      const { payload } = await fetchGovernanceEvidence(run.runId);
+      setStructuralVerification(await verifyGovernanceEvidence(payload, run.runId));
+      setDownloadState("success");
+    } catch (error) {
+      setEvidenceError(error instanceof Error ? error.message : "Evidence verification failed.");
+      setDownloadState("error");
+    }
+  }, [run]);
 
   if (!open) return null;
 
@@ -953,13 +1244,67 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                       </div>
                     )}
                   </div>
-                  <button
-                    onClick={() => navigator.clipboard.writeText(JSON.stringify(run, null, 2))}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[10px] font-mono font-bold transition-all hover:opacity-80"
-                    style={{ background: "rgba(0,229,255,0.08)", color: "#00E5FF", border: "1px solid rgba(0,229,255,0.2)" }}
-                  >
-                    <Download className="w-3 h-3" /> Copy backend proof JSON
-                  </button>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <button
+                      data-testid="button-download-governance-evidence"
+                      onClick={() => void downloadEvidence()}
+                      disabled={downloadState === "loading"}
+                      className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[10px] font-mono font-bold transition-all hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60"
+                      style={{ background: "rgba(0,229,255,0.08)", color: "#00E5FF", border: "1px solid rgba(0,229,255,0.2)" }}
+                    >
+                      <Download className="w-3 h-3" />
+                      {downloadState === "loading" && evidenceAction === "download" ? "Downloading…" : "Download evidence JSON"}
+                    </button>
+                    <button
+                      data-testid="button-verify-governance-evidence"
+                      onClick={() => void verifyEvidence()}
+                      disabled={downloadState === "loading"}
+                      className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-[10px] font-mono font-bold transition-all hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-60"
+                      style={{ background: "rgba(167,139,250,0.1)", color: "#C4B5FD", border: "1px solid rgba(167,139,250,0.3)" }}
+                    >
+                      <ShieldCheck className="w-3 h-3" />
+                      {downloadState === "loading" && evidenceAction === "verify" ? "Verifying…" : "Verify exported evidence"}
+                    </button>
+                  </div>
+                  <p data-testid="text-evidence-verification-boundary" className="text-[10px] leading-relaxed text-white/45">
+                    Offline review checks only the export&apos;s embedded structural report and boundaries. Authenticated provenance is unavailable; HMAC is not verified offline.
+                  </p>
+                  {downloadState === "success" && evidenceAction === "download" && (
+                    <p data-testid="status-evidence-download-success" className="text-[10px] text-emerald-300">
+                      Evidence JSON downloaded for independent review.
+                    </p>
+                  )}
+                  {evidenceError && (
+                    <div data-testid="status-evidence-action-error" role="alert" className="rounded-lg border border-red-400/30 bg-red-400/10 p-2 text-[10px] leading-relaxed text-red-200">
+                      Evidence action failed · {evidenceError} Check access to this run and retry.
+                    </div>
+                  )}
+                  {structuralVerification && (
+                    <div
+                      data-testid="status-evidence-structural-verification"
+                      className="rounded-lg border p-2.5 text-[10px] leading-relaxed"
+                      style={{
+                        borderColor: structuralVerification.passed === true ? "rgba(52,211,153,0.35)" : structuralVerification.passed === false ? "rgba(248,113,113,0.4)" : "rgba(245,158,11,0.35)",
+                        background: structuralVerification.passed === true ? "rgba(52,211,153,0.06)" : structuralVerification.passed === false ? "rgba(248,113,113,0.06)" : "rgba(245,158,11,0.06)",
+                        color: structuralVerification.passed === true ? "#A7F3D0" : structuralVerification.passed === false ? "#FECACA" : "#FDE68A",
+                      }}
+                    >
+                      <div className="font-bold">
+                        Structural {structuralVerification.passed === true ? "PASS" : structuralVerification.passed === false ? "FAIL" : "UNAVAILABLE"} · offline export review
+                      </div>
+                      <p>{structuralVerification.summary}</p>
+                      {structuralVerification.boundaries.length > 0 && (
+                        <p>Boundaries: {structuralVerification.boundaries.join(" · ")}</p>
+                      )}
+                      {structuralVerification.failures.length > 0 && (
+                        <p>
+                          Actionable failures: {structuralVerification.failures.slice(0, 4).join(" · ")}
+                          {structuralVerification.failures.length > 4 ? ` · +${structuralVerification.failures.length - 4} more` : ""}
+                        </p>
+                      )}
+                      <p className="mt-1 text-white/60">Authenticated provenance unavailable. HMAC not verified offline.</p>
+                    </div>
+                  )}
                 </motion.div>
               )}
             </div>

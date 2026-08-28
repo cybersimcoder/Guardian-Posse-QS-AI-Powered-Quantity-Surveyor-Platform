@@ -1,0 +1,494 @@
+{
+  "contract": "GP-GOVERNANCE-EVIDENCE/v1",
+  "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+  "status": "degraded",
+  "request": {
+    "subject": "DOE facility governance demonstration",
+    "operation": "governed-decision",
+    "input": {
+      "source": "fixed-offline-fixture",
+      "execution": "structural-proof"
+    }
+  },
+  "receipts": [
+    {
+      "step_index": 0,
+      "step_id": "input",
+      "receipt_id": "INPUT-CR",
+      "capability": "local.input.hash",
+      "status": "passed",
+      "input_hash": "c6dbfb171511422be39b0d63e8a1ae0bbdad5ca259c11a11c9f557fb12920431",
+      "input_payload": {
+        "subject": "DOE facility governance demonstration",
+        "operation": "governed-decision",
+        "input": {
+          "source": "fixed-offline-fixture",
+          "execution": "structural-proof"
+        }
+      },
+      "output_hash": "62406d4838f5e3f3b3168f781892dbdd6358be431e7f54badbddfea3ea4d3e57",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "INPUT-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "input",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "d3c94e5d3833e4ff6a606762333b0e4e2b0b3969b68742fb63de9b54396b786c",
+      "audit_log_id": 100,
+      "result": {
+        "fixture": true,
+        "stepId": "input",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:00.000Z"
+    },
+    {
+      "step_index": 1,
+      "step_id": "pcm",
+      "receipt_id": "NFSC-CR",
+      "capability": "local.codec.deflate",
+      "status": "passed",
+      "input_hash": "95c75a7e302436e0bd7eb70a693074090cfab0014f48eb326ec9c4bba3ceea01",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "62406d4838f5e3f3b3168f781892dbdd6358be431e7f54badbddfea3ea4d3e57",
+        "fixtureStep": "pcm"
+      },
+      "output_hash": "6ceac73327cd287a2498f0c8f12bc2bb091d880f6afa6f1b6f79d6ec7d4a8bec",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "NFSC-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "pcm",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "62406d4838f5e3f3b3168f781892dbdd6358be431e7f54badbddfea3ea4d3e57",
+      "audit_log_id": 101,
+      "result": {
+        "fixture": true,
+        "stepId": "pcm",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:01.000Z"
+    },
+    {
+      "step_index": 2,
+      "step_id": "vg-a",
+      "receipt_id": "VGA-CR",
+      "capability": "local.verigate.structural",
+      "status": "passed",
+      "input_hash": "3b6698fea676b772cad553fb468d4f32d61d014488a8d79b9e4b3df17bd453f6",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "6ceac73327cd287a2498f0c8f12bc2bb091d880f6afa6f1b6f79d6ec7d4a8bec",
+        "fixtureStep": "vg-a"
+      },
+      "output_hash": "51ccafe23f4f693fe29cfd8275360839c208f70e89a567c550e04f5ee172af9c",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "VGA-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "vg-a",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "6ceac73327cd287a2498f0c8f12bc2bb091d880f6afa6f1b6f79d6ec7d4a8bec",
+      "audit_log_id": 102,
+      "result": {
+        "fixture": true,
+        "stepId": "vg-a",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:02.000Z"
+    },
+    {
+      "step_index": 3,
+      "step_id": "vg-b",
+      "receipt_id": "VGB-CR",
+      "capability": "local.verigate.semantic",
+      "status": "passed",
+      "input_hash": "de6e3931c7e9a2039978a88853d3e0c7692b8121865d02a3e0904db74b2bbcfb",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "51ccafe23f4f693fe29cfd8275360839c208f70e89a567c550e04f5ee172af9c",
+        "fixtureStep": "vg-b"
+      },
+      "output_hash": "f4b36255a9c176c93efca2f04e1e8553daa687f46f476aaa5d38e6bd950083f9",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "VGB-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "vg-b",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "51ccafe23f4f693fe29cfd8275360839c208f70e89a567c550e04f5ee172af9c",
+      "audit_log_id": 103,
+      "result": {
+        "fixture": true,
+        "stepId": "vg-b",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:03.000Z"
+    },
+    {
+      "step_index": 4,
+      "step_id": "governer",
+      "receipt_id": "GGAV-CR",
+      "capability": "local.govrnd.decision",
+      "status": "passed",
+      "input_hash": "e6ea505733df00c1f2dc65e60d7233543e0a5a481305c9a0dd6315ae5d700b47",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "f4b36255a9c176c93efca2f04e1e8553daa687f46f476aaa5d38e6bd950083f9",
+        "fixtureStep": "governer"
+      },
+      "output_hash": "c453877161abf0dcb5b9dd5599e67366910c74372c062bebc602fbbe725925c9",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "GGAV-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "governer",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "f4b36255a9c176c93efca2f04e1e8553daa687f46f476aaa5d38e6bd950083f9",
+      "audit_log_id": 104,
+      "result": {
+        "fixture": true,
+        "stepId": "governer",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:04.000Z"
+    },
+    {
+      "step_index": 5,
+      "step_id": "spiderclaw",
+      "receipt_id": "SC2VG-CR",
+      "capability": "local.agent.action-review",
+      "status": "degraded",
+      "input_hash": "e60e7846106948efbc39f15fbbf2da4388395c1c0563072cccca90b6b382755e",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "c453877161abf0dcb5b9dd5599e67366910c74372c062bebc602fbbe725925c9",
+        "fixtureStep": "spiderclaw"
+      },
+      "output_hash": "fad8915e7938822ad9f86c7837b4c53e80c21787d3e3a59a6ee8b3ab061c506f",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "SC2VG-CR",
+        "status": "degraded",
+        "result": {
+          "fixture": true,
+          "stepId": "spiderclaw",
+          "accepted": false
+        },
+        "failureReason": "relay down; queued for replay"
+      },
+      "predecessor_hash": "c453877161abf0dcb5b9dd5599e67366910c74372c062bebc602fbbe725925c9",
+      "audit_log_id": 105,
+      "result": {
+        "fixture": true,
+        "stepId": "spiderclaw",
+        "accepted": false
+      },
+      "failure_reason": "relay down; queued for replay",
+      "replay": {
+        "capability": "relay.replay",
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "reason": "relay down; queued for replay",
+        "endpoint": "/api/gpcr/governance-runs/6dd73173-9608-4f5f-9db1-797da99b42ba/replay",
+        "method": "POST"
+      },
+      "created_at": "2026-08-28T12:00:05.000Z"
+    },
+    {
+      "step_index": 6,
+      "step_id": "pi-mesh",
+      "receipt_id": "PCTHB-CR",
+      "capability": "local.govrnd.dispatch-feedback",
+      "status": "queued",
+      "input_hash": "0ec377a68255687800902eaa3a81aa690f8f4a3244c66732104cded3a39ec4b8",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "fad8915e7938822ad9f86c7837b4c53e80c21787d3e3a59a6ee8b3ab061c506f",
+        "fixtureStep": "pi-mesh"
+      },
+      "output_hash": "bcb7b29a487ca4a0d7256d8ad3846bfb04ceb0868d66a7103b6c7fc96bba009b",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "PCTHB-CR",
+        "status": "queued",
+        "result": {
+          "fixture": true,
+          "stepId": "pi-mesh",
+          "accepted": false
+        },
+        "failureReason": "relay unavailable; work queued"
+      },
+      "predecessor_hash": "fad8915e7938822ad9f86c7837b4c53e80c21787d3e3a59a6ee8b3ab061c506f",
+      "audit_log_id": 106,
+      "result": {
+        "fixture": true,
+        "stepId": "pi-mesh",
+        "accepted": false
+      },
+      "failure_reason": "relay unavailable; work queued",
+      "replay": {
+        "capability": "relay.replay",
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "reason": "relay unavailable; work queued",
+        "endpoint": "/api/gpcr/governance-runs/6dd73173-9608-4f5f-9db1-797da99b42ba/replay",
+        "method": "POST"
+      },
+      "created_at": "2026-08-28T12:00:06.000Z"
+    },
+    {
+      "step_index": 7,
+      "step_id": "evidence",
+      "receipt_id": "EVCC-CR",
+      "capability": "local.evidence.projection",
+      "status": "passed",
+      "input_hash": "4bca1f9602fb6446ab49fc764ddf587143d7365882eb913362ff0137a7b3f060",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "bcb7b29a487ca4a0d7256d8ad3846bfb04ceb0868d66a7103b6c7fc96bba009b",
+        "fixtureStep": "evidence"
+      },
+      "output_hash": "d85b402c31c5871eb2e0023ec344e9bd0a88c7772ead01dd621a805a51224ba5",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "EVCC-CR",
+        "status": "passed",
+        "result": {
+          "packageId": "GP-GOV-EP-6dd73173-9608-4f5f-9db1-797da99b42ba",
+          "generatedAt": "2026-08-28T12:00:00.000Z",
+          "subject": "DOE facility governance demonstration",
+          "source": "governance-run",
+          "chainRoot": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "chainRootAlgorithm": "SHA-256 structural fixture",
+          "receiptIds": [
+            "INPUT-CR",
+            "NFSC-CR",
+            "VGA-CR",
+            "VGB-CR",
+            "GGAV-CR",
+            "SC2VG-CR",
+            "PCTHB-CR"
+          ],
+          "status": "projected",
+          "disclaimer": "Synthetic fixed fixture; not certification evidence."
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "bcb7b29a487ca4a0d7256d8ad3846bfb04ceb0868d66a7103b6c7fc96bba009b",
+      "audit_log_id": 107,
+      "result": {
+        "packageId": "GP-GOV-EP-6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "generatedAt": "2026-08-28T12:00:00.000Z",
+        "subject": "DOE facility governance demonstration",
+        "source": "governance-run",
+        "chainRoot": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "chainRootAlgorithm": "SHA-256 structural fixture",
+        "receiptIds": [
+          "INPUT-CR",
+          "NFSC-CR",
+          "VGA-CR",
+          "VGB-CR",
+          "GGAV-CR",
+          "SC2VG-CR",
+          "PCTHB-CR"
+        ],
+        "status": "projected",
+        "disclaimer": "Synthetic fixed fixture; not certification evidence."
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:07.000Z"
+    },
+    {
+      "step_index": 8,
+      "step_id": "compliance",
+      "receipt_id": "OICDB-CR",
+      "capability": "local.compliance.posture",
+      "status": "passed",
+      "input_hash": "48f1e2342cc487f36df96b68ae46a531ff9ae594256fa93294f6688492657e94",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "d85b402c31c5871eb2e0023ec344e9bd0a88c7772ead01dd621a805a51224ba5",
+        "fixtureStep": "compliance"
+      },
+      "output_hash": "ad79aa21687f42453d78b1fab310f0ff5601ec490f18b094ee044ed20de8fca1",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "OICDB-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "compliance",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "d85b402c31c5871eb2e0023ec344e9bd0a88c7772ead01dd621a805a51224ba5",
+      "audit_log_id": 108,
+      "result": {
+        "fixture": true,
+        "stepId": "compliance",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:08.000Z"
+    },
+    {
+      "step_index": 9,
+      "step_id": "legal",
+      "receipt_id": "SLNB-CR",
+      "capability": "local.legal.references",
+      "status": "passed",
+      "input_hash": "ad22654c45271f31148a8f79fb4cab6295a7b8aa6bbfdb163ca110561aeffcc2",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "ad79aa21687f42453d78b1fab310f0ff5601ec490f18b094ee044ed20de8fca1",
+        "fixtureStep": "legal"
+      },
+      "output_hash": "92fb65a590c3b60ef40586f0e2cb62cdf13019a6629f1da88bcdd1ea57267f46",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "SLNB-CR",
+        "status": "passed",
+        "result": {
+          "fixture": true,
+          "stepId": "legal",
+          "accepted": true
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "ad79aa21687f42453d78b1fab310f0ff5601ec490f18b094ee044ed20de8fca1",
+      "audit_log_id": 109,
+      "result": {
+        "fixture": true,
+        "stepId": "legal",
+        "accepted": true
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:09.000Z"
+    },
+    {
+      "step_index": 10,
+      "step_id": "seal",
+      "receipt_id": "CRTA-CR",
+      "capability": "local.audit.terminal-verification",
+      "status": "passed",
+      "input_hash": "a200b08ed180aeac9051ded970d6512007a9b04179947a1ef4aa602da8e480b6",
+      "input_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "predecessorHash": "92fb65a590c3b60ef40586f0e2cb62cdf13019a6629f1da88bcdd1ea57267f46",
+        "fixtureStep": "seal"
+      },
+      "output_hash": "ba72efb9c949180b4110e956d7d79fe164285b75f5658fb9fbbf542fecd3dbd0",
+      "output_payload": {
+        "runId": "6dd73173-9608-4f5f-9db1-797da99b42ba",
+        "receiptId": "CRTA-CR",
+        "status": "passed",
+        "result": {
+          "candidateHash": "fe6c812ded60e2c66b0c641779d202ed923fd7f57222b5702ade163213f496a5",
+          "stream": "governance-proof:6dd73173-9608-4f5f-9db1-797da99b42ba"
+        },
+        "failureReason": null
+      },
+      "predecessor_hash": "92fb65a590c3b60ef40586f0e2cb62cdf13019a6629f1da88bcdd1ea57267f46",
+      "audit_log_id": 110,
+      "result": {
+        "candidateHash": "fe6c812ded60e2c66b0c641779d202ed923fd7f57222b5702ade163213f496a5",
+        "stream": "governance-proof:6dd73173-9608-4f5f-9db1-797da99b42ba"
+      },
+      "failure_reason": null,
+      "replay": null,
+      "created_at": "2026-08-28T12:00:10.000Z"
+    }
+  ],
+  "evidenceProjection": {
+    "packageId": "GP-GOV-EP-6dd73173-9608-4f5f-9db1-797da99b42ba",
+    "generatedAt": "2026-08-28T12:00:00.000Z",
+    "subject": "DOE facility governance demonstration",
+    "source": "governance-run",
+    "chainRoot": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "chainRootAlgorithm": "SHA-256 structural fixture",
+    "receiptIds": [
+      "INPUT-CR",
+      "NFSC-CR",
+      "VGA-CR",
+      "VGB-CR",
+      "GGAV-CR",
+      "SC2VG-CR",
+      "PCTHB-CR"
+    ],
+    "status": "projected",
+    "disclaimer": "Synthetic fixed fixture; not certification evidence."
+  },
+  "relay": {
+    "state": "queued",
+    "replayedAt": null,
+    "replayAuditId": null,
+    "lastReplayError": null
+  },
+  "terminal": {
+    "candidateHash": "fe6c812ded60e2c66b0c641779d202ed923fd7f57222b5702ade163213f496a5",
+    "verified": true,
+    "failureReason": null
+  },
+  "timestamps": {
+    "startedAt": "2026-08-28T12:00:00.000Z",
+    "finishedAt": "2026-08-28T12:00:15.000Z"
+  },
+  "trustBoundaries": {
+    "structuralOnly": true,
+    "provenanceAuthenticated": false,
+    "auditHmacVerifiedOffline": false,
+    "hardwareRooted": false,
+    "legalConclusion": false,
+    "complianceCertification": false
+  },
+  "verification": {
+    "status": "PASS",
+    "summary": "The server reconstructed the complete owner-scoped eleven-receipt export. Run the independent offline verifier to recompute structural integrity.",
+    "boundaries": [
+      "structural consistency only",
+      "origin and signer authenticity not established",
+      "audit HMAC not verified offline"
+    ],
+    "failures": []
+  },
+  "exportDigest": "c71981598ea432a2093e6e739a386b176406e8ffd6ff903f09b66aaed9c81ce7"
+}

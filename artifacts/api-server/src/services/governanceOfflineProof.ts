@@ -38,7 +38,17 @@ export interface GovernanceStepReceipt {
   capability: string;
   status: GovernanceStepStatus;
   inputHash: string;
+  /** Durable preimage for inputHash; retained for portable structural review. */
+  inputPayload: unknown;
   outputHash: string;
+  /** Immutable preimage for outputHash; finalization errors may be recorded later. */
+  outputPayload: {
+    runId: string;
+    receiptId: string;
+    status: GovernanceStepStatus;
+    result: Record<string, unknown>;
+    failureReason: string | null;
+  };
   predecessorHash: string;
   auditId: number | null;
   result: Record<string, unknown>;
@@ -94,8 +104,17 @@ export interface GovernanceRunResult {
   };
 }
 
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  return `{${Object.keys(value as Record<string, unknown>)
+    .sort()
+    .map(key => `${JSON.stringify(key)}:${canonicalJson((value as Record<string, unknown>)[key])}`)
+    .join(",")}}`;
+}
+
 function digest(value: unknown): string {
-  return crypto.createHash("sha256").update(JSON.stringify(value)).digest("hex");
+  return crypto.createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
 
 function hmac(parts: unknown[]): string {
@@ -270,10 +289,10 @@ export async function runGovernanceOfflineProof(
   await reconcileInterruptedGovernanceState(actor);
   await db.execute(sql`
     INSERT INTO gpcr_governance_runs(
-      run_id, owner_actor, subject, operation, status, relay_state, started_at
+      run_id, owner_actor, subject, operation, input_payload, status, relay_state, started_at
     )
     VALUES (
-      ${runId}, ${actor}, ${subject}, ${operation}, 'running',
+      ${runId}, ${actor}, ${subject}, ${operation}, ${JSON.stringify(payload)}, 'running',
       ${relayAvailable ? "available" : "queued"}, ${startedAt}
     )
   `);
@@ -290,6 +309,13 @@ export async function runGovernanceOfflineProof(
     },
   ) => {
     const result = params.result ?? {};
+    const outputPayload = {
+      runId,
+      receiptId: definition.receiptId,
+      status: params.status,
+      result,
+      failureReason: params.failureReason ?? null,
+    };
     const step: GovernanceStepReceipt = {
       index,
       id: definition.id,
@@ -297,13 +323,9 @@ export async function runGovernanceOfflineProof(
       capability: definition.capability,
       status: params.status,
       inputHash: digest(params.input),
-      outputHash: digest({
-        runId,
-        receiptId: definition.receiptId,
-        status: params.status,
-        result,
-        failureReason: params.failureReason ?? null,
-      }),
+      inputPayload: params.input,
+      outputHash: digest(outputPayload),
+      outputPayload,
       predecessorHash,
       auditId: null,
       result,
@@ -315,11 +337,11 @@ export async function runGovernanceOfflineProof(
       await db.execute(sql`
         INSERT INTO gpcr_governance_receipts(
           run_id, step_index, step_id, receipt_id, capability, status,
-          input_hash, output_hash, predecessor_hash, result, failure_reason, replay
+           input_hash, input_payload, output_hash, output_payload, predecessor_hash, result, failure_reason, replay
         )
         VALUES (
           ${runId}, ${step.index}, ${step.id}, ${step.receiptId}, ${step.capability},
-          'recording', ${step.inputHash}, ${step.outputHash}, ${step.predecessorHash},
+           'recording', ${step.inputHash}, ${JSON.stringify(step.inputPayload)}, ${step.outputHash}, ${JSON.stringify(step.outputPayload)}, ${step.predecessorHash},
           ${JSON.stringify(step.result)}, ${step.failureReason},
           ${step.replay ? JSON.stringify(step.replay) : null}
         )
@@ -502,7 +524,7 @@ export async function runGovernanceOfflineProof(
                   ${JSON.stringify(["governance-proof"])}::jsonb
                 )
               ),
-              ${`Local governance proof for ${subject}`}, 1, ${crtaHash}
+              ${"Local governance proof decision"}, 1, ${crtaHash}
             )
             RETURNING id, created_at
           `);
@@ -825,7 +847,7 @@ export async function runGovernanceOfflineProof(
       SET status = ${status},
           terminal_hash = ${terminalStep?.result.candidateHash ?? null},
           terminal_verified = ${
-            verification.valid && receiptFinalizationFailure === null
+            terminalSealed && verification.valid
           },
           failure_reason = ${
             terminalSealed &&
