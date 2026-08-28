@@ -32,8 +32,22 @@ type DesktopSourceRow = {
   node_id: string;
   hostname: string | null;
   platform: string | null;
+  agent_version?: string | null;
   last_seen: Date | string | null;
   last_payload: unknown;
+};
+
+type DesktopWorkspaceStatusRow = {
+  node_id: string;
+  hostname: string | null;
+  platform: string | null;
+  agent_version: string | null;
+  last_seen: Date | string | null;
+  auth_mode: string | null;
+  integrity_verified: boolean | null;
+  credential_status: string | null;
+  credential_created_at: Date | string | null;
+  credential_last_used_at: Date | string | null;
 };
 
 type CloudSourceRow = {
@@ -181,6 +195,37 @@ function statusFromLastSeen(
   return "offline";
 }
 
+export type DesktopWorkspaceState =
+  | "online"
+  | "stale"
+  | "offline"
+  | "unavailable"
+  | "not-enrolled"
+  | "not-ready";
+
+/**
+ * `last_seen` is the time this service accepted a receipt.  It intentionally
+ * describes receipt freshness, not whether a local desktop GUI is running.
+ */
+export function desktopWorkspaceState(row: DesktopWorkspaceStatusRow): DesktopWorkspaceState {
+  if (!row.credential_status || row.credential_status !== "active") return "not-enrolled";
+  if (
+    !row.last_seen
+    || row.auth_mode !== "node-credential"
+    || row.integrity_verified !== true
+  ) {
+    return "not-ready";
+  }
+  const freshnessState = statusFromLastSeen(row.last_seen, 7 * 60_000, 20 * 60_000);
+  return freshnessState === "unknown" ? "not-ready" : freshnessState;
+}
+
+function receiptAgeMs(lastSeen: Date | string | null): number | null {
+  const iso = toIso(lastSeen);
+  if (!iso) return null;
+  return Math.max(0, Date.now() - new Date(iso).getTime());
+}
+
 function cloudSourceKind(role: string): SourceKind {
   if (role === "relay") return "cloud-relay";
   if (role === "hub") return "cloud-hub";
@@ -324,6 +369,130 @@ function workspaceBrand(partner: WorkspacePartnerRow) {
     logoSvg: partner.logo_svg,
   };
 }
+
+/**
+ * Application-facing Desktop Agent view.  Node assignment is derived only
+ * from the server-owned white-label registry, never an agent-provided field.
+ * Receipt freshness is deliberately not presented as proof of a running GUI.
+ */
+router.get("/white-label-workspaces/:slug/desktop-status", async (req: Request, res: Response): Promise<void> => {
+  const slug = firstParam(req.params.slug);
+  try {
+    const access = await authorizeWorkspace(req, res, slug);
+    if (!access) return;
+
+    const assignedNodeIds = asStringList(access.partner.desktop_nodes);
+    if (assignedNodeIds.length === 0) {
+      res.json({
+        format: "white-label-desktop-status/v1",
+        workspace: workspaceBrand(access.partner),
+        generatedAt: new Date().toISOString(),
+        summary: { assignedNodeCount: 0, onlineCount: 0, staleCount: 0, offlineCount: 0, unavailableCount: 0 },
+        nodes: [],
+        errors: [],
+      });
+      return;
+    }
+
+    try {
+      await ensureDesktopTelemetryTables();
+      const result = await pool.query<DesktopWorkspaceStatusRow>(
+        `SELECT assigned.node_id,
+                agent.hostname, agent.platform, agent.agent_version, agent.last_seen,
+                agent.auth_mode, agent.integrity_verified,
+                credential.status AS credential_status,
+                credential.created_at AS credential_created_at,
+                credential.last_used_at AS credential_last_used_at
+         FROM unnest($1::text[]) AS assigned(node_id)
+         LEFT JOIN desktop_agents AS agent ON agent.node_id = assigned.node_id
+         LEFT JOIN desktop_agent_credentials AS credential ON credential.node_id = assigned.node_id
+         ORDER BY assigned.node_id`,
+        [assignedNodeIds],
+      );
+      const nodes = result.rows.map((row) => {
+        const state = desktopWorkspaceState(row);
+        const lastReceiptAt = toIso(row.last_seen);
+        const enrolled = row.credential_status === "active";
+        const acceptedAuthenticatedReceipt = row.auth_mode === "node-credential"
+          && row.integrity_verified === true;
+        return {
+          source: {
+            kind: "desktop-agent",
+            nodeId: row.node_id,
+            assignment: "white-label-registry",
+            hostname: row.hostname,
+            platform: row.platform,
+            agentVersion: row.agent_version,
+          },
+          state,
+          freshness: {
+            observedAt: new Date().toISOString(),
+            lastAcceptedReceiptAt: lastReceiptAt,
+            ageMs: receiptAgeMs(row.last_seen),
+            meaning: "Server receipt freshness only; it does not prove a desktop GUI is currently running.",
+          },
+          enrollment: {
+            enrolled,
+            credentialStatus: row.credential_status,
+            enrolledAt: toIso(row.credential_created_at),
+            credentialLastUsedAt: toIso(row.credential_last_used_at),
+          },
+          runtime: {
+            ready: state === "online" || state === "stale" || state === "offline",
+            evidence: acceptedAuthenticatedReceipt ? "accepted_authenticated_receipt" : "no_accepted_authenticated_receipt",
+            guiRunning: "not-asserted",
+          },
+          integrity: {
+            agentRecordPresent: row.auth_mode !== null,
+            authenticatedIngestion: acceptedAuthenticatedReceipt,
+            authMode: row.auth_mode,
+            receiptIntegrityVerified: row.integrity_verified === true,
+          },
+        };
+      });
+      res.json({
+        format: "white-label-desktop-status/v1",
+        workspace: workspaceBrand(access.partner),
+        generatedAt: new Date().toISOString(),
+        summary: {
+          assignedNodeCount: nodes.length,
+          onlineCount: nodes.filter((node) => node.state === "online").length,
+          staleCount: nodes.filter((node) => node.state === "stale").length,
+          offlineCount: nodes.filter((node) => node.state === "offline").length,
+          unavailableCount: 0,
+        },
+        nodes,
+        errors: [],
+      });
+    } catch (error) {
+      logRouteError(req, error, "white-label desktop status query failed");
+      const nodes = assignedNodeIds.map((nodeId) => ({
+        source: { kind: "desktop-agent", nodeId, assignment: "white-label-registry" },
+        state: "unavailable" as const,
+        freshness: {
+          observedAt: new Date().toISOString(),
+          lastAcceptedReceiptAt: null,
+          ageMs: null,
+          meaning: "Desktop status data is temporarily unavailable; no runtime assertion can be made.",
+        },
+        enrollment: { enrolled: null, credentialStatus: null, enrolledAt: null, credentialLastUsedAt: null },
+        runtime: { ready: null, evidence: "status_data_unavailable", guiRunning: "not-asserted" },
+        integrity: { agentRecordPresent: null, authenticatedIngestion: null, authMode: null, receiptIntegrityVerified: null },
+      }));
+      res.status(503).json({
+        format: "white-label-desktop-status/v1",
+        workspace: workspaceBrand(access.partner),
+        generatedAt: new Date().toISOString(),
+        summary: { assignedNodeCount: nodes.length, onlineCount: 0, staleCount: 0, offlineCount: 0, unavailableCount: nodes.length },
+        nodes,
+        errors: [{ source: "desktop", message: "Sovereign Desktop status is temporarily unavailable." }],
+      });
+    }
+  } catch (error) {
+    logRouteError(req, error, "white-label desktop workspace status failed");
+    res.status(500).json({ error: "workspace_desktop_status_unavailable" });
+  }
+});
 
 router.get("/white-label-workspaces/:slug/telemetry", async (req: Request, res: Response): Promise<void> => {
   const slug = firstParam(req.params.slug);

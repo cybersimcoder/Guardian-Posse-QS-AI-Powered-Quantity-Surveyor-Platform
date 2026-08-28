@@ -453,10 +453,21 @@ export default function BrownFederalDemo() {
                   <span className="text-[#7A9ABE] text-sm font-medium">{PROGRAM_DATA.period}</span>
                 </div>
                 <h1 className="font-bfs-serif text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 tracking-tight">
-                  {PROGRAM_DATA.name}
+                  Where Cybersecurity Meets AI Governance
                 </h1>
+                <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-2 mb-4 text-[10px] sm:text-xs font-bold text-[#6A9ED8] uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> See Risk</span>
+                  <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                  <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> Prove Controls</span>
+                  <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                  <span className="flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Govern AI</span>
+                  <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                  <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Install Guardrails</span>
+                  <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                  <span className="flex items-center gap-1.5"><RefreshCw className="w-3.5 h-3.5" /> Keep Checking</span>
+                </div>
                 <p className="text-[#7A9ABE] flex items-center gap-2 text-sm sm:text-base font-medium">
-                  <Database className="w-4 h-4" /> Operational telemetry &amp; receipt ledger · {PROGRAM_DATA.agency}
+                  <Database className="w-4 h-4" /> <span>{PROGRAM_DATA.name}</span> · Operational telemetry &amp; receipt ledger · {PROGRAM_DATA.agency}
                 </p>
               </div>
               

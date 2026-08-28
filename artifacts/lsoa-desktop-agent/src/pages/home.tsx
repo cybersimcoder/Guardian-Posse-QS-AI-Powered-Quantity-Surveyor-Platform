@@ -43,6 +43,46 @@ function CodeLine({ children }: { children: string }) {
   );
 }
 
+type ReadinessState = {
+  label: string;
+  meaning: string;
+  proof: string;
+  color: string;
+};
+
+const READINESS_STATES: ReadinessState[] = [
+  {
+    label: 'Live / verified',
+    meaning: 'A local agent has supplied a current, authenticated status or receipt that can be checked.',
+    proof: 'Requires a current device signal; this public page does not have one.',
+    color: 'border-emerald-500/30 bg-emerald-500/8 text-emerald-300',
+  },
+  {
+    label: 'Stale',
+    meaning: 'A previously verified signal exists, but it is older than the configured freshness window.',
+    proof: 'Treat prior information as historical, not as current runtime proof.',
+    color: 'border-amber-500/30 bg-amber-500/8 text-amber-300',
+  },
+  {
+    label: 'Unavailable',
+    meaning: 'The status source cannot be reached, or no status source is exposed to the viewer.',
+    proof: 'No conclusion about whether the local agent is running can be made.',
+    color: 'border-red-500/30 bg-red-500/8 text-red-300',
+  },
+  {
+    label: 'Not enrolled',
+    meaning: 'No local agent has been registered with a Guardian Hub for this organization or device.',
+    proof: 'A Hub cannot report device health before enrollment.',
+    color: 'border-blue-500/30 bg-blue-500/8 text-blue-300',
+  },
+  {
+    label: 'Not ready',
+    meaning: 'Bootstrap, configuration, or installed files may exist, but no native LSOA runtime has been verified.',
+    proof: 'Files and setup output are preparation evidence only, never GUI or runtime proof.',
+    color: 'border-white/15 bg-white/4 text-white/70',
+  },
+];
+
 // ── DownloadCard (needs its own useState for copy feedback) ──────────────────
 interface DownloadCardProps {
   icon: React.ReactNode;
@@ -375,6 +415,44 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── READINESS DISCLOSURE ───────────────────────────────────────────── */}
+      <section id="readiness" className="px-6 md:px-12 lg:px-20 py-14 border-b border-white/8 bg-black/25">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-8">
+            <div className="max-w-3xl">
+              <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">DEVICE READINESS · HONEST STATUS LANGUAGE</p>
+              <h2 id="readiness-heading" className="text-3xl md:text-4xl font-bold mb-3">This page does not inspect your device.</h2>
+              <p className="text-white/55 leading-relaxed">
+                It is a public product and bootstrap surface, not a connected LSOA console. No live
+                connection, enrollment record, runtime heartbeat, or installed application has been
+                verified here. The current status for any visitor is therefore <strong className="text-white">unavailable</strong>.
+              </p>
+            </div>
+            <div role="status" aria-live="polite" className="shrink-0 border border-red-500/30 bg-red-500/8 rounded-xl px-5 py-4">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-red-300 mb-1">Public page status</p>
+              <p className="font-semibold text-red-200">Unavailable — no device check</p>
+              <p className="text-xs text-white/50 mt-1">This is not a failed connection claim.</p>
+            </div>
+          </div>
+
+          <div aria-labelledby="readiness-heading" className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {READINESS_STATES.map((state) => (
+              <div key={state.label} className={`rounded-xl border p-4 ${state.color}`}>
+                <div className="flex items-center gap-2 mb-3">
+                  <Circle className="w-3.5 h-3.5 shrink-0" />
+                  <p className="font-mono text-xs font-bold uppercase tracking-wide">{state.label}</p>
+                </div>
+                <p className="text-xs leading-relaxed text-white/65 mb-3">{state.meaning}</p>
+                <p className="text-[11px] leading-relaxed text-white/45 border-t border-white/10 pt-3">{state.proof}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-5 text-xs font-mono text-white/40">
+            Verify status only from the native LSOA application or a Guardian Hub view that identifies the enrolled device and shows a timestamped, authenticated signal.
+          </p>
+        </div>
+      </section>
+
       {/* ── DOWNLOAD PANEL ───────────────────────────────────────────────── */}
       {(() => {
         const apiBase = `${window.location.origin}${API_PATH}`;
@@ -534,9 +612,9 @@ export default function Home() {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono">
-            <span className="text-emerald-400">● CORE SERVICES OPERATIONAL</span>
-            <span className="text-emerald-300">● PUBLIC BOOTSTRAP RELEASE AVAILABLE</span>
-            <span className="text-white/35">No capability claim relies on a mock interface.</span>
+            <span className="text-emerald-300">PUBLIC BOOTSTRAP RELEASE AVAILABLE</span>
+            <span className="text-white/35">Bootstrap availability is not a local agent runtime claim.</span>
+            <a href="#readiness" className="text-white/45 hover:text-white/70 underline underline-offset-4">Read status definitions</a>
           </div>
         </div>
       </section>
@@ -764,7 +842,7 @@ export default function Home() {
               <div className="p-5 border border-white/10 bg-black/30 rounded-xl space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</div>
-                  <p className="text-sm text-white/65">Agent opens in their browser at <span className="font-mono text-white/80">localhost:7340</span></p>
+                  <p className="text-sm text-white/65">After the separately published native LSOA app is installed and started, its local interface can open at <span className="font-mono text-white/80">localhost:7340</span>.</p>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</div>
@@ -852,7 +930,7 @@ export default function Home() {
             <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0" />
             <p className="text-sm text-white/70">
               <strong className="text-white">No extra work required.</strong> Every action the agent takes is automatically mapped to your compliance frameworks.
-              The dashboard shows you a live scorecard. Export any time.
+              A scorecard is available only after the native agent records actions and, if you choose to enroll, reports them to your Hub. Export availability depends on that recorded evidence.
             </p>
           </div>
         </div>
@@ -869,8 +947,9 @@ export default function Home() {
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">LAUNCH TO HUB</p>
             <h2 className="text-4xl font-bold mb-4">Connect your agent to the Guardian Hub</h2>
             <p className="text-white/50 text-lg max-w-xl mx-auto leading-relaxed">
-              One click. Your agent gets a relay ID, your inside-view data syncs to the Hub,
-              and your compliance dashboard goes live. You stay in control — revoke any time.
+              Request Hub enrollment for a separately installed, running local agent. A relay ID and
+              reported inside-view data are available only after enrollment succeeds; until then,
+              this page cannot show a connection or runtime status.
             </p>
           </div>
 
@@ -1044,7 +1123,7 @@ export default function Home() {
             <p className="text-xs font-mono text-emerald-400 tracking-widest mb-3">PUBLIC BOOTSTRAP RELEASE</p>
             <h2 className="text-3xl font-bold mb-3">Start locally today.</h2>
             <p className="text-white/50 max-w-2xl mx-auto">
-              The Bash and PowerShell bootstrap installers are available without an access request. They prepare the local environment, Ollama, the default model, and configuration. The native Guardian Posse LSOA package remains a separate release: install it only once its package link and SHA-256 manifest are published.
+              The Bash and PowerShell bootstrap installers are available without an access request. They prepare the local environment, Ollama, the default model, and configuration. They do not prove that a GUI or runtime is running. The native Guardian Posse LSOA package remains a separate release: install it only once its package link and SHA-256 manifest are published.
             </p>
           </div>
 
@@ -1086,10 +1165,6 @@ export default function Home() {
         <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — Sovereign Desktop Agent · LSOA</p>
         <div className="flex items-center gap-4 font-mono text-xs text-white/25">
           <a href={CANONICAL_PRODUCT_PATH} className="hover:text-white/50 transition-colors">Product architecture</a>
-          <span>•</span>
-          <span>GP-NP-134</span>
-          <span>•</span>
-          <span>GP-#2250–#2259</span>
           <span>•</span>
           <a href="mailto:kojie@guardianposse.com" className="hover:text-white/50 transition-colors">
             kojie@guardianposse.com

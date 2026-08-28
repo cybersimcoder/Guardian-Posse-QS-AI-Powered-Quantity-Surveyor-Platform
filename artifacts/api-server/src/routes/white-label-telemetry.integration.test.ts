@@ -9,6 +9,7 @@ const harness = vi.hoisted(() => ({
   memberAllowed: false,
   desktopBootstrapFails: false,
   cloudBootstrapFails: false,
+  desktopStatusRows: [] as unknown[],
   query: vi.fn(),
 }));
 
@@ -97,12 +98,16 @@ beforeEach(() => {
   harness.memberAllowed = false;
   harness.desktopBootstrapFails = false;
   harness.cloudBootstrapFails = false;
+  harness.desktopStatusRows = [];
   harness.query.mockReset();
   harness.query.mockImplementation(async (sqlValue: unknown) => {
     const sql = String(sqlValue);
     if (sql.includes("FROM white_label_partners")) return { rows: [partner], rowCount: 1 };
     if (sql.includes("FROM white_label_workspace_members")) {
       return { rows: harness.memberAllowed ? [{ allowed: true }] : [], rowCount: harness.memberAllowed ? 1 : 0 };
+    }
+    if (sql.includes("FROM unnest($1::text[]) AS assigned(node_id)")) {
+      return { rows: harness.desktopStatusRows, rowCount: harness.desktopStatusRows.length };
     }
     if (sql.includes("FROM desktop_agents")) {
       return {
@@ -318,5 +323,126 @@ describe("white-label telemetry workspace authorization", () => {
     const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/telemetry`);
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "workspace_telemetry_unavailable" });
+  });
+});
+
+describe("white-label desktop workspace status", () => {
+  it("uses the same authenticated workspace boundary", async () => {
+    const anonymous = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+    expect(anonymous.status).toBe(401);
+
+    harness.userId = "user-unassigned";
+    const unassigned = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+    expect(unassigned.status).toBe(403);
+  });
+
+  it("returns only registry-assigned desktop nodes with honest derived status", async () => {
+    harness.userId = "user-assigned";
+    harness.memberAllowed = true;
+    harness.desktopStatusRows = [{
+      node_id: "desktop-approved",
+      hostname: "BFS Workstation",
+      platform: "win32",
+      agent_version: "1.2.3",
+      last_seen: new Date(),
+      auth_mode: "node-credential",
+      integrity_verified: true,
+      credential_status: "active",
+      credential_created_at: new Date(),
+      credential_last_used_at: new Date(),
+    }, {
+      node_id: "desktop-pending",
+      hostname: null,
+      platform: null,
+      agent_version: null,
+      last_seen: null,
+      auth_mode: null,
+      integrity_verified: null,
+      credential_status: null,
+      credential_created_at: null,
+      credential_last_used_at: null,
+    }];
+    const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+    expect(response.status).toBe(200);
+    const body = await response.json() as {
+      nodes: Array<{ source: { nodeId: string }; state: string; runtime: { guiRunning: string }; freshness: { ageMs: number | null } }>;
+    };
+    expect(body.nodes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ source: expect.objectContaining({ nodeId: "desktop-approved" }), state: "online" }),
+      expect.objectContaining({ source: expect.objectContaining({ nodeId: "desktop-pending" }), state: "not-enrolled" }),
+    ]));
+    expect(body.nodes.every((node) => ["desktop-approved", "desktop-pending"].includes(node.source.nodeId))).toBe(true);
+    expect(body.nodes[0]?.runtime.guiRunning).toBe("not-asserted");
+    expect(body.nodes[0]?.freshness.ageMs).not.toBeNull();
+    const statusQuery = harness.query.mock.calls.find(([sql]) => String(sql).includes("FROM unnest($1::text[]) AS assigned(node_id)"));
+    expect(statusQuery?.[1]).toEqual([["desktop-approved", "desktop-pending"]]);
+  });
+
+  it("does not bleed desktop assignments across workspace slugs", async () => {
+    harness.userId = "user-assigned";
+    harness.memberAllowed = true;
+    harness.query.mockImplementation(async (sqlValue: unknown, values?: unknown[]) => {
+      const sql = String(sqlValue);
+      if (sql.includes("FROM white_label_partners")) {
+        return { rows: [{ ...partner, slug: String(values?.[0]), desktop_nodes: ["other-workspace-node"] }], rowCount: 1 };
+      }
+      if (sql.includes("FROM white_label_workspace_members")) return { rows: [{ allowed: true }], rowCount: 1 };
+      if (sql.includes("FROM unnest($1::text[]) AS assigned(node_id)")) {
+        return { rows: [{
+          node_id: "other-workspace-node", hostname: null, platform: null, agent_version: null,
+          last_seen: null, auth_mode: null, integrity_verified: null, credential_status: null,
+          credential_created_at: null, credential_last_used_at: null,
+        }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+    const response = await fetch(`${baseUrl}/white-label-workspaces/other-workspace/desktop-status`);
+    const body = await response.json() as { nodes: Array<{ source: { nodeId: string } }> };
+    expect(response.status).toBe(200);
+    expect(body.nodes.map((node) => node.source.nodeId)).toEqual(["other-workspace-node"]);
+    const statusQuery = harness.query.mock.calls.find(([sql]) => String(sql).includes("FROM unnest($1::text[]) AS assigned(node_id)"));
+    expect(statusQuery?.[1]).toEqual([["other-workspace-node"]]);
+  });
+
+  it("reports empty assignment and unavailable data explicitly", async () => {
+    harness.userId = "user-assigned";
+    harness.memberAllowed = true;
+    // The configured partner has nodes; failing the desktop registry query must
+    // not turn a missing observation into an offline/running claim.
+    harness.query.mockImplementation(async (sqlValue: unknown) => {
+      const sql = String(sqlValue);
+      if (sql.includes("FROM white_label_partners")) return { rows: [partner], rowCount: 1 };
+      if (sql.includes("FROM white_label_workspace_members")) return { rows: [{ allowed: true }], rowCount: 1 };
+      if (sql.includes("FROM unnest($1::text[]) AS assigned(node_id)")) throw new Error("database unavailable");
+      return { rows: [], rowCount: 0 };
+    });
+    const unavailable = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+    expect(unavailable.status).toBe(503);
+    const unavailableBody = await unavailable.json() as { nodes: Array<{ state: string }> };
+    expect(unavailableBody.nodes).toEqual([
+      expect.objectContaining({ state: "unavailable" }),
+      expect.objectContaining({ state: "unavailable" }),
+    ]);
+  });
+
+  it("returns an explicit empty assigned-node view without querying agent data", async () => {
+    harness.userId = "user-assigned";
+    harness.memberAllowed = true;
+    harness.query.mockImplementation(async (sqlValue: unknown) => {
+      const sql = String(sqlValue);
+      if (sql.includes("FROM white_label_partners")) {
+        return { rows: [{ ...partner, desktop_nodes: [] }], rowCount: 1 };
+      }
+      if (sql.includes("FROM white_label_workspace_members")) return { rows: [{ allowed: true }], rowCount: 1 };
+      return { rows: [], rowCount: 0 };
+    });
+    const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(expect.objectContaining({
+      summary: expect.objectContaining({ assignedNodeCount: 0 }),
+      nodes: [],
+      errors: [],
+    }));
+    expect(harness.query.mock.calls.some(([sql]) => String(sql).includes("FROM unnest($1::text[]) AS assigned(node_id)"))).toBe(false);
   });
 });

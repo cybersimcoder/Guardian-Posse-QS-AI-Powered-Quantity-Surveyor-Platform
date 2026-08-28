@@ -1,7 +1,7 @@
 import { motion, type Variants } from 'framer-motion';
 import {
   ShieldCheck, FileCheck2, Scale, Cpu, ArrowRight,
-  CheckCircle2, Lock, Globe, Award, Users,
+  CheckCircle2, Lock, Globe, Award, Users, AlertTriangle, ChevronRight, RefreshCw
 } from 'lucide-react';
 import bfsMark from '@/assets/brown-federal-services-bf-mark.png';
 
@@ -127,11 +127,36 @@ export default function Home() {
             variants={fadeUp}
             className="font-serif text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] mb-8"
           >
-            Your mission doesn't need{' '}
-            <span className="text-[#1A6FD6]">more reports.</span>
-            <br />
-            It needs receipts.
+            Where Cybersecurity Meets{' '}
+            <span className="text-[#1A6FD6]">AI Governance</span>
           </motion.h1>
+
+          <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3 sm:gap-5 mb-10">
+            <div className="flex items-center gap-2 bg-[#0A1628]/80 border border-[#1A6FD6]/30 px-3 py-1.5 rounded-md shadow-[0_0_12px_rgba(26,111,214,0.15)]">
+              <AlertTriangle className="w-4 h-4 text-[#1A6FD6]" />
+              <span className="text-[11px] sm:text-xs font-bold text-white uppercase tracking-widest">See Risk</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#1A6FD6]/50" />
+            <div className="flex items-center gap-2 bg-[#0A1628]/80 border border-[#1A6FD6]/30 px-3 py-1.5 rounded-md shadow-[0_0_12px_rgba(26,111,214,0.15)]">
+              <ShieldCheck className="w-4 h-4 text-[#1A6FD6]" />
+              <span className="text-[11px] sm:text-xs font-bold text-white uppercase tracking-widest">Prove Controls</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#1A6FD6]/50" />
+            <div className="flex items-center gap-2 bg-[#0A1628]/80 border border-[#1A6FD6]/30 px-3 py-1.5 rounded-md shadow-[0_0_12px_rgba(26,111,214,0.15)]">
+              <Cpu className="w-4 h-4 text-[#1A6FD6]" />
+              <span className="text-[11px] sm:text-xs font-bold text-white uppercase tracking-widest">Govern AI</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#1A6FD6]/50" />
+            <div className="flex items-center gap-2 bg-[#0A1628]/80 border border-[#1A6FD6]/30 px-3 py-1.5 rounded-md shadow-[0_0_12px_rgba(26,111,214,0.15)]">
+              <Lock className="w-4 h-4 text-[#1A6FD6]" />
+              <span className="text-[11px] sm:text-xs font-bold text-white uppercase tracking-widest">Install Guardrails</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#1A6FD6]/50" />
+            <div className="flex items-center gap-2 bg-[#0A1628]/80 border border-[#1A6FD6]/30 px-3 py-1.5 rounded-md shadow-[0_0_12px_rgba(26,111,214,0.15)]">
+              <RefreshCw className="w-4 h-4 text-[#1A6FD6]" />
+              <span className="text-[11px] sm:text-xs font-bold text-white uppercase tracking-widest">Keep Checking</span>
+            </div>
+          </motion.div>
 
           <motion.p
             variants={fadeUp}
@@ -154,7 +179,7 @@ export default function Home() {
             <a
               href="/brown-federal-demo"
               className="inline-flex items-center gap-2 rounded-lg bg-[#1A6FD6] px-6 py-3.5 text-sm
-                         font-semibold text-white transition-colors hover:bg-[#2680E8]"
+                         font-semibold text-white transition-all hover:bg-[#2680E8] shadow-[0_0_20px_rgba(26,111,214,0.3)] hover:shadow-[0_0_32px_rgba(26,111,214,0.5)]"
             >
               Enter Live Demo <ArrowRight className="h-4 w-4" />
             </a>
@@ -287,7 +312,7 @@ export default function Home() {
               <CapPill>Earned Value Management — SPI / CPI with Monte Carlo forward projections</CapPill>
               <CapPill>Pi-harvested field data: radiation, tank monitoring, RFID, OT telemetry</CapPill>
               <CapPill>Spend forensics — 7-check clean data pipeline with CRTA-sealed receipts</CapPill>
-              <CapPill>Sovereign Desktop Agent — offline-capable site intelligence with no cloud dependency</CapPill>
+              <CapPill>Local Sovereign Operator Agent inside Sovereign Desktop Agent — offline-capable site intelligence with no cloud dependency</CapPill>
               <CapPill>Verified Legal AI — every citation independently re-checked, chain of custody sealed</CapPill>
               <CapPill>AI governance evidence ready for SOC II, EU AI Act, NIST AI RMF</CapPill>
             </div>

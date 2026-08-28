@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import {
   ShieldCheck, AlertTriangle, CheckCircle2, Clock,
-  Activity, Server, ChevronRight, RefreshCw,
+  Activity, Server, ChevronRight, RefreshCw, Lock,
   Network, XCircle, Monitor, X, Download
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
@@ -74,6 +74,32 @@ interface TelemetryResponse {
   errors: TelemetryError[];
 }
 
+type DesktopAgentState = 'online' | 'stale' | 'offline' | 'unavailable' | 'not-enrolled' | 'not-ready';
+
+interface DesktopStatusNode {
+  source: {
+    nodeId: string;
+    hostname?: string | null;
+    platform?: string | null;
+  };
+  state: DesktopAgentState;
+  freshness: { lastAcceptedReceiptAt: string | null };
+}
+
+interface DesktopStatusResponse {
+  format: 'white-label-desktop-status/v1';
+  nodes: DesktopStatusNode[];
+}
+
+const desktopStateLabel: Record<DesktopAgentState, string> = {
+  online: 'Live / verified',
+  stale: 'Stale',
+  offline: 'Offline',
+  unavailable: 'Unavailable',
+  'not-enrolled': 'Not enrolled',
+  'not-ready': 'Not ready',
+};
+
 function BfsLogo({ size = 48 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -130,7 +156,7 @@ function formatTime(isoString: string | null) {
 
 function sourceTypeLabel(sourceType: Source['sourceType']) {
   switch (sourceType) {
-    case 'desktop': return 'Sovereign Desktop';
+    case 'desktop': return 'Sovereign Desktop Agent';
     case 'cloud-relay': return 'Cloud Relay';
     case 'cloud-hub': return 'Cloud Hub';
     default: return 'Cloud Edge';
@@ -269,6 +295,8 @@ export default function BrownFederalWorkspace() {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [isDownloading, setIsDownloading] = useState<string | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
+  const [desktopStatus, setDesktopStatus] = useState<DesktopStatusResponse | null>(null);
+  const [desktopStatusError, setDesktopStatusError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     if (apiSessionStatus !== 'ready') return;
@@ -290,6 +318,27 @@ export default function BrownFederalWorkspace() {
       const body = await res.json() as TelemetryResponse;
       setData(body);
       setDataError(null);
+      try {
+        const desktopRes = await fetch(`${getApiBase()}/api/white-label-workspaces/brown-federal-services/desktop-status`, {
+          credentials: 'include'
+        });
+        if (desktopRes.ok) {
+          const desktopBody = await desktopRes.json() as Partial<DesktopStatusResponse>;
+          if (desktopBody.format === 'white-label-desktop-status/v1' && Array.isArray(desktopBody.nodes)) {
+            setDesktopStatus(desktopBody as DesktopStatusResponse);
+            setDesktopStatusError(null);
+          } else {
+            setDesktopStatus(null);
+            setDesktopStatusError('Desktop status response was not recognized.');
+          }
+        } else {
+          setDesktopStatus(null);
+          setDesktopStatusError('Desktop status is temporarily unavailable.');
+        }
+      } catch {
+        setDesktopStatus(null);
+        setDesktopStatusError('Desktop status is temporarily unavailable.');
+      }
       setLastRefresh(new Date());
     } catch (err) {
       setDataError(err instanceof Error ? err : new Error('Unknown error'));
@@ -400,7 +449,7 @@ export default function BrownFederalWorkspace() {
     const hasAttention = attentionSources.length > 0 || flaggedReceipts.length > 0 || errors.length > 0;
 
     let reconciliation = 'Awaiting both views';
-    let reconciliationDetail = 'Assign and connect both a Sovereign Desktop source and a cloud or Pi source.';
+    let reconciliationDetail = 'Assign and connect both a Local Sovereign Operator Agent inside Sovereign Desktop Agent and a cloud or Pi source.';
     let reconciliationTone: 'good' | 'warning' | 'neutral' = 'neutral';
     if (hasBothViews && bothReporting && !hasAttention) {
       reconciliation = 'Views reporting';
@@ -501,8 +550,19 @@ export default function BrownFederalWorkspace() {
           <motion.div variants={fadeUp} className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <h1 className="font-bfs-serif text-3xl sm:text-4xl font-bold text-white mb-2 tracking-tight">
-                Connected Workspace
+                Where Cybersecurity Meets AI Governance
               </h1>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-4 mt-1 mb-2 text-[10px] sm:text-xs font-bold text-[#6A9ED8] uppercase tracking-wider">
+                <span className="flex items-center gap-1.5"><AlertTriangle className="w-3.5 h-3.5" /> See Risk</span>
+                <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" /> Prove Controls</span>
+                <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                <span className="flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> Govern AI</span>
+                <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                <span className="flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Install Guardrails</span>
+                <ChevronRight className="w-3 h-3 text-[#1A6FD6]/40" />
+                <span className="flex items-center gap-1.5"><RefreshCw className="w-3.5 h-3.5" /> Keep Checking</span>
+              </div>
               <p className="text-[#7A9ABE] text-sm font-medium flex items-center gap-2">
                 <Activity className="w-4 h-4" /> Operational Telemetry & Receipt Ledger
               </p>
@@ -621,13 +681,13 @@ export default function BrownFederalWorkspace() {
                 </div>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#5A7EA8]">Inside View</p>
-                  <h3 className="text-sm font-semibold text-white">Sovereign Desktop</h3>
+                  <h3 className="text-sm font-semibold text-white">Sovereign Desktop Agent</h3>
                 </div>
               </div>
               <p className="text-2xl font-bfs-serif font-bold text-white">
                 {viewReconciliation.desktopOnline} / {viewReconciliation.desktopSources.length}
               </p>
-              <p className="mt-1 text-xs text-[#7A9ABE]">Approved desktop sources online</p>
+              <p className="mt-1 text-xs text-[#7A9ABE]">Approved Local Sovereign Operator Agent sources online</p>
               <p className="mt-4 text-[11px] text-[#5A7EA8]">
                 {viewReconciliation.desktopEvents.length} recent desktop event{viewReconciliation.desktopEvents.length === 1 ? '' : 's'}
               </p>
@@ -694,12 +754,75 @@ export default function BrownFederalWorkspace() {
               className="text-[11px] leading-relaxed text-[#5A7EA8]"
               data-testid="text-data-provenance"
             >
-              Read-only source: approved Sovereign Desktop and cloud/Pi telemetry. “Verified” means an Ed25519 receipt passed enrolled-key, timestamp, sequence, continuity, and replay checks. “Accepted (Legacy)” is retained for compatibility and is not independently cryptographically verified. Unavailable sources are never replaced with simulated data.
+              Read-only source: approved Local Sovereign Operator Agent inside Sovereign Desktop Agent and cloud/Pi telemetry. “Verified” means an Ed25519 receipt passed enrolled-key, timestamp, sequence, continuity, and replay checks. “Accepted (Legacy)” is retained for compatibility and is not independently cryptographically verified. Unavailable sources are never replaced with simulated data.
             </p>
             <div>
               <a href="/brown-federal-workspace#telemetry-activity" data-testid="link-telemetry" className="text-[#1A6FD6] hover:text-[#6A9ED8] transition-colors text-xs font-medium">Telemetry Activity</a>
             </div>
           </motion.div>
+
+          <motion.section
+            variants={fadeUp}
+            aria-labelledby="desktop-agent-status-heading"
+            data-testid="desktop-agent-status"
+            className="rounded-xl border border-[#1A6FD6]/20 bg-[#0A1628]/80 p-5 shadow-lg"
+          >
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6A9ED8]">
+                  Application-layer status
+                </p>
+                <h2 id="desktop-agent-status-heading" className="mt-1 text-lg font-semibold text-white">
+                  Local Sovereign Operator Agent inside Sovereign Desktop Agent
+                </h2>
+              </div>
+              <span className="text-[10px] uppercase tracking-wider text-[#5A7EA8]">
+                GUI running: not asserted
+              </span>
+            </div>
+
+            {desktopStatusError && (
+              <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
+                Unavailable — {desktopStatusError} No runtime conclusion can be made.
+              </div>
+            )}
+
+            {!desktopStatusError && desktopStatus && desktopStatus.nodes.length === 0 && (
+              <div className="rounded-lg border border-[#1A6FD6]/15 bg-[#050D1A]/50 p-4 text-sm text-[#7A9ABE]">
+                Not enrolled — this workspace has no assigned desktop-agent nodes.
+              </div>
+            )}
+
+            {!desktopStatusError && desktopStatus && desktopStatus.nodes.length > 0 && (
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {desktopStatus.nodes.map((node) => (
+                  <article key={node.source.nodeId} className="rounded-lg border border-[#1A6FD6]/15 bg-[#050D1A]/55 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">
+                          {node.source.hostname || node.source.nodeId}
+                        </p>
+                        <p className="mt-1 text-[11px] text-[#5A7EA8]">
+                          {node.source.platform || 'Platform unavailable'}
+                        </p>
+                      </div>
+                      <span className="shrink-0 rounded border border-[#1A6FD6]/25 bg-[#1A6FD6]/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#6A9ED8]">
+                        {desktopStateLabel[node.state]}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-xs leading-relaxed text-[#7A9ABE]">
+                      {node.freshness.lastAcceptedReceiptAt
+                        ? `Last authenticated receipt: ${formatTime(node.freshness.lastAcceptedReceiptAt)}`
+                        : 'No authenticated runtime receipt is available.'}
+                    </p>
+                    <p className="mt-2 text-[10px] leading-relaxed text-[#5A7EA8]">
+                      Receipt freshness is evidence of reporting only; it does not prove that a desktop GUI is currently running.
+                    </p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </motion.section>
 
           {/* Main layout: Sources and Activity */}
           <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-3 gap-6">

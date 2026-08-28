@@ -52,7 +52,20 @@ afterEach(() => {
 
 describe("Brown Federal connected workspace", () => {
   it("summarizes live telemetry and evidence without exposing partner branding", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(mockBaseData));
+    const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/desktop-status")) {
+        return Promise.resolve(jsonResponse({
+          format: "white-label-desktop-status/v1",
+          nodes: [{
+            source: { nodeId: "desktop-1", hostname: "Desktop Alpha", platform: "win32" },
+            state: "online",
+            freshness: { lastAcceptedReceiptAt: new Date().toISOString() },
+          }],
+        }));
+      }
+      return Promise.resolve(jsonResponse(mockBaseData));
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<BrownFederalWorkspace />);
@@ -74,6 +87,8 @@ describe("Brown Federal connected workspace", () => {
     expect(screen.getByTestId("view-inside").textContent).toMatch(/sovereign desktop/i);
     expect(screen.getByTestId("view-outside").textContent).toMatch(/cloud and pi systems/i);
     expect(screen.getByTestId("view-reconciliation").textContent).toMatch(/review required/i);
+    expect(screen.getByTestId("desktop-agent-status").textContent).toMatch(/live \/ verified/i);
+    expect(screen.getByTestId("desktop-agent-status").textContent).toMatch(/gui running: not asserted/i);
     expect(document.title).toBe("Brown Federal Services | Connected Workspace");
 
     const visibleText = document.body.textContent ?? "";
