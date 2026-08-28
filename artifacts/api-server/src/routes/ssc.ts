@@ -22,6 +22,7 @@ const router = Router();
 //           duplicate alert emails are never silently permitted.
 //
 // sscTableReady is exported so tests can await it in beforeAll before seeding.
+let sscBootstrapError: unknown;
 export const sscTableReady: Promise<void> = db.execute(sql`
   CREATE TABLE IF NOT EXISTS ssc_bundle_access_requests (
     id          SERIAL PRIMARY KEY,
@@ -58,9 +59,22 @@ export const sscTableReady: Promise<void> = db.execute(sql`
 ).then(() => {
   console.log("[DB] table ready: ssc_bundle_access_requests");
 }).catch((e: unknown) => {
-  // Hard-abort: without the unique index the duplicate-email guard is broken.
-  console.error("[DB] FATAL: ssc_bundle_access_requests setup failed — server cannot guarantee dedup:", e);
-  process.exit(1);
+  // Fail this router closed without terminating every unrelated API route.
+  // The unique index remains mandatory before any SSC operation is accepted.
+  sscBootstrapError = e;
+  console.error("[DB] SSC unavailable: ssc_bundle_access_requests setup failed — cannot guarantee dedup:", e);
+});
+
+router.use(async (_req, res, next) => {
+  await sscTableReady;
+  if (sscBootstrapError) {
+    res.status(503).json({
+      ok: false,
+      error: "Sovereign Site Composer access service is temporarily unavailable",
+    });
+    return;
+  }
+  next();
 });
 
 // ── POST /ssc/bundle-access-request ─────────────────────────────────────────

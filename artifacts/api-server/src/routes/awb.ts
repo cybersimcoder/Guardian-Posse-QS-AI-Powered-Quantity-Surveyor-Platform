@@ -147,7 +147,9 @@ export const awbTableReady = (async () => {
       ('CRTA',  'Compliance Receipt Authority','authority',   'anchor',     false)
     ON CONFLICT (id) DO NOTHING;
   `);
-})();
+})().catch((error) => {
+  console.error("[AWB] table bootstrap error:", error);
+});
 
 // ── Utility ─────────────────────────────────────────────────────────────────
 

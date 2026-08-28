@@ -3,6 +3,7 @@ set -eu
 
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 PORT_TO_TEST="${DEPLOY_LAUNCHER_TEST_PORT:-18981}"
+STABILITY_SECONDS="${DEPLOY_LAUNCHER_STABILITY_SECONDS:-5}"
 LOG_FILE="$(mktemp)"
 PID=""
 RUNTIME_LINK_CREATED=0
@@ -50,7 +51,18 @@ while [ "$i" -lt 30 ]; do
     if command -v ss >/dev/null 2>&1; then
       ss -ltn | grep -Eq "[:.]${PORT_TO_TEST}[[:space:]]"
     fi
-    echo "PASS: deploy launcher opened $PORT_TO_TEST; /api and /api/healthz returned 2xx"
+    stable=0
+    while [ "$stable" -lt "$STABILITY_SECONDS" ]; do
+      sleep 1
+      if ! kill -0 "$PID" 2>/dev/null; then
+        cat "$LOG_FILE" >&2
+        echo "FAIL: deploy launcher became healthy, then exited during the ${STABILITY_SECONDS}s stability window" >&2
+        exit 1
+      fi
+      curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" >/dev/null
+      stable=$((stable + 1))
+    done
+    echo "PASS: deploy launcher opened $PORT_TO_TEST; health stayed 2xx for ${STABILITY_SECONDS}s"
     exit 0
   fi
   i=$((i + 1))

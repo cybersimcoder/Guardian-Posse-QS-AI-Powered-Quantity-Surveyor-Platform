@@ -85,7 +85,9 @@ const hccTableReady: Promise<void> = (async () => {
   } finally {
     client.release();
   }
-})();
+})().catch((error) => {
+  console.error("[HCC] table bootstrap error:", error);
+});
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 

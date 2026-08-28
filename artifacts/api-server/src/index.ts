@@ -34,6 +34,51 @@ if (Number.isNaN(port) || port <= 0) {
   process.exit(1);
 }
 
+const TRANSIENT_DATABASE_CODES = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
+  "08000",
+  "08001",
+  "08003",
+  "08004",
+  "08006",
+  "08007",
+  "08P01",
+  "57P01",
+  "57P02",
+  "57P03",
+]);
+
+function rejectionCode(reason: unknown): string | undefined {
+  if (!reason || typeof reason !== "object" || !("code" in reason)) return undefined;
+  return typeof reason.code === "string" ? reason.code : undefined;
+}
+
+// A number of route modules create their tables at module evaluation time.
+// During an Autoscale cold start, a brief database connection failure can reject
+// one of those background promises after Express has already become ready.
+// Node 24 treats an unhandled rejection as fatal by default, which previously
+// killed the entire API (including unrelated public/static-backed experiences).
+// Keep only recognized transient database connectivity failures non-fatal.
+// Unknown rejections still terminate the process on the next turn so genuine
+// programming errors cannot be silently hidden.
+process.on("unhandledRejection", (reason) => {
+  const code = rejectionCode(reason);
+  if (code && TRANSIENT_DATABASE_CODES.has(code)) {
+    console.error(
+      `[boot] transient database bootstrap rejection kept non-fatal (code=${code}); ` +
+        "affected database routes remain unavailable until their initializer retries or the process restarts.",
+    );
+    return;
+  }
+  console.error("[boot] FATAL unhandled rejection:", reason);
+  setImmediate(() => {
+    throw reason instanceof Error ? reason : new Error(String(reason));
+  });
+});
+
 // Health/probe paths answered by the bootstrap server during the brief window
 // between binding the port and the Express app finishing loading. These mirror
 // the fast-path health routes served by app.ts so the deploy startup probe
@@ -79,6 +124,36 @@ type ReqHandler = (req: http.IncomingMessage, res: http.ServerResponse) => void;
 // own /api/healthz fast-path, so the bootstrap handler only ever sees
 // starting/failed.
 let bootState: "starting" | "ready" | "failed" = "starting";
+type BootStage =
+  | "bootstrap"
+  | "hardware-binding-import"
+  | "hardware-binding-check"
+  | "application-import"
+  | "runtime-relay-setup"
+  | "media-stream-setup"
+  | "meeting-signal-setup"
+  | "agent-registry-setup"
+  | "ready";
+let bootStage: BootStage = "bootstrap";
+let bootFailure: { name: string; code: string } | undefined;
+
+function bootHealthBody() {
+  return JSON.stringify({
+    status: bootState === "failed" ? "error" : "ok",
+    phase: bootState,
+    stage: bootStage,
+    ...(bootFailure ? { failure: bootFailure } : {}),
+  });
+}
+
+function classifyBootFailure(err: unknown): { name: string; code: string } {
+  if (!(err instanceof Error)) return { name: "UnknownError", code: "UNKNOWN" };
+  const code =
+    "code" in err && typeof err.code === "string" && err.code
+      ? err.code
+      : "UNCLASSIFIED";
+  return { name: err.name || "Error", code };
+}
 
 // Mutable handler: starts as a minimal health responder, swapped to the real
 // Express app once it finishes loading. Until then non-health requests get a
@@ -90,12 +165,12 @@ let handler: ReqHandler = (req, res) => {
       res.statusCode = 503;
       res.setHeader("content-type", "application/json");
       res.setHeader("retry-after", "5");
-      res.end('{"status":"error","phase":"failed"}');
+      res.end(bootHealthBody());
       return;
     }
     res.statusCode = 200;
     res.setHeader("content-type", "application/json");
-    res.end(`{"status":"ok","phase":"${bootState}"}`);
+    res.end(bootHealthBody());
     return;
   }
   res.statusCode = 503;
@@ -144,11 +219,12 @@ server.listen(port, "0.0.0.0", () => {
   // line is absent from a promote window's logs, the deploy is running stale code
   // (a pre-fix snapshot) rather than the latest build. healthPaths should be 10.
   console.log(
-    `[boot] build=service-path-liveness-v3 healthPaths=${HEALTH_PATHS.size}`,
+    `[boot] build=production-stage-diagnostics-v4 healthPaths=${HEALTH_PATHS.size}`,
   );
   loadDeadline = setTimeout(() => {
     if (bootState === "starting") {
       bootState = "failed";
+      bootFailure = { name: "BootTimeoutError", code: "APP_LOAD_TIMEOUT" };
       console.error(
         `[boot] FATAL: application graph did not finish loading within ${APP_LOAD_DEADLINE_MS}ms ` +
           `(port stays open, health now reports 503). The deploy will fail loudly instead of ` +
@@ -173,11 +249,15 @@ async function loadApp() {
     // Runs synchronously before any app code loads. On a Pi with HW_BIND_TOKEN
     // set, a serial mismatch (cloned SD card) exits the process immediately.
     // On dev / Mac / Replit the token is never set so this is a no-op.
+    bootStage = "hardware-binding-import";
     const { checkHardwareBinding } = await import("./lib/hwBind.js");
+    bootStage = "hardware-binding-check";
     checkHardwareBinding();
 
+    bootStage = "application-import";
     const { default: app } = await import("./app.js");
 
+    bootStage = "runtime-relay-setup";
     if (process.env.SOVEREIGN_RUNTIME_LANE !== "1") {
       const [{ default: fs }, { default: path }, { default: net }] = await Promise.all([
         import("node:fs"), import("node:path"), import("node:net"),
@@ -207,14 +287,17 @@ async function loadApp() {
     // `upgrade` event so it bypasses the Express middleware chain entirely
     // (helmet/CORS/rate-limit never see WS upgrades). Independent of the request
     // handler, so order relative to the swap below does not matter.
+    bootStage = "media-stream-setup";
     const { attachMediaStreamServer } = await import("./voice/mediaStream.js");
     attachMediaStreamServer(server);
 
+    bootStage = "meeting-signal-setup";
     const { attachMeetingSignalServer } = await import("./meet/meetingSignal.js");
     attachMeetingSignalServer(server);
 
     // Register the default agent roster so /api/agents/health is populated before
     // any background worker emits its first heartbeat. Synchronous and DB-free.
+    bootStage = "agent-registry-setup";
     const { registerDefaultAgents } = await import("./lib/agentRegistry.js");
     registerDefaultAgents();
 
@@ -223,6 +306,7 @@ async function loadApp() {
     // we never swap and bootState flips to "failed" below.
     handler = app as unknown as ReqHandler;
     bootState = "ready";
+    bootStage = "ready";
     if (loadDeadline) clearTimeout(loadDeadline);
     console.log("App fully loaded; serving real routes.");
 
@@ -233,6 +317,7 @@ async function loadApp() {
     // service as unhealthy so the deploy fails loudly with this logged error
     // instead of false-greening a broken app.
     bootState = "failed";
+    bootFailure = classifyBootFailure(err);
     if (loadDeadline) clearTimeout(loadDeadline);
     console.error(
       "[boot] FATAL: failed to load application graph (port stays open, health now reports 503):",
