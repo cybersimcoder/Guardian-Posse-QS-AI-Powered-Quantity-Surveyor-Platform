@@ -778,3 +778,31 @@ uri = "file://deliverables/HiveMind_Water_Wastewater_OT_Defense.pdf"
 type = "pdf"
 title = "HiveMind Water & Wastewater OT Defense"
 description = "Five-page government-facing executive handout with Guardian Posse, HiveMind, and Brown Federal Services branding; 12-agent governance model; local and C2 overwatch story; verified capability boundaries; and FBI PSA source context."
+
+[[outputs]]
+id = "yOPGyXT2Liok89Yy0AHlW"
+uri = "file://patent-filing/applications/34-gcq-expanded-nonprovisional-attorney-review.docx"
+type = "word_document"
+title = "Patent 34 Attorney-Review Draft (DOCX)"
+description = "Editable 20-claim nonprovisional-oriented attorney-review draft with explicit filing-status and counsel-review placeholders."
+
+[[outputs]]
+id = "cXWx__ul8LY0-cEPYLhdM"
+uri = "file://patent-filing/applications/34-gcq-expanded-nonprovisional-attorney-review.pdf"
+type = "pdf"
+title = "Patent 34 Attorney-Review Draft (PDF)"
+description = "Ten-page review PDF corresponding to the editable Patent 34 draft."
+
+[[outputs]]
+id = "gdjRC0QMoAxcLNRK1SCDD"
+uri = "file://patent-filing/applications/34-gcq-geometric-centroid-quantization-drawings.pdf"
+type = "pdf"
+title = "Patent 34 Drawings (PDF)"
+description = "Six USPTO-oriented black-and-white line-art sheets covering core training, deployment, activation, and optional downstream contexts."
+
+[[outputs]]
+id = "-6UdkgGBWtL_mvU27-YGr"
+uri = "file://patent-filing/applications/34-gcq-attorney-review-package.zip"
+type = "unspecified"
+title = "Patent 34 Complete Attorney-Review Package"
+description = "ZIP containing the DOCX and PDF specification, six-sheet drawings, and six preliminary inventor-side search logs for Patents 34–39."

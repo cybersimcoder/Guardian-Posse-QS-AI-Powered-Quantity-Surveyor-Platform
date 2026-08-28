@@ -273,10 +273,15 @@ def save_docx_pdf(doc, docx_path, pdf_path=None):
             width = 468
             words = text.split()
             lines, line = [], ""
-            approx = max(32, int(width / (size * 0.53)))
             for word in words:
                 trial = (line + " " + word).strip()
-                if len(trial) > approx:
+                try:
+                    trial_width = fitz.get_text_length(
+                        trial, fontname=font, fontsize=size
+                    )
+                except Exception:
+                    trial_width = len(trial) * size * 0.53
+                if line and trial_width > width:
                     lines.append(line)
                     line = word
                 else:
