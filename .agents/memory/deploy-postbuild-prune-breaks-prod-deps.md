@@ -28,13 +28,13 @@ locally: build, then `CI=true pnpm prune --prod`, then run the bundle with a
 stripped env (`env -i PORT=… node artifacts/api-server/dist/index.mjs`) and curl
 `/api/healthz` → 503 + the ERR_MODULE_NOT_FOUND. Restore with `CI=true pnpm install`.
 
-## Fix (user must apply — .replit is not agent-editable, no callback for postBuild)
+## Fix
 Replace `pnpm prune --prod` with the canonical prod-only install, which removes
 devDeps (vite/esbuild/tsx/typescript/prettier/vitest) but KEEPS every production
 dep resolvable:
 ```
 [deployment.postBuild]
-args = ["bash", "-lc", "pnpm install --prod --frozen-lockfile || true; rm -rf attached_assets; pnpm store prune || true"]
+args = ["bash", "-lc", "pnpm install --prod --frozen-lockfile --filter @workspace/api-server...; rm -rf attached_assets; pnpm store prune || true"]
 env = { "CI" = "true" }
 ```
 Verified: after `CI=true pnpm install --prod --frozen-lockfile`, all externals
@@ -59,3 +59,7 @@ state can still reach the Repl image layer.
 trees in `postBuild`. Preserve the final platform archives when API manifests or
 download/install flows reference them; deleting the whole release directory fixes
 image size by breaking production delivery.
+
+Apply `.replit` changes through the platform's schema-validated replacement callback,
+not a direct file edit. Production dependency installation must fail visibly; only the
+nonessential store-prune step may remain best-effort.

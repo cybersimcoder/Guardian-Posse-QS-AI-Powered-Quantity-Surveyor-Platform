@@ -11,6 +11,8 @@
     "lint": "pnpm -r --if-present run lint",
     "security:audit": "bash scripts/check-atombeam-brand.sh && pnpm --filter @workspace/scripts run security:audit",
     "security:audit:baseline": "pnpm --filter @workspace/scripts run security:audit:baseline",
+    "publish:footprint": "node scripts/publish-footprint.mjs --output tmp/publish-footprint.json",
+    "publish:footprint:test": "node scripts/test-publish-footprint.mjs",
     "bundle:census": "node scripts/bundle-census.mjs",
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
     "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
