@@ -1,3 +1,4 @@
+- [GP-MEZA immutable evidence boundary](gp-meza-immutable-evidence-boundary.md) — portfolio verification tooling inventories and tests existing patent materials; it does not rewrite them.
 - [Host-affecting installer execution boundary](host-installer-execution-boundary.md) — execution is admin-only, host-bound, globally serialized, atomically claimed, and terminated as a process group.
 - [Post-merge reconciliation disconnect](post-merge-reconciliation-disconnect.md) — a runner disconnect can occur after successful setup when reconciliation restarts services; verify side effects before retrying.
 - [LSOA macOS release acceptance](lsoa-macos-release-acceptance.md) — tagged native releases must be signed/notarized; clean Apple Silicon checks run without any app or admin credentials.

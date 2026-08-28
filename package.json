@@ -18,7 +18,12 @@
     "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
     "test:verified-stack": "bash scripts/offline/test-verified-stack.sh",
     "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-install-mac-hub-env.sh && bash scripts/offline/test-safe-extract.sh",
-    "check:drawings-status": "bash scripts/check-drawings-status.sh"
+    "check:drawings-status": "bash scripts/check-drawings-status.sh",
+    "validate:gp-meza": "python3 scripts/validate-gp-meza-portfolio.py --run-tooling-proof",
+    "test:gp-meza": "python3 scripts/test-gp-meza-portfolio.py",
+    "bundle:gp-meza:01-20": "python3 scripts/build-gp-meza-counsel-bundle.py 01-20 --output tmp/GP-MEZA-01-20-COUNSEL-BUNDLE.zip",
+    "bundle:gp-meza:21-40": "python3 scripts/build-gp-meza-counsel-bundle.py 21-40 --output tmp/GP-MEZA-21-40-COUNSEL-BUNDLE.zip",
+    "bundle:gp-meza:01-40": "python3 scripts/build-gp-meza-counsel-bundle.py 01-40 --output tmp/GP-MEZA-01-40-COUNSEL-BUNDLE.zip"
   },
   "private": true,
   "devDependencies": {
