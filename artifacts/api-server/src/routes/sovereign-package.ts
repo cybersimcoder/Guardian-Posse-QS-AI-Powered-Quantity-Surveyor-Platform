@@ -9,6 +9,7 @@ import { spawn } from "child_process";
 import { decrypt, encrypt } from "../lib/dbCrypto.js";
 import { buildInstallPlan, canonicalJson, componentSupportStatus, sovereignPackageManifest } from "../lib/sovereignPackage.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { verifyReport as verifyGpMezaReport } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
 const PROVIDER_ENDPOINTS = {
   openai: { baseUrl: "https://api.openai.com/v1", probePath: "/models", headers: (key: string) => ({ Authorization: `Bearer ${key}` }) },
@@ -378,7 +379,7 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
     // represented by the installer receipt/probes, not by relabelling an
     // installed service as unsupported when --skip-start was requested.
     if (id === "spiderclaw") return "installed";
-    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"].includes(id)) return "unsupported";
+    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "gp-meza-critical-demo"].includes(id)) return "unsupported";
     return "skipped";
   }
   return "skipped";
@@ -391,8 +392,32 @@ export function executionReceiptReady(receipt: Record<string, any> | null, expec
     && receipt.includedComponentIds.every((id: unknown) => id === "lsoa");
   const activationReady = activation?.state === "ready"
     || (activation?.state === "not_applicable" && noSharedRuntime);
+  const mezaRequired = Array.isArray(receipt?.includedComponentIds)
+    && receipt.includedComponentIds.includes("gp-meza-critical-demo");
+  const meza = receipt?.gpMezaCriticalDemonstration;
+  const expectedDecisions = new Map([
+    ["GP-MEZA-01", "EXECUTABLE"],
+    ["GP-MEZA-02", "ACCEPTED"],
+    ["GP-MEZA-03", "AGREED"],
+    ["GP-MEZA-04", "COMPOSED"],
+  ]);
+  const mezaReady = !mezaRequired || (
+    meza?.passed === true
+    && verifyGpMezaReport(meza)
+    && meza?.targetReadinessEstablished === false
+    && meza?.independentCertification === false
+    && typeof meza?.reportHash === "string"
+    && /^[a-f0-9]{64}$/.test(meza.reportHash)
+    && Array.isArray(meza?.receipts)
+    && meza.receipts.length === expectedDecisions.size
+    && meza.receipts.every((candidate: any) =>
+      expectedDecisions.get(candidate?.candidateId) === candidate?.decision
+      && typeof candidate?.receiptHash === "string"
+      && /^[a-f0-9]{64}$/.test(candidate.receiptHash))
+  );
   return receipt?.state === "READY"
     && activationReady
+    && mezaReady
     && typeof activation?.runId === "string"
     && typeof activation?.releaseId === "string"
     && (!expectedRunId || activation.runId === expectedRunId)

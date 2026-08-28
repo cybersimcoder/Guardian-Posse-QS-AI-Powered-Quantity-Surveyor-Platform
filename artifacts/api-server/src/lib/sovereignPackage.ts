@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type manifestShape from "../data/sovereign-package-manifest.json";
+import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
 export type SovereignManifest = typeof manifestShape;
 const manifestPath = [
@@ -252,6 +253,7 @@ export function buildInstallPlan(request: PlanRequest) {
       status: "NOT_READY",
       detail: "This is a planned installation. No live target readiness evidence has been collected.",
     },
+    criticalDemonstration: runCriticalInstallDemo(),
     installCommand,
     nextAction: request.mode === "online"
       ? "Configure and successfully test the selected customer-owned provider, then submit this plan through the approved managed deployment process."

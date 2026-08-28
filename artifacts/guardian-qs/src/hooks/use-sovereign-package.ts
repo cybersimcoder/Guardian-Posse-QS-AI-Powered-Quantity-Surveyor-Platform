@@ -166,6 +166,21 @@ export type PlanResponse = {
     status: "NOT_READY";
     detail: string;
   };
+  criticalDemonstration: {
+    schema: string;
+    demoVersion: string;
+    evidenceClass: string;
+    targetReadinessEstablished: false;
+    independentCertification: false;
+    reportHash: string;
+    passed: boolean;
+    receipts: Array<{
+      candidateId: "GP-MEZA-01" | "GP-MEZA-02" | "GP-MEZA-03" | "GP-MEZA-04";
+      decision: string;
+      reasons: string[];
+      receiptHash: string;
+    }>;
+  };
   installCommand: string | null;
   nextAction?: string;
   networking?: NetworkingPlan;

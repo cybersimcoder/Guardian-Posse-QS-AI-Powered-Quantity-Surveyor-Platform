@@ -268,6 +268,7 @@ SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tra
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
+RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -277,7 +278,8 @@ if [ "$RUN_BASE" = 1 ]; then
     die "Strict offline prerequisite missing: local Ollama model '${OFFLINE_MODEL:-llama3.1}'."
 fi
 STAGES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-stages.XXXXXX")"
-trap 'rm -f "$STAGES_FILE"' EXIT
+MEZA_REPORT_FILE="$(mktemp "$CONFIG_DIR/.gp-meza-critical-demo.XXXXXX.json")"
+trap 'rm -f "$STAGES_FILE" "$MEZA_REPORT_FILE"' EXIT
 if [ "$RUN_BASE" = 1 ]; then
   for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && echo "SOVEREIGN_COMPONENT_START:$id"; done
   echo "Running local API package installer"
@@ -325,6 +327,16 @@ add("evidence-tracking",[
 ]);
 fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
 NODE
+fi
+if [ "$RUN_MEZA" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:gp-meza-critical-demo"
+  meza_status=failed
+  meza_detail="GP-MEZA-01 through GP-MEZA-04 deterministic decision boundaries failed"
+  if GP_STRICT_OFFLINE=1 node "$REPO_ROOT/lib/gp-meza-critical-demo/index.mjs" --output "$MEZA_REPORT_FILE"; then
+    meza_status=passed
+    meza_detail="4/4 GP-MEZA demonstrations produced verified hash-bound local-build receipts; target readiness remains unestablished"
+  fi
+  printf 'gp-meza-critical-demo\t%s\t%s\n' "$meza_status" "$meza_detail" >>"$STAGES_FILE"
 fi
 if [ "$RUN_CODEBOOKS" = 1 ]; then
   echo "SOVEREIGN_COMPONENT_START:nucleus-codebooks"
@@ -476,7 +488,11 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
   if(probe.architecture && probe.architecture!==p.architectureId) continue;
   let ok=false, detail="unknown probe";
   try {
-    if(skipped==="1") detail="probe pending: start/probes skipped";
+    if(probe.type==="command" && probe.command==="node lib/gp-meza-critical-demo/index.mjs --verify-self") {
+      cp.execFileSync(process.execPath,["lib/gp-meza-critical-demo/index.mjs","--verify-self"],{cwd:process.env.SOVEREIGN_REPO_ROOT||process.cwd(),stdio:"ignore",timeout:5000});
+      ok=true; detail="approved deterministic GP-MEZA self-verification exited 0";
+    }
+    else if(skipped==="1") detail="probe pending: start/probes skipped";
     else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
      else if(probe.type==="command" && typeof probe.command==="string" &&
         /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install)(\s|$)/.test(probe.command) &&
@@ -511,18 +527,29 @@ probes.unshift({componentId:"runtime-activation",type:"supervisor-identity",read
   detail:activation.state==="ready"?"Supervisor proved the requested run/release identity before cutover.":`Supervisor activation state: ${activation.state}`});
 fs.writeFileSync(out,JSON.stringify(probes));
 NODE
-node - "$RECEIPT" "$plan_json" "$MANIFEST" "$STAGES_FILE" "$PROBES_FILE" "$INTEGRITY_FILE" "$ACTIVATION_FILE" <<'NODE'
-const fs=require("fs"),crypto=require("crypto"); const [out,planFile,manifest,stagesFile,probesFile,evidenceFile,activationFile]=process.argv.slice(2);
+node --input-type=module - "$RECEIPT" "$plan_json" "$MANIFEST" "$STAGES_FILE" "$PROBES_FILE" "$INTEGRITY_FILE" "$ACTIVATION_FILE" "$MEZA_REPORT_FILE" "$REPO_ROOT/lib/gp-meza-critical-demo/index.mjs" <<'NODE'
+import fs from "node:fs";
+import crypto from "node:crypto";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const [out,planFile,manifest,stagesFile,probesFile,evidenceFile,activationFile,mezaFile,mezaModule]=process.argv.slice(2);
 const p=JSON.parse(planFile), sha=(f)=>"sha256:"+crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const stages=fs.readFileSync(stagesFile,"utf8").trim().split("\n").filter(Boolean).map(x=>{const [id,status,detail,pid]=x.split("\t");return{id,status,detail,pid:pid?Number(pid):null};});
 const probes=JSON.parse(fs.readFileSync(probesFile)), activation=JSON.parse(fs.readFileSync(activationFile));
-const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&["ready","not_applicable"].includes(activation.state);
+const meza=fs.existsSync(mezaFile)&&fs.statSync(mezaFile).size?JSON.parse(fs.readFileSync(mezaFile,"utf8")):null;
+const mezaRequired=p.includedComponentIds.includes("gp-meza-critical-demo");
+const verifyReport=mezaRequired
+  ? (await import(pathToFileURL(path.resolve(mezaModule)).href)).verifyReport
+  : ()=>false;
+const expected=new Map([["GP-MEZA-01","EXECUTABLE"],["GP-MEZA-02","ACCEPTED"],["GP-MEZA-03","AGREED"],["GP-MEZA-04","COMPOSED"]]);
+const mezaReady=!mezaRequired||(meza?.passed===true&&verifyReport(meza)&&Array.isArray(meza.receipts)&&meza.receipts.length===expected.size&&meza.receipts.every(x=>expected.get(x.candidateId)===x.decision));
+const ready=stages.every(x=>x.status==="passed")&&probes.every(x=>x.ready)&&["ready","not_applicable"].includes(activation.state)&&mezaReady;
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
-  runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,
+  runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,gpMezaCriticalDemonstration:meza,
  includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networking:{mode:process.env.SOVEREIGN_NETWORKING_MODE||"none",target:process.env.SOVEREIGN_NETWORK_TARGET||null,operatorApproval:process.env.SOVEREIGN_NETWORK_OPERATOR_APPROVAL==="1",rollbackAcknowledgment:process.env.SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT==="1",deviceChangesApplied:false},networkDeviceChanges:false,secretValuesStored:false,
- stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(require("path").join(require("path").dirname(out),"sovereign-package.env.template"))?sha(require("path").join(require("path").dirname(out),"sovereign-package.env.template")):null,verified:true},
- signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
- reason:ready?"All selected stages and manifest readiness probes passed.":"One or more selected stages or manifest readiness probes are pending or failed."};
+ stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(path.join(path.dirname(out),"sovereign-package.env.template"))?sha(path.join(path.dirname(out),"sovereign-package.env.template")):null,verified:true},
+  signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
+  reason:ready?"All selected stages, GP-MEZA demonstrations, and manifest readiness probes passed.":"One or more selected stages, GP-MEZA demonstrations, or manifest readiness probes are pending or failed."};
 fs.writeFileSync(out,JSON.stringify(r,null,2)+"\n",{mode:0o600});
 NODE
 rm -f "$INTEGRITY_FILE"

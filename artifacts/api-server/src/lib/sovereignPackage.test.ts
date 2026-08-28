@@ -88,6 +88,17 @@ describe("Sovereign Package contract", () => {
     expect(one.installCommand).toContain("--non-interactive --skip-start");
     expect(one.installCommand).toContain("--secret-ref LSOA_DEVICE_CREDENTIAL=${LSOA_DEVICE_CREDENTIAL_REF}");
     expect(one.readiness.status).toBe("NOT_READY");
+    expect(one.criticalDemonstration).toMatchObject({
+      passed: true,
+      targetReadinessEstablished: false,
+      independentCertification: false,
+      receipts: [
+        { candidateId: "GP-MEZA-01", decision: "EXECUTABLE" },
+        { candidateId: "GP-MEZA-02", decision: "ACCEPTED" },
+        { candidateId: "GP-MEZA-03", decision: "AGREED" },
+        { candidateId: "GP-MEZA-04", decision: "COMPOSED" },
+      ],
+    });
     expect(one.networking).toMatchObject({ mode: "none", noDeviceMutationAsserted: true, deviceMutationAllowed: false });
     expect(one.installCommand).not.toMatch(/curl|wget|\|/i);
     expect(one.selectedComponents.map(component => component.id)).toEqual(["lsoa"]);
@@ -96,6 +107,13 @@ describe("Sovereign Package contract", () => {
     });
     expect(macShared.selectedComponents.map(component => component.id)).toEqual([
       "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking",
+    ]);
+    const critical = buildInstallPlan({
+      mode: "online", selectedComponentIds: ["gp-meza-critical-demo"], target: { platform: "linux", architecture: "x86_64" },
+    });
+    expect(critical.installCommand).toBeNull();
+    expect(critical.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "gp-meza-critical-demo",
     ]);
     const closure = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "aarch64" },

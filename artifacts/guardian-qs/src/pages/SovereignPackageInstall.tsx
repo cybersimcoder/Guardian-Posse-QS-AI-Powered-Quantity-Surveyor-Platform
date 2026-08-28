@@ -607,6 +607,51 @@ export default function SovereignPackageInstall() {
                     <span className="font-medium">Package readiness: {plan.readiness.status}</span> — {plan.readiness.detail}. Installation is not evidence of service readiness.
                   </div>
 
+                  <section
+                    data-testid="gp-meza-critical-evidence"
+                    aria-labelledby="gp-meza-evidence-heading"
+                    className="rounded-xl border border-cyan-500/25 bg-cyan-500/[0.06] p-3"
+                  >
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                      <div>
+                        <h3 id="gp-meza-evidence-heading" className="flex items-center gap-2 text-xs font-semibold text-cyan-200">
+                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                          GP‑MEZA critical demonstration
+                        </h3>
+                        <p className="mt-1 text-[10px] leading-relaxed text-slate-400">
+                          Deterministic local-build evidence only. It does not establish target readiness, certification, compliance, or filing status.
+                        </p>
+                      </div>
+                      <span className={cn(
+                        "shrink-0 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-wide",
+                        plan.criticalDemonstration.passed
+                          ? "bg-emerald-500/15 text-emerald-300"
+                          : "bg-red-500/15 text-red-300",
+                      )}>
+                        {plan.criticalDemonstration.passed ? "4 / 4 pass" : "not ready"}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {plan.criticalDemonstration.receipts.map(receipt => (
+                        <div key={receipt.candidateId} className="rounded-lg border border-white/[0.07] bg-[#090b10] p-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-semibold text-slate-200">{receipt.candidateId}</span>
+                            <span className="text-[9px] font-mono text-emerald-300">{receipt.decision}</span>
+                          </div>
+                          <div className="mt-1 truncate font-mono text-[8px] text-slate-600" title={receipt.receiptHash}>
+                            {receipt.receiptHash}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2 text-[9px] text-slate-500">
+                      <span>{plan.criticalDemonstration.evidenceClass}</span>
+                      <span className="truncate font-mono" title={plan.criticalDemonstration.reportHash}>
+                        receipt {plan.criticalDemonstration.reportHash.slice(0, 12)}…
+                      </span>
+                    </div>
+                  </section>
+
                   {plan.secretReferences.length > 0 && (
                     <div>
                       <div className="text-xs font-medium text-slate-400 mb-2">Approved Secret References</div>

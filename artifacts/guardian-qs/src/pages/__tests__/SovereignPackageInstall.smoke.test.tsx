@@ -78,6 +78,21 @@ const mockPlan = {
   trainingPosture: [],
   readinessStatus: "planned",
   readiness: { status: "NOT_READY", detail: "Pending receipt" },
+  criticalDemonstration: {
+    schema: "gp.meza.critical-install-demo.v1",
+    demoVersion: "gp-meza-critical-demo-v1",
+    evidenceClass: "local-deterministic-demonstration",
+    targetReadinessEstablished: false,
+    independentCertification: false,
+    reportHash: "a".repeat(64),
+    passed: true,
+    receipts: [
+      { candidateId: "GP-MEZA-01", decision: "EXECUTABLE", reasons: [], receiptHash: "1".repeat(64) },
+      { candidateId: "GP-MEZA-02", decision: "ACCEPTED", reasons: [], receiptHash: "2".repeat(64) },
+      { candidateId: "GP-MEZA-03", decision: "AGREED", reasons: [], receiptHash: "3".repeat(64) },
+      { candidateId: "GP-MEZA-04", decision: "COMPOSED", reasons: [], receiptHash: "4".repeat(64) },
+    ],
+  },
   installCommand: null,
   nextAction: "Copy bundle"
 };
@@ -222,6 +237,9 @@ describe("SovereignPackageInstall", () => {
     expect(screen.getByText("Exact Execution Scope")).toBeInTheDocument();
     expect(screen.getByText(/Optional components not listed above will not be installed or staged/i)).toBeInTheDocument();
     expect(screen.getByText(/Raw secret values are rejected/i)).toBeInTheDocument();
+    expect(screen.getByTestId("gp-meza-critical-evidence")).toHaveTextContent("4 / 4 pass");
+    expect(screen.getByTestId("gp-meza-critical-evidence")).toHaveTextContent("local-deterministic-demonstration");
+    expect(screen.getByTestId("gp-meza-critical-evidence")).toHaveTextContent("does not establish target readiness");
     expect(screen.getByRole("button", { name: /Execute Selected Package/i })).toBeInTheDocument();
   });
 

@@ -6,6 +6,7 @@ import {
   resolveExecutionScope,
   sanitizeExecutionLog,
 } from "./sovereign-package.js";
+import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
 const references = {
   VERIGATE_SIGNING_KEY: "vault://customer/prod/verigate-signing-key",
@@ -151,6 +152,19 @@ describe("sovereign package execution contract", () => {
         { id: "runtime-start", status: "passed" },
       ],
     };
+    const gpMezaReady = {
+      ...ready,
+      includedComponentIds: ["calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "gp-meza-critical-demo"],
+      gpMezaCriticalDemonstration: runCriticalInstallDemo(),
+    };
+    const tamperedReportHash = {
+      ...gpMezaReady,
+      gpMezaCriticalDemonstration: { ...gpMezaReady.gpMezaCriticalDemonstration, reportHash: "f".repeat(64) },
+    };
+    const tamperedReceiptHash = structuredClone(gpMezaReady);
+    tamperedReceiptHash.gpMezaCriticalDemonstration.receipts[0].receiptHash = "e".repeat(64);
+    const tamperedReceiptContent = structuredClone(gpMezaReady);
+    tamperedReceiptContent.gpMezaCriticalDemonstration.receipts[1].output = { evidenceId: "mutated" };
 
     expect(executionReceiptReady(notReady)).toBe(false);
     expect(deriveExecutionTerminalState(false, 0, null, notReady, false)).toBe("failed");
@@ -158,6 +172,11 @@ describe("sovereign package execution contract", () => {
     expect(executionReceiptReady(wrongIdentity, "spe_test")).toBe(false);
     expect(executionReceiptReady(desktopReady, "spe_desktop")).toBe(true);
     expect(executionReceiptReady(windowsReady, "spe_test")).toBe(true);
+    expect(executionReceiptReady(gpMezaReady, "spe_test")).toBe(true);
+    expect(executionReceiptReady(tamperedReportHash, "spe_test")).toBe(false);
+    expect(executionReceiptReady(tamperedReceiptHash, "spe_test")).toBe(false);
+    expect(executionReceiptReady(tamperedReceiptContent, "spe_test")).toBe(false);
+    expect(deriveExecutionTerminalState(false, 0, null, tamperedReceiptContent, false, "spe_test")).toBe("failed");
     expect(deriveExecutionTerminalState(false, 0, null, windowsReady, false, "spe_test")).toBe("completed");
     expect(deriveExecutionTerminalState(false, 0, null, ready, false)).toBe("completed");
     expect(deriveExecutionTerminalState(true, 0, null, ready, false, "spe_test")).toBe("completed");

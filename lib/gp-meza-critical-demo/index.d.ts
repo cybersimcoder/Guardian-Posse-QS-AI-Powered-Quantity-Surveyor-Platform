@@ -1,0 +1,30 @@
+export type MezaReceipt = {
+  schema: string;
+  candidateId: "GP-MEZA-01" | "GP-MEZA-02" | "GP-MEZA-03" | "GP-MEZA-04";
+  demoVersion: string;
+  decision: string;
+  reasons: string[];
+  inputHash: string;
+  output: Record<string, unknown>;
+  receiptHash: string;
+};
+export type MezaCriticalDemoReport = {
+  schema: string;
+  demoVersion: string;
+  evidenceClass: string;
+  targetReadinessEstablished: false;
+  independentCertification: false;
+  receipts: MezaReceipt[];
+  reportHash: string;
+  passed: boolean;
+};
+export const DEMO_VERSION: string;
+export function canonicalJson(value: unknown): string;
+export function sha256(value: unknown): string;
+export function compileControlGraph(input: any): MezaReceipt;
+export function evaluateEvidenceFitness(input: any): MezaReceipt;
+export function reconcileDualView(input: any): MezaReceipt;
+export function composeAuditorProof(input: any): MezaReceipt;
+export function verifyReceipt(value: unknown): boolean;
+export function runCriticalInstallDemo(observedAt?: string): MezaCriticalDemoReport;
+export function verifyReport(value: unknown): boolean;
