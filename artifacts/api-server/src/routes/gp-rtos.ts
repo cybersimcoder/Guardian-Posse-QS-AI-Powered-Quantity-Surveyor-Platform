@@ -13,6 +13,15 @@
 import { Router } from "express";
 import os from "os";
 import { createHmac } from "crypto";
+import { z } from "zod";
+import { requireApiKey } from "../middleware/security.js";
+import {
+  LIVE_MEZA09_SCHEDULER,
+  LIVE_MEZA10_STORE,
+  MEZA09_DECISIONS,
+  MEZA10_DECISIONS,
+  runMeza0910Proof,
+} from "../services/gpMeza0910Proof.js";
 
 const router = Router();
 const BOOT_TIME = Date.now();
@@ -64,6 +73,39 @@ type DispatchEvent = {
 };
 
 const DISPATCH_LOG: DispatchEvent[] = [];
+
+const Meza09TaskSchema = z.object({
+  taskId: z.string().min(1).max(128),
+  declaredCapability: z.string().min(1).max(128),
+  priority: z.number().int().min(0).max(31),
+  resourceBudget: z.number().finite().nonnegative(),
+  resourceUse: z.number().finite().nonnegative(),
+  timingContract: z.object({
+    deadlineMs: z.number().finite().nullable(),
+    expectedExecutionMs: z.number().finite().nonnegative(),
+  }),
+  predecessorStateDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  evidenceMode: z.enum(["inline", "deferred"]),
+});
+
+const Meza10TransitionSchema = z.object({
+  transitionId: z.string().min(1).max(128),
+  taskId: z.string().min(1).max(128),
+  taskAuthority: z.string().min(1).max(128),
+  currentPredecessorDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  permittedWriteClass: z.string().min(1).max(128),
+  policyEpoch: z.string().min(1).max(128),
+  proposedState: z.string().min(1).max(256),
+  handoff: z.object({
+    source: z.literal("GP-MEZA-09"),
+    taskId: z.string().min(1).max(128),
+    taskAuthority: z.string().min(1).max(128),
+    predecessorStateDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    schedulerReceiptHash: z.string().regex(/^[a-f0-9]{64}$/),
+    schedulerDecision: z.literal("ADMITTED"),
+    handoffDigest: z.string().regex(/^[a-f0-9]{64}$/),
+  }).nullable(),
+});
 
 function pushDispatch(ev: DispatchEvent) {
   DISPATCH_LOG.push(ev);
@@ -228,6 +270,57 @@ router.get("/gp-rtos/dispatch-log", (_req, res) => {
     count: DISPATCH_LOG.length,
     events: [...DISPATCH_LOG].reverse().slice(0, 50),
   });
+});
+
+// ── GP-MEZA-09 / GP-MEZA-10 candidate-specific proof surfaces ───────────────
+// These routes invoke the same shared gates used by the deterministic proof
+// runner. They are intentionally not aliases for the generic task registry.
+router.post("/gp-rtos/meza-09/admit", requireApiKey, (req, res) => {
+  const parsed = Meza09TaskSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Invalid GP-MEZA-09 task descriptor",
+      decisions: MEZA09_DECISIONS,
+      issues: parsed.error.issues,
+    });
+  }
+  return res.json({
+    docket: "GP-MEZA-09",
+    result: LIVE_MEZA09_SCHEDULER.admit(parsed.data),
+    executionSurface: "node-host-process",
+    targetExecution: false,
+  });
+});
+
+router.get("/gp-rtos/meza-10/state", (_req, res) => {
+  return res.json({
+    docket: "GP-MEZA-10",
+    state: LIVE_MEZA10_STORE.snapshot(),
+    decisions: MEZA10_DECISIONS,
+    executionSurface: "node-host-process",
+    targetExecution: false,
+  });
+});
+
+router.post("/gp-rtos/meza-10/transition", requireApiKey, (req, res) => {
+  const parsed = Meza10TransitionSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      error: "Invalid GP-MEZA-10 state-transition request",
+      decisions: MEZA10_DECISIONS,
+      issues: parsed.error.issues,
+    });
+  }
+  return res.json({
+    docket: "GP-MEZA-10",
+    result: LIVE_MEZA10_STORE.transition(parsed.data),
+    executionSurface: "node-host-process",
+    targetExecution: false,
+  });
+});
+
+router.get("/gp-rtos/meza-09-10/proof", (_req, res) => {
+  return res.json(runMeza0910Proof());
 });
 
 // ── helpers ───────────────────────────────────────────────────────────────────
