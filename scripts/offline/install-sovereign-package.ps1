@@ -75,8 +75,38 @@ $manifestHash = (Get-FileHash $manifest -Algorithm SHA256).Hash.ToLowerInvariant
 if(-not $integrityOk){Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";state="NOT_READY";reason="Declared component delivered-artifact integrity verification failed; no stages were run.";networking=@{mode=$NetworkingMode;target=$(if($NetworkTarget){$NetworkTarget}else{$null});operatorApproval=[bool]$OperatorApproval;rollbackAcknowledgment=[bool]$RollbackAcknowledgment;deviceChangesApplied=$false};networkDeviceChanges=$false;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$false}} $receipt;Remove-Item $evidenceFile -Force;Fail "Component delivered-artifact integrity verification failed; no installer was run. See $receipt."}
 $template=Join-Path $config "sovereign-package.env.template";("# Non-secret references only`r`n"+(($plan.requiredSecretRefs|%{"$($_)_REF="}) -join "`r`n")+"`r`n")|Set-Content $template -Encoding UTF8
 $run=if($env:SOVEREIGN_RUN_ID){$env:SOVEREIGN_RUN_ID}else{"spr_"+[Guid]::NewGuid().ToString("N")};$release=if($env:SOVEREIGN_RELEASE_ID){$env:SOVEREIGN_RELEASE_ID}else{"spr_"+$manifestHash.Substring(0,32)}
-$runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa" -and $_ -ne "spiderclaw"})
+$mezaReport=$null
+$mezaReady=$true
+if($plan.includedComponentIds -contains "gp-meza-critical-demo"){
+  $mezaReportPath=Join-Path $config ".gp-meza-critical-demo-$PID.json"
+  $mezaModule=Join-Path $root "lib\gp-meza-critical-demo\index.mjs"
+  if(-not(Test-Path $mezaModule)){Fail "GP-MEZA critical demonstration runtime is missing: $mezaModule"}
+  & node $mezaModule --output $mezaReportPath | Out-Null
+  if($LASTEXITCODE -ne 0 -or -not(Test-Path $mezaReportPath)){Fail "GP-MEZA critical demonstration did not produce a valid report."}
+  $mezaVerifyScript=@'
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+const [reportFile,moduleFile]=process.argv.slice(1);
+const {verifyReport}=await import(pathToFileURL(path.resolve(moduleFile)).href);
+const report=JSON.parse(fs.readFileSync(reportFile,"utf8"));
+const decisions=new Map([["GP-MEZA-01","EXECUTABLE"],["GP-MEZA-02","ACCEPTED"],["GP-MEZA-03","AGREED"],["GP-MEZA-04","COMPOSED"]]);
+const valid=report.passed===true && verifyReport(report) &&
+  report.targetReadinessEstablished===false && report.independentCertification===false &&
+  report.receipts.every(item=>decisions.get(item.candidateId)===item.decision);
+process.exit(valid?0:1);
+'@
+  & node --input-type=module -e $mezaVerifyScript $mezaReportPath $mezaModule | Out-Null
+  $mezaReady=$LASTEXITCODE -eq 0
+  if($mezaReady){$mezaReport=Get-Content $mezaReportPath -Raw|ConvertFrom-Json}
+  $mezaDetail=if($mezaReady){"Exact GP-MEZA-01 through GP-MEZA-04 report and receipt hashes verified."}else{"GP-MEZA report or receipt integrity verification failed; readiness remains NOT_READY."}
+}
+$runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa" -and $_ -ne "spiderclaw" -and $_ -ne "gp-meza-critical-demo"})
 $stages=@();$readinessProbes=@();$desktopReady=$true
+if($plan.includedComponentIds -contains "gp-meza-critical-demo"){
+  $stages+=@{id="gp-meza-critical-demo";status=$(if($mezaReady){"passed"}else{"failed"});detail=$mezaDetail}
+  $readinessProbes+=@{componentId="gp-meza-critical-demo";type="command";ready=$mezaReady;detail=$mezaDetail}
+}
 if($plan.includedComponentIds -contains "lsoa"){
   try{& (Join-Path $scriptDir "install-lsoa-windows.ps1");$stages+=@{id="lsoa";status="passed";detail="Verified Windows x86_64 desktop archive installed with Start Menu and desktop launchers."};$readinessProbes+=@{componentId="lsoa";type="command";ready=$true;detail="Installed PE executable and both user launchers were verified."}}
   catch{$desktopReady=$false;$stages+=@{id="lsoa";status="failed";detail=$_.Exception.Message};$readinessProbes+=@{componentId="lsoa";type="command";ready=$false;detail=$_.Exception.Message}}
@@ -115,6 +145,6 @@ $stages+=@($runtimeComponents|ForEach-Object{@{id=$_;status=$(if($runtimeReady){
 $stages+=@{id="runtime-start";status=$(if($runtimeReady){"passed"}else{"failed"});detail=$(if($activation.state -eq "not_applicable"){"Shared runtime activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Candidate proved the requested run/release identity through stable ingress."}else{"Candidate activation failed or was skipped."})}
 $readinessProbes+=@{componentId="runtime-activation";type="supervisor-identity";ready=$runtimeReady;runId=$activation.runId;releaseId=$activation.releaseId;detail=$(if($activation.state -eq "not_applicable"){"Supervisor activation is not applicable to the selected desktop-only scope."}elseif($runtimeReady){"Supervisor proved exact run/release identity and a READY candidate receipt before cutover."}else{"Supervisor activation state: "+$activation.state})}
 $stageReady=(@($stages|Where-Object{$_.status -ne "passed"}).Count -eq 0)
-$ready=$desktopReady -and $runtimeReady -and $stageReady
-Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";manifestVersion=$plan.manifestVersion;packageId=$plan.packageId;version=$plan.version;mode="offline";runId=$run;runtimeReleaseId=$release;includedComponentIds=$plan.includedComponentIds;networking=@{mode=$NetworkingMode;target=$(if($NetworkTarget){$NetworkTarget}else{$null});operatorApproval=[bool]$OperatorApproval;rollbackAcknowledgment=[bool]$RollbackAcknowledgment;deviceChangesApplied=$networkDeviceChanges};networkDeviceChanges=$networkDeviceChanges;secretValuesStored=$false;activation=$activation;stages=$stages;readinessProbes=$readinessProbes;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$true};signed=$false;signatureReason="No real package receipt signature was provided.";state=$(if($ready){"READY"}else{"NOT_READY"});reason=$(if($ready){"All selected Windows stages and applicable readiness probes passed."}else{"One or more selected Windows stages or readiness probes failed."})} $receipt
+$ready=$desktopReady -and $runtimeReady -and $stageReady -and $mezaReady
+Write-JsonAtomic @{schema="sovereign-installation-receipt-v1";manifestVersion=$plan.manifestVersion;packageId=$plan.packageId;version=$plan.version;mode="offline";runId=$run;runtimeReleaseId=$release;includedComponentIds=$plan.includedComponentIds;gpMezaCriticalDemonstration=$mezaReport;networking=@{mode=$NetworkingMode;target=$(if($NetworkTarget){$NetworkTarget}else{$null});operatorApproval=[bool]$OperatorApproval;rollbackAcknowledgment=[bool]$RollbackAcknowledgment;deviceChangesApplied=$networkDeviceChanges};networkDeviceChanges=$networkDeviceChanges;secretValuesStored=$false;activation=$activation;stages=$stages;readinessProbes=$readinessProbes;integrity=@{manifestSha256="sha256:"+$manifestHash;artifacts=$evidence;verified=$true};signed=$false;signatureReason="No real package receipt signature was provided.";state=$(if($ready){"READY"}else{"NOT_READY"});reason=$(if($ready){"All selected Windows stages, applicable readiness probes, and GP-MEZA evidence checks passed."}else{"One or more selected Windows stages, readiness probes, or GP-MEZA evidence checks failed."})} $receipt
 Remove-Item $evidenceFile -Force -ErrorAction SilentlyContinue;Write-Output "Installation receipt: $receipt"

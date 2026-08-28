@@ -128,6 +128,15 @@ describe("Sovereign Package contract", () => {
     expect(windows.installCommand).toContain("-Component calculator-runtime");
     expect(windows.installCommand).not.toContain("bash ");
     expect(windows.prerequisites).toContain("powershell:5.1+");
+    const windowsCritical = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["gp-meza-critical-demo"], target: { platform: "windows", architecture: "x86_64" },
+    });
+    expect(windowsCritical.installCommand).toContain("-Component calculator-runtime,verigate,nucleus-codebooks,evidence-tracking,gp-meza-critical-demo");
+    const meza = sovereignPackageManifest.components.find(component => component.id === "gp-meza-critical-demo")!;
+    expect(componentSupportStatus(meza, { platform: "windows", architecture: "x86_64" })).toMatchObject({
+      supported: true,
+      mode: "shared-runtime",
+    });
     const lsoa = sovereignPackageManifest.components.find(component => component.id === "lsoa")!;
     expect(componentSupportStatus(lsoa, { platform: "linux", architecture: "x86_64" })).toMatchObject({
       supported: true,

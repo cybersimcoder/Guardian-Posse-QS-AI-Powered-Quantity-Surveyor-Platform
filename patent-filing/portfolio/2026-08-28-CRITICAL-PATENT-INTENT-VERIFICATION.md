@@ -188,11 +188,17 @@ technology.
   execution receipt integrity, and terminal-state gates.
 - Focused offline result: strict shell syntax, self-verification, deterministic rerun, no-network
   dependency scan, receipt mutation rejection, and sovereign orchestration tests passed.
+- Windows x86_64 parity is now declared in the API-owned manifest and enforced by the
+  PowerShell-native offline orchestrator. The Windows receipt embeds the exact verified
+  four-candidate report; report-hash, receipt-hash, receipt-content, decision, or posture
+  mutation keeps installation readiness `NOT_READY`.
 - The API-owned manifest declares the engine as a required delivered artifact. Its bytes are
   verified before execution. The installation receipt embeds all four candidate receipts; any
   failed/missing demonstration keeps the package `NOT_READY`.
 - Online mode remains plan-only. The UI displays candidate decision, receipt digest, and
   `local-deterministic-demonstration` classification with an explicit no-target-readiness/no-
   certification boundary.
+- Windows parity does not establish Windows field deployment or target readiness; native
+  execution remains to be confirmed on a controlled Windows x86_64 host.
 
 No conclusion in this ranking says that a candidate is patentable or ready to file.
