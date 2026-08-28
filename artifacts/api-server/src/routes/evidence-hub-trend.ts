@@ -12,24 +12,32 @@ export const trendRouter = Router();
 
 // ── Table bootstrap ───────────────────────────────────────────────────────────
 
-export const snapshotTableReady: Promise<void> = (async () => {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS compliance_posture_snapshots (
-      hub_id          TEXT    NOT NULL,
-      snapshot_date   DATE    NOT NULL DEFAULT CURRENT_DATE,
-      score           INTEGER NOT NULL,
-      met             INTEGER NOT NULL DEFAULT 0,
-      partial         INTEGER NOT NULL DEFAULT 0,
-      not_met         INTEGER NOT NULL DEFAULT 0,
-      na              INTEGER NOT NULL DEFAULT 0,
-      total_controls  INTEGER NOT NULL DEFAULT 0,
-      overdue_count   INTEGER NOT NULL DEFAULT 0,
-      PRIMARY KEY (hub_id, snapshot_date)
-    );
-    CREATE INDEX IF NOT EXISTS idx_cps_hub_date
-      ON compliance_posture_snapshots (hub_id, snapshot_date DESC);
-  `);
-})();
+let snapshotTableReady: Promise<void> | undefined;
+
+export function ensureSnapshotTableReady(): Promise<void> {
+  const pending = snapshotTableReady ?? pool.query(`
+      CREATE TABLE IF NOT EXISTS compliance_posture_snapshots (
+        hub_id          TEXT    NOT NULL,
+        snapshot_date   DATE    NOT NULL DEFAULT CURRENT_DATE,
+        score           INTEGER NOT NULL,
+        met             INTEGER NOT NULL DEFAULT 0,
+        partial         INTEGER NOT NULL DEFAULT 0,
+        not_met         INTEGER NOT NULL DEFAULT 0,
+        na              INTEGER NOT NULL DEFAULT 0,
+        total_controls  INTEGER NOT NULL DEFAULT 0,
+        overdue_count   INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (hub_id, snapshot_date)
+      );
+      CREATE INDEX IF NOT EXISTS idx_cps_hub_date
+        ON compliance_posture_snapshots (hub_id, snapshot_date DESC);
+    `).then(() => undefined).catch((error) => {
+      // Permit a later request to retry after a transient database outage.
+      snapshotTableReady = undefined;
+      throw error;
+    });
+  snapshotTableReady = pending;
+  return pending;
+}
 
 // ── Write helper (called from each hub's status endpoint) ─────────────────────
 
@@ -43,7 +51,7 @@ export async function writePostureSnapshot(opts: {
   totalControls: number;
   overdueCount:  number;
 }): Promise<void> {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
   const { hubId, score, met, partial, notMet, na, totalControls, overdueCount } = opts;
   await pool.query(
     `INSERT INTO compliance_posture_snapshots
@@ -65,7 +73,7 @@ export async function writePostureSnapshot(opts: {
 // ── GET /trend ────────────────────────────────────────────────────────────────
 
 trendRouter.get("/trend", requireAuth, async (req, res) => {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
   const days = Math.min(Number(req.query["days"] ?? 30), 90);
   const result = await pool.query<{
     hub_id: string;
@@ -98,7 +106,7 @@ trendRouter.get("/trend", requireAuth, async (req, res) => {
 // ── GET /trend/:hubId ─────────────────────────────────────────────────────────
 
 trendRouter.get("/trend/:hubId", requireAuth, async (req, res) => {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
   const hubId = req.params["hubId"] as string;
   const days  = Math.min(Number(req.query["days"] ?? 30), 90);
   const result = await pool.query(

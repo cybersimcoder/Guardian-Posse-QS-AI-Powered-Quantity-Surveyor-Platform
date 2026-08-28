@@ -13,7 +13,7 @@ import { Router } from "express";
 import ExcelJS from "exceljs";
 import { requireAuth } from "../middleware/security.js";
 import { pool } from "@workspace/db";
-import { snapshotTableReady } from "./evidence-hub-trend.js";
+import { ensureSnapshotTableReady } from "./evidence-hub-trend.js";
 import { ecclTableReady } from "./evidence-hub-eccl.js";
 import { sendMail } from "../lib/mailer.js";
 
@@ -48,7 +48,7 @@ interface HubSnap {
 }
 
 async function gatherSnaps(): Promise<HubSnap[]> {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
   const rows = await pool.query<{
     hub_id: string; score: number; met: number; partial: number;
     not_met: number; na: number; total_controls: number;

@@ -12,7 +12,7 @@ import { Router } from "express";
 import ExcelJS from "exceljs";
 import { pool } from "@workspace/db";
 import { requireAuth } from "../middleware/security.js";
-import { snapshotTableReady } from "./evidence-hub-trend.js";
+import { ensureSnapshotTableReady } from "./evidence-hub-trend.js";
 
 export const catoieRouter = Router();
 
@@ -98,7 +98,7 @@ function daysUntil(dateStr: string): number {
 // ── GET /catoie/status ────────────────────────────────────────────────────────
 
 catoieRouter.get("/status", requireAuth, async (_req, res) => {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
 
   const result = await pool.query<{
     hub_id: string; snapshot_date: string; score: number;
@@ -162,7 +162,7 @@ catoieRouter.get("/status", requireAuth, async (_req, res) => {
 // ── GET /catoie/export.xlsx ───────────────────────────────────────────────────
 
 catoieRouter.get("/export.xlsx", requireAuth, async (_req, res) => {
-  await snapshotTableReady;
+  await ensureSnapshotTableReady();
   const today = new Date().toISOString().slice(0, 10);
 
   const result = await pool.query<{ hub_id: string; score: number; overdue_count: number; snapshot_date: string }>(
