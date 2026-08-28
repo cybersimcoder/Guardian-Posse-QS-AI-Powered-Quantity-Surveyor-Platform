@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
 import { PaywallGate } from "./components/PaywallGate";
 import { shadcn } from "@clerk/themes";
@@ -124,28 +124,95 @@ function AuthShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+function ClerkLoadingCard({ delayed }: { delayed: boolean }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="w-[420px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[hsl(200_45%_22%)] bg-[hsl(211_60%_14%)] px-8 py-9 text-center shadow-sm"
+    >
+      <div className="mx-auto mb-5 h-10 w-10 rounded-xl border border-[hsl(186_100%_50%)]/30 bg-[hsl(186_100%_50%)]/10 p-2">
+        <img src={`${basePath}/favicon.svg`} alt="" className="h-full w-full object-contain" />
+      </div>
+      <h1 className="font-serif text-xl font-semibold text-white">
+        {delayed ? "Secure sign-in is taking longer than expected" : "Loading secure sign-in"}
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-white/65">
+        {delayed
+          ? "The authentication service may be restarting. Retry now, or return to the public job board while it comes back online."
+          : "Connecting to the protected Talent Scout workspace…"}
+      </p>
+      {delayed ? (
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="flex-1 rounded-md bg-[hsl(186_100%_50%)] px-4 py-2.5 text-sm font-semibold text-[hsl(211_76%_10%)] transition-opacity hover:opacity-90"
+          >
+            Retry sign-in
+          </button>
+          <a
+            href={`${basePath}/jobs`}
+            className="flex-1 rounded-md border border-white/15 px-4 py-2.5 text-sm font-semibold text-white/80 transition-colors hover:border-white/30 hover:text-white"
+          >
+            Browse jobs
+          </a>
+        </div>
+      ) : (
+        <div className="mx-auto mt-6 h-1.5 w-36 overflow-hidden rounded-full bg-white/10">
+          <div className="h-full w-1/2 animate-pulse rounded-full bg-[hsl(186_100%_50%)]" />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SignInPage() {
+  const { isLoaded } = useUser();
+  const [delayed, setDelayed] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded) return;
+    const timeout = window.setTimeout(() => setDelayed(true), 8_000);
+    return () => window.clearTimeout(timeout);
+  }, [isLoaded]);
+
   return (
     <AuthShell>
-      <SignIn
-        routing="path"
-        path={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up`}
-        forceRedirectUrl={`${basePath}/app/scouts`}
-      />
+      {!isLoaded && <ClerkLoadingCard delayed={delayed} />}
+      <div className={isLoaded ? "block" : "hidden"}>
+        <SignIn
+          routing="path"
+          path={`${basePath}/sign-in`}
+          signUpUrl={`${basePath}/sign-up`}
+          forceRedirectUrl={`${basePath}/app/scouts`}
+        />
+      </div>
     </AuthShell>
   );
 }
 
 function SignUpPage() {
+  const { isLoaded } = useUser();
+  const [delayed, setDelayed] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded) return;
+    const timeout = window.setTimeout(() => setDelayed(true), 8_000);
+    return () => window.clearTimeout(timeout);
+  }, [isLoaded]);
+
   return (
     <AuthShell>
-      <SignUp
-        routing="path"
-        path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in`}
-        forceRedirectUrl={`${basePath}/app/scouts`}
-      />
+      {!isLoaded && <ClerkLoadingCard delayed={delayed} />}
+      <div className={isLoaded ? "block" : "hidden"}>
+        <SignUp
+          routing="path"
+          path={`${basePath}/sign-up`}
+          signInUrl={`${basePath}/sign-in`}
+          forceRedirectUrl={`${basePath}/app/scouts`}
+        />
+      </div>
     </AuthShell>
   );
 }
@@ -267,7 +334,7 @@ function ClerkProviderWithRoutes() {
 
   return (
     <ClerkProvider
-      publishableKey={clerkPubKey}
+      publishableKey={clerkPubKey!}
       proxyUrl={clerkProxyUrl}
       appearance={clerkAppearance}
       signInUrl={`${basePath}/sign-in`}
