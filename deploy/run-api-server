@@ -1,14 +1,47 @@
 #!/bin/sh
 set -eu
 
+ENTRYPOINT="artifacts/api-server/dist/index.mjs"
+
+if [ ! -r "$ENTRYPOINT" ]; then
+  echo "API startup failed: $ENTRYPOINT is missing or unreadable." >&2
+  exit 126
+fi
+
+# Autoscale runners may start with a minimal PATH and the exact Node package
+# name can differ from the build image. Prefer the runtime PATH, then stable
+# system locations, then any versioned Node executable in the Nix store.
+path_node="$(command -v node 2>/dev/null || true)"
 for node_bin in \
-  /nix/store/*-nodejs-24*-wrapped/bin/node \
-  /nix/store/*-nodejs-24*/bin/node
+  "$path_node" \
+  /usr/local/bin/node \
+  /usr/bin/node \
+  /bin/node \
+  /nix/var/nix/profiles/default/bin/node \
+  /nix/profile/bin/node \
+  /run/current-system/sw/bin/node
 do
+  [ -n "$node_bin" ] || continue
   if [ -x "$node_bin" ]; then
-    exec "$node_bin" artifacts/api-server/dist/index.mjs
+    echo "Starting API with $node_bin on ${PORT:-8080}" >&2
+    exec "$node_bin" "$ENTRYPOINT"
   fi
 done
 
-echo "API startup failed: Node.js 24 was not found in the deployment image." >&2
+# Probe supported Nix package names one major at a time. Keeping these loops
+# separate avoids expanding every historical nodejs package in a large store
+# before the first candidate can execute.
+for node_major in 24 22 20 23 18; do
+  for node_bin in \
+    /nix/store/*-nodejs-"$node_major"*-wrapped/bin/node \
+    /nix/store/*-nodejs-"$node_major"*/bin/node
+  do
+    if [ -x "$node_bin" ]; then
+      echo "Starting API with $node_bin on ${PORT:-8080}" >&2
+      exec "$node_bin" "$ENTRYPOINT"
+    fi
+  done
+done
+
+echo "API startup failed: no executable Node.js runtime was found (PATH=$PATH)." >&2
 exit 127

@@ -388,6 +388,14 @@ export function isStaleRelayCredentialResponse(status: number, body: string): bo
   return /(invalid|expired|revoked).*(token|credential|signature)|unauthori[sz]ed|relay.*(?:unknown|not found)/i.test(body);
 }
 
+export function shouldRecoverRelayCredential(
+  status: number,
+  allowCredentialRecovery: boolean,
+  hasFleetApiKey: boolean,
+): boolean {
+  return status === 401 && allowCredentialRecovery && hasFleetApiKey;
+}
+
 export async function checkin(allowCredentialRecovery = true): Promise<void> {
   relayState.lastCheckin = new Date();
 
@@ -450,10 +458,13 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
 
     if (res.status === 401) {
       const responseBody = await res.text().catch(() => "");
-      if (allowCredentialRecovery && isStaleRelayCredentialResponse(res.status, responseBody) && fleetApiKey()) {
+      if (shouldRecoverRelayCredential(res.status, allowCredentialRecovery, Boolean(fleetApiKey()))) {
         relayState.registered = false;
         relayState.online = false;
-        console.warn("[Relay] Checkin credential rejected — synchronizing a fresh fleet credential…");
+        const diagnostic = isStaleRelayCredentialResponse(res.status, responseBody)
+          ? "credential rejected"
+          : "HTTP 401 without a recognized diagnostic";
+        console.warn(`[Relay] Checkin ${diagnostic} — synchronizing a fresh fleet credential…`);
         const synchronized = await fleetSync();
         if (!synchronized) await fleetProvision();
         if (relayState.registered) {

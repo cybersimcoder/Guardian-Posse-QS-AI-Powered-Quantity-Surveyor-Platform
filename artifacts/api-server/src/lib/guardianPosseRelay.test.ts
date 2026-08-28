@@ -7,6 +7,7 @@ import {
   isStaleRelayCredentialResponse,
   relayState,
   selectFleetSyncRelay,
+  shouldRecoverRelayCredential,
 } from "./guardianPosseRelay.js";
 
 beforeEach(() => {
@@ -70,6 +71,13 @@ describe("relay credential recovery", () => {
     expect(isStaleRelayCredentialResponse(401, '{"error":"relay not found"}')).toBe(true);
     expect(isStaleRelayCredentialResponse(401, '{"error":"tenant denied"}')).toBe(false);
     expect(isStaleRelayCredentialResponse(403, '{"error":"Invalid token"}')).toBe(false);
+  });
+
+  it("bounds a vague 401 to one recovery attempt that still requires the fleet API credential", () => {
+    expect(shouldRecoverRelayCredential(401, true, true)).toBe(true);
+    expect(shouldRecoverRelayCredential(401, false, true)).toBe(false);
+    expect(shouldRecoverRelayCredential(401, true, false)).toBe(false);
+    expect(shouldRecoverRelayCredential(403, true, true)).toBe(false);
   });
 
   it("prefers the current relay and otherwise selects the newest usable relay", () => {

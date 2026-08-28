@@ -1,0 +1,51 @@
+#!/bin/sh
+set -eu
+
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+PORT_TO_TEST="${DEPLOY_LAUNCHER_TEST_PORT:-18981}"
+LOG_FILE="$(mktemp)"
+PID=""
+
+cleanup() {
+  if [ -n "$PID" ]; then
+    kill "$PID" 2>/dev/null || true
+    wait "$PID" 2>/dev/null || true
+  fi
+  rm -f "$LOG_FILE"
+}
+trap cleanup EXIT INT TERM
+
+cd "$ROOT"
+
+# Reproduce the autoscale runner's minimal PATH. The launcher must locate an
+# executable runtime without relying on the interactive development shell.
+env -i \
+  HOME="${HOME:-/tmp}" \
+  PATH="/usr/bin:/bin" \
+  PORT="$PORT_TO_TEST" \
+  NODE_ENV="production" \
+  ./deploy/run-api-server >"$LOG_FILE" 2>&1 &
+PID=$!
+
+i=0
+while [ "$i" -lt 30 ]; do
+  if ! kill -0 "$PID" 2>/dev/null; then
+    cat "$LOG_FILE" >&2
+    echo "FAIL: deploy API launcher exited before opening port $PORT_TO_TEST" >&2
+    exit 1
+  fi
+  if curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api/healthz" >/dev/null 2>&1; then
+    curl -fs --max-time 1 "http://127.0.0.1:${PORT_TO_TEST}/api" >/dev/null
+    if command -v ss >/dev/null 2>&1; then
+      ss -ltn | grep -Eq "[:.]${PORT_TO_TEST}[[:space:]]"
+    fi
+    echo "PASS: deploy launcher opened $PORT_TO_TEST; /api and /api/healthz returned 2xx"
+    exit 0
+  fi
+  i=$((i + 1))
+  sleep 1
+done
+
+cat "$LOG_FILE" >&2
+echo "FAIL: deploy API launcher did not become healthy on $PORT_TO_TEST" >&2
+exit 1
