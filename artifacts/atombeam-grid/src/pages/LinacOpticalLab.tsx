@@ -433,7 +433,7 @@ export default function LinacOpticalLab() {
               FAM-RX closes the prescription and dispensing chain. One governance root — 68 inventions across the
               full clinical continuum.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div id="meza-proof" className="flex flex-wrap gap-3 scroll-mt-24">
               <a href={`${BASE}verigate#section-4`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-primary/30 bg-primary/10 text-primary text-sm font-bold hover:bg-primary/20 transition-colors">
                 <Shield className="w-4 h-4" /> VeriGate Spec §4

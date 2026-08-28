@@ -90,6 +90,14 @@ const KEY_FAMILIES = [
   { fam:'FAM-SPI',         title:'Schedule Pattern Intelligence',      inventions:10,routes:['/schedule-pattern-intelligence'],    color:'text-violet-400' },
 ];
 
+const TECHNICAL_PROOF_TRACK = [
+  { docket:'GP-MEZA-26', title:'Frame-window integrity', state:'implemented', detail:'Synthetic frame windows and exact-recovery predicates', color:'text-emerald-400' },
+  { docket:'GP-MEZA-27', title:'Bounded keyframe recovery', state:'implemented', detail:'Latency budget, gap indexes, and dependency window', color:'text-cyan-400' },
+  { docket:'GP-MEZA-28', title:'Constrained decoding', state:'implemented', detail:'Work-item and memory ceilings with explicit quality', color:'text-amber-400' },
+  { docket:'GP-MEZA-29', title:'Outcome graph compilation', state:'implemented', detail:'Accepted upstream graph with evidence-bound edges', color:'text-violet-400' },
+  { docket:'GP-MEZA-30', title:'Causal outcome ledger', state:'implemented', detail:'Complete, broken, and intermediate-missing path states', color:'text-cyan-400' },
+];
+
 export default function PatentWall() {
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -231,6 +239,39 @@ export default function PatentWall() {
             </a>
           ))}
         </div>
+      </section>
+
+      {/* Technical proof track */}
+      <section id="meza-proof-track" className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30 scroll-mt-24">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-2">Counsel-review-ready technical evidence</div>
+            <h2 className="text-xl font-bold">GP-MEZA Proof Track</h2>
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+              The live operator surface connects the synthetic linac proof sequence to this portfolio tracker.
+              Status here describes implementation, not legal, patentability, certification, or compliance outcomes.
+            </p>
+          </div>
+          <a href="/linac#meza-proof"
+            className="inline-flex items-center gap-2 self-start md:self-auto rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-4 py-2.5 text-xs font-bold font-mono uppercase tracking-widest text-cyan-300 hover:bg-cyan-500/20 transition-colors">
+            Open proof operator <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {TECHNICAL_PROOF_TRACK.map((item) => (
+            <div key={item.docket} className="rounded-xl border border-border/30 bg-background/30 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className={`text-[11px] font-mono font-bold ${item.color}`}>{item.docket}</span>
+                <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400/80">{item.state}</span>
+              </div>
+              <h3 className="text-sm font-semibold text-foreground mt-3">{item.title}</h3>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+        <p className="text-[10px] font-mono text-muted-foreground/50 mt-4">
+          Execution surface: Node host process · synthetic inputs only · hardware rooted: no · persistence: bounded process lifetime
+        </p>
       </section>
 
       {/* Competitive position */}

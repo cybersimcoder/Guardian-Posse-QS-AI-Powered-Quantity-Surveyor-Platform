@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Shield, Activity, Lock, AlertTriangle, FileText, X } from "lucide-react";
+import { Shield, ShieldCheck, Activity, Lock, AlertTriangle, FileText, X } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 
 export type LinacMezaProofResponse = {
@@ -70,6 +70,25 @@ export type LinacMezaProofResponse = {
   };
 };
 
+type Meza30ProofResponse = {
+  runId: string;
+  result: {
+    decision: "ACCEPTED" | "UNRESOLVED";
+    detail: {
+      sourceScope: string;
+      paths: Array<{
+        pathId: string;
+        state: "PATH_COMPLETE" | "PATH_BROKEN" | "INTERMEDIATE_MISSING";
+        reasons: string[];
+        missingNodeIds: string[];
+        missingEdgeIds: string[];
+        pathDigest: string;
+      }>;
+      unresolvedPaths: string[];
+    };
+  };
+};
+
 function DecisionBadge({ decision }: { decision: string }) {
   let colorClass = "text-zinc-400 border-zinc-500/30 bg-zinc-500/10";
   if (decision === "ACCEPTED") colorClass = "text-emerald-400 border-emerald-500/30 bg-emerald-500/10";
@@ -95,6 +114,9 @@ export default function LinacMezaProofModal({ open, onClose }: { open: boolean; 
   const [status, setStatus] = useState<"idle" | "loading" | "error" | "success">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [resultData, setResultData] = useState<LinacMezaProofResponse | null>(null);
+  const [meza30Status, setMeza30Status] = useState<"idle" | "loading" | "error" | "success">("idle");
+  const [meza30Error, setMeza30Error] = useState("");
+  const [meza30Data, setMeza30Data] = useState<Meza30ProofResponse | null>(null);
 
   // Body scroll lock
   useEffect(() => {
@@ -161,6 +183,38 @@ export default function LinacMezaProofModal({ open, onClose }: { open: boolean; 
     } catch (err: unknown) {
       setStatus("error");
       setErrorMsg(err instanceof Error ? err.message : "Unknown error occurred");
+    }
+  };
+
+  const executeMeza30 = async () => {
+    if (!resultData) return;
+    setMeza30Status("loading");
+    setMeza30Error("");
+    try {
+      const response = await fetch(`${API_BASE}gp-rtos/meza-30/proof`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          upstreamRunId: resultData.runId,
+          confidenceContext: {
+            level: resultData.result.exactFrameRecovery ? 1 : 0.5,
+            basis: "MEZA-26–29 technical predicate completeness; not a causal conclusion",
+          },
+        }),
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`MEZA-30 request failed: ${response.status} ${errText}`);
+      }
+      setMeza30Data(await response.json() as Meza30ProofResponse);
+      setMeza30Status("success");
+    } catch (err: unknown) {
+      setMeza30Status("error");
+      setMeza30Error(err instanceof Error ? err.message : "MEZA-30 execution failed");
     }
   };
 
@@ -549,6 +603,74 @@ export default function LinacMezaProofModal({ open, onClose }: { open: boolean; 
             </div>
 
           </div>
+
+          <div className="mt-6 border border-cyan-500/30 bg-cyan-500/5 p-5 max-w-6xl mx-auto">
+            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+              <div>
+                <div className="font-mono text-[10px] uppercase tracking-widest text-cyan-400 mb-1.5">GP-MEZA-30</div>
+                <h3 className="font-bold text-sm text-foreground">Causal Outcome Ledger</h3>
+                <p className="text-xs text-muted-foreground/80 mt-2 max-w-2xl leading-relaxed">
+                  Compile the accepted MEZA-29 graph into evidence-to-mechanism-to-outcome paths.
+                  Confidence is recorded as context only; it cannot promote a broken or unresolved path.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={executeMeza30}
+                disabled={meza30Status === "loading"}
+                className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 disabled:opacity-50 disabled:cursor-wait text-cyan-300 transition-colors uppercase tracking-widest font-mono"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                {meza30Status === "loading" ? "Compiling Ledger…" : "Run MEZA-30"}
+              </button>
+            </div>
+
+            {meza30Status === "error" && (
+              <div className="mt-4 border border-red-500/30 bg-red-500/5 p-3 text-xs font-mono text-red-300 break-words">
+                {meza30Error}
+              </div>
+            )}
+
+            {meza30Status === "success" && meza30Data && (
+              <div className="mt-5 border-t border-cyan-500/20 pt-4">
+                <div className="flex flex-wrap items-center gap-3 mb-3">
+                  <DecisionBadge decision={meza30Data.result.decision} />
+                  <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
+                    scope: {meza30Data.result.detail.sourceScope}
+                  </span>
+                  <span className="text-[10px] font-mono text-muted-foreground/50">
+                    run {meza30Data.runId}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {meza30Data.result.detail.paths.map((path) => {
+                    const stateColor =
+                      path.state === "PATH_COMPLETE"
+                        ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/5"
+                        : path.state === "INTERMEDIATE_MISSING"
+                          ? "text-amber-400 border-amber-500/30 bg-amber-500/5"
+                          : "text-red-400 border-red-500/30 bg-red-500/5";
+                    return (
+                      <div key={path.pathId} className={`border p-3 ${stateColor}`}>
+                        <div className="text-[10px] font-mono uppercase tracking-widest opacity-70 truncate" title={path.pathId}>
+                          {path.pathId}
+                        </div>
+                        <div className="text-xs font-bold font-mono mt-1">{path.state}</div>
+                        {(path.missingNodeIds.length > 0 || path.missingEdgeIds.length > 0) && (
+                          <div className="text-[10px] font-mono opacity-70 mt-2">
+                            missing: {path.missingNodeIds.length} node · {path.missingEdgeIds.length} edge
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-[10px] font-mono text-amber-400/80 mt-4">
+                  Technical, bounded, process-local synthetic graph evidence only; not proof of real-world causation.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Footer */}
@@ -558,7 +680,7 @@ export default function LinacMezaProofModal({ open, onClose }: { open: boolean; 
              <span className="text-foreground/90 p-1.5 bg-input border border-border inline-block break-all">{evidence.retrievalPath}</span>
            </div>
            <div className="flex gap-3 w-full sm:w-auto justify-end">
-             <button onClick={() => { setStatus("idle"); setResultData(null); }} className="px-5 py-2.5 text-xs font-bold border border-border hover:bg-muted transition-colors uppercase tracking-widest text-foreground font-mono">
+              <button onClick={() => { setStatus("idle"); setResultData(null); setMeza30Status("idle"); setMeza30Data(null); }} className="px-5 py-2.5 text-xs font-bold border border-border hover:bg-muted transition-colors uppercase tracking-widest text-foreground font-mono">
                New Proof
              </button>
              <button onClick={onClose} className="px-6 py-2.5 text-xs font-bold border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary transition-colors uppercase tracking-widest font-mono">

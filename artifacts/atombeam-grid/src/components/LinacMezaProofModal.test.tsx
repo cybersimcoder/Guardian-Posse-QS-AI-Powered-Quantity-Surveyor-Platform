@@ -64,6 +64,27 @@ const response = {
   },
 } as const;
 
+const meza30Response = {
+  runId: "22222222-2222-4222-8222-222222222222",
+  result: {
+    decision: "ACCEPTED",
+    detail: {
+      sourceScope: "synthetic-linac",
+      paths: [
+        {
+          pathId: "default-evidence-to-outcome",
+          state: "PATH_COMPLETE",
+          reasons: [],
+          missingNodeIds: [],
+          missingEdgeIds: [],
+          pathDigest: "c".repeat(64),
+        },
+      ],
+      unresolvedPaths: [],
+    },
+  },
+} as const;
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -106,5 +127,39 @@ describe("Linac MEZA proof modal", () => {
     expect(screen.getByText("Outcome Graph Compilation")).toBeTruthy();
     expect(screen.getByText(/no cybersecurity finding inferred/i)).toBeTruthy();
     expect(screen.getAllByText("ACCEPTED")).toHaveLength(4);
+  });
+
+  it("chains the accepted MEZA-29 run into MEZA-30 and renders path state", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => response,
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => meza30Response,
+      });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<LinacMezaProofModal open onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Machine API Key"), {
+      target: { value: "current-session-only" },
+    });
+    fireEvent.click(screen.getByText("Execute Verification"));
+
+    await screen.findByText("Causal Outcome Ledger");
+    fireEvent.click(screen.getByText("Run MEZA-30"));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    const [url, init] = fetchMock.mock.calls[1]!;
+    expect(url).toContain("gp-rtos/meza-30/proof");
+    expect(init.headers["x-api-key"]).toBe("current-session-only");
+    expect(JSON.parse(init.body)).toMatchObject({
+      upstreamRunId: response.runId,
+      confidenceContext: {
+        basis: "MEZA-26–29 technical predicate completeness; not a causal conclusion",
+      },
+    });
+    expect(await screen.findByText("PATH_COMPLETE")).toBeTruthy();
+    expect(screen.getByText("scope: synthetic-linac")).toBeTruthy();
   });
 });
