@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -29,5 +29,18 @@ describe("atombeam-grid NucleusCodec — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../NucleusCodec");
     expect(() => render(React.createElement(C))).not.toThrow();
+  });
+
+  it("shows bounded statuses and receipt fields for the integrated proof", async () => {
+    const { default: C } = await import("../NucleusCodec");
+    render(React.createElement(C));
+    fireEvent.click(screen.getByRole("button", { name: /run integrated proof/i }));
+
+    expect(screen.getByText("PCM_TARGET")).toBeTruthy();
+    expect(screen.getByText("UNAVAILABLE")).toBeTruthy();
+    expect(screen.getAllByText("APWR").length).toBeGreaterThan(0);
+    expect(screen.getByText("ADVISORY")).toBeTruthy();
+    expect(screen.getByText(/final governed receipt tag/i)).toBeTruthy();
+    expect(screen.getByText(/not a patentability opinion/i)).toBeTruthy();
   });
 });

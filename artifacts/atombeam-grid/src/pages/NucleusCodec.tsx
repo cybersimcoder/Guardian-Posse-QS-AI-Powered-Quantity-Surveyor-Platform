@@ -27,6 +27,11 @@ import {
   type NucleusBlock,
   type NucleusEntry,
 } from "@/lib/nucleusCodec";
+import {
+  runIntegratedNucleusPipeline,
+  type CapabilityStatus,
+  type IntegratedNucleusReceipt,
+} from "@/lib/integratedNucleusPipeline";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -49,6 +54,12 @@ function Badge({ label, color }: { label: string; color: string }) {
     </span>
   );
 }
+
+const STATUS_COLOR: Record<CapabilityStatus, string> = {
+  LIVE: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30",
+  ADVISORY: "bg-amber-500/20 text-amber-300 border border-amber-500/30",
+  UNAVAILABLE: "bg-slate-500/20 text-slate-300 border border-slate-500/30",
+};
 
 function WearBar({ uses, worn }: { uses: number; worn: boolean }) {
   const capped = Math.min(uses, 20);
@@ -79,6 +90,8 @@ export default function NucleusCodecPage() {
   const [copied, setCopied] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<NucleusBlock | null>(null);
   const [sampleIdx, setSampleIdx] = useState(0);
+  const [integratedReceipt, setIntegratedReceipt] = useState<IntegratedNucleusReceipt | null>(null);
+  const [integratedError, setIntegratedError] = useState("");
 
   const run = useCallback(async () => {
     if (!inputText.trim()) return;
@@ -123,7 +136,19 @@ export default function NucleusCodecPage() {
     setCompressedHex("");
     setSelectedBlock(null);
     setEntries([]);
+    setIntegratedReceipt(null);
+    setIntegratedError("");
   }, []);
+
+  const runIntegrated = useCallback(() => {
+    try {
+      setIntegratedError("");
+      setIntegratedReceipt(runIntegratedNucleusPipeline(inputText));
+    } catch (error) {
+      setIntegratedReceipt(null);
+      setIntegratedError(error instanceof Error ? error.message : "Integrated run failed.");
+    }
+  }, [inputText]);
 
   const copyOutput = () => {
     navigator.clipboard.writeText(compressedHex);
@@ -173,6 +198,101 @@ export default function NucleusCodecPage() {
           </div>
         </div>
       </div>
+
+      <section className="max-w-6xl mx-auto px-6 mt-8" aria-labelledby="integrated-proof-title">
+        <div className="bg-card border border-cyan-500/30 rounded-xl p-5">
+          <div className="flex flex-col md:flex-row md:items-start gap-4 justify-between">
+            <div>
+              <div className="flex flex-wrap gap-2 items-center">
+                <h2 id="integrated-proof-title" className="text-lg font-bold text-white">
+                  Governed Adaptive Telemetry — Integrated 34–40 Proof
+                </h2>
+                <Badge label="ENGINEERING DEMO" color="bg-cyan-500/20 text-cyan-300 border border-cyan-500/30" />
+              </div>
+              <p className="text-sm text-muted-foreground mt-2 max-w-3xl">
+                Runs the current fixture through the actual browser-safe QVQ, GCQ, APWR,
+                Rotor CRTA, temporal residual, perceptual-quality, and rate-quality modules.
+                Every stage reports its evidence boundary instead of converting simulator output
+                into a hardware or legal conclusion.
+              </p>
+            </div>
+            <button
+              onClick={runIntegrated}
+              disabled={!inputText.trim()}
+              className="shrink-0 inline-flex items-center justify-center gap-2 bg-violet-600 hover:bg-violet-500 disabled:bg-muted/40 disabled:text-muted-foreground text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors"
+            >
+              <GitBranch className="w-4 h-4" /> Run Integrated Proof
+            </button>
+          </div>
+
+          {integratedError && (
+            <div role="alert" className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">
+              {integratedError}
+            </div>
+          )}
+
+          {integratedReceipt && (
+            <div className="mt-5 space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[13px] font-mono">
+                {[
+                  ["Run", integratedReceipt.runId],
+                  ["Codebook", integratedReceipt.codebookVersion.slice(0, 16)],
+                  ["Input bytes", integratedReceipt.originalBytes],
+                  ["Padded bytes", integratedReceipt.paddedBytes],
+                  ["Input SHA-256", integratedReceipt.fixtureHash],
+                  ["Padded SHA-256", integratedReceipt.paddedFixtureHash],
+                  ["Reconstruction", integratedReceipt.reconstruction.byteIdentical ? "BYTE-IDENTICAL" : "MEASURED-LOSSY"],
+                  ["Stage chain", integratedReceipt.chainContinuity ? "INTACT" : "REJECTED"],
+                  ["Admission", integratedReceipt.admitted ? "ADMITTED" : "CAVEATED"],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-lg bg-muted/30 p-2.5">
+                    <div className="uppercase tracking-wider text-muted-foreground/70">{label}</div>
+                    <div className="mt-1 text-cyan-300 break-all">{value}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {integratedReceipt.stages.map(stage => (
+                  <div key={stage.id} className="rounded-lg border border-border bg-muted/20 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono font-bold text-cyan-300">{stage.id}</span>
+                      <span className="text-[13px] text-muted-foreground">{stage.invention}</span>
+                      <Badge label={stage.status} color={STATUS_COLOR[stage.status]} />
+                      <span className="ml-auto text-[13px] font-mono text-foreground/80">{stage.verdict}</span>
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[13px]">
+                      {Object.entries(stage.committedFields).map(([key, value]) => (
+                        <div key={key} className="contents">
+                          <dt className="text-muted-foreground/70">{key}</dt>
+                          <dd className="font-mono text-foreground/80 break-all text-right">{String(value)}</dd>
+                        </div>
+                      ))}
+                      <div className="contents">
+                        <dt className="text-muted-foreground/70">previousStageTag</dt>
+                        <dd className="font-mono text-foreground/80 break-all text-right">{stage.previousStageTag.slice(0, 16)}…</dd>
+                      </div>
+                      <div className="contents">
+                        <dt className="text-muted-foreground/70">stageTag</dt>
+                        <dd className="font-mono text-foreground/80 break-all text-right">{stage.stageTag.slice(0, 16)}…</dd>
+                      </div>
+                    </dl>
+                    <p className="mt-3 border-t border-border/60 pt-2 text-[13px] leading-relaxed text-muted-foreground">
+                      {stage.boundary}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-muted/30 p-3 text-[13px] font-mono">
+                <div className="text-muted-foreground/70 uppercase tracking-wider">Final governed receipt tag</div>
+                <div className="mt-1 text-violet-300 break-all">{integratedReceipt.finalTag}</div>
+                <div className="mt-2 text-amber-300 font-sans">{integratedReceipt.legalBoundary}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className="max-w-6xl mx-auto px-6 mt-8 grid grid-cols-1 lg:grid-cols-5 gap-6">
 
@@ -291,7 +411,7 @@ export default function NucleusCodecPage() {
             <div className="text-amber-400 font-semibold text-[13px] uppercase tracking-wider mb-2">
               Honest Scope
             </div>
-            <p>Nucleus is Guardian Posse's own codec — not Nucleus. No Toben/Nucleus SDK.</p>
+            <p>Nucleus is Guardian Posse's own codec and does not relabel third-party codec IP.</p>
             <p>GCQ centroids use exponential moving average (demo-grade, not full k-means).</p>
             <p>APWR adds distance penalty to worn centroids; real PCM wear is hardware-level.</p>
             <p>CRTA tags are real HMAC-SHA256 (pure-JS). Demo key is not secret.</p>
@@ -391,7 +511,7 @@ export default function NucleusCodecPage() {
                   <div className="font-mono text-[13px] text-cyan-300 break-all">{selectedBlock.crtaTag}</div>
                   <div className="mt-2 text-[13px] text-muted-foreground/50">
                     HMAC-SHA256 over block identity, codebook version, compressed bits, sequence,
-                    and prior tag — field layout patent-pending
+                    and prior tag — engineering field layout shown without a legal-status assertion
                   </div>
                 </div>
               </motion.div>
@@ -465,7 +585,7 @@ export default function NucleusCodecPage() {
                 ["APWR (GP-#36)", "Worn centroids accrue a distance penalty so new blocks are routed toward fresher entries — distributing wear evenly across the codebook."],
                 ["PCM-I Wear Oracle", "Each entry tracks use count against a wear threshold — entries approaching end-of-life are flagged. APWR activates only for worn entries."],
                 ["PCM-II KWW Gate", "Inter-block Hamming weight is checked against a phase-coherent threshold derived from elapsed time. Outlier blocks are flagged."],
-                ["CRTA (GP-#01)", "Every block gets an HMAC-SHA256 chain tag binding block identity, codebook version, and sequence — chained so a tampered block breaks every subsequent tag. Field layout patent-pending."],
+                ["CRTA (GP-#01)", "Every block gets an HMAC-SHA256 chain tag binding block identity, codebook version, and sequence — chained so a tampered block breaks every subsequent tag. This demo does not assert legal filing status."],
               ].map(([title, desc]) => (
                 <div key={String(title)} className="flex gap-3">
                   <div className="text-cyan-400 font-semibold whitespace-nowrap text-[13px] w-36 shrink-0">{title}</div>
