@@ -31,6 +31,7 @@ const allowlist = [
   "nanoid",
   "nodemailer",
   "openai",
+  "pg",
   "passport",
   "passport-local",
   "stripe",
@@ -40,9 +41,10 @@ const allowlist = [
   "zod-validation-error",
 ];
 
-// Packages that must always be treated as external (resolved at runtime)
-// pg is workspace-level and used via dynamic import in dbConnector.ts
-const alwaysExternal = ["pg"];
+// Packages that must always be treated as external (resolved at runtime).
+// Native drivers remain external; the pure-JavaScript pg driver is bundled so
+// the shared API does not depend on a pnpm workspace symlink in production.
+const alwaysExternal = [];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");

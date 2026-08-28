@@ -9,4 +9,4 @@ Route modules that create tables during import must fail only their own routes w
 
 **How to apply:** Catch module-level bootstrap promises, return 503 from the affected router until its invariants are ready, and keep a production-launcher stability soak that proves health remains available after initial readiness. Process-level handling may suppress only recognized transient database connection codes; unknown rejections remain fatal.
 
-Production-bundle validation must also run with selected external package symlinks hidden. A dependency being correctly declared is insufficient if the deployment footprint omits its pnpm workspace symlink; bundle critical pure-JavaScript packages directly and make post-build dependency installation fail the publish on error.
+Production validation must run from an isolated package tree, not the development workspace. A declared dependency is insufficient when publishing omits pnpm workspace symlinks; stage a self-contained production tree and launch from it before publishing.
