@@ -39,7 +39,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "7d1f6b6304409c230bd596d9b958d2d2a741b45858d349a4e7ce4852124789ec",
+  "sharedRuntimeDeliveryIntegritySha256": "30ab0ac977f6d8dedbe92df32bb5da047cf1e0e32a441ffd10652853ea3c375e",
   "platforms": [
     {"id": "linux", "name": "Linux", "architectures": ["x86_64", "aarch64"]},
     {"id": "macos", "name": "macOS (Apple Silicon)", "architectures": ["aarch64"]},
@@ -155,7 +155,7 @@
           {"kind": "native-service-runtime", "platform": "macos", "architecture": "aarch64", "path": "scripts/spiderclaw-service/macos/run-api.sh", "sha256": "55a688f0a51436395f2c7d06200ae089012c3f73816075d4ad1008eae2bb7e90", "signature": {"status": "unsigned"}},
           {"kind": "native-service-windows", "platform": "windows", "path": "scripts/spiderclaw-service/windows/SpiderClawService.ps1", "sha256": "18747607eae24468198fa6164b21faa500b2e6361e747bcbfc6f53a0a8a2ab48", "signature": {"status": "unsigned"}},
           {"kind": "native-service-host-source", "platform": "windows", "architecture": "x86_64", "path": "scripts/spiderclaw-service/windows/SpiderClawServiceHost.cs", "sha256": "78abbdcb032a0cfddaf96b6d883cb88d7d146476b8f9a61d31320c5cdb37f132", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-runtime", "platform": "windows", "architecture": "x86_64", "path": "artifacts/api-server/dist/index.mjs", "sha256": "2071818935071cca2eef4b7271b5e88d7749967b7532e95f58bbb765afcdb142", "signature": {"status": "unsigned"}}
+          {"kind": "native-service-runtime", "platform": "windows", "architecture": "x86_64", "path": "artifacts/api-server/dist/index.mjs", "sha256": "eb99ad27661ccf45acb0398b13ca9a25db18eabd1201b3e7a456d66ebf1fc420", "signature": {"status": "unsigned"}}
         ]
       },
       "settings": ["SPIDERCLAW_WORKER_COUNT", "SPIDERCLAW_ALLOW_NETWORK"],
