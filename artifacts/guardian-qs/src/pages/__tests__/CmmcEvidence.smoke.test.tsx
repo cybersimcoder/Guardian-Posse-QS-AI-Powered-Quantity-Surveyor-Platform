@@ -142,4 +142,63 @@ describe("CmmcEvidence — static redirect stub smoke", () => {
       "2 observations collected as suggested evidence",
     );
   });
+
+  it("renders all-control coverage without treating evidence as a score change", async () => {
+    fetchMock.mockImplementation(async (input?: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/evidence/coverage")) {
+        return {
+          ok: true,
+          json: async () => ({
+            summary: {
+              total: 110,
+              withApprovedDocumentation: 0,
+              withAcceptedImplementationEvidence: 0,
+              evidenceComplete: 0,
+              needingEvidence: 110,
+            },
+            controls: [{
+              id: "AC.L1-3.1.1",
+              domain: "AC",
+              domainFull: "Access Control",
+              title: "Authorized Access",
+              postureStatus: "MET",
+              documentation: { total: 1, approved: 0, pendingReview: 0, draft: 1 },
+              implementation: { accepted: 0, pendingReview: 0, rejected: 0 },
+              hasApprovedDocumentation: false,
+              hasAcceptedImplementationEvidence: false,
+              evidenceComplete: false,
+              evidenceNeeded: ["approved_documentation", "accepted_implementation_evidence"],
+              scoringEffect: "none",
+            }],
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          score: { met: 0, partial: 0, notMet: 0, na: 0, applicable: 110, total: 110, pct: 0, sprs: -203 },
+          domains: [],
+          baseline: {
+            framework: "CMMC Level 2", cmmcVersion: "2.0",
+            nistBaseline: "NIST SP 800-171 Revision 2",
+            requirementCount: 110, domainCount: 14,
+            phaseStatus: "Phase II suspended July 13, 2026.",
+            lastReviewed: "2026-08-29", sources: [],
+          },
+        }),
+      } as Response;
+    });
+
+    const C = await load();
+    render(<C />);
+    fireEvent.click(screen.getByRole("button", { name: /110-Control Coverage/i }));
+    await vi.runAllTimersAsync();
+    expect(document.body.textContent).toContain("Evidence coverage is not the CMMC score.");
+    expect(document.body.textContent).toContain("approved documentation + accepted implementation evidence");
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining("/api/cmmc-hub/evidence/coverage"),
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
 });

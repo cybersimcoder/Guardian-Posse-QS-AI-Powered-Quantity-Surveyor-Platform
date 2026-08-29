@@ -1307,11 +1307,11 @@ describe("CMMC policy approval register", () => {
     const after = await call("GET", "admin", "/cmmc-hub/evidence");
 
     expect(first.status).toBe(201);
-    expect(first.body.created).toBe(8);
-    expect(first.body.policies).toHaveLength(8);
+    expect(first.body.created).toBe(22);
+    expect(first.body.policies).toHaveLength(22);
     expect(second.status).toBe(200);
     expect(second.body.created).toBe(0);
-    expect(stores.policies.size).toBe(8);
+    expect(stores.policies.size).toBe(22);
     expect(after.body.baseline).toEqual(before.body.baseline);
     expect(after.body.practices.map((practice: any) => practice.status))
       .toEqual(before.body.practices.map((practice: any) => practice.status));
@@ -1345,5 +1345,19 @@ describe("CMMC policy approval register", () => {
     expect(approved.status).toBe(200);
     expect(approved.body.policy.status).toBe("approved");
     expect(approved.body.policy.reviewedBy).toBe("admin-reviewer@example.com");
+  });
+
+  it("returns an honest evidence ledger for all 110 controls without changing scores", async () => {
+    await call("POST", "admin", "/cmmc-hub/policies/seed", {});
+    const coverage = await call("GET", "admin", "/cmmc-hub/evidence/coverage");
+    expect(coverage.status).toBe(200);
+    expect(coverage.body.summary.total).toBe(110);
+    expect(coverage.body.controls).toHaveLength(110);
+    expect(coverage.body.controls.every((control: any) =>
+      control.documentation.total >= 1
+      && control.scoringEffect === "none"
+      && Array.isArray(control.evidenceNeeded)
+    )).toBe(true);
+    expect(coverage.body.summary.evidenceComplete).toBe(0);
   });
 });

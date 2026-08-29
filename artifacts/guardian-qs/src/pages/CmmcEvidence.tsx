@@ -116,6 +116,22 @@ interface Upload {
   size: number; description: string; uploadedAt: string;
 }
 
+interface EvidenceCoverageControl {
+  id: string; domain: string; domainFull: string; title: string; postureStatus: string;
+  documentation: { total: number; approved: number; pendingReview: number; draft: number };
+  implementation: { accepted: number; pendingReview: number; rejected: number };
+  hasApprovedDocumentation: boolean; hasAcceptedImplementationEvidence: boolean;
+  evidenceComplete: boolean; evidenceNeeded: string[]; scoringEffect: "none";
+}
+
+interface EvidenceCoverage {
+  summary: {
+    total: number; withApprovedDocumentation: number;
+    withAcceptedImplementationEvidence: number; evidenceComplete: number; needingEvidence: number;
+  };
+  controls: EvidenceCoverageControl[];
+}
+
 // ── Status color helpers ──────────────────────────────────────────────────────
 
 function statusColor(s: string): string {
@@ -130,12 +146,13 @@ function statusBorder(s: string): string {
 
 // ── Tab nav ───────────────────────────────────────────────────────────────────
 
-type Tab = "overview" | "evidence" | "policies" | "poam" | "exports" | "uploads" | "inventory";
+type Tab = "overview" | "evidence" | "coverage" | "policies" | "poam" | "exports" | "uploads" | "inventory";
 
 function TabNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "overview",  label: "Overview",        icon: <Shield size={13} /> },
     { id: "evidence",  label: "Evidence Table",  icon: <FileText size={13} /> },
+    { id: "coverage",  label: "110-Control Coverage", icon: <CheckCircle2 size={13} /> },
     { id: "policies",  label: "Policy Register", icon: <Shield size={13} /> },
     { id: "poam",      label: "PoAM",            icon: <AlertTriangle size={13} /> },
     { id: "exports",   label: "Export & Email",  icon: <Download size={13} /> },
@@ -325,6 +342,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   const [evidencePolicies, setEvidencePolicies] = useState<CmmcPolicy[]>([]);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
   const [evidenceError, setEvidenceError] = useState("");
+  const [policyWarning, setPolicyWarning] = useState("");
   const [collecting, setCollecting] = useState(false);
   const [exportProjectId, setExportProjectId] = useState("");
   const [collectionResult, setCollectionResult] = useState("");
@@ -344,21 +362,24 @@ function EvidenceTableTab({ token }: { token: string | null }) {
     setEvidencePolicies([]);
     setEvidenceLoading(true);
     setEvidenceError("");
+    setPolicyWarning("");
     try {
-      const [artifactResponse, policyResponse] = await Promise.all([
-        fetch(`${API}/api/cmmc-hub/evidence/artifacts?controlId=${encodeURIComponent(practice.id)}`, {
-          headers: authHeaders(), credentials: "include",
-        }),
-        fetch(`${API}/api/cmmc-hub/policies?controlId=${encodeURIComponent(practice.id)}`, {
-          headers: authHeaders(), credentials: "include",
-        }),
-      ]);
+      const artifactResponse = await fetch(`${API}/api/cmmc-hub/evidence/artifacts?controlId=${encodeURIComponent(practice.id)}`, {
+        headers: authHeaders(), credentials: "include",
+      });
       if (!artifactResponse.ok) throw new Error(`Evidence service returned ${artifactResponse.status}`);
-      if (!policyResponse.ok) throw new Error(`Policy service returned ${policyResponse.status}`);
-      const [artifactData, policyData] = await Promise.all([artifactResponse.json(), policyResponse.json()]);
+      const artifactData = await artifactResponse.json();
       if (requestId === evidenceRequestRef.current) {
         setEvidenceArtifacts(artifactData.artifacts ?? []);
-        setEvidencePolicies(policyData.policies ?? []);
+      }
+      const policyResponse = await fetch(`${API}/api/cmmc-hub/policies?controlId=${encodeURIComponent(practice.id)}`, {
+        headers: authHeaders(), credentials: "include",
+      });
+      if (policyResponse.ok) {
+        const policyData = await policyResponse.json();
+        if (requestId === evidenceRequestRef.current) setEvidencePolicies(policyData.policies ?? []);
+      } else if (requestId === evidenceRequestRef.current) {
+        setPolicyWarning(`Policy records are temporarily unavailable (${policyResponse.status}); collected evidence remains visible.`);
       }
     } catch (error) {
       if (requestId === evidenceRequestRef.current) {
@@ -689,6 +710,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
               </div>
               {evidenceLoading && <div style={{ color: muted }}><Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> Loading evidence…</div>}
               {evidenceError && <div role="alert" style={{ color: rose, padding: 12, border: `1px solid ${rose}40`, borderRadius: 8 }}>{evidenceError}</div>}
+              {policyWarning && <div role="status" style={{ color: amber, padding: 12, border: `1px solid ${amber}40`, borderRadius: 8 }}>{policyWarning}</div>}
               {!evidenceLoading && !evidenceError && evidenceArtifacts.length === 0 && evidencePolicies.length === 0 && (
                 <div data-testid="evidence-empty-state" style={{ padding: 24, border: "1px dashed rgba(255,255,255,.16)", borderRadius: 12, color: muted, lineHeight: 1.7 }}>
                   <strong style={{ color: text }}>No collected records for this practice.</strong><br />
@@ -1456,6 +1478,86 @@ function InventoryTab({ token }: { token: string | null }) {
   );
 }
 
+// ── All-control evidence coverage ────────────────────────────────────────────
+
+function EvidenceCoverageTab({ token }: { token: string | null }) {
+  const [coverage, setCoverage] = useState<EvidenceCoverage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [filter, setFilter] = useState<"all" | "complete" | "needs-evidence">("all");
+
+  useEffect(() => {
+    const headers: Record<string, string> = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    setLoading(true);
+    fetch(`${API}/api/cmmc-hub/evidence/coverage`, { headers, credentials: "include" })
+      .then(async response => {
+        if (!response.ok) throw new Error(`Coverage service returned ${response.status}`);
+        return response.json();
+      })
+      .then(setCoverage)
+      .catch(reason => setError(reason instanceof Error ? reason.message : "Coverage could not be loaded"))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  if (loading) return <div style={{ padding: 60, textAlign: "center", color: muted }}>Loading all 110 controls…</div>;
+  if (error || !coverage) return <div role="alert" style={{ color: rose, padding: 16, border: `1px solid ${rose}40`, borderRadius: 10 }}>{error || "Coverage unavailable"}</div>;
+
+  const controls = coverage.controls.filter(control =>
+    filter === "all" || (filter === "complete" ? control.evidenceComplete : !control.evidenceComplete)
+  );
+  return (
+    <div style={{ display: "grid", gap: 18 }}>
+      <div style={{ padding: 18, borderRadius: 12, background: `${teal}0b`, border: `1px solid ${teal}35` }}>
+        <strong>Evidence coverage is not the CMMC score.</strong>
+        <p style={{ margin: "6px 0 0", color: muted, lineHeight: 1.65, fontSize: 12 }}>
+          Every control is listed below. A control is evidence-complete only when it has independently approved documentation and accepted implementation evidence. Neither condition changes its MET/PARTIAL/NOT MET posture automatically.
+        </p>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))", gap: 10 }}>
+        {[
+          ["Total controls", coverage.summary.total, text],
+          ["Approved documentation", coverage.summary.withApprovedDocumentation, violet],
+          ["Accepted implementation", coverage.summary.withAcceptedImplementationEvidence, sky],
+          ["Evidence complete", coverage.summary.evidenceComplete, emerald],
+          ["Still needs evidence", coverage.summary.needingEvidence, amber],
+        ].map(([label, value, color]) => (
+          <div key={String(label)} style={{ padding: 14, background: card, border: "1px solid rgba(255,255,255,.09)", borderRadius: 10 }}>
+            <div style={{ color: muted, fontSize: 10 }}>{label}</div>
+            <div style={{ color: String(color), fontSize: 25, fontWeight: 700 }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        {(["all", "complete", "needs-evidence"] as const).map(option => (
+          <button key={option} onClick={() => setFilter(option)} style={{ padding: "7px 12px", borderRadius: 7, border: `1px solid ${filter === option ? teal : "rgba(255,255,255,.12)"}`, background: filter === option ? `${teal}18` : "transparent", color: filter === option ? teal : muted, cursor: "pointer" }}>
+            {option === "all" ? "All 110" : option === "complete" ? "Evidence complete" : "Needs evidence"}
+          </button>
+        ))}
+      </div>
+      <div style={{ overflowX: "auto", border: "1px solid rgba(255,255,255,.09)", borderRadius: 12 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11.5 }}>
+          <thead><tr style={{ background: `${navy}70` }}>
+            {["Control", "Requirement", "Approved policy", "Accepted implementation", "Evidence status", "Posture"].map(heading => (
+              <th key={heading} style={{ textAlign: "left", padding: 11, color: muted, whiteSpace: "nowrap" }}>{heading}</th>
+            ))}
+          </tr></thead>
+          <tbody>{controls.map(control => (
+            <tr key={control.id} style={{ borderTop: "1px solid rgba(255,255,255,.06)" }}>
+              <td style={{ padding: 11, color: teal, fontFamily: "ui-monospace,monospace", whiteSpace: "nowrap" }}>{control.id}</td>
+              <td style={{ padding: 11, minWidth: 280 }}>{control.title}</td>
+              <td style={{ padding: 11, color: control.documentation.approved ? emerald : amber }}>{control.documentation.approved}</td>
+              <td style={{ padding: 11, color: control.implementation.accepted ? emerald : amber }}>{control.implementation.accepted}</td>
+              <td style={{ padding: 11, color: control.evidenceComplete ? emerald : amber }}>{control.evidenceComplete ? "Complete" : control.evidenceNeeded.join(" + ").replaceAll("_", " ")}</td>
+              <td style={{ padding: 11, color: statusColor(control.postureStatus) }}>{control.postureStatus}</td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 // ── Policy register tab ──────────────────────────────────────────────────────
 
 function PolicyRegisterTab({ token }: { token: string | null }) {
@@ -1841,6 +1943,7 @@ export default function CmmcEvidence() {
           >
             {tab === "overview"  && <OverviewTab status={status} />}
             {tab === "evidence"  && <EvidenceTableTab token={token} />}
+            {tab === "coverage"  && <EvidenceCoverageTab token={token} />}
             {tab === "policies"  && <PolicyRegisterTab token={token} />}
             {tab === "poam"      && <PoamTab token={token} />}
             {tab === "exports"   && <ExportsTab token={token} />}

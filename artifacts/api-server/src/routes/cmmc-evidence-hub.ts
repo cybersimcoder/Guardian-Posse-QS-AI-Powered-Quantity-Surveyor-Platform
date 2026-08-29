@@ -1180,6 +1180,27 @@ const CMMC_POLICY_TEMPLATES = [
   },
 ] as const;
 
+const DOMAIN_POLICY_TEMPLATES = Array.from(
+  PRACTICES.reduce((domains, practice) => {
+    const current = domains.get(practice.domain) ?? {
+      domain: practice.domain,
+      domainFull: practice.domainFull,
+      controlIds: [] as string[],
+    };
+    current.controlIds.push(practice.id);
+    domains.set(practice.domain, current);
+    return domains;
+  }, new Map<string, { domain: string; domainFull: string; controlIds: string[] }>())
+    .values(),
+).map(domain => ({
+  key: `domain-${domain.domain.toLowerCase()}-governance`,
+  title: `${domain.domainFull} Governance Policy`,
+  controlIds: domain.controlIds,
+  purpose: `defines governance, assigned responsibilities, required procedures, exceptions, and evidence retention for the ${domain.domainFull} domain`,
+}));
+
+const ALL_POLICY_TEMPLATES = [...CMMC_POLICY_TEMPLATES, ...DOMAIN_POLICY_TEMPLATES];
+
 function policyContent(title: string, purpose: string, controlIds: readonly string[]): string {
   return `# ${title}
 
@@ -1472,7 +1493,7 @@ router.post("/policies/seed", requireClerkAdminOrLegacyAuth, async (req: Request
   }
   const scopeKey = projectId === null ? "account" : `project:${projectId}`;
   let created = 0;
-  for (const template of CMMC_POLICY_TEMPLATES) {
+  for (const template of ALL_POLICY_TEMPLATES) {
     const content = policyContent(template.title, template.purpose, template.controlIds);
     const id = crypto.createHash("sha256")
       .update(`${email}\0${scopeKey}\0${template.key}`)
@@ -1498,6 +1519,74 @@ router.post("/policies/seed", requireClerkAdminOrLegacyAuth, async (req: Request
   res.status(created > 0 ? 201 : 200).json({
     created,
     policies: policies.filter(policy => policy.scopeKey === scopeKey).map(formatPolicy),
+  });
+});
+
+router.get("/evidence/coverage", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const policies = await visiblePolicies(email);
+  const allArtifacts = await db.select().from(cmmcEvidenceArtifactsTable);
+  let ownedProjectIds = new Set<number>();
+  if (!isAdmin(email)) {
+    const ownedProjects = await db.select().from(projectsTable).where(eq(projectsTable.ownerEmail, email));
+    ownedProjectIds = new Set(ownedProjects.map(project => project.id));
+  }
+  const artifacts = isAdmin(email)
+    ? allArtifacts
+    : allArtifacts.filter(artifact =>
+        artifact.ownerEmail === email
+        || (artifact.projectId !== null && ownedProjectIds.has(artifact.projectId))
+      );
+  const artifactIds = new Set(artifacts.map(artifact => artifact.id));
+  const links = (await db.select().from(cmmcEvidenceLinksTable))
+    .filter(link => artifactIds.has(link.artifactId));
+
+  const controls = PRACTICES.map(practice => {
+    const practicePolicies = policies.filter(policy => policy.controlIds.includes(practice.id));
+    const practiceLinks = links.filter(link => link.controlId === practice.id);
+    const approvedPolicies = practicePolicies.filter(policy => policy.status === "approved").length;
+    const acceptedArtifacts = practiceLinks.filter(link => link.state === "accepted").length;
+    const pendingArtifacts = practiceLinks.filter(link => link.state === "suggested").length;
+    return {
+      id: practice.id,
+      domain: practice.domain,
+      domainFull: practice.domainFull,
+      title: practice.title,
+      postureStatus: practice.status,
+      documentation: {
+        total: practicePolicies.length,
+        approved: approvedPolicies,
+        pendingReview: practicePolicies.filter(policy => policy.status === "pending_review").length,
+        draft: practicePolicies.filter(policy => policy.status === "draft").length,
+      },
+      implementation: {
+        accepted: acceptedArtifacts,
+        pendingReview: pendingArtifacts,
+        rejected: practiceLinks.filter(link => link.state === "rejected").length,
+      },
+      hasApprovedDocumentation: approvedPolicies > 0,
+      hasAcceptedImplementationEvidence: acceptedArtifacts > 0,
+      evidenceComplete: approvedPolicies > 0 && acceptedArtifacts > 0,
+      evidenceNeeded: [
+        ...(approvedPolicies === 0 ? ["approved_documentation"] : []),
+        ...(acceptedArtifacts === 0 ? ["accepted_implementation_evidence"] : []),
+      ],
+      scoringEffect: "none",
+    };
+  });
+
+  res.json({
+    baseline: CMMC_LEVEL_2_BASELINE,
+    summary: {
+      total: controls.length,
+      withApprovedDocumentation: controls.filter(control => control.hasApprovedDocumentation).length,
+      withAcceptedImplementationEvidence: controls.filter(control => control.hasAcceptedImplementationEvidence).length,
+      evidenceComplete: controls.filter(control => control.evidenceComplete).length,
+      needingEvidence: controls.filter(control => !control.evidenceComplete).length,
+    },
+    controls,
   });
 });
 
