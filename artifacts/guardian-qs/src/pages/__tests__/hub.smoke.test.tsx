@@ -21,7 +21,7 @@
 
 import React from "react";
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, within } from "@testing-library/react";
 
 // ── jsdom stubs ────────────────────────────────────────────────────────────────
 
@@ -179,5 +179,16 @@ describe("Hub homepage — smoke", () => {
 
     expect(screen.getByTestId("hub-platform-bfs-ai-services").getAttribute("href"))
       .toBe("/brown-federal-services/");
+  });
+
+  it("shows both partnership marks flanking the AI Governer shield", () => {
+    render(<Hub />);
+
+    const alliance = screen.getByTestId("landing-brand-alliance");
+    const allianceQueries = within(alliance);
+    expect(alliance.getAttribute("aria-label")).toContain("Brown Federal Services");
+    expect(allianceQueries.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
+    expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
+    expect(allianceQueries.getByText("AI Governer™ Certified")).toBeTruthy();
   });
 });

@@ -31,19 +31,10 @@ describe("kojie-tools Home — smoke", () => {
     expect(() => render(React.createElement(C))).not.toThrow();
   });
 
-  it("shows Guardian Posse and Brown Federal Services around the AI Governer shield", async () => {
+  it("keeps the calculator library home separate from the GP/BFS landing hero", async () => {
     const { default: C } = await import("../Home");
     render(React.createElement(C));
-    expect(screen.getByTestId("ai-governor-brand-alliance")).toBeTruthy();
-    expect(screen.getByAltText("Guardian Posse")).toBeTruthy();
-    expect(screen.getByText("AI Governer")).toBeTruthy();
-    expect(screen.getByAltText("Brown Federal Services")).toBeTruthy();
+    expect(screen.queryByTestId("ai-governor-brand-alliance")).toBeNull();
   });
 
-  it("uses artifact-relative logo URLs so the public preview does not 404 assets", async () => {
-    const { default: C } = await import("../Home");
-    render(React.createElement(C));
-    expect(screen.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
-    expect(screen.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-mark\.svg$/);
-  });
 });

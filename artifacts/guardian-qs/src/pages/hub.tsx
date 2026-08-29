@@ -1831,34 +1831,44 @@ export default function Hub() {
               Guardian Posse™
             </h1>
 
-            {/* AI Governer™ certified badge — center anchor */}
-            <div className="flex flex-col items-center gap-2 my-5">
-              <div className="flex items-center gap-4">
-                <div className="h-px flex-1 max-w-[100px] bg-gradient-to-r from-transparent to-cyan-500/40" />
-                {/* Shield SVG — real Guardian Posse cyberstack badge */}
-                <div className="relative flex flex-col items-center">
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
-                    {/* outer glow ring */}
-                    <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
-                    {/* shield body */}
-                    <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
-                      {/* inner shield */}
-                      <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
-                      {/* check / AI mark */}
-                      <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      {/* Gov^rnd dot accent */}
-                      <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
-                      <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
-                    </svg>
-                  </div>
-                  {/* AI Governer™ certified label */}
-                  <div className="mt-1 flex flex-col items-center gap-0.5">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
-                    <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
-                  </div>
+            {/* The partnership marks flank the AI Governer shield on the landing page. */}
+            <div
+              className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-8 my-5"
+              data-testid="landing-brand-alliance"
+              aria-label="Guardian Posse and Brown Federal Services around the AI Governer shield"
+            >
+              <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl border border-cyan-500/25 bg-[#061923]/90 p-2 shadow-[0_0_28px_rgba(0,229,255,0.12)]">
+                <img
+                  src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                  alt="Guardian Posse"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              {/* AI Governer™ certified badge — center anchor */}
+              <div className="relative flex flex-col items-center">
+                <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full bg-cyan-500/10 blur-xl" />
+                  <svg viewBox="0 0 64 72" className="w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.55)]" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M32 2 L60 14 L60 38 C60 54 46 66 32 70 C18 66 4 54 4 38 L4 14 Z" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.7)" strokeWidth="1.5"/>
+                    <path d="M32 10 L52 19 L52 38 C52 50 42 59 32 63 C22 59 12 50 12 38 L12 19 Z" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                    <path d="M22 36 L28 42 L42 28" stroke="rgba(0,229,255,1)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+                    <circle cx="32" cy="22" r="3" fill="rgba(0,229,255,0.6)"/>
+                    <circle cx="32" cy="22" r="5" fill="none" stroke="rgba(0,229,255,0.3)" strokeWidth="1"/>
+                  </svg>
                 </div>
-                <div className="h-px flex-1 max-w-[100px] bg-gradient-to-l from-transparent to-cyan-500/40" />
+                <div className="mt-1 flex flex-col items-center gap-0.5">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-cyan-300 font-bold">AI Governer™ Certified</span>
+                  <span className="text-[9px] font-mono uppercase tracking-[0.18em] text-cyan-400/60">Gov<sup>rnd</sup> · PCM^RTOS Cyberstack</span>
+                </div>
+              </div>
+
+              <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl border border-blue-400/25 bg-[#061923]/90 p-2 shadow-[0_0_28px_rgba(38,128,232,0.14)]">
+                <img
+                  src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+                  alt="Brown Federal Services"
+                  className="h-full w-full object-contain"
+                />
               </div>
             </div>
 
