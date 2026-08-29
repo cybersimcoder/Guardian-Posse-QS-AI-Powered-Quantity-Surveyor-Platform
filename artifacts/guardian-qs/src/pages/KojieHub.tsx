@@ -693,6 +693,26 @@ function InstallationTab({
 
   return (
     <div className="space-y-6">
+      <section className="rounded-2xl border border-red-800/40 bg-red-950/10 p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-3xl">
+            <p className="text-red-300 text-xs font-bold uppercase tracking-wider">Security Operations Package</p>
+            <h3 className="mt-1 text-lg font-bold text-slate-100">Pen Testing Pi + HAK5 integrations</h3>
+            <p className="mt-2 text-xs leading-relaxed text-slate-400">
+              Generate the short-lived, authenticated installer for the governed Pi penetration-testing node.
+              The package retains passive and active tiers, HAK5 device support, offline C2, integrity
+              verification, and signed receipts.
+            </p>
+          </div>
+          <div className="w-full lg:w-[28rem]">
+            <GenerateInstallLinkButton
+              target="pentest-pi"
+              filename="gp-pentest-pi-install.sh"
+              curlPrefix="sudo "
+            />
+          </div>
+        </div>
+      </section>
 
       {/* ── HUB section ────────────────────────────────────────────────── */}
       {mode === "hub" && (

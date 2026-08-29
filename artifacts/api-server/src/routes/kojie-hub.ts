@@ -176,18 +176,23 @@ function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
 // The Forward Plan Engine has no Clerk provider, so this lets operators generate
 // signed Pi install URLs directly from the FPE Upgrades page.
 router.get("/fpe/pi/script/signed-url", (req: Request, res: Response) => {
-  const kojieKey = process.env.KOJIE_API_KEY;
-  if (!kojieKey) {
-    res.status(503).json({ ok: false, error: "KOJIE_API_KEY not configured on this server." });
+  const target = String(req.query.target ?? "fpe-harvest-pi").toLowerCase();
+  if (!["fpe-harvest-pi", "pentest-pi"].includes(target)) {
+    res.status(400).json({ ok: false, error: "Unsupported FPE Pi installer target." });
+    return;
+  }
+  const requiredKeyName = target === "pentest-pi" ? "PENTEST_API_KEY" : "KOJIE_API_KEY";
+  const requiredKey = process.env[requiredKeyName];
+  if (!requiredKey) {
+    res.status(503).json({ ok: false, error: `${requiredKeyName} not configured on this server.` });
     return;
   }
   const auth = req.headers.authorization ?? "";
   const provided = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-  if (!provided || provided !== kojieKey) {
-    res.status(401).json({ ok: false, error: "Invalid or missing KOJIE_API_KEY." });
+  if (!provided || provided !== requiredKey) {
+    res.status(401).json({ ok: false, error: `Invalid or missing ${requiredKeyName}.` });
     return;
   }
-  const target = String(req.query.target ?? "fpe-harvest-pi").toLowerCase();
   const tokenResult = makeScriptToken(target);
   if (!tokenResult) {
     res.status(503).json({ ok: false, error: "SESSION_SECRET not configured — script token signing unavailable." });

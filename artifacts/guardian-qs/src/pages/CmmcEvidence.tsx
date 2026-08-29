@@ -61,6 +61,16 @@ interface HubStatus {
   poamCount: number;
   readyForAssessment: boolean;
   generatedAt: string;
+  baseline: {
+    framework: string;
+    cmmcVersion: string;
+    nistBaseline: string;
+    requirementCount: number;
+    domainCount: number;
+    phaseStatus: string;
+    lastReviewed: string;
+    sources: { label: string; url: string }[];
+  };
 }
 
 interface PoamItem {
@@ -188,7 +198,7 @@ function OverviewTab({ status }: { status: HubStatus | null }) {
           {[
             { label: "Open PoAM Items",   val: status.poamCount,               color: status.poamCount === 0 ? emerald : amber },
             { label: "Evidence Recorded", val: status.evidenceItemsRecorded,    color: teal },
-            { label: "Assessment Status", val: status.readyForAssessment ? "READY" : "IN PROGRESS", color: status.readyForAssessment ? emerald : amber },
+            { label: "Evidence Posture", val: status.readyForAssessment ? "NO OPEN GAPS" : "IN PROGRESS", color: status.readyForAssessment ? emerald : amber },
             { label: "Applicable Practices", val: score.applicable,             color: sky },
           ].map(c => (
             <div key={c.label} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 12, padding: "18px 16px" }}>
@@ -199,11 +209,29 @@ function OverviewTab({ status }: { status: HubStatus | null }) {
         </div>
       </div>
 
+      <div style={{ background: `${sky}0d`, border: `1px solid ${sky}40`, borderRadius: 12, padding: "16px 18px" }}>
+        <div style={{ color: sky, fontSize: 11, fontWeight: 700, fontFamily: "ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+          Current CMMC baseline
+        </div>
+        <div style={{ color: text, fontSize: 13, marginTop: 7 }}>
+          {status.baseline.requirementCount} requirements across {status.baseline.domainCount} domains · {status.baseline.nistBaseline}
+        </div>
+        <div style={{ color: amber, fontSize: 12, marginTop: 5 }}>{status.baseline.phaseStatus}</div>
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 9 }}>
+          {status.baseline.sources.map(source => (
+            <a key={source.url} href={source.url} target="_blank" rel="noreferrer" style={{ color: sky, fontSize: 11 }}>
+              {source.label} ↗
+            </a>
+          ))}
+          <span style={{ color: muted, fontSize: 11 }}>Reviewed {status.baseline.lastReviewed}</span>
+        </div>
+      </div>
+
       {/* Domain table */}
       <div style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 14, overflow: "hidden" }}>
         <div style={{ padding: "16px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: text }}>Domain-by-Domain Breakdown</div>
-          <div style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace", marginTop: 2 }}>All 17 CMMC L2 domains · self-assessed against NIST SP 800-171 Rev 2</div>
+          <div style={{ fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace", marginTop: 2 }}>All 14 CMMC L2 domains · self-assessed against NIST SP 800-171 Revision 2</div>
         </div>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>

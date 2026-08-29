@@ -435,14 +435,24 @@ function ServicePiCard({ icon: Icon, name, fam, gp, receipt, status, color, spec
 
 const FPE_KEY_STORAGE = 'fpe_kojie_api_key';
 
-/* ─── FPE-HARVEST-Pi inline script download ──────────────────────────────── */
-function FpeHarvestDownloadButton() {
+/* ─── Authenticated, short-lived Pi installer download ───────────────────── */
+function SignedPiDownloadButton({
+  target,
+  filename,
+  label,
+}: {
+  target: 'fpe-harvest-pi' | 'pentest-pi';
+  filename: string;
+  label: string;
+}) {
+  const requiredKeyName = target === 'pentest-pi' ? 'PENTEST_API_KEY' : 'KOJIE_API_KEY';
+  const keyStorage = target === 'pentest-pi' ? 'fpe_pentest_api_key' : FPE_KEY_STORAGE;
   const [phase, setPhase]       = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [copied, setCopied]     = useState(false);
   const [err, setErr]           = useState<string | null>(null);
   const [apiKey, setApiKey]     = useState<string>(() =>
-    typeof localStorage !== 'undefined' ? (localStorage.getItem(FPE_KEY_STORAGE) ?? '') : ''
+    typeof localStorage !== 'undefined' ? (localStorage.getItem(keyStorage) ?? '') : ''
   );
   const [showKey, setShowKey]   = useState(false);
   const [keyInput, setKeyInput] = useState('');
@@ -454,14 +464,14 @@ function FpeHarvestDownloadButton() {
     setErr(null);
     try {
       const r = await fetch(
-        `${window.location.origin}/api/fpe/pi/script/signed-url?target=fpe-harvest-pi`,
+        `${window.location.origin}/api/fpe/pi/script/signed-url?target=${target}`,
         { headers: { Authorization: `Bearer ${key}` } },
       );
       if (!r.ok) {
         const d = await r.json().catch(() => null) as { error?: string } | null;
         // If key was wrong, clear it so user can re-enter
         if (r.status === 401) {
-          localStorage.removeItem(FPE_KEY_STORAGE);
+          localStorage.removeItem(keyStorage);
           setApiKey('');
           setShowKey(true);
         }
@@ -479,7 +489,7 @@ function FpeHarvestDownloadButton() {
   function saveKey() {
     const k = keyInput.trim();
     if (!k) return;
-    localStorage.setItem(FPE_KEY_STORAGE, k);
+    localStorage.setItem(keyStorage, k);
     setApiKey(k);
     setKeyInput('');
     setShowKey(false);
@@ -490,13 +500,13 @@ function FpeHarvestDownloadButton() {
     return (
       <div className="flex flex-col gap-2 rounded-md border border-border bg-muted/30 p-3">
         <p className="font-mono text-[10px] text-muted-foreground leading-relaxed">
-          Enter your <span className="text-foreground">KOJIE_API_KEY</span> to generate a signed Pi install URL.
+          Enter your <span className="text-foreground">{requiredKeyName}</span> to generate a signed Pi install URL.
           <br />Find it in the Replit Secrets panel — it's stored locally and never sent to any third party.
         </p>
         <div className="flex gap-2">
           <input
             type="password"
-            placeholder="Paste KOJIE_API_KEY…"
+            placeholder={`Paste ${requiredKeyName}…`}
             value={keyInput}
             onChange={e => setKeyInput(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && saveKey()}
@@ -521,7 +531,7 @@ function FpeHarvestDownloadButton() {
           disabled={phase === 'loading'}
         >
           <Download className="h-3.5 w-3.5" />
-          {phase === 'loading' ? 'Generating…' : 'Download Install Script'}
+          {phase === 'loading' ? 'Generating…' : label}
         </Button>
         {phase === 'error' && (
           <p className="font-mono text-[10px] text-destructive leading-tight">{err}</p>
@@ -559,11 +569,11 @@ function FpeHarvestDownloadButton() {
       {/* Direct .sh download */}
       <a
         href={signedUrl!}
-        download="gp-fpe-harvest-pi-install.sh"
+        download={filename}
         className="inline-flex items-center justify-center gap-1.5 rounded border border-border px-3 py-1.5 font-mono text-[11px] text-foreground hover:border-primary/40 hover:text-primary transition-colors"
       >
         <Download className="h-3 w-3" />
-        gp-fpe-harvest-pi-install.sh
+        {filename}
       </a>
       <button
         onClick={() => { setPhase('idle'); setSignedUrl(null); }}
@@ -747,7 +757,11 @@ export default function Upgrades() {
                       Spec Sheet
                     </Button>
                   </div>
-                  <FpeHarvestDownloadButton />
+                  <SignedPiDownloadButton
+                    target="fpe-harvest-pi"
+                    filename="gp-fpe-harvest-pi-install.sh"
+                    label="Download Install Script"
+                  />
                 </div>
               </div>
 
@@ -772,6 +786,32 @@ export default function Upgrades() {
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mb-8 rounded-xl border border-destructive/30 bg-destructive/5 p-5 md:p-6">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-3xl">
+              <div className="mb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-destructive">
+                Security Operations Package
+              </div>
+              <h2 className="text-2xl font-bold tracking-tight">Pen Testing Pi</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Deploy the governed Raspberry Pi penetration-testing node with the existing HAK5 device
+                integrations, passive and active tool tiers, offline command-and-control, integrity manifest,
+                and signed receipt workflow.
+              </p>
+              <p className="mt-2 font-mono text-[10px] text-muted-foreground">
+                Short-lived signed URL · PENTEST_API_KEY authorization required
+              </p>
+            </div>
+            <div className="w-full lg:w-80">
+              <SignedPiDownloadButton
+                target="pentest-pi"
+                filename="gp-pentest-pi-install.sh"
+                label="Download Pen Testing Pi"
+              />
             </div>
           </div>
         </section>

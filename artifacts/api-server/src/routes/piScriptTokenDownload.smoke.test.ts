@@ -17,6 +17,8 @@ import type { AddressInfo } from "node:net";
 
 // ── Must be set BEFORE any module that reads process.env.SESSION_SECRET ───────
 process.env.SESSION_SECRET = "test-pi-script-smoke-secret";
+process.env.KOJIE_API_KEY = "test-kojie-key";
+process.env.PENTEST_API_KEY = "test-pentest-key";
 
 // ── Stub @workspace/db BEFORE importing the router ───────────────────────────
 vi.mock("@workspace/db", () => ({
@@ -74,6 +76,7 @@ const SECRET = "test-pi-script-smoke-secret";
 describe("GET /api/kojie/pi/script — token-path download (SovereignPi targets)", () => {
   const sovereignTargets = [
     { target: "fpe-harvest-pi", filename: "gp-fpe-harvest-pi-install.sh" },
+    { target: "pentest-pi",     filename: "gp-pentest-pi-install.sh" },
     { target: "gp-hub-pi",      filename: "gp-gp-hub-pi-install.sh" },
     { target: "mint-pi",        filename: "gp-mint-pi-install.sh" },
     { target: "pentest-pi-elite", filename: "gp-pentest-pi-elite-install.sh" },
@@ -102,8 +105,31 @@ describe("GET /api/kojie/pi/script — token-path download (SovereignPi targets)
       const body = await res.text();
       expect(body.length, `${target}: script body is empty (token path regression!)`).toBeGreaterThan(500);
       expect(body, `${target}: missing shebang`).toMatch(/^#!\/usr\/bin\/env bash/);
+      if (target === "pentest-pi") {
+        expect(body).toContain("HAK5");
+        expect(body).toContain("sha256");
+      }
     });
   }
+});
+
+describe("GET /api/fpe/pi/script/signed-url — target-scoped credentials", () => {
+  it("does not let the FPE credential mint a Pen Testing Pi URL", async () => {
+    const res = await fetch(`${baseUrl}/api/fpe/pi/script/signed-url?target=pentest-pi`, {
+      headers: { Authorization: "Bearer test-kojie-key" },
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it("lets the pentest credential mint a short-lived Pen Testing Pi URL", async () => {
+    const res = await fetch(`${baseUrl}/api/fpe/pi/script/signed-url?target=pentest-pi`, {
+      headers: { Authorization: "Bearer test-pentest-key" },
+    });
+    expect(res.status).toBe(200);
+    const body = await res.json() as { scriptUrl: string };
+    expect(body.scriptUrl).toContain("target=pentest-pi");
+    expect(body.scriptUrl).toContain("token=");
+  });
 });
 
 describe("GET /api/kojie/pi/script — token-path download (core Pi targets)", () => {

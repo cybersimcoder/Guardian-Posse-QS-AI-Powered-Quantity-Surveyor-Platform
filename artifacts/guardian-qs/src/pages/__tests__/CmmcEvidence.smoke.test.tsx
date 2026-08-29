@@ -9,8 +9,22 @@ import { render, cleanup } from "@testing-library/react";
 const fetchMock = vi.fn(async () => ({
   ok: true,
   json: async () => ({
-    score: { met: 0, partial: 0, notMet: 0, notApplicable: 0, total: 0, percent: 0 },
+    score: { met: 0, partial: 0, notMet: 0, na: 0, applicable: 110, total: 110, pct: 0, sprs: -203 },
     domains: [],
+    evidenceItemsRecorded: 0,
+    poamCount: 0,
+    readyForAssessment: false,
+    generatedAt: "2026-08-29T00:00:00.000Z",
+    baseline: {
+      framework: "CMMC Level 2",
+      cmmcVersion: "2.0",
+      nistBaseline: "NIST SP 800-171 Revision 2",
+      requirementCount: 110,
+      domainCount: 14,
+      phaseStatus: "Phase II suspended July 13, 2026; Phase I self-assessment requirements remain in effect.",
+      lastReviewed: "2026-08-29",
+      sources: [],
+    },
   }),
 }));
 
@@ -60,5 +74,14 @@ describe("CmmcEvidence — static redirect stub smoke", () => {
       expect.stringContaining("/api/cmmc-hub/status"),
       expect.objectContaining({ credentials: "include" }),
     );
+  });
+
+  it("shows the current 110-requirement Revision 2 baseline and Phase II status", async () => {
+    const C = await load();
+    render(<C />);
+    await vi.runAllTimersAsync();
+    expect(document.body.textContent).toContain("110 requirements across 14 domains");
+    expect(document.body.textContent).toContain("NIST SP 800-171 Revision 2");
+    expect(document.body.textContent).toContain("Phase II suspended July 13, 2026");
   });
 });

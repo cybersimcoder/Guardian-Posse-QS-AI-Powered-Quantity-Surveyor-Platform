@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -49,5 +49,12 @@ describe("FPE upgrades — smoke (loading state)", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("keeps the signed Pen Testing Pi download prominent", async () => {
+    const C = await load();
+    render(<C />);
+    expect(screen.getByRole("heading", { name: "Pen Testing Pi" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download Pen Testing Pi" })).toBeTruthy();
+    expect(document.body.textContent).toContain("HAK5");
   });
 });

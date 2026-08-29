@@ -160,9 +160,6 @@ const PRACTICES: Practice[] = [
   { id:"PE.L1-3.10.4", domain:"PE", domainFull:"Physical Protection", level:"L1", title:"Audit Physical Access Logs",   description:"Maintain audit logs of physical access.",             status:"N/A",     mechanism:"Cloud-hosted; physical access logs by IaaS provider",      gpReceipt:"L1PE-CR", otComplyFilter:"PE.L1-3.10.4" },
   { id:"PE.L1-3.10.5", domain:"PE", domainFull:"Physical Protection", level:"L1", title:"Manage Physical Access Devices",description:"Control and manage physical access devices.",         status:"N/A",     mechanism:"Cloud-hosted; N/A",                                        gpReceipt:"L1PE-CR", otComplyFilter:"PE.L1-3.10.5" },
   { id:"PE.L2-3.10.6", domain:"PE", domainFull:"Physical Protection", level:"L2", title:"Alternative Work Sites",      description:"Enforce safeguarding measures for CUI at alternate work sites.", status:"MET", mechanism:"VPN + Clerk auth for remote work; policy documented",    gpReceipt:"L1PE-CR", otComplyFilter:"PE.L2-3.10.6" },
-  // PL
-  { id:"PL.L2-3.8.1b", domain:"PL", domainFull:"Planning", level:"L2", title:"Rules of Behavior",  description:"Establish and provide rules of behavior for authorized users.", status:"MET", mechanism:"Acceptable use policy in security briefing",              gpReceipt:"PLSP-CR", otComplyFilter:"PL.L2-3.8.1b" },
-  { id:"PL.L2-3.8.2b", domain:"PL", domainFull:"Planning", level:"L2", title:"System Security Plan",description:"Develop, document, and update system security plans.",           status:"MET", mechanism:"SSP documented via PLSP-CR / PLSA-CR chain",               gpReceipt:"PLSP-CR", otComplyFilter:"PL.L2-3.8.2b" },
   // PS
   { id:"PS.L2-3.9.1", domain:"PS", domainFull:"Personnel Security", level:"L2", title:"Screen Individuals",   description:"Screen individuals prior to authorizing access.", status:"MET", mechanism:"Background check requirement documented in HR policy",  gpReceipt:"L1SP-CR", otComplyFilter:"PS.L2-3.9.1" },
   { id:"PS.L2-3.9.2", domain:"PS", domainFull:"Personnel Security", level:"L2", title:"Terminate Access",     description:"Protect CUI during and after personnel actions.",  status:"MET", mechanism:"Clerk account deactivation on offboarding; access revocation SOP", gpReceipt:"L1SP-CR", otComplyFilter:"PS.L2-3.9.2" },
@@ -200,14 +197,43 @@ const PRACTICES: Practice[] = [
   { id:"SI.L1-3.14.5", domain:"SI", domainFull:"System & Info Integrity", level:"L1", title:"Periodic Scans",        description:"Perform periodic scans of systems.",                  status:"MET", mechanism:"Security scan workflow runs on schedule + every push",   gpReceipt:"L1SI-CR", otComplyFilter:"SI.L1-3.14.5" },
   { id:"SI.L1-3.14.6", domain:"SI", domainFull:"System & Info Integrity", level:"L1", title:"Monitor Security",       description:"Monitor systems to detect attacks and indicators.",   status:"MET", mechanism:"SIEM bridge + SpiderClaw anomaly detection",           gpReceipt:"L1SI-CR", otComplyFilter:"SI.L1-3.14.6" },
   { id:"SI.L1-3.14.7", domain:"SI", domainFull:"System & Info Integrity", level:"L1", title:"Identify Unauthorized Use",description:"Identify unauthorized use of systems.",             status:"MET", mechanism:"Audit log + anomaly alert on unexpected admin actions", gpReceipt:"L1SI-CR", otComplyFilter:"SI.L1-3.14.7" },
-  // SA
-  { id:"SA.L2-3.15.1", domain:"SA", domainFull:"System & Services Acquisition", level:"L2", title:"Security Reqs in Acquisition",description:"Include security requirements in acquisition contracts.", status:"PARTIAL", mechanism:"Vendor security questionnaire in progress; DSSC-CR chain", gpReceipt:"DSSC-CR", otComplyFilter:"SA.L2-3.15.1" },
-  { id:"SA.L2-3.15.2", domain:"SA", domainFull:"System & Services Acquisition", level:"L2", title:"Control External Services",  description:"Control and monitor the use of external systems.", status:"MET",     mechanism:"External service allowlist; CORS + SSRF guard enforced",   gpReceipt:"DSSC-CR", otComplyFilter:"SA.L2-3.15.2" },
-  // SR
-  { id:"SR.L2-3.16.1", domain:"SR", domainFull:"Supply Chain Risk Management", level:"L2", title:"Supply Chain Risk Assessment",description:"Periodically assess risk in supply chain.", status:"PARTIAL", mechanism:"DSCR-CR supply chain assessment; formal SCRM plan in progress", gpReceipt:"DSCR-CR", otComplyFilter:"SR.L2-3.16.1" },
-  { id:"SR.L2-3.16.2", domain:"SR", domainFull:"Supply Chain Risk Management", level:"L2", title:"Notify Re Supply Chain",     description:"Notify organizations of supply chain risks.", status:"MET",     mechanism:"KEV catalog cross-check for supply chain vulns; relay to BFS",    gpReceipt:"DSCR-CR", otComplyFilter:"SR.L2-3.16.2" },
-  { id:"SR.L2-3.16.3", domain:"SR", domainFull:"Supply Chain Risk Management", level:"L2", title:"Use Trustworthy Components",  description:"Employ only trustworthy components.", status:"MET",            mechanism:"pnpm lockfile pinning; dependency audit CI gate",                  gpReceipt:"DSSC-CR", otComplyFilter:"SR.L2-3.16.3" },
 ];
+
+export const CMMC_LEVEL_2_BASELINE = {
+  framework: "CMMC Level 2",
+  cmmcVersion: "2.0",
+  nistBaseline: "NIST SP 800-171 Revision 2",
+  requirementCount: 110,
+  domainCount: 14,
+  phaseStatus: "Phase II suspended July 13, 2026; Phase I self-assessment requirements remain in effect.",
+  lastReviewed: "2026-08-29",
+  sources: [
+    {
+      label: "32 CFR Part 170",
+      url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-D/part-170",
+    },
+    {
+      label: "DoW CIO CMMC program",
+      url: "https://dodcio.defense.gov/CMMC/",
+    },
+    {
+      label: "NIST SP 800-171 Revision 2",
+      url: "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final",
+    },
+  ],
+} as const;
+
+const practiceIds = new Set(PRACTICES.map(practice => practice.id));
+const practiceDomains = new Set(PRACTICES.map(practice => practice.domain));
+if (
+  PRACTICES.length !== CMMC_LEVEL_2_BASELINE.requirementCount
+  || practiceIds.size !== CMMC_LEVEL_2_BASELINE.requirementCount
+  || practiceDomains.size !== CMMC_LEVEL_2_BASELINE.domainCount
+) {
+  throw new Error(
+    `CMMC Level 2 catalog drift: expected ${CMMC_LEVEL_2_BASELINE.requirementCount} unique requirements across ${CMMC_LEVEL_2_BASELINE.domainCount} domains`,
+  );
+}
 
 // ── Score helpers ─────────────────────────────────────────────────────────────
 
@@ -244,9 +270,10 @@ router.get("/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Respon
 
   res.json({
     generatedAt: new Date().toISOString(),
-    framework: "CMMC Level 2",
-    version: "v2.0",
-    reference: "32 CFR Part 170 · NIST SP 800-171 Rev 2",
+    framework: CMMC_LEVEL_2_BASELINE.framework,
+    version: `v${CMMC_LEVEL_2_BASELINE.cmmcVersion}`,
+    reference: `32 CFR Part 170 · ${CMMC_LEVEL_2_BASELINE.nistBaseline}`,
+    baseline: CMMC_LEVEL_2_BASELINE,
     score: {
       total: score.total,
       met: score.met,
