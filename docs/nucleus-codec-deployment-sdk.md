@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-The Nucleus Codec Deployment SDK defines a three-node cross-VPS governance architecture — referred to as **VPS³** — where documents ingested on one platform are compressed, cryptographically receipted, and forwarded to a compliance engine on a third platform, without any raw document content or AI inference output crossing a VPS boundary unprotected.
+The Nucleus Codec Deployment SDK defines a three-node cross-VPS governance architecture — referred to as **VPS³** — where documents ingested on one platform are losslessly compressed, cryptographically receipted, envelope-encrypted, and transferred to an authorized compliance boundary. Compression and receipts do not provide confidentiality: CUI requires authenticated encryption with enclave-held key custody and mutually authenticated transport.
 
 The three nodes form a directed pipeline:
 
@@ -31,7 +31,18 @@ VPS (compliance) ─────────────────────
   framework mapping, audit posture report generation.
 ```
 
-Data flow between nodes carries only **Nucleus-compressed bytes + PCM receipt chains** — never raw plaintext documents or unreceipted AI outputs.
+Data flow between approved CUI nodes carries only **authenticated ciphertext containing Nucleus-compressed bytes + sanitized PCM receipt metadata** — never raw plaintext documents, unwrapped data keys, prompts, or unreceipted AI outputs.
+
+For the CUI exchange deployment, the enclave server terminates mutual TLS
+directly when `CUI_TLS_CERT_PATH`, `CUI_TLS_KEY_PATH`, and
+`CUI_TLS_CLIENT_CA_PATH` identify the server certificate, private key, and
+trusted client CA. All three are required. Recipient acknowledgement and
+all CUI custody, review, and transfer operations remain unavailable when the
+enclave cannot directly verify the client certificate.
+Both browser artifacts must set `VITE_CUI_ENCLAVE_ORIGIN` to that dedicated
+HTTPS enclave service. The enclave must list each exact authorized browser
+origin in `CUI_UI_ORIGINS`. CUI routes are intentionally absent from the
+general API process.
 
 ---
 
@@ -378,12 +389,12 @@ curl https://gpcybersecurity.com/compliance/report/$BUNDLE_ID \
 
 | Risk | Mitigation |
 |------|-----------|
-| Raw document exposure in transit | Only Nucleus-compressed bytes transit between VPS nodes |
+| Raw document exposure in transit | Per-object AES-256-GCM authenticated ciphertext transits only over mutually authenticated encrypted transport; Nucleus compression is not a confidentiality control |
 | AI output injection | All AI outputs are PCM-receipted before crossing boundaries |
 | SSO key compromise | RS256 asymmetric — private key on VPS(IN) only; rotation procedure in §7.4 |
 | Chain forgery | HMAC-SHA256 chains; VPS(IN) is the only receipt minting authority |
 | Replay attack | Each receipt includes timestamp + prevReceiptHash — stale replays fail chain sequence check |
-| VPS(PT) compromise | Compressed bytes only; raw bytes require VPS(IN) decompress call with valid chain |
+| VPS(PT) compromise | Ciphertext only; raw bytes require recipient/purpose authorization plus ciphertext, policy, key-envelope, codec-round-trip, and receipt verification inside the approved enclave |
 | VPS(CO) AI manipulation | VPS(CO) AI runs in local governance boundary; outputs cannot cross without VPS(IN) mint |
 
 ---

@@ -17,6 +17,8 @@ import express, {
 } from "express";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import https from "node:https";
+import fs from "node:fs";
 import { buildEnclaveRouter } from "./routes.js";
 import { getEgressStats } from "./egressGuard.js";
 import { enclaveInfo } from "./config.js";
@@ -26,6 +28,21 @@ import { renderPostureHtml, type PostureView } from "./posture.js";
 const app: Express = express();
 app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
+const cuiUiOrigins = new Set(
+  (process.env.CUI_UI_ORIGINS ?? "").split(",").map(value => value.trim()).filter(Boolean),
+);
+app.use((req, res, next) => {
+  const origin = req.get("origin");
+  if (!origin) return next();
+  if (!cuiUiOrigins.has(origin)) return res.status(403).json({ error: "cui_origin_not_authorized" });
+  res.setHeader("Access-Control-Allow-Origin", origin);
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: "2mb" }));
 app.use(
   rateLimit({
@@ -101,8 +118,29 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const port = Number(process.env.PORT ?? 8099);
-app.listen(port, () => {
-  console.log(`[enclave] Verification enclave listening on :${port}`);
-});
+const tlsPaths = {
+  cert: process.env.CUI_TLS_CERT_PATH,
+  key: process.env.CUI_TLS_KEY_PATH,
+  ca: process.env.CUI_TLS_CLIENT_CA_PATH,
+};
+if (tlsPaths.cert || tlsPaths.key || tlsPaths.ca) {
+  if (!tlsPaths.cert || !tlsPaths.key || !tlsPaths.ca) {
+    throw new Error("CUI mutual TLS requires CUI_TLS_CERT_PATH, CUI_TLS_KEY_PATH, and CUI_TLS_CLIENT_CA_PATH");
+  }
+  https.createServer({
+    cert: fs.readFileSync(tlsPaths.cert),
+    key: fs.readFileSync(tlsPaths.key),
+    ca: fs.readFileSync(tlsPaths.ca),
+    requestCert: true,
+    rejectUnauthorized: true,
+    minVersion: "TLSv1.2",
+  }, app).listen(port, () => {
+    console.log(`[enclave] Verification enclave listening with mutual TLS on :${port}`);
+  });
+} else {
+  app.listen(port, () => {
+    console.log(`[enclave] Verification enclave listening on :${port}; CUI transfer retrieval is unavailable without mutual TLS`);
+  });
+}
 
 export default app;

@@ -130,3 +130,4 @@
 - [CMMC Level 2 baseline status](cmmc-level2-baseline-status.md) — retain the 110-requirement Rev. 2 catalog; Phase II is suspended, while Phase I self-assessment remains.
 - [CMMC policy configuration control](cmmc-policy-configuration-control.md) — every CMMC policy is a linked CM-plan configuration item; linkage never counts as implementation evidence.
 - [OTComply CMMC custody handoff](otcomply-cmmc-custody-handoff.md) — outbound evidence is server-mediated, hash-reverified, idempotent, and generated SANS-example drafts remain documentation-only.
+- [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.

@@ -874,6 +874,8 @@ protectedRouter.use(alaraRouter);
 protectedRouter.use(photosRouter);
 protectedRouter.use(reportsRouter);
 protectedRouter.use(documentsRouter);
+// CUI document custody and transfer.  This remains behind requireAuth and
+// never uses the generic object-storage download paths.
 protectedRouter.use(schedulesRouter);
 protectedRouter.use(contractRouter);
 protectedRouter.use(chatRouter);

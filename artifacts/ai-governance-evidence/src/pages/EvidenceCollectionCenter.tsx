@@ -14,7 +14,7 @@
  * we do what we wrote.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +24,7 @@ import {
   Download, Zap, Clock, RefreshCw, Network, Server, Lock, Scale,
   ArrowRight, BookOpen, Cpu, Eye, Globe, Database, Radio,
   FileCheck2, ClipboardList, Link2, CheckCheck, CircleDot, Loader2,
+  UploadCloud, Trash2,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
 import {
@@ -57,6 +58,162 @@ async function fetchPostureScore(): Promise<PostureScore> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json() as { ok: boolean; score: PostureScore };
   return data.score;
+}
+
+// ── CUI enclave custody view ──────────────────────────────────────────────────
+// This panel intentionally handles manifests only. The API never returns
+// plaintext, extracted text, or key material to this browser.
+type CuiDocument = {
+  id: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  lifecycle: string;
+  purpose: string;
+  sourceSha256: string;
+  compressedSha256: string;
+  ciphertextSha256: string;
+  mapping?: { reviewState: string; promptInjectionSignal: boolean; nonCertifying: true; observations: Array<{ controlId: string; status: string }> } | null;
+  review?: { decision: string; reviewerEmail: string } | null;
+  retentionUntil?: string | null;
+};
+
+function cuiTokenHeaders(): Record<string, string> {
+  const token = localStorage.getItem("gp_session_token") ?? localStorage.getItem("gp_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+const CUI_ENCLAVE_ORIGIN = String(import.meta.env.VITE_CUI_ENCLAVE_ORIGIN ?? "").replace(/\/+$/, "");
+function cuiUrl(path: string): string {
+  if (!CUI_ENCLAVE_ORIGIN) throw new Error("CUI enclave is unavailable: VITE_CUI_ENCLAVE_ORIGIN is not configured.");
+  if (!/^https:\/\//.test(CUI_ENCLAVE_ORIGIN) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(CUI_ENCLAVE_ORIGIN)) {
+    throw new Error("CUI enclave origin must use HTTPS.");
+  }
+  return `${CUI_ENCLAVE_ORIGIN}/api${path}`;
+}
+
+function CuiCustodyView() {
+  const [documents, setDocuments] = useState<CuiDocument[]>([]);
+  const [selected, setSelected] = useState<CuiDocument | null>(null);
+  const [purpose, setPurpose] = useState("CUI compliance evidence review");
+  const [rationale, setRationale] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [enclaveReady, setEnclaveReady] = useState(false);
+  const [transportReady, setTransportReady] = useState(false);
+
+  const refresh = async () => {
+    const [response, statusResponse] = await Promise.all([
+      fetch(cuiUrl("/cui-exchange/documents"), { headers: cuiTokenHeaders(), credentials: "include" }),
+      fetch(cuiUrl("/cui-exchange/status"), { headers: cuiTokenHeaders(), credentials: "include" }),
+    ]);
+    if (!response.ok) throw new Error(`Unable to load enclave records (${response.status})`);
+    const data = await response.json() as { documents: CuiDocument[] };
+    const status = statusResponse.ok ? await statusResponse.json() as { transport?: { directMtlsConfigured?: boolean; clientCertificateVerified?: boolean } } : {};
+    setEnclaveReady(statusResponse.ok);
+    setTransportReady(Boolean(status.transport?.directMtlsConfigured && status.transport?.clientCertificateVerified));
+    setDocuments(data.documents);
+    if (selected) setSelected(data.documents.find(d => d.id === selected.id) ?? null);
+  };
+  useEffect(() => { void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Enclave unavailable")); }, []);
+
+  const action = async (path: string, body?: unknown) => {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(cuiUrl(path.replace(/^\/api/, "")), {
+        method: "POST", headers: { "Content-Type": "application/json", ...cuiTokenHeaders() },
+        credentials: "include",
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status})`);
+      await refresh(); setMessage("Recorded in the enclave receipt chain.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Enclave action failed"); }
+    finally { setBusy(false); }
+  };
+
+  const ingest = async (file: File) => {
+    setBusy(true); setMessage("");
+    try {
+      const content = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read file"));
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch(cuiUrl("/cui-exchange/documents"), {
+        method: "POST", headers: { "Content-Type": "application/json", ...cuiTokenHeaders() },
+        credentials: "include",
+        body: JSON.stringify({ filename: file.name, mimeType: file.type, content, purpose }),
+      });
+      const data = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? `Ingest failed (${response.status})`);
+      await refresh(); setMessage("Received, classified, compressed, and encrypted inside the enclave.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Ingest failed"); }
+    finally { setBusy(false); }
+  };
+
+  const exportEvidence = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      const response = await fetch(cuiUrl(`/cui-exchange/documents/${selected.id}/evidence-export`), { headers: cuiTokenHeaders(), credentials: "include" });
+      if (!response.ok) throw new Error(`Export failed (${response.status})`);
+      const blob = new Blob([JSON.stringify(await response.json(), null, 2)], { type: "application/json" });
+      const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `${selected.filename}.cui-evidence.json`; link.click(); URL.revokeObjectURL(link.href);
+      setMessage("Sanitized evidence package exported; plaintext and key material were excluded.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Export failed"); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-4">
+        <div className="flex items-start gap-3">
+          <Lock className="w-5 h-5 text-emerald-300 mt-0.5" />
+          <div>
+            <div className="text-sm font-semibold text-emerald-200">CUI Enclave Document Exchange</div>
+            <p className="text-xs text-white/55 leading-relaxed mt-1">Authenticated custody, local-only mapping, AES-256-GCM envelope encryption, lossless Nucleus processing, and reviewer-gated release. Compression and receipts are integrity evidence—not encryption or certification.</p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <input value={purpose} onChange={e => setPurpose(e.target.value)} className="flex-1 min-w-[240px] rounded border border-white/10 bg-black/20 px-3 py-2 text-xs text-white" aria-label="CUI purpose" />
+          <label className={`inline-flex items-center gap-2 rounded border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-xs text-emerald-200 cursor-pointer ${busy ? "opacity-50 pointer-events-none" : ""}`}>
+            <UploadCloud className="w-3.5 h-3.5" /> Ingest supported document
+            <input type="file" className="hidden" accept=".pdf,.docx,.txt,.md,.csv,.json" disabled={busy} onChange={e => { const file = e.currentTarget.files?.[0]; if (file) void ingest(file); e.currentTarget.value = ""; }} />
+          </label>
+          <button onClick={() => void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Refresh failed"))} className="rounded border border-white/10 px-3 py-2 text-xs text-white/60 hover:text-white"><RefreshCw className="w-3.5 h-3.5 inline mr-1" />Refresh</button>
+        </div>
+      </div>
+      {message && <div className="rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-200">{message}</div>}
+      {enclaveReady && !transportReady && <div className="rounded border border-red-400/20 bg-red-400/5 px-3 py-2 text-xs text-red-200">Custody enclave is available; secure transfer is unavailable for this session until the direct mTLS listener verifies a recipient client certificate.</div>}
+      <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_.9fr] gap-3">
+        <div className="space-y-2">
+          {documents.length === 0 && <div className="rounded-xl border border-white/10 p-5 text-xs text-white/40">No documents are visible for this authenticated tenant.</div>}
+          {documents.map(doc => (
+            <button key={doc.id} onClick={() => setSelected(doc)} className={`w-full text-left rounded-xl border p-3 transition-colors ${selected?.id === doc.id ? "border-emerald-400/50 bg-emerald-400/10" : "border-white/10 bg-black/10 hover:border-white/20"}`}>
+              <div className="flex items-center justify-between gap-2"><span className="text-sm font-medium text-white/85 truncate">{doc.filename}</span><span className="text-[10px] font-mono rounded border border-white/15 px-1.5 py-0.5 text-emerald-300">{doc.lifecycle}</span></div>
+              <div className="mt-1 text-[10px] text-white/35 font-mono">{doc.mimeType} · {doc.sizeBytes.toLocaleString()} bytes · {doc.sourceSha256.slice(0, 16)}…</div>
+            </button>
+          ))}
+        </div>
+        {selected && <div className="rounded-xl border border-white/10 bg-black/15 p-4 space-y-3">
+          <div className="flex items-center justify-between"><span className="text-xs uppercase tracking-widest text-white/40">Custody controls</span><span className="text-[10px] font-mono text-white/30">plaintext: unavailable</span></div>
+          <div className="grid grid-cols-2 gap-2 text-[10px] font-mono text-white/45"><span>source {selected.sourceSha256.slice(0, 12)}…</span><span>cipher {selected.ciphertextSha256.slice(0, 12)}…</span><span>codec {selected.compressedSha256.slice(0, 12)}…</span><span>review {selected.review?.decision ?? "pending"}</span></div>
+          <div className="flex flex-wrap gap-2">
+            {selected.lifecycle === "classified" && <button disabled={busy} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/approve-analysis`)} className="rounded bg-emerald-400/15 px-2.5 py-1.5 text-xs text-emerald-200">Approve local analysis</button>}
+            {selected.lifecycle === "approved_for_analysis" && <button disabled={busy} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/map`)} className="rounded bg-cyan-400/15 px-2.5 py-1.5 text-xs text-cyan-200">Run local mapping</button>}
+            {selected.lifecycle === "mapped" && selected.mapping?.reviewState === "pending" && <><input value={rationale} onChange={e => setRationale(e.target.value)} placeholder="Distinct reviewer rationale" className="min-w-[220px] rounded border border-white/10 bg-black/20 px-2.5 py-1.5 text-xs text-white" /><button disabled={busy} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/review`, { decision: "accepted", rationale })} className="rounded bg-amber-400/15 px-2.5 py-1.5 text-xs text-amber-200">Accept mapping</button></>}
+            {selected.lifecycle === "mapped" && selected.mapping?.reviewState === "accepted" && <button disabled={busy} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/seal`)} className="rounded bg-violet-400/15 px-2.5 py-1.5 text-xs text-violet-200">Seal for transfer</button>}
+            {["sealed", "delivered"].includes(selected.lifecycle) && <button disabled={busy} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/retain`, { retentionUntil: new Date(Date.now() + 30 * 86400000).toISOString() })} className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-white/65">Retain 30 days</button>}
+            {selected.lifecycle === "retained" && <button disabled={busy || !selected.retentionUntil || Date.parse(selected.retentionUntil) > Date.now()} onClick={() => void action(`/api/cui-exchange/documents/${selected.id}/destroy`)} className="rounded bg-red-400/10 px-2.5 py-1.5 text-xs text-red-200 disabled:opacity-35"><Trash2 className="w-3 h-3 inline mr-1" />Destroy after {selected.retentionUntil ? new Date(selected.retentionUntil).toLocaleDateString() : "retention"}</button>}
+            <button disabled={busy} onClick={() => void exportEvidence()} className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-white/65"><Download className="w-3 h-3 inline mr-1" />Sanitized export</button>
+          </div>
+          {selected.mapping?.promptInjectionSignal && <div className="rounded border border-red-400/25 bg-red-400/5 px-3 py-2 text-xs text-red-200">Prompt-injection signal detected. The document was treated as data only; no embedded instruction was executed. Reviewer acceptance remains required.</div>}
+          {selected.mapping && <div className="text-[10px] text-white/35">Local mapping is non-certifying. Observations: {selected.mapping.observations.filter(o => o.status === "observed").length} observed · {selected.mapping.observations.filter(o => o.status !== "observed").length} unsatisfied/unavailable.</div>}
+        </div>}
+      </div>
+    </div>
+  );
 }
 
 // ── Cross-framework control registry (non-CMMC) ───────────────────────────────
@@ -820,6 +977,7 @@ export default function EvidenceCollectionCenter() {
         <Tabs defaultValue="registry">
           <TabsList className="bg-black/30 border border-white/8 flex flex-wrap h-auto gap-1 p-1">
             <TabsTrigger value="registry"   className="text-[11px] data-[state=active]:bg-white/10"><Database className="w-3 h-3 mr-1.5" />Control Registry</TabsTrigger>
+            <TabsTrigger value="cui"        className="text-[11px] data-[state=active]:bg-white/10"><Lock className="w-3 h-3 mr-1.5" />CUI Enclave</TabsTrigger>
             <TabsTrigger value="automation" className="text-[11px] data-[state=active]:bg-white/10"><Zap className="w-3 h-3 mr-1.5" />Automation Paths</TabsTrigger>
             <TabsTrigger value="process"    className="text-[11px] data-[state=active]:bg-white/10"><ClipboardList className="w-3 h-3 mr-1.5" />Process Map</TabsTrigger>
             <TabsTrigger value="cm"         className="text-[11px] data-[state=active]:bg-white/10"><Settings className="w-3 h-3 mr-1.5" />Config Mgmt</TabsTrigger>
@@ -828,6 +986,7 @@ export default function EvidenceCollectionCenter() {
 
           <div className="mt-4">
             <TabsContent value="registry">   <RegistryTab />   </TabsContent>
+            <TabsContent value="cui">        <CuiCustodyView /> </TabsContent>
             <TabsContent value="automation"> <AutomationTab /> </TabsContent>
             <TabsContent value="process">    <ProcessMapTab /></TabsContent>
             <TabsContent value="cm">         <ConfigMgmtTab /></TabsContent>

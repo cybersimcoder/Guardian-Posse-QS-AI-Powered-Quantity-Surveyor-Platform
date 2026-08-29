@@ -3,6 +3,10 @@ import express from "express";
 
 vi.mock("../middleware/security.js", () => ({
   auditMiddleware: vi.fn((_req: any, _res: any, next: any) => next()),
+  requireAuth: vi.fn((_req: any, _res: any, next: any) => next()),
+  requireAdmin: vi.fn((_req: any, _res: any, next: any) => next()),
+  getUserEmail: vi.fn(() => "smoke@example.test"),
+  isAdmin: vi.fn(() => false),
 }));
 vi.mock("../routes/health.js", () => ({ default: express.Router() }));
 vi.mock("../routes/verigate.js", () => ({ default: express.Router() }));

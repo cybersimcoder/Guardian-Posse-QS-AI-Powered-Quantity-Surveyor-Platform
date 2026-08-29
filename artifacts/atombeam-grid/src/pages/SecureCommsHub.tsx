@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { Link } from "wouter";
 import {
   Lock, FileText, Video, Radio, Key, Users, ArrowLeftRight,
@@ -7,6 +7,7 @@ import {
   Network, FileKey, Server, Compass, Atom, ClipboardCheck,
   AlertOctagon, RefreshCw, Layers, Globe, Monitor, Link2, UserCheck,
   Calendar, Clock, Mic, HardDrive, Disc, Mail,
+  Send,
 } from "lucide-react";
 import {
   PATENT_770, PATENT_771, PATENT_772, PATENT_773, PATENT_774,
@@ -569,6 +570,122 @@ function FamilySection({ id, label, gp, count, color, inventions }: {
 
 const ALL_IDS = [...INVENTIONS_SC, ...INVENTIONS_ML, ...INVENTIONS_MB, ...INVENTIONS_CI, ...INVENTIONS_AG, ...INVENTIONS_RC, ...INVENTIONS_ME, ...INVENTIONS_FS, ...INVENTIONS_SMC].map(i => i.id);
 
+type CuiCommsDocument = { id: string; filename: string; lifecycle: string; purpose: string; ciphertextSha256: string; recipientId: string | null; transferId: string | null };
+type CuiRecipient = { id: string; displayName: string; principalEmail: string; certificateFingerprint: string; allowedPurposes: string[] };
+type CuiTransfer = { id: string; documentId: string; recipientId: string; purpose: string; lifecycle: string; envelopeDigest: string; expiresAt: string; recipient?: { displayName: string; principalEmail: string } | null };
+const CUI_ENCLAVE_ORIGIN = String(import.meta.env.VITE_CUI_ENCLAVE_ORIGIN ?? "").replace(/\/+$/, "");
+function cuiApiUrl(path: string): string {
+  if (!CUI_ENCLAVE_ORIGIN) throw new Error("CUI enclave is unavailable: VITE_CUI_ENCLAVE_ORIGIN is not configured.");
+  if (!/^https:\/\//.test(CUI_ENCLAVE_ORIGIN) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(CUI_ENCLAVE_ORIGIN)) {
+    throw new Error("CUI enclave origin must use HTTPS.");
+  }
+  return `${CUI_ENCLAVE_ORIGIN}/api/${path.replace(/^\/+/, "")}`;
+}
+
+function cuiHeaders(json = false): Record<string, string> {
+  const token = localStorage.getItem("gp_session_token") ?? localStorage.getItem("gp_token") ?? localStorage.getItem("platform_token");
+  return { ...(json ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+}
+
+function CuiTransferConsole() {
+  const [documents, setDocuments] = useState<CuiCommsDocument[]>([]);
+  const [recipients, setRecipients] = useState<CuiRecipient[]>([]);
+  const [transfers, setTransfers] = useState<CuiTransfer[]>([]);
+  const [documentId, setDocumentId] = useState("");
+  const [recipientId, setRecipientId] = useState("");
+  const [purpose, setPurpose] = useState("authorized CUI compliance review");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [transportReady, setTransportReady] = useState(false);
+
+  const refresh = async () => {
+    const [docsRes, recipientRes, transfersRes, statusRes] = await Promise.all([
+      fetch(cuiApiUrl("cui-exchange/documents"), { headers: cuiHeaders(), credentials: "include" }),
+      fetch(cuiApiUrl("cui-exchange/recipients"), { headers: cuiHeaders(), credentials: "include" }),
+      fetch(cuiApiUrl("cui-exchange/transfers"), { headers: cuiHeaders(), credentials: "include" }),
+      fetch(cuiApiUrl("cui-exchange/status"), { headers: cuiHeaders(), credentials: "include" }),
+    ]);
+    if (![docsRes, recipientRes, transfersRes].every(r => r.ok)) throw new Error("Sign in to load the enclave exchange.");
+    const docs = await docsRes.json() as { documents: CuiCommsDocument[] };
+    const recs = await recipientRes.json() as { recipients: CuiRecipient[] };
+    const txs = await transfersRes.json() as { transfers: CuiTransfer[] };
+    const status = statusRes.ok ? await statusRes.json() as { transport?: { directMtlsConfigured?: boolean; clientCertificateVerified?: boolean } } : {};
+    setDocuments(docs.documents); setRecipients(recs.recipients); setTransfers(txs.transfers);
+    setTransportReady(Boolean(status.transport?.directMtlsConfigured && status.transport?.clientCertificateVerified));
+    if (!documentId) setDocumentId(docs.documents.find(d => d.lifecycle === "sealed")?.id ?? "");
+    if (!recipientId) setRecipientId(recs.recipients[0]?.id ?? "");
+  };
+  useEffect(() => { void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Exchange unavailable")); }, []);
+
+  const post = async (url: string, body?: unknown) => {
+    setBusy(true); setMessage("");
+    try {
+      const response = await fetch(cuiApiUrl(url), {
+        method: "POST",
+        headers: cuiHeaders(true),
+        credentials: "include",
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      const data = await response.json().catch(() => ({})) as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? `Exchange action failed (${response.status})`);
+      await refresh(); setMessage("Transfer decision appended to the enclave receipt chain.");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Exchange action failed"); }
+    finally { setBusy(false); }
+  };
+
+  const sealed = documents.filter(d => d.lifecycle === "sealed");
+  return (
+    <section className="relative z-10 py-12 px-4 border-y border-[#00FFC8]/15 bg-[#00FFC8]/[0.025]">
+      <div className="max-w-6xl mx-auto space-y-5">
+        <div className="flex items-start gap-3">
+          <FileKey className="w-6 h-6 text-[#00FFC8] mt-0.5" />
+          <div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#00FFC8]/70">Shared enclave backend · CUI transfer control plane</div>
+            <h2 className="text-2xl font-black text-white mt-1">Controlled document send / receive</h2>
+            <p className="text-sm text-white/60 mt-2 max-w-3xl">Only reviewer-sealed ciphertext can enter the outbox. A queued item is not delivered; acknowledgement and plaintext release require the registered recipient identity and matching mTLS certificate fingerprint. Email, SMS, generic relays, and hosted AI are not transfer options.</p>
+          </div>
+        </div>
+        {message && <div className="rounded border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-xs text-amber-200">{message}</div>}
+        {!transportReady && <div className="rounded border border-red-400/25 bg-red-400/5 px-3 py-2 text-xs text-red-200">Transfer retrieval and acknowledgement unavailable: this session does not have a client certificate verified by the directly terminating enclave mTLS listener. Custody records remain read-only here.</div>}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-3">
+            <div className="flex items-center justify-between"><span className="text-sm font-bold">Encrypted outbox</span><span className="text-[10px] font-mono text-white/35">{sealed.length} sealed</span></div>
+            <select value={documentId} onChange={e => setDocumentId(e.target.value)} className="w-full rounded border border-white/10 bg-[#08101d] px-3 py-2 text-xs text-white">
+              <option value="">Select reviewer-sealed document</option>{sealed.map(d => <option key={d.id} value={d.id}>{d.filename}</option>)}
+            </select>
+            <select value={recipientId} onChange={e => setRecipientId(e.target.value)} className="w-full rounded border border-white/10 bg-[#08101d] px-3 py-2 text-xs text-white">
+              <option value="">Select pre-authorized recipient</option>{recipients.map(r => <option key={r.id} value={r.id}>{r.displayName} · {r.principalEmail}</option>)}
+            </select>
+            <input value={purpose} onChange={e => setPurpose(e.target.value)} className="w-full rounded border border-white/10 bg-[#08101d] px-3 py-2 text-xs text-white" aria-label="Transfer purpose" />
+            <button disabled={busy || !documentId || !recipientId || !transportReady} onClick={() => void post(`cui-exchange/documents/${documentId}/transfer`, { recipientId, purpose })} className="w-full rounded bg-[#00FFC8] px-3 py-2 text-sm font-black text-black disabled:opacity-40"><Send className="w-4 h-4 inline mr-2" />Queue encrypted envelope</button>
+            {recipients.length === 0 && <p className="text-[11px] text-amber-200/70">No recipient is authorized for this identity. An enclave administrator must register the recipient principal, allowed purpose, and certificate fingerprint.</p>}
+          </div>
+          <div className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-3">
+            <div className="flex items-center justify-between"><span className="text-sm font-bold">Inbox / delivery verification</span><button onClick={() => void refresh().catch(error => setMessage(error instanceof Error ? error.message : "Refresh failed"))} className="text-[10px] text-[#00FFC8]"><RefreshCw className="w-3 h-3 inline mr-1" />Refresh</button></div>
+            <div className="rounded border border-cyan-400/15 bg-cyan-400/5 px-3 py-2 text-[11px] text-cyan-100/70">Envelope retrieval and acknowledgement use the client certificate negotiated by the browser/device with the enclave endpoint. A typed fingerprint or request header is never accepted as mTLS proof.</div>
+            <div className="space-y-2 max-h-72 overflow-y-auto">
+              {transfers.length === 0 && <div className="text-xs text-white/35 py-3">No visible transfer records.</div>}
+              {transfers.map(transfer => (
+                <div key={transfer.id} className="rounded-lg border border-white/8 bg-white/[0.025] p-3">
+                  <div className="flex items-center justify-between gap-2"><span className="text-xs text-white/80">{documents.find(d => d.id === transfer.documentId)?.filename ?? transfer.documentId.slice(0, 12)}</span><span className="text-[10px] font-mono text-[#00FFC8]">{transfer.lifecycle}</span></div>
+                  <div className="mt-1 text-[10px] text-white/35 font-mono">envelope {transfer.envelopeDigest.slice(0, 16)}… · expires {new Date(transfer.expiresAt).toLocaleTimeString()}</div>
+                  <div className="mt-2 flex gap-2">
+                    {transfer.lifecycle === "queued_for_transfer" && <button disabled={busy || !transportReady} onClick={() => void post(`cui-exchange/transfers/${transfer.id}/ack`)} className="rounded bg-emerald-400/15 px-2 py-1 text-[11px] text-emerald-200 disabled:opacity-40"><CheckCircle2 className="w-3 h-3 inline mr-1" />mTLS acknowledge</button>}
+                    {transfer.lifecycle === "queued_for_transfer" && <button disabled={busy} onClick={() => void post(`cui-exchange/transfers/${transfer.id}/revoke`)} className="rounded bg-red-400/10 px-2 py-1 text-[11px] text-red-200">Revoke</button>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          {["Encrypted", "Compressed", "Reviewer verified", "mTLS acknowledged", "Receipt chained"].map((label, index) => <div key={label} className="rounded border border-white/8 bg-black/15 px-3 py-2 text-center"><div className={`w-1.5 h-1.5 rounded-full mx-auto mb-1 ${index < 3 ? "bg-[#00FFC8]" : "bg-amber-400"}`} /><span className="text-[10px] text-white/50">{label}</span></div>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function SecureCommsHub() {
   const [running, setRunning] = useState(false);
   const [demo, setDemo] = useState<ScDemo | null>(null);
@@ -654,6 +771,8 @@ export default function SecureCommsHub() {
           </Link>
         </div>
       </section>
+
+      <CuiTransferConsole />
 
       {/* ── FAM-SC: 10 inventions ─────────────────────────────────────────────── */}
       <FamilySection

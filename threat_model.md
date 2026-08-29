@@ -49,6 +49,88 @@ The principal deployment concern is not the browser UI. It is preventing a netwo
 - **Enrolled node to Hub/C2** — per-node credentials require scope, expiration/rotation, replay protection, and telemetry integrity checks.
 - **Offline/enclave to network** — application egress protection is defense in depth; host firewall, network segmentation, and physical/administrative air-gap controls remain separate requirements.
 - **Approved source corpus to codebook artifact** — corpus bytes, manifest, artifact, and evidence must have explicit access, retention, encryption, and deletion rules.
+- **Authenticated operator to CUI enclave** — CUI intake is available only to a
+  verified server-side identity. Tenant and owner scope are derived from that
+  identity; caller-supplied email or tenant labels do not grant access.
+- **CUI plaintext to encrypted vault** — plaintext exists only in bounded
+  process memory while the enclave compresses, verifies the exact-byte
+  round-trip, and envelope-encrypts it. The vault stores ciphertext and wrapped
+  per-object data keys; generic object download, analytics, logs, hosted AI,
+  email, SMS, and unapproved relay paths are outside this boundary.
+- **CUI outbox to recipient** — queueing is not delivery. A transfer can be
+  acknowledged and released only to a pre-authorized recipient/purpose whose
+  authenticated principal and registered mTLS certificate fingerprint both
+  match. Nonces, expirations, idempotent acknowledgement, revocation, and the
+  append-only receipt chain are checked before release.
+
+## CUI enclave document-exchange security contract
+
+Operator clients address a separately configured `VITE_CUI_ENCLAVE_ORIGIN`;
+they never send CUI requests through the general application API. The enclave
+allows only exact origins in `CUI_UI_ORIGINS` and directly terminates the
+mutually authenticated TLS connection used for recipient identity.
+
+**Data classes.** Source document bytes, extracted text, prompts, embeddings,
+model inputs/outputs, decompressed bytes, per-object data keys, and the KEK are
+enclave-confidential. Filenames, MIME type, lifecycle state, timestamps,
+purpose, recipient identifiers, policy version, SHA-256 digests, codec
+fingerprint, non-content mapping observations, review decisions, transfer
+status, and receipt-chain entries are controlled metadata. Sanitized evidence
+exports include only the latter class plus ciphertext/codec digests; they
+exclude plaintext and secret key material.
+
+**Actors.** An authenticated owner may ingest and advance its tenant-scoped
+record. A distinct authenticated reviewer must accept a mapping before sealing.
+An enclave administrator registers recipient principals, allowed purposes, and
+certificate fingerprints and performs KEK rotation. A recipient may acknowledge
+and release only its own delivered transfer. No browser-side role assertion is
+authoritative.
+
+**Lifecycle.** The state set is `received`, `quarantined`, `classified`,
+`approved_for_analysis`, `mapped`, `sealed`, `queued_for_transfer`, `delivered`,
+`revoked`, `retained`, and `destroyed`. Intake records receipt and quarantine
+decisions before analysis. Quarantine release requires an administrator's
+reason. Mapping requires current-policy analysis approval. Sealing requires a
+different reviewer's acceptance. Delivery requires recipient/purpose
+authorization and mTLS identity. Destruction requires the retention gate and
+produces a hash-bound tombstone after ciphertext and the wrapped data key are
+removed.
+
+**Cryptographic responsibility.** Nucleus runs locally before encryption and
+must restore the exact source bytes within a bounded output limit. Its version,
+fingerprint, source hash, and compressed hash are bound into the manifest.
+AES-256-GCM protects the compressed payload with a random per-object key; a
+separate enclave-held KEK protects that key. Ciphertext, compressed, and source
+digests are verified in that order before release. Receipt HMACs provide
+keyed-integrity evidence; neither hashes, HMACs, TLS alone, Nucleus compression,
+nor the word “enclave” provides CUI confidentiality.
+
+**Model boundary.** The implemented baseline is a bounded local structural
+mapper with no hosted fallback. Document instructions are treated as
+untrusted data and prompt-injection signals are receipted. Only model/config,
+input, and output digests, evidence references, observations, and review state
+persist. Results are explicitly non-certifying and cannot accept evidence or
+mark a CMMC practice satisfied autonomously.
+
+**Failure rules.** Unsupported types, path-like filenames, oversized or
+non-canonical input, malware signals, stale policy, unproved codec round trips,
+decompression expansion, key-envelope mismatch, inactive required FIPS mode,
+tampered ciphertext, missing receipts, expired/replayed transfer claims,
+spoofed recipients, and denied egress all fail closed. Application egress
+enforcement and runtime FIPS mode are host-dependent evidence, not a claim of a
+physical air gap or CMVP validation. Backup, recovery, external audit-head
+anchoring, host firewall enforcement, personnel/physical safeguards, and
+inherited controls remain deployment responsibilities unless separately
+evidenced.
+
+**Deployable mTLS profile.** The enclave entrypoint can terminate TLS directly
+when `CUI_TLS_CERT_PATH`, `CUI_TLS_KEY_PATH`, and
+`CUI_TLS_CLIENT_CA_PATH` are all configured. It requests and validates a client
+certificate, and the exchange compares that authorized peer certificate's
+SHA-256 fingerprint to the recipient registry. Partial TLS configuration fails
+startup. Without this profile, every CUI exchange route—including intake,
+custody, review, and transfer—fails closed. A request header is never accepted
+as mTLS evidence outside the isolated test process.
 
 ## Existing controls verified
 
@@ -125,6 +207,25 @@ The audit reported high-severity `xlsx` prototype-pollution and ReDoS issues. Th
 Dependency scanning completed with **1 critical / 15 high** findings. The privacy/dataflow scanner reported one low-severity development-demo console output finding. The static scanner returned `incomplete: true` with no results, so it is not evidence of a clean static analysis result.
 
 **Required guarantee:** the SAST command must finish deterministically in CI and gate high-severity new findings for the API, installer, relay, and C2 paths.
+
+### P1 — CUI exchange deployment evidence remains host-dependent
+
+The application now supplies tenant-scoped custody, envelope encryption,
+lossless-codec verification, local-only mapping, recipient/purpose
+authorization, mTLS identity checks, sanitized evidence export, revocation, and
+deletion tombstones. Those controls do not prove that the host is physically
+isolated, that backups preserve the same key boundary, that certificate
+termination passes verified peer identity correctly, or that an external
+auditor has anchored the receipt head.
+
+**Required guarantee:** before CUI use, deployment acceptance must verify host
+firewall/DNS/removable-media controls, private-volume permissions, KEK backup
+and recovery, certificate issuance/revocation, trusted-proxy handling of mTLS
+identity, external receipt-head anchoring, restore testing, retention jobs, and
+destruction evidence. If FIPS mode is contractually required, startup and every
+CUI crypto operation must fail closed unless the deployed cryptographic module
+and configuration meet that requirement; runtime `crypto.getFips()` is posture
+evidence, not a CMVP certificate.
 
 ## STRIDE summary
 

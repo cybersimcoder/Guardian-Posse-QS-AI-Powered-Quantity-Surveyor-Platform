@@ -24,6 +24,7 @@ import { auditMiddleware } from "../middleware/security.js";
 import healthRouter from "../routes/health.js";
 import verigateRouter from "../routes/verigate.js";
 import auditRouter from "../routes/audit.js";
+import cuiExchangeRouter from "../routes/cui-exchange.js";
 
 export function buildEnclaveRouter(): IRouter {
   const r: IRouter = Router();
@@ -31,5 +32,8 @@ export function buildEnclaveRouter(): IRouter {
   r.use(healthRouter);
   r.use(verigateRouter);
   r.use(auditRouter);
+  // CUI exchange exists ONLY on this guarded enclave process. The general API
+  // must never expose a look-alike route that cannot satisfy this boundary.
+  r.use(cuiExchangeRouter);
   return r;
 }
