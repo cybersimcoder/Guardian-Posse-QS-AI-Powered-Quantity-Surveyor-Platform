@@ -66,6 +66,8 @@ interface EvidenceArtifact {
 interface CmmcPolicy {
   id: string;
   projectId: number | null;
+  policyKey: string;
+  cmPlanRef: string;
   title: string;
   version: string;
   content: string;
@@ -78,6 +80,13 @@ interface CmmcPolicy {
   reviewRationale: string | null;
   documentationOnly: true;
   complianceEffect: "none";
+  configurationManagement: {
+    planId: string;
+    entryId: string;
+    relationship: "controlled-document";
+    route: string;
+    evidenceEffect: "none";
+  };
 }
 
 interface DomainSummary {
@@ -743,6 +752,17 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                       <p style={{ color: muted, fontSize: 11.5, lineHeight: 1.65, marginBottom: 8 }}>
                         Documentation evidence only. Approval does not mark {evidenceControl.id} MET and does not prove implementation.
                       </p>
+                      {policy.configurationManagement && (
+                        <div style={{ color: muted, fontSize: 10.5, marginBottom: 8 }}>
+                          CM plan: {policy.configurationManagement.planId} ·{" "}
+                          <a
+                            href={`${policy.configurationManagement.route}?cmmcPolicyKey=${encodeURIComponent(policy.policyKey)}`}
+                            style={{ color: sky }}
+                          >
+                            {policy.configurationManagement.entryId}
+                          </a>
+                        </div>
+                      )}
                       <details>
                         <summary style={{ color: violet, cursor: "pointer", fontSize: 11 }}>Inspect exact policy text and review record</summary>
                         <pre style={{ whiteSpace: "pre-wrap", color: text, fontFamily: "inherit", fontSize: 11.5, lineHeight: 1.7, marginTop: 12 }}>{policy.content}</pre>
@@ -1709,6 +1729,18 @@ function PolicyRegisterTab({ token }: { token: string | null }) {
             <div>
               <strong style={{ color: text, fontSize: 13 }}>{policy.title}</strong>
               <div style={{ color: muted, fontSize: 10.5, marginTop: 4 }}>Version {policy.version} · {policy.controlIds.join(", ")}</div>
+              {policy.configurationManagement && (
+                <div style={{ color: muted, fontSize: 10.5, marginTop: 4 }}>
+                  Controlled by {policy.configurationManagement.planId} ·{" "}
+                  <a
+                    data-testid={`cm-plan-link-${policy.id}`}
+                    href={`${policy.configurationManagement.route}?cmmcPolicyKey=${encodeURIComponent(policy.policyKey)}`}
+                    style={{ color: sky }}
+                  >
+                    {policy.configurationManagement.entryId}
+                  </a>
+                </div>
+              )}
             </div>
             <span style={{ color: policy.status === "approved" ? emerald : policy.status === "rejected" ? rose : amber, fontSize: 10, textTransform: "uppercase", fontFamily: "ui-monospace,monospace" }}>
               {policy.status.replace("_", " ")}
@@ -1875,7 +1907,12 @@ export default function CmmcEvidence() {
   const { isLoaded, isSignedIn } = useAuth();
   const token: string | null = isLoaded && isSignedIn ? (localStorage.getItem("gp_token")) : null;
 
-  const [tab, setTab]     = useState<Tab>("overview");
+  const [tab, setTab]     = useState<Tab>(() => {
+    if (typeof window === "undefined") return "overview";
+    return new URLSearchParams(window.location.search).get("tab") === "policies"
+      ? "policies"
+      : "overview";
+  });
   const [status, setStatus] = useState<HubStatus | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
 

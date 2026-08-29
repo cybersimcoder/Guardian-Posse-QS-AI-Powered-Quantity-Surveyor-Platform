@@ -1326,6 +1326,15 @@ describe("CMMC policy approval register", () => {
     );
     expect(policy.documentationOnly).toBe(true);
     expect(policy.complianceEffect).toBe("none");
+    expect(policy.cmPlanRef).toBe(`CMMC-POLICY/${policy.policyKey}`);
+    expect(policy.configurationManagement).toEqual(expect.objectContaining({
+      planId: "GP-CM-PLAN-001",
+      entryId: policy.cmPlanRef,
+      relationship: "controlled-document",
+      evidenceEffect: "none",
+    }));
+    expect(policy.content).toContain(`Configuration Management Plan: GP-CM-PLAN-001`);
+    expect(policy.content).toContain(`Controlled configuration item: ${policy.cmPlanRef}`);
 
     const submitted = await call("POST", "admin", `/cmmc-hub/policies/${policy.id}/submit`, {});
     expect(submitted.status).toBe(200);

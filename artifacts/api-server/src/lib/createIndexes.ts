@@ -720,6 +720,7 @@ const TABLES: { name: string; ddl: string }[] = [
       project_id        INTEGER REFERENCES qs_projects(id) ON DELETE SET NULL,
       scope_key         TEXT NOT NULL,
       policy_key        TEXT NOT NULL,
+      cm_plan_ref       TEXT NOT NULL,
       title             TEXT NOT NULL,
       version           TEXT NOT NULL DEFAULT '0.1',
       content           TEXT NOT NULL,
@@ -737,6 +738,20 @@ const TABLES: { name: string; ddl: string }[] = [
       updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CONSTRAINT cmmc_policy_scope_policy_unique UNIQUE (owner_email, scope_key, policy_key)
     )`,
+  },
+  {
+    name: "cmmc_policy_documents.cm_plan_ref",
+    ddl: `ALTER TABLE cmmc_policy_documents ADD COLUMN IF NOT EXISTS cm_plan_ref TEXT`,
+  },
+  {
+    name: "cmmc_policy_documents.cm_plan_ref.backfill",
+    ddl: `UPDATE cmmc_policy_documents
+          SET cm_plan_ref = 'CMMC-POLICY/' || policy_key
+          WHERE cm_plan_ref IS NULL`,
+  },
+  {
+    name: "cmmc_policy_documents.cm_plan_ref.not_null",
+    ddl: `ALTER TABLE cmmc_policy_documents ALTER COLUMN cm_plan_ref SET NOT NULL`,
   },
   {
     name: "cmmc_policy_owner_idx",

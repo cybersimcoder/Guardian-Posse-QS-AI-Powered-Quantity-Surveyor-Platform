@@ -1746,6 +1746,7 @@ export const cmmcPolicyDocumentsTable = pgTable("cmmc_policy_documents", {
   projectId:       integer("project_id").references(() => projectsTable.id, { onDelete: "set null" }),
   scopeKey:        text("scope_key").notNull(),
   policyKey:       text("policy_key").notNull(),
+  cmPlanRef:       text("cm_plan_ref").notNull(),
   title:           text("title").notNull(),
   version:         text("version").notNull().default("0.1"),
   content:         text("content").notNull(),

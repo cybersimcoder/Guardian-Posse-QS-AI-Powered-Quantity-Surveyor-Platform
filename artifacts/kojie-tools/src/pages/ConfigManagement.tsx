@@ -33,6 +33,8 @@ type RegWatchState =
   | { status: "error"; message: string };
 
 const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
+const CMMC_POLICY_REGISTER_ROUTE = "/cmmc-evidence?tab=policies";
+const CMMC_CM_PLAN_ID = "GP-CM-PLAN-001";
 
 type RAG = "green" | "yellow" | "red" | "gray";
 const RAG_STYLE: Record<RAG, { border: string; bg: string; text: string; badge: string; dot: string }> = {
@@ -293,6 +295,11 @@ export default function ConfigManagement() {
   const [regWatch, setRegWatch]         = useState<RegWatchState>({ status: "idle" });
   const [regPickerOpenFor, setRegPickerOpenFor] = useState<string | null>(null);
   const [showRegWatch, setShowRegWatch] = useState(true);
+  const linkedPolicyKey = useMemo(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("cmmcPolicyKey")?.trim() ?? "";
+  }, []);
+  const linkedPolicyRef = linkedPolicyKey ? `CMMC-POLICY/${linkedPolicyKey}` : "";
 
   // ── NRC Federal Register feed ────────────────────────────────────────────
   // Hits our /api/regwatch/nrc proxy (cached server-side for 1h). Honest
@@ -419,6 +426,35 @@ export default function ConfigManagement() {
                 />
               </div>
             ))}
+          </div>
+        </div>
+
+        {/* CMMC controlled-policy linkage */}
+        <div data-testid="cmmc-policy-cm-plan" className="bg-indigo-500/[0.06] border border-indigo-500/30 rounded-xl p-5">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <GitBranch className="w-4 h-4 text-indigo-400" />
+                <h2 className="font-semibold text-white">CMMC Controlled Policy Documents</h2>
+              </div>
+              <p className="text-sm text-gray-400 mt-2 max-w-3xl leading-relaxed">
+                CMMC policies are controlled configuration items under {CMMC_CM_PLAN_ID}. Each policy keeps a stable
+                configuration-item reference, exact control bindings, immutable content hash, version, approval record,
+                and supersession history. This linkage is documentation governance only; it is not implementation evidence.
+              </p>
+              {linkedPolicyRef && (
+                <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs">
+                  <span className="text-gray-500">Selected plan entry</span>
+                  <span className="font-mono text-indigo-300">{linkedPolicyRef}</span>
+                </div>
+              )}
+            </div>
+            <a
+              href={`${CMMC_POLICY_REGISTER_ROUTE}${linkedPolicyKey ? `&policyKey=${encodeURIComponent(linkedPolicyKey)}` : ""}`}
+              className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 text-sm hover:bg-indigo-500/20"
+            >
+              Open CMMC Policy Register <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
         </div>
 
