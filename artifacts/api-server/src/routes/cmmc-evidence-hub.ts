@@ -40,6 +40,7 @@ import {
 } from "@workspace/db";
 import { eq, and, inArray } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
+import { fetchWithTimeout } from "../lib/aiUtils.js";
 
 const router = Router();
 
@@ -1028,6 +1029,7 @@ function formatArtifact(
     receipt: (a.receiptId || a.receiptTag)
       ? { id: a.receiptId, tag: a.receiptTag, prevTag: a.receiptPrevTag, ts: a.receiptTs }
       : null,
+    otcomplyDelivery: formatOTComplyDelivery(a.otcomplyDelivery),
     links: links.map(l => ({
       id:          l.id,
       controlId:   l.controlId,
@@ -1038,6 +1040,51 @@ function formatArtifact(
       rationale:   l.rationale,
       reviewedAt:  l.reviewedAt ?? null,
     })),
+  };
+}
+
+type OTComplyDelivery = {
+  provider: "otcomply";
+  recordId: string;
+  bundleId: string | null;
+  status: string;
+  providerHash: string | null;
+  localSha256: string;
+  controlIds: string[];
+  uploadedAt: string;
+  responseHash: string;
+  generatedDocumentation: null | {
+    kind: "generated-draft";
+    basis: "SANS Institute example documentation";
+    status: "review-required";
+    documentId: string | null;
+  };
+};
+
+function formatOTComplyDelivery(value: unknown): OTComplyDelivery | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const d = value as Partial<OTComplyDelivery>;
+  if (d.provider !== "otcomply" || typeof d.recordId !== "string") return null;
+  return {
+    provider: "otcomply",
+    recordId: d.recordId,
+    bundleId: typeof d.bundleId === "string" ? d.bundleId : null,
+    status: typeof d.status === "string" ? d.status : "unknown",
+    providerHash: typeof d.providerHash === "string" ? d.providerHash : null,
+    localSha256: typeof d.localSha256 === "string" ? d.localSha256 : "",
+    controlIds: Array.isArray(d.controlIds) ? d.controlIds.filter((id): id is string => typeof id === "string") : [],
+    uploadedAt: typeof d.uploadedAt === "string" ? d.uploadedAt : "",
+    responseHash: typeof d.responseHash === "string" ? d.responseHash : "",
+    generatedDocumentation: d.generatedDocumentation?.kind === "generated-draft"
+      ? {
+          kind: "generated-draft",
+          basis: "SANS Institute example documentation",
+          status: "review-required",
+          documentId: typeof d.generatedDocumentation.documentId === "string"
+            ? d.generatedDocumentation.documentId
+            : null,
+        }
+      : null,
   };
 }
 
@@ -2120,6 +2167,234 @@ router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Req
 
   res.json({ artifacts: result, summary });
 });
+
+function resolveOTComplyConfig():
+  | { ok: true; endpoint: string; apiKey: string }
+  | { ok: false; error: "otcomply_not_configured" | "otcomply_endpoint_not_allowed" } {
+  const apiKey = (process.env.OTCOMPLY_API_KEY ?? process.env.OTCOMPLY_NODE_KEY ?? "").trim();
+  const configuredBase = (
+    process.env.OTCOMPLY_BASE_URL ??
+    process.env.VPS_PT_URL ??
+    "https://otcomply.com"
+  ).trim();
+  if (!apiKey) return { ok: false, error: "otcomply_not_configured" };
+  try {
+    const url = new URL(configuredBase);
+    if (
+      url.protocol !== "https:" ||
+      (url.hostname !== "otcomply.com" && !url.hostname.endsWith(".otcomply.com"))
+    ) {
+      return { ok: false, error: "otcomply_endpoint_not_allowed" };
+    }
+    const pathname = url.pathname.replace(/\/+$/, "");
+    url.pathname = pathname.endsWith("/intake/document")
+      ? pathname
+      : `${pathname}/intake/document`.replace(/\/+/g, "/");
+    return { ok: true, endpoint: url.toString(), apiKey };
+  } catch {
+    return { ok: false, error: "otcomply_endpoint_not_allowed" };
+  }
+}
+
+router.get("/evidence/otcomply/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
+  const config = resolveOTComplyConfig();
+  res.json({
+    configured: config.ok,
+    error: config.ok ? null : config.error,
+    website: "https://otcomply.com",
+    framework: "cmmc-l2",
+    vertical: "defense",
+    evidenceEffect: "none",
+  });
+});
+
+// Server-mediated custody handoff. The browser supplies only an artifact ID and
+// an optional subset of already-linked controls; credentials and file bytes
+// never cross the browser boundary.
+router.post(
+  "/evidence/artifacts/:id/otcomply-upload",
+  requireClerkAdminOrLegacyAuth,
+  async (req: Request, res: Response) => {
+    const email = getUserEmail(req);
+    if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+    const artifactId = String(req.params.id);
+    const [artifact] = await db
+      .select()
+      .from(cmmcEvidenceArtifactsTable)
+      .where(eq(cmmcEvidenceArtifactsTable.id, artifactId))
+      .limit(1);
+    if (!artifact) { res.status(404).json({ error: "not_found" }); return; }
+
+    let hasAccess = isAdmin(email) || artifact.ownerEmail === email;
+    if (!hasAccess && artifact.projectId) {
+      hasAccess = (await validateProjectAccess(artifact.projectId, email)) === null;
+    }
+    if (!hasAccess) { res.status(403).json({ error: "access_denied" }); return; }
+    if (!artifact.objectPath || !artifact.objectGeneration) {
+      res.status(409).json({ error: "stored_file_required" }); return;
+    }
+
+    const links = await db
+      .select()
+      .from(cmmcEvidenceLinksTable)
+      .where(eq(cmmcEvidenceLinksTable.artifactId, artifact.id));
+    const linkedControlIds = [...new Set(
+      links.map(link => link.controlId).filter(id => PRACTICES.some(practice => practice.id === id)),
+    )].sort();
+    const requested: string[] = Array.isArray(req.body?.controlIds)
+      ? (req.body.controlIds as unknown[]).filter((id): id is string => typeof id === "string")
+      : linkedControlIds;
+    const controlIds: string[] = [...new Set<string>(requested)].sort();
+    if (
+      controlIds.length === 0 ||
+      controlIds.some(id => !linkedControlIds.includes(id) || !PRACTICES.some(practice => practice.id === id))
+    ) {
+      res.status(400).json({ error: "invalid_or_unlinked_control_ids" }); return;
+    }
+
+    const existingDelivery = formatOTComplyDelivery(artifact.otcomplyDelivery);
+    if (
+      existingDelivery &&
+      existingDelivery.localSha256 === artifact.sha256 &&
+      ["queued", "accepted", "complete", "completed", "processed"].includes(existingDelivery.status.toLowerCase())
+    ) {
+      res.json({
+        ok: true,
+        reused: true,
+        delivery: existingDelivery,
+        evidenceEffect: "none",
+      });
+      return;
+    }
+
+    const config = resolveOTComplyConfig();
+    if (!config.ok) {
+      res.status(503).json({ error: config.error, website: "https://otcomply.com" }); return;
+    }
+
+    let objectFile: Awaited<ReturnType<ObjectStorageService["getObjectEntityFile"]>>;
+    try {
+      objectFile = await evidenceStorage.getObjectEntityFile(artifact.objectPath, artifact.objectGeneration);
+      const metadataResult = await objectFile.getMetadata() as unknown as [Record<string, unknown>, unknown];
+      if (String(metadataResult[0]?.generation ?? "") !== artifact.objectGeneration) {
+        res.status(409).json({ error: "integrity_generation_mismatch" }); return;
+      }
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        res.status(404).json({ error: "object_not_found" }); return;
+      }
+      res.status(502).json({ error: "storage_error" }); return;
+    }
+
+    let bytes: Buffer;
+    try {
+      const read = await readEvidenceObject(objectFile);
+      bytes = read.bytes;
+      if (read.sha256 !== artifact.sha256 || bytes.length !== artifact.sizeBytes) {
+        res.status(409).json({ error: "integrity_mismatch" }); return;
+      }
+    } catch {
+      res.status(502).json({ error: "storage_read_failed" }); return;
+    }
+
+    const form = new FormData();
+    form.append("file", new Blob([new Uint8Array(bytes)], { type: artifact.mimeType }), artifact.originalFilename);
+    form.append("vertical", "defense");
+    form.append("framework", "cmmc-l2");
+    form.append("controlIds", JSON.stringify(controlIds));
+    form.append("localArtifactId", artifact.id);
+    form.append("sha256", artifact.sha256);
+
+    let providerResponse: Awaited<ReturnType<typeof fetchWithTimeout>>;
+    try {
+      providerResponse = await fetchWithTimeout(config.endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.apiKey}`,
+          "Idempotency-Key": `cmmc-${artifact.id}-${artifact.sha256}`,
+          "X-Guardian-Artifact-SHA256": artifact.sha256,
+        },
+        body: form,
+      }, 30_000);
+    } catch {
+      res.status(502).json({ error: "otcomply_unreachable" }); return;
+    }
+
+    const responseText = await providerResponse.text();
+    let providerBody: Record<string, unknown>;
+    try {
+      providerBody = JSON.parse(responseText) as Record<string, unknown>;
+    } catch {
+      res.status(502).json({
+        error: "otcomply_invalid_response",
+        providerStatus: providerResponse.status,
+      });
+      return;
+    }
+    if (!providerResponse.ok) {
+      res.status(502).json({
+        error: "otcomply_rejected_upload",
+        providerStatus: providerResponse.status,
+      });
+      return;
+    }
+
+    const bundleId = typeof providerBody.bundleId === "string" ? providerBody.bundleId : null;
+    const recordId = typeof providerBody.sourceRecordId === "string"
+      ? providerBody.sourceRecordId
+      : typeof providerBody.recordId === "string"
+        ? providerBody.recordId
+        : bundleId;
+    if (!recordId) {
+      res.status(502).json({ error: "otcomply_missing_record_id" }); return;
+    }
+    const documentation = providerBody.documentation && typeof providerBody.documentation === "object"
+      ? providerBody.documentation as Record<string, unknown>
+      : null;
+    const generated = providerBody.generatedDocumentation === true || documentation?.generated === true;
+    const delivery: OTComplyDelivery = {
+      provider: "otcomply",
+      recordId,
+      bundleId,
+      status: typeof providerBody.status === "string" ? providerBody.status : "queued",
+      providerHash: typeof providerBody.documentHash === "string"
+        ? providerBody.documentHash
+        : typeof providerBody.docHash === "string"
+          ? providerBody.docHash
+          : null,
+      localSha256: artifact.sha256,
+      controlIds,
+      uploadedAt: new Date().toISOString(),
+      responseHash: crypto.createHash("sha256").update(responseText).digest("hex"),
+      generatedDocumentation: generated
+        ? {
+            kind: "generated-draft",
+            basis: "SANS Institute example documentation",
+            status: "review-required",
+            documentId: typeof documentation?.documentId === "string" ? documentation.documentId : null,
+          }
+        : null,
+    };
+
+    const [updated] = await db
+      .update(cmmcEvidenceArtifactsTable)
+      .set({ otcomplyDelivery: delivery, updatedAt: new Date() })
+      .where(eq(cmmcEvidenceArtifactsTable.id, artifact.id))
+      .returning();
+    if (!updated) {
+      res.status(500).json({ error: "delivery_persistence_failed" }); return;
+    }
+    res.json({
+      ok: true,
+      reused: false,
+      delivery,
+      evidenceEffect: "none",
+      generatedDocumentationEffect: generated ? "review_required_documentation_only" : null,
+      website: "https://otcomply.com",
+    });
+  },
+);
 
 router.get("/evidence/export/oscal", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);

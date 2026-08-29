@@ -257,12 +257,21 @@ export default function CyberDocUpload() {
             <div className="p-2.5 rounded-lg bg-emerald-900/40 border border-emerald-700/30">
               <Shield className="w-6 h-6 text-emerald-400" />
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="text-xl font-bold text-white">Cybersecurity Document Audit</h1>
               <p className="text-sm text-slate-400 mt-0.5">
                 Local AI analysis · Nucleus chain receipt · Forwarded to gpcybersecurity.com
               </p>
             </div>
+            <a
+              href="https://otcomply.com"
+              target="_blank"
+              rel="noreferrer"
+              data-testid="cyberdoc-otcomply-link"
+              className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:text-emerald-200"
+            >
+              otcomply.com <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
 
           {/* Pipeline badge */}
@@ -534,15 +543,25 @@ export default function CyberDocUpload() {
                       CyberDoc → OTComply intelligence → reviewer-bound portfolio proof
                     </p>
                   </div>
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-semibold border ${
-                    result.proofPackage?.status === "generated"
-                      ? "bg-emerald-900/40 text-emerald-300 border-emerald-700/30"
-                      : result.proofPackage?.status === "reviewer-required"
-                        ? "bg-amber-900/40 text-amber-300 border-amber-700/30"
-                        : "bg-slate-800 text-slate-300 border-slate-700"
-                  }`}>
-                    {result.proofPackage?.status ?? "package unavailable"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href="https://otcomply.com"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-violet-300 hover:text-violet-200"
+                    >
+                      Open otcomply.com <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold border ${
+                      result.proofPackage?.status === "generated"
+                        ? "bg-emerald-900/40 text-emerald-300 border-emerald-700/30"
+                        : result.proofPackage?.status === "reviewer-required"
+                          ? "bg-amber-900/40 text-amber-300 border-amber-700/30"
+                          : "bg-slate-800 text-slate-300 border-slate-700"
+                    }`}>
+                      {result.proofPackage?.status ?? "package unavailable"}
+                    </span>
+                  </div>
                 </div>
                 <div className="p-4 space-y-4">
                   <div className="grid sm:grid-cols-4 gap-2">

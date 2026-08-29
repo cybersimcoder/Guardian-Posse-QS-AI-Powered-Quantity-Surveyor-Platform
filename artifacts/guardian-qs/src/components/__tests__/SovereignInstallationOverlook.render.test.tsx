@@ -86,4 +86,12 @@ describe("SovereignInstallationOverlook execution receipt integration", () => {
     expect(screen.getAllByText("NOT_READY")).toHaveLength(2);
     expect(screen.queryByText(/artifacts\/api-server\/dist\/index\.mjs/)).toBeNull();
   });
+
+  it("opens the OTComply evidence destination as an external website", () => {
+    renderOverlook(executionRun(null));
+    const link = screen.getByTestId("link-install-evidence-OTCOMPLY-BRIDGE");
+    expect(link.getAttribute("href")).toBe("https://otcomply.com");
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toContain("noreferrer");
+  });
 });

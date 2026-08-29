@@ -1686,6 +1686,10 @@ export const cmmcEvidenceArtifactsTable = pgTable("cmmc_evidence_artifacts", {
   receiptPrevTag:   text("receipt_prev_tag"),
   receiptTs:        text("receipt_ts"),
 
+  // Server-mediated OTComply delivery state. This contains identifiers,
+  // hashes, status, and review labels only; never source bytes or credentials.
+  otcomplyDelivery:  jsonb("otcomply_delivery"),
+
   // TIMESTAMPTZ — store with timezone for unambiguous ordering across DST
   createdAt:        timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt:        timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

@@ -651,6 +651,7 @@ const TABLES: { name: string; ddl: string }[] = [
       receipt_tag       TEXT,
       receipt_prev_tag  TEXT,
       receipt_ts        TEXT,
+      otcomply_delivery JSONB,
       created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`,
@@ -658,6 +659,10 @@ const TABLES: { name: string; ddl: string }[] = [
   {
     name: "cmmc_evidence_artifacts.object_generation",
     ddl: `ALTER TABLE cmmc_evidence_artifacts ADD COLUMN IF NOT EXISTS object_generation TEXT`,
+  },
+  {
+    name: "cmmc_evidence_artifacts.otcomply_delivery",
+    ddl: `ALTER TABLE cmmc_evidence_artifacts ADD COLUMN IF NOT EXISTS otcomply_delivery JSONB`,
   },
   {
     // CMMC Evidence Links — N:M between artifacts and CMMC L2 control IDs.

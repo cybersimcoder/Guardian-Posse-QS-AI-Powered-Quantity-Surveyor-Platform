@@ -60,6 +60,22 @@ interface EvidenceArtifact {
   description: string;
   collectedAt: string;
   receipt: { id?: string; tag?: string; prevTag?: string; ts?: string } | null;
+  otcomplyDelivery: null | {
+    provider: "otcomply";
+    recordId: string;
+    bundleId: string | null;
+    status: string;
+    providerHash: string | null;
+    localSha256: string;
+    controlIds: string[];
+    uploadedAt: string;
+    generatedDocumentation: null | {
+      kind: "generated-draft";
+      basis: "SANS Institute example documentation";
+      status: "review-required";
+      documentId: string | null;
+    };
+  };
   links: Array<{ id: number; controlId: string; state: "suggested" | "accepted" | "rejected"; rationale: string; reviewedAt?: string | null }>;
 }
 
@@ -336,7 +352,7 @@ function OverviewTab({ status }: { status: HubStatus | null }) {
           <div style={{ fontSize: 12, fontWeight: 700, color: teal, fontFamily: "ui-monospace, monospace" }}>OT Comply Intelligence</div>
           <div style={{ fontSize: 12, color: muted, marginTop: 3 }}>Evidence uploaded through OT Comply is linked per-practice in the Evidence Table tab. Use the Document Intelligence API to inspect parsed records.</div>
         </div>
-        <a href="/ot-comply" style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: `${teal}20`, border: `1px solid ${teal}50`, borderRadius: 8, color: teal, fontSize: 12, fontWeight: 700, fontFamily: "ui-monospace, monospace", textDecoration: "none", whiteSpace: "nowrap" }}>
+        <a href="https://otcomply.com" target="_blank" rel="noreferrer" style={{ display: "flex", alignItems: "center", gap: 6, padding: "8px 16px", background: `${teal}20`, border: `1px solid ${teal}50`, borderRadius: 8, color: teal, fontSize: 12, fontWeight: 700, fontFamily: "ui-monospace, monospace", textDecoration: "none", whiteSpace: "nowrap" }}>
           Open OT Comply <ExternalLink size={11} />
         </a>
       </div>
@@ -365,6 +381,8 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   const [collecting, setCollecting] = useState(false);
   const [exportProjectId, setExportProjectId] = useState("");
   const [collectionResult, setCollectionResult] = useState("");
+  const [otcomplyWorkingId, setOtcomplyWorkingId] = useState<string | null>(null);
+  const [otcomplyResult, setOtcomplyResult] = useState("");
   const evidenceRequestRef = useRef(0);
 
   const authHeaders = useCallback((json = false) => {
@@ -463,6 +481,42 @@ function EvidenceTableTab({ token }: { token: string | null }) {
     a.download = artifact.filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function sendToOTComply(artifact: EvidenceArtifact) {
+    if (!evidenceControl) return;
+    setOtcomplyWorkingId(artifact.id);
+    setOtcomplyResult("");
+    setEvidenceError("");
+    try {
+      const response = await fetch(
+        `${API}/api/cmmc-hub/evidence/artifacts/${encodeURIComponent(artifact.id)}/otcomply-upload`,
+        {
+          method: "POST",
+          headers: authHeaders(true),
+          credentials: "include",
+          body: JSON.stringify({ controlIds: [evidenceControl.id] }),
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        const message = data.error === "otcomply_not_configured"
+          ? "OTComply upload is not configured on the server."
+          : `OTComply upload failed: ${data.error ?? response.status}`;
+        throw new Error(message);
+      }
+      const draftWarning = data.delivery?.generatedDocumentation
+        ? " Generated SANS-example documentation is a review-required draft and is not implementation evidence."
+        : "";
+      setOtcomplyResult(
+        `${data.reused ? "Existing" : "New"} OTComply record ${data.delivery.recordId} · ${data.delivery.status}.${draftWarning}`,
+      );
+      await openEvidence(evidenceControl);
+    } catch (error) {
+      setEvidenceError(error instanceof Error ? error.message : "OTComply upload failed");
+    } finally {
+      setOtcomplyWorkingId(null);
+    }
   }
 
   const load = useCallback(async () => {
@@ -775,6 +829,11 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                 </section>
               )}
               <div style={{ display: "grid", gap: 12 }}>
+                {otcomplyResult && (
+                  <div data-testid="otcomply-upload-result" style={{ color: emerald, fontSize: 11.5, padding: 10, border: `1px solid ${emerald}40`, borderRadius: 8 }}>
+                    {otcomplyResult}
+                  </div>
+                )}
                 {evidenceArtifacts.map(artifact => {
                   let observation: any = null;
                   try { observation = JSON.parse(artifact.description); } catch { /* manual artifact */ }
@@ -797,8 +856,33 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                         <dt style={{ color: muted }}>Scope</dt><dd style={{ margin: 0 }}>{observation?.scope ? `${observation.scope.environment} · ${observation.scope.host}` : "See artifact"}</dd>
                         <dt style={{ color: muted }}>SHA-256</dt><dd style={{ margin: 0, wordBreak: "break-all", fontFamily: "ui-monospace,monospace" }}>{artifact.sha256}</dd>
                       </dl>
-                      {artifact.sizeBytes > 0 && <button onClick={() => downloadArtifact(artifact)}
-                        style={{ display: "inline-flex", marginTop: 12, color: sky, fontSize: 11, border: 0, padding: 0, background: "transparent", cursor: "pointer" }}>Download integrity-checked artifact</button>}
+                      {artifact.otcomplyDelivery && (
+                        <div data-testid={`otcomply-delivery-${artifact.id}`} style={{ marginTop: 10, padding: 10, borderRadius: 8, border: `1px solid ${teal}35`, color: muted, fontSize: 11 }}>
+                          <div style={{ color: teal, fontWeight: 700 }}>OTComply · {artifact.otcomplyDelivery.status}</div>
+                          <div>Record: {artifact.otcomplyDelivery.recordId}</div>
+                          {artifact.otcomplyDelivery.providerHash && <div style={{ wordBreak: "break-all" }}>Provider hash: {artifact.otcomplyDelivery.providerHash}</div>}
+                          {artifact.otcomplyDelivery.generatedDocumentation && (
+                            <div style={{ color: amber, marginTop: 5 }}>
+                              Generated draft based on SANS Institute example documentation · human review required · not implementation evidence.
+                            </div>
+                          )}
+                        </div>
+                      )}
+                      {artifact.sizeBytes > 0 && (
+                        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 12 }}>
+                          <button onClick={() => downloadArtifact(artifact)}
+                            style={{ display: "inline-flex", color: sky, fontSize: 11, border: 0, padding: 0, background: "transparent", cursor: "pointer" }}>Download integrity-checked artifact</button>
+                          <button
+                            onClick={() => sendToOTComply(artifact)}
+                            disabled={otcomplyWorkingId === artifact.id}
+                            data-testid={`send-otcomply-${artifact.id}`}
+                            style={{ display: "inline-flex", alignItems: "center", gap: 5, color: teal, fontSize: 11, border: 0, padding: 0, background: "transparent", cursor: "pointer" }}
+                          >
+                            {otcomplyWorkingId === artifact.id ? <Loader2 size={11} /> : <Send size={11} />}
+                            {artifact.otcomplyDelivery ? "Retry / inspect OTComply handoff" : "Send scoped evidence to OTComply"}
+                          </button>
+                        </div>
+                      )}
                     </article>
                   );
                 })}

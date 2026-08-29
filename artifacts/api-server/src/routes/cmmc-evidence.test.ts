@@ -257,6 +257,12 @@ vi.mock("@workspace/db", () => {
               Object.assign(first, vals);
               return [first];
             }
+            if (table.__tableName === "cmmc_evidence_artifacts") {
+              const first = [...stores.artifacts.values()][0];
+              if (!first) return [];
+              Object.assign(first, vals);
+              return [first];
+            }
             return [];
           },
         }),
@@ -382,10 +388,15 @@ vi.mock("../middleware/security.js", () => ({
   requireActionToken: (_action: string) => (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
 
+vi.mock("../lib/aiUtils.js", () => ({
+  fetchWithTimeout: vi.fn(),
+}));
+
 // ── Import routers after mocks are set ───────────────────────────────────────
 
 const { default: cmmcHubRouter }  = await import("./cmmc-evidence-hub.js");
 const { default: storageRouter }  = await import("./storage.js");
+const { fetchWithTimeout } = await import("../lib/aiUtils.js");
 
 // ── App factory ──────────────────────────────────────────────────────────────
 
@@ -430,7 +441,14 @@ afterAll(async () => {
   await new Promise<void>((r, rej) => server?.close(e => (e ? rej(e) : r())));
 });
 
-beforeEach(() => resetStores());
+beforeEach(() => {
+  resetStores();
+  vi.mocked(fetchWithTimeout).mockReset();
+  delete process.env.OTCOMPLY_API_KEY;
+  delete process.env.OTCOMPLY_NODE_KEY;
+  delete process.env.OTCOMPLY_BASE_URL;
+  delete process.env.VPS_PT_URL;
+});
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 
@@ -1073,6 +1091,91 @@ describe("CMMC Evidence Registry — contract tests", () => {
           link.state === "accepted",
       ),
     ).toHaveLength(1);
+  });
+
+  it("B8. fails closed when the server-side OTComply credential is absent", async () => {
+    const token = mintToken();
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: token,
+      name: "policy.pdf",
+      size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf",
+      controlIds: ["AC.L2-3.1.3"],
+    });
+    const result = await call(
+      "POST",
+      "user",
+      `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
+      { controlIds: ["AC.L2-3.1.3"] },
+    );
+    expect(result.status).toBe(503);
+    expect(result.body.error).toBe("otcomply_not_configured");
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
+  });
+
+  it("B9. sends integrity-checked CMMC evidence once and labels generated documentation as review-only", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
+    vi.mocked(fetchWithTimeout).mockResolvedValue({
+      ok: true,
+      status: 202,
+      text: async () => JSON.stringify({
+        bundleId: "ot-bundle-123",
+        status: "queued",
+        docHash: "b".repeat(64),
+        documentation: { generated: true, documentId: "sans-draft-1" },
+      }),
+    } as any);
+    const token = mintToken();
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: token,
+      name: "policy.pdf",
+      size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf",
+      controlIds: ["AC.L2-3.1.3"],
+    });
+    const route = `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`;
+    const first = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    expect(first.status).toBe(200);
+    expect(first.body.reused).toBe(false);
+    expect(first.body.evidenceEffect).toBe("none");
+    expect(first.body.delivery.recordId).toBe("ot-bundle-123");
+    expect(first.body.delivery.localSha256).toBe(finalized.body.artifact.sha256);
+    expect(first.body.delivery.generatedDocumentation).toEqual({
+      kind: "generated-draft",
+      basis: "SANS Institute example documentation",
+      status: "review-required",
+      documentId: "sans-draft-1",
+    });
+    const outbound = vi.mocked(fetchWithTimeout).mock.calls[0];
+    expect(outbound?.[0]).toBe("https://otcomply.com/intake/document");
+    expect((outbound?.[1]?.headers as Record<string, string>).Authorization).toBe("Bearer test-server-only-key");
+
+    const second = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    expect(second.body.reused).toBe(true);
+    expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
+  });
+
+  it("B10. rejects changed stored bytes before contacting OTComply", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    const token = mintToken();
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: token,
+      name: "policy.pdf",
+      size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf",
+      controlIds: ["AC.L2-3.1.3"],
+    });
+    stores.gcsContent = Buffer.alloc(TEST_FILE_CONTENT.length, 0x78);
+    const result = await call(
+      "POST",
+      "user",
+      `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
+      { controlIds: ["AC.L2-3.1.3"] },
+    );
+    expect(result.status).toBe(409);
+    expect(result.body.error).toBe("integrity_mismatch");
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
   });
 });
 

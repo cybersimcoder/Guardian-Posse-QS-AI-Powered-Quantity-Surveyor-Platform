@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 afterEach(cleanup);
 vi.mock("wouter", () => ({
@@ -26,5 +26,13 @@ describe("CyberDocUpload — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+
+  it("links CyberDocs to the OTComply website", async () => {
+    const C = await load();
+    render(<C />);
+    const link = screen.getByTestId("cyberdoc-otcomply-link");
+    expect(link.getAttribute("href")).toBe("https://otcomply.com");
+    expect(link.getAttribute("target")).toBe("_blank");
   });
 });

@@ -57,7 +57,7 @@ const evidenceLinks = [
   { label: "CMMC observations", href: "/cmmc-evidence", id: "CMMC-EVIDENCE" },
   { label: "AI Governor", href: "/govrnd-council", id: "GOVRND-COUNCIL" },
   { label: "Pi / enclave posture", href: "/kojie-tools/pi-enclave", id: "PI-ENCLAVE", external: true },
-  { label: "OTComply bridge", href: "/kojie-tools/otcomply", id: "OTCOMPLY-BRIDGE", external: true },
+  { label: "OTComply bridge", href: "https://otcomply.com", id: "OTCOMPLY-BRIDGE", external: true },
   { label: "Offline verification", href: "/scripts-directory", id: "OFFLINE-VERIFY" },
 ];
 
@@ -158,7 +158,7 @@ export default function SovereignInstallationOverlook({
       {artifacts.length > 0 && <div className="mt-4 rounded-lg border border-slate-700 bg-[#0a0a0f]/60 p-3 text-[10px]"><div className="mb-2 flex items-center gap-2 font-mono uppercase tracking-wider text-slate-400"><FileSearch className="h-3.5 w-3.5" /> Delivered artifact receipt identifiers</div>{artifacts.map((artifact, index) => <div key={`${artifact.path}-${index}`} className="break-all font-mono text-slate-400">{artifact.componentId ?? "component"} · {artifact.status ?? "unknown"} · {artifact.path ?? "path unavailable"} · expected {artifact.expectedSha256 ?? "not recorded"} · observed {artifact.actualSha256 ?? "not recorded"}</div>)}</div>}
 
       <div className="mt-4 flex flex-wrap gap-2">
-        {evidenceLinks.map(item => item.external ? <a key={item.id} href={item.href} className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-[10px] font-mono text-cyan-200 hover:border-cyan-400" data-testid={`link-install-evidence-${item.id}`}><ExternalLink className="h-3 w-3" />{item.label} · {item.id}</a> : <Link key={item.id} href={item.href} className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-[10px] font-mono text-cyan-200 hover:border-cyan-400" data-testid={`link-install-evidence-${item.id}`}><ExternalLink className="h-3 w-3" />{item.label} · {item.id}</Link>)}
+        {evidenceLinks.map(item => item.external ? <a key={item.id} href={item.href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-[10px] font-mono text-cyan-200 hover:border-cyan-400" data-testid={`link-install-evidence-${item.id}`}><ExternalLink className="h-3 w-3" />{item.label} · {item.id}</a> : <Link key={item.id} href={item.href} className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 text-[10px] font-mono text-cyan-200 hover:border-cyan-400" data-testid={`link-install-evidence-${item.id}`}><ExternalLink className="h-3 w-3" />{item.label} · {item.id}</Link>)}
       </div>
       <div className="mt-4 flex gap-2 text-[10px] leading-relaxed text-amber-200"><ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" /><p>CMMC observations and linked surfaces are evidence navigation, not a certification or assessment result. Integrity receipts are not signed attestations unless a real signature is supplied and verified. Guardian Posse IP and package materials remain subject to their applicable license and rights notices; operational evidence may or may not require updates / revision as operational data arrives.</p></div>
     </section>
