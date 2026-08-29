@@ -4,7 +4,32 @@ import { resolve } from "node:path";
 import type manifestShape from "../data/sovereign-package-manifest.json";
 import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
-export type SovereignManifest = typeof manifestShape;
+type SovereignManifestShape = typeof manifestShape;
+type SovereignDeliveryArtifact = {
+  kind: string;
+  path: string;
+  sha256: string;
+  platform?: string;
+  architecture?: string;
+  signature: {
+    status: string;
+    keyId?: string;
+    algorithm?: string;
+    detachedSignaturePath?: string;
+  };
+};
+type SovereignManifestComponent = Omit<
+  SovereignManifestShape["components"][number],
+  "deliveryIntegrity"
+> & {
+  deliveryIntegrity: {
+    integrityScope: string;
+    artifacts: SovereignDeliveryArtifact[];
+  };
+};
+export type SovereignManifest = Omit<SovereignManifestShape, "components"> & {
+  components: SovereignManifestComponent[];
+};
 const manifestPath = [
   resolve(process.cwd(), "src/data/sovereign-package-manifest.json"),
   resolve(process.cwd(), "artifacts/api-server/src/data/sovereign-package-manifest.json"),

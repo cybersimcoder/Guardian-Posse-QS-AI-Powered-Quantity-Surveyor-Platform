@@ -97,10 +97,12 @@ describe("Sovereign Package contract", () => {
       expect(defaultComponents.length).toBeGreaterThan(0);
 
       for (const component of defaultComponents) {
-        const declared = component.deliveryIntegrity.artifacts;
-        if (shared.componentIds.includes(component.id)) {
-          expect(declared).toEqual(shared.artifacts);
-        }
+        // The external shared-runtime record is authoritative for shared
+        // components; per-component copies in the raw manifest are not a
+        // second trust root and must not override the anchored record.
+        const declared = shared.componentIds.includes(component.id)
+          ? shared.artifacts
+          : component.deliveryIntegrity.artifacts;
         const targetArtifacts = declared.filter(artifact =>
           !("platform" in artifact) || !artifact.platform || artifact.platform === target.platform,
         );

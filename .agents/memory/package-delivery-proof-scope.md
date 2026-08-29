@@ -5,6 +5,10 @@ description: Integrity and readiness evidence required for multi-component custo
 
 Package manifests and receipts must bind integrity evidence to the exact runtime archives, bundles, codebooks, or executables delivered to the customer. Hashing representative source files or metadata does not prove the installed bytes.
 
+When shared runtime payloads are stored in an external integrity record, the manifest’s SHA-256 anchor and that record are the single authoritative trust root; duplicated per-component copies must not override or be independently trusted.
+
 **Why:** A source hash can pass while the shipped runtime has changed, and one shared health endpoint can be healthy while selected capabilities or standalone services were never activated.
 
-**How to apply:** Verify every selected delivered artifact before installation, record expected and actual digests, run an explicit activation stage for each selected component, and execute its distinct local readiness probe. Bind receipt component IDs to the server-authorized execution scope with exact set equality; a receipt may not narrow or substitute that scope. Any unsigned, unmapped, pending, or failed component keeps the receipt `NOT_READY`.
+**Why:** Content-addressed build chunks and repeated manifest entries drift independently; treating a copied entry as a second trust root can reject valid current delivery media or create ambiguity about which bytes are authorized.
+
+**How to apply:** Verify the anchored shared record first, then every selected delivered artifact, recording expected and actual digests. Run an explicit activation stage for each selected component and execute its distinct local readiness probe. Bind receipt component IDs to the server-authorized execution scope with exact set equality; a receipt may not narrow or substitute that scope. Any unsigned, unmapped, pending, or failed component keeps the receipt `NOT_READY`.

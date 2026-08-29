@@ -2,13 +2,13 @@
   "integrityScope": "delivered-artifact",
   "componentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "spiderclaw"],
   "artifacts": [
-    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "0e9f332a01e8c6bd704b6ace8ea2ab4bf74c3e97f4c42c24b1d1a0d261859c11", "signature": {"status": "unsigned"}},
-    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-ZGBCSVBG.mjs", "sha256": "e713f3f6d406ab1757780c06b657db00038a0931f291c7b7b7dd0602f11d7fc3", "signature": {"status": "unsigned"}},
+    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "2756f920317c143025f18da2b9bbec881b49feeeb9902826cc6e95df6fbac090", "signature": {"status": "unsigned"}},
+    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-GLSWWYV4.mjs", "sha256": "008634b3494d1b808f99703c3ee8ebbc42fcb4af5bc6031bb23ed70543bde876", "signature": {"status": "unsigned"}},
     {"kind": "sdk-runtime", "path": "lib/neurpac-sdk/dist/index.js", "sha256": "ee402949003d775acd94ab026bfa4e047bff5d3c57f6a4ec920b09b05a35b5eb", "signature": {"status": "unsigned"}},
     {"kind": "codec-runtime", "path": "lib/neurpac-sdk/dist/codec.js", "sha256": "7120f3b01570330c0f0255c9bbf2136fefbb912e8100d690e1df982250235f4f", "signature": {"status": "unsigned"}},
     {"kind": "codebook-builder", "path": "lib/neurpac-sdk/dist/codebookBuilder.js", "sha256": "ea18a9a3f3f15c0fab451f952b7212c959dd3cb6d3824e2a16db9e7d4ed540dc", "signature": {"status": "unsigned"}},
     {"kind": "web-entrypoint", "path": "artifacts/ai-governance-evidence/dist/public/index.html", "sha256": "e61b9de23a7c2be3a6bbdf75ada97fcdb18c246b07bfb930962200e37069c574", "signature": {"status": "unsigned"}},
     {"kind": "web-bundle", "path": "artifacts/ai-governance-evidence/dist/public/assets/index-D_ylPjyl.js", "sha256": "6b20a421bdb9d813d094340d961a2189991e0653820d0d4425e4cf97a4904307", "signature": {"status": "unsigned"}},
-    {"kind": "evidence-runtime", "path": "artifacts/api-server/dist/evidenceHubEngine-AVNT7KEK.mjs", "sha256": "7c68cf3cb063b3cba0d1f7d4cac7f64b44da7fe23b282c7d9889c66b578e423b", "signature": {"status": "unsigned"}}
+    {"kind": "evidence-runtime", "path": "artifacts/api-server/dist/evidenceHubEngine-DTR3IOAK.mjs", "sha256": "f20356ebf3f63a14247a88aa76d5b2fe8e88343f781ee73de47080f4dd77ab6b", "signature": {"status": "unsigned"}}
   ]
 }
