@@ -23,7 +23,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
-import { getUserEmail, isAdmin } from "../middleware/security.js";
+import { getUserEmail, isAdmin, requireAdmin } from "../middleware/security.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
 import * as os   from "node:os";
@@ -1082,6 +1082,240 @@ async function readEvidenceObject(
 
 const evidenceStorage = new ObjectStorageService();
 
+type CollectorMethod = "command" | "config" | "file-integrity" | "process" | "network" | "log";
+type CollectorResult = "observed" | "error" | "unsupported";
+
+interface CollectorObservationInput {
+  observationId?: string;
+  controlId: string;
+  method: CollectorMethod;
+  result: CollectorResult;
+  title: string;
+  summary: string;
+  observedAt: string;
+  freshnessHours: number;
+  details?: Record<string, unknown>;
+}
+
+interface CollectorRunInput {
+  runId: string;
+  collector: { id: string; version: string };
+  scope: { environment: string; host: string; boundary?: string };
+  projectId?: number | null;
+  observations: CollectorObservationInput[];
+}
+
+const COLLECTOR_METHODS = new Set<CollectorMethod>(["command", "config", "file-integrity", "process", "network", "log"]);
+const COLLECTOR_RESULTS = new Set<CollectorResult>(["observed", "error", "unsupported"]);
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+async function validateProjectAccess(projectId: number | null, email: string): Promise<string | null> {
+  if (projectId === null) return null;
+  if (!Number.isInteger(projectId) || projectId <= 0) return "invalid_project_id";
+  const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
+  if (!project) return "project_not_found";
+  if (!isAdmin(email) && project.ownerEmail !== email) return "project_access_denied";
+  return null;
+}
+
+async function persistCollectorRun(input: CollectorRunInput, ownerEmail: string) {
+  const projectId = input.projectId ?? null;
+  const prepared: Array<{
+    artifactId: string;
+    sourceRecordId: string;
+    bytes: Buffer;
+    sha256: string;
+    receiptTag: string;
+    receiptPrevTag: string;
+    capturedAt: Date;
+    payload: Record<string, unknown>;
+    stored: { objectPath: string; objectGeneration: string };
+    observation: CollectorObservationInput;
+  }> = [];
+  let previousTag = "genesis";
+
+  try {
+    for (let index = 0; index < input.observations.length; index++) {
+    const observation = input.observations[index];
+    const observationId = observation.observationId!;
+    const sourceRecordId = `${input.runId}:${observationId}`;
+    const artifactId = crypto.randomUUID();
+    const capturedAt = new Date();
+    const payload = {
+      schema: "guardian-posse-cmmc-collector-observation/v1",
+      runId: input.runId,
+      observationId,
+      collector: input.collector,
+      scope: input.scope,
+      controlId: observation.controlId,
+      method: observation.method,
+      result: observation.result,
+      title: observation.title,
+      summary: observation.summary,
+      observedAt: observation.observedAt,
+      freshnessHours: observation.freshnessHours,
+      details: observation.details ?? {},
+      capturedAt: capturedAt.toISOString(),
+      nonCertifying: true,
+    };
+    const bytes = Buffer.from(canonicalJson(payload), "utf8");
+    const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+    const receiptPrevTag = previousTag;
+    const receiptTag = crypto.createHmac("sha256", process.env.SESSION_SECRET || "cmmc-evidence")
+      .update(canonicalJson({ sourceRecordId, sha256, receiptPrevTag }))
+      .digest("hex");
+    const stored = await evidenceStorage.storeEvidenceObject(artifactId, bytes);
+    prepared.push({ artifactId, sourceRecordId, bytes, sha256, receiptTag, receiptPrevTag, capturedAt, payload, stored, observation });
+    previousTag = receiptTag;
+    }
+
+    return await db.transaction(async (tx) => {
+      const created: ReturnType<typeof formatArtifact>[] = [];
+      for (const item of prepared) {
+        const [artifact] = await tx.insert(cmmcEvidenceArtifactsTable).values({
+          id: item.artifactId,
+          projectId,
+          ownerEmail,
+          sourceType: "collector",
+          sourceRecordId: item.sourceRecordId,
+          originalFilename: `cmmc-observation-${item.observation.controlId}-${item.observation.observationId}.json`,
+          mimeType: "application/json",
+          sizeBytes: item.bytes.length,
+          objectPath: item.stored.objectPath,
+          objectGeneration: item.stored.objectGeneration,
+          sha256: item.sha256,
+          description: canonicalJson(item.payload),
+          receiptId: "CMMC-COLLECTOR-CR",
+          receiptTag: item.receiptTag,
+          receiptPrevTag: item.receiptPrevTag,
+          receiptTs: item.capturedAt.toISOString(),
+          createdAt: item.capturedAt,
+          updatedAt: item.capturedAt,
+        }).returning();
+        const [link] = await tx.insert(cmmcEvidenceLinksTable).values({
+          artifactId: item.artifactId,
+          framework: "cmmc-l2",
+          controlId: item.observation.controlId,
+          mappingType: "exact",
+          confidence: 1,
+          proposedBy: ownerEmail,
+          state: "suggested",
+          rationale: "Exact practice ID supplied by authenticated collector; independent review required",
+        }).returning();
+        created.push(formatArtifact(artifact, [link]));
+      }
+      return created;
+    });
+  } catch (error) {
+    await Promise.all(prepared.map(item =>
+      evidenceStorage.deleteObjectEntity(item.stored.objectPath).catch(() => undefined)));
+    throw error;
+  }
+}
+
+// Authenticated customer/Pi collector ingestion. Exact mappings enter review;
+// collection by itself never changes the practice scorecard.
+router.post("/evidence/collector-runs", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const input = req.body as Partial<CollectorRunInput>;
+  if (!input.runId || !/^[A-Za-z0-9._:-]{8,160}$/.test(input.runId)) {
+    res.status(400).json({ error: "invalid_run_id" }); return;
+  }
+  if (!input.collector?.id || !input.collector?.version || !input.scope?.environment || !input.scope?.host) {
+    res.status(400).json({ error: "collector_and_scope_required" }); return;
+  }
+  if (input.collector.id !== email) {
+    res.status(403).json({ error: "collector_identity_mismatch" }); return;
+  }
+  if (!Array.isArray(input.observations) || input.observations.length < 1 || input.observations.length > 50) {
+    res.status(400).json({ error: "observations_required", max: 50 }); return;
+  }
+  for (const observation of input.observations) {
+    const observedMs = Date.parse(observation.observedAt);
+    if (!observation.observationId || !/^[A-Za-z0-9._:-]{4,160}$/.test(observation.observationId) ||
+        !ALL_PRACTICE_IDS.has(observation.controlId) ||
+        !COLLECTOR_METHODS.has(observation.method) ||
+        !COLLECTOR_RESULTS.has(observation.result) ||
+        !observation.title?.trim() || !observation.summary?.trim() ||
+        !Number.isFinite(observedMs) || observedMs > Date.now() + 300_000 ||
+        !Number.isFinite(observation.freshnessHours) || observation.freshnessHours <= 0) {
+      res.status(400).json({ error: "invalid_observation", controlId: observation.controlId }); return;
+    }
+  }
+  const projectId = input.projectId ?? null;
+  const projectError = await validateProjectAccess(projectId, email);
+  if (projectError) {
+    res.status(projectError === "project_not_found" ? 404 : projectError === "project_access_denied" ? 403 : 400)
+      .json({ error: projectError });
+    return;
+  }
+  try {
+    const artifacts = await persistCollectorRun(input as CollectorRunInput, email);
+    res.status(201).json({ ok: true, runId: input.runId, reviewState: "suggested", artifacts });
+  } catch (error: any) {
+    if (error?.code === "23505") {
+      res.status(409).json({ error: "collector_run_replay" }); return;
+    }
+    console.error("[cmmc-evidence] Collector run failed:", error?.message ?? error);
+    res.status(502).json({ error: "collector_persistence_failed" });
+  }
+});
+
+// Runs bounded, read-only checks on the current API host through the same
+// persistence path used by customer collectors.
+router.post("/evidence/collect-host", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const lockPath = path.resolve(process.cwd(), "../../pnpm-lock.yaml");
+  const lockBytes = fs.existsSync(lockPath) ? fs.readFileSync(lockPath) : null;
+  const now = new Date().toISOString();
+  const input: CollectorRunInput = {
+    runId: `host-${Date.now()}-${crypto.randomUUID()}`,
+    collector: { id: "guardian-posse-api-host", version: "1.0.0" },
+    scope: { environment: process.env.NODE_ENV || "development", host: os.hostname(), boundary: "API runtime host" },
+    projectId: null,
+    observations: [
+      {
+        observationId: crypto.randomUUID(),
+        controlId: "AC.L1-3.1.1", method: "process", result: "observed",
+        title: "Authenticated evidence collection boundary",
+        summary: "The collector request passed the configured authenticated admin boundary.",
+        observedAt: now, freshnessHours: 24,
+        details: { authBoundary: "requireClerkAdminOrLegacyAuth", processId: process.pid },
+      },
+      {
+        observationId: crypto.randomUUID(),
+        controlId: "CM.L2-3.4.1", method: "file-integrity", result: lockBytes ? "observed" : "error",
+        title: "Runtime dependency baseline",
+        summary: lockBytes ? "The deployed workspace dependency lockfile was observed and hashed." : "The workspace dependency lockfile was not available to the collector.",
+        observedAt: now, freshnessHours: 24,
+        details: {
+          node: process.version, platform: process.platform, arch: process.arch,
+          lockfileSha256: lockBytes ? crypto.createHash("sha256").update(lockBytes).digest("hex") : null,
+        },
+      },
+    ],
+  };
+  try {
+    const artifacts = await persistCollectorRun(input, email);
+    res.status(201).json({ ok: true, runId: input.runId, reviewState: "suggested", artifacts });
+  } catch (error: any) {
+    console.error("[cmmc-evidence] Host collection failed:", error?.message ?? error);
+    res.status(502).json({ error: "collector_persistence_failed" });
+  }
+});
+
 // ── POST /evidence/upload-url ──────────────────────────────────────────────────
 // Request:  { name: string, size: number, contentType: string }
 // Response: { uploadURL: string, uploadToken: string }
@@ -1464,6 +1698,84 @@ router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Req
   res.json({ artifacts: result, summary });
 });
 
+router.get("/evidence/export/oscal", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const requestedProjectId = req.query.projectId === undefined ? null : Number(req.query.projectId);
+  if (requestedProjectId !== null && (!Number.isInteger(requestedProjectId) || requestedProjectId <= 0)) {
+    res.status(400).json({ error: "invalid_project_id" }); return;
+  }
+  if (!isAdmin(email) && requestedProjectId === null) {
+    res.status(400).json({ error: "project_id_required" }); return;
+  }
+  if (requestedProjectId !== null) {
+    const accessError = await validateProjectAccess(requestedProjectId, email);
+    if (accessError) {
+      res.status(accessError === "project_not_found" ? 404 : 403).json({ error: accessError }); return;
+    }
+  }
+  const artifacts = requestedProjectId === null
+    ? await db.select().from(cmmcEvidenceArtifactsTable)
+    : await db.select().from(cmmcEvidenceArtifactsTable).where(eq(cmmcEvidenceArtifactsTable.projectId, requestedProjectId));
+  const visible = isAdmin(email) ? artifacts : artifacts.filter(a => a.projectId === requestedProjectId);
+  const linkSets = await Promise.all(visible.map(a =>
+    db.select().from(cmmcEvidenceLinksTable).where(eq(cmmcEvidenceLinksTable.artifactId, a.id))));
+  const accepted = visible.flatMap((artifact, i) =>
+    linkSets[i].filter(link => link.state === "accepted").map(link => ({ artifact, link })));
+  const generatedAt = new Date().toISOString();
+  const resultUuid = crypto.randomUUID();
+  const oscal = {
+    "assessment-results": {
+      uuid: crypto.randomUUID(),
+      metadata: {
+        title: "Guardian Posse CMMC Level 2 Evidence Assessment Results",
+        "last-modified": generatedAt,
+        version: "1.0.0",
+        "oscal-version": "1.1.2",
+        remarks: "Non-certifying evidence export. Collection and accepted mapping do not constitute a CMMC determination.",
+      },
+      "import-ap": { href: "urn:guardian-posse:cmmc-l2:assessment-plan" },
+      results: [{
+        uuid: resultUuid,
+        title: "Accepted CMMC Level 2 evidence",
+        description: "Owner-scoped accepted evidence links from the Guardian Posse evidence registry.",
+        start: accepted[0]?.artifact.createdAt?.toISOString?.() ?? generatedAt,
+        end: generatedAt,
+        observations: accepted.map(({ artifact, link }) => ({
+          uuid: crypto.randomUUID(),
+          title: artifact.originalFilename,
+          description: artifact.description,
+          methods: ["EXAMINE"],
+          collected: artifact.createdAt.toISOString(),
+          props: [
+            { name: "control-id", value: link.controlId },
+            { name: "sha256", value: artifact.sha256 },
+            { name: "source-type", value: artifact.sourceType },
+            { name: "review-state", value: link.state },
+          ],
+          "relevant-evidence": [{ href: `urn:guardian-posse:evidence:${artifact.id}`, description: artifact.originalFilename }],
+        })),
+      }],
+      "back-matter": {
+        resources: accepted.map(({ artifact, link }) => ({
+          uuid: artifact.id,
+          title: artifact.originalFilename,
+          description: `Evidence for ${link.controlId}`,
+          props: [
+            { name: "sha256", value: artifact.sha256 },
+            { name: "size-bytes", value: String(artifact.sizeBytes) },
+            { name: "receipt-tag", value: artifact.receiptTag ?? "" },
+            { name: "control-id", value: link.controlId },
+          ],
+        })),
+      },
+    },
+  };
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Content-Disposition", safeContentDisposition(`cmmc-oscal-assessment-results-${generatedAt.slice(0, 10)}.json`));
+  res.json(oscal);
+});
+
 // ── GET /evidence/artifacts/:id/download ──────────────────────────────────────
 // Owner/admin-gated streaming download. objectPath is never revealed.
 
@@ -1573,6 +1885,10 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
     .where(eq(cmmcEvidenceArtifactsTable.id, link.artifactId));
 
   if (!artifact) { res.status(404).json({ error: "artifact_not_found" }); return; }
+
+  if (artifact.sourceType === "collector" && state === "accepted" && artifact.ownerEmail === email) {
+    res.status(409).json({ error: "independent_reviewer_required" }); return;
+  }
 
   if (!isAdmin(email) && artifact.ownerEmail !== email) {
     let projectAccess = false;

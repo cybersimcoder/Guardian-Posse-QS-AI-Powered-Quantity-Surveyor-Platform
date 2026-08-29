@@ -53,6 +53,7 @@ process.env.SESSION_SECRET = "test-secret-for-cmmc-evidence-hmac-v2";
 const stores = {
   artifacts: new Map<string, any>(),
   links:     new Map<number, any>(),
+  projects:  new Map<number, any>(),
   linkSeq:   1,
   replayPaths: new Set<string>(),  // simulates the partial unique index
   failNextLinkInsert: false,
@@ -62,6 +63,7 @@ const stores = {
 function resetStores() {
   stores.artifacts.clear();
   stores.links.clear();
+  stores.projects.clear();
   stores.linkSeq = 1;
   stores.replayPaths.clear();
   stores.failNextLinkInsert = false;
@@ -83,9 +85,9 @@ vi.mock("@workspace/db", () => {
                 artifact =>
                   (vals.objectPath && artifact.objectPath === vals.objectPath) ||
                   (
-                    vals.sourceType === "otcomply" &&
+                    ["otcomply", "collector"].includes(vals.sourceType) &&
                     vals.sourceRecordId &&
-                    artifact.sourceType === "otcomply" &&
+                    artifact.sourceType === vals.sourceType &&
                     artifact.sourceRecordId === vals.sourceRecordId
                   ),
               );
@@ -125,6 +127,18 @@ vi.mock("@workspace/db", () => {
               err.message += " cmmc_ea_object_path_unique";
               throw err;
             }
+            const duplicateSource = [...stores.artifacts.values()].some(
+              artifact =>
+                ["otcomply", "collector"].includes(vals.sourceType) &&
+                vals.sourceRecordId &&
+                artifact.sourceType === vals.sourceType &&
+                artifact.sourceRecordId === vals.sourceRecordId,
+            );
+            if (duplicateSource) {
+              const err: any = new Error("duplicate source record");
+              err.code = "23505";
+              throw err;
+            }
             const row = { ...vals };
             stores.artifacts.set(row.id, row);
             if (vals.objectPath) stores.replayPaths.add(vals.objectPath);
@@ -158,6 +172,9 @@ vi.mock("@workspace/db", () => {
             if (table.__tableName === "cmmc_evidence_links") {
               return resolve([...stores.links.values()]);
             }
+            if (table.__tableName === "qs_projects") {
+              return resolve([...stores.projects.values()]);
+            }
             return resolve([]);
           },
           limit: (n: number) => ({
@@ -168,6 +185,9 @@ vi.mock("@workspace/db", () => {
               if (table.__tableName === "cmmc_evidence_links") {
                 return resolve([...stores.links.values()].slice(0, n));
               }
+              if (table.__tableName === "qs_projects") {
+                return resolve([...stores.projects.values()].slice(0, n));
+              }
               return resolve([]);
             },
             catch: async (cb: any) => {
@@ -177,6 +197,9 @@ vi.mock("@workspace/db", () => {
                 }
                 if (table.__tableName === "cmmc_evidence_links") {
                   return [...stores.links.values()].slice(0, n);
+                }
+                if (table.__tableName === "qs_projects") {
+                  return [...stores.projects.values()].slice(0, n);
                 }
                 return [];
               } catch (e: any) { return cb(e) ?? []; }
@@ -189,6 +212,9 @@ vi.mock("@workspace/db", () => {
           }
           if (table.__tableName === "cmmc_evidence_links") {
             return resolve([...stores.links.values()]);
+          }
+          if (table.__tableName === "qs_projects") {
+            return resolve([...stores.projects.values()]);
           }
           return resolve([]);
         },
@@ -293,6 +319,13 @@ vi.mock("../lib/objectStorage.js", () => {
       if (objectPath !== TEST_GCS_PATH) throw new ObjectNotFoundError();
       return { objectPath: TEST_FINAL_GCS_PATH, file: this.makeFile() };
     }
+    async storeEvidenceObject(evidenceId: string, bytes: Buffer) {
+      stores.gcsContent = Buffer.from(bytes);
+      return {
+        objectPath: `/objects/evidence/finalized/${evidenceId}`,
+        objectGeneration: TEST_GENERATION,
+      };
+    }
     async deleteObjectEntity(_objectPath: string) {}
   }
 
@@ -348,6 +381,7 @@ const serverReady = new Promise<void>((resolve, reject) => {
   root.use("/as/anon",  createApp(null));
   root.use("/as/user",  createApp("user@example.com"));
   root.use("/as/admin", createApp("admin@example.com"));
+  root.use("/as/reviewer", createApp("admin-reviewer@example.com"));
 
   server = http.createServer(root);
   server.listen(0, "127.0.0.1", () => {
@@ -368,7 +402,7 @@ beforeEach(() => resetStores());
 
 async function call(
   method: string,
-  actor: "anon" | "user" | "admin",
+  actor: "anon" | "user" | "admin" | "reviewer",
   path: string,
   body?: unknown,
 ): Promise<{ status: number; body: any; headers: Headers }> {
@@ -385,7 +419,7 @@ async function call(
 }
 
 async function callBytes(
-  actor: "anon" | "user" | "admin",
+  actor: "anon" | "user" | "admin" | "reviewer",
   path: string,
 ): Promise<{ status: number; bytes: Buffer; headers: Headers }> {
   await serverReady;
@@ -1005,5 +1039,105 @@ describe("CMMC Evidence Registry — contract tests", () => {
           link.state === "accepted",
       ),
     ).toHaveLength(1);
+  });
+});
+
+describe("CMMC customer collector and OSCAL export", () => {
+  const observation = {
+    observationId: "obs-0001",
+    controlId: "CM.L2-3.4.1",
+    method: "file-integrity",
+    result: "observed",
+    title: "Dependency baseline",
+    summary: "Observed and hashed the deployed dependency lockfile.",
+    observedAt: "2026-08-29T06:00:00.000Z",
+    freshnessHours: 24,
+    details: { lockfileSha256: "a".repeat(64) },
+  };
+
+  it("persists an exact, review-pending collector observation with custody metadata", async () => {
+    const { status, body } = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      runId: "customer-run-0001",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "customer-test", host: "pi-cmmc-01", boundary: "CUI enclave" },
+      observations: [observation],
+    });
+    expect(status).toBe(201);
+    expect(body.reviewState).toBe("suggested");
+    expect(body.artifacts).toHaveLength(1);
+    expect(body.artifacts[0].sourceType).toBe("collector");
+    expect(body.artifacts[0].links[0]).toMatchObject({
+      controlId: "CM.L2-3.4.1",
+      state: "suggested",
+    });
+    expect(body.artifacts[0].sizeBytes).toBeGreaterThan(0);
+    expect(body.artifacts[0].sha256).toMatch(/^[0-9a-f]{64}$/);
+    const payload = JSON.parse(body.artifacts[0].description);
+    expect(payload.nonCertifying).toBe(true);
+    expect(payload.collector.id).toBe("admin@example.com");
+    expect(payload.scope.host).toBe("pi-cmmc-01");
+  });
+
+  it("rejects unknown controls and rejects replayed collector records", async () => {
+    const invalid = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      runId: "customer-run-bad1",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "test", host: "pi-01" },
+      observations: [{ ...observation, controlId: "CM.L2-9.9.9" }],
+    });
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error).toBe("invalid_observation");
+
+    const request = {
+      runId: "customer-run-replay",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "test", host: "pi-01" },
+      observations: [observation],
+    };
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(201);
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(409);
+  });
+
+  it("exports accepted evidence as OSCAL 1.1.2 with a hash manifest", async () => {
+    const created = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      runId: "customer-run-export",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "test", host: "pi-01" },
+      observations: [observation],
+    });
+    const linkId = created.body.artifacts[0].links[0].id;
+    expect((await call("PATCH", "reviewer", `/cmmc-hub/evidence/links/${linkId}`, {
+      state: "accepted", rationale: "Reviewed against the scoped raw artifact",
+    })).status).toBe(200);
+
+    const exported = await call("GET", "admin", "/cmmc-hub/evidence/export/oscal");
+    expect(exported.status).toBe(200);
+    expect(exported.body["assessment-results"].metadata["oscal-version"]).toBe("1.1.2");
+    expect(exported.body["assessment-results"].results[0].observations).toHaveLength(1);
+    expect(exported.body["assessment-results"]["back-matter"].resources[0].props).toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: "sha256", value: expect.stringMatching(/^[0-9a-f]{64}$/) })]),
+    );
+  });
+
+  it("allows a project owner to export only an authorized project", async () => {
+    stores.projects.set(42, { id: 42, ownerEmail: "user@example.com" });
+    const artifactId = crypto.randomUUID();
+    stores.artifacts.set(artifactId, {
+      id: artifactId, projectId: 42, ownerEmail: "user@example.com",
+      sourceType: "manual", sourceRecordId: null, originalFilename: "policy.pdf",
+      mimeType: "application/pdf", sizeBytes: 24, objectPath: TEST_FINAL_GCS_PATH,
+      objectGeneration: TEST_GENERATION, sha256: "b".repeat(64), description: "Reviewed policy",
+      receiptId: null, receiptTag: null, receiptPrevTag: null, receiptTs: null,
+      createdAt: new Date("2026-08-29T06:00:00Z"), updatedAt: new Date("2026-08-29T06:00:00Z"),
+    });
+    stores.links.set(1, {
+      id: 1, artifactId, framework: "cmmc-l2", controlId: "AC.L1-3.1.1",
+      mappingType: "manual", confidence: 1, proposedBy: "user@example.com",
+      state: "accepted", rationale: "Reviewed", reviewedBy: "reviewer@example.com",
+      reviewedAt: new Date(), createdAt: new Date(),
+    });
+    const exported = await call("GET", "user", "/cmmc-hub/evidence/export/oscal?projectId=42");
+    expect(exported.status).toBe(200);
+    expect(exported.body["assessment-results"].results[0].observations).toHaveLength(1);
   });
 });

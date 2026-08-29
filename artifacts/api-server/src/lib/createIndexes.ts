@@ -699,6 +699,12 @@ const TABLES: { name: string; ddl: string }[] = [
           WHERE source_type = 'otcomply' AND source_record_id IS NOT NULL`,
   },
   {
+    name: "cmmc_ea_collector_source_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_collector_source_unique
+          ON cmmc_evidence_artifacts (source_type, source_record_id)
+          WHERE source_type = 'collector' AND source_record_id IS NOT NULL`,
+  },
+  {
     name: "cmmc_el_control_idx",
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_el_control_idx ON cmmc_evidence_links (control_id)`,
   },

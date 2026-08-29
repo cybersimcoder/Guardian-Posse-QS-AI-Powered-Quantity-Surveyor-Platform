@@ -174,6 +174,33 @@ export class ObjectStorageService {
     return { objectPath, objectGeneration: generation };
   }
 
+  /**
+   * Persist server-generated evidence bytes at an immutable, create-only path.
+   * Collector evidence never passes through a mutable upload URL.
+   */
+  async storeEvidenceObject(
+    evidenceId: string,
+    bytes: Buffer,
+    contentType: string = "application/json",
+  ): Promise<{ objectPath: string; objectGeneration: string }> {
+    if (!/^[0-9a-f-]{36}$/i.test(evidenceId)) throw new Error("Invalid evidence id");
+    const objectPath = `/objects/evidence/finalized/${evidenceId}`;
+    const objectFile = this.getObjectEntityFileHandle(objectPath);
+    await objectFile.save(bytes, {
+      resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: {
+        contentType,
+        cacheControl: "no-store",
+        metadata: { "cmmc-evidence": "collector-v1" },
+      },
+    });
+    const [metadata] = await objectFile.getMetadata();
+    const generation = String(metadata.generation ?? "");
+    if (!/^\d+$/.test(generation)) throw new Error("Evidence object generation unavailable");
+    return { objectPath, objectGeneration: generation };
+  }
+
   private getObjectEntityFileHandle(objectPath: string, generation?: string): File {
     if (!objectPath.startsWith("/objects/")) {
       throw new ObjectNotFoundError();

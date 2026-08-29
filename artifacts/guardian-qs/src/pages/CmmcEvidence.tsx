@@ -49,6 +49,19 @@ interface Practice {
   remarks: string;
 }
 
+interface EvidenceArtifact {
+  id: string;
+  sourceType: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+  description: string;
+  collectedAt: string;
+  receipt: { id?: string; tag?: string; prevTag?: string; ts?: string } | null;
+  links: Array<{ id: number; controlId: string; state: "suggested" | "accepted" | "rejected"; rationale: string; reviewedAt?: string | null }>;
+}
+
 interface DomainSummary {
   domain: string; domainFull: string; total: number; met: number;
   partial: number; notMet: number; na: number; pct: number;
@@ -288,6 +301,90 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   const [editText, setEditText]   = useState("");
   const [savingId, setSavingId]   = useState<string | null>(null);
   const [expanded, setExpanded]   = useState<string | null>(null);
+  const [evidenceControl, setEvidenceControl] = useState<Practice | null>(null);
+  const [evidenceArtifacts, setEvidenceArtifacts] = useState<EvidenceArtifact[]>([]);
+  const [evidenceLoading, setEvidenceLoading] = useState(false);
+  const [evidenceError, setEvidenceError] = useState("");
+  const [collecting, setCollecting] = useState(false);
+  const [exportProjectId, setExportProjectId] = useState("");
+  const evidenceRequestRef = useRef(0);
+
+  const authHeaders = useCallback((json = false) => {
+    const headers: Record<string, string> = {};
+    if (json) headers["Content-Type"] = "application/json";
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    return headers;
+  }, [token]);
+
+  async function openEvidence(practice: Practice) {
+    const requestId = ++evidenceRequestRef.current;
+    setEvidenceControl(practice);
+    setEvidenceArtifacts([]);
+    setEvidenceLoading(true);
+    setEvidenceError("");
+    try {
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/artifacts?controlId=${encodeURIComponent(practice.id)}`, {
+        headers: authHeaders(), credentials: "include",
+      });
+      if (!r.ok) throw new Error(`Evidence service returned ${r.status}`);
+      const data = await r.json();
+      if (requestId === evidenceRequestRef.current) setEvidenceArtifacts(data.artifacts ?? []);
+    } catch (error) {
+      if (requestId === evidenceRequestRef.current) {
+        setEvidenceArtifacts([]);
+        setEvidenceError(error instanceof Error ? error.message : "Evidence could not be loaded");
+      }
+    } finally {
+      if (requestId === evidenceRequestRef.current) setEvidenceLoading(false);
+    }
+  }
+
+  async function collectHostEvidence() {
+    setCollecting(true);
+    setEvidenceError("");
+    try {
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/collect-host`, {
+        method: "POST", headers: authHeaders(true), credentials: "include", body: "{}",
+      });
+      if (!r.ok) throw new Error(`Collector returned ${r.status}`);
+      if (evidenceControl) await openEvidence(evidenceControl);
+    } catch (error) {
+      setEvidenceError(error instanceof Error ? error.message : "Host collection failed");
+    } finally {
+      setCollecting(false);
+    }
+  }
+
+  async function exportOscal() {
+    const projectQuery = exportProjectId.trim()
+      ? `?projectId=${encodeURIComponent(exportProjectId.trim())}`
+      : "";
+    const r = await fetch(`${API}/api/cmmc-hub/evidence/export/oscal${projectQuery}`, {
+      headers: authHeaders(), credentials: "include",
+    });
+    if (!r.ok) { setEvidenceError(`OSCAL export returned ${r.status}`); return; }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "cmmc-oscal-assessment-results.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function downloadArtifact(artifact: EvidenceArtifact) {
+    const r = await fetch(`${API}/api/cmmc-hub/evidence/artifacts/${artifact.id}/download`, {
+      headers: authHeaders(), credentials: "include",
+    });
+    if (!r.ok) { setEvidenceError(`Artifact download returned ${r.status}`); return; }
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = artifact.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -358,6 +455,23 @@ function EvidenceTableTab({ token }: { token: string | null }) {
         <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, color: muted, fontSize: 12, cursor: "pointer" }}>
           <RefreshCw size={12} /> Refresh
         </button>
+        <button data-testid="btn-collect-live-host" onClick={collectHostEvidence} disabled={collecting}
+          style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: `${teal}12`, border: `1px solid ${teal}45`, borderRadius: 8, color: teal, fontSize: 12, cursor: collecting ? "wait" : "pointer" }}>
+          {collecting ? <Loader2 size={12} style={{ animation: "spin 1s linear infinite" }} /> : <Activity size={12} />}
+          {collecting ? "Collecting…" : "Collect Live Host"}
+        </button>
+        <button data-testid="btn-export-oscal" onClick={exportOscal}
+          style={{ display: "flex", alignItems: "center", gap: 5, padding: "8px 12px", background: `${violet}12`, border: `1px solid ${violet}45`, borderRadius: 8, color: violet, fontSize: 12, cursor: "pointer" }}>
+          <Download size={12} /> OSCAL 1.1.2
+        </button>
+        <input
+          aria-label="Project ID for OSCAL export"
+          value={exportProjectId}
+          onChange={e => setExportProjectId(e.target.value.replace(/\D/g, ""))}
+          placeholder="Project ID (owners)"
+          inputMode="numeric"
+          style={{ width: 142, background: card, border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: "8px 10px", color: text, fontSize: 11 }}
+        />
         <button
           onClick={() => {
             const byDomain: Record<string, typeof filtered> = {};
@@ -438,15 +552,15 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                       <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: expanded === p.id ? "normal" : "nowrap", maxWidth: 280 }}>{p.mechanism}</div>
                     </td>
                     <td style={{ padding: "9px 12px" }}>
-                      <a
-                        href={p.otComplyApiLink}
-                        target="_blank" rel="noopener noreferrer"
+                      <button
+                        data-testid={`otc-evidence-${p.id}`}
                         onClick={e => e.stopPropagation()}
                         title="View OT Comply evidence for this practice"
-                        style={{ display: "flex", alignItems: "center", gap: 4, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", textDecoration: "none", whiteSpace: "nowrap" }}
+                        onMouseDown={() => openEvidence(p)}
+                        style={{ display: "flex", alignItems: "center", gap: 4, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", background: "transparent", border: 0, padding: 0, cursor: "pointer", whiteSpace: "nowrap" }}
                       >
-                        <ExternalLink size={10} /> OTC Evidence
-                      </a>
+                        <FileText size={10} /> OTC Evidence
+                      </button>
                     </td>
                     <td style={{ padding: "9px 12px", maxWidth: 200 }}>
                       {editingId === p.id ? (
@@ -492,10 +606,10 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                             <span style={{ color: muted }}>Receipt: <span style={{ color: violet }}>{p.gpReceipt}</span></span>
                             <span style={{ color: muted }}>Level: <span style={{ color: p.level === "L1" ? teal : violet }}>{p.level}</span></span>
                           </div>
-                          <a href={p.otComplyApiLink} target="_blank" rel="noopener noreferrer"
-                            style={{ display: "inline-flex", alignItems: "center", gap: 5, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", textDecoration: "none" }}>
-                            <ExternalLink size={11} /> View OT Comply intelligence for {p.id}
-                          </a>
+                          <button onClick={() => openEvidence(p)}
+                            style={{ display: "inline-flex", alignItems: "center", gap: 5, color: teal, fontSize: 11, fontFamily: "ui-monospace, monospace", background: "transparent", border: 0, padding: 0, cursor: "pointer" }}>
+                            <FileText size={11} /> View collected evidence for {p.id}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -509,9 +623,67 @@ function EvidenceTableTab({ token }: { token: string | null }) {
 
       {/* OT Comply note */}
       <div style={{ padding: "12px 16px", background: `${teal}08`, border: `1px solid ${teal}25`, borderRadius: 10, fontSize: 11.5, color: muted, lineHeight: 1.6 }}>
-        <strong style={{ color: teal }}>OT Comply evidence linking: </strong>
-        Each row links to the OT Comply Document Intelligence API filtered by practice ID. Click "OTC Evidence" to view parsed records uploaded through OT Comply for that specific control. Use the Remarks column to note the source document name, upload date, or assessor notes directly inline.
+        <strong style={{ color: teal }}>Auditable evidence linking: </strong>
+        Each row opens owner-scoped records from the durable evidence registry. Machine observations enter pending review and never change a practice status automatically.
       </div>
+
+      <AnimatePresence>
+        {evidenceControl && (
+          <motion.div data-testid="evidence-viewer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setEvidenceControl(null)}
+            style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(2,6,18,.78)", display: "flex", justifyContent: "flex-end" }}>
+            <motion.aside initial={{ x: 60 }} animate={{ x: 0 }} exit={{ x: 60 }} onClick={e => e.stopPropagation()}
+              style={{ width: "min(620px,100%)", height: "100%", overflowY: "auto", background: bg, borderLeft: `1px solid ${teal}35`, padding: 24 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 16, marginBottom: 20 }}>
+                <div>
+                  <div style={{ color: teal, fontFamily: "ui-monospace,monospace", fontSize: 11, fontWeight: 700 }}>{evidenceControl.id}</div>
+                  <h2 style={{ margin: "5px 0", fontSize: 22 }}>{evidenceControl.title}</h2>
+                  <div style={{ color: muted, fontSize: 12 }}>Collected evidence · independent review required</div>
+                </div>
+                <button aria-label="Close evidence viewer" onClick={() => setEvidenceControl(null)}
+                  style={{ background: "transparent", border: 0, color: muted, cursor: "pointer" }}><X size={20} /></button>
+              </div>
+              {evidenceLoading && <div style={{ color: muted }}><Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> Loading evidence…</div>}
+              {evidenceError && <div role="alert" style={{ color: rose, padding: 12, border: `1px solid ${rose}40`, borderRadius: 8 }}>{evidenceError}</div>}
+              {!evidenceLoading && !evidenceError && evidenceArtifacts.length === 0 && (
+                <div data-testid="evidence-empty-state" style={{ padding: 24, border: "1px dashed rgba(255,255,255,.16)", borderRadius: 12, color: muted, lineHeight: 1.7 }}>
+                  <strong style={{ color: text }}>No collected records for this practice.</strong><br />
+                  Run the live collector for host-observable practices or upload a scoped policy, procedure, log, screenshot, or test result. No placeholder evidence has been created.
+                </div>
+              )}
+              <div style={{ display: "grid", gap: 12 }}>
+                {evidenceArtifacts.map(artifact => {
+                  let observation: any = null;
+                  try { observation = JSON.parse(artifact.description); } catch { /* manual artifact */ }
+                  const link = artifact.links.find(l => l.controlId === evidenceControl.id);
+                  const stale = observation?.freshnessHours &&
+                    Date.now() - Date.parse(observation.observedAt) > observation.freshnessHours * 3_600_000;
+                  return (
+                    <article key={artifact.id} style={{ padding: 16, borderRadius: 12, border: "1px solid rgba(255,255,255,.1)", background: card }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                        <strong style={{ fontSize: 13 }}>{observation?.title ?? artifact.filename}</strong>
+                        <span style={{ color: link?.state === "accepted" ? emerald : link?.state === "rejected" ? rose : amber, fontSize: 10, fontFamily: "ui-monospace,monospace", textTransform: "uppercase" }}>
+                          {stale ? "stale" : link?.state ?? "unlinked"}
+                        </span>
+                      </div>
+                      <p style={{ color: muted, fontSize: 12, lineHeight: 1.6 }}>{observation?.summary ?? artifact.description}</p>
+                      <dl style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "6px 10px", margin: 0, fontSize: 11 }}>
+                        <dt style={{ color: muted }}>Source</dt><dd style={{ margin: 0 }}>{artifact.sourceType}</dd>
+                        <dt style={{ color: muted }}>Collected</dt><dd style={{ margin: 0 }}>{new Date(artifact.collectedAt).toLocaleString()}</dd>
+                        <dt style={{ color: muted }}>Collector</dt><dd style={{ margin: 0 }}>{observation?.collector ? `${observation.collector.id} ${observation.collector.version}` : "Manual / OTComply"}</dd>
+                        <dt style={{ color: muted }}>Scope</dt><dd style={{ margin: 0 }}>{observation?.scope ? `${observation.scope.environment} · ${observation.scope.host}` : "See artifact"}</dd>
+                        <dt style={{ color: muted }}>SHA-256</dt><dd style={{ margin: 0, wordBreak: "break-all", fontFamily: "ui-monospace,monospace" }}>{artifact.sha256}</dd>
+                      </dl>
+                      {artifact.sizeBytes > 0 && <button onClick={() => downloadArtifact(artifact)}
+                        style={{ display: "inline-flex", marginTop: 12, color: sky, fontSize: 11, border: 0, padding: 0, background: "transparent", cursor: "pointer" }}>Download integrity-checked artifact</button>}
+                    </article>
+                  );
+                })}
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

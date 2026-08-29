@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -29,5 +29,14 @@ describe("kojie-tools Home — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../Home");
     expect(() => render(React.createElement(C))).not.toThrow();
+  });
+
+  it("shows Guardian Posse and Brown Federal Services around the AI Governer shield", async () => {
+    const { default: C } = await import("../Home");
+    render(React.createElement(C));
+    expect(screen.getByTestId("ai-governor-brand-alliance")).toBeTruthy();
+    expect(screen.getByAltText("Guardian Posse")).toBeTruthy();
+    expect(screen.getByText("AI Governer")).toBeTruthy();
+    expect(screen.getByAltText("Brown Federal Services")).toBeTruthy();
   });
 });
