@@ -820,3 +820,10 @@ uri = "file://patent-filing/applications/letter-i-cybersecurity-by-design-govern
 type = "pdf"
 title = "Letter I Provisional Specification — PDF"
 description = "Fifteen-page US Letter PDF of the Letter I provisional specification draft, preserving the full disclosure and explicit patent-application-in-preparation posture."
+
+[[outputs]]
+id = "wCcOL9yfuo4HZt4q7bLZ_"
+uri = "file://patent-filing/applications/letter-i-cybersecurity-by-design-governed-multi-agent-evidence-installer-enforced-continuous-posture-drawings.pdf"
+type = "pdf"
+title = "Letter I — USPTO-Style Drawings"
+description = "Eight-sheet counsel-review drawing set for the Letter I cybersecurity-by-design governed multi-agent evidence specification."
