@@ -265,6 +265,8 @@ WORLDSOCIAL_BASE_URL = "https://worldsocialnet.com/api"
 TOBEN_SDK_URL = "https://sdk.toben.io/neurpac"
 ALERT_PHONE_NUMBER = "+14793242884"
 GP_RELAY_BASE = "https://ai-comic-art.replit.app"
+OTCOMPLY_BASE_URL = "https://otcomply.com"
+OTCOMPLY_CLIENT_ID = "7"
 
 [userenv.development]
 

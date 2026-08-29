@@ -394,7 +394,10 @@ vi.mock("../lib/aiUtils.js", () => ({
 
 // ── Import routers after mocks are set ───────────────────────────────────────
 
-const { default: cmmcHubRouter }  = await import("./cmmc-evidence-hub.js");
+const {
+  default: cmmcHubRouter,
+  isAllowedOTComplyUploadUrl,
+} = await import("./cmmc-evidence-hub.js");
 const { default: storageRouter }  = await import("./storage.js");
 const { fetchWithTimeout } = await import("../lib/aiUtils.js");
 
@@ -447,6 +450,8 @@ beforeEach(() => {
   delete process.env.OTCOMPLY_API_KEY;
   delete process.env.OTCOMPLY_NODE_KEY;
   delete process.env.OTCOMPLY_BASE_URL;
+  delete process.env.OTCOMPLY_ALLOWED_HOSTS;
+  delete process.env.OTCOMPLY_CLIENT_ID;
   delete process.env.VPS_PT_URL;
 });
 
@@ -1113,19 +1118,61 @@ describe("CMMC Evidence Registry — contract tests", () => {
     expect(fetchWithTimeout).not.toHaveBeenCalled();
   });
 
+  it("B8a. permits an explicitly allowlisted HTTPS OTComply deployment host only", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_CLIENT_ID = "7";
+    process.env.OTCOMPLY_BASE_URL = "https://OT-Comply.replit.app";
+
+    const blocked = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    expect(blocked.status).toBe(200);
+    expect(blocked.body).toMatchObject({
+      configured: false,
+      error: "otcomply_endpoint_not_allowed",
+    });
+
+    process.env.OTCOMPLY_ALLOWED_HOSTS = "ot-comply.replit.app";
+    const allowed = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    expect(allowed.status).toBe(200);
+    expect(allowed.body).toMatchObject({
+      configured: true,
+      error: null,
+    });
+
+    process.env.OTCOMPLY_BASE_URL = "http://ot-comply.replit.app";
+    const insecure = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    expect(insecure.body).toMatchObject({
+      configured: false,
+      error: "otcomply_endpoint_not_allowed",
+    });
+  });
+
   it("B9. sends integrity-checked CMMC evidence once and labels generated documentation as review-only", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
     process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
-    vi.mocked(fetchWithTimeout).mockResolvedValue({
-      ok: true,
-      status: 202,
-      text: async () => JSON.stringify({
-        bundleId: "ot-bundle-123",
-        status: "queued",
-        docHash: "b".repeat(64),
-        documentation: { generated: true, documentId: "sans-draft-1" },
-      }),
-    } as any);
+    process.env.OTCOMPLY_CLIENT_ID = "7";
+    vi.mocked(fetchWithTimeout)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          uploadURL: "https://storage.googleapis.com/signed-upload",
+          objectPath: "/objects/uploads/provider-object",
+        }),
+      } as any)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "x-goog-hash": "crc32c=test, md5=test" }),
+      } as any)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        text: async () => JSON.stringify({
+          id: 25,
+          status: "draft",
+          documentation: { generated: true, documentId: "sans-draft-1" },
+        }),
+      } as any);
     const token = mintToken();
     const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
       uploadToken: token,
@@ -1139,7 +1186,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
     expect(first.status).toBe(200);
     expect(first.body.reused).toBe(false);
     expect(first.body.evidenceEffect).toBe("none");
-    expect(first.body.delivery.recordId).toBe("ot-bundle-123");
+    expect(first.body.delivery.recordId).toBe("25");
     expect(first.body.delivery.localSha256).toBe(finalized.body.artifact.sha256);
     expect(first.body.delivery.generatedDocumentation).toEqual({
       kind: "generated-draft",
@@ -1147,17 +1194,144 @@ describe("CMMC Evidence Registry — contract tests", () => {
       status: "review-required",
       documentId: "sans-draft-1",
     });
-    const outbound = vi.mocked(fetchWithTimeout).mock.calls[0];
-    expect(outbound?.[0]).toBe("https://otcomply.com/intake/document");
-    expect((outbound?.[1]?.headers as Record<string, string>).Authorization).toBe("Bearer test-server-only-key");
+    expect(vi.mocked(fetchWithTimeout).mock.calls.map(args => args[0])).toEqual([
+      "https://otcomply.com/api/storage/uploads/request-url",
+      "https://storage.googleapis.com/signed-upload",
+      "https://otcomply.com/api/clients/7/documents",
+    ]);
 
     const second = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
     expect(second.body.reused).toBe(true);
-    expect(fetchWithTimeout).toHaveBeenCalledTimes(1);
+    expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
+  });
+
+  it("B8b. fails closed before provider access when the OTComply client binding is absent", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
+    const status = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    expect(status.body).toMatchObject({
+      configured: false,
+      error: "otcomply_client_not_configured",
+    });
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
+  });
+
+  it("B9a. uses the live OTComply storage API and reuses a persisted draft document", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
+    process.env.OTCOMPLY_CLIENT_ID = "7";
+    vi.mocked(fetchWithTimeout)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          uploadURL: "https://storage.googleapis.com/signed-upload",
+          objectPath: "/objects/uploads/provider-object",
+        }),
+      } as any)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "x-goog-hash": "crc32c=test, md5=test" }),
+      } as any)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 201,
+        text: async () => JSON.stringify({
+          id: 25,
+          status: "draft",
+          framework: "CMMC",
+        }),
+      } as any);
+
+    const token = mintToken();
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: token,
+      name: "policy.pdf",
+      size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf",
+      controlIds: ["AC.L2-3.1.3"],
+    });
+    const route = `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`;
+    const first = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({
+      reused: false,
+      delivery: {
+        recordId: "25",
+        status: "draft",
+        providerHash: "crc32c=test, md5=test",
+      },
+    });
+    expect(vi.mocked(fetchWithTimeout).mock.calls.map(callArgs => callArgs[0])).toEqual([
+      "https://otcomply.com/api/storage/uploads/request-url",
+      "https://storage.googleapis.com/signed-upload",
+      "https://otcomply.com/api/clients/7/documents",
+    ]);
+    expect(vi.mocked(fetchWithTimeout).mock.calls[1]?.[1]).toMatchObject({
+      method: "PUT",
+      redirect: "manual",
+    });
+
+    const second = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    expect(second.body).toMatchObject({
+      reused: true,
+      delivery: { recordId: "25", status: "draft" },
+    });
+    expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
+  });
+
+  it("B9b. rejects unsafe provider upload URLs before evidence bytes leave the server", () => {
+    expect(isAllowedOTComplyUploadUrl("http://storage.googleapis.com/upload")).toBe(false);
+    expect(isAllowedOTComplyUploadUrl("https://evil.example/upload")).toBe(false);
+    expect(isAllowedOTComplyUploadUrl("https://127.0.0.1/upload")).toBe(false);
+    expect(isAllowedOTComplyUploadUrl("https://10.0.0.1/upload")).toBe(false);
+    expect(isAllowedOTComplyUploadUrl("https://storage.googleapis.com/upload")).toBe(true);
+  });
+
+  it("B9c. does not follow redirects from the trusted provider storage host", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
+    process.env.OTCOMPLY_CLIENT_ID = "7";
+    vi.mocked(fetchWithTimeout)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          uploadURL: "https://storage.googleapis.com/signed-upload",
+          objectPath: "/objects/uploads/provider-object",
+        }),
+      } as any)
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 302,
+        headers: new Headers({ location: "http://127.0.0.1/internal" }),
+      } as any);
+
+    const token = mintToken();
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: token,
+      name: "policy.pdf",
+      size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf",
+      controlIds: ["AC.L2-3.1.3"],
+    });
+    const result = await call(
+      "POST",
+      "user",
+      `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
+      { controlIds: ["AC.L2-3.1.3"] },
+    );
+    expect(result.status).toBe(502);
+    expect(result.body.error).toBe("otcomply_storage_upload_rejected");
+    expect(fetchWithTimeout).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(fetchWithTimeout).mock.calls[1]?.[1]).toMatchObject({ redirect: "manual" });
   });
 
   it("B10. rejects changed stored bytes before contacting OTComply", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_CLIENT_ID = "7";
     const token = mintToken();
     const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
       uploadToken: token,

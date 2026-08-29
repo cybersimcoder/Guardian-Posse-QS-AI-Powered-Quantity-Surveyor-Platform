@@ -8,3 +8,9 @@ Outbound CMMC evidence delivery to OTComply must be server-mediated from an alre
 **Why:** Browser-side uploads would expose provider credentials and could break the local custody chain. A provider receipt is traceability metadata, not proof that a CMMC practice is implemented.
 
 **How to apply:** Never accept arbitrary browser bytes for the OTComply handoff. Never let an upload, provider status, mapping, or generated document change a practice score. Documents generated from SANS Institute examples are review-required drafts and remain documentation-only until independently reviewed.
+
+Provider-issued upload locations remain untrusted until constrained to approved HTTPS storage hosts, with redirects disabled. A provider `draft` state can represent a stored document and must be idempotently reusable.
+
+**Why:** A provider response can otherwise redirect evidence to an internal or attacker-controlled host, while excluding stored draft states from reuse can create duplicate provider records.
+
+**How to apply:** Validate the exact upload host before sending bytes, reject redirects, bind the intended provider tenant explicitly, and reuse matching stored drafts.

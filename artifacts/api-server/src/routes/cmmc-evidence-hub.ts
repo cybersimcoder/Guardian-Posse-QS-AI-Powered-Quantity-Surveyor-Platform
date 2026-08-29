@@ -2169,30 +2169,60 @@ router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Req
 });
 
 function resolveOTComplyConfig():
-  | { ok: true; endpoint: string; apiKey: string }
-  | { ok: false; error: "otcomply_not_configured" | "otcomply_endpoint_not_allowed" } {
+  | { ok: true; baseUrl: string; apiKey: string; clientId: string }
+  | { ok: false; error: "otcomply_not_configured" | "otcomply_client_not_configured" | "otcomply_endpoint_not_allowed" } {
   const apiKey = (process.env.OTCOMPLY_API_KEY ?? process.env.OTCOMPLY_NODE_KEY ?? "").trim();
+  const clientId = (process.env.OTCOMPLY_CLIENT_ID ?? "").trim();
   const configuredBase = (
     process.env.OTCOMPLY_BASE_URL ??
     process.env.VPS_PT_URL ??
     "https://otcomply.com"
   ).trim();
   if (!apiKey) return { ok: false, error: "otcomply_not_configured" };
+  if (!clientId) return { ok: false, error: "otcomply_client_not_configured" };
   try {
     const url = new URL(configuredBase);
+    const configuredAllowedHosts = (process.env.OTCOMPLY_ALLOWED_HOSTS ?? "")
+      .split(",")
+      .map(host => host.trim().toLowerCase())
+      .filter(Boolean);
+    const hostname = url.hostname.toLowerCase();
+    const isOfficialOTComplyHost =
+      hostname === "otcomply.com" || hostname.endsWith(".otcomply.com");
+    const isExplicitlyAllowedHost = configuredAllowedHosts.includes(hostname);
     if (
       url.protocol !== "https:" ||
-      (url.hostname !== "otcomply.com" && !url.hostname.endsWith(".otcomply.com"))
+      (!isOfficialOTComplyHost && !isExplicitlyAllowedHost)
     ) {
       return { ok: false, error: "otcomply_endpoint_not_allowed" };
     }
     const pathname = url.pathname.replace(/\/+$/, "");
-    url.pathname = pathname.endsWith("/intake/document")
-      ? pathname
-      : `${pathname}/intake/document`.replace(/\/+/g, "/");
-    return { ok: true, endpoint: url.toString(), apiKey };
+    const baseUrl = `${url.origin}${pathname}`;
+    return { ok: true, baseUrl, apiKey, clientId };
   } catch {
     return { ok: false, error: "otcomply_endpoint_not_allowed" };
+  }
+}
+
+export function isAllowedOTComplyUploadUrl(rawUrl: string): boolean {
+  try {
+    const url = new URL(rawUrl);
+    const allowedHosts = new Set([
+      "storage.googleapis.com",
+      ...(process.env.OTCOMPLY_STORAGE_ALLOWED_HOSTS ?? "")
+        .split(",")
+        .map(host => host.trim().toLowerCase())
+        .filter(Boolean),
+    ]);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      allowedHosts.has(url.hostname.toLowerCase())
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -2257,7 +2287,7 @@ router.post(
     if (
       existingDelivery &&
       existingDelivery.localSha256 === artifact.sha256 &&
-      ["queued", "accepted", "complete", "completed", "processed"].includes(existingDelivery.status.toLowerCase())
+      ["draft", "queued", "accepted", "complete", "completed", "processed"].includes(existingDelivery.status.toLowerCase())
     ) {
       res.json({
         ok: true,
@@ -2298,25 +2328,63 @@ router.post(
       res.status(502).json({ error: "storage_read_failed" }); return;
     }
 
-    const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(bytes)], { type: artifact.mimeType }), artifact.originalFilename);
-    form.append("vertical", "defense");
-    form.append("framework", "cmmc-l2");
-    form.append("controlIds", JSON.stringify(controlIds));
-    form.append("localArtifactId", artifact.id);
-    form.append("sha256", artifact.sha256);
-
     let providerResponse: Awaited<ReturnType<typeof fetchWithTimeout>>;
+    let providerStorageHash: string | null = null;
     try {
-      providerResponse = await fetchWithTimeout(config.endpoint, {
+      const grantResponse = await fetchWithTimeout(`${config.baseUrl}/api/storage/uploads/request-url`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${config.apiKey}`,
-          "Idempotency-Key": `cmmc-${artifact.id}-${artifact.sha256}`,
-          "X-Guardian-Artifact-SHA256": artifact.sha256,
+          "Content-Type": "application/json",
         },
-        body: form,
+        body: JSON.stringify({
+          name: artifact.originalFilename,
+          size: bytes.length,
+          contentType: artifact.mimeType,
+        }),
       }, 30_000);
+      const grantText = await grantResponse.text();
+      const grant = JSON.parse(grantText) as Record<string, unknown>;
+      if (!grantResponse.ok || typeof grant.uploadURL !== "string" || typeof grant.objectPath !== "string") {
+        res.status(502).json({ error: "otcomply_upload_grant_rejected", providerStatus: grantResponse.status }); return;
+      }
+      if (!isAllowedOTComplyUploadUrl(grant.uploadURL)) {
+        res.status(502).json({ error: "otcomply_upload_url_not_allowed" }); return;
+      }
+
+      const storageResponse = await fetchWithTimeout(grant.uploadURL, {
+        method: "PUT",
+        headers: { "Content-Type": artifact.mimeType },
+        body: new Uint8Array(bytes),
+        redirect: "manual",
+      }, 30_000);
+      if (!storageResponse.ok) {
+        res.status(502).json({ error: "otcomply_storage_upload_rejected", providerStatus: storageResponse.status }); return;
+      }
+      providerStorageHash =
+        storageResponse.headers?.get("x-goog-hash") ??
+        storageResponse.headers?.get("etag")?.replace(/^"|"$/g, "") ??
+        null;
+
+      providerResponse = await fetchWithTimeout(
+        `${config.baseUrl}/api/clients/${encodeURIComponent(config.clientId)}/documents`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${config.apiKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `cmmc-${artifact.id}-${artifact.sha256}`,
+          },
+          body: JSON.stringify({
+            title: artifact.originalFilename,
+            type: "evidence",
+            framework: "CMMC",
+            status: "draft",
+            fileUrl: grant.objectPath,
+          }),
+        },
+        30_000,
+      );
     } catch {
       res.status(502).json({ error: "otcomply_unreachable" }); return;
     }
@@ -2345,7 +2413,9 @@ router.post(
       ? providerBody.sourceRecordId
       : typeof providerBody.recordId === "string"
         ? providerBody.recordId
-        : bundleId;
+        : typeof providerBody.id === "number" || typeof providerBody.id === "string"
+          ? String(providerBody.id)
+          : bundleId;
     if (!recordId) {
       res.status(502).json({ error: "otcomply_missing_record_id" }); return;
     }
@@ -2362,7 +2432,7 @@ router.post(
         ? providerBody.documentHash
         : typeof providerBody.docHash === "string"
           ? providerBody.docHash
-          : null,
+          : providerStorageHash,
       localSha256: artifact.sha256,
       controlIds,
       uploadedAt: new Date().toISOString(),

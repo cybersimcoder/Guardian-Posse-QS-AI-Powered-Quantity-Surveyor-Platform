@@ -1,0 +1,67 @@
+{
+  "acceptance": "OTComply CMMC evidence handoff",
+  "executedAt": "2026-08-29T14:44:57.648Z",
+  "environment": "Replit development preview",
+  "sensitiveContentIncluded": false,
+  "sourceBytesPreserved": false,
+  "browserCredentialExposure": false,
+  "artifact": {
+    "id": "d39ccb54-dcd4-4990-be33-0d19c2353c3f",
+    "filename": "cmmc-otcomply-acceptance-2026-08-29.txt",
+    "mimeType": "text/plain",
+    "sizeBytes": 78,
+    "sha256": "5c71ceb58b447aea0c6b085442b3f03a61b0a3a58ebe512b907a70ea0aa50aa1",
+    "controlIds": [
+      "AC.L2-3.1.3"
+    ]
+  },
+  "providerClient": {
+    "id": "7",
+    "purpose": "Guardian Posse CMMC Acceptance Test"
+  },
+  "firstDelivery": {
+    "provider": "otcomply",
+    "recordId": "25",
+    "bundleId": null,
+    "status": "draft",
+    "providerHash": "crc32c=nmKlJA==, md5=/B7CzLqgTdDInspyBLtAMg==",
+    "localSha256": "5c71ceb58b447aea0c6b085442b3f03a61b0a3a58ebe512b907a70ea0aa50aa1",
+    "controlIds": [
+      "AC.L2-3.1.3"
+    ],
+    "uploadedAt": "2026-08-29T14:24:19.256Z",
+    "responseHash": "ea455a8c0ccaaa800f9ff5b1fdfeb8d7a20e417939a8c7476ecb0fcbedc04ca3",
+    "generatedDocumentation": null
+  },
+  "persistedAfterReload": {
+    "provider": "otcomply",
+    "recordId": "25",
+    "bundleId": null,
+    "status": "draft",
+    "providerHash": "crc32c=nmKlJA==, md5=/B7CzLqgTdDInspyBLtAMg==",
+    "localSha256": "5c71ceb58b447aea0c6b085442b3f03a61b0a3a58ebe512b907a70ea0aa50aa1",
+    "controlIds": [
+      "AC.L2-3.1.3"
+    ],
+    "uploadedAt": "2026-08-29T14:24:19.256Z",
+    "responseHash": "ea455a8c0ccaaa800f9ff5b1fdfeb8d7a20e417939a8c7476ecb0fcbedc04ca3",
+    "generatedDocumentation": null
+  },
+  "repeatedDelivery": {
+    "provider": "otcomply",
+    "recordId": "25",
+    "bundleId": null,
+    "status": "draft",
+    "providerHash": "crc32c=nmKlJA==, md5=/B7CzLqgTdDInspyBLtAMg==",
+    "localSha256": "5c71ceb58b447aea0c6b085442b3f03a61b0a3a58ebe512b907a70ea0aa50aa1",
+    "controlIds": [
+      "AC.L2-3.1.3"
+    ],
+    "uploadedAt": "2026-08-29T14:24:19.256Z",
+    "responseHash": "ea455a8c0ccaaa800f9ff5b1fdfeb8d7a20e417939a8c7476ecb0fcbedc04ca3",
+    "generatedDocumentation": null
+  },
+  "repeatedSendReused": true,
+  "providerDocumentCountForArtifact": 1,
+  "generatedDocumentationReviewBoundary": null
+}
