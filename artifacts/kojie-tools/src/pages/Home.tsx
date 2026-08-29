@@ -141,14 +141,14 @@ export default function Home() {
               aria-label="Guardian Posse, AI Governer, and Brown Federal Services"
             >
               <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl border border-primary/20 bg-background/70 p-2 shadow-[0_0_28px_rgba(0,229,255,0.12)]">
-                <img src="/kojie-tools/guardian-posse-logo.png" alt="Guardian Posse" className="w-full h-full object-contain" />
+                <img src={`${BASE}guardian-posse-logo.png`} alt="Guardian Posse" className="w-full h-full object-contain" />
               </div>
               <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-[28px] border border-primary/40 bg-primary/10 flex flex-col items-center justify-center shadow-[0_0_45px_rgba(0,229,255,0.2)]">
                 <Shield className="w-11 h-11 sm:w-14 sm:h-14 text-primary" aria-hidden />
                 <span className="mt-1 text-[9px] sm:text-[10px] font-mono font-black uppercase tracking-[0.18em] text-primary">AI Governer</span>
               </div>
               <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl border border-blue-400/20 bg-background/70 p-2 shadow-[0_0_28px_rgba(38,128,232,0.12)]">
-                <img src="/kojie-tools/brown-federal-mark.svg" alt="Brown Federal Services" className="w-full h-full object-contain" />
+                <img src={`${BASE}brown-federal-mark.svg`} alt="Brown Federal Services" className="w-full h-full object-contain" />
               </div>
             </div>
             {/* Eyebrow */}

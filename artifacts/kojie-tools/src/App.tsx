@@ -867,8 +867,10 @@ function PostHogIdentifier() {
 const BASE_KT = ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "").replace(/\/$/, "");
 const KT_API  = import.meta.env.PROD ? "/api/" : BASE_KT.replace("/kojie-tools", "/api-server/api/");
 
-// Routes that bypass auth entirely (booth demos, public landing pages)
-const PUBLIC_PATHS = ["/demo-station"];
+// Routes that bypass auth entirely (booth demos, public landing pages).
+// The home page is the public front door; calculators and platform surfaces
+// remain protected by the gate below.
+const PUBLIC_PATHS = ["/", "/demo-station"];
 
 function SiteAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();

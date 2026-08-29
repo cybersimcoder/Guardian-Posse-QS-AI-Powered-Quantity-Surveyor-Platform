@@ -39,4 +39,11 @@ describe("kojie-tools Home — smoke", () => {
     expect(screen.getByText("AI Governer")).toBeTruthy();
     expect(screen.getByAltText("Brown Federal Services")).toBeTruthy();
   });
+
+  it("uses artifact-relative logo URLs so the public preview does not 404 assets", async () => {
+    const { default: C } = await import("../Home");
+    render(React.createElement(C));
+    expect(screen.getByAltText("Guardian Posse").getAttribute("src")).toMatch(/guardian-posse-logo\.png$/);
+    expect(screen.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-mark\.svg$/);
+  });
 });
