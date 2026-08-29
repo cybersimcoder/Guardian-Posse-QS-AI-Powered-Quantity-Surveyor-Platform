@@ -827,3 +827,10 @@ uri = "file://patent-filing/applications/letter-i-cybersecurity-by-design-govern
 type = "pdf"
 title = "Letter I — USPTO-Style Drawings"
 description = "Eight-sheet counsel-review drawing set for the Letter I cybersecurity-by-design governed multi-agent evidence specification."
+
+[[outputs]]
+id = "W28bVA1M6gRVe1cOkay_j"
+uri = "file://screenshots/cpweaeo-brown-federal-demo.jpg"
+type = "image"
+title = "CPWEAEO Brown Federal white-label GUI verification"
+description = "Live preview capture of the Brown Federal synthetic demo, showing the rendered white-label workspace and its operational intelligence panels."
