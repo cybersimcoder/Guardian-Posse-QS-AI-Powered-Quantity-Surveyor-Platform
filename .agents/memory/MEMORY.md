@@ -132,3 +132,4 @@
 - [OTComply CMMC custody handoff](otcomply-cmmc-custody-handoff.md) — outbound evidence is server-mediated, hash-reverified, idempotent, and generated SANS-example drafts remain documentation-only.
 - [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.
 - [Audit chain cross-process serialization](audit-chain-cross-process-serialization.md) — every chained append must hold a transaction-scoped PostgreSQL advisory lock for its stream.
+- [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.

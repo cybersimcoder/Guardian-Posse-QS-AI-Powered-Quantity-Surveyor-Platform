@@ -56,19 +56,19 @@ router.get("/ai-governer/governance-feed", async (_req, res) => {
         qrows<PlatformRow>(
           `SELECT id, name, slug, status, event_count, chain_head, last_seen
              FROM zc_platforms ORDER BY enrolled_at ASC`,
-        ),
+        ).catch(() => [] as PlatformRow[]),
 
         // 3. Recent ZeroClaw receipts (all platforms)
         qrows<ReceiptRow>(
           `SELECT platform_id, receipt_id, event_type, payload_hash, chain_head, created_at
              FROM zc_receipts ORDER BY created_at DESC LIMIT 20`,
-        ),
+        ).catch(() => [] as ReceiptRow[]),
 
         // 4. Training coverage per vertical
         qrows<CoverageRow>(
           `SELECT vertical, COUNT(*) AS cnt
              FROM zc_training_coverage GROUP BY vertical ORDER BY vertical`,
-        ),
+        ).catch(() => [] as CoverageRow[]),
 
         // 5. Legal verify chain — recent run heads
         qrows<LegalRunRow>(
@@ -99,7 +99,6 @@ router.get("/ai-governer/governance-feed", async (_req, res) => {
         || governance.phase !== "authorization") return [];
       const context = governance.context as Record<string, unknown> | undefined;
       const decision = context?.quadradisic as Record<string, unknown> | undefined;
-      const request = decision?.request as Record<string, unknown> | undefined;
       const integrity = meta.integrity as Record<string, unknown> | undefined;
       return [{
         recordedAt: r.created_at,
