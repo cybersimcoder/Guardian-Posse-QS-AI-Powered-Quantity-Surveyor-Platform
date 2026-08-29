@@ -93,7 +93,7 @@ const SBIR_MATCHES = [
     area: "Special Programs / SAP Lifecycle Security",
     sponsors: "USAF SAF/AQ · OSD SAPCO · Classified SBIR topics",
     match: "FAM-SP: PAR-CR, IND-CR, NTK-CR, DEB-CR — HMAC-chained receipts for the full DoD 5205.07 (Vol 1–4) SAP access lifecycle with EO 13526, SEAD 6, and PIV/CAC certificate binding.",
-    why: "Travis's active TS/TS-SCI clearance and DoD PRP, combined with James's Lockheed Martin DoD delivery background, makes this a credentialed team for SAP-adjacent work. Most SBIR applicants in this space lack cleared personnel.",
+    why: "Travis's active TS clearance and DoD PRP, combined with James's Lockheed Martin DoD delivery background, makes this a credentialed team for SAP-adjacent work. Most SBIR applicants in this space lack cleared personnel.",
     strength: "STRONG — requires cleared submission channel",
   },
   {
@@ -108,15 +108,15 @@ const SBIR_MATCHES = [
 const TEAM = [
   {
     name: "Travis A. Taylor",
-    role: "President & CIO",
-    clearance: "Active TS · TS/SCI capable · DoD PRP",
-    creds: ["CISM (ISACA)", "CRISC (ISACA)", "CASP+ (CompTIA)", "Security+ (CompTIA)", "RMF Assessor", "CPM (USAF)", "IT PM (USAF)"],
+    role: "Chief Executive Officer & Managing Partner",
+    clearance: "Active TS · DoD PRP",
+    creds: ["CISM (ISACA)", "CRISC (ISACA)", "SecurityX (CompTIA)", "Security+ (CompTIA)", "RMF Assessor", "CPM (USAF)", "IT PM (USAF)"],
     background: "20-year USAF veteran. 26 years total in cybersecurity and IT. Led eMASS-based RMF securing a $24M network accreditation (6.5K assets). First organization in his command to earn a full two-year ATO. Ran COMSEC account of 20 sub-accounts / 105 personnel / 1K cryptographic materials / 33K transfers. Managed 8 SCIFs. Led teams up to 45.",
     edu: "M.S. Management — Information Systems Security (Colorado Technical University) · B.S. Security Management (Bellevue University)",
   },
   {
     name: "James (Kojie) Collins",
-    role: "CEO, CISO & Platform Architect",
+    role: "Founder & Managing Partner · Platform Architect",
     clearance: "DoD PRP · 16-yr Military Veteran",
     creds: ["7 industry certifications (security, networking, Linux, virtualization)", "75+ AI applications shipped to working SaaS deployment"],
     background: "13 years at Lockheed Martin RMS (2008–2021) — graphics programmer through software configuration management. DoD software delivery and compliance. Architect of the full Guardian Posse platform: 273+ patent applications filed, Isabelle/HOL formal proofs, VeriGate, Verified Legal AI, Talent Scout, AutoSpec, and this compliance engine. 16-year military veteran — weapon systems video, broadcasting.",
@@ -124,7 +124,7 @@ const TEAM = [
   },
   {
     name: "Greg Hyatt",
-    role: "COO",
+    role: "Chief Operating Officer & Managing Partner",
     clearance: "N/A",
     creds: ["20+ years web & application development"],
     background: "Chief Operating Officer. Moves products from idea to implementation. Web hosting architecture, semantic design, corporate branding, application stack development, and deployment planning.",

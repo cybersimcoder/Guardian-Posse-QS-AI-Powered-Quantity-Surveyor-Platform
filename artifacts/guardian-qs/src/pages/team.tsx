@@ -34,13 +34,13 @@ const TEAM: Member[] = [
     id: "james-collins",
     name: "James (Kojie) Collins",
     initials: "JC",
-    role: "CEO & CISO, Guardian Posse · Founder · AI Platform Architect & AI Automation Lead",
+    role: "Founder & Managing Partner, Guardian Posse · AI Platform Architect & AI Automation Lead",
     tagline:
-      "CEO, CISO, and Founder of Guardian Posse, LLC — architect of this entire platform, 28 filed inventions, and the verification and compliance engine underlying all products. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, AI automation, and multi-agent system design.",
+      "Founder and Managing Partner of Guardian Posse, LLC — architect of this entire platform, 28 filed inventions, and the verification and compliance engine underlying all products. 13 years at Lockheed Martin RMS progressing from graphics programmer to software configuration management, with end-to-end command of software engineering, compliance, AI automation, and multi-agent system design.",
     basis: "self-reported",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
     highlights: [
-      { metric: "CEO", detail: "Founder & CEO of Guardian Posse, LLC" },
+      { metric: "Founder", detail: "Founder & Managing Partner of Guardian Posse, LLC" },
       { metric: "28", detail: "filed inventions — VeriGate, Verified Legal AI, Talent Scout, AutoSpec, formal proofs" },
       { metric: "16-yr", detail: "military veteran — video production & weapon systems video" },
     ],
@@ -58,11 +58,11 @@ const TEAM: Member[] = [
     id: "travis-taylor",
     name: "Travis A. Taylor",
     initials: "TT",
-    role: "President · CIO, Guardian Posse, LLC",
+    role: "Chief Executive Officer & Managing Partner, Guardian Posse, LLC",
     tagline:
-      "President and Chief Information Officer — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
+      "Chief Executive Officer and Managing Partner — an 18-year management career combined with a 20-year military veteran track record across risk, accreditation, and secure operations.",
     location: "Vilonia, AR",
-    clearance: "Active TS · TS/SCI capable",
+    clearance: "Active TS",
     personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
     basis: "resume",
     highlights: [
@@ -75,7 +75,7 @@ const TEAM: Member[] = [
     certifications: [
       { abbr: "CISM", name: "Certified Information Security Manager" },
       { abbr: "CRISC", name: "Certified in Risk & Information Systems Control" },
-      { abbr: "CASP+", name: "CompTIA Advanced Security Practitioner" },
+      { abbr: "SecurityX", name: "CompTIA SecurityX" },
       { abbr: "Sec+", name: "CompTIA Security+" },
     ],
     accentColor: sky,
@@ -84,13 +84,13 @@ const TEAM: Member[] = [
     id: "greg-hyatt",
     name: "Greg Hyatt",
     initials: "GH",
-    role: "COO, Guardian Posse · Web & Application Development Leader",
+    role: "Chief Operating Officer & Managing Partner, Guardian Posse · Web & Application Development Leader",
     tagline:
-      "Web design and application development leader with 20+ years building practical digital solutions — and COO of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+      "Web design and application development leader with 20+ years building practical digital solutions — and Chief Operating Officer & Managing Partner of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
     basis: "resume",
     highlights: [
       { metric: "20+", detail: "years in web design and application development" },
-      { metric: "COO", detail: "Chief Operating Officer of Guardian Posse" },
+      { metric: "COO", detail: "Chief Operating Officer & Managing Partner of Guardian Posse" },
       { metric: "Hosting", detail: "web hosting architecture and deployment planning" },
       { metric: "SEO/AEO", detail: "semantic structure and search/answer-engine readiness" },
     ],
@@ -102,12 +102,12 @@ const TEAM: Member[] = [
     id: "jeremy-millen",
     name: "Jeremy Millen",
     initials: "JM",
-    role: "Director of Operations · Infrastructure & Design Lead · Electronic Warfare · Business Development",
+    role: "President & Managing Partner · Infrastructure & Design Lead · Electronic Warfare · Business Development",
     tagline:
-      "Director of Operations for Guardian Posse — an electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry.",
+      "President and Managing Partner of Guardian Posse — an electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry.",
     basis: "self-reported",
     highlights: [
-      { metric: "Dir. Ops", detail: "Director of Operations, Guardian Posse, LLC" },
+      { metric: "President", detail: "President & Managing Partner, Guardian Posse, LLC" },
       { metric: "EW / ECM", detail: "electronic countermeasures and warfare technician" },
       { metric: "SIGINT", detail: "signal intelligence, jammers, and telemetry background" },
       { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },

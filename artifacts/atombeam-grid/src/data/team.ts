@@ -131,10 +131,10 @@ export interface TeamMember {
 const travis: TeamMember = {
   id: "travis-taylor",
   name: "Travis A. Taylor",
-  role: "President & CIO, Guardian Posse, LLC",
+  role: "Chief Executive Officer & Managing Partner, Guardian Posse, LLC",
   tagline:
-    "President and Chief Information Officer for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
-  clearance: "Active TS · TS/SCI capable",
+    "Chief Executive Officer and Managing Partner for Guardian Posse, LLC — a cybersecurity and IT leader pairing an 18-year management career with a 20-year military veteran track record across risk, accreditation, and secure operations. 26 years in the business.",
+  clearance: "Active TS",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   basis: "resume",
   yearsExperience: 26,
@@ -341,7 +341,7 @@ const travis: TeamMember = {
   certifications: [
     { abbr: "CISM", name: "Certified Information Security Manager", issuer: "ISACA" },
     { abbr: "CRISC", name: "Certified in Risk & Information Systems Control", issuer: "ISACA" },
-    { abbr: "CASP+", name: "CompTIA Advanced Security Practitioner", issuer: "CompTIA" },
+    { abbr: "SecurityX", name: "CompTIA SecurityX", issuer: "CompTIA" },
     { abbr: "Security+", name: "CompTIA Security+", issuer: "CompTIA" },
     { abbr: "RMF", name: "Risk Management Framework Assessor" },
     { abbr: "CPM", name: "Certified Professional Manager", issuer: "USAF" },
@@ -391,16 +391,16 @@ const travis: TeamMember = {
 const greg: TeamMember = {
   id: "greg-hyatt",
   name: "Greg Hyatt",
-  role: "COO, Guardian Posse · Web & Application Development Leader",
+  role: "Chief Operating Officer & Managing Partner, Guardian Posse · Web & Application Development Leader",
   tagline:
-    "Web design and application development leader with 20+ years building practical digital solutions — and COO of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
+    "Web design and application development leader with 20+ years building practical digital solutions — and Chief Operating Officer & Managing Partner of Guardian Posse, connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   basis: "resume",
   yearsExperience: 20,
   summary:
     "Web design and application development professional with over 20 years building practical digital solutions — web hosting architecture, proper semantic design, corporate branding, data analysis and reporting, and mid-level application-stack development and deployment. Currently Chief Operating Officer of Guardian Posse, working closely with James Collins to move products from idea to implementation and keep client-facing solutions launch-ready. Known for connecting strategy, design, technology, and product execution into clean, useful outcomes.",
   highlights: [
     { metric: "20+", detail: "years in web design and application development" },
-    { metric: "COO", detail: "Chief Operating Officer of Guardian Posse" },
+      { metric: "COO", detail: "Chief Operating Officer & Managing Partner of Guardian Posse" },
     { metric: "Hosting", detail: "web hosting architecture and deployment planning" },
     { metric: "SEO/AEO", detail: "semantic structure and search/answer-engine readiness" },
   ],
@@ -517,18 +517,18 @@ const greg: TeamMember = {
 const james: TeamMember = {
   id: "james-collins",
   name: "James (Kojie) Collins",
-  role: "CEO & CISO, Guardian Posse, LLC · Founder · AI Platform Architect & AI Automation Lead",
+  role: "Founder & Managing Partner, Guardian Posse, LLC · AI Platform Architect & AI Automation Lead",
   personnelReliability: "DoD Nuclear Personnel Reliability Program (PRP)",
   tagline:
-    'CEO and Founder of Guardian Posse, LLC and hands-on architect of this entire platform — 28 filed inventions, five live products, and the verification and compliance engine underlying all of them. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, server operations, AI automation, and multi-agent system design. Known to friends as "Kojie."',
+    'Founder and Managing Partner of Guardian Posse, LLC and hands-on architect of this entire platform — 28 filed inventions, five live products, and the verification and compliance engine underlying all of them. 13 years at Lockheed Martin RMS — starting as a graphics programmer in ActionScript and progressing into software configuration management — with end-to-end command of software engineering, configuration management, compliance, server operations, AI automation, and multi-agent system design. Known to friends as "Kojie."',
   basis: "self-reported",
   yearsExperience: 15,
   yearsManagement: 10,
   yearsMilitary: 16,
   summary:
-    "CEO and Founder of Guardian Posse, LLC and the hands-on architect behind this entire platform — 28 filed inventions spanning edge verification (VeriGate), legal AI (Verified Legal AI), recruiting AI (Talent Scout), engineering calculators (Kojie Tools / AutoSpec), and the formal verification math underneath them. The grid telemetry compaction work, multi-agent consensus, and the surrounding compliance tooling are all his. Drives AI automation across the platform including the 12-agent Guardian Posse cybersecurity AI team. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Pairs disciplined configuration management with full-stack engineering, operating across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Career history includes 13 years at Lockheed Martin RMS (2008–2021) — starting as a graphics programmer in ActionScript and progressing into software configuration management — plus cybersecurity and networking at Rockwell Automation / CED (2023), and currently a Sim Tech at Nova Technologies (2024–present). Holds a B.A. in Computer Programming Software Technologies (Southwestern College) and an A.A.S. in Video Production (Community College of the Air Force), with a stack of industry certifications and hands-on AI/SaaS delivery — his résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
+    "Founder and Managing Partner of Guardian Posse, LLC and the hands-on architect behind this entire platform — 28 filed inventions spanning edge verification (VeriGate), legal AI (Verified Legal AI), recruiting AI (Talent Scout), engineering calculators (Kojie Tools / AutoSpec), and the formal verification math underneath them. The grid telemetry compaction work, multi-agent consensus, and the surrounding compliance tooling are all his. Drives AI automation across the platform including the 12-agent Guardian Posse cybersecurity AI team. A 16-year military veteran whose primary role was video production and broadcasting, including weapon systems video. Pairs disciplined configuration management with full-stack engineering, operating across the whole stack: writes and architects the software, manages the configuration and release discipline, owns the compliance posture, and runs the servers. Career history includes 13 years at Lockheed Martin RMS (2008–2021) — starting as a graphics programmer in ActionScript and progressing into software configuration management — plus cybersecurity and networking at Rockwell Automation / CED (2023), and currently a Sim Tech at Nova Technologies (2024–present). Holds a B.A. in Computer Programming Software Technologies (Southwestern College) and an A.A.S. in Video Production (Community College of the Air Force), with a stack of industry certifications and hands-on AI/SaaS delivery — his résumé cites 75+ custom AI applications shipped to a working SaaS deployment via Docker, Python, HuggingFace, and CI/CD.",
   highlights: [
-    { metric: "CEO", detail: "Founder & CEO of Guardian Posse, LLC" },
+    { metric: "Founder", detail: "Founder & Managing Partner of Guardian Posse, LLC" },
     { metric: "16-yr", detail: "military veteran — video production, broadcasting & weapon systems video" },
     { metric: "13-yr", detail: "at Lockheed Martin RMS — graphics programmer (ActionScript) to software configuration management (2008–2021)" },
     { metric: "28", detail: "filed inventions — VeriGate, Verified Legal AI, Talent Scout, AutoSpec, formal proofs" },
@@ -746,15 +746,15 @@ const james: TeamMember = {
 const jeremy: TeamMember = {
   id: "jeremy-millen",
   name: "Jeremy Millen",
-  role: "Director of Operations, Guardian Posse · Infrastructure & Design Lead · Electronic Warfare · Business Development",
+  role: "President & Managing Partner, Guardian Posse · Infrastructure & Design Lead · Electronic Warfare · Business Development",
   tagline:
-    "Director of Operations for Guardian Posse — an electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry. Drives business development and customer relations.",
+    "President and Managing Partner of Guardian Posse — an electronic countermeasures and warfare technician with 20+ years across hardware, mechanics, 3D printing, and schematic design, plus a military background in signal intelligence, jammers, and telemetry. Drives business development and customer relations.",
   basis: "self-reported",
   yearsExperience: 20,
   summary:
     "Brings 20+ years of hands-on hardware, maintenance, mechanics, 3D printing, and schematic-design experience, paired with a military background as an electronic countermeasures (ECM) and electronic warfare (EW) technician spanning signal intelligence, jammers, and telemetry. Contributes to infrastructure and design work at Guardian Posse, LLC, and drives business development and customer relations, bringing an innovative, problem-solving mindset. A prospective CCP candidate slated to attend CCA this year. Holds a B.S. in Management from the University of Maryland, plus associate-level credentials in Management Studies and Avionics from the Community College of the Air Force. Ratings below reflect his stated areas of specialization; a detailed record is pending a résumé.",
   highlights: [
-    { metric: "Dir. Ops", detail: "Director of Operations, Guardian Posse, LLC" },
+      { metric: "President", detail: "President & Managing Partner, Guardian Posse, LLC" },
     { metric: "EW / ECM", detail: "electronic countermeasures and warfare technician" },
     { metric: "SIGINT", detail: "signal intelligence, jammers, and telemetry background" },
     { metric: "20+", detail: "years in hardware, mechanics, 3D printing, and schematics" },

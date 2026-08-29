@@ -30,7 +30,7 @@ const HUMANS = [
   {
     initials: "JC",
     name: "James (Kojie) Collins",
-    role: "CEO & CISO · Founder · AI Platform Architect",
+    role: "Founder & Managing Partner · AI Platform Architect",
     story: "13 years at Lockheed Martin. 16-year military veteran. 28 filed inventions. Built the entire platform — the verification engine, the patent chains, the formal proofs — and still writes the code himself at 2 a.m. The full-throttle one. No off switch.",
     accent: primary,
     glow: "rgba(0,200,160,0.12)",
@@ -38,7 +38,7 @@ const HUMANS = [
   {
     initials: "TT",
     name: "Travis A. Taylor",
-    role: "President & CIO",
+    role: "Chief Executive Officer & Managing Partner",
     story: "20-year military veteran. $24M network accreditation. 15M cyber threats mitigated annually. The first to earn a full two-year ATO covering STIG and vulnerability management end-to-end. He built the program before the tools existed to measure it.",
     accent: sky,
     glow: "rgba(96,165,250,0.10)",
@@ -46,7 +46,7 @@ const HUMANS = [
   {
     initials: "GH",
     name: "Greg Hyatt",
-    role: "COO · Web & Application Development Lead",
+    role: "Chief Operating Officer & Managing Partner · Web & Application Development Lead",
     story: "20+ years building practical digital solutions — web architecture, branding, semantic design, and mid-stack deployment. The COO who takes an idea from whiteboard to launch-ready product, keeping everything clean and connected along the way.",
     accent: gold,
     glow: "rgba(212,168,67,0.10)",
@@ -54,7 +54,7 @@ const HUMANS = [
   {
     initials: "JM",
     name: "Jeremy Millen",
-    role: "Director of Operations · Electronic Warfare · Business Development",
+    role: "President & Managing Partner · Electronic Warfare · Business Development",
     story: "Military EW/ECM technician. SIGINT, jammers, telemetry. 20+ years of hardware, mechanics, 3D printing, and schematic design. Drives business development and customer relations. The one who understands how things physically work — and why that matters when the software has to run in the field.",
     accent: emerald,
     glow: "rgba(52,211,153,0.10)",
