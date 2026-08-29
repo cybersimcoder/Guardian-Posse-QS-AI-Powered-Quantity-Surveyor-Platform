@@ -713,6 +713,44 @@ const TABLES: { name: string; ddl: string }[] = [
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_el_state_idx ON cmmc_evidence_links (state)`,
   },
   {
+    name: "cmmc_policy_documents",
+    ddl: `CREATE TABLE IF NOT EXISTS cmmc_policy_documents (
+      id                TEXT PRIMARY KEY,
+      owner_email       TEXT NOT NULL,
+      project_id        INTEGER REFERENCES qs_projects(id) ON DELETE SET NULL,
+      scope_key         TEXT NOT NULL,
+      policy_key        TEXT NOT NULL,
+      title             TEXT NOT NULL,
+      version           TEXT NOT NULL DEFAULT '0.1',
+      content           TEXT NOT NULL,
+      control_ids       TEXT[] NOT NULL,
+      content_sha256    TEXT NOT NULL,
+      status            TEXT NOT NULL DEFAULT 'draft'
+        CHECK (status IN ('draft', 'pending_review', 'approved', 'rejected', 'superseded')),
+      created_by        TEXT NOT NULL,
+      submitted_by      TEXT,
+      submitted_at      TIMESTAMPTZ,
+      reviewed_by       TEXT,
+      reviewed_at       TIMESTAMPTZ,
+      review_rationale  TEXT,
+      created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      CONSTRAINT cmmc_policy_scope_policy_unique UNIQUE (owner_email, scope_key, policy_key)
+    )`,
+  },
+  {
+    name: "cmmc_policy_owner_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_policy_owner_idx ON cmmc_policy_documents (owner_email)`,
+  },
+  {
+    name: "cmmc_policy_project_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_policy_project_idx ON cmmc_policy_documents (project_id)`,
+  },
+  {
+    name: "cmmc_policy_status_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS cmmc_policy_status_idx ON cmmc_policy_documents (status)`,
+  },
+  {
     // Partial unique index on object_path WHERE NOT NULL — prevents token/object replay:
     // a finalized artifact claim locks the GCS object path so a second POST /evidence/artifacts
     // with a recycled uploadToken returns 409 rather than silently double-inserting.

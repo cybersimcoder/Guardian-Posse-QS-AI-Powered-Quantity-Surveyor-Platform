@@ -40,6 +40,7 @@ function generateCode()           { return String(Math.floor(100_000 + Math.rand
 
 export const ACTION_LABELS: Record<string, string> = {
   update_ai_timeout: "Update AI Timeout Setting",
+  review_cmmc_policy: "Approve or Reject a CMMC Policy",
 };
 
 // ── POST /api/admin/otp/action-request ────────────────────────────────────────

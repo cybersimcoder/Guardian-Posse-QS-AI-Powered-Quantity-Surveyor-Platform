@@ -23,7 +23,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
-import { getUserEmail, isAdmin, requireAdmin } from "../middleware/security.js";
+import { getUserEmail, isAdmin, requireAdmin, requireActionToken } from "../middleware/security.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
 import * as os   from "node:os";
@@ -35,6 +35,7 @@ import { db } from "@workspace/db";
 import {
   cmmcEvidenceArtifactsTable,
   cmmcEvidenceLinksTable,
+  cmmcPolicyDocumentsTable,
   projectsTable,
 } from "@workspace/db";
 import { eq, and, inArray } from "drizzle-orm";
@@ -1128,6 +1129,123 @@ async function validateProjectAccess(projectId: number | null, email: string): P
   return null;
 }
 
+const CMMC_POLICY_TEMPLATES = [
+  {
+    key: "access-control-and-account-management",
+    title: "Access Control and Account Management Policy",
+    controlIds: ["AC.L1-3.1.1", "AC.L1-3.1.2", "AC.L2-3.1.5", "AC.L2-3.1.6", "AC.L2-3.1.7"],
+    purpose: "defines account authorization, least privilege, privileged-function restrictions, and periodic account review",
+  },
+  {
+    key: "separation-of-duties",
+    title: "Separation of Duties Policy",
+    controlIds: ["AC.L2-3.1.4", "AC.L2-3.1.5"],
+    purpose: "defines incompatible duties, independent review, and documented exceptions",
+  },
+  {
+    key: "cui-flow-and-marking",
+    title: "CUI Flow, Handling, and Marking Policy",
+    controlIds: ["AC.L2-3.1.3", "MP.L2-3.8.1", "MP.L2-3.8.2", "MP.L2-3.8.4"],
+    purpose: "defines the authorized CUI boundary, handling rules, access limits, and required markings",
+  },
+  {
+    key: "incident-response",
+    title: "Incident Response Policy",
+    controlIds: ["IR.L2-3.6.1", "IR.L2-3.6.2", "IR.L2-3.6.3"],
+    purpose: "defines preparation, reporting, containment, recovery, testing, and retained incident records",
+  },
+  {
+    key: "security-awareness-training",
+    title: "Security Awareness and Role-Based Training Policy",
+    controlIds: ["AT.L2-3.2.1", "AT.L2-3.2.2", "AT.L2-3.2.3"],
+    purpose: "defines initial, recurring, role-based, and insider-threat training requirements",
+  },
+  {
+    key: "media-protection",
+    title: "Media Protection and Sanitization Policy",
+    controlIds: ["MP.L2-3.8.1", "MP.L2-3.8.2", "MP.L2-3.8.4", "MP.L2-3.8.5", "MP.L2-3.8.6"],
+    purpose: "defines custody, transport, encryption, marking, sanitization, and disposal rules for CUI media",
+  },
+  {
+    key: "cryptographic-key-management",
+    title: "Cryptographic Key Management Policy",
+    controlIds: ["SC.L2-3.13.8", "SC.L2-3.13.10", "SC.L2-3.13.11", "SC.L2-3.13.16"],
+    purpose: "defines approved cryptography, key custody, rotation, revocation, and evidence retention",
+  },
+  {
+    key: "system-security-plan-and-poam",
+    title: "System Security Plan and Plan of Action Policy",
+    controlIds: ["CA.L2-3.12.1", "CA.L2-3.12.2", "CA.L2-3.12.3", "CA.L2-3.12.4"],
+    purpose: "defines assessment, continuous monitoring, deficiency tracking, and SSP maintenance",
+  },
+] as const;
+
+function policyContent(title: string, purpose: string, controlIds: readonly string[]): string {
+  return `# ${title}
+
+Status: DRAFT — NOT YET APPROVED
+Version: 0.1
+CMMC Level 2 practices: ${controlIds.join(", ")}
+
+## 1. Purpose
+This policy ${purpose}. It is a documentation control and does not, by itself, establish that any linked CMMC practice is implemented or MET.
+
+## 2. Scope
+This policy applies only to the approved organizational and system boundary identified by the policy owner. Systems, personnel, facilities, and data outside that boundary are excluded unless added through documented review.
+
+## 3. Policy
+The organization shall establish, operate, review, and retain objective evidence for the controls described in this policy. Each control owner shall preserve records sufficient to identify who performed the action, what was reviewed, when it occurred, and the exact system or data boundary involved.
+
+## 4. Responsibilities
+The policy owner maintains this document. Control owners operate the procedures. An authorized reviewer independent of the draft author approves or rejects the policy. Approval does not replace implementation testing or evidence review.
+
+## 5. Evidence and Review
+Evidence shall be access-controlled, integrity-bound where practicable, and linked to the exact CMMC practice. Exceptions require a documented owner, rationale, compensating measure, expiration date, and approval.
+
+## 6. Approval
+This draft becomes effective only after authenticated administrative approval. Rejected drafts retain the reviewer rationale. Superseded versions remain historical records and shall not be presented as current policy.`;
+}
+
+function formatPolicy(p: typeof cmmcPolicyDocumentsTable.$inferSelect) {
+  return {
+    id: p.id,
+    projectId: p.projectId ?? null,
+    policyKey: p.policyKey,
+    title: p.title,
+    version: p.version,
+    content: p.content,
+    controlIds: p.controlIds,
+    contentSha256: p.contentSha256,
+    status: p.status,
+    createdBy: p.createdBy,
+    submittedBy: p.submittedBy ?? null,
+    submittedAt: p.submittedAt ?? null,
+    reviewedBy: p.reviewedBy ?? null,
+    reviewedAt: p.reviewedAt ?? null,
+    reviewRationale: p.reviewRationale ?? null,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+    documentationOnly: true,
+    complianceEffect: "none",
+  };
+}
+
+async function visiblePolicies(email: string, controlId?: string, projectId?: number) {
+  const rows = await db.select().from(cmmcPolicyDocumentsTable);
+  let ownedProjectIds = new Set<number>();
+  if (!isAdmin(email)) {
+    const owned = await db.select().from(projectsTable).where(eq(projectsTable.ownerEmail, email));
+    ownedProjectIds = new Set(owned.map(project => project.id));
+  }
+  return rows.filter(policy =>
+    (isAdmin(email)
+      || policy.ownerEmail === email
+      || (policy.projectId !== null && ownedProjectIds.has(policy.projectId)))
+    && (!controlId || policy.controlIds.includes(controlId))
+    && (projectId === undefined || policy.projectId === projectId)
+  );
+}
+
 async function persistCollectorRun(input: CollectorRunInput, ownerEmail: string) {
   const projectId = input.projectId ?? null;
   const prepared: Array<{
@@ -1324,6 +1442,137 @@ router.post("/evidence/collect-host", requireClerkAdminOrLegacyAuth, requireAdmi
     res.status(502).json({ error: "collector_persistence_failed" });
   }
 });
+
+// ── CMMC policy register ──────────────────────────────────────────────────────
+
+router.get("/policies", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const controlId = typeof req.query.controlId === "string" ? req.query.controlId : undefined;
+  if (controlId && !ALL_PRACTICE_IDS.has(controlId)) {
+    res.status(400).json({ error: "invalid_control_id", controlId }); return;
+  }
+  const projectId = req.query.projectId === undefined ? undefined : Number(req.query.projectId);
+  if (projectId !== undefined && (!Number.isInteger(projectId) || projectId <= 0)) {
+    res.status(400).json({ error: "invalid_project_id" }); return;
+  }
+  const policies = await visiblePolicies(email, controlId, projectId);
+  res.json({ policies: policies.map(formatPolicy) });
+});
+
+router.post("/policies/seed", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const projectId = req.body?.projectId == null ? null : Number(req.body.projectId);
+  const accessError = await validateProjectAccess(projectId, email);
+  if (accessError) {
+    res.status(accessError === "project_access_denied" ? 403 : accessError === "project_not_found" ? 404 : 400)
+      .json({ error: accessError });
+    return;
+  }
+  const scopeKey = projectId === null ? "account" : `project:${projectId}`;
+  let created = 0;
+  for (const template of CMMC_POLICY_TEMPLATES) {
+    const content = policyContent(template.title, template.purpose, template.controlIds);
+    const id = crypto.createHash("sha256")
+      .update(`${email}\0${scopeKey}\0${template.key}`)
+      .digest("hex")
+      .slice(0, 32);
+    const inserted = await db.insert(cmmcPolicyDocumentsTable).values({
+      id,
+      ownerEmail: email,
+      projectId,
+      scopeKey,
+      policyKey: template.key,
+      title: template.title,
+      version: "0.1",
+      content,
+      controlIds: [...template.controlIds],
+      contentSha256: crypto.createHash("sha256").update(content, "utf8").digest("hex"),
+      status: "draft",
+      createdBy: email,
+    }).onConflictDoNothing().returning({ id: cmmcPolicyDocumentsTable.id });
+    created += inserted.length;
+  }
+  const policies = await visiblePolicies(email, undefined, projectId ?? undefined);
+  res.status(created > 0 ? 201 : 200).json({
+    created,
+    policies: policies.filter(policy => policy.scopeKey === scopeKey).map(formatPolicy),
+  });
+});
+
+router.post("/policies/:id/submit", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const policyId = String(req.params.id);
+  const [policy] = await db.select().from(cmmcPolicyDocumentsTable)
+    .where(eq(cmmcPolicyDocumentsTable.id, policyId));
+  if (!policy) { res.status(404).json({ error: "policy_not_found" }); return; }
+  const visible = await visiblePolicies(email);
+  if (!visible.some(item => item.id === policy.id)) {
+    res.status(403).json({ error: "policy_access_denied" }); return;
+  }
+  if (!["draft", "rejected"].includes(policy.status)) {
+    res.status(409).json({ error: "invalid_policy_transition", status: policy.status }); return;
+  }
+  const [updated] = await db.update(cmmcPolicyDocumentsTable).set({
+    status: "pending_review",
+    submittedBy: email,
+    submittedAt: new Date(),
+    reviewedBy: null,
+    reviewedAt: null,
+    reviewRationale: null,
+    updatedAt: new Date(),
+  }).where(and(
+    eq(cmmcPolicyDocumentsTable.id, policy.id),
+    eq(cmmcPolicyDocumentsTable.status, policy.status),
+  )).returning();
+  if (!updated) { res.status(409).json({ error: "policy_changed" }); return; }
+  res.json({ policy: formatPolicy(updated) });
+});
+
+router.patch(
+  "/policies/:id/review",
+  requireClerkAdminOrLegacyAuth,
+  requireAdmin,
+  requireActionToken("review_cmmc_policy"),
+  async (req: Request, res: Response) => {
+    const email = getUserEmail(req);
+    if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+    const decision = req.body?.decision;
+    const rationale = typeof req.body?.rationale === "string" ? req.body.rationale.trim() : "";
+    if (decision !== "approved" && decision !== "rejected") {
+      res.status(400).json({ error: "decision_must_be_approved_or_rejected" }); return;
+    }
+    if (!rationale) { res.status(400).json({ error: "review_rationale_required" }); return; }
+    const policyId = String(req.params.id);
+    const [policy] = await db.select().from(cmmcPolicyDocumentsTable)
+      .where(eq(cmmcPolicyDocumentsTable.id, policyId));
+    if (!policy) { res.status(404).json({ error: "policy_not_found" }); return; }
+    if (policy.status !== "pending_review") {
+      res.status(409).json({ error: "invalid_policy_transition", status: policy.status }); return;
+    }
+    if (decision === "approved" && policy.createdBy === email) {
+      res.status(409).json({ error: "independent_reviewer_required" }); return;
+    }
+    const observedHash = crypto.createHash("sha256").update(policy.content, "utf8").digest("hex");
+    if (observedHash !== policy.contentSha256) {
+      res.status(409).json({ error: "policy_content_hash_mismatch" }); return;
+    }
+    const [updated] = await db.update(cmmcPolicyDocumentsTable).set({
+      status: decision,
+      reviewedBy: email,
+      reviewedAt: new Date(),
+      reviewRationale: rationale,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(cmmcPolicyDocumentsTable.id, policy.id),
+      eq(cmmcPolicyDocumentsTable.status, "pending_review"),
+    )).returning();
+    if (!updated) { res.status(409).json({ error: "policy_changed" }); return; }
+    res.json({ policy: formatPolicy(updated) });
+  },
+);
 
 // ── POST /evidence/upload-url ──────────────────────────────────────────────────
 // Request:  { name: string, size: number, contentType: string }

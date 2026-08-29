@@ -24,6 +24,7 @@ const API_BASE = getApiBase();
 
 const ACTION_LABELS: Record<string, string> = {
   update_ai_timeout: "Update AI Timeout Setting",
+  review_cmmc_policy: "Approve or Reject a CMMC Policy",
 };
 
 type GateState = "idle" | "requesting" | "awaiting_code" | "verifying" | "done" | "error";

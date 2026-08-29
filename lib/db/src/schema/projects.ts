@@ -1736,3 +1736,37 @@ export const cmmcEvidenceLinksTable = pgTable("cmmc_evidence_links", {
 
 export type CmmcEvidenceLink       = typeof cmmcEvidenceLinksTable.$inferSelect;
 export type InsertCmmcEvidenceLink = typeof cmmcEvidenceLinksTable.$inferInsert;
+
+// Durable CMMC policy register. Policy lifecycle is deliberately independent
+// from practice scoring: an approved document is documentation evidence, not
+// proof that the linked practice is implemented or MET.
+export const cmmcPolicyDocumentsTable = pgTable("cmmc_policy_documents", {
+  id:              text("id").primaryKey(),
+  ownerEmail:      text("owner_email").notNull(),
+  projectId:       integer("project_id").references(() => projectsTable.id, { onDelete: "set null" }),
+  scopeKey:        text("scope_key").notNull(),
+  policyKey:       text("policy_key").notNull(),
+  title:           text("title").notNull(),
+  version:         text("version").notNull().default("0.1"),
+  content:         text("content").notNull(),
+  controlIds:      text("control_ids").array().notNull(),
+  contentSha256:   text("content_sha256").notNull(),
+  status:          text("status").notNull().default("draft"),
+  createdBy:       text("created_by").notNull(),
+  submittedBy:     text("submitted_by"),
+  submittedAt:     timestamp("submitted_at", { withTimezone: true }),
+  reviewedBy:      text("reviewed_by"),
+  reviewedAt:      timestamp("reviewed_at", { withTimezone: true }),
+  reviewRationale: text("review_rationale"),
+  createdAt:       timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt:       timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  policyScopeUnique: uniqueIndex("cmmc_policy_scope_policy_unique")
+    .on(t.ownerEmail, t.scopeKey, t.policyKey),
+  policyOwnerIdx: index("cmmc_policy_owner_idx").on(t.ownerEmail),
+  policyProjectIdx: index("cmmc_policy_project_idx").on(t.projectId),
+  policyStatusIdx: index("cmmc_policy_status_idx").on(t.status),
+}));
+
+export type CmmcPolicyDocument       = typeof cmmcPolicyDocumentsTable.$inferSelect;
+export type InsertCmmcPolicyDocument = typeof cmmcPolicyDocumentsTable.$inferInsert;

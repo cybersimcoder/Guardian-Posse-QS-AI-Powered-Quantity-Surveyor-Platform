@@ -54,6 +54,7 @@ const stores = {
   artifacts: new Map<string, any>(),
   links:     new Map<number, any>(),
   projects:  new Map<number, any>(),
+  policies:  new Map<string, any>(),
   linkSeq:   1,
   replayPaths: new Set<string>(),  // simulates the partial unique index
   failNextLinkInsert: false,
@@ -64,6 +65,7 @@ function resetStores() {
   stores.artifacts.clear();
   stores.links.clear();
   stores.projects.clear();
+  stores.policies.clear();
   stores.linkSeq = 1;
   stores.replayPaths.clear();
   stores.failNextLinkInsert = false;
@@ -114,6 +116,12 @@ vi.mock("@workspace/db", () => {
                 inserted.push(row);
               }
               return inserted;
+            }
+            if (table.__tableName === "cmmc_policy_documents") {
+              if (stores.policies.has(vals.id)) return [];
+              const row = { ...vals, createdAt: new Date(), updatedAt: new Date() };
+              stores.policies.set(row.id, row);
+              return [row];
             }
             return [];
           },
@@ -175,6 +183,9 @@ vi.mock("@workspace/db", () => {
             if (table.__tableName === "qs_projects") {
               return resolve([...stores.projects.values()]);
             }
+            if (table.__tableName === "cmmc_policy_documents") {
+              return resolve([...stores.policies.values()]);
+            }
             return resolve([]);
           },
           limit: (n: number) => ({
@@ -188,6 +199,9 @@ vi.mock("@workspace/db", () => {
               if (table.__tableName === "qs_projects") {
                 return resolve([...stores.projects.values()].slice(0, n));
               }
+              if (table.__tableName === "cmmc_policy_documents") {
+                return resolve([...stores.policies.values()].slice(0, n));
+              }
               return resolve([]);
             },
             catch: async (cb: any) => {
@@ -200,6 +214,9 @@ vi.mock("@workspace/db", () => {
                 }
                 if (table.__tableName === "qs_projects") {
                   return [...stores.projects.values()].slice(0, n);
+                }
+                if (table.__tableName === "cmmc_policy_documents") {
+                  return [...stores.policies.values()].slice(0, n);
                 }
                 return [];
               } catch (e: any) { return cb(e) ?? []; }
@@ -216,6 +233,9 @@ vi.mock("@workspace/db", () => {
           if (table.__tableName === "qs_projects") {
             return resolve([...stores.projects.values()]);
           }
+          if (table.__tableName === "cmmc_policy_documents") {
+            return resolve([...stores.policies.values()]);
+          }
           return resolve([]);
         },
       }),
@@ -227,6 +247,12 @@ vi.mock("@workspace/db", () => {
             if (table.__tableName === "cmmc_evidence_links") {
               // Update first link in store (tests set up exactly one)
               const first = [...stores.links.values()][0];
+              if (!first) return [];
+              Object.assign(first, vals);
+              return [first];
+            }
+            if (table.__tableName === "cmmc_policy_documents") {
+              const first = [...stores.policies.values()][0];
               if (!first) return [];
               Object.assign(first, vals);
               return [first];
@@ -261,6 +287,7 @@ vi.mock("@workspace/db", () => {
     db,
     cmmcEvidenceArtifactsTable: makeTable("cmmc_evidence_artifacts"),
     cmmcEvidenceLinksTable:     makeTable("cmmc_evidence_links"),
+    cmmcPolicyDocumentsTable:   makeTable("cmmc_policy_documents"),
     projectsTable:              makeTable("qs_projects"),
     pool: { connect: vi.fn() },
   };
@@ -352,6 +379,7 @@ vi.mock("../middleware/security.js", () => ({
     if (!email?.startsWith("admin")) { res.status(403).json({ error: "Forbidden" }); return; }
     next();
   },
+  requireActionToken: (_action: string) => (_req: Request, _res: Response, next: NextFunction) => next(),
 }));
 
 // ── Import routers after mocks are set ───────────────────────────────────────
@@ -1268,5 +1296,54 @@ describe("CMMC customer collector and OSCAL export", () => {
 
     expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-host", { projectId: 999 })).status).toBe(404);
     expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-host", { projectId: "invalid" })).status).toBe(400);
+  });
+});
+
+describe("CMMC policy approval register", () => {
+  it("creates the known draft set explicitly and idempotently without changing the baseline", async () => {
+    const before = await call("GET", "admin", "/cmmc-hub/evidence");
+    const first = await call("POST", "admin", "/cmmc-hub/policies/seed", {});
+    const second = await call("POST", "admin", "/cmmc-hub/policies/seed", {});
+    const after = await call("GET", "admin", "/cmmc-hub/evidence");
+
+    expect(first.status).toBe(201);
+    expect(first.body.created).toBe(8);
+    expect(first.body.policies).toHaveLength(8);
+    expect(second.status).toBe(200);
+    expect(second.body.created).toBe(0);
+    expect(stores.policies.size).toBe(8);
+    expect(after.body.baseline).toEqual(before.body.baseline);
+    expect(after.body.practices.map((practice: any) => practice.status))
+      .toEqual(before.body.practices.map((practice: any) => practice.status));
+  });
+
+  it("binds policy content to exact controls and requires an independent approval reviewer", async () => {
+    const seeded = await call("POST", "admin", "/cmmc-hub/policies/seed", {});
+    const policy = seeded.body.policies[0];
+    expect(policy.controlIds.every((id: string) => /^[A-Z]{2}\.L[12]-3\./.test(id))).toBe(true);
+    expect(policy.contentSha256).toBe(
+      crypto.createHash("sha256").update(policy.content, "utf8").digest("hex"),
+    );
+    expect(policy.documentationOnly).toBe(true);
+    expect(policy.complianceEffect).toBe("none");
+
+    const submitted = await call("POST", "admin", `/cmmc-hub/policies/${policy.id}/submit`, {});
+    expect(submitted.status).toBe(200);
+    expect(submitted.body.policy.status).toBe("pending_review");
+
+    const selfApproval = await call("PATCH", "admin", `/cmmc-hub/policies/${policy.id}/review`, {
+      decision: "approved",
+      rationale: "Self review",
+    });
+    expect(selfApproval.status).toBe(409);
+    expect(selfApproval.body.error).toBe("independent_reviewer_required");
+
+    const approved = await call("PATCH", "reviewer", `/cmmc-hub/policies/${policy.id}/review`, {
+      decision: "approved",
+      rationale: "Independent scope and content review completed.",
+    });
+    expect(approved.status).toBe(200);
+    expect(approved.body.policy.status).toBe("approved");
+    expect(approved.body.policy.reviewedBy).toBe("admin-reviewer@example.com");
   });
 });

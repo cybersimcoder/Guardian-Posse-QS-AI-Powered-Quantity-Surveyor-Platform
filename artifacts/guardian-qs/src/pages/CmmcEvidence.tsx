@@ -4,7 +4,7 @@
  * Full hub: compliance scorecard, evidence table with OT Comply links + remarks,
  * PoAM tracker, evidence file uploads, Excel/PDF exports, email report.
  */
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Fragment, useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Shield, FileText, Download, Mail, Upload, ChevronDown, ChevronUp,
@@ -15,6 +15,7 @@ import {
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { openPrintReport } from "@/lib/print-report";
+import { useAdminActionGate } from "@/components/AdminActionGate";
 
 const API = getApiBase();
 
@@ -60,6 +61,23 @@ interface EvidenceArtifact {
   collectedAt: string;
   receipt: { id?: string; tag?: string; prevTag?: string; ts?: string } | null;
   links: Array<{ id: number; controlId: string; state: "suggested" | "accepted" | "rejected"; rationale: string; reviewedAt?: string | null }>;
+}
+
+interface CmmcPolicy {
+  id: string;
+  projectId: number | null;
+  title: string;
+  version: string;
+  content: string;
+  controlIds: string[];
+  contentSha256: string;
+  status: "draft" | "pending_review" | "approved" | "rejected" | "superseded";
+  createdBy: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  reviewRationale: string | null;
+  documentationOnly: true;
+  complianceEffect: "none";
 }
 
 interface DomainSummary {
@@ -112,12 +130,13 @@ function statusBorder(s: string): string {
 
 // ── Tab nav ───────────────────────────────────────────────────────────────────
 
-type Tab = "overview" | "evidence" | "poam" | "exports" | "uploads" | "inventory";
+type Tab = "overview" | "evidence" | "policies" | "poam" | "exports" | "uploads" | "inventory";
 
 function TabNav({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "overview",  label: "Overview",        icon: <Shield size={13} /> },
     { id: "evidence",  label: "Evidence Table",  icon: <FileText size={13} /> },
+    { id: "policies",  label: "Policy Register", icon: <Shield size={13} /> },
     { id: "poam",      label: "PoAM",            icon: <AlertTriangle size={13} /> },
     { id: "exports",   label: "Export & Email",  icon: <Download size={13} /> },
     { id: "uploads",   label: "Evidence Uploads",icon: <Upload size={13} /> },
@@ -303,6 +322,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   const [expanded, setExpanded]   = useState<string | null>(null);
   const [evidenceControl, setEvidenceControl] = useState<Practice | null>(null);
   const [evidenceArtifacts, setEvidenceArtifacts] = useState<EvidenceArtifact[]>([]);
+  const [evidencePolicies, setEvidencePolicies] = useState<CmmcPolicy[]>([]);
   const [evidenceLoading, setEvidenceLoading] = useState(false);
   const [evidenceError, setEvidenceError] = useState("");
   const [collecting, setCollecting] = useState(false);
@@ -321,15 +341,25 @@ function EvidenceTableTab({ token }: { token: string | null }) {
     const requestId = ++evidenceRequestRef.current;
     setEvidenceControl(practice);
     setEvidenceArtifacts([]);
+    setEvidencePolicies([]);
     setEvidenceLoading(true);
     setEvidenceError("");
     try {
-      const r = await fetch(`${API}/api/cmmc-hub/evidence/artifacts?controlId=${encodeURIComponent(practice.id)}`, {
-        headers: authHeaders(), credentials: "include",
-      });
-      if (!r.ok) throw new Error(`Evidence service returned ${r.status}`);
-      const data = await r.json();
-      if (requestId === evidenceRequestRef.current) setEvidenceArtifacts(data.artifacts ?? []);
+      const [artifactResponse, policyResponse] = await Promise.all([
+        fetch(`${API}/api/cmmc-hub/evidence/artifacts?controlId=${encodeURIComponent(practice.id)}`, {
+          headers: authHeaders(), credentials: "include",
+        }),
+        fetch(`${API}/api/cmmc-hub/policies?controlId=${encodeURIComponent(practice.id)}`, {
+          headers: authHeaders(), credentials: "include",
+        }),
+      ]);
+      if (!artifactResponse.ok) throw new Error(`Evidence service returned ${artifactResponse.status}`);
+      if (!policyResponse.ok) throw new Error(`Policy service returned ${policyResponse.status}`);
+      const [artifactData, policyData] = await Promise.all([artifactResponse.json(), policyResponse.json()]);
+      if (requestId === evidenceRequestRef.current) {
+        setEvidenceArtifacts(artifactData.artifacts ?? []);
+        setEvidencePolicies(policyData.policies ?? []);
+      }
     } catch (error) {
       if (requestId === evidenceRequestRef.current) {
         setEvidenceArtifacts([]);
@@ -546,8 +576,8 @@ function EvidenceTableTab({ token }: { token: string | null }) {
             </thead>
             <tbody>
               {filtered.map((p, i) => (
-                <>
-                  <tr key={p.id}
+                <Fragment key={p.id}>
+                  <tr
                     style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", background: i % 2 === 0 ? "transparent" : "rgba(255,255,255,0.015)", cursor: "pointer" }}
                     onClick={() => setExpanded(expanded === p.id ? null : p.id)}
                   >
@@ -628,7 +658,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>
@@ -659,11 +689,38 @@ function EvidenceTableTab({ token }: { token: string | null }) {
               </div>
               {evidenceLoading && <div style={{ color: muted }}><Loader2 size={15} style={{ animation: "spin 1s linear infinite" }} /> Loading evidence…</div>}
               {evidenceError && <div role="alert" style={{ color: rose, padding: 12, border: `1px solid ${rose}40`, borderRadius: 8 }}>{evidenceError}</div>}
-              {!evidenceLoading && !evidenceError && evidenceArtifacts.length === 0 && (
+              {!evidenceLoading && !evidenceError && evidenceArtifacts.length === 0 && evidencePolicies.length === 0 && (
                 <div data-testid="evidence-empty-state" style={{ padding: 24, border: "1px dashed rgba(255,255,255,.16)", borderRadius: 12, color: muted, lineHeight: 1.7 }}>
                   <strong style={{ color: text }}>No collected records for this practice.</strong><br />
                   Run the live collector for host-observable practices or upload a scoped policy, procedure, log, screenshot, or test result. No placeholder evidence has been created.
                 </div>
+              )}
+              {!evidenceLoading && evidencePolicies.length > 0 && (
+                <section data-testid="practice-policy-evidence" style={{ display: "grid", gap: 10 }}>
+                  <div style={{ color: violet, fontSize: 11, fontWeight: 800, letterSpacing: ".08em", textTransform: "uppercase" }}>
+                    Linked policy documentation
+                  </div>
+                  {evidencePolicies.map(policy => (
+                    <article key={policy.id} style={{ padding: 16, borderRadius: 12, border: `1px solid ${violet}35`, background: `${violet}08` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                        <strong style={{ fontSize: 13 }}>{policy.title} · v{policy.version}</strong>
+                        <span style={{ color: policy.status === "approved" ? emerald : policy.status === "rejected" ? rose : amber, fontSize: 10, fontFamily: "ui-monospace,monospace", textTransform: "uppercase" }}>
+                          {policy.status.replace("_", " ")}
+                        </span>
+                      </div>
+                      <p style={{ color: muted, fontSize: 11.5, lineHeight: 1.65, marginBottom: 8 }}>
+                        Documentation evidence only. Approval does not mark {evidenceControl.id} MET and does not prove implementation.
+                      </p>
+                      <details>
+                        <summary style={{ color: violet, cursor: "pointer", fontSize: 11 }}>Inspect exact policy text and review record</summary>
+                        <pre style={{ whiteSpace: "pre-wrap", color: text, fontFamily: "inherit", fontSize: 11.5, lineHeight: 1.7, marginTop: 12 }}>{policy.content}</pre>
+                        <div style={{ color: muted, fontSize: 10.5, wordBreak: "break-all" }}>SHA-256: {policy.contentSha256}</div>
+                        {policy.reviewedBy && <div style={{ color: muted, fontSize: 10.5, marginTop: 4 }}>Reviewed by {policy.reviewedBy} · {policy.reviewedAt ? new Date(policy.reviewedAt).toLocaleString() : ""}</div>}
+                        {policy.reviewRationale && <div style={{ color: muted, fontSize: 10.5, marginTop: 4 }}>Review rationale: {policy.reviewRationale}</div>}
+                      </details>
+                    </article>
+                  ))}
+                </section>
               )}
               <div style={{ display: "grid", gap: 12 }}>
                 {evidenceArtifacts.map(artifact => {
@@ -1399,6 +1456,177 @@ function InventoryTab({ token }: { token: string | null }) {
   );
 }
 
+// ── Policy register tab ──────────────────────────────────────────────────────
+
+function PolicyRegisterTab({ token }: { token: string | null }) {
+  const [policies, setPolicies] = useState<CmmcPolicy[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [workingId, setWorkingId] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const { gate, AdminGateModal } = useAdminActionGate();
+
+  const headers = useCallback((json = false, actionToken?: string) => {
+    const result: Record<string, string> = {};
+    if (json) result["Content-Type"] = "application/json";
+    if (token) result.Authorization = `Bearer ${token}`;
+    if (actionToken) result["X-Admin-Action-Token"] = actionToken;
+    return result;
+  }, [token]);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${API}/api/cmmc-hub/policies`, {
+        headers: headers(),
+        credentials: "include",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error ?? `Policy service returned ${response.status}`);
+      setPolicies(data.policies ?? []);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Policies could not be loaded");
+    } finally {
+      setLoading(false);
+    }
+  }, [headers]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function seedDrafts() {
+    setWorkingId("seed");
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(`${API}/api/cmmc-hub/policies/seed`, {
+        method: "POST",
+        headers: headers(true),
+        credentials: "include",
+        body: JSON.stringify({}),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error ?? `Draft creation returned ${response.status}`);
+      setMessage(data.created > 0
+        ? `${data.created} honest draft templates created for review.`
+        : "Draft templates already exist; no duplicate records were created.");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Drafts could not be created");
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  async function submit(policy: CmmcPolicy) {
+    setWorkingId(policy.id);
+    setError("");
+    try {
+      const response = await fetch(`${API}/api/cmmc-hub/policies/${policy.id}/submit`, {
+        method: "POST",
+        headers: headers(true),
+        credentials: "include",
+        body: "{}",
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error ?? `Submit returned ${response.status}`);
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Policy could not be submitted");
+    } finally {
+      setWorkingId(null);
+    }
+  }
+
+  function review(policy: CmmcPolicy, decision: "approved" | "rejected") {
+    const rationale = window.prompt(
+      `${decision === "approved" ? "Approval" : "Rejection"} rationale (required):`,
+      decision === "approved"
+        ? "Reviewed for scope, responsibility, evidence, and CMMC practice linkage."
+        : "",
+    );
+    if (!rationale?.trim()) return;
+    gate("review_cmmc_policy", async actionToken => {
+      setWorkingId(policy.id);
+      setError("");
+      try {
+        const response = await fetch(`${API}/api/cmmc-hub/policies/${policy.id}/review`, {
+          method: "PATCH",
+          headers: headers(true, actionToken),
+          credentials: "include",
+          body: JSON.stringify({ decision, rationale: rationale.trim() }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error ?? `Review returned ${response.status}`);
+        await load();
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : "Policy review failed");
+      } finally {
+        setWorkingId(null);
+      }
+    });
+  }
+
+  return (
+    <div style={{ display: "grid", gap: 16 }}>
+      <AdminGateModal />
+      <div style={{ padding: 18, background: `${violet}08`, border: `1px solid ${violet}35`, borderRadius: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+          <div>
+            <strong style={{ color: text, fontSize: 13 }}>CMMC Policy Approval Register</strong>
+            <p style={{ color: muted, fontSize: 11.5, lineHeight: 1.6, margin: "5px 0 0" }}>
+              Creates explicit drafts for review. An approved policy is documentation evidence only; it never changes a practice score or marks a practice MET.
+            </p>
+          </div>
+          <button data-testid="create-policy-drafts" onClick={seedDrafts} disabled={workingId === "seed"}
+            style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 14px", borderRadius: 8, border: `1px solid ${violet}55`, background: `${violet}18`, color: violet, cursor: "pointer", fontWeight: 700 }}>
+            {workingId === "seed" ? <Loader2 size={13} /> : <Plus size={13} />}
+            Create needed policy drafts
+          </button>
+        </div>
+      </div>
+      {message && <div style={{ color: emerald, fontSize: 12 }}>{message}</div>}
+      {error && <div role="alert" style={{ color: rose, fontSize: 12 }}>{error}</div>}
+      {loading ? <div style={{ color: muted }}>Loading policy register…</div> : policies.length === 0 ? (
+        <div data-testid="policy-empty-state" style={{ padding: 28, textAlign: "center", color: muted, border: "1px dashed rgba(255,255,255,.16)", borderRadius: 12 }}>
+          No policy records exist. Draft creation is explicit and idempotent; opening this page does not create records.
+        </div>
+      ) : policies.map(policy => (
+        <article key={policy.id} data-testid={`policy-${policy.id}`} style={{ background: card, border: "1px solid rgba(255,255,255,.1)", borderRadius: 12, padding: 18 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 14, alignItems: "flex-start" }}>
+            <div>
+              <strong style={{ color: text, fontSize: 13 }}>{policy.title}</strong>
+              <div style={{ color: muted, fontSize: 10.5, marginTop: 4 }}>Version {policy.version} · {policy.controlIds.join(", ")}</div>
+            </div>
+            <span style={{ color: policy.status === "approved" ? emerald : policy.status === "rejected" ? rose : amber, fontSize: 10, textTransform: "uppercase", fontFamily: "ui-monospace,monospace" }}>
+              {policy.status.replace("_", " ")}
+            </span>
+          </div>
+          <details style={{ marginTop: 12 }}>
+            <summary style={{ color: violet, fontSize: 11, cursor: "pointer" }}>Inspect policy text and immutable content hash</summary>
+            <pre style={{ color: text, whiteSpace: "pre-wrap", fontFamily: "inherit", lineHeight: 1.7, fontSize: 11.5 }}>{policy.content}</pre>
+            <div style={{ color: muted, wordBreak: "break-all", fontSize: 10 }}>SHA-256: {policy.contentSha256}</div>
+          </details>
+          {policy.reviewRationale && <p style={{ color: muted, fontSize: 11 }}>Review rationale: {policy.reviewRationale}</p>}
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            {(policy.status === "draft" || policy.status === "rejected") && (
+              <button onClick={() => submit(policy)} disabled={workingId === policy.id} style={{ padding: "7px 11px", borderRadius: 7, background: `${sky}16`, color: sky, border: `1px solid ${sky}40`, cursor: "pointer" }}>
+                Submit for review
+              </button>
+            )}
+            {policy.status === "pending_review" && (
+              <>
+                <button onClick={() => review(policy, "approved")} disabled={workingId === policy.id} style={{ padding: "7px 11px", borderRadius: 7, background: `${emerald}16`, color: emerald, border: `1px solid ${emerald}40`, cursor: "pointer" }}>Approve with OTP</button>
+                <button onClick={() => review(policy, "rejected")} disabled={workingId === policy.id} style={{ padding: "7px 11px", borderRadius: 7, background: `${rose}16`, color: rose, border: `1px solid ${rose}40`, cursor: "pointer" }}>Reject with OTP</button>
+              </>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 // ── Uploads tab ───────────────────────────────────────────────────────────────
 
 function UploadsTab({ token }: { token: string | null }) {
@@ -1613,6 +1841,7 @@ export default function CmmcEvidence() {
           >
             {tab === "overview"  && <OverviewTab status={status} />}
             {tab === "evidence"  && <EvidenceTableTab token={token} />}
+            {tab === "policies"  && <PolicyRegisterTab token={token} />}
             {tab === "poam"      && <PoamTab token={token} />}
             {tab === "exports"   && <ExportsTab token={token} />}
             {tab === "uploads"   && <UploadsTab token={token} />}
