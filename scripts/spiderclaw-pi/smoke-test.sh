@@ -329,6 +329,7 @@ else
   _check_http "Guardian Posse QS (port 80)" "http://localhost/"
   _check_http "PCM^RTOS (port 80)" "http://localhost/guardianposse-grid/"
   _check_http "Nuclear Tools (port 80)" "http://localhost/nuclear/"
+  _check_http "Verified Legal AI (port 80)" "http://localhost/verified-legal-ai/"
 
   # nginx config valid
   if nginx -t 2>/dev/null; then

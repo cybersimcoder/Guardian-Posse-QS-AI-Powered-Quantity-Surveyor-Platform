@@ -346,11 +346,11 @@ systemctl enable spiderclaw --now >> "$LOG" 2>&1 || true
 
 # ── Governance logging installation gate ───────────────────────────────────────
 phase7_governance_gate() {
-  local db_ready log_ready health field web_ready receipt attempt surface
+  local db_ready log_ready health field web_ready web_gate_ready receipt attempt surface
   local max_attempts=30
   status "PHASE_4_GOVERNANCE_GATE"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false; web_ready=false
+    db_ready=false; log_ready=false; health=false; field=false; web_ready=false; web_gate_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
       -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     if curl -fsS --connect-timeout 5 \
@@ -360,7 +360,9 @@ phase7_governance_gate() {
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/api/spiderclaw/field/status" |
       node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{JSON.parse(raw);process.exit(0)}catch{process.exit(1)}})'; then field=true; fi
     if [ ! -d "$INSTALL_DIR/web" ]; then
-      web_ready=true
+      # The API-only bundle has no GUI surface. Preserve that fact in the
+      # receipt while allowing the explicitly optional GUI gate to pass.
+      web_gate_ready=true
     else
       web_ready=true
       for surface in / /guardianposse-grid/ /nuclear/ /verified-legal-ai/; do
@@ -369,15 +371,16 @@ phase7_governance_gate() {
           break
         }
       done
+      web_gate_ready="$web_ready"
     fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && [ "$web_ready" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$web_gate_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && log "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
 
   if [ "$db_ready" != true ] || [ "$log_ready" != true ] ||
-     [ "$health" != true ] || [ "$field" != true ] || [ "$web_ready" != true ]; then
+     [ "$health" != true ] || [ "$field" != true ] || [ "$web_gate_ready" != true ]; then
     log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)"
     status "PHASE_4_GOVERNANCE_GATE_FAILED"
     exit 20

@@ -7,4 +7,4 @@ An installation may report READY only after bounded live checks pass for every c
 
 **Why:** Different installers previously used “ready,” “installed,” and “verified” for different states. In particular, a simulator can finish successfully without proving that any target runtime is operational.
 
-**How to apply:** Emit NOT_READY during setup and simulation. Upgrade to READY only from live target checks, preserve the receipt predecessor chain, and use deterministic exits for valid NOT_READY versus malformed receipt evidence. Treat a self-computed SHA-256 receipt hash as an unauthenticated checksum, never as a signature or issuer proof.
+**How to apply:** Emit NOT_READY during setup and simulation. Upgrade to READY only from live target checks, preserve the receipt predecessor chain, and use deterministic exits for valid NOT_READY versus malformed receipt evidence. Optional components that are absent must remain `ready: false`; bypass their gate through `required: false`, never by inventing readiness. Treat a self-computed SHA-256 receipt hash as an unauthenticated checksum, never as a signature or issuer proof.

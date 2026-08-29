@@ -352,11 +352,11 @@ phase6_web() {
 }
 
 phase7_governance_gate() {
-  local health field receipt db_ready log_ready web_ready attempt surface
+  local health field receipt db_ready log_ready web_ready web_gate_ready attempt surface
   local max_attempts=30
   step "Phase 7b — Governance logging installation gate"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false; web_ready=false
+    db_ready=false; log_ready=false; health=false; field=false; web_ready=false; web_gate_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     # This check is metadata-only and does not ingest a governance event. It
     # exercises the same local API readiness endpoint used by post-install smoke
@@ -366,7 +366,9 @@ phase7_governance_gate() {
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null; then health=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{'; then field=true; fi
     if [ "$API_ONLY" = "true" ]; then
-      web_ready=true
+      # An API-only install has no GUI to prove. Keep the observation false and
+      # satisfy the gate through the explicit not-required state instead.
+      web_gate_ready=true
     else
       web_ready=true
       for surface in / /guardianposse-grid/ /nuclear/ /verified-legal-ai/; do
@@ -375,14 +377,15 @@ phase7_governance_gate() {
           break
         }
       done
+      web_gate_ready="$web_ready"
     fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && [ "$web_ready" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$web_gate_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && warn "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
   if [ "$db_ready" != true ] || [ "$log_ready" != true ] || [ "$health" != true ] ||
-     [ "$field" != true ] || [ "$web_ready" != true ]; then
+     [ "$field" != true ] || [ "$web_gate_ready" != true ]; then
     echo "  ✗ Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)" >&2
     exit 20
   fi

@@ -2,8 +2,8 @@
   "integrityScope": "delivered-artifact",
   "componentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "spiderclaw"],
   "artifacts": [
-    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "2756f920317c143025f18da2b9bbec881b49feeeb9902826cc6e95df6fbac090", "signature": {"status": "unsigned"}},
-    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-GLSWWYV4.mjs", "sha256": "008634b3494d1b808f99703c3ee8ebbc42fcb4af5bc6031bb23ed70543bde876", "signature": {"status": "unsigned"}},
+    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "2071818935071cca2eef4b7271b5e88d7749967b7532e95f58bbb765afcdb142", "signature": {"status": "unsigned"}},
+    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-N7NFKUKE.mjs", "sha256": "c33869c8174acad03f519d2bdffa5274d7fcbda8cfd236480cf50a7a82866252", "signature": {"status": "unsigned"}},
     {"kind": "sdk-runtime", "path": "lib/neurpac-sdk/dist/index.js", "sha256": "ee402949003d775acd94ab026bfa4e047bff5d3c57f6a4ec920b09b05a35b5eb", "signature": {"status": "unsigned"}},
     {"kind": "codec-runtime", "path": "lib/neurpac-sdk/dist/codec.js", "sha256": "7120f3b01570330c0f0255c9bbf2136fefbb912e8100d690e1df982250235f4f", "signature": {"status": "unsigned"}},
     {"kind": "codebook-builder", "path": "lib/neurpac-sdk/dist/codebookBuilder.js", "sha256": "ea18a9a3f3f15c0fab451f952b7212c959dd3cb6d3824e2a16db9e7d4ed540dc", "signature": {"status": "unsigned"}},
