@@ -17,6 +17,7 @@ import * as fs     from "node:fs";
 import * as os     from "node:os";
 import * as path   from "node:path";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { buildCyberPostureDocument, type CyberPostureDocument } from "./cyberdoc-control-map.js";
 
 const router = Router();
 
@@ -45,6 +46,7 @@ interface CyberDocRecord {
   submittedAt:  string;
   textLength:   number;
   analysis:     CyberAnalysis | null;
+  postureDocument: CyberPostureDocument | null;
   analysisMs:   number | null;
   chainTag:     string;
   prevTag:      string | null;
@@ -221,7 +223,9 @@ router.post("/cyberdoc/submit", async (req: Request, res: Response) => {
     docId, docName: name, docType: type, fingerprint,
     submitterId: submitterId ?? null, submittedAt,
     textLength: text.trim().length,
-    analysis, analysisMs: ms,
+    analysis, postureDocument: buildCyberPostureDocument({
+      docId, docName: name, fingerprint, submittedAt, text: text.trim(),
+    }), analysisMs: ms,
     chainTag: tag, prevTag, chainHmac: hmac,
     compressedPayload: compressed,
     pushedAt: null, pushStatus: "pending",
@@ -235,6 +239,7 @@ router.post("/cyberdoc/submit", async (req: Request, res: Response) => {
     ok: true, docId, fingerprint, chainTag: tag, prevTag, chainHmac: hmac,
     submittedAt, analysisMs: ms,
     analysis,
+    postureDocument: record.postureDocument,
     receipt: {
       type: "CDOC-CR", docId, fingerprint, compressedPayload: compressed,
       chainTag: tag, prevTag, chainHmac: hmac, submittedAt,
@@ -257,6 +262,8 @@ router.get("/cyberdoc/list", (_req: Request, res: Response) => {
       submittedAt:  d.submittedAt,
       riskScore:    d.analysis?.riskScore ?? null,
       aiFlag:       d.analysis?.aiGeneratedFlag ?? null,
+      mappedControls: d.postureDocument?.coverage.mappedControls ?? 0,
+      gapSignals:     d.postureDocument?.coverage.gapsIndicated ?? 0,
       pushStatus:   d.pushStatus,
       chainTag:     d.chainTag,
     }));

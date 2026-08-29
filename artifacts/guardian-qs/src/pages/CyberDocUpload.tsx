@@ -34,6 +34,29 @@ interface SubmitResult {
   submittedAt:  string;
   analysisMs:   number;
   analysis:     CyberAnalysis;
+  postureDocument: {
+    documentType: string;
+    version: string;
+    generatedAt: string;
+    sourceDocument: { docId: string; docName: string; fingerprint: string };
+    frameworks: string[];
+    controlMappings: Array<{
+      framework: string;
+      controlId: string;
+      title: string;
+      status: "evidence-found" | "gap-indicated";
+      confidence: "high" | "medium";
+      evidence: string;
+      basis: string;
+    }>;
+    coverage: {
+      mappedControls: number;
+      evidenceFound: number;
+      gapsIndicated: number;
+      frameworksCovered: number;
+    };
+    limitations: string[];
+  };
   receipt: {
     type: string; docId: string; fingerprint: string;
     compressedPayload: string; chainTag: string; prevTag: string | null;
@@ -45,6 +68,7 @@ interface DocListItem {
   docId: string; docName: string; docType: string;
   fingerprint: string; submittedAt: string;
   riskScore: number | null; aiFlag: boolean | null;
+  mappedControls: number; gapSignals: number;
   pushStatus: "pending" | "pushed" | "error"; chainTag: string;
 }
 
@@ -384,6 +408,69 @@ export default function CyberDocUpload() {
                 )}
               </div>
 
+              {result.postureDocument && (
+                <div data-testid="cyber-posture-document" className="rounded-xl border border-sky-800/40 bg-sky-950/20 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-sky-800/30 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold text-sky-300 flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4" /> Cybersecurity Posture Document
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Evidence-linked control map · v{result.postureDocument.version} · not a compliance determination
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-mono">
+                      <span className="px-2 py-1 rounded bg-sky-900/40 text-sky-300">
+                        {result.postureDocument.coverage.mappedControls} mapped
+                      </span>
+                      <span className="px-2 py-1 rounded bg-amber-900/30 text-amber-300">
+                        {result.postureDocument.coverage.gapsIndicated} gap signals
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {result.postureDocument.frameworks.map(framework => (
+                        <span key={framework} className="px-2 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs text-slate-300">
+                          {framework}
+                        </span>
+                      ))}
+                    </div>
+                    {result.postureDocument.controlMappings.length > 0 ? (
+                      <div className="space-y-2">
+                        {result.postureDocument.controlMappings.map(mapping => (
+                          <div key={`${mapping.framework}:${mapping.controlId}`} className="rounded-lg bg-slate-900/70 border border-slate-800 p-3">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xs font-semibold text-slate-200">
+                                  <span className="font-mono text-sky-300">{mapping.controlId}</span>
+                                  <span className="text-slate-500"> · {mapping.framework}</span>
+                                </p>
+                                <p className="text-sm text-slate-300 mt-0.5">{mapping.title}</p>
+                              </div>
+                              <span className={`flex-shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                mapping.status === "gap-indicated"
+                                  ? "bg-amber-900/40 text-amber-300 border border-amber-700/30"
+                                  : "bg-emerald-900/40 text-emerald-300 border border-emerald-700/30"
+                              }`}>
+                                {mapping.status === "gap-indicated" ? "Gap indicated" : "Evidence found"}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-2 leading-relaxed">“{mapping.evidence}”</p>
+                            <p className="text-[10px] text-slate-600 mt-1">{mapping.basis} · {mapping.confidence} confidence</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-500">No control evidence was detected. The controls remain unassessed.</p>
+                    )}
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      This document maps only evidence detected in the submitted text. A reviewer must validate the complete source and current framework publication before making a compliance decision.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Nucleus chain receipt (collapsible) */}
               <div className="rounded-xl border border-emerald-800/30 bg-emerald-900/10">
                 <button
@@ -491,6 +578,9 @@ export default function CyberDocUpload() {
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {d.riskScore != null && (
                       <span className={`font-bold ${riskColor(d.riskScore)}`}>{d.riskScore}</span>
+                    )}
+                    {d.mappedControls > 0 && (
+                      <span className="text-sky-400 font-mono" title="Mapped controls">{d.mappedControls} controls</span>
                     )}
                     <span className={`px-2 py-0.5 rounded-full font-medium ${
                       d.pushStatus === "pushed"  ? "bg-emerald-900/40 text-emerald-400 border border-emerald-700/30" :
