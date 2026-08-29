@@ -234,15 +234,15 @@ loadState();
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface RegCitation { standardId: string; clause: string; coverage: "full" | "partial" | "gap"; }
+export interface RegCitation { standardId: string; clause: string; coverage: "full" | "partial" | "gap"; }
 
-interface AiGovVector {
+export interface AiGovVector {
   frameworkId: string;
   pillars:     Record<string, number>;   // pillar → 0–100 coverage score
   overallScore: number;
 }
 
-interface ParseResult {
+export interface ParseResult {
   docTypeDetected:     string;
   riskScore:           number;
   threatClassification: string[];
@@ -268,6 +268,39 @@ interface ParsedRecord {
   otpiTag:     string;
   prevOtpiTag: string;
   otag:        { vectors: AiGovVector[]; overallScore: number; otagTag: string };
+  otrg?:       { tag: string; edgesAdded: number };
+  otdd?:       DriftEntry;
+}
+
+export interface OTComplyIntelligenceOutput {
+  ok: true;
+  reused: boolean;
+  parseId: string;
+  docHash: string;
+  sourceId: string;
+  docType: string;
+  riskScore: number;
+  summary: string;
+  gaps: string[];
+  findings: string[];
+  recommendations: string[];
+  citations: RegCitation[];
+  parseMs: number;
+  parserVersion: string;
+  receipts: {
+    "OTPI-CR": { tag: string; prev: string; invention: string; desc: string };
+    "OTAG-CR": { tag: string; vectors: AiGovVector[]; overall: number; invention: string; desc: string };
+    "OTRG-CR": { tag: string; edgesAdded: number; invention: string; desc: string };
+    "OTDD-CR": {
+      tag: string;
+      driftScore: number;
+      alert: boolean;
+      delta: Record<string, number>;
+      baselineN: number;
+      invention: string;
+      desc: string;
+    };
+  };
 }
 
 interface CitationEdge {
@@ -338,8 +371,7 @@ async function parseDocument(
       { role: "system", content: PARSE_PROMPT },
       { role: "user",   content: `Document: ${docName}\n\n${docText.slice(0, 7000)}` },
     ],
-    temperature: 0.05,
-    max_tokens:  1200,
+    max_completion_tokens: 1200,
     response_format: { type: "json_object" },
   };
   const body = adaptChatBodyForEndpoint(rawBody, endpoint);
@@ -371,6 +403,33 @@ async function parseDocument(
       summary:              p.summary             ?? "",
       parserVersion:        "OTPI-v1.0",
     },
+  };
+}
+
+function structurallyParseDocument(docText: string): ParseResult {
+  const citations: RegCitation[] = [];
+  const addCitation = (standardId: string, clause: string, pattern: RegExp) => {
+    if (pattern.test(docText)) citations.push({ standardId, clause, coverage: "partial" });
+  };
+  addCitation("IEC_62443", "SR 1.1", /authenticat|identity|user account/i);
+  addCitation("IEC_62443", "SR 5.1", /network segment|control zone|conduit/i);
+  addCitation("NIST_800_82", "AC-2", /account|access control|least privilege/i);
+  addCitation("NIST_800_82", "IR-4", /incident response|incident handling/i);
+  const gaps = [
+    ...(!/authenticat|identity|access control/i.test(docText) ? ["No explicit identity or access-control evidence detected."] : []),
+    ...(!/incident response|incident handling/i.test(docText) ? ["No explicit incident-response evidence detected."] : []),
+  ];
+  return {
+    docTypeDetected: /policy/i.test(docText) ? "Policy" : /audit|finding/i.test(docText) ? "Audit Report" : "Other",
+    riskScore: gaps.length > 0 ? 55 : 35,
+    threatClassification: /network|control zone|ics|ot/i.test(docText) ? ["ICS/OT Exposure"] : [],
+    complianceGaps: gaps,
+    regulatoryCitations: citations,
+    aiGovVectors: [],
+    keyFindings: ["Deterministic structural parser used; AI model output was unavailable or invalid."],
+    recommendations: ["Qualified reviewer must validate all structural observations against the complete source."],
+    summary: "Bounded structural intelligence extraction completed without model-derived conclusions.",
+    parserVersion: "OTPI-structural-v1",
   };
 }
 
@@ -451,31 +510,93 @@ function computeDrift(
   return entry;
 }
 
-// ── POST /otcomply/intelligence/parse ─────────────────────────────────────────
-//
-// Accept a document text (from OTComply intake or manual upload).
-// Run OTPI-CR parse, OTAG-CR governance map, OTRG-CR citation graph update,
-// OTDD-CR drift detection — chain all four receipts and return them.
-
-router.post("/otcomply/intelligence/parse", async (req: Request, res: Response) => {
-  const { docText, docName, sourceId } = req.body as {
-    docText:   string;
-    docName?:  string;
-    sourceId?: string;
+function toIntelligenceOutput(record: ParsedRecord, reused: boolean): OTComplyIntelligenceOutput {
+  const drift = record.otdd ?? {
+    driftId: "unavailable",
+    parseId: record.parseId,
+    docHash: record.docHash,
+    driftScore: 0,
+    alert: false,
+    baselineN: 0,
+    delta: {},
+    otddTag: "unavailable",
+    prevOtddTag: "unavailable",
+    ts: record.parsedAt,
   };
+  return {
+    ok: true,
+    reused,
+    parseId: record.parseId,
+    docHash: record.docHash,
+    sourceId: record.sourceId,
+    docType: record.result.docTypeDetected,
+    riskScore: record.result.riskScore,
+    summary: record.result.summary,
+    gaps: record.result.complianceGaps,
+    findings: record.result.keyFindings,
+    recommendations: record.result.recommendations,
+    citations: record.result.regulatoryCitations,
+    parseMs: record.parseMs,
+    parserVersion: record.result.parserVersion,
+    receipts: {
+      "OTPI-CR": {
+        tag: record.otpiTag,
+        prev: record.prevOtpiTag,
+        invention: "GP-#617 · PCM-DIV",
+        desc: "Parsed Intelligence Receipt — CRTA-chained parse of OTComply document at a specific time on a specific doc hash",
+      },
+      "OTAG-CR": {
+        tag: record.otag.otagTag,
+        vectors: record.otag.vectors,
+        overall: record.otag.overallScore,
+        invention: "GP-#618 · PCM-DV",
+        desc: "AI Governance Compliance Extraction — multi-framework coverage vector bound to the OTPI receipt",
+      },
+      "OTRG-CR": {
+        tag: record.otrg?.tag ?? "unavailable",
+        edgesAdded: record.otrg?.edgesAdded ?? 0,
+        invention: "GP-#619 · PCM-DVI",
+        desc: "Regulatory Citation Graph Receipt — graph updated with this document's citations",
+      },
+      "OTDD-CR": {
+        tag: drift.otddTag,
+        driftScore: drift.driftScore,
+        alert: drift.alert,
+        delta: drift.delta,
+        baselineN: drift.baselineN,
+        invention: "GP-#620 · PCM-DVII",
+        desc: "Cross-Document Drift Detection Chain — compliance posture drift vs historical baseline",
+      },
+    },
+  };
+}
 
-  if (!docText || typeof docText !== "string" || docText.trim().length < 20) {
-    return res.status(400).json({ ok: false, error: "docText required (min 20 chars)" });
-  }
-
+export async function processOTComplyDocument(input: {
+  docText: string;
+  docName?: string;
+  sourceId?: string;
+}): Promise<OTComplyIntelligenceOutput> {
+  const normalizedText = input.docText.trim();
   const parseId  = crypto.randomUUID();
-  const docHash  = sha256hex(docText);
-  const name     = docName ?? `doc-${parseId.slice(0, 8)}`;
-  const src      = sourceId ?? "manual";
+  const docHash  = sha256hex(normalizedText);
+  const name     = input.docName ?? `doc-${parseId.slice(0, 8)}`;
+  const src      = input.sourceId ?? "manual";
+  const allParsed = readJson<ParsedRecord[]>(PARSED_PATH) ?? [];
+  const existing = allParsed.find(record => record.sourceId === src && record.docHash === docHash);
+  if (existing?.otrg && existing.otdd) return toIntelligenceOutput(existing, true);
 
-  try {
     // ── OTPI-CR: parse the document ─────────────────────────────────────────
-    const { result, ms: parseMs } = await parseDocument(docText, name);
+    const parseStartedAt = Date.now();
+    let result: ParseResult;
+    let parseMs: number;
+    try {
+      const parsed = await parseDocument(normalizedText, name);
+      result = parsed.result;
+      parseMs = parsed.ms;
+    } catch {
+      result = structurallyParseDocument(normalizedText);
+      parseMs = Date.now() - parseStartedAt;
+    }
 
     // Chain OTPI receipt
     const otpiInput = JSON.stringify({
@@ -516,57 +637,34 @@ router.post("/otcomply/intelligence/parse", async (req: Request, res: Response) 
       result,
       otpiTag, prevOtpiTag,
       otag: { vectors: otagVectors, overallScore: otagOverall, otagTag },
+      otrg: { tag: otrgTag, edgesAdded: newEdges.length },
+      otdd: driftEntry,
     };
 
-    const allParsed = (readJson<ParsedRecord[]>(PARSED_PATH) ?? []);
     allParsed.push(record);
     writeJson(PARSED_PATH, allParsed.slice(-500));
+    return toIntelligenceOutput(record, false);
+}
 
-    return res.json({
-      ok: true,
-      parseId,
-      docHash,
-      docType:       result.docTypeDetected,
-      riskScore:     result.riskScore,
-      summary:       result.summary,
-      gaps:          result.complianceGaps,
-      findings:      result.keyFindings,
-      recommendations: result.recommendations,
-      citations:     result.regulatoryCitations,
-      parseMs,
+// ── POST /otcomply/intelligence/parse ─────────────────────────────────────────
+//
+// Accept a document text (from OTComply intake or manual upload).
+// Run OTPI-CR parse, OTAG-CR governance map, OTRG-CR citation graph update,
+// OTDD-CR drift detection — chain all four receipts and return them.
 
-      // ── Four invention receipts ───────────────────────────────────────────
-      receipts: {
-        "OTPI-CR": {
-          tag:        otpiTag,
-          prev:       prevOtpiTag,
-          invention:  "GP-#617 · PCM-DIV",
-          desc:       "Parsed Intelligence Receipt — CRTA-chained parse of OTComply document at a specific time on a specific doc hash",
-        },
-        "OTAG-CR": {
-          tag:        otagTag,
-          vectors:    otagVectors,
-          overall:    otagOverall,
-          invention:  "GP-#618 · PCM-DV",
-          desc:       "AI Governance Compliance Extraction — multi-framework coverage vector bound to the OTPI receipt",
-        },
-        "OTRG-CR": {
-          tag:        otrgTag,
-          edgesAdded: newEdges.length,
-          invention:  "GP-#619 · PCM-DVI",
-          desc:       "Regulatory Citation Graph Receipt — Merkle-anchored graph updated with this document's citations",
-        },
-        "OTDD-CR": {
-          tag:        driftEntry.otddTag,
-          driftScore: driftEntry.driftScore,
-          alert:      driftEntry.alert,
-          delta:      driftEntry.delta,
-          baselineN:  driftEntry.baselineN,
-          invention:  "GP-#620 · PCM-DVII",
-          desc:       "Cross-Document Drift Detection Chain — compliance posture drift vs historical baseline",
-        },
-      },
-    });
+router.post("/otcomply/intelligence/parse", async (req: Request, res: Response) => {
+  const { docText, docName, sourceId } = req.body as {
+    docText:   string;
+    docName?:  string;
+    sourceId?: string;
+  };
+
+  if (!docText || typeof docText !== "string" || docText.trim().length < 20) {
+    return res.status(400).json({ ok: false, error: "docText required (min 20 chars)" });
+  }
+
+  try {
+    return res.json(await processOTComplyDocument({ docText, docName, sourceId }));
   } catch (err: any) {
     return res.status(502).json({ ok: false, error: "parse_failed", detail: err?.message ?? String(err) });
   }

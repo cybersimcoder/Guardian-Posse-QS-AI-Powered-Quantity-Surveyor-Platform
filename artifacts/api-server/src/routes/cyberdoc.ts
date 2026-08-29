@@ -18,6 +18,12 @@ import * as os     from "node:os";
 import * as path   from "node:path";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { buildCyberPostureDocument, type CyberPostureDocument } from "./cyberdoc-control-map.js";
+import { processOTComplyDocument, type OTComplyIntelligenceOutput } from "./otcomply-intelligence.js";
+import {
+  buildCyberDocPortfolioProof,
+  projectCyberDocRelayMetadata,
+  type CyberDocPortfolioProofPackage,
+} from "./cyberdoc-portfolio-proof.js";
 
 const router = Router();
 
@@ -54,6 +60,10 @@ interface CyberDocRecord {
   compressedPayload: string;
   pushedAt:     string | null;
   pushStatus:   "pending" | "pushed" | "error";
+  intelligence: OTComplyIntelligenceOutput | null;
+  intelligenceStatus: "complete" | "unavailable";
+  intelligenceError: string | null;
+  proofPackage: CyberDocPortfolioProofPackage | null;
 }
 
 interface CyberAnalysis {
@@ -213,40 +223,138 @@ router.post("/cyberdoc/submit", async (req: Request, res: Response) => {
   const type        = (docType ?? "Unknown").slice(0, 60);
   const fingerprint = sha256hex(text.trim());
   const submittedAt = new Date().toISOString();
+  const store = readStore();
+  const existing = Object.values(store).find(record =>
+    record.fingerprint === fingerprint &&
+    record.docName === name &&
+    record.submitterId === (submitterId ?? null)
+  );
+  if (existing?.intelligence && existing.proofPackage) {
+    res.json(toSubmitResponse(existing, true));
+    return;
+  }
+  if (existing?.postureDocument) {
+    try {
+      const intelligence = await processOTComplyDocument({
+        docText: text.trim(),
+        docName: existing.docName,
+        sourceId: existing.docId,
+      });
+      existing.intelligence = intelligence;
+      existing.intelligenceStatus = "complete";
+      existing.intelligenceError = null;
+      existing.proofPackage = buildCyberDocPortfolioProof({
+        docId: existing.docId,
+        docName: existing.docName,
+        fingerprint: existing.fingerprint,
+        submittedAt: existing.submittedAt,
+        chainTag: existing.chainTag,
+        postureDocument: existing.postureDocument,
+        intelligence,
+      });
+      store[existing.docId] = existing;
+      saveStore(store);
+      res.json(toSubmitResponse(existing, true));
+      return;
+    } catch (error) {
+      existing.intelligenceStatus = "unavailable";
+      existing.intelligenceError = error instanceof Error ? error.message : String(error);
+      existing.proofPackage = buildCyberDocPortfolioProof({
+        docId: existing.docId,
+        docName: existing.docName,
+        fingerprint: existing.fingerprint,
+        submittedAt: existing.submittedAt,
+        chainTag: existing.chainTag,
+        postureDocument: existing.postureDocument,
+        intelligence: null,
+        intelligenceError: existing.intelligenceError,
+      });
+      store[existing.docId] = existing;
+      saveStore(store);
+      res.json(toSubmitResponse(existing, true));
+      return;
+    }
+  }
 
   const { analysis, ms } = await analyzeDocument(text.trim(), name);
   const compressed       = compressPayload(analysis, fingerprint);
   const prevTag          = getLatestTag();
   const { tag, hmac }    = mintChainTag(docId, fingerprint, compressed, prevTag);
 
+  const postureDocument = buildCyberPostureDocument({
+    docId, docName: name, fingerprint, submittedAt, text: text.trim(),
+  });
+  let intelligence: OTComplyIntelligenceOutput | null = null;
+  let intelligenceError: string | null = null;
+  try {
+    intelligence = await processOTComplyDocument({
+      docText: text.trim(),
+      docName: name,
+      sourceId: docId,
+    });
+  } catch (error) {
+    intelligenceError = error instanceof Error ? error.message : String(error);
+  }
+  const proofPackage = buildCyberDocPortfolioProof({
+    docId,
+    docName: name,
+    fingerprint,
+    submittedAt,
+    chainTag: tag,
+    postureDocument,
+    intelligence,
+    intelligenceError,
+  });
   const record: CyberDocRecord = {
     docId, docName: name, docType: type, fingerprint,
     submitterId: submitterId ?? null, submittedAt,
     textLength: text.trim().length,
-    analysis, postureDocument: buildCyberPostureDocument({
-      docId, docName: name, fingerprint, submittedAt, text: text.trim(),
-    }), analysisMs: ms,
+    analysis, postureDocument, analysisMs: ms,
     chainTag: tag, prevTag, chainHmac: hmac,
     compressedPayload: compressed,
     pushedAt: null, pushStatus: "pending",
+    intelligence,
+    intelligenceStatus: intelligence ? "complete" : "unavailable",
+    intelligenceError,
+    proofPackage,
   };
 
-  const store = readStore();
   store[docId] = record;
   saveStore(store);
 
-  res.json({
-    ok: true, docId, fingerprint, chainTag: tag, prevTag, chainHmac: hmac,
-    submittedAt, analysisMs: ms,
-    analysis,
+  res.json(toSubmitResponse(record, false));
+});
+
+function toSubmitResponse(record: CyberDocRecord, reused: boolean) {
+  return {
+    ok: true,
+    reused,
+    docId: record.docId,
+    fingerprint: record.fingerprint,
+    chainTag: record.chainTag,
+    prevTag: record.prevTag,
+    chainHmac: record.chainHmac,
+    submittedAt: record.submittedAt,
+    analysisMs: record.analysisMs,
+    analysis: record.analysis,
     postureDocument: record.postureDocument,
+    intelligence: record.intelligence ?? null,
+    intelligenceStatus: record.intelligenceStatus ?? "unavailable",
+    intelligenceError: record.intelligenceError ?? null,
+    proofPackage: record.proofPackage ?? null,
     receipt: {
-      type: "CDOC-CR", docId, fingerprint, compressedPayload: compressed,
-      chainTag: tag, prevTag, chainHmac: hmac, submittedAt,
+      type: "CDOC-CR",
+      docId: record.docId,
+      fingerprint: record.fingerprint,
+      compressedPayload: record.compressedPayload,
+      chainTag: record.chainTag,
+      prevTag: record.prevTag,
+      chainHmac: record.chainHmac,
+      submittedAt: record.submittedAt,
       node: os.hostname(),
     },
-  });
-});
+  };
+}
 
 // ── GET /cyberdoc/list ────────────────────────────────────────────────────────
 
@@ -266,6 +374,9 @@ router.get("/cyberdoc/list", (_req: Request, res: Response) => {
       gapSignals:     d.postureDocument?.coverage.gapsIndicated ?? 0,
       pushStatus:   d.pushStatus,
       chainTag:     d.chainTag,
+      intelligenceStatus: d.intelligenceStatus ?? "unavailable",
+      packageId: d.proofPackage?.packageId ?? null,
+      packageStatus: d.proofPackage?.status ?? null,
     }));
   res.json({ ok: true, count: docs.length, docs });
 });
@@ -277,6 +388,16 @@ router.get("/cyberdoc/list", (_req: Request, res: Response) => {
 router.get("/cyberdoc/push-log", (_req: Request, res: Response) => {
   const log = readJson<unknown[]>(LOG_PATH) ?? [];
   res.json({ ok: true, count: (log as unknown[]).length, receipts: log });
+});
+
+router.get("/cyberdoc/:docId/proof-package", (req: Request, res: Response) => {
+  const record = readStore()[req.params.docId as string];
+  if (!record) { res.status(404).json({ ok: false, error: "not_found" }); return; }
+  if (!record.proofPackage) { res.status(409).json({ ok: false, error: "package_unavailable" }); return; }
+  if (req.query.download === "1") {
+    res.setHeader("Content-Disposition", `attachment; filename="${record.proofPackage.packageId}.json"`);
+  }
+  res.json(record.proofPackage);
 });
 
 // ── GET /cyberdoc/:docId ──────────────────────────────────────────────────────
@@ -314,18 +435,10 @@ router.post("/cyberdoc/push-gpcyber", async (req: Request, res: Response) => {
   const ts     = new Date().toISOString();
 
   // Build sealed bundle — Nucleus codec compressed payloads, chain tags, no raw text
-  const bundlePayload = pending.map(d => ({
-    docId:             d.docId,
-    docName:           d.docName,
-    fingerprint:       d.fingerprint,
-    compressedPayload: d.compressedPayload,
-    chainTag:          d.chainTag,
-    prevTag:           d.prevTag,
-    riskScore:         d.analysis?.riskScore ?? null,
-    aiFlag:            d.analysis?.aiGeneratedFlag ?? null,
-    threatClass:       d.analysis?.threatClassification ?? [],
-    complianceGaps:    d.analysis?.complianceGaps ?? [],
-    submittedAt:       d.submittedAt,
+  const bundlePayload = pending.map(d => projectCyberDocRelayMetadata({
+    ...d,
+    intelligence: d.intelligence ?? null,
+    proofPackage: d.proofPackage ?? null,
   }));
 
   const sealInput = JSON.stringify({ pushId, ts, node: os.hostname(), count: pending.length, docs: bundlePayload });
