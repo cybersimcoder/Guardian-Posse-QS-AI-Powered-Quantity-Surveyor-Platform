@@ -91,6 +91,15 @@ interface HubStatus {
   evidenceItemsRecorded: number;
   poamCount: number;
   readyForAssessment: boolean;
+  evidencePosture?: {
+    totalControls: number;
+    applicableControls: number;
+    approvedDocumentation: number;
+    acceptedImplementationEvidence: number;
+    evidenceComplete: number;
+    policiesInDraft: number;
+    policiesPendingReview: number;
+  };
   generatedAt: string;
   baseline: {
     framework: string;
@@ -247,7 +256,8 @@ function OverviewTab({ status }: { status: HubStatus | null }) {
           {[
             { label: "Open PoAM Items",   val: status.poamCount,               color: status.poamCount === 0 ? emerald : amber },
             { label: "Evidence Recorded", val: status.evidenceItemsRecorded,    color: teal },
-            { label: "Evidence Posture", val: status.readyForAssessment ? "NO OPEN GAPS" : "IN PROGRESS", color: status.readyForAssessment ? emerald : amber },
+            { label: "Evidence Posture", val: status.readyForAssessment ? "READY" : "IN PROGRESS", color: status.readyForAssessment ? emerald : amber },
+            { label: "Evidence Complete", val: status.evidencePosture?.evidenceComplete ?? 0, color: status.evidencePosture?.evidenceComplete ? emerald : amber },
             { label: "Applicable Practices", val: score.applicable,             color: sky },
           ].map(c => (
             <div key={c.label} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 12, padding: "18px 16px" }}>

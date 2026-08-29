@@ -263,11 +263,14 @@ function buildDomainSummary() {
 
 // ── GET /status ───────────────────────────────────────────────────────────────
 
-router.get("/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
+router.get("/status", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const score = computeScore(PRACTICES);
   const domains = buildDomainSummary();
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
-  const evidenceCount = Object.keys(remarks).length;
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const evidencePosture = await getEvidencePosture(email);
+  const evidenceCount = evidencePosture.artifactCount;
 
   res.json({
     generatedAt: new Date().toISOString(),
@@ -290,7 +293,14 @@ router.get("/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Respon
     otComplyIntelligenceUrl: "/api/otcomply/intelligence/parsed",
     poamCount: PRACTICES.filter(p => p.status === "NOT_MET" || p.status === "PARTIAL").length,
     overdueCount: 0,   // CMMC hub uses a separate POAM store; overdue detection in a follow-up
-    readyForAssessment: score.notMet === 0,
+    evidencePosture: evidencePosture.summary,
+    // A clean label set is not assessment readiness. Readiness requires no
+    // open partials and both independently approved documentation and
+    // accepted implementation evidence for every applicable practice.
+    readyForAssessment:
+      score.notMet === 0
+      && score.partial === 0
+      && evidencePosture.summary.evidenceComplete >= score.applicable,
   });
 });
 
@@ -1265,6 +1275,49 @@ async function visiblePolicies(email: string, controlId?: string, projectId?: nu
     && (!controlId || policy.controlIds.includes(controlId))
     && (projectId === undefined || policy.projectId === projectId)
   );
+}
+
+async function getEvidencePosture(email: string) {
+  const policies = await visiblePolicies(email);
+  const allArtifacts = await db.select().from(cmmcEvidenceArtifactsTable);
+  let ownedProjectIds = new Set<number>();
+  if (!isAdmin(email)) {
+    const owned = await db.select().from(projectsTable).where(eq(projectsTable.ownerEmail, email));
+    ownedProjectIds = new Set(owned.map(project => project.id));
+  }
+  const artifacts = isAdmin(email)
+    ? allArtifacts
+    : allArtifacts.filter(artifact =>
+        artifact.ownerEmail === email
+        || (artifact.projectId !== null && ownedProjectIds.has(artifact.projectId))
+      );
+  const artifactIds = new Set(artifacts.map(artifact => artifact.id));
+  const links = (await db.select().from(cmmcEvidenceLinksTable))
+    .filter(link => artifactIds.has(link.artifactId));
+  const approvedDocumentation = new Set(
+    policies
+      .filter(policy => policy.status === "approved")
+      .flatMap(policy => policy.controlIds),
+  );
+  const acceptedImplementation = new Set(
+    links.filter(link => link.state === "accepted").map(link => link.controlId),
+  );
+  const applicable = PRACTICES.filter(practice => practice.status !== "N/A");
+  const evidenceComplete = applicable.filter(practice =>
+    approvedDocumentation.has(practice.id) && acceptedImplementation.has(practice.id),
+  ).length;
+  return {
+    artifactCount: artifacts.length,
+    summary: {
+      totalControls: PRACTICES.length,
+      applicableControls: applicable.length,
+      approvedDocumentation: applicable.filter(practice => approvedDocumentation.has(practice.id)).length,
+      acceptedImplementationEvidence: applicable.filter(practice => acceptedImplementation.has(practice.id)).length,
+      evidenceComplete,
+      policiesInDraft: policies.filter(policy => policy.status === "draft").length,
+      policiesPendingReview: policies.filter(policy => policy.status === "pending_review").length,
+    },
+  };
 }
 
 async function persistCollectorRun(input: CollectorRunInput, ownerEmail: string) {
