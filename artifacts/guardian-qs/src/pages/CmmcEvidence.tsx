@@ -307,6 +307,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   const [evidenceError, setEvidenceError] = useState("");
   const [collecting, setCollecting] = useState(false);
   const [exportProjectId, setExportProjectId] = useState("");
+  const [collectionResult, setCollectionResult] = useState("");
   const evidenceRequestRef = useRef(0);
 
   const authHeaders = useCallback((json = false) => {
@@ -342,11 +343,19 @@ function EvidenceTableTab({ token }: { token: string | null }) {
   async function collectHostEvidence() {
     setCollecting(true);
     setEvidenceError("");
+    setCollectionResult("");
     try {
       const r = await fetch(`${API}/api/cmmc-hub/evidence/collect-host`, {
-        method: "POST", headers: authHeaders(true), credentials: "include", body: "{}",
+        method: "POST",
+        headers: authHeaders(true),
+        credentials: "include",
+        body: JSON.stringify(exportProjectId.trim() ? { projectId: Number(exportProjectId) } : {}),
       });
       if (!r.ok) throw new Error(`Collector returned ${r.status}`);
+      const data = await r.json();
+      setCollectionResult(
+        `${data.artifacts?.length ?? 0} observations collected as suggested evidence · run ${data.runId}`,
+      );
       if (evidenceControl) await openEvidence(evidenceControl);
     } catch (error) {
       setEvidenceError(error instanceof Error ? error.message : "Host collection failed");
@@ -465,13 +474,18 @@ function EvidenceTableTab({ token }: { token: string | null }) {
           <Download size={12} /> OSCAL 1.1.2
         </button>
         <input
-          aria-label="Project ID for OSCAL export"
+          aria-label="Project ID for collection and OSCAL export"
           value={exportProjectId}
           onChange={e => setExportProjectId(e.target.value.replace(/\D/g, ""))}
           placeholder="Project ID (owners)"
           inputMode="numeric"
           style={{ width: 142, background: card, border: "1px solid rgba(255,255,255,.12)", borderRadius: 8, padding: "8px 10px", color: text, fontSize: 11 }}
         />
+        {collectionResult && (
+          <div data-testid="collection-result" role="status" style={{ flexBasis: "100%", color: emerald, fontSize: 11.5, fontFamily: "ui-monospace, monospace" }}>
+            {collectionResult}
+          </div>
+        )}
         <button
           onClick={() => {
             const byDomain: Record<string, typeof filtered> = {};

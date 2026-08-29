@@ -311,7 +311,12 @@ vi.mock("../lib/objectStorage.js", () => {
       };
     }
     async getObjectEntityFile(objectPath: string, generation?: string) {
-      if (![TEST_GCS_PATH, TEST_FINAL_GCS_PATH].includes(objectPath)) throw new ObjectNotFoundError();
+      if (
+        ![TEST_GCS_PATH, TEST_FINAL_GCS_PATH].includes(objectPath) &&
+        !objectPath.startsWith("/objects/evidence/finalized/")
+      ) {
+        throw new ObjectNotFoundError();
+      }
       if (generation !== undefined && generation !== TEST_GENERATION) throw new ObjectNotFoundError();
       return this.makeFile();
     }
@@ -382,6 +387,7 @@ const serverReady = new Promise<void>((resolve, reject) => {
   root.use("/as/user",  createApp("user@example.com"));
   root.use("/as/admin", createApp("admin@example.com"));
   root.use("/as/reviewer", createApp("admin-reviewer@example.com"));
+  root.use("/as/outsider", createApp("outsider@example.com"));
 
   server = http.createServer(root);
   server.listen(0, "127.0.0.1", () => {
@@ -402,7 +408,7 @@ beforeEach(() => resetStores());
 
 async function call(
   method: string,
-  actor: "anon" | "user" | "admin" | "reviewer",
+  actor: "anon" | "user" | "admin" | "reviewer" | "outsider",
   path: string,
   body?: unknown,
 ): Promise<{ status: number; body: any; headers: Headers }> {
@@ -419,7 +425,7 @@ async function call(
 }
 
 async function callBytes(
-  actor: "anon" | "user" | "admin" | "reviewer",
+  actor: "anon" | "user" | "admin" | "reviewer" | "outsider",
   path: string,
 ): Promise<{ status: number; bytes: Buffer; headers: Headers }> {
   await serverReady;
@@ -1050,7 +1056,7 @@ describe("CMMC customer collector and OSCAL export", () => {
     result: "observed",
     title: "Dependency baseline",
     summary: "Observed and hashed the deployed dependency lockfile.",
-    observedAt: "2026-08-29T06:00:00.000Z",
+    observedAt: new Date().toISOString(),
     freshnessHours: 24,
     details: { lockfileSha256: "a".repeat(64) },
   };
@@ -1139,5 +1145,128 @@ describe("CMMC customer collector and OSCAL export", () => {
     const exported = await call("GET", "user", "/cmmc-hub/evidence/export/oscal?projectId=42");
     expect(exported.status).toBe(200);
     expect(exported.body["assessment-results"].results[0].observations).toHaveLength(1);
+  });
+
+  it("completes the customer journey from project-scoped collection through independent review, download, and OSCAL export", async () => {
+    stores.projects.set(42, { id: 42, ownerEmail: "user@example.com" });
+    const initialStatus = await call("GET", "admin", "/cmmc-hub/evidence");
+    const initialPractice = initialStatus.body.practices.find((practice: any) => practice.id === observation.controlId);
+
+    const collected = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      runId: "customer-journey-0001",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "customer-test", host: "pi-cmmc-01", boundary: "CUI enclave" },
+      projectId: 42,
+      observations: [observation],
+    });
+    expect(collected.status).toBe(201);
+    const artifact = collected.body.artifacts[0];
+    const link = artifact.links[0];
+    expect(artifact.projectId).toBe(42);
+    expect(link.state).toBe("suggested");
+    expect(artifact.receipt).toMatchObject({ id: "CMMC-COLLECTOR-CR", prevTag: "genesis" });
+
+    const stored = stores.artifacts.get(artifact.id);
+    expect(stored.objectGeneration).toBe(TEST_GENERATION);
+    expect(stored.objectPath).toMatch(/^\/objects\/evidence\/finalized\//);
+    expect(crypto.createHash("sha256").update(stores.gcsContent).digest("hex")).toBe(artifact.sha256);
+    expect(JSON.parse(stores.gcsContent.toString())).toMatchObject({
+      runId: "customer-journey-0001",
+      controlId: observation.controlId,
+      scope: { environment: "customer-test", host: "pi-cmmc-01", boundary: "CUI enclave" },
+      nonCertifying: true,
+    });
+
+    const selfReview = await call("PATCH", "admin", `/cmmc-hub/evidence/links/${link.id}`, {
+      state: "accepted",
+    });
+    expect(selfReview.status).toBe(409);
+    expect(selfReview.body.error).toBe("independent_reviewer_required");
+
+    const reviewed = await call("PATCH", "user", `/cmmc-hub/evidence/links/${link.id}`, {
+      state: "accepted",
+      rationale: "Project owner independently reviewed the scoped raw observation.",
+    });
+    expect(reviewed.status).toBe(200);
+    expect(reviewed.body.link.state).toBe("accepted");
+
+    const listed = await call("GET", "user", `/cmmc-hub/evidence/artifacts?projectId=42`);
+    expect(listed.status).toBe(200);
+    expect(listed.body.artifacts).toHaveLength(1);
+    expect(listed.body.artifacts[0].links[0].state).toBe("accepted");
+
+    const downloaded = await callBytes("user", `/cmmc-hub/evidence/artifacts/${artifact.id}/download`);
+    expect(downloaded.status).toBe(200);
+    expect(crypto.createHash("sha256").update(downloaded.bytes).digest("hex")).toBe(artifact.sha256);
+
+    stores.projects.clear();
+    const deniedList = await call("GET", "outsider", `/cmmc-hub/evidence/artifacts?projectId=42`);
+    expect(deniedList.status).toBe(200);
+    expect(deniedList.body.artifacts).toHaveLength(0);
+    expect((await call("GET", "outsider", `/cmmc-hub/evidence/artifacts/${artifact.id}/download`)).status).toBe(403);
+
+    stores.projects.set(42, { id: 42, ownerEmail: "user@example.com" });
+    const exported = await call("GET", "user", "/cmmc-hub/evidence/export/oscal?projectId=42");
+    expect(exported.status).toBe(200);
+    expect(exported.body["assessment-results"].results[0].observations).toHaveLength(1);
+    expect(exported.body["assessment-results"].results[0].observations[0].props).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: "control-id", value: observation.controlId }),
+        expect.objectContaining({ name: "sha256", value: artifact.sha256 }),
+      ]),
+    );
+
+    const finalStatus = await call("GET", "admin", "/cmmc-hub/evidence");
+    const finalPractice = finalStatus.body.practices.find((practice: any) => practice.id === observation.controlId);
+    expect(finalPractice.status).toBe(initialPractice.status);
+  });
+
+  it("fails closed for forged identity, missing scope, unsupported checks, stale acceptance, and host project errors", async () => {
+    const base = {
+      runId: "customer-fail-closed",
+      collector: { id: "admin@example.com", version: "1.0.0" },
+      scope: { environment: "test", host: "pi-01" },
+      observations: [observation],
+    };
+    const forged = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      ...base,
+      collector: { id: "forged@example.com", version: "1.0.0" },
+    });
+    expect(forged.status).toBe(403);
+    expect(forged.body.error).toBe("collector_identity_mismatch");
+
+    const missingScope = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      ...base,
+      runId: "customer-missing-scope",
+      scope: { environment: "test" },
+    });
+    expect(missingScope.status).toBe(400);
+    expect(missingScope.body.error).toBe("collector_and_scope_required");
+
+    const unsupported = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      ...base,
+      runId: "customer-unsupported",
+      observations: [{ ...observation, method: "registry" }],
+    });
+    expect(unsupported.status).toBe(400);
+    expect(unsupported.body.error).toBe("invalid_observation");
+
+    const stale = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      ...base,
+      runId: "customer-stale-record",
+      observations: [{ ...observation, observedAt: "2020-01-01T00:00:00.000Z", freshnessHours: 1 }],
+    });
+    expect(stale.status).toBe(201);
+    const staleAcceptance = await call(
+      "PATCH",
+      "reviewer",
+      `/cmmc-hub/evidence/links/${stale.body.artifacts[0].links[0].id}`,
+      { state: "accepted" },
+    );
+    expect(staleAcceptance.status).toBe(409);
+    expect(staleAcceptance.body.error).toBe("stale_evidence");
+
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-host", { projectId: 999 })).status).toBe(404);
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-host", { projectId: "invalid" })).status).toBe(400);
   });
 });

@@ -1277,6 +1277,15 @@ router.post("/evidence/collector-runs", requireClerkAdminOrLegacyAuth, requireAd
 router.post("/evidence/collect-host", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const requestedProjectId = req.body?.projectId === undefined || req.body?.projectId === null
+    ? null
+    : Number(req.body.projectId);
+  const projectError = await validateProjectAccess(requestedProjectId, email);
+  if (projectError) {
+    res.status(projectError === "project_not_found" ? 404 : projectError === "project_access_denied" ? 403 : 400)
+      .json({ error: projectError });
+    return;
+  }
   const lockPath = path.resolve(process.cwd(), "../../pnpm-lock.yaml");
   const lockBytes = fs.existsSync(lockPath) ? fs.readFileSync(lockPath) : null;
   const now = new Date().toISOString();
@@ -1284,7 +1293,7 @@ router.post("/evidence/collect-host", requireClerkAdminOrLegacyAuth, requireAdmi
     runId: `host-${Date.now()}-${crypto.randomUUID()}`,
     collector: { id: "guardian-posse-api-host", version: "1.0.0" },
     scope: { environment: process.env.NODE_ENV || "development", host: os.hostname(), boundary: "API runtime host" },
-    projectId: null,
+    projectId: requestedProjectId,
     observations: [
       {
         observationId: crypto.randomUUID(),
@@ -1888,6 +1897,26 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
 
   if (artifact.sourceType === "collector" && state === "accepted" && artifact.ownerEmail === email) {
     res.status(409).json({ error: "independent_reviewer_required" }); return;
+  }
+  if (artifact.sourceType === "collector" && state === "accepted") {
+    try {
+      const observation = JSON.parse(artifact.description) as {
+        observedAt?: string;
+        freshnessHours?: number;
+      };
+      const observedMs = Date.parse(observation.observedAt ?? "");
+      const freshnessMs = Number(observation.freshnessHours) * 3_600_000;
+      if (
+        !Number.isFinite(observedMs) ||
+        !Number.isFinite(freshnessMs) ||
+        freshnessMs <= 0 ||
+        Date.now() - observedMs > freshnessMs
+      ) {
+        res.status(409).json({ error: "stale_evidence" }); return;
+      }
+    } catch {
+      res.status(409).json({ error: "collector_metadata_invalid" }); return;
+    }
   }
 
   if (!isAdmin(email) && artifact.ownerEmail !== email) {
