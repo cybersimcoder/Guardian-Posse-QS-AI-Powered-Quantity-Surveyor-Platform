@@ -38,6 +38,10 @@ export function verifyToken(token: string): { email: string; isAdmin: boolean } 
 // If a token is present but invalid → returns null (rejects the claim)
 
 export function getUserEmail(req: Request): string | null {
+  const verifiedEmail = (req as any).verifiedEmail;
+  if (typeof verifiedEmail === "string" && verifiedEmail.trim()) {
+    return verifiedEmail.trim().toLowerCase();
+  }
   const authHeader = req.headers["authorization"] as string | undefined;
   if (authHeader?.startsWith("Bearer ")) {
     const token = authHeader.slice(7);

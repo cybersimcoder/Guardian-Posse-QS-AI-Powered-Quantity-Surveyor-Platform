@@ -22,7 +22,7 @@
  */
 
 import { Router, type Request, type Response } from "express";
-import { requireAuth } from "../middleware/security.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import { getUserEmail, isAdmin } from "../middleware/security.js";
 import * as fs   from "node:fs";
 import * as path from "node:path";
@@ -236,7 +236,7 @@ function buildDomainSummary() {
 
 // ── GET /status ───────────────────────────────────────────────────────────────
 
-router.get("/status", requireAuth, (_req: Request, res: Response) => {
+router.get("/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   const score = computeScore(PRACTICES);
   const domains = buildDomainSummary();
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
@@ -268,7 +268,7 @@ router.get("/status", requireAuth, (_req: Request, res: Response) => {
 
 // ── GET /evidence ─────────────────────────────────────────────────────────────
 
-router.get("/evidence", requireAuth, (_req: Request, res: Response) => {
+router.get("/evidence", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
   const practices = PRACTICES.map(p => ({
     ...p,
@@ -282,7 +282,7 @@ router.get("/evidence", requireAuth, (_req: Request, res: Response) => {
 
 // ── PATCH /evidence/:id/remarks ───────────────────────────────────────────────
 
-router.patch("/evidence/:id/remarks", requireAuth, (req: Request, res: Response) => {
+router.patch("/evidence/:id/remarks", requireClerkAdminOrLegacyAuth, (req: Request, res: Response) => {
   const id = String(req.params["id"] ?? "");
   const { remarks } = req.body as { remarks?: string };
   if (typeof remarks !== "string") { res.status(400).json({ error: "remarks must be a string" }); return; }
@@ -294,7 +294,7 @@ router.patch("/evidence/:id/remarks", requireAuth, (req: Request, res: Response)
 
 // ── GET /poam ─────────────────────────────────────────────────────────────────
 
-router.get("/poam", requireAuth, (_req: Request, res: Response) => {
+router.get("/poam", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   const notes = readJson<Record<string, string[]>>(POAM_NOTES_PATH, {});
   const items = PRACTICES
     .filter(p => p.status === "NOT_MET" || p.status === "PARTIAL")
@@ -321,7 +321,7 @@ router.get("/poam", requireAuth, (_req: Request, res: Response) => {
 
 // ── POST /poam/:id/note ───────────────────────────────────────────────────────
 
-router.post("/poam/:id/note", requireAuth, (req: Request, res: Response) => {
+router.post("/poam/:id/note", requireClerkAdminOrLegacyAuth, (req: Request, res: Response) => {
   const id = String(req.params["id"] ?? "");
   const { note } = req.body as { note?: string };
   if (!note?.trim()) { res.status(400).json({ error: "note is required" }); return; }
@@ -335,7 +335,7 @@ router.post("/poam/:id/note", requireAuth, (req: Request, res: Response) => {
 
 // ── GET /export/compliance.xlsx ───────────────────────────────────────────────
 
-router.get("/export/compliance.xlsx", requireAuth, async (_req: Request, res: Response) => {
+router.get("/export/compliance.xlsx", requireClerkAdminOrLegacyAuth, async (_req: Request, res: Response) => {
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
   const wb = new ExcelJS.Workbook();
   wb.creator = "Guardian Posse CMMC Evidence Hub";
@@ -432,7 +432,7 @@ router.get("/export/compliance.xlsx", requireAuth, async (_req: Request, res: Re
 
 // ── GET /export/poam.xlsx ─────────────────────────────────────────────────────
 
-router.get("/export/poam.xlsx", requireAuth, async (_req: Request, res: Response) => {
+router.get("/export/poam.xlsx", requireClerkAdminOrLegacyAuth, async (_req: Request, res: Response) => {
   const notes = readJson<Record<string, string[]>>(POAM_NOTES_PATH, {});
   const poamItems = PRACTICES.filter(p => p.status === "NOT_MET" || p.status === "PARTIAL");
 
@@ -510,7 +510,7 @@ router.get("/export/poam.xlsx", requireAuth, async (_req: Request, res: Response
 
 // ── GET /export/status-report.xlsx ───────────────────────────────────────────
 
-router.get("/export/status-report.xlsx", requireAuth, async (_req: Request, res: Response) => {
+router.get("/export/status-report.xlsx", requireClerkAdminOrLegacyAuth, async (_req: Request, res: Response) => {
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
   const notes   = readJson<Record<string, string[]>>(POAM_NOTES_PATH, {});
   const score   = computeScore(PRACTICES);
@@ -600,7 +600,7 @@ router.get("/export/status-report.xlsx", requireAuth, async (_req: Request, res:
 
 // ── GET /export/status-report.pdf ─────────────────────────────────────────────
 
-router.get("/export/status-report.pdf", requireAuth, async (_req: Request, res: Response) => {
+router.get("/export/status-report.pdf", requireClerkAdminOrLegacyAuth, async (_req: Request, res: Response) => {
   const remarks = readJson<Record<string, string>>(REMARKS_PATH, {});
   const score   = computeScore(PRACTICES);
   const domains = buildDomainSummary();
@@ -725,7 +725,7 @@ router.get("/export/status-report.pdf", requireAuth, async (_req: Request, res: 
 
 // ── POST /export/email ────────────────────────────────────────────────────────
 
-router.post("/export/email", requireAuth, async (req: Request, res: Response) => {
+router.post("/export/email", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const { to, subject, reportType, note } = req.body as {
     to: string; subject?: string; reportType: "compliance" | "poam" | "status"; note?: string;
   };
@@ -836,14 +836,14 @@ router.post("/export/email", requireAuth, async (req: Request, res: Response) =>
 // The old implementation had no durable owner field and allowed any signed-in
 // user to enumerate every legacy upload. Fail closed and direct clients to the
 // private App Storage-backed registry instead.
-router.post("/evidence/upload", requireAuth, (_req: Request, res: Response) => {
+router.post("/evidence/upload", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   res.status(410).json({
     error: "legacy_upload_retired",
     replacement: "/api/cmmc-hub/evidence/upload-url",
   });
 });
 
-router.get("/evidence/uploads", requireAuth, (_req: Request, res: Response) => {
+router.get("/evidence/uploads", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   res.status(410).json({
     error: "legacy_upload_listing_retired",
     replacement: "/api/cmmc-hub/evidence/artifacts",
@@ -1064,7 +1064,7 @@ const evidenceStorage = new ObjectStorageService();
 // The token is the ONLY way the client communicates the objectPath back to
 // POST /evidence/artifacts — objectPath is never otherwise exposed.
 
-router.post("/evidence/upload-url", requireAuth, async (req: Request, res: Response) => {
+router.post("/evidence/upload-url", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
 
@@ -1122,7 +1122,7 @@ router.post("/evidence/upload-url", requireAuth, async (req: Request, res: Respo
 // Verifies stored GCS size matches declared size exactly (hard reject, not warn).
 // Prevents replay via partial unique index on object_path.
 
-router.post("/evidence/artifacts", requireAuth, async (req: Request, res: Response) => {
+router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
 
@@ -1369,7 +1369,7 @@ router.post("/evidence/artifacts", requireAuth, async (req: Request, res: Respon
 // Does NOT expose: ownerEmail, objectPath, reviewedBy.
 // Empty filtered responses still include summary.
 
-router.get("/evidence/artifacts", requireAuth, async (req: Request, res: Response) => {
+router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
 
@@ -1440,7 +1440,7 @@ router.get("/evidence/artifacts", requireAuth, async (req: Request, res: Respons
 // ── GET /evidence/artifacts/:id/download ──────────────────────────────────────
 // Owner/admin-gated streaming download. objectPath is never revealed.
 
-router.get("/evidence/artifacts/:id/download", requireAuth, async (req: Request, res: Response) => {
+router.get("/evidence/artifacts/:id/download", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
 
@@ -1520,7 +1520,7 @@ router.get("/evidence/artifacts/:id/download", requireAuth, async (req: Request,
 // Accept or reject a suggested link. Admins can also accept/reject links
 // proposed by others. Non-admins can only modify links on their own artifacts.
 
-router.patch("/evidence/links/:id", requireAuth, async (req: Request, res: Response) => {
+router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: Request, res: Response) => {
   const email = getUserEmail(req);
   if (!email) { res.status(401).json({ error: "auth_required" }); return; }
 

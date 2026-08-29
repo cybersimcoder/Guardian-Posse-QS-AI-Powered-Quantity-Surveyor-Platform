@@ -31,6 +31,7 @@ import {
 } from "../lib/localAiConfig.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { requireAdmin, requireAuth, getUserEmail } from "../middleware/security.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import {
   pushEvidenceBundle, buildRelayAttestation, revokeBundle,
   buildExportUrl, verifyBundle, recordDelivery,
@@ -672,7 +673,7 @@ router.post("/otcomply/intelligence/parse", async (req: Request, res: Response) 
 
 // ── GET /otcomply/intelligence/parsed ─────────────────────────────────────────
 
-router.get("/otcomply/intelligence/parsed", (_req: Request, res: Response) => {
+router.get("/parsed", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
   const records = readJson<ParsedRecord[]>(PARSED_PATH) ?? [];
   return res.json({
     ok:    true,

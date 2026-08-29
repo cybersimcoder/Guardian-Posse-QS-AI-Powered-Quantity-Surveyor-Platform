@@ -266,7 +266,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/evidence`, { headers });
+      const r = await fetch(`${API}/api/cmmc-hub/evidence`, { headers, credentials: "include" });
       if (r.ok) { const d = await r.json(); setPractices(d.practices ?? []); }
     } finally { setLoading(false); }
   }, [token]);
@@ -279,7 +279,7 @@ function EvidenceTableTab({ token }: { token: string | null }) {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
       await fetch(`${API}/api/cmmc-hub/evidence/${id}/remarks`, {
-        method: "PATCH", headers, body: JSON.stringify({ remarks }),
+        method: "PATCH", headers, credentials: "include", body: JSON.stringify({ remarks }),
       });
       setPractices(prev => prev.map(p => p.id === id ? { ...p, remarks } : p));
       setEditingId(null);
@@ -503,7 +503,7 @@ function PoamTab({ token }: { token: string | null }) {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/poam`, { headers });
+      const r = await fetch(`${API}/api/cmmc-hub/poam`, { headers, credentials: "include" });
       if (r.ok) { const d = await r.json(); setItems(d.items ?? []); }
     } finally { setLoading(false); }
   }, [token]);
@@ -517,7 +517,7 @@ function PoamTab({ token }: { token: string | null }) {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
       await fetch(`${API}/api/cmmc-hub/poam/${practiceId}/note`, {
-        method: "POST", headers, body: JSON.stringify({ note: noteText }),
+        method: "POST", headers, credentials: "include", body: JSON.stringify({ note: noteText }),
       });
       setNoteId(null); setNoteText(""); load();
     } finally { setSavingNote(false); }
@@ -658,7 +658,7 @@ function ExportsTab({ token }: { token: string | null }) {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}${path}`, { headers });
+      const r = await fetch(`${API}${path}`, { headers, credentials: "include" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
@@ -677,7 +677,7 @@ function ExportsTab({ token }: { token: string | null }) {
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
       const r = await fetch(`${API}/api/cmmc-hub/export/email`, {
-        method: "POST", headers,
+        method: "POST", headers, credentials: "include",
         body: JSON.stringify({ to: emailTo, reportType: emailType, note: emailNote }),
       });
       const d = await r.json();
@@ -1201,7 +1201,7 @@ function UploadsTab({ token }: { token: string | null }) {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/evidence/uploads`, { headers });
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/uploads`, { headers, credentials: "include" });
       if (r.ok) { const d = await r.json(); setUploads(d.uploads ?? []); }
     } finally { setLoading(false); }
   }, [token]);
@@ -1219,7 +1219,12 @@ function UploadsTab({ token }: { token: string | null }) {
       if (description) formData.append("description", description);
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/evidence/upload`, { method: "POST", headers, body: formData });
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/upload`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: formData,
+      });
       const d = await r.json();
       if (!r.ok) setUploadResult({ error: d.error ?? "Upload failed" });
       else { setUploadResult({ ok: true, name: d.originalName }); load(); if (fileRef.current) fileRef.current.value = ""; }
@@ -1325,7 +1330,7 @@ export default function CmmcEvidence() {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/status`, { headers });
+      const r = await fetch(`${API}/api/cmmc-hub/status`, { headers, credentials: "include" });
       if (r.ok) setStatus(await r.json());
     } finally { setLoadingStatus(false); }
   }, [token]);
