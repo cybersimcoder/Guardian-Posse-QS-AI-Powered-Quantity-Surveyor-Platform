@@ -14,6 +14,7 @@
     "proofs:smt-bundle": "tsx ./src/check-smt-bundle.ts",
     "vcg:demo": "tsx ./src/vcg-demo.ts",
     "lwqp:verify": "tsx ./src/lwqp-verify-checkpoint.ts",
+    "test:live-gui": "node ./live-gui-acceptance.mjs",
     "test:a11y-reconnecting": "node ./offline/macos-app/reconnecting-a11y.test.mjs",
     "test:a11y-setup": "node ./offline/macos-app/setup-a11y.test.mjs"
   },

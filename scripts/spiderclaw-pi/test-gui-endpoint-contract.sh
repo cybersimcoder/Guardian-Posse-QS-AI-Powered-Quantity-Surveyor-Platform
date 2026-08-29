@@ -61,6 +61,13 @@ assert_regex "$INSTALLER" 'web_ready=false; web_gate_ready=false' \
   "interactive API-only receipt cannot claim an uninstalled GUI is ready"
 assert_regex "$FIRSTBOOT" 'web_ready=false; web_gate_ready=false' \
   "first-boot API-only receipt cannot claim an uninstalled GUI is ready"
+assert_fixed "$BUNDLE" 'cp -r "$WEB_STAGE"/. "$STAGE/web"/' \
+  "full bundle copies GUI surfaces to the installer-expected web root"
+if grep -qF 'cp -r "$WEB_STAGE" "$STAGE/web"' "$BUNDLE"; then
+  fail "full bundle does not nest GUI surfaces under web/stage-web"
+else
+  pass "full bundle does not nest GUI surfaces under web/stage-web"
+fi
 
 assert_fixed "$NGINX" "proxy_pass         http://127.0.0.1:8080/api/;" \
   "Pi /api prefix reaches the API /api mount"

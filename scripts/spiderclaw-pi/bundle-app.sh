@@ -139,8 +139,11 @@ else
   cp -r artifacts/verified-legal-ai/dist/public/. "$WEB_STAGE/verified-legal-ai/"
   ok "verified-legal-ai → $WEB_STAGE/verified-legal-ai"
 
-  # Include web builds in the stage
-  cp -r "$WEB_STAGE" "$STAGE/web"
+  # Include web builds directly under web/<surface>. Copying the directory
+  # itself would create web/stage-web/<surface>, which does not match the
+  # installer paths or nginx document roots.
+  mkdir -p "$STAGE/web"
+  cp -r "$WEB_STAGE"/. "$STAGE/web"/
   rm -rf "$WEB_STAGE"
 fi
 
