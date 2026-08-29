@@ -806,3 +806,17 @@ uri = "file://patent-filing/applications/34-gcq-attorney-review-package.zip"
 type = "unspecified"
 title = "Patent 34 Complete Attorney-Review Package"
 description = "ZIP containing the DOCX and PDF specification, six-sheet drawings, and six preliminary inventor-side search logs for Patents 34–39."
+
+[[outputs]]
+id = "aO00usM7JWJfSOuTzKrVl"
+uri = "file://patent-filing/applications/letter-i-cybersecurity-by-design-governed-multi-agent-evidence-installer-enforced-continuous-posture-provisional-specification.docx"
+type = "word_document"
+title = "Letter I Provisional Specification — DOCX"
+description = "Counsel-review USPTO-style provisional specification draft derived from the immutable Letter I portfolio disclosure. Marked not filed with unresolved filing fields left as counsel placeholders."
+
+[[outputs]]
+id = "5B5jab_lWuiL1qWzr-qtO"
+uri = "file://patent-filing/applications/letter-i-cybersecurity-by-design-governed-multi-agent-evidence-installer-enforced-continuous-posture-provisional-specification.pdf"
+type = "pdf"
+title = "Letter I Provisional Specification — PDF"
+description = "Fifteen-page US Letter PDF of the Letter I provisional specification draft, preserving the full disclosure and explicit patent-application-in-preparation posture."
