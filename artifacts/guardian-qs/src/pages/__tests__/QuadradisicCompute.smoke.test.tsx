@@ -8,6 +8,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 afterEach(cleanup);
 
@@ -18,6 +19,8 @@ vi.mock("wouter", () => ({
   useParams: () => ({}),
 }));
 
+const queryClient = new QueryClient();
+
 let QuadradisicCompute: React.ComponentType;
 async function getComponent() {
   if (!QuadradisicCompute) {
@@ -27,21 +30,29 @@ async function getComponent() {
   return QuadradisicCompute;
 }
 
+function renderCmp(Cmp: React.ComponentType) {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <Cmp />
+    </QueryClientProvider>
+  );
+}
+
 describe("QuadradisicCompute — static smoke", () => {
   it("renders without throwing", async () => {
     const Cmp = await getComponent();
-    expect(() => render(<Cmp />)).not.toThrow();
+    expect(() => renderCmp(Cmp)).not.toThrow();
   });
 
   it("shows Quadradisic or compute governor content", async () => {
     const Cmp = await getComponent();
-    render(<Cmp />);
+    renderCmp(Cmp);
     expect(document.body.textContent).toMatch(/Quadradisic|Compute|Governor/i);
   });
 
   it("does not render a runtime-error overlay", async () => {
     const Cmp = await getComponent();
-    render(<Cmp />);
+    renderCmp(Cmp);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
   });
 });

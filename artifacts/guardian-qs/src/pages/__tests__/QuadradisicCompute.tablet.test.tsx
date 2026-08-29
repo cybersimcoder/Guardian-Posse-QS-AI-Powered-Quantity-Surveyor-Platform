@@ -17,6 +17,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 // Lucide icons — stub as functions returning null (no JSX in mock factory)
 vi.mock("lucide-react", () => {
@@ -26,10 +27,22 @@ vi.mock("lucide-react", () => {
     ChevronRight: noop, Lock: noop, Activity: noop, BarChart3: noop,
     Shield: noop, Layers: noop, Radio: noop, Network: noop,
     AlertTriangle: noop, Globe: noop, BatteryCharging: noop, Package: noop,
+    Loader2: noop, Download: noop, AlertOctagon: noop, RefreshCcw: noop,
+    ChevronDown: noop, Check: noop, ChevronUp: noop,
   };
 });
 
 import QuadradisicCompute from "../QuadradisicCompute";
+
+const queryClient = new QueryClient();
+
+function renderCmp() {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <QuadradisicCompute />
+    </QueryClientProvider>
+  );
+}
 
 describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   beforeEach(() => {
@@ -40,7 +53,7 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 1. Chip cards ──────────────────────────────────────────────────────────
 
   it("renders all four silicon chip-selector cards", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getByText(/Raspberry Pi \/ ARM Cortex-A/)).toBeTruthy();
     expect(screen.getByText(/NVIDIA H100 \/ A100/)).toBeTruthy();
     expect(screen.getByText(/AMD MI300X \/ RX 7900/)).toBeTruthy();
@@ -48,7 +61,7 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   });
 
   it("chip grid uses sm:grid-cols-2 for 2-column tablet layout", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const grid = container.querySelector(
       ".grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4",
     );
@@ -58,17 +71,17 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 2. QGXGF-CR fusion flow ────────────────────────────────────────────────
 
   it("renders the QGXGF-CR cross-silicon fusion badge", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText("QGXGF-CR · Cross-Silicon Fusion").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders the cross-silicon fusion section heading", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText(/Cross-Silicon Governance Fusion — QGXGF-CR/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("fusion-flow dash decorators use hidden sm:flex (collapse below 640 px, show at 768 px)", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const dashWrappers = container.querySelectorAll(".hidden.sm\\:flex");
     expect(dashWrappers.length).toBeGreaterThanOrEqual(2);
   });
@@ -76,19 +89,19 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 3. MPI + Training panels ───────────────────────────────────────────────
 
   it("renders the QGXMP-CR MPI-Parallel panel", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText(/QGXMP-CR — MPI-Parallel Governance/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/MPI_Allreduce/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders the QGXTB-CR Training-Bound panel", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText(/QGXTB-CR — Training-Bound Attestation/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Epoch 1/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("MPI + Training panels grid stacks to 1 column at tablet (grid-cols-1 lg:grid-cols-2)", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const panelGrid = container.querySelector(".grid.grid-cols-1.lg\\:grid-cols-2");
     expect(panelGrid).not.toBeNull();
   });
@@ -96,13 +109,13 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 4. Compute budget selector ─────────────────────────────────────────────
 
   it("renders five compute-budget buttons with w-full class", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const budgetButtons = Array.from(container.querySelectorAll("button.w-full"));
     expect(budgetButtons.length).toBeGreaterThanOrEqual(5);
   });
 
   it("all five budget labels are present", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText(/Ultra-edge.*< 5 W/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Edge server.*< 25 W/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Workstation GPU/).length).toBeGreaterThanOrEqual(1);
@@ -111,7 +124,7 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   });
 
   it("budget button inner wrapper uses flex-wrap so path text drops below label on narrow screens", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const wrapper = container.querySelector(".flex.flex-wrap.items-center.gap-x-3");
     expect(wrapper).not.toBeNull();
   });
@@ -119,7 +132,7 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 5. Overflow guard ──────────────────────────────────────────────────────
 
   it("outer container has overflowX:hidden to suppress horizontal scroll", () => {
-    const { container } = render(React.createElement(QuadradisicCompute));
+    const { container } = renderCmp();
     const outer = container.firstElementChild as HTMLElement;
     expect(outer?.style?.overflowX).toBe("hidden");
   });
@@ -127,13 +140,13 @@ describe("QuadradisicCompute — tablet layout (768 × 1024)", () => {
   // ── 6. Invention strip and use-case matrix ─────────────────────────────────
 
   it("renders the 10-invention patent chain strip", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText("QGXAR-CR").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("QGXSD-CR").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders all four vertical use-case matrix entries", () => {
-    render(React.createElement(QuadradisicCompute));
+    renderCmp();
     expect(screen.getAllByText(/Nuclear D&D Sensor Mesh/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/CMMC L2 Edge Posture/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/Grid SCADA Mesh/).length).toBeGreaterThanOrEqual(1);

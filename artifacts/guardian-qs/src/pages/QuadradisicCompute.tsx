@@ -4,11 +4,34 @@
 // One CRTA chain. Every chip. Raspberry Pi to exaflop supercomputer silicon.
 
 import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+  downloadQuadradisicReceipt,
+  useQuadradisicGovern,
+  type QuadradisicResponse,
+} from "@/hooks/use-quadradisic";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import {
   Cpu, Zap, GitMerge, CheckCircle2, ChevronRight, Lock,
   Activity, BarChart3, Shield, Layers, Radio, Network,
-  AlertTriangle, Globe, BatteryCharging, Package,
+  AlertTriangle, Globe, BatteryCharging, Package, Loader2, Download, AlertOctagon, RefreshCcw
 } from "lucide-react";
+
+const schema = z.object({
+  requestId: z.string().min(8).max(160),
+  actionType: z.enum(["inference", "compliance-analysis", "decommissioning-analysis", "evidence-synthesis"]),
+  modelScope: z.string().min(1).max(119).regex(/^[A-Za-z0-9][A-Za-z0-9 ._:/-]*$/, "Invalid label"),
+  target: z.string().min(1).max(119).regex(/^[A-Za-z0-9][A-Za-z0-9 ._:/-]*$/, "Invalid label"),
+  inputDigest: z.string().length(64).regex(/^[a-f0-9]+$/i, "Must be SHA-256 hex"),
+  selectedTier: z.enum(["pi-arm", "cuda", "rocm", "gaudi"]),
+  resourceBudget: z.enum(["ultra-edge", "edge-server", "workstation-gpu", "hpc-node", "hpc-cluster"]),
+  policyVersion: z.literal("QGX-POLICY-2026-08"),
+});
 
 const BG    = "#070711";
 const CARD  = "#0d0f1f";
@@ -172,6 +195,54 @@ const BUDGETS = [
 export default function QuadradisicCompute() {
   const [activePath, setActivePath]   = useState<string | null>(null);
   const [activeBudget, setActiveBudget] = useState<number | null>(null);
+  const [receipt, setReceipt] = useState<QuadradisicResponse | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const govern = useQuadradisicGovern();
+
+  const form = useForm<z.infer<typeof schema>>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      requestId: `qgx-req-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().slice(0,8) : Date.now()}`,
+      actionType: "inference",
+      modelScope: "llama-3-8b-instruct",
+      target: "decom-edge-node-01",
+      inputDigest: "",
+      selectedTier: "cuda",
+      resourceBudget: "hpc-node",
+      policyVersion: "QGX-POLICY-2026-08",
+    },
+  });
+
+  function onSubmit(data: z.infer<typeof schema>) {
+    govern.mutate(data, {
+      onSuccess: (res) => {
+        setReceipt(res);
+      },
+      onError: (err) => {
+        console.error(err);
+      }
+    });
+  }
+
+  function handleReset() {
+    setReceipt(null);
+    setExportError(null);
+    form.reset({
+      ...form.getValues(),
+      requestId: `qgx-req-${typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID().slice(0,8) : Date.now()}`,
+    });
+  }
+
+  async function handleExport() {
+    if (!receipt?.receipt?.rowId) return;
+    setExportError(null);
+    try {
+      await downloadQuadradisicReceipt(receipt.receipt.rowId);
+    } catch (error) {
+      setExportError(error instanceof Error ? error.message : "Receipt export failed");
+    }
+  }
 
   const path = EXEC_PATHS.find(p => p.id === activePath) ?? null;
 
@@ -204,6 +275,246 @@ export default function QuadradisicCompute() {
             <span style={{ color: HPC_COLOR }}>tensor-parallel on an H100 cluster at 700 W</span>.
             One CRTA anchor. Every chip. The Quadradisic Governor picks the execution path; your auditor sees one receipt.
           </p>
+        </div>
+
+        {/* ── 00 Execution Declaration (QGXSD-CR) ──────────────────────── */}
+        <h2 className="text-lg font-bold mb-4" style={{ color: "#94a3b8" }}>
+          <span style={{ color: FUSE_COLOR }}>00</span> &nbsp; Quadradisic Execution Declaration
+        </h2>
+        <div className="rounded-2xl border mb-10 overflow-hidden" style={{ borderColor: EDGE, background: CARD }}>
+          {!receipt ? (
+            <div className="p-6">
+              <p className="text-sm text-gray-400 mb-6 max-w-3xl">
+                Submit an execution declaration for an impending compute workload. The Quadradisic Governor
+                verifies hardware bounds, quorum policy, and chain integrity before returning a signed execution receipt.
+              </p>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 max-w-4xl" data-testid="qgx-form">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField control={form.control} name="requestId" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Request ID</FormLabel>
+                        <FormControl>
+                          <Input {...field} className="font-mono bg-background/50 border-slate-800" data-testid="input-request-id" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="actionType" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Action Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="bg-background/50 border-slate-800" data-testid="select-action-type">
+                              <SelectValue placeholder="Select action type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="inference">inference</SelectItem>
+                            <SelectItem value="compliance-analysis">compliance-analysis</SelectItem>
+                            <SelectItem value="decommissioning-analysis">decommissioning-analysis</SelectItem>
+                            <SelectItem value="evidence-synthesis">evidence-synthesis</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="modelScope" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Model Scope</FormLabel>
+                        <FormControl>
+                          <Input {...field} className="font-mono bg-background/50 border-slate-800" data-testid="input-model-scope" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="target" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Execution Target</FormLabel>
+                        <FormControl>
+                          <Input {...field} className="font-mono bg-background/50 border-slate-800" data-testid="input-target" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="selectedTier" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Selected Tier</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="bg-background/50 border-slate-800" data-testid="select-tier">
+                              <SelectValue placeholder="Select tier" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="pi-arm">pi-arm</SelectItem>
+                            <SelectItem value="cuda">cuda</SelectItem>
+                            <SelectItem value="rocm">rocm</SelectItem>
+                            <SelectItem value="gaudi">gaudi</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="resourceBudget" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-slate-400">Resource Budget</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger className="bg-background/50 border-slate-800" data-testid="select-budget">
+                              <SelectValue placeholder="Select budget" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="ultra-edge">ultra-edge</SelectItem>
+                            <SelectItem value="edge-server">edge-server</SelectItem>
+                            <SelectItem value="workstation-gpu">workstation-gpu</SelectItem>
+                            <SelectItem value="hpc-node">hpc-node</SelectItem>
+                            <SelectItem value="hpc-cluster">hpc-cluster</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                    <FormField control={form.control} name="inputDigest" render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel className="text-slate-400">Input Payload Digest (SHA-256)</FormLabel>
+                        <FormControl>
+                          <Input {...field} className="font-mono bg-background/50 border-slate-800" data-testid="input-digest" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                  </div>
+
+                  {govern.error && (
+                    <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/30 flex items-start gap-3 text-destructive" data-testid="error-message">
+                      <AlertOctagon className="w-5 h-5 shrink-0 mt-0.5" />
+                      <div className="text-sm font-medium">{govern.error.message}</div>
+                    </div>
+                  )}
+
+                  <Button type="submit" disabled={govern.isPending} className="font-bold tracking-wide" style={{ backgroundColor: FUSE_COLOR, color: "#fff" }} data-testid="button-submit">
+                    {govern.isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                    Declare Execution
+                  </Button>
+                </form>
+              </Form>
+            </div>
+          ) : (
+            <div className="p-6" data-testid="receipt-view">
+              <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                <div className="flex items-center gap-3">
+                  {receipt.authorized ? (
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                    </div>
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-500/50 flex items-center justify-center">
+                      <AlertOctagon className="w-5 h-5 text-rose-400" />
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="text-lg font-bold text-white">
+                      {receipt.authorized ? "Execution Authorized" : "Execution Denied"}
+                    </h3>
+                    <div className="text-xs font-mono text-slate-400">
+                      {receipt.requestId} · {receipt.actionId}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={handleReset} data-testid="button-reset">
+                    <RefreshCcw className="w-4 h-4 mr-2" /> New Request
+                  </Button>
+                  {receipt.receipt?.rowId && (
+                    <Button variant="outline" size="sm" onClick={handleExport} data-testid="button-export">
+                      <Download className="w-4 h-4 mr-2" /> Export JSON
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                  <h4 className="text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Four-Party Quorum</h4>
+                  <div className="space-y-2">
+                    {receipt.decision?.votes?.map((v: any, i: number) => (
+                      <div key={i} className="p-3 rounded-lg border border-slate-800 bg-background/40">
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="text-xs font-bold uppercase" style={{ color: v.allowed ? "#4ade80" : "#f43f5e" }}>
+                            {v.role}
+                          </span>
+                          <span className="text-xs font-mono text-slate-500">{v.agentId}</span>
+                        </div>
+                        <div className="text-xs text-slate-400">{v.reason}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Cryptographic Proof</h4>
+                    <div className="p-4 rounded-xl border border-slate-800 bg-background/40 font-mono text-xs space-y-3 break-all">
+                      <div>
+                        <div className="text-slate-500 mb-0.5">Logical Request Digest</div>
+                        <div className="text-emerald-400">{receipt.decision?.logicalRequestDigest}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500 mb-0.5">Decision Digest</div>
+                        <div className="text-sky-400">{receipt.decision?.decisionDigest}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500 mb-0.5">Terminal Receipt Digest</div>
+                        <div style={{ color: FUSE_COLOR }}>{receipt.decision?.receiptDigest}</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-300 mb-3 uppercase tracking-wider">Verification State</h4>
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div className="p-3 rounded-lg border border-slate-800 bg-background/40">
+                        <div className="text-slate-500 mb-1">Chain Integrity</div>
+                        <div className={receipt.chainVerification?.valid ? "text-emerald-400" : "text-rose-400 font-bold"}>
+                          {receipt.chainVerification?.valid ? "VALID" : "INVALID"}
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-lg border border-slate-800 bg-background/40">
+                        <div className="text-slate-500 mb-1">Offline Checks</div>
+                        <div className={receipt.offlineVerification?.valid ? "text-emerald-400" : "text-rose-400 font-bold"}>
+                          {receipt.offlineVerification?.valid ? "VALID" : "INVALID"}
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-lg border border-slate-800 bg-background/40">
+                        <div className="text-slate-500 mb-1">Policy Freshness</div>
+                        <div className={receipt.offlineVerification?.fresh ? "text-emerald-400" : "text-rose-400 font-bold"}>
+                          {receipt.offlineVerification?.fresh ? "FRESH" : "STALE"}
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-lg border border-slate-800 bg-background/40">
+                        <div className="text-slate-500 mb-1">Keyed Ledger</div>
+                        <div className={receipt.receipt?.integrity?.keyed ? "text-emerald-400" : "text-slate-400"}>
+                          {receipt.receipt?.integrity?.keyed ? "BOUND" : "PENDING"}
+                        </div>
+                      </div>
+                    </div>
+                    {receipt.replayed && (
+                      <div className="mt-3 p-2 rounded bg-amber-500/10 border border-amber-500/20 text-amber-500/80 text-xs font-medium text-center">
+                        This receipt is a historical replay of an existing execution declaration.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500 text-center italic">
+                {receipt.proofNote}
+              </div>
+              {exportError && (
+                <div className="mt-3 text-xs text-rose-400 text-center" data-testid="error-export">{exportError}</div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* ── Grandma Strip ────────────────────────────────────────────── */}

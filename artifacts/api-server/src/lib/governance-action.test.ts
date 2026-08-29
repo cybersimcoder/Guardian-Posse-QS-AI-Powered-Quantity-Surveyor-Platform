@@ -82,6 +82,18 @@ describe("governance action envelope", () => {
     expect(JSON.stringify(chainedInput)).toContain(hashGovernanceValue(secret));
   });
 
+  it("preserves governance vocabulary while redacting credential-shaped values", () => {
+    expect(redactGovernancePayload({
+      phase: "authorization",
+      decision: "allowed",
+      bearer: "Bearer abcdefghijklmnopqrstuvwxyz.1234567890.signature",
+    })).toEqual({
+      phase: "authorization",
+      decision: "allowed",
+      bearer: "[REDACTED]",
+    });
+  });
+
   it("returns the original receipt for an idempotent replay", async () => {
     const envelope = buildGovernanceEnvelope(baseInput);
     vi.mocked(pool.query).mockResolvedValue({

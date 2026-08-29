@@ -55,6 +55,7 @@ export interface GovernanceActionEnvelope {
     approver: string | null;
   };
   payloadHashes: Record<string, string>;
+  context?: Record<string, unknown>;
 }
 
 export interface GovernanceActionInput {
@@ -79,6 +80,7 @@ export interface GovernanceActionInput {
   approvalSatisfied?: boolean;
   approver?: string | null;
   payloadHashes?: Record<string, string>;
+  context?: Record<string, unknown>;
 }
 
 export interface GovernanceActionRecord {
@@ -95,6 +97,7 @@ export interface GovernanceActionRecord {
 }
 
 const SENSITIVE_KEY = /(secret|token|password|passwd|api[_-]?key|authorization|cookie|private[_-]?key|credential|command|prompt|instruction|payload|body|content)/i;
+const SENSITIVE_VALUE = /^(?:Bearer\s+[A-Za-z0-9._~+/-]+=*|(?:sk|pk|ghp|github_pat)_[A-Za-z0-9_-]{16,})$/i;
 const VALID_DIGEST = /^(?:[a-f0-9]{64}|[a-f0-9]{96}|[a-f0-9]{128})$/i;
 let idempotencyIndexReady: Promise<void> | null = null;
 
@@ -135,7 +138,7 @@ export function redactGovernancePayload(value: unknown): unknown {
       }),
     );
   }
-  if (typeof value === "string" && SENSITIVE_KEY.test(value)) return "[REDACTED]";
+  if (typeof value === "string" && SENSITIVE_VALUE.test(value.trim())) return "[REDACTED]";
   return value;
 }
 
@@ -176,6 +179,7 @@ export function buildGovernanceEnvelope(input: GovernanceActionInput): Governanc
         .slice(0, 32)
         .map(([key, value]) => [bounded(key, 80), bounded(value, 160)]),
     ),
+    context: redactGovernancePayload(input.context ?? {}) as Record<string, unknown>,
   };
 }
 

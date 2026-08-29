@@ -6,11 +6,12 @@
  * GP-#1141–#1150 and bridged to SpiderClaw, CMMC, and SIEM.
  */
 import { Link } from "wouter";
+import { useGovernanceFeed } from "@/hooks/use-quadradisic";
 import {
   Brain, Shield, ShieldCheck, ShieldAlert, Zap, Activity, Network,
   Cpu, Database, Radio, GitMerge, ArrowRight, CheckCircle2, Clock,
   FileText, BarChart3, Layers, ExternalLink, TrendingUp, Lock,
-  FlaskConical, Radiation, BookOpen, AlertTriangle, Heart,
+  FlaskConical, Radiation, BookOpen, AlertTriangle, Heart, Loader2
 } from "lucide-react";
 
 // ── Agent definitions ─────────────────────────────────────────────────────────
@@ -201,6 +202,9 @@ function PostureRing({ value, color }: { value: number; color: string }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function AIGoverner() {
+  const { data: feedData, isLoading: feedLoading } = useGovernanceFeed();
+  const quadradisicDecisions = feedData?.quadradisicDecisions ?? [];
+
   return (
     <div className="min-h-screen bg-background">
       {/* ── Hero ────────────────────────────────────────────────────────────── */}
@@ -269,6 +273,54 @@ export default function AIGoverner() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* ── Governance Feed ───────────────────────────────────────────────── */}
+        <section>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-xl font-display font-semibold text-white flex items-center gap-2">
+              <Activity className="w-5 h-5 text-primary" />
+              Live Governance Feed
+            </h2>
+            <Link href="/quadradisic-compute">
+              <span className="text-sm text-primary hover:text-white transition-colors cursor-pointer font-medium flex items-center gap-1">
+                Quadradisic Declaration <ArrowRight className="w-4 h-4" />
+              </span>
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-border/60 bg-card/60 p-1">
+            {feedLoading ? (
+              <div className="p-8 flex items-center justify-center text-slate-400">
+                <Loader2 className="w-6 h-6 animate-spin" />
+              </div>
+            ) : quadradisicDecisions.length > 0 ? (
+              <div className="divide-y divide-border/40">
+                {quadradisicDecisions.slice(0, 5).map((item) => (
+                  <div key={item.recordedAt} className="flex items-center gap-4 p-4 hover:bg-white/5 transition-colors" data-testid="row-qgx-decision">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className={`text-xs font-bold uppercase tracking-wider ${item.authorized ? "text-emerald-400" : "text-rose-400"}`}>
+                          {item.authorized ? "AUTHORIZED" : "DENIED"}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-400 border border-slate-700 rounded px-1.5 py-0.5">QGX POLICY RECEIPT</span>
+                      </div>
+                      <div className="text-xs text-slate-400 truncate">
+                        Governed declaration · {item.keyed ? "keyed evidence" : "unkeyed evidence"}
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <div className="text-[10px] text-slate-500 uppercase font-bold">{item.quorum}/{item.requiredQuorum} QUORUM</div>
+                      <div className="text-[10px] text-slate-500">{new Date(item.recordedAt).toLocaleTimeString()}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-8 flex items-center justify-center text-slate-500 text-sm">
+                No governance receipts found in the active window.
+              </div>
+            )}
           </div>
         </section>
 

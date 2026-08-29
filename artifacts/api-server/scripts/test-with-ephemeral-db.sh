@@ -41,6 +41,7 @@ echo "[ephemeral-db] creating database $PG_DBNAME"
 createdb -h 127.0.0.1 -p "$PG_PORT" -U postgres "$PG_DBNAME"
 
 export DATABASE_URL="postgresql://postgres@127.0.0.1:${PG_PORT}/${PG_DBNAME}"
+export EPHEMERAL_DATABASE_TESTS="1"
 echo "[ephemeral-db] DATABASE_URL -> $DATABASE_URL"
 
 # Step 1: push the full drizzle schema. This is the source-of-truth for ALL
@@ -59,4 +60,4 @@ echo "[ephemeral-db] applying indexes"
 ( cd "$API_DIR" && pnpm exec tsx scripts/bootstrap-test-db.ts )
 
 echo "[ephemeral-db] running test suite"
-( cd "$API_DIR" && pnpm exec vitest run )
+( cd "$API_DIR" && pnpm exec vitest run "$@" )

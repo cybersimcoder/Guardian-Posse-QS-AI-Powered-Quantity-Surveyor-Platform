@@ -14,11 +14,9 @@
  *   * Sequence integrity holds ONLY for rows written through `appendChainedAudit`
  *     for a given stream. Legacy / non-chained rows are reported as unchained by
  *     the verifier — never silently treated as part of the chain.
- *   * In-process writes to one stream are serialized here to keep the chain
- *     well-ordered. Across MULTIPLE processes the appender would need a DB-level
- *     lock (e.g. advisory lock / SELECT … FOR UPDATE) to stay correct; the
- *     enclave runs the chained stream single-writer, which is why this is sound
- *     for that deployment and is documented as a constraint, not hidden.
+ *   * Writes to one stream are serialized both in-process and with a
+ *     transaction-scoped PostgreSQL advisory lock, so multiple API instances
+ *     cannot read the same predecessor and fork the chain.
  *   * Like the base envelope, it is dormant until AUDIT_SIGNING_KEY is
  *     provisioned: without a key the rows are written unsigned and the verifier
  *     honestly reports the stream as unverifiable rather than faking a chain.
@@ -65,8 +63,8 @@ function readMac(metadata: unknown): string | null {
   return integrity?.mac ?? null;
 }
 
-async function headMac(stream: string): Promise<string> {
-  const [row] = await db
+async function headMac(stream: string, database: Pick<typeof db, "select"> = db): Promise<string> {
+  const [row] = await database
     .select()
     .from(auditLogsTable)
     .where(sql`${auditLogsTable.metadata} -> 'chain' ->> 'stream' = ${stream}`)
@@ -84,38 +82,41 @@ export async function appendChainedAudit(
 ): Promise<number | null> {
   const run = async (): Promise<number | null> => {
     try {
-      const prevMac = await headMac(input.stream);
-      const baseMetadata: Record<string, unknown> = {
-        ...(input.metadata ?? {}),
-        chain: { stream: input.stream, schemaVersion: 1 },
-      };
-      const integrity = await signAuditRecord(
-        {
-          eventType: input.eventType,
-          userEmail: input.userEmail ?? null,
-          ipAddress: input.ipAddress ?? null,
-          method: input.method ?? null,
-          path: input.path ?? null,
-          statusCode: input.statusCode ?? 200,
-          metadata: baseMetadata,
-        },
-        input.signingKey,
-        { prevMac },
-      );
-      const [row] = await db
-        .insert(auditLogsTable)
-        .values({
-          eventType: input.eventType,
-          userEmail: input.userEmail ?? null,
-          ipAddress: input.ipAddress ?? null,
-          method: input.method ?? null,
-          path: input.path ?? null,
-          statusCode: input.statusCode ?? 200,
-          latencyMs: 0,
-          metadata: { ...baseMetadata, integrity } as Record<string, unknown>,
-        })
-        .returning({ id: auditLogsTable.id });
-      return row?.id ?? null;
+      return await db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtextextended(${input.stream}, 0))`);
+        const prevMac = await headMac(input.stream, tx);
+        const baseMetadata: Record<string, unknown> = {
+          ...(input.metadata ?? {}),
+          chain: { stream: input.stream, schemaVersion: 1 },
+        };
+        const integrity = await signAuditRecord(
+          {
+            eventType: input.eventType,
+            userEmail: input.userEmail ?? null,
+            ipAddress: input.ipAddress ?? null,
+            method: input.method ?? null,
+            path: input.path ?? null,
+            statusCode: input.statusCode ?? 200,
+            metadata: baseMetadata,
+          },
+          input.signingKey,
+          { prevMac },
+        );
+        const [row] = await tx
+          .insert(auditLogsTable)
+          .values({
+            eventType: input.eventType,
+            userEmail: input.userEmail ?? null,
+            ipAddress: input.ipAddress ?? null,
+            method: input.method ?? null,
+            path: input.path ?? null,
+            statusCode: input.statusCode ?? 200,
+            latencyMs: 0,
+            metadata: { ...baseMetadata, integrity } as Record<string, unknown>,
+          })
+          .returning({ id: auditLogsTable.id });
+        return row?.id ?? null;
+      });
     } catch (err: any) {
       console.error(
         `[audit-chain] CRITICAL: failed to append to stream "${input.stream}" event ${input.eventType} — ${err?.message}`,

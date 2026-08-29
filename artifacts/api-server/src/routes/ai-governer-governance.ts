@@ -92,6 +92,23 @@ router.get("/ai-governer/governance-feed", async (_req, res) => {
         alg,
       };
     });
+    const quadradisicDecisions = evidenceRows.flatMap((r: EvidenceRow) => {
+      const meta = (r.metadata as Record<string, unknown> | null) ?? {};
+      const governance = meta.governance as Record<string, unknown> | undefined;
+      if (governance?.actionType !== "quadradisic.execution.declaration"
+        || governance.phase !== "authorization") return [];
+      const context = governance.context as Record<string, unknown> | undefined;
+      const decision = context?.quadradisic as Record<string, unknown> | undefined;
+      const request = decision?.request as Record<string, unknown> | undefined;
+      const integrity = meta.integrity as Record<string, unknown> | undefined;
+      return [{
+        recordedAt: r.created_at,
+        authorized: decision?.authorized === true,
+        quorum: typeof decision?.quorum === "number" ? decision.quorum : 0,
+        requiredQuorum: typeof decision?.requiredQuorum === "number" ? decision.requiredQuorum : 4,
+        keyed: integrity?.keyed === true,
+      }];
+    });
 
     const platforms = platformRows.map((p: PlatformRow) => ({
       id:         p.id,
@@ -131,6 +148,7 @@ router.get("/ai-governer/governance-feed", async (_req, res) => {
     return res.json({
       ok: true,
       evidenceFeed,
+      quadradisicDecisions,
       platforms,
       receipts,
       trainingCoverage,

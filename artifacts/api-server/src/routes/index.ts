@@ -928,6 +928,7 @@ protectedRouter.use(parseUniversalRouter);
 protectedRouter.use(adminSettingsRouter);
 protectedRouter.use(adminOtpRouter);
 protectedRouter.use("/governance-actions", governanceActionsRouter);
+protectedRouter.use("/quadradisic", quadradisicGovernorRouter);
 
 // ── PCM-XLI/XLII/XLIII compliance receipt chains (admin-only) ────────────────
 // Human Oversight Receipts (EU Art. 22), Monitoring Review Receipts (ISO
@@ -1090,6 +1091,7 @@ router.use(zeroClawRouter);
 import aiGovernerGovernanceRouter from "./ai-governer-governance.js";
 router.use(aiGovernerGovernanceRouter);
 import governanceActionsRouter from "./governance-actions.js";
+import quadradisicGovernorRouter from "./quadradisic-governor.js";
 
 // ── Intelligence layer (agents) ──────────────────────────────────────────────
 // API-key + parent-origin gated. Mounted under an explicit /agents prefix so
