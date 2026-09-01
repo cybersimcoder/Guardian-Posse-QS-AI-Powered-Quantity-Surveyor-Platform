@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient, useQuery } from "@tanstack/react-query";
@@ -314,9 +315,19 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: false } },
 });
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const clerkPubKey = configuredClerkPubKey
+  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
+  : undefined;
 
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+// Replit-managed Clerk talks directly to its development FAPI in preview.
+// The managed production build supplies /api/__clerk, where the API server's
+// production-only proxy is active. Some workspaces expose that managed value
+// to Vite dev as well, so explicitly ignore it in development rather than
+// sending Clerk JS to a proxy endpoint that intentionally no-ops there.
+const clerkProxyUrl = import.meta.env.DEV
+  ? undefined
+  : import.meta.env.VITE_CLERK_PROXY_URL;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
