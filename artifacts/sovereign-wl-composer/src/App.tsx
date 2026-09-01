@@ -17,6 +17,8 @@ import ModulesPage from '@/pages/modules';
 import AutomationsPage from '@/pages/automations';
 import BrandPage from '@/pages/brand';
 import SecurityPage from '@/pages/security';
+import PiFleetPage from '@/pages/pi-fleet';
+import CompliancePage from '@/pages/compliance';
 
 const queryClient = new QueryClient();
 
@@ -30,6 +32,8 @@ function Router() {
           <Route path="/automations" component={AutomationsPage} />
           <Route path="/brand" component={BrandPage} />
           <Route path="/security" component={SecurityPage} />
+          <Route path="/pi-fleet" component={PiFleetPage} />
+          <Route path="/compliance" component={CompliancePage} />
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>

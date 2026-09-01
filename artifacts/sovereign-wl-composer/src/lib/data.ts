@@ -42,6 +42,46 @@ export type WorkspaceConfig = {
   updatedAt: string;
 };
 
+export type TrustServicesCriteria = {
+  id: string;
+  name: string;
+  status: 'self-assessed' | 'review-required' | 'gap-identified';
+  description: string;
+};
+
+export const SOC2_CRITERIA: TrustServicesCriteria[] = [
+  {
+    id: 'security',
+    name: 'Security',
+    status: 'self-assessed',
+    description: 'Information and systems are protected against unauthorized access, unauthorized disclosure of information, and damage to systems.'
+  },
+  {
+    id: 'availability',
+    name: 'Availability',
+    status: 'self-assessed',
+    description: 'Information and systems are available for operation and use to meet the entity\'s objectives.'
+  },
+  {
+    id: 'processing-integrity',
+    name: 'Processing Integrity',
+    status: 'review-required',
+    description: 'System processing is complete, valid, accurate, timely, and authorized.'
+  },
+  {
+    id: 'confidentiality',
+    name: 'Confidentiality',
+    status: 'self-assessed',
+    description: 'Information designated as confidential is protected to meet the entity\'s objectives.'
+  },
+  {
+    id: 'privacy',
+    name: 'Privacy',
+    status: 'review-required',
+    description: 'Personal information is collected, used, retained, disclosed, and disposed of to meet the entity\'s objectives.'
+  }
+];
+
 export const INITIAL_MODULES: Module[] = [
   {
     id: 'guardian-crm',
