@@ -20,7 +20,7 @@ import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
 import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, CheckCircle2, AlertCircle, Clock, Download, Search,
-  XCircle, Loader2, RefreshCw,
+  XCircle, Loader2, RefreshCw, Check
 } from 'lucide-react';
 
 // ── MIME allowlist (mirrors backend) ──────────────────────────────────────────
@@ -147,17 +147,17 @@ export interface ControlEvidenceSummary {
 
 function SourceBadge({ sourceType }: { sourceType: string }) {
   const map: Record<string, { label: string; cls: string }> = {
-    upload:    { label: 'Upload',    cls: 'border-blue-500/40 bg-blue-500/10 text-blue-300'    },
-    manual:    { label: 'Customer Upload', cls: 'border-blue-500/40 bg-blue-500/10 text-blue-300' },
-    project:   { label: 'Project',   cls: 'border-sky-500/40 bg-sky-500/10 text-sky-300' },
-    otcomply:  { label: 'OTComply',  cls: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300' },
-    api:       { label: 'API',       cls: 'border-violet-500/40 bg-violet-500/10 text-violet-300' },
-    scan:      { label: 'Scan',      cls: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300'    },
-    generated: { label: 'Generated', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
+    upload:    { label: 'Upload',    cls: 'border-blue-500 bg-blue-500/20 text-blue-400'    },
+    manual:    { label: 'Customer Upload', cls: 'border-blue-500 bg-blue-500/20 text-blue-400' },
+    project:   { label: 'Project',   cls: 'border-sky-500 bg-sky-500/20 text-sky-400' },
+    otcomply:  { label: 'OTComply',  cls: 'border-cyan-500 bg-cyan-500/20 text-cyan-400' },
+    api:       { label: 'API',       cls: 'border-violet-500 bg-violet-500/20 text-violet-400' },
+    scan:      { label: 'Scan',      cls: 'border-cyan-500 bg-cyan-500/20 text-cyan-400'    },
+    generated: { label: 'Generated', cls: 'border-emerald-500 bg-emerald-500/20 text-emerald-400' },
   };
-  const m = map[sourceType] ?? { label: sourceType, cls: 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300' };
+  const m = map[sourceType] ?? { label: sourceType, cls: 'border-zinc-500 bg-zinc-500/20 text-zinc-400' };
   return (
-    <Badge variant="outline" className={`text-[9px] px-1 py-0 ${m.cls}`} data-testid="source-badge">
+    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 font-bold ${m.cls}`} data-testid="source-badge">
       {m.label}
     </Badge>
   );
@@ -165,17 +165,17 @@ function SourceBadge({ sourceType }: { sourceType: string }) {
 
 function ReviewStateBadge({ state }: { state: EvidenceLink['state'] }) {
   if (state === 'accepted') return (
-    <Badge variant="outline" className="text-[9px] px-1 py-0 border-emerald-500/40 bg-emerald-500/10 text-emerald-300 gap-0.5" data-testid="review-badge-accepted">
+    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-emerald-500 bg-emerald-500 text-white font-bold gap-1 shadow-sm" data-testid="review-badge-accepted">
       <CheckCircle2 className="w-2.5 h-2.5" /> Accepted
     </Badge>
   );
   if (state === 'rejected') return (
-    <Badge variant="outline" className="text-[9px] px-1 py-0 border-red-500/40 bg-red-500/10 text-red-300 gap-0.5" data-testid="review-badge-rejected">
+    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-red-500 bg-red-500 text-white font-bold gap-1 shadow-sm" data-testid="review-badge-rejected">
       <XCircle className="w-2.5 h-2.5" /> Rejected
     </Badge>
   );
   return (
-    <Badge variant="outline" className="text-[9px] px-1 py-0 border-amber-500/40 bg-amber-500/10 text-amber-300 gap-0.5" data-testid="review-badge-suggested">
+    <Badge variant="outline" className="text-[9px] px-1.5 py-0 border-amber-500 bg-amber-500 text-white font-bold gap-1 shadow-sm" data-testid="review-badge-suggested">
       <AlertCircle className="w-2.5 h-2.5" /> Needs Review
     </Badge>
   );
@@ -454,25 +454,34 @@ export function EvidenceCollectionCard({
   }
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 space-y-0">
+    <div className="rounded-xl border border-primary/20 bg-background/50 relative overflow-hidden shadow-lg shadow-black/20">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary via-blue-500 to-emerald-500"></div>
+      
       {/* ── Header ── */}
-      <div className="flex items-center gap-2 px-4 pt-4 pb-2">
-        <Upload className="h-4 w-4 text-blue-400" />
-        <span className="font-semibold text-sm text-foreground">Evidence Collection</span>
+      <div className="flex flex-wrap items-center gap-3 px-5 pt-5 pb-3 border-b border-border/50 bg-muted/20">
+        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 border border-primary/20">
+          <Upload className="h-4 w-4 text-primary" />
+        </div>
+        <div>
+          <h3 className="font-bold text-sm tracking-wide text-foreground">Evidence Collection, Intake &amp; Ledger</h3>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-widest mt-0.5">Strict Cryptographic Receipt Chain</p>
+        </div>
         {summary && (
-          <span className="ml-auto text-[10px] text-muted-foreground">
-            {summary.total} artifact{summary.total !== 1 ? 's' : ''} ·{' '}
-            <span className="text-emerald-400">{summary.accepted} accepted</span> ·{' '}
-            <span className="text-amber-400">{summary.suggested} pending</span>
-          </span>
+          <div className="ml-auto flex items-center gap-3 text-[11px] font-medium bg-background border border-border/50 rounded-md px-3 py-1.5 shadow-sm">
+            <span className="text-foreground">{summary.total} artifact{summary.total !== 1 ? 's' : ''}</span>
+            <div className="h-3 w-px bg-border"></div>
+            <span className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="h-3 w-3" /> {summary.accepted} accepted</span>
+            <div className="h-3 w-px bg-border"></div>
+            <span className="text-amber-400 flex items-center gap-1"><AlertCircle className="h-3 w-3" /> {summary.suggested} pending</span>
+          </div>
         )}
         <button
           onClick={() => qc.invalidateQueries({ queryKey: ['evidence-artifacts'] })}
           title="Refresh"
-          className="ml-1 p-1 rounded hover:bg-zinc-700/50 transition-colors text-muted-foreground hover:text-foreground"
+          className="ml-2 p-1.5 rounded-md hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary border border-transparent hover:border-primary/20"
           aria-label="Refresh evidence list"
         >
-          <RefreshCw className={`h-3 w-3 ${artifactsQuery.isFetching ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${artifactsQuery.isFetching ? 'animate-spin text-primary' : ''}`} />
         </button>
       </div>
 
@@ -513,15 +522,15 @@ export function EvidenceCollectionCard({
       )}
 
       {/* ── Upload form ── */}
-      <div className="px-4 pb-4 space-y-3">
+      <div className="px-5 pb-5 pt-4 space-y-4 border-b border-border/50">
         {/* File picker row */}
-        <div className="flex gap-2 items-center flex-wrap">
+        <div className="flex gap-3 items-center flex-wrap">
           <label
             htmlFor="ec-file-input"
-            className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-md border border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white transition-all"
+            className="cursor-pointer inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-md border-2 border-dashed border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:border-primary/50 transition-all"
           >
-            <FileText className="h-3.5 w-3.5" />
-            {selectedFile ? selectedFile.name : 'Choose file…'}
+            <FileText className="h-4 w-4" />
+            {selectedFile ? selectedFile.name : 'Select Artifact to Upload…'}
           </label>
           <input
             id="ec-file-input"
@@ -533,7 +542,7 @@ export function EvidenceCollectionCard({
             onChange={handleFileChange}
           />
           {selectedFile && (
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[11px] font-mono text-muted-foreground bg-muted/30 px-2 py-1 rounded">
               {(selectedFile.size / 1024).toFixed(1)} KB · {normalizedMime ?? 'unknown type'}
             </span>
           )}
@@ -544,9 +553,9 @@ export function EvidenceCollectionCard({
               aria-label="Select project"
               value={selectedProject}
               onChange={e => setSelectedProject(e.target.value)}
-              className="ml-auto text-xs bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-zinc-300 focus:outline-none focus:ring-1 focus:ring-primary/40"
+              className="ml-auto text-xs bg-background border border-border/60 rounded-md px-3 py-2 text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 shadow-sm"
             >
-              <option value="">No project</option>
+              <option value="">No specific project</option>
               {projects.map(p => (
                 <option key={String(p.id)} value={String(p.id)}>{p.name}</option>
               ))}
@@ -558,23 +567,24 @@ export function EvidenceCollectionCard({
         <input
           type="text"
           aria-label="Evidence description"
-          placeholder="Description (optional)"
+          placeholder="Evidence description & rationale (required by standard)"
           value={description}
           onChange={e => setDescription(e.target.value)}
-          className="w-full text-xs bg-zinc-800 border border-zinc-700 rounded px-2.5 py-1.5 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
+          className="w-full text-xs bg-background border border-border/60 rounded-md px-3 py-2 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 shadow-sm"
         />
 
         {/* Control selection */}
-        <div>
-          <div className="relative mb-1.5">
-            <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" aria-hidden="true" />
+        <div className="bg-muted/10 border border-border/40 rounded-lg p-3">
+          <label className="block text-xs font-semibold text-foreground mb-2">Bind to Practice(s)</label>
+          <div className="relative mb-2">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             <input
               type="text"
               aria-label="Search controls"
-              placeholder="Search controls to link…"
+              placeholder="Search by ID or description (e.g., 'AC.L2-3.1.1')..."
               value={controlSearch}
               onChange={e => setControlSearch(e.target.value)}
-              className="w-full pl-7 pr-3 py-1.5 text-xs bg-zinc-800 border border-zinc-700 rounded text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/40"
+              className="w-full pl-8 pr-3 py-2 text-xs bg-background border border-border/60 rounded-md text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50 focus:border-primary/50 shadow-sm"
             />
           </div>
 
@@ -594,9 +604,9 @@ export function EvidenceCollectionCard({
           )}
 
           {(controlSearch || selectedControls.length === 0) && (
-            <div className="max-h-32 overflow-y-auto rounded border border-zinc-700 divide-y divide-zinc-800 bg-zinc-900">
+            <div className="max-h-40 overflow-y-auto rounded-md border border-border/60 divide-y divide-border/40 bg-background shadow-inner">
               {filteredControls.length === 0 && (
-                <div className="p-2 text-xs text-muted-foreground text-center">No controls match</div>
+                <div className="p-3 text-xs text-muted-foreground text-center">No controls match</div>
               )}
               {filteredControls.map(p => {
                 const isSelected = selectedControls.includes(p.id);
@@ -606,18 +616,18 @@ export function EvidenceCollectionCard({
                     role="checkbox"
                     aria-checked={isSelected}
                     onClick={() => toggleControl(p.id)}
-                    className={`w-full text-left flex items-center gap-2 px-2.5 py-1.5 text-xs transition-colors ${
+                    className={`w-full text-left flex items-center gap-2 px-3 py-2 text-xs transition-colors ${
                       isSelected
                         ? 'bg-primary/10 text-primary'
-                        : 'text-foreground/80 hover:bg-zinc-800'
+                        : 'text-foreground/80 hover:bg-muted/30'
                     }`}
                   >
-                    <span className={`h-3 w-3 rounded-sm border shrink-0 flex items-center justify-center ${
-                      isSelected ? 'border-primary bg-primary/20' : 'border-zinc-600'
+                    <span className={`h-3.5 w-3.5 rounded-sm border shrink-0 flex items-center justify-center transition-colors ${
+                      isSelected ? 'border-primary bg-primary' : 'border-border/80 bg-background'
                     }`}>
-                      {isSelected && <span className="text-[8px] text-primary">✓</span>}
+                      {isSelected && <Check className="h-2.5 w-2.5 text-primary-foreground" strokeWidth={3} />}
                     </span>
-                    <span className="font-mono text-[10px] shrink-0 w-20 text-primary/80">{p.id}</span>
+                    <span className="font-mono text-[10px] shrink-0 w-24 text-primary font-semibold">{p.id}</span>
                     <span className="truncate text-[10px] text-muted-foreground">{p.requirement}</span>
                   </button>
                 );
@@ -628,10 +638,10 @@ export function EvidenceCollectionCard({
 
         {/* Upload progress */}
         {uploadProgress !== null && (
-          <div className="space-y-1">
-            <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+          <div className="space-y-1.5 pt-1">
+            <div className="h-2 bg-muted rounded-full overflow-hidden border border-border/50">
               <div
-                className="h-full bg-primary rounded-full transition-all duration-200"
+                className="h-full bg-primary transition-all duration-200"
                 style={{ width: `${uploadProgress}%` }}
                 role="progressbar"
                 aria-valuenow={uploadProgress}
@@ -640,7 +650,7 @@ export function EvidenceCollectionCard({
                 aria-label="Upload progress"
               />
             </div>
-            <p className="text-[10px] text-muted-foreground text-right">{uploadProgress}%</p>
+            <p className="text-[10px] font-mono text-muted-foreground text-right">{uploadProgress}%</p>
           </div>
         )}
 
@@ -649,76 +659,89 @@ export function EvidenceCollectionCard({
           onClick={handleUpload}
           disabled={uploading || !selectedFile || !normalizedMime || selectedControls.length === 0}
           aria-busy={uploading}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md border border-primary/40 bg-primary/5 text-primary hover:bg-primary/15 hover:border-primary/70 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          aria-label="Upload Evidence securely and bind to ledger"
+          className="w-full inline-flex justify-center items-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg border border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {uploading
-            ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Uploading…</>
-            : <><Upload className="h-3.5 w-3.5" /> Upload Evidence</>
+            ? <><Loader2 className="h-4 w-4 animate-spin" /> Uploading & Binding…</>
+            : <><Upload className="h-4 w-4" /> Securely Upload & Bind to Ledger</>
           }
         </button>
       </div>
 
       {/* ── Recent artifacts ── */}
-      {artifactsQuery.isLoading && (
-        <div className="px-4 pb-4 text-xs text-muted-foreground animate-pulse flex items-center gap-1">
-          <Loader2 className="h-3 w-3 animate-spin" /> Loading artifacts…
+      <div className="bg-background">
+        <div className="px-5 py-3 flex items-center gap-2 bg-muted/10 border-b border-border/50">
+          <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-[10px] font-semibold text-foreground uppercase tracking-wider">
+            Evidence Ledger
+          </span>
+          <span className="ml-auto text-[10px] text-muted-foreground">Most recent</span>
         </div>
-      )}
-      {artifactsQuery.isError && (
-        <div role="alert" className="px-4 pb-4 text-xs text-amber-400 flex items-center gap-1">
-          <AlertCircle className="h-3 w-3" />
-          Could not load evidence artifacts. Sign in and try again.
-        </div>
-      )}
-      {artifacts.length > 0 && (
-        <div className="border-t border-zinc-800/60 divide-y divide-zinc-800/40">
-          <div className="px-4 py-2 flex items-center gap-2">
-            <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">
-              Recent Artifacts
-            </span>
+        {artifactsQuery.isLoading && (
+          <div className="p-6 text-xs text-muted-foreground animate-pulse flex flex-col items-center justify-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading ledger...
           </div>
-          {artifacts.slice(0, 10).map(artifact => {
-            const fr = freshness(artifact.collectedAt);
-            const hashShort = artifact.sha256 ? artifact.sha256.slice(0, 8) : '—';
-            const hasFile = Boolean(artifact.filename && artifact.filename !== '');
-            const dlError = downloadErrors.get(artifact.id);
-            return (
-              <div key={String(artifact.id)} className="px-4 py-2.5 space-y-1.5" data-testid="artifact-row">
-                <div className="flex items-start gap-2 flex-wrap">
-                  <SourceBadge sourceType={artifact.sourceType} />
-                  <span className="text-xs text-foreground/90 font-medium truncate max-w-[200px]">
-                    {artifact.filename || '(no file)'}
-                  </span>
-                  <span className="ml-auto text-[10px] font-mono text-muted-foreground/60">
-                    sha:{hashShort}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={`text-[10px] font-mono ${fr.stale ? 'text-amber-400' : 'text-muted-foreground/60'}`}
-                    title={new Date(artifact.collectedAt).toLocaleString()}
-                  >
-                    {fr.stale && <Clock className="inline h-2.5 w-2.5 mr-0.5" />}
-                    {fr.label}
-                  </span>
-                  {artifact.description && (
-                    <span className="text-[10px] text-muted-foreground/60 truncate max-w-[240px]">
-                      {artifact.description}
+        )}
+        {artifactsQuery.isError && (
+          <div role="alert" className="p-6 text-xs text-amber-500 flex flex-col items-center justify-center gap-2 bg-amber-500/5">
+            <AlertCircle className="h-5 w-5" />
+            Could not load evidence artifacts. Sign in and try again.
+          </div>
+        )}
+        {artifacts.length === 0 && !artifactsQuery.isLoading && !artifactsQuery.isError && (
+          <div className="p-6 text-center text-xs text-muted-foreground bg-muted/5">
+            No artifacts found.
+          </div>
+        )}
+        {artifacts.length > 0 && (
+          <div className="divide-y divide-border/40">
+            {artifacts.slice(0, 10).map(artifact => {
+              const fr = freshness(artifact.collectedAt);
+              const hashShort = artifact.sha256 ? artifact.sha256.slice(0, 8) : '—';
+              const hasFile = Boolean(artifact.filename && artifact.filename !== '');
+              const dlError = downloadErrors.get(artifact.id);
+              return (
+                <div key={String(artifact.id)} className="px-5 py-3 hover:bg-muted/10 transition-colors" data-testid="artifact-row">
+                  <div className="flex items-start gap-3 flex-wrap">
+                    <SourceBadge sourceType={artifact.sourceType} />
+                    <span className="text-xs text-foreground font-semibold truncate max-w-[200px]">
+                      {artifact.filename || '(no file)'}
                     </span>
-                  )}
-                  {/* Download only for artifacts with an actual file */}
-                  {hasFile && (
-                    <button
-                      onClick={() => handleDownload(artifact)}
-                      title="Download original file"
-                      className="ml-auto inline-flex items-center gap-0.5 text-[10px] text-primary/70 hover:text-primary transition-colors"
-                      aria-label={`Download ${artifact.filename}`}
-                      data-testid="download-button"
+                    <span className="ml-auto flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground bg-muted/30 px-1.5 py-0.5 rounded border border-border/50" title={artifact.sha256}>
+                      sha:{hashShort}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 flex-wrap mt-2">
+                    <span
+                      className={`flex items-center gap-1 text-[10px] font-mono ${fr.stale ? 'text-amber-500' : 'text-muted-foreground'}`}
+                      title={new Date(artifact.collectedAt).toLocaleString()}
                     >
-                      <Download className="h-3 w-3" />
-                    </button>
-                  )}
-                </div>
+                      {fr.stale && <Clock className="h-2.5 w-2.5" />}
+                      {fr.label}
+                    </span>
+                    {artifact.description && (
+                      <>
+                        <span className="text-border text-[10px]">|</span>
+                        <span className="text-[10px] text-muted-foreground/80 truncate max-w-[240px]" title={artifact.description}>
+                          {artifact.description}
+                        </span>
+                      </>
+                    )}
+                    {/* Download only for artifacts with an actual file */}
+                    {hasFile && (
+                      <button
+                        onClick={() => handleDownload(artifact)}
+                        title="Download original file"
+                        className="ml-auto inline-flex items-center gap-1.5 px-2 py-1 rounded bg-primary/10 border border-primary/20 text-[10px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                        aria-label={`Download ${artifact.filename}`}
+                        data-testid="download-button"
+                      >
+                        <Download className="h-3 w-3" />
+                        Download
+                      </button>
+                    )}
+                  </div>
 
                 {/* Per-artifact download error */}
                 {dlError && (
@@ -742,16 +765,16 @@ export function EvidenceCollectionCard({
 
                 {/* Control links with accept/reject */}
                 {artifact.links.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  <div className="flex flex-wrap gap-2 pt-3 mt-3 border-t border-border/40">
                     {artifact.links.map(link => (
-                      <div key={String(link.id)} className="flex items-center gap-1">
-                        <span className="text-[9px] font-mono text-muted-foreground/60">{link.controlId}</span>
+                      <div key={String(link.id)} className="flex items-center gap-1.5 bg-background border border-border/60 rounded px-2 py-1 shadow-sm">
+                        <span className="text-[10px] font-bold font-mono text-primary">{link.controlId}</span>
                         <ReviewStateBadge state={link.state} />
                         {link.state === 'suggested' && (
-                          <>
+                          <div className="flex items-center gap-1 ml-1 pl-1.5 border-l border-border/60">
                             <button
                               onClick={() => handleLinkAction(link.id, 'accepted')}
-                              className="text-[9px] px-1 py-0 rounded border border-emerald-500/40 bg-emerald-500/5 text-emerald-400 hover:bg-emerald-500/15 transition-colors"
+                              className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-colors"
                               aria-label={`Accept link for ${link.controlId}`}
                               data-testid="accept-link-btn"
                             >
@@ -759,13 +782,13 @@ export function EvidenceCollectionCard({
                             </button>
                             <button
                               onClick={() => handleLinkAction(link.id, 'rejected')}
-                              className="text-[9px] px-1 py-0 rounded border border-red-500/40 bg-red-500/5 text-red-400 hover:bg-red-500/15 transition-colors"
+                              className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white transition-colors"
                               aria-label={`Reject link for ${link.controlId}`}
                               data-testid="reject-link-btn"
                             >
                               Reject
                             </button>
-                          </>
+                          </div>
                         )}
                       </div>
                     ))}
@@ -776,6 +799,7 @@ export function EvidenceCollectionCard({
           })}
         </div>
       )}
+    </div>
     </div>
   );
 }

@@ -136,8 +136,11 @@ function DomainSummaryRow({ domain }: { domain: DomainCode }) {
         <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
       </div>
       <span className="text-xs text-muted-foreground w-8 text-right">{pct}%</span>
-      <span className="text-xs text-muted-foreground w-24 hidden sm:block">
-        {met}✓ {part}~ {not}✗ / {practices.length}
+      <span className="text-[10px] text-muted-foreground w-32 hidden sm:flex items-center gap-1.5 justify-end font-mono">
+        <span className="text-emerald-400">{met}M</span>
+        <span className="text-amber-400">{part}P</span>
+        <span className="text-red-400">{not}X</span>
+        <span className="text-zinc-500">/ {practices.length}</span>
       </span>
     </div>
   );
@@ -693,30 +696,58 @@ export default function CmmcEvidence() {
           <Shield className="h-3 w-3" />
           <span>NIST SP 800-171r2 · CMMC 2.0 Level 2 · 110 Practices</span>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight">CMMC L2 Evidence Hub</h1>
-        <p className="text-muted-foreground text-sm max-w-2xl">
-          Per-practice mapping of all 110 NIST SP 800-171r2 requirements to Guardian Posse platform
-          capabilities — with live evidence, gap disclosure, and POA&amp;M milestones. Supports both
-          GP's own CMMC posture and customer evidence generation for OSC assessments.
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">CMMC L2 Evidence Workspace</h1>
+        <p className="text-muted-foreground text-sm max-w-3xl leading-relaxed">
+          Consolidated system of record for CMMC Level 2 assessment preparation. All artifacts collected here conform to the Guardian Posse Evidence Package Standard, establishing a strict cryptographic receipt chain for every file.
         </p>
       </div>
 
-      {/* ── Binder Tools ──────────────────────────────────────────────────── */}
-      <div className="rounded-xl border border-zinc-800/60 bg-zinc-900/40 p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <BookOpen className="h-3.5 w-3.5 text-blue-400/70" />
-          <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Binder Tools</span>
-          <span className="text-[10px] text-zinc-500">— generate print-ready Word documents for your compliance binder</span>
+      {/* ── Package Standard Guidance ──────────────────────────────────────── */}
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-primary">
+            <CheckCircle2 className="h-4 w-4" />
+            <h2 className="text-sm font-semibold tracking-wide uppercase">Evidence Package Standard</h2>
+          </div>
+          <p className="text-xs text-primary/80 leading-relaxed">
+            Every submission must link to a specific control and yield a unique SHA-256 hash. The system guarantees that collected artifacts bind into the final DOCX package with explicit <strong>Document Control</strong>, <strong>Requirement</strong> statements, <strong>Implementation Mechanism</strong> mappings, <strong>Assessment Methodology</strong>, and a verifiable <strong>Receipt Chain</strong> for all <strong>Exact Artifacts</strong>.
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-5 space-y-3">
+          <div className="flex items-center gap-2 text-amber-500">
+            <AlertCircle className="h-4 w-4" />
+            <h2 className="text-sm font-semibold tracking-wide uppercase">Review & Attestation</h2>
+          </div>
+          <p className="text-xs text-amber-500/80 leading-relaxed">
+            Uploading an artifact sets its state to <span className="font-semibold text-amber-400">Needs Review</span>. There is no automatic promotion to MET. Authorized reviewers must manually examine the file and cryptographic receipt chain before accepting the artifact into the permanent compliance record to fulfill the <strong>Review-Required Attestation</strong>.
+          </p>
+        </div>
+      </div>
+
+      {/* ── Primary Intake: Evidence Collection ───────────────────────────── */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Evidence Intake & Ledger</h2>
+          <Badge variant="outline" className="text-[10px] border-primary/30 bg-primary/10 text-primary">Cryptographic Receipt Bound</Badge>
+        </div>
+        <EvidenceCollectionCard onSummariesChange={handleSummariesChange} />
+      </div>
+
+      {/* ── Binder Tools ──────────────────────────────────────────────────── */}
+      <div className="rounded-xl border border-zinc-800/60 bg-zinc-900/40 p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-blue-400" />
+          <h3 className="text-sm font-semibold text-zinc-200 uppercase tracking-wider">Assessor-Ready Binder Generation</h3>
+        </div>
+        <div className="flex flex-wrap gap-3">
           {/* Complete Binder */}
           <button
             onClick={() => handleCmmcBinderDownload('ALL')}
             disabled={binderBusy}
             title="Complete CMMC L2 Evidence Binder — one Word document with cover, evidence index, per-domain dividers, all 110 practices, and attestation. Ready to print and file."
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-blue-500/40 bg-blue-500/5 text-blue-400 hover:bg-blue-500/15 hover:border-blue-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-blue-500/40 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 hover:border-blue-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait shadow-sm"
           >
-            {binderBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <BookOpen className="h-3.5 w-3.5" />}
+            {binderBusy ? <DocxLoader className="h-4 w-4 animate-spin" /> : <BookOpen className="h-4 w-4" />}
             {binderBusy ? 'Building Binder…' : 'Complete Binder .docx'}
           </button>
 
@@ -725,9 +756,9 @@ export default function CmmcEvidence() {
             onClick={handleCmmcChecklistDownload}
             disabled={checklistBusy}
             title="Evidence Collection Checklist — landscape Word document with one checkbox row per practice. Use to track artifact collection as you assemble the physical binder."
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-zinc-700 bg-zinc-900 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-zinc-100 hover:border-zinc-500 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait shadow-sm"
           >
-            {checklistBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <FileText className="h-3.5 w-3.5" />}
+            {checklistBusy ? <DocxLoader className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
             {checklistBusy ? 'Building Checklist…' : 'Evidence Checklist .docx'}
           </button>
 
@@ -736,23 +767,25 @@ export default function CmmcEvidence() {
             onClick={() => handleCmmcBinderDownload('OPEN')}
             disabled={focusBusy}
             title="Remediation Focus Package — isolated binder for PARTIAL and NOT MET practices only. Designed for the remediation team."
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-amber-500/40 bg-amber-500/5 text-amber-400 hover:bg-amber-500/15 hover:border-amber-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait"
+            className="flex items-center gap-2 px-4 py-2 text-sm font-medium border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/60 rounded-lg transition-all disabled:opacity-40 disabled:cursor-wait shadow-sm"
           >
-            {focusBusy ? <DocxLoader className="h-3.5 w-3.5 animate-spin" /> : <ArrowDownToLine className="h-3.5 w-3.5" />}
+            {focusBusy ? <DocxLoader className="h-4 w-4 animate-spin" /> : <ArrowDownToLine className="h-4 w-4" />}
             {focusBusy ? 'Building Package…' : 'Remediation Package .docx'}
           </button>
         </div>
-        <p className="mt-2.5 text-[10px] text-zinc-500">
-          <strong className="text-zinc-400">Complete Binder</strong> — cover · index · domain dividers · per-practice pages · attestation · signature block&nbsp;&nbsp;·&nbsp;&nbsp;
-          <strong className="text-zinc-400">Checklist</strong> — landscape, checkbox per practice, reviewer initials + date columns&nbsp;&nbsp;·&nbsp;&nbsp;
-          <strong className="text-zinc-400">Remediation Package</strong> — focused sub-binder for PARTIAL &amp; NOT MET practices only
+        <p className="text-[11px] text-zinc-400 max-w-4xl leading-relaxed">
+          <strong className="text-zinc-300">Complete Binder</strong> — cover, index, domain dividers, per-practice pages, attestation, signature block.
+          <span className="mx-2 text-zinc-600">|</span>
+          <strong className="text-zinc-300">Checklist</strong> — landscape, checkbox per practice, reviewer initials + date columns.
+          <span className="mx-2 text-zinc-600">|</span>
+          <strong className="text-zinc-300">Remediation Package</strong> — focused sub-binder for PARTIAL &amp; NOT MET practices.
         </p>
         {/* Visible DOCX error feedback for binder tools */}
         {binderError && (
           <div
             role="alert"
             aria-live="assertive"
-            className="mt-3 flex items-start gap-2 text-xs bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300"
+            className="flex items-start gap-2 text-xs bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-red-300"
           >
             <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
             <span className="flex-1">{binderError}</span>
@@ -766,9 +799,6 @@ export default function CmmcEvidence() {
           </div>
         )}
       </div>
-
-      {/* ── Evidence Collection Card ──────────────────────────────────────── */}
-      <EvidenceCollectionCard onSummariesChange={handleSummariesChange} />
 
       <Tabs value={mode} onValueChange={v => setMode(v as typeof mode)}>
         <TabsList className="grid h-auto w-full grid-cols-1 gap-1 bg-zinc-900 border border-zinc-800 sm:inline-grid sm:w-auto sm:grid-cols-2">

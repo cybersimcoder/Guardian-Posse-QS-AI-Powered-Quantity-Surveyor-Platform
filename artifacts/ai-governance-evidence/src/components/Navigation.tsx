@@ -15,7 +15,7 @@ const EXPIRY_WARNING_SECONDS = 3 * 24 * 60 * 60; // 3 days
 /* ── Compliance Tools dropdown — internal links only ────────────────── */
 const COMPLIANCE_ITEMS = [
   { label: 'Buying Triggers',        href: '/buying-triggers',                icon: TrendingUp,  external: false },
-  { label: 'CMMC L2 Evidence Hub',   href: '/cmmc-l2',                        icon: ShieldCheck, external: false },
+  { label: 'CMMC L2 Evidence Workspace', href: '/cmmc-l2',                        icon: ShieldCheck, external: false },
   { label: 'CMMC Monitor',           href: '/cmmc-monitor',                   icon: ShieldCheck, external: false },
   { label: 'Evidence Collection',    href: '/collect',                        icon: Zap,         external: false },
   { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2,  external: false },
