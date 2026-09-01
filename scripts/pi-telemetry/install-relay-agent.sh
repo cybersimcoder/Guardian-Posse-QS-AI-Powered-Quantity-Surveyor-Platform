@@ -7,7 +7,7 @@
 #  Platform : Raspberry Pi OS 64-bit (Bookworm) / Debian aarch64 / x86_64
 #
 #  Usage:
-#    bash install-relay-agent.sh [--hub-url URL] [--port PORT]
+#    bash install-relay-agent.sh [--hub-url URL] [--hub-info FILE] [--port PORT]
 #
 #  Architecture: Pi #1 (field) → Pi #2 (relay) → API Server (hub)
 # ═════════════════════════════════════════════════════════════════════════════
@@ -23,7 +23,8 @@ warn() { echo -e "${YEL}[WARN]${RST} $*"; }
 sep()  { echo -e "${BLD}─────────────────────────────────────────────────────${RST}"; }
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
-HUB_URL="${HUB_URL:-https://your-hub-server.com}"
+HUB_URL="${HUB_URL:-}"
+HUB_INFO_FILE="${HUB_INFO_FILE:-$HOME/hub-info.env}"
 LISTEN_PORT="${LISTEN_PORT:-8421}"
 NODE_ID="${NODE_ID:-relay-$(openssl rand -hex 4)}"
 CACHE_MAX="${CACHE_MAX:-500}"
@@ -34,8 +35,16 @@ for arg in "$@"; do
     --port=*)      LISTEN_PORT="${arg#*=}" ;;
     --node-id=*)   NODE_ID="${arg#*=}" ;;
     --cache-max=*) CACHE_MAX="${arg#*=}" ;;
+    --hub-info=*)  HUB_INFO_FILE="${arg#*=}" ;;
   esac
 done
+
+if [[ -z "$HUB_URL" && -f "$HUB_INFO_FILE" ]]; then
+  HUB_URL="$(sed -n 's/^HUB_URL=//p' "$HUB_INFO_FILE" | head -1)"
+fi
+[[ -n "$HUB_URL" ]] || fail "Hub URL required. Copy hub-info.env to this Pi, set HUB_URL, or pass --hub-url=http://<hub-host>:8080."
+[[ "$HUB_URL" != *"your-hub"* && "$HUB_URL" != *"REPLACE_"* ]] ||
+  fail "Placeholder hub URL is not allowed."
 
 sep
 info "Guardian Posse™ Pi Cubed — Relay Gateway (Pi #2)"

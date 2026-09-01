@@ -7,7 +7,7 @@
 #  Platform : Raspberry Pi OS 64-bit (Bookworm) / Debian aarch64 / x86_64
 #
 #  Usage:
-#    bash install-field-agent.sh [--hub-url URL] [--relay-url URL] [--port PORT]
+#    bash install-field-agent.sh [--relay-url URL] [--hub-info FILE] [--port PORT]
 #
 #  Offline use:
 #    Set HUB_URL, NODE_PORT, NODE_ID before running
@@ -24,7 +24,8 @@ warn() { echo -e "${YEL}[WARN]${RST} $*"; }
 sep()  { echo -e "${BLD}─────────────────────────────────────────────────────${RST}"; }
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
-HUB_URL="${HUB_URL:-http://pi-relay-ip:8421}"
+HUB_URL="${RELAY_URL:-${HUB_URL:-}}"
+HUB_INFO_FILE="${HUB_INFO_FILE:-$HOME/hub-info.env}"
 NODE_PORT="${NODE_PORT:-8420}"
 NODE_ID="${NODE_ID:-field-$(openssl rand -hex 4)}"
 INTERVAL="${INTERVAL:-10}"
@@ -36,8 +37,16 @@ for arg in "$@"; do
     --port=*)      NODE_PORT="${arg#*=}" ;;
     --node-id=*)   NODE_ID="${arg#*=}" ;;
     --interval=*)  INTERVAL="${arg#*=}" ;;
+    --hub-info=*)  HUB_INFO_FILE="${arg#*=}" ;;
   esac
 done
+
+if [[ -z "$HUB_URL" && -f "$HUB_INFO_FILE" ]]; then
+  HUB_URL="$(sed -n 's/^RELAY_URL=//p' "$HUB_INFO_FILE" | head -1)"
+fi
+[[ -n "$HUB_URL" ]] || fail "Relay URL required. Pass --relay-url=http://<relay-host>:8421 or add RELAY_URL to $HUB_INFO_FILE."
+[[ "$HUB_URL" != *"pi-relay-ip"* && "$HUB_URL" != *"REPLACE_"* ]] ||
+  fail "Placeholder relay URL is not allowed."
 
 sep
 info "Guardian Posse™ Pi Cubed — Field Agent (Pi #1)"

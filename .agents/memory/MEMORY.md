@@ -134,3 +134,4 @@
 - [Audit chain cross-process serialization](audit-chain-cross-process-serialization.md) — every chained append must hold a transaction-scoped PostgreSQL advisory lock for its stream.
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
+- [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.

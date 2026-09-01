@@ -21,6 +21,7 @@
 #    7. LAUNCH      — starts SpiderClaw + nginx
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SPIDERCLAW_VERSION="${SPIDERCLAW_VERSION:-latest}"
 INSTALL_DIR="/opt/spiderclaw"
@@ -486,7 +487,15 @@ phase7_launch() {
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 print_summary() {
-  IP=$(hostname -I | awk '{print $1}')
+  NETWORK_HELPER="$SCRIPT_DIR/../offline/lib/network-address.sh"
+  if [ -f "$NETWORK_HELPER" ]; then
+    # shellcheck source=../offline/lib/network-address.sh
+    source "$NETWORK_HELPER"
+    IP="$(gp_network_advertised_host || true)"
+  else
+    IP=""
+  fi
+  [ -n "$IP" ] || IP="$(hostname -I | awk '{print $1}')"
   echo ""
   echo -e "${BOLD}═══════════════════════════════════════════════════════${RESET}"
   echo -e "${GREEN}${BOLD}  SpiderClaw™ Deployment Complete${RESET}"

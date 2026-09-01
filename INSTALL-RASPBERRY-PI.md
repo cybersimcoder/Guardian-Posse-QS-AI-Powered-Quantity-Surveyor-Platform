@@ -1,3 +1,32 @@
+# DHCP and LAN addressing
+
+Guardian Posse uses the address assigned by DHCP on the default-route interface
+for ordinary Hub-to-Pi management traffic. You do not need a `10.0.0.x`
+network. The Hub and Pis may use any reachable private LAN range.
+
+For a multi-interface Hub, select the management network during Mac Hub setup:
+
+```bash
+bash scripts/offline/install-mac-hub.sh --network-interface en1
+bash scripts/offline/install-mac-hub.sh --network-subnet 192.168.50.0/24
+```
+
+You can also advertise a stable DNS/mDNS name or a reserved DHCP address:
+
+```bash
+bash scripts/offline/install-mac-hub.sh --advertise-host guardian-hub.local
+bash scripts/offline/install-mac-hub.sh --hub-ip 192.168.50.10
+```
+
+The generated `hub-info.env` is the source of truth for Pi installers. Copy it
+to each Pi after changing the Hub address, DHCP reservation, hostname, or
+management subnet. Services bind on all required LAN interfaces, while printed
+monitoring links use the selected advertised address. Ollama remains local to
+the Hub and is not advertised as a Pi-facing LAN service.
+
+The separate MINT crossover/enclave link intentionally remains static; do not
+replace that point-to-point security link with DHCP.
+
 # Installing a Kojie Pi Fleet Node
 
 This guide walks you through connecting a Raspberry Pi to the Guardian Posse KOJIE Command network. When complete, the Pi runs a PCM^RTOS + Nucleus + SpiderClaw agent that heartbeats back to your Kojie Hub dashboard automatically.

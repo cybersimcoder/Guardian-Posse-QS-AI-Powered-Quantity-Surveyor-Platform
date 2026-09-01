@@ -473,7 +473,12 @@ log "Common installation readiness receipt written: $INSTALLATION_RECEIPT"
 
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
-IP=$(hostname -I | awk '{print $1}')
+DEFAULT_IFACE="$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')"
+IP="$(ip -o -4 addr show dev "$DEFAULT_IFACE" scope global 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')"
+if [ -z "$IP" ]; then
+  IP="$(hostname -I | tr ' ' '\n' | grep -Ev '^(127\.|169\.254\.|$)' | head -1)"
+fi
+ADVERTISED_HOST="${GP_ADVERTISE_HOST:-$IP}"
 
 cat > "$STATUS_FILE" <<EOF
 STATUS=READY
@@ -483,11 +488,11 @@ MODEL=$OLLAMA_MODEL
 IP=$IP
 API_PORT=8080
 WEB_APPS=$WEB_REQUIRED
-GUARDIAN_QS=http://$IP/
-GUARDIANPOSSE_GRID=http://$IP/guardianposse-grid/
-NUCLEAR_TOOLS=http://$IP/nuclear/
-VERIFIED_LEGAL_AI=http://$IP/verified-legal-ai/
-FIELD_STATUS=http://$IP:8080/api/spiderclaw/field/status
+GUARDIAN_QS=http://$ADVERTISED_HOST/
+GUARDIANPOSSE_GRID=http://$ADVERTISED_HOST/guardianposse-grid/
+NUCLEAR_TOOLS=http://$ADVERTISED_HOST/nuclear/
+VERIFIED_LEGAL_AI=http://$ADVERTISED_HOST/verified-legal-ai/
+FIELD_STATUS=http://$ADVERTISED_HOST:8080/api/spiderclaw/field/status
 EOF
 
 log ""

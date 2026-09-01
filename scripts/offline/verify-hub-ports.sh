@@ -24,6 +24,8 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/network-address.sh"
 
 # ── Colours ───────────────────────────────────────────────────────────────────
 if [[ -t 1 ]]; then
@@ -72,28 +74,9 @@ fi
 
 # ── Detect LAN IP ─────────────────────────────────────────────────────────────
 if [[ -n "$HUB_IP_OVERRIDE" ]]; then
-  HUB_IP="$HUB_IP_OVERRIDE"
-else
-  HUB_IP=""
-  # macOS: prefer the primary en0/en1 non-loopback IPv4
-  if command -v ipconfig >/dev/null 2>&1; then
-    for iface in en0 en1 en2; do
-      _ip="$(ipconfig getifaddr "$iface" 2>/dev/null || true)"
-      if [[ -n "$_ip" ]]; then HUB_IP="$_ip"; break; fi
-    done
-  fi
-  # Fallback: first non-loopback inet addr from ifconfig
-  if [[ -z "$HUB_IP" ]]; then
-    HUB_IP="$(ifconfig 2>/dev/null \
-      | grep -Eo 'inet (addr:)?([0-9]{1,3}\.){3}[0-9]{1,3}' \
-      | grep -v '127\.0\.0\.' \
-      | awk '{print $NF}' | head -1 || true)"
-  fi
-  # Linux fallback (Pi or Linux hub)
-  if [[ -z "$HUB_IP" ]] && command -v hostname >/dev/null 2>&1; then
-    HUB_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
-  fi
+  GP_ADVERTISE_IP="$HUB_IP_OVERRIDE"
 fi
+HUB_IP="$(gp_network_select_ipv4 || true)"
 
 if [[ -z "$HUB_IP" ]]; then
   warn "Could not detect LAN IP — only localhost checks will run"
@@ -113,7 +96,7 @@ declare -a PORT_DEFS=(
   "5175:Guardian QS UI:1"
   "7340:Nucleus Codec Encoder:1"
   "7341:Nucleus Codec Decoder:1"
-  "11434:Ollama (local AI):1"
+  "11434:Ollama (local AI, loopback only):0"
   "5432:PostgreSQL (localhost-only):0"
 )
 
@@ -128,7 +111,7 @@ PORT_DEFS=(
   "${GQS_PORT}:Guardian QS UI:1"
   "${NUCLEUS_ENC}:Nucleus Codec Encoder:1"
   "${NUCLEUS_DEC}:Nucleus Codec Decoder:1"
-  "11434:Ollama (local AI):1"
+  "11434:Ollama (local AI, loopback only):0"
   "5432:PostgreSQL (localhost-only):0"
 )
 
@@ -372,7 +355,7 @@ if [[ $ISSUES -eq 0 ]]; then
     echo -e "  ${C_DIM}Guardian QS: http://${HUB_IP}:${GQS_PORT}${C_RESET}"
     echo -e "  ${C_DIM}Nucleus Enc: http://${HUB_IP}:${NUCLEUS_ENC}${C_RESET}"
     echo -e "  ${C_DIM}Nucleus Dec: http://${HUB_IP}:${NUCLEUS_DEC}${C_RESET}"
-    echo -e "  ${C_DIM}Ollama     : http://${HUB_IP}:11434${C_RESET}"
+    echo -e "  ${C_DIM}Ollama     : local-only at http://127.0.0.1:11434${C_RESET}"
   fi
   echo ""
   exit 0

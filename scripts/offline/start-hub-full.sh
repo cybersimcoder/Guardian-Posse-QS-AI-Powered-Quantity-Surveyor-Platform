@@ -53,6 +53,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 HUB_INFO="$REPO_ROOT/hub-info.env"
 SCRIPT_DIR="$REPO_ROOT/scripts/offline"
+source "$SCRIPT_DIR/lib/network-address.sh"
 
 # ── Colours ───────────────────────────────────────────────────────────────────
 if [[ -t 1 && "$QUIET" == 0 ]]; then
@@ -111,30 +112,15 @@ PORT="${PORT:-8080}"
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 
-# ── Detect LAN IP (same logic as install-mac-hub.sh) ─────────────────────────
-# HUB_IP must be the LAN IP, not 127.0.0.1, so Pi nodes and LAN clients can
-# use the URLs printed in the status board.
-HUB_IP=""
-if command -v ipconfig >/dev/null 2>&1; then
-  for _iface in en0 en1 en2; do
-    _ip="$(ipconfig getifaddr "$_iface" 2>/dev/null || true)"
-    if [[ -n "$_ip" ]]; then HUB_IP="$_ip"; break; fi
-  done
-fi
-if [[ -z "$HUB_IP" ]]; then
-  HUB_IP="$(ifconfig 2>/dev/null \
-    | grep -Eo 'inet (addr:)?([0-9]{1,3}\.){3}[0-9]{1,3}' \
-    | grep -v '127\.0\.0\.' \
-    | awk '{print $NF}' | head -1 || true)"
-fi
-if [[ -z "$HUB_IP" ]]; then
-  HUB_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
-fi
-# Fall back to hub-info.env if detection failed
+# ── Detect DHCP/default-route LAN address ─────────────────────────────────────
+# Explicit GP_NETWORK_INTERFACE / GP_NETWORK_SUBNET / GP_ADVERTISE_IP settings
+# override default-route selection on multi-interface hubs.
+HUB_IP="$(gp_network_select_ipv4 || true)"
 if [[ -z "$HUB_IP" && -f "$HUB_INFO" ]]; then
   HUB_IP="$(grep ^HUB_IP= "$HUB_INFO" 2>/dev/null | cut -d= -f2 || true)"
 fi
 HUB_IP="${HUB_IP:-127.0.0.1}"
+HUB_ADVERTISE_HOST="$(gp_network_advertised_host || echo "$HUB_IP")"
 
 # ── Status-only mode ──────────────────────────────────────────────────────────
 # _check_port tests BOTH localhost (is it running?) and the LAN IP (can remote
@@ -350,14 +336,15 @@ if [[ "$QUIET" == 0 ]]; then
 fi
 
 echo ""
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "API Server (all families):" "http://$HUB_IP:$PORT"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Guardian QS (command center):" "http://$HUB_IP:$GQS_PORT/guardian-qs/site-command-center"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Pi Telemetry Mesh:" "http://$HUB_IP:$GQS_PORT/guardian-qs/pi-telemetry"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "ARCS Certification:" "http://$HUB_IP:$GQS_PORT/guardian-qs/arc-certification"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "CMMC L2 Evidence Hub:" "http://$HUB_IP:$GQS_PORT/guardian-qs/cmmc-evidence"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Clinical Intelligence:" "http://$HUB_IP:$GQS_PORT/guardian-qs/medical-breakthroughs"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Encoder:" "http://$HUB_IP:$NUCLEUS_ENCODER_PORT"
-printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Decoder:" "http://$HUB_IP:$NUCLEUS_DECODER_PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "API Server (all families):" "http://$HUB_ADVERTISE_HOST:$PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Guardian QS (command center):" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/site-command-center"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Pi Telemetry Mesh:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/pi-telemetry"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "ARCS Certification:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/arc-certification"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "CMMC L2 Evidence Hub:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/cmmc-evidence"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Clinical Intelligence:" "http://$HUB_ADVERTISE_HOST:$GQS_PORT/guardian-qs/medical-breakthroughs"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Encoder:" "http://$HUB_ADVERTISE_HOST:$NUCLEUS_ENCODER_PORT"
+printf "  ${C_GREEN}%-30s${C_RESET}  %s\n" "Nucleus Decoder:" "http://$HUB_ADVERTISE_HOST:$NUCLEUS_DECODER_PORT"
+printf "  ${C_AMBER}%-30s${C_RESET}  %s\n" "Ollama:" "local-only at http://127.0.0.1:11434"
 printf "  ${C_AMBER}%-30s${C_RESET}  %s\n" "ARCS Self-Cert:" "$ARCS_RESULT"
 echo ""
 

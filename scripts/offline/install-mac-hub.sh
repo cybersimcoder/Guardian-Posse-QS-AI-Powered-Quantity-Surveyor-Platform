@@ -21,6 +21,9 @@
 #    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
 #    --hub-ip <ip>       Override the auto-detected local IP that Pi nodes
 #                        should use to reach this hub (useful on multi-NIC Macs)
+#    --network-interface <name>  Advertise the DHCP address on this interface
+#    --network-subnet <cidr>     Advertise the local address in this subnet
+#    --advertise-host <name>     Stable LAN hostname Pis should use (mDNS/DNS)
 #    --skip-model        Skip model pull (if already pulled outside this script)
 #    --with-isabelle     Run full Isabelle formal-proof verification after setup
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
@@ -47,6 +50,9 @@ set -euo pipefail
 PORT_OVERRIDE=""
 MODEL_OVERRIDE=""
 HUB_IP_OVERRIDE=""
+NETWORK_INTERFACE=""
+NETWORK_SUBNET=""
+ADVERTISE_HOST=""
 SKIP_MODEL=0
 WITH_ISABELLE=0
 UPDATE_URL_ONLY=0
@@ -63,6 +69,15 @@ while [[ $# -gt 0 ]]; do
     --hub-ip)     [[ $# -ge 2 ]] || { echo "ERROR: --hub-ip requires a value" >&2; exit 1; }
                   HUB_IP_OVERRIDE="$2"; shift 2 ;;
     --hub-ip=*)   HUB_IP_OVERRIDE="${1#*=}"; shift ;;
+    --network-interface) [[ $# -ge 2 ]] || { echo "ERROR: --network-interface requires a value" >&2; exit 1; }
+                  NETWORK_INTERFACE="$2"; shift 2 ;;
+    --network-interface=*) NETWORK_INTERFACE="${1#*=}"; shift ;;
+    --network-subnet) [[ $# -ge 2 ]] || { echo "ERROR: --network-subnet requires a value" >&2; exit 1; }
+                  NETWORK_SUBNET="$2"; shift 2 ;;
+    --network-subnet=*) NETWORK_SUBNET="${1#*=}"; shift ;;
+    --advertise-host) [[ $# -ge 2 ]] || { echo "ERROR: --advertise-host requires a value" >&2; exit 1; }
+                  ADVERTISE_HOST="$2"; shift 2 ;;
+    --advertise-host=*) ADVERTISE_HOST="${1#*=}"; shift ;;
     --skip-model)        SKIP_MODEL=1; shift ;;
     --with-isabelle)     WITH_ISABELLE=1; shift ;;
     --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
@@ -79,6 +94,7 @@ done
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+source "$REPO_ROOT/scripts/offline/lib/network-address.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
@@ -697,26 +713,13 @@ info "Run  bash scripts/offline/verify-hub-ports.sh  to confirm all ports are LA
 # ── 9. Detect local IP + write hub-info.env ────────────────────────────────────
 step "9. Network detection — Pi connection info"
 
-# Prefer the user-supplied IP; otherwise probe en0 (Wi-Fi) then en1 (Ethernet)
-# then fall back to the first non-loopback from ifconfig.
-if [ -n "$HUB_IP_OVERRIDE" ]; then
-  HUB_IP="$HUB_IP_OVERRIDE"
-else
-  HUB_IP=""
-  for _iface in en0 en1 en2 en3; do
-    _ip="$(ipconfig getifaddr "$_iface" 2>/dev/null || true)"
-    if [ -n "$_ip" ]; then HUB_IP="$_ip"; break; fi
-  done
-  if [ -z "$HUB_IP" ]; then
-    HUB_IP="$(ifconfig 2>/dev/null \
-      | grep 'inet ' \
-      | awk '{print $2}' \
-      | grep -v '^127\.' \
-      | head -1 || echo "127.0.0.1")"
-  fi
-fi
-
-HUB_URL="http://${HUB_IP}:${HUB_PORT}"
+export GP_ADVERTISE_IP="$HUB_IP_OVERRIDE"
+export GP_NETWORK_INTERFACE="$NETWORK_INTERFACE"
+export GP_NETWORK_SUBNET="$NETWORK_SUBNET"
+export GP_ADVERTISE_HOST="$ADVERTISE_HOST"
+HUB_IP="$(gp_network_select_ipv4)" || die "No usable DHCP/LAN address found. Use --hub-ip, --network-interface, or --network-subnet."
+HUB_ADVERTISE_HOST="$(gp_network_advertised_host)"
+HUB_URL="http://${HUB_ADVERTISE_HOST}:${HUB_PORT}"
 
 # Write hub-info.env — copy this file to each Pi or paste the commands below
 cat > "$HUB_INFO_FILE" <<HUBENV
@@ -730,7 +733,10 @@ cat > "$HUB_INFO_FILE" <<HUBENV
 HUB_URL=${HUB_URL}
 HUB_IP=${HUB_IP}
 HUB_PORT=${HUB_PORT}
-HUB_HOSTNAME=$(hostname)
+HUB_HOSTNAME=${HUB_ADVERTISE_HOST}
+HUB_NETWORK_MODE=dhcp
+HUB_NETWORK_INTERFACE=${NETWORK_INTERFACE}
+HUB_NETWORK_SUBNET=${NETWORK_SUBNET}
 HUBENV
 ok "hub-info.env written → $HUB_INFO_FILE"
 
@@ -739,7 +745,7 @@ ok "hub-info.env written → $HUB_INFO_FILE"
 # running Hub: every required local domain below must answer a bounded live
 # probe before this installer may describe the Mac Hub as ready.
 step "10. Installation readiness gate"
-DASHBOARD_URL="http://localhost:5173"
+DASHBOARD_URL="http://${HUB_ADVERTISE_HOST}:5173"
 API_HEALTH="http://localhost:${HUB_PORT}/health"
 RECEIPT_PATH="${GP_INSTALLATION_RECEIPT_PATH:-$REPO_ROOT/.guardian-posse/installation-readiness.json}"
 RECEIPT_CONFIG=""
