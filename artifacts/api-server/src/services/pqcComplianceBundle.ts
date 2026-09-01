@@ -145,16 +145,79 @@ export async function getPqcbChain(limit = 50): Promise<PqcComplianceBundleRecei
     .limit(limit);
 }
 
-export function verifyPqcbSignature(receipt: PqcComplianceBundleReceipt, publicKeyHex: string): boolean {
+export interface PqcbVerificationResult {
+  valid: boolean;
+  signatureValid: boolean;
+  keyBindingValid: boolean;
+  payloadBindingValid: boolean;
+  reason: string;
+}
+
+function payloadMatchesReceipt(receipt: PqcComplianceBundleReceipt): boolean {
   try {
-    if (!receipt.mlDsaSignature) return false;
-    const publicKey = fromHex(publicKeyHex);
-    const sig = fromHex(receipt.mlDsaSignature);
-    const msg = Buffer.from(receipt.sigPayload, "utf8");
-    return ml_dsa65.verify(sig, msg, publicKey);
+    const payload = JSON.parse(receipt.sigPayload) as Record<string, unknown>;
+    return payload.cbChainHead === receipt.cbChainHead
+      && payload.bundleDigest === receipt.bundleDigest
+      && payload.modelId === receipt.modelId
+      && payload.issuedAt === receipt.issuedAt;
   } catch {
     return false;
   }
+}
+
+/**
+ * Verify the ML-DSA signature, bind the supplied public key to the fingerprint
+ * persisted on the receipt, and confirm the signed payload matches the receipt
+ * fields callers will rely on.
+ */
+export function verifyPqcbReceipt(
+  receipt: PqcComplianceBundleReceipt,
+  publicKeyHex: string,
+): PqcbVerificationResult {
+  try {
+    if (!receipt.mlDsaSignature) {
+      return {
+        valid: false,
+        signatureValid: false,
+        keyBindingValid: false,
+        payloadBindingValid: payloadMatchesReceipt(receipt),
+        reason: "receipt carries no ML-DSA-65 signature",
+      };
+    }
+    const publicKey = fromHex(publicKeyHex);
+    const normalizedPublicKeyHex = toHex(publicKey);
+    const keyBindingValid = sha256(normalizedPublicKeyHex) === receipt.mlDsaPublicKeyHash;
+    const payloadBindingValid = payloadMatchesReceipt(receipt);
+    const sig = fromHex(receipt.mlDsaSignature);
+    const msg = Buffer.from(receipt.sigPayload, "utf8");
+    const signatureValid = ml_dsa65.verify(sig, msg, publicKey);
+    const valid = signatureValid && keyBindingValid && payloadBindingValid;
+    const failures = [
+      !signatureValid && "ML-DSA-65 signature mismatch",
+      !keyBindingValid && "public key does not match the receipt fingerprint",
+      !payloadBindingValid && "signed payload does not match the receipt fields",
+    ].filter(Boolean);
+    return {
+      valid,
+      signatureValid,
+      keyBindingValid,
+      payloadBindingValid,
+      reason: valid ? "ML-DSA-65 signature, key fingerprint, and payload binding verified" : failures.join("; "),
+    };
+  } catch {
+    return {
+      valid: false,
+      signatureValid: false,
+      keyBindingValid: false,
+      payloadBindingValid: payloadMatchesReceipt(receipt),
+      reason: "malformed ML-DSA-65 public key or signature",
+    };
+  }
+}
+
+/** Backward-compatible boolean helper for existing callers. */
+export function verifyPqcbSignature(receipt: PqcComplianceBundleReceipt, publicKeyHex: string): boolean {
+  return verifyPqcbReceipt(receipt, publicKeyHex).valid;
 }
 
 export function generatePqcbKeypair(): { secretKeyHex: string; publicKeyHex: string } {

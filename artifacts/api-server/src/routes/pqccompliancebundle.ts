@@ -12,7 +12,7 @@ import { requireAdmin, getUserEmail } from "../middleware/security.js";
 import {
   recordPqcComplianceBundle,
   getPqcbChain,
-  verifyPqcbSignature,
+  verifyPqcbReceipt,
   generatePqcbKeypair,
 } from "../services/pqcComplianceBundle.js";
 
@@ -65,8 +65,12 @@ router.post("/verify", requireAdmin, async (req, res) => {
     return res.status(404).json({ error: "Receipt not found" });
   }
 
-  const valid = verifyPqcbSignature(receipt, parsed.data.publicKeyHex);
-  return res.json({ receiptId: parsed.data.receiptId, pqcbSerial: receipt.pqcbSerial, valid });
+  const verification = verifyPqcbReceipt(receipt, parsed.data.publicKeyHex);
+  return res.json({
+    receiptId: parsed.data.receiptId,
+    pqcbSerial: receipt.pqcbSerial,
+    ...verification,
+  });
 });
 
 // GET /api/pqc-compliance-bundle/keygen
