@@ -55,4 +55,13 @@ describe("GlobalNav — operational flow curation", () => {
       expect(navSource).toContain(retainedEntry);
     }
   });
+
+  it("surfaces the standalone Sovereign WL Composer in Apps and fleet governance", () => {
+    expect(navSource).toContain(
+      '{ name: "Sovereign WL Composer",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true }',
+    );
+    expect(navSource).toContain(
+      '{ name: "Sovereign WL Composer",  path: "/sovereign-wl-composer/",     icon: Layers, external: true }',
+    );
+  });
 });

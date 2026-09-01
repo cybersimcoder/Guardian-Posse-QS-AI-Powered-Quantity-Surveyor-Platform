@@ -295,6 +295,7 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       items: [
         { name: "PCM^RTOS Grid",            path: "/guardianposse-grid/",        icon: Cpu,          external: true },
         { name: "Forward Plan Engine",      path: "/forward-plan-engine/",       icon: Layers,       external: true },
+        { name: "Sovereign WL Composer",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true },
         { name: "Guardian CRM",             path: "/guardian-crm/",              icon: Users,        external: true },
         { name: "Verified Legal AI",        path: "/verified-legal-ai/",         icon: Scale,        external: true },
         { name: "AI Governance Evidence",   path: "/ai-governance-evidence/",    icon: ShieldCheck,  external: true },
@@ -484,6 +485,7 @@ const COMMAND_MENU: DropdownMenuDef = {
       items: [
         { name: "WL Governance",          path: "/white-label-governance",     icon: GitMerge },
         { name: "Fleet Updates",          path: "/white-label-updates",        icon: RefreshCw },
+        { name: "Sovereign WL Composer",  path: "/sovereign-wl-composer/",     icon: Layers, external: true },
         { name: "Sovereign Composer",     path: "/sovereign-composer",         icon: Layers },
         { name: "Site Composer",          path: "/sovereign-site-composer",    icon: Building2 },
         { name: "SSC Access Inbox",       path: "/ssc-access-admin",           icon: Inbox },

@@ -3870,8 +3870,16 @@ export default function Hub() {
           {/* ── White Label Quick-Select ── */}
           <motion.div {...reveal} className="mb-5">
             <div className="rounded-xl border border-border/40 bg-background/40 p-5">
-              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground/50 mb-1 flex items-center gap-2">
-                <Boxes className="w-3 h-3" /> White Label Intelligence Stack · Pick your tier · Ship today
+              <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-muted-foreground/50 mb-1 flex items-center justify-between gap-3 flex-wrap">
+                <span className="flex items-center gap-2">
+                  <Boxes className="w-3 h-3" /> White Label Intelligence Stack · Pick your tier · Ship today
+                </span>
+                <a
+                  href="/sovereign-wl-composer/"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-violet-400/30 bg-violet-500/10 px-2.5 py-1.5 text-[10px] font-mono tracking-normal text-violet-300 hover:border-violet-300/60 hover:bg-violet-500/20 transition-colors"
+                >
+                  Open Sovereign WL Composer <ArrowUpRight className="w-3 h-3" />
+                </a>
               </div>
               <p className="text-[11px] text-muted-foreground/60 mb-4">
                 Every tier runs the full Gov^rnd character covenant. Different capability caps — same soul.
@@ -4259,6 +4267,16 @@ export default function Hub() {
               color: "#38bdf8",
               badge: "Core Platform",
               bullets: ["PCM^RTOS · KISS bundle", "ARCS certification", "Nucleus harness"],
+            },
+            {
+              title: "Sovereign WL Composer",
+              tagline: "White-label deployment control plane",
+              desc: "Prepare governed white-label workspaces, brand configuration, and deployment handoffs from one dedicated Composer surface.",
+              href: "/sovereign-wl-composer/",
+              icon: Layers,
+              color: "#8b5cf6",
+              badge: "White Label",
+              bullets: ["Workspace composition", "Governed brand configuration", "Deployment handoff"],
             },
             {
               title: "Guardian CRM",
