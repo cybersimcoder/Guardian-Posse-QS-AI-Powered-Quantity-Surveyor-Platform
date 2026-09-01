@@ -107,11 +107,16 @@ export default function OverviewPage() {
                       </div>
                       <div className="text-sm text-muted-foreground">{mod.product}</div>
                     </div>
-                    <Link href={mod.route} className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <a
+                      href={mod.route}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      aria-label={`Open ${mod.name}`}
+                      data-testid={`link-overview-module-${mod.id}`}
+                    >
                       <Button variant="ghost" size="icon">
                         <ArrowRight className="w-4 h-4" />
                       </Button>
-                    </Link>
+                    </a>
                   </CardContent>
                 </Card>
               ))

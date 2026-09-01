@@ -1,19 +1,53 @@
 import { useState, useEffect, useCallback } from 'react';
 import { WorkspaceConfig, DEFAULT_WORKSPACE_CONFIG } from './data';
 
-const STORAGE_KEY = 'sovereign_wl_workspace_config';
+const STORAGE_KEY = 'sovereign_wl_workspace_config_v2';
+const LEGACY_STORAGE_KEY = 'sovereign_wl_workspace_config';
+
+function loadWorkspaceConfig(): WorkspaceConfig {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      return { ...DEFAULT_WORKSPACE_CONFIG, ...JSON.parse(stored) };
+    }
+
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as Partial<WorkspaceConfig>;
+      const migrated = {
+        ...DEFAULT_WORKSPACE_CONFIG,
+        ...parsed,
+        organizationName:
+          parsed.organizationName === 'Acme Corporation'
+            ? DEFAULT_WORKSPACE_CONFIG.organizationName
+            : parsed.organizationName ?? DEFAULT_WORKSPACE_CONFIG.organizationName,
+        workspaceSlug:
+          parsed.workspaceSlug === 'acme-corp'
+            ? DEFAULT_WORKSPACE_CONFIG.workspaceSlug
+            : parsed.workspaceSlug ?? DEFAULT_WORKSPACE_CONFIG.workspaceSlug,
+        tagline:
+          parsed.tagline === 'Secure Operations Command'
+            ? DEFAULT_WORKSPACE_CONFIG.tagline
+            : parsed.tagline ?? DEFAULT_WORKSPACE_CONFIG.tagline,
+        logoText:
+          parsed.logoText === 'ACME'
+            ? DEFAULT_WORKSPACE_CONFIG.logoText
+            : parsed.logoText ?? DEFAULT_WORKSPACE_CONFIG.logoText,
+        updatedAt: new Date().toISOString(),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
+    }
+  } catch (error) {
+    console.warn('Failed to parse stored workspace config', error);
+  }
+
+  return DEFAULT_WORKSPACE_CONFIG;
+}
 
 export function useWorkspaceStore() {
   const [config, setConfig] = useState<WorkspaceConfig>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
-    } catch (e) {
-      console.warn('Failed to parse stored workspace config', e);
-    }
-    return DEFAULT_WORKSPACE_CONFIG;
+    return loadWorkspaceConfig();
   });
 
   const [isLoaded, setIsLoaded] = useState(false);

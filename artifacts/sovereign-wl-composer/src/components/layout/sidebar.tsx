@@ -22,7 +22,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0">
             {config.logoText.substring(0, 2).toUpperCase() || 'GP'}
           </div>
-          <span className="font-bold text-sm tracking-wide truncate">SOVEREIGN WL</span>
+          <span className="font-bold text-sm tracking-wide truncate">GUARDIAN POSSE</span>
         </div>
       </div>
       
@@ -59,6 +59,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="flex flex-col gap-1">
           <div className="text-xs text-muted-foreground font-mono">WORKSPACE</div>
           <div className="font-semibold text-sm truncate" data-testid="sidebar-org-name">{config.organizationName}</div>
+          <div className="text-xs text-accent font-medium truncate" data-testid="sidebar-workspace-tagline">{config.tagline}</div>
           <div className="text-xs text-muted-foreground font-mono truncate">/{config.workspaceSlug}</div>
         </div>
       </div>

@@ -18,7 +18,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
                 {config.logoText.substring(0, 2).toUpperCase() || 'GP'}
               </div>
-              <span className="font-bold text-sm tracking-wide shrink-0 truncate max-w-[150px]">SOVEREIGN WL</span>
+              <span className="font-bold text-sm tracking-wide shrink-0 truncate max-w-[180px]">GUARDIAN POSSE</span>
             </>
           )}
         </div>

@@ -5,7 +5,6 @@ import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { INITIAL_MODULES } from '@/lib/data';
 import { ShieldAlert, ExternalLink } from 'lucide-react';
-import { Link } from 'wouter';
 
 export default function ModulesPage() {
   const { config, isLoaded, toggleModule } = useWorkspaceStore();
@@ -77,9 +76,9 @@ export default function ModulesPage() {
                   asChild={isEnabled}
                 >
                   {isEnabled ? (
-                    <Link href={module.route} data-testid={`link-module-${module.id}`}>
+                    <a href={module.route} data-testid={`link-module-${module.id}`}>
                       Access App <ExternalLink className="w-3 h-3" />
-                    </Link>
+                    </a>
                   ) : (
                     <span>Requires Activation</span>
                   )}

@@ -14,7 +14,10 @@ intra-app routes, wrong for cross-artifact links.
 **Rule:** to link from one artifact to a *sibling* artifact, use a plain
 root-relative `<a href="/verified-legal-ai/">` (and deep links like
 `/verified-legal-ai/process`). Do NOT use wouter `<Link>` for cross-artifact
-targets.
+targets. Preserve the sibling artifact's registered trailing slash on its root
+path: `/guardian-crm/` is valid while `/guardian-crm` returns 404 through the
+path router. Deep links may omit a final slash when the target SPA route accepts
+that form.
 
 **Why:** plain `<a>` does a full browser navigation (not intercepted by wouter)
 and root-relative paths resolve on the same origin in both dev (the dev-domain

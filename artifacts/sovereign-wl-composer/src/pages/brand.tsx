@@ -14,8 +14,8 @@ export default function BrandPage() {
       <div className="mb-6 md:mb-8">
         <h1 className="text-2xl md:text-3xl font-bold font-sans tracking-tight mb-2">Brand & Identity</h1>
         <p className="text-muted-foreground max-w-3xl text-sm md:text-base">
-          Customize the white-label workspace appearance. These settings apply globally across all governed modules 
-          to present a cohesive, branded operational environment to your users.
+          Guardian Posse remains the platform brand. Configure the customer-facing workspace identity—currently
+          BFS AI for compliance posture—without changing the governed product boundaries underneath it.
         </p>
       </div>
 
@@ -26,7 +26,7 @@ export default function BrandPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Organization Details</CardTitle>
-              <CardDescription>Primary identifiers for the workspace deployment.</CardDescription>
+              <CardDescription>Guardian Posse platform identity and BFS AI workspace presentation.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">

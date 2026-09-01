@@ -50,7 +50,7 @@ export const INITIAL_MODULES: Module[] = [
     description: 'Cryptographically verified client lifecycle management with immutability guarantees.',
     category: 'Operations',
     status: 'available',
-    route: '/guardian-crm',
+    route: '/guardian-crm/',
     boundary: 'Standard Governance',
     readiness: 'Production Ready'
   },
@@ -61,7 +61,7 @@ export const INITIAL_MODULES: Module[] = [
     description: 'Immutable tracking of AI decisions and model training provenance.',
     category: 'Compliance',
     status: 'available',
-    route: '/ai-governance-evidence',
+    route: '/ai-governance-evidence/',
     boundary: 'High Assurance',
     readiness: 'Production Ready'
   },
@@ -84,7 +84,7 @@ export const INITIAL_MODULES: Module[] = [
     description: 'Advanced forecasting and resource allocation with verifiable constraints.',
     category: 'Operations',
     status: 'available',
-    route: '/forward-plan-engine',
+    route: '/forward-plan-engine/',
     boundary: 'Standard Governance',
     readiness: 'Production Ready'
   },
@@ -95,7 +95,7 @@ export const INITIAL_MODULES: Module[] = [
     description: 'Specialized calculators for radiological assessment and decommissioning workflows.',
     category: 'Specialized',
     status: 'available',
-    route: '/kojie-tools',
+    route: '/kojie-tools/',
     boundary: 'Regulated Math Engine',
     readiness: 'Production Ready'
   }
@@ -222,12 +222,12 @@ export const INITIAL_READINESS: ReadinessCheck[] = [
 ];
 
 export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
-  organizationName: 'Acme Corporation',
-  workspaceSlug: 'acme-corp',
-  tagline: 'Secure Operations Command',
+  organizationName: 'Guardian Posse',
+  workspaceSlug: 'bfs-ai-compliance',
+  tagline: 'BFS AI · Compliance Posture',
   primaryColor: '#0f172a',
   accentColor: '#d97706',
-  logoText: 'ACME',
+  logoText: 'GP',
   enabledModuleIds: ['guardian-crm', 'ai-governance'],
   enabledAutomationIds: ['compliance-trigger', 'evidence-relay', 'zapier-relay'],
   automationModes: {
