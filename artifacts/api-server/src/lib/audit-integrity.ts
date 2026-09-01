@@ -33,7 +33,13 @@
 
 import { randomUUID } from "node:crypto";
 import { currentKeyIdentity, signPayload, verifyPayload } from "./auditKeyAuthority.js";
-import { AUDIT_PQC_ALG, pqcOverlayIdentity, signPqcOverlay, verifyPqcOverlay } from "./auditPqcOverlay.js";
+import {
+  AUDIT_PQC_ALG,
+  auditPqcRequired,
+  pqcOverlayIdentity,
+  signPqcOverlay,
+  verifyPqcOverlay,
+} from "./auditPqcOverlay.js";
 
 export const AUDIT_INTEGRITY_ALG = "HMAC-SHA384" as const;
 /**
@@ -198,8 +204,12 @@ export async function signAuditRecord(
   explicitKey?: string,
   opts: SignOptions = {},
 ): Promise<AuditIntegrity> {
+  const pqcRequired = auditPqcRequired();
   const identity = await currentKeyIdentity(explicitKey);
   if (identity.unavailable) {
+    if (pqcRequired) {
+      throw new Error(`AUDIT_REQUIRE_PQC=1 requires hybrid audit signing but classical signing is unavailable: ${identity.unavailable}`);
+    }
     return {
       alg: "none",
       keyId: identity.keyId,
@@ -215,6 +225,9 @@ export async function signAuditRecord(
   if (opts.prevMac !== undefined) bound.prevMac = opts.prevMac;
   const outcome = await signPayload(serializedPayload(rec, bound), explicitKey);
   if (!outcome.ok || !outcome.mac) {
+    if (pqcRequired) {
+      throw new Error(`AUDIT_REQUIRE_PQC=1 requires hybrid audit signing but classical signing failed: ${outcome.reason ?? "unknown error"}`);
+    }
     return {
       alg: "none",
       keyId,
@@ -242,6 +255,8 @@ export async function signAuditRecord(
   if (pqcOutcome.ok && pqcOutcome.sig) {
     const pqcIdentity = pqcOverlayIdentity();
     env.pqc = { alg: AUDIT_PQC_ALG, keyId: pqcIdentity.keyId, sig: pqcOutcome.sig };
+  } else if (pqcRequired) {
+    throw new Error(`AUDIT_REQUIRE_PQC=1 but ML-DSA-65 signing is unavailable: ${pqcOutcome.reason ?? "unknown error"}`);
   }
   return env;
 }
@@ -260,7 +275,7 @@ function verifyPqcField(
   if (integrity.pqc.alg !== AUDIT_PQC_ALG) {
     return { present: true, valid: false, reason: `unexpected pqc algorithm "${integrity.pqc.alg}"` };
   }
-  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig);
+  const outcome = verifyPqcOverlay(serializedPayload(rec, bound), integrity.pqc.sig, integrity.pqc.keyId);
   return { present: true, valid: outcome.ok, reason: outcome.ok ? "authenticated (ML-DSA-65)" : outcome.reason ?? "invalid" };
 }
 

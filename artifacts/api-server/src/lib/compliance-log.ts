@@ -38,6 +38,7 @@ import {
 } from "@workspace/db";
 import { getUserEmail } from "../middleware/security.js";
 import { signAuditRecord } from "./audit-integrity.js";
+import { auditPqcRequired } from "./auditPqcOverlay.js";
 
 export type ComplianceEventType =
   | "compliance:wo.create"
@@ -174,6 +175,7 @@ export async function logComplianceEvent(ev: ComplianceEvent): Promise<number | 
       `[compliance-log] CRITICAL: failed to write event ${ev.type} for project=${ev.projectId} entity=${ev.entityKind}#${ev.entityId} — ${err?.message}`,
       { regulations: regulationIds, detail: ev.detail }
     );
+    if (auditPqcRequired()) throw err;
     return null;
   }
 }

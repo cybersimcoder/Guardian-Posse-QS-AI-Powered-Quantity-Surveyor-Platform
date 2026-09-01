@@ -64,7 +64,46 @@ validation.
 
 **Do NOT** label the product "FIPS" until step 1 is in place and verified.
 
-## Priority 2 — Audit sequence integrity (replay/reorder)
+## Priority 2 — Post-quantum audit evidence
+
+**Where we are (honest):** ML-KEM-768 and ML-DSA-65 are implemented using the
+NIST-standardized algorithms, but the software module is not FIPS 140-3
+validated. Audit records can carry an additive ML-DSA-65 signature over the
+same canonical payload as their classical HMAC. This is load-bearing evidence
+only when a matching operator-provisioned key pair is configured.
+
+**Controls already shipped:**
+- `AUDIT_REQUIRE_PQC=1` makes audit signing fail closed if a matching
+  ML-DSA-65 key pair cannot sign and verify the record payload.
+- The status surface checks key sizes and proves the configured public/private
+  pair matches without exposing key material.
+- PQCB verification binds the signature to both the recorded public-key
+  fingerprint and the receipt fields presented to an auditor. It separately
+  reports cryptographic validity and authoritative signer trust. Authoritative
+  status requires the fingerprint to match `PQCB_PUBLIC_KEY` or a key in the
+  verification-only `PQCB_TRUSTED_PUBLIC_KEYS` JSON array.
+- PQCB chain verification checks serial continuity, genesis/previous-tag
+  linkage, every keyed HMAC, every embedded ML-DSA signature/key binding, and
+  refuses a valid verdict for partial reads. Existing v1 history becomes
+  transition snapshot only after the first v2 receipt signs its exact digest.
+  The response reports where v2 assurance begins and explicitly marks legacy
+  PQC signatures as unverified; no retrospective PQC assurance is claimed.
+- `PQCB_ANCHOR_DIR` places append-only PQCB head checkpoints outside the
+  database. Production must point it at operator-controlled WORM/off-box
+  storage; the repository-local default is development evidence only.
+
+**To complete (operator + engineering):**
+1. Provision PQC signing keys through an operator-owned HSM/KMS or offline
+   custody process; do not place private key material in evidence artifacts.
+2. Set `AUDIT_REQUIRE_PQC=1` in production after custody and recovery are tested.
+3. Maintain a historical public-key verification ring with rotation,
+   revocation, expiry, and signed key manifests. `PQCB_TRUSTED_PUBLIC_KEYS`
+   supports verification-only historical keys but does not itself supply
+   revocation governance or a signed manifest.
+4. Anchor the latest PQCB head outside the primary database so removal of the
+   newest rows is detectable.
+
+## Priority 3 — Audit sequence integrity (replay/reorder)
 
 **Where we are:** keyed origin integrity (content alteration) shipped earlier;
 **hash-chained sequence integrity** is now available for an opt-in stream
@@ -90,12 +129,15 @@ replay within the chained stream.
 4. For tail-truncation detection, periodically anchor the latest head MAC outside
    the DB (e.g. WORM store / operator log).
 
-## Priority 3 — Continuous monitoring program
+## Priority 4 — Continuous monitoring program
 
 **Where we are:** `src/enclave/monitor.ts` (npm `enclave:monitor`, validation
 step `enclave-monitor`) re-checks egress default-deny, crypto/FIPS posture, SBOM
 freshness, and audit-chain integrity; exits non-zero on failure; reports
-unavailable checks as **skip**, never a silent pass.
+unavailable checks as **skip** in development, never a silent pass. In
+production (`NODE_ENV=production` or `ENCLAVE_POSTURE_MODE=production`), every
+skip is converted to **fail**. Production also requires a verified PQC audit
+signing key pair.
 
 **To complete (operator):**
 1. Schedule it (cron / systemd timer) inside the enclave.
@@ -103,7 +145,7 @@ unavailable checks as **skip**, never a silent pass.
    is log-based; it does not page anyone on its own.
 3. Regenerate the SBOM on every dependency change (`build-airgap.sh`).
 
-## Priority 4 — HITRUST CSF (only if PHI is in scope)
+## Priority 5 — HITRUST CSF (only if PHI is in scope)
 
 HITRUST CSF is a control framework that harmonizes HIPAA, ISO 27001, and NIST.
 It applies **only if the deployment handles PHI**. The technical controls the
@@ -128,6 +170,6 @@ makes zero-egress operation *possible* and proves it at runtime.
 
 | Layer | Owner | This roadmap's items |
 | --- | --- | --- |
-| Software-provided | Engineering | FIPS attestation + fail-closed, hash-chained audit, monitor, crosswalks |
-| Deployment-provided | Operator IT/secops | FIPS-validated module, scheduler+alerting, SBOM refresh, key custody, air gap |
+| Software-provided | Engineering | FIPS attestation + fail-closed, PQC receipt binding, hash-chained audit, monitor, crosswalks |
+| Deployment-provided | Operator IT/secops | FIPS-validated module, PQC key custody/rotation, scheduler+alerting, SBOM refresh, external anchors, air gap |
 | Organizational | Org + assessor (C3PAO / HITRUST / AO) | SSP/POA&M, policy, assessment, ATO/certification |

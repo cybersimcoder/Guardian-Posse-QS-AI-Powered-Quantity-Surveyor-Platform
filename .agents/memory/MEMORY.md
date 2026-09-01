@@ -138,3 +138,4 @@
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
+- [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.

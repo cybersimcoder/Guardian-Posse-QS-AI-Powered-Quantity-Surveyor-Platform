@@ -321,7 +321,12 @@ describe("audit-integrity — local key-ring rotation", () => {
 });
 
 describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => {
-  const PQC_ENV_KEYS = ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_PQC_KEY_ID"] as const;
+  const PQC_ENV_KEYS = [
+    "AUDIT_PQC_SECRET_KEY",
+    "AUDIT_PQC_PUBLIC_KEY",
+    "AUDIT_PQC_KEY_ID",
+    "AUDIT_REQUIRE_PQC",
+  ] as const;
   const snap = Object.fromEntries(PQC_ENV_KEYS.map((k) => [k, process.env[k]]));
   afterEach(() => {
     for (const k of PQC_ENV_KEYS) {
@@ -348,7 +353,7 @@ describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => 
     const integrity = await signAuditRecord(record(), KEY, ENV);
     expect(integrity.pqc).toBeDefined();
     expect(integrity.pqc!.alg).toBe("ML-DSA-65");
-    expect(integrity.pqc!.keyId).toBe("test-pqc-key");
+    expect(integrity.pqc!.keyId).toMatch(/^mldsa65:[0-9a-f]{24}$/);
 
     const result = await verifyAuditRecord(record(), integrity, KEY);
     expect(result.valid).toBe(true);
@@ -369,5 +374,21 @@ describe("audit-integrity — additive ML-DSA-65 (post-quantum) overlay", () => 
     // The independent overlay honestly reports its own failure.
     expect(result.pqc?.present).toBe(true);
     expect(result.pqc?.valid).toBe(false);
+  });
+
+  it("fails before returning an unsigned envelope when PQC is required and classical signing is unavailable", async () => {
+    for (const k of PQC_ENV_KEYS) delete process.env[k];
+    const previousSigningKey = process.env.AUDIT_SIGNING_KEY;
+    delete process.env.AUDIT_SIGNING_KEY;
+    process.env.AUDIT_REQUIRE_PQC = "1";
+    await expect(signAuditRecord(record())).rejects.toThrow(/hybrid audit signing/);
+    if (previousSigningKey === undefined) delete process.env.AUDIT_SIGNING_KEY;
+    else process.env.AUDIT_SIGNING_KEY = previousSigningKey;
+  });
+
+  it("fails when classical signing works but required PQC signing is unavailable", async () => {
+    for (const k of PQC_ENV_KEYS) delete process.env[k];
+    process.env.AUDIT_REQUIRE_PQC = "1";
+    await expect(signAuditRecord(record(), KEY, ENV)).rejects.toThrow(/ML-DSA-65 signing is unavailable/);
   });
 });

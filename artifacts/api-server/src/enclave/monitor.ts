@@ -11,15 +11,16 @@
  *     non-zero exit on failure. It does NOT itself page anyone — wiring the exit
  *     code / JSON into a SOC, email, or alerting pipeline is an operator step
  *     (AU.L2-3.3.4). We do not pretend to deliver alerts we don't deliver.
- *   * Checks degrade honestly: a check that cannot run (e.g. no DB reachable for
- *     the audit-chain check) is reported as `skipped` with a reason, never as a
- *     silent pass.
+ *   * Checks degrade honestly: development reports unavailable evidence as
+ *     `skip`; production converts every skip to `fail`, so a high-posture result
+ *     cannot be issued while critical evidence is missing.
  */
 
 import { statSync } from "node:fs";
 import path from "node:path";
 import { hostAllowed } from "./egressGuard.js";
 import { cryptoAttestation } from "../lib/cryptoAttest.js";
+import { auditPqcOverlayStatus } from "../lib/auditPqcOverlay.js";
 import { DEFAULT_SECURITY_STREAM } from "./securityEvents.js";
 
 /**
@@ -38,6 +39,16 @@ export interface CheckResult {
   name: string;
   status: CheckStatus;
   detail: string;
+}
+
+export type PostureMode = "development" | "production";
+
+export function activePostureMode(): PostureMode {
+  const explicit = (process.env.ENCLAVE_POSTURE_MODE ?? "").trim().toLowerCase();
+  if (process.env.NODE_ENV === "production") return "production";
+  if (explicit === "production") return "production";
+  if (explicit === "development") return "development";
+  return "development";
 }
 
 /**
@@ -116,6 +127,23 @@ export function checkCryptoPosture(): CheckResult {
   };
 }
 
+/** Post-quantum audit signing posture; production requires a verified key pair. */
+export function checkPqcPosture(mode: PostureMode = activePostureMode()): CheckResult {
+  const status = auditPqcOverlayStatus();
+  if (!status.ready) {
+    return {
+      name: "pqc-audit-posture",
+      status: status.required || mode === "production" ? "fail" : "skip",
+      detail: status.note,
+    };
+  }
+  return {
+    name: "pqc-audit-posture",
+    status: "pass",
+    detail: `${status.alg}; keyId=${status.keyId}; required=${status.required}; key pair verified`,
+  };
+}
+
 /**
  * Audit-chain integrity for a configured stream. Requires DB access; when the DB
  * is unreachable or no stream is configured the check is SKIPPED (honest), not
@@ -188,24 +216,40 @@ export async function checkAuditAnchor(
 export interface MonitorReport {
   ts: string;
   ok: boolean;
+  mode: PostureMode;
   checks: CheckResult[];
 }
 
-/** Run all checks and return a structured report. `ok` is false if ANY fails. */
+export function applyPosturePolicy(checks: CheckResult[], mode: PostureMode): CheckResult[] {
+  if (mode !== "production") return checks;
+  return checks.map((check) =>
+    check.status === "skip"
+      ? {
+          ...check,
+          status: "fail" as const,
+          detail: `production policy requires this evidence; original result: ${check.detail}`,
+        }
+      : check,
+  );
+}
+
+/** Run all checks. Production converts missing/skipped critical evidence to failure. */
 export async function runMonitor(): Promise<MonitorReport> {
-  const checks: CheckResult[] = [
+  const mode = activePostureMode();
+  const checks = applyPosturePolicy([
     checkEgressPosture(),
     checkCryptoPosture(),
+    checkPqcPosture(mode),
     checkSbomFreshness(),
     await checkAuditChain(),
     await checkAuditAnchor(),
-  ];
+  ], mode);
   const ok = checks.every((c) => c.status !== "fail");
-  return { ts: new Date().toISOString(), ok, checks };
+  return { ts: new Date().toISOString(), ok, mode, checks };
 }
 
 // Direct-execution entrypoint: print JSON, exit non-zero on any failure so a
-// scheduler can alert. Skips do not fail the run (they are honest gaps to wire).
+// scheduler can alert. Development preserves skips; production fails them.
 const invokedDirectly =
   process.argv[1] && process.argv[1].endsWith("monitor.ts");
 if (invokedDirectly) {
@@ -218,7 +262,7 @@ if (invokedDirectly) {
         );
         process.exit(1);
       }
-      console.log("[enclave-monitor] OK — posture checks passed (skips noted above).");
+      console.log(`[enclave-monitor] OK — ${report.mode} posture checks passed${report.mode === "development" ? " (skips noted above)" : ""}.`);
     })
     .catch((err) => {
       console.error("[enclave-monitor] CRASH —", err);

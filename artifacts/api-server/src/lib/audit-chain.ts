@@ -33,6 +33,7 @@ import {
   type ChainedAuditEntry,
   type ChainVerification,
 } from "./audit-integrity.js";
+import { auditPqcRequired } from "./auditPqcOverlay.js";
 
 export interface ChainedAuditInput {
   /** Logical stream name — chains are per-stream (e.g. "enclave-security"). */
@@ -121,6 +122,7 @@ export async function appendChainedAudit(
       console.error(
         `[audit-chain] CRITICAL: failed to append to stream "${input.stream}" event ${input.eventType} — ${err?.message}`,
       );
+      if (auditPqcRequired()) throw err;
       return null;
     }
   };

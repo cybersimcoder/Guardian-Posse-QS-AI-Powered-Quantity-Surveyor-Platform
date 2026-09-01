@@ -3,7 +3,10 @@ import { installEgressGuard, uninstallEgressGuard } from "./egressGuard.js";
 import {
   checkEgressPosture,
   checkCryptoPosture,
+  checkPqcPosture,
   checkSbomFreshness,
+  applyPosturePolicy,
+  activePostureMode,
 } from "./monitor.js";
 
 describe("enclave continuous monitor", () => {
@@ -40,5 +43,45 @@ describe("enclave continuous monitor", () => {
     const r = checkSbomFreshness(30, "/nonexistent/path/sbom.spdx.json");
     expect(r.status).toBe("skip");
     expect(r.detail).toContain("skipped");
+  });
+
+  it("fails missing critical evidence under production posture policy", () => {
+    const [result] = applyPosturePolicy(
+      [{ name: "sbom-freshness", status: "skip", detail: "missing" }],
+      "production",
+    );
+    expect(result.status).toBe("fail");
+    expect(result.detail).toContain("production policy requires");
+  });
+
+  it("preserves explicit skips in development posture mode", () => {
+    const [result] = applyPosturePolicy(
+      [{ name: "audit-anchor", status: "skip", detail: "no anchor" }],
+      "development",
+    );
+    expect(result.status).toBe("skip");
+  });
+
+  it("fails PQC posture when production has no verified signing key pair", () => {
+    const keys = ["AUDIT_PQC_SECRET_KEY", "AUDIT_PQC_PUBLIC_KEY", "AUDIT_REQUIRE_PQC"] as const;
+    const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    for (const key of keys) delete process.env[key];
+    expect(checkPqcPosture("production").status).toBe("fail");
+    for (const key of keys) {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    }
+  });
+
+  it("does not allow ENCLAVE_POSTURE_MODE to downgrade NODE_ENV=production", () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousMode = process.env.ENCLAVE_POSTURE_MODE;
+    process.env.NODE_ENV = "production";
+    process.env.ENCLAVE_POSTURE_MODE = "development";
+    expect(activePostureMode()).toBe("production");
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousMode === undefined) delete process.env.ENCLAVE_POSTURE_MODE;
+    else process.env.ENCLAVE_POSTURE_MODE = previousMode;
   });
 });

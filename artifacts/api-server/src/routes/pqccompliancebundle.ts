@@ -12,9 +12,14 @@ import { requireAdmin, getUserEmail } from "../middleware/security.js";
 import {
   recordPqcComplianceBundle,
   getPqcbChain,
+  loadAndVerifyPqcbChain,
   verifyPqcbReceipt,
   generatePqcbKeypair,
 } from "../services/pqcComplianceBundle.js";
+import {
+  verifyPqcbAnchor,
+  writePqcbAnchor,
+} from "../services/pqcComplianceBundleAnchor.js";
 
 const router: IRouter = Router();
 
@@ -45,7 +50,25 @@ router.post("/", requireAdmin, async (req, res) => {
 // GET /api/pqc-compliance-bundle/chain
 router.get("/chain", requireAdmin, async (_req, res) => {
   const chain = await getPqcbChain(100);
-  return res.json({ chain, count: chain.length });
+  const verification = await loadAndVerifyPqcbChain();
+  const anchor = await verifyPqcbAnchor();
+  return res.json({ chain, count: chain.length, verification, anchor });
+});
+
+router.post("/chain/anchor", requireAdmin, async (_req, res) => {
+  try {
+    const anchor = await writePqcbAnchor();
+    return res.status(201).json({
+      anchor,
+      note: "Anchor strength depends on PQCB_ANCHOR_DIR being operator-controlled append-only/WORM storage.",
+    });
+  } catch (err: any) {
+    return res.status(409).json({ error: err?.message ?? "PQCB chain cannot be anchored" });
+  }
+});
+
+router.get("/chain/anchor", requireAdmin, async (_req, res) => {
+  return res.json(await verifyPqcbAnchor());
 });
 
 // POST /api/pqc-compliance-bundle/verify
