@@ -74,8 +74,33 @@ interface Recommendation {
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
 function getApiBase() {
-  const base = import.meta.env.BASE_URL?.replace(/\/$/, '') ?? '';
-  return `${base}/api`;
+  if (typeof window === 'undefined') return '/api';
+  return `${window.location.origin}/api`;
+}
+
+function getAuthHeaders(): Record<string, string> {
+  try {
+    const token = window.localStorage.getItem('gp_token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+async function readApiJson<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    throw new Error(
+      `Project Intelligence API returned ${response.status} instead of JSON.`,
+    );
+  }
+
+  const data = await response.json() as T & { error?: string };
+  if (!response.ok) {
+    throw new Error(data.error ?? `Project Intelligence API request failed (${response.status}).`);
+  }
+
+  return data;
 }
 
 function fmtDays(d: number | null | undefined) {
@@ -558,18 +583,23 @@ export default function ProjectIntelligence() {
 
   const [activeTab, setActiveTab] = useState<'library' | 'recommend'>('library');
 
-  const hdr = useCallback(() => ({
-    'x-admin-key': (document.cookie.match(/admin_key=([^;]+)/) ?? [])[1] ?? '',
-  }), []);
-
   const loadUploads = useCallback(async () => {
     setLoadingUpl(true);
     try {
-      const r = await fetch(`${BASE}/fpe/intelligence/uploads`, { credentials: 'include' });
-      const d = await r.json();
+      const r = await fetch(`${BASE}/fpe/intelligence/uploads`, {
+        credentials: 'include',
+        headers: getAuthHeaders(),
+      });
+      const d = await readApiJson<{ ok: boolean; uploads?: IntelligenceUpload[] }>(r);
       if (d.ok) setUploads(d.uploads ?? []);
+    } catch (err) {
+      toast({
+        title: 'Pattern library unavailable',
+        description: err instanceof Error ? err.message : 'Unable to load project patterns.',
+        variant: 'destructive',
+      });
     } finally { setLoadingUpl(false); }
-  }, [BASE]);
+  }, [BASE, toast]);
 
   useEffect(() => { loadUploads(); }, [loadUploads]);
 
@@ -581,9 +611,14 @@ export default function ProjectIntelligence() {
       fd.append('project_type', 'nuclear_construction');
       try {
         const r = await fetch(`${BASE}/fpe/intelligence/upload`, {
-          method: 'POST', credentials: 'include', body: fd,
+          method: 'POST', credentials: 'include', headers: getAuthHeaders(), body: fd,
         });
-        const d = await r.json();
+        const d = await readApiJson<{
+          ok: boolean;
+          upload: IntelligenceUpload;
+          pattern?: ProjectPattern;
+          error?: string;
+        }>(r);
         if (d.ok) {
           setUploads(u => [d.upload, ...u]);
           toast({ title: `Parsed: ${d.upload.project_name ?? file.name}`, description: `${d.pattern?.total_activities ?? '?'} activities extracted` });
@@ -600,9 +635,20 @@ export default function ProjectIntelligence() {
   async function deleteUpload(id: number) {
     setDeleting(d => ({ ...d, [id]: true }));
     try {
-      await fetch(`${BASE}/fpe/intelligence/uploads/${id}`, { method: 'DELETE', credentials: 'include' });
+      const response = await fetch(`${BASE}/fpe/intelligence/uploads/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: getAuthHeaders(),
+      });
+      await readApiJson<{ ok: boolean; error?: string }>(response);
       setUploads(u => u.filter(x => x.id !== id));
       if (selected?.id === id) setSelected(null);
+    } catch (err) {
+      toast({
+        title: 'Delete failed',
+        description: err instanceof Error ? err.message : 'Unable to delete this project pattern.',
+        variant: 'destructive',
+      });
     } finally { setDeleting(d => ({ ...d, [id]: false })); }
   }
 
@@ -611,7 +657,7 @@ export default function ProjectIntelligence() {
     try {
       const r = await fetch(`${BASE}/fpe/intelligence/recommend`, {
         method: 'POST', credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify({
           project_description: desc,
           project_type:        type,
@@ -619,7 +665,12 @@ export default function ProjectIntelligence() {
           upload_ids:          ids.length ? ids : undefined,
         }),
       });
-      const d = await r.json();
+      const d = await readApiJson<{
+        ok: boolean;
+        recommendation: Recommendation;
+        based_on: number;
+        error?: string;
+      }>(r);
       if (d.ok) {
         setRecommendation(d.recommendation as Recommendation);
         setBasedOn(d.based_on as number);

@@ -3,6 +3,7 @@ import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ClerkProvider, useUser, useClerk } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
 import { initPostHog, identifyUser } from "@/lib/analytics";
 import { trackCalcUse } from "@/lib/calcTrack";
 import Recruiting from "@/pages/Recruiting";
@@ -846,7 +847,16 @@ function RouteTracker() {
   return null;
 }
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const clerkPubKey = configuredClerkPubKey
+  ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
+  : undefined;
+
+// Replit-managed Clerk uses its development FAPI directly in preview. The
+// production-only same-origin proxy is supplied to published builds.
+const clerkProxyUrl = import.meta.env.DEV
+  ? undefined
+  : import.meta.env.VITE_CLERK_PROXY_URL;
 initPostHog();
 
 function PostHogIdentifier() {
@@ -995,7 +1005,7 @@ function App() {
   return (
     <ClerkProvider
       publishableKey={clerkPubKey}
-      proxyUrl={import.meta.env.VITE_CLERK_PROXY_URL}
+      proxyUrl={clerkProxyUrl}
     >
       <PostHogIdentifier />
       <SiteAuthGate>
