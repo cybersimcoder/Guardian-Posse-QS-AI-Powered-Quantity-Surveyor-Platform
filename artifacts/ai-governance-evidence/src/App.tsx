@@ -40,6 +40,7 @@ import ZeroClawCompliance from '@/pages/ZeroClawCompliance';
 import ComplianceAutomation from '@/pages/ComplianceAutomation';
 // Hak5 evidence tools — login-required
 import Hak5BunnyWizard from '@/pages/Hak5BunnyWizard';
+import CuiEnclave from '@/pages/CuiEnclave';
 // New framework evidence pages
 import PciDssEvidence from '@/pages/PciDssEvidence';
 import Iso27001Evidence from '@/pages/Iso27001Evidence';
@@ -139,6 +140,9 @@ function Router() {
         {/* Hak5 Device Intelligence — login-required */}
         <Route path="/hak5-pentest">
           {() => <ProtectedRoute component={Hak5BunnyWizard} />}
+        </Route>
+        <Route path="/cui-enclave">
+          {() => <ProtectedRoute component={CuiEnclave} />}
         </Route>
         {/* New framework evidence pages */}
         <Route path="/pci-dss" component={PciDssEvidence} />
