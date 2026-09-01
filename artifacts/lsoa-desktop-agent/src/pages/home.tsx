@@ -184,11 +184,11 @@ const CONNECTIONS = [
   {
     icon: <Zap className="w-5 h-5" />,
     color: 'orange',
-    name: 'Zapier',
-    what: '5,000+ apps via natural language',
-    how: 'Tell the agent what to automate. It builds and runs the workflow.',
-    keyPrompt: 'ZAPIER_API_KEY',
-    keyExample: 'zap_...',
+    name: 'Zapier planning',
+    what: 'Governed dry-run · no external request',
+    how: 'The console can seal and validate an intended app and event. Live Zap creation and firing remain disabled until a user-owned connector is available in the native runtime.',
+    keyPrompt: null,
+    keyExample: null,
     optional: true,
   },
   {
@@ -410,6 +410,13 @@ export default function Home() {
               className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
             >
               Open Guardian Hub →
+            </a>
+            <a
+              href="/lsoa-desktop-agent/console"
+              data-testid="link-console"
+              className="inline-flex h-12 items-center justify-center px-2 text-sm font-mono text-emerald-400 transition-colors hover:text-emerald-300"
+            >
+              Open governed console →
             </a>
           </motion.div>
         </div>
@@ -754,7 +761,7 @@ export default function Home() {
 
               <div className="border-t border-white/8 pt-4">
                 <p className="text-xs font-mono text-white/35 mb-3 uppercase tracking-wider">
-                  {conn.keyPrompt ? 'Where you set your key (in config.env after install):' : 'No key required — auto-configured.'}
+                  {conn.keyPrompt ? 'Where you set your key (in config.env after install):' : conn.optional ? 'Credential posture:' : 'No key required — auto-configured.'}
                 </p>
                 {conn.keyPrompt ? (
                   <div className="space-y-2">
@@ -765,7 +772,7 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="px-4 py-3 bg-emerald-500/8 border border-emerald-500/15 rounded text-sm text-emerald-400 font-mono">
-                    ✓ Auto-discovered. No key needed.
+                    {conn.optional ? 'No credential is collected by this public page.' : 'Auto-discovered. No key needed.'}
                   </div>
                 )}
               </div>
@@ -821,7 +828,7 @@ export default function Home() {
                   { key: 'ANTHROPIC_API_KEY', label: 'Anthropic', note: 'Claude models', optional: true },
                   { key: 'OLLAMA_BASE_URL', label: 'Ollama (local)', note: 'Default: localhost:11434', optional: false },
                   { key: 'M365_CLIENT_ID', label: 'Microsoft 365', note: 'From their Azure portal', optional: false },
-                  { key: 'ZAPIER_API_KEY', label: 'Zapier', note: 'Only if they use Zapier', optional: true },
+                  { key: 'No desktop credential', label: 'Zapier dry-run', note: 'Planning and receipt validation only; live Zapier calls remain disabled', optional: true },
                 ].map(({ key, label, note, optional }) => (
                   <div key={key} className="flex items-center gap-3 p-3 border border-white/8 bg-white/3 rounded-lg">
                     <div className="font-mono text-xs text-emerald-400 w-40 flex-shrink-0">{key}</div>
@@ -842,7 +849,7 @@ export default function Home() {
               <div className="p-5 border border-white/10 bg-black/30 rounded-xl space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">1</div>
-                  <p className="text-sm text-white/65">After the separately published native LSOA app is installed and started, its local interface can open at <span className="font-mono text-white/80">localhost:7340</span>.</p>
+                   <p className="text-sm text-white/65">After the separately published native LSOA app is installed and started, it displays its own loopback console address. The public page does not assume or reserve a local port.</p>
                 </div>
                 <div className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 text-xs flex items-center justify-center flex-shrink-0 mt-0.5">2</div>

@@ -60,6 +60,42 @@ afterAll(async () => {
 });
 
 describe("LSOA canonical replay gate", () => {
+  it("rejects live Zapier-style action payloads before any seal is written", async () => {
+    await serverReady;
+    vi.mocked(pool.query).mockClear();
+    vi.mocked(appendGovernanceAction).mockClear();
+
+    const response = await fetch(`${baseUrl}/api/lsoa/action/seal`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-lsoa-session-id": "session-0001",
+      },
+      body: JSON.stringify({
+        actionType: "zap",
+        instruction: "send a live message",
+        resolvedTool: "zapier.run",
+        resolvedParams: {
+          app: "Slack",
+          event: "Send channel message",
+          mode: "live",
+          dataSummary: "A live message",
+        },
+        idempotencyKey: "live-zap-request",
+      }),
+    });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
+      error: "zapier_dry_run_contract_required",
+    });
+    expect(appendGovernanceAction).not.toHaveBeenCalled();
+    const specializedInserts = vi.mocked(pool.query).mock.calls.filter(
+      ([sql]) => String(sql).includes("INSERT INTO lsoa_audit_chain"),
+    );
+    expect(specializedInserts).toHaveLength(0);
+  });
+
   it("returns the winning action before writing a second specialized seal", async () => {
     await serverReady;
     vi.mocked(findGovernanceActionByRequestId).mockResolvedValue(null);

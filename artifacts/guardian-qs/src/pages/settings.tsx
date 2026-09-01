@@ -766,7 +766,7 @@ export default function Settings() {
                   <span className="text-foreground">gpcybersecurity.com</span>
                   <span className="text-muted-foreground">Registration</span>
                   <span className={relayRegistered ? "text-emerald-400" : "text-amber-400"}>
-                    {relayRegistered ? `Registered · ${relayId ?? ""}` : "Local-only (CROSS_PLATFORM_SSO_SECRET not set)"}
+                    {relayRegistered ? `Registered · ${relayId ?? ""}` : "Local-only (no signed hub relay activation)"}
                   </span>
                   <span className="text-muted-foreground">Heartbeat</span>
                   <span className="text-foreground">Every 30 seconds</span>
@@ -845,23 +845,23 @@ export default function Settings() {
               </div>
             </div>
 
-            {/* ── Zapier setup instructions ────────────────────────────────── */}
+            {/* ── Signed relay callback instructions ───────────────────────── */}
             <div className="p-4 bg-background border border-border rounded-lg space-y-2">
               <div className="flex items-center gap-2 mb-1">
                 <Zap className="w-4 h-4 text-amber-400" />
-                <span className="text-sm font-semibold text-foreground">Zapier Hook — Push Credentials</span>
+                <span className="text-sm font-semibold text-foreground">Hub Relay Activation — Signed Service Callback</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Configure a Zapier zap on <strong className="text-foreground">gpcybersecurity.com</strong> to push relay credentials directly to this platform whenever an admin activates the relay from that side.
+                The gpcybersecurity.com service may activate this relay through a signed, replay-protected callback. This is infrastructure activation, not a desktop Zapier app connection.
               </p>
               <div className="space-y-1.5 text-xs font-mono bg-black/30 rounded p-3 border border-border/40">
-                <div><span className="text-muted-foreground">Action: </span><span className="text-primary">Webhooks by Zapier → POST</span></div>
+                <div><span className="text-muted-foreground">Caller: </span><span className="text-primary">gpcybersecurity.com service signer</span></div>
                 <div><span className="text-muted-foreground">URL: </span><span className="text-foreground break-all">{API_BASE}/api/relay/zapier/activate</span></div>
-                <div><span className="text-muted-foreground">Header: </span><span className="text-foreground">Authorization: Bearer {"<CROSS_PLATFORM_SSO_SECRET>"}</span></div>
+                <div><span className="text-muted-foreground">Auth: </span><span className="text-foreground">Signed canonical request · timestamp · nonce · key ID</span></div>
                 <div><span className="text-muted-foreground">Body: </span><span className="text-foreground">{"{ relay_id, jwt_secret }"}</span></div>
               </div>
               <p className="text-xs text-muted-foreground/70">
-                The server validates the Bearer token and immediately activates the relay + writes credentials to .env.offline. No manual env-var setup needed.
+                Static Bearer callbacks are rejected. The server verifies the signature and one-time nonce before activating the relay and persisting credentials. Use Auto-Connect above for normal GUI setup.
               </p>
             </div>
 

@@ -1133,6 +1133,29 @@ router.post(
         ? (actionType as LsoaActionType)
         : "other";
 
+      if (cleanType === "zap") {
+        const params = resolvedParams as Record<string, unknown> | undefined;
+        if (
+          resolvedTool !== "zapier.dry_run"
+          || params?.mode !== "dry_run"
+          || typeof params.app !== "string"
+          || params.app.trim().length < 1
+          || params.app.length > 120
+          || typeof params.event !== "string"
+          || params.event.trim().length < 1
+          || params.event.length > 160
+          || typeof params.dataSummary !== "string"
+          || params.dataSummary.trim().length < 1
+          || params.dataSummary.length > 1000
+        ) {
+          res.status(422).json({
+            error: "zapier_dry_run_contract_required",
+            message: "LSOA currently permits only a bounded Zapier dry-run plan. No live Zapier execution route is enabled.",
+          });
+          return;
+        }
+      }
+
       // Verify session
       const sessR = await pool.query(
         `SELECT session_id FROM lsoa_sessions WHERE session_id = $1`, [sessionId],
