@@ -1584,11 +1584,13 @@ describe("CMMC policy approval register", () => {
     const after = await call("GET", "admin", "/cmmc-hub/evidence");
 
     expect(first.status).toBe(201);
-    expect(first.body.created).toBe(22);
-    expect(first.body.policies).toHaveLength(22);
+    expect(first.body.created).toBe(132);
+    expect(first.body.starterControlDocuments).toBe(110);
+    expect(first.body.starterSetSize).toBe(132);
+    expect(first.body.policies).toHaveLength(132);
     expect(second.status).toBe(200);
     expect(second.body.created).toBe(0);
-    expect(stores.policies.size).toBe(22);
+    expect(stores.policies.size).toBe(132);
     expect(after.body.baseline).toEqual(before.body.baseline);
     expect(after.body.practices.map((practice: any) => practice.status))
       .toEqual(before.body.practices.map((practice: any) => practice.status));
@@ -1612,6 +1614,22 @@ describe("CMMC policy approval register", () => {
     }));
     expect(policy.content).toContain(`Configuration Management Plan: GP-CM-PLAN-001`);
     expect(policy.content).toContain(`Controlled configuration item: ${policy.cmPlanRef}`);
+    const controlWorksheet = seeded.body.policies.find((item: any) =>
+      item.policyKey === "control-ac-l1-3-1-1"
+    );
+    expect(controlWorksheet).toMatchObject({
+      title: expect.stringContaining("AC.L1-3.1.1"),
+      controlIds: ["AC.L1-3.1.1"],
+      status: "draft",
+      documentationOnly: true,
+      complianceEffect: "none",
+    });
+    expect(controlWorksheet.content).toContain("## 2. Intended Scope");
+    expect(controlWorksheet.content).toContain("## 3. Responsible Role");
+    expect(controlWorksheet.content).toContain("## 4. Evidence Expectations");
+    expect(controlWorksheet.content).toContain("## 5. Implementation Notes");
+    expect(controlWorksheet.content).toContain("## 6. Review State");
+    expect(controlWorksheet.content).toContain("## Documentation-Only Disclaimer");
 
     const submitted = await call("POST", "admin", `/cmmc-hub/policies/${policy.id}/submit`, {});
     expect(submitted.status).toBe(200);

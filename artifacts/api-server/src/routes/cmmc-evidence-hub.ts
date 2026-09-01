@@ -1257,6 +1257,12 @@ const DOMAIN_POLICY_TEMPLATES = Array.from(
 }));
 
 const ALL_POLICY_TEMPLATES = [...CMMC_POLICY_TEMPLATES, ...DOMAIN_POLICY_TEMPLATES];
+const CONTROL_DOCUMENT_TEMPLATES = PRACTICES.map(practice => ({
+  key: `control-${practice.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+  title: `${practice.id} — ${practice.title} Evidence Worksheet`,
+  controlIds: [practice.id] as string[],
+  practice,
+}));
 
 const CONFIGURATION_MANAGEMENT_PLAN_ID = "GP-CM-PLAN-001";
 const CONFIGURATION_MANAGEMENT_PLAN_ROUTE = "/kojie-tools/config-management";
@@ -1295,6 +1301,50 @@ Configuration Management Plan: ${CONFIGURATION_MANAGEMENT_PLAN_ID}
 Controlled configuration item: ${cmPlanRef}
 
 This policy is governed as a controlled document under the configuration management plan. Changes require version identification, impact review, approval, retention of superseded versions, and traceability to the applicable CMMC practices. This configuration-management relationship does not constitute implementation evidence and does not change any practice score.`;
+}
+
+function controlDocumentContent(
+  practice: (typeof PRACTICES)[number],
+  cmPlanRef: string,
+): string {
+  return `# ${practice.id} — ${practice.title} Evidence Worksheet
+
+Status: DRAFT — REVIEW REQUIRED
+Version: 0.1
+Framework: CMMC Level 2 / NIST SP 800-171 Revision 2
+Control ID: ${practice.id}
+Domain: ${practice.domainFull} (${practice.domain})
+
+## 1. Requirement
+${practice.description}
+
+## 2. Intended Scope
+Identify the exact organizational unit, system boundary, facilities, users, devices, applications, data flows, and CUI involved. Items outside the approved boundary are excluded until documented through change review.
+
+## 3. Responsible Role
+Primary owner: Designated ${practice.domainFull} control owner.
+Supporting roles: System owner, security lead, evidence custodian, and an independent reviewer.
+
+## 4. Evidence Expectations
+Collect objective, boundary-specific records that demonstrate the requirement in operation. Expected starting evidence includes the documented mechanism below, plus applicable configurations, approvals, logs, tickets, screenshots, test results, training records, inventories, or signed receipts.
+
+Current mechanism reference:
+${practice.mechanism}
+
+## 5. Implementation Notes
+Document the implemented people, process, and technology measures here. Record who operates them, where they apply, how often they run, exception handling, retention periods, and links to immutable evidence artifacts.
+
+[Customer implementation notes required before submission.]
+
+## 6. Review State
+This worksheet begins as a Guardian Posse-created draft. It must be completed, submitted, and independently reviewed. Approval of this document establishes documentation evidence only; implementation evidence must be reviewed separately.
+
+## 7. Configuration Management
+Configuration Management Plan: ${CONFIGURATION_MANAGEMENT_PLAN_ID}
+Controlled configuration item: ${cmPlanRef}
+
+## Documentation-Only Disclaimer
+This starter document is not a certification, assessment result, or representation that ${practice.id} is implemented or MET. It does not change compliance posture. Generated or example language must be validated against the customer's actual environment before approval.`;
 }
 
 function formatPolicy(p: typeof cmmcPolicyDocumentsTable.$inferSelect) {
@@ -1614,9 +1664,31 @@ router.post("/policies/seed", requireClerkAdminOrLegacyAuth, async (req: Request
   }
   const scopeKey = projectId === null ? "account" : `project:${projectId}`;
   let created = 0;
-  for (const template of ALL_POLICY_TEMPLATES) {
+  const starterTemplates = [
+    ...ALL_POLICY_TEMPLATES.map(template => ({
+      key: template.key,
+      title: template.title,
+      controlIds: [...template.controlIds],
+      content: policyContent(
+        template.title,
+        template.purpose,
+        template.controlIds,
+        configurationManagementReference(template.key),
+      ),
+    })),
+    ...CONTROL_DOCUMENT_TEMPLATES.map(template => ({
+      key: template.key,
+      title: template.title,
+      controlIds: template.controlIds,
+      content: controlDocumentContent(
+        template.practice,
+        configurationManagementReference(template.key),
+      ),
+    })),
+  ];
+  for (const template of starterTemplates) {
     const cmPlanRef = configurationManagementReference(template.key);
-    const content = policyContent(template.title, template.purpose, template.controlIds, cmPlanRef);
+    const content = template.content;
     const id = crypto.createHash("sha256")
       .update(`${email}\0${scopeKey}\0${template.key}`)
       .digest("hex")
@@ -1641,6 +1713,8 @@ router.post("/policies/seed", requireClerkAdminOrLegacyAuth, async (req: Request
   const policies = await visiblePolicies(email, undefined, projectId ?? undefined);
   res.status(created > 0 ? 201 : 200).json({
     created,
+    starterControlDocuments: CONTROL_DOCUMENT_TEMPLATES.length,
+    starterSetSize: starterTemplates.length,
     policies: policies.filter(policy => policy.scopeKey === scopeKey).map(formatPolicy),
   });
 });

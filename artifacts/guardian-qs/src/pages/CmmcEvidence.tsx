@@ -16,6 +16,7 @@ import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { openPrintReport } from "@/lib/print-report";
 import { useAdminActionGate } from "@/components/AdminActionGate";
+import { CMMC_L2_PRACTICES } from "@workspace/cmmc-l2-practices";
 
 const API = getApiBase();
 
@@ -145,10 +146,6 @@ interface PoamItem {
   notes: string[];
 }
 
-interface Upload {
-  uploadId: string; practiceId: string; originalName: string;
-  size: number; description: string; uploadedAt: string;
-}
 
 interface EvidenceCoverageControl {
   id: string; domain: string; domainFull: string; title: string; postureStatus: string;
@@ -1858,12 +1855,16 @@ function PolicyRegisterTab({ token }: { token: string | null }) {
 // ── Uploads tab ───────────────────────────────────────────────────────────────
 
 function UploadsTab({ token }: { token: string | null }) {
-  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [artifacts, setArtifacts] = useState<EvidenceArtifact[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
-  const [practiceId, setPracticeId] = useState("");
+  const [selectedControls, setSelectedControls] = useState<string[]>([]);
   const [description, setDescription] = useState("");
   const [uploadResult, setUploadResult] = useState<{ ok?: boolean; error?: string; name?: string } | null>(null);
+  const [otcomplyWorkingId, setOtcomplyWorkingId] = useState<string | null>(null);
+  const [otcomplyResult, setOtcomplyResult] = useState<{ id: string; message: string; isError: boolean } | null>(null);
+  const [otcomplyStatus, setOtcomplyStatus] = useState<{ configured: boolean; status: string; error?: string } | null>(null);
+
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -1871,35 +1872,146 @@ function UploadsTab({ token }: { token: string | null }) {
     try {
       const headers: Record<string, string> = {};
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/evidence/uploads`, { headers, credentials: "include" });
-      if (r.ok) { const d = await r.json(); setUploads(d.uploads ?? []); }
+
+      const r = await fetch(`${API}/api/cmmc-hub/evidence/artifacts`, { headers, credentials: "include" });
+      if (r.ok) {
+        const d = await r.json();
+        setArtifacts(d.artifacts ?? []);
+      }
+
+      await fetch(`${API}/api/cmmc-hub/evidence/coverage`, { headers, credentials: "include" });
+
+      const otRes = await fetch(`${API}/api/cmmc-hub/evidence/otcomply/status`, { headers, credentials: "include" });
+      if (otRes.ok) {
+        setOtcomplyStatus(await otRes.json());
+      }
     } finally { setLoading(false); }
   }, [token]);
 
   useEffect(() => { load(); }, [load]);
 
+  function getMimeType(file: File) {
+    if (file.type) return file.type;
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    switch (ext) {
+      case "pdf": return "application/pdf";
+      case "txt": return "text/plain";
+      case "doc": return "application/msword";
+      case "docx": return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      case "png": return "image/png";
+      case "jpg":
+      case "jpeg": return "image/jpeg";
+      case "zip": return "application/zip";
+      default: return "application/octet-stream";
+    }
+  }
+
   async function handleUpload() {
     const file = fileRef.current?.files?.[0];
     if (!file) { setUploadResult({ error: "Select a file first" }); return; }
+    if (selectedControls.length === 0) { setUploadResult({ error: "Select at least one control ID" }); return; }
+
     setUploading(true); setUploadResult(null);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      if (practiceId) formData.append("practiceId", practiceId);
-      if (description) formData.append("description", description);
-      const headers: Record<string, string> = {};
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (token) headers["Authorization"] = `Bearer ${token}`;
-      const r = await fetch(`${API}/api/cmmc-hub/evidence/upload`, {
+
+      const cType = getMimeType(file);
+
+      const urlRes = await fetch(`${API}/api/cmmc-hub/evidence/upload-url`, {
         method: "POST",
         headers,
         credentials: "include",
-        body: formData,
+        body: JSON.stringify({ name: file.name, size: file.size, contentType: cType })
       });
-      const d = await r.json();
-      if (!r.ok) setUploadResult({ error: d.error ?? "Upload failed" });
-      else { setUploadResult({ ok: true, name: d.originalName }); load(); if (fileRef.current) fileRef.current.value = ""; }
-    } catch { setUploadResult({ error: "Network error" }); }
-    finally { setUploading(false); }
+      if (!urlRes.ok) {
+        const d = await urlRes.json().catch(() => ({}));
+        throw new Error(d.error || "Failed to get upload URL");
+      }
+      const { uploadURL, uploadToken } = await urlRes.json();
+
+      const putRes = await fetch(uploadURL, {
+        method: "PUT",
+        headers: { "Content-Type": cType },
+        body: file
+      });
+      if (!putRes.ok) throw new Error("Failed to upload file to storage");
+
+      const artRes = await fetch(`${API}/api/cmmc-hub/evidence/artifacts`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({
+          uploadToken,
+          name: file.name,
+          size: file.size,
+          contentType: cType,
+          description,
+          controlIds: selectedControls
+        })
+      });
+      if (!artRes.ok) {
+        const d = await artRes.json().catch(() => ({}));
+        throw new Error(d.error || "Failed to finalize artifact");
+      }
+
+      setUploadResult({ ok: true, name: file.name });
+      setDescription("");
+      setSelectedControls([]);
+      if (fileRef.current) fileRef.current.value = "";
+      await load();
+    } catch (e) {
+      setUploadResult({ error: e instanceof Error ? e.message : "Upload failed" });
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function sendToOTComply(artifact: EvidenceArtifact) {
+    setOtcomplyWorkingId(artifact.id);
+    setOtcomplyResult(null);
+    try {
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const response = await fetch(
+        `${API}/api/cmmc-hub/evidence/artifacts/${encodeURIComponent(artifact.id)}/otcomply-upload`,
+        {
+          method: "POST",
+          headers,
+          credentials: "include",
+          body: JSON.stringify({})
+        }
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        let message = `OTComply upload failed: ${data.error ?? response.status}`;
+        if (data.error === "otcomply_not_configured") {
+          message = "OTComply upload is not configured on the server.";
+        } else if (data.error === "otcomply_client_not_configured") {
+          message = "OTComply client is not configured for this workspace.";
+        } else if (data.error === "endpoint_not_allowed") {
+          message = "OTComply endpoint is not allowed by current policy.";
+        }
+        throw new Error(message);
+      }
+      const draftWarning = data.delivery?.generatedDocumentation
+        ? " Generated SANS-example documentation is a review-required draft and is not implementation evidence."
+        : "";
+      setOtcomplyResult({
+        id: artifact.id,
+        isError: false,
+        message: `${data.reused ? "Existing" : "New"} OTComply record ${data.delivery?.recordId ?? data.recordId} · ${data.delivery?.status ?? data.status}.${draftWarning}`
+      });
+      await load();
+    } catch (error) {
+      setOtcomplyResult({
+        id: artifact.id,
+        isError: true,
+        message: error instanceof Error ? error.message : "OTComply upload failed"
+      });
+    } finally {
+      setOtcomplyWorkingId(null);
+    }
   }
 
   function formatBytes(b: number) {
@@ -1908,74 +2020,230 @@ function UploadsTab({ token }: { token: string | null }) {
     return `${(b / (1024 * 1024)).toFixed(1)} MB`;
   }
 
+  function toggleControl(id: string) {
+    setSelectedControls(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]);
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* Upload card */}
-      <div style={{ background: card, border: `1px solid ${sky}35`, borderRadius: 14, padding: "22px 24px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-          <Paperclip size={18} style={{ color: sky }} />
+      {otcomplyStatus && !otcomplyStatus.configured && (
+        <div style={{ padding: "14px 18px", background: "rgba(255,100,100,0.1)", border: `1px solid rgba(255,100,100,0.3)`, borderRadius: 10, display: "flex", alignItems: "center", gap: 12 }}>
+          <AlertTriangle size={18} style={{ color: rose }} />
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: text }}>Upload Evidence Artifact</div>
-            <div style={{ fontSize: 11.5, color: muted }}>PDF, DOCX, PNG, JPG, TXT, ZIP · max 20 MB · Linked to a specific CMMC practice</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: text, fontFamily: "ui-monospace, monospace" }}>OTComply Integration Not Configured</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>{otcomplyStatus.error || otcomplyStatus.status || "Check environment configuration. Local artifacts will not be delivered."}</div>
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.zip"
-              style={{ flex: 2, minWidth: 200, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
-            />
-            <input value={practiceId} onChange={e => setPracticeId(e.target.value)}
-              placeholder="Practice ID (e.g. AC.L2-3.1.5)"
-              style={{ flex: 1, minWidth: 180, background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
-            />
+      )}
+      {otcomplyStatus?.configured && (
+        <div style={{ padding: "14px 18px", background: `${teal}15`, border: `1px solid ${teal}40`, borderRadius: 10, display: "flex", alignItems: "center", gap: 12 }}>
+          <CheckCircle2 size={18} style={{ color: teal }} />
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: text, fontFamily: "ui-monospace, monospace" }}>OTComply Integration Active</div>
+            <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Evidence artifacts will be securely delivered to your OTComply instance.</div>
           </div>
-          <input value={description} onChange={e => setDescription(e.target.value)}
-            placeholder="Description (e.g. 'Access control policy v2.3 approved 2026-08-01')"
-            style={{ background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "8px 12px", color: text, fontSize: 12, fontFamily: "ui-monospace, monospace" }}
-          />
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        </div>
+      )}
+
+      {/* Upload Module */}
+      <div style={{ background: card, border: `1px solid ${sky}40`, borderRadius: 14, overflow: "hidden", boxShadow: `0 4px 20px -8px ${sky}15` }}>
+        <div style={{ padding: "18px 24px", borderBottom: `1px solid rgba(255,255,255,0.06)`, display: "flex", alignItems: "center", gap: 12, background: "rgba(255,255,255,0.015)" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 10, background: `${sky}20`, color: sky }}>
+            <Upload size={18} />
+          </div>
+          <div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: text, fontFamily: "ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.05em" }}>Secure Evidence Upload</div>
+            <div style={{ fontSize: 11.5, color: muted }}>Direct-to-storage artifact binding · Select one or more CMMC practices</div>
+          </div>
+        </div>
+
+        <div style={{ padding: "24px", display: "flex", flexDirection: "column", gap: 20 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
+            {/* Left Column: File & Meta */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <div>
+                <label htmlFor="file-upload" style={{ display: "block", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: muted, marginBottom: 8, fontWeight: 700 }}>1. Artifact File</label>
+                <input
+                  id="file-upload"
+                  ref={fileRef}
+                  type="file"
+                  accept=".pdf,.docx,.doc,.png,.jpg,.jpeg,.txt,.zip"
+                  style={{ width: "100%", background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "10px 14px", color: text, fontSize: 13, fontFamily: "ui-monospace, monospace", transition: "border-color 0.2s ease" }}
+                  onFocus={(e) => e.target.style.borderColor = sky}
+                  onBlur={(e) => e.target.style.borderColor = "rgba(255,255,255,0.12)"}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="file-desc" style={{ display: "block", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: muted, marginBottom: 8, fontWeight: 700 }}>2. Description (optional)</label>
+                <input
+                  id="file-desc"
+                  value={description} onChange={e => setDescription(e.target.value)}
+                  placeholder="e.g. 'Access control policy v2.3 approved 2026-08-01'"
+                  style={{ width: "100%", background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: "10px 14px", color: text, fontSize: 13, fontFamily: "ui-monospace, monospace", boxSizing: "border-box", transition: "border-color 0.2s ease" }}
+                  onFocus={(e) => e.target.style.borderColor = sky}
+                  onBlur={(e) => e.target.style.borderColor = "rgba(255,255,255,0.12)"}
+                />
+              </div>
+
+              <div style={{ padding: "12px 14px", background: "rgba(240,244,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, fontSize: 11.5, color: muted, lineHeight: 1.6 }}>
+                <span style={{ color: sky, fontWeight: 700 }}>Note:</span> Local finalization securely stores the evidence artifact, but neither uploading here nor delivering to OTComply automatically changes your compliance posture. Posture changes require assessor review.
+              </div>
+            </div>
+
+            {/* Right Column: Controls */}
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", color: muted, marginBottom: 8, fontWeight: 700 }}>
+                <span>3. Bind Practices</span>
+                <span style={{ color: selectedControls.length > 0 ? sky : muted }}>{selectedControls.length} Selected</span>
+              </label>
+
+              <div style={{ flex: 1, maxHeight: 220, overflowY: "auto", background: "#0a0e1a", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, padding: 6, display: "flex", flexDirection: "column", gap: 2 }}>
+                {CMMC_L2_PRACTICES.map(p => (
+                  <label key={p.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "8px 10px", cursor: "pointer", borderRadius: 6, background: selectedControls.includes(p.id) ? `${sky}15` : "transparent", transition: "background 0.15s ease" }}>
+                    <input type="checkbox" checked={selectedControls.includes(p.id)} onChange={() => toggleControl(p.id)} style={{ marginTop: 2 }} />
+                    <div style={{ fontSize: 12, fontFamily: "ui-monospace, monospace", color: selectedControls.includes(p.id) ? text : muted, lineHeight: 1.4 }}>
+                      <strong style={{ color: selectedControls.includes(p.id) ? sky : text, display: "inline-block", width: 95 }}>{p.id}</strong> {p.requirement}
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 8, paddingTop: 20, borderTop: "1px dashed rgba(255,255,255,0.06)" }}>
             <button onClick={handleUpload} disabled={uploading}
-              style={{ display: "flex", alignItems: "center", gap: 7, padding: "9px 20px", borderRadius: 8, background: `${sky}20`, border: `1px solid ${sky}50`, color: sky, fontWeight: 700, fontSize: 12.5, fontFamily: "ui-monospace, monospace", cursor: uploading ? "wait" : "pointer" }}>
-              {uploading ? <Loader2 size={13} style={{ animation: "spin 1s linear infinite" }} /> : <Upload size={13} />}
-              {uploading ? "Uploading…" : "Upload Artifact"}
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 24px", borderRadius: 8, background: `${sky}20`, border: `1px solid ${sky}50`, color: sky, fontWeight: 700, fontSize: 13, fontFamily: "ui-monospace, monospace", cursor: uploading ? "wait" : "pointer", transition: "all 0.2s ease" }}>
+              {uploading ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <HardDrive size={14} />}
+              {uploading ? "Committing Evidence…" : "Finalize & Bind Artifact"}
             </button>
-            {uploadResult?.ok && <span style={{ fontSize: 12, color: emerald, display: "flex", alignItems: "center", gap: 5 }}><CheckCircle2 size={13} /> {uploadResult.name} uploaded</span>}
-            {uploadResult?.error && <span style={{ fontSize: 12, color: rose, display: "flex", alignItems: "center", gap: 5 }}><AlertTriangle size={13} /> {uploadResult.error}</span>}
+
+            <AnimatePresence>
+              {uploadResult?.ok && (
+                <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} style={{ fontSize: 12.5, color: emerald, display: "flex", alignItems: "center", gap: 6, fontFamily: "ui-monospace, monospace", fontWeight: 600 }}>
+                  <CheckCircle2 size={14} /> {uploadResult.name} bound successfully
+                </motion.div>
+              )}
+              {uploadResult?.error && (
+                <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} style={{ fontSize: 12.5, color: rose, display: "flex", alignItems: "center", gap: 6, fontFamily: "ui-monospace, monospace", fontWeight: 600 }}>
+                  <AlertTriangle size={14} /> {uploadResult.error}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>
 
-      {/* Upload list */}
+      {/* Artifacts List */}
       <div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: text }}>{uploads.length} Evidence Artifact{uploads.length !== 1 ? "s" : ""}</div>
-          <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 5, padding: "6px 12px", background: "transparent", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 7, color: muted, cursor: "pointer", fontSize: 11 }}>
-            <RefreshCw size={11} /> Refresh
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: text, fontFamily: "ui-monospace, monospace", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            Bound Artifacts <span style={{ color: sky }}>({artifacts.length})</span>
+          </div>
+          <button onClick={load} style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", background: "rgba(255,255,255,0.03)", border: `1px solid rgba(255,255,255,0.12)`, borderRadius: 8, color: text, cursor: "pointer", fontSize: 11.5, fontWeight: 600, fontFamily: "ui-monospace, monospace", transition: "all 0.2s ease" }}
+            onMouseOver={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.06)")}
+            onMouseOut={(e) => (e.currentTarget.style.background = "rgba(255,255,255,0.03)")}>
+            <RefreshCw size={12} /> Refresh Ledger
           </button>
         </div>
+
         {loading ? (
-          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "40px 0" }}>Loading uploads…</div>
-        ) : uploads.length === 0 ? (
-          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "40px 0" }}>No evidence artifacts uploaded yet.</div>
+          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "60px 0", fontFamily: "ui-monospace, monospace", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+            <Loader2 size={24} style={{ animation: "spin 1s linear infinite", color: sky }} />
+            Reading evidence ledger…
+          </div>
+        ) : artifacts.length === 0 ? (
+          <div style={{ color: muted, fontSize: 13, textAlign: "center", padding: "60px 0", background: card, border: "1px dashed rgba(255,255,255,0.1)", borderRadius: 12, fontFamily: "ui-monospace, monospace" }}>
+            No evidence artifacts recorded yet.
+          </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {uploads.map((u: Upload) => (
-              <div key={u.uploadId} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "flex-start", gap: 14 }}>
-                <div style={{ padding: 8, background: `${sky}15`, borderRadius: 7, color: sky, flexShrink: 0 }}>
-                  <Paperclip size={14} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 600, color: text, marginBottom: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{u.originalName}</div>
-                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 11, color: muted, fontFamily: "ui-monospace, monospace" }}>
-                    {u.practiceId && u.practiceId !== "unlinked" && <span style={{ color: sky }}>Practice: {u.practiceId}</span>}
-                    <span>{formatBytes(u.size)}</span>
-                    <span>{new Date(u.uploadedAt).toLocaleDateString()}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {artifacts.map((a: EvidenceArtifact) => (
+              <div key={a.id} style={{ background: card, border: `1px solid rgba(255,255,255,0.08)`, borderRadius: 12, display: "flex", flexDirection: "column", overflow: "hidden", transition: "border-color 0.2s ease" }}
+                onMouseOver={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.16)")}
+                onMouseOut={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)")}>
+
+                <div style={{ padding: "18px 20px", display: "flex", alignItems: "flex-start", gap: 16 }}>
+                  <div style={{ padding: 12, background: `${sky}15`, border: `1px solid ${sky}30`, borderRadius: 10, color: sky, flexShrink: 0 }}>
+                    <FileText size={18} />
                   </div>
-                  {u.description && <div style={{ fontSize: 11.5, color: muted, marginTop: 3, lineHeight: 1.5 }}>{u.description}</div>}
+
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: text, marginBottom: 6, wordBreak: "break-all" }}>{a.filename}</div>
+
+                    <div style={{ display: "flex", gap: "12px 24px", flexWrap: "wrap", fontSize: 11.5, color: muted, fontFamily: "ui-monospace, monospace" }}>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}><HardDrive size={12} /> {formatBytes(a.sizeBytes)}</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Shield size={12} /> SHA256: <span style={{ color: text }}>{a.sha256.substring(0, 16)}</span></span>
+                      {a.collectedAt && <span style={{ display: "flex", alignItems: "center", gap: 4 }}><Clock size={12} /> {new Date(a.collectedAt).toLocaleDateString()}</span>}
+                    </div>
+
+                    {a.description && (
+                      <div style={{ fontSize: 12.5, color: "rgba(240,244,255,0.8)", marginTop: 12, lineHeight: 1.5, borderLeft: `2px solid ${sky}40`, paddingLeft: 10 }}>
+                        {a.description}
+                      </div>
+                    )}
+
+                    {a.links && a.links.length > 0 && (
+                      <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {a.links.map(l => (
+                          <div key={l.id} style={{ padding: "4px 10px", background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, fontSize: 11.5, fontFamily: "ui-monospace, monospace", color: text, display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ color: sky, fontWeight: 700 }}>{l.controlId}</span>
+                            <span style={{ color: l.state === "accepted" ? emerald : l.state === "rejected" ? rose : amber }}>{l.state.toUpperCase()}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
+
+                {/* OTComply Actions */}
+                <div style={{ padding: "14px 20px", background: "rgba(255,255,255,0.015)", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: text, display: "flex", alignItems: "center", gap: 6, fontFamily: "ui-monospace, monospace" }}>
+                      <Activity size={14} style={{ color: teal }} /> OTComply Ledger
+                    </div>
+
+                    {a.otcomplyDelivery ? (
+                      <span style={{ fontSize: 11, padding: "4px 10px", background: `${emerald}15`, border: `1px solid ${emerald}40`, borderRadius: 6, color: emerald, fontFamily: "ui-monospace, monospace", fontWeight: 600 }}>
+                        DELIVERED: {a.otcomplyDelivery.status.toUpperCase()}
+                      </span>
+                    ) : (
+                      <span style={{ fontSize: 11, padding: "4px 10px", background: `rgba(255,255,255,0.05)`, border: `1px solid rgba(255,255,255,0.1)`, borderRadius: 6, color: muted, fontFamily: "ui-monospace, monospace" }}>
+                        NOT DELIVERED
+                      </span>
+                    )}
+                  </div>
+
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    <AnimatePresence>
+                      {otcomplyResult?.id === a.id && (
+                        <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} style={{ fontSize: 11.5, color: otcomplyResult.isError ? rose : emerald, fontFamily: "ui-monospace, monospace", fontWeight: 600, display: "flex", alignItems: "center", gap: 6 }}>
+                          {otcomplyResult.isError ? <AlertTriangle size={13} /> : <CheckCircle2 size={13} />}
+                          {otcomplyResult.message}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <button
+                      onClick={() => sendToOTComply(a)}
+                      disabled={otcomplyWorkingId === a.id || !!(otcomplyStatus && !otcomplyStatus.configured)}
+                      style={{
+                        display: "flex", alignItems: "center", gap: 8,
+                        padding: "8px 16px", background: `${teal}15`, border: `1px solid ${teal}40`, borderRadius: 8,
+                        color: (otcomplyStatus && !otcomplyStatus.configured) ? muted : teal,
+                        opacity: (otcomplyStatus && !otcomplyStatus.configured) ? 0.5 : 1,
+                        fontSize: 11.5, fontWeight: 700, fontFamily: "ui-monospace, monospace",
+                        cursor: (otcomplyWorkingId === a.id || (otcomplyStatus && !otcomplyStatus.configured)) ? "not-allowed" : "pointer", transition: "all 0.2s ease"
+                      }}
+                      onMouseOver={(e) => !otcomplyWorkingId && (!otcomplyStatus || otcomplyStatus.configured) && (e.currentTarget.style.background = `${teal}25`)}
+                      onMouseOut={(e) => !otcomplyWorkingId && (!otcomplyStatus || otcomplyStatus.configured) && (e.currentTarget.style.background = `${teal}15`)}
+                    >
+                      {otcomplyWorkingId === a.id ? <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> : <Send size={14} />}
+                      {a.otcomplyDelivery ? "RETRY DELIVERY" : "DELIVER TO OTCOMPLY"}
+                    </button>
+                  </div>
+                </div>
+
               </div>
             ))}
           </div>

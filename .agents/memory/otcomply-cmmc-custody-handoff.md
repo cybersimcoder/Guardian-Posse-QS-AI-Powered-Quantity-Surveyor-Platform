@@ -14,3 +14,9 @@ Provider-issued upload locations remain untrusted until constrained to approved 
 **Why:** A provider response can otherwise redirect evidence to an internal or attacker-controlled host, while excluding stored draft states from reuse can create duplicate provider records.
 
 **How to apply:** Validate the exact upload host before sending bytes, reject redirects, bind the intended provider tenant explicitly, and reuse matching stored drafts.
+
+The initial CMMC documentation set must include a distinct review-required worksheet for every baseline practice in addition to reusable domain and cross-control policies. Starter worksheets identify scope, responsibility, evidence expectations, implementation notes, and review state, but begin as drafts.
+
+**Why:** Broad policies can cover every practice on paper while still leaving assessors and customers without a control-specific place to document the actual boundary, implementation, and evidence.
+
+**How to apply:** Generate the control worksheets idempotently for each account or project scope. Never approve them automatically, count them as implementation evidence, or let their creation change compliance posture.
