@@ -131,6 +131,12 @@ function statusColor(status: string): string {
   return GP_RED;
 }
 
+/** DOCX color values are opaque six-digit RGB hex strings (no # or alpha). */
+function docxColor(value: string | undefined, fallback = GP_BLUE): string {
+  const normalized = (value ?? '').trim().replace(/^#/, '');
+  return /^[0-9a-f]{6}$/i.test(normalized) ? normalized.toUpperCase() : fallback;
+}
+
 function statusLabel(status: string): string {
   const map: Record<string, string> = {
     MET: 'MET — Fully Implemented',
@@ -207,7 +213,7 @@ function body(text: string, options?: { italic?: boolean; color?: string }): Par
       new TextRun({
         text,
         size: 20,
-        color: options?.color ?? '1E293B',
+        color: docxColor(options?.color, '1E293B'),
         italics: options?.italic,
         font: 'Calibri',
       }),
@@ -228,7 +234,7 @@ function label(text: string): Paragraph {
 function mono(text: string, color = GP_BLUE): Paragraph {
   return new Paragraph({
     children: [
-      new TextRun({ text, size: 18, color, font: 'Courier New' }),
+      new TextRun({ text, size: 18, color: docxColor(color), font: 'Courier New' }),
     ],
     spacing: { before: 60, after: 60 },
   });
@@ -429,11 +435,12 @@ function buildCollectedEvidenceSection(
 // ── Tinted info box ────────────────────────────────────────────────────────────
 
 function infoBox(heading: string, text: string, color: string): Table {
+  const safeColor = docxColor(color);
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     layout: TableLayoutType.FIXED,
     borders: {
-      top:    { style: BorderStyle.SINGLE, size: 12, color },
+      top:    { style: BorderStyle.SINGLE, size: 12, color: safeColor },
       bottom: { style: BorderStyle.SINGLE, size: 4, color: 'E2E8F0' },
       left:   { style: BorderStyle.NONE, size: 0, color: GP_WHITE },
       right:  { style: BorderStyle.NONE, size: 0, color: GP_WHITE },
@@ -443,11 +450,12 @@ function infoBox(heading: string, text: string, color: string): Table {
         children: [
           new TableCell({
             borders: NO_BORDER,
-            shading: { type: ShadingType.SOLID, color: `${color}10`, fill: GP_LIGHT },
+            // DOCX does not support CSS-style 8-digit hex alpha values.
+            shading: { type: ShadingType.SOLID, color: GP_LIGHT, fill: GP_LIGHT },
             margins: { top: 120, bottom: 120, left: 180, right: 180 },
             children: [
               new Paragraph({
-                children: [new TextRun({ text: heading, bold: true, size: 20, color, font: 'Calibri' })],
+                children: [new TextRun({ text: heading, bold: true, size: 20, color: safeColor, font: 'Calibri' })],
                 spacing: { after: 60 },
               }),
               new Paragraph({
@@ -494,7 +502,7 @@ function defTable(rows: Array<[string, string, string?]>): Table {
             borders: THIN_BORDER,
             children: [
               new Paragraph({
-                children: [new TextRun({ text: value, size: 18, color: valueColor ?? '1E293B', font: 'Calibri' })],
+                children: [new TextRun({ text: value, size: 18, color: docxColor(valueColor, '1E293B'), font: 'Calibri' })],
               }),
             ],
           }),
@@ -1471,7 +1479,7 @@ function binderCoverPage(
       spacing: { before: 320, after: 120 },
     }),
     new Paragraph({
-      children: [new TextRun({ text: fw.badgeLabel, bold: true, size: 28, color: fw.accentColor.replace('#', '') !== fw.accentColor ? fw.accentColor : GP_BLUE, font: 'Courier New' })],
+      children: [new TextRun({ text: fw.badgeLabel, bold: true, size: 28, color: docxColor(fw.accentColor), font: 'Courier New' })],
       alignment: AlignmentType.CENTER,
       spacing: { after: 60 },
     }),
@@ -1523,7 +1531,7 @@ function evidenceIndexTable(fw: BinderFramework): Array<Paragraph | Table> {
           borders: { top: THIN_BORDER.top, bottom: THIN_BORDER.bottom, left: NO_BORDER.left, right: NO_BORDER.right },
           children: [new Paragraph({
             children: [
-              new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 18, color: fw.accentColor.startsWith('#') ? fw.accentColor.slice(1) : fw.accentColor, font: 'Courier New' }),
+              new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 18, color: docxColor(fw.accentColor), font: 'Courier New' }),
               new TextRun({ text: fam.name, bold: true, size: 18, color: GP_WHITE, font: 'Calibri' }),
             ],
           })],
@@ -1897,7 +1905,7 @@ export async function buildFrameworkChecklistDoc(fw: BinderFramework): Promise<B
         borders: THIN_BORDER,
         children: [new Paragraph({
           children: [
-            new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 17, color: fw.accentColor.startsWith('#') ? fw.accentColor.slice(1) : fw.accentColor, font: 'Courier New' }),
+            new TextRun({ text: `${fam.abbrev}  `, bold: true, size: 17, color: docxColor(fw.accentColor), font: 'Courier New' }),
             new TextRun({ text: fam.name, bold: true, size: 17, color: GP_WHITE, font: 'Calibri' }),
             new TextRun({ text: `   ${famScore}% · ${famMet}/${fam.controls.length} MET`, size: 16, color: famScore >= 95 ? '34D399' : famScore >= 80 ? 'FBBF24' : 'F87171', font: 'Calibri' }),
           ],
