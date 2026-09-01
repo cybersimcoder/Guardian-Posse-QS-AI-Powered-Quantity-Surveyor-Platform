@@ -35,7 +35,64 @@ tags:
     description: Object storage upload and serving endpoints
   - name: marssim
     description: MARSSIM radiation survey operations
+  - name: white-label
+    description: Tenant-authorized white-label workspace operations
 paths:
+  /white-label-workspaces/{slug}/telemetry:
+    get:
+      operationId: getWhiteLabelWorkspaceTelemetry
+      tags: [white-label]
+      summary: Get the authenticated member's assigned Pi and desktop telemetry
+      description: >
+        Resolves the caller from a verified Clerk session, verifies active workspace
+        membership, and returns only node IDs assigned to the partner in the
+        white-label registry. Receipt freshness is historical runtime evidence and
+        does not assert that a local desktop GUI is currently running.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 40
+      responses:
+        "200":
+          description: Tenant-scoped operational telemetry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WhiteLabelWorkspaceTelemetry"
+        "401":
+          description: A verified Clerk session is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The caller is not an active workspace member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: All configured telemetry families are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   # ── CRM: Contacts ────────────────────────────────────────────────────────────
   /crm/contacts:
     get:
@@ -1813,6 +1870,100 @@ paths:
 
 components:
   schemas:
+    WhiteLabelWorkspaceBrand:
+      type: object
+      properties:
+        slug: { type: string }
+        name: { type: string }
+        abbrev: { type: string }
+        tagline: { type: string }
+        primaryColor: { type: string }
+        secondaryColor: { type: string }
+        backgroundColor: { type: string }
+        logoSvg: { type: ["string", "null"] }
+      required: [slug, name, abbrev, tagline, primaryColor, secondaryColor, backgroundColor, logoSvg]
+
+    WhiteLabelWorkspaceSource:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        sourceType:
+          type: string
+          enum: [desktop, cloud-edge, cloud-relay, cloud-hub]
+        status:
+          type: string
+          enum: [online, stale, offline, unknown]
+        lastSeen: { type: ["string", "null"], format: date-time }
+        platform: { type: string }
+        role: { type: string }
+        posture:
+          type: object
+          properties:
+            firewallEnabled: { type: boolean }
+            peerCount: { type: number }
+            processCount: { type: number }
+            adminCount: { type: number }
+      required: [id, label, sourceType, status, lastSeen]
+
+    WhiteLabelWorkspaceEvent:
+      type: object
+      properties:
+        id: { type: string }
+        sourceId: { type: string }
+        sourceLabel: { type: string }
+        sourceType:
+          type: string
+          enum: [desktop, cloud-edge, cloud-relay, cloud-hub]
+        eventType: { type: string }
+        receivedAt: { type: string, format: date-time }
+        accepted: { type: boolean }
+        verificationStatus:
+          type: string
+          enum: [verified, legacy, failed]
+        receiptHash: { type: string }
+        epochSequence: { type: number }
+        summary: { type: string }
+        payload:
+          type: object
+          additionalProperties: true
+      required: [id, sourceId, sourceLabel, sourceType, eventType, receivedAt, accepted, verificationStatus, summary, payload]
+
+    WhiteLabelWorkspaceTelemetry:
+      type: object
+      properties:
+        workspace:
+          $ref: "#/components/schemas/WhiteLabelWorkspaceBrand"
+        summary:
+          type: object
+          properties:
+            sourceCount: { type: integer }
+            onlineCount: { type: integer }
+            staleCount: { type: integer }
+            verifiedEventCount: { type: integer }
+            legacyEventCount: { type: integer }
+            newestEventAt: { type: ["string", "null"], format: date-time }
+          required: [sourceCount, onlineCount, staleCount, verifiedEventCount, legacyEventCount, newestEventAt]
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhiteLabelWorkspaceSource"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/WhiteLabelWorkspaceEvent"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              source:
+                type: string
+                enum: [desktop, cloud]
+              message: { type: string }
+            required: [source, message]
+      required: [workspace, summary, sources, events, errors]
+
     # ── CRM Schemas ────────────────────────────────────────────────────────────
     CrmContact:
       type: object

@@ -32,6 +32,7 @@ export type ReadinessCheck = {
 export type WorkspaceConfig = {
   organizationName: string;
   workspaceSlug: string;
+  partnerRegistrySlug: string;
   tagline: string;
   primaryColor: string;
   accentColor: string;
@@ -264,6 +265,7 @@ export const INITIAL_READINESS: ReadinessCheck[] = [
 export const DEFAULT_WORKSPACE_CONFIG: WorkspaceConfig = {
   organizationName: 'Guardian Posse',
   workspaceSlug: 'bfs-ai-compliance',
+  partnerRegistrySlug: 'brown-federal-services',
   tagline: 'BFS AI · Compliance Posture',
   primaryColor: '#0f172a',
   accentColor: '#d97706',
