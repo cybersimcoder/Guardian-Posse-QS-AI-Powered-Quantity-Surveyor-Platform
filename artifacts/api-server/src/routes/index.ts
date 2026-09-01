@@ -387,6 +387,10 @@ router.use(fpeTrainingPacksRouter);
 import piNodesRouter from "./piNodes.js";
 router.use(piNodesRouter);
 
+// ── Governed Pi orchestration — outbound polling for DHCP/NAT nodes ───────────
+import piOrchestrationRouter from "./pi-orchestration.js";
+router.use(piOrchestrationRouter);
+
 // ── Hub Integrity & Tamper Monitoring — GP-#1886–#1888 ───────────────────────
 // POST /api/hub/seal                (admin) Run harden-hub.sh + record seal
 // GET  /api/hub/integrity           (admin) Latest seal record + tamper summary

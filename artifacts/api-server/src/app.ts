@@ -575,6 +575,7 @@ const FPE_GOVERNOR_RE = /^\/(api|api-server\/api)\/fpe\/govern(\/|$)?(\?.*)?$/;
 // not: they have their own one-time enrollment/node-credential gates.
 const PI_WRITE_PATHS_RE = /^\/(api|api-server\/api)\/(pi-node\/heartbeat|pi-telemetry\/(ingest|heartbeat)|kojie\/pentest\/checkin|pi-mesh\/(announce|peer-connect|gossip|offline-queue|bridge-relay|quorum|health-beacon|partition|merge)|pi-nuclear\/(radiation-reading|contamination-survey|waste-package|free-release|criticality-alert|dose-projection|remediation-milestone)|pi-doe\/(access-event|ot-anomaly|emission-reading|environment-reading|power-reading|backup-power-state|cui-boundary-event|cmmc-reading|physical-security))(\/|$)?(\?.*)?$/;
 const DESKTOP_AGENT_M2M_RE = /^\/(api|api-server\/api)\/desktop\/agent\/(enroll|boot|telemetry|offline-drain)(\/|$)?$/;
+const PI_ORCHESTRATION_M2M_RE = /^\/(api|api-server\/api)\/pi\/v1\/(enroll|heartbeat|commands\/(pull|ack))(\/|$)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
@@ -622,6 +623,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // POST routes authenticate inside desktop-agent.ts using either a one-time
   // enrollment ticket or the enrolled node credential.
   if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if ((req.method === "GET" || req.method === "POST") &&
+      PI_ORCHESTRATION_M2M_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if (req.method === "POST" && FIELD_WRITE_PATHS.has(req.path)) {

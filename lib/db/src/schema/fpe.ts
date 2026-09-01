@@ -8,6 +8,7 @@ import {
   jsonb,
   boolean,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 // ── Forward Plan Engine ────────────────────────────────────────────────────────
@@ -144,10 +145,42 @@ export const fpePiNodes = pgTable("fpe_pi_nodes", {
   ipAddress: text("ip_address"),
   osVersion: text("os_version"),
   crtaReceipt: text("crta_receipt"),                  // sealed registration receipt
+  orchestrationCredentialHash: text("orchestration_credential_hash"),
+  orchestrationCredentialCiphertext: text("orchestration_credential_ciphertext"),
+  orchestrationCredentialVersion: integer("orchestration_credential_version").notNull().default(1),
+  lastCommandSequence: integer("last_command_sequence").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (t) => [
   index("fpe_pi_nodes_last_seen_idx").on(t.lastSeenAt),
   index("fpe_pi_nodes_tier_idx").on(t.tier),
+]);
+
+// Compact, outbound-poll command channel for DHCP/NAT-connected Pis.
+export const fpePiCommands = pgTable("fpe_pi_commands", {
+  id: serial("id").primaryKey(),
+  commandId: text("command_id").notNull().unique(),
+  nodeId: text("node_id").notNull(),
+  sequence: integer("sequence").notNull(),
+  operation: text("operation").notNull(),
+  parameters: jsonb("parameters").notNull().default({}),
+  status: text("status").notNull().default("pending"),
+  requestedBy: text("requested_by").notNull(),
+  approvalReference: text("approval_reference").notNull(),
+  proposalHash: text("proposal_hash"),
+  commandHash: text("command_hash").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  leaseToken: text("lease_token"),
+  leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+  acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
+  resultSummary: text("result_summary"),
+  resultHash: text("result_hash"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("fpe_pi_commands_node_status_idx").on(t.nodeId, t.status),
+  index("fpe_pi_commands_expiry_idx").on(t.expiresAt),
+  uniqueIndex("fpe_pi_commands_node_sequence_unique_idx").on(t.nodeId, t.sequence),
 ]);
 
 // ── Governed FPE-HARVEST-Pi demo controls ────────────────────────────────────
