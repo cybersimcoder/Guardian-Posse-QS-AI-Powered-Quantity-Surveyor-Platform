@@ -135,3 +135,4 @@
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
+- [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.

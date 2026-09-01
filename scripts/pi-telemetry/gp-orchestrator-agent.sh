@@ -48,17 +48,27 @@ accept(){ local id="$1" lease="$2"; curl -fsS "${AUTH[@]}" -H 'content-type: app
   -d "$(jq -nc --arg id "$id" --arg lease "$lease" '{commandId:$id,leaseToken:$lease,status:"accepted",result:{durable:true}}')" \
   "$API/commands/ack" >/dev/null; }
 run_journal(){
-  local file="$1" id cmd op p result status
+  local file="$1" id cmd op p result status expires
   id="$(basename "$file" .json)"; cmd="$(jq -c .command "$file")"
+  expires="$(jq -r .expiresAt <<<"$cmd")"
+  if [ "$(date -d "$expires" +%s 2>/dev/null || echo 0)" -le "$(date +%s)" ]; then
+    queue_ack "$id" "" rejected '{"reason":"command_expired_before_execution"}'; rm -f "$file"; return 0
+  fi
   jq '.state="executing"' "$file" >"$file.tmp"; mv "$file.tmp" "$file"; sync "$file"
   op="$(jq -r .operation <<<"$cmd")"; p="$(jq -c .parameters <<<"$cmd")"
   if result="$(execute "$op" "$p" 2>&1)"; then status=succeeded; else status=failed; result="$(jq -nc --arg error "${result:0:500}" '{error:$error}')"; fi
   queue_ack "$id" "" "$status" "$result"; rm -f "$file"
 }
+journal_expired(){ local cmd expires; cmd="$(jq -c .command "$1")"; expires="$(jq -r .expiresAt <<<"$cmd")"
+  [ "$(date -d "$expires" +%s 2>/dev/null || echo 0)" -le "$(date +%s)" ]; }
 # A crash before an effect resumes safely; a crash during an effect is never retried.
 for file in "$JOURNAL"/*.json; do [ -e "$file" ] || break
   if [ "$(jq -r .state "$file")" = executing ]; then
     queue_ack "$(basename "$file" .json)" "" indeterminate '{"reason":"agent_restarted_during_execution"}'; rm -f "$file"
+  elif journal_expired "$file"; then
+    queue_ack "$(basename "$file" .json)" "" rejected '{"reason":"command_expired_before_execution"}'; rm -f "$file"
+  elif accept "$(basename "$file" .json)" ""; then
+    run_journal "$file"
   fi
 done
 while sleep "${POLL_SECONDS:-15}"; do
@@ -72,7 +82,12 @@ while sleep "${POLL_SECONDS:-15}"; do
   id="$(jq -r .commandId <<<"$cmd")"; last="$(cat "$LAST" 2>/dev/null || echo 0)"
   file="$JOURNAL/$id.json"
   if [ -e "$file" ] && [ "$(jq -r .state "$file")" = accepted ]; then
-    accept "$id" "$lease" && run_journal "$file"; continue
+    if journal_expired "$file"; then
+      queue_ack "$id" "" rejected '{"reason":"command_expired_before_execution"}'; rm -f "$file"
+    else
+      accept "$id" "$lease" && run_journal "$file"
+    fi
+    continue
   fi
   expires="$(jq -r .expiresAt <<<"$cmd")"
   if [ "$sig" != "$expected" ] || [ "$seq" -le "$last" ] || [ "$(jq -r .nodeId <<<"$cmd")" != "$NODE_ID" ] ||

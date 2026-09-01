@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { Router, type Request, type Response } from "express";
-import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, or, sql } from "drizzle-orm";
 import { db, fpePiCommands, fpePiNodes } from "@workspace/db";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { extractJsonObject, resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
@@ -173,11 +173,28 @@ router.post("/pi/v1/commands/ack", async (req, res) => {
   const leaseToken = String(req.body?.leaseToken ?? "");
   if (!/^[0-9a-f-]{36}$/i.test(commandId) ||
       !["accepted", "succeeded", "failed", "rejected", "indeterminate"].includes(status) ||
-      (status === "accepted" && !/^[0-9a-f-]{36}$/i.test(leaseToken))) {
+      (status === "accepted" && leaseToken !== "" && !/^[0-9a-f-]{36}$/i.test(leaseToken))) {
     return res.status(400).json({ ok: false, error: "invalid_ack" });
   }
   const resultSummary = JSON.stringify(req.body?.result ?? {}).slice(0, 4000);
   const terminal = status !== "accepted";
+  const terminalPredicate = status === "rejected" && leaseToken === ""
+    ? and(
+        eq(fpePiCommands.commandId, commandId),
+        eq(fpePiCommands.nodeId, auth.node.nodeId),
+        or(
+          eq(fpePiCommands.status, "accepted"),
+          and(
+            inArray(fpePiCommands.status, ["pending", "delivered"]),
+            sql`${fpePiCommands.expiresAt} <= NOW()`,
+          ),
+        ),
+      )
+    : and(
+        eq(fpePiCommands.commandId, commandId),
+        eq(fpePiCommands.nodeId, auth.node.nodeId),
+        eq(fpePiCommands.status, "accepted"),
+      );
   const updated = await db.update(fpePiCommands).set({
     status,
     acknowledgedAt: terminal ? new Date() : null,
@@ -185,18 +202,27 @@ router.post("/pi/v1/commands/ack", async (req, res) => {
     resultHash: sha256(resultSummary),
     leaseExpiresAt: null,
   }).where(terminal
-    ? and(
-        eq(fpePiCommands.commandId, commandId),
-        eq(fpePiCommands.nodeId, auth.node.nodeId),
-        eq(fpePiCommands.status, "accepted"),
-      )
+    ? terminalPredicate
     : and(
         eq(fpePiCommands.commandId, commandId),
         eq(fpePiCommands.nodeId, auth.node.nodeId),
         eq(fpePiCommands.status, "delivered"),
         eq(fpePiCommands.leaseToken, leaseToken),
+        sql`${fpePiCommands.leaseExpiresAt} > NOW()`,
+        sql`${fpePiCommands.expiresAt} > NOW()`,
       )
   ).returning({ commandId: fpePiCommands.commandId });
+  if (!updated.length && status === "accepted" && leaseToken === "") {
+    const existing = await db.select({ commandId: fpePiCommands.commandId })
+      .from(fpePiCommands)
+      .where(and(
+        eq(fpePiCommands.commandId, commandId),
+        eq(fpePiCommands.nodeId, auth.node.nodeId),
+        eq(fpePiCommands.status, "accepted"),
+        sql`${fpePiCommands.expiresAt} > NOW()`,
+      )).limit(1);
+    if (existing.length) return res.json({ ok: true, commandId, status: "accepted", idempotent: true });
+  }
   if (!updated.length) return res.status(409).json({ ok: false, error: "unknown_or_final_command" });
   res.json({ ok: true, commandId, resultHash: sha256(resultSummary) });
 });
