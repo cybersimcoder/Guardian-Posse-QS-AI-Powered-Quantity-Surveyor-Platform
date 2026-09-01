@@ -578,7 +578,7 @@ const DESKTOP_AGENT_M2M_RE = /^\/(api|api-server\/api)\/desktop\/agent\/(enroll|
 const PI_ORCHESTRATION_M2M_RE = /^\/(api|api-server\/api)\/pi\/v1\/(enroll|heartbeat|commands\/(pull|ack))(\/|$)?$/;
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
-const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
+const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|clients|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
 
 // dist-bundle is already mounted pre-Clerk (line ~344); this bypass is kept as
 // defence-in-depth for the second Clerk decoration pass. The /script endpoint

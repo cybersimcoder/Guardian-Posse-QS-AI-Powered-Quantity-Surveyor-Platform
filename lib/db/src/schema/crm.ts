@@ -133,6 +133,25 @@ export const crmCommunications = pgTable("crm_communications", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const crmInvoices = pgTable("crm_invoices", {
+  id: serial("id").primaryKey(),
+  contactId: integer("contact_id").notNull().references(() => crmContacts.id),
+  dealId: integer("deal_id").references(() => crmDeals.id),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  description: text("description").notNull(),
+  amount: real("amount").notNull().default(0),
+  paidAmount: real("paid_amount").notNull().default(0),
+  currency: text("currency").notNull().default("USD"),
+  status: text("status").notNull().default("draft"),
+  issuedAt: timestamp("issued_at").notNull().defaultNow(),
+  dueAt: timestamp("due_at"),
+  paidAt: timestamp("paid_at"),
+  notes: text("notes"),
+  crtaReceiptHash: text("crta_receipt_hash"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 export const crmAuditLog = pgTable("crm_audit_log", {
   id: serial("id").primaryKey(),
   action: text("action").notNull(),

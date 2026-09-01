@@ -6,6 +6,7 @@ import { pushCeaEvidence } from "./compliance-evidence-audit.js";
 import { db } from "@workspace/db";
 import { crmContacts, crmDeals, crmActivities, crmAuditLog, crmWorkOrders, crmChangeOrders, crmCommunications, crmMeetings } from "@workspace/db";
 import { eq, and, ilike, or, desc, sql } from "drizzle-orm";
+import { crmClientsRouter } from "./crm-clients.js";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage";
 import { ensureCanCharge, chargeCredits, QuotaExceededError } from "../lib/hunterQuota.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
@@ -19,6 +20,7 @@ import {
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
 
 export const crmRouter = Router();
+crmRouter.use(crmClientsRouter);
 
 // ── Runtime column bootstrap for deal-close sealing ──────────────────────────
 pool.query(`

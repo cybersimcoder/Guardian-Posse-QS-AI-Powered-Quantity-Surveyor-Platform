@@ -38,6 +38,12 @@ async function get(path: string): Promise<{ status: number }> {
   return { status: (await fetch(`${baseUrl}${path}`)).status };
 }
 
+async function getJson(path: string): Promise<{ status: number; body: any }> {
+  await serverReady;
+  const response = await fetch(`${baseUrl}${path}`);
+  return { status: response.status, body: await response.json() };
+}
+
 describe("CRM routes — public read endpoints", () => {
   it("GET /crm/contacts → 200", async () => {
     expect((await get("/crm/contacts")).status).toBe(200);
@@ -49,5 +55,12 @@ describe("CRM routes — public read endpoints", () => {
 
   it("GET /crm/dashboard → 200", async () => {
     expect((await get("/crm/dashboard")).status).toBe(200);
+  });
+
+  it("GET /crm/clients returns only closed-won contacts", async () => {
+    const response = await getJson("/crm/clients");
+    expect(response.status).toBe(200);
+    expect(Array.isArray(response.body.clients)).toBe(true);
+    expect(response.body.clients.every((client: { stage: string }) => client.stage === "closed_won")).toBe(true);
   });
 });

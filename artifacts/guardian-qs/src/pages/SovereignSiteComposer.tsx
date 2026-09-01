@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ── Bundle-size arithmetic helper ────────────────────────────────────────────
 const BG   = "#070711";
@@ -363,6 +363,11 @@ export default function SovereignSiteComposer() {
   const [reqReason, setReqReason] = useState("");
   const [reqSubmitting, setReqSubmitting] = useState(false);
   const [reqDone, setReqDone] = useState(false);
+  const [reqError, setReqError] = useState("");
+  type ComposerAction = "bundle" | "evidence" | "verify";
+  const [composerAction, setComposerAction] = useState<ComposerAction | null>(null);
+  const [composerMessage, setComposerMessage] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+  const [lastManifestHash, setLastManifestHash] = useState<string | null>(null);
 
   // Admins are always approved; for everyone else check the API.
   useEffect(() => {
@@ -382,6 +387,7 @@ export default function SovereignSiteComposer() {
 
   async function submitAccessRequest() {
     setReqSubmitting(true);
+    setReqError("");
     try {
       const token = localStorage.getItem("gp_token");
       const r = await fetch(`${getApiBase()}/api/ssc/bundle-access-request`, {
@@ -401,9 +407,116 @@ export default function SovereignSiteComposer() {
       if (d.ok) {
         setAccessStatus((d.status ?? "pending") as AccessStatus);
         setReqDone(true);
+      } else {
+        setReqError("The access request was not accepted. Check the form and try again.");
       }
-    } catch { /* network error — keep modal open */ }
+    } catch {
+      setReqError("Could not reach the access service. Please try again.");
+    }
     finally { setReqSubmitting(false); }
+  }
+
+  useEffect(() => {
+    setLastManifestHash(null);
+    setComposerMessage(null);
+  }, [activeId, wlOrg, wlDomain, computeTierActive]);
+
+  function composerPayload() {
+    return {
+      profileId: activeId,
+      organization: wlOrg,
+      domain: wlDomain,
+      computeTier: computeTierActive,
+    };
+  }
+
+  function downloadBlob(blob: Blob, contentDisposition: string | null, fallbackName: string) {
+    const match = contentDisposition?.match(/filename="?([^";]+)"?/i);
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = match?.[1] ?? fallbackName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function runDownload(action: "bundle" | "evidence") {
+    if (!profile) return;
+    setComposerAction(action);
+    setComposerMessage(null);
+    try {
+      const endpoint = action === "bundle" ? "generate-bundle" : "export-evidence-pack";
+      const response = await fetch(`${getApiBase()}/api/ssc/${endpoint}`, {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify(composerPayload()),
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({})) as { error?: string; status?: string };
+        if (response.status === 403 && error.status) setAccessStatus(error.status as AccessStatus);
+        throw new Error(error.error ?? `Request failed (${response.status})`);
+      }
+      if (action === "bundle") {
+        const hash = response.headers.get("X-SSC-Manifest-Hash");
+        if (hash) setLastManifestHash(hash);
+      }
+      const blob = await response.blob();
+      downloadBlob(
+        blob,
+        response.headers.get("Content-Disposition"),
+        action === "bundle" ? `${profile.id}-air-gap-manifest.tar.gz` : `${profile.id}-evidence-pack.json`,
+      );
+      setComposerMessage({
+        kind: "success",
+        text: action === "bundle"
+          ? "Hash-anchored release manifest downloaded. Attach and independently hash the approved runtime payloads before deployment."
+          : "Review-required evidence package downloaded. Collection alone does not promote any control to MET.",
+      });
+    } catch (error) {
+      setComposerMessage({
+        kind: "error",
+        text: error instanceof Error ? error.message : "The download could not be completed.",
+      });
+    } finally {
+      setComposerAction(null);
+    }
+  }
+
+  async function verifyUpdate() {
+    if (!profile || !lastManifestHash) {
+      setComposerMessage({ kind: "error", text: "Generate the air-gap release manifest before verifying it." });
+      return;
+    }
+    setComposerAction("verify");
+    setComposerMessage(null);
+    try {
+      const response = await fetch(`${getApiBase()}/api/ssc/verify-update`, {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({ ...composerPayload(), manifestHash: lastManifestHash }),
+      });
+      const data = await response.json().catch(() => ({})) as {
+        error?: string;
+        verified?: boolean;
+        receipt?: { code?: string; hash?: string };
+      };
+      if (!response.ok || !data.verified) {
+        throw new Error(data.error ?? `Verification failed (${response.status})`);
+      }
+      setComposerMessage({
+        kind: "success",
+        text: `${data.receipt?.code ?? "VSFUL-CR"} verified the current manifest configuration · ${data.receipt?.hash?.slice(0, 16) ?? "receipt unavailable"}…`,
+      });
+    } catch (error) {
+      setComposerMessage({
+        kind: "error",
+        text: error instanceof Error ? error.message : "The update manifest could not be verified.",
+      });
+    } finally {
+      setComposerAction(null);
+    }
   }
 
   return (
@@ -438,14 +551,13 @@ export default function SovereignSiteComposer() {
             One cryptographic receipt that fuses them all. <span style={{ color: "#8b5cf6" }}>White-label ready.</span>
           </p>
           <div className="mt-4">
-            <Link href="/site-composer-preview">
-              <a
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold transition-all hover:opacity-90"
-                style={{ background: "rgba(139,92,246,0.12)", borderColor: "rgba(139,92,246,0.35)", color: "#a78bfa" }}
-              >
-                <Zap size={14} />
-                Preview with your brand →
-              </a>
+            <Link
+              href="/site-composer-preview"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm font-semibold transition-all hover:opacity-90"
+              style={{ background: "rgba(139,92,246,0.12)", borderColor: "rgba(139,92,246,0.35)", color: "#a78bfa" }}
+            >
+              <Zap size={14} />
+              Preview with your brand →
             </Link>
           </div>
         </div>
@@ -458,7 +570,7 @@ export default function SovereignSiteComposer() {
           {[
             { n: "1", icon: Layers,    title: "Pick your site type",        body: "Nuclear plant, hospital, grid operator, port, defense contractor, or financial institution — choose the profile that matches your operation." },
             { n: "2", icon: GitMerge,  title: "All your chains activate",   body: "Every applicable Guardian Posse governance chain turns on automatically — cross-vertical receipts fuse them into one site posture." },
-            { n: "3", icon: Package,   title: "Deploy your air-gap bundle",  body: "Download a single signed tarball containing every chain, RTOS firmware, evidence pack, and SpiderClaw agent needed for your site — no internet required." },
+            { n: "3", icon: Package,   title: "Prepare your air-gap release", body: "Download a hash-anchored manifest and offline verifier, then attach approved runtime payloads through the controlled release pipeline before deployment." },
           ].map(s => (
             <div key={s.n} style={{ background: CARD, padding: "1.5rem" }}>
               <div className="flex items-center gap-3 mb-2">
@@ -732,45 +844,76 @@ export default function SovereignSiteComposer() {
               </div>
             </div>
 
-            {/* Deploy button row — gated until admin approves */}
-            <div className="border-t px-6 py-4 flex flex-wrap gap-3 items-center" style={{ borderColor: BORDER, background: `${profile.color}07` }}>
-              {accessStatus === "approved" ? (
-                <>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all" style={{ background: profile.color, color: "#000" }}>
-                    <Download size={14} />
-                    Generate Air-Gap Bundle
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
-                    <FileText size={14} />
-                    Export Evidence Pack
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all" style={{ borderColor: profile.color + "60", color: profile.color }}>
-                    <RefreshCw size={14} />
-                    VSFUL-CR — Verify Update
-                  </button>
-                </>
-              ) : accessStatus === "pending" ? (
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border" style={{ borderColor: "#f59e0b60", color: "#f59e0b", background: "#f59e0b0a" }}>
-                    <Clock size={14} />
-                    Request pending admin approval
+            {/* Deploy actions — authenticated and approval-gated server operations */}
+            <div className="border-t px-6 py-4" style={{ borderColor: BORDER, background: `${profile.color}07` }}>
+              <div className="flex flex-wrap gap-3 items-center">
+                {accessStatus === "approved" ? (
+                  <>
+                    <button
+                      onClick={() => runDownload("bundle")}
+                      disabled={composerAction !== null}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm transition-all disabled:opacity-50"
+                      style={{ background: profile.color, color: "#000" }}
+                    >
+                      {composerAction === "bundle" ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />}
+                      Generate Air-Gap Manifest
+                    </button>
+                    <button
+                      onClick={() => runDownload("evidence")}
+                      disabled={composerAction !== null}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all disabled:opacity-50"
+                      style={{ borderColor: profile.color + "60", color: profile.color }}
+                    >
+                      {composerAction === "evidence" ? <RefreshCw size={14} className="animate-spin" /> : <FileText size={14} />}
+                      Export Evidence Pack
+                    </button>
+                    <button
+                      onClick={verifyUpdate}
+                      disabled={composerAction !== null || !lastManifestHash}
+                      title={lastManifestHash ? "Verify the generated manifest against the current white-label configuration" : "Generate the manifest first"}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all disabled:opacity-50"
+                      style={{ borderColor: profile.color + "60", color: profile.color }}
+                    >
+                      <RefreshCw size={14} className={composerAction === "verify" ? "animate-spin" : ""} />
+                      VSFUL-CR — Verify Update
+                    </button>
+                  </>
+                ) : accessStatus === "pending" ? (
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm border" style={{ borderColor: "#f59e0b60", color: "#f59e0b", background: "#f59e0b0a" }}>
+                      <Clock size={14} />
+                      Request pending admin approval
+                    </div>
+                    <span className="text-xs text-muted-foreground/50">You'll be notified when access is granted.</span>
                   </div>
-                  <span className="text-xs text-muted-foreground/50">You'll be notified when access is granted.</span>
-                </div>
-              ) : (
-                <div className="flex items-center gap-3 flex-wrap">
-                  <button
-                    onClick={() => setShowRequestModal(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all hover:opacity-80"
-                    style={{ borderColor: "#8b5cf660", color: "#8b5cf6", background: "#8b5cf60a" }}
-                  >
-                    <KeyRound size={14} />
-                    Request Bundle Access
-                  </button>
-                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
-                    <Lock size={11} />
-                    Downloads gated — admin approval required
-                  </span>
+                ) : (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button
+                      onClick={() => setShowRequestModal(true)}
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-all hover:opacity-80"
+                      style={{ borderColor: "#8b5cf660", color: "#8b5cf6", background: "#8b5cf60a" }}
+                    >
+                      <KeyRound size={14} />
+                      Request Bundle Access
+                    </button>
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground/50">
+                      <Lock size={11} />
+                      Downloads gated — admin approval required
+                    </span>
+                  </div>
+                )}
+              </div>
+              {composerMessage && (
+                <div
+                  role={composerMessage.kind === "error" ? "alert" : "status"}
+                  className="mt-3 rounded-lg border px-3 py-2 text-xs"
+                  style={{
+                    color: composerMessage.kind === "error" ? "#fca5a5" : "#86efac",
+                    borderColor: composerMessage.kind === "error" ? "#ef444460" : "#22c55e60",
+                    background: composerMessage.kind === "error" ? "#ef44440a" : "#22c55e0a",
+                  }}
+                >
+                  {composerMessage.text}
                 </div>
               )}
             </div>
@@ -1182,6 +1325,12 @@ export default function SovereignSiteComposer() {
                     style={{ background: "#ffffff08", border: "1px solid #ffffff15" }}
                   />
                 </div>
+
+                {reqError && (
+                  <div role="alert" className="rounded-lg border px-3 py-2 text-xs text-red-300" style={{ borderColor: "#ef444460", background: "#ef44440a" }}>
+                    {reqError}
+                  </div>
+                )}
 
                 <div className="flex gap-3 pt-1">
                   <button

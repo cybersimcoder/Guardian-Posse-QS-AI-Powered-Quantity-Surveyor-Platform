@@ -11,6 +11,7 @@ import { Layout } from "@/components/layout/Layout";
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
 import ContactDetail from "@/pages/ContactDetail";
+import ClientList from "@/pages/ClientList";
 import DealList from "@/pages/DealList";
 import DealDetail from "@/pages/DealDetail";
 import PipelineView from "@/pages/Pipeline";
@@ -53,6 +54,8 @@ function Router() {
         <Route path="/" component={Dashboard} />
         <Route path="/contacts" component={ContactList} />
         <Route path="/contacts/:id" component={ContactDetail} />
+        <Route path="/clients" component={ClientList} />
+        <Route path="/clients/:id" component={ClientList} />
         <Route path="/deals" component={DealList} />
         <Route path="/deals/:id" component={DealDetail} />
         <Route path="/pipeline" component={PipelineView} />
