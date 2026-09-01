@@ -17,4 +17,19 @@ describe('AI Governance Evidence CUI Enclave — module integrity', () => {
     expect(appSource).toContain('path="/cui-enclave"');
     expect(appSource).toContain('<ProtectedRoute component={CuiEnclave} />');
   });
+
+  it('keeps the guided setup checks visible in the enclave workspace', () => {
+    const pageSource = readFileSync(
+      resolve(process.cwd(), 'src/pages/CuiEnclave.tsx'),
+      'utf8',
+    );
+
+    expect(pageSource).toContain('Setup readiness');
+    expect(pageSource).toContain('Dedicated enclave connection');
+    expect(pageSource).toContain('Offline egress guard');
+    expect(pageSource).toContain('Encryption and crypto policy');
+    expect(pageSource).toContain('Direct mutual TLS');
+    expect(pageSource).toContain('Authorized recipient');
+    expect(pageSource).toContain('The general API is not used as a fallback.');
+  });
 });

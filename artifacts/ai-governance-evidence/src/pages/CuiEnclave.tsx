@@ -6,7 +6,7 @@ import {
   AlertTriangle, Fingerprint, Activity, Clock, FileArchive, Eye, LockKeyhole, FileKey, Shield, RefreshCw, X, FileUp, FileSearch, ShieldCheck, Map
 } from 'lucide-react';
 import {
-  useCuiStatus, useCuiDocuments, useCuiTransfers, useCuiRecipients,
+  useCuiStatus, useCuiPosture, useCuiDocuments, useCuiTransfers, useCuiRecipients,
   useIngestDocument, useApproveAnalysis, useMapDocument, useReviewDocument,
   useSealDocument, useTransferDocument, useRevokeTransfer, useRotateKey,
   useAcknowledgeTransfer, exportEvidence
@@ -71,6 +71,35 @@ const fileToBase64 = (file: File): Promise<string> =>
     reader.onerror = error => reject(error);
   });
 
+type CheckState = 'ready' | 'checking' | 'attention' | 'blocked';
+
+const checkStateLabel: Record<CheckState, string> = {
+  ready: 'READY',
+  checking: 'CHECKING',
+  attention: 'ACTION NEEDED',
+  blocked: 'BLOCKED',
+};
+
+const checkStateClass: Record<CheckState, string> = {
+  ready: 'border-emerald-500/25 bg-emerald-500/5',
+  checking: 'border-sky-500/25 bg-sky-500/5',
+  attention: 'border-amber-500/25 bg-amber-500/5',
+  blocked: 'border-red-500/25 bg-red-500/5',
+};
+
+const checkStateTextClass: Record<CheckState, string> = {
+  ready: 'text-emerald-400',
+  checking: 'text-sky-400',
+  attention: 'text-amber-400',
+  blocked: 'text-red-400',
+};
+
+function ReadinessIcon({ state }: { state: CheckState }) {
+  if (state === 'ready') return <CheckCircle2 className="w-4 h-4 text-emerald-400" />;
+  if (state === 'checking') return <RefreshCw className="w-4 h-4 text-sky-400 animate-spin" />;
+  return <AlertTriangle className={`w-4 h-4 ${checkStateTextClass[state]}`} />;
+}
+
 // --- Page Component ---
 
 export default function CuiEnclave() {
@@ -83,6 +112,7 @@ export default function CuiEnclave() {
 
   // Queries
   const { data: statusData, isLoading: statusLoading, isError: statusError, error: statusErrorDetail, refetch: refetchStatus } = useCuiStatus();
+  const { data: postureData, isLoading: postureLoading, isError: postureError, refetch: refetchPosture } = useCuiPosture();
   const { data: docsData, isLoading: docsLoading, isError: docsError, refetch: refetchDocs } = useCuiDocuments();
   const { data: transfersData, isLoading: transfersLoading, isError: transfersError, refetch: refetchTransfers } = useCuiTransfers();
   const { data: recipientsData, isLoading: recipientsLoading, isError: recipientsError, refetch: refetchRecipients } = useCuiRecipients();
@@ -198,13 +228,95 @@ export default function CuiEnclave() {
   const recipients = recipientsData?.recipients || [];
   const enclaveVerified = Boolean(status?.ok && status?.enclave);
   const selectedRecipient = recipients.find((recipient: any) => recipient.id === transferRecipient);
-
+  const posture = postureData?.enclave && postureData?.egress ? postureData : null;
+  const postureReady = Boolean(
+    posture?.enclave?.offline === true &&
+    posture?.egress?.installed === true,
+  );
+  const cryptoReady = Boolean(
+    status?.crypto?.atRest === 'AES-256-GCM' &&
+    (!status.crypto.fipsRequired || status.crypto.fipsActive),
+  );
+  const mtlsReady = Boolean(status?.transport?.directMtlsConfigured);
+  const recipientReady = !recipientsError && recipients.length > 0;
+  const checklistChecking = statusLoading || postureLoading || recipientsLoading;
+  const checklistBlocked = !checklistChecking && Boolean(
+    statusError ||
+    postureError ||
+    !enclaveVerified ||
+    !postureReady ||
+    !cryptoReady ||
+    !mtlsReady,
+  );
+  const checklistReady = enclaveVerified && postureReady && cryptoReady && mtlsReady && recipientReady;
   const refreshAll = () => {
     void refetchStatus();
+    void refetchPosture();
     void refetchDocs();
     void refetchTransfers();
     void refetchRecipients();
   };
+  const checklistItems: Array<{
+    title: string;
+    detail: string;
+    state: CheckState;
+    action?: string;
+    onAction?: () => void;
+  }> = [
+    {
+      title: 'Dedicated enclave connection',
+      detail: statusError
+        ? 'The CUI exchange endpoint did not respond. The general API is not used as a fallback.'
+        : enclaveVerified
+          ? 'Authenticated CUI exchange endpoint is responding.'
+          : 'Waiting for the authenticated enclave status response.',
+      state: statusLoading ? 'checking' : statusError ? 'blocked' : enclaveVerified ? 'ready' : 'attention',
+      action: statusError || !enclaveVerified ? 'Retry connection' : undefined,
+      onAction: statusError || !enclaveVerified ? refreshAll : undefined,
+    },
+    {
+      title: 'Offline egress guard',
+      detail: postureError
+        ? 'Runtime posture could not be verified.'
+        : postureReady
+          ? 'Offline mode and the installed default-deny guard are both observed.'
+          : 'The enclave must report offline mode with its egress guard installed.',
+      state: postureLoading ? 'checking' : postureError ? 'blocked' : postureReady ? 'ready' : 'blocked',
+      action: postureError ? 'Retry posture check' : undefined,
+      onAction: postureError ? refreshAll : undefined,
+    },
+    {
+      title: 'Encryption and crypto policy',
+      detail: !status
+        ? 'Waiting for live enclave crypto posture.'
+        : cryptoReady
+          ? `At-rest protection is ${status.crypto.atRest}${status.crypto.fipsActive ? ' with active FIPS mode' : ''}.`
+          : status.crypto.fipsRequired
+            ? 'FIPS mode is required but not active; CUI operations remain blocked.'
+            : 'The enclave did not report the required AES-256-GCM at-rest protection.',
+      state: statusLoading ? 'checking' : !status ? 'blocked' : cryptoReady ? 'ready' : 'blocked',
+    },
+    {
+      title: 'Direct mutual TLS',
+      detail: mtlsReady
+        ? status?.transport?.clientCertificateVerified
+          ? 'Direct mTLS is configured and this connection has a verified client certificate.'
+          : 'Direct mTLS is configured; this browser connection is not presenting a verified client certificate.'
+        : 'The dedicated enclave has not reported direct mTLS configuration.',
+      state: statusLoading ? 'checking' : mtlsReady ? 'ready' : 'blocked',
+    },
+    {
+      title: 'Authorized recipient',
+      detail: recipientsError
+        ? 'The recipient directory could not be read.'
+        : recipients.length > 0
+          ? `${recipients.length} authorized recipient${recipients.length === 1 ? '' : 's'} available for policy-bound transfer.`
+          : 'Register an authorized recipient before sending a package.',
+      state: recipientsLoading ? 'checking' : recipientsError ? 'blocked' : recipientReady ? 'ready' : 'attention',
+      action: !recipientReady ? 'Open directory' : undefined,
+      onAction: !recipientReady ? () => setActiveTab('recipients') : undefined,
+    },
+  ];
 
   return (
     <div className="min-h-screen bg-background pt-24 pb-16 text-foreground font-sans">
@@ -265,6 +377,58 @@ export default function CuiEnclave() {
               </div>
             </div>
           )}
+
+          {/* Guided setup checklist */}
+          <section className="mb-6 rounded-xl border border-border/50 bg-card/30 overflow-hidden">
+            <div className="px-5 py-4 border-b border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-sky-400" />
+                  <h2 className="text-sm font-semibold text-slate-100">Setup readiness</h2>
+                  <Badge variant={checklistReady ? 'success' : checklistBlocked ? 'danger' : 'warning'}>
+                    {checklistReady ? 'READY FOR TRANSFER' : checklistBlocked ? 'BLOCKED' : 'COMPLETE SETUP'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Complete these checks before handling a real CUI package. Readiness is based on observed enclave posture, not labels or configuration alone.
+                </p>
+              </div>
+              <div className="text-[10px] font-mono text-slate-500 shrink-0">
+                {checklistItems.filter(item => item.state === 'ready').length}/{checklistItems.length} checks ready
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 p-4">
+              {checklistItems.map((item) => (
+                <div key={item.title} className={`rounded-lg border p-3 min-h-[142px] flex flex-col ${checkStateClass[item.state]}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ReadinessIcon state={item.state} />
+                      <span className={`text-[10px] font-mono font-bold tracking-wide ${checkStateTextClass[item.state]}`}>
+                        {checkStateLabel[item.state]}
+                      </span>
+                    </div>
+                  </div>
+                  <h3 className="text-xs font-semibold text-slate-200 mt-3">{item.title}</h3>
+                  <p className="text-[11px] leading-relaxed text-slate-400 mt-1.5 flex-1">{item.detail}</p>
+                  {item.action && (
+                    <button
+                      onClick={item.onAction}
+                      className={`mt-3 self-start text-[10px] font-mono underline underline-offset-2 ${checkStateTextClass[item.state]} hover:text-slate-100`}
+                    >
+                      {item.action}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className={`px-5 py-3 border-t border-border/40 text-xs ${checklistReady ? 'text-emerald-300' : 'text-slate-400'}`}>
+              {checklistReady
+                ? 'The enclave is ready for a policy-bound transfer. Continue to Documents to ingest or seal a package.'
+                : checklistChecking
+                  ? 'Checking live enclave posture…'
+                  : 'CUI operations remain disabled until all required checks report ready.'}
+            </div>
+          </section>
 
           {/* Status Metrics Dashboard */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -498,7 +662,7 @@ export default function CuiEnclave() {
                                     {/* Action Buttons based on lifecycle/state */}
                                     <button 
                                       onClick={() => approveAnalysis.mutate(doc.id)}
-                                      disabled={doc.lifecycle !== 'classified' || approveAnalysis.isPending}
+                                      disabled={!enclaveVerified || doc.lifecycle !== 'classified' || approveAnalysis.isPending}
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-slate-300 disabled:opacity-30 transition-colors"
                                     >
                                       <FileSearch className="w-3.5 h-3.5" /> Approve Analysis
@@ -506,7 +670,7 @@ export default function CuiEnclave() {
                                     
                                     <button 
                                       onClick={() => mapDoc.mutate(doc.id)}
-                                      disabled={doc.lifecycle !== 'approved_for_analysis' || mapDoc.isPending}
+                                      disabled={!enclaveVerified || doc.lifecycle !== 'approved_for_analysis' || mapDoc.isPending}
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-muted hover:bg-muted/80 text-xs font-medium text-slate-300 disabled:opacity-30 transition-colors"
                                     >
                                       <Map className="w-3.5 h-3.5" /> Map Structure
@@ -515,7 +679,7 @@ export default function CuiEnclave() {
                                     {isAdmin && (
                                       <button 
                                         onClick={() => { setReviewDocId(doc.id); setReviewModalOpen(true); }}
-                                        disabled={doc.lifecycle !== 'mapped' || !!doc.review}
+                                         disabled={!enclaveVerified || doc.lifecycle !== 'mapped' || !!doc.review}
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-sky-500/30 text-sky-400 hover:bg-sky-500/10 text-xs font-medium disabled:opacity-30 transition-colors"
                                       >
                                         <ShieldCheck className="w-3.5 h-3.5" /> Admin Review
@@ -524,7 +688,7 @@ export default function CuiEnclave() {
 
                                     <button 
                                       onClick={() => sealDoc.mutate(doc.id)}
-                                      disabled={doc.lifecycle !== 'mapped' || doc.review?.decision !== 'accepted' || sealDoc.isPending}
+                                      disabled={!enclaveVerified || doc.lifecycle !== 'mapped' || doc.review?.decision !== 'accepted' || sealDoc.isPending}
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 text-xs font-medium disabled:opacity-30 transition-colors"
                                     >
                                       <Lock className="w-3.5 h-3.5" /> Seal For Transit
@@ -532,7 +696,7 @@ export default function CuiEnclave() {
 
                                     <button 
                                       onClick={() => { setTransferDocId(doc.id); setTransferModalOpen(true); }}
-                                      disabled={doc.lifecycle !== 'sealed'}
+                                      disabled={!enclaveVerified || doc.lifecycle !== 'sealed'}
                                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium disabled:opacity-30 transition-colors ml-auto"
                                     >
                                       <Send className="w-3.5 h-3.5" /> Initiate Transfer

@@ -32,6 +32,17 @@ export function useCuiStatus() {
   });
 }
 
+export function useCuiPosture() {
+  return useQuery({
+    queryKey: ['cui-enclave-posture'],
+    queryFn: async () => {
+      const res = await fetch(`${cuiApiBase()}/api/enclave/status`, { headers: apiHeaders() });
+      return parseResponse(res, 'Enclave posture unavailable');
+    },
+    refetchInterval: 15000,
+  });
+}
+
 export function useCuiDocuments() {
   return useQuery({
     queryKey: ['cui-documents'],
