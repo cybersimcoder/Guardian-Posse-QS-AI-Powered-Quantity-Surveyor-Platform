@@ -17,6 +17,7 @@ import Packages from '@/pages/Packages';
 import Verticals from '@/pages/Verticals';
 import Primitives from '@/pages/Primitives';
 import About from '@/pages/About';
+import LiveEvidence from '@/pages/LiveEvidence';
 import Collect from '@/pages/Collect';
 import RelayPacks from '@/pages/RelayPacks';
 import EvidenceCollectionCenter from '@/pages/EvidenceCollectionCenter';
@@ -117,6 +118,9 @@ function Router() {
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />
         {/* SpiderClaw compliance suite — require sign-in */}
+        <Route path="/live-evidence">
+          {() => <ProtectedRoute component={LiveEvidence} />}
+        </Route>
         <Route path="/spiderclaw-compliance-portal">
           {() => <ProtectedRoute component={SpiderclawCompliancePortal} />}
         </Route>
