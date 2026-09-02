@@ -981,16 +981,23 @@ const INDEXES: { name: string; ddl: string }[] = [
       AND c.source = 'resume_upload_backfill'
       AND r.is_self_apply = FALSE
   ` },
-  // Second repair: any row still carrying contact_id IS NULL is necessarily
-  // a self-application. The recruiter route (/scouts/:id/resume) now always
-  // assigns a contact_id (synthesizing a placeholder when no email is
-  // parseable), so going forward NULL contact_id ⇔ self-apply. This catches
-  // legacy self-apply rows that escaped the buggy backfill window (e.g.
-  // rows inserted between the backfill's two runs). Idempotent.
+  // Second repair: a lone legacy row carrying contact_id IS NULL can be
+  // classified as a self-application. Ambiguous groups are intentionally
+  // preserved for human review: automatically choosing among multiple rows,
+  // or overwriting an existing self-application, would corrupt customer data
+  // and can violate the protected one-per-(owner, scout) invariant.
   { name: "recruiting_resumes_repair_null_contact_selfapply", ddl: `
-    UPDATE recruiting_resumes
+    UPDATE recruiting_resumes r
     SET is_self_apply = TRUE, updated_at = NOW()
-    WHERE contact_id IS NULL AND is_self_apply = FALSE
+    WHERE r.contact_id IS NULL
+      AND r.is_self_apply = FALSE
+      AND (
+        SELECT COUNT(*)
+        FROM recruiting_resumes peer
+        WHERE peer.owner_key = r.owner_key
+          AND peer.scout_id = r.scout_id
+          AND (peer.is_self_apply OR peer.contact_id IS NULL)
+      ) = 1
   ` },
   { name: "recruiting_resumes_self_apply_unique_drop_old", ddl: "DROP INDEX IF EXISTS recruiting_resumes_self_apply_unique" },
   { name: "recruiting_resumes_is_self_apply_unique", ddl: "CREATE UNIQUE INDEX IF NOT EXISTS recruiting_resumes_is_self_apply_unique ON recruiting_resumes (owner_key, scout_id) WHERE is_self_apply" },

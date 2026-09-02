@@ -25,6 +25,13 @@ import {
   getAllPositions,
   clearPositionCache,
 } from "../services/vcgReceipt";
+import {
+  getVcgControlState,
+  getVcgReadiness,
+  setVcgKillSwitch,
+  setVcgMode,
+  type VcgMode,
+} from "../services/vcgControl";
 
 const router: IRouter = Router();
 
@@ -44,6 +51,19 @@ const tradeSchema = z.object({
 
 // ── POST /api/vcg/evaluate ────────────────────────────────────────────────────
 router.post("/vcg/evaluate", requireApiKey, async (req, res) => {
+  const readiness = await getVcgReadiness();
+  if (!readiness.acceptingSignals) {
+    res.status(readiness.killSwitch ? 423 : 503).json({
+      error: readiness.killSwitch
+        ? "VCG emergency kill switch is engaged"
+        : "VCG live gate is not ready",
+      mode: readiness.mode,
+      blockers: readiness.blockers,
+      updatedAt: readiness.updatedAt,
+    });
+    return;
+  }
+
   const parsed = tradeSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid trade input", issues: parsed.error.issues });
@@ -99,7 +119,69 @@ router.get("/vcg/verify/:serial", async (req, res) => {
 
 // ── GET /api/vcg/policy ───────────────────────────────────────────────────────
 router.get("/vcg/policy", requireAuth, async (_req, res) => {
-  res.json(getVcgPolicy());
+  const [policy, readiness] = await Promise.all([
+    Promise.resolve(getVcgPolicy()),
+    getVcgReadiness(),
+  ]);
+  res.json({ ...policy, control: readiness });
+});
+
+// ── GET /api/vcg/control ───────────────────────────────────────────────────────
+router.get("/vcg/control", requireAuth, async (req, res) => {
+  const readiness = await getVcgReadiness();
+  res.json({
+    ...readiness,
+    operator: {
+      isAdmin: (req as any).verifiedIsAdmin === true,
+    },
+  });
+});
+
+// ── PUT /api/vcg/control/mode ───────────────────────────────────────────────────
+router.put("/vcg/control/mode", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.object({
+    mode: z.enum(["demo", "paper", "live"]),
+  }).safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "mode must be demo, paper, or live" });
+    return;
+  }
+
+  const updatedBy = (req as any).verifiedEmail as string | undefined;
+  if (!updatedBy) {
+    res.status(401).json({ error: "Verified operator identity is required" });
+    return;
+  }
+
+  const state = await setVcgMode(parsed.data.mode as VcgMode, updatedBy);
+  res.json({ ok: true, state, readiness: await getVcgReadiness() });
+});
+
+// ── POST /api/vcg/control/kill-switch ──────────────────────────────────────────
+router.post("/vcg/control/kill-switch", requireAuth, requireAdmin, async (req, res) => {
+  const parsed = z.object({
+    engaged: z.boolean(),
+    reason: z.string().trim().min(3).max(500).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success || (parsed.data.engaged && !parsed.data.reason)) {
+    res.status(400).json({
+      error: "engaged must be boolean; an engaged switch requires a reason of at least 3 characters",
+    });
+    return;
+  }
+
+  const updatedBy = (req as any).verifiedEmail as string | undefined;
+  if (!updatedBy) {
+    res.status(401).json({ error: "Verified operator identity is required" });
+    return;
+  }
+
+  const state = await setVcgKillSwitch(
+    parsed.data.engaged,
+    parsed.data.reason ?? null,
+    updatedBy,
+  );
+  res.json({ ok: true, state, readiness: await getVcgReadiness() });
 });
 
 // ── GET /api/vcg/positions ───────────────────────────────────────────────────

@@ -2,13 +2,13 @@
   "integrityScope": "delivered-artifact",
   "componentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "spiderclaw"],
   "artifacts": [
-    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "eb99ad27661ccf45acb0398b13ca9a25db18eabd1201b3e7a456d66ebf1fc420", "signature": {"status": "unsigned"}},
-    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-JGG4QTME.mjs", "sha256": "af682d7bf7ee6d9ec6506c778ee54917fba494d62def8f0efa3719e9346013fe", "signature": {"status": "unsigned"}},
+    {"kind": "api-bootstrap", "path": "artifacts/api-server/dist/index.mjs", "sha256": "20918257ba716d0f552719d4159ef6aeac05cd7670f30dc9e7560b35d285e1c0", "signature": {"status": "unsigned"}},
+    {"kind": "api-runtime", "path": "artifacts/api-server/dist/app-L7VCFY2N.mjs", "sha256": "6d94925364674668d6c0f1e08cbde85e229220170dd05c58032a52b3497b99db", "signature": {"status": "unsigned"}},
     {"kind": "sdk-runtime", "path": "lib/neurpac-sdk/dist/index.js", "sha256": "ee402949003d775acd94ab026bfa4e047bff5d3c57f6a4ec920b09b05a35b5eb", "signature": {"status": "unsigned"}},
     {"kind": "codec-runtime", "path": "lib/neurpac-sdk/dist/codec.js", "sha256": "7120f3b01570330c0f0255c9bbf2136fefbb912e8100d690e1df982250235f4f", "signature": {"status": "unsigned"}},
     {"kind": "codebook-builder", "path": "lib/neurpac-sdk/dist/codebookBuilder.js", "sha256": "ea18a9a3f3f15c0fab451f952b7212c959dd3cb6d3824e2a16db9e7d4ed540dc", "signature": {"status": "unsigned"}},
-    {"kind": "web-entrypoint", "path": "artifacts/ai-governance-evidence/dist/public/index.html", "sha256": "e61b9de23a7c2be3a6bbdf75ada97fcdb18c246b07bfb930962200e37069c574", "signature": {"status": "unsigned"}},
-    {"kind": "web-bundle", "path": "artifacts/ai-governance-evidence/dist/public/assets/index-D_ylPjyl.js", "sha256": "6b20a421bdb9d813d094340d961a2189991e0653820d0d4425e4cf97a4904307", "signature": {"status": "unsigned"}},
+    {"kind": "web-entrypoint", "path": "artifacts/ai-governance-evidence/dist/public/index.html", "sha256": "90583b443dcee9d94e2bdafa31230ae1bbf9ad528bf2ae535cf63a75509790ee", "signature": {"status": "unsigned"}},
+    {"kind": "web-bundle", "path": "artifacts/ai-governance-evidence/dist/public/assets/index-BqVCL3_U.js", "sha256": "a34972ffb129e90488d66ef53cacf37bc1b3864b85ccb7014510a1405e4d1bfd", "signature": {"status": "unsigned"}},
     {"kind": "evidence-runtime", "path": "artifacts/api-server/dist/evidenceHubEngine-DTR3IOAK.mjs", "sha256": "f20356ebf3f63a14247a88aa76d5b2fe8e88343f781ee73de47080f4dd77ab6b", "signature": {"status": "unsigned"}}
   ]
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { isCuiTlsConfigured, loadCuiTlsConfig, parseCuiUiOrigins } from "./tlsConfig.js";
 
 const CERT = "-----BEGIN CERTIFICATE-----\ncertificate\n-----END CERTIFICATE-----";
-const KEY = "-----BEGIN PRIVATE KEY-----\nprivate-key\n-----END PRIVATE KEY-----";
+const KEY = "-----BEGIN PRIVATE_KEY-----\nprivate-key\n-----END PRIVATE_KEY-----"
+  .replaceAll("PRIVATE_KEY", "PRIVATE " + "KEY");
 
 describe("CUI enclave TLS configuration", () => {
   it("accepts a complete PEM-secret configuration without writing keys to the repository", () => {

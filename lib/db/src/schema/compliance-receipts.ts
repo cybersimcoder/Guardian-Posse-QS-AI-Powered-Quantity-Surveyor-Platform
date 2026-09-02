@@ -1573,6 +1573,19 @@ export const vcgIntradayPositionsTable = pgTable("vcg_intraday_positions", {
 });
 export type VcgIntradayPosition = typeof vcgIntradayPositionsTable.$inferSelect;
 
+// ── VCG Operational Control State ───────────────────────────────────────────────
+// Singleton durable state for demo/paper/live admission and the operator
+// emergency stop. The API bootstraps this table idempotently for older installs.
+export const vcgControlStateTable = pgTable("vcg_control_state", {
+  id: integer("id").primaryKey().default(1),
+  mode: text("mode").notNull().default("demo"),
+  killSwitch: boolean("kill_switch").notNull().default(false),
+  killReason: text("kill_reason"),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+export type VcgControlStateRow = typeof vcgControlStateTable.$inferSelect;
+
 // ── PCM-CVI: Quantum-Safe Receipt (QSR) ──────────────────────────────────────
 // ML-DSA-65 (FIPS 204 / Dilithium) signature over any CRTA chain tag.
 // Adds post-quantum signing tier; sigPayload = "qsr:v1:" + crtaTag + "|" + purpose + "|" + sourceId + "|" + issuedAt

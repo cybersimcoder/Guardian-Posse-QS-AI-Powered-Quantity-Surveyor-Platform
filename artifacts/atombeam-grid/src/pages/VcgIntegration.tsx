@@ -10,6 +10,7 @@ import {
   wesEntropyBound, wesGate, rwaGate,
   type MlcState, type WesCell,
 } from "@workspace/nucleus-pcm";
+import VcgControlCenter from "@/components/VcgControlCenter";
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const API  = BASE.replace("/guardianposse-grid", "/api-server/api");
@@ -57,6 +58,8 @@ interface Receipt {
   riskPassed: boolean;
   riskReason: string;
   provenancePassed: boolean;
+  positionPassed?: boolean | null;
+  positionReason?: string | null;
   provenanceReason: string;
   approved: boolean;
   verdict: string;
@@ -110,6 +113,9 @@ function ReceiptRow({ r }: { r: Receipt }) {
             <GatePill passed={r.policyPassed} label="Policy" />
             <GatePill passed={r.riskPassed} label="Risk" />
             <GatePill passed={r.provenancePassed} label="Provenance" />
+            {r.positionPassed !== undefined && (
+              <GatePill passed={r.positionPassed ?? false} label="Position" />
+            )}
           </div>
           <div className="grid sm:grid-cols-3 gap-2 text-[13px]">
             <div className="rounded border border-white/8 bg-white/2 p-2">
@@ -599,7 +605,7 @@ export default function VcgIntegration() {
 
         {/* ── Provenance pills ──────────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-2 mb-8">
-          {["GP-TGR-001", "VCG · Trade Governance", "3-Gate CRTA Chain", "GPC-CR Root · GP-#143"].map(p => (
+          {["GP-TGR-001", "VCG · Trade Governance", "4-Gate CRTA Chain", "GPC-CR Root · GP-#143"].map(p => (
             <span key={p} className="text-[13px] font-mono border border-border/30 px-2 py-1 rounded text-white/55">{p}</span>
           ))}
         </div>
@@ -612,11 +618,13 @@ export default function VcgIntegration() {
             <span className="text-primary">Governance Bridge</span>
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Every Velocity Capital Growth trade signal passes through a three-gate PCM inspector chain
-            before execution. Policy, risk, and provenance checks each issue a CRTA gate tag;
-            the TGR receipt seals all three into a tamper-evident HMAC chain.
+             Every Velocity Capital Growth trade signal passes through a four-gate PCM inspector chain
+             before execution. Policy, risk, provenance, and position-history checks each contribute
+             to a TGR receipt; the receipt is keyed only when the configured HMAC chain is active.
           </p>
         </div>
+
+        <VcgControlCenter api={API} stats={stats} />
 
         {/* ── Stats ─────────────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
