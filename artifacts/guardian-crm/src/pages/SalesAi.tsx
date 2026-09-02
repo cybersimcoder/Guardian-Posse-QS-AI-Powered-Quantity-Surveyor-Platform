@@ -11,6 +11,7 @@ import {
   DollarSign, MapPin, X as XIcon, MessageSquare, Layers,
 } from "lucide-react";
 import { Link } from "wouter";
+import { SalesEnclaveIntake } from "@/components/cui/EnclaveOperations";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function djb2(s: string): number {
@@ -418,6 +419,12 @@ export default function SalesAi() {
               </a>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      <section className="py-12 px-6 border-b border-border/20">
+        <div className="max-w-5xl mx-auto">
+          <SalesEnclaveIntake />
         </div>
       </section>
 

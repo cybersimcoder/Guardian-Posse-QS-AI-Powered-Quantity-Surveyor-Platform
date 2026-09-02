@@ -11,6 +11,7 @@ import {
   ChevronUp, Terminal, Key, Link2, MessageSquare, Video,
   Activity, Database, Globe, Layers,
 } from "lucide-react";
+import { SecureMessageEnclave } from "@/components/cui/EnclaveOperations";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -391,6 +392,8 @@ export default function SecureCommsHub() {
           tamper-detectable end-to-end.
         </p>
       </div>
+
+      <SecureMessageEnclave />
 
       {/* Composer + Log */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

@@ -29,3 +29,16 @@ separate authenticated attestation contract exists.
 guard posture. Terminate mutual TLS directly or use a separately specified
 trusted-proxy attestation design. Any test bypass must also require the test
 runtime environment.
+
+CRM integrations must send CUI directly from the browser to the configured
+mTLS enclave endpoint. The ordinary CRM API and database may receive only
+non-CUI identifiers, lifecycle states, ciphertext digests, and receipt metadata.
+
+**Why:** Proxying plaintext through the general CRM/API process would silently
+expand the accredited CUI boundary and make the CRM database a second custody
+system.
+
+**How to apply:** Treat the CRM as a thin control plane. Fail closed when the
+enclave URL, authenticated session, direct client-certificate verification, or
+enclave posture is unavailable; never replace the live call with a simulated
+success.
