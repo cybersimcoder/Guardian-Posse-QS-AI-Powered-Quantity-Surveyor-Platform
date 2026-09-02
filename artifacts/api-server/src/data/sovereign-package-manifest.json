@@ -3,99 +3,305 @@
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
-  "requiredTools": ["node", "pnpm"],
+  "requiredTools": [
+    "node",
+    "pnpm"
+  ],
   "supportMatrix": {
     "linux/x86_64": {
-      "sharedRuntimeComponentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"],
-      "separateDesktopComponentIds": ["lsoa"],
-      "nativeServiceComponentIds": ["spiderclaw"],
+      "sharedRuntimeComponentIds": [
+        "calculator-runtime",
+        "verigate",
+        "nucleus-codebooks",
+        "ai-governance-govrnd",
+        "evidence-tracking"
+      ],
+      "separateDesktopComponentIds": [
+        "lsoa"
+      ],
+      "nativeServiceComponentIds": [
+        "spiderclaw"
+      ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [],
       "detail": "Linux x86_64 activates shared services through the blue/green runtime, installs SpiderClaw as a verified native service, and installs LSOA separately as a desktop archive."
     },
     "linux/aarch64": {
-      "sharedRuntimeComponentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"],
-      "separateDesktopComponentIds": ["lsoa"],
-      "nativeServiceComponentIds": ["spiderclaw"],
+      "sharedRuntimeComponentIds": [
+        "calculator-runtime",
+        "verigate",
+        "nucleus-codebooks",
+        "ai-governance-govrnd",
+        "evidence-tracking"
+      ],
+      "separateDesktopComponentIds": [
+        "lsoa"
+      ],
+      "nativeServiceComponentIds": [
+        "spiderclaw"
+      ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [],
       "detail": "Linux aarch64 activates the shared runtime, installs SpiderClaw as a verified native service, and installs the verified LSOA desktop archive separately."
     },
     "macos/aarch64": {
-      "sharedRuntimeComponentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"],
-      "separateDesktopComponentIds": ["lsoa"],
-      "nativeServiceComponentIds": ["spiderclaw"],
+      "sharedRuntimeComponentIds": [
+        "calculator-runtime",
+        "verigate",
+        "nucleus-codebooks",
+        "ai-governance-govrnd",
+        "evidence-tracking"
+      ],
+      "separateDesktopComponentIds": [
+        "lsoa"
+      ],
+      "nativeServiceComponentIds": [
+        "spiderclaw"
+      ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
     "windows/x86_64": {
-      "sharedRuntimeComponentIds": ["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "gp-meza-critical-demo"],
-      "separateDesktopComponentIds": ["lsoa"],
-      "nativeServiceComponentIds": ["spiderclaw"],
+      "sharedRuntimeComponentIds": [
+        "calculator-runtime",
+        "verigate",
+        "nucleus-codebooks",
+        "ai-governance-govrnd",
+        "evidence-tracking",
+        "gp-meza-critical-demo"
+      ],
+      "separateDesktopComponentIds": [
+        "lsoa"
+      ],
+      "nativeServiceComponentIds": [
+        "spiderclaw"
+      ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [],
       "detail": "Windows x86_64 uses the PowerShell-native blue/green supervisor and stable Node ingress, installs SpiderClaw as a verified native service, and keeps LSOA separate in its verified native ZIP."
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "2ca5f070b7d3685fcb3e737fd9fecfd0a009e257fec85d9e9adc64d584b951ae",
+  "sharedRuntimeDeliveryIntegritySha256": "be12d51d4b95b5d5a83d1cb54fd33f4fe2a6007c5f90d95c065ef7ed4ee0f7c3",
   "platforms": [
-    {"id": "linux", "name": "Linux", "architectures": ["x86_64", "aarch64"]},
-    {"id": "macos", "name": "macOS (Apple Silicon)", "architectures": ["aarch64"]},
-    {"id": "windows", "name": "Windows", "architectures": ["x86_64"]}
+    {
+      "id": "linux",
+      "name": "Linux",
+      "architectures": [
+        "x86_64",
+        "aarch64"
+      ]
+    },
+    {
+      "id": "macos",
+      "name": "macOS (Apple Silicon)",
+      "architectures": [
+        "aarch64"
+      ]
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "architectures": [
+        "x86_64"
+      ]
+    }
   ],
   "providers": [
-    {"id": "openai", "name": "OpenAI", "defaultModel": "gpt-4o-mini"},
-    {"id": "anthropic", "name": "Anthropic", "defaultModel": "claude-3-5-haiku-latest"},
-    {"id": "gemini", "name": "Google Gemini", "defaultModel": "gemini-2.0-flash"},
-    {"id": "openrouter", "name": "OpenRouter", "defaultModel": "openai/gpt-4o-mini"}
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "defaultModel": "gpt-4o-mini"
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "defaultModel": "claude-3-5-haiku-latest"
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "defaultModel": "gemini-2.0-flash"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "defaultModel": "openai/gpt-4o-mini"
+    }
   ],
   "regulationPacks": [
-    {"id": "nist-800-53", "name": "NIST SP 800-53", "description": "Control mappings and evidence requirements for NIST SP 800-53.", "version": "1.0.0", "status": "curated-reference", "source": "NIST", "metadataSha256": "c5bb1f2da44ba2bbd328cfb4b5fae5a062ee570a5025d917220d25e3ef10c31e", "supersession": "Check the current NIST publication before relying on a control."},
-    {"id": "cmmc-l2", "name": "CMMC Level 2", "description": "CMMC Level 2 practices and evidence guidance.", "version": "1.0.0", "status": "curated-reference", "source": "CMMC", "metadataSha256": "52afefb21c309ebcfb718a819d06917557bfe9d316066dbb73b1913b73677cad", "supersession": "Check the current CMMC rule and assessment guidance before relying on a practice."},
-    {"id": "hipaa", "name": "HIPAA", "description": "HIPAA Security Rule governance mappings.", "version": "1.0.0", "status": "curated-reference", "source": "HHS", "metadataSha256": "838907b5e6c4c28b861a29ff8d96b0055b21a840b1a8b941bec002a29e892a85", "supersession": "Check current HHS guidance before relying on a requirement."},
-    {"id": "doe-evms", "name": "DOE EVMS + ANSI/EIA-748", "description": "Curated project-controls excerpts for DOE EVMS and ANSI/EIA-748.", "version": "1.0.0", "status": "curated-reference", "source": "DOE / ANSI-EIA-748", "metadataSha256": "d2e4ceb34a0d07498b4152dd264a03525e9850eb2347064269f22b24f5f8eb23", "contentSha256": "54c6e86e7ae998a8c1887536e9d4371324411fc8f4c4f1180b63aff8c9dc2937", "supersession": "Verify the currently applicable DOE order, contract, and ANSI/EIA-748 interpretation."},
-    {"id": "nrc-nuclear", "name": "NRC IP 88100 + DOE Order 413.3B", "description": "Curated schedule and critical-decision excerpts for nuclear projects.", "version": "1.0.0", "status": "curated-reference", "source": "NRC / DOE", "metadataSha256": "06238c6a4b3780f7a211c84fff589458c321b154b9bf116ced07df722e9546cf", "contentSha256": "504b620be77a352d5b30a5f3f400fe1b15f9a97d9d065c802eef916d8338cc80", "supersession": "Verify current NRC inspection procedures, DOE orders, and site-specific licensing requirements."},
-    {"id": "marssim-dd", "name": "MARSSIM + Nuclear D&D", "description": "Curated survey-planning and decommissioning schedule excerpts.", "version": "1.0.0", "status": "curated-reference", "source": "EPA / NRC / DOE", "metadataSha256": "1eb0bc996396b84412b6327ccf255710ed414d02df8961bbc6734f6088e52705", "contentSha256": "5edd2453b1e28d146bbb7791f4b68515eb9684786b05e88e04bb02fc0c729c0f", "supersession": "Verify current MARSSIM, license, and site-specific decommissioning requirements."},
-    {"id": "ot-cmmc", "name": "OT/ICS + CMMC L2", "description": "Curated OT/ICS configuration, assessment, and risk excerpts.", "version": "1.0.0", "status": "curated-reference", "source": "CMMC / OT-ICS guidance", "metadataSha256": "86a522c85b61091f04a9a98deda7a08e6d7227072618628654e2f5d3577a4a8f", "contentSha256": "92d64c1b3a220b52e6f955b16602b8e94453ae1906873ea198f266c5d8746504", "supersession": "Verify current CMMC practices and the applicable OT/ICS authority before relying on this pack."}
+    {
+      "id": "nist-800-53",
+      "name": "NIST SP 800-53",
+      "description": "Control mappings and evidence requirements for NIST SP 800-53.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "NIST",
+      "metadataSha256": "c5bb1f2da44ba2bbd328cfb4b5fae5a062ee570a5025d917220d25e3ef10c31e",
+      "supersession": "Check the current NIST publication before relying on a control."
+    },
+    {
+      "id": "cmmc-l2",
+      "name": "CMMC Level 2",
+      "description": "CMMC Level 2 practices and evidence guidance.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "CMMC",
+      "metadataSha256": "52afefb21c309ebcfb718a819d06917557bfe9d316066dbb73b1913b73677cad",
+      "supersession": "Check the current CMMC rule and assessment guidance before relying on a practice."
+    },
+    {
+      "id": "hipaa",
+      "name": "HIPAA",
+      "description": "HIPAA Security Rule governance mappings.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "HHS",
+      "metadataSha256": "838907b5e6c4c28b861a29ff8d96b0055b21a840b1a8b941bec002a29e892a85",
+      "supersession": "Check current HHS guidance before relying on a requirement."
+    },
+    {
+      "id": "doe-evms",
+      "name": "DOE EVMS + ANSI/EIA-748",
+      "description": "Curated project-controls excerpts for DOE EVMS and ANSI/EIA-748.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "DOE / ANSI-EIA-748",
+      "metadataSha256": "d2e4ceb34a0d07498b4152dd264a03525e9850eb2347064269f22b24f5f8eb23",
+      "contentSha256": "54c6e86e7ae998a8c1887536e9d4371324411fc8f4c4f1180b63aff8c9dc2937",
+      "supersession": "Verify the currently applicable DOE order, contract, and ANSI/EIA-748 interpretation."
+    },
+    {
+      "id": "nrc-nuclear",
+      "name": "NRC IP 88100 + DOE Order 413.3B",
+      "description": "Curated schedule and critical-decision excerpts for nuclear projects.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "NRC / DOE",
+      "metadataSha256": "06238c6a4b3780f7a211c84fff589458c321b154b9bf116ced07df722e9546cf",
+      "contentSha256": "504b620be77a352d5b30a5f3f400fe1b15f9a97d9d065c802eef916d8338cc80",
+      "supersession": "Verify current NRC inspection procedures, DOE orders, and site-specific licensing requirements."
+    },
+    {
+      "id": "marssim-dd",
+      "name": "MARSSIM + Nuclear D&D",
+      "description": "Curated survey-planning and decommissioning schedule excerpts.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "EPA / NRC / DOE",
+      "metadataSha256": "1eb0bc996396b84412b6327ccf255710ed414d02df8961bbc6734f6088e52705",
+      "contentSha256": "5edd2453b1e28d146bbb7791f4b68515eb9684786b05e88e04bb02fc0c729c0f",
+      "supersession": "Verify current MARSSIM, license, and site-specific decommissioning requirements."
+    },
+    {
+      "id": "ot-cmmc",
+      "name": "OT/ICS + CMMC L2",
+      "description": "Curated OT/ICS configuration, assessment, and risk excerpts.",
+      "version": "1.0.0",
+      "status": "curated-reference",
+      "source": "CMMC / OT-ICS guidance",
+      "metadataSha256": "86a522c85b61091f04a9a98deda7a08e6d7227072618628654e2f5d3577a4a8f",
+      "contentSha256": "92d64c1b3a220b52e6f955b16602b8e94453ae1906873ea198f266c5d8746504",
+      "supersession": "Verify current CMMC practices and the applicable OT/ICS authority before relying on this pack."
+    }
   ],
   "disciplines": [
     {
       "id": "nuclear-project-controls",
       "name": "Nuclear Project Controls",
       "description": "EVMS, schedule, cost, and critical-decision grounding for nuclear capital projects.",
-      "regulationPackIds": ["doe-evms", "nrc-nuclear"],
-      "guidance": [
-        {"id": "doe-std-7101", "title": "DOE-STD-7101 EVMS", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"},
-        {"id": "doe-order-413-3b", "title": "DOE Order 413.3B", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"},
-        {"id": "nrc-ip-88100", "title": "NRC Inspection Procedure 88100", "publisher": "U.S. Nuclear Regulatory Commission", "version": "curated-1.0.0", "status": "curated-reference"}
+      "regulationPackIds": [
+        "doe-evms",
+        "nrc-nuclear"
       ],
-      "exclusions": ["Not a complete copy of DOE or NRC requirements.", "Contract terms, license conditions, and site procedures remain outside this curated scope."],
+      "guidance": [
+        {
+          "id": "doe-std-7101",
+          "title": "DOE-STD-7101 EVMS",
+          "publisher": "U.S. Department of Energy",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        },
+        {
+          "id": "doe-order-413-3b",
+          "title": "DOE Order 413.3B",
+          "publisher": "U.S. Department of Energy",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        },
+        {
+          "id": "nrc-ip-88100",
+          "title": "NRC Inspection Procedure 88100",
+          "publisher": "U.S. Nuclear Regulatory Commission",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        }
+      ],
+      "exclusions": [
+        "Not a complete copy of DOE or NRC requirements.",
+        "Contract terms, license conditions, and site procedures remain outside this curated scope."
+      ],
       "recommendedModelId": "llama3.1-8b"
     },
     {
       "id": "nuclear-decommissioning",
       "name": "Nuclear Decommissioning & D&D",
       "description": "MARSSIM survey planning, decommissioning schedule, and nuclear waste project-control grounding.",
-      "regulationPackIds": ["marssim-dd", "nrc-nuclear", "doe-evms"],
-      "guidance": [
-        {"id": "marssim", "title": "MARSSIM survey design", "publisher": "EPA / NRC / DOE", "version": "curated-1.0.0", "status": "curated-reference"},
-        {"id": "nrc-rg-1-179", "title": "NRC Regulatory Guide 1.179", "publisher": "U.S. Nuclear Regulatory Commission", "version": "curated-1.0.0", "status": "curated-reference"},
-        {"id": "doe-order-435-1", "title": "DOE Order 435.1", "publisher": "U.S. Department of Energy", "version": "curated-1.0.0", "status": "curated-reference"}
+      "regulationPackIds": [
+        "marssim-dd",
+        "nrc-nuclear",
+        "doe-evms"
       ],
-      "exclusions": ["Not a license-termination determination or a complete regulatory library.", "Radiological, waste, and site-specific requirements require qualified review."],
+      "guidance": [
+        {
+          "id": "marssim",
+          "title": "MARSSIM survey design",
+          "publisher": "EPA / NRC / DOE",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        },
+        {
+          "id": "nrc-rg-1-179",
+          "title": "NRC Regulatory Guide 1.179",
+          "publisher": "U.S. Nuclear Regulatory Commission",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        },
+        {
+          "id": "doe-order-435-1",
+          "title": "DOE Order 435.1",
+          "publisher": "U.S. Department of Energy",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        }
+      ],
+      "exclusions": [
+        "Not a license-termination determination or a complete regulatory library.",
+        "Radiological, waste, and site-specific requirements require qualified review."
+      ],
       "recommendedModelId": "llama3.1-8b"
     },
     {
       "id": "industrial-ot-security",
       "name": "Industrial OT/ICS Security",
       "description": "OT/ICS configuration management, assessment, risk, and CMMC grounding.",
-      "regulationPackIds": ["ot-cmmc"],
-      "guidance": [
-        {"id": "cmmc-level-2", "title": "CMMC Level 2 OT/ICS practice excerpts", "publisher": "CMMC", "version": "curated-1.0.0", "status": "curated-reference"}
+      "regulationPackIds": [
+        "ot-cmmc"
       ],
-      "exclusions": ["Not a complete CMMC, NIST, or industrial control system standard.", "Plant safety, process safety, and authority-to-operate decisions remain outside this model scope."],
+      "guidance": [
+        {
+          "id": "cmmc-level-2",
+          "title": "CMMC Level 2 OT/ICS practice excerpts",
+          "publisher": "CMMC",
+          "version": "curated-1.0.0",
+          "status": "curated-reference"
+        }
+      ],
+      "exclusions": [
+        "Not a complete CMMC, NIST, or industrial control system standard.",
+        "Plant safety, process safety, and authority-to-operate decisions remain outside this model scope."
+      ],
       "recommendedModelId": "llama3.1-8b"
     }
   ],
@@ -112,7 +318,14 @@
       "expectedSizeGb": 4.7,
       "architecture": "8B",
       "integrityScope": "ollama-runtime-manifest-digest-online-or-file-sha256-airgap",
-      "training": {"context": true, "lora": true, "hardware": ["macos/aarch64 + MLX"], "detail": "Context/Modelfile works on the local Ollama runtime. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."}
+      "training": {
+        "context": true,
+        "lora": true,
+        "hardware": [
+          "macos/aarch64 + MLX"
+        ],
+        "detail": "Context/Modelfile works on the local Ollama runtime. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."
+      }
     },
     {
       "id": "deepseek-r1-7b",
@@ -126,45 +339,505 @@
       "expectedSizeGb": 4.7,
       "architecture": "7B",
       "integrityScope": "ollama-runtime-manifest-digest-online-or-file-sha256-airgap",
-      "training": {"context": true, "lora": true, "hardware": ["macos/aarch64 + MLX"], "detail": "Use only after reviewing current license terms. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."}
+      "training": {
+        "context": true,
+        "lora": true,
+        "hardware": [
+          "macos/aarch64 + MLX"
+        ],
+        "detail": "Use only after reviewing current license terms. Actual LoRA requires an Apple Silicon MLX host and approved corpus/evaluation evidence."
+      }
     }
   ],
   "components": [
-     {"id": "calculator-runtime", "name": "Calculator Runtime", "description": "Deterministic calculation service runtime.", "version": "1.0.0", "optional": false, "dependencies": [], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "container", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": []}, "settings": ["CALCULATOR_PORT", "CALCULATOR_LOG_LEVEL"], "secretReferences": [], "readinessProbes": [{"type": "http", "path": "/health", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Deterministic calculator runtime; it does not train models."}},
-     {"id": "verigate", "name": "VeriGate", "description": "Policy and verification enforcement service.", "version": "1.0.0", "optional": false, "dependencies": ["calculator-runtime"], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "container", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": []}, "settings": ["VERIGATE_POLICY_MODE", "VERIGATE_HTTP_PORT"], "secretReferences": ["VERIGATE_SIGNING_KEY"], "readinessProbes": [{"type": "http", "path": "/api/verigate/relay-status", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Verification policy enforcement only; no model training."}},
-     {"id": "nucleus-codebooks", "name": "Nucleus Codebooks", "description": "Nucleus codec runtime and codebook construction utility.", "version": "1.0.0", "optional": false, "dependencies": ["verigate"], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "runtime-files", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": []}, "settings": ["NUCLEUS_CODEBOOK_PATH", "NUCLEUS_CACHE_SIZE_MB"], "secretReferences": ["NUCLEUS_KEY_RING"], "readinessProbes": [{"type": "http", "url": "http://localhost:7340/health", "expectedStatus": 200, "authRequired": false}, {"type": "http", "url": "http://localhost:7341/health", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Ships codec runtime files; it does not derive or train codebooks on customer data."}},
-     {"id": "ai-governance-govrnd", "name": "AI Governance / Gov^rnd", "description": "AI governance policy, evidence UI, and evaluation service.", "version": "1.0.0", "optional": false, "dependencies": ["verigate", "nucleus-codebooks"], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "built-runtime", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": []}, "settings": ["GOVRND_RETENTION_DAYS", "GOVRND_POLICY_SET"], "secretReferences": ["AI_PROVIDER_API_KEY"], "readinessProbes": [{"type": "http", "path": "/api/ai-governer/governance-feed", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Can evaluate configured model use. Fine-tuning or training is not included."}},
+    {
+      "id": "calculator-runtime",
+      "name": "Calculator Runtime",
+      "description": "Deterministic calculation service runtime.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "container",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "CALCULATOR_PORT",
+        "CALCULATOR_LOG_LEVEL"
+      ],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/health",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Deterministic calculator runtime; it does not train models."
+      }
+    },
+    {
+      "id": "verigate",
+      "name": "VeriGate",
+      "description": "Policy and verification enforcement service.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "calculator-runtime"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "container",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "VERIGATE_POLICY_MODE",
+        "VERIGATE_HTTP_PORT"
+      ],
+      "secretReferences": [
+        "VERIGATE_SIGNING_KEY"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/verigate/relay-status",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Verification policy enforcement only; no model training."
+      }
+    },
+    {
+      "id": "nucleus-codebooks",
+      "name": "Nucleus Codebooks",
+      "description": "Nucleus codec runtime and codebook construction utility.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "verigate"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "runtime-files",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "NUCLEUS_CODEBOOK_PATH",
+        "NUCLEUS_CACHE_SIZE_MB"
+      ],
+      "secretReferences": [
+        "NUCLEUS_KEY_RING"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "url": "http://localhost:7340/health",
+          "expectedStatus": 200,
+          "authRequired": false
+        },
+        {
+          "type": "http",
+          "url": "http://localhost:7341/health",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Ships codec runtime files; it does not derive or train codebooks on customer data."
+      }
+    },
+    {
+      "id": "ai-governance-govrnd",
+      "name": "AI Governance / Gov^rnd",
+      "description": "AI governance policy, evidence UI, and evaluation service.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "verigate",
+        "nucleus-codebooks"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "built-runtime",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "GOVRND_RETENTION_DAYS",
+        "GOVRND_POLICY_SET"
+      ],
+      "secretReferences": [
+        "AI_PROVIDER_API_KEY"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/ai-governer/governance-feed",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Can evaluate configured model use. Fine-tuning or training is not included."
+      }
+    },
     {
       "id": "spiderclaw",
       "name": "SpiderClaw",
       "description": "Governed orchestration and evidence collection worker.",
       "version": "1.0.0",
       "optional": true,
-      "dependencies": ["verigate", "ai-governance-govrnd"],
-      "platforms": ["linux", "macos", "windows"],
-      "architecture": ["x86_64", "aarch64"],
+      "dependencies": [
+        "verigate",
+        "ai-governance-govrnd"
+      ],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
       "deliveryMode": "native-service",
       "deliveryIntegrity": {
         "integrityScope": "delivered-artifact",
         "artifacts": [
-          {"kind": "native-service-controller", "path": "scripts/spiderclaw-service/servicectl.sh", "sha256": "2fcef2000134855507ffd989c781d9879cccca965600220c0f485b00a6e2737d", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-contract", "path": "scripts/spiderclaw-service/lib/contract.sh", "sha256": "9d52f7925473fb5628fd3a436883184545c238e579bf309a71b714c164ac476d", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-systemd", "platform": "linux", "path": "scripts/spiderclaw-service/adapters/systemd.sh", "sha256": "4709bc9abf207d0f9bd6a4eaa6144988a7d8cc3bf70d151c4d85bcb2b4be44cc", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-runtime", "platform": "linux", "path": "scripts/spiderclaw-pi/run-api.sh", "sha256": "65ca5c31fa878629d8a4933c6a163ba9c7f54fcaf661f4f92b771cbe4bda9f2b", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-launchd", "platform": "macos", "path": "scripts/spiderclaw-service/adapters/launchd.sh", "sha256": "fa5404063fc1e6fbf91acad61822c6a3eb0b513a4b964303a3e670a4a4c4e060", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-runtime", "platform": "macos", "architecture": "aarch64", "path": "scripts/spiderclaw-service/macos/run-api.sh", "sha256": "55a688f0a51436395f2c7d06200ae089012c3f73816075d4ad1008eae2bb7e90", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-windows", "platform": "windows", "path": "scripts/spiderclaw-service/windows/SpiderClawService.ps1", "sha256": "18747607eae24468198fa6164b21faa500b2e6361e747bcbfc6f53a0a8a2ab48", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-host-source", "platform": "windows", "architecture": "x86_64", "path": "scripts/spiderclaw-service/windows/SpiderClawServiceHost.cs", "sha256": "78abbdcb032a0cfddaf96b6d883cb88d7d146476b8f9a61d31320c5cdb37f132", "signature": {"status": "unsigned"}},
-          {"kind": "native-service-runtime", "platform": "windows", "architecture": "x86_64", "path": "artifacts/api-server/dist/index.mjs", "sha256": "eb99ad27661ccf45acb0398b13ca9a25db18eabd1201b3e7a456d66ebf1fc420", "signature": {"status": "unsigned"}}
+          {
+            "kind": "native-service-controller",
+            "path": "scripts/spiderclaw-service/servicectl.sh",
+            "sha256": "2fcef2000134855507ffd989c781d9879cccca965600220c0f485b00a6e2737d",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-contract",
+            "path": "scripts/spiderclaw-service/lib/contract.sh",
+            "sha256": "9d52f7925473fb5628fd3a436883184545c238e579bf309a71b714c164ac476d",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-systemd",
+            "platform": "linux",
+            "path": "scripts/spiderclaw-service/adapters/systemd.sh",
+            "sha256": "4709bc9abf207d0f9bd6a4eaa6144988a7d8cc3bf70d151c4d85bcb2b4be44cc",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-runtime",
+            "platform": "linux",
+            "path": "scripts/spiderclaw-pi/run-api.sh",
+            "sha256": "65ca5c31fa878629d8a4933c6a163ba9c7f54fcaf661f4f92b771cbe4bda9f2b",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-launchd",
+            "platform": "macos",
+            "path": "scripts/spiderclaw-service/adapters/launchd.sh",
+            "sha256": "fa5404063fc1e6fbf91acad61822c6a3eb0b513a4b964303a3e670a4a4c4e060",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-runtime",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "scripts/spiderclaw-service/macos/run-api.sh",
+            "sha256": "55a688f0a51436395f2c7d06200ae089012c3f73816075d4ad1008eae2bb7e90",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-windows",
+            "platform": "windows",
+            "path": "scripts/spiderclaw-service/windows/SpiderClawService.ps1",
+            "sha256": "18747607eae24468198fa6164b21faa500b2e6361e747bcbfc6f53a0a8a2ab48",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-host-source",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "scripts/spiderclaw-service/windows/SpiderClawServiceHost.cs",
+            "sha256": "78abbdcb032a0cfddaf96b6d883cb88d7d146476b8f9a61d31320c5cdb37f132",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "native-service-runtime",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "artifacts/api-server/dist/index.mjs",
+            "sha256": "eb99ad27661ccf45acb0398b13ca9a25db18eabd1201b3e7a456d66ebf1fc420",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
         ]
       },
-      "settings": ["SPIDERCLAW_WORKER_COUNT", "SPIDERCLAW_ALLOW_NETWORK"],
+      "settings": [
+        "SPIDERCLAW_WORKER_COUNT",
+        "SPIDERCLAW_ALLOW_NETWORK"
+      ],
       "secretReferences": [],
-      "readinessProbes": [{"type": "http", "path": "/api/spiderclaw/field/status", "expectedStatus": 200, "authRequired": false}],
-      "trainingCapability": {"supported": false, "detail": "Orchestration and evidence collection only; no autonomous model training."}
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/spiderclaw/field/status",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Orchestration and evidence collection only; no autonomous model training."
+      }
     },
-     {"id": "evidence-tracking", "name": "Evidence Tracking", "description": "Evidence and receipt preservation service.", "version": "1.0.0", "optional": false, "dependencies": ["verigate", "nucleus-codebooks"], "platforms": ["linux"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "container", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": []}, "settings": ["EVIDENCE_RETENTION_DAYS", "EVIDENCE_STORAGE_BACKEND"], "secretReferences": ["EVIDENCE_STORAGE_CREDENTIALS"], "readinessProbes": [{"type": "http", "path": "/api/log-agg/install-readiness", "expectedStatus": 200, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Preserves evidence and receipts; evidence is not used for training."}},
-    {"id": "gp-meza-critical-demo", "name": "GP-MEZA Critical Demonstrations", "description": "GP-owned deterministic demonstrations for GP-MEZA-01 through GP-MEZA-04 with hash-bound receipts and fail-closed negative states.", "version": "1.0.0", "optional": false, "dependencies": ["evidence-tracking"], "platforms": ["linux", "macos", "windows"], "architecture": ["x86_64", "aarch64"], "deliveryMode": "runtime-files", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": [{"kind": "gp-meza-demo-runtime", "path": "lib/gp-meza-critical-demo/index.mjs", "sha256": "2d6ac5a699e07ee76079b8d8487c14349021328ae46477ca11fb7b82247302e7", "signature": {"status": "unsigned"}}]}, "settings": [], "secretReferences": [], "readinessProbes": [{"type": "command", "command": "node lib/gp-meza-critical-demo/index.mjs --verify-self", "expectedStatus": 0, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Deterministic decision-boundary demonstrations only; no model, training corpus, or third-party codec is used."}},
-    {"id": "lsoa", "name": "LSOA", "description": "Optional local sovereign desktop agent.", "version": "1.0.0", "optional": true, "dependencies": [], "platforms": ["macos", "linux", "windows"], "architecture": ["aarch64", "x86_64"], "deliveryMode": "desktop-archive", "deliveryIntegrity": {"integrityScope": "delivered-artifact", "artifacts": [{"kind": "desktop-archive", "platform": "macos", "architecture": "aarch64", "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip", "sha256": "31e440b9f04333ae5630ecd67bce296ab717348a84abc8616fa5c52621d6ddef", "signature": {"status": "unsigned"}}, {"kind": "desktop-archive", "platform": "linux", "architecture": "x86_64", "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz", "sha256": "cd9fd7a998d7f980221611fd066af01491f41600e32dff76f3c4107a46a50587", "signature": {"status": "unsigned"}}, {"kind": "desktop-archive", "platform": "linux", "architecture": "aarch64", "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz", "sha256": "193a64b7bce263d889bd9effb195a3443fe9f4ae1be8fabd3a8780c774869570", "signature": {"status": "unsigned"}}, {"kind": "desktop-archive", "platform": "windows", "architecture": "x86_64", "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip", "sha256": "4f29158f135d142fe28dc9ad788bd0b66592c717f1d93fccbc178d38a012602f", "signature": {"status": "unsigned"}}]}, "settings": ["LSOA_SYNC_INTERVAL_SECONDS", "LSOA_OFFLINE_MODE"], "secretReferences": ["LSOA_DEVICE_CREDENTIAL"], "readinessProbes": [{"platform": "linux", "architecture": "x86_64", "type": "command", "command": "bash scripts/offline/install-lsoa-linux.sh --verify-install", "expectedStatus": 0, "authRequired": false}, {"platform": "linux", "architecture": "aarch64", "type": "command", "command": "bash scripts/offline/install-lsoa-linux.sh --verify-install", "expectedStatus": 0, "authRequired": false}, {"platform": "macos", "architecture": "aarch64", "type": "command", "command": "bash scripts/offline/install-lsoa-macos.sh --verify-install", "expectedStatus": 0, "authRequired": false}, {"platform": "windows", "architecture": "x86_64", "type": "command", "command": "powershell -NoProfile -File scripts/offline/install-lsoa-windows.ps1 -VerifyInstall", "expectedStatus": 0, "authRequired": false}], "trainingCapability": {"supported": false, "detail": "Local agent execution only; no training capability is installed."}}
+    {
+      "id": "evidence-tracking",
+      "name": "Evidence Tracking",
+      "description": "Evidence and receipt preservation service.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "verigate",
+        "nucleus-codebooks"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "container",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "EVIDENCE_RETENTION_DAYS",
+        "EVIDENCE_STORAGE_BACKEND"
+      ],
+      "secretReferences": [
+        "EVIDENCE_STORAGE_CREDENTIALS"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/log-agg/install-readiness",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Preserves evidence and receipts; evidence is not used for training."
+      }
+    },
+    {
+      "id": "gp-meza-critical-demo",
+      "name": "GP-MEZA Critical Demonstrations",
+      "description": "GP-owned deterministic demonstrations for GP-MEZA-01 through GP-MEZA-04 with hash-bound receipts and fail-closed negative states.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "evidence-tracking"
+      ],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "runtime-files",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "gp-meza-demo-runtime",
+            "path": "lib/gp-meza-critical-demo/index.mjs",
+            "sha256": "2d6ac5a699e07ee76079b8d8487c14349021328ae46477ca11fb7b82247302e7",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "command",
+          "command": "node lib/gp-meza-critical-demo/index.mjs --verify-self",
+          "expectedStatus": 0,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Deterministic decision-boundary demonstrations only; no model, training corpus, or third-party codec is used."
+      }
+    },
+    {
+      "id": "lsoa",
+      "name": "LSOA",
+      "description": "Optional local sovereign desktop agent.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "macos",
+        "linux",
+        "windows"
+      ],
+      "architecture": [
+        "aarch64",
+        "x86_64"
+      ],
+      "deliveryMode": "desktop-archive",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "desktop-archive",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip",
+            "sha256": "31e440b9f04333ae5630ecd67bce296ab717348a84abc8616fa5c52621d6ddef",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "desktop-archive",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-x64.tar.gz",
+            "sha256": "cd9fd7a998d7f980221611fd066af01491f41600e32dff76f3c4107a46a50587",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "desktop-archive",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-linux-arm64.tar.gz",
+            "sha256": "193a64b7bce263d889bd9effb195a3443fe9f4ae1be8fabd3a8780c774869570",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "desktop-archive",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-win-x64.zip",
+            "sha256": "4f29158f135d142fe28dc9ad788bd0b66592c717f1d93fccbc178d38a012602f",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "LSOA_SYNC_INTERVAL_SECONDS",
+        "LSOA_OFFLINE_MODE"
+      ],
+      "secretReferences": [
+        "LSOA_DEVICE_CREDENTIAL"
+      ],
+      "readinessProbes": [
+        {
+          "platform": "linux",
+          "architecture": "x86_64",
+          "type": "command",
+          "command": "bash scripts/offline/install-lsoa-linux.sh --verify-install",
+          "expectedStatus": 0,
+          "authRequired": false
+        },
+        {
+          "platform": "linux",
+          "architecture": "aarch64",
+          "type": "command",
+          "command": "bash scripts/offline/install-lsoa-linux.sh --verify-install",
+          "expectedStatus": 0,
+          "authRequired": false
+        },
+        {
+          "platform": "macos",
+          "architecture": "aarch64",
+          "type": "command",
+          "command": "bash scripts/offline/install-lsoa-macos.sh --verify-install",
+          "expectedStatus": 0,
+          "authRequired": false
+        },
+        {
+          "platform": "windows",
+          "architecture": "x86_64",
+          "type": "command",
+          "command": "powershell -NoProfile -File scripts/offline/install-lsoa-windows.ps1 -VerifyInstall",
+          "expectedStatus": 0,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Local agent execution only; no training capability is installed."
+      }
+    }
   ]
 }

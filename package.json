@@ -15,6 +15,7 @@
     "publish:footprint:test": "node scripts/test-publish-footprint.mjs",
     "bundle:census": "node scripts/bundle-census.mjs",
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
+    "sovereign:integrity": "node scripts/generate-sovereign-package-integrity.mjs",
     "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
     "test:verified-stack": "bash scripts/offline/test-verified-stack.sh",
     "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-install-mac-hub-env.sh && bash scripts/offline/test-safe-extract.sh",

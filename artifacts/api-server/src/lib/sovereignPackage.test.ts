@@ -132,7 +132,9 @@ describe("Sovereign Package contract", () => {
     }));
     expect(one.installCommand).toContain("--component lsoa");
     expect(one.installCommand).toContain("--regulation-pack cmmc-l2");
-    expect(one.installCommand).toContain("--non-interactive --skip-start");
+    expect(one.installCommand).toContain("--non-interactive");
+    expect(one.installCommand).not.toContain("--skip-start");
+    expect(one.prepareOnlyCommand).toContain("--non-interactive --skip-start");
     expect(one.installCommand).toContain("--secret-ref LSOA_DEVICE_CREDENTIAL=${LSOA_DEVICE_CREDENTIAL_REF}");
     expect(one.readiness.status).toBe("NOT_READY");
     expect(one.criticalDemonstration).toMatchObject({

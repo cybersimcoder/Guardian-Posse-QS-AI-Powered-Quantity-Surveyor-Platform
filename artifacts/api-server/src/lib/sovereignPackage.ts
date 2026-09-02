@@ -257,10 +257,14 @@ export function buildInstallPlan(request: PlanRequest) {
         && (!("architecture" in artifact) || artifact.architecture === request.target.architecture),
     )?.path.replaceAll("/", "\\")
     : undefined;
-  const installCommand = request.mode === "offline"
+  const commandBase = request.mode === "offline"
     ? targetPlatform.id === "windows"
-      ? `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\offline\\install-sovereign-package.ps1 -Mode offline -Component ${selectedComponents.map(component => component.id).join(",")}${regulationPacks.length ? ` -RegulationPack ${regulationPacks.join(",")}` : ""}${secretReferences.length ? ` -SecretReference "${secretReferences.map(secret => `${secret}=\${${secret}_REF}`).join(",")}"` : ""}${windowsSpiderRuntime ? ` -SpiderClawExecutable "${windowsSpiderRuntime}"` : ""} -NetworkingMode ${networking.mode}${networking.target ? ` -NetworkTarget ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " -OperatorApproval -RollbackAcknowledgment" : ""} -NonInteractive -SkipStart`
-      : `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --networking-mode ${networking.mode}${networking.target ? ` --network-target ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " --operator-approval --rollback-acknowledgment" : ""} --non-interactive --skip-start`
+      ? `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\offline\\install-sovereign-package.ps1 -Mode offline -Component ${selectedComponents.map(component => component.id).join(",")}${regulationPacks.length ? ` -RegulationPack ${regulationPacks.join(",")}` : ""}${secretReferences.length ? ` -SecretReference "${secretReferences.map(secret => `${secret}=\${${secret}_REF}`).join(",")}"` : ""}${windowsSpiderRuntime ? ` -SpiderClawExecutable "${windowsSpiderRuntime}"` : ""} -NetworkingMode ${networking.mode}${networking.target ? ` -NetworkTarget ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " -OperatorApproval -RollbackAcknowledgment" : ""} -NonInteractive`
+      : `bash scripts/offline/install-sovereign-package.sh --mode offline ${selectedComponents.map(component => `--component ${component.id}`).join(" ")}${regulationPacks.map(pack => ` --regulation-pack ${pack}`).join("")}${secretReferences.map(secret => ` --secret-ref ${secret}=\${${secret}_REF}`).join("")} --networking-mode ${networking.mode}${networking.target ? ` --network-target ${JSON.stringify(networking.target)}` : ""}${networking.mode === "configure" ? " --operator-approval --rollback-acknowledgment" : ""} --non-interactive`
+    : null;
+  const installCommand = commandBase;
+  const prepareOnlyCommand = commandBase
+    ? `${commandBase}${targetPlatform.id === "windows" ? " -SkipStart" : " --skip-start"}`
     : null;
   const planContent = {
     manifestVersion: manifest.manifestVersion,
@@ -280,6 +284,7 @@ export function buildInstallPlan(request: PlanRequest) {
     },
     criticalDemonstration: runCriticalInstallDemo(),
     installCommand,
+    prepareOnlyCommand,
     nextAction: request.mode === "online"
       ? "Configure and successfully test the selected customer-owned provider, then submit this plan through the approved managed deployment process."
       : "Set each NAME_REF environment variable to an operator-resolved secret reference before running the local command, then collect live readiness receipts.",
