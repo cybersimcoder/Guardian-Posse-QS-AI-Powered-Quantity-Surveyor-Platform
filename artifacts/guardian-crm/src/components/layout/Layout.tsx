@@ -67,7 +67,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="w-64 border-r border-border bg-sidebar flex-shrink-0 flex flex-col">
         <div className="h-16 flex items-center px-6 border-b border-border">
           <div className="flex items-center gap-2 text-primary font-bold tracking-wider">
-            <ShieldCheck className="w-6 h-6" />
+            <img
+              src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+              alt="Guardian Posse"
+              className="w-9 h-9 object-contain shrink-0"
+            />
             <span>GUARDIAN POSSE</span>
           </div>
         </div>
