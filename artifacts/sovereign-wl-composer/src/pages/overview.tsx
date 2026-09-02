@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from 'wouter';
-import { Activity, Blocks, ShieldCheck, Zap, ArrowRight, CheckCircle2, Server, FileCheck, ArrowUpRight } from 'lucide-react';
+import { Blocks, ShieldCheck, Zap, ArrowRight, Server, FileCheck, ArrowUpRight } from 'lucide-react';
 import { INITIAL_MODULES, INITIAL_AUTOMATIONS, INITIAL_READINESS, SOC2_CRITERIA } from '@/lib/data';
+import { DeploymentDialog } from '@/components/deployment-dialog';
 
 export default function OverviewPage() {
   const { config, isLoaded } = useWorkspaceStore();
+  const [deployDialogOpen, setDeployDialogOpen] = useState(false);
 
   if (!isLoaded) return null;
 
@@ -32,9 +35,19 @@ export default function OverviewPage() {
           <Badge variant={securityStatus === 'ready' ? 'success' : 'warning'} className="px-3 py-1 text-sm">
             {securityStatus === 'ready' ? 'Deployment Ready' : 'Review Required'}
           </Badge>
-          <Button>Deploy Configuration</Button>
+           <Button onClick={() => setDeployDialogOpen(true)} data-testid="button-deploy-configuration">
+             Deploy Configuration
+           </Button>
         </div>
       </div>
+
+       <DeploymentDialog
+         open={deployDialogOpen}
+         onOpenChange={setDeployDialogOpen}
+         config={config}
+         readinessChecks={INITIAL_READINESS}
+         securityStatus={securityStatus}
+       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <Card className="glass-panel">
