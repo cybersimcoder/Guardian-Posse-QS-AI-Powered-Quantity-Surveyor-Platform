@@ -319,6 +319,8 @@ app.use("/api/qs", relayCallbackJson);
 app.use("/api-server/api/qs", relayCallbackJson);
 app.use("/api/relay/zapier/activate", relayCallbackJson);
 app.use("/api-server/api/relay/zapier/activate", relayCallbackJson);
+app.use("/api/relay/bartrbarn/receipt", relayCallbackJson);
+app.use("/api-server/api/relay/bartrbarn/receipt", relayCallbackJson);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 // Only allow large payloads for document/photo upload paths

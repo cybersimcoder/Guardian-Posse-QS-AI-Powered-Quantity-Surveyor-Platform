@@ -141,3 +141,4 @@
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
 - [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
 - [VCG live admission boundary](vcg-live-admission-boundary.md) — demo/paper/live are explicit; live admission is fail-closed behind durable operator controls and complete policy bounds.
+- [BartrBarn governed receipt boundary](bartrbarn-governed-receipt-boundary.md) — signed marketplace events are tenant-scoped, replay-proof, hash-only, chain-ordered, and never automatic compliance.

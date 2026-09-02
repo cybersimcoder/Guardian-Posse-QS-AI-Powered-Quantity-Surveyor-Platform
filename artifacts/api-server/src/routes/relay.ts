@@ -23,6 +23,7 @@ import {
   photosTable,
   intelNotesTable,
   projectsTable,
+  bartrbarnGovernanceReceiptsTable,
 } from "@workspace/db/schema";
 import { eq, and, gte, desc, inArray, sql } from "drizzle-orm";
 import { relayState, forceProvision, activateWithCredentials } from "../lib/guardianPosseRelay.js";
@@ -153,9 +154,188 @@ const RELAY_CAPABILITIES = [
   "intelligence_reporting", "verigate_attestation",
 ] as const;
 
+const BARTRBARN_EVENT_STATES = {
+  "valuation.attested": "researched",
+  "listing.created": "listed",
+  "offer.created": "offered",
+  "offer.countered": "countered",
+  "offer.dual_accepted": "dual_accepted",
+  "condition.confirmed": "condition_confirmed",
+  "trade.completed": "completed",
+  "trade.disputed": "disputed",
+  "trade.cancelled": "cancelled",
+  "trade.expired": "expired",
+  "trade.withdrawn": "withdrawn",
+} as const;
+
+const BARTRBARN_TRANSITIONS: Record<string, readonly string[]> = {
+  __genesis__: ["researched", "listed"],
+  researched: ["researched", "listed", "withdrawn"],
+  listed: ["listed", "offered", "withdrawn", "expired"],
+  offered: ["offered", "countered", "dual_accepted", "withdrawn", "expired", "disputed"],
+  countered: ["countered", "dual_accepted", "withdrawn", "expired", "disputed"],
+  dual_accepted: ["condition_confirmed", "disputed", "cancelled"],
+  condition_confirmed: ["completed", "disputed", "cancelled"],
+  disputed: ["condition_confirmed", "completed", "cancelled"],
+  completed: [],
+  cancelled: [],
+  expired: [],
+  withdrawn: [],
+};
+
+const SAFE_ID = /^[A-Za-z0-9._:-]{1,160}$/;
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+
+export function bartrBarnPayloadHash(input: {
+  tenantId: string;
+  tradeId: string;
+  eventId: string;
+  eventType: string;
+  tradeState: string;
+  itemFingerprint: string;
+  valuationSnapshotHash: string | null;
+  receiptId: string;
+  issuedAt: string;
+  prevReceiptTag: string | null;
+}): string {
+  const canonical = JSON.stringify({
+    tenant_id: input.tenantId,
+    trade_id: input.tradeId,
+    event_id: input.eventId,
+    event_type: input.eventType,
+    trade_state: input.tradeState,
+    item_fingerprint: input.itemFingerprint,
+    valuation_snapshot_hash: input.valuationSnapshotHash,
+    receipt_id: input.receiptId,
+    issued_at: input.issuedAt,
+    prev_receipt_tag: input.prevReceiptTag,
+  });
+  return createHash("sha256").update(canonical).digest("hex");
+}
+
+export function bartrBarnReceiptTag(payloadSha256: string, prevReceiptTag: string | null): string {
+  return createHash("sha256")
+    .update(`BARTRBARN-RECEIPT-v1\0${payloadSha256}\0${prevReceiptTag ?? ""}`)
+    .digest("hex");
+}
+
 // Non-sensitive process liveness for load balancers. Detailed relay state is
 // authenticated below so anonymous callers cannot enumerate fleet posture.
 router.get("/relay/health", (_req, res) => res.json({ ok: true }));
+
+router.get("/relay/bartrbarn/contract", (_req, res) => {
+  res.json({
+    version: "bartrbarn-receipt-v1",
+    signing: "relay-callback-hmac-sha256",
+    payloadHash: "sha256(canonical lifecycle fields)",
+    receiptTag: "sha256(BARTRBARN-RECEIPT-v1\\0payload_sha256\\0prev_receipt_tag)",
+    eventStates: BARTRBARN_EVENT_STATES,
+    evidenceEffect: "governance_evidence_only",
+    complianceEffect: "none",
+  });
+});
+
+router.post("/relay/bartrbarn/receipt", relayCallbackLimiter, requireSignedRelayCallback, async (req: RelayRequest, res) => {
+  const callback = req.relayCallback!;
+  if (callback.service !== "bartrbarn") {
+    return res.status(403).json({ error: "bartrbarn_signer_required" });
+  }
+  const body = req.body as Record<string, unknown>;
+  const tenantId = typeof body.tenant_id === "string" ? body.tenant_id.trim().toLowerCase() : "";
+  const tradeId = typeof body.trade_id === "string" ? body.trade_id.trim() : "";
+  const eventId = typeof body.event_id === "string" ? body.event_id.trim() : "";
+  const eventType = typeof body.event_type === "string" ? body.event_type.trim() : "";
+  const tradeState = BARTRBARN_EVENT_STATES[eventType as keyof typeof BARTRBARN_EVENT_STATES];
+  const itemFingerprint = typeof body.item_fingerprint === "string" ? body.item_fingerprint.toLowerCase() : "";
+  const valuationSnapshotHash = body.valuation_snapshot_hash == null
+    ? null
+    : typeof body.valuation_snapshot_hash === "string" ? body.valuation_snapshot_hash.toLowerCase() : "";
+  const receiptId = typeof body.receipt_id === "string" ? body.receipt_id.trim() : "";
+  const payloadSha256 = typeof body.payload_sha256 === "string" ? body.payload_sha256.toLowerCase() : "";
+  const receiptTag = typeof body.receipt_tag === "string" ? body.receipt_tag.toLowerCase() : "";
+  const prevReceiptTag = body.prev_receipt_tag == null || body.prev_receipt_tag === ""
+    ? null
+    : typeof body.prev_receipt_tag === "string" ? body.prev_receipt_tag.toLowerCase() : "";
+  const issuedAtText = typeof body.issued_at === "string" ? body.issued_at : "";
+  const issuedAt = new Date(issuedAtText);
+
+  if (!tenantId || !callback.allowedTenants.includes(tenantId)) {
+    return res.status(403).json({ error: "bartrbarn_tenant_scope_denied" });
+  }
+  if (!SAFE_ID.test(tradeId) || !SAFE_ID.test(eventId) || !SAFE_ID.test(receiptId) || !tradeState) {
+    return res.status(400).json({ error: "bartrbarn_receipt_fields_invalid" });
+  }
+  if (!SHA256_HEX.test(itemFingerprint) || (valuationSnapshotHash !== null && !SHA256_HEX.test(valuationSnapshotHash))
+      || !SHA256_HEX.test(payloadSha256) || !SHA256_HEX.test(receiptTag)
+      || (prevReceiptTag !== null && !SHA256_HEX.test(prevReceiptTag))) {
+    return res.status(400).json({ error: "bartrbarn_receipt_hash_invalid" });
+  }
+  if (Number.isNaN(issuedAt.getTime()) || Math.abs(Date.now() - issuedAt.getTime()) > 10 * 60_000) {
+    return res.status(400).json({ error: "bartrbarn_receipt_timestamp_stale" });
+  }
+
+  const expectedPayloadHash = bartrBarnPayloadHash({
+    tenantId, tradeId, eventId, eventType, tradeState, itemFingerprint,
+    valuationSnapshotHash, receiptId, issuedAt: issuedAtText, prevReceiptTag,
+  });
+  if (payloadSha256 !== expectedPayloadHash || receiptTag !== bartrBarnReceiptTag(payloadSha256, prevReceiptTag)) {
+    return res.status(400).json({ error: "bartrbarn_receipt_integrity_invalid" });
+  }
+
+  try {
+    const result = await db.transaction(async tx => {
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${tenantId}), hashtext(${tradeId}))`);
+      const [existing] = await tx.select().from(bartrbarnGovernanceReceiptsTable)
+        .where(and(
+          eq(bartrbarnGovernanceReceiptsTable.tenantId, tenantId),
+          eq(bartrbarnGovernanceReceiptsTable.eventId, eventId),
+        )).limit(1);
+      if (existing) {
+        if (existing.bodySha256 !== callback.bodyDigest) throw new RelayRequestError(409, "bartrbarn_event_identity_conflict");
+        return { receipt: existing, duplicate: true };
+      }
+      const [head] = await tx.select().from(bartrbarnGovernanceReceiptsTable)
+        .where(and(
+          eq(bartrbarnGovernanceReceiptsTable.tenantId, tenantId),
+          eq(bartrbarnGovernanceReceiptsTable.tradeId, tradeId),
+        )).orderBy(desc(bartrbarnGovernanceReceiptsTable.id)).limit(1);
+      if ((head?.receiptTag ?? null) !== prevReceiptTag) {
+        throw new RelayRequestError(409, "bartrbarn_receipt_chain_mismatch");
+      }
+      const allowed = BARTRBARN_TRANSITIONS[head?.tradeState ?? "__genesis__"] ?? [];
+      if (!allowed.includes(tradeState)) {
+        throw new RelayRequestError(409, "bartrbarn_trade_state_transition_denied");
+      }
+      const [inserted] = await tx.insert(bartrbarnGovernanceReceiptsTable).values({
+        tenantId, tradeId, eventId, eventType, tradeState, itemFingerprint,
+        valuationSnapshotHash, receiptId, payloadSha256,
+        bodySha256: callback.bodyDigest, receiptTag, prevReceiptTag,
+        signerKeyId: callback.keyId, signerService: callback.service, issuedAt,
+      }).returning();
+      return { receipt: inserted, duplicate: false };
+    });
+    return res.status(result.duplicate ? 200 : 201).json({
+      ok: true,
+      duplicate: result.duplicate,
+      receipt: {
+        id: result.receipt.id,
+        tenantId: result.receipt.tenantId,
+        tradeId: result.receipt.tradeId,
+        eventId: result.receipt.eventId,
+        eventType: result.receipt.eventType,
+        tradeState: result.receipt.tradeState,
+        receiptTag: result.receipt.receiptTag,
+        issuedAt: result.receipt.issuedAt,
+      },
+      evidenceEffect: "governance_evidence_only",
+      complianceEffect: "none",
+    });
+  } catch (error) {
+    if (error instanceof RelayRequestError) return res.status(error.status).json({ error: error.code });
+    console.error("[Relay] BartrBarn receipt error:", error);
+    return res.status(503).json({ error: "bartrbarn_receipt_store_unavailable" });
+  }
+});
 
 // ── Relay status — for the Settings / Kojie Core pane ────────────────────────
 router.get("/relay/status", requireAuth, (_req, res) => {

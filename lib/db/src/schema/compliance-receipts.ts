@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, jsonb, uniqueIndex, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -1550,6 +1550,34 @@ export const vcgTradeReceiptsTable = pgTable("vcg_trade_receipts", {
 export const insertVcgTradeReceiptSchema = createInsertSchema(vcgTradeReceiptsTable).omit({ id: true, createdAt: true });
 export type InsertVcgTradeReceipt = z.infer<typeof insertVcgTradeReceiptSchema>;
 export type VcgTradeReceipt = typeof vcgTradeReceiptsTable.$inferSelect;
+
+// ── BartrBarn governed marketplace receipt ───────────────────────────────────
+// Stores signed, hash-only lifecycle facts received from the BartrBarn service.
+// No listing copy, member PII, or valuation amount is replicated here.
+export const bartrbarnGovernanceReceiptsTable = pgTable("bartrbarn_governance_receipts", {
+  id: serial("id").primaryKey(),
+  tenantId: text("tenant_id").notNull(),
+  tradeId: text("trade_id").notNull(),
+  eventId: text("event_id").notNull(),
+  eventType: text("event_type").notNull(),
+  tradeState: text("trade_state").notNull(),
+  itemFingerprint: text("item_fingerprint").notNull(),
+  valuationSnapshotHash: text("valuation_snapshot_hash"),
+  receiptId: text("receipt_id").notNull(),
+  payloadSha256: text("payload_sha256").notNull(),
+  bodySha256: text("body_sha256").notNull(),
+  receiptTag: text("receipt_tag").notNull(),
+  prevReceiptTag: text("prev_receipt_tag"),
+  signerKeyId: text("signer_key_id").notNull(),
+  signerService: text("signer_service").notNull(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  tenantEventUnique: uniqueIndex("bartrbarn_receipts_tenant_event_unique").on(t.tenantId, t.eventId),
+  tenantTagUnique: uniqueIndex("bartrbarn_receipts_tenant_tag_unique").on(t.tenantId, t.receiptTag),
+  tradeChainIdx: index("bartrbarn_receipts_trade_chain_idx").on(t.tenantId, t.tradeId, t.id),
+}));
+export type BartrBarnGovernanceReceipt = typeof bartrbarnGovernanceReceiptsTable.$inferSelect;
 
 // ── VCG Intraday Position State ───────────────────────────────────────────────
 // One row per (symbol, trade_date). Persists position state across process

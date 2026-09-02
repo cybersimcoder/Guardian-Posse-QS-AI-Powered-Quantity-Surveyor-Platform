@@ -14,6 +14,28 @@ import { pool } from "@workspace/db";
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
   {
+    name: "bartrbarn_governance_receipts",
+    ddl: `CREATE TABLE IF NOT EXISTS bartrbarn_governance_receipts (
+      id SERIAL PRIMARY KEY,
+      tenant_id TEXT NOT NULL,
+      trade_id TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      trade_state TEXT NOT NULL,
+      item_fingerprint TEXT NOT NULL,
+      valuation_snapshot_hash TEXT,
+      receipt_id TEXT NOT NULL,
+      payload_sha256 TEXT NOT NULL,
+      body_sha256 TEXT NOT NULL,
+      receipt_tag TEXT NOT NULL,
+      prev_receipt_tag TEXT,
+      signer_key_id TEXT NOT NULL,
+      signer_service TEXT NOT NULL,
+      issued_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
     // Auth OTP codes — DB-backed so a code minted on one autoscale instance is
     // verifiable on any other. Codes are stored hashed (sha256); TTL + resend
     // cooldown + attempt lock are enforced in routes/auth.ts. Schema
@@ -716,6 +738,21 @@ const TABLES: { name: string; ddl: string }[] = [
     ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_verigate_source_unique
           ON cmmc_evidence_artifacts (owner_email, source_type, source_record_id)
           WHERE source_type = 'verigate' AND source_record_id IS NOT NULL`,
+  },
+  {
+    name: "bartrbarn_receipts_tenant_event_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS bartrbarn_receipts_tenant_event_unique
+          ON bartrbarn_governance_receipts (tenant_id, event_id)`,
+  },
+  {
+    name: "bartrbarn_receipts_tenant_tag_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS bartrbarn_receipts_tenant_tag_unique
+          ON bartrbarn_governance_receipts (tenant_id, receipt_tag)`,
+  },
+  {
+    name: "bartrbarn_receipts_trade_chain_idx",
+    ddl: `CREATE INDEX IF NOT EXISTS bartrbarn_receipts_trade_chain_idx
+          ON bartrbarn_governance_receipts (tenant_id, trade_id, id DESC)`,
   },
   {
     name: "cmmc_el_control_idx",
