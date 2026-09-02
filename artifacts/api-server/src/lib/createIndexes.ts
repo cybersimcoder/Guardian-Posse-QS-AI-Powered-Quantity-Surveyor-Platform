@@ -710,6 +710,14 @@ const TABLES: { name: string; ddl: string }[] = [
           WHERE source_type = 'collector' AND source_record_id IS NOT NULL`,
   },
   {
+    // VeriGate projections are idempotent within an evidence tenant while the
+    // same authoritative run may be reviewed independently by another tenant.
+    name: "cmmc_ea_verigate_source_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_verigate_source_unique
+          ON cmmc_evidence_artifacts (owner_email, source_type, source_record_id)
+          WHERE source_type = 'verigate' AND source_record_id IS NOT NULL`,
+  },
+  {
     name: "cmmc_el_control_idx",
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_el_control_idx ON cmmc_evidence_links (control_id)`,
   },

@@ -26,3 +26,9 @@ Inbound VeriGate evidence follows the same authority boundary: the browser may i
 **Why:** Caller-supplied verification facts would let a browser forge or substitute integrity metadata. VeriGate proves the legal-AI run; the CMMC registry separately governs whether that run is relevant evidence for a practice.
 
 **How to apply:** Tenant-scope and idempotently project the stored run into a review-required evidence artifact. Reject missing or bundle-less runs and non-canonical practice IDs. Never let projection modify the practice's completion state.
+
+Cross-platform projections must enforce idempotency in PostgreSQL on the tuple `(tenant owner, source type, source record identity)`, not only in application code. The source identity should bind the authoritative record and exact target mapping.
+
+**Why:** Read-before-write checks race, while global source uniqueness incorrectly makes one tenant's projection visible or reusable by another. A partial tenant-scoped unique index lets retries converge without collapsing independent reviews.
+
+**How to apply:** Give each governed source its own partial unique index, use `ON CONFLICT DO NOTHING`, then resolve the existing row with the identical tenant/source/record tuple. Ensure the index is ready before exercising concurrency-sensitive integration tests.

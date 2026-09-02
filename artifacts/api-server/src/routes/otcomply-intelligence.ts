@@ -122,15 +122,20 @@ export async function bridgeOTComplyCapture(params: {
 
       let resolvedArtifactId = inserted?.id;
       if (!resolvedArtifactId) {
-        const [existing] = await tx
-          .select()
-          .from(cmmcEvidenceArtifactsTable)
-          .where(
-            dbAnd(
+        const sourceIdentity = sourceType === "verigate"
+          ? dbAnd(
+              eq(cmmcEvidenceArtifactsTable.ownerEmail, ownerEmail),
               eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
               eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
             )
-          )
+          : dbAnd(
+              eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
+              eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
+            );
+        const [existing] = await tx
+          .select()
+          .from(cmmcEvidenceArtifactsTable)
+          .where(sourceIdentity)
           .limit(1);
         if (!existing) throw new Error("otcomply_artifact_conflict_without_row");
         resolvedArtifactId = existing.id;
@@ -1574,7 +1579,7 @@ router.post("/evidence/import/verigate-run", requireAuth, requireAdmin, async (r
     return;
   }
 
-  const sourceRecordId = `${ownerEmail.toLowerCase()}:${run.runId}:${controlId}`;
+  const sourceRecordId = `${run.runId}:${controlId}`;
   const bridge = await bridgeOTComplyCapture({
     controlId,
     sourceRecordId,

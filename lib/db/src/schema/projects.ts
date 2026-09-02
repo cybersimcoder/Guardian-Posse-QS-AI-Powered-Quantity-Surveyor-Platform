@@ -1703,6 +1703,9 @@ export const cmmcEvidenceArtifactsTable = pgTable("cmmc_evidence_artifacts", {
   artifactsCollectorSourceUniqueIdx: uniqueIndex("cmmc_ea_collector_source_unique")
     .on(t.sourceType, t.sourceRecordId)
     .where(sql`source_type = 'collector' AND source_record_id IS NOT NULL`),
+  artifactsVerigateSourceUniqueIdx: uniqueIndex("cmmc_ea_verigate_source_unique")
+    .on(t.ownerEmail, t.sourceType, t.sourceRecordId)
+    .where(sql`source_type = 'verigate' AND source_record_id IS NOT NULL`),
   // Partial unique on object_path WHERE object_path IS NOT NULL: prevents replay
   artifactsObjectPathIdx: uniqueIndex("cmmc_ea_object_path_unique")
     .on(t.objectPath)
