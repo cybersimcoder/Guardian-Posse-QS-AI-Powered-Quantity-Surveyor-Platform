@@ -18,19 +18,21 @@ import express, {
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import https from "node:https";
-import fs from "node:fs";
 import { buildEnclaveRouter } from "./routes.js";
 import { getEgressStats } from "./egressGuard.js";
 import { enclaveInfo } from "./config.js";
 import { runMonitor } from "./monitor.js";
 import { renderPostureHtml, type PostureView } from "./posture.js";
+import { loadCuiTlsConfig, parseCuiUiOrigins } from "./tlsConfig.js";
 
 const app: Express = express();
 app.set("trust proxy", 1);
 app.use(helmet({ contentSecurityPolicy: false }));
-const cuiUiOrigins = new Set(
-  (process.env.CUI_UI_ORIGINS ?? "").split(",").map(value => value.trim()).filter(Boolean),
-);
+const tlsConfig = loadCuiTlsConfig();
+const cuiUiOrigins = parseCuiUiOrigins(process.env.CUI_UI_ORIGINS);
+if (cuiUiOrigins.size > 0 && !tlsConfig) {
+  throw new Error("CUI_UI_ORIGINS is configured but mutual TLS is not; refusing to expose browser CUI operations");
+}
 app.use((req, res, next) => {
   const origin = req.get("origin");
   if (!origin) return next();
@@ -118,23 +120,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const port = Number(process.env.PORT ?? 8099);
-const tlsPaths = {
-  cert: process.env.CUI_TLS_CERT_PATH,
-  key: process.env.CUI_TLS_KEY_PATH,
-  ca: process.env.CUI_TLS_CLIENT_CA_PATH,
-};
-if (tlsPaths.cert || tlsPaths.key || tlsPaths.ca) {
-  if (!tlsPaths.cert || !tlsPaths.key || !tlsPaths.ca) {
-    throw new Error("CUI mutual TLS requires CUI_TLS_CERT_PATH, CUI_TLS_KEY_PATH, and CUI_TLS_CLIENT_CA_PATH");
-  }
-  https.createServer({
-    cert: fs.readFileSync(tlsPaths.cert),
-    key: fs.readFileSync(tlsPaths.key),
-    ca: fs.readFileSync(tlsPaths.ca),
-    requestCert: true,
-    rejectUnauthorized: true,
-    minVersion: "TLSv1.2",
-  }, app).listen(port, () => {
+if (tlsConfig) {
+  https.createServer(tlsConfig, app).listen(port, () => {
     console.log(`[enclave] Verification enclave listening with mutual TLS on :${port}`);
   });
 } else {

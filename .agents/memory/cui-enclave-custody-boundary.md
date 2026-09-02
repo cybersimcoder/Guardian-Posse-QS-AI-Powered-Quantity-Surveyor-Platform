@@ -42,3 +42,16 @@ system.
 enclave URL, authenticated session, direct client-certificate verification, or
 enclave posture is unavailable; never replace the live call with a simulated
 success.
+
+Production mTLS identity must come from an approved organizational CA, not a
+self-signed workspace CA. Enclave TLS may load complete PEM triplets from the
+secret store or complete file-path triplets, but never partial or mixed modes.
+
+**Why:** Generating a convenient local trust root would make issuance,
+revocation, operator identity, and independent approval unverifiable while
+appearing operational.
+
+**How to apply:** Generate only server/client CSRs and private keys outside the
+repository, submit CSRs to the approved CA, verify SAN/EKU/chain/key matches and
+expiration, then configure exact HTTPS browser origins and per-operator client
+certificates.

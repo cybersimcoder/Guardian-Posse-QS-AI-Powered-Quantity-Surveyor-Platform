@@ -27,6 +27,7 @@ import { GOVERNED_NC2_CODEC_FINGERPRINT } from "../lib/governedNucleusRuntime.js
 import { getUserEmail, isAdmin, requireAdmin, requireAuth } from "../middleware/security.js";
 import { isEnclaveOffline } from "../enclave/config.js";
 import { getEgressStats } from "../enclave/egressGuard.js";
+import { isCuiTlsConfigured } from "../enclave/tlsConfig.js";
 
 export const CUI_POLICY_VERSION = "cui-policy-v1.0";
 const MAX_DOCUMENT_BYTES = 1_500_000;
@@ -508,7 +509,7 @@ cuiExchangeRouter.get("/cui-exchange/status", (req, res) => {
       },
       claims: { certification: false, automaticCompliance: false, hostedAiFallback: false, genericDownload: false },
       transport: {
-        directMtlsConfigured: Boolean(process.env.CUI_TLS_CERT_PATH && process.env.CUI_TLS_KEY_PATH && process.env.CUI_TLS_CLIENT_CA_PATH),
+        directMtlsConfigured: isCuiTlsConfigured(),
         clientCertificateVerified: verifiedPeerFingerprint(req) !== null,
         recipientEnvelopeEncryption: "RSA-OAEP-SHA-256 + AES-256-GCM",
       },
