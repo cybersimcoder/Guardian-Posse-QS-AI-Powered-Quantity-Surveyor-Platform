@@ -1663,7 +1663,7 @@ export const cmmcEvidenceArtifactsTable = pgTable("cmmc_evidence_artifacts", {
   projectId:        integer("project_id").references(() => projectsTable.id, { onDelete: "set null" }),
   ownerEmail:       text("owner_email").notNull(),
   // Source
-  sourceType:       text("source_type").notNull().default("manual"),  // manual | project | otcomply
+  sourceType:       text("source_type").notNull().default("manual"),  // manual | project | otcomply | verigate
   sourceRecordId:   text("source_record_id"),                         // parse ID / upload ID / OTComply record ID
 
   // File metadata

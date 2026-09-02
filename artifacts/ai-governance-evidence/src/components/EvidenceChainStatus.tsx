@@ -4,9 +4,12 @@ import {
   Activity,
   AlertTriangle,
   CheckCircle2,
+  ExternalLink,
   FileCheck2,
+  LockKeyhole,
   Package,
   RefreshCw,
+  Scale,
   ShieldCheck,
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
@@ -40,6 +43,16 @@ type ChainData = {
   controls: RegistryControl[];
   controlsCovered: number;
   totalControls: number;
+  veriGate: {
+    engineVersion: string;
+    abstainBelow: number;
+    caveatBelow: number;
+    requiredAgents: number;
+    signed: boolean;
+    keyId: string | null;
+    verifierCount: number;
+  } | null;
+  veriGateError: string;
 };
 
 const emptyData: ChainData = {
@@ -47,6 +60,8 @@ const emptyData: ChainData = {
   controls: [],
   controlsCovered: 0,
   totalControls: 110,
+  veriGate: null,
+  veriGateError: '',
 };
 
 function short(value?: string | null) {
@@ -82,11 +97,43 @@ export default function EvidenceChainStatus({
         registryResponse.json(),
       ]);
 
+      let veriGate: ChainData['veriGate'] = null;
+      let veriGateError = '';
+      try {
+        const [contractResponse, hashesResponse] = await Promise.all([
+          fetch(`${base}/api/legal-verify/contract`, { credentials: 'include' }),
+          fetch(`${base}/api/legal-verify/verifier-hashes`, { credentials: 'include' }),
+        ]);
+        if (!contractResponse.ok || !hashesResponse.ok) {
+          throw new Error('VeriGate integrity surfaces are unavailable.');
+        }
+        const [contractBody, hashes] = await Promise.all([
+          contractResponse.json(),
+          hashesResponse.json(),
+        ]);
+        const contract = contractBody.summary ?? {};
+        veriGate = {
+          engineVersion: contract.engineVersion ?? 'unknown',
+          abstainBelow: Number(contract.thresholds?.abstainBelow ?? 0),
+          caveatBelow: Number(contract.thresholds?.caveatBelow ?? 0),
+          requiredAgents: Array.isArray(contract.requiredAgents) ? contract.requiredAgents.length : 0,
+          signed: Boolean(hashes.signature?.signature && hashes.signature?.keyId),
+          keyId: hashes.signature?.keyId ?? null,
+          verifierCount: Array.isArray(hashes.verifiers) ? hashes.verifiers.length : 0,
+        };
+      } catch (veriGateLoadError) {
+        veriGateError = veriGateLoadError instanceof Error
+          ? veriGateLoadError.message
+          : 'VeriGate integrity surfaces are unavailable.';
+      }
+
       setData({
         captures: feed.feed ?? [],
         controls: (registry.families ?? []).flatMap((family: { controls?: RegistryControl[] }) => family.controls ?? []),
         controlsCovered: health.controlsCovered ?? 0,
         totalControls: health.total ?? 110,
+        veriGate,
+        veriGateError,
       });
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Evidence chain unavailable.');
@@ -207,6 +254,75 @@ export default function EvidenceChainStatus({
           })}
         </div>
       )}
+
+      <div className="mt-4 rounded-lg border border-cyan-500/20 bg-cyan-950/10 p-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2">
+            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-xs font-bold text-cyan-300">VeriGate independent verification authority</h3>
+                <span className="rounded border border-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] text-cyan-400">
+                  live shared contract
+                </span>
+              </div>
+              <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-muted-foreground">
+                VeriGate supplies the versioned decision gate and signed offline-verifier anchors. This validates
+                integrity and gate behavior; it does not approve evidence or mark a CMMC control complete.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <a
+              href="https://veri-gate.replit.app/verify"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-cyan-500/25 px-2.5 py-1.5 text-[10px] font-semibold text-cyan-300 hover:bg-cyan-500/10"
+            >
+              Verify anchors <ExternalLink className="h-3 w-3" />
+            </a>
+            <a
+              href="https://veri-gate.replit.app/process"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-border px-2.5 py-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+            >
+              Review process <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+
+        {data.veriGate ? (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { label: 'Engine', value: data.veriGate.engineVersion, icon: Scale },
+              { label: 'Verifier anchors', value: `${data.veriGate.verifierCount} published`, icon: ShieldCheck },
+              { label: 'Detached signature', value: data.veriGate.signed ? 'Ed25519 signed surface' : 'Signature unavailable', icon: LockKeyhole },
+              { label: 'Required agents', value: `${data.veriGate.requiredAgents} independent`, icon: Activity },
+              {
+                label: 'Gate thresholds',
+                value: `abstain < ${Math.round(data.veriGate.abstainBelow * 100)}% · caveat < ${Math.round(data.veriGate.caveatBelow * 100)}%`,
+                icon: AlertTriangle,
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.label} className="rounded border border-border/50 bg-background/30 px-2.5 py-2">
+                  <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-wide text-muted-foreground">
+                    <Icon className="h-3 w-3 text-cyan-400" />
+                    {item.label}
+                  </div>
+                  <p className="mt-1 truncate font-mono text-[10px] text-foreground" title={item.value}>{item.value}</p>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-3 rounded border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-[10px] text-amber-300">
+            {data.veriGateError || 'Waiting for VeriGate integrity status.'}
+          </div>
+        )}
+      </div>
 
       <div className="mt-4 flex flex-wrap gap-2 text-xs">
         <Link href="/collect" className="rounded bg-primary px-3 py-1.5 font-semibold text-primary-foreground hover:opacity-90">

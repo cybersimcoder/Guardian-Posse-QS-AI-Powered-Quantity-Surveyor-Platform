@@ -432,6 +432,7 @@ export interface RunDetail extends Omit<RunSummary, "stability"> {
   citationCount: number;
   groundedCitations: string[] | null;
   outputHash: string;
+  bundleRoot: string | null;
   createdBy: string | null;
 }
 
@@ -594,6 +595,40 @@ export async function replayRun(runId: string): Promise<ReplayResult> {
   if (res.status === 403) throw new Error("Admin access required to replay runs.");
   if (res.status === 404) throw new Error("Run not found.");
   if (!res.ok) throw new Error(await parseError(res, "Replay failed."));
+  return res.json();
+}
+
+export interface CmmcEvidenceImportResult {
+  ok: true;
+  source: {
+    platform: "verigate";
+    runId: string;
+    verdict: Verdict;
+    engineVersion: string;
+    bundleRoot: string;
+    chainedHead: string;
+  };
+  evidenceArtifactId: string;
+  evidenceLinkId: number;
+  evidenceLinkState: string;
+  controlId: string;
+  reviewRequired: true;
+  practiceStatusChanged: false;
+}
+
+export async function importRunToCmmcEvidence(
+  runId: string,
+  controlId: string,
+): Promise<CmmcEvidenceImportResult> {
+  const res = await fetch(`${API_BASE}otcomply/intelligence/evidence/import/verigate-run`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ runId, controlId }),
+  });
+  if (res.status === 401) throw new Error("Please sign in.");
+  if (res.status === 403) throw new Error("Admin access required to project evidence.");
+  if (!res.ok) throw new Error(await parseError(res, "Evidence projection failed."));
   return res.json();
 }
 

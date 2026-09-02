@@ -9,4 +9,12 @@ describe("otcomply-intelligence route — module integrity", () => {
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");
   });
+
+  it("registers the server-mediated VeriGate evidence projection route", async () => {
+    const { default: router } = await import("./otcomply-intelligence.js");
+    const paths = (router as any).stack
+      .filter((layer: any) => layer.route)
+      .map((layer: any) => layer.route.path);
+    expect(paths).toContain("/evidence/import/verigate-run");
+  });
 });

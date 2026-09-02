@@ -48,6 +48,7 @@ import {
   cmmcEvidenceLinksTable,
 } from "@workspace/db";
 import { eq, and as dbAnd } from "drizzle-orm";
+import { getRun as getLegalVerifyRun } from "../services/legalVerifyLedger.js";
 
 const router = Router();
 
@@ -69,10 +70,18 @@ export async function bridgeOTComplyCapture(params: {
   receiptTag:     string;
   receiptPrevTag: string;
   proposedBy?:    string;
+  sourceType?:    string;
+  receiptId?:     string;
+  description?:   string;
+  receiptTs?:     string;
 }): Promise<{ artifactId: string; linkId: number; linkState: string } | null> {
   const {
     controlId, sourceRecordId, docHash, docName,
     receiptTag, receiptPrevTag, proposedBy,
+    sourceType = "otcomply",
+    receiptId = "EVCC-CR",
+    description,
+    receiptTs,
   } = params;
 
   // Only bridge exact, known CMMC L2 control IDs from the canonical registry.
@@ -93,18 +102,18 @@ export async function bridgeOTComplyCapture(params: {
         .values({
           id:               artifactId,
           ownerEmail,
-          sourceType:       "otcomply",
+          sourceType,
           sourceRecordId,
           originalFilename: docName,
           mimeType:         "text/plain",
           sizeBytes:        0,
           objectPath:       null,  // no stored file for OTComply-only captures
           sha256:           docHash,
-          description:      `OTComply intelligence capture for ${controlId}`,
-          receiptId:        "EVCC-CR",
+          description:      description ?? `OTComply intelligence capture for ${controlId}`,
+          receiptId,
           receiptTag,
           receiptPrevTag,
-          receiptTs:        now.toISOString(),
+          receiptTs:        receiptTs ?? now.toISOString(),
           createdAt:        now,
           updatedAt:        now,
         })
@@ -118,7 +127,7 @@ export async function bridgeOTComplyCapture(params: {
           .from(cmmcEvidenceArtifactsTable)
           .where(
             dbAnd(
-              eq(cmmcEvidenceArtifactsTable.sourceType, "otcomply"),
+              eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
               eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
             )
           )
@@ -138,7 +147,9 @@ export async function bridgeOTComplyCapture(params: {
           confidence:  1.0,
           proposedBy:  ownerEmail,
           state:       "accepted",
-          rationale:   "Exact CMMC practice match via OTComply intelligence capture",
+           rationale:   sourceType === "verigate"
+             ? "Exact CMMC practice selected for a server-verified VeriGate run; reviewer completion remains separate"
+             : "Exact CMMC practice match via OTComply intelligence capture",
           reviewedBy:  ownerEmail,
           reviewedAt:  now,
         })
@@ -1524,6 +1535,83 @@ router.post("/evidence/capture", requireAuth, requireAdmin, async (req: Request,
     receipt: { id: "EVCC-CR", gp: "GP-#1448", tag: evccTag, prev: cap.prevEvccTag },
     invention: "FAM-EVC · GP-#1448 · EVCC-CR Evidence Capture Confirm Receipt",
     ...evidenceBridge,
+  });
+});
+
+// ── POST /evidence/import/verigate-run ────────────────────────────────────────
+// Projects an existing, persisted VeriGate run into the CMMC evidence registry.
+// The client supplies only an opaque run ID and exact target control. Every
+// integrity field is re-read from the legal verification ledger on the server.
+// Import never alters the canonical practice status or marks a control MET.
+router.post("/evidence/import/verigate-run", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+  const ownerEmail = getUserEmail(req);
+  if (!ownerEmail) {
+    res.status(401).json({ ok: false, error: "auth_required" });
+    return;
+  }
+
+  const runId = typeof req.body?.runId === "string" ? req.body.runId.trim() : "";
+  const controlId = typeof req.body?.controlId === "string" ? req.body.controlId.trim() : "";
+  if (!runId || !controlId) {
+    res.status(400).json({ ok: false, error: "runId and controlId are required" });
+    return;
+  }
+  if (!allControlIds().has(controlId)) {
+    res.status(400).json({ ok: false, error: "controlId must be an exact canonical CMMC L2 practice ID" });
+    return;
+  }
+
+  const run = await getLegalVerifyRun(runId);
+  if (!run) {
+    res.status(404).json({ ok: false, error: "VeriGate run not found" });
+    return;
+  }
+  if (!run.bundleRoot || !/^[0-9a-f]{64}$/i.test(run.bundleRoot) || !run.bundle) {
+    res.status(409).json({
+      ok: false,
+      error: "VeriGate run does not carry a persisted verifiable bundle",
+    });
+    return;
+  }
+
+  const sourceRecordId = `${ownerEmail.toLowerCase()}:${run.runId}:${controlId}`;
+  const bridge = await bridgeOTComplyCapture({
+    controlId,
+    sourceRecordId,
+    docHash: run.bundleRoot,
+    docName: `VeriGate run ${run.runId}`,
+    receiptTag: run.bundleChainedHead ?? run.bundleRoot,
+    receiptPrevTag: run.bundlePrevRoot ?? "",
+    proposedBy: ownerEmail,
+    sourceType: "verigate",
+    receiptId: "VGB-CR",
+    description:
+      `Server-projected VeriGate run ${run.runId}; verdict=${run.verdict}; ` +
+      `engine=${run.engineVersion}; input=${run.inputHash}; output=${run.outputHash}`,
+    receiptTs: run.createdAt?.toISOString(),
+  });
+
+  if (!bridge) {
+    res.status(503).json({ ok: false, error: "VeriGate evidence projection unavailable" });
+    return;
+  }
+
+  res.status(201).json({
+    ok: true,
+    source: {
+      platform: "verigate",
+      runId: run.runId,
+      verdict: run.verdict,
+      engineVersion: run.engineVersion,
+      bundleRoot: run.bundleRoot,
+      chainedHead: run.bundleChainedHead ?? run.bundleRoot,
+    },
+    evidenceArtifactId: bridge.artifactId,
+    evidenceLinkId: bridge.linkId,
+    evidenceLinkState: bridge.linkState,
+    controlId,
+    reviewRequired: true,
+    practiceStatusChanged: false,
   });
 });
 

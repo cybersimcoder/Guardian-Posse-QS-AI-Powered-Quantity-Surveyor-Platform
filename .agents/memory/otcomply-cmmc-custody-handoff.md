@@ -20,3 +20,9 @@ The initial CMMC documentation set must include a distinct review-required works
 **Why:** Broad policies can cover every practice on paper while still leaving assessors and customers without a control-specific place to document the actual boundary, implementation, and evidence.
 
 **How to apply:** Generate the control worksheets idempotently for each account or project scope. Never approve them automatically, count them as implementation evidence, or let their creation change compliance posture.
+
+Inbound VeriGate evidence follows the same authority boundary: the browser may identify a stored run and an exact target practice, but every verdict, engine version, bundle root, and receipt anchor must be re-derived from VeriGate's persisted ledger on the server.
+
+**Why:** Caller-supplied verification facts would let a browser forge or substitute integrity metadata. VeriGate proves the legal-AI run; the CMMC registry separately governs whether that run is relevant evidence for a practice.
+
+**How to apply:** Tenant-scope and idempotently project the stored run into a review-required evidence artifact. Reject missing or bundle-less runs and non-canonical practice IDs. Never let projection modify the practice's completion state.

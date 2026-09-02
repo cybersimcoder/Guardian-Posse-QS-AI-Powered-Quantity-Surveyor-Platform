@@ -23,6 +23,7 @@ import {
   replayRun,
   replayStaleRuns,
   downloadAuditPack,
+  importRunToCmmcEvidence,
   type RunSummary,
   type RunStability,
   type RunDetail,
@@ -185,6 +186,9 @@ function computeStabilityOverview(runs: RunSummary[]): StabilityOverview {
 
 export default function Replay() {
   const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [cmmcControlId, setCmmcControlId] = useState("");
+  const [cmmcImporting, setCmmcImporting] = useState(false);
+  const [cmmcImportNotice, setCmmcImportNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [engineVersion, setEngineVersion] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -375,6 +379,32 @@ export default function Replay() {
       setReplayError(e?.message ?? "Replay failed.");
     } finally {
       setReplaying(false);
+    }
+  }
+
+  async function handleCmmcImport(runId: string) {
+    const controlId = cmmcControlId.trim().toUpperCase();
+    if (!controlId) {
+      setCmmcImportNotice({ ok: false, text: "Enter an exact CMMC L2 practice ID." });
+      return;
+    }
+    setCmmcImporting(true);
+    setCmmcImportNotice(null);
+    try {
+      const result = await importRunToCmmcEvidence(runId, controlId);
+      setCmmcImportNotice({
+        ok: true,
+        text:
+          `Linked ${result.source.runId} to ${result.controlId} as ${result.evidenceLinkState}. ` +
+          "Reviewer completion remains unchanged.",
+      });
+    } catch (error) {
+      setCmmcImportNotice({
+        ok: false,
+        text: error instanceof Error ? error.message : "Evidence projection failed.",
+      });
+    } finally {
+      setCmmcImporting(false);
     }
   }
 
@@ -927,6 +957,42 @@ export default function Replay() {
                         Curated runs are deterministic by construction — not replayable.
                       </span>
                     )}
+                  </div>
+                  <div className="mt-5 rounded-lg border border-cyan-200 bg-cyan-50/50 p-3">
+                    <div className="flex items-start gap-2">
+                      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-cyan-900">Project into AI Governance Evidence</p>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-cyan-800/70">
+                          The server re-reads this stored run and its bundle root. Projection adds reviewable evidence;
+                          it never marks a CMMC practice MET.
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <input
+                            value={cmmcControlId}
+                            onChange={(event) => setCmmcControlId(event.target.value)}
+                            placeholder="e.g. AU.L2-3.3.1"
+                            className="h-8 min-w-[180px] flex-1 rounded border border-cyan-200 bg-white px-2.5 font-mono text-xs text-slate-900 outline-none focus:border-cyan-500"
+                            aria-label="CMMC control ID"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleCmmcImport(detail.runId)}
+                            disabled={cmmcImporting || !detail.bundleRoot}
+                            className="inline-flex h-8 items-center gap-1.5 rounded bg-cyan-700 px-3 text-xs font-semibold text-white hover:bg-cyan-800 disabled:opacity-50"
+                            data-testid="button-project-cmmc-evidence"
+                          >
+                            {cmmcImporting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                            {cmmcImporting ? "Projecting…" : "Project evidence"}
+                          </button>
+                        </div>
+                        {cmmcImportNotice && (
+                          <p className={`mt-2 text-[11px] ${cmmcImportNotice.ok ? "text-emerald-700" : "text-red-700"}`}>
+                            {cmmcImportNotice.text}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   {replayError && (
                     <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 flex items-start gap-2">
