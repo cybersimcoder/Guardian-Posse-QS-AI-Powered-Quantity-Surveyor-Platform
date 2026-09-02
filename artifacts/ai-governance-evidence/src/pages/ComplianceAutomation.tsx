@@ -7,6 +7,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
+import EvidenceChainStatus from "@/components/EvidenceChainStatus";
 
 const API = getApiBase();
 const A = (p: string) => `${API}/api/cac${p}`;
@@ -320,6 +321,11 @@ export default function ComplianceAutomation() {
           <div className="mt-2 text-[10px] font-mono text-slate-600">Last CRTA: {lastCrta}</div>
         )}
       </div>
+
+      <EvidenceChainStatus
+        automationReceipt={lastCrta ?? triggers[0]?.crta_tag ?? null}
+        className="mb-6"
+      />
 
       {/* ── Tabs ────────────────────────────────────────────────────────────── */}
       <div className="flex gap-0.5 flex-wrap mb-6 border-b border-border pb-0">

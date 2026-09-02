@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
 import { getToken } from '@/lib/auth';
+import EvidenceChainStatus from '@/components/EvidenceChainStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -242,9 +243,9 @@ export default function Collect() {
   const loadAll = useCallback(async () => {
     try {
       const [feedR, healthR, gapsR] = await Promise.all([
-        fetch(`${base}/otcomply/intelligence/evidence/feed`),
-        fetch(`${base}/otcomply/intelligence/evidence/health`),
-        fetch(`${base}/otcomply/intelligence/evidence/gaps`),
+        fetch(`${base}/api/otcomply/intelligence/evidence/feed`),
+        fetch(`${base}/api/otcomply/intelligence/evidence/health`),
+        fetch(`${base}/api/otcomply/intelligence/evidence/gaps`),
       ]);
       if (feedR.ok)   { const d = await feedR.json();   setFeed(d.feed ?? []); }
       if (healthR.ok) { const d = await healthR.json(); setHealth(d); }
@@ -255,7 +256,7 @@ export default function Collect() {
 
   // ── Load control registry for autocomplete ──
   useEffect(() => {
-    fetch(`${base}/otcomply/intelligence/control-registry`)
+    fetch(`${base}/api/otcomply/intelligence/control-registry`)
       .then(r => r.json())
       .then((d: { families?: { abbrev: string; controls: { id: string; title: string }[] }[] }) => {
         const all: { id: string; title: string; family: string }[] = [];
@@ -294,14 +295,17 @@ export default function Collect() {
     setSubmitMsg(null);
     try {
       localStorage.setItem('evc-author', author);
-      const r = await fetch(`${base}/otcomply/intelligence/evidence/capture`, {
+      const r = await fetch(`${base}/api/otcomply/intelligence/evidence/capture`, {
         method:  'POST',
         headers: authHeaders(),
         body:    JSON.stringify({ controlId: controlInput.trim(), artifact, artifactType, author, note: noteText }),
       });
       const d = await r.json();
       if (r.ok && d.ok) {
-        setSubmitMsg({ ok: true, text: `Captured! Receipt: ${d.receipt?.tag?.slice(0, 8)}…` });
+        const bridgeMessage = d.evidenceLinkState === 'accepted'
+          ? 'Linked to the CMMC evidence registry; reviewer completion remains unchanged.'
+          : 'Capture sealed; no registry link was returned.';
+        setSubmitMsg({ ok: true, text: `Captured · EVCC ${d.receipt?.tag?.slice(0, 8)}… · ${bridgeMessage}` });
         // Flash the new item
         const newId = d.capture?.id;
         if (newId) {
@@ -329,7 +333,7 @@ export default function Collect() {
     setSnapshotting(true);
     setSnapshotMsg('');
     try {
-      const r = await fetch(`${base}/otcomply/intelligence/evidence/snapshot`, {
+      const r = await fetch(`${base}/api/otcomply/intelligence/evidence/snapshot`, {
         method: 'POST', headers: authHeaders(), body: '{}',
       });
       const d = await r.json();
@@ -348,7 +352,7 @@ export default function Collect() {
 
   // ── Pack download ──
   async function handlePack() {
-    const r = await fetch(`${base}/otcomply/intelligence/evidence/pack`, { headers: authHeaders() });
+    const r = await fetch(`${base}/api/otcomply/intelligence/evidence/pack`, { headers: authHeaders() });
     if (!r.ok) return;
     const blob = await r.blob();
     const url  = URL.createObjectURL(blob);
@@ -440,6 +444,10 @@ export default function Collect() {
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-6">
+        <EvidenceChainStatus />
       </div>
 
       {/* ── Main three-column layout ─────────────────────────────────────── */}
