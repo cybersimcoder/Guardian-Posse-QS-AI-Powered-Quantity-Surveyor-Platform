@@ -1,243 +1,528 @@
-import { Link } from 'wouter';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight,
-  Cable,
-  ExternalLink,
-  Info,
-  LockKeyhole,
-  PackageCheck,
-  Server,
-  ShieldCheck,
+  Activity, AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Cpu,
+  KeyRound, Loader2, Radio, RefreshCw, RotateCcw, Search, Server,
+  ShieldCheck, Terminal, Wifi, WifiOff, XCircle,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 
-const GOVERNED_HANDOFFS = [
-  {
-    title: 'Pi Fleet Dashboard',
-    description:
-      'Open the governed fleet surface for enrolled-node status, attestations, and approved operations.',
-    href: '/guardianposse-grid/pi-fleet',
-    icon: Server,
-    external: true,
-  },
-  {
-    title: 'SovereignPi Hardware',
-    description:
-      'Review the supported hardware series and the boundary for each purpose-built node.',
-    href: '/guardianposse-grid/sovereignpi-series',
-    icon: PackageCheck,
-    external: true,
-  },
-  {
-    title: 'Security & Posture',
-    description:
-      'Review this workspace’s readiness gates before enabling additional deployment capabilities.',
-    href: '/security',
-    icon: ShieldCheck,
-    external: false,
-  },
-];
+type Health = 'online' | 'stale' | 'dead';
+type CommandType = 'ping' | 'status' | 'recertify' | 'update' | 'restart';
+
+type FleetNode = {
+  node_id: string;
+  wl_id: string | null;
+  current_version: string | null;
+  target_version: string | null;
+  last_check_at: string | null;
+  last_ack_at: string | null;
+  ack_status: string | null;
+  ip_addr: string | null;
+  hostname: string | null;
+  arc_enrolled: boolean;
+  health: Health;
+  health_score: number;
+  pending_cmds: number;
+  open_alerts: number;
+};
+
+type FleetAlert = {
+  id: string;
+  node_id: string;
+  severity: string;
+  source: string | null;
+  message: string;
+  ts: string;
+  acked_at: string | null;
+};
+
+type CommandReceipt = {
+  id: string;
+  node_id: string;
+  command_type: string;
+  status: string;
+  issued_at: string;
+  sent_at: string | null;
+  acked_at: string | null;
+  crta_cr: string | null;
+  result: unknown;
+};
+
+type FleetSnapshot = {
+  ok: boolean;
+  nodes: FleetNode[];
+  total: number;
+  online: number;
+  stale: number;
+  dead: number;
+  fleetScore: number;
+};
+
+class FleetApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+function apiRoot() {
+  return import.meta.env.DEV ? '/api-server/api' : '/api';
+}
+
+function authHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json' };
+  const token = localStorage.getItem('gp_token');
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${apiRoot()}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: { ...authHeaders(), ...(init?.headers ?? {}) },
+  });
+  const body = await response.json().catch(() => ({})) as T & { error?: string };
+  if (!response.ok) throw new FleetApiError(response.status, body.error ?? `HTTP ${response.status}`);
+  return body;
+}
+
+function relativeTime(value: string | null) {
+  if (!value) return 'never';
+  const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+  if (seconds < 10) return 'just now';
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
+
+const commandLabels: Record<CommandType, string> = {
+  ping: 'Ping',
+  status: 'Status',
+  recertify: 'Recertify',
+  update: 'Update',
+  restart: 'Restart',
+};
 
 export default function PiFleetPage() {
   const { config, isLoaded } = useWorkspaceStore();
+  const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null);
+  const [alerts, setAlerts] = useState<FleetAlert[]>([]);
+  const [audit, setAudit] = useState<CommandReceipt[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<FleetApiError | null>(null);
+  const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
+  const [search, setSearch] = useState('');
+  const [healthFilter, setHealthFilter] = useState<'all' | Health>('all');
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [busyCommand, setBusyCommand] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<'fleet' | 'audit' | 'enroll'>('fleet');
+  const [enrollNodeId, setEnrollNodeId] = useState('');
+  const [forceReenroll, setForceReenroll] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrollError, setEnrollError] = useState<string | null>(null);
+  const [oneTimeSecret, setOneTimeSecret] = useState<{ nodeId: string; secret: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const wlId = config.partnerRegistrySlug || config.workspaceSlug;
+
+  const loadFleet = useCallback(async (quiet = false) => {
+    if (!quiet) setLoading(true);
+    try {
+      const query = encodeURIComponent(wlId);
+      const [fleet, alertData, auditData] = await Promise.all([
+        apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`),
+        apiJson<{ alerts: FleetAlert[] }>(`/hcc/alerts?unacked=true&limit=50&wlId=${query}`),
+        apiJson<{ audit: CommandReceipt[] }>(`/hcc/audit?limit=100&wlId=${query}`),
+      ]);
+      setSnapshot(fleet);
+      setAlerts(alertData.alerts ?? []);
+      setAudit(auditData.audit ?? []);
+      setError(null);
+      setLastRefresh(new Date());
+    } catch (cause) {
+      setError(cause instanceof FleetApiError ? cause : new FleetApiError(0, 'fleet_service_unavailable'));
+    } finally {
+      setLoading(false);
+    }
+  }, [wlId]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    void loadFleet();
+    const timer = window.setInterval(() => void loadFleet(true), 5_000);
+    return () => window.clearInterval(timer);
+  }, [isLoaded, loadFleet]);
+
+  const filteredNodes = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return (snapshot?.nodes ?? []).filter((node) => {
+      if (healthFilter !== 'all' && node.health !== healthFilter) return false;
+      if (!query) return true;
+      return [node.node_id, node.hostname, node.ip_addr].some((value) => value?.toLowerCase().includes(query));
+    });
+  }, [snapshot, search, healthFilter]);
+
+  async function issueCommand(nodeId: string, commandType: CommandType) {
+    if ((commandType === 'restart' || commandType === 'update') &&
+        !window.confirm(`${commandLabels[commandType]} ${nodeId}? The command will be queued for the enrolled Pi agent.`)) return;
+    const key = `${nodeId}:${commandType}`;
+    setBusyCommand(key);
+    try {
+      const receipt = await apiJson<{ commandId: string; crtaCr: string }>('/hcc/command', {
+        method: 'POST',
+        body: JSON.stringify({ nodeId, commandType, wlId }),
+      });
+      setFeedback((current) => ({ ...current, [key]: `Queued · ${receipt.crtaCr.slice(0, 10)}…` }));
+      await loadFleet(true);
+    } catch (cause) {
+      setFeedback((current) => ({
+        ...current,
+        [key]: cause instanceof Error ? cause.message : 'Command failed',
+      }));
+    } finally {
+      setBusyCommand(null);
+    }
+  }
+
+  async function acknowledgeAlert(alertId: string) {
+    try {
+      await apiJson(`/hcc/alerts/${encodeURIComponent(alertId)}/ack`, { method: 'POST', body: '{}' });
+      await loadFleet(true);
+    } catch (cause) {
+      setError(cause instanceof FleetApiError ? cause : new FleetApiError(0, 'alert_ack_failed'));
+    }
+  }
+
+  async function enrollNode() {
+    const nodeId = enrollNodeId.trim();
+    if (!nodeId) return;
+    if (forceReenroll && !window.confirm(`Rotate the ARC credential for ${nodeId}? The existing Pi credential will stop working.`)) return;
+    setEnrolling(true);
+    setEnrollError(null);
+    setOneTimeSecret(null);
+    try {
+      const result = await apiJson<{ nodeId: string; nodeArcSecret: string }>('/arc/enroll', {
+        method: 'POST',
+        body: JSON.stringify({ nodeId, wlId, forceReenroll }),
+      });
+      setOneTimeSecret({ nodeId: result.nodeId, secret: result.nodeArcSecret });
+      setEnrollNodeId('');
+      await loadFleet(true);
+    } catch (cause) {
+      setEnrollError(cause instanceof Error ? cause.message : 'Enrollment failed');
+    } finally {
+      setEnrolling(false);
+    }
+  }
+
+  async function copySecret() {
+    if (!oneTimeSecret) return;
+    await navigator.clipboard.writeText(`NODE_ARC_SECRET=${oneTimeSecret.secret}`);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2_000);
+  }
 
   if (!isLoaded) return null;
 
+  const authFailure = error?.status === 401 || error?.status === 403;
+  const operational = !!snapshot && !error;
+
   return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex flex-col md:flex-row md:items-start justify-between mb-6 md:mb-8 gap-4">
+    <div className="p-4 md:p-8 max-w-7xl mx-auto w-full animate-in fade-in duration-300">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <Server className="w-5 h-5 text-accent" />
-            <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              Deployment Front Door
-            </span>
+          <div className="flex items-center gap-2 mb-2 text-xs font-mono uppercase tracking-widest text-muted-foreground">
+            <Radio className="w-4 h-4 text-accent" /> Governed live operations
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold font-sans tracking-tight mb-2">
-            Pi Fleet Control Plane
-          </h1>
-          <p className="text-muted-foreground max-w-3xl text-sm md:text-base">
-            Prepare the {config.organizationName} workspace for governed Raspberry Pi
-            operations without confusing configuration with live node evidence.
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Sovereign Pi Fleet Control</h1>
+          <p className="text-sm text-muted-foreground mt-2 max-w-3xl">
+            Live authenticated control for {config.organizationName}. Node evidence and commands are isolated to
+            workspace <span className="font-mono text-foreground">{wlId}</span>.
           </p>
         </div>
-        <Badge variant="warning" className="px-3 py-1 text-sm w-fit">
-          Preparation Mode
-        </Badge>
-      </div>
-
-      <div
-        className="bg-secondary/50 border border-secondary-border rounded-lg p-4 md:p-6 mb-8 flex items-start gap-4"
-        data-testid="pi-fleet-preparation-notice"
-      >
-        <div className="p-2 bg-background rounded-full shrink-0 border border-border">
-          <Info className="w-5 h-5 text-amber-500" />
-        </div>
-        <div>
-          <h2 className="font-semibold text-sm md:text-base mb-1">
-            Live fleet evidence is not connected to this workspace
-          </h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            This Composer view records the intended deployment posture only. It does
-            not prove that a Raspberry Pi is enrolled, online, attested, or ready to
-            receive commands. Use the governed fleet surface for enrolled-node
-            operations.
-          </p>
+        <div className="flex items-center gap-2">
+          <Badge variant={operational ? 'success' : 'warning'} className="px-3 py-1">
+            {operational ? <><Wifi className="w-3 h-3 mr-1" /> Live</> : <><WifiOff className="w-3 h-3 mr-1" /> Disconnected</>}
+          </Badge>
+          <Button variant="outline" size="sm" onClick={() => void loadFleet()} disabled={loading}>
+            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Refresh
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <Card className="glass-panel">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase font-mono">
-              Fleet State
-            </CardTitle>
-            <Server className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Preparation</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              No live node state asserted
-            </p>
+      {authFailure && (
+        <Card className="mb-6 border-amber-500/40 bg-amber-500/5">
+          <CardContent className="p-5 flex gap-3">
+            <KeyRound className="w-5 h-5 text-amber-500 shrink-0" />
+            <div>
+              <div className="font-semibold">Admin session required</div>
+              <p className="text-sm text-muted-foreground mt-1">
+                Fleet status and command dispatch require a current Guardian Posse admin session.
+              </p>
+              <a href="/guardian-qs/" className="text-sm text-accent hover:underline mt-2 inline-block">
+                Sign in through Guardian QS
+              </a>
+            </div>
           </CardContent>
         </Card>
+      )}
 
-        <Card className="glass-panel">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase font-mono">
-              Node Evidence
-            </CardTitle>
-            <LockKeyhole className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Not connected</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Enrollment is managed outside this Composer
-            </p>
+      {error && !authFailure && (
+        <Card className="mb-6 border-destructive/40 bg-destructive/5">
+          <CardContent className="p-5 flex gap-3">
+            <XCircle className="w-5 h-5 text-destructive shrink-0" />
+            <div>
+              <div className="font-semibold">Fleet service unavailable</div>
+              <p className="text-sm text-muted-foreground mt-1">{error.message}</p>
+            </div>
           </CardContent>
         </Card>
+      )}
 
-        <Card className="glass-panel">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase font-mono">
-              Upgrade Posture
-            </CardTitle>
-            <ShieldCheck className="w-4 h-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">Review required</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Confirm hardware and readiness evidence first
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+        {([
+          ['Fleet score', `${snapshot?.fleetScore ?? 0}/100`, ShieldCheck],
+          ['Registered', snapshot?.total ?? 0, Server],
+          ['Online', snapshot?.online ?? 0, Wifi],
+          ['Stale', snapshot?.stale ?? 0, AlertTriangle],
+          ['Offline', snapshot?.dead ?? 0, WifiOff],
+        ] as Array<[string, string | number, LucideIcon]>).map(([label, value, Icon]) => (
+          <Card key={String(label)} className="glass-panel">
+            <CardContent className="p-4">
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="text-2xl font-bold tabular-nums">{String(value)}</div>
+                  <div className="text-xs text-muted-foreground mt-1">{String(label)}</div>
+                </div>
+                <Icon className="w-4 h-4 text-muted-foreground" />
+              </div>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="glass-panel">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Cable className="w-5 h-5 text-accent" />
-              Workspace boundary
-            </CardTitle>
-            <CardDescription>
-              What this Composer can configure today.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-start gap-3 rounded-md border bg-background/50 p-4">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-              <div>
-                <div className="font-medium text-sm">Workspace intent</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {config.workspaceSlug} is configured as a customer control-plane
-                  workspace for governed deployment preparation.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-md border bg-background/50 p-4">
-              <LockKeyhole className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
-              <div>
-                <div className="font-medium text-sm">Command boundary</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  No enrollment credentials, node commands, or mutable fleet state
-                  are stored in this white-label control plane.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3 rounded-md border bg-background/50 p-4">
-              <Info className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
-              <div>
-                <div className="font-medium text-sm">Next evidence needed</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Complete enrollment and hardware attestation in the governed
-                  management surface before representing a node as ready.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="flex gap-1 border-b mb-5">
+        {(['fleet', 'audit', 'enroll'] as const).map((item) => (
+          <button
+            key={item}
+            onClick={() => setTab(item)}
+            className={`px-4 py-2 text-sm capitalize border-b-2 -mb-px ${
+              tab === item ? 'border-accent text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {item === 'audit' ? `Command receipts (${audit.length})` : item === 'enroll' ? 'Enroll / rotate' : `Live fleet (${snapshot?.total ?? 0})`}
+          </button>
+        ))}
+      </div>
 
-        <div>
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <ArrowRight className="w-5 h-5 text-accent" />
-            Governed next steps
-          </h2>
-          <div className="grid gap-3">
-            {GOVERNED_HANDOFFS.map((handoff) => {
-              const Icon = handoff.icon;
-              const content = (
-                <Card className="transition-all hover:border-accent/50 hover:bg-secondary/20">
-                  <CardContent className="p-4 flex items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <div className="p-2 rounded bg-background border border-border shrink-0">
-                        <Icon className="w-4 h-4 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <div className="font-medium text-sm">{handoff.title}</div>
-                        <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                          {handoff.description}
-                        </p>
-                      </div>
-                    </div>
-                    {handoff.external ? (
-                      <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />
-                    ) : (
-                      <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" />
-                    )}
-                  </CardContent>
-                </Card>
-              );
+      {tab === 'fleet' && (
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6">
+          <div>
+            <div className="flex flex-col sm:flex-row gap-3 mb-4">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-muted-foreground" />
+                <input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search node, hostname, or IP"
+                  className="w-full h-9 rounded-md border bg-background pl-9 pr-3 text-sm"
+                />
+              </div>
+              <div className="flex rounded-md border overflow-hidden">
+                {(['all', 'online', 'stale', 'dead'] as const).map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setHealthFilter(item)}
+                    className={`px-3 text-xs capitalize ${healthFilter === item ? 'bg-secondary text-foreground' : 'text-muted-foreground'}`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              return handoff.external ? (
-                <a
-                  href={handoff.href}
-                  key={handoff.title}
-                  data-testid={`link-pi-fleet-${handoff.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                >
-                  {content}
-                </a>
-              ) : (
-                <Link
-                  href={handoff.href}
-                  key={handoff.title}
-                  data-testid={`link-pi-fleet-${handoff.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-                >
-                  {content}
-                </Link>
-              );
-            })}
+            {loading && !snapshot ? (
+              <div className="py-20 flex justify-center text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin" /></div>
+            ) : filteredNodes.length === 0 ? (
+              <Card>
+                <CardContent className="py-16 text-center">
+                  <Server className="w-9 h-9 mx-auto text-muted-foreground/30 mb-3" />
+                  <div className="font-medium">{snapshot?.total ? 'No nodes match this filter' : 'No nodes enrolled in this workspace'}</div>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {snapshot?.total ? 'Change the filter or search query.' : 'Use Enroll / rotate to issue the first one-time node credential.'}
+                  </p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-3">
+                {filteredNodes.map((node) => {
+                  const open = expanded === node.node_id;
+                  return (
+                    <Card key={node.node_id} className={node.health === 'online' ? 'border-emerald-500/25' : node.health === 'stale' ? 'border-amber-500/25' : ''}>
+                      <CardContent className="p-0">
+                        <button className="w-full text-left p-4" onClick={() => setExpanded(open ? null : node.node_id)}>
+                          <div className="flex items-center gap-3">
+                            <span className={`w-2.5 h-2.5 rounded-full ${node.health === 'online' ? 'bg-emerald-500' : node.health === 'stale' ? 'bg-amber-500' : 'bg-destructive'}`} />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex gap-2 items-center flex-wrap">
+                                <span className="font-semibold font-mono truncate">{node.hostname || node.node_id}</span>
+                                <Badge variant="outline" className="capitalize">{node.health}</Badge>
+                                {node.arc_enrolled && <Badge variant="success">ARC enrolled</Badge>}
+                                {node.pending_cmds > 0 && <Badge variant="warning">{node.pending_cmds} pending</Badge>}
+                              </div>
+                              <div className="text-xs text-muted-foreground mt-1 flex gap-3 flex-wrap">
+                                <span>{node.node_id}</span>
+                                {node.ip_addr && <span>{node.ip_addr}</span>}
+                                <span>Seen {relativeTime(node.last_check_at)}</span>
+                                <span>Score {node.health_score}</span>
+                              </div>
+                            </div>
+                            {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                          </div>
+                        </button>
+                        {open && (
+                          <div className="border-t p-4 bg-secondary/10">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs mb-4">
+                              {[
+                                ['Workspace', node.wl_id ?? '—'], ['Current version', node.current_version ?? '—'],
+                                ['Target version', node.target_version ?? '—'], ['Last acknowledgment', relativeTime(node.last_ack_at)],
+                              ].map(([label, value]) => (
+                                <div key={label}><div className="text-muted-foreground mb-1">{label}</div><div className="font-mono">{value}</div></div>
+                              ))}
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {(Object.keys(commandLabels) as CommandType[]).map((type) => {
+                                const key = `${node.node_id}:${type}`;
+                                return (
+                                  <Button key={type} variant={type === 'restart' ? 'destructive' : 'outline'} size="sm"
+                                    disabled={!node.arc_enrolled || busyCommand === key}
+                                    onClick={() => void issueCommand(node.node_id, type)}>
+                                    {busyCommand === key ? <Loader2 className="w-3 h-3 mr-2 animate-spin" /> : type === 'restart' ? <RotateCcw className="w-3 h-3 mr-2" /> : <Terminal className="w-3 h-3 mr-2" />}
+                                    {commandLabels[type]}
+                                  </Button>
+                                );
+                              })}
+                            </div>
+                            {!node.arc_enrolled && <p className="text-xs text-amber-500 mt-3">Commands remain disabled until ARC enrollment is complete.</p>}
+                            {Object.entries(feedback).filter(([key]) => key.startsWith(`${node.node_id}:`)).map(([key, value]) => (
+                              value && <div key={key} className="text-xs font-mono text-muted-foreground mt-2">{key.split(':').at(-1)}: {value}</div>
+                            ))}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
           </div>
+
+          <Card className="h-fit">
+            <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlertTriangle className="w-4 h-4" /> Open alerts</CardTitle></CardHeader>
+            <CardContent className="space-y-3">
+              {alerts.length === 0 ? <p className="text-sm text-muted-foreground">No open alerts for this workspace.</p> : alerts.map((alert) => (
+                <div key={alert.id} className="border rounded-md p-3">
+                  <div className="flex justify-between gap-2">
+                    <Badge variant={alert.severity === 'critical' ? 'destructive' : 'warning'}>{alert.severity}</Badge>
+                    <span className="text-[11px] text-muted-foreground">{relativeTime(alert.ts)}</span>
+                  </div>
+                  <div className="font-mono text-xs mt-2">{alert.node_id}</div>
+                  <p className="text-sm mt-1">{alert.message}</p>
+                  <Button variant="ghost" size="sm" className="mt-2 -ml-2" onClick={() => void acknowledgeAlert(alert.id)}>
+                    <Check className="w-3 h-3 mr-2" /> Acknowledge
+                  </Button>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
+      )}
+
+      {tab === 'audit' && (
+        <Card>
+          <CardHeader><CardTitle className="text-base">Receipt-backed command lifecycle</CardTitle></CardHeader>
+          <CardContent>
+            {audit.length === 0 ? <p className="text-sm text-muted-foreground">No commands have been issued for this workspace.</p> : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr className="border-b text-left text-xs text-muted-foreground">
+                    <th className="py-2 pr-4">Node</th><th className="py-2 pr-4">Command</th><th className="py-2 pr-4">State</th>
+                    <th className="py-2 pr-4">Issued</th><th className="py-2">CRTA receipt</th>
+                  </tr></thead>
+                  <tbody>{audit.map((item) => (
+                    <tr key={item.id} className="border-b last:border-0">
+                      <td className="py-3 pr-4 font-mono text-xs">{item.node_id}</td>
+                      <td className="py-3 pr-4 capitalize">{item.command_type}</td>
+                      <td className="py-3 pr-4"><Badge variant={item.status === 'acked' ? 'success' : item.status === 'failed' ? 'destructive' : 'outline'}>{item.status}</Badge></td>
+                      <td className="py-3 pr-4 text-muted-foreground">{relativeTime(item.issued_at)}</td>
+                      <td className="py-3 font-mono text-xs">{item.crta_cr ?? 'pending'}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {tab === 'enroll' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader><CardTitle className="text-base flex items-center gap-2"><Cpu className="w-4 h-4" /> ARC node enrollment</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-muted-foreground">
+                Issue a distinct one-time credential for a physical Pi. The node is assigned to <span className="font-mono text-foreground">{wlId}</span>.
+              </p>
+              <div>
+                <label className="text-xs text-muted-foreground">Node ID</label>
+                <input value={enrollNodeId} onChange={(event) => setEnrollNodeId(event.target.value)}
+                  placeholder="pi-field-001" className="w-full h-10 mt-1 rounded-md border bg-background px-3 font-mono text-sm" />
+              </div>
+              <label className="flex items-start gap-3 border rounded-md p-3">
+                <input type="checkbox" checked={forceReenroll} onChange={(event) => setForceReenroll(event.target.checked)} className="mt-1" />
+                <span><span className="text-sm font-medium">Rotate an existing node credential</span>
+                  <span className="block text-xs text-muted-foreground mt-1">Invalidates the credential currently installed on that Pi.</span></span>
+              </label>
+              {enrollError && <div className="text-sm text-destructive">{enrollError}</div>}
+              <Button onClick={() => void enrollNode()} disabled={enrolling || !enrollNodeId.trim()}>
+                {enrolling && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                {forceReenroll ? 'Rotate credential' : 'Enroll node'}
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card className={oneTimeSecret ? 'border-amber-500/40' : ''}>
+            <CardHeader><CardTitle className="text-base flex items-center gap-2"><KeyRound className="w-4 h-4" /> One-time delivery</CardTitle></CardHeader>
+            <CardContent>
+              {!oneTimeSecret ? <p className="text-sm text-muted-foreground">The node credential appears here once, immediately after successful enrollment.</p> : (
+                <div className="space-y-4">
+                  <div className="flex gap-2 text-sm text-amber-500"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    Store this on {oneTimeSecret.nodeId} now. It cannot be retrieved again.</div>
+                  <div className="rounded-md border bg-background p-3 font-mono text-xs break-all">NODE_ARC_SECRET={oneTimeSecret.secret}</div>
+                  <Button variant="outline" onClick={() => void copySecret()}>
+                    {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />} {copied ? 'Copied' : 'Copy environment entry'}
+                  </Button>
+                  <p className="text-xs text-muted-foreground">
+                    Install as <span className="font-mono">NODE_ARC_SECRET</span> in the Pi’s protected environment. The agent uses it to authenticate command polling and acknowledgments.
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <div className="mt-6 text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+        <span>Protected admin API</span><span>5-second live refresh</span><span>Per-node HMAC command channel</span>
+        <span>CRTA command receipts</span>{lastRefresh && <span>Updated {relativeTime(lastRefresh.toISOString())}</span>}
       </div>
     </div>
   );

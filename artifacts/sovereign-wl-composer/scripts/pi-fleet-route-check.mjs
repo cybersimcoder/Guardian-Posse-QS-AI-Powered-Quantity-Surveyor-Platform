@@ -27,12 +27,16 @@ assert(
   'the /pi-fleet route is missing from the application router',
 );
 assert(
-  pageSource.includes('data-testid="pi-fleet-preparation-notice"'),
-  'the page does not expose its preparation-mode notice',
+  pageSource.includes("apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`)"),
+  'the page no longer loads the protected workspace fleet snapshot',
 );
 assert(
-  pageSource.includes('Live fleet evidence is not connected to this workspace'),
-  'the page is missing its live-evidence boundary warning',
+  pageSource.includes("apiJson<{ commandId: string; crtaCr: string }>('/hcc/command'"),
+  'the page no longer dispatches governed fleet commands',
+);
+assert(
+  pageSource.includes("apiJson<{ nodeId: string; nodeArcSecret: string }>('/arc/enroll'"),
+  'the page no longer exposes governed ARC enrollment',
 );
 
 console.log('Pi Fleet route check passed.');

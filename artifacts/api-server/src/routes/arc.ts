@@ -163,6 +163,10 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
   const body    = req.body as Record<string, unknown>;
   const nodeId  = String(body?.nodeId ?? "").trim();
   const safeNode = nodeId.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64);
+  const requestedWlId = String(body?.wlId ?? "unset").trim();
+  const wlId = /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(requestedWlId)
+    ? requestedWlId
+    : "unset";
 
   if (!safeNode) {
     return res.status(400).json({ ok: false, error: "nodeId required" });
@@ -185,20 +189,22 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
     const sql = forceReenroll
       ? `INSERT INTO wup_node_states
            (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
-         VALUES ($1, $2, NOW(), 'unset', 'unenrolled')
+         VALUES ($1, $2, NOW(), $3, 'unenrolled')
          ON CONFLICT (node_id) DO UPDATE SET
            arc_hmac_secret = EXCLUDED.arc_hmac_secret,
-           last_check_at   = EXCLUDED.last_check_at
+            last_check_at   = EXCLUDED.last_check_at,
+            wl_id           = EXCLUDED.wl_id
          RETURNING arc_hmac_secret`
       : `INSERT INTO wup_node_states
            (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
-         VALUES ($1, $2, NOW(), 'unset', 'unenrolled')
+         VALUES ($1, $2, NOW(), $3, 'unenrolled')
          ON CONFLICT (node_id) DO UPDATE SET
            arc_hmac_secret = COALESCE(wup_node_states.arc_hmac_secret, EXCLUDED.arc_hmac_secret),
-           last_check_at   = EXCLUDED.last_check_at
+            last_check_at   = EXCLUDED.last_check_at,
+            wl_id           = EXCLUDED.wl_id
          RETURNING arc_hmac_secret`;
 
-    result = await pool.query(sql, [safeNode, nodeArcSecret]) as typeof result;
+    result = await pool.query(sql, [safeNode, nodeArcSecret, wlId]) as typeof result;
   } catch {
     return res.status(500).json({
       ok:    false,
@@ -223,6 +229,7 @@ router.post("/arc/enroll", requireAuth, requireAdmin, async (req: Request, res: 
     gp:            "GP-#1495",
     family:        "FAM-ARC",
     nodeId:        safeNode,
+    wlId,
     nodeArcSecret, // One-time delivery — write immediately to Pi's .env.offline as NODE_ARC_SECRET
     enrolledAt:    ts,
     instructions: [

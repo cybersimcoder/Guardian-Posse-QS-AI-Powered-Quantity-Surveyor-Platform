@@ -167,9 +167,12 @@ function verifyPiHmac(
 
 const sseClients = new Set<Response>();
 
-async function buildFleetPayload(): Promise<Record<string, unknown>[]> {
+async function buildFleetPayload(wlId?: string): Promise<Record<string, unknown>[]> {
   await hccTableReady;
   try {
+    const params: unknown[] = [];
+    const workspaceFilter = wlId ? "WHERE w.wl_id = $1" : "";
+    if (wlId) params.push(wlId);
     const result = await pool.query(`
       SELECT w.node_id, w.wl_id, w.current_version, w.target_version,
              w.last_check_at, w.last_ack_at, w.ack_status,
@@ -179,8 +182,9 @@ async function buildFleetPayload(): Promise<Record<string, unknown>[]> {
              (SELECT COUNT(*) FROM hcc_alerts a
               WHERE a.node_id = w.node_id AND a.acked_at IS NULL) AS open_alerts
       FROM wup_node_states w
+      ${workspaceFilter}
       ORDER BY w.last_check_at DESC NULLS LAST
-    `);
+    `, params);
     return (result.rows as Record<string, unknown>[]).map((n) => {
       const { health, health_score } = computeHealth(n);
       return {
@@ -401,7 +405,8 @@ hccPublicRouter.post("/hcc/alert", async (req: Request, res: Response) => {
 
 hccRouter.get("/hcc/fleet", requireAuth, requireAdmin, async (_req: Request, res: Response) => {
   await hccTableReady;
-  const nodes = await buildFleetPayload();
+  const wlId = typeof _req.query.wlId === "string" ? _req.query.wlId.trim() : undefined;
+  const nodes = await buildFleetPayload(wlId || undefined);
   const total = nodes.length;
   const online = nodes.filter((n) => n.health === "online").length;
   const stale  = nodes.filter((n) => n.health === "stale").length;
@@ -423,12 +428,22 @@ hccRouter.post(
     const nodeId  = String(body?.nodeId ?? "").trim();
     const type    = String(body?.commandType ?? "ping").trim();
     const payload = body?.payload ?? null;
+    const wlId    = String(body?.wlId ?? "").trim();
     const issuedBy = (req as any).user?.email ?? "hub-admin";
 
     const VALID_TYPES = ["ping", "status", "recertify", "update", "restart", "custom"];
     if (!nodeId) return res.status(400).json({ ok: false, error: "nodeId required" });
     if (!VALID_TYPES.includes(type)) {
       return res.status(400).json({ ok: false, error: `commandType must be one of: ${VALID_TYPES.join(", ")}` });
+    }
+    if (wlId) {
+      const membership = await pool.query(
+        "SELECT 1 FROM wup_node_states WHERE node_id = $1 AND wl_id = $2",
+        [nodeId, wlId],
+      );
+      if (!membership.rows[0]) {
+        return res.status(404).json({ ok: false, error: "node_not_found_in_workspace" });
+      }
     }
 
     const id   = uid();
@@ -470,6 +485,7 @@ hccRouter.get("/hcc/alerts", requireAuth, requireAdmin, async (req: Request, res
   await hccTableReady;
   const limit    = Math.min(200, Number(req.query.limit ?? 50));
   const nodeId   = req.query.nodeId ? String(req.query.nodeId) : null;
+  const wlId     = req.query.wlId ? String(req.query.wlId) : null;
   const unacked  = req.query.unacked === "true";
 
   let query = `SELECT id, node_id, severity, source, message, detail, ts, acked_at
@@ -478,6 +494,13 @@ hccRouter.get("/hcc/alerts", requireAuth, requireAdmin, async (req: Request, res
   const where: string[] = [];
 
   if (nodeId) { params.push(nodeId); where.push(`node_id = $${params.length}`); }
+  if (wlId) {
+    params.push(wlId);
+    where.push(`EXISTS (
+      SELECT 1 FROM wup_node_states w
+      WHERE w.node_id = hcc_alerts.node_id AND w.wl_id = $${params.length}
+    )`);
+  }
   if (unacked) where.push("acked_at IS NULL");
   if (where.length) query += ` WHERE ${where.join(" AND ")}`;
   query += ` ORDER BY ts DESC LIMIT $${params.length + 1}`;
@@ -508,12 +531,17 @@ hccRouter.post(
 hccRouter.get("/hcc/audit", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   await hccTableReady;
   const limit = Math.min(500, Number(req.query.limit ?? 100));
+  const wlId = typeof req.query.wlId === "string" ? req.query.wlId.trim() : "";
   const result = await pool.query(
     `SELECT id, node_id, command_type, status, issued_at, sent_at, acked_at,
             issued_by, crta_cr, result
      FROM hcc_commands
+     WHERE ($2::text = '' OR EXISTS (
+       SELECT 1 FROM wup_node_states w
+       WHERE w.node_id = hcc_commands.node_id AND w.wl_id = $2
+     ))
      ORDER BY issued_at DESC LIMIT $1`,
-    [limit],
+    [limit, wlId],
   ).catch(() => ({ rows: [] }));
   return res.json({ ok: true, audit: result.rows });
 });

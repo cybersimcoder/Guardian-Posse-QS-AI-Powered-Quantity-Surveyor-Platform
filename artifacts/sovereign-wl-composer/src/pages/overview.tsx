@@ -106,11 +106,11 @@ export default function OverviewPage() {
               <div className="flex gap-4 mb-6">
                 <div className="flex-1 bg-background/50 rounded p-3 border border-border/50">
                   <div className="text-[10px] uppercase font-mono text-muted-foreground mb-1">Fleet State</div>
-                  <div className="font-semibold text-sm">Preparation Mode</div>
+                  <div className="font-semibold text-sm">Live Operations</div>
                 </div>
                 <div className="flex-1 bg-background/50 rounded p-3 border border-border/50">
                   <div className="text-[10px] uppercase font-mono text-muted-foreground mb-1">Upgrade Posture</div>
-                  <div className="font-semibold text-sm">Review Required</div>
+                  <div className="font-semibold text-sm">Governed Commands</div>
                 </div>
               </div>
 
