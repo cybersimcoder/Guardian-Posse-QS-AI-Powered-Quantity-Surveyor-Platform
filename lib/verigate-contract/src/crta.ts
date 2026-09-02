@@ -14,9 +14,9 @@
  * SCOPE (honest): this authenticates the codeword↔codebook binding under a
  * SHARED SECRET. It requires encoder-side cooperation to emit the tag and a key
  * shared with the verifier. In this prototype the codeword `bits` are SYNTHETIC
- * stand-ins (not real NeurPac codewords) and the demo key is co-located with the
+ * stand-ins (not real Nucleus codewords) and the demo key is co-located with the
  * encoder/verifier; real deployments provision per-link keys out of band. CRTA
- * does not claim any NeurPac SDK integration.
+ * does not claim any Nucleus SDK integration.
  */
 import { canonicalize } from "./canonical.js";
 import { hmacSha256hex } from "./hmac.js";

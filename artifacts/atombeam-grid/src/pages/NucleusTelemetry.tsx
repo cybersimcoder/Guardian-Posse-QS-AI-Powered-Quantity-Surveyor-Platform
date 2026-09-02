@@ -1126,7 +1126,7 @@ function CodebookBrowser({ profile }: { profile: MissionProfile }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function NeurPacTelemetry() {
+export default function NucleusTelemetry() {
   const [profile, setProfile] = useState<MissionProfile>(PROFILES[0]);
   const [running, setRunning] = useState(true);
   const [history, setHistory] = useState<HistoryFrame[]>([]);

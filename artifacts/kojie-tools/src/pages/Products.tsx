@@ -136,7 +136,7 @@ export const GP_PLATFORMS = [
 
 // ── Technology Products & SDKs ─────────────────────────────────────────────────
 // The actual GP technology stack — shipped inside / alongside the platforms above.
-// No "AtomBeam". No "NeurPac". It's all Guardian Posse / Nucleus.
+// Nucleus is Guardian Posse's compression engine.
 export const GP_TECH_PRODUCTS = [
   {
     id: "verigate",
@@ -191,13 +191,13 @@ export const GP_TECH_PRODUCTS = [
     name: "Nucleus Encoder SDK",
     subtitle: "Post-Quantum Compression · Port 7340",
     tag: "SDK · Compression · Field Server",
-    desc: "Guardian Posse's post-quantum compression encoder. Binds payload encoding to the PCM chain at the hardware level, delivering >90% compaction on representative nuclear sensor streams. Runs at port 7340, air-gap deployable.",
+    desc: "Guardian Posse's post-quantum compression encoder. Binds payload encoding to the PCM chain at the hardware level using a supported 4–12-bit codeword profile. Runs at port 7340, air-gap deployable.",
     accent: "#f59e0b",
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "▲",
     status: "live" as const,
-    stats: [{ label: "Port", value: "7340" }, { label: "Compaction", value: ">90%" }, { label: "Seal", value: "CRTA per frame" }],
+    stats: [{ label: "Port", value: "7340" }, { label: "Codewords", value: "4–12-bit" }, { label: "Seal", value: "CRTA per frame" }],
     href: "/guardianposse-grid/nucleus-codec",
     linkType: "internal" as const,
     badge: "SDK",

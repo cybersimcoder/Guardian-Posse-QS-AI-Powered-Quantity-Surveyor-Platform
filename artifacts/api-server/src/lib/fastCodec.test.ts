@@ -23,13 +23,13 @@ import {
   encodeFull,
   decodeFull,
   ENTROPY_THRESHOLD,
-} from "../../../../lib/neurpac-sdk/src/fastCodec.js";
+} from "../../../../lib/nucleus-sdk/src/fastCodec.js";
 import {
   createSession,
   CODEBOOK_SIZE,
   BLOCK_BYTES,
   type CodebookEntry,
-} from "../../../../lib/neurpac-sdk/src/codec.js";
+} from "../../../../lib/nucleus-sdk/src/codec.js";
 import { nc2Encode, nc2Decode } from "./embeddedCodec.js";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

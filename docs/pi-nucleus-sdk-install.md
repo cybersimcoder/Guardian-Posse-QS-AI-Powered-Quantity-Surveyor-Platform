@@ -16,8 +16,8 @@ including:
 
 - **SpiderClaw™ base system** — Node.js API server, nginx, PostgreSQL, Ollama inference
 - **GCQ Codebook** — the domain-optimised K=16 centroid table that both field servers load
-- **Nucleus Encoder** — field server on port `7340`, `NEURPAC_MODE=encoder`
-- **Nucleus Decoder** — field server on port `7341`, `NEURPAC_MODE=decoder`
+- **Nucleus Encoder** — field server on port `7340`, `NUCLEUS_MODE=encoder`
+- **Nucleus Decoder** — field server on port `7341`, `NUCLEUS_MODE=decoder`
 - **PCM^RTOS receipts** — CRTA chain running per-block on every encode/decode operation
 
 ### Hardware Requirements
@@ -255,7 +255,7 @@ node -e "
 
 Expected:
 ```
-codebookId  : neurpac-gcq-field-v1
+codebookId  : nucleus-gcq-field-v2
 algorithm   : LBG-GCQ-bitwise-majority
 trainingSize: 4064
 generatedAt : 2026-07-28T...
@@ -267,7 +267,7 @@ entries     : 16 (expect 16)
 ```jsonc
 {
   "version": "1",
-  "codebookId": "neurpac-gcq-field-v1",
+  "codebookId": "nucleus-gcq-field-v2",
   "generatedAt": "2026-07-28T14:00:00.000Z",
   "algorithm": "LBG-GCQ-bitwise-majority",
   "trainingSize": 4064,
@@ -300,7 +300,7 @@ The installer writes these to `.env.offline` (or `/etc/spiderclaw/.env`). Confir
 they are all present before starting:
 
 ```bash
-grep -E "NUCLEUS|NEURPAC|PORT|DATABASE_URL|AI_PROVIDER|ENCLAVE" .env.offline
+grep -E "NUCLEUS|PORT|DATABASE_URL|AI_PROVIDER|ENCLAVE" .env.offline
 ```
 
 | Variable | Value | Purpose |
@@ -308,7 +308,7 @@ grep -E "NUCLEUS|NEURPAC|PORT|DATABASE_URL|AI_PROVIDER|ENCLAVE" .env.offline
 | `NUCLEUS_ENCODER_URL` | `http://localhost:7340` | API proxy target for encode calls |
 | `NUCLEUS_DECODER_URL` | `http://localhost:7341` | API proxy target for decode calls |
 | `NUCLEUS_CODEBOOK_PATH` | `$REPO_ROOT/.nucleus/codebook.json` | Pre-built GCQ codebook path |
-| `NEURPAC_PLATFORM_TOKEN` | `<generated>` | Bearer token for field server → API registration |
+| `NUCLEUS_PLATFORM_TOKEN` | `<generated>` | Bearer token for field server → API registration |
 | `AI_PROVIDER_DEFAULT` | `local` | Forces all AI calls to local Ollama |
 | `ENCLAVE_OFFLINE` | `1` | Activates default-deny egress guard |
 | `NODE_ENV` | `production` | Production mode |
@@ -365,9 +365,9 @@ Both field servers follow the same startup sequence:
 3. Express server listens on 0.0.0.0:$PORT
 
 4. Ready log:
-   [neurpac-field] OtCOMPLY Encoder (encoder) listening on 0.0.0.0:7340
-   [neurpac-field] node-id=encoder-node-<pid>
-   [neurpac-field] nucleus=http://localhost:8080/api
+   [nucleus-field] OtCOMPLY Encoder (encoder) listening on 0.0.0.0:7340
+   [nucleus-field] node-id=encoder-node-<pid>
+   [nucleus-field] nucleus=http://localhost:8080/api
 ```
 
 ---
@@ -906,21 +906,21 @@ export _CODEBOOK="$REPO_ROOT/.nucleus/codebook.json"
 
 # Encoder
 PORT=7340 \
-  NEURPAC_MODE=encoder \
+  NUCLEUS_MODE=encoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_CODEBOOK" \
-  NEURPAC_NODE_ID="encoder-$(hostname)" \
-  NEURPAC_NODE_LABEL="$(hostname) Encoder" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  NUCLEUS_NODE_ID="encoder-$(hostname)" \
+  NUCLEUS_NODE_LABEL="$(hostname) Encoder" \
+  pnpm --filter @guardian-posse/nucleus-sdk run dev &
 
 # Decoder
 PORT=7341 \
-  NEURPAC_MODE=decoder \
+  NUCLEUS_MODE=decoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_CODEBOOK" \
-  NEURPAC_NODE_ID="decoder-$(hostname)" \
-  NEURPAC_NODE_LABEL="$(hostname) Decoder" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  NUCLEUS_NODE_ID="decoder-$(hostname)" \
+  NUCLEUS_NODE_LABEL="$(hostname) Decoder" \
+  pnpm --filter @guardian-posse/nucleus-sdk run dev &
 
 # Wait for both
 for port in 7340 7341; do
@@ -970,13 +970,13 @@ fuser -k 7340/tcp 7341/tcp
 export _CODEBOOK="$(pwd)/.nucleus/codebook.json"
 export _API_BASE="http://localhost:8080/api"
 
-PORT=7340 NEURPAC_MODE=encoder NUCLEUS_API_URL="$_API_BASE" \
+PORT=7340 NUCLEUS_MODE=encoder NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  pnpm --filter @guardian-posse/nucleus-sdk run dev &
 
-PORT=7341 NEURPAC_MODE=decoder NUCLEUS_API_URL="$_API_BASE" \
+PORT=7341 NUCLEUS_MODE=decoder NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev &
+  pnpm --filter @guardian-posse/nucleus-sdk run dev &
 
 # 5. Verify new codebook is loaded
 curl -s http://localhost:7340/health | python3 -m json.tool

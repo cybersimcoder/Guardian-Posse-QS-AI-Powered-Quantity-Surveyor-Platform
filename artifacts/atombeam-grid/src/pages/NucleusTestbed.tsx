@@ -464,7 +464,7 @@ function GridSection({ from, to, results, runningIdx, selectedIdx, onSelect, onC
 // Main page
 // ---------------------------------------------------------------------------
 
-export default function NeurPacTestbed() {
+export default function NucleusTestbed() {
   const [results, setResults] = useState<(PcmTestResult | null)[]>(() => Array(TOTAL_RUNNERS).fill(null));
   const [running,    setRunning]    = useState(false);
   const [runningIdx, setRunningIdx] = useState<number | null>(null);

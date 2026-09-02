@@ -33,7 +33,7 @@ function filesBelow(relativeDirectory) {
 
 const apiFiles = filesBelow("artifacts/api-server/dist");
 const webFiles = filesBelow("artifacts/ai-governance-evidence/dist/public");
-const sdkFiles = filesBelow("lib/neurpac-sdk/dist").filter((file) => file.endsWith(".js"));
+const sdkFiles = filesBelow("lib/nucleus-sdk/dist").filter((file) => file.endsWith(".js"));
 
 if (!apiFiles.includes("artifacts/api-server/dist/index.mjs")) {
   throw new Error("The API bootstrap is missing; build @workspace/api-server first.");

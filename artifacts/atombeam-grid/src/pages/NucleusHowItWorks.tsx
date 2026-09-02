@@ -90,7 +90,7 @@ const CAPABILITIES = [
   },
 ];
 
-export default function NeurPacHowItWorks() {
+export default function NucleusHowItWorks() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Hero */}

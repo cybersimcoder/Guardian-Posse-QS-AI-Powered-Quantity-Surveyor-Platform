@@ -38,7 +38,7 @@ INSTALL_DIR="${INSTALL_DIR:-/opt/nucleus}"
 SERVICE_USER="${SERVICE_USER:-nucleus}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-NUCLEUS_VERSION="$(node -e "const p=require('${REPO_ROOT}/lib/neurpac-sdk/package.json'); console.log(p.version)" 2>/dev/null || echo "0.0.0")"
+NUCLEUS_VERSION="$(node -e "const p=require('${REPO_ROOT}/lib/nucleus-sdk/package.json'); console.log(p.version)" 2>/dev/null || echo "0.0.0")"
 
 # ── Inline (bump-in-the-wire) mode — optional ─────────────────────────────────
 # Set NUCLEUS_INLINE=true to enable two-interface in-line deployment:
@@ -73,7 +73,7 @@ if [[ -z "${NUCLEUS_NODE_ID}" ]]; then
 fi
 
 # Session key — regenerate only if no existing key
-SESSION_KEY_HEX="${NEURPAC_SESSION_KEY_HEX:-$(openssl rand -hex 32)}"
+SESSION_KEY_HEX="${NUCLEUS_SESSION_KEY_HEX:-$(openssl rand -hex 32)}"
 
 INSTALL_START="$(date -u +%s)"
 
@@ -182,10 +182,10 @@ write_env() {
   local port="$2"
   local env_file="${REPO_ROOT}/.nucleus/${mode}.env"
   cat > "${env_file}" <<ENV
-NEURPAC_MODE=${mode}
-NEURPAC_NODE_ID=${NUCLEUS_NODE_ID}-${mode}
+NUCLEUS_MODE=${mode}
+NUCLEUS_NODE_ID=${NUCLEUS_NODE_ID}-${mode}
 NUCLEUS_API_URL=${NUCLEUS_API_URL}
-NEURPAC_SESSION_KEY_HEX=${SESSION_KEY_HEX}
+NUCLEUS_SESSION_KEY_HEX=${SESSION_KEY_HEX}
 NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/${NUCLEUS_CODEBOOK_PATH}
 NUCLEUS_CODEBOOK_APPROVED_DIGEST=${NUCLEUS_CODEBOOK_APPROVED_DIGEST}
 NUCLEUS_BIND_HOST=${NUCLEUS_BIND_HOST}
@@ -212,9 +212,9 @@ Wants=network.target
 [Service]
 Type=simple
 User=${SERVICE_USER}
-WorkingDirectory=${REPO_ROOT}/lib/neurpac-sdk
+WorkingDirectory=${REPO_ROOT}/lib/nucleus-sdk
 EnvironmentFile=${env_file}
-ExecStart=$(which node) dist/bin/neurpac-field.js
+ExecStart=$(which node) dist/bin/nucleus-field.js
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal
@@ -244,7 +244,7 @@ start_process() {
   lsof -ti ":${port}" | xargs kill -9 2>/dev/null || true
 
   env "$(cat "${env_file}" | grep -v '^#' | xargs)" \
-    node "${REPO_ROOT}/lib/neurpac-sdk/dist/bin/neurpac-field.js" &
+    node "${REPO_ROOT}/lib/nucleus-sdk/dist/bin/nucleus-field.js" &
   echo $! > "${pid_file}"
   echo "  ✓ Started ${mode} (PID $(cat "${pid_file}"), port ${port})"
 }
@@ -450,10 +450,10 @@ fi
 # ── Phase 4: Start ────────────────────────────────────────────────────────────
 
 echo "[4/5] Starting services..."
-cd "${REPO_ROOT}/lib/neurpac-sdk"
+cd "${REPO_ROOT}/lib/nucleus-sdk"
 
 # Build dist if not present
-if [[ ! -f "dist/bin/neurpac-field.js" ]]; then
+if [[ ! -f "dist/bin/nucleus-field.js" ]]; then
   echo "  Building dist..."
   npm run build --silent 2>/dev/null || pnpm run build --silent 2>/dev/null
 fi

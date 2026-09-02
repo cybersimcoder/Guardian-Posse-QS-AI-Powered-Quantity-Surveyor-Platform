@@ -96,10 +96,10 @@ print(len(d.get('entries', [])))
 
   # Validate codebookId matches expected value
   CB_ID=$(python3 -c "import json; d=json.load(open('$CB_FILE')); print(d.get('codebookId',''))" 2>/dev/null || echo "")
-  if [ "$CB_ID" = "neurpac-gcq-field-v1" ]; then
-    pass "codebooks/$tier.json — codebookId='neurpac-gcq-field-v1' ✓"
+  if [ "$CB_ID" = "nucleus-gcq-field-v2" ]; then
+    pass "codebooks/$tier.json — codebookId='nucleus-gcq-field-v2' ✓"
   else
-    fail "codebooks/$tier.json — codebookId='$CB_ID' (expected 'neurpac-gcq-field-v1')"
+    fail "codebooks/$tier.json — codebookId='$CB_ID' (expected 'nucleus-gcq-field-v2')"
   fi
 
   # Validate each entry has idx, centroid (2 elements), uses, worn

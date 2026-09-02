@@ -344,10 +344,10 @@ VeriGate is Guardian Posse's compliance evidence engine. Every compliance action
 ### Nucleus — Sovereign Evidence-Chain Hub & Compression Engine
 
 Nucleus^RTOS is Guardian Posse's own compression engine and evidence-chain hub for Pi fleet telemetry and offline bundles. It wraps the compression layer in a CRTA-sealed governance chain. Key facts:
-- NeurPac is the compression primitive from trusted partner AtomBeam Technologies; Nucleus is the Guardian Posse governance wrapper around the compression layer
+- Nucleus is Guardian Posse's compression engine for governed telemetry and offline bundles
 - Deployed on SovereignPi nodes for offline bundle size reduction
 - Used in White Label Update Protocol (WUP) bundle delivery to Pi fleet
-- Uses "compression" (Guardian Posse term); NeurPac uses "compaction" (AtomBeam term)
+- Uses compression with supported 4–12-bit codeword constraints
 
 ### PCM^RTOS — Real-Time OS for Sovereign Pi Fleet
 

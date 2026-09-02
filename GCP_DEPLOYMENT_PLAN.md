@@ -107,7 +107,7 @@ Initially empty — create one per Replit env var:
 ```bash
 gcloud secrets create DATABASE_URL --replication-policy="automatic"
 echo -n "postgres://..." | gcloud secrets versions add DATABASE_URL --data-file=-
-# Repeat for: CLERK_SECRET_KEY, OPENAI_API_KEY, NEURPAC_TELEMETRY_HMAC_KEY,
+# Repeat for: CLERK_SECRET_KEY, OPENAI_API_KEY, NUCLEUS_TELEMETRY_HMAC_KEY,
 # ELEVENLABS_API_KEY, TWILIO_AUTH_TOKEN, etc.
 ```
 

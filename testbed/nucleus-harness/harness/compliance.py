@@ -33,7 +33,7 @@ MAPPING = [
      "The harness reduces raw telemetry into the structured PDF report on demand.",
      "Supported"),
     ("AU.L2-3.3.8", "AU", "Protect audit information from unauthorized modification",
-     "SHA-256 hash-chained records make tampering evident; a single head hash attests the whole log. An optional HMAC-SHA256 keyed chain (NEURPAC_TELEMETRY_HMAC_KEY) adds authenticity when enabled — dormant in committed demo runs, non-FIPS, single-env-var key custody.",
+     "SHA-256 hash-chained records make tampering evident; a single head hash attests the whole log. An optional HMAC-SHA256 keyed chain (NUCLEUS_TELEMETRY_HMAC_KEY) adds authenticity when enabled — dormant in committed demo runs, non-FIPS, single-env-var key custody.",
      "Supported (tamper-evidence; keyed authenticity optional)"),
     ("CM.L2-3.4.1", "CM", "Establish & maintain baseline configurations",
      "Codebook lifecycle logging captures version (hash), generation inputs, size and seed as a baseline record.",
@@ -67,7 +67,7 @@ MAPPING = [
 STATUS_NOTE = (
     "<b>Status legend.</b> <b>Supported</b> = the harness produces a concrete evidence artifact for "
     "this practice. <b>Partial</b> = contributes evidence but requires additional controls/integration. "
-    "<b>Gated</b> = blocked on AtomBeam exposing internals or on identity/access integration. "
+     "<b>Gated</b> = blocked on runtime integration or on identity/access integration. "
     "<b>Not addressed</b> = outside a measurement harness's scope. Evidence toward a practice is "
     "<b>not</b> an attestation of organizational CMMC certification."
 )
@@ -78,7 +78,7 @@ def generate(telemetry_summary: dict, path: Path) -> Path:
     story: list = []
     story += pb.title_block(
         "CMMC 2.0 / NIST SP 800-171 — Evidence Mapping",
-        "How the NeurPac measurement harness's telemetry & logging support specific practices",
+        "How the Nucleus measurement harness's telemetry & logging support specific practices",
         st,
     )
     story.append(pb.banner(STATUS_NOTE, st))
@@ -107,4 +107,4 @@ def generate(telemetry_summary: dict, path: Path) -> Path:
         "evidence for. A full CMMC assessment spans all 14 control families and organizational, "
         "physical and personnel controls not represented here.", st["small"]))
 
-    return pb.build_pdf(path, "CMMC Evidence Mapping — NeurPac Harness", story)
+    return pb.build_pdf(path, "CMMC Evidence Mapping — Nucleus Harness", story)

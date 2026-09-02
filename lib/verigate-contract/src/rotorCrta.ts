@@ -9,7 +9,7 @@
  * Standard CRTA (lib/verigate-contract/src/crta.ts) computes:
  *   τ_n = HMAC(key, {codebookId, codebookVersion, bits_n, seq_n[, τ_{n−1}]})
  *
- * The `bits_n` field binds the codeword bytes. For most NeurPac streams this
+ * The `bits_n` field binds the codeword bytes. For most Nucleus streams this
  * is sufficient. However, humanoid sensorimotor streams carry each sourceblock
  * with an associated rotor R_n ∈ G_k^+ (a unit quaternion encoding the joint
  * rotation applied between frames n−1 and n). If the codec is rotation-invariant
@@ -54,7 +54,7 @@
  *     to prevent silent null-rotor forgery.
  *
  * Patent application filed 2026-07-07 (Invention #37).
- * Live production backing: rotorCrtaTag / rotorCrtaVerify used in NeurPac C2 telemetry.
+ * Live production backing: rotorCrtaTag / rotorCrtaVerify used in Nucleus C2 telemetry.
  *
  * SCOPE (honest):
  * - Security reduces to HMAC-SHA256 pseudorandomness (same base as CRTA #01).

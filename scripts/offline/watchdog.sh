@@ -52,7 +52,7 @@ restart_all() {
   # Kill any running instances
   pkill -f "start.sh" 2>/dev/null || true
   pkill -f "api-server" 2>/dev/null || true
-  pkill -f "neurpac-sdk" 2>/dev/null || true
+  pkill -f "nucleus-sdk" 2>/dev/null || true
   sleep 3
   # Re-launch
   nohup bash "$START_SH" >>"$LOG_FILE" 2>&1 &

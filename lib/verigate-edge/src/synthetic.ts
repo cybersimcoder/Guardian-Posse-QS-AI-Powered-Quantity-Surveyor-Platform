@@ -10,7 +10,7 @@ import { DEMO_CODEWORD_KEY, DEMO_CODEWORD_KEY_ID } from "./registry.js";
 
 /**
  * Synthetic decoded-telemetry generators. SYNTHETIC ONLY — these stand in for
- * real NeurPac-decoded payloads so the gate can be exercised end to end. They
+ * real Nucleus-decoded payloads so the gate can be exercised end to end. They
  * also act as the synthetic ENCODER: each track is stamped with a Codeword
  * Round-Trip Attestation (CRTA) keyed under the demo key, so the edge can verify
  * the codeword↔codebook binding. The `forged` case keys the tag against a
@@ -43,7 +43,7 @@ function baseTrack(seq: number): Record<string, unknown> {
 
 /**
  * Synthetic codeword block for a payload — a hex stand-in for the bits the
- * decoder consumed (NOT a real NeurPac codeword). Deterministic in the data so
+ * decoder consumed (NOT a real Nucleus codeword). Deterministic in the data so
  * the same payload always yields the same block.
  */
 function codewordBits(data: Record<string, unknown>): string {

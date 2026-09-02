@@ -146,11 +146,11 @@ def run_pipeline(cfg: RunConfig) -> dict:
         },
         "telemetry": telemetry_summary,
         "gated": [
-            "Real NeurPac encoder/decoder/codebook SDK (this run uses a zstd surrogate).",
-            "Codebook reproducibility/determinism confirmation from AtomBeam.",
+            "Nucleus encoder/decoder/codebook integration (this run uses a zstd surrogate).",
+            "Codebook reproducibility/determinism confirmation from the Nucleus runtime.",
             "Decoder introspection for silent wrong-decode (false-accept) risk.",
             "Control-context experiment (does authorized context affect codebook/decode).",
-            "Real adversarial knowledge-reduction coefficients from a measured campaign.",
+            "Adversarial knowledge-reduction coefficients from a measured campaign.",
         ],
     }
 

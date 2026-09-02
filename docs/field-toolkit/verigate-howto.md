@@ -88,10 +88,10 @@ This page is doc **VG-INTEG-001** — the production-readiness scaffold for swap
 
 ```
 RPi 4 (encoder node)
-  NeurPac Encoder → Codewords + CRTA tag → link
+  Nucleus Encoder → Codewords + CRTA tag → link
 
 RPi 4 (decoder + edge node)
-  NeurPac Decoder → PayloadEnvelope → VeriGate Edge Gate
+  Nucleus Decoder → PayloadEnvelope → VeriGate Edge Gate
                                       7 checks, <1 ms
                                       AttestationReceipt → core (C2)
 
@@ -99,7 +99,7 @@ API server (core)
   Deep-check consensus → Guardian Posse relay → durable ledger
 ```
 
-The `NeurPacSdk` interface is the only swap point. Everything to the right of it (gate, checks, VTS, receipts, relay) is unchanged.
+The `NucleusSdk` interface is the only swap point. Everything to the right of it (gate, checks, VTS, receipts, relay) is unchanged.
 
 ### 2.3 Run the smoke test
 
@@ -119,20 +119,20 @@ This is the surrogate baseline. Run this first; use the same button after live s
 
 AtomBeam delivers:
 
-- `neurpac-encoder` Docker image (linux/arm64)
-- `neurpac-decoder` Docker image (linux/arm64)
+- `nucleus-encoder` Docker image (linux/arm64)
+- `nucleus-decoder` Docker image (linux/arm64)
 - Codebook files (`.cb` format, one per codebook ID + version)
 - Offline test suite (encoder/decoder self-tests)
 - SDK documentation (encoder API, decoder API)
 
 Run AtomBeam's offline test suite first and confirm it passes before connecting to VeriGate.
 
-### 3.2 Implement the NeurPacSdk interface
+### 3.2 Implement the NucleusSdk interface
 
 The full interface contract is in `artifacts/atombeam-grid/src/data/atombeamAdapter.ts`. You need to implement (or wrap AtomBeam's client into) this shape:
 
 ```typescript
-const sdk: NeurPacSdk = {
+const sdk: NucleusSdk = {
   encoder:   /* AtomBeam encoder client */,
   decoder:   /* AtomBeam decoder client */,
   codebooks: /* AtomBeam codebook loader */,
@@ -389,10 +389,10 @@ VeriGate's verification constructions (CRTA, CRTA Chain Binding, VTS) are Guardi
 
 ---
 
-## Part 6 — Reading the NeurPac Telemetry Monitor
+## Part 6 — Reading the Nucleus Telemetry Monitor
 
-**Route:** `/neurpac-telemetry`  
-**Nav path:** VeriGate Spec → NeurPac Telemetry (also reachable from Integration Testbed nav)
+**Route:** `/nucleus-telemetry`
+**Nav path:** VeriGate Spec → Nucleus Telemetry (also reachable from Integration Testbed nav)
 
 The NeurPac Telemetry Monitor runs a live illustrative NeurPac-profile codec against four mission profiles simultaneously through the VeriGate gate. Every frame is real: real codec, real CRTA tag, real `verifyPayload()` call. This is the primary tool for assessing FreeRTOS encoder node telemetry readiness before upgrading to SafeRTOS.
 
@@ -493,7 +493,7 @@ The frame log table shows the last 8 frames (newest first) with these columns:
 | `Verdict` | Color-coded pill: cyan = verified, amber = caveated, red = rejected |
 | `Conf.` | VTS confidence %, cyan ≥ 80%, amber < 80% |
 | `Raw B` | Raw JSON payload byte count |
-| `Cmp B` | NeurPac-compacted byte count |
+| `Cmp B` | Nucleus-compressed byte count |
 | `Ratio` | Raw ÷ Compacted for this frame |
 | `µs` | Gate hot-path latency; cyan ≤ 1000 µs, amber = over budget |
 | `CRTA` | Chain status: `✓ chain ok` = HMAC verified + chain binding active; `✗ chain fail` = tag mismatch; `digest!` = receipt digest invalid (this would indicate a verifier integrity issue) |

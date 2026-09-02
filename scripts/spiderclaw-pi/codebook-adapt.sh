@@ -17,7 +17,7 @@
 #                                [--repo-root /opt/spiderclaw]
 #                                [--force-tier lite|standard|turbo]
 #                                [--codebooks-dir ./codebooks]
-#                                [--build-from-source]   # requires pnpm + neurpac-sdk
+#                                [--build-from-source]   # requires pnpm + nucleus-sdk
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 

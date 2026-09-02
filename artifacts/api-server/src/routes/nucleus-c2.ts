@@ -9,7 +9,7 @@
  *
  * HONESTY NOTE:
  *   This is a REFERENCE IMPLEMENTATION, not Toben's codec.
- *   The codebookId returned is "neurpac-c2-ref-v1" (not "toben-c2-*").
+ *   The codebookId returned is "nucleus-c2-ref-v2" (not "toben-c2-*").
  *   When Toben delivers their real encoder, they replace this route's
  *   encode/decode logic.  Everything downstream — CRTA chain, VeriGate gate,
  *   PCM wear instrumentation — stays identical.
@@ -74,8 +74,8 @@ const KWW_TAU_MS        = 10_000;
 const KWW_BETA          = 0.75;
 const EVO_THRESHOLD     = 0.30;
 const WEAR_HIGH         = 0.85;
-const CODEBOOK_ID       = "neurpac-c2-ref-v1";
-const CODEBOOK_VERSION  = 1;
+const CODEBOOK_ID       = "nucleus-c2-ref-v2";
+const CODEBOOK_VERSION  = 2;
 // Demo PUF device identifier for this reference server instance
 const DEVICE_ID         = "REF-SERVER-PCM-01";
 
@@ -726,7 +726,7 @@ router.get("/nucleus/c2/bundle/export", (_req: Request, res: Response) => {
   const chain = [...crtaChainLog];
   const chainHead = chain.length > 0 ? chain[chain.length - 1]!.normCrtaTag : "genesis";
   res.json({
-    format:        "neurpac-c2-crta-bundle/v1",
+    format:        "nucleus-c2-crta-bundle/v2",
     sessionId,
     sessionKey,
     sessionEpochMs,
@@ -746,7 +746,7 @@ router.get("/nucleus/c2/bundle/export", (_req: Request, res: Response) => {
  * Bundles a CRTA attestation receipt with a structured legal compliance verdict
  * mapping each RoE rule to its authoritative DoD/LOAC citation.
  *
- * This engine is "neurpac-roe-legal-v1-inline" — NOT Verified Legal AI's production
+ * This engine is "nucleus-roe-legal-v2-inline" — NOT Verified Legal AI's production
  * engine. It cites authoritative sources; it is not legal advice.
  *
  * Request:  { frameSeq, crtaTag, normCrtaTag, roeStatus, roeRules }
@@ -805,7 +805,7 @@ router.post("/nucleus/c2/roe-legal", (req: Request, res: Response) => {
     roeStatus === "FLAG"      ? "FLAG_FOR_REVIEW"  : "NON_COMPLIANT";
 
   const legalVerdict = {
-    engine:     "neurpac-roe-legal-v1-inline",
+    engine:     "nucleus-roe-legal-v2-inline",
     engineNote: "Rule-to-citation mapping inline. NOT Verified Legal AI's production engine. Cites authoritative sources; not legal advice.",
     status:     legalStatus,
     confidence: roeStatus === "COMPLIANT" ? 0.94 : roeStatus === "FLAG" ? 0.72 : 0.88,
@@ -893,7 +893,7 @@ router.post("/nucleus/c2/ingest", (req: Request, res: Response) => {
   const ingestId  = randomUUID();
   const receiptTs = new Date().toISOString();
 
-  const chainKeyHex = sha256hex(`neurpac:c2-ingest:${body.sessionId!}`);
+  const chainKeyHex = sha256hex(`nucleus:c2-ingest:v2:${body.sessionId!}`);
   const tagInput    = [ingestId, body.sessionId!, body.sourceId!, body.eventType!,
                        body.payloadHash!, body.ts!, ingestPrevTag].join("|");
   const crtaTag     = createHmac("sha256", Buffer.from(chainKeyHex, "hex"))
@@ -935,7 +935,7 @@ router.post("/nucleus/c2/ingest", (req: Request, res: Response) => {
 // GET /nucleus/c2/ingest/bundle — export the ingest CRTA chain for offline verification
 router.get("/nucleus/c2/ingest/bundle", (_req: Request, res: Response) => {
   return res.json({
-    format:    "neurpac-c2-ingest-bundle-v1",
+    format:    "nucleus-c2-ingest-bundle/v2",
     exportedAt: new Date().toISOString(),
     depth:     ingestChain.length,
     headTag:   ingestPrevTag,

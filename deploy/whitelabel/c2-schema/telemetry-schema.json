@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://guardianposse.com/schemas/c2-telemetry/v1.json",
-  "title": "NeurPac C2 Telemetry Ingest Schema",
-  "description": "Schema for telemetry records posted by a C2 adapter to /api/neurpac-c2/ingest. The Guardian Posse governance layer chains each record into a CRTA receipt chain. GP does not implement protocol adapters (Link 16, STANAG, MIL-STD). Your adapter converts native C2 protocol frames to this format.",
+  "title": "Nucleus C2 Telemetry Ingest Schema",
+  "description": "Schema for telemetry records posted by a C2 adapter to /api/nucleus/c2/ingest. The Guardian Posse governance layer chains each record into a CRTA receipt chain. GP does not implement protocol adapters (Link 16, STANAG, MIL-STD). Your adapter converts native C2 protocol frames to this format.",
   "version": "1.0.0",
   "type": "object",
   "required": ["sessionId", "sourceId", "eventType", "payloadHash", "ts"],
@@ -11,7 +11,7 @@
 
     "sessionId": {
       "type": "string",
-      "description": "Unique C2 session identifier. Must be stable across all records in one operational session. GP uses this to initialize and bind a NeurPac CRTA chain.",
+      "description": "Unique C2 session identifier. Must be stable across all records in one operational session. GP uses this to initialize and bind a Nucleus CRTA chain.",
       "pattern": "^[a-zA-Z0-9_-]{8,64}$",
       "examples": ["sess_20260722_alpha_001"]
     },

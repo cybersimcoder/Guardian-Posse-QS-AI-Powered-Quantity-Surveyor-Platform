@@ -214,7 +214,7 @@ const INTEGRATION = [
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function NeurPacFirstUseCase() {
+export default function NucleusFirstUseCase() {
   function handleContactClick() {
     const bundle = buildGpCyberBundle(
       "Nuclear D&D — PCM^RTOS First Use Case",

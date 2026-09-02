@@ -258,10 +258,10 @@ $encoderJob = Start-Job -ScriptBlock {
     param($root, $apiPort, $port)
     Set-Location $root
     $env:PORT = $port
-    $env:NEURPAC_MODE = "encoder"
+    $env:NUCLEUS_MODE = "encoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
-    pnpm --filter "@guardian-posse/neurpac-sdk" run dev
+    pnpm --filter "@guardian-posse/nucleus-sdk" run dev
 } -ArgumentList $RepoRoot, $ApiPort, $EncoderPort
 
 Write-Host "Starting Nucleus Decoder on http://localhost:$DecoderPort ..."
@@ -269,10 +269,10 @@ $decoderJob = Start-Job -ScriptBlock {
     param($root, $apiPort, $port)
     Set-Location $root
     $env:PORT = $port
-    $env:NEURPAC_MODE = "decoder"
+    $env:NUCLEUS_MODE = "decoder"
     $env:NUCLEUS_API_URL = "http://localhost:$apiPort/api"
     $env:NUCLEUS_CODEBOOK_PATH = if ($env:NUCLEUS_CODEBOOK_PATH) { $env:NUCLEUS_CODEBOOK_PATH } else { Join-Path $root ".nucleus\codebook.json" }
-    pnpm --filter "@guardian-posse/neurpac-sdk" run dev
+    pnpm --filter "@guardian-posse/nucleus-sdk" run dev
 } -ArgumentList $RepoRoot, $ApiPort, $DecoderPort
 
 Write-Host "Starting Guardian QS on http://localhost:$GuardianPort ..."

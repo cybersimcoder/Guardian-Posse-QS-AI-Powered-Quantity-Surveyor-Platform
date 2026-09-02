@@ -15,7 +15,7 @@ import {
   issueMtlReceipt, issueBdlReceipt, issueVfyReceipt, issueAggReceipt,
   type InsReceipt, type PrvReceipt, type HltReceipt, type DplReceipt,
   type MtlReceipt, type BdlReceipt, type VfyReceipt, type AggReceipt,
-} from "@/lib/pcmNeurPacDeployment";
+} from "@/lib/pcmNucleusDeployment";
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
@@ -392,7 +392,7 @@ const INNOVATIONS = [
   },
 ];
 
-export default function NeurPacDeploymentEvidence() {
+export default function NucleusDeploymentEvidence() {
   const [openInv, setOpenInv] = useState<string | null>(null);
   return (
     <div className="min-h-screen bg-background text-foreground">

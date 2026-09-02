@@ -6,7 +6,7 @@
 This models an adversary who sees the codebook and the compacted stream
 but lacks authorized context, across graded payload-fluency tiers. The
 per-tier "knowledge reduction" coefficients are ASSUMPTIONS used to show
-the harness's output shape; real coefficients require AtomBeam to expose
+the harness's output shape; real coefficients require runtime integration to expose
 codebook/decoder internals and a measured known-plaintext / chosen-payload
 campaign (gated; see GATED.md).
 
@@ -88,7 +88,7 @@ def false_accept_trial(wrong_codec, frames: list[bytes], correct_coded: list[byt
     Classifies each outcome as a hard error (obvious failure, the safe case)
     or a plausible-but-wrong decode (silent corruption risk). With the zstd
     surrogate, a dictionary mismatch is normally rejected outright; a real
-    NeurPac silent-risk assessment needs decoder introspection (gated).
+    Nucleus silent-risk assessment needs decoder introspection (gated).
     """
     hard = 0
     plausible = 0
@@ -103,5 +103,5 @@ def false_accept_trial(wrong_codec, frames: list[bytes], correct_coded: list[byt
         trials=len(correct_coded),
         hard_errors=hard,
         plausible_outputs=plausible,
-        note="Surrogate zstd rejects dict mismatch; NeurPac silent-risk eval is gated.",
+        note="Surrogate zstd rejects dict mismatch; Nucleus silent-risk eval is gated.",
     )

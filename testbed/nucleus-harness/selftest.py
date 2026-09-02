@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Acceptance self-test for the NeurPac measurement harness.
+"""Acceptance self-test for the Nucleus measurement harness.
 
 Asserts the *directional* behaviour the harness exists to demonstrate, so the
 measurement methodology cannot silently regress:
@@ -14,7 +14,7 @@ measurement methodology cannot silently regress:
 
 No third-party test runner required. Run:
 
-    .venv/bin/python testbed/neurpac-harness/selftest.py
+    .venv/bin/python testbed/nucleus-harness/selftest.py
 
 Exits non-zero on the first failed expectation.
 """
@@ -42,7 +42,7 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def main() -> int:
     cfg = RunConfig()
-    print("NeurPac harness acceptance self-test (synthetic data, surrogate codec)")
+    print("Nucleus harness acceptance self-test (synthetic data, surrogate codec)")
 
     corpora = corpus.build_corpora(
         cfg.seed, cfg.train_frames, cfg.val_frames, cfg.operational_frames, cfg.cohort_frames)

@@ -94,7 +94,7 @@ export async function mintTdpChainReceipt(key: CryptoKey, input: TdpChainInput):
 export interface InfChainInput {
   modelId: string; inferenceId: string;
   promptHash: string; responseHash: string;
-  modelVersionTag: string; neurpacCrtaTag: string;
+  modelVersionTag: string; nucleusCrtaTag: string;
   consequentialDecisionFlag: boolean;
   prevMvrReceiptTag: string; prevTdpReceiptTag: string;
   prevInfTag: string; issuedAt: number;
@@ -104,7 +104,7 @@ export interface InfChainReceipt { input: InfChainInput; tag: string; shortTag: 
 export async function mintInfChainReceipt(key: CryptoKey, input: InfChainInput): Promise<InfChainReceipt> {
   const msg = [input.modelId, input.inferenceId,
     input.promptHash, input.responseHash, input.modelVersionTag,
-    input.neurpacCrtaTag, input.consequentialDecisionFlag,
+    input.nucleusCrtaTag, input.consequentialDecisionFlag,
     input.prevMvrReceiptTag, input.prevTdpReceiptTag,
     input.prevInfTag, input.issuedAt].join("|");
   const tag = await hmac(key, msg);

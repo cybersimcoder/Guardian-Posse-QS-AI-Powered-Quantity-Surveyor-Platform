@@ -457,17 +457,17 @@ else
   echo "  !! TIP: run 'bash scripts/offline/build-codebook.sh' to generate an optimised codebook"
 fi
 
-PORT=$NUCLEUS_ENCODER_PORT NEURPAC_MODE=encoder \
+PORT=$NUCLEUS_ENCODER_PORT NUCLEUS_MODE=encoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-encoder.log 2>&1 &
+  pnpm --filter @guardian-posse/nucleus-sdk run dev >> /tmp/nucleus-encoder.log 2>&1 &
 ENCODER_PID=$!
 
 echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
-PORT=$NUCLEUS_DECODER_PORT NEURPAC_MODE=decoder \
+PORT=$NUCLEUS_DECODER_PORT NUCLEUS_MODE=decoder \
   NUCLEUS_API_URL="$_API_BASE" \
   NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/neurpac-sdk run dev >> /tmp/nucleus-decoder.log 2>&1 &
+  pnpm --filter @guardian-posse/nucleus-sdk run dev >> /tmp/nucleus-decoder.log 2>&1 &
 DECODER_PID=$!
 
 # Wait for both field servers (up to 15 s each)
@@ -644,7 +644,7 @@ cat > "$_receipt_config" <<EOF
     "node":"$(node -v)",
     "pnpm":"$(pnpm -v)",
     "postgresql":"$(psql --version 2>/dev/null | head -1)",
-    "nucleus":"$(node -e 'try{process.stdout.write(require(process.argv[1]).version)}catch{process.stdout.write("unknown")}' "$REPO_ROOT/lib/neurpac-sdk/package.json")",
+    "nucleus":"$(node -e 'try{process.stdout.write(require(process.argv[1]).version)}catch{process.stdout.write("unknown")}' "$REPO_ROOT/lib/nucleus-sdk/package.json")",
     "ollama":"$(ollama --version 2>/dev/null | head -1)",
     "model":"${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}"
   },

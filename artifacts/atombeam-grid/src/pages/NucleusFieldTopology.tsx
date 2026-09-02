@@ -464,7 +464,7 @@ function ReceiptRow({ r }: { r: ChainReceipt }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-export default function NeurPacFieldTopology() {
+export default function NucleusFieldTopology() {
   const [topology, setTopology] = useState<TopologyData | null>(null);
   const [chain, setChain]       = useState<ChainReceipt[]>([]);
   const [loading, setLoading]   = useState(true);

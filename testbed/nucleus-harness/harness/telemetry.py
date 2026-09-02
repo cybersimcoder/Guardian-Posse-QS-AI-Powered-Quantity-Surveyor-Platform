@@ -12,7 +12,7 @@ Two integrity tiers:
   corruption or truncation, but anyone can recompute it from scratch, so a
   fully forged chain is indistinguishable from a genuine one.
 * Keyed (HMAC): when an HMAC key is supplied — the harness reads
-  ``NEURPAC_TELEMETRY_HMAC_KEY`` from the environment — each record also
+   ``NUCLEUS_TELEMETRY_HMAC_KEY`` from the environment — each record also
   carries ``entry_hmac`` = HMAC-SHA256(key, canonical(body + entry_hash +
   prev_hmac)), chained via ``prev_hmac``. This adds AUTHENTICITY: only a
   holder of the key can produce a chain that re-verifies, so a forged or
@@ -38,7 +38,7 @@ from typing import Any
 
 
 _GENESIS = "0" * 64
-_HMAC_KEY_ENV = "NEURPAC_TELEMETRY_HMAC_KEY"
+_HMAC_KEY_ENV = "NUCLEUS_TELEMETRY_HMAC_KEY"
 
 
 def _canonical(obj: dict[str, Any]) -> bytes:

@@ -34,7 +34,7 @@ import {
   estimateEntropy,
   ENTROPY_THRESHOLD, ENTROPY_SAMPLE_SIZE,
   type CodebookEntry, type EncodedPayload,
-} from "../lib/neurpac-sdk/src/index.js";
+} from "../lib/nucleus-sdk/src/index.js";
 
 // ── ANSI ──────────────────────────────────────────────────────────────────────
 const G   = (s: string) => `\x1b[32m${s}\x1b[0m`;

@@ -31,7 +31,7 @@ export interface PatentStatus {
 /**
  * Invention #01 — Codeword Round-Trip Attestation (CRTA) + chain binding.
  * Live production backing: checkCodewordRoundtrip() in lib/verigate-edge/src/checks.ts;
- * CRTA chain runs on every NeurPac C2 frame and every VeriGate payload.
+ * CRTA chain runs on every Nucleus C2 frame and every VeriGate payload.
  * Filed 2026-07-07.
  */
 export const PATENT_01: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -72,7 +72,7 @@ export const PATENT_28: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /**
  * Invention #29 — Biometric-Bound PUF Key Derivation (PCM-XIV).
  * IKI-derived biometric hash gated into PUF key derivation: k_bio = HMAC(biomHash, basePUFKey).
- * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard.
+ * Live production backing: Nucleus C2 demo (/pcm-c2), §9 dashboard.
  * In preparation — not yet filed.
  */
 export const PATENT_29: PatentStatus = { stage: "preparing" };
@@ -80,7 +80,7 @@ export const PATENT_29: PatentStatus = { stage: "preparing" };
 /**
  * Invention #30 — Adversarial NORM Drift Detection (PCM-XIII).
  * Rolling 20-frame NORM slope; alert when slope > 0.5 NORM/frame.
- * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard.
+ * Live production backing: Nucleus C2 demo (/pcm-c2), §9 dashboard.
  * In preparation — not yet filed.
  */
 export const PATENT_30: PatentStatus = { stage: "preparing" };
@@ -88,7 +88,7 @@ export const PATENT_30: PatentStatus = { stage: "preparing" };
 /**
  * Invention #31 — Cross-Node Swarm CRTA Consensus.
  * Multi-node agreement over CRTA-chained receipts across a device swarm.
- * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "Swarm Consensus" panel.
+ * Live production backing: Nucleus C2 demo (/pcm-c2), §9 dashboard, "Swarm Consensus" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_31: PatentStatus = { stage: "preparing" };
@@ -97,7 +97,7 @@ export const PATENT_31: PatentStatus = { stage: "preparing" };
  * Invention #32 — Rules-of-Engagement (RoE) Compliance Gate.
  * Real-time DoD 3000.09 / LOAC rule checks run after each CRTA verification;
  * a BLOCK-tier rule overrides the verdict to REJECTED.
- * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "RoE Compliance" panel.
+ * Live production backing: Nucleus C2 demo (/pcm-c2), §9 dashboard, "RoE Compliance" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_32: PatentStatus = { stage: "preparing" };
@@ -105,7 +105,7 @@ export const PATENT_32: PatentStatus = { stage: "preparing" };
 /**
  * Invention #33 — Leap A Mission Codebook Seeding.
  * Online per-mission codebook seed applied before streaming begins.
- * Live production backing: NeurPac C2 demo (/pcm-c2), §9 dashboard, "Leap A — Mission Seed" panel.
+ * Live production backing: Nucleus C2 demo (/pcm-c2), §9 dashboard, "Leap A — Mission Seed" panel.
  * In preparation — not yet filed.
  */
 export const PATENT_33: PatentStatus = { stage: "preparing" };
@@ -146,7 +146,7 @@ export const PATENT_36: PatentStatus = { stage: "submitted", filingDate: "2026-0
  * humanoid sensorimotor streams where the codec is rotation-invariant at the
  * byte level. Protocol: "rotor-crta-f32le-v1".
  * Live production backing: rotorCrtaTag / rotorCrtaVerify in lib/verigate-contract;
- * wired into NeurPac C2 telemetry.
+ * wired into Nucleus C2 telemetry.
  * Filed 2026-07-07.
  */
 export const PATENT_37: PatentStatus = { stage: "submitted", filingDate: "2026-07-07" };
@@ -858,7 +858,7 @@ export const PATENT_88: PatentStatus = { stage: "submitted", filingDate: "2026-0
 /**
  * Invention #89: rtosPCM Cell-State Encoder (CSE, PCM-LXIX)
  * PCM MLC cell states as an injective 2-bit encoding alphabet. Distinct from
- * AtomBeam NeurPac (software codebook): the encoding alphabet is rooted in
+ * Nucleus (software codebook): the encoding alphabet is rooted in
  * physical PCM resistance states (SET/weak-SET/weak-RESET/RESET).
  * CSE.1: injectivity — encode(s) ≠ encode(t) for s ≠ t ∈ {0,1,2,3}.
  * CSE.2: round-trip — decode(encode(s)) = s for all s.
@@ -1109,7 +1109,7 @@ export const PATENT_111: PatentStatus = { stage: "preparing" };
 
 /**
  * GP-#112 · PCM-XCII: Efficiency Cascade Receipt (ECR) — rtosPCM FAM-X.
- * Compound savings: NeurPac compression × PCM power reduction × wear-life extension.
+ * Compound savings: Nucleus compression × PCM power reduction × wear-life extension.
  * cascadeScore = compRatio × powerRatio × wearRatio; sealed in Q12 fixed-point.
  * ECR.1-4: cascade computation, ratio sensitivity, chaining.
  */
@@ -1952,7 +1952,7 @@ export const PATENT_240: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_241: PatentStatus = { stage: "preparing" };
 
-// ─── FAM-NP: NeurPac + VeriGate Deployment Evidence ──────────────────────────
+// ─── FAM-NP: Nucleus + VeriGate Deployment Evidence ──────────────────────────
 // GP-#242–#249 · PCM-CXXXVII through PCM-CXLIV · Proposed
 // Phase 1 Secure Deployment (#242–#245) + Phase 2 Telemetry Channel (#246–#249)
 
@@ -2028,7 +2028,7 @@ export const PATENT_248: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_249: PatentStatus = { stage: "preparing" };
 
-// ─── FAM-OP: NeurPac Operational Evidence ─────────────────────────────────────
+// ─── FAM-OP: Nucleus Operational Evidence ─────────────────────────────────────
 // GP-#250–#253 · PCM-CXLV through PCM-CXLVIII · Proposed
 // Continuous operational integrity — anchored to FAM-NP DPL-CR deployment baseline.
 
@@ -2657,14 +2657,14 @@ export const PATENT_358: PatentStatus = { stage: "preparing" };
 /**
  * PCM-CCXLVI · INF-CR — Inference Audit Receipt
  * FAM-AG AI Model Governance · GP-#359
- * Innovation: the bridge between enterprise AI governance and NeurPac
+ * Innovation: the bridge between enterprise AI governance and Nucleus
  * codec-level inference provenance. Binds prompt hash, response hash,
- * model version tag, and NeurPac CRTA tag into a single HMAC receipt.
+ * model version tag, and Nucleus CRTA tag into a single HMAC receipt.
  * A consequential inference cannot be retroactively attributed to a
  * different model version, and its codec-level provenance chain is
  * cryptographically tied to the enterprise governance record.
  * Claims: INF.1 prompt/response binding, INF.2 model version tag,
- * INF.3 NeurPac CRTA chain bridge, INF.4 consequential-decision flag.
+ * INF.3 Nucleus CRTA chain bridge, INF.4 consequential-decision flag.
  * Standards: EU AI Act Art. 12 · NIST AI RMF MANAGE 1.3 · FDA SaMD.
  */
 export const PATENT_359: PatentStatus = { stage: "preparing" };
@@ -4342,11 +4342,11 @@ export const PATENT_427: PatentStatus = { stage: "preparing" };
  */
 export const PATENT_428: PatentStatus = { stage: "preparing" };
 
-// ── FAM-NC · NeurPac Codec Governance (GP-#429–#432, PCM-CCCXVI–CCCXIX) ─────
+// ── FAM-NC · Nucleus Codec Governance (GP-#429–#432, PCM-CCCXVI–CCCXIX) ─────
 
 /**
- * PCM-CCCXVI · NCGR-CR — NeurPac Codec Governance Root
- * FAM-NC NeurPac Codec Governance · GP-#429
+ * PCM-CCCXVI · NCGR-CR — Nucleus Codec Governance Root
+ * FAM-NC Nucleus Codec Governance · GP-#429
  * FAM-NP (INS/PRV/HLT/DPL, GP-#242–#245) records secure deployment
  * provenance. FAM-OP (ENC/CRD/CBK/FLT, GP-#250–#253) records codec
  * operational receipts: encode CRTA, drift correlation, codebook fallback,
@@ -4365,7 +4365,7 @@ export const PATENT_429: PatentStatus = { stage: "preparing" };
 
 /**
  * PCM-CCCXVII · DCDR-CR — Drift-Correlation Drift Root
- * FAM-NC NeurPac Codec Governance · GP-#430
+ * FAM-NC Nucleus Codec Governance · GP-#430
  * CRD-CR (PCM-CXLVI) models per-session codec drift using z-score analysis
  * (>2.0 flag). CBK-CR (PCM-CXLVII) records codebook fallback events.
  * But per-session drift is not a continuous governance receipt — there is
@@ -4385,7 +4385,7 @@ export const PATENT_430: PatentStatus = { stage: "preparing" };
 
 /**
  * PCM-CCCXVIII · TLAG-CR — Telemetry Lineage Aggregation Receipt
- * FAM-NC NeurPac Codec Governance · GP-#431
+ * FAM-NC Nucleus Codec Governance · GP-#431
  * FAM-NP telemetry receipts (MTL/BDL/VFY/AGG, GP-#246–#249) create a
  * telemetry channel from edge to governance. But the bundle receipt chain
  * (BDL/VFY) exists in isolation — there is no primitive that chains
@@ -4404,14 +4404,14 @@ export const PATENT_430: PatentStatus = { stage: "preparing" };
 export const PATENT_431: PatentStatus = { stage: "preparing" };
 
 /**
- * PCM-CCCXIX · NCSD-CR — NeurPac Codec Sovereignty Declaration
- * FAM-NC NeurPac Codec Governance · GP-#432
+ * PCM-CCCXIX · NCSD-CR — Nucleus Codec Sovereignty Declaration
+ * FAM-NC Nucleus Codec Governance · GP-#432
  * NCGR-CR, DCDR-CR, and TLAG-CR together prove codec governance across
  * deployment provenance, drift monitoring, and telemetry lineage. NCSD-CR
  * is the annual codec governance seal: chains NCGR-CR root + DCDR-CR
  * drift head + TLAG-CR lineage head + current codec version hash into a
  * single LONG-CR archival artifact. For codec operators: NCSD-CR is the
- * cryptographic proof that the NeurPac deployment maintained governance
+ * cryptographic proof that the Nucleus deployment maintained governance
  * — deployment provenance, operational integrity, drift bounds, telemetry
  * continuity — across the full reporting period.
  * Claims: NCSD.1 NCGR + DCDR + TLAG aggregation (full codec posture seal),
@@ -8157,10 +8157,10 @@ export const PATENT_638: PatentStatus = { stage: "preparing" };
  * A codec-agnostic CRTA governance wrapper that accepts any external compression
  * function and produces a Nucleus receipt in the same format as native NC2-LZ77.
  * The wrapper commits the upstream codec name to the receipt's algo field
- * (e.g., 'GOVERNED:AtomBeam NeurPac'). When AtomBeam's NeurPac SDK is
+ * (e.g., 'GOVERNED:Nucleus'). When the Nucleus SDK is
  * integrated, it plugs into nucleusGovernCodec() without any change to the
  * governance receipt format, the audit tooling, or the receipt chain structure.
- * An auditor cannot distinguish a native NC2 receipt from a governed-NeurPac
+ * An auditor cannot distinguish a native NC2 receipt from a governed-Nucleus
  * receipt — the governance experience is codec-agnostic.
  *
  * Claims:
@@ -8170,7 +8170,7 @@ export const PATENT_638: PatentStatus = { stage: "preparing" };
  *            algo field — a codec swap between deployments is chain-detectable
  * NLAG.3 — governance continuity: swapping the underlying codec does not
  *            change the receipt format or invalidate prior receipt chain entries
- * NLAG.4 — NeurPac integration path: when AtomBeam NeurPac is licensed and
+ * NLAG.4 — Nucleus integration path: when the Nucleus SDK is licensed and
  *            integrated, it plugs into NLAG-CR without modifying governance code
  *
  * Standards: NIST AI RMF 1.0 GOVERN 1.1 · EO 14028 §4 (SBOM/codec identity) ·
@@ -8188,8 +8188,8 @@ export const PATENT_639: PatentStatus = { stage: "preparing" };
  * maxMatch, externalDeps:'NONE', codecSovereignty:true, timestamp} under
  * HMAC-SHA-256. The receipt is the auditor-presentable proof that:
  * (a) the deployment can compress and govern compressed data independently;
- * (b) the NeurPac integration seam (NLAG-CR) exists and is ready;
- * (c) when NeurPac or another codec is licensed, the governance chain and
+ * (b) the Nucleus integration seam (NLAG-CR) exists and is ready;
+ * (c) when Nucleus or another codec is licensed, the governance chain and
  *     receipt format remain unchanged.
  *
  * NLSD-CR pairs with GRSD-CR (GP-#632) to declare full governance stack
@@ -8201,7 +8201,7 @@ export const PATENT_639: PatentStatus = { stage: "preparing" };
  *            codec dependency at time of issue — auditors verify sovereignty
  *            without inspecting source code
  * NLSD.2 — codec readiness declaration: NLAG-CR integration seam field
- *            committed to receipt — upgrade to NeurPac does not require
+ *            committed to receipt — upgrade to Nucleus does not require
  *            governance re-certification
  * NLSD.3 — GRSD-CR pairing: NLSD-CR + GRSD-CR (GP-#632) together constitute
  *            a complete stack sovereignty declaration — RTOS governance +
@@ -8789,7 +8789,7 @@ export const PATENT_660: PatentStatus = { stage: "preparing" };
  * A sovereignty bridge that proves multiple codec receipts derive from the same
  * input stream without revealing raw data: bridgeTag = HMAC(bridgeKey,
  * inputDigest ∥ codec1Receipt ∥ codec2Receipt ∥ ts). Enables codec migration
- * (NC2-LZ77 → NeurPac → future codecs) without breaking the chain. A
+ * (NC2-LZ77 → Nucleus → future codecs) without breaking the chain. A
  * convergenceProof = SHA-256(bridgeTag ∥ inputDigest) gives a single auditable
  * artifact proving chain continuity across codec transitions.
  *
@@ -8812,7 +8812,7 @@ export const PATENT_661: PatentStatus = { stage: "preparing" };
  * A receipt format invariant to the compression algorithm: rawInputHash =
  * SHA-256(rawInput) is computed BEFORE compression. The CIR receipt binds
  * rawInputHash + inputLenBytes, so the audit chain is independent of codec
- * bit-exact output. Any codec (NC2-LZ77, NeurPac, zlib, brotli) that processes
+ * bit-exact output. Any codec (NC2-LZ77, Nucleus, zlib, brotli) that processes
  * the same raw input produces the same CIR rawInputHash — the receipt verifies
  * without a reference codec. Post-compression auditors do not need the codec
  * to verify data integrity.
@@ -10073,7 +10073,7 @@ export const PATENT_709: PatentStatus = { stage: "preparing" };
  * PATENT_710 — CDPR: Codec Drop-In Provenance Receipt
  *
  * When replacing an existing codec with Nucleus — zlib, LZ4, Brotli,
- * NeurPac, or any other — the transition has no governance receipt in any
+ * Nucleus, or any other — the transition has no governance receipt in any
  * current system. The prior codec's output stream ends and the Nucleus
  * stream begins, but the cutover is undocumented. CDPR makes the replacement
  * a receipted governance event: the first Nucleus encode takes the prior

@@ -60,7 +60,7 @@ const REPO_ROOT = path.resolve(process.cwd(), "../..");
 const SCAN_DIRS = [
   "artifacts/api-server/src",
   "lib/db/src",
-  "lib/neurpac-sdk/src",
+  "lib/nucleus-sdk/src",
   "scripts",
 ];
 

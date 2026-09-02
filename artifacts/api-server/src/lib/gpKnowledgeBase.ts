@@ -103,7 +103,7 @@ GP-RTOS is proven on a FreeRTOS POSIX simulator (5/5 PASS). It also has harnesse
 
 Nucleus runs the local codec control hub at encoder port 7340 / decoder port 7341. The build-codebook.sh script generates the .nucleus/codebook.json. NucleusStatus on the dashboard shows start/stop controls (superadmin only).
 
-The PCM Integration Testbed at /neurpac-testbed contains 110 total runners (73 Nucleus Codec + 37 rtosPCM).
+The PCM Integration Testbed at /nucleus-testbed contains 110 total runners (73 Nucleus Codec + 37 rtosPCM).
 `.trim(),
   },
 

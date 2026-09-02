@@ -56,7 +56,7 @@ Additional whitelabel-specific environment variables are in `env.whitelabel.temp
 
 If you are integrating Nucleus C2 session receipts with your command-and-control system,
 see `deploy/whitelabel/c2-schema/telemetry-schema.json` for the exact JSON schema your
-adapter must POST to `/api/neurpac-c2/ingest`.
+adapter must POST to `/api/nucleus/c2/ingest`.
 
 The Guardian Posse C2 layer does NOT implement protocol adapters (Link 16, STANAG, MIL-STD-188).
 Your engineering team writes the adapter; GP signs and chains the governance receipts.

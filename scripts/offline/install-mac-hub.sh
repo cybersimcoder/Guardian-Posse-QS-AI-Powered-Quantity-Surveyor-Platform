@@ -855,7 +855,7 @@ const version = (command) => {
   catch { return "unavailable"; }
 };
 const nucleusVersion = (() => {
-  try { return JSON.parse(fs.readFileSync(`${env.REPO_ROOT}/lib/neurpac-sdk/package.json`, "utf8")).version; }
+  try { return JSON.parse(fs.readFileSync(`${env.REPO_ROOT}/lib/nucleus-sdk/package.json`, "utf8")).version; }
   catch { return "unavailable"; }
 })();
 const config = {

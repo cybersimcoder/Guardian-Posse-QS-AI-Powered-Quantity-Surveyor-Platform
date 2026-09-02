@@ -224,7 +224,7 @@ if nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; then
 else
   _info "Starting Nucleus encoder on port $NUCLEUS_ENCODER_PORT…"
   NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=encoder \
-    nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
+    nohup node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js" \
     > "$REPO_ROOT/.nucleus/logs/encoder.log" 2>&1 &
   disown
   enc_retries=0
@@ -240,7 +240,7 @@ if nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; then
 else
   _info "Starting Nucleus decoder on port $NUCLEUS_DECODER_PORT…"
   NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=decoder \
-    nohup node "$REPO_ROOT/artifacts/api-server/dist/nucleus-field-server.js" \
+    nohup node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js" \
     > "$REPO_ROOT/.nucleus/logs/decoder.log" 2>&1 &
   disown
   dec_retries=0

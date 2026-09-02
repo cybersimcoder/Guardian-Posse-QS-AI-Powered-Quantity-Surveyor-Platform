@@ -1,17 +1,17 @@
 """Surrogate codebook codec.
 
 ==========================================================================
- PLACEHOLDER / SURROGATE — THIS IS NOT ATOMBEAM NEURPAC.
+ PLACEHOLDER / SURROGATE — THIS IS NOT THE NUCLEUS RUNTIME.
 ==========================================================================
 A zstd *trained dictionary* stands in for a learned codebook: it is built
 from a training corpus, hashed (the "codebook hash"), and used to encode/
 decode payloads losslessly. This lets the whole harness run end-to-end and
 exercises every downstream metric (size, latency, reproducibility,
 convergence, drift, adversarial) on a REAL reversible codec — but the
-numbers are illustrative of the harness, not of NeurPac.
+ numbers are illustrative of the harness, not of Nucleus.
 
-Swapping in the real NeurPac SDK means implementing the Codec protocol
-below against AtomBeam's encoder/decoder/codebook (gated; see GATED.md).
+ Swapping in the Nucleus SDK means implementing the Codec protocol
+ below against the Nucleus encoder/decoder/codebook (gated; see GATED.md).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ class Codebook:
             "dict_size_bytes": self.dict_size_bytes,
             "seed": self.seed,
             "surrogate": "zstd_trained_dictionary",
-            "is_neurpac": False,
+            "is_nucleus": False,
         }
 
 

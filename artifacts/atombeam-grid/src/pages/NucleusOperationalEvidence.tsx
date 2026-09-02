@@ -12,7 +12,7 @@ import {
 import {
   issueEncReceipt, issueCrdReceipt, issueCbkReceipt, issueFltReceipt,
   type EncReceipt, type CrdReceipt, type CbkReceipt, type FltReceipt,
-} from "@/lib/pcmNeurPacOperational";
+} from "@/lib/pcmNucleusOperational";
 
 function ThBadge({ id, verdict, note }: { id: string; verdict: "PASS" | "FAIL"; note: string }) {
   return (
@@ -284,7 +284,7 @@ const INNOVATIONS = [
   },
 ];
 
-export default function NeurPacOperationalEvidence() {
+export default function NucleusOperationalEvidence() {
   const [openInv, setOpenInv] = useState<string | null>(null);
 
   return (

@@ -19,7 +19,7 @@ networks:
 volumes:
   pg-data:
   spiderclaw-state:
-  neurpac-state:
+  nucleus-state:
   enclave-state:
   local-model-cache:
 
@@ -82,7 +82,7 @@ services:
         condition: service_healthy
     volumes:
       - spiderclaw-state:/var/lib/spiderclaw
-      - neurpac-state:/var/lib/neurpac
+      - nucleus-state:/var/lib/nucleus
       - enclave-state:/var/lib/enclave
     environment:
       NODE_ENV:               production

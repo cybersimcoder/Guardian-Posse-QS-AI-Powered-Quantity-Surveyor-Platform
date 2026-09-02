@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Offline C2 CRTA Bundle Verifier — NeurPac</title>
+    <title>Offline C2 CRTA Bundle Verifier — Nucleus</title>
     <style>
       :root {
         --bg: #0b0f14; --panel: #121821; --border: #233040; --text: #e6edf3;
@@ -59,7 +59,7 @@
   </head>
   <body>
     <div class="wrap">
-      <h1>NeurPac — Offline C2 CRTA Bundle Verifier</h1>
+      <h1>Nucleus — Offline C2 CRTA Bundle Verifier</h1>
       <p class="sub">
         Re-walks the entire CRTA chain in your browser and confirms session binding,
         chain continuity, genesis sentinel, and crtaTag re-derivation —
@@ -71,7 +71,7 @@
         <label class="drop" id="drop">
           <input type="file" id="file" accept="application/json,.json" />
           <div><strong>Drop a C2 bundle</strong> or click to choose a <code>.json</code> file</div>
-          <div class="hint" style="margin-top:0.4rem">Exported from the NeurPac C2 demo via "Download Bundle".</div>
+          <div class="hint" style="margin-top:0.4rem">Exported from the Nucleus C2 demo via "Download Bundle".</div>
         </label>
       </div>
 
@@ -80,7 +80,7 @@
       <div class="panel hint" style="margin-top:1.5rem">
         <strong>What this verifier checks:</strong>
         <ol style="margin:0.5rem 0 0 1.2rem; line-height:1.8">
-          <li><strong>Format</strong> — bundle is <code>neurpac-c2-crta-bundle/v1</code></li>
+          <li><strong>Format</strong> — bundle is <code>nucleus-c2-crta-bundle/v2</code></li>
           <li><strong>Genesis sentinel</strong> — first chain entry has <code>prev === "genesis"</code></li>
           <li><strong>Chain continuity</strong> — each entry's <code>prev</code> equals the previous entry's <code>normCrtaTag</code></li>
           <li><strong>Session binding</strong> — all entries carry the same <code>sessionId</code></li>
@@ -148,11 +148,11 @@
         let allPass = true;
 
         // 1. Format check
-        const isFormat = bundle.format === 'neurpac-c2-crta-bundle/v1';
+        const isFormat = bundle.format === 'nucleus-c2-crta-bundle/v2';
         const fc = check(isFormat, false, 'Bundle format',
           isFormat
             ? `Format: ${bundle.format}`
-            : `Expected "neurpac-c2-crta-bundle/v1", got "${bundle.format ?? '(none)'}"`);
+            : `Expected "nucleus-c2-crta-bundle/v2", got "${bundle.format ?? '(none)'}"`);
         checks.push(fc);
         if (!fc.pass) allPass = false;
 

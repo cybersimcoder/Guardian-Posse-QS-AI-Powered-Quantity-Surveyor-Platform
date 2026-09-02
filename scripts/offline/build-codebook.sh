@@ -52,7 +52,7 @@ fi
 echo
 
 export REPO_ROOT
-pnpm --filter @guardian-posse/neurpac-sdk run build:codebook
+pnpm --filter @guardian-posse/nucleus-sdk run build:codebook
 
 echo
 

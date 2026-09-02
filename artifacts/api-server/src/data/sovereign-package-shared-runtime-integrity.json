@@ -939,7 +939,7 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/bin/build-codebook.js",
+      "path": "lib/nucleus-sdk/dist/bin/build-codebook.js",
       "sha256": "af0eac3d76be74945a4e609ebabeb647f5717fd0f6a6623523a6f8995f8e1624",
       "signature": {
         "status": "unsigned"
@@ -947,15 +947,15 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/bin/neurpac-field.js",
-      "sha256": "d584bd84a04eb6ad2aed663eccf372cf095993deaff2ce2d96eaef92b790a69c",
+      "path": "lib/nucleus-sdk/dist/bin/nucleus-field.js",
+      "sha256": "f16c876f4d503939ed3c157781a6404287b1ed20f5ff6a99317b02af813c4538",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/codebookBuilder.js",
+      "path": "lib/nucleus-sdk/dist/codebookBuilder.js",
       "sha256": "ea18a9a3f3f15c0fab451f952b7212c959dd3cb6d3824e2a16db9e7d4ed540dc",
       "signature": {
         "status": "unsigned"
@@ -963,7 +963,7 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/codebookBuilder.test.js",
+      "path": "lib/nucleus-sdk/dist/codebookBuilder.test.js",
       "sha256": "83a0b560cd50d1624107f4d24f998644a20275a584c04632323a6cb6318a2726",
       "signature": {
         "status": "unsigned"
@@ -971,15 +971,15 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/codec.js",
-      "sha256": "7120f3b01570330c0f0255c9bbf2136fefbb912e8100d690e1df982250235f4f",
+      "path": "lib/nucleus-sdk/dist/codec.js",
+      "sha256": "6f18ad25564978cb248757c0b47333c2b7a4795bef3bd456609cc39a1a2c0080",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/fastCodec.js",
+      "path": "lib/nucleus-sdk/dist/fastCodec.js",
       "sha256": "3544340e9a51fa6c55f724b096cbb7a0d4dbc1caecf0169488f7a686053e147a",
       "signature": {
         "status": "unsigned"
@@ -987,7 +987,7 @@
     },
     {
       "kind": "sdk-runtime",
-      "path": "lib/neurpac-sdk/dist/index.js",
+      "path": "lib/nucleus-sdk/dist/index.js",
       "sha256": "ee402949003d775acd94ab026bfa4e047bff5d3c57f6a4ec920b09b05a35b5eb",
       "signature": {
         "status": "unsigned"
@@ -995,7 +995,7 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/nucleusClient.js",
+      "path": "lib/nucleus-sdk/dist/nucleusClient.js",
       "sha256": "3098c0d9a6598bb7869d432d1d80f00dc155990c1d6176cf9a6c711fd2e7517d",
       "signature": {
         "status": "unsigned"
@@ -1003,15 +1003,15 @@
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/server.js",
-      "sha256": "16fab3d0f44890712b473794488cbb38f0410a4be22d4882239e404abd2673d3",
+      "path": "lib/nucleus-sdk/dist/server.js",
+      "sha256": "890eb21e9318380fc03e9a888c33eec2be4961f7bc266269424752998d3ead0d",
       "signature": {
         "status": "unsigned"
       }
     },
     {
       "kind": "codec-runtime",
-      "path": "lib/neurpac-sdk/dist/server.test.js",
+      "path": "lib/nucleus-sdk/dist/server.test.js",
       "sha256": "aa7e8b6b85262f4b1fade7fa482410283739c70cbef32e3f69e3369b42c2fd66",
       "signature": {
         "status": "unsigned"

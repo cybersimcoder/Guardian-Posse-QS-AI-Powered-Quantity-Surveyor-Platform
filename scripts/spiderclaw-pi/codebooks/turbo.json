@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "codebookId": "neurpac-gcq-field-v1",
+  "codebookId": "nucleus-gcq-field-v2",
   "generatedAt": "2026-08-03T00:00:00.000Z",
   "algorithm": "LBG-GCQ-bitwise-majority",
   "tier": "turbo",

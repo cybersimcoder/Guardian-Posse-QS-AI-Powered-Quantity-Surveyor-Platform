@@ -46,7 +46,7 @@ const doc = new PDFDocument({
     Title:    "VG-HOW-001 · How To: VeriGate Telemetry Verification & Live Data Integration",
     Author:   "Guardian Posse engineering · gpcybersecurity.com",
     Subject:  "Step-by-step guide: demo → smoke test → live AtomBeam SDK swap-in",
-    Keywords: "VeriGate, CRTA, NeurPac, AtomBeam, telemetry verification, Guardian Posse",
+    Keywords: "VeriGate, CRTA, Nucleus, telemetry verification, Guardian Posse",
   },
 });
 
@@ -171,7 +171,7 @@ doc.y = COVER_BAR_H + 24;
 
 // Sub-deck
 doc.font(FONT).fontSize(11).fillColor(SUB)
-   .text("Step-by-step guide: browser demo → smoke test → live AtomBeam NeurPac SDK swap-in", { width: W, align: "center" });
+   .text("Step-by-step guide: browser demo → smoke test → live Nucleus SDK integration", { width: W, align: "center" });
 doc.moveDown(0.6);
 
 // Three level chips

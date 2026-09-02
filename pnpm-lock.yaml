@@ -362,7 +362,7 @@ importers:
         version: 2.6.0
       '@guardian-posse/nucleus-sdk':
         specifier: workspace:*
-        version: link:../../lib/neurpac-sdk
+        version: link:../../lib/nucleus-sdk
       '@noble/post-quantum':
         specifier: ^0.6.1
         version: 0.6.1
@@ -398,7 +398,7 @@ importers:
         version: link:../../lib/db
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../../lib/neurpac-pcm
+        version: link:../../lib/nucleus-pcm
       '@workspace/verifier-signing':
         specifier: workspace:*
         version: link:../../lib/verifier-signing
@@ -682,7 +682,7 @@ importers:
         version: link:../../lib/brand-tokens
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../../lib/neurpac-pcm
+        version: link:../../lib/nucleus-pcm
       '@workspace/verigate-contract':
         specifier: workspace:*
         version: link:../../lib/verigate-contract
@@ -1827,7 +1827,7 @@ importers:
         version: link:../kojie-tools
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../../lib/neurpac-pcm
+        version: link:../../lib/nucleus-pcm
       '@workspace/object-storage-web':
         specifier: workspace:*
         version: link:../../lib/object-storage-web
@@ -2147,7 +2147,7 @@ importers:
         version: link:../../lib/brand-tokens
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../../lib/neurpac-pcm
+        version: link:../../lib/nucleus-pcm
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -2243,7 +2243,7 @@ importers:
         version: link:../../lib/i18n
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../../lib/neurpac-pcm
+        version: link:../../lib/nucleus-pcm
       html-to-image:
         specifier: ^1.11.13
         version: 1.11.13
@@ -3234,7 +3234,7 @@ importers:
         specifier: ^7.1.1
         version: 7.1.1
 
-  lib/neurpac-pcm:
+  lib/nucleus-pcm:
     dependencies:
       '@noble/post-quantum':
         specifier: ^0.6.1
@@ -3253,7 +3253,7 @@ importers:
         specifier: ^3.2.6
         version: 3.2.6(@types/debug@4.1.13)(@types/node@25.3.5)(@vitest/ui@3.2.6)(jiti@2.6.1)(jsdom@25.0.1)(lightningcss@1.31.1)(tsx@4.21.0)(yaml@2.9.0)
 
-  lib/neurpac-sdk:
+  lib/nucleus-sdk:
     dependencies:
       express:
         specifier: ^4.21.2
@@ -3342,7 +3342,7 @@ importers:
         version: 0.6.1
       '@workspace/nucleus-pcm':
         specifier: workspace:*
-        version: link:../lib/neurpac-pcm
+        version: link:../lib/nucleus-pcm
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

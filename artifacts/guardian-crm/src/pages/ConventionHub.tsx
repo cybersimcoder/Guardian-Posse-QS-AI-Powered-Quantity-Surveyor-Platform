@@ -397,7 +397,7 @@ function LogModal({
                 <option value="/doe-demo">DOE Convention Demo</option>
                 <option value="/data-center-chain">Data Center Chain</option>
                 <option value="/pi-fleet">Pi Fleet Dashboard</option>
-                <option value="/neurpac-testbed">PCM^RTOS Testbed</option>
+                <option value="/nucleus-testbed">PCM^RTOS Testbed</option>
                 <option value="/visualizer">Grid Visualizer</option>
                 <option value="/brown-ai-fde">Brown AI FDE</option>
                 <option value="none">None / Verbal only</option>

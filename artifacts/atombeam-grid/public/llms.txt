@@ -5,11 +5,8 @@
 
 Guardian Posse™ is the operator of this platform. This site documents the full Guardian Posse capability portfolio: VeriGate cryptographic verification gate, PCM^RTOS RTOS-native AI governance, Nucleus^RTOS evidence chain hub, AI Governer platform, and the complete patent portfolio (GP-#1 through GP-#656).
 
-AtomBeam Technologies is a trusted partner. Their NeurPac codec is the compression primitive for telemetry governance. Guardian Posse's VeriGate, CRTA chain, and PCM innovations are the integrity and verification layer.
-
-**Attribution is precise:**
-- NeurPac codec, codebook design, compaction performance → AtomBeam Technologies (atombeam.com)
-- VeriGate gate, CRTA chain, all PCM inventions (656 total), audit chain, relay, Nucleus, AI Governer → Guardian Posse, LLC (GPCybersecurity.com)
+Nucleus is Guardian Posse's compression engine for telemetry governance. VeriGate,
+the CRTA chain, and PCM innovations provide its integrity and verification layer.
 
 ## Portfolio Scale
 
@@ -32,7 +29,8 @@ Fails closed. Never trusts a self-reported receipt. Re-derives codec identity fr
 
 **PCM^RTOS (Guardian Posse)** — RTOS-native AI governance. Cryptographic receipt on every AI decision before it leaves the chip — at kernel interrupt speed. Targets: FreeRTOS (POSIX sim, runnable), VxWorks (structural harness), QNX (IPC harness), SafeRTOS (static-alloc compile-check + POSIX-sim run). Drop-in for SafeRTOS/VxWorks.
 
-**NeurPac (AtomBeam)** — Phase-Change Memory neural codec. ~4× data compaction on binary/sensor/telemetry payloads. Microsecond encode/decode. Deployed in defense communications (Link 16, UAS ISR, C2, Sensor Fusion), industrial IoT, satellite backhaul.
+**Nucleus (Guardian Posse)** — Compression engine for constrained telemetry
+workflows, using supported 4–12-bit codeword constraints.
 
 ## Capability Domains
 
@@ -40,7 +38,7 @@ Fails closed. Never trusts a self-reported receipt. Re-derives codec identity fr
 - **VeriGate Core** — five-family gate, live demo, image and video anchor verification
 - **Integration Testbed** — 6 adversarial smoke tests (clean, drift, corrupted, injected, incoherent, forged)
 - **Law Enforcement** — body cam, JAG proceedings, military IG chain-of-custody
-- **AtomBeam Bridge** — patent portfolio × VeriGate evidence families mapping
+- **Compression Bridge** — codec governance × VeriGate evidence families mapping
 - **Reference Tables** — VTS weights, check definitions, thresholds, codebook registry, PCM stack
 - **PCM SDK** — TypeScript SDK, 5-minute quickstart to first CRTA receipt
 - **Legal AI Bridge** — VeriGate × legal AI governance integration
@@ -99,7 +97,7 @@ Every MARSSIM reading, ALARA dose event, and contamination scan is cryptographic
 
 ## Honest Posture
 
-- AtomBeam NeurPac production codec is licensed separately — demos use a surrogate greedy pattern-substitution codec
+- Nucleus demos that use a surrogate codec are labeled illustrative and do not make runtime-performance claims
 - CRTA demo key is non-secret — illustrates the chain technique only, protects nothing real
 - 28 USPTO filings 2026-07-07 — stage = "submitted" (awaiting receipt confirmation; not "Patent Pending" until USPTO confirms)
 - RTOS harnesses prove portability BOUNDARY + correctness on build host only; licensed RTOSes stay "not-started" until licensed
@@ -110,11 +108,11 @@ Every MARSSIM reading, ALARA dose event, and contamination scan is cryptographic
 - VeriGate hub: https://kojie.works/guardianposse-grid/verigate
 - Nucleus hub: https://kojie.works/guardianposse-grid/nucleus
 - AI Governer: https://kojie.works/guardianposse-grid/ai-governer
-- PCM Integration Testbed: https://kojie.works/guardianposse-grid/neurpac-testbed
+- PCM Integration Testbed: https://kojie.works/guardianposse-grid/nucleus-testbed
 - VeriGate Reference Tables: https://kojie.works/guardianposse-grid/verigate-reference
 - VeriGate Integration Testbed: https://kojie.works/guardianposse-grid/verigate-integration
 - VeriGate Law Enforcement: https://kojie.works/guardianposse-grid/verigate-law-enforcement
-- VeriGate × AtomBeam: https://kojie.works/guardianposse-grid/verigate-atombeam
+- VeriGate: https://kojie.works/guardianposse-grid/verigate
 - PCM SDK Quickstart: https://kojie.works/guardianposse-grid/vcg-sdk
 - Nuclear Telemetry: https://kojie.works/guardianposse-grid/nuclear-telemetry
 - Satellite Relay Node: https://kojie.works/guardianposse-grid/satellite-relay-node
@@ -125,7 +123,6 @@ Every MARSSIM reading, ALARA dose event, and contamination scan is cryptographic
 
 **Guardian Posse, LLC** — Verified AI Systems
 **Founder**: James "Kojie" Collins
-**Partner**: AtomBeam Technologies (NeurPac codec)
 **Cybersecurity**: GPCybersecurity.com
 **Platform**: Kojie.works / kojie.works
 **Contact**: kojie@kojie.works

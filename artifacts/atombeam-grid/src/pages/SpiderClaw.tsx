@@ -541,8 +541,8 @@ function PentestNodesPanel() {
     setLoading(true);
     try {
       const [fr, nr] = await Promise.all([
-        fetch(`${API_BASE}neurpac/c2/pentest/findings?limit=30`),
-        fetch(`${API_BASE}neurpac/c2/pentest/nodes`),
+        fetch(`${API_BASE}nucleus/c2/pentest/findings?limit=30`),
+        fetch(`${API_BASE}nucleus/c2/pentest/nodes`),
       ]);
       if (fr.ok) {
         const d = await fr.json() as { findings?: PtFinding[]; hkatEvents?: PtHkat[]; bridge?: { nodeGetterRegistered?: boolean } };
@@ -572,7 +572,7 @@ function PentestNodesPanel() {
     // Read the PENTEST_API_KEY from localStorage — shared with PentestHub session
     const pentestKey = localStorage.getItem('pentest_api_key') ?? '';
     try {
-      const r = await fetch(`${API_BASE}neurpac/c2/pentest/dispatch`, {
+      const r = await fetch(`${API_BASE}nucleus/c2/pentest/dispatch`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

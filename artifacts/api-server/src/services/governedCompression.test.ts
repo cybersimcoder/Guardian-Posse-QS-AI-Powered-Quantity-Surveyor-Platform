@@ -34,9 +34,9 @@ describe("governed Nucleus compression trials", () => {
     expect(report.trialReceipt).toBeNull();
   });
 
-  it("rejects AtomBeam or NeurPac payload labels instead of relabeling third-party IP", () => {
+  it("rejects third-party AtomBeam payload labels instead of relabeling external IP", () => {
     expect(() => runGovernedCompressionTrial({
-      payloadClass: "atombeam-neurpac" as never,
+      payloadClass: "atombeam-codec" as never,
       canonicalPayload: "{}",
     })).toThrow(/Guardian Posse-owned/);
   });

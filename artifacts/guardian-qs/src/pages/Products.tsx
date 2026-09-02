@@ -28,7 +28,7 @@ const FUCHSIA = "#d946ef";
 /* ── product catalogue ───────────────────────────────────────
    Rules:
    • No "AtomBeam" — it's Guardian Posse
-   • No "NeurPac"  — it's Nucleus
+   • Nucleus is the Guardian Posse compression engine
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
 type ProductId =
@@ -281,17 +281,17 @@ const PRODUCTS: Product[] = [
     version: "Field Server v1 · Port 7340",
     tagline: "Guardian Posse Post-Quantum Compression — Encode",
     oneLiner:
-      "The Nucleus Encoder is Guardian Posse's post-quantum compression field server — binding payload encoding to the PCM chain at the hardware level, delivering >90% compaction on representative nuclear sensor streams.",
+      "The Nucleus Encoder is Guardian Posse's post-quantum compression field server, binding payload encoding to the PCM chain under the supported 4–12-bit codeword profile.",
     specs: [
       { label: "Field port", value: "encoder:7340 — local or air-gap deployable" },
-      { label: "Compaction", value: ">90% on representative nuclear sensor payloads" },
+      { label: "Codeword profile", value: "4–12-bit compressed codewords" },
       { label: "Chain seal", value: "Per-frame CRTA receipt via NCCS governance chain" },
       { label: "Codebook", value: "build-codebook.sh → .nucleus/codebook.json · NCLA-CR sealed" },
       { label: "Access control", value: "requireSuperAdmin gate · NCCS chain on every transition" },
     ],
     bullets: [
       "Field-server architecture: encoder binds to port 7340 — runs on-prem or inside air-gapped environments",
-      "Post-quantum compression with >90% compaction claim on nuclear sensor payload benchmarks",
+      "Post-quantum compression using 4–12-bit codeword constraints",
       "NCCS governance chain (FAM-NCCS · GP-#1135–#1140): every start/stop event sealed as a chain receipt",
       "Codebook governance: build-codebook.sh produces .nucleus/codebook.json · sealed by NCLA-CR",
       "Per-frame CRTA audit receipts — every encoded frame gets a chain-rooted tamper-evident tag",
@@ -362,7 +362,7 @@ const PRODUCTS: Product[] = [
       "NCLA-CR (Nucleus Codebook Load Attestation) seals the codebook at build time — not at runtime",
       "Decoder verifies NCLA-CR and SHA-256 on every startup — unsigned or altered codebooks are rejected",
       "Portable JSON format: deploy into any air-gapped site without network dependency",
-      "Domain-specific dictionaries deliver the highest compaction ratios on nuclear sensor, C2, and DOE data",
+      "Domain-specific dictionaries support compressed nuclear sensor, C2, and DOE data",
       "Codebook versioning: each build produces a new NCLA-CR receipt — audit trail of every dictionary change",
       "NCCS governance chain records codebook load events alongside encoder/decoder start/stop receipts",
       "Integrates with the full Nucleus field-server stack: Encoder + Decoder + Codebook form one governed unit",

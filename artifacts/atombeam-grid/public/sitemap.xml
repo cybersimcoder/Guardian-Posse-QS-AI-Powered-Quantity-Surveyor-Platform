@@ -17,7 +17,7 @@
     <priority>0.95</priority>
   </url>
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-testbed</loc>
+    <loc>https://kojie.works/guardianposse-grid/nucleus-testbed</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.95</priority>
@@ -479,33 +479,33 @@
     <priority>0.80</priority>
   </url>
 
-  <!-- ── NeurPac + PCM FAMILY ─────────────────────────────────────────────── -->
+  <!-- ── Nucleus + PCM FAMILY ─────────────────────────────────────────────── -->
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-how-it-works</loc>
+    <loc>https://kojie.works/guardianposse-grid/pcm-how-it-works</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-telemetry</loc>
+    <loc>https://kojie.works/guardianposse-grid/nucleus-telemetry</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-c2</loc>
+    <loc>https://kojie.works/guardianposse-grid/nucleus-c2-deploy</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-deployment</loc>
+    <loc>https://kojie.works/guardianposse-grid/pcm-deployment</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
   </url>
   <url>
-    <loc>https://kojie.works/guardianposse-grid/neurpac-operational</loc>
+    <loc>https://kojie.works/guardianposse-grid/pcm-operational</loc>
     <lastmod>2026-07-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.80</priority>
