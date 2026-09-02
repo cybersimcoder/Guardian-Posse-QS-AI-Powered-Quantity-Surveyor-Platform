@@ -361,12 +361,6 @@ function InventionCard({ inv }: { inv: typeof GP_INVENTIONS[0] }) {
 // ── Main Export ───────────────────────────────────────────────────────────────
 
 export default function SecureCommsHub() {
-  const [log, setLog] = useState<Communique[]>(SEED_LOG);
-
-  function onSent(c: Communique) {
-    setLog(prev => [c, ...prev]);
-  }
-
   return (
     <div className="max-w-5xl mx-auto space-y-8">
       {/* Header */}
@@ -376,7 +370,7 @@ export default function SecureCommsHub() {
             SCSH-CR · GP-#1743
           </div>
           <div className="text-[10px] font-mono uppercase tracking-widest text-violet-400 border border-violet-400/30 bg-violet-400/5 px-2.5 py-1">
-            ML-KEM-768
+            AES-256-GCM · RSA-OAEP
           </div>
           <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 border border-emerald-400/30 bg-emerald-400/5 px-2.5 py-1">
             CMMC SC.L1-3.13.1
@@ -387,55 +381,12 @@ export default function SecureCommsHub() {
           Sovereign Secure Comms Hub
         </h1>
         <p className="text-sm text-muted-foreground max-w-2xl">
-          Post-quantum encrypted communications channel composer. Every message is bound to the GP Relay
-          chain via ML-KEM-768 key-encapsulation and sealed with a VeriGate CRTA receipt — sovereign and
-          tamper-detectable end-to-end.
+          Governed CUI intake, independent review, sealing, and encrypted recipient transfer through the
+          dedicated zero-egress enclave. The live transport posture and receipt ledger below are authoritative.
         </p>
       </div>
 
       <SecureMessageEnclave />
-
-      {/* Composer + Log */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Composer */}
-        <div className="space-y-4">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2 border-b border-border/40 pb-2">
-            <Terminal className="w-3.5 h-3.5" /> Channel Composer
-          </div>
-          <ChannelComposer onSent={onSent} />
-        </div>
-
-        {/* Communiqué Log */}
-        <div className="space-y-4">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2 border-b border-border/40 pb-2">
-            <Hash className="w-3.5 h-3.5" /> Secure Communiqué Log
-            <span className="ml-auto text-[10px] border border-border/40 px-1.5 py-0.5">{log.length} records</span>
-          </div>
-          <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
-            <AnimatePresence initial={false}>
-              {log.map(c => (
-                <motion.div key={c.id} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <CommCard c={c} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        </div>
-      </div>
-
-      {/* Bridge Status */}
-      <div className="space-y-4">
-        <div className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground flex items-center gap-2 border-b border-border/40 pb-2">
-          <Wifi className="w-3.5 h-3.5" /> Bridge Status
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {BRIDGES.map(b => <BridgeCard key={b.name} b={b} />)}
-        </div>
-        <div className="text-[10px] font-mono text-muted-foreground/40 border border-border/20 bg-card/10 px-4 py-3">
-          SCGR-CR GP-#1745 · All active bridges maintain sovereignty chain continuity. Slack channel activation requires{" "}
-          <span className="text-yellow-400">SLACK_BOT_TOKEN</span> secret + route <code>/api/relay/slack</code>.
-        </div>
-      </div>
 
       {/* Quick Links */}
       <div className="flex flex-wrap gap-3 border-t border-border/30 pt-6">

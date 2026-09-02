@@ -40,6 +40,21 @@ export type CuiDocument = {
     at: string;
     basis: string;
   } | null;
+  analysisApprovedBy?: string | null;
+  mapping?: {
+    modelId: string;
+    outputDigest: string;
+    reviewState: "pending" | "accepted" | "rejected";
+    promptInjectionSignal: boolean;
+    nonCertifying: true;
+  } | null;
+  review?: {
+    reviewId: string;
+    reviewerEmail: string;
+    decision: "accepted" | "rejected";
+    createdAt: string;
+    policyVersion: string;
+  } | null;
   recipientId: string | null;
   transferId: string | null;
 };
@@ -239,6 +254,45 @@ export const cuiEnclave = {
         purpose: input.purpose,
       }),
     }),
+
+  approveAnalysis: (documentId: string) =>
+    enclaveRequest<{ ok: true; document: CuiDocument; plaintext: false }>(
+      `/cui-exchange/documents/${encodeURIComponent(documentId)}/approve-analysis`,
+      { method: "POST" },
+    ),
+
+  mapDocument: (documentId: string) =>
+    enclaveRequest<{
+      ok: true;
+      document: CuiDocument;
+      plaintext: false;
+      model: "local-only";
+      hostedFallback: false;
+    }>(`/cui-exchange/documents/${encodeURIComponent(documentId)}/map`, {
+      method: "POST",
+    }),
+
+  reviewDocument: (input: {
+    documentId: string;
+    decision: "accepted" | "rejected";
+    rationale: string;
+  }) =>
+    enclaveRequest<{ ok: true; document: CuiDocument; plaintext: false }>(
+      `/cui-exchange/documents/${encodeURIComponent(input.documentId)}/review`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          decision: input.decision,
+          rationale: input.rationale,
+        }),
+      },
+    ),
+
+  sealDocument: (documentId: string) =>
+    enclaveRequest<{ ok: true; document: CuiDocument; plaintext: false }>(
+      `/cui-exchange/documents/${encodeURIComponent(documentId)}/seal`,
+      { method: "POST" },
+    ),
 
   revokeTransfer: (transferId: string) =>
     enclaveRequest<{

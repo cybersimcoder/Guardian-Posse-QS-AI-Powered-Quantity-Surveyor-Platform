@@ -311,6 +311,10 @@ export function SecureMessageEnclave() {
   const [selectedRecipientId, setSelectedRecipientId] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [result, setResult] = useState<{ document: CuiDocument; receiptId: string } | null>(null);
+  const [lifecycleBusyId, setLifecycleBusyId] = useState<string | null>(null);
+  const [reviewRationale, setReviewRationale] = useState(
+    "Reviewed for authorized CUI transfer; content and recipient purpose are appropriate.",
+  );
 
   const sealedDocuments = useMemo(
     () => snapshot.documents.filter(document => document.lifecycle === "sealed"),
@@ -367,6 +371,48 @@ export function SecureMessageEnclave() {
       setActionError(errorMessage(caught));
     } finally {
       setTransfering(false);
+    }
+  }
+
+  function nextAction(document: CuiDocument): string | null {
+    if (document.lifecycle === "classified") return "Approve local analysis";
+    if (document.lifecycle === "approved_for_analysis") return "Run local mapping";
+    if (document.lifecycle === "mapped" && document.mapping?.reviewState === "pending") {
+      return "Accept independent review";
+    }
+    if (document.lifecycle === "mapped" && document.mapping?.reviewState === "accepted") {
+      return "Seal for transfer";
+    }
+    return null;
+  }
+
+  async function advanceLifecycle(document: CuiDocument) {
+    const action = nextAction(document);
+    if (!action || lifecycleBusyId) return;
+    setLifecycleBusyId(document.id);
+    setActionError(null);
+    try {
+      if (document.lifecycle === "classified") {
+        await cuiEnclave.approveAnalysis(document.id);
+      } else if (document.lifecycle === "approved_for_analysis") {
+        await cuiEnclave.mapDocument(document.id);
+      } else if (document.lifecycle === "mapped" && document.mapping?.reviewState === "pending") {
+        if (reviewRationale.trim().length < 5) {
+          throw new Error("Independent review rationale must be at least five characters.");
+        }
+        await cuiEnclave.reviewDocument({
+          documentId: document.id,
+          decision: "accepted",
+          rationale: reviewRationale.trim(),
+        });
+      } else if (document.lifecycle === "mapped" && document.mapping?.reviewState === "accepted") {
+        await cuiEnclave.sealDocument(document.id);
+      }
+      await refresh();
+    } catch (caught) {
+      setActionError(errorMessage(caught));
+    } finally {
+      setLifecycleBusyId(null);
     }
   }
 
@@ -505,6 +551,64 @@ export function SecureMessageEnclave() {
         </div>
       )}
       {result && <ReceiptSummary document={result.document} receiptId={result.receiptId} />}
+
+      {snapshot.documents.length > 0 && (
+        <div className="border border-border/50 bg-background/40 p-4 space-y-3">
+          <div>
+            <div className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+              Governed lifecycle queue
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Analysis is local-only and non-certifying. The user who approved analysis cannot perform
+              the independent review; the enclave enforces that separation server-side.
+            </p>
+          </div>
+          <textarea
+            value={reviewRationale}
+            onChange={event => setReviewRationale(event.target.value)}
+            rows={2}
+            maxLength={500}
+            aria-label="Independent review rationale"
+            className="w-full bg-background border border-border px-3 py-2 text-xs focus:outline-none focus:border-primary/60 resize-none"
+          />
+          <div className="space-y-2">
+            {snapshot.documents
+              .slice()
+              .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+              .slice(0, 12)
+              .map(document => {
+                const action = nextAction(document);
+                return (
+                  <div
+                    key={document.id}
+                    className="grid md:grid-cols-[1fr_auto_auto] gap-3 items-center border border-border/40 bg-background/30 px-3 py-2 text-[11px] font-mono"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-foreground">{document.filename}</div>
+                      <div className="truncate text-muted-foreground">{document.id}</div>
+                    </div>
+                    <span className="text-primary uppercase">{document.lifecycle}</span>
+                    {action ? (
+                      <button
+                        type="button"
+                        onClick={() => void advanceLifecycle(document)}
+                        disabled={Boolean(lifecycleBusyId)}
+                        className="inline-flex items-center justify-center gap-1.5 border border-primary/40 px-3 py-1.5 text-primary hover:bg-primary/10 disabled:opacity-40"
+                      >
+                        {lifecycleBusyId === document.id && <RefreshCw className="w-3 h-3 animate-spin" />}
+                        {action}
+                      </button>
+                    ) : (
+                      <span className="text-muted-foreground text-right">
+                        {document.lifecycle === "sealed" ? "Ready to transfer" : "No operator action"}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
 
       {snapshot.transfers.length > 0 && (
         <div className="space-y-2">

@@ -385,10 +385,9 @@ export default function SalesAi() {
               <span className="text-orange-400">Governed.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed">
-              The only sales AI that treats your notes as <strong className="text-foreground">CUI data</strong> from the moment of capture.
-              Snap a photo, leave a voice note, type a quick update —
-              Zapier delivers it to your local AI model through a receipted, CMMC Level 1 governed chain.
-              Every touch is attested. Every rep is authorized. Every note is immutable.
+               Governed sales-note intake that treats operator-declared content as <strong className="text-foreground">CUI data</strong> from the moment of capture.
+               The live control below sends typed notes directly to the zero-egress enclave for encrypted custody.
+               Every accepted intake produces document, digest, lifecycle, and receipt metadata without returning plaintext to the CRM.
             </p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
@@ -409,9 +408,9 @@ export default function SalesAi() {
             </div>
 
             <div className="flex flex-wrap gap-3">
-              <a href="#demo"
+               <a href="#enclave-intake"
                 className="inline-flex items-center gap-2 rounded-lg bg-orange-500 text-white text-sm font-bold px-6 py-3 hover:bg-orange-400 transition-colors">
-                <Zap className="w-4 h-4" /> Try the Live Demo
+                 <Lock className="w-4 h-4" /> Open Secure Intake
               </a>
               <a href="#pricing"
                 className="inline-flex items-center gap-2 rounded-lg border border-border/50 text-foreground/80 text-sm font-semibold px-6 py-3 hover:border-orange-400/40 hover:text-orange-300 transition-colors">
@@ -422,7 +421,7 @@ export default function SalesAi() {
         </div>
       </section>
 
-      <section className="py-12 px-6 border-b border-border/20">
+      <section id="enclave-intake" className="py-12 px-6 border-b border-border/20">
         <div className="max-w-5xl mx-auto">
           <SalesEnclaveIntake />
         </div>
@@ -463,21 +462,6 @@ export default function SalesAi() {
               );
             })}
           </div>
-        </div>
-      </section>
-
-      {/* ── Live Demo ───────────────────────────────────────────────────── */}
-      <section id="demo" className="py-20 px-6 border-t border-border/20">
-        <div className="max-w-5xl mx-auto">
-          <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ duration: 0.5 }} className="mb-10">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400 mb-3">Live Demo</div>
-            <h2 className="text-2xl md:text-3xl font-bold mb-3">See a note become governed intelligence</h2>
-            <p className="text-muted-foreground max-w-2xl leading-relaxed">
-              Type a sales note below — or use the example. Watch it flow through the relay chain and emerge as
-              structured CRM data with a tamper-evident CRTA receipt.
-            </p>
-          </motion.div>
-          <LiveDemo />
         </div>
       </section>
 
