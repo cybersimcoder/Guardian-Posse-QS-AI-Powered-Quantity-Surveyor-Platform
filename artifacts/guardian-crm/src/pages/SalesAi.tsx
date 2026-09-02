@@ -49,7 +49,7 @@ function extractEntities(text: string): ExtractedEntity[] {
 
 // ── Step-by-step relay simulation ─────────────────────────────────────────────
 const RELAY_STEPS: Omit<RelayEvent, "done">[] = [
-  { label: "Zapier webhook received",       detail: "Bearer token validated · TLS 1.3",     color: "text-orange-400" },
+  { label: "Zapier webhook received",       detail: "Bearer token validated · TLS 1.3",     color: "text-primary" },
   { label: "GP Relay ingestion",            detail: "CUI tag applied · payload encrypted",  color: "text-amber-400"  },
   { label: "SpiderClaw Local AI",           detail: "Entity extraction · note structured",  color: "text-cyan-400"   },
   { label: "CMMC L1 access gate",           detail: "AC.L1-3.1.1 · authorized rep verified",color: "text-emerald-400"},
@@ -102,10 +102,10 @@ function LiveDemo() {
   const [ph] = useState(() => PLACEHOLDERS[Math.floor(Math.random() * PLACEHOLDERS.length)]);
 
   return (
-    <div className="rounded-2xl border border-orange-400/20 bg-orange-400/5 p-6 md:p-8">
+    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6 md:p-8">
       <div className="flex items-center gap-2 mb-5">
-        <span className="w-2 h-2 rounded-full bg-orange-400 animate-pulse" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-orange-400">
+        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
           Live Demo · Zapier → GP Relay → Local AI → VeriGate Receipt
         </span>
       </div>
@@ -120,7 +120,7 @@ function LiveDemo() {
           value={note}
           onChange={e => { setNote(e.target.value); reset(); }}
           placeholder={ph}
-          className="w-full rounded-lg border border-border/40 bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-orange-400/50 resize-none font-mono"
+          className="w-full rounded-lg border border-border/40 bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 resize-none font-mono"
         />
       </div>
 
@@ -128,7 +128,7 @@ function LiveDemo() {
         <button
           onClick={run}
           disabled={!note.trim() || running}
-          className="inline-flex items-center gap-2 rounded-lg bg-orange-500 text-white text-sm font-bold px-5 py-2 hover:bg-orange-400 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold px-5 py-2 hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           <Zap className="w-4 h-4" />
           {running ? "Processing…" : "Send via Zapier"}
@@ -157,13 +157,13 @@ function LiveDemo() {
               >
                 <div className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${
                   i < stepIdx ? "bg-emerald-400/20 border border-emerald-400/50" :
-                  i === stepIdx ? "bg-orange-400/20 border border-orange-400/50 animate-pulse" :
+                  i === stepIdx ? "bg-primary/20 border border-primary/50 animate-pulse" :
                   "bg-muted/20 border border-border/30"
                 }`}>
                   {i < stepIdx
                     ? <Check className="w-3 h-3 text-emerald-400" />
                     : i === stepIdx
-                    ? <span className="w-2 h-2 rounded-full bg-orange-400" />
+                    ? <span className="w-2 h-2 rounded-full bg-primary" />
                     : <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/30" />
                   }
                 </div>
@@ -249,7 +249,7 @@ function LiveDemo() {
 // ── Page data ─────────────────────────────────────────────────────────────────
 const STEPS = [
   {
-    n: "01", icon: Camera, color: "text-orange-400", ring: "border-orange-400/30", bg: "bg-orange-400/8",
+    n: "01", icon: Camera, color: "text-primary", ring: "border-primary/30", bg: "bg-primary/8",
     title: "Capture",
     sub: "Zapier · Zero friction",
     body: "Snap a photo of a whiteboard, business card, or handwritten note. Leave a voice memo. Type a quick update. Zapier handles the ingestion — no app install required on the rep's device.",
@@ -310,8 +310,8 @@ const CMMC_PRACTICES = [
 const PRICING = [
   {
     tier: "Community", price: "$0", period: "/ forever", sub: "Up to 3 reps · 50 notes/mo",
-    icon: Package, color: "text-orange-300", border: "border-orange-400/25", bg: "bg-orange-400/5",
-    cta: "Start Free", ctaStyle: "border border-orange-400/40 text-orange-300 hover:bg-orange-400/10",
+    icon: Package, color: "text-primary", border: "border-primary/25", bg: "bg-primary/5",
+    cta: "Start Free", ctaStyle: "border border-primary/40 text-primary hover:bg-primary/10",
     ctaHref: "mailto:kojie@guardianposse.com?subject=GP Sales AI Community",
     include: [
       "Zapier webhook ingestion",
@@ -370,11 +370,11 @@ export default function SalesAi() {
 
       {/* ── Hero ───────────────────────────────────────────────────────── */}
       <section className="relative py-24 px-6 overflow-hidden border-b border-border/20">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,_rgba(249,115,22,0.07)_0%,_transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_0%,_rgba(0,229,255,0.07)_0%,_transparent_60%)] pointer-events-none" />
         <div className="max-w-5xl mx-auto relative z-10">
           <motion.div variants={fade} initial="hidden" animate="show" transition={{ duration: 0.5 }}>
             <div className="flex flex-wrap items-center gap-2 mb-6">
-              <span className="font-mono text-[12px] text-orange-400 border border-orange-400/30 rounded px-2.5 py-1 uppercase tracking-widest">GP Sales AI</span>
+              <span className="font-mono text-[12px] text-primary border border-primary/30 rounded px-2.5 py-1 uppercase tracking-widest">GP Sales AI</span>
               <span className="font-mono text-[12px] text-amber-400/70 border border-amber-400/20 rounded px-2.5 py-1">CMMC Level 1</span>
               <span className="font-mono text-[12px] text-primary/70 border border-primary/20 rounded px-2.5 py-1">CUI Governed</span>
               <span className="font-mono text-[12px] text-emerald-400/70 border border-emerald-400/20 rounded px-2.5 py-1">Zapier Native</span>
@@ -382,7 +382,7 @@ export default function SalesAi() {
 
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-5 leading-tight">
               Sales Intelligence.<br />
-              <span className="text-orange-400">Governed.</span>
+              <span className="text-primary">Governed.</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mb-8 leading-relaxed">
                Governed sales-note intake that treats operator-declared content as <strong className="text-foreground">CUI data</strong> from the moment of capture.
@@ -397,10 +397,10 @@ export default function SalesAi() {
                 { icon: Brain,        label: "Local AI Only",       sub: "Data never leaves your net" },
                 { icon: ShieldCheck,  label: "CRTA Receipt",        sub: "Every note · tamper-evident"},
               ].map(({ icon: Icon, label, sub }) => (
-                <div key={label} className="rounded-xl border border-orange-400/20 bg-orange-400/5 p-4 flex items-start gap-3">
-                  <Icon className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
+                <div key={label} className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-start gap-3">
+                  <Icon className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                   <div>
-                    <div className="text-xs font-semibold text-orange-300">{label}</div>
+                    <div className="text-xs font-semibold text-primary">{label}</div>
                     <div className="text-[12px] text-muted-foreground/60 mt-0.5">{sub}</div>
                   </div>
                 </div>
@@ -409,11 +409,11 @@ export default function SalesAi() {
 
             <div className="flex flex-wrap gap-3">
                <a href="#enclave-intake"
-                className="inline-flex items-center gap-2 rounded-lg bg-orange-500 text-white text-sm font-bold px-6 py-3 hover:bg-orange-400 transition-colors">
+                 className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold px-6 py-3 hover:bg-primary/90 transition-colors">
                  <Lock className="w-4 h-4" /> Open Secure Intake
               </a>
               <a href="#pricing"
-                className="inline-flex items-center gap-2 rounded-lg border border-border/50 text-foreground/80 text-sm font-semibold px-6 py-3 hover:border-orange-400/40 hover:text-orange-300 transition-colors">
+                 className="inline-flex items-center gap-2 rounded-lg border border-border/50 text-foreground/80 text-sm font-semibold px-6 py-3 hover:border-primary/40 hover:text-primary transition-colors">
                 See Pricing <ArrowRight className="w-4 h-4" />
               </a>
             </div>
@@ -431,7 +431,7 @@ export default function SalesAi() {
       <section className="py-20 px-6">
         <div className="max-w-5xl mx-auto">
           <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ duration: 0.5 }} className="mb-12">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400 mb-3">How It Works</div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">How It Works</div>
             <h2 className="text-2xl md:text-3xl font-bold mb-3">Four steps. Zero new apps. Full governance.</h2>
             <p className="text-muted-foreground max-w-2xl leading-relaxed">
               Every sales interaction flows through the same receipt-chained pipeline your government clients require —
@@ -522,7 +522,7 @@ export default function SalesAi() {
       <section id="pricing" className="py-20 px-6 border-t border-border/20">
         <div className="max-w-5xl mx-auto">
           <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ duration: 0.5 }} className="text-center mb-14">
-            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400 mb-3">Pricing</div>
+            <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">Pricing</div>
             <h2 className="text-3xl md:text-4xl font-bold mb-4">Start free. Scale with your pipeline.</h2>
             <p className="text-muted-foreground max-w-xl mx-auto leading-relaxed">
               Every tier runs on your local AI model — no data leaves your network.
@@ -631,9 +631,9 @@ export default function SalesAi() {
       <section className="py-16 px-6 border-t border-border/20">
         <div className="max-w-5xl mx-auto">
           <motion.div variants={fade} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ duration: 0.5 }}
-            className="rounded-2xl border border-orange-400/20 bg-orange-400/5 p-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            className="rounded-2xl border border-primary/20 bg-primary/5 p-10 flex flex-col md:flex-row items-center justify-between gap-8">
             <div>
-              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-orange-400 mb-3">Get Started</div>
+              <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-primary mb-3">Get Started</div>
               <h2 className="text-2xl md:text-3xl font-bold mb-3">
                 Your first governed sales note<br />is 10 minutes away.
               </h2>
@@ -644,11 +644,11 @@ export default function SalesAi() {
             </div>
             <div className="flex flex-col gap-3 shrink-0">
               <a href="mailto:kojie@guardianposse.com?subject=GP Sales AI Demo"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 text-white text-sm font-bold px-8 py-3 hover:bg-orange-400 transition-colors">
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold px-8 py-3 hover:bg-primary/90 transition-colors">
                 <Zap className="w-4 h-4" /> Book a Demo
               </a>
               <a href="mailto:kojie@guardianposse.com?subject=GP Sales AI Community"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border/40 text-foreground/70 text-sm px-8 py-3 hover:border-orange-400/40 transition-colors">
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border/40 text-foreground/70 text-sm px-8 py-3 hover:border-primary/40 transition-colors">
                 Start Free
               </a>
             </div>
