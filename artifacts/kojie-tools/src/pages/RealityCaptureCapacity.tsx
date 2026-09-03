@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useUser } from "@clerk/react";
 import {
   AlertTriangle,
   Archive,
@@ -7,11 +8,15 @@ import {
   Clock3,
   Cpu,
   Database,
+  Download,
+  FileText,
   HardDrive,
+  Lock,
   Network,
   ScanLine,
   ShieldCheck,
 } from "lucide-react";
+import { isAdminEmail } from "@workspace/admin-emails";
 import SiteMeta from "@/components/SiteMeta";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trackCalcUse } from "@/lib/calcTrack";
+import { openRealityCaptureAdminReport } from "@/lib/buildRealityCaptureAdminReport";
 
 type Regulation = "nqa" | "cfr" | "both";
 type Platform = "blk2go" | "blk2fly" | "blk-arc" | "mixed";
@@ -127,6 +133,9 @@ function Metric({
 }
 
 export default function RealityCaptureCapacity() {
+  const { user } = useUser();
+  const isAdmin = isAdminEmail(user?.primaryEmailAddress?.emailAddress);
+  const [reportError, setReportError] = useState("");
   const [regulation, setRegulation] = useState<Regulation>("both");
   const [platform, setPlatform] = useState<Platform>("mixed");
   const [deliveryBoundary, setDeliveryBoundary] = useState<DeliveryBoundary>("internal");
@@ -279,6 +288,76 @@ export default function RealityCaptureCapacity() {
     : softwareClass === "hazard"
       ? "Hazard-analysis/database candidate · graded SQA review trigger"
       : "General geospatial/records tool · applicability remains conditional";
+  const platformLabel = platform === "blk2go"
+    ? "Leica BLK2GO"
+    : platform === "blk2fly"
+      ? "Leica BLK2FLY"
+      : platform === "blk-arc"
+        ? "BLK ARC / Spot"
+        : "Mixed fleet";
+  const enabledCapabilities = [
+    includeDigitalTwin && "3D digital twin / reality mapping",
+    includeSegmentation && "Object segmentation / classification",
+    includeCadBim && "CAD / BIM staging",
+    includeControlledReports && "Evidence-linked reports / controlled release",
+    createCopc && "COPC derivative generation",
+    createTiles && "Browser tile generation",
+  ].filter((item): item is string => Boolean(item));
+  const reportInputs = [
+    { label: "Scans per project", value: scans },
+    { label: "Points per scan", value: `${pointsPerScan} million` },
+    { label: "Imagery per project", value: `${imageryGb} GB` },
+    { label: "Trajectory + metadata", value: `${metadataGb} GB` },
+    { label: "Projects per year", value: projectsPerYear },
+    { label: "Concurrent operators", value: operators },
+    { label: "Retention period", value: `${retentionYears} years` },
+    { label: "Controlled copies", value: copies },
+    { label: "Sustained network", value: `${networkGbps} Gbps` },
+  ];
+  const reportRequirements = [
+    ["FR-01 / FR-02", "Ingest, register, georeference", "E57 · LAS/LAZ · COPC · survey control"],
+    ["FR-03 / FR-04", "Visualize the digital twin", "3D views · imagery · meshes · tiles"],
+    ["FR-07 / FR-08", "Segment and recognize objects", "Controlled ML + manual correction"],
+    ["FR-09 / FR-10", "Measure and calculate volume", "Method and uncertainty retained"],
+    ["FR-13 / FR-14", "Inventory and link evidence", "Persistent IDs · photos · scan references"],
+    ["FR-18–FR-20", "Validate and release", "QA/QC · provenance · controlled reports"],
+  ].map(([id, title, evidence]) => ({ id, title, detail: "Included in the requirements-planning baseline", evidence }));
+  const reportControls = [
+    "Retain exact original bytes and acquisition digest.",
+    "Keep derived COPC and tiles subordinate to the original record.",
+    "Bind transformations to software version, parameters, operator, and output digest.",
+    "Preserve timestamps, coordinate system, trajectory, imagery, controls, and unknown sidecars.",
+    "Use access controls, audit trails, retention, disposition, and independent review.",
+    `Plan at least ${result.localSsdTb}TB of fast local workspace before archive capacity.`,
+  ];
+  function downloadAdminReport() {
+    if (!isAdmin) return;
+    setReportError("");
+    try {
+      openRealityCaptureAdminReport({
+        generatedAt: new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }),
+        regulationLabel,
+        boundaryLabel,
+        classLabel,
+        platformLabel,
+        recommendation: result.recommendation,
+        metrics: [
+          { label: "Raw acquisition", value: formatGb(result.rawGb), detail: "points, imagery, metadata" },
+          { label: "Working project", value: formatGb(result.projectWorkingGb), detail: "registration, derivatives, evidence" },
+          { label: "Retained capacity", value: `${result.retainedTb.toFixed(1)} TB`, detail: "annual × retention × copies" },
+          { label: "Unified memory", value: `${result.ramGb} GB`, detail: "recommended tier" },
+          { label: "Compute class", value: `${result.cpuCores}+ CPU cores`, detail: result.gpuClass },
+          { label: "Project transfer", value: formatDuration(result.transferHours), detail: `at ${networkGbps} Gbps sustained` },
+        ],
+        inputs: reportInputs,
+        capabilities: enabledCapabilities,
+        controls: reportControls,
+        requirements: reportRequirements,
+      });
+    } catch (error) {
+      setReportError(error instanceof Error ? error.message : "Unable to open the admin report.");
+    }
+  }
 
   return (
     <>
@@ -302,6 +381,37 @@ export default function RealityCaptureCapacity() {
               trajectory, timestamps, scan metadata, and survey control information.
             </p>
           </header>
+
+          <Card className="mb-6 border-amber-400/25 bg-gradient-to-r from-amber-400/10 via-slate-900/80 to-cyan-400/10 print:hidden">
+            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                {isAdmin ? <FileText className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" /> : <Lock className="mt-0.5 h-5 w-5 shrink-0 text-slate-500" />}
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300">Admin report</div>
+                  <div className="mt-1 font-semibold text-white">
+                    {isAdmin ? "Generate the controlled capacity & requirements brief" : "Controlled report restricted to administrators"}
+                  </div>
+                  <p className="mt-1 text-xs leading-5 text-slate-400">
+                    {isAdmin
+                      ? "Creates a branded, print-ready report from the current scenario. Use the browser’s Save as PDF destination."
+                      : "Sign in with an approved Guardian Posse or Kojie administrator account to generate this report."}
+                  </p>
+                  {reportError && <p className="mt-2 text-xs text-amber-200">{reportError}</p>}
+                </div>
+              </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={downloadAdminReport}
+                  data-testid="button-admin-report"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-amber-300/40 bg-amber-300 px-4 py-2.5 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-200"
+                >
+                  <Download className="h-4 w-4" />
+                  Download admin PDF
+                </button>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
             <Card className="h-fit border-slate-700 bg-slate-900/75">
