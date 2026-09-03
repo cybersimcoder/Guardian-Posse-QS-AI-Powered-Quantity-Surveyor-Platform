@@ -15,6 +15,9 @@ describe("RealityCaptureCapacity", () => {
     expect(screen.getByTestId("recommendation-mac").textContent).toMatch(/Mac/);
     expect(screen.getByTestId("metric-raw").textContent).toMatch(/TB|GB/);
     expect(screen.getByText(/not an NQA-1 certification/i)).toBeTruthy();
+    expect(screen.getByTestId("text-p0-coverage").textContent).toContain("P0 baseline included");
+    expect(screen.getByTestId("checkbox-segmentation")).toBeTruthy();
+    expect(screen.getByTestId("checkbox-controlled-reports")).toBeTruthy();
 
     fireEvent.change(screen.getByTestId("input-scans"), { target: { value: "120" } });
     fireEvent.change(screen.getByTestId("input-points-per-scan"), { target: { value: "500" } });

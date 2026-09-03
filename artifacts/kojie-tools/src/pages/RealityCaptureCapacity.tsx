@@ -29,6 +29,8 @@ import { trackCalcUse } from "@/lib/calcTrack";
 
 type Regulation = "nqa" | "cfr" | "both";
 type Platform = "blk2go" | "blk2fly" | "blk-arc" | "mixed";
+type DeliveryBoundary = "internal" | "customer" | "site";
+type SoftwareClass = "general" | "hazard" | "safety";
 
 const BASE = import.meta.env.BASE_URL;
 const MEMORY_TIERS = [32, 64, 96, 128, 192, 256, 512];
@@ -127,6 +129,8 @@ function Metric({
 export default function RealityCaptureCapacity() {
   const [regulation, setRegulation] = useState<Regulation>("both");
   const [platform, setPlatform] = useState<Platform>("mixed");
+  const [deliveryBoundary, setDeliveryBoundary] = useState<DeliveryBoundary>("internal");
+  const [softwareClass, setSoftwareClass] = useState<SoftwareClass>("general");
   const [scans, setScans] = useState("24");
   const [pointsPerScan, setPointsPerScan] = useState("180");
   const [imageryGb, setImageryGb] = useState("160");
@@ -138,6 +142,10 @@ export default function RealityCaptureCapacity() {
   const [networkGbps, setNetworkGbps] = useState("2.5");
   const [createCopc, setCreateCopc] = useState(true);
   const [createTiles, setCreateTiles] = useState(true);
+  const [includeDigitalTwin, setIncludeDigitalTwin] = useState(true);
+  const [includeSegmentation, setIncludeSegmentation] = useState(true);
+  const [includeCadBim, setIncludeCadBim] = useState(false);
+  const [includeControlledReports, setIncludeControlledReports] = useState(true);
 
   useEffect(() => {
     trackCalcUse("reality-capture-capacity");
@@ -158,17 +166,32 @@ export default function RealityCaptureCapacity() {
     const cloudGb = totalPointMillions * PLATFORM_BYTES[platform] / 1000;
     const rawGb = cloudGb + imageSize + metadataSize;
     const registrationGb = rawGb * 1.45;
+    const digitalTwinGb = includeDigitalTwin ? rawGb * 0.30 : 0;
+    const segmentationGb = includeSegmentation ? rawGb * 0.22 : 0;
+    const cadBimGb = includeCadBim ? rawGb * 0.15 : 0;
     const copcGb = createCopc ? cloudGb * 0.72 : 0;
     const tilesGb = createTiles ? (cloudGb * 0.18) + (imageSize * 0.35) : 0;
-    const evidenceGb = Math.max(2, rawGb * 0.015);
-    const projectWorkingGb = rawGb + registrationGb + copcGb + tilesGb + evidenceGb;
+    const evidenceMultiplier = includeControlledReports ? 0.035 : 0.015;
+    const controlledDeliveryOverhead = deliveryBoundary === "internal" ? 0 : rawGb * 0.01;
+    const evidenceGb = Math.max(2, rawGb * evidenceMultiplier) + controlledDeliveryOverhead;
+    const projectWorkingGb = rawGb + registrationGb + digitalTwinGb + segmentationGb + cadBimGb + copcGb + tilesGb + evidenceGb;
     const retainedTb = projectWorkingGb * annualProjects * years * replicaCount / 1000;
 
     const activePointMillions = pointMillions * Math.min(scanCount, 8);
-    const ramNeed = 24 + activePointMillions * 0.045 + concurrentOperators * 8 + (createCopc ? 12 : 0);
+    const ramNeed = 24 + activePointMillions * 0.045 + concurrentOperators * 8
+      + (createCopc ? 12 : 0)
+      + (includeDigitalTwin ? 16 : 0)
+      + (includeSegmentation ? 20 : 0)
+      + (includeCadBim ? 8 : 0)
+      + (softwareClass === "safety" ? 12 : softwareClass === "hazard" ? 6 : 0);
     const ramGb = roundTier(ramNeed, MEMORY_TIERS);
-    const cpuCores = roundTier(8 + Math.ceil(totalPointMillions / 500) + concurrentOperators * 2, [12, 18, 24, 32, 36]);
-    const gpuClass = activePointMillions > 1800 || concurrentOperators > 6
+    const cpuCores = roundTier(
+      8 + Math.ceil(totalPointMillions / 500) + concurrentOperators * 2
+      + (includeSegmentation ? 4 : 0)
+      + (includeDigitalTwin ? 2 : 0),
+      [12, 18, 24, 32, 36],
+    );
+    const gpuClass = activePointMillions > 1800 || concurrentOperators > 6 || includeSegmentation && activePointMillions > 900
       ? "48–80 GPU cores"
       : activePointMillions > 900 || concurrentOperators > 3
         ? "30–48 GPU cores"
@@ -205,6 +228,9 @@ export default function RealityCaptureCapacity() {
       totalPointMillions,
       rawGb,
       registrationGb,
+      digitalTwinGb,
+      segmentationGb,
+      cadBimGb,
       copcGb,
       tilesGb,
       evidenceGb,
@@ -221,7 +247,12 @@ export default function RealityCaptureCapacity() {
     copies,
     createCopc,
     createTiles,
+    deliveryBoundary,
     imageryGb,
+    includeCadBim,
+    includeControlledReports,
+    includeDigitalTwin,
+    includeSegmentation,
     metadataGb,
     networkGbps,
     operators,
@@ -230,6 +261,7 @@ export default function RealityCaptureCapacity() {
     projectsPerYear,
     retentionYears,
     scans,
+    softwareClass,
   ]);
 
   const regulationLabel = regulation === "both"
@@ -237,6 +269,16 @@ export default function RealityCaptureCapacity() {
     : regulation === "nqa"
       ? "NQA-1 acquired-data control planning"
       : "36 CFR 1236 electronic records controls";
+  const boundaryLabel = deliveryBoundary === "site"
+    ? "Site-connected delivery · authorization and access controls"
+    : deliveryBoundary === "customer"
+      ? "Customer-delivered software · rights, release, and accessibility controls"
+      : "Internal production tool · controlled workspace";
+  const classLabel = softwareClass === "safety"
+    ? "Safety software candidate · full SQA/V&V review trigger"
+    : softwareClass === "hazard"
+      ? "Hazard-analysis/database candidate · graded SQA review trigger"
+      : "General geospatial/records tool · applicability remains conditional";
 
   return (
     <>
@@ -299,6 +341,34 @@ export default function RealityCaptureCapacity() {
                     </Select>
                   </div>
                 </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label className="font-mono text-xs uppercase tracking-[0.16em] text-slate-300">Delivery boundary</Label>
+                    <Select value={deliveryBoundary} onValueChange={(value) => setDeliveryBoundary(value as DeliveryBoundary)}>
+                      <SelectTrigger data-testid="select-delivery-boundary" className="h-11 border-slate-700 bg-slate-950/70">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="internal">Internal production tool</SelectItem>
+                        <SelectItem value="customer">Delivered to customer</SelectItem>
+                        <SelectItem value="site">Connected to site network</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="font-mono text-xs uppercase tracking-[0.16em] text-slate-300">Software classification</Label>
+                    <Select value={softwareClass} onValueChange={(value) => setSoftwareClass(value as SoftwareClass)}>
+                      <SelectTrigger data-testid="select-software-class" className="h-11 border-slate-700 bg-slate-950/70">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="general">General geospatial / records</SelectItem>
+                        <SelectItem value="hazard">Hazard analysis / safety database</SelectItem>
+                        <SelectItem value="safety">Safety software candidate</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field id="scans" label="Scans per project" value={scans} onChange={setScans} />
@@ -329,6 +399,33 @@ export default function RealityCaptureCapacity() {
                     />
                     Generate browser tiles
                   </label>
+                </div>
+                <div className="space-y-3 rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-4">
+                  <div>
+                    <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-cyan-300">P0 workflow profile</div>
+                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                      These controls map the required workflow from registration through evidence-linked release.
+                      Turn off a capability only to compare a reduced planning case.
+                    </p>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                      <Checkbox checked={includeDigitalTwin} onCheckedChange={(checked) => setIncludeDigitalTwin(checked === true)} data-testid="checkbox-digital-twin" />
+                      3D digital twin / reality mapping
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                      <Checkbox checked={includeSegmentation} onCheckedChange={(checked) => setIncludeSegmentation(checked === true)} data-testid="checkbox-segmentation" />
+                      Object segmentation / classification
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                      <Checkbox checked={includeCadBim} onCheckedChange={(checked) => setIncludeCadBim(checked === true)} data-testid="checkbox-cad-bim" />
+                      CAD / BIM staging
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-3 text-sm text-slate-200">
+                      <Checkbox checked={includeControlledReports} onCheckedChange={(checked) => setIncludeControlledReports(checked === true)} data-testid="checkbox-controlled-reports" />
+                      Evidence-linked reports / release
+                    </label>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -382,6 +479,8 @@ export default function RealityCaptureCapacity() {
                   <div className="rounded-lg border border-slate-800 bg-slate-950/55 p-4">
                     <div className="font-mono text-xs uppercase tracking-[0.15em] text-slate-400">Selected basis</div>
                     <div className="mt-2 font-semibold text-white" data-testid="text-regulation-basis">{regulationLabel}</div>
+                    <div className="mt-1 text-xs leading-5 text-slate-400">{boundaryLabel}</div>
+                    <div className="text-xs leading-5 text-slate-400">{classLabel}</div>
                   </div>
                   <div className="grid gap-3 text-sm text-slate-300 sm:grid-cols-2">
                     {[
@@ -395,6 +494,33 @@ export default function RealityCaptureCapacity() {
                       <div key={item} className="flex gap-2 rounded-lg border border-slate-800/80 p-3">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
                         <span>{item}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="border-slate-700 bg-slate-900/75">
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between text-white">
+                    <span>FR-01–FR-23 planning coverage</span>
+                    <Badge className="border-cyan-400/30 bg-cyan-400/10 text-cyan-300" data-testid="text-p0-coverage">P0 baseline included</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      ["FR-01 / FR-02", "Ingest, register, georeference", "E57 · LAS/LAZ · COPC · survey control"],
+                      ["FR-03 / FR-04", "Visualize the digital twin", "3D views · imagery · meshes · tiles"],
+                      ["FR-07 / FR-08", "Segment and recognize objects", "Controlled ML + manual correction"],
+                      ["FR-09 / FR-10", "Measure and calculate volume", "Method and uncertainty retained"],
+                      ["FR-13 / FR-14", "Inventory and link evidence", "Persistent IDs · photos · scan references"],
+                      ["FR-18–FR-20", "Validate and release", "QA/QC · provenance · controlled reports"],
+                    ].map(([id, title, detail]) => (
+                      <div key={id} className="rounded-lg border border-slate-800 bg-slate-950/45 p-3">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-cyan-300">{id}</div>
+                        <div className="mt-1 text-sm font-semibold text-white">{title}</div>
+                        <div className="mt-1 text-xs leading-5 text-slate-400">{detail}</div>
                       </div>
                     ))}
                   </div>
