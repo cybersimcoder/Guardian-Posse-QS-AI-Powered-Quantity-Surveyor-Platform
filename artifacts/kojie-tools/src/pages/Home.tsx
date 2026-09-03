@@ -47,7 +47,7 @@ const HUBS: Hub[] = [
   {
     id: "tools",
     label: "Nuclear Tools",
-    tagline: "263 free calculators.",
+    tagline: "264 free calculators.",
     desc: "HP dose budgets, MARSSIM surveys, arc flash, NEC wire sizing, EVM, NDA reporting — every calc cites its regulation.",
     color: "#00E5FF",
     icon: <Radiation className="w-5 h-5" />,
@@ -118,7 +118,7 @@ export default function Home() {
     <>
       <SiteMeta
         title="Kojie.works — Nuclear & Critical Infrastructure Tools"
-        description="263 free professional calculators for nuclear decommissioning, HP dose assessment, MARSSIM surveys, arc flash, NEC compliance, and more. Every result cites its regulation."
+        description="264 free professional calculators for nuclear decommissioning, HP dose assessment, MARSSIM surveys, arc flash, NEC compliance, and more. Every result cites its regulation."
         canonical="https://kojie.works"
         type="website"
       />
@@ -147,14 +147,14 @@ export default function Home() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-4">
-              263 free calculators for HP, D&D, MARSSIM, arc flash, NEC, and project controls — all free, all citing the reg they implement.
+              264 free calculators for HP, D&D, MARSSIM, arc flash, NEC, and project controls — all free, all citing the reg they implement.
             </p>
 
             {/* Status chips */}
             <div className="flex flex-wrap justify-center items-center gap-2 mb-8">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/35 bg-primary/8 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-                263 Tools — Free
+                264 Tools — Free
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/35 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono font-bold uppercase tracking-widest">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
@@ -253,7 +253,7 @@ export default function Home() {
                 onClick={() => nav("dcgl-calculator")}
                 className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-primary/30 bg-primary/5 text-xs font-mono text-primary hover:bg-primary/10 transition-all"
               >
-                All 263 tools
+                All 264 tools
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

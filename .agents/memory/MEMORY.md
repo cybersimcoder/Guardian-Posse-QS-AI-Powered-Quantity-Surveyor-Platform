@@ -143,3 +143,4 @@
 - [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
 - [VCG live admission boundary](vcg-live-admission-boundary.md) — demo/paper/live are explicit; live admission is fail-closed behind durable operator controls and complete policy bounds.
 - [BartrBarn governed receipt boundary](bartrbarn-governed-receipt-boundary.md) — signed marketplace events are tenant-scoped, replay-proof, hash-only, chain-ordered, and never automatic compliance.
+- [Reality-capture capacity boundary](reality-capture-capacity-boundary.md) — size validated standard exports; native Leica formats and regulatory claims remain evidence-dependent.

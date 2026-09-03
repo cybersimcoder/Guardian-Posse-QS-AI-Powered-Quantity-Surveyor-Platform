@@ -212,7 +212,7 @@ function Slide5() {
 
 function Slide6() {
   const tiers = [
-    { name: "Free", price: "—", receipts: "Open calculators", features: ["No API key", "No receipts", "263 engineering calculators"], color: C.light, bg: C.card },
+    { name: "Free", price: "—", receipts: "Open calculators", features: ["No API key", "No receipts", "264 engineering calculators"], color: C.light, bg: C.card },
     { name: "Developer", price: "$99/mo", receipts: "10K receipts", features: ["REST + Node SDK", "API key", "Offline verifier bundle"], color: C.accent, bg: C.white },
     { name: "Vertical", price: "$499/mo", receipts: "100K receipts", features: ["Full Nucleus chain", "Compliance bundle", "SLA support"], color: C.coral, bg: C.white, featured: true },
     { name: "Enterprise", price: "Custom", receipts: "Unlimited", features: ["Multi-vertical", "SLA + OEM embed", "Patent licensing"], color: C.navy, bg: C.navy },

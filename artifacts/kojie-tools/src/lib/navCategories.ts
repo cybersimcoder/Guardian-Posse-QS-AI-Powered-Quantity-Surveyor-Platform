@@ -35,6 +35,7 @@ export const CATEGORIES = [
       { label: "Radiation Shielding",       path: "/radiation-shielding-calculator",desc: "Buildup factor · point source, slab" },
       { label: "Hot Spot Evaluator",        path: "/hotspot-evaluator",             desc: "MARSSIM §8.5 EMC area-weighted Z-score" },
       { label: "Scan Grid Planner",         path: "/scan-planner",                  desc: "MARSSIM scan spacing + coverage fraction" },
+      { label: "Reality Capture Capacity",  path: "/reality-capture-capacity",       desc: "Leica E57/LAS/LAZ/COPC volume → storage, compute, network + Mac hub recommendation" },
       { label: "Radioactive Storage",       path: "/decay-storage",                 desc: "Decay-in-storage — NRC exempt release" },
       { label: "Data Normalizer",           path: "/data-normalizer",               desc: "Lab CSV → net dpm/100cm² + DCGL check" },
       { label: "Decon Method Selector",     path: "/decon-method-selector",         desc: "Required DF → recommended technique" },

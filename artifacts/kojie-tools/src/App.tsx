@@ -25,6 +25,7 @@ import VolumeEstimator from "@/pages/VolumeEstimator";
 import ShieldingCalculator from "@/pages/ShieldingCalculator";
 import AlaraCalculator from "@/pages/AlaraCalculator";
 import ScanPlanner from "@/pages/ScanPlanner";
+import RealityCaptureCapacity from "@/pages/RealityCaptureCapacity";
 import HotspotEvaluator from "@/pages/HotspotEvaluator";
 import NuclearDataNormalizer from "@/pages/NuclearDataNormalizer";
 import DeconMethodSelector from "@/pages/DeconMethodSelector";
@@ -506,6 +507,7 @@ function Router() {
           <Route path="/shielding-calculator" component={ShieldingCalculator} />
           <Route path="/alara-calculator" component={AlaraCalculator} />
           <Route path="/scan-planner" component={ScanPlanner} />
+          <Route path="/reality-capture-capacity" component={RealityCaptureCapacity} />
           <Route path="/hotspot-evaluator" component={HotspotEvaluator} />
           <Route path="/data-normalizer" component={NuclearDataNormalizer} />
           <Route path="/decon-method-selector" component={DeconMethodSelector} />
