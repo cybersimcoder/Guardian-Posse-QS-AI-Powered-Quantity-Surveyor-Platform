@@ -30,6 +30,7 @@ const COMPLIANCE_ITEMS = [
   { label: 'CEXR — Executive Report', href: '/executive-report',              icon: FileText,    external: false },
   { label: 'OSCAL SSP Generator',    href: '/oscal-ssp',                      icon: Code2,       external: false },
   { label: 'ARC — Assessment Ready', href: '/assessment-readiness',           icon: ClipboardCheck, external: false },
+  { label: 'Report Studio',          href: '/report-studio',                  icon: FileText,    external: false },
 ];
 
 /* ── SpiderClaw Compliance dropdown (login-required) ─────────────────── */
@@ -45,6 +46,7 @@ const SPIDERCLAW_ITEMS = [
 /* ── Frameworks dropdown — one page per standard ─────────────────────── */
 const FRAMEWORK_ITEMS = [
   { label: 'Evidence Hub Center',      href: '/evidence-hub',        icon: LayoutGrid,  external: false },
+  { label: 'Framework Operations',     href: '/framework-operations', icon: BookOpen,    external: false },
   { label: 'Compliance Overview',      href: '/compliance-overview', icon: LayoutGrid,  external: false },
   { label: 'CMMC L2 Control Registry', href: '/registry',            icon: Database,    external: false },
   { label: 'CMMC Primitives',          href: '/primitives',          icon: Shield,      external: false },

@@ -1,4 +1,9 @@
 import * as crypto from "node:crypto";
+import {
+  EncryptedOfflineEventQueue,
+  type EncryptedOfflineEventQueueConfig,
+  type OfflineEvent,
+} from "./offlineEventQueue.js";
 /**
  * NucleusClient — sends heartbeats + CRTA receipts to the hosted Nucleus API.
  *
@@ -27,6 +32,12 @@ export interface NucleusClientConfig {
   };
   /** Receives asynchronous heartbeat delivery failures started by start(). */
   onDeliveryError?: (error: Error) => void;
+  /**
+   * Durable encrypted event journal. Supplying this is required for delivery
+   * across process loss; its key must be distinct from credentials and session
+   * keys. Metadata is bound to this node and cannot be overridden.
+   */
+  offlineEventQueue?: Omit<EncryptedOfflineEventQueueConfig, "metadata">;
 }
 
 export interface NucleusSequenceState {
@@ -92,6 +103,7 @@ export class NucleusClient {
   private stateTail: Promise<void> = Promise.resolve();
   private pendingHeartbeat?: HeartbeatPayload;
   private pendingReceipt?: ReceiptPayload;
+  private offlineQueue?: EncryptedOfflineEventQueue;
 
   constructor(cfg: NucleusClientConfig) {
     this.cfg     = cfg;
@@ -102,6 +114,12 @@ export class NucleusClient {
     }
     this.heartbeatSequence = cfg.initialHeartbeatSequence ?? 0;
     this.receiptSequence = cfg.initialReceiptSequence ?? 0;
+    if (cfg.offlineEventQueue) {
+      this.offlineQueue = new EncryptedOfflineEventQueue({
+        ...cfg.offlineEventQueue,
+        metadata: { nodeId: cfg.nodeId, credentialId: cfg.credentialId },
+      });
+    }
   }
 
   start(): void {
@@ -160,8 +178,20 @@ export class NucleusClient {
     return result;
   }
 
+  /** Deliver and commit a journaled event, retaining it on any failure. */
+  private async replayQueued(event: OfflineEvent): Promise<void> {
+    await this.deliver(event.path, event.payload);
+    await this.commitSequence(event.stream, Number(event.payload.sequence));
+    await this.offlineQueue!.acknowledge(event.id);
+  }
+
   async sendHeartbeat(): Promise<void> {
     return this.queue("heartbeat", async () => {
+    const queued = await this.offlineQueue?.next("heartbeat");
+    if (queued) {
+      await this.replayQueued(queued);
+      return;
+    }
     if (this.pendingHeartbeat) {
       await this.deliver("/api/nucleus/field/heartbeat", this.pendingHeartbeat as unknown as Record<string, unknown>);
       await this.commitSequence("heartbeat", this.pendingHeartbeat.sequence);
@@ -181,6 +211,11 @@ export class NucleusClient {
     const sequence = this.heartbeatSequence + 1;
     const payload: HeartbeatPayload = { ...unsigned, credentialId: this.cfg.credentialId, sequence, signature: "" };
     payload.signature = this.sign("heartbeat", payload as unknown as Record<string, unknown>);
+    if (this.offlineQueue) {
+      const event = await this.offlineQueue.enqueue({ stream: "heartbeat", path: "/api/nucleus/field/heartbeat", payload: payload as unknown as Record<string, unknown> });
+      await this.replayQueued(event);
+      return;
+    }
     this.pendingHeartbeat = payload;
     await this.deliver("/api/nucleus/field/heartbeat", payload as unknown as Record<string, unknown>);
     await this.commitSequence("heartbeat", sequence);
@@ -190,6 +225,12 @@ export class NucleusClient {
 
   async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts" | "credentialId" | "sequence" | "signature">): Promise<void> {
     return this.queue("receipt", async () => {
+    const queued = await this.offlineQueue?.next("receipt");
+    if (queued) {
+      const queuedSourceReceiptId = String(queued.payload.sourceReceiptId);
+      await this.replayQueued(queued);
+      if (queuedSourceReceiptId === receipt.sourceReceiptId) return;
+    }
     if (this.pendingReceipt) {
       const pendingSourceReceiptId = this.pendingReceipt.sourceReceiptId;
       await this.deliver("/api/nucleus/field/receipt", this.pendingReceipt as unknown as Record<string, unknown>);
@@ -200,6 +241,11 @@ export class NucleusClient {
     const sequence = this.receiptSequence + 1;
     const payload: ReceiptPayload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString(), credentialId: this.cfg.credentialId, sequence, signature: "" };
     payload.signature = this.sign("receipt", payload as unknown as Record<string, unknown>);
+    if (this.offlineQueue) {
+      const event = await this.offlineQueue.enqueue({ stream: "receipt", path: "/api/nucleus/field/receipt", payload: payload as unknown as Record<string, unknown> });
+      await this.replayQueued(event);
+      return;
+    }
     this.pendingReceipt = payload;
     await this.deliver("/api/nucleus/field/receipt", payload as unknown as Record<string, unknown>);
     await this.commitSequence("receipt", sequence);

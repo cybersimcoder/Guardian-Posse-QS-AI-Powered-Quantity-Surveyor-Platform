@@ -2,6 +2,7 @@ import * as crypto from "node:crypto";
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { execFileSync } from "node:child_process";
+import { validateEd25519PrivateKey } from "./privateKeyStorage.js";
 
 export interface NucleusSequenceState {
   version: 1;
@@ -17,6 +18,13 @@ export interface CredentialBundle {
   enrollmentPath: string;
   privateKeyPath: string;
   statePath: string;
+}
+
+export interface CredentialMaterial {
+  credentialId: string;
+  fingerprint: string;
+  publicKeyPem: string;
+  privateKeyPem: string;
 }
 
 function validSequence(value: unknown): value is number {
@@ -104,21 +112,41 @@ export function initializeCredentialBundle(options: {
   if (existsSync(options.privateKeyPath) || existsSync(options.statePath) || existsSync(options.enrollmentPath)) {
     throw new Error("Refusing to overwrite an existing credential bundle file");
   }
+  const material = createCredentialMaterial();
+  writeOwnerOnlyAtomic(options.privateKeyPath, material.privateKeyPem);
+  writeInitialCredentialFiles(options, material);
+  return { credentialId: material.credentialId, fingerprint: material.fingerprint, enrollmentPath: options.enrollmentPath, privateKeyPath: options.privateKeyPath, statePath: options.statePath };
+}
+
+export function createCredentialMaterial(): CredentialMaterial {
   const pair = crypto.generateKeyPairSync("ed25519");
   const credentialId = crypto.randomUUID();
-  const publicKeyPem = pair.publicKey.export({ type: "spki", format: "pem" }).toString();
-  const privateKeyPem = pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString();
-  const fingerprint = crypto.createHash("sha256").update(pair.publicKey.export({ type: "spki", format: "der" })).digest("hex");
-  writeOwnerOnlyAtomic(options.privateKeyPath, privateKeyPem);
-  writeOwnerOnlyAtomic(options.statePath, `${JSON.stringify({ version: 1, nodeId: options.nodeId, credentialId, heartbeatSequence: 0, receiptSequence: 0 })}\n`);
+  return {
+    credentialId,
+    publicKeyPem: pair.publicKey.export({ type: "spki", format: "pem" }).toString(),
+    privateKeyPem: pair.privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
+    fingerprint: crypto.createHash("sha256").update(pair.publicKey.export({ type: "spki", format: "der" })).digest("hex"),
+  };
+}
+
+export function writeInitialCredentialFiles(options: {
+  nodeId: string; nodeLabel: string; mode: "encoder" | "decoder";
+  statePath: string; enrollmentPath: string;
+}, material: CredentialMaterial): void {
+  if (existsSync(options.statePath) || existsSync(options.enrollmentPath)) {
+    throw new Error("Refusing to overwrite an existing credential bundle file");
+  }
+  writeOwnerOnlyAtomic(options.statePath, `${JSON.stringify({ version: 1, nodeId: options.nodeId, credentialId: material.credentialId, heartbeatSequence: 0, receiptSequence: 0 })}\n`);
   // Enrollment is intentionally public material and must never be derived from private PEM.
-  writeOwnerOnlyAtomic(options.enrollmentPath, `${JSON.stringify({ version: 1, credentialId, nodeId: options.nodeId, nodeLabel: options.nodeLabel, mode: options.mode, publicKeyPem, fingerprint }, null, 2)}\n`);
-  return { credentialId, fingerprint, enrollmentPath: options.enrollmentPath, privateKeyPath: options.privateKeyPath, statePath: options.statePath };
+  writeOwnerOnlyAtomic(options.enrollmentPath, `${JSON.stringify({ version: 1, credentialId: material.credentialId, nodeId: options.nodeId, nodeLabel: options.nodeLabel, mode: options.mode, publicKeyPem: material.publicKeyPem, fingerprint: material.fingerprint }, null, 2)}\n`);
 }
 
 export function loadPrivateKeyFile(path: string): string {
   assertOwnerOnlyFile(path);
   const value = readFileSync(path, "utf8");
-  if (!value.includes("PRIVATE KEY")) throw new Error(`Invalid Ed25519 private key file: ${path}`);
-  return value;
+  try {
+    return validateEd25519PrivateKey(value);
+  } catch {
+    throw new Error(`Invalid Ed25519 private key file: ${path}`);
+  }
 }

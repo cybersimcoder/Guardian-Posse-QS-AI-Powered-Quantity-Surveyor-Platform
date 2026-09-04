@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as crypto from "node:crypto";
 import { NucleusClient, canonicalFieldEvent } from "./nucleusClient.js";
+import type { OfflineEventQueueStore } from "./offlineEventQueue.js";
 
 describe("NucleusClient signed delivery", () => {
   const pair = crypto.generateKeyPairSync("ed25519");
@@ -89,6 +90,34 @@ describe("NucleusClient signed delivery", () => {
       assert.deepEqual(delivered.map(payload => payload.sequence), [8, 8]);
       assert.equal(delivered[0].signature, delivered[1].signature);
       assert.equal(delivered[0].ts, delivered[1].ts);
+    } finally {
+      globalThis.fetch = old;
+    }
+  });
+
+  it("journals a signed heartbeat before delivery and replays its exact payload after restart", async () => {
+    class MemoryStore implements OfflineEventQueueStore {
+      contents?: Buffer;
+      async read() { return this.contents; }
+      async writeAtomic(contents: Buffer) { this.contents = Buffer.from(contents); }
+    }
+    const store = new MemoryStore();
+    const delivered: Record<string, unknown>[] = [];
+    const old = globalThis.fetch;
+    let unavailable = true;
+    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      const payload = JSON.parse(String(init?.body));
+      delivered.push(payload);
+      return new Response(unavailable ? "offline" : JSON.stringify({ ok: true, idempotentReplay: true }), { status: unavailable ? 503 : 200 });
+    }) as typeof fetch;
+    const journal = { store, key: Buffer.alloc(32, 7), keyVersion: "event-key-1", maxEvents: 5 };
+    try {
+      await assert.rejects(() => new NucleusClient({ ...config, offlineEventQueue: journal }).sendHeartbeat(), /503/);
+      assert.ok(store.contents);
+      assert.ok(!store.contents.toString().includes(String(delivered[0].signature)));
+      unavailable = false;
+      await new NucleusClient({ ...config, offlineEventQueue: journal }).sendHeartbeat();
+      assert.deepEqual(delivered[1], delivered[0]);
     } finally {
       globalThis.fetch = old;
     }

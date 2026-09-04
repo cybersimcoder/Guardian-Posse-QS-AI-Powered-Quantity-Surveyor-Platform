@@ -23,13 +23,38 @@
  * the variables above plus NUCLEUS_ENROLLMENT_REQUEST_FILE.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { createFieldServer } from "../server.js";
 import {
   type CodebookTrainingProvenance,
   verifyCodebookArtifactV2,
 } from "../codebookBuilder.js";
-import { createFileSequenceStateStore, initializeCredentialBundle, loadPrivateKeyFile } from "../credentials.js";
+import {
+  assertOwnerOnlyFile,
+  createCredentialMaterial,
+  createFileSequenceStateStore,
+  writeInitialCredentialFiles,
+  writeOwnerOnlyAtomic,
+} from "../credentials.js";
+import { createPrivateKeyStorage, type PrivateKeyStorageKind } from "../privateKeyStorage.js";
+import { FileOfflineEventQueueStore } from "../offlineEventQueue.js";
+
+const credentialStorage = (): PrivateKeyStorageKind => {
+  const value = process.env.NUCLEUS_CREDENTIAL_BACKEND?.trim() || "auto";
+  if (!["auto", "keychain", "dpapi", "secret-service", "tpm2", "file"].includes(value)) {
+    throw new Error("NUCLEUS_CREDENTIAL_BACKEND must be auto, keychain, dpapi, secret-service, tpm2, or file");
+  }
+  return value as PrivateKeyStorageKind;
+};
+
+const loadQueueKey = (path: string): Buffer => {
+  assertOwnerOnlyFile(path);
+  const text = readFileSync(path, "utf8").trim();
+  const key = /^[0-9a-f]{64}$/i.test(text) ? Buffer.from(text, "hex") : Buffer.from(text, "base64");
+  if (key.length !== 32) throw new Error("NUCLEUS_OFFLINE_QUEUE_KEY_FILE must contain exactly 32 bytes as hex or base64");
+  return key;
+};
 
 if (existsSync(".env")) {
   const processWithEnvLoader = process as NodeJS.Process & {
@@ -42,17 +67,30 @@ if (process.argv[2] === "init-credential") {
   const initMode = (process.env.NUCLEUS_MODE ?? "encoder") as "encoder" | "decoder";
   if (!["encoder", "decoder"].includes(initMode)) throw new Error("NUCLEUS_MODE must be encoder or decoder");
   const nodeId = process.env.NUCLEUS_NODE_ID ?? `${initMode}-node`;
-  const bundle = initializeCredentialBundle({
-    nodeId,
-    nodeLabel: process.env.NUCLEUS_NODE_LABEL ?? nodeId,
-    mode: initMode,
-    privateKeyPath: resolve(process.env.NUCLEUS_ED25519_PRIVATE_KEY_FILE ?? "nucleus-ed25519-private.pem"),
-    statePath: resolve(process.env.NUCLEUS_CREDENTIAL_STATE_FILE ?? "nucleus-credential-state.json"),
-    enrollmentPath: resolve(process.env.NUCLEUS_ENROLLMENT_REQUEST_FILE ?? "nucleus-enrollment-request.json"),
+  const statePath = resolve(process.env.NUCLEUS_CREDENTIAL_STATE_FILE ?? "nucleus-credential-state.json");
+  const enrollmentPath = resolve(process.env.NUCLEUS_ENROLLMENT_REQUEST_FILE ?? "nucleus-enrollment-request.json");
+  const keyBlobPath = resolve(process.env.NUCLEUS_ED25519_PRIVATE_KEY_FILE ?? "nucleus-ed25519-private.pem");
+  const queueKeyPath = resolve(process.env.NUCLEUS_OFFLINE_QUEUE_KEY_FILE ?? "nucleus-offline-queue.key");
+  if (existsSync(queueKeyPath)) throw new Error("Refusing to overwrite an existing offline queue key");
+  const material = createCredentialMaterial();
+  const storage = createPrivateKeyStorage({
+    credentialId: material.credentialId,
+    storage: credentialStorage(),
+    fallbackPath: keyBlobPath,
+    allowFileFallback: process.env.NUCLEUS_ALLOW_FILE_KEY_FALLBACK === "true",
   });
-  console.log(`enrollment JSON: ${bundle.enrollmentPath}`);
-  console.log(`credential ID: ${bundle.credentialId}`);
-  console.log(`public-key fingerprint: ${bundle.fingerprint}`);
+  storage.save(material.privateKeyPem);
+  try {
+    writeInitialCredentialFiles({ nodeId, nodeLabel: process.env.NUCLEUS_NODE_LABEL ?? nodeId, mode: initMode, statePath, enrollmentPath }, material);
+    writeOwnerOnlyAtomic(queueKeyPath, `${randomBytes(32).toString("hex")}\n`);
+  } catch (error) {
+    storage.remove();
+    throw error;
+  }
+  console.log(`enrollment JSON: ${enrollmentPath}`);
+  console.log(`credential ID: ${material.credentialId}`);
+  console.log(`public-key fingerprint: ${material.fingerprint}`);
+  console.log(`private-key backend: ${storage.kind}`);
   process.exit(0);
 }
 
@@ -77,6 +115,8 @@ const nucleusApiUrl = process.env.NUCLEUS_API_URL ?? "";
 const credentialId = process.env.NUCLEUS_CREDENTIAL_ID ?? "";
 const privateKeyPath = process.env.NUCLEUS_ED25519_PRIVATE_KEY_FILE?.trim();
 const statePath = process.env.NUCLEUS_CREDENTIAL_STATE_FILE?.trim();
+const queuePath = process.env.NUCLEUS_OFFLINE_QUEUE_FILE?.trim();
+const queueKeyPath = process.env.NUCLEUS_OFFLINE_QUEUE_KEY_FILE?.trim();
 const inlinePrivateKey = process.env.NUCLEUS_ED25519_PRIVATE_KEY;
 let privateKey = "";
 let initialHeartbeatSequence: number | undefined;
@@ -85,7 +125,12 @@ let sequenceStateStore: ReturnType<typeof createFileSequenceStateStore> | undefi
 if (privateKeyPath) {
   if (!statePath) throw new Error("NUCLEUS_CREDENTIAL_STATE_FILE is required with NUCLEUS_ED25519_PRIVATE_KEY_FILE");
   if (!credentialId) throw new Error("NUCLEUS_CREDENTIAL_ID is required with a credential key file");
-  privateKey = loadPrivateKeyFile(privateKeyPath);
+  privateKey = createPrivateKeyStorage({
+    credentialId,
+    storage: credentialStorage(),
+    fallbackPath: resolve(privateKeyPath),
+    allowFileFallback: process.env.NUCLEUS_ALLOW_FILE_KEY_FALLBACK === "true",
+  }).load();
   const minimum = (name: string): number | undefined => {
     const value = process.env[name];
     if (value === undefined || value === "") return undefined;
@@ -106,7 +151,11 @@ if (privateKeyPath) {
   console.warn("[nucleus-field] using legacy inline private key; use init-credential and NUCLEUS_ED25519_PRIVATE_KEY_FILE");
   privateKey = inlinePrivateKey;
 } else if (nucleusApiUrl) {
-  throw new Error("Nucleus delivery requires NUCLEUS_ED25519_PRIVATE_KEY_FILE and NUCLEUS_CREDENTIAL_STATE_FILE");
+  throw new Error("Nucleus delivery requires configured native credential storage and NUCLEUS_CREDENTIAL_STATE_FILE");
+}
+
+if (nucleusApiUrl && (!queuePath || !queueKeyPath)) {
+  throw new Error("Nucleus delivery requires NUCLEUS_OFFLINE_QUEUE_FILE and NUCLEUS_OFFLINE_QUEUE_KEY_FILE");
 }
 
 if (!nucleusApiUrl) {
@@ -162,6 +211,12 @@ const { app, client } = createFieldServer({
     initialHeartbeatSequence,
     initialReceiptSequence,
     sequenceStateStore,
+    offlineEventQueue: queuePath && queueKeyPath ? {
+      key: loadQueueKey(queueKeyPath),
+      keyVersion: process.env.NUCLEUS_OFFLINE_QUEUE_KEY_VERSION?.trim() || "v1",
+      store: new FileOfflineEventQueueStore(resolve(queuePath)),
+      maxEvents: Number(process.env.NUCLEUS_OFFLINE_QUEUE_MAX_EVENTS ?? "1000"),
+    } : undefined,
   },
 });
 

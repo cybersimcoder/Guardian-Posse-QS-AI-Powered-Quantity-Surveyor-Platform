@@ -51,6 +51,8 @@ import EvidenceProvenance from '@/pages/EvidenceProvenance';
 import ExecutiveReport from '@/pages/ExecutiveReport';
 import OscalSsp from '@/pages/OscalSsp';
 import AssessmentReadiness from '@/pages/AssessmentReadiness';
+import FrameworkOperations from '@/pages/FrameworkOperations';
+import ReportStudio from '@/pages/ReportStudio';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -154,6 +156,8 @@ function Router() {
         <Route path="/executive-report" component={ExecutiveReport} />
         <Route path="/oscal-ssp" component={OscalSsp} />
         <Route path="/assessment-readiness" component={AssessmentReadiness} />
+        <Route path="/framework-operations" component={FrameworkOperations} />
+        <Route path="/report-studio" component={ReportStudio} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

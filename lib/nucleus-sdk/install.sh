@@ -1,130 +1,97 @@
 #!/usr/bin/env bash
-# nucleus-field VPS installer
-# Tested on Ubuntu 22.04 / Debian 12
-# Usage: curl -sSL https://your-cdn/install.sh | bash
-#        or: chmod +x install.sh && ./install.sh
-
+# Linux production installer. Run from a released nucleus-sdk directory as root.
 set -euo pipefail
 
-INSTALL_DIR="/opt/nucleus-field"
-SERVICE_USER="nucleus"
+INSTALL_DIR="${NUCLEUS_INSTALL_DIR:-/opt/nucleus-field}"
+STATE_DIR="${NUCLEUS_STATE_DIR:-/var/lib/nucleus-field}"
+SERVICE_USER="${NUCLEUS_SERVICE_USER:-nucleus}"
 SERVICE_NAME="nucleus-field"
-NODE_VERSION="20"
-
-echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  Nucleus Field SDK — VPS Installer"
-echo "  Guardian Posse / Kojie.Works"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo ""
-
-# ── 1. Node.js ──────────────────────────────────────────────────────────────
-
-if ! command -v node &>/dev/null || [[ "$(node -v)" < "v${NODE_VERSION}" ]]; then
-  echo "[1/6] Installing Node.js ${NODE_VERSION}..."
-  curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | sudo -E bash -
-  sudo apt-get install -y nodejs
-else
-  echo "[1/6] Node.js $(node -v) already installed — skipping"
-fi
-
-# ── 2. Install directory ─────────────────────────────────────────────────────
-
-echo "[2/6] Creating install directory at ${INSTALL_DIR}..."
-sudo mkdir -p "${INSTALL_DIR}"
-
-# ── 3. Copy SDK files ────────────────────────────────────────────────────────
-
-echo "[3/6] Copying SDK files..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-sudo cp -r "${SCRIPT_DIR}"/* "${INSTALL_DIR}/"
-cd "${INSTALL_DIR}"
-sudo npm install --omit=dev
-sudo npm run build 2>/dev/null || true   # pre-built dist may already exist
 
-# ── 4. Create service user ───────────────────────────────────────────────────
+[[ "$(id -u)" -eq 0 ]] || { echo "Run this installer as root." >&2; exit 1; }
+command -v node >/dev/null || { echo "Node.js 20 or later is required." >&2; exit 1; }
 
-echo "[4/6] Creating service user '${SERVICE_USER}'..."
-if ! id "${SERVICE_USER}" &>/dev/null; then
-  sudo useradd --system --no-create-home --shell /bin/false "${SERVICE_USER}"
+install -d -m 0755 "$INSTALL_DIR"
+# Do not copy .env and do not place durable material under the release directory.
+if command -v rsync >/dev/null; then
+  rsync -a --delete --exclude .env --exclude node_modules --exclude dist --exclude state "$SCRIPT_DIR/" "$INSTALL_DIR/"
+else
+  cp -a "$SCRIPT_DIR"/. "$INSTALL_DIR/"
+  rm -rf "$INSTALL_DIR/node_modules"
 fi
-sudo chown -R "${SERVICE_USER}:${SERVICE_USER}" "${INSTALL_DIR}"
-
-# ── 5. Configure .env ────────────────────────────────────────────────────────
-
-echo ""
-echo "[5/6] Configuration"
-echo "  (Press ENTER to accept defaults)"
-echo ""
-
-ENV_FILE="${INSTALL_DIR}/.env"
-if [[ ! -f "${ENV_FILE}" ]]; then
-  sudo cp "${INSTALL_DIR}/.env.example" "${ENV_FILE}"
+if [[ -f "$INSTALL_DIR/dist/bin/nucleus-field.js" ]]; then
+  ( cd "$INSTALL_DIR"; npm install --omit=dev )
+else
+  ( cd "$INSTALL_DIR"; npm install; npm run build; npm prune --omit=dev )
 fi
 
-read -rp "  NUCLEUS_MODE (encoder/decoder) [encoder]: " MODE
-MODE="${MODE:-encoder}"
-sudo sed -i "s/^NUCLEUS_MODE=.*/NUCLEUS_MODE=${MODE}/" "${ENV_FILE}"
-
-read -rp "  NUCLEUS_NODE_ID [${MODE}-node-01]: " NODE_ID
-NODE_ID="${NODE_ID:-${MODE}-node-01}"
-sudo sed -i "s/^NUCLEUS_NODE_ID=.*/NUCLEUS_NODE_ID=${NODE_ID}/" "${ENV_FILE}"
-
-read -rp "  NUCLEUS_API_URL (your api-server URL): " NUCLEUS_URL
-sudo sed -i "s|^NUCLEUS_API_URL=.*|NUCLEUS_API_URL=${NUCLEUS_URL}|" "${ENV_FILE}"
-
-SESSION_KEY="$(openssl rand -hex 32)"
-sudo sed -i "s/^NUCLEUS_SESSION_KEY_HEX=.*/NUCLEUS_SESSION_KEY_HEX=${SESSION_KEY}/" "${ENV_FILE}"
-echo "  Generated session key (stored in ${ENV_FILE})"
-
-if [[ "${MODE}" == "encoder" ]]; then
-  read -rp "  DECODER_ENDPOINT_URL (decoder VPS URL): " DECODER_URL
-  sudo sed -i "s|^DECODER_ENDPOINT_URL=.*|DECODER_ENDPOINT_URL=${DECODER_URL}|" "${ENV_FILE}"
+if ! id "$SERVICE_USER" >/dev/null 2>&1; then
+  useradd --system --home-dir "$STATE_DIR" --create-home --shell /usr/sbin/nologin "$SERVICE_USER"
+fi
+install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 "$STATE_DIR"
+ENV_FILE="$STATE_DIR/nucleus-field.env"
+NEW_ENV=0
+if [[ ! -f "$ENV_FILE" ]]; then
+  cp "$INSTALL_DIR/.env.example" "$ENV_FILE"
+  chown "$SERVICE_USER:$SERVICE_USER" "$ENV_FILE"; chmod 0600 "$ENV_FILE"
+  NEW_ENV=1
 fi
 
-read -rp "  PORT [7340]: " PORT
-PORT="${PORT:-7340}"
-sudo sed -i "s/^PORT=.*/PORT=${PORT}/" "${ENV_FILE}"
+set_env() {
+  local key="$1" value="$2"
+  if grep -q "^${key}=" "$ENV_FILE"; then
+    sed -i "s|^${key}=.*|${key}=${value}|" "$ENV_FILE"
+  else
+    printf '%s=%s\n' "$key" "$value" >> "$ENV_FILE"
+  fi
+}
+if [[ "$NEW_ENV" -eq 1 ]]; then
+  : "${NUCLEUS_API_URL:?Set NUCLEUS_API_URL before first installation}"
+  set_env NUCLEUS_API_URL "$NUCLEUS_API_URL"
+  set_env NUCLEUS_NODE_ID "${NUCLEUS_NODE_ID:-$(hostname | tr '.' '-')}"
+  set_env NUCLEUS_NODE_LABEL "${NUCLEUS_NODE_LABEL:-Nucleus Field Node}"
+  set_env NUCLEUS_MODE "${NUCLEUS_MODE:-encoder}"
+  # Durable files are deliberately outside the versioned application directory.
+  set_env NUCLEUS_CREDENTIAL_BACKEND "${NUCLEUS_CREDENTIAL_BACKEND:-auto}"
+  set_env NUCLEUS_ALLOW_FILE_KEY_FALLBACK "${NUCLEUS_ALLOW_FILE_KEY_FALLBACK:-false}"
+  set_env NUCLEUS_ED25519_PRIVATE_KEY_FILE "$STATE_DIR/nucleus-private-key.blob"
+  set_env NUCLEUS_CREDENTIAL_STATE_FILE "$STATE_DIR/nucleus-credential-state.json"
+  set_env NUCLEUS_ENROLLMENT_REQUEST_FILE "$STATE_DIR/nucleus-enrollment-request.json"
+  set_env NUCLEUS_OFFLINE_QUEUE_FILE "$STATE_DIR/nucleus-offline-queue.enc"
+  set_env NUCLEUS_OFFLINE_QUEUE_KEY_FILE "$STATE_DIR/nucleus-offline-queue.key"
+fi
+chown "$SERVICE_USER:$SERVICE_USER" "$ENV_FILE"; chmod 0600 "$ENV_FILE"
 
-sudo chmod 600 "${ENV_FILE}"
+ENROLLMENT_FILE="$(sed -n 's/^NUCLEUS_ENROLLMENT_REQUEST_FILE=//p' "$ENV_FILE" | tail -n 1)"
+if [[ ! -f "$ENROLLMENT_FILE" ]]; then
+  # `auto` selects Secret Service/TPM2 where supported. File storage is used
+  # only when the operator sets both backend=file and the fallback opt-in.
+  runuser -u "$SERVICE_USER" -- bash -c 'set -a; . "$1"; set +a; cd "$2"; node dist/bin/nucleus-field.js init-credential' -- "$ENV_FILE" "$INSTALL_DIR" >/dev/null
+fi
+CREDENTIAL_ID="$(node -e 'const fs=require("fs");const p=process.argv[1];const x=JSON.parse(fs.readFileSync(p,"utf8"));if(typeof x.credentialId!=="string"||!x.credentialId)process.exit(2);process.stdout.write(x.credentialId)' "$ENROLLMENT_FILE")"
+set_env NUCLEUS_CREDENTIAL_ID "$CREDENTIAL_ID"
+chown "$SERVICE_USER:$SERVICE_USER" "$ENV_FILE"; chmod 0600 "$ENV_FILE"
 
-# ── 6. systemd service ───────────────────────────────────────────────────────
-
-echo "[6/6] Installing systemd service '${SERVICE_NAME}'..."
-sudo tee "/etc/systemd/system/${SERVICE_NAME}.service" > /dev/null <<EOF
+cat >"/etc/systemd/system/$SERVICE_NAME.service" <<EOF
 [Unit]
-Description=Nucleus Field SDK (${MODE} node)
+Description=Nucleus Field SDK
 After=network-online.target
 Wants=network-online.target
-
 [Service]
-Type=simple
-User=${SERVICE_USER}
-WorkingDirectory=${INSTALL_DIR}
-EnvironmentFile=${ENV_FILE}
-ExecStart=/usr/bin/node ${INSTALL_DIR}/dist/bin/nucleus-field.js
+User=$SERVICE_USER
+WorkingDirectory=$INSTALL_DIR
+EnvironmentFile=$ENV_FILE
+ExecStart=/usr/bin/node $INSTALL_DIR/dist/bin/nucleus-field.js
 Restart=on-failure
-RestartSec=5s
-StandardOutput=journal
-StandardError=journal
-SyslogIdentifier=nucleus-field
-
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=$STATE_DIR
 [Install]
 WantedBy=multi-user.target
 EOF
-
-sudo systemctl daemon-reload
-sudo systemctl enable "${SERVICE_NAME}"
-sudo systemctl start  "${SERVICE_NAME}"
-
-echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  Installation complete!"
-echo ""
-echo "  Service status:  sudo systemctl status ${SERVICE_NAME}"
-echo "  Logs:            sudo journalctl -u ${SERVICE_NAME} -f"
-echo "  Health check:    curl http://localhost:${PORT}/health"
-echo "  Config:          sudo nano ${ENV_FILE}"
-echo ""
-echo "  Mode: ${MODE} · Node ID: ${NODE_ID} · Port: ${PORT}"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+systemctl daemon-reload
+systemctl enable "$SERVICE_NAME"
+systemctl restart "$SERVICE_NAME"
+echo "Installed. Enrollment request is retained at $ENROLLMENT_FILE for an administrator to submit."

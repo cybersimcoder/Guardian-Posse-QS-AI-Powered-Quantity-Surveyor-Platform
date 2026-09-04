@@ -32,6 +32,8 @@ NUCLEUS_CODEBOOK_PATH="${NUCLEUS_CODEBOOK_PATH:-.nucleus/codebook.json}"
 NUCLEUS_BIND_HOST="${NUCLEUS_BIND_HOST:-127.0.0.1}"
 NUCLEUS_FIELD_API_TOKEN="${NUCLEUS_FIELD_API_TOKEN:-}"
 NUCLEUS_CODEBOOK_APPROVED_DIGEST="${NUCLEUS_CODEBOOK_APPROVED_DIGEST:-}"
+NUCLEUS_CREDENTIAL_BACKEND="${NUCLEUS_CREDENTIAL_BACKEND:-auto}"
+NUCLEUS_ALLOW_FILE_KEY_FALLBACK="${NUCLEUS_ALLOW_FILE_KEY_FALLBACK:-false}"
 ENCODER_PORT="${ENCODER_PORT:-7340}"
 DECODER_PORT="${DECODER_PORT:-7341}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/nucleus}"
@@ -190,6 +192,14 @@ NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/${NUCLEUS_CODEBOOK_PATH}
 NUCLEUS_CODEBOOK_APPROVED_DIGEST=${NUCLEUS_CODEBOOK_APPROVED_DIGEST}
 NUCLEUS_BIND_HOST=${NUCLEUS_BIND_HOST}
 NUCLEUS_FIELD_API_TOKEN=${NUCLEUS_FIELD_API_TOKEN}
+NUCLEUS_CREDENTIAL_BACKEND=${NUCLEUS_CREDENTIAL_BACKEND}
+NUCLEUS_ALLOW_FILE_KEY_FALLBACK=${NUCLEUS_ALLOW_FILE_KEY_FALLBACK}
+NUCLEUS_ED25519_PRIVATE_KEY_FILE=${REPO_ROOT}/.nucleus/${mode}-private-key.blob
+NUCLEUS_CREDENTIAL_STATE_FILE=${REPO_ROOT}/.nucleus/${mode}-credential-state.json
+NUCLEUS_ENROLLMENT_REQUEST_FILE=${REPO_ROOT}/.nucleus/${mode}-enrollment-request.json
+NUCLEUS_OFFLINE_QUEUE_FILE=${REPO_ROOT}/.nucleus/${mode}-offline-queue.enc
+NUCLEUS_OFFLINE_QUEUE_KEY_FILE=${REPO_ROOT}/.nucleus/${mode}-offline-queue.key
+NUCLEUS_OFFLINE_QUEUE_KEY_VERSION=v1
 PORT=${port}
 NODE_ENV=production
 ENV
@@ -249,6 +259,29 @@ start_process() {
   echo "  ✓ Started ${mode} (PID $(cat "${pid_file}"), port ${port})"
 }
 
+initialize_identity() {
+  local mode="$1"
+  local env_file="${REPO_ROOT}/.nucleus/${mode}.env"
+  local enrollment_file="${REPO_ROOT}/.nucleus/${mode}-enrollment-request.json"
+  if [[ ! -f "${enrollment_file}" ]]; then
+    if [[ "${USE_SYSTEMD}" == "true" ]]; then
+      sudo -u "${SERVICE_USER}" env ENV_FILE="${env_file}" SDK_DIR="${REPO_ROOT}/lib/nucleus-sdk" bash -c \
+        'set -a; source "$ENV_FILE"; set +a; cd "$SDK_DIR"; node dist/bin/nucleus-field.js init-credential' >/dev/null
+    else
+      ( set -a; source "${env_file}"; set +a; cd "${REPO_ROOT}/lib/nucleus-sdk"; node dist/bin/nucleus-field.js init-credential ) >/dev/null
+    fi
+  fi
+  local credential_id
+  credential_id="$(node -e 'const x=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));if(!x.credentialId)process.exit(2);process.stdout.write(x.credentialId)' "${enrollment_file}")"
+  if grep -q '^NUCLEUS_CREDENTIAL_ID=' "${env_file}"; then
+    sed -i.bak "s/^NUCLEUS_CREDENTIAL_ID=.*/NUCLEUS_CREDENTIAL_ID=${credential_id}/" "${env_file}" && rm -f "${env_file}.bak"
+  else
+    printf 'NUCLEUS_CREDENTIAL_ID=%s\n' "${credential_id}" >> "${env_file}"
+  fi
+  chmod 600 "${env_file}"
+  echo "  ✓ ${mode^} public enrollment request: ${enrollment_file}"
+}
+
 USE_SYSTEMD=false
 if command -v systemctl &>/dev/null && [[ "$(id -u)" == "0" ]] || sudo -n systemctl list-units &>/dev/null 2>&1; then
   USE_SYSTEMD=true
@@ -271,6 +304,11 @@ if [[ "${NUCLEUS_MODE}" == "decoder" || "${NUCLEUS_MODE}" == "both" ]]; then
   if [[ "${USE_SYSTEMD}" == "true" ]]; then
     write_systemd "decoder" "${DECODER_PORT}"
   fi
+fi
+
+if [[ "${USE_SYSTEMD}" == "true" ]]; then
+  sudo chown -R "${SERVICE_USER}:${SERVICE_USER}" "${REPO_ROOT}/.nucleus"
+  sudo chmod 700 "${REPO_ROOT}/.nucleus"
 fi
 
 # ── Phase 3b: Inline (bump-in-the-wire) network configuration ────────────────
@@ -457,6 +495,9 @@ if [[ ! -f "dist/bin/nucleus-field.js" ]]; then
   echo "  Building dist..."
   npm run build --silent 2>/dev/null || pnpm run build --silent 2>/dev/null
 fi
+
+[[ "${NUCLEUS_MODE}" =~ encoder|both ]] && initialize_identity "encoder"
+[[ "${NUCLEUS_MODE}" =~ decoder|both ]] && initialize_identity "decoder"
 
 if [[ "${USE_SYSTEMD}" == "true" ]]; then
   [[ "${NUCLEUS_MODE}" =~ encoder|both ]] && sudo systemctl restart nucleus-encoder

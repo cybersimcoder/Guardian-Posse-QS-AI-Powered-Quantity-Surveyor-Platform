@@ -61,6 +61,8 @@ export {
 
 export {
   initializeCredentialBundle,
+  createCredentialMaterial,
+  writeInitialCredentialFiles,
   loadPrivateKeyFile,
   readSequenceState,
   createFileSequenceStateStore,
@@ -68,7 +70,32 @@ export {
   assertOwnerOnlyFile,
   type CredentialBundle,
   type NucleusSequenceState,
+  type CredentialMaterial,
 } from "./credentials.js";
+
+export {
+  createPrivateKeyStorage,
+  validateEd25519PrivateKey,
+  NUCLEUS_KEY_SERVICE,
+  type PrivateKeyStorage,
+  type PrivateKeyStorageKind,
+  type PrivateKeyStorageOptions,
+  type ProcessResult,
+  type ProcessRunner,
+  type ResolvedPrivateKeyStorageKind,
+} from "./privateKeyStorage.js";
+
+export {
+  EncryptedOfflineEventQueue,
+  FileOfflineEventQueueStore,
+  OfflineEventQueueError,
+  OfflineEventQueueIntegrityError,
+  OfflineEventQueueCapacityError,
+  type OfflineEvent,
+  type OfflineEventStream,
+  type OfflineEventQueueStore,
+  type EncryptedOfflineEventQueueConfig,
+} from "./offlineEventQueue.js";
 
 export {
   createFieldServer,

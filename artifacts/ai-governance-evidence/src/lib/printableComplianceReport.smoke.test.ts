@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { ACTIVE_FRAMEWORKS, FRAMEWORK_EVIDENCE_PROFILES } from "./governanceEvidenceModel";
+import { buildPrintableComplianceReport, escapeHtml, ReportValidationError, type PrintableReportInput, type ReportType } from "./printableComplianceReport";
+
+const common = { organization: "<Org>", system: "Core", boundary: "API", owner: "Owner", preparer: "Prep", classification: "Internal", frameworks: [...ACTIVE_FRAMEWORKS], reportingPeriod: "2025 Q1", approvalState: "DRAFT" as const, findings: [{ id: "F-1", title: "<Gap>", severity: "High", status: "Open", description: "Needs review" }], evidenceProvenance: ["EV-1 dated evidence"] };
+const report = (reportType: ReportType): PrintableReportInput => {
+  const details = {
+    SSP: { systemDescription: "Unique SSP description", boundaryComponents: ["Gateway"], assets: ["Asset A"], dataTypes: ["CUI"], users: ["Administrator"], interconnections: [{ label: "Partner", value: "TLS API" }], controlImplementations: [{ label: "AC-1", value: "Access review" }] },
+    SAP: { assessmentScope: "Unique SAP scope", rulesOfEngagement: "Read-only testing", samplingStrategy: "Random ten", assessmentMethods: "Examine Interview Test", schedule: "2025-02-01", assessor: "Independent Assessor", independenceStatement: "No operational role" },
+    SAR: { assessmentMethodology: "Unique SAR method", results: [{ label: "AC-1", value: "Satisfied" }], determinations: [{ label: "Result", value: "Pass" }], risks: [{ label: "R-1", value: "Medium" }], limitations: ["Limited sample"], evidenceCitations: ["EV-SAR-1"] },
+    "POA&M": { weaknessSource: "Scan SC-1", rootCause: "Missing setting", resources: "Two engineers", milestones: [{ label: "M1", value: "Configure by May" }], closureValidation: "Independent retest" },
+    "cATO Package": { monitoringStrategy: "Daily telemetry review", metrics: [{ label: "Patch rate", value: "Supplied metric" }], significantChangeEvents: [{ label: "CHG-1", value: "Reviewed" }], currentEvidence: ["ATOM-1"], unresolvedRisks: [{ label: "R-2", value: "Accepted pending AO" }], aoDecisionRecord: "AO-DEC-1 supplied record" },
+    "Insurance Package": { underwritingFacts: [{ label: "Revenue", value: "Supplied fact" }], safeguards: [{ label: "MFA", value: "Enabled per supplied record" }], resilienceBackupEvidence: ["Restore test"], vulnerabilitiesEdr: [{ label: "EDR", value: "Coverage record" }], incidentsLossHistory: [{ label: "History", value: "No incident declaration supplied" }], declarations: "Authorized declaration" },
+  } as const;
+  return { ...common, reportType, details: details[reportType] } as PrintableReportInput;
+};
+describe("printable governance reports", () => {
+  it("models all eight frameworks with four detailed operations", () => { expect(ACTIVE_FRAMEWORKS).toHaveLength(8); ACTIVE_FRAMEWORKS.forEach(f => { expect(FRAMEWORK_EVIDENCE_PROFILES[f].operations.length).toBeGreaterThanOrEqual(4); const o = FRAMEWORK_EVIDENCE_PROFILES[f].operations[0]; expect(o.evidenceSources.length && o.examine.length && o.interview.length && o.test.length && o.acceptanceCriteria.length && o.outputs.length && o.independentReviewer && o.freshness && o.automationBoundary).toBeTruthy(); }); });
+  const expected: Record<ReportType, string> = { SSP: "Unique SSP description", SAP: "Unique SAP scope", SAR: "Unique SAR method", "POA&M": "Scan SC-1", "cATO Package": "AO-DEC-1 supplied record", "Insurance Package": "Authorized declaration" };
+  (Object.keys(expected) as ReportType[]).forEach(type => it(`renders supplied ${type} detail`, () => { const html = buildPrintableComplianceReport(report(type)); expect(html).toContain(expected[type]); }));
+  it("renders selected framework operations and missing-data limitation", () => { const blank = report("SSP"); blank.details.assets = []; const html = buildPrintableComplianceReport(blank); expect(html).toContain("Selected Framework Evidence Operations"); expect(html).toContain("Automation boundary"); expect(html).toContain("Missing supplied information"); });
+  it("escapes content and rejects unattested approval", () => { expect(escapeHtml(`<script>"'&`)).toBe("&lt;script&gt;&quot;&#39;&amp;"); expect(buildPrintableComplianceReport(report("SSP"))).not.toContain("<Org>"); const invalid = { ...report("SAP"), approvalState: "APPROVED" as const }; expect(() => buildPrintableComplianceReport(invalid)).toThrow(ReportValidationError); });
+});
