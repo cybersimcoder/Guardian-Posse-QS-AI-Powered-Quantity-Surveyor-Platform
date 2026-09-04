@@ -89,6 +89,8 @@ export * from "./crmDealUpdate";
 export * from "./crmDealUpdateCmmcRequired";
 export * from "./crmDealUpdateStage";
 export * from "./crmPipelineStage";
+export * from "./crmProjectContractKeyInput";
+export * from "./crmProjectContractKeyWorkspace";
 export * from "./cursorParameter";
 export * from "./errorEnvelope";
 export * from "./errorEnvelopeJsonSchema";

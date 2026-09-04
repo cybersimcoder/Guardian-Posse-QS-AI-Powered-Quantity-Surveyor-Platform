@@ -9,7 +9,7 @@ import {
   Globe, Shield, Zap, GitBranch, Brain, Loader2, ChevronDown,
   ChevronUp, CheckCircle2, AlertCircle, ArrowRight, Cpu, Lock,
   Radio, Send, Activity, Database, Network, Layers, RefreshCw,
-  ExternalLink, Play, Eye, FileText, BarChart3, Terminal, Bell,
+  ExternalLink, Play, Eye, FileText, BarChart3, Terminal, Bell, KeyRound, Copy,
 } from "lucide-react";
 import type { ProjectMeta } from "./ProjectHub";
 
@@ -22,13 +22,14 @@ function getApiBase() {
 
 // ── Tab config ─────────────────────────────────────────────────────────────────
 
-type TabId = "architecture" | "pentest" | "patches" | "governance" | "docs";
+type TabId = "architecture" | "pentest" | "patches" | "governance" | "contract-keys" | "docs";
 
 const TABS: { id: TabId; label: string; icon: React.ElementType; gp: string; color: string }[] = [
   { id: "architecture", label: "Distributed Arch",    icon: Globe,      gp: "DARN-CR",  color: "text-cyan-400" },
   { id: "pentest",      label: "Pentest",             icon: Shield,     gp: "PCDI-CR",  color: "text-red-400" },
   { id: "patches",      label: "Patch Manager",       icon: Layers,     gp: "WLPM-CR",  color: "text-emerald-400" },
   { id: "governance",   label: "Governance Chain",    icon: GitBranch,  gp: "ZCOA-CR",  color: "text-violet-400" },
+  { id: "contract-keys", label: "Customer Keys",       icon: KeyRound,   gp: "CPWEAEO", color: "text-cyan-400" },
   { id: "docs",         label: "Doc Intelligence",    icon: Brain,      gp: "PCDI-CR",  color: "text-amber-400" },
 ];
 
@@ -709,6 +710,148 @@ function DocsTab({ projectId }: { projectId: number }) {
 
 interface RawProject { id: number; name: string; clientName?: string | null; address?: string | null; status: string; overallCompletion: number; createdAt: string; }
 
+type ContractKey = {
+  clientId: string; name: string; tenantId: string; allowedProjectIds: string[];
+  scopes: string[]; expiresAt: string; keyId: string; status: "ACTIVE" | "EXPIRED" | "REVOKED";
+  lastUsedAt?: string | null; rotatedAt?: string | null; createdAt: string;
+};
+type ContractKeyWorkspace = {
+  customerName: string; projectId: number; tenantId: string;
+  governedProjectId: string; clients: ContractKey[];
+};
+
+function crmApiHeaders(json = false): HeadersInit {
+  const headers: Record<string, string> = {};
+  const token = localStorage.getItem("gp_token");
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (json) headers["Content-Type"] = "application/json";
+  return headers;
+}
+
+export function ContractKeysTab({ projectId, customerName }: { projectId: number; customerName: string }) {
+  const [workspace, setWorkspace] = useState<ContractKeyWorkspace | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [oneTimeToken, setOneTimeToken] = useState<string | null>(null);
+  const [deviceName, setDeviceName] = useState(`${customerName} Raspberry Pi`);
+  const [expiresAt, setExpiresAt] = useState(() => {
+    const date = new Date(); date.setFullYear(date.getFullYear() + 1);
+    return date.toISOString().slice(0, 16);
+  });
+  const [scopes, setScopes] = useState(["governance:write", "governance:read"]);
+  const endpoint = `${getApiBase()}/api/crm/projects/${projectId}/contract-keys`;
+
+  const load = async () => {
+    setLoading(true); setError(null);
+    try {
+      const response = await fetch(endpoint, { headers: crmApiHeaders() });
+      if (!response.ok) throw new Error("Unable to load customer keys");
+      setWorkspace(await response.json() as ContractKeyWorkspace);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to load customer keys");
+    } finally { setLoading(false); }
+  };
+  useEffect(() => { void load(); }, [projectId]);
+
+  const mutate = async (path: string, body?: unknown) => {
+    setBusy(path); setError(null);
+    try {
+      const response = await fetch(`${endpoint}${path}`, {
+        method: "POST", headers: crmApiHeaders(body !== undefined),
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error ?? "Contract-key operation failed");
+      if (typeof result.token === "string") setOneTimeToken(result.token);
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Contract-key operation failed");
+    } finally { setBusy(null); }
+  };
+
+  const toggleScope = (scope: string) =>
+    setScopes(current => current.includes(scope) ? current.filter(value => value !== scope) : [...current, scope]);
+
+  return (
+    <div className="space-y-4">
+      <div className="border border-cyan-400/20 bg-cyan-400/5 p-4">
+        <div className="flex items-start gap-3">
+          <KeyRound className="w-4 h-4 text-cyan-400 mt-0.5" />
+          <div className="space-y-1">
+            <div className="text-xs font-bold">Customer Contract Identity</div>
+            <div className="text-[10px] font-mono text-muted-foreground">Customer: {customerName}</div>
+            <div className="text-[10px] font-mono text-muted-foreground">Tenant: {workspace?.tenantId ?? `crm-project:${projectId}`}</div>
+            <div className="text-[10px] font-mono text-muted-foreground">Governed project: {workspace?.governedProjectId ?? `crm-project:${projectId}`}</div>
+          </div>
+        </div>
+      </div>
+
+      {oneTimeToken && (
+        <div className="border border-amber-400/40 bg-amber-400/5 p-4 space-y-2">
+          <div className="text-xs font-bold text-amber-300">Copy this token now — it will not be shown again</div>
+          <div className="flex gap-2">
+            <code className="min-w-0 flex-1 overflow-x-auto border border-border/40 bg-background p-2 text-[10px]">{oneTimeToken}</code>
+            <button onClick={() => navigator.clipboard.writeText(oneTimeToken)} className="border border-amber-400/30 px-3 text-amber-300"><Copy className="w-3.5 h-3.5" /></button>
+            <button onClick={() => setOneTimeToken(null)} className="border border-border/40 px-3 text-[10px] font-mono">Dismiss</button>
+          </div>
+        </div>
+      )}
+
+      <div className="border border-border/40 bg-card/10 p-4 space-y-3">
+        <div className="text-xs font-bold">Issue Raspberry Pi Software Key</div>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label className="space-y-1 text-[10px] font-mono text-muted-foreground">
+            Device name
+            <input value={deviceName} onChange={event => setDeviceName(event.target.value)} className="w-full border border-border/50 bg-background px-3 py-2 text-xs text-foreground" />
+          </label>
+          <label className="space-y-1 text-[10px] font-mono text-muted-foreground">
+            Expires
+            <input type="datetime-local" value={expiresAt} onChange={event => setExpiresAt(event.target.value)} className="w-full border border-border/50 bg-background px-3 py-2 text-xs text-foreground" />
+          </label>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {["governance:write", "governance:read", "codecs:request", "posture:read"].map(scope => (
+            <label key={scope} className="flex items-center gap-2 text-[10px] font-mono">
+              <input type="checkbox" checked={scopes.includes(scope)} onChange={() => toggleScope(scope)} /> {scope}
+            </label>
+          ))}
+        </div>
+        <button
+          onClick={() => void mutate("", { name: deviceName, scopes, expiresAt: new Date(expiresAt).toISOString() })}
+          disabled={!!busy || !deviceName.trim() || scopes.length === 0}
+          className="flex items-center gap-2 border border-cyan-400/30 bg-cyan-400/10 px-4 py-2 text-[10px] font-mono text-cyan-300 disabled:opacity-40"
+        >
+          {busy === "" ? <Loader2 className="w-3 h-3 animate-spin" /> : <KeyRound className="w-3 h-3" />} Issue key
+        </button>
+      </div>
+
+      {error && <div className="border border-red-400/30 bg-red-400/5 p-3 text-xs text-red-300">{error}</div>}
+      {loading ? <div className="flex items-center gap-2 p-4 text-xs text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading customer keys…</div> : (
+        <div className="space-y-2">
+          {(workspace?.clients ?? []).length === 0 && <div className="border border-dashed border-border/40 p-6 text-center text-xs text-muted-foreground">No software keys issued for this customer.</div>}
+          {(workspace?.clients ?? []).map(client => (
+            <div key={client.clientId} className="border border-border/40 bg-card/10 p-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2"><span className="text-xs font-bold">{client.name}</span><span className={`text-[9px] font-mono ${client.status === "ACTIVE" ? "text-emerald-400" : "text-red-400"}`}>{client.status}</span></div>
+                  <div className="text-[10px] font-mono text-muted-foreground break-all">Key ID: {client.keyId}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground">Scopes: {client.scopes.join(", ")}</div>
+                  <div className="text-[10px] font-mono text-muted-foreground">Expires: {new Date(client.expiresAt).toLocaleString()} · Last used: {client.lastUsedAt ? new Date(client.lastUsedAt).toLocaleString() : "Never"}</div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => void mutate(`/${client.clientId}/rotate`)} disabled={!!busy || client.status !== "ACTIVE"} className="border border-border/50 px-3 py-1.5 text-[10px] font-mono disabled:opacity-40">Rotate</button>
+                  <button onClick={() => void mutate(`/${client.clientId}/revoke`)} disabled={!!busy || client.status === "REVOKED"} className="border border-red-400/30 px-3 py-1.5 text-[10px] font-mono text-red-300 disabled:opacity-40">Revoke</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProjectDetail({ params }: { params: { id: string } }) {
   const projectId = Number(params.id);
   const [project, setProject] = useState<RawProject | null>(null);
@@ -800,6 +943,7 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
             {activeTab === "pentest"      && <PentestTab projectId={projectId} />}
             {activeTab === "patches"      && <PatchManagerTab />}
             {activeTab === "governance"   && <GovernanceTab />}
+            {activeTab === "contract-keys" && <ContractKeysTab projectId={projectId} customerName={project.name} />}
             {activeTab === "docs"         && <DocsTab projectId={projectId} />}
           </motion.div>
         </AnimatePresence>

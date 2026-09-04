@@ -52,6 +52,17 @@ export interface GeospatialGovernanceClientInput {
   expiresAt: string;
 }
 
+export interface CrmProjectContractKeyInput {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  name?: string;
+  /** @minItems 1 */
+  scopes: GeospatialGovernanceScope[];
+  expiresAt: string;
+}
+
 export type GeospatialGovernanceClientStatus =
   (typeof GeospatialGovernanceClientStatus)[keyof typeof GeospatialGovernanceClientStatus];
 
@@ -72,9 +83,19 @@ export interface GeospatialGovernanceClient {
   status: GeospatialGovernanceClientStatus;
   createdAt: string;
   /** @nullable */
+  lastUsedAt?: string | null;
+  /** @nullable */
   rotatedAt?: string | null;
   /** @nullable */
   revokedAt?: string | null;
+}
+
+export interface CrmProjectContractKeyWorkspace {
+  customerName: string;
+  projectId: number;
+  tenantId: string;
+  governedProjectId: string;
+  clients: GeospatialGovernanceClient[];
 }
 
 export type GeospatialGovernanceClientIssued = GeospatialGovernanceClient & {

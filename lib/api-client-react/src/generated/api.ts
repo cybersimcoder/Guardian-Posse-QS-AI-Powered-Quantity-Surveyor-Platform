@@ -57,6 +57,8 @@ import type {
   CrmDealInput,
   CrmDealUpdate,
   CrmPipelineStage,
+  CrmProjectContractKeyInput,
+  CrmProjectContractKeyWorkspace,
   ErrorEnvelope,
   ForbiddenResponse,
   FpeActivity,
@@ -8396,6 +8398,388 @@ export function useGetGeospatialGovernanceContract<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Uses the immutable CRM project ID as the tenant and project binding. Plaintext tokens and token hashes are never returned.
+ * @summary Get governed contract keys for an accessible CRM project
+ */
+export const getGetCrmProjectContractKeysUrl = (projectId: number) => {
+  return `/api/crm/projects/${projectId}/contract-keys`;
+};
+
+export const getCrmProjectContractKeys = async (
+  projectId: number,
+  options?: RequestInit,
+): Promise<CrmProjectContractKeyWorkspace> => {
+  return customFetch<CrmProjectContractKeyWorkspace>(
+    getGetCrmProjectContractKeysUrl(projectId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetCrmProjectContractKeysQueryKey = (projectId: number) => {
+  return [`/api/crm/projects/${projectId}/contract-keys`] as const;
+};
+
+export const getGetCrmProjectContractKeysQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCrmProjectContractKeys>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmProjectContractKeys>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCrmProjectContractKeysQueryKey(projectId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCrmProjectContractKeys>>
+  > = ({ signal }) =>
+    getCrmProjectContractKeys(projectId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!projectId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCrmProjectContractKeys>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCrmProjectContractKeysQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCrmProjectContractKeys>>
+>;
+export type GetCrmProjectContractKeysQueryError = ErrorType<
+  UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Get governed contract keys for an accessible CRM project
+ */
+
+export function useGetCrmProjectContractKeys<
+  TData = Awaited<ReturnType<typeof getCrmProjectContractKeys>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  projectId: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCrmProjectContractKeys>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCrmProjectContractKeysQueryOptions(
+    projectId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Tenant and allowed-project identifiers are derived by the server. The plaintext token is returned exactly once.
+ * @summary Issue a governed software key for an accessible CRM project
+ */
+export const getCreateCrmProjectContractKeyUrl = (projectId: number) => {
+  return `/api/crm/projects/${projectId}/contract-keys`;
+};
+
+export const createCrmProjectContractKey = async (
+  projectId: number,
+  crmProjectContractKeyInput: CrmProjectContractKeyInput,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClientIssued> => {
+  return customFetch<GeospatialGovernanceClientIssued>(
+    getCreateCrmProjectContractKeyUrl(projectId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(crmProjectContractKeyInput),
+    },
+  );
+};
+
+export const getCreateCrmProjectContractKeyMutationOptions = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmProjectContractKey>>,
+    TError,
+    { projectId: number; data: BodyType<CrmProjectContractKeyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCrmProjectContractKey>>,
+  TError,
+  { projectId: number; data: BodyType<CrmProjectContractKeyInput> },
+  TContext
+> => {
+  const mutationKey = ["createCrmProjectContractKey"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCrmProjectContractKey>>,
+    { projectId: number; data: BodyType<CrmProjectContractKeyInput> }
+  > = (props) => {
+    const { projectId, data } = props ?? {};
+
+    return createCrmProjectContractKey(projectId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCrmProjectContractKeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCrmProjectContractKey>>
+>;
+export type CreateCrmProjectContractKeyMutationBody =
+  BodyType<CrmProjectContractKeyInput>;
+export type CreateCrmProjectContractKeyMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Issue a governed software key for an accessible CRM project
+ */
+export const useCreateCrmProjectContractKey = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCrmProjectContractKey>>,
+    TError,
+    { projectId: number; data: BodyType<CrmProjectContractKeyInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCrmProjectContractKey>>,
+  TError,
+  { projectId: number; data: BodyType<CrmProjectContractKeyInput> },
+  TContext
+> => {
+  return useMutation(getCreateCrmProjectContractKeyMutationOptions(options));
+};
+
+/**
+ * @summary Rotate a CRM project software key
+ */
+export const getRotateCrmProjectContractKeyUrl = (
+  projectId: number,
+  clientId: string,
+) => {
+  return `/api/crm/projects/${projectId}/contract-keys/${clientId}/rotate`;
+};
+
+export const rotateCrmProjectContractKey = async (
+  projectId: number,
+  clientId: string,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClientIssued> => {
+  return customFetch<GeospatialGovernanceClientIssued>(
+    getRotateCrmProjectContractKeyUrl(projectId, clientId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getRotateCrmProjectContractKeyMutationOptions = <
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rotateCrmProjectContractKey>>,
+    TError,
+    { projectId: number; clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rotateCrmProjectContractKey>>,
+  TError,
+  { projectId: number; clientId: string },
+  TContext
+> => {
+  const mutationKey = ["rotateCrmProjectContractKey"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rotateCrmProjectContractKey>>,
+    { projectId: number; clientId: string }
+  > = (props) => {
+    const { projectId, clientId } = props ?? {};
+
+    return rotateCrmProjectContractKey(projectId, clientId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RotateCrmProjectContractKeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rotateCrmProjectContractKey>>
+>;
+
+export type RotateCrmProjectContractKeyMutationError = ErrorType<
+  UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Rotate a CRM project software key
+ */
+export const useRotateCrmProjectContractKey = <
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rotateCrmProjectContractKey>>,
+    TError,
+    { projectId: number; clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof rotateCrmProjectContractKey>>,
+  TError,
+  { projectId: number; clientId: string },
+  TContext
+> => {
+  return useMutation(getRotateCrmProjectContractKeyMutationOptions(options));
+};
+
+/**
+ * @summary Revoke a CRM project software key
+ */
+export const getRevokeCrmProjectContractKeyUrl = (
+  projectId: number,
+  clientId: string,
+) => {
+  return `/api/crm/projects/${projectId}/contract-keys/${clientId}/revoke`;
+};
+
+export const revokeCrmProjectContractKey = async (
+  projectId: number,
+  clientId: string,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClient> => {
+  return customFetch<GeospatialGovernanceClient>(
+    getRevokeCrmProjectContractKeyUrl(projectId, clientId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getRevokeCrmProjectContractKeyMutationOptions = <
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeCrmProjectContractKey>>,
+    TError,
+    { projectId: number; clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeCrmProjectContractKey>>,
+  TError,
+  { projectId: number; clientId: string },
+  TContext
+> => {
+  const mutationKey = ["revokeCrmProjectContractKey"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeCrmProjectContractKey>>,
+    { projectId: number; clientId: string }
+  > = (props) => {
+    const { projectId, clientId } = props ?? {};
+
+    return revokeCrmProjectContractKey(projectId, clientId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RevokeCrmProjectContractKeyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeCrmProjectContractKey>>
+>;
+
+export type RevokeCrmProjectContractKeyMutationError = ErrorType<
+  UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Revoke a CRM project software key
+ */
+export const useRevokeCrmProjectContractKey = <
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeCrmProjectContractKey>>,
+    TError,
+    { projectId: number; clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof revokeCrmProjectContractKey>>,
+  TError,
+  { projectId: number; clientId: string },
+  TContext
+> => {
+  return useMutation(getRevokeCrmProjectContractKeyMutationOptions(options));
+};
 
 /**
  * Requires an administrator Bearer session. Service-client secrets are never returned.

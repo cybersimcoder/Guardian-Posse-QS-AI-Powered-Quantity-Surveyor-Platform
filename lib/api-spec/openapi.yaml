@@ -2191,6 +2191,89 @@ paths:
               schema:
                 $ref: "#/components/schemas/GeospatialGovernanceContract"
 
+  /crm/projects/{projectId}/contract-keys:
+    parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      operationId: getCrmProjectContractKeys
+      tags: [geospatial-governance]
+      summary: Get governed contract keys for an accessible CRM project
+      description: Uses the immutable CRM project ID as the tenant and project binding. Plaintext tokens and token hashes are never returned.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Customer identity and non-secret contract-key metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CrmProjectContractKeyWorkspace" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: createCrmProjectContractKey
+      tags: [geospatial-governance]
+      summary: Issue a governed software key for an accessible CRM project
+      description: Tenant and allowed-project identifiers are derived by the server. The plaintext token is returned exactly once.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CrmProjectContractKeyInput" }
+      responses:
+        "201":
+          description: Issued key metadata and one-time plaintext token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GeospatialGovernanceClientIssued" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /crm/projects/{projectId}/contract-keys/{clientId}/rotate:
+    post:
+      operationId: rotateCrmProjectContractKey
+      tags: [geospatial-governance]
+      summary: Rotate a CRM project software key
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - $ref: "#/components/parameters/GeospatialGovernanceClientId"
+      responses:
+        "200":
+          description: Replacement key metadata and one-time plaintext token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GeospatialGovernanceClientIssued" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /crm/projects/{projectId}/contract-keys/{clientId}/revoke:
+    post:
+      operationId: revokeCrmProjectContractKey
+      tags: [geospatial-governance]
+      summary: Revoke a CRM project software key
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - $ref: "#/components/parameters/GeospatialGovernanceClientId"
+      responses:
+        "200":
+          description: Revoked key metadata without secret material
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GeospatialGovernanceClient" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /geospatial-governance/clients:
     get:
       operationId: listGeospatialGovernanceClients
@@ -2606,6 +2689,32 @@ components:
           items: { $ref: "#/components/schemas/GeospatialGovernanceScope" }
         expiresAt: { type: string, format: date-time }
 
+    CrmProjectContractKeyInput:
+      type: object
+      additionalProperties: false
+      required: [scopes, expiresAt]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 128 }
+        scopes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/GeospatialGovernanceScope" }
+        expiresAt: { type: string, format: date-time }
+
+    CrmProjectContractKeyWorkspace:
+      type: object
+      additionalProperties: false
+      required: [customerName, projectId, tenantId, governedProjectId, clients]
+      properties:
+        customerName: { type: string }
+        projectId: { type: integer }
+        tenantId: { type: string }
+        governedProjectId: { type: string }
+        clients:
+          type: array
+          items: { $ref: "#/components/schemas/GeospatialGovernanceClient" }
+
     GeospatialGovernanceClient:
       type: object
       additionalProperties: false
@@ -2624,6 +2733,7 @@ components:
         keyId: { type: string }
         status: { type: string, enum: [ACTIVE, REVOKED, EXPIRED] }
         createdAt: { type: string, format: date-time }
+        lastUsedAt: { type: ["string", "null"], format: date-time }
         rotatedAt: { type: ["string", "null"], format: date-time }
         revokedAt: { type: ["string", "null"], format: date-time }
 

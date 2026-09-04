@@ -14,3 +14,9 @@ Native framework availability and compliance posture are separate facts. A sourc
 **Why:** Connectivity proves that a source can be queried; it does not establish a defensible denominator, implementation status, certification, or approval.
 
 **How to apply:** Generated documents, labels, empty hubs, posture records, and codec receipts remain evidence inputs only. A Nucleus round-trip receipt proves codec processing and byte equality, not spatial correctness, compliance, or human approval.
+
+Guardian CRM customer software keys use the immutable CRM project ID as both the tenant and governed-project namespace (`crm-project:<id>`); Project Name is display identity only. Project owners and administrators may manage keys, while Raspberry Pi devices receive one-time-issued, per-device credentials rather than user or administrator credentials.
+
+**Why:** Project names are mutable and may not be unique. Binding authorization to a name, shared fleet key, or administrator credential would allow identity drift and weaken revocation and attribution.
+
+**How to apply:** Derive tenant and project bindings server-side after project access checks. Never accept those identifiers from the browser, never persist plaintext device tokens in browser storage, and return plaintext only on issuance or rotation.

@@ -3250,6 +3250,148 @@ export const GetGeospatialGovernanceContractResponse = zod
   );
 
 /**
+ * Uses the immutable CRM project ID as the tenant and project binding. Plaintext tokens and token hashes are never returned.
+ * @summary Get governed contract keys for an accessible CRM project
+ */
+
+export const GetCrmProjectContractKeysParams = zod.object({
+  projectId: zod.coerce.number().min(1),
+});
+
+export const GetCrmProjectContractKeysResponse = zod.object({
+  customerName: zod.string(),
+  projectId: zod.number(),
+  tenantId: zod.string(),
+  governedProjectId: zod.string(),
+  clients: zod.array(
+    zod.object({
+      clientId: zod.string().uuid(),
+      name: zod.string(),
+      tenantId: zod.string(),
+      allowedProjectIds: zod.array(zod.string()),
+      scopes: zod.array(
+        zod.enum([
+          "governance:write",
+          "governance:read",
+          "codecs:request",
+          "posture:read",
+        ]),
+      ),
+      expiresAt: zod.date(),
+      keyId: zod.string(),
+      status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+      createdAt: zod.date(),
+      lastUsedAt: zod.date().nullish(),
+      rotatedAt: zod.date().nullish(),
+      revokedAt: zod.date().nullish(),
+    }),
+  ),
+});
+
+/**
+ * Tenant and allowed-project identifiers are derived by the server. The plaintext token is returned exactly once.
+ * @summary Issue a governed software key for an accessible CRM project
+ */
+
+export const CreateCrmProjectContractKeyParams = zod.object({
+  projectId: zod.coerce.number().min(1),
+});
+
+export const createCrmProjectContractKeyBodyNameMax = 128;
+
+export const CreateCrmProjectContractKeyBody = zod.object({
+  name: zod
+    .string()
+    .min(1)
+    .max(createCrmProjectContractKeyBodyNameMax)
+    .optional(),
+  scopes: zod
+    .array(
+      zod.enum([
+        "governance:write",
+        "governance:read",
+        "codecs:request",
+        "posture:read",
+      ]),
+    )
+    .min(1),
+  expiresAt: zod.date(),
+});
+
+/**
+ * @summary Rotate a CRM project software key
+ */
+
+export const RotateCrmProjectContractKeyParams = zod.object({
+  projectId: zod.coerce.number().min(1),
+  clientId: zod.coerce.string().uuid(),
+});
+
+export const RotateCrmProjectContractKeyResponse = zod
+  .object({
+    clientId: zod.string().uuid(),
+    name: zod.string(),
+    tenantId: zod.string(),
+    allowedProjectIds: zod.array(zod.string()),
+    scopes: zod.array(
+      zod.enum([
+        "governance:write",
+        "governance:read",
+        "codecs:request",
+        "posture:read",
+      ]),
+    ),
+    expiresAt: zod.date(),
+    keyId: zod.string(),
+    status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+    createdAt: zod.date(),
+    lastUsedAt: zod.date().nullish(),
+    rotatedAt: zod.date().nullish(),
+    revokedAt: zod.date().nullish(),
+  })
+  .and(
+    zod.object({
+      token: zod
+        .string()
+        .min(1)
+        .describe(
+          "Plaintext service-client token. It is returned exactly once, only by creation or rotation.",
+        ),
+    }),
+  );
+
+/**
+ * @summary Revoke a CRM project software key
+ */
+
+export const RevokeCrmProjectContractKeyParams = zod.object({
+  projectId: zod.coerce.number().min(1),
+  clientId: zod.coerce.string().uuid(),
+});
+
+export const RevokeCrmProjectContractKeyResponse = zod.object({
+  clientId: zod.string().uuid(),
+  name: zod.string(),
+  tenantId: zod.string(),
+  allowedProjectIds: zod.array(zod.string()),
+  scopes: zod.array(
+    zod.enum([
+      "governance:write",
+      "governance:read",
+      "codecs:request",
+      "posture:read",
+    ]),
+  ),
+  expiresAt: zod.date(),
+  keyId: zod.string(),
+  status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+  createdAt: zod.date(),
+  lastUsedAt: zod.date().nullish(),
+  rotatedAt: zod.date().nullish(),
+  revokedAt: zod.date().nullish(),
+});
+
+/**
  * Requires an administrator Bearer session. Service-client secrets are never returned.
  * @summary List geospatial governance service clients
  */
@@ -3270,6 +3412,7 @@ export const ListGeospatialGovernanceClientsResponseItem = zod.object({
   keyId: zod.string(),
   status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
   createdAt: zod.date(),
+  lastUsedAt: zod.date().nullish(),
   rotatedAt: zod.date().nullish(),
   revokedAt: zod.date().nullish(),
 });
@@ -3343,6 +3486,7 @@ export const RotateGeospatialGovernanceClientResponse = zod
     keyId: zod.string(),
     status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
     createdAt: zod.date(),
+    lastUsedAt: zod.date().nullish(),
     rotatedAt: zod.date().nullish(),
     revokedAt: zod.date().nullish(),
   })
@@ -3382,6 +3526,7 @@ export const RevokeGeospatialGovernanceClientResponse = zod.object({
   keyId: zod.string(),
   status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
   createdAt: zod.date(),
+  lastUsedAt: zod.date().nullish(),
   rotatedAt: zod.date().nullish(),
   revokedAt: zod.date().nullish(),
 });

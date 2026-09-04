@@ -2,7 +2,7 @@ import { Router, type Request, type Response, type NextFunction } from "express"
 import { randomBytes, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
 import { z } from "zod";
-import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { getUserEmail, isAdmin, requireAdmin, requireAuth } from "../middleware/security.js";
 import { nc2Decode, nc2Encode } from "../lib/embeddedCodec.js";
 import { canonicalGeospatialSignatureInput, constantTimeGeospatialEqual, decodeCodecInput, GEOSPATIAL_CONTRACT_EXAMPLES, GEOSPATIAL_CONTRACT_SCHEMAS, GEOSPATIAL_FORBIDDEN_METADATA_FIELDS, GEOSPATIAL_SCHEMA_VERSION, geospatialChainHash, geospatialSha256, geospatialSignature, idempotencyOutcome, isFreshGeospatialTimestamp, machineClientAllows, nativeSourceProjection, roundTripHashesMatch } from "../lib/geospatial-governance-policy.js";
 
@@ -21,6 +21,7 @@ const eventSchema = z.object({
   limitations: z.array(z.string().min(1).max(2000)).max(50).optional(),
 }).strict();
 const clientSchema = z.object({ name: z.string().min(1).max(128), tenantId: z.string().min(1).max(128), allowedProjectIds: z.array(z.string().min(1).max(128)).min(1).max(100), scopes: z.array(z.enum(SCOPES)).min(1), expiresAt: z.coerce.date() });
+const crmClientSchema = z.object({ name: z.string().min(1).max(128).optional(), scopes: z.array(z.enum(SCOPES)).min(1), expiresAt: z.coerce.date() });
 const evidenceSchema = z.object({ controlId: z.string().min(1).max(128), requirementReference: z.string().min(1).max(512), evidenceId: z.string().min(1).max(256), evidenceHash: z.string().regex(/^[a-fA-F0-9]{64}$/i), sourceRoute: z.string().min(1).max(512), capturedAt: z.coerce.date(), reviewState: z.enum(["PENDING", "REVIEWED", "ACCEPTED", "REJECTED"]) });
 const codecSchema = z.object({ tenantId: z.string().min(1).max(128), projectId: z.string().min(1).max(128), requestId: z.string().uuid(), label: z.string().min(1).max(256).optional(), encoding: z.enum(["utf8", "base64"]), data: z.string().max(262144) }).strict();
 
@@ -75,6 +76,104 @@ async function machineAuth(req: Request, res: Response, next: NextFunction) {
 }
 
 export const geospatialGovernanceProtectedRouter = Router();
+function crmProjectNamespace(projectId: number) { return `crm-project:${projectId}`; }
+async function accessibleCrmProject(req: Request, rawProjectId: string | string[]) {
+  const projectId = Number(Array.isArray(rawProjectId) ? rawProjectId[0] : rawProjectId);
+  const email = getUserEmail(req);
+  if (!Number.isInteger(projectId) || projectId <= 0 || !email) return null;
+  const q = await pool.query<{ id: number; name: string; owner_email: string | null }>(
+    "SELECT id,name,owner_email FROM qs_projects WHERE id=$1",
+    [projectId],
+  );
+  const project = q.rows[0];
+  if (!project || (!isAdmin(email) && project.owner_email !== email)) return null;
+  return project;
+}
+async function crmProjectClient(req: Request, rawProjectId: string | string[], rawClientId: string | string[]) {
+  const project = await accessibleCrmProject(req, rawProjectId);
+  if (!project) return null;
+  const namespace = crmProjectNamespace(project.id);
+  const clientId = Array.isArray(rawClientId) ? rawClientId[0] : rawClientId;
+  const q = await pool.query(
+    "SELECT * FROM geospatial_governance_service_clients WHERE client_id=$1 AND tenant_id=$2 AND allowed_project_ids @> $3::jsonb",
+    [clientId, namespace, JSON.stringify([namespace])],
+  );
+  return q.rows[0] ? { project, namespace, client: q.rows[0] } : null;
+}
+const clientProjection = `
+  client_id AS "clientId", name, tenant_id AS "tenantId",
+  allowed_project_ids AS "allowedProjectIds", scopes, expires_at AS "expiresAt",
+  key_id AS "keyId", last_used_at AS "lastUsedAt", created_at AS "createdAt",
+  rotated_at AS "rotatedAt", revoked_at AS "revokedAt",
+  CASE WHEN revoked_at IS NOT NULL THEN 'REVOKED'
+       WHEN expires_at <= NOW() THEN 'EXPIRED' ELSE 'ACTIVE' END AS status`;
+
+geospatialGovernanceProtectedRouter.get("/crm/projects/:projectId/contract-keys", requireAuth, async (req, res) => {
+  const project = await accessibleCrmProject(req, req.params.projectId);
+  if (!project) return void res.status(404).json({ error: "project_not_found" });
+  const namespace = crmProjectNamespace(project.id);
+  const q = await pool.query(
+    `SELECT ${clientProjection} FROM geospatial_governance_service_clients
+     WHERE tenant_id=$1 AND allowed_project_ids @> $2::jsonb ORDER BY created_at DESC`,
+    [namespace, JSON.stringify([namespace])],
+  );
+  res.json({ customerName: project.name, projectId: project.id, tenantId: namespace, governedProjectId: namespace, clients: q.rows });
+});
+
+geospatialGovernanceProtectedRouter.post("/crm/projects/:projectId/contract-keys", requireAuth, async (req, res) => {
+  const project = await accessibleCrmProject(req, req.params.projectId);
+  if (!project) return void res.status(404).json({ error: "project_not_found" });
+  const parsed = crmClientSchema.safeParse(req.body);
+  if (!parsed.success || parsed.data.expiresAt <= new Date()) return void res.status(400).json({ error: "validation_failed" });
+  const namespace = crmProjectNamespace(project.id);
+  const issued = await issueClient({
+    name: parsed.data.name ?? `${project.name} Raspberry Pi`,
+    tenantId: namespace,
+    allowedProjectIds: [namespace],
+    scopes: parsed.data.scopes,
+    expiresAt: parsed.data.expiresAt,
+  });
+  res.status(201).json(issued);
+});
+
+geospatialGovernanceProtectedRouter.post("/crm/projects/:projectId/contract-keys/:clientId/rotate", requireAuth, async (req, res) => {
+  const scoped = await crmProjectClient(req, req.params.projectId, req.params.clientId);
+  if (!scoped) return void res.status(404).json({ error: "client_not_found" });
+  const dbClient = await pool.connect();
+  try {
+    await dbClient.query("BEGIN");
+    const old = await dbClient.query(
+      "SELECT name,tenant_id,allowed_project_ids,scopes,expires_at FROM geospatial_governance_service_clients WHERE client_id=$1 AND revoked_at IS NULL FOR UPDATE",
+      [req.params.clientId],
+    );
+    if (!old.rowCount) { await dbClient.query("ROLLBACK"); return void res.status(404).json({ error: "client_not_found" }); }
+    const data = old.rows[0], plaintext = token(), id = keyId(), newId = randomUUID();
+    await dbClient.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW(),rotated_at=NOW() WHERE client_id=$1", [req.params.clientId]);
+    await dbClient.query(
+      "INSERT INTO geospatial_governance_service_clients (client_id,name,tenant_id,token_sha256,key_id,allowed_project_ids,scopes,expires_at,rotated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())",
+      [newId, data.name, data.tenant_id, sha(plaintext), id, JSON.stringify(data.allowed_project_ids), JSON.stringify(data.scopes), data.expires_at],
+    );
+    await dbClient.query("COMMIT");
+    res.json({ clientId: newId, name: data.name, tenantId: data.tenant_id, allowedProjectIds: data.allowed_project_ids, scopes: data.scopes, expiresAt: data.expires_at, keyId: id, status: "ACTIVE", createdAt: new Date(), rotatedAt: new Date(), revokedAt: null, token: plaintext });
+  } catch (error) {
+    await dbClient.query("ROLLBACK");
+    throw error;
+  } finally {
+    dbClient.release();
+  }
+});
+
+geospatialGovernanceProtectedRouter.post("/crm/projects/:projectId/contract-keys/:clientId/revoke", requireAuth, async (req, res) => {
+  const scoped = await crmProjectClient(req, req.params.projectId, req.params.clientId);
+  if (!scoped) return void res.status(404).json({ error: "client_not_found" });
+  const q = await pool.query(
+    `UPDATE geospatial_governance_service_clients SET revoked_at=COALESCE(revoked_at,NOW())
+     WHERE client_id=$1 RETURNING ${clientProjection}`,
+    [req.params.clientId],
+  );
+  res.json(q.rows[0]);
+});
+
 geospatialGovernanceProtectedRouter.get("/geospatial-governance/clients", requireAuth, requireAdmin, async (_req, res) => {
   const q = await pool.query("SELECT client_id AS \"clientId\", name, tenant_id AS \"tenantId\", allowed_project_ids AS \"allowedProjectIds\", scopes, expires_at AS \"expiresAt\", key_id AS \"keyId\", created_at AS \"createdAt\", rotated_at AS \"rotatedAt\", revoked_at AS \"revokedAt\", CASE WHEN revoked_at IS NOT NULL THEN 'REVOKED' WHEN expires_at <= NOW() THEN 'EXPIRED' ELSE 'ACTIVE' END AS status FROM geospatial_governance_service_clients ORDER BY created_at DESC");
   res.json(q.rows);
@@ -96,7 +195,7 @@ async function issueClient(data: z.infer<typeof clientSchema>) {
 }
 geospatialGovernanceProtectedRouter.post("/geospatial-governance/clients", requireAuth, requireAdmin, async (req, res) => { const data = clientSchema.safeParse(req.body); if (!data.success) return void res.status(400).json({ error: "validation_failed" }); res.status(201).json(await issueClient(data.data)); });
 geospatialGovernanceProtectedRouter.post("/geospatial-governance/clients/:clientId/rotate", requireAuth, requireAdmin, async (req, res) => {
-  const client = await pool.connect(); try { await client.query("BEGIN"); const old = await client.query("SELECT name,tenant_id,allowed_project_ids,scopes,expires_at FROM geospatial_governance_service_clients WHERE client_id=$1 AND revoked_at IS NULL FOR UPDATE", [req.params.clientId]); if (!old.rowCount) { await client.query("ROLLBACK"); return void res.status(404).json({ error: "client_not_found" }); } const d = old.rows[0]; await client.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW(),rotated_at=NOW() WHERE client_id=$1", [req.params.clientId]); const p = token(), id = keyId(), newId = randomUUID(); await client.query("INSERT INTO geospatial_governance_service_clients (client_id,name,tenant_id,token_sha256,key_id,allowed_project_ids,scopes,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [newId,d.name,d.tenant_id,sha(p),id,d.allowed_project_ids,d.scopes,d.expires_at]); await client.query("COMMIT"); res.json({ clientId:newId,name:d.name,tenantId:d.tenant_id,allowedProjectIds:d.allowed_project_ids,scopes:d.scopes,expiresAt:d.expires_at,keyId:id,status:"ACTIVE",createdAt:new Date(),rotatedAt:new Date(),revokedAt:null,token:p }); } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+  const client = await pool.connect(); try { await client.query("BEGIN"); const old = await client.query("SELECT name,tenant_id,allowed_project_ids,scopes,expires_at FROM geospatial_governance_service_clients WHERE client_id=$1 AND revoked_at IS NULL FOR UPDATE", [req.params.clientId]); if (!old.rowCount) { await client.query("ROLLBACK"); return void res.status(404).json({ error: "client_not_found" }); } const d = old.rows[0]; await client.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW(),rotated_at=NOW() WHERE client_id=$1", [req.params.clientId]); const p = token(), id = keyId(), newId = randomUUID(); await client.query("INSERT INTO geospatial_governance_service_clients (client_id,name,tenant_id,token_sha256,key_id,allowed_project_ids,scopes,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", [newId,d.name,d.tenant_id,sha(p),id,JSON.stringify(d.allowed_project_ids),JSON.stringify(d.scopes),d.expires_at]); await client.query("COMMIT"); res.json({ clientId:newId,name:d.name,tenantId:d.tenant_id,allowedProjectIds:d.allowed_project_ids,scopes:d.scopes,expiresAt:d.expires_at,keyId:id,status:"ACTIVE",createdAt:new Date(),rotatedAt:new Date(),revokedAt:null,token:p }); } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
 });
 geospatialGovernanceProtectedRouter.post("/geospatial-governance/clients/:clientId/revoke", requireAuth, requireAdmin, async (req, res) => { const q = await pool.query("UPDATE geospatial_governance_service_clients SET revoked_at=COALESCE(revoked_at,NOW()) WHERE client_id=$1 RETURNING client_id AS \"clientId\",name,tenant_id AS \"tenantId\",allowed_project_ids AS \"allowedProjectIds\",scopes,expires_at AS \"expiresAt\",key_id AS \"keyId\",created_at AS \"createdAt\",rotated_at AS \"rotatedAt\",revoked_at AS \"revokedAt\"", [req.params.clientId]); if (!q.rowCount) return void res.status(404).json({ error:"client_not_found" }); res.json({ ...q.rows[0], status:"REVOKED" }); });
 

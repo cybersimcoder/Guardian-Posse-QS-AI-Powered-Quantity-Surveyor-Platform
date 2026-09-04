@@ -19,6 +19,8 @@ export interface GeospatialGovernanceClient {
   status: GeospatialGovernanceClientStatus;
   createdAt: Date;
   /** @nullable */
+  lastUsedAt?: Date | null;
+  /** @nullable */
   rotatedAt?: Date | null;
   /** @nullable */
   revokedAt?: Date | null;

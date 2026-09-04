@@ -3,8 +3,9 @@ import express, { type Request } from "express";
 import http from "node:http";
 import { createHash, randomUUID } from "node:crypto";
 import { pool } from "@workspace/db";
-import { geospatialGovernancePublicRouter } from "./geospatial-governance.js";
+import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 import { geospatialSignature } from "../lib/geospatial-governance-policy.js";
+import { generateToken } from "../middleware/security.js";
 
 const enabled = process.env.EPHEMERAL_DATABASE_TESTS === "1" && Boolean(process.env.DATABASE_URL);
 const suite = enabled ? describe : describe.skip;
@@ -13,6 +14,8 @@ const keyId = "gpk_integration_test_key";
 const clientId = "00000000-0000-4000-8000-000000000001";
 const tenantId = "tenant-integration";
 const projectId = "project-integration";
+const crmProjectId = 900001;
+const crmOwnerEmail = "crm-key-owner@example.test";
 const sha = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 let server: http.Server;
 let baseUrl = "";
@@ -40,10 +43,14 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
     await pool.query("DELETE FROM geospatial_governance_receipts");
     await pool.query("DELETE FROM geospatial_governance_events");
     await pool.query("DELETE FROM geospatial_governance_service_clients");
+    await pool.query("DELETE FROM qs_projects WHERE id=$1", [crmProjectId]);
+    await pool.query("INSERT INTO qs_projects (id,name,owner_email) VALUES ($1,$2,$3)", [crmProjectId, "Acme Customer", crmOwnerEmail]);
     await pool.query("INSERT INTO geospatial_governance_service_clients (client_id,name,tenant_id,token_sha256,key_id,allowed_project_ids,scopes,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,NOW()+interval '1 hour')", [clientId, "integration", tenantId, sha(token), keyId, JSON.stringify([projectId]), JSON.stringify(["governance:write", "governance:read", "codecs:request"])]);
     const app = express();
+    app.use("/api/crm", express.json());
     app.use("/api/geospatial-governance", express.json({ limit: "256kb", verify: (req, _res, raw) => { (req as Request & { geospatialRawBody?: Buffer }).geospatialRawBody = Buffer.from(raw); } }));
     app.use("/api", geospatialGovernancePublicRouter);
+    app.use("/api", geospatialGovernanceProtectedRouter);
     server = http.createServer(app);
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address(); if (!address || typeof address === "string") throw new Error("test server did not bind");
@@ -56,6 +63,8 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
     await pool.query("DELETE FROM geospatial_governance_receipts WHERE tenant_id=$1", [tenantId]);
     await pool.query("DELETE FROM geospatial_governance_events WHERE client_id=$1", [clientId]);
     await pool.query("DELETE FROM geospatial_governance_service_clients WHERE client_id=$1", [clientId]);
+    await pool.query("DELETE FROM geospatial_governance_service_clients WHERE tenant_id=$1", [`crm-project:${crmProjectId}`]);
+    await pool.query("DELETE FROM qs_projects WHERE id=$1", [crmProjectId]);
   });
 
   it("exposes the public contract without credentials", async () => {
@@ -66,6 +75,41 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
     expect(Object.keys(publishedContract.schemas)).toHaveLength(6);
     expect(publishedContract.endpointPaths).toMatchObject({ events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip" });
     expect(publishedContract.forbiddenMetadataFields).toEqual(expect.arrayContaining(["geometry", "coordinates", "imagery", "binary"]));
+  });
+
+  it("lets a CRM project owner issue, list, rotate, and revoke only project-bound keys", async () => {
+    const authorization = `Bearer ${generateToken(crmOwnerEmail, false)}`;
+    const endpoint = `${baseUrl}/api/crm/projects/${crmProjectId}/contract-keys`;
+    const created = await fetch(endpoint, {
+      method: "POST",
+      headers: { Authorization: authorization, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Acme Field Pi", scopes: ["governance:write", "governance:read"], expiresAt: new Date(Date.now() + 86_400_000).toISOString() }),
+    });
+    expect(created.status).toBe(201);
+    const issued = await created.json();
+    expect(issued).toMatchObject({ name: "Acme Field Pi", tenantId: `crm-project:${crmProjectId}`, allowedProjectIds: [`crm-project:${crmProjectId}`], status: "ACTIVE" });
+    expect(issued.token).toMatch(/^gpg_/);
+
+    const listed = await fetch(endpoint, { headers: { Authorization: authorization } });
+    expect(listed.status).toBe(200);
+    const workspace = await listed.json();
+    expect(workspace).toMatchObject({ customerName: "Acme Customer", projectId: crmProjectId, tenantId: `crm-project:${crmProjectId}` });
+    expect(workspace.clients).toHaveLength(1);
+    expect(workspace.clients[0]).not.toHaveProperty("token");
+    expect(workspace.clients[0]).not.toHaveProperty("tokenSha256");
+
+    const rotated = await fetch(`${endpoint}/${issued.clientId}/rotate`, { method: "POST", headers: { Authorization: authorization } });
+    expect(rotated.status).toBe(200);
+    const replacement = await rotated.json();
+    expect(replacement.token).toMatch(/^gpg_/);
+    expect(replacement.clientId).not.toBe(issued.clientId);
+
+    const revoked = await fetch(`${endpoint}/${replacement.clientId}/revoke`, { method: "POST", headers: { Authorization: authorization } });
+    expect(revoked.status).toBe(200);
+    expect((await revoked.json()).status).toBe("REVOKED");
+
+    const otherUser = await fetch(endpoint, { headers: { Authorization: `Bearer ${generateToken("other@example.test", false)}` } });
+    expect(otherUser.status).toBe(404);
   });
 
   it("persists signed events, replays identical bytes, and rejects conflicts/replays", async () => {
