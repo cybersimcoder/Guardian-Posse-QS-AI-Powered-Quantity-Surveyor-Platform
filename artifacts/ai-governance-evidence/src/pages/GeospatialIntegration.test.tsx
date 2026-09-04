@@ -94,6 +94,7 @@ describe('GeospatialIntegration', () => {
 
   it('renders null score as Not calculated and exact names/IDs', () => {
     renderPage();
+    expect(screen.getByTestId('geospatial-integration-scroll-region').className).toContain('overflow-y-auto');
     const scores = screen.getAllByText('Not calculated');
     expect(scores.length).toBe(4);
     

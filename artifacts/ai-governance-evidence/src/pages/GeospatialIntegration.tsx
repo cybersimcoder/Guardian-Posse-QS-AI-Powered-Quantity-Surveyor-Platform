@@ -144,7 +144,7 @@ export default function GeospatialIntegration() {
 
   if (!isSignedIn) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-dvh overflow-y-auto items-center justify-center pt-20 pb-8">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon"><Shield /></EmptyMedia>
@@ -161,7 +161,7 @@ export default function GeospatialIntegration() {
 
   if (is401) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-dvh overflow-y-auto items-center justify-center pt-20 pb-8">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon"><Shield /></EmptyMedia>
@@ -174,7 +174,11 @@ export default function GeospatialIntegration() {
   }
 
   return (
-    <div className="container py-8 max-w-6xl mx-auto space-y-8">
+    <main
+      data-testid="geospatial-integration-scroll-region"
+      className="h-dvh overflow-y-auto pt-24 pb-20"
+    >
+    <div className="container max-w-6xl mx-auto px-4 space-y-8">
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Geospatial Integration</h1>
         <p className="text-muted-foreground">Manage administrative clients and capabilities for geospatial governance.</p>
@@ -435,5 +439,6 @@ export default function GeospatialIntegration() {
         </DialogContent>
       </Dialog>
     </div>
+    </main>
   );
 }
