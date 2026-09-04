@@ -210,6 +210,7 @@ import wsmRouter from "./wsm.js";
 import { sovereignPackageRouter } from "./sovereign-package.js";
 import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
+import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
 
 const router: IRouter = Router();
 
@@ -523,6 +524,8 @@ router.use(whiteLabelTelemetryRouter);
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
+// Immutable, owner-scoped governance report workspaces.
+protectedRouter.use(governanceReportWorkspacesRouter);
 // Customer-scoped install planning and AI provider secrets. This is mounted
 // behind the verified-auth wall: provider configuration never accepts headers
 // that merely claim an owner identity.

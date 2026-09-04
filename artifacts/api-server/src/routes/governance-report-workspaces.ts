@@ -1,0 +1,244 @@
+import { Router, type Request, type Response } from "express";
+import crypto from "node:crypto";
+import { and, desc, eq, sql } from "drizzle-orm";
+import {
+  db,
+  governanceReportPostureImportsTable,
+  governanceReportRevisionsTable,
+  governanceReportReviewsTable,
+  governanceReportWorkspacesTable,
+} from "@workspace/db";
+import {
+  CreateGovernanceReportPostureImportBody,
+  CreateGovernanceReportRevisionBody,
+  CreateGovernanceReportReviewBody,
+  CreateGovernanceReportWorkspaceBody,
+  GetGovernanceReportWorkspaceParams,
+  UpdateGovernanceReportWorkspaceBody,
+} from "@workspace/api-zod";
+
+const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
+const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG"]);
+
+export const governanceReportWorkspacesRouter = Router();
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(record[key])}`).join(",")}}`;
+}
+function sha256(value: string): string {
+  return crypto.createHash("sha256").update(value, "utf8").digest("hex");
+}
+function renderHtml(snapshot: Record<string, unknown>): string {
+  // Canonical JSON makes this deliberately self-contained and byte-stable.
+  const body = canonicalJson(snapshot)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const title = typeof snapshot.reportType === "string" && REPORT_TYPES.has(snapshot.reportType)
+    ? snapshot.reportType : "Governance Report";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title><style>body{font:11pt Arial,sans-serif;color:#172033;margin:0;line-height:1.5}main{max-width:8in;margin:auto;padding:.7in}h1{color:#10243e;border-bottom:2px solid #1769aa;padding-bottom:.2rem}pre{white-space:pre-wrap;word-break:break-word;background:#f1f5f9;border:1px solid #cbd5e1;padding:1rem}</style></head><body><main><h1>${title}</h1><p>Immutable governance report revision.</p><pre>${body}</pre></main></body></html>`;
+}
+// Deliberately exported only to permit byte-level integrity smoke tests without a database.
+export const governanceReportWorkspaceIntegrity = { canonicalJson, renderHtml, sha256 };
+function owner(req: Request): string { return (req as any).verifiedEmail as string; }
+function isAdmin(req: Request): boolean { return (req as any).verifiedIsAdmin === true; }
+function invalid(res: Response, error: unknown): void {
+  res.status(400).json({ error: "validation_error", details: error instanceof Error ? error.message : "Invalid request" });
+}
+async function workspaceForRead(req: Request, id: string) {
+  const filters = [eq(governanceReportWorkspacesTable.id, id)];
+  if (!isAdmin(req)) filters.push(eq(governanceReportWorkspacesTable.ownerEmail, owner(req)));
+  return (await db.select().from(governanceReportWorkspacesTable).where(and(...filters)).limit(1))[0] ?? null;
+}
+async function responseWorkspace(workspace: typeof governanceReportWorkspacesTable.$inferSelect) {
+  const revision = workspace.latestRevision
+    ? (await db.select().from(governanceReportRevisionsTable).where(and(eq(governanceReportRevisionsTable.workspaceId, workspace.id), eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision))).limit(1))[0] ?? null
+    : null;
+  return {
+    id: workspace.id, title: workspace.title, reportType: workspace.reportType,
+    approvalState: workspace.approvalState, documentInput: workspace.documentInput,
+    findings: workspace.findings, evidenceReferences: workspace.evidenceReferences,
+    createdAt: workspace.createdAt, updatedAt: workspace.updatedAt, ownerEmail: workspace.ownerEmail,
+    latestRevision: revision && { number: revision.revisionNumber, inputSnapshot: revision.inputSnapshot, htmlSha256: revision.htmlSha256, createdBy: revision.createdBy, createdAt: revision.createdAt },
+  };
+}
+async function responseWorkspaceDetail(workspace: typeof governanceReportWorkspacesTable.$inferSelect) {
+  const [base, revisions, reviews, postureImports] = await Promise.all([
+    responseWorkspace(workspace),
+    db.select().from(governanceReportRevisionsTable)
+      .where(eq(governanceReportRevisionsTable.workspaceId, workspace.id))
+      .orderBy(desc(governanceReportRevisionsTable.revisionNumber)),
+    db.select().from(governanceReportReviewsTable)
+      .where(eq(governanceReportReviewsTable.workspaceId, workspace.id))
+      .orderBy(desc(governanceReportReviewsTable.createdAt)),
+    db.select().from(governanceReportPostureImportsTable)
+      .where(eq(governanceReportPostureImportsTable.workspaceId, workspace.id))
+      .orderBy(desc(governanceReportPostureImportsTable.capturedAt)),
+  ]);
+  return {
+    ...base,
+    revisions: revisions.map(revision => ({
+      number: revision.revisionNumber,
+      inputSnapshot: revision.inputSnapshot,
+      htmlSha256: revision.htmlSha256,
+      createdBy: revision.createdBy,
+      createdAt: revision.createdAt,
+    })),
+    reviews: reviews.map(review => ({
+      status: review.decision,
+      rationale: review.rationale,
+      actor: review.actor,
+      createdAt: review.createdAt,
+      ...(review.explicitHumanAttestation ? { explicitHumanAttestation: true } : {}),
+      ...(review.approvalDate ? { approvalDate: review.approvalDate } : {}),
+    })),
+    postureImports: postureImports.map(posture => ({
+      framework: posture.framework,
+      // sourceRoute is a controlled enum value written by this route.
+      source: posture.sourceRoute as "route" | "hub",
+      capturedAt: posture.capturedAt,
+      // The generated contract requires this. Imports accepted by this API always set it.
+      sourceUpdatedAt: posture.sourceUpdatedAt!,
+      freshnessState: posture.freshnessState,
+      payloadSha256: posture.payloadSha256,
+      rawSnapshot: posture.rawSnapshot,
+    })),
+    currentExportSha256: base.latestRevision?.htmlSha256 ?? null,
+  };
+}
+
+governanceReportWorkspacesRouter.get("/governance-report-workspaces", async (req, res) => {
+  const filters = [eq(governanceReportWorkspacesTable.archived, false)];
+  if (!isAdmin(req)) filters.push(eq(governanceReportWorkspacesTable.ownerEmail, owner(req)));
+  const rows = await db.select().from(governanceReportWorkspacesTable).where(and(...filters)).orderBy(desc(governanceReportWorkspacesTable.updatedAt));
+  res.json(await Promise.all(rows.map(responseWorkspace)));
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces", async (req, res) => {
+  const parsed = CreateGovernanceReportWorkspaceBody.safeParse(req.body);
+  if (!parsed.success) return invalid(res, parsed.error);
+  const v = parsed.data;
+  const row = (await db.insert(governanceReportWorkspacesTable).values({
+    id: crypto.randomUUID(), ownerEmail: owner(req), title: v.title, reportType: v.reportType,
+    approvalState: "DRAFT", documentInput: v.documentInput, findings: v.findings, evidenceReferences: v.evidenceReferences,
+  }).returning())[0];
+  res.status(201).json(await responseWorkspace(row));
+});
+
+governanceReportWorkspacesRouter.get("/governance-report-workspaces/:workspaceId", async (req, res) => {
+  const parsed = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  if (!parsed.success) return invalid(res, parsed.error);
+  const row = await workspaceForRead(req, parsed.data.workspaceId);
+  if (!row) return res.status(404).json({ error: "not_found" });
+  res.json(await responseWorkspaceDetail(row));
+});
+
+governanceReportWorkspacesRouter.patch("/governance-report-workspaces/:workspaceId", async (req, res) => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  const body = UpdateGovernanceReportWorkspaceBody.safeParse(req.body);
+  if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
+  // A non-admin user can never use the admin read exception to modify a workspace.
+  const existing = (await db.select().from(governanceReportWorkspacesTable).where(and(eq(governanceReportWorkspacesTable.id, params.data.workspaceId), eq(governanceReportWorkspacesTable.ownerEmail, owner(req)))).limit(1))[0];
+  if (!existing) return res.status(404).json({ error: "not_found" });
+  const row = (await db.update(governanceReportWorkspacesTable).set({ ...body.data, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, existing.id)).returning())[0];
+  res.json(await responseWorkspace(row));
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceId/revisions", async (req, res) => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  const body = CreateGovernanceReportRevisionBody.safeParse(req.body);
+  if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
+  const result = await db.transaction(async tx => {
+    const locked = await tx.execute(sql`select id from governance_report_workspaces where id = ${params.data.workspaceId} and owner_email = ${owner(req)} for update`);
+    if (!locked.rows.length) return null;
+    const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(eq(governanceReportWorkspacesTable.id, params.data.workspaceId)).limit(1))[0];
+    const revisionNumber = workspace.latestRevision + 1;
+    const html = renderHtml(body.data.inputSnapshot);
+    const revision = (await tx.insert(governanceReportRevisionsTable).values({ id: crypto.randomUUID(), workspaceId: workspace.id, revisionNumber, inputSnapshot: body.data.inputSnapshot, htmlSha256: sha256(html), createdBy: owner(req) }).returning())[0];
+    await tx.update(governanceReportWorkspacesTable).set({ latestRevision: revisionNumber, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, workspace.id));
+    return revision;
+  });
+  if (!result) return res.status(404).json({ error: "not_found" });
+  res.status(201).json({ number: result.revisionNumber, inputSnapshot: result.inputSnapshot, htmlSha256: result.htmlSha256, createdBy: result.createdBy, createdAt: result.createdAt });
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceId/reviews", async (req, res) => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  const body = CreateGovernanceReportReviewBody.safeParse(req.body);
+  if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
+  const v = body.data;
+  if (v.status === "APPROVED" && (!isAdmin(req) || !v.explicitHumanAttestation || !v.approvalDate)) {
+    return res.status(403).json({ error: "approval_attestation_required" });
+  }
+  const result = await db.transaction(async tx => {
+    const filters = [eq(governanceReportWorkspacesTable.id, params.data.workspaceId)];
+    // Approval is an admin action; all other review writes remain owner-scoped.
+    if (!isAdmin(req)) filters.push(eq(governanceReportWorkspacesTable.ownerEmail, owner(req)));
+    const workspace = (await tx.select().from(governanceReportWorkspacesTable).where(and(...filters)).limit(1))[0];
+    if (!workspace) return null;
+    if (v.status === "APPROVED" && workspace.latestRevision < 1) throw new Error("latest_revision_required");
+    const nextState = v.status === "REVIEWED" ? "REVIEWED" : v.status === "APPROVED" ? "APPROVED" : "DRAFT";
+    const review = (await tx.insert(governanceReportReviewsTable).values({
+      id: crypto.randomUUID(), workspaceId: workspace.id, decision: v.status, rationale: v.rationale,
+      actor: owner(req), explicitHumanAttestation: v.explicitHumanAttestation === true,
+      approvalDate: v.status === "APPROVED" ? v.approvalDate : null,
+    }).returning())[0];
+    await tx.update(governanceReportWorkspacesTable).set({ approvalState: nextState, updatedAt: new Date() }).where(eq(governanceReportWorkspacesTable.id, workspace.id));
+    return review;
+  }).catch(error => error instanceof Error && error.message === "latest_revision_required" ? "NO_REVISION" : Promise.reject(error));
+  if (!result) return res.status(404).json({ error: "not_found" });
+  if (result === "NO_REVISION") return res.status(409).json({ error: "latest_revision_required" });
+  res.status(201).json({
+    status: result.decision,
+    rationale: result.rationale,
+    actor: result.actor,
+    createdAt: result.createdAt,
+    ...(result.explicitHumanAttestation ? { explicitHumanAttestation: true } : {}),
+    ...(result.approvalDate ? { approvalDate: result.approvalDate } : {}),
+  });
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceId/posture-imports", async (req, res) => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  const body = CreateGovernanceReportPostureImportBody.safeParse(req.body);
+  if (!params.success || !body.success) return invalid(res, !params.success ? params.error : body.error);
+  const v = body.data;
+  const payloadSha256 = sha256(canonicalJson(v.rawSnapshot));
+  if (typeof req.body?.payloadSha256 === "string" && req.body.payloadSha256.toLowerCase() !== payloadSha256) {
+    return res.status(400).json({ error: "payload_sha256_mismatch" });
+  }
+  if (!SUPPORTED_POSTURE_FRAMEWORKS.has(v.framework) && v.freshnessState !== "NOT_CONNECTED") {
+    return res.status(400).json({ error: "unsupported_framework_requires_not_connected" });
+  }
+  const workspace = (await db.select().from(governanceReportWorkspacesTable).where(and(eq(governanceReportWorkspacesTable.id, params.data.workspaceId), eq(governanceReportWorkspacesTable.ownerEmail, owner(req)))).limit(1))[0];
+  if (!workspace) return res.status(404).json({ error: "not_found" });
+  const row = (await db.insert(governanceReportPostureImportsTable).values({
+    id: crypto.randomUUID(), workspaceId: workspace.id, framework: v.framework,
+    sourceRoute: v.source === "route" ? "route" : "hub", sourceHubId: v.source === "hub" ? "hub" : null,
+    capturedAt: v.capturedAt, sourceUpdatedAt: v.sourceUpdatedAt, freshnessState: v.freshnessState,
+    payloadSha256, rawSnapshot: v.rawSnapshot,
+  }).returning())[0];
+  res.status(201).json({
+    framework: row.framework,
+    source: v.source,
+    capturedAt: row.capturedAt,
+    sourceUpdatedAt: row.sourceUpdatedAt,
+    freshnessState: row.freshnessState,
+    payloadSha256: row.payloadSha256,
+    rawSnapshot: row.rawSnapshot,
+  });
+});
+
+governanceReportWorkspacesRouter.get("/governance-report-workspaces/:workspaceId/export", async (req, res) => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  if (!params.success) return invalid(res, params.error);
+  const workspace = await workspaceForRead(req, params.data.workspaceId);
+  if (!workspace) return res.status(404).json({ error: "not_found" });
+  if (workspace.latestRevision < 1) return res.status(409).json({ error: "latest_revision_required" });
+  const revision = (await db.select().from(governanceReportRevisionsTable).where(and(eq(governanceReportRevisionsTable.workspaceId, workspace.id), eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision))).limit(1))[0];
+  if (!revision) return res.status(500).json({ error: "revision_integrity_failure" });
+  const html = renderHtml(revision.inputSnapshot as Record<string, unknown>);
+  if (sha256(html) !== revision.htmlSha256) return res.status(409).json({ error: "revision_hash_mismatch" });
+  res.type("text/html").send(html);
+});

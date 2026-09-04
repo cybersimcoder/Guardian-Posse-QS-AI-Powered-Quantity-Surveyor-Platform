@@ -37,6 +37,8 @@ tags:
     description: MARSSIM radiation survey operations
   - name: white-label
     description: Tenant-authorized white-label workspace operations
+  - name: Governance Report Workspaces
+    description: Owner-scoped durable governance report workspace operations
 paths:
   /white-label-workspaces/{slug}/telemetry:
     get:
@@ -1868,8 +1870,531 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /governance-report-workspaces:
+    get:
+      operationId: listGovernanceReportWorkspaces
+      tags: [Governance Report Workspaces]
+      summary: List the authenticated owner's governance report workspaces
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Owner-scoped governance report workspaces
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GovernanceReportWorkspace"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      operationId: createGovernanceReportWorkspace
+      tags: [Governance Report Workspaces]
+      summary: Create a governance report workspace for the authenticated owner
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernanceReportWorkspaceInput"
+      responses:
+        "201":
+          description: Created owner-scoped governance report workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportWorkspace"
+        "400":
+          description: Invalid workspace input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /governance-report-workspaces/{workspaceId}:
+    get:
+      operationId: getGovernanceReportWorkspace
+      tags: [Governance Report Workspaces]
+      summary: Get an owner-scoped governance report workspace
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      responses:
+        "200":
+          description: Governance report workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportWorkspaceDetail"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    patch:
+      operationId: updateGovernanceReportWorkspace
+      tags: [Governance Report Workspaces]
+      summary: Update an owner-scoped governance report workspace
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernanceReportWorkspaceUpdate"
+      responses:
+        "200":
+          description: Updated governance report workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportWorkspace"
+        "400":
+          description: Invalid workspace update
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /governance-report-workspaces/{workspaceId}/revisions:
+    post:
+      operationId: createGovernanceReportRevision
+      tags: [Governance Report Workspaces]
+      summary: Save an immutable revision for an owner-scoped workspace
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernanceReportRevisionInput"
+      responses:
+        "201":
+          description: Immutable saved revision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportRevision"
+        "400":
+          description: Invalid revision input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /governance-report-workspaces/{workspaceId}/reviews:
+    post:
+      operationId: createGovernanceReportReview
+      tags: [Governance Report Workspaces]
+      summary: Record a human review for an owner-scoped workspace
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernanceReportReviewInput"
+      responses:
+        "201":
+          description: Recorded governance report review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportReview"
+        "400":
+          description: Invalid review or missing approval attestation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /governance-report-workspaces/{workspaceId}/posture-imports:
+    post:
+      operationId: createGovernanceReportPostureImport
+      tags: [Governance Report Workspaces]
+      summary: Save a posture snapshot for an owner-scoped workspace
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GovernanceReportPostureImportInput"
+      responses:
+        "201":
+          description: Saved posture import
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GovernanceReportPostureImport"
+        "400":
+          description: Invalid posture import
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /governance-report-workspaces/{workspaceId}/export:
+    get:
+      operationId: exportGovernanceReportWorkspace
+      tags: [Governance Report Workspaces]
+      summary: Export HTML regenerated from the saved workspace snapshot
+      description: The export is regenerated from the saved snapshot and does not imply certification, compliance determination, or approval.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      responses:
+        "200":
+          description: HTML regenerated from the saved workspace snapshot; not a certification
+          content:
+            text/html:
+              schema:
+                type: string
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: The authenticated user does not own this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    GovernanceReportWorkspaceId:
+      name: workspaceId
+      in: path
+      required: true
+      schema:
+        type: string
   schemas:
+    GovernanceReportDocumentInput:
+      type: object
+      additionalProperties: true
+
+    GovernanceReportFinding:
+      type: object
+      additionalProperties: true
+
+    GovernanceReportEvidenceReference:
+      type: object
+      additionalProperties: true
+
+    GovernanceReportSnapshot:
+      type: object
+      additionalProperties: true
+
+    GovernanceReportWorkspace:
+      type: object
+      required: [id, title, reportType, approvalState, documentInput, findings, evidenceReferences, createdAt, updatedAt, latestRevision, ownerEmail]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        reportType:
+          type: string
+          enum: [SSP, SAP, SAR, POA&M, cATO Package, Insurance Package]
+        approvalState:
+          type: string
+          enum: [DRAFT, REVIEWED, APPROVED]
+        documentInput:
+          $ref: "#/components/schemas/GovernanceReportDocumentInput"
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportFinding"
+        evidenceReferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportEvidenceReference"
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        latestRevision:
+          oneOf:
+            - $ref: "#/components/schemas/GovernanceReportRevision"
+            - type: "null"
+        ownerEmail: { type: string, format: email }
+
+    GovernanceReportWorkspaceDetail:
+      allOf:
+        - $ref: "#/components/schemas/GovernanceReportWorkspace"
+        - type: object
+          required: [revisions, reviews, postureImports, currentExportSha256]
+          properties:
+            revisions:
+              type: array
+              description: Immutable revisions ordered newest-first.
+              items:
+                $ref: "#/components/schemas/GovernanceReportRevision"
+            reviews:
+              type: array
+              description: Reviews ordered newest-first.
+              items:
+                $ref: "#/components/schemas/GovernanceReportReview"
+            postureImports:
+              type: array
+              description: Posture imports ordered newest-first.
+              items:
+                $ref: "#/components/schemas/GovernanceReportPostureImport"
+            currentExportSha256:
+              type: ["string", "null"]
+              description: SHA-256 of the current export, derived from the latest revision.
+
+    GovernanceReportWorkspaceInput:
+      type: object
+      required: [title, reportType, documentInput, findings, evidenceReferences]
+      properties:
+        title: { type: string, minLength: 1 }
+        reportType:
+          type: string
+          enum: [SSP, SAP, SAR, POA&M, cATO Package, Insurance Package]
+        documentInput:
+          $ref: "#/components/schemas/GovernanceReportDocumentInput"
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportFinding"
+        evidenceReferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportEvidenceReference"
+
+    GovernanceReportWorkspaceUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        reportType:
+          type: string
+          enum: [SSP, SAP, SAR, POA&M, cATO Package, Insurance Package]
+        documentInput:
+          $ref: "#/components/schemas/GovernanceReportDocumentInput"
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportFinding"
+        evidenceReferences:
+          type: array
+          items:
+            $ref: "#/components/schemas/GovernanceReportEvidenceReference"
+
+    GovernanceReportRevision:
+      type: object
+      description: An immutable saved revision.
+      required: [number, inputSnapshot, htmlSha256, createdBy, createdAt]
+      properties:
+        number: { type: integer, minimum: 1 }
+        inputSnapshot:
+          $ref: "#/components/schemas/GovernanceReportSnapshot"
+        htmlSha256: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+        createdBy: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+
+    GovernanceReportRevisionInput:
+      type: object
+      required: [inputSnapshot]
+      properties:
+        inputSnapshot:
+          $ref: "#/components/schemas/GovernanceReportSnapshot"
+
+    GovernanceReportReview:
+      type: object
+      required: [status, rationale, actor, createdAt]
+      properties:
+        status:
+          type: string
+          enum: [REQUEST_CHANGES, REVIEWED, APPROVED, REJECTED]
+        rationale: { type: string, minLength: 1 }
+        actor: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+        explicitHumanAttestation: { type: boolean }
+        approvalDate: { type: string, format: date }
+      allOf:
+        - if:
+            properties:
+              status:
+                const: APPROVED
+            required: [status]
+          then:
+            required: [explicitHumanAttestation, approvalDate]
+            properties:
+              explicitHumanAttestation:
+                const: true
+
+    GovernanceReportReviewInput:
+      type: object
+      required: [status, rationale]
+      properties:
+        status:
+          type: string
+          enum: [REQUEST_CHANGES, REVIEWED, APPROVED, REJECTED]
+        rationale: { type: string, minLength: 1 }
+        explicitHumanAttestation: { type: boolean }
+        approvalDate: { type: string, format: date }
+      allOf:
+        - if:
+            properties:
+              status:
+                const: APPROVED
+            required: [status]
+          then:
+            required: [explicitHumanAttestation, approvalDate]
+            properties:
+              explicitHumanAttestation:
+                const: true
+
+    GovernanceReportPostureImport:
+      type: object
+      required: [framework, source, capturedAt, sourceUpdatedAt, freshnessState, payloadSha256, rawSnapshot]
+      properties:
+        framework: { type: string }
+        source:
+          type: string
+          enum: [route, hub]
+        capturedAt: { type: string, format: date-time }
+        sourceUpdatedAt: { type: string, format: date-time }
+        freshnessState:
+          type: string
+          enum: [FRESH, STALE, UNKNOWN, NOT_CONNECTED]
+        payloadSha256: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+        rawSnapshot:
+          type: object
+          additionalProperties: true
+
+    GovernanceReportPostureImportInput:
+      type: object
+      required: [framework, source, capturedAt, sourceUpdatedAt, freshnessState, rawSnapshot]
+      properties:
+        framework: { type: string }
+        source:
+          type: string
+          enum: [route, hub]
+        capturedAt: { type: string, format: date-time }
+        sourceUpdatedAt: { type: string, format: date-time }
+        freshnessState:
+          type: string
+          enum: [FRESH, STALE, UNKNOWN, NOT_CONNECTED]
+        rawSnapshot:
+          type: object
+          additionalProperties: true
+
     WhiteLabelWorkspaceBrand:
       type: object
       properties:

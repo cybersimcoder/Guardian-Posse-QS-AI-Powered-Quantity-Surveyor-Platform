@@ -1,7 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ACTIVE_FRAMEWORKS, type ActiveFramework } from '@/lib/governanceEvidenceModel';
 import { buildPrintableComplianceReport, ReportValidationError, type ReportType, type ApprovalState, type ReportFinding, type PrintableReportInput } from '@/lib/printableComplianceReport';
-import { FileText, Plus, Trash2, Download, Eye, ShieldCheck, AlertCircle, FileSignature } from 'lucide-react';
+import { FileText, Plus, Trash2, Download, Eye, ShieldCheck, AlertCircle, FileSignature, Save, UploadCloud, History, MessageSquare, CheckCircle, Database } from 'lucide-react';
+import { apiHeaders, getApiBase, getStoredToken } from '@/lib/api';
+import {
+  useListGovernanceReportWorkspaces,
+  useCreateGovernanceReportWorkspace,
+  useGetGovernanceReportWorkspace,
+  useUpdateGovernanceReportWorkspace,
+  useCreateGovernanceReportRevision,
+  useCreateGovernanceReportReview,
+  useCreateGovernanceReportPostureImport,
+  useExportGovernanceReportWorkspace,
+  GovernanceReportReviewStatus,
+  GovernanceReportPostureImportSource,
+  GovernanceReportPostureImportFreshnessState,
+  getListGovernanceReportWorkspacesQueryKey,
+  getGetGovernanceReportWorkspaceQueryKey,
+  getExportGovernanceReportWorkspaceQueryKey
+} from '@workspace/api-client-react';
+import { useQueryClient } from '@tanstack/react-query';
 
 const REPORT_TYPES: ReportType[] = ["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"];
 const APPROVAL_STATES: ApprovalState[] = ["DRAFT", "REVIEWED", "APPROVED"];
@@ -20,6 +38,39 @@ function getDefaultDetails(reportType: ReportType): any {
 }
 
 export default function ReportStudio() {
+  const queryClient = useQueryClient();
+  const token = getStoredToken();
+  const isSignedIn = !!token;
+
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
+
+  const { data: workspaces = [], refetch: refetchWorkspaces } = useListGovernanceReportWorkspaces({
+    query: { enabled: isSignedIn, queryKey: getListGovernanceReportWorkspacesQueryKey() },
+    request: { headers: apiHeaders() }
+  });
+
+  const { data: activeWorkspaceDetail, refetch: refetchWorkspace } = useGetGovernanceReportWorkspace(
+    activeWorkspaceId || "",
+    {
+      query: { enabled: !!activeWorkspaceId && isSignedIn, queryKey: getGetGovernanceReportWorkspaceQueryKey(activeWorkspaceId || "") },
+      request: { headers: apiHeaders() }
+    }
+  );
+
+  const createWorkspace = useCreateGovernanceReportWorkspace({ request: { headers: apiHeaders() } });
+  const updateWorkspace = useUpdateGovernanceReportWorkspace({ request: { headers: apiHeaders() } });
+  const createRevision = useCreateGovernanceReportRevision({ request: { headers: apiHeaders() } });
+  const createReview = useCreateGovernanceReportReview({ request: { headers: apiHeaders() } });
+  const createPostureImport = useCreateGovernanceReportPostureImport({ request: { headers: apiHeaders() } });
+
+  const exportQuery = useExportGovernanceReportWorkspace(
+    activeWorkspaceId || "",
+    {
+      query: { enabled: false, queryKey: getExportGovernanceReportWorkspaceQueryKey(activeWorkspaceId || "") },
+      request: { headers: apiHeaders() }
+    }
+  );
+
   const [formData, setFormData] = useState<Omit<PrintableReportInput, 'findings' | 'evidenceProvenance' | 'details'> & {
     findings: ReportFinding[];
     evidenceProvenance: string[];
@@ -45,7 +96,39 @@ export default function ReportStudio() {
     details: getDefaultDetails("SSP")
   });
 
+  useEffect(() => {
+    if (activeWorkspaceDetail) {
+      const docInput = activeWorkspaceDetail.documentInput as Record<string, any>;
+      setFormData({
+        reportType: activeWorkspaceDetail.reportType as ReportType,
+        organization: docInput.organization || "",
+        system: docInput.system || "",
+        boundary: docInput.boundary || "",
+        owner: docInput.owner || "",
+        preparer: docInput.preparer || "",
+        classification: docInput.classification || "",
+        frameworks: (docInput.frameworks as ActiveFramework[]) || [],
+        reportingPeriod: docInput.reportingPeriod || "",
+        approvalState: activeWorkspaceDetail.approvalState as ApprovalState,
+        documentId: docInput.documentId || "",
+        generatedAt: docInput.generatedAt || new Date().toISOString(),
+        approvalName: docInput.approvalName || "",
+        approvalDate: docInput.approvalDate || "",
+        explicitHumanAttestation: docInput.explicitHumanAttestation || false,
+        findings: (activeWorkspaceDetail.findings as unknown as ReportFinding[]) || [],
+        evidenceProvenance: (activeWorkspaceDetail.evidenceReferences as any[] || []).map(ref => ref.name || ""),
+        details: docInput.details || getDefaultDetails(activeWorkspaceDetail.reportType as ReportType)
+      });
+    }
+  }, [activeWorkspaceDetail]);
+
   const [error, setError] = useState<string | null>(null);
+  const [isImporting, setIsImporting] = useState(false);
+
+  // Review state
+  const [reviewStatus, setReviewStatus] = useState<GovernanceReportReviewStatus>("REVIEWED");
+  const [reviewRationale, setReviewRationale] = useState("");
+  const [reviewAttestation, setReviewAttestation] = useState(false);
 
   const updateField = (field: keyof typeof formData, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -62,7 +145,7 @@ export default function ReportStudio() {
   const toggleFramework = (fw: ActiveFramework) => {
     setFormData(prev => ({
       ...prev,
-      frameworks: prev.frameworks.includes(fw) 
+      frameworks: prev.frameworks.includes(fw)
         ? prev.frameworks.filter(f => f !== fw)
         : [...prev.frameworks, fw]
     }));
@@ -151,7 +234,7 @@ export default function ReportStudio() {
       setError("Please fill out all required common document context and metadata fields (Organization, System Name, Boundary, Owner, Preparer, Classification, Reporting Period).");
       return false;
     }
-    
+
     if (formData.approvalState === "APPROVED") {
       if (!formData.approvalName || !formData.approvalDate || !formData.explicitHumanAttestation) {
         setError("APPROVED reports require an Approval Name, Approval Date, and Explicit Human Attestation.");
@@ -195,9 +278,153 @@ export default function ReportStudio() {
     URL.revokeObjectURL(url);
   };
 
+  const getWorkspaceInput = () => {
+    return {
+      title: formData.system || "Untitled Workspace",
+      reportType: formData.reportType as any,
+      documentInput: {
+        organization: formData.organization,
+        system: formData.system,
+        boundary: formData.boundary,
+        owner: formData.owner,
+        preparer: formData.preparer,
+        classification: formData.classification,
+        reportingPeriod: formData.reportingPeriod,
+        approvalName: formData.approvalName,
+        approvalDate: formData.approvalDate,
+        details: formData.details,
+        frameworks: formData.frameworks,
+        explicitHumanAttestation: formData.explicitHumanAttestation
+      },
+      findings: formData.findings as any[],
+      evidenceReferences: formData.evidenceProvenance.map(ref => ({ name: ref })) as any[]
+    };
+  };
+
+  const handleCreateWorkspace = async () => {
+    if (!validate()) return;
+    try {
+      const ws = await createWorkspace.mutateAsync({ data: getWorkspaceInput() });
+      setActiveWorkspaceId(ws.id);
+      refetchWorkspaces();
+    } catch (e: any) {
+      setError(e.message || "Failed to create workspace");
+    }
+  };
+
+  const handleSaveUpdates = async () => {
+    if (!activeWorkspaceId || !validate()) return;
+    try {
+      await updateWorkspace.mutateAsync({ workspaceId: activeWorkspaceId, data: getWorkspaceInput() });
+      refetchWorkspace();
+      refetchWorkspaces();
+    } catch (e: any) {
+      setError(e.message || "Failed to save updates");
+    }
+  };
+
+  const handleCreateRevision = async () => {
+    if (!activeWorkspaceId || !validate()) return;
+    try {
+      await createRevision.mutateAsync({ workspaceId: activeWorkspaceId, data: { inputSnapshot: { ...formData } } });
+      refetchWorkspace();
+    } catch (e: any) {
+      setError(e.message || "Failed to create revision");
+    }
+  };
+
+  const handleAddReview = async () => {
+    if (reviewStatus === "APPROVED" && (!reviewAttestation || !formData.approvalName || !formData.approvalDate)) {
+      setError("APPROVED reviews require checking the attestation box and ensuring Approval Name and Date are filled out.");
+      return;
+    }
+    if (!activeWorkspaceId) return;
+    try {
+      await createReview.mutateAsync({
+        workspaceId: activeWorkspaceId,
+        data: {
+          status: reviewStatus as any,
+          rationale: reviewRationale,
+          ...(reviewStatus === "APPROVED" ? {
+            explicitHumanAttestation: reviewAttestation,
+            approvalDate: formData.approvalDate || new Date().toISOString().split('T')[0]
+          } : {})
+        }
+      });
+      setReviewRationale("");
+      setReviewAttestation(false);
+      refetchWorkspace();
+      refetchWorkspaces();
+    } catch (e: any) {
+      setError(e.message || "Failed to add review (may require admin for APPROVED)");
+    }
+  };
+
+  const handleImportPosture = async () => {
+    if (!activeWorkspaceId) return;
+    try {
+      setIsImporting(true);
+      const res = await fetch(`${getApiBase()}/api/evidence-hub/cexr/data`, { headers: apiHeaders() });
+      if (!res.ok) throw new Error("Failed to fetch CEXR data");
+      const cexrData = await res.json();
+      const frameworksData = cexrData.frameworks || [];
+
+      for (const fw of formData.frameworks) {
+        let match = null;
+        if (fw === "CMMC Level 2") match = frameworksData.find((f: any) => f.hubId === "cmmc-hub");
+        if (fw === "SOC 2 Type II") match = frameworksData.find((f: any) => f.hubId === "soc2-hub");
+        if (fw === "FedRAMP Moderate") match = frameworksData.find((f: any) => f.hubId === "fedramp-hub");
+        if (fw === "ISO/IEC 27001:2022") match = frameworksData.find((f: any) => f.hubId === "iso27001-hub");
+
+        const payload = match ? {
+          framework: fw,
+          source: GovernanceReportPostureImportSource.route,
+          capturedAt: new Date().toISOString(),
+          freshnessState: GovernanceReportPostureImportFreshnessState.UNKNOWN,
+          rawSnapshot: match as Record<string, unknown>
+        } : {
+          framework: fw,
+          source: GovernanceReportPostureImportSource.route,
+          capturedAt: new Date().toISOString(),
+          freshnessState: GovernanceReportPostureImportFreshnessState.NOT_CONNECTED,
+          rawSnapshot: {}
+        };
+
+        await createPostureImport.mutateAsync({
+          workspaceId: activeWorkspaceId,
+          data: payload as any
+        });
+      }
+      refetchWorkspace();
+    } catch (e: any) {
+      setError(e.message || "Failed to import posture");
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+    const handleDownloadExport = async () => {
+    if (!activeWorkspaceId) return;
+    try {
+      const { data: html, error: exportError } = await exportQuery.refetch();
+      if (exportError) throw exportError;
+      if (!html) throw new Error("No HTML returned from export");
+
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${formData.reportType.replace(/\s+/g, '_')}_${(formData.system || 'Report').replace(/\s+/g, '_')}_Verified.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      setError(e.message || "Failed to export verified HTML");
+    }
+  };
+
   const renderDetailsForm = () => {
     const { reportType, details } = formData;
-    
+
     const StringArrayInput = ({ title, field }: { title: string, field: string }) => (
       <div className="space-y-2">
         <div className="flex items-center justify-between">
@@ -206,9 +433,9 @@ export default function ReportStudio() {
             <Plus className="w-3 h-3" /> Add
           </button>
         </div>
-        {details[field].length === 0 && <div className="text-xs text-muted-foreground italic">None added.</div>}
+        {(!details[field] || details[field].length === 0) && <div className="text-xs text-muted-foreground italic">None added.</div>}
         <div className="space-y-2">
-          {details[field].map((item: string, i: number) => (
+          {details[field]?.map((item: string, i: number) => (
             <div key={i} className="flex items-center gap-2">
               <input type="text" value={item} onChange={e => updateDetailStringArray(field, i, e.target.value)} className="flex-1 bg-background border border-border rounded-md px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
               <button onClick={() => removeDetailStringArray(field, i)} className="p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-md transition-colors"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -226,9 +453,9 @@ export default function ReportStudio() {
             <Plus className="w-3 h-3" /> Add
           </button>
         </div>
-        {details[field].length === 0 && <div className="text-xs text-muted-foreground italic">None added.</div>}
+        {(!details[field] || details[field].length === 0) && <div className="text-xs text-muted-foreground italic">None added.</div>}
         <div className="space-y-2">
-          {details[field].map((item: { label: string, value: string }, i: number) => (
+          {details[field]?.map((item: { label: string, value: string }, i: number) => (
             <div key={i} className="flex items-start gap-2">
               <input type="text" placeholder={labelHeader} value={item.label} onChange={e => updateDetailRow(field, i, 'label', e.target.value)} className="w-1/3 bg-background border border-border rounded-md px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
               <textarea placeholder={valueHeader} value={item.value} onChange={e => updateDetailRow(field, i, 'value', e.target.value)} rows={1} className="flex-1 bg-background border border-border rounded-md px-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
@@ -244,7 +471,7 @@ export default function ReportStudio() {
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">System Description</label>
-            <textarea value={details.systemDescription} onChange={e => updateDetail('systemDescription', e.target.value)} rows={3} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.systemDescription || ''} onChange={e => updateDetail('systemDescription', e.target.value)} rows={3} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <StringArrayInput title="Boundary Components" field="boundaryComponents" />
           <StringArrayInput title="Assets" field="assets" />
@@ -255,50 +482,50 @@ export default function ReportStudio() {
         </>
       );
     }
-    
+
     if (reportType === "SAP") {
       return (
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Assessment Scope</label>
-            <textarea value={details.assessmentScope} onChange={e => updateDetail('assessmentScope', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.assessmentScope || ''} onChange={e => updateDetail('assessmentScope', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Rules of Engagement</label>
-            <textarea value={details.rulesOfEngagement} onChange={e => updateDetail('rulesOfEngagement', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.rulesOfEngagement || ''} onChange={e => updateDetail('rulesOfEngagement', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Sampling Strategy</label>
-            <textarea value={details.samplingStrategy} onChange={e => updateDetail('samplingStrategy', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.samplingStrategy || ''} onChange={e => updateDetail('samplingStrategy', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Assessment Methods</label>
-            <textarea value={details.assessmentMethods} onChange={e => updateDetail('assessmentMethods', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.assessmentMethods || ''} onChange={e => updateDetail('assessmentMethods', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground uppercase">Schedule</label>
-              <input type="text" value={details.schedule} onChange={e => updateDetail('schedule', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
+              <input type="text" value={details?.schedule || ''} onChange={e => updateDetail('schedule', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-muted-foreground uppercase">Assessor</label>
-              <input type="text" value={details.assessor} onChange={e => updateDetail('assessor', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
+              <input type="text" value={details?.assessor || ''} onChange={e => updateDetail('assessor', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
             </div>
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Independence Statement</label>
-            <textarea value={details.independenceStatement} onChange={e => updateDetail('independenceStatement', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.independenceStatement || ''} onChange={e => updateDetail('independenceStatement', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
         </>
       );
     }
-    
+
     if (reportType === "SAR") {
       return (
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Assessment Methodology</label>
-            <textarea value={details.assessmentMethodology} onChange={e => updateDetail('assessmentMethodology', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.assessmentMethodology || ''} onChange={e => updateDetail('assessmentMethodology', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <DetailRowArrayInput title="Results" field="results" labelHeader="Control / Item" valueHeader="Result details" />
           <DetailRowArrayInput title="Determinations" field="determinations" labelHeader="Finding / Status" valueHeader="Determination details" />
@@ -308,37 +535,37 @@ export default function ReportStudio() {
         </>
       );
     }
-    
+
     if (reportType === "POA&M") {
       return (
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Weakness Source</label>
-            <input type="text" value={details.weaknessSource} onChange={e => updateDetail('weaknessSource', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
+            <input type="text" value={details?.weaknessSource || ''} onChange={e => updateDetail('weaknessSource', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Root Cause</label>
-            <textarea value={details.rootCause} onChange={e => updateDetail('rootCause', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.rootCause || ''} onChange={e => updateDetail('rootCause', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Resources Required</label>
-            <input type="text" value={details.resources} onChange={e => updateDetail('resources', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
+            <input type="text" value={details?.resources || ''} onChange={e => updateDetail('resources', e.target.value)} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
           </div>
           <DetailRowArrayInput title="Milestones" field="milestones" labelHeader="Date / Status" valueHeader="Milestone description" />
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Closure Validation</label>
-            <textarea value={details.closureValidation} onChange={e => updateDetail('closureValidation', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.closureValidation || ''} onChange={e => updateDetail('closureValidation', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
         </>
       );
     }
-    
+
     if (reportType === "cATO Package") {
       return (
         <>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Monitoring Strategy</label>
-            <textarea value={details.monitoringStrategy} onChange={e => updateDetail('monitoringStrategy', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.monitoringStrategy || ''} onChange={e => updateDetail('monitoringStrategy', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
           <DetailRowArrayInput title="Metrics" field="metrics" labelHeader="Metric Name" valueHeader="Value / Status" />
           <DetailRowArrayInput title="Significant Change Events" field="significantChangeEvents" labelHeader="Date" valueHeader="Change description" />
@@ -346,12 +573,12 @@ export default function ReportStudio() {
           <DetailRowArrayInput title="Unresolved Risks" field="unresolvedRisks" labelHeader="Risk ID" valueHeader="Details" />
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">AO Decision Record</label>
-            <textarea value={details.aoDecisionRecord} onChange={e => updateDetail('aoDecisionRecord', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.aoDecisionRecord || ''} onChange={e => updateDetail('aoDecisionRecord', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
         </>
       );
     }
-    
+
     if (reportType === "Insurance Package") {
       return (
         <>
@@ -362,7 +589,7 @@ export default function ReportStudio() {
           <DetailRowArrayInput title="Incidents & Loss History" field="incidentsLossHistory" labelHeader="Date / Type" valueHeader="Incident details" />
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-muted-foreground uppercase">Declarations</label>
-            <textarea value={details.declarations} onChange={e => updateDetail('declarations', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
+            <textarea value={details?.declarations || ''} onChange={e => updateDetail('declarations', e.target.value)} rows={2} className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none" />
           </div>
         </>
       );
@@ -373,8 +600,8 @@ export default function ReportStudio() {
 
   return (
     <div className="min-h-screen pt-20 pb-20 bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
         <div className="mb-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -389,19 +616,19 @@ export default function ReportStudio() {
                 Generate static, self-contained HTML evidence packages for review. No claims of authorization, certification, or underwriting are made automatically.
               </p>
             </div>
-            
+
             <div className="flex items-center gap-3 shrink-0">
-              <button 
+              <button
                 onClick={handlePreview}
                 className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border/80 bg-card hover:bg-muted/50 text-sm font-semibold transition-colors text-foreground"
               >
-                <Eye className="w-4 h-4" /> Preview
+                <Eye className="w-4 h-4" /> Local Preview
               </button>
-              <button 
+              <button
                 onClick={handleDownload}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 text-foreground text-sm font-semibold transition-colors"
               >
-                <Download className="w-4 h-4" /> Download HTML
+                <Download className="w-4 h-4" /> Local HTML
               </button>
             </div>
           </div>
@@ -413,17 +640,17 @@ export default function ReportStudio() {
           )}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
-            
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="lg:col-span-3 space-y-6">
+
             <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
               <h2 className="text-lg font-bold text-foreground border-b border-border/50 pb-2 mb-4">Document Context</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase">Report Type</label>
-                  <select 
-                    value={formData.reportType} 
+                  <select
+                    value={formData.reportType}
                     onChange={e => updateReportType(e.target.value as ReportType)}
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
                   >
@@ -432,18 +659,20 @@ export default function ReportStudio() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase">Approval State</label>
-                  <select 
-                    value={formData.approvalState} 
+                  <select
+                    value={formData.approvalState}
                     onChange={e => updateField('approvalState', e.target.value as ApprovalState)}
-                    className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
+                    disabled={!!activeWorkspaceId}
+                    className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground disabled:opacity-50"
                   >
                     {APPROVAL_STATES.map(st => <option key={st} value={st}>{st}</option>)}
                   </select>
+                  {!!activeWorkspaceId && <p className="text-[10px] text-muted-foreground">Managed by server reviews.</p>}
                 </div>
-                
+
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase text-destructive">Organization *</label>
-                  <input 
+                  <input
                     type="text" value={formData.organization} onChange={e => updateField('organization', e.target.value)}
                     placeholder="E.g., Acme Corp"
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
@@ -451,7 +680,7 @@ export default function ReportStudio() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase text-destructive">System Name *</label>
-                  <input 
+                  <input
                     type="text" value={formData.system} onChange={e => updateField('system', e.target.value)}
                     placeholder="E.g., Production Environment"
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
@@ -460,7 +689,7 @@ export default function ReportStudio() {
 
                 <div className="md:col-span-2 space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase text-destructive">Boundary Description *</label>
-                  <textarea 
+                  <textarea
                     value={formData.boundary} onChange={e => updateField('boundary', e.target.value)} rows={3}
                     placeholder="Describe logical and physical bounds."
                     className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none"
@@ -471,7 +700,7 @@ export default function ReportStudio() {
 
             <div className="rounded-xl border border-border bg-card p-6 space-y-4 shadow-sm">
               <h2 className="text-lg font-bold text-foreground border-b border-border/50 pb-2 mb-4">Metadata & Signatures</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-muted-foreground uppercase text-destructive">System Owner *</label>
@@ -497,12 +726,12 @@ export default function ReportStudio() {
                   <label className={`text-xs font-semibold uppercase ${formData.approvalState === 'APPROVED' ? 'text-destructive' : 'text-muted-foreground'}`}>Approval Date {formData.approvalState === 'APPROVED' ? '*' : '(Optional)'}</label>
                   <input type="text" value={formData.approvalDate} onChange={e => updateField('approvalDate', e.target.value)} placeholder="YYYY-MM-DD" className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground" />
                 </div>
-                {formData.approvalState === "APPROVED" && (
+                {formData.approvalState === "APPROVED" && !activeWorkspaceId && (
                   <div className="md:col-span-2 pt-2">
                     <label className="flex items-center gap-3 bg-destructive/5 border border-destructive/20 rounded-md p-3 cursor-pointer">
-                      <input 
-                        type="checkbox" 
-                        checked={formData.explicitHumanAttestation} 
+                      <input
+                        type="checkbox"
+                        checked={formData.explicitHumanAttestation}
                         onChange={e => updateField('explicitHumanAttestation', e.target.checked)}
                         className="w-4 h-4 text-primary bg-background border-border rounded focus:ring-primary/50"
                       />
@@ -527,15 +756,15 @@ export default function ReportStudio() {
                   <Plus className="w-3.5 h-3.5" /> Add Source
                 </button>
               </div>
-              
+
               {formData.evidenceProvenance.length === 0 && (
                 <div className="text-sm text-muted-foreground italic p-4 text-center border border-dashed border-border/60 rounded-lg">No evidence sources documented.</div>
               )}
-              
+
               <div className="space-y-3">
                 {formData.evidenceProvenance.map((prov, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <input 
+                    <input
                       type="text" value={prov} onChange={e => updateProvenance(i, e.target.value)}
                       placeholder="Name/link to evidence source"
                       className="flex-1 bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
@@ -555,7 +784,7 @@ export default function ReportStudio() {
                   <Plus className="w-3.5 h-3.5" /> Add Finding
                 </button>
               </div>
-              
+
               {formData.findings.length === 0 && (
                 <div className="text-sm text-muted-foreground italic p-6 text-center border border-dashed border-border/60 rounded-lg">No findings or POA&M items recorded.</div>
               )}
@@ -566,7 +795,7 @@ export default function ReportStudio() {
                     <button onClick={() => removeFinding(i)} className="absolute top-3 right-3 text-muted-foreground hover:text-destructive hover:bg-destructive/10 p-1.5 rounded transition-colors opacity-0 group-hover:opacity-100">
                       <Trash2 className="w-4 h-4" />
                     </button>
-                    
+
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3 pr-8">
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">ID</label>
@@ -576,7 +805,7 @@ export default function ReportStudio() {
                         <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Title</label>
                         <input type="text" value={finding.title} onChange={e => updateFinding(i, 'title', e.target.value)} className="w-full bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground" />
                       </div>
-                      
+
                       <div className="space-y-1">
                         <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Severity</label>
                         <select value={finding.severity} onChange={e => updateFinding(i, 'severity', e.target.value)} className="w-full bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground">
@@ -598,7 +827,7 @@ export default function ReportStudio() {
                         <input type="text" value={finding.dueDate} onChange={e => updateFinding(i, 'dueDate', e.target.value)} placeholder="YYYY-MM-DD" className="w-full bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground font-mono" />
                       </div>
                     </div>
-                    
+
                     <div className="space-y-1">
                       <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Description</label>
                       <textarea value={finding.description} onChange={e => updateFinding(i, 'description', e.target.value)} rows={2} className="w-full bg-muted/30 border border-border/50 rounded px-2 py-1 text-xs text-foreground resize-none" />
@@ -611,11 +840,11 @@ export default function ReportStudio() {
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-xl border border-border bg-card p-5 shadow-sm sticky top-24">
+            <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
               <h3 className="font-bold text-foreground mb-4 flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-primary" /> Scope Frameworks
               </h3>
-              
+
               <div className="space-y-2">
                 {ACTIVE_FRAMEWORKS.map(fw => {
                   const isActive = formData.frameworks.includes(fw);
@@ -624,8 +853,8 @@ export default function ReportStudio() {
                       key={fw}
                       onClick={() => toggleFramework(fw)}
                       className={`w-full text-left px-3 py-2 rounded-lg border text-sm transition-all flex items-center justify-between ${
-                        isActive 
-                          ? 'border-primary/50 bg-primary/10 text-primary font-medium' 
+                        isActive
+                          ? 'border-primary/50 bg-primary/10 text-primary font-medium'
                           : 'border-border bg-background/50 text-muted-foreground hover:border-border/80 hover:text-foreground'
                       }`}
                     >
@@ -645,6 +874,193 @@ export default function ReportStudio() {
                 </p>
               </div>
             </div>
+
+            {/* WORKSPACE LIFECYCLE PANEL */}
+            <div className="rounded-xl border border-border bg-card shadow-sm sticky top-24 overflow-hidden flex flex-col">
+              <div className="p-4 border-b border-border/50 bg-muted/10">
+                <h3 className="font-bold text-foreground flex items-center gap-2">
+                  <Database className="w-4 h-4 text-primary" /> Workspace Hub
+                </h3>
+              </div>
+
+              {!isSignedIn ? (
+                <div className="p-5 text-center space-y-3">
+                  <Database className="w-8 h-8 text-muted-foreground mx-auto opacity-50" />
+                  <p className="text-xs text-muted-foreground leading-relaxed">Sign in to save workspaces, import posture, create revisions, and conduct formal reviews. Local preview remains available.</p>
+                </div>
+              ) : !activeWorkspaceId ? (
+                <div className="p-4 space-y-4">
+                  <div className="bg-primary/5 border border-primary/20 rounded-lg p-3 text-xs text-primary/80">
+                    Draft Mode — Changes are local only until saved as a Workspace.
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Saved Workspaces</label>
+                    <select
+                      value=""
+                      onChange={e => setActiveWorkspaceId(e.target.value)}
+                      className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
+                    >
+                      <option value="" disabled>Open a workspace...</option>
+                      {workspaces.map((ws: any) => (
+                        <option key={ws.id} value={ws.id}>{ws.title} ({ws.reportType}) - {ws.approvalState}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    onClick={handleCreateWorkspace}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors"
+                  >
+                    <Save className="w-4 h-4" /> Save as Workspace
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col h-full max-h-[70vh] overflow-y-auto">
+                  <div className="p-4 space-y-4 border-b border-border/50">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Active Workspace</div>
+                      <div className="text-sm font-semibold text-foreground truncate">{activeWorkspaceDetail?.title || "Loading..."}</div>
+                      <div className="mt-1 flex items-center gap-2">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-border bg-muted/20">{activeWorkspaceDetail?.approvalState}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={handleSaveUpdates}
+                        className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-xs font-semibold transition-colors"
+                      >
+                        <Save className="w-3.5 h-3.5" /> Update
+                      </button>
+                      <button
+                        onClick={handleCreateRevision}
+                        className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-xs font-semibold transition-colors"
+                      >
+                        <History className="w-3.5 h-3.5" /> Freeze
+                      </button>
+                    </div>
+
+                    <button
+                      onClick={handleImportPosture} disabled={isImporting}
+                      className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors disabled:opacity-50"
+                    >
+                      <UploadCloud className="w-3.5 h-3.5" /> {isImporting ? 'Importing...' : 'Import Posture Data'}
+                    </button>
+
+                    {activeWorkspaceDetail?.currentExportSha256 && (
+    <div className="mt-2 text-center">
+      <div className="text-[9px] uppercase tracking-wider text-muted-foreground font-bold mb-1">Current Export Hash</div>
+      <div className="text-[10px] font-mono text-muted-foreground bg-background border border-border px-2 py-1 rounded truncate" title={activeWorkspaceDetail.currentExportSha256}>
+        {activeWorkspaceDetail.currentExportSha256}
+      </div>
+    </div>
+  )}
+  {activeWorkspaceDetail?.currentExportSha256 && (
+                      <button
+                        onClick={handleDownloadExport}
+                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold transition-colors"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Download Verified Export
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="p-4 space-y-4 border-b border-border/50">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <MessageSquare className="w-3.5 h-3.5" /> Formal Review
+                    </h4>
+                    <div className="space-y-2">
+                      <select
+                        value={reviewStatus}
+                        onChange={e => setReviewStatus(e.target.value as GovernanceReportReviewStatus)}
+                        className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground"
+                      >
+                        <option value="REQUEST_CHANGES">Request Changes</option>
+                        <option value="REVIEWED">Reviewed</option>
+                        <option value="APPROVED">Approved</option>
+                      </select>
+                      <textarea
+                        value={reviewRationale} onChange={e => setReviewRationale(e.target.value)}
+                        placeholder="Rationale / Notes" rows={2}
+                        className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-none"
+                      />
+                      {reviewStatus === "APPROVED" && (
+                        <label className="flex items-start gap-2 bg-destructive/5 border border-destructive/20 rounded-md p-2 cursor-pointer mt-2">
+                          <input
+                            type="checkbox"
+                            checked={reviewAttestation}
+                            onChange={e => setReviewAttestation(e.target.checked)}
+                            className="w-3.5 h-3.5 text-primary bg-background border-border rounded focus:ring-primary/50 mt-0.5"
+                          />
+                          <span className="text-[10px] font-medium text-foreground leading-tight">
+                            I attest that I am an authorized signatory and formally approve this workspace.
+                          </span>
+                        </label>
+                      )}
+                      <button
+                        onClick={handleAddReview}
+                        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-border bg-card hover:bg-muted/50 text-xs font-semibold transition-colors mt-2"
+                      >
+                        <CheckCircle className="w-3.5 h-3.5" /> Submit Review
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="p-4 space-y-5">
+                    {activeWorkspaceDetail?.revisions && activeWorkspaceDetail.revisions.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Revisions</div>
+                        <div className="space-y-1.5">
+                          {activeWorkspaceDetail.revisions.map((rev: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center bg-muted/20 px-2 py-1.5 rounded border border-border text-[10px] font-mono">
+                              <span className="text-foreground">Rev {rev.number}</span>
+                              <span className="text-muted-foreground">{new Date(rev.createdAt).toISOString().slice(0,10)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeWorkspaceDetail?.postureImports && activeWorkspaceDetail.postureImports.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Posture Imports</div>
+                        <div className="space-y-1.5">
+                          {activeWorkspaceDetail.postureImports.map((imp: any, idx: number) => (
+                            <div key={idx} className="flex flex-col bg-muted/20 px-2 py-1.5 rounded border border-border text-[10px]">
+                              <div className="flex justify-between items-center mb-1">
+                                <span className="font-semibold text-foreground">{imp.framework}</span>
+                                <span className="font-mono text-muted-foreground">{new Date(imp.capturedAt).toISOString().slice(0,10)}</span>
+                              </div>
+                              <span className={`uppercase tracking-wider font-bold ${imp.freshnessState === 'NOT_CONNECTED' ? 'text-destructive' : 'text-primary'}`}>{imp.freshnessState}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeWorkspaceDetail?.reviews && activeWorkspaceDetail.reviews.length > 0 && (
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Reviews</div>
+                        <div className="space-y-1.5">
+                          {activeWorkspaceDetail.reviews.map((rev: any, idx: number) => (
+                            <div key={idx} className="flex flex-col bg-muted/20 px-2 py-1.5 rounded border border-border text-[10px]">
+                              <div className="flex justify-between items-center mb-1">
+                                <span className={`font-bold ${rev.status === 'APPROVED' ? 'text-emerald-500' : rev.status === 'REQUEST_CHANGES' ? 'text-destructive' : 'text-primary'}`}>{rev.status}</span>
+                                <span className="font-mono text-muted-foreground">{new Date(rev.createdAt).toISOString().slice(0,10)}</span>
+                              </div>
+                              {rev.rationale && <span className="text-foreground truncate">{rev.rationale}</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                  </div>
+                </div>
+              )}
+            </div>
+
           </div>
 
         </div>

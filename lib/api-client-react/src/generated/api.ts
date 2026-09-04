@@ -72,6 +72,17 @@ import type {
   FpeUploadedFile,
   FpeVarianceReport,
   GetCrmAuditTrailParams,
+  GetWhiteLabelWorkspaceTelemetryParams,
+  GovernanceReportPostureImport,
+  GovernanceReportPostureImportInput,
+  GovernanceReportReview,
+  GovernanceReportReviewInput,
+  GovernanceReportRevision,
+  GovernanceReportRevisionInput,
+  GovernanceReportWorkspace,
+  GovernanceReportWorkspaceDetail,
+  GovernanceReportWorkspaceInput,
+  GovernanceReportWorkspaceUpdate,
   HealthStatus,
   ImportFpeFileBody,
   ListCnAuditParams,
@@ -98,6 +109,7 @@ import type {
   StitchRequest,
   UploadUrlRequest,
   UploadUrlResponse,
+  WhiteLabelWorkspaceTelemetry,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -108,6 +120,133 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * Resolves the caller from a verified Clerk session, verifies active workspace membership, and returns only node IDs assigned to the partner in the white-label registry. Receipt freshness is historical runtime evidence and does not assert that a local desktop GUI is currently running.
+
+ * @summary Get the authenticated member's assigned Pi and desktop telemetry
+ */
+export const getGetWhiteLabelWorkspaceTelemetryUrl = (
+  slug: string,
+  params?: GetWhiteLabelWorkspaceTelemetryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/white-label-workspaces/${slug}/telemetry?${stringifiedParams}`
+    : `/api/white-label-workspaces/${slug}/telemetry`;
+};
+
+export const getWhiteLabelWorkspaceTelemetry = async (
+  slug: string,
+  params?: GetWhiteLabelWorkspaceTelemetryParams,
+  options?: RequestInit,
+): Promise<WhiteLabelWorkspaceTelemetry> => {
+  return customFetch<WhiteLabelWorkspaceTelemetry>(
+    getGetWhiteLabelWorkspaceTelemetryUrl(slug, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetWhiteLabelWorkspaceTelemetryQueryKey = (
+  slug: string,
+  params?: GetWhiteLabelWorkspaceTelemetryParams,
+) => {
+  return [
+    `/api/white-label-workspaces/${slug}/telemetry`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetWhiteLabelWorkspaceTelemetryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  slug: string,
+  params?: GetWhiteLabelWorkspaceTelemetryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetWhiteLabelWorkspaceTelemetryQueryKey(slug, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>
+  > = ({ signal }) =>
+    getWhiteLabelWorkspaceTelemetry(slug, params, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!slug,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWhiteLabelWorkspaceTelemetryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>
+>;
+export type GetWhiteLabelWorkspaceTelemetryQueryError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get the authenticated member's assigned Pi and desktop telemetry
+ */
+
+export function useGetWhiteLabelWorkspaceTelemetry<
+  TData = Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  slug: string,
+  params?: GetWhiteLabelWorkspaceTelemetryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWhiteLabelWorkspaceTelemetry>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWhiteLabelWorkspaceTelemetryQueryOptions(
+    slug,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List all CRM contacts
@@ -7409,3 +7548,752 @@ export const useExportFpeProject = <
 > => {
   return useMutation(getExportFpeProjectMutationOptions(options));
 };
+
+/**
+ * @summary List the authenticated owner's governance report workspaces
+ */
+export const getListGovernanceReportWorkspacesUrl = () => {
+  return `/api/governance-report-workspaces`;
+};
+
+export const listGovernanceReportWorkspaces = async (
+  options?: RequestInit,
+): Promise<GovernanceReportWorkspace[]> => {
+  return customFetch<GovernanceReportWorkspace[]>(
+    getListGovernanceReportWorkspacesUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListGovernanceReportWorkspacesQueryKey = () => {
+  return [`/api/governance-report-workspaces`] as const;
+};
+
+export const getListGovernanceReportWorkspacesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListGovernanceReportWorkspacesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>
+  > = ({ signal }) =>
+    listGovernanceReportWorkspaces({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGovernanceReportWorkspacesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>
+>;
+export type ListGovernanceReportWorkspacesQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary List the authenticated owner's governance report workspaces
+ */
+
+export function useListGovernanceReportWorkspaces<
+  TData = Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGovernanceReportWorkspaces>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGovernanceReportWorkspacesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a governance report workspace for the authenticated owner
+ */
+export const getCreateGovernanceReportWorkspaceUrl = () => {
+  return `/api/governance-report-workspaces`;
+};
+
+export const createGovernanceReportWorkspace = async (
+  governanceReportWorkspaceInput: GovernanceReportWorkspaceInput,
+  options?: RequestInit,
+): Promise<GovernanceReportWorkspace> => {
+  return customFetch<GovernanceReportWorkspace>(
+    getCreateGovernanceReportWorkspaceUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(governanceReportWorkspaceInput),
+    },
+  );
+};
+
+export const getCreateGovernanceReportWorkspaceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportWorkspace>>,
+    TError,
+    { data: BodyType<GovernanceReportWorkspaceInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGovernanceReportWorkspace>>,
+  TError,
+  { data: BodyType<GovernanceReportWorkspaceInput> },
+  TContext
+> => {
+  const mutationKey = ["createGovernanceReportWorkspace"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGovernanceReportWorkspace>>,
+    { data: BodyType<GovernanceReportWorkspaceInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGovernanceReportWorkspace(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGovernanceReportWorkspaceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGovernanceReportWorkspace>>
+>;
+export type CreateGovernanceReportWorkspaceMutationBody =
+  BodyType<GovernanceReportWorkspaceInput>;
+export type CreateGovernanceReportWorkspaceMutationError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Create a governance report workspace for the authenticated owner
+ */
+export const useCreateGovernanceReportWorkspace = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportWorkspace>>,
+    TError,
+    { data: BodyType<GovernanceReportWorkspaceInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGovernanceReportWorkspace>>,
+  TError,
+  { data: BodyType<GovernanceReportWorkspaceInput> },
+  TContext
+> => {
+  return useMutation(
+    getCreateGovernanceReportWorkspaceMutationOptions(options),
+  );
+};
+
+/**
+ * @summary Get an owner-scoped governance report workspace
+ */
+export const getGetGovernanceReportWorkspaceUrl = (workspaceId: string) => {
+  return `/api/governance-report-workspaces/${workspaceId}`;
+};
+
+export const getGovernanceReportWorkspace = async (
+  workspaceId: string,
+  options?: RequestInit,
+): Promise<GovernanceReportWorkspaceDetail> => {
+  return customFetch<GovernanceReportWorkspaceDetail>(
+    getGetGovernanceReportWorkspaceUrl(workspaceId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetGovernanceReportWorkspaceQueryKey = (
+  workspaceId: string,
+) => {
+  return [`/api/governance-report-workspaces/${workspaceId}`] as const;
+};
+
+export const getGetGovernanceReportWorkspaceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGovernanceReportWorkspace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  workspaceId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGovernanceReportWorkspace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetGovernanceReportWorkspaceQueryKey(workspaceId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getGovernanceReportWorkspace>>
+  > = ({ signal }) =>
+    getGovernanceReportWorkspace(workspaceId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!workspaceId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGovernanceReportWorkspace>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGovernanceReportWorkspaceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGovernanceReportWorkspace>>
+>;
+export type GetGovernanceReportWorkspaceQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Get an owner-scoped governance report workspace
+ */
+
+export function useGetGovernanceReportWorkspace<
+  TData = Awaited<ReturnType<typeof getGovernanceReportWorkspace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  workspaceId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGovernanceReportWorkspace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGovernanceReportWorkspaceQueryOptions(
+    workspaceId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update an owner-scoped governance report workspace
+ */
+export const getUpdateGovernanceReportWorkspaceUrl = (workspaceId: string) => {
+  return `/api/governance-report-workspaces/${workspaceId}`;
+};
+
+export const updateGovernanceReportWorkspace = async (
+  workspaceId: string,
+  governanceReportWorkspaceUpdate: GovernanceReportWorkspaceUpdate,
+  options?: RequestInit,
+): Promise<GovernanceReportWorkspace> => {
+  return customFetch<GovernanceReportWorkspace>(
+    getUpdateGovernanceReportWorkspaceUrl(workspaceId),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(governanceReportWorkspaceUpdate),
+    },
+  );
+};
+
+export const getUpdateGovernanceReportWorkspaceMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportWorkspaceUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportWorkspaceUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateGovernanceReportWorkspace"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>,
+    { workspaceId: string; data: BodyType<GovernanceReportWorkspaceUpdate> }
+  > = (props) => {
+    const { workspaceId, data } = props ?? {};
+
+    return updateGovernanceReportWorkspace(workspaceId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateGovernanceReportWorkspaceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>
+>;
+export type UpdateGovernanceReportWorkspaceMutationBody =
+  BodyType<GovernanceReportWorkspaceUpdate>;
+export type UpdateGovernanceReportWorkspaceMutationError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Update an owner-scoped governance report workspace
+ */
+export const useUpdateGovernanceReportWorkspace = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportWorkspaceUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateGovernanceReportWorkspace>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportWorkspaceUpdate> },
+  TContext
+> => {
+  return useMutation(
+    getUpdateGovernanceReportWorkspaceMutationOptions(options),
+  );
+};
+
+/**
+ * @summary Save an immutable revision for an owner-scoped workspace
+ */
+export const getCreateGovernanceReportRevisionUrl = (workspaceId: string) => {
+  return `/api/governance-report-workspaces/${workspaceId}/revisions`;
+};
+
+export const createGovernanceReportRevision = async (
+  workspaceId: string,
+  governanceReportRevisionInput: GovernanceReportRevisionInput,
+  options?: RequestInit,
+): Promise<GovernanceReportRevision> => {
+  return customFetch<GovernanceReportRevision>(
+    getCreateGovernanceReportRevisionUrl(workspaceId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(governanceReportRevisionInput),
+    },
+  );
+};
+
+export const getCreateGovernanceReportRevisionMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportRevision>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportRevisionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGovernanceReportRevision>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportRevisionInput> },
+  TContext
+> => {
+  const mutationKey = ["createGovernanceReportRevision"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGovernanceReportRevision>>,
+    { workspaceId: string; data: BodyType<GovernanceReportRevisionInput> }
+  > = (props) => {
+    const { workspaceId, data } = props ?? {};
+
+    return createGovernanceReportRevision(workspaceId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGovernanceReportRevisionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGovernanceReportRevision>>
+>;
+export type CreateGovernanceReportRevisionMutationBody =
+  BodyType<GovernanceReportRevisionInput>;
+export type CreateGovernanceReportRevisionMutationError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Save an immutable revision for an owner-scoped workspace
+ */
+export const useCreateGovernanceReportRevision = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportRevision>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportRevisionInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGovernanceReportRevision>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportRevisionInput> },
+  TContext
+> => {
+  return useMutation(getCreateGovernanceReportRevisionMutationOptions(options));
+};
+
+/**
+ * @summary Record a human review for an owner-scoped workspace
+ */
+export const getCreateGovernanceReportReviewUrl = (workspaceId: string) => {
+  return `/api/governance-report-workspaces/${workspaceId}/reviews`;
+};
+
+export const createGovernanceReportReview = async (
+  workspaceId: string,
+  governanceReportReviewInput: GovernanceReportReviewInput,
+  options?: RequestInit,
+): Promise<GovernanceReportReview> => {
+  return customFetch<GovernanceReportReview>(
+    getCreateGovernanceReportReviewUrl(workspaceId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(governanceReportReviewInput),
+    },
+  );
+};
+
+export const getCreateGovernanceReportReviewMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportReview>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportReviewInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGovernanceReportReview>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportReviewInput> },
+  TContext
+> => {
+  const mutationKey = ["createGovernanceReportReview"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGovernanceReportReview>>,
+    { workspaceId: string; data: BodyType<GovernanceReportReviewInput> }
+  > = (props) => {
+    const { workspaceId, data } = props ?? {};
+
+    return createGovernanceReportReview(workspaceId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGovernanceReportReviewMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGovernanceReportReview>>
+>;
+export type CreateGovernanceReportReviewMutationBody =
+  BodyType<GovernanceReportReviewInput>;
+export type CreateGovernanceReportReviewMutationError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Record a human review for an owner-scoped workspace
+ */
+export const useCreateGovernanceReportReview = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportReview>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportReviewInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGovernanceReportReview>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportReviewInput> },
+  TContext
+> => {
+  return useMutation(getCreateGovernanceReportReviewMutationOptions(options));
+};
+
+/**
+ * @summary Save a posture snapshot for an owner-scoped workspace
+ */
+export const getCreateGovernanceReportPostureImportUrl = (
+  workspaceId: string,
+) => {
+  return `/api/governance-report-workspaces/${workspaceId}/posture-imports`;
+};
+
+export const createGovernanceReportPostureImport = async (
+  workspaceId: string,
+  governanceReportPostureImportInput: GovernanceReportPostureImportInput,
+  options?: RequestInit,
+): Promise<GovernanceReportPostureImport> => {
+  return customFetch<GovernanceReportPostureImport>(
+    getCreateGovernanceReportPostureImportUrl(workspaceId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(governanceReportPostureImportInput),
+    },
+  );
+};
+
+export const getCreateGovernanceReportPostureImportMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportPostureImport>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportPostureImportInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGovernanceReportPostureImport>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportPostureImportInput> },
+  TContext
+> => {
+  const mutationKey = ["createGovernanceReportPostureImport"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGovernanceReportPostureImport>>,
+    { workspaceId: string; data: BodyType<GovernanceReportPostureImportInput> }
+  > = (props) => {
+    const { workspaceId, data } = props ?? {};
+
+    return createGovernanceReportPostureImport(
+      workspaceId,
+      data,
+      requestOptions,
+    );
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGovernanceReportPostureImportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGovernanceReportPostureImport>>
+>;
+export type CreateGovernanceReportPostureImportMutationBody =
+  BodyType<GovernanceReportPostureImportInput>;
+export type CreateGovernanceReportPostureImportMutationError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Save a posture snapshot for an owner-scoped workspace
+ */
+export const useCreateGovernanceReportPostureImport = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGovernanceReportPostureImport>>,
+    TError,
+    { workspaceId: string; data: BodyType<GovernanceReportPostureImportInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGovernanceReportPostureImport>>,
+  TError,
+  { workspaceId: string; data: BodyType<GovernanceReportPostureImportInput> },
+  TContext
+> => {
+  return useMutation(
+    getCreateGovernanceReportPostureImportMutationOptions(options),
+  );
+};
+
+/**
+ * The export is regenerated from the saved snapshot and does not imply certification, compliance determination, or approval.
+ * @summary Export HTML regenerated from the saved workspace snapshot
+ */
+export const getExportGovernanceReportWorkspaceUrl = (workspaceId: string) => {
+  return `/api/governance-report-workspaces/${workspaceId}/export`;
+};
+
+export const exportGovernanceReportWorkspace = async (
+  workspaceId: string,
+  options?: RequestInit,
+): Promise<string> => {
+  return customFetch<string>(
+    getExportGovernanceReportWorkspaceUrl(workspaceId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getExportGovernanceReportWorkspaceQueryKey = (
+  workspaceId: string,
+) => {
+  return [`/api/governance-report-workspaces/${workspaceId}/export`] as const;
+};
+
+export const getExportGovernanceReportWorkspaceQueryOptions = <
+  TData = Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  workspaceId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getExportGovernanceReportWorkspaceQueryKey(workspaceId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>
+  > = ({ signal }) =>
+    exportGovernanceReportWorkspace(workspaceId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!workspaceId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ExportGovernanceReportWorkspaceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>
+>;
+export type ExportGovernanceReportWorkspaceQueryError =
+  ErrorType<ErrorEnvelope>;
+
+/**
+ * @summary Export HTML regenerated from the saved workspace snapshot
+ */
+
+export function useExportGovernanceReportWorkspace<
+  TData = Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  workspaceId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof exportGovernanceReportWorkspace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getExportGovernanceReportWorkspaceQueryOptions(
+    workspaceId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}

@@ -8,6 +8,98 @@
 import * as zod from "zod";
 
 /**
+ * Resolves the caller from a verified Clerk session, verifies active workspace membership, and returns only node IDs assigned to the partner in the white-label registry. Receipt freshness is historical runtime evidence and does not assert that a local desktop GUI is currently running.
+
+ * @summary Get the authenticated member's assigned Pi and desktop telemetry
+ */
+export const GetWhiteLabelWorkspaceTelemetryParams = zod.object({
+  slug: zod.coerce.string(),
+});
+
+export const getWhiteLabelWorkspaceTelemetryQueryLimitDefault = 40;
+export const getWhiteLabelWorkspaceTelemetryQueryLimitMax = 100;
+
+export const GetWhiteLabelWorkspaceTelemetryQueryParams = zod.object({
+  limit: zod.coerce
+    .number()
+    .min(1)
+    .max(getWhiteLabelWorkspaceTelemetryQueryLimitMax)
+    .default(getWhiteLabelWorkspaceTelemetryQueryLimitDefault),
+});
+
+export const GetWhiteLabelWorkspaceTelemetryResponse = zod.object({
+  workspace: zod.object({
+    slug: zod.string(),
+    name: zod.string(),
+    abbrev: zod.string(),
+    tagline: zod.string(),
+    primaryColor: zod.string(),
+    secondaryColor: zod.string(),
+    backgroundColor: zod.string(),
+    logoSvg: zod.string().nullable(),
+  }),
+  summary: zod.object({
+    sourceCount: zod.number(),
+    onlineCount: zod.number(),
+    staleCount: zod.number(),
+    verifiedEventCount: zod.number(),
+    legacyEventCount: zod.number(),
+    newestEventAt: zod.date().nullable(),
+  }),
+  sources: zod.array(
+    zod.object({
+      id: zod.string(),
+      label: zod.string(),
+      sourceType: zod.enum([
+        "desktop",
+        "cloud-edge",
+        "cloud-relay",
+        "cloud-hub",
+      ]),
+      status: zod.enum(["online", "stale", "offline", "unknown"]),
+      lastSeen: zod.date().nullable(),
+      platform: zod.string().optional(),
+      role: zod.string().optional(),
+      posture: zod
+        .object({
+          firewallEnabled: zod.boolean().optional(),
+          peerCount: zod.number().optional(),
+          processCount: zod.number().optional(),
+          adminCount: zod.number().optional(),
+        })
+        .optional(),
+    }),
+  ),
+  events: zod.array(
+    zod.object({
+      id: zod.string(),
+      sourceId: zod.string(),
+      sourceLabel: zod.string(),
+      sourceType: zod.enum([
+        "desktop",
+        "cloud-edge",
+        "cloud-relay",
+        "cloud-hub",
+      ]),
+      eventType: zod.string(),
+      receivedAt: zod.date(),
+      accepted: zod.boolean(),
+      verificationStatus: zod.enum(["verified", "legacy", "failed"]),
+      receiptHash: zod.string().optional(),
+      epochSequence: zod.number().optional(),
+      summary: zod.string(),
+      payload: zod.record(zod.string(), zod.unknown()),
+    }),
+  ),
+  errors: zod.array(
+    zod.object({
+      source: zod.enum(["desktop", "cloud"]),
+      message: zod.string(),
+    }),
+  ),
+});
+
+/**
  * @summary List all CRM contacts
  */
 export const ListCrmContactsQueryParams = zod.object({
@@ -2424,4 +2516,299 @@ export const ExportFpeProjectBody = zod.object({
     .default(exportFpeProjectBodyConfidenceLevelDefault)
     .describe('Which percentile to use as the \"planned\" date in the export'),
   projectTitle: zod.string().optional(),
+});
+
+/**
+ * @summary List the authenticated owner's governance report workspaces
+ */
+
+export const listGovernanceReportWorkspacesResponseLatestRevisionOneHtmlSha256RegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+
+export const ListGovernanceReportWorkspacesResponseItem = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  reportType: zod.enum([
+    "SSP",
+    "SAP",
+    "SAR",
+    "POA&M",
+    "cATO Package",
+    "Insurance Package",
+  ]),
+  approvalState: zod.enum(["DRAFT", "REVIEWED", "APPROVED"]),
+  documentInput: zod.record(zod.string(), zod.unknown()),
+  findings: zod.array(zod.record(zod.string(), zod.unknown())),
+  evidenceReferences: zod.array(zod.record(zod.string(), zod.unknown())),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+  latestRevision: zod.union([
+    zod
+      .object({
+        number: zod.number().min(1),
+        inputSnapshot: zod.record(zod.string(), zod.unknown()),
+        htmlSha256: zod
+          .string()
+          .regex(
+            listGovernanceReportWorkspacesResponseLatestRevisionOneHtmlSha256RegExp,
+          ),
+        createdBy: zod.string().email(),
+        createdAt: zod.date(),
+      })
+      .describe("An immutable saved revision."),
+    zod.null(),
+  ]),
+  ownerEmail: zod.string().email(),
+});
+export const ListGovernanceReportWorkspacesResponse = zod.array(
+  ListGovernanceReportWorkspacesResponseItem,
+);
+
+/**
+ * @summary Create a governance report workspace for the authenticated owner
+ */
+
+export const CreateGovernanceReportWorkspaceBody = zod.object({
+  title: zod.string().min(1),
+  reportType: zod.enum([
+    "SSP",
+    "SAP",
+    "SAR",
+    "POA&M",
+    "cATO Package",
+    "Insurance Package",
+  ]),
+  documentInput: zod.record(zod.string(), zod.unknown()),
+  findings: zod.array(zod.record(zod.string(), zod.unknown())),
+  evidenceReferences: zod.array(zod.record(zod.string(), zod.unknown())),
+});
+
+/**
+ * @summary Get an owner-scoped governance report workspace
+ */
+export const GetGovernanceReportWorkspaceParams = zod.object({
+  workspaceId: zod.coerce.string(),
+});
+
+export const getGovernanceReportWorkspaceResponseOneLatestRevisionOneHtmlSha256RegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+
+export const getGovernanceReportWorkspaceResponseTwoRevisionsItemHtmlSha256RegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+
+export const getGovernanceReportWorkspaceResponseTwoPostureImportsItemPayloadSha256RegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+
+export const GetGovernanceReportWorkspaceResponse = zod
+  .object({
+    id: zod.string(),
+    title: zod.string(),
+    reportType: zod.enum([
+      "SSP",
+      "SAP",
+      "SAR",
+      "POA&M",
+      "cATO Package",
+      "Insurance Package",
+    ]),
+    approvalState: zod.enum(["DRAFT", "REVIEWED", "APPROVED"]),
+    documentInput: zod.record(zod.string(), zod.unknown()),
+    findings: zod.array(zod.record(zod.string(), zod.unknown())),
+    evidenceReferences: zod.array(zod.record(zod.string(), zod.unknown())),
+    createdAt: zod.date(),
+    updatedAt: zod.date(),
+    latestRevision: zod.union([
+      zod
+        .object({
+          number: zod.number().min(1),
+          inputSnapshot: zod.record(zod.string(), zod.unknown()),
+          htmlSha256: zod
+            .string()
+            .regex(
+              getGovernanceReportWorkspaceResponseOneLatestRevisionOneHtmlSha256RegExp,
+            ),
+          createdBy: zod.string().email(),
+          createdAt: zod.date(),
+        })
+        .describe("An immutable saved revision."),
+      zod.null(),
+    ]),
+    ownerEmail: zod.string().email(),
+  })
+  .and(
+    zod.object({
+      revisions: zod
+        .array(
+          zod
+            .object({
+              number: zod.number().min(1),
+              inputSnapshot: zod.record(zod.string(), zod.unknown()),
+              htmlSha256: zod
+                .string()
+                .regex(
+                  getGovernanceReportWorkspaceResponseTwoRevisionsItemHtmlSha256RegExp,
+                ),
+              createdBy: zod.string().email(),
+              createdAt: zod.date(),
+            })
+            .describe("An immutable saved revision."),
+        )
+        .describe("Immutable revisions ordered newest-first."),
+      reviews: zod
+        .array(
+          zod.unknown().and(
+            zod.object({
+              status: zod.enum([
+                "REQUEST_CHANGES",
+                "REVIEWED",
+                "APPROVED",
+                "REJECTED",
+              ]),
+              rationale: zod.string().min(1),
+              actor: zod.string().email(),
+              createdAt: zod.date(),
+              explicitHumanAttestation: zod.boolean().optional(),
+              approvalDate: zod.date().optional(),
+            }),
+          ),
+        )
+        .describe("Reviews ordered newest-first."),
+      postureImports: zod
+        .array(
+          zod.object({
+            framework: zod.string(),
+            source: zod.enum(["route", "hub"]),
+            capturedAt: zod.date(),
+            sourceUpdatedAt: zod.date(),
+            freshnessState: zod.enum([
+              "FRESH",
+              "STALE",
+              "UNKNOWN",
+              "NOT_CONNECTED",
+            ]),
+            payloadSha256: zod
+              .string()
+              .regex(
+                getGovernanceReportWorkspaceResponseTwoPostureImportsItemPayloadSha256RegExp,
+              ),
+            rawSnapshot: zod.record(zod.string(), zod.unknown()),
+          }),
+        )
+        .describe("Posture imports ordered newest-first."),
+      currentExportSha256: zod
+        .string()
+        .nullable()
+        .describe(
+          "SHA-256 of the current export, derived from the latest revision.",
+        ),
+    }),
+  );
+
+/**
+ * @summary Update an owner-scoped governance report workspace
+ */
+export const UpdateGovernanceReportWorkspaceParams = zod.object({
+  workspaceId: zod.coerce.string(),
+});
+
+export const UpdateGovernanceReportWorkspaceBody = zod.object({
+  title: zod.string().min(1).optional(),
+  reportType: zod
+    .enum(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"])
+    .optional(),
+  documentInput: zod.record(zod.string(), zod.unknown()).optional(),
+  findings: zod.array(zod.record(zod.string(), zod.unknown())).optional(),
+  evidenceReferences: zod
+    .array(zod.record(zod.string(), zod.unknown()))
+    .optional(),
+});
+
+export const updateGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256RegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+
+export const UpdateGovernanceReportWorkspaceResponse = zod.object({
+  id: zod.string(),
+  title: zod.string(),
+  reportType: zod.enum([
+    "SSP",
+    "SAP",
+    "SAR",
+    "POA&M",
+    "cATO Package",
+    "Insurance Package",
+  ]),
+  approvalState: zod.enum(["DRAFT", "REVIEWED", "APPROVED"]),
+  documentInput: zod.record(zod.string(), zod.unknown()),
+  findings: zod.array(zod.record(zod.string(), zod.unknown())),
+  evidenceReferences: zod.array(zod.record(zod.string(), zod.unknown())),
+  createdAt: zod.date(),
+  updatedAt: zod.date(),
+  latestRevision: zod.union([
+    zod
+      .object({
+        number: zod.number().min(1),
+        inputSnapshot: zod.record(zod.string(), zod.unknown()),
+        htmlSha256: zod
+          .string()
+          .regex(
+            updateGovernanceReportWorkspaceResponseLatestRevisionOneHtmlSha256RegExp,
+          ),
+        createdBy: zod.string().email(),
+        createdAt: zod.date(),
+      })
+      .describe("An immutable saved revision."),
+    zod.null(),
+  ]),
+  ownerEmail: zod.string().email(),
+});
+
+/**
+ * @summary Save an immutable revision for an owner-scoped workspace
+ */
+export const CreateGovernanceReportRevisionParams = zod.object({
+  workspaceId: zod.coerce.string(),
+});
+
+export const CreateGovernanceReportRevisionBody = zod.object({
+  inputSnapshot: zod.record(zod.string(), zod.unknown()),
+});
+
+/**
+ * @summary Record a human review for an owner-scoped workspace
+ */
+export const CreateGovernanceReportReviewParams = zod.object({
+  workspaceId: zod.coerce.string(),
+});
+
+export const CreateGovernanceReportReviewBody = zod.unknown().and(
+  zod.object({
+    status: zod.enum(["REQUEST_CHANGES", "REVIEWED", "APPROVED", "REJECTED"]),
+    rationale: zod.string().min(1),
+    explicitHumanAttestation: zod.boolean().optional(),
+    approvalDate: zod.date().optional(),
+  }),
+);
+
+/**
+ * @summary Save a posture snapshot for an owner-scoped workspace
+ */
+export const CreateGovernanceReportPostureImportParams = zod.object({
+  workspaceId: zod.coerce.string(),
+});
+
+export const CreateGovernanceReportPostureImportBody = zod.object({
+  framework: zod.string(),
+  source: zod.enum(["route", "hub"]),
+  capturedAt: zod.date(),
+  sourceUpdatedAt: zod.date(),
+  freshnessState: zod.enum(["FRESH", "STALE", "UNKNOWN", "NOT_CONNECTED"]),
+  rawSnapshot: zod.record(zod.string(), zod.unknown()),
+});
+
+/**
+ * The export is regenerated from the saved snapshot and does not imply certification, compliance determination, or approval.
+ * @summary Export HTML regenerated from the saved workspace snapshot
+ */
+export const ExportGovernanceReportWorkspaceParams = zod.object({
+  workspaceId: zod.coerce.string(),
 });

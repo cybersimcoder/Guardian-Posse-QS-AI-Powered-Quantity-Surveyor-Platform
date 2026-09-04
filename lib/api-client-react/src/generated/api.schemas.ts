@@ -5,6 +5,350 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface GovernanceReportDocumentInput {
+  [key: string]: unknown;
+}
+
+export interface GovernanceReportFinding {
+  [key: string]: unknown;
+}
+
+export interface GovernanceReportEvidenceReference {
+  [key: string]: unknown;
+}
+
+export interface GovernanceReportSnapshot {
+  [key: string]: unknown;
+}
+
+export type GovernanceReportWorkspaceReportType =
+  (typeof GovernanceReportWorkspaceReportType)[keyof typeof GovernanceReportWorkspaceReportType];
+
+export const GovernanceReportWorkspaceReportType = {
+  SSP: "SSP",
+  SAP: "SAP",
+  SAR: "SAR",
+  "POA&M": "POA&M",
+  cATO_Package: "cATO Package",
+  Insurance_Package: "Insurance Package",
+} as const;
+
+export type GovernanceReportWorkspaceApprovalState =
+  (typeof GovernanceReportWorkspaceApprovalState)[keyof typeof GovernanceReportWorkspaceApprovalState];
+
+export const GovernanceReportWorkspaceApprovalState = {
+  DRAFT: "DRAFT",
+  REVIEWED: "REVIEWED",
+  APPROVED: "APPROVED",
+} as const;
+
+/**
+ * An immutable saved revision.
+ */
+export interface GovernanceReportRevision {
+  /** @minimum 1 */
+  number: number;
+  inputSnapshot: GovernanceReportSnapshot;
+  /** @pattern ^[a-fA-F0-9]{64}$ */
+  htmlSha256: string;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface GovernanceReportWorkspace {
+  id: string;
+  title: string;
+  reportType: GovernanceReportWorkspaceReportType;
+  approvalState: GovernanceReportWorkspaceApprovalState;
+  documentInput: GovernanceReportDocumentInput;
+  findings: GovernanceReportFinding[];
+  evidenceReferences: GovernanceReportEvidenceReference[];
+  createdAt: string;
+  updatedAt: string;
+  latestRevision: GovernanceReportRevision | null;
+  ownerEmail: string;
+}
+
+export type GovernanceReportReviewStatus =
+  (typeof GovernanceReportReviewStatus)[keyof typeof GovernanceReportReviewStatus];
+
+export const GovernanceReportReviewStatus = {
+  REQUEST_CHANGES: "REQUEST_CHANGES",
+  REVIEWED: "REVIEWED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+
+export type GovernanceReportReview = unknown & {
+  status: GovernanceReportReviewStatus;
+  /** @minLength 1 */
+  rationale: string;
+  actor: string;
+  createdAt: string;
+  explicitHumanAttestation?: boolean;
+  approvalDate?: string;
+};
+
+export type GovernanceReportPostureImportSource =
+  (typeof GovernanceReportPostureImportSource)[keyof typeof GovernanceReportPostureImportSource];
+
+export const GovernanceReportPostureImportSource = {
+  route: "route",
+  hub: "hub",
+} as const;
+
+export type GovernanceReportPostureImportFreshnessState =
+  (typeof GovernanceReportPostureImportFreshnessState)[keyof typeof GovernanceReportPostureImportFreshnessState];
+
+export const GovernanceReportPostureImportFreshnessState = {
+  FRESH: "FRESH",
+  STALE: "STALE",
+  UNKNOWN: "UNKNOWN",
+  NOT_CONNECTED: "NOT_CONNECTED",
+} as const;
+
+export type GovernanceReportPostureImportRawSnapshot = {
+  [key: string]: unknown;
+};
+
+export interface GovernanceReportPostureImport {
+  framework: string;
+  source: GovernanceReportPostureImportSource;
+  capturedAt: string;
+  sourceUpdatedAt: string;
+  freshnessState: GovernanceReportPostureImportFreshnessState;
+  /** @pattern ^[a-fA-F0-9]{64}$ */
+  payloadSha256: string;
+  rawSnapshot: GovernanceReportPostureImportRawSnapshot;
+}
+
+export type GovernanceReportWorkspaceDetail = GovernanceReportWorkspace & {
+  /** Immutable revisions ordered newest-first. */
+  revisions: GovernanceReportRevision[];
+  /** Reviews ordered newest-first. */
+  reviews: GovernanceReportReview[];
+  /** Posture imports ordered newest-first. */
+  postureImports: GovernanceReportPostureImport[];
+  /**
+   * SHA-256 of the current export, derived from the latest revision.
+   * @nullable
+   */
+  currentExportSha256: string | null;
+};
+
+export type GovernanceReportWorkspaceInputReportType =
+  (typeof GovernanceReportWorkspaceInputReportType)[keyof typeof GovernanceReportWorkspaceInputReportType];
+
+export const GovernanceReportWorkspaceInputReportType = {
+  SSP: "SSP",
+  SAP: "SAP",
+  SAR: "SAR",
+  "POA&M": "POA&M",
+  cATO_Package: "cATO Package",
+  Insurance_Package: "Insurance Package",
+} as const;
+
+export interface GovernanceReportWorkspaceInput {
+  /** @minLength 1 */
+  title: string;
+  reportType: GovernanceReportWorkspaceInputReportType;
+  documentInput: GovernanceReportDocumentInput;
+  findings: GovernanceReportFinding[];
+  evidenceReferences: GovernanceReportEvidenceReference[];
+}
+
+export type GovernanceReportWorkspaceUpdateReportType =
+  (typeof GovernanceReportWorkspaceUpdateReportType)[keyof typeof GovernanceReportWorkspaceUpdateReportType];
+
+export const GovernanceReportWorkspaceUpdateReportType = {
+  SSP: "SSP",
+  SAP: "SAP",
+  SAR: "SAR",
+  "POA&M": "POA&M",
+  cATO_Package: "cATO Package",
+  Insurance_Package: "Insurance Package",
+} as const;
+
+export interface GovernanceReportWorkspaceUpdate {
+  /** @minLength 1 */
+  title?: string;
+  reportType?: GovernanceReportWorkspaceUpdateReportType;
+  documentInput?: GovernanceReportDocumentInput;
+  findings?: GovernanceReportFinding[];
+  evidenceReferences?: GovernanceReportEvidenceReference[];
+}
+
+export interface GovernanceReportRevisionInput {
+  inputSnapshot: GovernanceReportSnapshot;
+}
+
+export type GovernanceReportReviewInputStatus =
+  (typeof GovernanceReportReviewInputStatus)[keyof typeof GovernanceReportReviewInputStatus];
+
+export const GovernanceReportReviewInputStatus = {
+  REQUEST_CHANGES: "REQUEST_CHANGES",
+  REVIEWED: "REVIEWED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+
+export type GovernanceReportReviewInput = unknown & {
+  status: GovernanceReportReviewInputStatus;
+  /** @minLength 1 */
+  rationale: string;
+  explicitHumanAttestation?: boolean;
+  approvalDate?: string;
+};
+
+export type GovernanceReportPostureImportInputSource =
+  (typeof GovernanceReportPostureImportInputSource)[keyof typeof GovernanceReportPostureImportInputSource];
+
+export const GovernanceReportPostureImportInputSource = {
+  route: "route",
+  hub: "hub",
+} as const;
+
+export type GovernanceReportPostureImportInputFreshnessState =
+  (typeof GovernanceReportPostureImportInputFreshnessState)[keyof typeof GovernanceReportPostureImportInputFreshnessState];
+
+export const GovernanceReportPostureImportInputFreshnessState = {
+  FRESH: "FRESH",
+  STALE: "STALE",
+  UNKNOWN: "UNKNOWN",
+  NOT_CONNECTED: "NOT_CONNECTED",
+} as const;
+
+export type GovernanceReportPostureImportInputRawSnapshot = {
+  [key: string]: unknown;
+};
+
+export interface GovernanceReportPostureImportInput {
+  framework: string;
+  source: GovernanceReportPostureImportInputSource;
+  capturedAt: string;
+  sourceUpdatedAt: string;
+  freshnessState: GovernanceReportPostureImportInputFreshnessState;
+  rawSnapshot: GovernanceReportPostureImportInputRawSnapshot;
+}
+
+export interface WhiteLabelWorkspaceBrand {
+  slug: string;
+  name: string;
+  abbrev: string;
+  tagline: string;
+  primaryColor: string;
+  secondaryColor: string;
+  backgroundColor: string;
+  /** @nullable */
+  logoSvg: string | null;
+}
+
+export type WhiteLabelWorkspaceSourceSourceType =
+  (typeof WhiteLabelWorkspaceSourceSourceType)[keyof typeof WhiteLabelWorkspaceSourceSourceType];
+
+export const WhiteLabelWorkspaceSourceSourceType = {
+  desktop: "desktop",
+  "cloud-edge": "cloud-edge",
+  "cloud-relay": "cloud-relay",
+  "cloud-hub": "cloud-hub",
+} as const;
+
+export type WhiteLabelWorkspaceSourceStatus =
+  (typeof WhiteLabelWorkspaceSourceStatus)[keyof typeof WhiteLabelWorkspaceSourceStatus];
+
+export const WhiteLabelWorkspaceSourceStatus = {
+  online: "online",
+  stale: "stale",
+  offline: "offline",
+  unknown: "unknown",
+} as const;
+
+export type WhiteLabelWorkspaceSourcePosture = {
+  firewallEnabled?: boolean;
+  peerCount?: number;
+  processCount?: number;
+  adminCount?: number;
+};
+
+export interface WhiteLabelWorkspaceSource {
+  id: string;
+  label: string;
+  sourceType: WhiteLabelWorkspaceSourceSourceType;
+  status: WhiteLabelWorkspaceSourceStatus;
+  /** @nullable */
+  lastSeen: string | null;
+  platform?: string;
+  role?: string;
+  posture?: WhiteLabelWorkspaceSourcePosture;
+}
+
+export type WhiteLabelWorkspaceEventSourceType =
+  (typeof WhiteLabelWorkspaceEventSourceType)[keyof typeof WhiteLabelWorkspaceEventSourceType];
+
+export const WhiteLabelWorkspaceEventSourceType = {
+  desktop: "desktop",
+  "cloud-edge": "cloud-edge",
+  "cloud-relay": "cloud-relay",
+  "cloud-hub": "cloud-hub",
+} as const;
+
+export type WhiteLabelWorkspaceEventVerificationStatus =
+  (typeof WhiteLabelWorkspaceEventVerificationStatus)[keyof typeof WhiteLabelWorkspaceEventVerificationStatus];
+
+export const WhiteLabelWorkspaceEventVerificationStatus = {
+  verified: "verified",
+  legacy: "legacy",
+  failed: "failed",
+} as const;
+
+export type WhiteLabelWorkspaceEventPayload = { [key: string]: unknown };
+
+export interface WhiteLabelWorkspaceEvent {
+  id: string;
+  sourceId: string;
+  sourceLabel: string;
+  sourceType: WhiteLabelWorkspaceEventSourceType;
+  eventType: string;
+  receivedAt: string;
+  accepted: boolean;
+  verificationStatus: WhiteLabelWorkspaceEventVerificationStatus;
+  receiptHash?: string;
+  epochSequence?: number;
+  summary: string;
+  payload: WhiteLabelWorkspaceEventPayload;
+}
+
+export type WhiteLabelWorkspaceTelemetrySummary = {
+  sourceCount: number;
+  onlineCount: number;
+  staleCount: number;
+  verifiedEventCount: number;
+  legacyEventCount: number;
+  /** @nullable */
+  newestEventAt: string | null;
+};
+
+export type WhiteLabelWorkspaceTelemetryErrorsItemSource =
+  (typeof WhiteLabelWorkspaceTelemetryErrorsItemSource)[keyof typeof WhiteLabelWorkspaceTelemetryErrorsItemSource];
+
+export const WhiteLabelWorkspaceTelemetryErrorsItemSource = {
+  desktop: "desktop",
+  cloud: "cloud",
+} as const;
+
+export type WhiteLabelWorkspaceTelemetryErrorsItem = {
+  source: WhiteLabelWorkspaceTelemetryErrorsItemSource;
+  message: string;
+};
+
+export interface WhiteLabelWorkspaceTelemetry {
+  workspace: WhiteLabelWorkspaceBrand;
+  summary: WhiteLabelWorkspaceTelemetrySummary;
+  sources: WhiteLabelWorkspaceSource[];
+  events: WhiteLabelWorkspaceEvent[];
+  errors: WhiteLabelWorkspaceTelemetryErrorsItem[];
+}
+
 export type CrmContactStage =
   (typeof CrmContactStage)[keyof typeof CrmContactStage];
 
@@ -1879,6 +2223,14 @@ export interface FpeDashboard {
   /** @nullable */
   avgCpi?: number | null;
 }
+
+export type GetWhiteLabelWorkspaceTelemetryParams = {
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
 
 export type ListCrmContactsParams = {
   stage?: string;
