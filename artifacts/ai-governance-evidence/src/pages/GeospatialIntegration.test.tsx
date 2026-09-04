@@ -176,4 +176,13 @@ describe('GeospatialIntegration', () => {
       expect(screen.queryByDisplayValue('plain-text-token-123')).not.toBeTruthy();
     });
   });
+
+  it('keeps the create action reachable with a scrollable modal body', () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: 'Create Client' }));
+
+    expect(screen.getByTestId('create-client-form-scroll-region').className).toContain('overflow-y-auto');
+    expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+  });
 });

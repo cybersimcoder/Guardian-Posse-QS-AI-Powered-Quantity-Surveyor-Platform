@@ -319,12 +319,16 @@ export default function GeospatialIntegration() {
       </Card>
 
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-hidden p-0 gap-0">
+          <DialogHeader className="shrink-0 px-6 pt-6 pb-4 border-b border-border/60">
             <DialogTitle>Create Client</DialogTitle>
             <DialogDescription>Create a new geospatial service client.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreate} className="space-y-4">
+          <form onSubmit={handleCreate} className="flex min-h-0 flex-1 flex-col">
+            <div
+              data-testid="create-client-form-scroll-region"
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5 space-y-4"
+            >
             {createError && <div className="text-sm text-destructive">{createError}</div>}
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
@@ -340,7 +344,7 @@ export default function GeospatialIntegration() {
             </div>
             <div className="space-y-2">
               <Label>Scopes</Label>
-              <div className="flex gap-4 mt-1">
+              <div className="grid grid-cols-1 gap-3 mt-1 sm:grid-cols-2">
                 {Object.values(GeospatialGovernanceScope).map(scope => (
                   <div key={scope} className="flex items-center space-x-2">
                     <Checkbox 
@@ -362,7 +366,11 @@ export default function GeospatialIntegration() {
               <Label htmlFor="expiresAt">Expiry Date</Label>
               <Input id="expiresAt" type="datetime-local" value={formData.expiresAt.substring(0, 16)} onChange={e => setFormData({...formData, expiresAt: new Date(e.target.value).toISOString()})} required />
             </div>
-            <DialogFooter>
+            </div>
+            <DialogFooter className="shrink-0 border-t border-border/60 bg-background px-6 py-4">
+              <Button type="button" variant="outline" onClick={() => setIsCreateOpen(false)}>
+                Cancel
+              </Button>
               <Button type="submit" disabled={createClient.isPending}>
                 {createClient.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create
