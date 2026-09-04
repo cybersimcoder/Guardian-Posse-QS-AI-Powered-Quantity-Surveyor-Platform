@@ -1,3 +1,4 @@
+import * as crypto from "node:crypto";
 /**
  * NucleusClient — sends heartbeats + CRTA receipts to the hosted Nucleus API.
  *
@@ -12,8 +13,28 @@ export interface NucleusClientConfig {
   nodeId:              string;
   nodeLabel:           string;
   mode:                "encoder" | "decoder";
-  platformToken?:      string;
+  /** PEM/DER Ed25519 private key. It never leaves this node. */
+  privateKey:          string | crypto.KeyObject;
+  /** Credential ID assigned by an authenticated Hub admin at enrollment. */
+  credentialId:        string;
   heartbeatIntervalMs: number;
+  /** Persist these durable counters locally and supply them on process restart. */
+  initialHeartbeatSequence?: number;
+  initialReceiptSequence?: number;
+  /** Called after Hub success, before the sequence is considered committed locally. */
+  sequenceStateStore?: {
+    commit(state: NucleusSequenceState): void | Promise<void>;
+  };
+  /** Receives asynchronous heartbeat delivery failures started by start(). */
+  onDeliveryError?: (error: Error) => void;
+}
+
+export interface NucleusSequenceState {
+  version: 1;
+  nodeId: string;
+  credentialId: string;
+  heartbeatSequence: number;
+  receiptSequence: number;
 }
 
 export interface HeartbeatPayload {
@@ -25,6 +46,9 @@ export interface HeartbeatPayload {
   sessionsTotal:   number;
   blocksTotal:     number;
   lastChainHead?:  string;
+  credentialId:    string;
+  sequence:        number;
+  signature:       string;
 }
 
 export interface ReceiptPayload {
@@ -38,7 +62,20 @@ export interface ReceiptPayload {
   chainValid?:      boolean;
   failedBlocks?:    string[];
   codebookArtifactDigest?: string | null;
+  runtimeVersion?:     string | null;
   ts:               string;
+  sourceReceiptId:  string;
+  credentialId:     string;
+  sequence:         number;
+  signature:        string;
+}
+
+/** Shared wire canonicalization. Do not sign JSON.stringify(payload): signature is excluded. */
+export function canonicalFieldEvent(eventType: "heartbeat" | "receipt", body: Record<string, unknown>): string {
+  const text = (value: unknown) => typeof value === "string" ? value : "";
+  return JSON.stringify(eventType === "heartbeat"
+    ? { eventType, nodeId: text(body.nodeId), credentialId: text(body.credentialId), sequence: body.sequence, ts: text(body.ts), nodeLabel: text(body.nodeLabel), mode: text(body.mode), uptimeMs: body.uptimeMs, sessionsTotal: body.sessionsTotal, blocksTotal: body.blocksTotal, lastChainHead: body.lastChainHead ?? null }
+    : { eventType, nodeId: text(body.nodeId), credentialId: text(body.credentialId), sequence: body.sequence, ts: text(body.ts), type: text(body.type), sourceReceiptId: text(body.sourceReceiptId), sessionId: text(body.sessionId), chainHead: text(body.chainHead), blockCount: body.blockCount, originalBytes: body.originalBytes, compressionRatio: body.compressionRatio ?? null, chainValid: body.chainValid ?? null, failedBlocks: body.failedBlocks ?? null, codebookArtifactDigest: body.codebookArtifactDigest ?? null, ...(body.runtimeVersion == null ? {} : { runtimeVersion: text(body.runtimeVersion) }) });
 }
 
 export class NucleusClient {
@@ -48,16 +85,29 @@ export class NucleusClient {
   private blocksTotal    = 0;
   private lastChainHead?: string;
   private timer?: ReturnType<typeof setInterval>;
+  private heartbeatSequence: number;
+  private receiptSequence: number;
+  private heartbeatTail: Promise<void> = Promise.resolve();
+  private receiptTail: Promise<void> = Promise.resolve();
+  private stateTail: Promise<void> = Promise.resolve();
+  private pendingHeartbeat?: HeartbeatPayload;
+  private pendingReceipt?: ReceiptPayload;
 
   constructor(cfg: NucleusClientConfig) {
     this.cfg     = cfg;
     this.startMs = Date.now();
+    if (!Number.isSafeInteger(cfg.initialHeartbeatSequence ?? 0) || (cfg.initialHeartbeatSequence ?? 0) < 0 ||
+        !Number.isSafeInteger(cfg.initialReceiptSequence ?? 0) || (cfg.initialReceiptSequence ?? 0) < 0) {
+      throw new Error("Initial Nucleus sequences must be non-negative safe integers");
+    }
+    this.heartbeatSequence = cfg.initialHeartbeatSequence ?? 0;
+    this.receiptSequence = cfg.initialReceiptSequence ?? 0;
   }
 
   start(): void {
     if (this.timer) return;
-    void this.sendHeartbeat();
-    this.timer = setInterval(() => { void this.sendHeartbeat(); }, this.cfg.heartbeatIntervalMs);
+    void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error));
+    this.timer = setInterval(() => { void this.sendHeartbeat().catch(error => this.cfg.onDeliveryError?.(error)); }, this.cfg.heartbeatIntervalMs);
   }
 
   stop(): void {
@@ -70,8 +120,55 @@ export class NucleusClient {
     this.lastChainHead  = chainHead;
   }
 
+  private sign(eventType: "heartbeat" | "receipt", payload: Record<string, unknown>): string {
+    return crypto.sign(null, Buffer.from(canonicalFieldEvent(eventType, payload)), this.cfg.privateKey).toString("base64");
+  }
+  private async deliver(path: string, payload: Record<string, unknown>): Promise<void> {
+    let response: Response;
+    try {
+      response = await fetch(`${this.cfg.nucleusApiUrl}${path}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload), signal: AbortSignal.timeout(8_000),
+      });
+    } catch (cause) { throw new Error(`Nucleus delivery failed: ${cause instanceof Error ? cause.message : String(cause)}`); }
+    if (!response.ok) throw new Error(`Nucleus delivery rejected (${response.status}): ${await response.text()}`);
+  }
+
+  private currentState(heartbeatSequence = this.heartbeatSequence, receiptSequence = this.receiptSequence): NucleusSequenceState {
+    return { version: 1, nodeId: this.cfg.nodeId, credentialId: this.cfg.credentialId, heartbeatSequence, receiptSequence };
+  }
+
+  /** Queue one stream without making a rejected queue poison later deliveries. */
+  private queue(stream: "heartbeat" | "receipt", task: () => Promise<void>): Promise<void> {
+    const tail = stream === "heartbeat" ? this.heartbeatTail : this.receiptTail;
+    const result = tail.catch(() => undefined).then(task);
+    if (stream === "heartbeat") this.heartbeatTail = result;
+    else this.receiptTail = result;
+    return result;
+  }
+
+  private commitSequence(stream: "heartbeat" | "receipt", sequence: number): Promise<void> {
+    const commit = async () => {
+      const heartbeatSequence = stream === "heartbeat" ? sequence : this.heartbeatSequence;
+      const receiptSequence = stream === "receipt" ? sequence : this.receiptSequence;
+      await this.cfg.sequenceStateStore?.commit(this.currentState(heartbeatSequence, receiptSequence));
+      if (stream === "heartbeat") this.heartbeatSequence = sequence;
+      else this.receiptSequence = sequence;
+    };
+    const result = this.stateTail.catch(() => undefined).then(commit);
+    this.stateTail = result;
+    return result;
+  }
+
   async sendHeartbeat(): Promise<void> {
-    const payload: HeartbeatPayload = {
+    return this.queue("heartbeat", async () => {
+    if (this.pendingHeartbeat) {
+      await this.deliver("/api/nucleus/field/heartbeat", this.pendingHeartbeat as unknown as Record<string, unknown>);
+      await this.commitSequence("heartbeat", this.pendingHeartbeat.sequence);
+      this.pendingHeartbeat = undefined;
+      return;
+    }
+    const unsigned = {
       nodeId:         this.cfg.nodeId,
       nodeLabel:      this.cfg.nodeLabel,
       mode:           this.cfg.mode,
@@ -81,31 +178,32 @@ export class NucleusClient {
       blocksTotal:    this.blocksTotal,
       lastChainHead:  this.lastChainHead,
     };
-    try {
-      await fetch(`${this.cfg.nucleusApiUrl}/api/nucleus/field/heartbeat`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(this.cfg.platformToken ? { "x-platform-token": this.cfg.platformToken } : {}),
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(8_000),
-      });
-    } catch { /* non-fatal — field nodes may be intermittently connected */ }
+    const sequence = this.heartbeatSequence + 1;
+    const payload: HeartbeatPayload = { ...unsigned, credentialId: this.cfg.credentialId, sequence, signature: "" };
+    payload.signature = this.sign("heartbeat", payload as unknown as Record<string, unknown>);
+    this.pendingHeartbeat = payload;
+    await this.deliver("/api/nucleus/field/heartbeat", payload as unknown as Record<string, unknown>);
+    await this.commitSequence("heartbeat", sequence);
+    this.pendingHeartbeat = undefined;
+    });
   }
 
-  async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts">): Promise<void> {
-    const payload: ReceiptPayload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString() };
-    try {
-      await fetch(`${this.cfg.nucleusApiUrl}/api/nucleus/field/receipt`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(this.cfg.platformToken ? { "x-platform-token": this.cfg.platformToken } : {}),
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(8_000),
-      });
-    } catch { /* non-fatal */ }
+  async sendReceipt(receipt: Omit<ReceiptPayload, "nodeId" | "ts" | "credentialId" | "sequence" | "signature">): Promise<void> {
+    return this.queue("receipt", async () => {
+    if (this.pendingReceipt) {
+      const pendingSourceReceiptId = this.pendingReceipt.sourceReceiptId;
+      await this.deliver("/api/nucleus/field/receipt", this.pendingReceipt as unknown as Record<string, unknown>);
+      await this.commitSequence("receipt", this.pendingReceipt.sequence);
+      this.pendingReceipt = undefined;
+      if (pendingSourceReceiptId === receipt.sourceReceiptId) return;
+    }
+    const sequence = this.receiptSequence + 1;
+    const payload: ReceiptPayload = { ...receipt, nodeId: this.cfg.nodeId, ts: new Date().toISOString(), credentialId: this.cfg.credentialId, sequence, signature: "" };
+    payload.signature = this.sign("receipt", payload as unknown as Record<string, unknown>);
+    this.pendingReceipt = payload;
+    await this.deliver("/api/nucleus/field/receipt", payload as unknown as Record<string, unknown>);
+    await this.commitSequence("receipt", sequence);
+    this.pendingReceipt = undefined;
+    });
   }
 }

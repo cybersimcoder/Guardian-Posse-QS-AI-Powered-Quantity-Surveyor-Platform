@@ -53,10 +53,22 @@ export {
 
 export {
   NucleusClient,
+  canonicalFieldEvent,
   type NucleusClientConfig,
   type HeartbeatPayload,
   type ReceiptPayload,
 } from "./nucleusClient.js";
+
+export {
+  initializeCredentialBundle,
+  loadPrivateKeyFile,
+  readSequenceState,
+  createFileSequenceStateStore,
+  writeOwnerOnlyAtomic,
+  assertOwnerOnlyFile,
+  type CredentialBundle,
+  type NucleusSequenceState,
+} from "./credentials.js";
 
 export {
   createFieldServer,

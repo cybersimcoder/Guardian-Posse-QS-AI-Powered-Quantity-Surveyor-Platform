@@ -392,6 +392,10 @@ vi.mock("../lib/aiUtils.js", () => ({
   fetchWithTimeout: vi.fn(),
 }));
 
+vi.mock("../lib/nucleusFieldReceiptVerification.js", () => ({
+  loadVerifiedNucleusFieldReceipt: vi.fn(),
+}));
+
 // ── Import routers after mocks are set ───────────────────────────────────────
 
 const {
@@ -400,6 +404,7 @@ const {
 } = await import("./cmmc-evidence-hub.js");
 const { default: storageRouter }  = await import("./storage.js");
 const { fetchWithTimeout } = await import("../lib/aiUtils.js");
+const { loadVerifiedNucleusFieldReceipt } = await import("../lib/nucleusFieldReceiptVerification.js");
 
 // ── App factory ──────────────────────────────────────────────────────────────
 
@@ -447,6 +452,7 @@ afterAll(async () => {
 beforeEach(() => {
   resetStores();
   vi.mocked(fetchWithTimeout).mockReset();
+  vi.mocked(loadVerifiedNucleusFieldReceipt).mockReset();
   delete process.env.OTCOMPLY_API_KEY;
   delete process.env.OTCOMPLY_NODE_KEY;
   delete process.env.OTCOMPLY_BASE_URL;
@@ -1407,6 +1413,206 @@ describe("CMMC customer collector and OSCAL export", () => {
     };
     expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(201);
     expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(409);
+  });
+
+  it("turns a metadata-only Nucleus runtime receipt into exact suggested mappings and rejects replay", async () => {
+    const before = await call("GET", "admin", "/cmmc-hub/evidence");
+    const request = {
+      environment: "customer-production",
+      boundary: "customer-cui-enclave-prod",
+      receipt: {
+        type: "NUCLEUS-FIELD-RECEIPT",
+        receiptId: "receipt-0001",
+        nodeId: "nucleus-node-01",
+        sessionId: "session-2026-09-04",
+        chainHead: "b".repeat(64),
+        blockCount: 248,
+        originalBytes: 1_048_576,
+        compressionRatio: 0.41,
+        chainValid: true,
+        failedBlocks: [],
+        ts: new Date().toISOString(),
+        runtimeVersion: "2.3.0",
+        codebookSha256: "c".repeat(64),
+        algorithm: "nc2-lz77-v2",
+      },
+    };
+
+    expect((await call("POST", "anon", "/cmmc-hub/evidence/collect-nucleus-receipt", request)).status).toBe(401);
+    expect((await call("POST", "user", "/cmmc-hub/evidence/collect-nucleus-receipt", request)).status).toBe(403);
+
+    const created = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", request);
+    expect(created.status).toBe(201);
+    expect(created.body.reviewState).toBe("suggested");
+    expect(created.body.nonCertifying).toBe(true);
+    expect(created.body.mappedControls).toEqual([
+      { controlId: "AU.L2-3.3.1", result: "observed" },
+      { controlId: "SI.L2-3.14.1", result: "observed" },
+      { controlId: "CM.L2-3.4.1", result: "observed" },
+    ]);
+    expect(created.body.artifacts).toHaveLength(3);
+    expect(created.body.artifacts.every((artifact: any) => artifact.links[0].state === "suggested")).toBe(true);
+    expect(JSON.parse(stores.gcsContent.toString())).toMatchObject({
+      nonCertifying: true,
+      details: {
+        nodeId: "nucleus-node-01",
+        rawPayloadRetained: false,
+        sourceAuthenticity: "unverified-admin-submitted-runtime-export",
+      },
+    });
+
+    const selfReview = await call(
+      "PATCH",
+      "admin",
+      `/cmmc-hub/evidence/links/${created.body.artifacts[0].links[0].id}`,
+      { state: "accepted" },
+    );
+    expect(selfReview.status).toBe(409);
+    expect(selfReview.body.error).toBe("independent_reviewer_required");
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", request)).status).toBe(409);
+
+    const after = await call("GET", "admin", "/cmmc-hub/evidence");
+    expect(after.body.practices.map((practice: any) => practice.status))
+      .toEqual(before.body.practices.map((practice: any) => practice.status));
+  });
+
+  it("fails closed for raw, malformed, or scoped-out Nucleus receipt input", async () => {
+    const validReceipt = {
+      nodeId: "nucleus-node-02",
+      sessionId: "session-02",
+      chainHead: "d".repeat(64),
+      blockCount: 4,
+      originalBytes: 512,
+      chainValid: false,
+      failedBlocks: ["block-3"],
+      ts: new Date().toISOString(),
+    };
+    const raw = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", {
+      environment: "production",
+      boundary: "CUI enclave",
+      receipt: { ...validReceipt, payload: "raw-cui-must-not-enter-this-path" },
+    });
+    expect(raw.status).toBe(400);
+    expect(raw.body.error).toBe("raw_or_unknown_receipt_fields_rejected");
+
+    const topLevelRaw = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", {
+      environment: "production",
+      boundary: "cui-enclave",
+      payload: "raw-cui-must-not-enter-this-path",
+      receipt: validReceipt,
+    });
+    expect(topLevelRaw.status).toBe(400);
+    expect(topLevelRaw.body.error).toBe("raw_or_unknown_request_fields_rejected");
+
+    const malformed = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", {
+      environment: "production",
+      boundary: "CUI enclave",
+      receipt: { ...validReceipt, chainHead: "not-a-hash" },
+    });
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.error).toBe("invalid_nucleus_receipt");
+
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", {
+      environment: "production",
+      boundary: "",
+      receipt: validReceipt,
+    })).status).toBe(400);
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-receipt", {
+      environment: "production",
+      boundary: "cui-enclave",
+      projectId: 999,
+      receipt: validReceipt,
+    })).status).toBe(404);
+  });
+
+  it("collects only Hub-verified stored Nucleus receipts as suggested evidence", async () => {
+    const receiptId = "123e4567-e89b-42d3-a456-426614174000";
+    vi.mocked(loadVerifiedNucleusFieldReceipt).mockResolvedValue({
+      receiptId,
+      nodeId: "nucleus-node-01",
+      sourceReceiptId: "source-01",
+      sessionId: "session-01",
+      type: "ENCODER-CRTA",
+      chainHead: "a".repeat(64),
+      blockCount: 8,
+      originalBytes: 4096,
+      compressionRatio: 0.45,
+      chainValid: true,
+      failedBlocks: [],
+      codebookArtifactDigest: "b".repeat(64),
+      runtimeVersion: "2.3.0",
+      eventTs: new Date().toISOString(),
+      credentialId: "credential-01",
+      publicKeyFingerprint: "c".repeat(64),
+      hubChainTag: "d".repeat(64),
+    });
+    const request = {
+      receiptId,
+      environment: "customer-production",
+      boundary: "customer-cui-enclave",
+    };
+    expect((await call("POST", "anon", "/cmmc-hub/evidence/collect-nucleus-verified", request)).status).toBe(401);
+    expect((await call("POST", "user", "/cmmc-hub/evidence/collect-nucleus-verified", request)).status).toBe(403);
+
+    const before = await call("GET", "admin", "/cmmc-hub/evidence");
+    const created = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-verified", request);
+    expect(created.status).toBe(201);
+    expect(created.body.verification).toBe("hub_verified_receipt_provenance_and_integrity");
+    expect(created.body.reviewState).toBe("suggested");
+    expect(created.body.nonCertifying).toBe(true);
+    expect(created.body.mappedControls).toEqual([
+      { controlId: "AU.L2-3.3.1", result: "observed" },
+      { controlId: "SI.L2-3.14.1", result: "observed" },
+      { controlId: "CM.L2-3.4.1", result: "observed" },
+    ]);
+    expect(created.body.artifacts.every((artifact: any) => artifact.links[0].state === "suggested")).toBe(true);
+    expect(JSON.parse(stores.gcsContent.toString())).toMatchObject({
+      nonCertifying: true,
+      details: {
+        sourceAuthenticity: "hub-verified-ed25519-and-chain",
+        rawPayloadRetained: false,
+        receiptId,
+      },
+    });
+    expect((await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-verified", request)).status).toBe(409);
+    const after = await call("GET", "admin", "/cmmc-hub/evidence");
+    expect(after.body.practices.map((practice: any) => practice.status))
+      .toEqual(before.body.practices.map((practice: any) => practice.status));
+  });
+
+  it("fails closed when a stored Nucleus receipt cannot be verified and omits CM without fingerprints", async () => {
+    const receiptId = "123e4567-e89b-42d3-a456-426614174001";
+    const request = { receiptId, environment: "production", boundary: "cui-enclave" };
+    vi.mocked(loadVerifiedNucleusFieldReceipt).mockResolvedValue(null);
+    const rejected = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-verified", request);
+    expect(rejected.status).toBe(404);
+    expect(rejected.body.error).toBe("verified_nucleus_receipt_not_found_or_invalid");
+
+    vi.mocked(loadVerifiedNucleusFieldReceipt).mockResolvedValue({
+      receiptId,
+      nodeId: "nucleus-node-02",
+      sourceReceiptId: "source-02",
+      sessionId: "session-02",
+      type: "DECODER-VERIFY",
+      chainHead: "e".repeat(64),
+      blockCount: 4,
+      originalBytes: 2048,
+      compressionRatio: null,
+      chainValid: false,
+      failedBlocks: ["block-03"],
+      codebookArtifactDigest: null,
+      runtimeVersion: null,
+      eventTs: new Date().toISOString(),
+      credentialId: "credential-02",
+      publicKeyFingerprint: "f".repeat(64),
+      hubChainTag: "1".repeat(64),
+    });
+    const created = await call("POST", "admin", "/cmmc-hub/evidence/collect-nucleus-verified", request);
+    expect(created.status).toBe(201);
+    expect(created.body.mappedControls).toEqual([
+      { controlId: "AU.L2-3.3.1", result: "observed" },
+      { controlId: "SI.L2-3.14.1", result: "error" },
+    ]);
   });
 
   it("exports accepted evidence as OSCAL 1.1.2 with a hash manifest", async () => {

@@ -15,7 +15,7 @@
  *   POST /session/reset — start a new codec session
  */
 import express, { type Application, type Request, type Response } from "express";
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual, randomUUID } from "node:crypto";
 import { createSession, encodeBuffer, decodePayload, type EncodedPayload, type CodebookEntry } from "./codec.js";
 import { codebookArtifactDigest, type CodebookTrainingProvenance } from "./codebookBuilder.js";
 import { NucleusClient, type NucleusClientConfig } from "./nucleusClient.js";
@@ -159,16 +159,21 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
         originalBytes: result.originalBytes,
       };
 
-      // Send receipt to Nucleus (no raw data)
-      void client.sendReceipt({
-        type:             "ENCODER-CRTA",
-        sessionId:        result.sessionId,
-        chainHead:        result.crtaChainHead,
-        blockCount:       result.blockCount,
-        originalBytes:    result.originalBytes,
-        compressionRatio: result.compressionRatio,
-        codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
-      });
+      // The caller must not be told a receipt was delivered when the Hub rejected it.
+      try {
+        await client.sendReceipt({
+          type:             "ENCODER-CRTA",
+          sourceReceiptId:  randomUUID(),
+          sessionId:        result.sessionId,
+          chainHead:        result.crtaChainHead,
+          blockCount:       result.blockCount,
+          originalBytes:    result.originalBytes,
+          compressionRatio: result.compressionRatio,
+          codebookArtifactDigest: cfg.codebookMetadata?.artifactDigest ?? null,
+        });
+      } catch (error) {
+        return res.status(503).json({ ok: false, error: `Nucleus receipt delivery failed: ${error instanceof Error ? error.message : "unknown error"}` });
+      }
 
       // Optionally forward payload to decoder endpoint
       let decoderForwardStatus: string | null = null;
@@ -229,16 +234,21 @@ export function createFieldServer(cfg: FieldServerConfig): { app: Application; c
 
       const result = decodePayload(sessionKeyHex, payload);
 
-      void client.sendReceipt({
-        type:          "DECODER-VERIFY",
-        sessionId:     payload.sessionId,
-        chainHead:     result.chainHead,
-        blockCount:    payload.blocks.length,
-        originalBytes: payload.originalBytes,
-        chainValid:    result.chainValid,
-        failedBlocks:  result.failedBlocks,
-        codebookArtifactDigest: payload.codebookArtifactDigest ?? null,
-      });
+      try {
+        await client.sendReceipt({
+          type:          "DECODER-VERIFY",
+          sourceReceiptId: randomUUID(),
+          sessionId:     payload.sessionId,
+          chainHead:     result.chainHead,
+          blockCount:    payload.blocks.length,
+          originalBytes: payload.originalBytes,
+          chainValid:    result.chainValid,
+          failedBlocks:  result.failedBlocks,
+          codebookArtifactDigest: payload.codebookArtifactDigest ?? null,
+        });
+      } catch (error) {
+        return res.status(503).json({ ok: false, error: `Nucleus receipt delivery failed: ${error instanceof Error ? error.message : "unknown error"}` });
+      }
 
       res.json({
         ok:             true,

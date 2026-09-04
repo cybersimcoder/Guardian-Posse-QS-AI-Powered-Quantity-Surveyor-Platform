@@ -10,7 +10,7 @@ describe("nucleus-field route — module integrity", () => {
     expect(typeof router).toBe("function");
   });
 
-  it("exposes only the Nucleus field-heartbeat route", async () => {
+  it("exposes signed node posts and admin field routes", async () => {
     const mod = await import("./nucleus-field.js");
     const router = mod.default;
     const paths = router.stack
@@ -18,6 +18,8 @@ describe("nucleus-field route — module integrity", () => {
       .filter(Boolean);
 
     expect(paths).toContain("/nucleus/field/heartbeat");
-    expect(paths).toHaveLength(7);
+    expect(paths).toContain("/nucleus/field/enroll");
+    expect(paths).toContain("/nucleus/field/receipt");
+    expect(paths).toHaveLength(9);
   });
 });

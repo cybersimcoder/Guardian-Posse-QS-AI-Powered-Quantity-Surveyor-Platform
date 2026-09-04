@@ -1,314 +1,388 @@
-/**
- * Nucleus Field API — Nucleus registration hub for VPS encoder/decoder nodes
- *
- * Encoder VPS (OtCOMPLY) and Decoder VPS (gpcybersecurity.com) register here,
- * send heartbeats, and push CRTA chain receipts. Raw data never arrives —
- * only cryptographic receipts and session metadata.
- *
- * Routes (all public — field nodes call these, no Clerk session):
- *   POST /api/nucleus/field/register-node  — first-time VPS registration
- *   POST /api/nucleus/field/heartbeat      — recurring liveness + stats update
- *   POST /api/nucleus/field/receipt        — accept CRTA chain receipt
- *   GET  /api/nucleus/field/nodes          — list registered nodes + status
- *   GET  /api/nucleus/field/topology       — encoder↔decoder topology
- *   GET  /api/nucleus/field/chain          — receipt audit trail (last 200)
- *   GET  /api/nucleus/field/nodes/:nodeId  — single node detail
- */
-import { Router, type Request, type Response } from "express";
+/** Nucleus Field node-authenticity and receipt-integrity evidence API. */
 import * as crypto from "node:crypto";
-import * as fs from "node:fs";
-import * as os from "node:os";
+import { Router, type Request, type Response } from "express";
+import { pool } from "@workspace/db";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
 
 const router = Router();
+const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const LABEL = /^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,127}$/;
+const SHA256_HEX = /^[a-f0-9]{64}$/;
+const ED25519_SIGNATURE = /^[A-Za-z0-9+/]{86}==$/;
+const EVENT_TYPES = ["heartbeat", "receipt"] as const;
+type FieldEvent = typeof EVENT_TYPES[number];
+type Row = Record<string, unknown>;
+type QueryResult = { rowCount: number | null; rows: Row[] };
+type DbClient = {
+  query: (sql: string, values?: unknown[]) => Promise<QueryResult>;
+  release: () => void;
+};
 
-// ── In-memory primary store (survives only for process lifetime) ───────────────
-// Optional file persistence: set SPIDERCLAW_STATE_DIR env var on long-lived servers.
-
-const STATE_DIR  = process.env.SPIDERCLAW_STATE_DIR ?? "";
-const NODES_PATH = STATE_DIR ? `${STATE_DIR}/nucleus-field-nodes.json` : "";
-const CHAIN_PATH = STATE_DIR ? `${STATE_DIR}/nucleus-field-chain.json` : "";
-
-function tryReadFile<T>(p: string): T | null {
-  if (!p) return null;
-  try { return JSON.parse(fs.readFileSync(p, "utf8")) as T; } catch { return null; }
+function text(value: unknown): string {
+  return typeof value === "string" ? value : "";
 }
-function tryWriteFile(p: string, d: unknown): void {
-  if (!p) return;
+
+function hasOnlyFields(body: Row, fields: readonly string[]): boolean {
+  return !!body && !Array.isArray(body) && Object.keys(body).every((key) => fields.includes(key));
+}
+
+function isId(value: unknown): boolean {
+  return ID.test(text(value));
+}
+
+function isCounter(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isAcceptableTimestamp(value: unknown): boolean {
+  const parsed = Date.parse(text(value));
+  return Number.isFinite(parsed) && parsed <= Date.now() + 300_000;
+}
+
+function isSignature(value: unknown): boolean {
+  const encoded = text(value);
+  return ED25519_SIGNATURE.test(encoded) && Buffer.from(encoded, "base64").length === 64;
+}
+
+function configuredChainKey(): string | null {
+  return process.env.NUCLEUS_FIELD_CHAIN_KEY ?? process.env.PLATFORM_ENCRYPTION_KEY ?? null;
+}
+
+/** Wire canonicalization shared with @guardian-posse/nucleus-sdk. */
+export function canonicalFieldEvent(eventType: FieldEvent, body: Row): string {
+  const base = {
+    eventType,
+    nodeId: text(body.nodeId),
+    credentialId: text(body.credentialId),
+    sequence: body.sequence,
+    ts: text(body.ts),
+  };
+  return JSON.stringify(eventType === "heartbeat"
+    ? {
+      ...base, nodeLabel: text(body.nodeLabel), mode: text(body.mode),
+      uptimeMs: body.uptimeMs, sessionsTotal: body.sessionsTotal, blocksTotal: body.blocksTotal,
+      lastChainHead: body.lastChainHead ?? null,
+    }
+    : {
+      ...base, type: text(body.type), sourceReceiptId: text(body.sourceReceiptId),
+      sessionId: text(body.sessionId), chainHead: text(body.chainHead),
+      blockCount: body.blockCount, originalBytes: body.originalBytes,
+      compressionRatio: body.compressionRatio ?? null, chainValid: body.chainValid ?? null,
+       failedBlocks: body.failedBlocks ?? null, codebookArtifactDigest: body.codebookArtifactDigest ?? null,
+       ...(body.runtimeVersion == null ? {} : { runtimeVersion: text(body.runtimeVersion) }),
+    });
+}
+
+let bootstrapPromise: Promise<void> | undefined;
+function bootstrap(): Promise<void> {
+  bootstrapPromise ??= (async () => {
+    await pool.query(`CREATE TABLE IF NOT EXISTS nucleus_field_nodes (
+      node_id text PRIMARY KEY, node_label text NOT NULL, mode text NOT NULL, platform text,
+      current_credential_id text NOT NULL UNIQUE, active boolean NOT NULL DEFAULT true,
+      registered_at timestamptz NOT NULL DEFAULT NOW(), revoked_at timestamptz,
+      last_heartbeat_at timestamptz, last_receipt_at timestamptz, uptime_ms bigint NOT NULL DEFAULT 0,
+      sessions_total bigint NOT NULL DEFAULT 0, blocks_total bigint NOT NULL DEFAULT 0, last_chain_head text,
+      last_heartbeat_sequence bigint NOT NULL DEFAULT 0, last_receipt_sequence bigint NOT NULL DEFAULT 0,
+      last_heartbeat_signature text, last_heartbeat_event_digest text
+    )`);
+    await pool.query(`CREATE TABLE IF NOT EXISTS nucleus_field_credentials (
+      credential_id text PRIMARY KEY, node_id text NOT NULL REFERENCES nucleus_field_nodes(node_id),
+      public_key text NOT NULL, public_key_fingerprint text NOT NULL, enrolled_at timestamptz NOT NULL DEFAULT NOW(),
+      revoked_at timestamptz, active boolean NOT NULL DEFAULT true
+    )`);
+    await pool.query(`CREATE TABLE IF NOT EXISTS nucleus_field_receipts (
+      receipt_id uuid PRIMARY KEY, node_id text NOT NULL REFERENCES nucleus_field_nodes(node_id),
+      credential_id text NOT NULL REFERENCES nucleus_field_credentials(credential_id), public_key_fingerprint text NOT NULL,
+      source_receipt_id text NOT NULL, sequence bigint NOT NULL, type text NOT NULL, session_id text NOT NULL,
+      chain_head text NOT NULL, block_count bigint NOT NULL, original_bytes bigint NOT NULL,
+       compression_ratio double precision, chain_valid boolean, failed_blocks jsonb, codebook_artifact_digest text, runtime_version text,
+      event_ts timestamptz NOT NULL, node_signature text NOT NULL, previous_hub_tag text NOT NULL,
+      hub_chain_tag text NOT NULL, created_at timestamptz NOT NULL DEFAULT NOW(),
+      UNIQUE(node_id, sequence), UNIQUE(node_id, source_receipt_id)
+    )`);
+    await pool.query("ALTER TABLE nucleus_field_receipts ADD COLUMN IF NOT EXISTS runtime_version text");
+    await pool.query("ALTER TABLE nucleus_field_nodes ADD COLUMN IF NOT EXISTS last_heartbeat_signature text");
+    await pool.query("ALTER TABLE nucleus_field_nodes ADD COLUMN IF NOT EXISTS last_heartbeat_event_digest text");
+  })().catch((error) => {
+    bootstrapPromise = undefined;
+    throw error;
+  });
+  return bootstrapPromise;
+}
+
+type ParsedPublicKey = { pem: string; fingerprint: string };
+function parseEd25519PublicKey(value: unknown): ParsedPublicKey | null {
   try {
-    fs.mkdirSync(p.split("/").slice(0, -1).join("/"), { recursive: true });
-    fs.writeFileSync(p, JSON.stringify(d, null, 2), "utf8");
-  } catch { /* non-fatal — file persistence is optional */ }
-}
-
-function sha256(s: string): string { return crypto.createHash("sha256").update(s).digest("hex"); }
-function hmac256(k: string, d: string): string { return crypto.createHmac("sha256", k).update(d).digest("hex"); }
-
-// ── Node store ────────────────────────────────────────────────────────────────
-
-interface FieldNode {
-  nodeId:          string;
-  nodeLabel:       string;
-  mode:            "encoder" | "decoder";
-  registeredAt:    string;
-  lastHeartbeatAt: string | null;
-  lastReceiptAt:   string | null;
-  platform:        string | null;
-  uptimeMs:        number;
-  sessionsTotal:   number;
-  blocksTotal:     number;
-  lastChainHead:   string | null;
-  status:          "online" | "offline" | "unknown";
-  registrationHmac: string;
-}
-
-type NodeStore = Record<string, FieldNode>;
-
-// Primary: in-memory Map; seeded from file on first access
-const _nodeMap: NodeStore = tryReadFile<NodeStore>(NODES_PATH) ?? {};
-
-function readNodes(): NodeStore { return _nodeMap; }
-function saveNodes(): void { tryWriteFile(NODES_PATH, _nodeMap); }
-
-function nodeStatus(node: FieldNode): "online" | "offline" | "unknown" {
-  if (!node.lastHeartbeatAt) return "unknown";
-  const ageSec = (Date.now() - new Date(node.lastHeartbeatAt).getTime()) / 1000;
-  return ageSec < 90 ? "online" : "offline";
-}
-
-// ── Receipt chain ─────────────────────────────────────────────────────────────
-
-interface ChainReceipt {
-  receiptId:       string;
-  type:            string;
-  nodeId:          string;
-  sessionId:       string;
-  chainHead:       string;
-  blockCount:      number;
-  originalBytes:   number;
-  compressionRatio?: number;
-  chainValid?:     boolean;
-  failedBlocks?:   string[];
-  ts:              string;
-  nucleusHmac:     string;  // Nucleus binds each receipt into its own chain
-}
-
-// Primary: in-memory chain array; seeded from file on startup
-const _chain: ChainReceipt[] = tryReadFile<ChainReceipt[]>(CHAIN_PATH) ?? [];
-
-function readChain(): ChainReceipt[] { return _chain; }
-
-function appendReceipt(r: Omit<ChainReceipt, "receiptId" | "nucleusHmac">): ChainReceipt {
-  const prevHead = _chain[_chain.length - 1]?.nucleusHmac ?? "0".repeat(64);
-  const receiptId = `nfr-${crypto.randomBytes(6).toString("hex")}`;
-  const key     = sha256(`${os.hostname()}:nf:${receiptId}:${r.ts}`);
-  const payload = JSON.stringify({ receiptId, prevHead, ...r });
-  const receipt: ChainReceipt = { receiptId, ...r, nucleusHmac: hmac256(key, payload) };
-  _chain.push(receipt);
-  if (_chain.length > 500) _chain.splice(0, _chain.length - 500);
-  tryWriteFile(CHAIN_PATH, _chain);
-  return receipt;
-}
-
-// ── POST /api/nucleus/field/register-node ─────────────────────────────────────
-
-router.post("/nucleus/field/register-node", (req: Request, res: Response) => {
-  const { nodeId, nodeLabel, mode, platform } =
-    req.body as { nodeId?: string; nodeLabel?: string; mode?: string; platform?: string };
-
-  if (!nodeId || !["encoder", "decoder"].includes(mode ?? "")) {
-    res.status(400).json({ ok: false, error: "nodeId and mode (encoder|decoder) required" }); return;
+    const pem = text(value);
+    const publicKey = crypto.createPublicKey(pem);
+    if (publicKey.asymmetricKeyType !== "ed25519") return null;
+    const der = publicKey.export({ type: "spki", format: "der" });
+    return { pem, fingerprint: crypto.createHash("sha256").update(der).digest("hex") };
+  } catch {
+    return null;
   }
-
-  const store = readNodes();
-  const existing = store[nodeId];
-  const registeredAt = existing?.registeredAt ?? new Date().toISOString();
-  const ts = new Date().toISOString();
-  const key = sha256(`${os.hostname()}:nf-reg:${nodeId}:${registeredAt}`);
-  const payload = JSON.stringify({ nodeId, mode, platform, registeredAt });
-
-  const node: FieldNode = {
-    nodeId, nodeLabel: nodeLabel ?? nodeId,
-    mode:             mode as "encoder" | "decoder",
-    registeredAt,
-    lastHeartbeatAt:  existing?.lastHeartbeatAt ?? null,
-    lastReceiptAt:    existing?.lastReceiptAt ?? null,
-    platform:         platform ?? null,
-    uptimeMs:         0,
-    sessionsTotal:    existing?.sessionsTotal ?? 0,
-    blocksTotal:      existing?.blocksTotal ?? 0,
-    lastChainHead:    existing?.lastChainHead ?? null,
-    status:           "unknown",
-    registrationHmac: hmac256(key, payload),
-  };
-  _nodeMap[nodeId] = node;
-  saveNodes();
-
-  res.json({
-    ok: true, nodeId, mode, registeredAt,
-    nucleusEndpoints: {
-      heartbeat: "/api/nucleus/field/heartbeat",
-      receipt:   "/api/nucleus/field/receipt",
-      topology:  "/api/nucleus/field/topology",
-    },
-    receipt: {
-      type: "NFREG-CR", nodeId, mode, platform: platform ?? null,
-      registeredAt, ts, hmac: node.registrationHmac,
-      message: `${mode} node "${nodeLabel ?? nodeId}" registered in Nucleus field topology`,
-    },
-  });
-});
-
-// ── POST /api/nucleus/field/heartbeat ─────────────────────────────────────────
-
-function handleFieldHeartbeat(req: Request, res: Response): void {
-  const { nodeId, nodeLabel, mode, uptimeMs, sessionsTotal, blocksTotal, lastChainHead, ts } =
-    req.body as { nodeId?: string; nodeLabel?: string; mode?: string; uptimeMs?: number; sessionsTotal?: number; blocksTotal?: number; lastChainHead?: string; ts?: string };
-
-  if (!nodeId) { res.status(400).json({ ok: false, error: "nodeId required" }); return; }
-
-  const store = readNodes();
-  const existing = store[nodeId];
-  const now = new Date().toISOString();
-
-  const node: FieldNode = {
-    ...(existing ?? {
-      registeredAt:    now,
-      lastReceiptAt:   null,
-      platform:        null,
-      registrationHmac: "",
-    }),
-    nodeId, nodeLabel: nodeLabel ?? existing?.nodeLabel ?? nodeId,
-    mode:             (mode ?? existing?.mode ?? "encoder") as "encoder" | "decoder",
-    lastHeartbeatAt:  ts ?? now,
-    lastChainHead:    lastChainHead ?? existing?.lastChainHead ?? null,
-    uptimeMs:         uptimeMs ?? existing?.uptimeMs ?? 0,
-    sessionsTotal:    sessionsTotal ?? existing?.sessionsTotal ?? 0,
-    blocksTotal:      blocksTotal ?? existing?.blocksTotal ?? 0,
-    status:           "online",
-  };
-  _nodeMap[nodeId] = node;
-  saveNodes();
-
-  res.json({ ok: true, nodeId, acknowledged: now });
 }
 
-router.post("/nucleus/field/heartbeat", handleFieldHeartbeat);
-
-// ── POST /api/nucleus/field/receipt ───────────────────────────────────────────
-
-router.post("/nucleus/field/receipt", (req: Request, res: Response) => {
-  const { type, nodeId, sessionId, chainHead, blockCount, originalBytes,
-    compressionRatio, chainValid, failedBlocks, ts } =
-    req.body as {
-      type?: string; nodeId?: string; sessionId?: string; chainHead?: string;
-      blockCount?: number; originalBytes?: number; compressionRatio?: number;
-      chainValid?: boolean; failedBlocks?: string[]; ts?: string;
-    };
-
-  if (!nodeId || !sessionId || !chainHead) {
-    res.status(400).json({ ok: false, error: "nodeId, sessionId, chainHead required" }); return;
+function verifySignature(row: Row, event: FieldEvent, body: Row): boolean {
+  try {
+    return isSignature(body.signature)
+      && crypto.verify(null, Buffer.from(canonicalFieldEvent(event, body)), text(row.public_key),
+        Buffer.from(text(body.signature), "base64"));
+  } catch {
+    return false;
   }
+}
 
-  if (_nodeMap[nodeId]) {
-    _nodeMap[nodeId].lastReceiptAt = ts ?? new Date().toISOString();
-    if (chainHead) _nodeMap[nodeId].lastChainHead = chainHead;
-    saveNodes();
+function validEnrollment(body: Row): boolean {
+  return hasOnlyFields(body, ["nodeId", "nodeLabel", "mode", "platform", "credentialId", "publicKey"])
+    && isId(body.nodeId) && isId(body.credentialId) && LABEL.test(text(body.nodeLabel))
+    && ["encoder", "decoder"].includes(text(body.mode))
+    && (body.platform == null || LABEL.test(text(body.platform)))
+    && parseEd25519PublicKey(body.publicKey) !== null;
+}
+
+function validSignedBase(body: Row): boolean {
+  return isId(body.nodeId) && isId(body.credentialId) && isCounter(body.sequence)
+    && body.sequence > 0 && isAcceptableTimestamp(body.ts) && isSignature(body.signature);
+}
+
+function validHeartbeat(body: Row): boolean {
+  return hasOnlyFields(body, ["nodeId", "credentialId", "sequence", "signature", "ts", "nodeLabel", "mode", "uptimeMs", "sessionsTotal", "blocksTotal", "lastChainHead"])
+    && validSignedBase(body) && LABEL.test(text(body.nodeLabel)) && ["encoder", "decoder"].includes(text(body.mode))
+    && isCounter(body.uptimeMs) && isCounter(body.sessionsTotal) && isCounter(body.blocksTotal)
+    && (body.lastChainHead == null || SHA256_HEX.test(text(body.lastChainHead)));
+}
+
+function validReceipt(body: Row): boolean {
+  return hasOnlyFields(body, ["nodeId", "credentialId", "sequence", "signature", "ts", "type", "sourceReceiptId", "sessionId", "chainHead", "blockCount", "originalBytes", "compressionRatio", "chainValid", "failedBlocks", "codebookArtifactDigest", "runtimeVersion"])
+    && validSignedBase(body) && isId(body.type) && isId(body.sourceReceiptId) && isId(body.sessionId)
+    && SHA256_HEX.test(text(body.chainHead)) && isCounter(body.blockCount) && isCounter(body.originalBytes)
+    && (body.compressionRatio == null || (typeof body.compressionRatio === "number" && Number.isFinite(body.compressionRatio) && body.compressionRatio >= 0))
+    && (body.chainValid == null || typeof body.chainValid === "boolean")
+    && (body.codebookArtifactDigest == null || SHA256_HEX.test(text(body.codebookArtifactDigest)))
+    && (body.runtimeVersion == null || isId(body.runtimeVersion))
+    && (body.failedBlocks == null || (Array.isArray(body.failedBlocks) && body.failedBlocks.every(isId)));
+}
+
+function dbUnavailable(res: Response, action: string): Response {
+  return res.status(503).json({ ok: false, error: `DB unavailable; ${action} rejected` });
+}
+
+async function rollback(client: DbClient): Promise<void> {
+  await client.query("ROLLBACK").catch(() => undefined);
+}
+
+function duplicateError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { code?: unknown }).code === "23505";
+}
+
+async function enroll(req: Request, res: Response): Promise<Response> {
+  const body = req.body as Row;
+  if (!validEnrollment(body)) return res.status(400).json({ ok: false, error: "invalid enrollment schema" });
+  const key = parseEd25519PublicKey(body.publicKey)!;
+  let client: DbClient | undefined;
+  try {
+    await bootstrap();
+    client = await pool.connect() as DbClient;
+    await client.query("BEGIN");
+    await client.query("INSERT INTO nucleus_field_nodes(node_id,node_label,mode,platform,current_credential_id) VALUES($1,$2,$3,$4,$5)",
+      [body.nodeId, body.nodeLabel, body.mode, body.platform ?? null, body.credentialId]);
+    await client.query("INSERT INTO nucleus_field_credentials(credential_id,node_id,public_key,public_key_fingerprint) VALUES($1,$2,$3,$4)",
+      [body.credentialId, body.nodeId, key.pem, key.fingerprint]);
+    await client.query("COMMIT");
+    return res.json({ ok: true, nodeId: body.nodeId, credentialId: body.credentialId, publicKeyFingerprint: key.fingerprint });
+  } catch (error) {
+    if (client) await rollback(client);
+    return res.status(duplicateError(error) ? 409 : 503).json({ ok: false, error: duplicateError(error) ? "node or credential already enrolled" : "DB unavailable; enrollment rejected" });
+  } finally {
+    client?.release();
   }
+}
 
-  const receipt = appendReceipt({
-    type:            type ?? "FIELD-RECEIPT",
-    nodeId, sessionId, chainHead,
-    blockCount:      blockCount ?? 0,
-    originalBytes:   originalBytes ?? 0,
-    compressionRatio, chainValid, failedBlocks,
-    ts:              ts ?? new Date().toISOString(),
-  });
-
-  res.json({ ok: true, receiptId: receipt.receiptId, nucleusHmac: receipt.nucleusHmac });
-});
-
-// ── GET /api/nucleus/field/nodes ──────────────────────────────────────────────
-
-router.get("/nucleus/field/nodes", (_req: Request, res: Response) => {
-  const store  = readNodes();
-  const nodes  = Object.values(store).map(n => ({ ...n, status: nodeStatus(n) }));
-  const online = nodes.filter(n => n.status === "online").length;
-  res.json({
-    ok: true, count: nodes.length, online,
-    encoders: nodes.filter(n => n.mode === "encoder").length,
-    decoders: nodes.filter(n => n.mode === "decoder").length,
-    nodes:    nodes.sort((a, b) => (b.lastHeartbeatAt ?? "") > (a.lastHeartbeatAt ?? "") ? 1 : -1),
-  });
-});
-
-// ── GET /api/nucleus/field/nodes/:nodeId ──────────────────────────────────────
-
-router.get("/nucleus/field/nodes/:nodeId", (req: Request, res: Response) => {
-  const nodeId = req.params["nodeId"] as string;
-  const node   = _nodeMap[nodeId];
-  if (!node) { res.status(404).json({ ok: false, error: "node not found" }); return; }
-  const chain = readChain().filter(r => r.nodeId === nodeId).slice(-20);
-  res.json({ ok: true, node: { ...node, status: nodeStatus(node) }, recentReceipts: chain });
-});
-
-// ── GET /api/nucleus/field/topology ───────────────────────────────────────────
-
-router.get("/nucleus/field/topology", (_req: Request, res: Response) => {
-  const store    = readNodes();
-  const nodes    = Object.values(store).map(n => ({ ...n, status: nodeStatus(n) }));
-  const encoders = nodes.filter(n => n.mode === "encoder");
-  const decoders = nodes.filter(n => n.mode === "decoder");
-  const chain    = readChain();
-
-  // Compute per-node stats from chain
-  const stats: Record<string, { receipts: number; totalBlocks: number; lastTs: string | null; lastRatio: number | null }> = {};
-  for (const r of chain) {
-    if (!stats[r.nodeId]) stats[r.nodeId] = { receipts: 0, totalBlocks: 0, lastTs: null, lastRatio: null };
-    stats[r.nodeId].receipts     += 1;
-    stats[r.nodeId].totalBlocks  += r.blockCount ?? 0;
-    stats[r.nodeId].lastTs        = r.ts;
-    if (r.compressionRatio) stats[r.nodeId].lastRatio = r.compressionRatio;
+async function rotate(req: Request, res: Response): Promise<Response> {
+  const body = req.body as Row;
+  if (!validEnrollment(body)) return res.status(400).json({ ok: false, error: "invalid rotation schema" });
+  const key = parseEd25519PublicKey(body.publicKey)!;
+  let client: DbClient | undefined;
+  try {
+    await bootstrap();
+    client = await pool.connect() as DbClient;
+    await client.query("BEGIN");
+    const node = await client.query("SELECT current_credential_id FROM nucleus_field_nodes WHERE node_id=$1 FOR UPDATE", [body.nodeId]);
+    if (!node.rowCount) {
+      await rollback(client);
+      return res.status(404).json({ ok: false, error: "node not found" });
+    }
+    await client.query("UPDATE nucleus_field_credentials SET active=false,revoked_at=NOW() WHERE credential_id=$1", [node.rows[0].current_credential_id]);
+    await client.query("INSERT INTO nucleus_field_credentials(credential_id,node_id,public_key,public_key_fingerprint) VALUES($1,$2,$3,$4)", [body.credentialId, body.nodeId, key.pem, key.fingerprint]);
+    await client.query("UPDATE nucleus_field_nodes SET current_credential_id=$2,active=true,revoked_at=NULL WHERE node_id=$1", [body.nodeId, body.credentialId]);
+    await client.query("COMMIT");
+    return res.json({ ok: true, nodeId: body.nodeId, credentialId: body.credentialId, publicKeyFingerprint: key.fingerprint });
+  } catch (error) {
+    if (client) await rollback(client);
+    return res.status(duplicateError(error) ? 409 : 503).json({ ok: false, error: duplicateError(error) ? "credential already exists" : "DB unavailable; rotation rejected" });
+  } finally {
+    client?.release();
   }
+}
 
-  res.json({
-    ok: true, ts: new Date().toISOString(),
-    summary: {
-      totalNodes:     nodes.length,
-      onlineNodes:    nodes.filter(n => n.status === "online").length,
-      totalReceipts:  chain.length,
-      encoderNodes:   encoders.length,
-      decoderNodes:   decoders.length,
-    },
-    encoders: encoders.map(n => ({ ...n, chainStats: stats[n.nodeId] ?? null })),
-    decoders: decoders.map(n => ({ ...n, chainStats: stats[n.nodeId] ?? null })),
-    flow: encoders.flatMap(enc =>
-      decoders.map(dec => ({
-        from: enc.nodeId, to: dec.nodeId,
-        fromLabel: enc.nodeLabel, toLabel: dec.nodeLabel,
-        active: enc.status === "online" && dec.status === "online",
-      }))
-    ),
-    nucleusNode: {
-      nodeId:    `nucleus-${os.hostname()}`,
-      nodeLabel: "Nucleus (hosted)",
-      host:      os.hostname(),
-      chainDepth: chain.length,
-      ts:        new Date().toISOString(),
-    },
-  });
+async function revoke(req: Request, res: Response): Promise<Response> {
+  const body = req.body as Row;
+  if (!hasOnlyFields(body, ["nodeId"]) || !isId(body.nodeId)) return res.status(400).json({ ok: false, error: "invalid revoke schema" });
+  try {
+    await bootstrap();
+    const result = await pool.query("WITH n AS (UPDATE nucleus_field_nodes SET active=false,revoked_at=NOW() WHERE node_id=$1 RETURNING current_credential_id) UPDATE nucleus_field_credentials SET active=false,revoked_at=NOW() WHERE credential_id=(SELECT current_credential_id FROM n)", [body.nodeId]);
+    return result.rowCount ? res.json({ ok: true }) : res.status(404).json({ ok: false, error: "node not found" });
+  } catch {
+    return dbUnavailable(res, "revocation");
+  }
+}
+
+type VerifiedEvent = { client: DbClient; row: Row; body: Row };
+async function authenticateSignedEvent(req: Request, res: Response, event: FieldEvent): Promise<VerifiedEvent | null> {
+  const body = req.body as Row;
+  if (!(event === "heartbeat" ? validHeartbeat(body) : validReceipt(body))) {
+    res.status(400).json({ ok: false, error: "invalid signed event schema" });
+    return null;
+  }
+  let client: DbClient | undefined;
+  try {
+    await bootstrap();
+    client = await pool.connect() as DbClient;
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [body.nodeId]);
+    const result = await client.query("SELECT n.*,c.public_key,c.public_key_fingerprint FROM nucleus_field_nodes n JOIN nucleus_field_credentials c ON c.credential_id=n.current_credential_id WHERE n.node_id=$1 AND n.current_credential_id=$2 AND n.active=true AND c.active=true FOR UPDATE", [body.nodeId, body.credentialId]);
+    const row = result.rows[0];
+    if (!row || !verifySignature(row, event, body)) {
+      await rollback(client);
+      client.release();
+      res.status(401).json({ ok: false, error: "active enrollment and canonical Ed25519 signature required" });
+      return null;
+    }
+    return { client, row, body };
+  } catch {
+    if (client) { await rollback(client); client.release(); }
+    dbUnavailable(res, event);
+    return null;
+  }
+}
+
+async function heartbeat(req: Request, res: Response): Promise<Response | void> {
+  const verified = await authenticateSignedEvent(req, res, "heartbeat");
+  if (!verified) return;
+  const { client, row, body } = verified;
+  try {
+    const currentSequence = Number(row.last_heartbeat_sequence);
+    const eventDigest = crypto.createHash("sha256")
+      .update(canonicalFieldEvent("heartbeat", body))
+      .digest("hex");
+    if (body.sequence === currentSequence
+        && body.signature === row.last_heartbeat_signature
+        && eventDigest === row.last_heartbeat_event_digest) {
+      await rollback(client);
+      return res.json({ ok: true, idempotentReplay: true, sequence: body.sequence });
+    }
+    if (currentSequence + 1 !== body.sequence) {
+      await rollback(client);
+      return res.status(409).json({ ok: false, error: "heartbeat sequence out of order" });
+    }
+    await client.query("UPDATE nucleus_field_nodes SET last_heartbeat_sequence=$2,last_heartbeat_at=$3,node_label=$4,uptime_ms=$5,sessions_total=$6,blocks_total=$7,last_chain_head=$8,last_heartbeat_signature=$9,last_heartbeat_event_digest=$10 WHERE node_id=$1",
+      [body.nodeId, body.sequence, body.ts, body.nodeLabel, body.uptimeMs, body.sessionsTotal, body.blocksTotal, body.lastChainHead ?? null, body.signature, eventDigest]);
+    await client.query("COMMIT");
+    return res.json({ ok: true, acknowledged: new Date().toISOString() });
+  } catch {
+    await rollback(client);
+    return dbUnavailable(res, "heartbeat");
+  } finally {
+    client.release();
+  }
+}
+
+async function receipt(req: Request, res: Response): Promise<Response | void> {
+  const key = configuredChainKey();
+  if (!key || key === process.env.SESSION_SECRET) return res.status(503).json({ ok: false, error: "Nucleus chain key unavailable or unsafe" });
+  const verified = await authenticateSignedEvent(req, res, "receipt");
+  if (!verified) return;
+  const { client, row, body } = verified;
+  try {
+    const currentSequence = Number(row.last_receipt_sequence);
+    if (body.sequence === currentSequence) {
+      const existing = await client.query(
+        "SELECT receipt_id,hub_chain_tag,node_signature FROM nucleus_field_receipts WHERE node_id=$1 AND sequence=$2",
+        [body.nodeId, body.sequence],
+      );
+      const receiptRow = existing.rows[0];
+      if (receiptRow && receiptRow.node_signature === body.signature) {
+        await rollback(client);
+        return res.json({
+          ok: true,
+          idempotentReplay: true,
+          receiptId: receiptRow.receipt_id,
+          nodeSignatureVerification: "verified_ed25519",
+          hubChainVerification: "stored_hub_chain_tag_reused",
+          hubChainTag: receiptRow.hub_chain_tag,
+        });
+      }
+    }
+    if (currentSequence + 1 !== body.sequence) {
+      await rollback(client);
+      return res.status(409).json({ ok: false, error: "receipt sequence out of order" });
+    }
+    const prior = await client.query("SELECT hub_chain_tag FROM nucleus_field_receipts WHERE node_id=$1 ORDER BY sequence DESC LIMIT 1", [body.nodeId]);
+    const previousHubTag = text(prior.rows[0]?.hub_chain_tag) || "0".repeat(64);
+    const hubChainTag = crypto.createHmac("sha256", key)
+      .update(`nucleus-field-hub-chain-v1\n${previousHubTag}\n${canonicalFieldEvent("receipt", body)}\n${body.signature}`)
+      .digest("hex");
+    const receiptId = crypto.randomUUID();
+    await client.query("INSERT INTO nucleus_field_receipts(receipt_id,node_id,credential_id,public_key_fingerprint,source_receipt_id,sequence,type,session_id,chain_head,block_count,original_bytes,compression_ratio,chain_valid,failed_blocks,codebook_artifact_digest,runtime_version,event_ts,node_signature,previous_hub_tag,hub_chain_tag) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)",
+       [receiptId, body.nodeId, body.credentialId, row.public_key_fingerprint, body.sourceReceiptId, body.sequence, body.type, body.sessionId, body.chainHead, body.blockCount, body.originalBytes, body.compressionRatio ?? null, body.chainValid ?? null, JSON.stringify(body.failedBlocks ?? null), body.codebookArtifactDigest ?? null, body.runtimeVersion ?? null, body.ts, body.signature, previousHubTag, hubChainTag]);
+    await client.query("UPDATE nucleus_field_nodes SET last_receipt_sequence=$2,last_receipt_at=$3,last_chain_head=$4 WHERE node_id=$1", [body.nodeId, body.sequence, body.ts, body.chainHead]);
+    await client.query("COMMIT");
+    return res.json({ ok: true, receiptId, nodeSignatureVerification: "verified_ed25519", hubChainVerification: "hub_chain_tag_created", hubChainTag });
+  } catch (error) {
+    await rollback(client);
+    return res.status(duplicateError(error) ? 409 : 503).json({ ok: false, error: duplicateError(error) ? "receipt replay rejected" : "DB unavailable; receipt rejected" });
+  } finally {
+    client.release();
+  }
+}
+
+router.post("/nucleus/field/enroll", requireAuth, requireAdmin, enroll);
+router.post("/nucleus/field/rotate", requireAuth, requireAdmin, rotate);
+router.post("/nucleus/field/revoke", requireAuth, requireAdmin, revoke);
+router.post("/nucleus/field/heartbeat", heartbeat);
+router.post("/nucleus/field/receipt", receipt);
+
+router.use("/nucleus/field", requireAuth, requireAdmin);
+router.get("/nucleus/field/nodes", async (_req, res) => {
+  try {
+    await bootstrap();
+    const result = await pool.query("SELECT node_id AS \"nodeId\",node_label AS \"nodeLabel\",mode,current_credential_id AS \"credentialId\",active,registered_at AS \"registeredAt\",last_heartbeat_sequence AS \"lastHeartbeatSequence\",last_receipt_sequence AS \"lastReceiptSequence\" FROM nucleus_field_nodes");
+    return res.json({ ok: true, count: result.rowCount, nodes: result.rows });
+  } catch {
+    return dbUnavailable(res, "read");
+  }
 });
-
-// ── GET /api/nucleus/field/chain ──────────────────────────────────────────────
-
-router.get("/nucleus/field/chain", (req: Request, res: Response) => {
-  const all    = readChain();
-  const limit  = Math.min(200, parseInt(String(req.query.limit ?? "50"), 10));
-  const nodeId = req.query.nodeId as string | undefined;
-  const filtered = nodeId ? all.filter(r => r.nodeId === nodeId) : all;
-  res.json({
-    ok: true, total: all.length, returned: Math.min(filtered.length, limit),
-    chain: filtered.slice(-limit).reverse(),
-  });
+router.get("/nucleus/field/nodes/:nodeId", async (req, res) => {
+  try {
+    await bootstrap();
+    const result = await pool.query("SELECT * FROM nucleus_field_nodes WHERE node_id=$1", [req.params.nodeId]);
+    return result.rowCount ? res.json({ ok: true, node: result.rows[0] }) : res.status(404).json({ ok: false, error: "node not found" });
+  } catch { return dbUnavailable(res, "read"); }
+});
+router.get("/nucleus/field/chain", async (req, res) => {
+  try {
+    await bootstrap();
+    const result = await pool.query("SELECT * FROM nucleus_field_receipts WHERE ($1::text IS NULL OR node_id=$1) ORDER BY created_at DESC LIMIT 200", [req.query.nodeId ?? null]);
+    return res.json({ ok: true, returned: result.rowCount, chain: result.rows });
+  } catch { return dbUnavailable(res, "read"); }
+});
+router.get("/nucleus/field/topology", async (_req, res) => {
+  try {
+    await bootstrap();
+    const result = await pool.query("SELECT node_id AS \"nodeId\",node_label AS \"nodeLabel\",mode,active FROM nucleus_field_nodes");
+    return res.json({ ok: true, nodes: result.rows });
+  } catch { return dbUnavailable(res, "read"); }
 });
 
 export default router;

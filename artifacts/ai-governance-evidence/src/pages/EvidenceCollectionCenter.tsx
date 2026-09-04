@@ -26,7 +26,7 @@ import {
   FileCheck2, ClipboardList, Link2, CheckCheck, CircleDot, Loader2,
   UploadCloud, Trash2,
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 import {
   CMMC_L2_PRACTICES,
   DOMAIN_ORDER,
@@ -249,7 +249,7 @@ const CROSS_CONTROLS: CrossControl[] = [
   { id:"CM-8",  framework:"FedRAMP", family:"CM", name:"System Component Inventory", requirement:"Develop and document an inventory of system components.", evidenceArtifact:"CM Vault CI registry; SBOM; ARCS node inventory; DCSA installed-software snapshot (DCSAI-CR)", automationPath:"dcsa-desktop-agent", collectionFrequency:"Continuous", status:"Automated", receiptTag:"DCSAI-CR-{deviceId}" },
   { id:"RA-5",  framework:"FedRAMP", family:"RA", name:"Vulnerability Monitoring",   requirement:"Monitor and scan for vulnerabilities in organizational information systems and hosted applications.", evidenceArtifact:"KEV catalog ingest (daily); pnpm audit gate (per commit); SAST scan output; POA&M auto-feed", automationPath:"kev-ingest", collectionFrequency:"Daily", status:"Automated", receiptTag:"KEV-CTRL-{cveId}" },
   { id:"SC-7",  framework:"FedRAMP", family:"SC", name:"Boundary Protection",        requirement:"Monitor and control communications at the external boundary of the information system.", evidenceArtifact:"egressGuard.ts default-deny; 9/9 egress guard tests pass in CI; enclave posture egress-posture check", automationPath:"enclave-posture", collectionFrequency:"Continuous", status:"Automated", receiptTag:"ENCLAVE-POSTURE-{ts}" },
-  { id:"SC-28", framework:"FedRAMP", family:"SC", name:"Protection of Info at Rest",  requirement:"Implement cryptographic mechanisms to prevent unauthorized disclosure and modification of information at rest.", evidenceArtifact:"PostgreSQL encrypted at rest (Replit infrastructure); Nucleus codec encrypts telemetry streams; PCM^RTOS receipt", automationPath:"nucleus-codec-attest", collectionFrequency:"Continuous", status:"Automated", receiptTag:"PCM-RTOS-{streamId}" },
+  { id:"SC-28", framework:"FedRAMP", family:"SC", name:"Protection of Info at Rest",  requirement:"Implement cryptographic mechanisms to prevent unauthorized disclosure and modification of information at rest.", evidenceArtifact:"PostgreSQL infrastructure encryption evidence plus separately reviewed access-control and key-management records", automationPath:"enclave-posture", collectionFrequency:"Continuous", status:"Semi-Auto", receiptTag:"ENCLAVE-POSTURE-{ts}" },
   { id:"SI-2",  framework:"FedRAMP", family:"SI", name:"Flaw Remediation",           requirement:"Identify, report, and correct information system flaws; install security-relevant software updates.", evidenceArtifact:"KEV POA&M auto-draft for in-scope CVEs; pnpm audit gate; ATOM-CR tracks remediation cycles", automationPath:"kev-ingest", collectionFrequency:"Daily", status:"Automated", receiptTag:"KEV-CTRL-{cveId}" },
   { id:"SI-4",  framework:"FedRAMP", family:"SI", name:"System Monitoring",          requirement:"Monitor the information system to detect attacks and indicators of potential attacks.", evidenceArtifact:"OTComply drift receipt (OTDD-CR); KEV scorecard alerts; enclave posture monitor; command log", automationPath:"otcomply-posture", collectionFrequency:"Continuous", status:"Automated", receiptTag:"OTAG-CR-{scanId}" },
   { id:"SI-7",  framework:"FedRAMP", family:"SI", name:"Software, Firmware, & Info Integrity", requirement:"Employ integrity verification tools to detect unauthorized changes to software, firmware, and information.", evidenceArtifact:"VeriGate 7-layer structural check; SBOM hash comparison; CM Vault revision hash chain; PCM^RTOS codebook hash", automationPath:"verigate-ai-gate", collectionFrequency:"Per-Event", status:"Automated", receiptTag:"VTS-CR-{documentHash}" },
@@ -262,12 +262,12 @@ const CROSS_CONTROLS: CrossControl[] = [
   { id:"CIP-007-6 R2",  framework:"NERC CIP", family:"Systems",  name:"Security Patch Management",           requirement:"Manage the security of applicable BES Cyber System software and devices within the Electronic Security Perimeter.", evidenceArtifact:"pnpm audit gate (per commit); KEV CVE-to-control map; POA&M auto-draft for in-scope CVEs", automationPath:"kev-ingest", collectionFrequency:"Daily", status:"Automated", receiptTag:"KEV-CTRL-{cveId}" },
   { id:"CIP-010-4 R1",  framework:"NERC CIP", family:"Config",   name:"Configuration Change Management",     requirement:"Develop, document, and implement a Configuration Management process.", evidenceArtifact:"CM Vault: baseline → change-request → security-impact → CISO approval → revision commit", automationPath:"arcs-pi-cert", collectionFrequency:"Per-Event", status:"Semi-Auto", receiptTag:"ARCS-CR-{nodeId}" },
   { id:"CIP-010-4 R2",  framework:"NERC CIP", family:"Config",   name:"Configuration Monitoring",            requirement:"Monitor at least once every 35 days for changes to the baseline configuration.", evidenceArtifact:"OTComply drift receipt (OTDD-CR) — daily ICS posture scan; DCSA agent continuous config snapshot", automationPath:"otcomply-posture", collectionFrequency:"Daily", status:"Automated", receiptTag:"OTDD-CR-{scanId}" },
-  { id:"CIP-011-3 R1",  framework:"NERC CIP", family:"Info Prot", name:"Information Protection",             requirement:"Implement and document one or more information protection program(s) to protect BES Cyber System Information (BCSI).", evidenceArtifact:"Nucleus codec encryption on all telemetry streams (PCM^RTOS receipt); TLS in transit; CRTA audit chain on all data access events", automationPath:"nucleus-codec-attest", collectionFrequency:"Continuous", status:"Automated", receiptTag:"PCM-RTOS-{streamId}" },
+  { id:"CIP-011-3 R1",  framework:"NERC CIP", family:"Info Prot", name:"Information Protection",             requirement:"Implement and document one or more information protection program(s) to protect BES Cyber System Information (BCSI).", evidenceArtifact:"TLS and separately documented custody/access controls protect confidentiality; CRTA audit chain records data-access events", automationPath:"crta-audit-chain", collectionFrequency:"Continuous", status:"Semi-Auto", receiptTag:"CRTA-{eventType}-{ts}" },
   { id:"CIP-013-2 R1",  framework:"NERC CIP", family:"Supply Chain", name:"Supply Chain Risk Management",    requirement:"Develop one or more documented plans that include processes for identifying and assessing cybersecurity risks in the supply chain of industrial control system hardware, software, and services.", evidenceArtifact:"pnpm audit gate; VeriGate Trade governance chain (VTG receipts); SBOM with third-party dependency hash cross-reference", automationPath:"kev-ingest", collectionFrequency:"Monthly", status:"Semi-Auto", receiptTag:null },
 
   // ── NRC 10 CFR 73.54 ─────────────────────────────────────────────────────
   { id:"73.54(b)(1)", framework:"NRC", family:"Cyber Program",  name:"Establish & Maintain Cybersecurity Program", requirement:"Establish, implement, and maintain a cybersecurity program to protect digital I&C systems and networks.", evidenceArtifact:"OTComply posture dashboard — see /dashboard for current score; cATO 9-receipt chain; evidence package (nuclear-nrc domain)", automationPath:"cato-package", collectionFrequency:"Monthly", status:"Automated", receiptTag:"ATOM-CR-{cycle}" },
-  { id:"73.54(b)(2)", framework:"NRC", family:"CDA Protection", name:"Protect Critical Digital Assets",            requirement:"Protect CDAs and their associated communication systems and networks from cyberattack.", evidenceArtifact:"Egress guard (default-deny); Nucleus codec encryption; ARCS Pi node certification; VeriGate gate on all AI outputs touching CDAs", automationPath:"arcs-pi-cert", collectionFrequency:"Continuous", status:"Automated", receiptTag:"ARCS-CR-{nodeId}" },
+  { id:"73.54(b)(2)", framework:"NRC", family:"CDA Protection", name:"Protect Critical Digital Assets",            requirement:"Protect CDAs and their associated communication systems and networks from cyberattack.", evidenceArtifact:"Egress guard (default-deny); ARCS Pi node certification evidence; VeriGate gate on all AI outputs touching CDAs", automationPath:"arcs-pi-cert", collectionFrequency:"Continuous", status:"Semi-Auto", receiptTag:"ARCS-CR-{nodeId}" },
   { id:"73.54(b)(3)", framework:"NRC", family:"Defense-in-Depth", name:"Defense-in-Depth Cybersecurity",           requirement:"Implement defense-in-depth measures to protect CDAs.", evidenceArtifact:"4-layer defense: requireAuth → requireAdmin → requireActionToken → OTP; egress guard; PQ encryption; CRTA audit chain", automationPath:"enclave-posture", collectionFrequency:"Continuous", status:"Automated", receiptTag:"ENCLAVE-POSTURE-{ts}" },
   { id:"73.54(b)(4)", framework:"NRC", family:"Risk Mgmt",     name:"Assess and Manage Cyber Risk",               requirement:"Establish and maintain a process to assess and manage the risks to CDAs.", evidenceArtifact:"AI Risk Register; KEV ingest for exploitable CVEs; pen test scorecard (PTSC-CR); POA&M auto-feed", automationPath:"pentest-bridge", collectionFrequency:"Monthly", status:"Automated", receiptTag:"PTSC-CR-{runId}" },
   { id:"73.54(c)(1)", framework:"NRC", family:"Access Control", name:"Limit Access to CDAs",                       requirement:"Implement controls to limit physical and logical access to CDAs.", evidenceArtifact:"requireAuth + requireAdmin + requireActionToken; ARCS node access control receipts; DCSA agent monitors for unauthorized access", automationPath:"dcsa-desktop-agent", collectionFrequency:"Continuous", status:"Automated", receiptTag:"DCSAI-CR-{deviceId}" },
@@ -522,6 +522,214 @@ function RegistryTab() {
 }
 
 // ── Tab 2: Automation Paths ───────────────────────────────────────────────────
+function NucleusReceiptCollector() {
+  const [environment, setEnvironment] = useState("production");
+  const [boundary, setBoundary] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [storedReceiptId, setStoredReceiptId] = useState("");
+  const [receiptJson, setReceiptJson] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  async function collectVerified() {
+    setBusy(true); setMessage(""); setSuccess(false);
+    try {
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/collect-nucleus-verified`, {
+        method: "POST", headers: apiHeaders(),
+        body: JSON.stringify({ receiptId: storedReceiptId.trim(), environment: environment.trim(), boundary: boundary.trim(),
+          projectId: projectId.trim() ? Number(projectId) : null }),
+      });
+      const data = await response.json().catch(() => ({})) as { error?: string; artifacts?: unknown[]; reviewState?: string };
+      if (!response.ok) throw new Error(response.status === 403 ? "Administrator authorization is required."
+        : data.error === "nucleus_receipt_replay" ? "This stored receipt is already in the evidence registry."
+          : data.error === "verified_nucleus_receipt_not_found_or_invalid" ? "The stored receipt was not found or did not pass Hub verification."
+            : data.error ?? `Collection failed (${response.status}).`);
+      setSuccess(true);
+      setMessage(`${data.artifacts?.length ?? 0} Hub-verified provenance/integrity evidence records created as ${data.reviewState ?? "suggested"}.`);
+      setStoredReceiptId("");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to collect the Hub-verified receipt.");
+    } finally { setBusy(false); }
+  }
+
+  async function collect() {
+    setBusy(true);
+    setMessage("");
+    setSuccess(false);
+    try {
+      const parsed = JSON.parse(receiptJson) as Record<string, unknown>;
+      const chain = Array.isArray(parsed.chain) ? parsed.chain : null;
+      const receipt = parsed.receipt && typeof parsed.receipt === "object"
+        ? parsed.receipt
+        : chain?.[0] ?? parsed;
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/collect-nucleus-receipt`, {
+        method: "POST",
+        headers: apiHeaders(),
+        body: JSON.stringify({
+          environment: environment.trim(),
+          boundary: boundary.trim(),
+          projectId: projectId.trim() ? Number(projectId) : null,
+          receipt,
+        }),
+      });
+      const data = await response.json().catch(() => ({})) as {
+        error?: string;
+        artifacts?: unknown[];
+        reviewState?: string;
+        mappedControls?: Array<{ controlId: string; result: string }>;
+      };
+      if (!response.ok) {
+        const explanation = response.status === 403
+          ? "Administrator authorization is required."
+          : data.error === "nucleus_receipt_replay"
+            ? "This Nucleus receipt is already in the evidence registry."
+            : data.error ?? `Collection failed (${response.status}).`;
+        throw new Error(explanation);
+      }
+      const mapped = data.mappedControls?.map(item => `${item.controlId}: ${item.result}`).join(" · ") ?? "";
+      setSuccess(true);
+      setMessage(`${data.artifacts?.length ?? 0} immutable evidence records created as ${data.reviewState ?? "suggested"}. ${mapped}`);
+      setReceiptJson("");
+    } catch (error) {
+      setMessage(error instanceof SyntaxError
+        ? "The receipt is not valid JSON."
+        : error instanceof Error ? error.message : "Unable to collect the Nucleus receipt.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadFile(file: File) {
+    setMessage("");
+    setSuccess(false);
+    if (file.size > 256 * 1024) {
+      setMessage("Receipt files must be 256 KB or smaller and must not contain raw CUI.");
+      return;
+    }
+    setReceiptJson(await file.text());
+  }
+
+  return (
+    <div className="rounded-xl border border-cyan-400/20 bg-gradient-to-br from-cyan-400/5 via-black/20 to-violet-400/5 p-4 space-y-4">
+      <div className="flex items-start gap-3">
+        <div className="rounded-lg border border-cyan-400/25 bg-cyan-400/10 p-2">
+          <Database className="h-4 w-4 text-cyan-300" />
+        </div>
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-sm font-semibold text-white">Nucleus Runtime Evidence Intake</h3>
+            <Badge variant="outline" className="border-amber-400/30 bg-amber-400/5 text-[9px] text-amber-300">ADMIN · REVIEW REQUIRED</Badge>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-white/55">
+            Preferred: collect a Hub-stored receipt by ID after its historical Ed25519 signature, credential fingerprint, and Hub-chain linkage verify.
+            Both paths create suggested, non-certifying evidence only.
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <label className="space-y-1">
+          <span className="text-[9px] font-mono uppercase tracking-wider text-white/35">Environment</span>
+          <input
+            value={environment}
+            onChange={event => setEnvironment(event.target.value)}
+            placeholder="production"
+            className="w-full rounded border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40"
+          />
+        </label>
+        <label className="space-y-1 md:col-span-2">
+          <span className="text-[9px] font-mono uppercase tracking-wider text-white/35">Assessed boundary</span>
+          <input
+            value={boundary}
+            onChange={event => setBoundary(event.target.value)}
+            placeholder="customer-cui-enclave-prod"
+            className="w-full rounded border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40"
+          />
+        </label>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[180px_1fr]">
+        <label className="space-y-1">
+          <span className="text-[9px] font-mono uppercase tracking-wider text-white/35">Project ID · optional</span>
+          <input
+            type="number"
+            min="1"
+            value={projectId}
+            onChange={event => setProjectId(event.target.value)}
+            placeholder="Unscoped"
+            className="w-full rounded border border-white/10 bg-black/25 px-3 py-2 text-xs text-white outline-none focus:border-cyan-400/40"
+          />
+        </label>
+        <label className="space-y-1">
+            <span className="text-[9px] font-mono uppercase tracking-wider text-amber-200/60">Unverified runtime receipt JSON export</span>
+          <textarea
+            value={receiptJson}
+            onChange={event => setReceiptJson(event.target.value)}
+            rows={6}
+            spellCheck={false}
+            placeholder={'{"nodeId":"encoder-01","sessionId":"...","chainHead":"64 hex characters","blockCount":0,"originalBytes":0,"chainValid":true,"failedBlocks":[],"ts":"ISO-8601", "runtimeVersion":"...", "codebookSha256":"64 hex characters"}'}
+            className="w-full resize-y rounded border border-white/10 bg-black/25 px-3 py-2 font-mono text-[10px] leading-relaxed text-white outline-none focus:border-cyan-400/40"
+          />
+        </label>
+      </div>
+
+      <div className="rounded border border-emerald-400/20 bg-emerald-400/5 p-3 space-y-2">
+        <div className="text-[10px] font-semibold text-emerald-200">Preferred — Hub-verified stored receipt</div>
+        <div className="flex flex-wrap gap-2">
+          <input value={storedReceiptId} onChange={event => setStoredReceiptId(event.target.value)}
+            placeholder="Hub receipt UUID"
+            className="min-w-[240px] flex-1 rounded border border-white/10 bg-black/25 px-3 py-2 font-mono text-xs text-white outline-none focus:border-emerald-400/40" />
+          <button type="button" disabled={busy || !storedReceiptId.trim() || boundary.trim().length < 3 || environment.trim().length < 2}
+            onClick={() => void collectVerified()}
+            className="inline-flex items-center gap-2 rounded border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-[10px] font-semibold text-emerald-200 disabled:cursor-not-allowed disabled:opacity-40">
+            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCheck2 className="h-3.5 w-3.5" />} Collect Hub-verified receipt
+          </button>
+        </div>
+        <p className="text-[9px] text-white/45">Uses identifier-only receipt ID, environment, boundary, and optional project ID. Verifies provenance and integrity; it is not certification.</p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-3">
+        <div className="flex flex-wrap gap-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded border border-white/10 px-3 py-2 text-[10px] text-white/60 hover:border-white/20 hover:text-white">
+            <UploadCloud className="h-3.5 w-3.5" />
+            Load JSON receipt
+            <input
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void loadFile(file);
+                event.currentTarget.value = "";
+              }}
+            />
+          </label>
+          <span className="self-center text-[9px] text-amber-200/60">Separate unverified JSON export intake. Use identifiers only; raw CUI, compressed payloads, and unknown fields are rejected.</span>
+        </div>
+        <button
+          type="button"
+          disabled={busy || !receiptJson.trim() || boundary.trim().length < 3 || environment.trim().length < 2}
+          onClick={() => void collect()}
+          className="inline-flex items-center gap-2 rounded border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-400/15 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCheck2 className="h-3.5 w-3.5" />}
+          Collect as suggested evidence
+        </button>
+      </div>
+      {message && (
+        <div className={`rounded border px-3 py-2 text-[10px] ${success ? "border-emerald-400/20 bg-emerald-400/5 text-emerald-200" : "border-amber-400/20 bg-amber-400/5 text-amber-200"}`}>
+          {message}
+        </div>
+      )}
+      <p className="text-[9px] leading-relaxed text-white/30">
+        Candidate links: AU.L2-3.3.1, SI.L2-3.14.1, and CM.L2-3.4.1 only when version plus codebook fingerprint are present.
+        Collection never changes the practice score. A reviewer other than the collector must determine whether independent source evidence supports acceptance.
+      </p>
+    </div>
+  );
+}
+
 function AutomationTab() {
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -535,6 +743,7 @@ function AutomationTab() {
   return (
     <div className="space-y-4">
       <SectionHead icon={Zap} label="Automated Collection Pipelines" count={AUTOMATION_PATHS.length} />
+      <NucleusReceiptCollector />
       <div className="grid grid-cols-1 gap-3">
         {AUTOMATION_PATHS.map(p => {
           const isOpen = expanded === p.id;
@@ -562,7 +771,7 @@ function AutomationTab() {
                 <div className="px-4 pb-4 pt-2 border-t border-white/6 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-2">Controls Satisfied</div>
+                      <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-2">Candidate Control Links</div>
                       {p.controls.map(c => (
                         <div key={c.framework} className="mb-1.5">
                           <div className="text-[10px] font-semibold text-white/60">{c.framework}</div>

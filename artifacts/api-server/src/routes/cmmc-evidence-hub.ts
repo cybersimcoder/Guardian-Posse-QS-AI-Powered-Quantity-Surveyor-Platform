@@ -41,6 +41,7 @@ import {
 import { eq, and, inArray } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { loadVerifiedNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 
 const router = Router();
 
@@ -1163,8 +1164,30 @@ interface CollectorRunInput {
   observations: CollectorObservationInput[];
 }
 
+interface NucleusRuntimeReceiptInput {
+  type?: string;
+  receiptId?: string;
+  nodeId: string;
+  sessionId: string;
+  chainHead: string;
+  blockCount: number;
+  originalBytes: number;
+  compressionRatio?: number;
+  chainValid: boolean;
+  failedBlocks?: string[];
+  ts: string;
+  runtimeVersion?: string;
+  codebookSha256?: string;
+  algorithm?: string;
+}
+
 const COLLECTOR_METHODS = new Set<CollectorMethod>(["command", "config", "file-integrity", "process", "network", "log"]);
 const COLLECTOR_RESULTS = new Set<CollectorResult>(["observed", "error", "unsupported"]);
+const NUCLEUS_RECEIPT_KEYS = new Set([
+  "type", "receiptId", "nodeId", "sessionId", "chainHead", "blockCount", "originalBytes",
+  "compressionRatio", "chainValid", "failedBlocks", "ts", "runtimeVersion", "codebookSha256", "algorithm",
+]);
+const NUCLEUS_REQUEST_KEYS = new Set(["projectId", "environment", "boundary", "receipt"]);
 
 function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -1632,6 +1655,235 @@ router.post("/evidence/collect-host", requireClerkAdminOrLegacyAuth, requireAdmi
   } catch (error: any) {
     console.error("[cmmc-evidence] Host collection failed:", error?.message ?? error);
     res.status(502).json({ error: "collector_persistence_failed" });
+  }
+});
+
+// Accepts metadata-only runtime receipts from real Nucleus deployments. Raw
+// payload/CUI fields are rejected. Every derived control link remains suggested
+// until a different authenticated reviewer accepts or rejects it.
+router.post("/evidence/collect-nucleus-receipt", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+
+  const body = req.body as {
+    projectId?: number | null;
+    environment?: string;
+    boundary?: string;
+    receipt?: Partial<NucleusRuntimeReceiptInput>;
+  };
+  const unexpectedRequestKeys = Object.keys(body ?? {}).filter(key => !NUCLEUS_REQUEST_KEYS.has(key));
+  if (unexpectedRequestKeys.length > 0) {
+    res.status(400).json({ error: "raw_or_unknown_request_fields_rejected", fields: unexpectedRequestKeys }); return;
+  }
+  const receipt = body.receipt;
+  if (!receipt || typeof receipt !== "object" || Array.isArray(receipt)) {
+    res.status(400).json({ error: "nucleus_receipt_required" }); return;
+  }
+  const unexpectedKeys = Object.keys(receipt).filter(key => !NUCLEUS_RECEIPT_KEYS.has(key));
+  if (unexpectedKeys.length > 0) {
+    res.status(400).json({ error: "raw_or_unknown_receipt_fields_rejected", fields: unexpectedKeys }); return;
+  }
+
+  const safeId = (value: unknown, min: number, max: number) =>
+    typeof value === "string" && value.length >= min && value.length <= max && /^[A-Za-z0-9._:-]+$/.test(value);
+  const observedMs = Date.parse(String(receipt.ts ?? ""));
+  const failedBlocks = receipt.failedBlocks ?? [];
+  const validNumber = (value: unknown) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+
+  if (!safeId(receipt.nodeId, 2, 160)
+      || !safeId(receipt.sessionId, 2, 160)
+      || !/^[0-9a-f]{64}$/i.test(String(receipt.chainHead ?? ""))
+      || !validNumber(receipt.blockCount)
+      || !validNumber(receipt.originalBytes)
+      || (receipt.compressionRatio !== undefined
+        && (!validNumber(receipt.compressionRatio) || receipt.compressionRatio > 1000))
+      || typeof receipt.chainValid !== "boolean"
+      || !Number.isFinite(observedMs)
+      || observedMs > Date.now() + 300_000
+      || !Array.isArray(failedBlocks)
+      || failedBlocks.length > 100
+      || failedBlocks.some(block => !safeId(block, 1, 160))
+      || (receipt.codebookSha256 !== undefined && !/^[0-9a-f]{64}$/i.test(receipt.codebookSha256))
+      || (receipt.runtimeVersion !== undefined && !safeId(receipt.runtimeVersion, 1, 80))
+      || (receipt.algorithm !== undefined && !safeId(receipt.algorithm, 1, 80))
+      || (receipt.receiptId !== undefined && !safeId(receipt.receiptId, 1, 160))) {
+    res.status(400).json({ error: "invalid_nucleus_receipt" }); return;
+  }
+  if (!safeId(body.environment, 2, 80) || !safeId(body.boundary, 3, 120)) {
+    res.status(400).json({ error: "nucleus_scope_required" }); return;
+  }
+  const validatedReceipt = receipt as NucleusRuntimeReceiptInput;
+  const environment = body.environment as string;
+  const boundary = body.boundary as string;
+
+  const projectId = body.projectId === undefined || body.projectId === null ? null : Number(body.projectId);
+  const projectError = await validateProjectAccess(projectId, email);
+  if (projectError) {
+    res.status(projectError === "project_not_found" ? 404 : projectError === "project_access_denied" ? 403 : 400)
+      .json({ error: projectError });
+    return;
+  }
+
+  const receiptDetails = {
+    source: "nucleus-runtime-receipt",
+    sourceAuthenticity: "unverified-admin-submitted-runtime-export",
+    receiptType: validatedReceipt.type ?? "FIELD-RECEIPT",
+    receiptId: validatedReceipt.receiptId ?? null,
+    nodeId: validatedReceipt.nodeId,
+    sessionId: validatedReceipt.sessionId,
+    chainHead: validatedReceipt.chainHead.toLowerCase(),
+    blockCount: validatedReceipt.blockCount,
+    originalBytes: validatedReceipt.originalBytes,
+    compressionRatio: validatedReceipt.compressionRatio ?? null,
+    chainValid: validatedReceipt.chainValid,
+    failedBlocks,
+    runtimeVersion: validatedReceipt.runtimeVersion ?? null,
+    codebookSha256: validatedReceipt.codebookSha256?.toLowerCase() ?? null,
+    algorithm: validatedReceipt.algorithm ?? null,
+    rawPayloadRetained: false,
+  };
+  const integrityObserved = validatedReceipt.chainValid && failedBlocks.length === 0;
+  const configurationObserved = Boolean(validatedReceipt.runtimeVersion && validatedReceipt.codebookSha256);
+  const runId = `nucleus-${validatedReceipt.nodeId}-${validatedReceipt.sessionId}-${validatedReceipt.chainHead.slice(0, 16)}`;
+  const observations: CollectorObservationInput[] = [
+    {
+      observationId: "audit-event",
+      controlId: "AU.L2-3.3.1",
+      method: "log",
+      result: "observed",
+      title: "Nucleus runtime receipt captured",
+      summary: "An administrator-submitted, metadata-only Nucleus runtime export was captured with node, session, timestamp, byte count, and chain-head fields. Runtime origin remains unverified pending independent review.",
+      observedAt: validatedReceipt.ts,
+      freshnessHours: 24,
+      details: receiptDetails,
+    },
+    {
+      observationId: "integrity-result",
+      controlId: "SI.L2-3.14.1",
+      method: "file-integrity",
+      result: integrityObserved ? "observed" : "error",
+      title: "Nucleus chain-integrity result",
+      summary: integrityObserved
+        ? "The submitted runtime export reported a valid chain and no failed blocks; the platform has not independently verified its runtime signature or origin."
+        : "The submitted runtime export reported an invalid chain or one or more failed blocks.",
+      observedAt: validatedReceipt.ts,
+      freshnessHours: 24,
+      details: receiptDetails,
+    },
+  ];
+  if (configurationObserved) {
+    observations.push({
+      observationId: "configuration-fingerprint",
+      controlId: "CM.L2-3.4.1",
+      method: "config",
+      result: "observed",
+      title: "Nucleus runtime configuration fingerprint",
+      summary: "The submitted runtime export identified both the Nucleus version and the exact codebook SHA-256 fingerprint; runtime origin remains unverified pending independent review.",
+      observedAt: validatedReceipt.ts,
+      freshnessHours: 24,
+      details: receiptDetails,
+    });
+  }
+  const input: CollectorRunInput = {
+    runId,
+    collector: { id: email, version: "nucleus-runtime-receipt/v1" },
+    scope: {
+      environment,
+      host: validatedReceipt.nodeId,
+      boundary,
+    },
+    projectId,
+    observations,
+  };
+
+  try {
+    const artifacts = await persistCollectorRun(input, email);
+    res.status(201).json({
+      ok: true,
+      runId,
+      reviewState: "suggested",
+      nonCertifying: true,
+      mappedControls: input.observations.map(observation => ({
+        controlId: observation.controlId,
+        result: observation.result,
+      })),
+      artifacts,
+    });
+  } catch (error: any) {
+    if (error?.code === "23505") {
+      res.status(409).json({ error: "nucleus_receipt_replay" }); return;
+    }
+    console.error("[cmmc-evidence] Nucleus receipt collection failed:", error?.message ?? error);
+    res.status(502).json({ error: "nucleus_receipt_persistence_failed" });
+  }
+});
+
+// Preferred path: receipt metadata is loaded only from the Hub's durable Field
+// ledger, then signature, historical credential fingerprint, and Hub tag chain
+// are independently verified before any suggested evidence is created.
+router.post("/evidence/collect-nucleus-verified", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
+  const email = getUserEmail(req);
+  if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+  const body = req.body as Record<string, unknown>;
+  const allowed = new Set(["receiptId", "projectId", "environment", "boundary"]);
+  const extra = Object.keys(body ?? {}).filter(key => !allowed.has(key));
+  const safeId = (value: unknown, min: number, max: number) =>
+    typeof value === "string" && value.length >= min && value.length <= max && /^[A-Za-z0-9._:-]+$/.test(value);
+  if (extra.length || typeof body.receiptId !== "string"
+      || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.receiptId)
+      || !safeId(body.environment, 2, 80) || !safeId(body.boundary, 3, 120)
+      || (body.projectId !== undefined && body.projectId !== null
+        && (!Number.isInteger(body.projectId) || (body.projectId as number) <= 0))) {
+    res.status(400).json({ error: "invalid_verified_nucleus_receipt_request" }); return;
+  }
+  const projectId = body.projectId == null ? null : body.projectId as number;
+  const projectError = await validateProjectAccess(projectId, email);
+  if (projectError) {
+    res.status(projectError === "project_not_found" ? 404 : projectError === "project_access_denied" ? 403 : 400)
+      .json({ error: projectError });
+    return;
+  }
+  const receipt = await loadVerifiedNucleusFieldReceipt(body.receiptId);
+  if (!receipt) { res.status(404).json({ error: "verified_nucleus_receipt_not_found_or_invalid" }); return; }
+  const details = {
+    source: "nucleus-field-stored-receipt", sourceAuthenticity: "hub-verified-ed25519-and-chain",
+    receiptId: receipt.receiptId, sourceReceiptId: receipt.sourceReceiptId, nodeId: receipt.nodeId,
+    credentialId: receipt.credentialId, publicKeyFingerprint: receipt.publicKeyFingerprint,
+    hubChainTag: receipt.hubChainTag, sessionId: receipt.sessionId, chainHead: receipt.chainHead,
+    blockCount: receipt.blockCount, originalBytes: receipt.originalBytes, compressionRatio: receipt.compressionRatio,
+    chainValid: receipt.chainValid, failedBlocks: receipt.failedBlocks, runtimeVersion: receipt.runtimeVersion,
+    codebookSha256: receipt.codebookArtifactDigest, rawPayloadRetained: false,
+  };
+  const integrityObserved = receipt.chainValid === true && (receipt.failedBlocks?.length ?? 0) === 0;
+  const observations: CollectorObservationInput[] = [
+    { observationId: "audit-event", controlId: "AU.L2-3.3.1", method: "log", result: "observed",
+      title: "Hub-verified Nucleus Field receipt", summary: "The Hub verified durable receipt provenance and integrity using the historical Ed25519 credential and Hub chain tag.",
+      observedAt: receipt.eventTs, freshnessHours: 24, details },
+    { observationId: "integrity-result", controlId: "SI.L2-3.14.1", method: "file-integrity", result: integrityObserved ? "observed" : "error",
+      title: "Hub-verified Nucleus chain-integrity result", summary: integrityObserved
+        ? "The verified receipt reports a valid chain with no failed blocks." : "The verified receipt reports an invalid chain or failed blocks.",
+      observedAt: receipt.eventTs, freshnessHours: 24, details },
+  ];
+  if (receipt.runtimeVersion && receipt.codebookArtifactDigest) observations.push({
+    observationId: "configuration-fingerprint", controlId: "CM.L2-3.4.1", method: "config", result: "observed",
+    title: "Hub-verified Nucleus runtime configuration fingerprint",
+    summary: "The Hub-verified receipt identifies both runtime version and codebook SHA-256.",
+    observedAt: receipt.eventTs, freshnessHours: 24, details,
+  });
+  const input: CollectorRunInput = {
+    runId: `nucleus-verified-${receipt.receiptId}`, collector: { id: email, version: "nucleus-field-hub-verified/v1" },
+    scope: { environment: body.environment as string, host: receipt.nodeId, boundary: body.boundary as string },
+    projectId, observations,
+  };
+  try {
+    const artifacts = await persistCollectorRun(input, email);
+    res.status(201).json({ ok: true, runId: input.runId, reviewState: "suggested", nonCertifying: true,
+      verification: "hub_verified_receipt_provenance_and_integrity",
+      mappedControls: observations.map(observation => ({ controlId: observation.controlId, result: observation.result })), artifacts });
+  } catch (error: any) {
+    if (error?.code === "23505") { res.status(409).json({ error: "nucleus_receipt_replay" }); return; }
+    res.status(502).json({ error: "nucleus_receipt_persistence_failed" });
   }
 });
 

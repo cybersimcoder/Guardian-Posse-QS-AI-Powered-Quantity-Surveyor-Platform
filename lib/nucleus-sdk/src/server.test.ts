@@ -38,6 +38,8 @@ describe("Nucleus field server codebook contract", () => {
       nodeId: "test-encoder",
       nodeLabel: "Test Encoder",
       mode: "encoder",
+        privateKey: "",
+        credentialId: "test-credential",
       heartbeatIntervalMs: 30_000,
     },
   });
@@ -108,6 +110,8 @@ describe("Nucleus field server codebook contract", () => {
         nodeId: "tampered-encoder",
         nodeLabel: "Tampered Encoder",
         mode: "encoder",
+        privateKey: "",
+        credentialId: "test-credential",
         heartbeatIntervalMs: 30_000,
       },
     }), /does not match/);
@@ -129,6 +133,8 @@ describe("Nucleus field server codebook contract", () => {
         nodeId: "unanchored-encoder",
         nodeLabel: "Unanchored Encoder",
         mode: "encoder",
+        privateKey: "",
+        credentialId: "test-credential",
         heartbeatIntervalMs: 30_000,
       },
     }), /not bound to the configured approved artifact digest/);

@@ -1,0 +1,14 @@
+---
+name: Nucleus field evidence trust
+description: Durable trust and crash-recovery rules for signed Nucleus field receipts used as suggested CMMC evidence.
+---
+
+Production Nucleus field evidence requires administrator-enrolled Ed25519 public keys, retained historical credential records, and separate monotonic heartbeat and receipt streams. A sequence retry is safe only when it exactly matches the previously accepted signed event; altered sequence reuse must fail.
+
+Node-signature verification and Hub-chain verification are distinct claims. The former proves that the enrolled field credential signed the canonical event. The latter proves that the Hub placed that event into its own domain-separated HMAC chain. Neither claim proves confidentiality, encryption, CUI flow control, or CMMC certification.
+
+Only a stored receipt re-verified against its historical credential, fingerprint, predecessor, and Hub tag may be labeled Hub-verified. Administrator-uploaded JSON remains explicitly unverified and must never be silently promoted.
+
+**Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse.
+
+**How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed.
