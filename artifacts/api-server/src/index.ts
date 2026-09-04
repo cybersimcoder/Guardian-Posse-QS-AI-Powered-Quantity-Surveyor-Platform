@@ -1,4 +1,5 @@
 import http from "node:http";
+import { transientDatabaseRejection } from "./lib/transientDatabaseRejection.js";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // BIND THE PORT FIRST, BEFORE EVALUATING THE HEAVY MODULE GRAPH.
@@ -34,28 +35,6 @@ if (Number.isNaN(port) || port <= 0) {
   process.exit(1);
 }
 
-const TRANSIENT_DATABASE_CODES = new Set([
-  "ECONNREFUSED",
-  "ECONNRESET",
-  "ETIMEDOUT",
-  "EAI_AGAIN",
-  "08000",
-  "08001",
-  "08003",
-  "08004",
-  "08006",
-  "08007",
-  "08P01",
-  "57P01",
-  "57P02",
-  "57P03",
-]);
-
-function rejectionCode(reason: unknown): string | undefined {
-  if (!reason || typeof reason !== "object" || !("code" in reason)) return undefined;
-  return typeof reason.code === "string" ? reason.code : undefined;
-}
-
 // A number of route modules create their tables at module evaluation time.
 // During an Autoscale cold start, a brief database connection failure can reject
 // one of those background promises after Express has already become ready.
@@ -65,10 +44,10 @@ function rejectionCode(reason: unknown): string | undefined {
 // Unknown rejections still terminate the process on the next turn so genuine
 // programming errors cannot be silently hidden.
 process.on("unhandledRejection", (reason) => {
-  const code = rejectionCode(reason);
-  if (code && TRANSIENT_DATABASE_CODES.has(code)) {
+  const classification = transientDatabaseRejection(reason);
+  if (classification.transient) {
     console.error(
-      `[boot] transient database bootstrap rejection kept non-fatal (code=${code}); ` +
+      `[boot] transient database bootstrap rejection kept non-fatal (${classification.detail}); ` +
         "affected database routes remain unavailable until their initializer retries or the process restarts.",
     );
     return;

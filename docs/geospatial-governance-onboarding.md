@@ -11,6 +11,13 @@ node artifacts/api-server/scripts/geospatial-governance-client.mjs contract
 
 The base URL is deployment-specific. Use the preview URL supplied by the preview environment while testing, and the customer-approved production base URL after deployment. This guide intentionally does not invent a production URL. The client discovers the public contract before every signed operation.
 
+Build partner validators from `contract.schemas`, not from copied examples or
+unstable implementation details. Pin the returned `schemaVersion` (currently
+the Draft 2020-12 identifier) and each schema document `$id`; validate the
+event, receipt, event-record, codec input/result, and error-envelope schemas
+before accepting a contract revision. The contract also publishes endpoint
+paths, byte/time/nonce limits, forbidden metadata fields, and safe examples.
+
 Commands are `contract`, `event-post <json-file>`, `event-get <event-id>`, and `codec-round-trip <json-file>`. JSON files are sent byte-for-byte as read; they must remain under 256 KiB. The client signs `method + newline + path + newline + timestamp + newline + nonce + newline + SHA-256(body)` with HMAC-SHA256 using the environment token. It never accepts a credential as a command argument and never prints a token or signature.
 
 ## Administration and credential lifecycle

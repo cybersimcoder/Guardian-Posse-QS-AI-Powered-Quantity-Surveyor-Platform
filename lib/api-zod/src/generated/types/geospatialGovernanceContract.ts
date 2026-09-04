@@ -5,12 +5,27 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+import type { GeospatialGovernanceContractEndpointPaths } from "./geospatialGovernanceContractEndpointPaths";
+import type { GeospatialGovernanceContractExamples } from "./geospatialGovernanceContractExamples";
+import type { GeospatialGovernanceContractLimits } from "./geospatialGovernanceContractLimits";
 import type { GeospatialGovernanceContractSigning } from "./geospatialGovernanceContractSigning";
+import type { GeospatialGovernanceDiscoverySchemas } from "./geospatialGovernanceDiscoverySchemas";
 import type { GeospatialGovernanceEventType } from "./geospatialGovernanceEventType";
 
+/**
+ * Self-contained discovery document. The schemas member contains JSON Schema Draft 2020-12 documents, not example payloads.
+ */
 export interface GeospatialGovernanceContract {
+  schemaVersion: "https://json-schema.org/draft/2020-12/schema";
   version: string;
+  endpointPaths: GeospatialGovernanceContractEndpointPaths;
+  limits: GeospatialGovernanceContractLimits;
   eventTypes: GeospatialGovernanceEventType[];
   signing: GeospatialGovernanceContractSigning;
+  schemas: GeospatialGovernanceDiscoverySchemas;
+  /** @minItems 4 */
+  forbiddenMetadataFields: string[];
   receiptDisclaimer: string;
+  evidenceComplianceDisclaimer: string;
+  examples: GeospatialGovernanceContractExamples;
 }

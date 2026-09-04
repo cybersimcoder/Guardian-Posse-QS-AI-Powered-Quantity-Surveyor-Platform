@@ -4,7 +4,7 @@ import { pool } from "@workspace/db";
 import { z } from "zod";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { nc2Decode, nc2Encode } from "../lib/embeddedCodec.js";
-import { canonicalGeospatialSignatureInput, constantTimeGeospatialEqual, decodeCodecInput, geospatialChainHash, geospatialSha256, geospatialSignature, idempotencyOutcome, isFreshGeospatialTimestamp, machineClientAllows, nativeSourceProjection, roundTripHashesMatch } from "../lib/geospatial-governance-policy.js";
+import { canonicalGeospatialSignatureInput, constantTimeGeospatialEqual, decodeCodecInput, GEOSPATIAL_CONTRACT_EXAMPLES, GEOSPATIAL_CONTRACT_SCHEMAS, GEOSPATIAL_FORBIDDEN_METADATA_FIELDS, GEOSPATIAL_SCHEMA_VERSION, geospatialChainHash, geospatialSha256, geospatialSignature, idempotencyOutcome, isFreshGeospatialTimestamp, machineClientAllows, nativeSourceProjection, roundTripHashesMatch } from "../lib/geospatial-governance-policy.js";
 
 const EVENT_TYPES = ["source_asset", "processing", "derived_asset", "review", "model_revision", "access_grant", "access_revoke", "release", "export", "defect"] as const;
 const SCOPES = ["governance:write", "governance:read", "codecs:request", "posture:read"] as const;
@@ -45,9 +45,14 @@ geospatialGovernancePublicRouter.use("/geospatial-governance/events", (req, _res
   next();
 });
 geospatialGovernancePublicRouter.get("/geospatial-governance/contract", (_req, res) => res.json({
-  version: "geospatial-governance/v1", eventTypes: EVENT_TYPES,
+  schemaVersion: GEOSPATIAL_SCHEMA_VERSION, version: "geospatial-governance/v1",
+  endpointPaths: { contract: "/api/geospatial-governance/contract", events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip" },
+  limits: { maxRequestBytes: 262144, timestampSkewSeconds: 300, nonceMinLength: 16, nonceMaxLength: 256 },
+  eventTypes: EVENT_TYPES,
   signing: { authorization: "Bearer token", requiredHeaders: ["X-GP-Key-Id", "X-GP-Timestamp", "X-GP-Nonce", "X-GP-Content-SHA256", "X-GP-Signature-256"], canonicalInput: "method\npath\ntimestamp\nnonce\nbodyHash", algorithm: "HMAC-SHA256 keyed by token" },
-  receiptDisclaimer,
+  schemas: GEOSPATIAL_CONTRACT_SCHEMAS, forbiddenMetadataFields: GEOSPATIAL_FORBIDDEN_METADATA_FIELDS,
+  receiptDisclaimer, evidenceComplianceDisclaimer: "Evidence and receipts are operational metadata only; they are not certification, attestation, validation, or a compliance determination.",
+  examples: GEOSPATIAL_CONTRACT_EXAMPLES,
 }));
 
 async function machineAuth(req: Request, res: Response, next: NextFunction) {

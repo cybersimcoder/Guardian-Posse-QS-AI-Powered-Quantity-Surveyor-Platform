@@ -2644,6 +2644,18 @@ components:
       type: object
       additionalProperties: false
       description: Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.
+      example:
+        eventId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d801"
+        eventType: source_asset
+        tenantId: acme-federal
+        projectId: north-yard
+        occurredAt: "2025-01-15T12:00:00Z"
+        idempotencyKey: source-asset-20250115-001
+        subjectIdentifiers: [asset:ortho-2025-01-15]
+        hashes: [{ algorithm: SHA-256, value: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" }]
+        marking: CUI
+        evidenceReferences: [evidence:ingest-042]
+        limitations: [Metadata receipt only; source imagery is not submitted.]
       required: [eventId, eventType, tenantId, projectId, occurredAt, idempotencyKey]
       properties:
         eventId: { type: string, format: uuid }
@@ -2682,6 +2694,18 @@ components:
     GeospatialGovernanceReceipt:
       type: object
       additionalProperties: false
+      example:
+        receiptId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d802"
+        replayed: false
+        tenantId: acme-federal
+        projectId: north-yard
+        eventId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d801"
+        eventType: source_asset
+        payloadSha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        predecessorHash: null
+        hash: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+        receivedAt: "2025-01-15T12:00:01Z"
+        disclaimer: Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination.
       required: [receiptId, replayed, tenantId, projectId, eventId, eventType, payloadSha256, predecessorHash, hash, receivedAt, disclaimer]
       properties:
         receiptId: { type: string, format: uuid }
@@ -2719,9 +2743,29 @@ components:
     GeospatialGovernanceContract:
       type: object
       additionalProperties: false
-      required: [version, eventTypes, signing, receiptDisclaimer]
+      description: Self-contained discovery document. The schemas member contains JSON Schema Draft 2020-12 documents, not example payloads.
+      required: [schemaVersion, version, endpointPaths, limits, eventTypes, signing, schemas, forbiddenMetadataFields, receiptDisclaimer, evidenceComplianceDisclaimer, examples]
       properties:
+        schemaVersion: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
         version: { type: string }
+        endpointPaths:
+          type: object
+          additionalProperties: false
+          required: [contract, events, eventById, codecRoundTrip]
+          properties:
+            contract: { type: string, const: "/api/geospatial-governance/contract" }
+            events: { type: string, const: "/api/geospatial-governance/events" }
+            eventById: { type: string, const: "/api/geospatial-governance/events/{eventId}" }
+            codecRoundTrip: { type: string, const: "/api/geospatial-governance/codec/round-trip" }
+        limits:
+          type: object
+          additionalProperties: false
+          required: [maxRequestBytes, timestampSkewSeconds, nonceMinLength, nonceMaxLength]
+          properties:
+            maxRequestBytes: { type: integer, const: 262144, description: 256 KiB }
+            timestampSkewSeconds: { type: integer, maximum: 300 }
+            nonceMinLength: { type: integer, const: 16 }
+            nonceMaxLength: { type: integer, const: 256 }
         eventTypes:
           type: array
           items: { $ref: "#/components/schemas/GeospatialGovernanceEventType" }
@@ -2736,12 +2780,123 @@ components:
               items: { type: string, enum: [X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, X-GP-Signature-256] }
             canonicalInput: { type: string, const: "method\\npath\\ntimestamp\\nnonce\\nbodyHash" }
             algorithm: { type: string, const: "HMAC-SHA256 keyed by token" }
+        schemas:
+          $ref: "#/components/schemas/GeospatialGovernanceDiscoverySchemas"
+        forbiddenMetadataFields:
+          type: array
+          minItems: 4
+          items: { type: string }
         receiptDisclaimer: { type: string }
+        evidenceComplianceDisclaimer: { type: string }
+        examples:
+          type: object
+          additionalProperties: false
+          required: [eventInput, receipt, codecRoundTripInput, codecRoundTripResult]
+          properties:
+            eventInput: { $ref: "#/components/schemas/GeospatialGovernanceEventInput" }
+            receipt: { $ref: "#/components/schemas/GeospatialGovernanceReceipt" }
+            codecRoundTripInput: { $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripInput" }
+            codecRoundTripResult: { $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripResult" }
+
+    GeospatialGovernanceDiscoverySchemas:
+      type: object
+      additionalProperties: false
+      required: [eventInput, receipt, eventRecord, codecRoundTripInput, codecRoundTripResult, errorEnvelope]
+      properties:
+        eventInput:
+          $ref: "#/components/schemas/GeospatialGovernanceEventInputJsonSchema"
+        receipt:
+          $ref: "#/components/schemas/GeospatialGovernanceReceiptJsonSchema"
+        eventRecord:
+          $ref: "#/components/schemas/GeospatialGovernanceEventRecordJsonSchema"
+        codecRoundTripInput:
+          $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripInputJsonSchema"
+        codecRoundTripResult:
+          $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripResultJsonSchema"
+        errorEnvelope:
+          $ref: "#/components/schemas/ErrorEnvelopeJsonSchema"
+
+    GeospatialGovernanceEventInputJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/event-input.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [eventId, eventType, tenantId, projectId, occurredAt, idempotencyKey] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceReceiptJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/receipt.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [receiptId, replayed, tenantId, projectId, eventId, eventType, payloadSha256, predecessorHash, hash, receivedAt, disclaimer] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceEventRecordJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/event-record.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [event, receipt] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceCodecRoundTripInputJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-input.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [tenantId, projectId, requestId, encoding, data] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceCodecRoundTripResultJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-result.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, compressedPayload, receiptId, receivedAt, disclaimer] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    ErrorEnvelopeJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, properties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/error-envelope.json" }
+        type: { type: string, const: object }
+        properties: { type: object }
 
     GeospatialGovernanceCodecRoundTripInput:
       type: object
       additionalProperties: false
       description: The entire serialized JSON request body, including data and optional label, must not exceed 262144 bytes (256 KiB).
+      example:
+        tenantId: acme-federal
+        projectId: north-yard
+        requestId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d803"
+        label: telemetry-manifest
+        encoding: utf8
+        data: manifest-v1
       required: [tenantId, projectId, requestId, encoding, data]
       properties:
         tenantId: { type: string, minLength: 1, maxLength: 128 }
@@ -2758,6 +2913,23 @@ components:
       type: object
       additionalProperties: false
       description: A successful response always proves byte-for-byte equality of the decoded payload only.
+      example:
+        requestId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d803"
+        tenantId: acme-federal
+        projectId: north-yard
+        algorithm: NC2-LZ77
+        codecFingerprint: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        originalBytes: 11
+        compressedBytes: 13
+        ratio: 1.18
+        sourceSha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        compressedSha256: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+        decodedSha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        roundTripEqual: true
+        compressedPayload: bWFuaWZlc3QtdjE=
+        receiptId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d804"
+        receivedAt: "2025-01-15T12:00:01Z"
+        disclaimer: Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.
       required: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, compressedPayload, receiptId, receivedAt, disclaimer]
       properties:
         requestId: { type: string, format: uuid }

@@ -6,6 +6,7 @@ import {
   idempotencyOutcome, isFreshGeospatialTimestamp, machineClientAllows, nativeSourceProjection,
   nonceOutcome, publicServiceClient,
   decodeCodecInput, roundTripHashesMatch,
+  GEOSPATIAL_CONTRACT_EXAMPLES, GEOSPATIAL_CONTRACT_SCHEMAS, GEOSPATIAL_FORBIDDEN_METADATA_FIELDS, GEOSPATIAL_SCHEMA_VERSION,
 } from "./geospatial-governance-policy.js";
 import { canonicalInput as cliCanonicalInput, sign as cliSign } from "../../scripts/geospatial-governance-client.mjs";
 
@@ -98,5 +99,22 @@ describe("geospatial governance policy", () => {
     expect(cli).not.toMatch(/argv(?:\[[^\]]+\]|\.\w+)*.*(?:token|key)/i);
     expect(cli).not.toMatch(/console\.(?:log|error).*signature/i);
     expect(cli).not.toMatch(/console\.(?:log|error).*token/i);
+  });
+
+  it("publishes six stable draft-2020-12 schema documents with validating examples and no credentials", () => {
+    expect(Object.keys(GEOSPATIAL_CONTRACT_SCHEMAS)).toHaveLength(6);
+    for (const schema of Object.values(GEOSPATIAL_CONTRACT_SCHEMAS)) {
+      expect(schema.$schema).toBe(GEOSPATIAL_SCHEMA_VERSION);
+      expect(schema.$id).toMatch(/^https:\/\/api\.guardianposse\.com\/schemas\//);
+      expect(JSON.stringify(schema)).not.toMatch(/token|secret|admin/i);
+    }
+    for (const [name, example] of Object.entries(GEOSPATIAL_CONTRACT_EXAMPLES)) {
+      const schema = GEOSPATIAL_CONTRACT_SCHEMAS[name as keyof typeof GEOSPATIAL_CONTRACT_SCHEMAS];
+      expect(schema.required.every((field) => field in example)).toBe(true);
+    }
+    expect(GEOSPATIAL_CONTRACT_SCHEMAS.eventInput.additionalProperties).toBe(false);
+    expect(GEOSPATIAL_CONTRACT_SCHEMAS.eventInput.required).toEqual(expect.arrayContaining(["eventId", "eventType", "tenantId", "projectId", "occurredAt", "idempotencyKey"]));
+    expect(GEOSPATIAL_CONTRACT_SCHEMAS.eventInput.properties.eventType).toMatchObject({ enum: expect.arrayContaining(["processing", "defect"]) });
+    expect(GEOSPATIAL_FORBIDDEN_METADATA_FIELDS).toEqual(expect.arrayContaining(["geometry", "coordinates", "imagery", "binary"]));
   });
 });

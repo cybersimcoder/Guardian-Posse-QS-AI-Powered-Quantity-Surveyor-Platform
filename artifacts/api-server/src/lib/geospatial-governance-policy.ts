@@ -52,3 +52,33 @@ export function decodeCodecInput(encoding: "utf8" | "base64", data: string): Buf
 }
 export const roundTripHashesMatch = (source: Buffer, decoded: Buffer) =>
   source.equals(decoded) && constantTimeGeospatialEqual(geospatialSha256(source), geospatialSha256(decoded));
+
+export const GEOSPATIAL_SCHEMA_VERSION = "https://json-schema.org/draft/2020-12/schema";
+export const GEOSPATIAL_FORBIDDEN_METADATA_FIELDS = ["geometry", "coordinates", "latitude", "longitude", "imagery", "binary", "file", "upload"] as const;
+const document = (id: string, required: string[], properties: Record<string, unknown>, additionalProperties = false) =>
+  ({ $schema: GEOSPATIAL_SCHEMA_VERSION, $id: `https://api.guardianposse.com/schemas/${id}`, type: "object", required, additionalProperties, properties });
+const hash = { type: "string", pattern: "^[a-f0-9]{64}$" };
+const eventProperties = {
+  eventId: { type: "string", format: "uuid" }, eventType: { type: "string", enum: ["source_asset", "processing", "derived_asset", "review", "model_revision", "access_grant", "access_revoke", "release", "export", "defect"] },
+  tenantId: { type: "string", minLength: 1, maxLength: 128 }, projectId: { type: "string", minLength: 1, maxLength: 128 },
+  occurredAt: { type: "string", format: "date-time" }, idempotencyKey: { type: "string", minLength: 1, maxLength: 256 },
+  subjectIdentifiers: { type: "array", maxItems: 100, items: { type: "string", minLength: 1, maxLength: 256 } },
+  hashes: { type: "array", maxItems: 100, items: { type: "object", additionalProperties: false, required: ["algorithm", "value"], properties: { algorithm: { enum: ["SHA-256", "SHA-384", "SHA-512"] }, value: { type: "string", pattern: "^[a-fA-F0-9]{64,128}$" }, subjectIdentifier: { type: "string", maxLength: 256 } } } },
+  marking: { type: "string", maxLength: 256 }, evidenceReferences: { type: "array", maxItems: 100, items: { type: "string", minLength: 1, maxLength: 512 } }, limitations: { type: "array", maxItems: 50, items: { type: "string", minLength: 1, maxLength: 2000 } },
+};
+const receiptProperties = { receiptId: { type: "string", format: "uuid" }, replayed: { type: "boolean" }, tenantId: { type: "string" }, projectId: { type: "string" }, eventId: { type: "string", format: "uuid" }, eventType: eventProperties.eventType, payloadSha256: hash, predecessorHash: { anyOf: [hash, { type: "null" }] }, hash, receivedAt: { type: "string", format: "date-time" }, disclaimer: { type: "string" } };
+const codecProperties = { requestId: { type: "string", format: "uuid" }, tenantId: { type: "string" }, projectId: { type: "string" }, algorithm: { const: "NC2-LZ77" }, codecFingerprint: hash, originalBytes: { type: "integer", minimum: 0, maximum: 262144 }, compressedBytes: { type: "integer", minimum: 0, maximum: 524288 }, ratio: { type: "number", minimum: 0 }, sourceSha256: hash, compressedSha256: hash, decodedSha256: hash, roundTripEqual: { const: true }, compressedPayload: { type: "string", maxLength: 524288 }, receiptId: { type: "string", format: "uuid" }, receivedAt: { type: "string", format: "date-time" }, disclaimer: { type: "string" } };
+export const GEOSPATIAL_CONTRACT_SCHEMAS = {
+  eventInput: document("geospatial-governance/event-input.json", ["eventId", "eventType", "tenantId", "projectId", "occurredAt", "idempotencyKey"], eventProperties),
+  receipt: document("geospatial-governance/receipt.json", ["receiptId", "replayed", "tenantId", "projectId", "eventId", "eventType", "payloadSha256", "predecessorHash", "hash", "receivedAt", "disclaimer"], receiptProperties),
+  eventRecord: document("geospatial-governance/event-record.json", ["event", "receipt"], { event: { $ref: "https://api.guardianposse.com/schemas/geospatial-governance/event-input.json" }, receipt: { $ref: "https://api.guardianposse.com/schemas/geospatial-governance/receipt.json" } }),
+  codecRoundTripInput: document("geospatial-governance/codec-round-trip-input.json", ["tenantId", "projectId", "requestId", "encoding", "data"], { tenantId: eventProperties.tenantId, projectId: eventProperties.projectId, requestId: { type: "string", format: "uuid" }, label: { type: "string", minLength: 1, maxLength: 256 }, encoding: { enum: ["utf8", "base64"] }, data: { type: "string", maxLength: 262144 } }),
+  codecRoundTripResult: document("geospatial-governance/codec-round-trip-result.json", Object.keys(codecProperties), codecProperties),
+  errorEnvelope: document("error-envelope.json", [], { error: { type: "string" } }, true),
+} as const;
+export const GEOSPATIAL_CONTRACT_EXAMPLES = {
+  eventInput: { eventId: "00000000-0000-4000-8000-000000000001", eventType: "processing", tenantId: "tenant-example", projectId: "project-example", occurredAt: "2025-01-01T00:00:00.000Z", idempotencyKey: "example-processing-1", subjectIdentifiers: ["asset-example"] },
+  receipt: { receiptId: "00000000-0000-4000-8000-000000000002", replayed: false, tenantId: "tenant-example", projectId: "project-example", eventId: "00000000-0000-4000-8000-000000000001", eventType: "processing", payloadSha256: "0".repeat(64), predecessorHash: null, hash: "1".repeat(64), receivedAt: "2025-01-01T00:00:01.000Z", disclaimer: "Metadata integrity only." },
+  codecRoundTripInput: { tenantId: "tenant-example", projectId: "project-example", requestId: "00000000-0000-4000-8000-000000000003", encoding: "utf8", data: "example" },
+  codecRoundTripResult: { requestId: "00000000-0000-4000-8000-000000000003", tenantId: "tenant-example", projectId: "project-example", algorithm: "NC2-LZ77", codecFingerprint: "2".repeat(64), originalBytes: 7, compressedBytes: 7, ratio: 1, sourceSha256: "3".repeat(64), compressedSha256: "4".repeat(64), decodedSha256: "3".repeat(64), roundTripEqual: true, compressedPayload: "ZXhhbXBsZQ==", receiptId: "00000000-0000-4000-8000-000000000004", receivedAt: "2025-01-01T00:00:01.000Z", disclaimer: "Codec integrity only." },
+} as const;

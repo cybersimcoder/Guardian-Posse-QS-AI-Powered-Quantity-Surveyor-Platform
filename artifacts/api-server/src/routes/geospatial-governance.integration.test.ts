@@ -16,6 +16,7 @@ const projectId = "project-integration";
 const sha = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 let server: http.Server;
 let baseUrl = "";
+let publishedContract: any;
 
 function body(overrides: Record<string, unknown> = {}) {
   return Buffer.from(JSON.stringify({
@@ -60,12 +61,19 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
   it("exposes the public contract without credentials", async () => {
     const response = await fetch(`${baseUrl}/api/geospatial-governance/contract`);
     expect(response.status).toBe(200);
-    expect((await response.json()).signing.algorithm).toBe("HMAC-SHA256 keyed by token");
+    publishedContract = await response.json();
+    expect(publishedContract.signing.algorithm).toBe("HMAC-SHA256 keyed by token");
+    expect(Object.keys(publishedContract.schemas)).toHaveLength(6);
+    expect(publishedContract.endpointPaths).toMatchObject({ events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip" });
+    expect(publishedContract.forbiddenMetadataFields).toEqual(expect.arrayContaining(["geometry", "coordinates", "imagery", "binary"]));
   });
 
   it("persists signed events, replays identical bytes, and rejects conflicts/replays", async () => {
     const bytes = body();
-    expect((await signed("/api/geospatial-governance/events", bytes)).status).toBe(201);
+    const created = await signed("/api/geospatial-governance/events", bytes);
+    expect(created.status).toBe(201);
+    const createdBody = await created.json();
+    expect(publishedContract.schemas.receipt.required.every((key: string) => key in createdBody)).toBe(true);
     expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_events")).rows[0].count)).toBe(1);
     expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_receipts")).rows[0].count)).toBe(1);
     const replay = await signed("/api/geospatial-governance/events", bytes);
@@ -92,7 +100,9 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
   it("runs codec integrity, persists one receipt, then denies revoked clients", async () => {
     const codec = Buffer.from(JSON.stringify({ tenantId, projectId, requestId: "00000000-0000-4000-8000-000000000030", encoding: "utf8", data: "codec integration" }));
     const response = await signed("/api/geospatial-governance/codec/round-trip", codec);
-    expect(response.status).toBe(201); expect((await response.json()).roundTripEqual).toBe(true);
+    expect(response.status).toBe(201); const result = await response.json();
+    expect(result.roundTripEqual).toBe(true);
+    expect(publishedContract.schemas.codecRoundTripResult.required.every((key: string) => key in result)).toBe(true);
     expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_codec_receipts")).rows[0].count)).toBe(1);
     await pool.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW() WHERE client_id=$1", [clientId]);
     expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000040" }))).status).toBe(401);
