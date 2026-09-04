@@ -1,0 +1,100 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import express, { type Request } from "express";
+import http from "node:http";
+import { createHash, randomUUID } from "node:crypto";
+import { pool } from "@workspace/db";
+import { geospatialGovernancePublicRouter } from "./geospatial-governance.js";
+import { geospatialSignature } from "../lib/geospatial-governance-policy.js";
+
+const enabled = process.env.EPHEMERAL_DATABASE_TESTS === "1" && Boolean(process.env.DATABASE_URL);
+const suite = enabled ? describe : describe.skip;
+const token = "gpg_integration_test_token_not_logged";
+const keyId = "gpk_integration_test_key";
+const clientId = "00000000-0000-4000-8000-000000000001";
+const tenantId = "tenant-integration";
+const projectId = "project-integration";
+const sha = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
+let server: http.Server;
+let baseUrl = "";
+
+function body(overrides: Record<string, unknown> = {}) {
+  return Buffer.from(JSON.stringify({
+    eventId: "00000000-0000-4000-8000-000000000010", eventType: "processing",
+    tenantId, projectId, occurredAt: "2025-01-01T00:00:00.000Z", idempotencyKey: "integration-event",
+    subjectIdentifiers: ["asset-1"], ...overrides,
+  }));
+}
+async function signed(route: string, bytes: Buffer, options: { nonce?: string; timestamp?: string; bodyHash?: string; signature?: string } = {}) {
+  const timestamp = options.timestamp ?? new Date().toISOString();
+  const nonce = options.nonce ?? `nonce-${randomUUID()}`;
+  const bodyHash = options.bodyHash ?? sha(bytes);
+  const signature = options.signature ?? geospatialSignature(token, "POST", route, timestamp, nonce, bodyHash);
+  return fetch(`${baseUrl}${route}`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", "X-GP-Key-Id": keyId, "X-GP-Timestamp": timestamp, "X-GP-Nonce": nonce, "X-GP-Content-SHA256": bodyHash, "X-GP-Signature-256": signature }, body: bytes });
+}
+
+suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
+  beforeAll(async () => {
+    await pool.query("DELETE FROM geospatial_governance_used_nonces");
+    await pool.query("DELETE FROM geospatial_governance_codec_receipts");
+    await pool.query("DELETE FROM geospatial_governance_receipts");
+    await pool.query("DELETE FROM geospatial_governance_events");
+    await pool.query("DELETE FROM geospatial_governance_service_clients");
+    await pool.query("INSERT INTO geospatial_governance_service_clients (client_id,name,tenant_id,token_sha256,key_id,allowed_project_ids,scopes,expires_at) VALUES ($1,$2,$3,$4,$5,$6,$7,NOW()+interval '1 hour')", [clientId, "integration", tenantId, sha(token), keyId, JSON.stringify([projectId]), JSON.stringify(["governance:write", "governance:read", "codecs:request"])]);
+    const app = express();
+    app.use("/api/geospatial-governance", express.json({ limit: "256kb", verify: (req, _res, raw) => { (req as Request & { geospatialRawBody?: Buffer }).geospatialRawBody = Buffer.from(raw); } }));
+    app.use("/api", geospatialGovernancePublicRouter);
+    server = http.createServer(app);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address(); if (!address || typeof address === "string") throw new Error("test server did not bind");
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  });
+  afterAll(async () => {
+    await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    await pool.query("DELETE FROM geospatial_governance_used_nonces WHERE key_id=$1", [keyId]);
+    await pool.query("DELETE FROM geospatial_governance_codec_receipts WHERE client_id=$1", [clientId]);
+    await pool.query("DELETE FROM geospatial_governance_receipts WHERE tenant_id=$1", [tenantId]);
+    await pool.query("DELETE FROM geospatial_governance_events WHERE client_id=$1", [clientId]);
+    await pool.query("DELETE FROM geospatial_governance_service_clients WHERE client_id=$1", [clientId]);
+  });
+
+  it("exposes the public contract without credentials", async () => {
+    const response = await fetch(`${baseUrl}/api/geospatial-governance/contract`);
+    expect(response.status).toBe(200);
+    expect((await response.json()).signing.algorithm).toBe("HMAC-SHA256 keyed by token");
+  });
+
+  it("persists signed events, replays identical bytes, and rejects conflicts/replays", async () => {
+    const bytes = body();
+    expect((await signed("/api/geospatial-governance/events", bytes)).status).toBe(201);
+    expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_events")).rows[0].count)).toBe(1);
+    expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_receipts")).rows[0].count)).toBe(1);
+    const replay = await signed("/api/geospatial-governance/events", bytes);
+    expect(replay.status).toBe(200); expect((await replay.json()).replayed).toBe(true);
+    expect((await signed("/api/geospatial-governance/events", body({ marking: "changed" }))).status).toBe(409);
+    const reused = `nonce-${randomUUID()}`;
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000011" }), { nonce: reused })).status).toBe(201);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000012" }), { nonce: reused })).status).toBe(409);
+  });
+
+  it("rejects signed-request and client policy failures", async () => {
+    const bytes = body({ eventId: "00000000-0000-4000-8000-000000000020" });
+    expect((await signed("/api/geospatial-governance/events", bytes, { bodyHash: sha("wrong") })).status).toBe(401);
+    expect((await signed("/api/geospatial-governance/events", bytes, { signature: "0".repeat(64) })).status).toBe(401);
+    expect((await signed("/api/geospatial-governance/events", bytes, { timestamp: "2000-01-01T00:00:00.000Z" })).status).toBe(401);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000021", tenantId: "other" }))).status).toBe(403);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000022", projectId: "other" }))).status).toBe(403);
+    await pool.query("UPDATE geospatial_governance_service_clients SET scopes='[]'::jsonb WHERE client_id=$1", [clientId]);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000024" }))).status).toBe(403);
+    await pool.query("UPDATE geospatial_governance_service_clients SET scopes=$2 WHERE client_id=$1", [clientId, JSON.stringify(["governance:write", "governance:read", "codecs:request"])]);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000023", geometry: {} }))).status).toBe(400);
+  });
+
+  it("runs codec integrity, persists one receipt, then denies revoked clients", async () => {
+    const codec = Buffer.from(JSON.stringify({ tenantId, projectId, requestId: "00000000-0000-4000-8000-000000000030", encoding: "utf8", data: "codec integration" }));
+    const response = await signed("/api/geospatial-governance/codec/round-trip", codec);
+    expect(response.status).toBe(201); expect((await response.json()).roundTripEqual).toBe(true);
+    expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_codec_receipts")).rows[0].count)).toBe(1);
+    await pool.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW() WHERE client_id=$1", [clientId]);
+    expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000040" }))).status).toBe(401);
+  });
+});
