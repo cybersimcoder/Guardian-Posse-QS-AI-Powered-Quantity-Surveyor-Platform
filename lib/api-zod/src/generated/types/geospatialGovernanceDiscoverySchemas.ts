@@ -8,6 +8,8 @@
 import type { ErrorEnvelopeJsonSchema } from './errorEnvelopeJsonSchema';
 import type { GeospatialGovernanceCodecRoundTripInputJsonSchema } from './geospatialGovernanceCodecRoundTripInputJsonSchema';
 import type { GeospatialGovernanceCodecRoundTripResultJsonSchema } from './geospatialGovernanceCodecRoundTripResultJsonSchema';
+import type { GeospatialGovernanceDeliveryInputJsonSchema } from './geospatialGovernanceDeliveryInputJsonSchema';
+import type { GeospatialGovernanceDeliveryResultJsonSchema } from './geospatialGovernanceDeliveryResultJsonSchema';
 import type { GeospatialGovernanceEventInputJsonSchema } from './geospatialGovernanceEventInputJsonSchema';
 import type { GeospatialGovernanceEventRecordJsonSchema } from './geospatialGovernanceEventRecordJsonSchema';
 import type { GeospatialGovernanceReceiptJsonSchema } from './geospatialGovernanceReceiptJsonSchema';
@@ -18,5 +20,7 @@ export interface GeospatialGovernanceDiscoverySchemas {
   eventRecord: GeospatialGovernanceEventRecordJsonSchema;
   codecRoundTripInput: GeospatialGovernanceCodecRoundTripInputJsonSchema;
   codecRoundTripResult: GeospatialGovernanceCodecRoundTripResultJsonSchema;
+  deliveryInput: GeospatialGovernanceDeliveryInputJsonSchema;
+  deliveryResult: GeospatialGovernanceDeliveryResultJsonSchema;
   errorEnvelope: ErrorEnvelopeJsonSchema;
 }

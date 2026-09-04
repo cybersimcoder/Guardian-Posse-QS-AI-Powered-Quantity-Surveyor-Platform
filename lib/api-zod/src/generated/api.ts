@@ -2674,8 +2674,21 @@ export const getGeospatialGovernanceContractResponseExamplesCodecRoundTripResult
 export const getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultSourceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 export const getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 export const getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultDecodedSha256RegExp = new RegExp('^[a-f0-9]{64}$');
-export const getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedPayloadMax = 524288;
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputReceiptHashRegExp = new RegExp('^[a-fA-F0-9]{64}$');
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputCodecReceiptHashRegExp = new RegExp('^[a-fA-F0-9]{64}$');
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputIdempotencyKeyMax = 256;
 
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesItemMax = 512;
+
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesMax = 100;
+
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsItemMax = 2000;
+
+export const getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsMax = 50;
+
+
+export const getGeospatialGovernanceContractResponseExamplesDeliveryResultReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getGeospatialGovernanceContractResponseExamplesDeliveryResultCodecReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
 
 
 export const GetGeospatialGovernanceContractResponse = zod.object({
@@ -2685,7 +2698,8 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "contract": zod.literal("/api/geospatial-governance/contract"),
   "events": zod.literal("/api/geospatial-governance/events"),
   "eventById": zod.literal("/api/geospatial-governance/events/{eventId}"),
-  "codecRoundTrip": zod.literal("/api/geospatial-governance/codec/round-trip")
+  "codecRoundTrip": zod.literal("/api/geospatial-governance/codec/round-trip"),
+  "deliveries": zod.literal("/api/geospatial-governance/deliveries")
 }),
   "limits": zod.object({
   "maxRequestBytes": zod.literal(262144).describe('256 KiB'),
@@ -2744,6 +2758,26 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "codecRoundTripResult": zod.object({
   "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
   "$id": zod.literal("https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-result.json"),
+  "type": zod.literal("object"),
+  "required": zod.array(zod.string()),
+  "additionalProperties": zod.literal(false),
+  "properties": zod.object({
+
+}).passthrough()
+}),
+  "deliveryInput": zod.object({
+  "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
+  "$id": zod.literal("https://api.guardianposse.com/schemas/geospatial-governance/delivery-input.json"),
+  "type": zod.literal("object"),
+  "required": zod.array(zod.string()),
+  "additionalProperties": zod.literal(false),
+  "properties": zod.object({
+
+}).passthrough()
+}),
+  "deliveryResult": zod.object({
+  "$schema": zod.literal("https://json-schema.org/draft/2020-12/schema"),
+  "$id": zod.literal("https://api.guardianposse.com/schemas/geospatial-governance/delivery-result.json"),
   "type": zod.literal("object"),
   "required": zod.array(zod.string()),
   "additionalProperties": zod.literal(false),
@@ -2815,11 +2849,33 @@ export const GetGeospatialGovernanceContractResponse = zod.object({
   "compressedSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedSha256RegExp),
   "decodedSha256": zod.string().regex(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultDecodedSha256RegExp),
   "roundTripEqual": zod.literal(true).describe('Required true for a successful response.'),
-  "compressedPayload": zod.string().max(getGeospatialGovernanceContractResponseExamplesCodecRoundTripResultCompressedPayloadMax),
   "receiptId": zod.string().uuid(),
   "receivedAt": zod.date(),
   "disclaimer": zod.string().describe('Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.')
-}).describe('A successful response always proves byte-for-byte equality of the decoded payload only.')
+}).describe('A successful response always proves byte-for-byte equality of the decoded payload only.'),
+  "deliveryInput": zod.object({
+  "eventId": zod.string().uuid(),
+  "receiptId": zod.string().uuid(),
+  "receiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryInputReceiptHashRegExp),
+  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryInputCodecReceiptHashRegExp).optional().describe('Persisted codec compressed SHA-256 metadata hash.'),
+  "idempotencyKey": zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputIdempotencyKeyMax),
+  "evidenceReferences": zod.array(zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesItemMax)).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputEvidenceReferencesMax).optional(),
+  "limitations": zod.array(zod.string().min(1).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsItemMax)).max(getGeospatialGovernanceContractResponseExamplesDeliveryInputLimitationsMax).optional()
+}).describe('Metadata-only delivery linkage. Tenant\/project and raw source data are not accepted.'),
+  "deliveryResult": zod.object({
+  "deliveryId": zod.string().uuid(),
+  "status": zod.literal("ACCEPTED"),
+  "replayed": zod.boolean(),
+  "governanceActionReceiptId": zod.number().int().min(1),
+  "eventId": zod.string().uuid(),
+  "receiptId": zod.string().uuid(),
+  "receiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryResultReceiptHashRegExp),
+  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptHash": zod.string().regex(getGeospatialGovernanceContractResponseExamplesDeliveryResultCodecReceiptHashRegExp).optional(),
+  "acceptedAt": zod.date(),
+  "disclaimer": zod.string()
+}).describe('Governed local delivery claim only; never certification, compliance, spatial correctness, or source-data transport.')
 })
 }).describe('Self-contained discovery document. The schemas member contains JSON Schema Draft 2020-12 documents, not example payloads.')
 
@@ -3343,6 +3399,72 @@ export const GetGeospatialGovernanceEventResponse = zod.object({
 
 
 /**
+ * Machine-authenticated metadata-only CPWEAEO bridge operation requiring governance:write and authorization derived from the persisted event and receipt. Tenant and project are never accepted from the caller. It records no source bytes, geometry, imagery, files, prompts, commands, or CUI and does not certify compliance or spatial correctness.
+ * @summary Record a signed SpiderClaw governed metadata delivery claim
+ */
+export const createGeospatialGovernanceDeliveryHeaderXGPKeyIdMax = 128;
+
+export const createGeospatialGovernanceDeliveryHeaderXGPNonceMin = 16;
+export const createGeospatialGovernanceDeliveryHeaderXGPNonceMax = 256;
+
+export const createGeospatialGovernanceDeliveryHeaderXGPContentSHA256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createGeospatialGovernanceDeliveryHeaderXGPSignature256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateGeospatialGovernanceDeliveryHeader = zod.object({
+  "X-GP-Key-Id": zod.string().min(1).max(createGeospatialGovernanceDeliveryHeaderXGPKeyIdMax),
+  "X-GP-Timestamp": zod.date().describe('RFC 3339 UTC timestamp included in the signature input.'),
+  "X-GP-Nonce": zod.string().min(createGeospatialGovernanceDeliveryHeaderXGPNonceMin).max(createGeospatialGovernanceDeliveryHeaderXGPNonceMax).describe('Single-use request nonce included in the signature input.'),
+  "X-GP-Content-SHA256": zod.string().regex(createGeospatialGovernanceDeliveryHeaderXGPContentSHA256RegExp).describe('Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.'),
+  "X-GP-Signature-256": zod.string().regex(createGeospatialGovernanceDeliveryHeaderXGPSignature256RegExp).describe('Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.')
+})
+
+export const createGeospatialGovernanceDeliveryBodyReceiptHashRegExp = new RegExp('^[a-fA-F0-9]{64}$');
+export const createGeospatialGovernanceDeliveryBodyCodecReceiptHashRegExp = new RegExp('^[a-fA-F0-9]{64}$');
+export const createGeospatialGovernanceDeliveryBodyIdempotencyKeyMax = 256;
+
+export const createGeospatialGovernanceDeliveryBodyEvidenceReferencesItemMax = 512;
+
+export const createGeospatialGovernanceDeliveryBodyEvidenceReferencesMax = 100;
+
+export const createGeospatialGovernanceDeliveryBodyLimitationsItemMax = 2000;
+
+export const createGeospatialGovernanceDeliveryBodyLimitationsMax = 50;
+
+
+
+export const CreateGeospatialGovernanceDeliveryBody = zod.object({
+  "eventId": zod.string().uuid(),
+  "receiptId": zod.string().uuid(),
+  "receiptHash": zod.string().regex(createGeospatialGovernanceDeliveryBodyReceiptHashRegExp),
+  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptHash": zod.string().regex(createGeospatialGovernanceDeliveryBodyCodecReceiptHashRegExp).optional().describe('Persisted codec compressed SHA-256 metadata hash.'),
+  "idempotencyKey": zod.string().min(1).max(createGeospatialGovernanceDeliveryBodyIdempotencyKeyMax),
+  "evidenceReferences": zod.array(zod.string().min(1).max(createGeospatialGovernanceDeliveryBodyEvidenceReferencesItemMax)).max(createGeospatialGovernanceDeliveryBodyEvidenceReferencesMax).optional(),
+  "limitations": zod.array(zod.string().min(1).max(createGeospatialGovernanceDeliveryBodyLimitationsItemMax)).max(createGeospatialGovernanceDeliveryBodyLimitationsMax).optional()
+}).describe('Metadata-only delivery linkage. Tenant\/project and raw source data are not accepted.')
+
+
+export const createGeospatialGovernanceDeliveryResponseReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createGeospatialGovernanceDeliveryResponseCodecReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateGeospatialGovernanceDeliveryResponse = zod.object({
+  "deliveryId": zod.string().uuid(),
+  "status": zod.literal("ACCEPTED"),
+  "replayed": zod.boolean(),
+  "governanceActionReceiptId": zod.number().int().min(1),
+  "eventId": zod.string().uuid(),
+  "receiptId": zod.string().uuid(),
+  "receiptHash": zod.string().regex(createGeospatialGovernanceDeliveryResponseReceiptHashRegExp),
+  "codecReceiptId": zod.string().uuid().optional(),
+  "codecReceiptHash": zod.string().regex(createGeospatialGovernanceDeliveryResponseCodecReceiptHashRegExp).optional(),
+  "acceptedAt": zod.date(),
+  "disclaimer": zod.string()
+}).describe('Governed local delivery claim only; never certification, compliance, spatial correctness, or source-data transport.')
+
+
+/**
  * Machine-authenticated endpoint requiring the codecs:request service-client scope. Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline + path + newline + timestamp + newline + nonce + newline + body hash. The body hash is SHA-256 of the exact request body. The complete request body is limited to 256 KiB.
  * @summary Perform a signed codec round-trip integrity check
  */
@@ -3394,8 +3516,6 @@ export const roundTripGeospatialGovernanceCodecResponseRatioMin = 0;
 export const roundTripGeospatialGovernanceCodecResponseSourceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 export const roundTripGeospatialGovernanceCodecResponseCompressedSha256RegExp = new RegExp('^[a-f0-9]{64}$');
 export const roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp = new RegExp('^[a-f0-9]{64}$');
-export const roundTripGeospatialGovernanceCodecResponseCompressedPayloadMax = 524288;
-
 
 
 export const RoundTripGeospatialGovernanceCodecResponse = zod.object({
@@ -3411,7 +3531,6 @@ export const RoundTripGeospatialGovernanceCodecResponse = zod.object({
   "compressedSha256": zod.string().regex(roundTripGeospatialGovernanceCodecResponseCompressedSha256RegExp),
   "decodedSha256": zod.string().regex(roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp),
   "roundTripEqual": zod.literal(true).describe('Required true for a successful response.'),
-  "compressedPayload": zod.string().max(roundTripGeospatialGovernanceCodecResponseCompressedPayloadMax),
   "receiptId": zod.string().uuid(),
   "receivedAt": zod.date(),
   "disclaimer": zod.string().describe('Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.')

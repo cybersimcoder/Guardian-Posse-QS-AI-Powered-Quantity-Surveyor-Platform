@@ -11,4 +11,5 @@ export type GeospatialGovernanceContractEndpointPaths = {
   events: '/api/geospatial-governance/events';
   eventById: '/api/geospatial-governance/events/{eventId}';
   codecRoundTrip: '/api/geospatial-governance/codec/round-trip';
+  deliveries: '/api/geospatial-governance/deliveries';
 };

@@ -11,7 +11,7 @@ export interface GeospatialGovernanceCodecRoundTripResultJsonSchema {
   $schema: 'https://json-schema.org/draft/2020-12/schema';
   $id: 'https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-result.json';
   type: 'object';
-  required: ["requestId","tenantId","projectId","algorithm","codecFingerprint","originalBytes","compressedBytes","ratio","sourceSha256","compressedSha256","decodedSha256","roundTripEqual","compressedPayload","receiptId","receivedAt","disclaimer"];
+  required: ["requestId","tenantId","projectId","algorithm","codecFingerprint","originalBytes","compressedBytes","ratio","sourceSha256","compressedSha256","decodedSha256","roundTripEqual","receiptId","receivedAt","disclaimer"];
   additionalProperties: false;
   properties: GeospatialGovernanceCodecRoundTripResultJsonSchemaProperties;
   [key: string]: unknown;

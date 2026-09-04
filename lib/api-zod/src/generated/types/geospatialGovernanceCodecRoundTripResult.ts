@@ -35,10 +35,11 @@ export interface GeospatialGovernanceCodecRoundTripResult {
   compressedSha256: string;
   /** @pattern ^[a-f0-9]{64}$ */
   decodedSha256: string;
-  /** Required true for a successful response. */
+  /**
+     * Required true for a successful response.
+     * @maxLength 524288
+     */
   roundTripEqual: true;
-  /** @maxLength 524288 */
-  compressedPayload: string;
   receiptId: string;
   receivedAt: Date;
   /** Codec integrity only; this response makes no compliance determination and does not establish spatial correctness. */

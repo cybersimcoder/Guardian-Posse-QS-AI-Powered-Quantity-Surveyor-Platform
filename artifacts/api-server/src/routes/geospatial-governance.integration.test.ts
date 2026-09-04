@@ -39,6 +39,7 @@ async function signed(route: string, bytes: Buffer, options: { nonce?: string; t
 suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
   beforeAll(async () => {
     await pool.query("DELETE FROM geospatial_governance_used_nonces");
+    await pool.query("DELETE FROM geospatial_governance_deliveries");
     await pool.query("DELETE FROM geospatial_governance_codec_receipts");
     await pool.query("DELETE FROM geospatial_governance_receipts");
     await pool.query("DELETE FROM geospatial_governance_events");
@@ -59,6 +60,7 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
   afterAll(async () => {
     await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     await pool.query("DELETE FROM geospatial_governance_used_nonces WHERE key_id=$1", [keyId]);
+    await pool.query("DELETE FROM geospatial_governance_deliveries WHERE client_id=$1", [clientId]);
     await pool.query("DELETE FROM geospatial_governance_codec_receipts WHERE client_id=$1", [clientId]);
     await pool.query("DELETE FROM geospatial_governance_receipts WHERE tenant_id=$1", [tenantId]);
     await pool.query("DELETE FROM geospatial_governance_events WHERE client_id=$1", [clientId]);
@@ -72,8 +74,8 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
     expect(response.status).toBe(200);
     publishedContract = await response.json();
     expect(publishedContract.signing.algorithm).toBe("HMAC-SHA256 keyed by token");
-    expect(Object.keys(publishedContract.schemas)).toHaveLength(6);
-    expect(publishedContract.endpointPaths).toMatchObject({ events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip" });
+    expect(Object.keys(publishedContract.schemas)).toHaveLength(8);
+    expect(publishedContract.endpointPaths).toMatchObject({ events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip", deliveries: "/api/geospatial-governance/deliveries" });
     expect(publishedContract.forbiddenMetadataFields).toEqual(expect.arrayContaining(["geometry", "coordinates", "imagery", "binary"]));
   });
 
@@ -141,13 +143,32 @@ suite("governed geospatial handoff (ephemeral PostgreSQL)", () => {
     expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000023", geometry: {} }))).status).toBe(400);
   });
 
+  it("persists one governed SpiderClaw delivery and replays an exact retry", async () => {
+    const receipt = (await pool.query<any>("SELECT receipt_id,event_id,hash FROM geospatial_governance_receipts WHERE event_id=$1", ["00000000-0000-4000-8000-000000000010"])).rows[0];
+    const delivery = Buffer.from(JSON.stringify({ eventId: receipt.event_id, receiptId: receipt.receipt_id, receiptHash: receipt.hash, idempotencyKey: "integration-spiderclaw-delivery", evidenceReferences: ["evidence-integration"] }));
+    const accepted = await signed("/api/geospatial-governance/deliveries", delivery);
+    expect(accepted.status).toBe(202);
+    const acceptedBody = await accepted.json();
+    expect(acceptedBody).toMatchObject({ status: "ACCEPTED", replayed: false, receiptId: receipt.receipt_id });
+    expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_deliveries")).rows[0].count)).toBe(1);
+    const actions = Number((await pool.query("SELECT count(*) FROM qs_audit_logs WHERE metadata -> 'governance' ->> 'actionType'='governed_metadata_delivery'")).rows[0].count);
+    expect((await signed("/api/geospatial-governance/deliveries", delivery)).status).toBe(200);
+    expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_deliveries")).rows[0].count)).toBe(1);
+    expect(Number((await pool.query("SELECT count(*) FROM qs_audit_logs WHERE metadata -> 'governance' ->> 'actionType'='governed_metadata_delivery'")).rows[0].count)).toBe(actions);
+    expect((await signed("/api/geospatial-governance/deliveries", Buffer.from(JSON.stringify({ eventId: receipt.event_id, receiptId: receipt.receipt_id, receiptHash: "0".repeat(64), idempotencyKey: "other-delivery" })))).status).toBe(409);
+    const row = (await pool.query<any>("SELECT * FROM geospatial_governance_deliveries")).rows[0];
+    expect(JSON.stringify(row)).not.toMatch(/payload|geometry|imagery|point.?cloud|compressedPayload/i);
+  });
+
   it("runs codec integrity, persists one receipt, then denies revoked clients", async () => {
     const codec = Buffer.from(JSON.stringify({ tenantId, projectId, requestId: "00000000-0000-4000-8000-000000000030", encoding: "utf8", data: "codec integration" }));
     const response = await signed("/api/geospatial-governance/codec/round-trip", codec);
     expect(response.status).toBe(201); const result = await response.json();
     expect(result.roundTripEqual).toBe(true);
+    expect(result).not.toHaveProperty("compressedPayload");
     expect(publishedContract.schemas.codecRoundTripResult.required.every((key: string) => key in result)).toBe(true);
     expect(Number((await pool.query("SELECT count(*) FROM geospatial_governance_codec_receipts")).rows[0].count)).toBe(1);
+    expect(JSON.stringify((await pool.query("SELECT metadata FROM geospatial_governance_codec_receipts")).rows[0].metadata)).not.toMatch(/compressedPayload|payload|geometry|imagery|point.?cloud/i);
     await pool.query("UPDATE geospatial_governance_service_clients SET revoked_at=NOW() WHERE client_id=$1", [clientId]);
     expect((await signed("/api/geospatial-governance/events", body({ eventId: "00000000-0000-4000-8000-000000000040" }))).status).toBe(401);
   });

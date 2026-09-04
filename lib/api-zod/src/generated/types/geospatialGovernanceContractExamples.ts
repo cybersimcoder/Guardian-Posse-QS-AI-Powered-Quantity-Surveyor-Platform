@@ -7,6 +7,8 @@
  */
 import type { GeospatialGovernanceCodecRoundTripInput } from './geospatialGovernanceCodecRoundTripInput';
 import type { GeospatialGovernanceCodecRoundTripResult } from './geospatialGovernanceCodecRoundTripResult';
+import type { GeospatialGovernanceDeliveryInput } from './geospatialGovernanceDeliveryInput';
+import type { GeospatialGovernanceDeliveryResult } from './geospatialGovernanceDeliveryResult';
 import type { GeospatialGovernanceEventInput } from './geospatialGovernanceEventInput';
 import type { GeospatialGovernanceReceipt } from './geospatialGovernanceReceipt';
 
@@ -15,4 +17,6 @@ export type GeospatialGovernanceContractExamples = {
   receipt: GeospatialGovernanceReceipt;
   codecRoundTripInput: GeospatialGovernanceCodecRoundTripInput;
   codecRoundTripResult: GeospatialGovernanceCodecRoundTripResult;
+  deliveryInput: GeospatialGovernanceDeliveryInput;
+  deliveryResult: GeospatialGovernanceDeliveryResult;
 };

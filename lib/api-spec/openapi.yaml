@@ -2446,6 +2446,42 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /geospatial-governance/deliveries:
+    post:
+      operationId: createGeospatialGovernanceDelivery
+      tags: [geospatial-governance]
+      summary: Record a signed SpiderClaw governed metadata delivery claim
+      description: >
+        Machine-authenticated metadata-only CPWEAEO bridge operation requiring governance:write
+        and authorization derived from the persisted event and receipt. Tenant and project are never
+        accepted from the caller. It records no source bytes, geometry, imagery, files, prompts,
+        commands, or CUI and does not certify compliance or spatial correctness.
+      security: [{ ServiceClientBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceKeyId"
+        - $ref: "#/components/parameters/GeospatialGovernanceTimestamp"
+        - $ref: "#/components/parameters/GeospatialGovernanceNonce"
+        - $ref: "#/components/parameters/GeospatialGovernanceContentSha256"
+        - $ref: "#/components/parameters/GeospatialGovernanceSignature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GeospatialGovernanceDeliveryInput" }
+      responses:
+        "202":
+          description: Accepted governed local delivery claim
+          content: { application/json: { schema: { $ref: "#/components/schemas/GeospatialGovernanceDeliveryResult" } } }
+        "200":
+          description: Existing result for an exact idempotent replay
+          content: { application/json: { schema: { $ref: "#/components/schemas/GeospatialGovernanceDeliveryResult" } } }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "409":
+          description: Receipt hash mismatch or idempotency key was reused with a different request
+          content: { application/json: { schema: { $ref: "#/components/schemas/ErrorEnvelope" } } }
+
   /geospatial-governance/codec/round-trip:
     post:
       operationId: roundTripGeospatialGovernanceCodec
@@ -2850,6 +2886,39 @@ components:
           items: { $ref: "#/components/schemas/GeospatialGovernanceEventRecord" }
         nextCursor: { type: ["string", "null"] }
 
+    GeospatialGovernanceDeliveryInput:
+      type: object
+      additionalProperties: false
+      description: Metadata-only delivery linkage. Tenant/project and raw source data are not accepted.
+      required: [eventId, receiptId, receiptHash, idempotencyKey]
+      properties:
+        eventId: { type: string, format: uuid }
+        receiptId: { type: string, format: uuid }
+        receiptHash: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+        codecReceiptId: { type: string, format: uuid }
+        codecReceiptHash: { type: string, pattern: "^[a-fA-F0-9]{64}$", description: Persisted codec compressed SHA-256 metadata hash. }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 256 }
+        evidenceReferences: { type: array, maxItems: 100, items: { type: string, minLength: 1, maxLength: 512 } }
+        limitations: { type: array, maxItems: 50, items: { type: string, minLength: 1, maxLength: 2000 } }
+
+    GeospatialGovernanceDeliveryResult:
+      type: object
+      additionalProperties: false
+      description: Governed local delivery claim only; never certification, compliance, spatial correctness, or source-data transport.
+      required: [deliveryId, status, replayed, governanceActionReceiptId, eventId, receiptId, receiptHash, acceptedAt, disclaimer]
+      properties:
+        deliveryId: { type: string, format: uuid }
+        status: { type: string, const: ACCEPTED }
+        replayed: { type: boolean }
+        governanceActionReceiptId: { type: integer, minimum: 1 }
+        eventId: { type: string, format: uuid }
+        receiptId: { type: string, format: uuid }
+        receiptHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        codecReceiptId: { type: string, format: uuid }
+        codecReceiptHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        acceptedAt: { type: string, format: date-time }
+        disclaimer: { type: string }
+
     GeospatialGovernanceContract:
       type: object
       additionalProperties: false
@@ -2861,12 +2930,13 @@ components:
         endpointPaths:
           type: object
           additionalProperties: false
-          required: [contract, events, eventById, codecRoundTrip]
+          required: [contract, events, eventById, codecRoundTrip, deliveries]
           properties:
             contract: { type: string, const: "/api/geospatial-governance/contract" }
             events: { type: string, const: "/api/geospatial-governance/events" }
             eventById: { type: string, const: "/api/geospatial-governance/events/{eventId}" }
             codecRoundTrip: { type: string, const: "/api/geospatial-governance/codec/round-trip" }
+            deliveries: { type: string, const: "/api/geospatial-governance/deliveries" }
         limits:
           type: object
           additionalProperties: false
@@ -2901,17 +2971,19 @@ components:
         examples:
           type: object
           additionalProperties: false
-          required: [eventInput, receipt, codecRoundTripInput, codecRoundTripResult]
+          required: [eventInput, receipt, codecRoundTripInput, codecRoundTripResult, deliveryInput, deliveryResult]
           properties:
             eventInput: { $ref: "#/components/schemas/GeospatialGovernanceEventInput" }
             receipt: { $ref: "#/components/schemas/GeospatialGovernanceReceipt" }
             codecRoundTripInput: { $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripInput" }
             codecRoundTripResult: { $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripResult" }
+            deliveryInput: { $ref: "#/components/schemas/GeospatialGovernanceDeliveryInput" }
+            deliveryResult: { $ref: "#/components/schemas/GeospatialGovernanceDeliveryResult" }
 
     GeospatialGovernanceDiscoverySchemas:
       type: object
       additionalProperties: false
-      required: [eventInput, receipt, eventRecord, codecRoundTripInput, codecRoundTripResult, errorEnvelope]
+      required: [eventInput, receipt, eventRecord, codecRoundTripInput, codecRoundTripResult, deliveryInput, deliveryResult, errorEnvelope]
       properties:
         eventInput:
           $ref: "#/components/schemas/GeospatialGovernanceEventInputJsonSchema"
@@ -2923,6 +2995,10 @@ components:
           $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripInputJsonSchema"
         codecRoundTripResult:
           $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripResultJsonSchema"
+        deliveryInput:
+          $ref: "#/components/schemas/GeospatialGovernanceDeliveryInputJsonSchema"
+        deliveryResult:
+          $ref: "#/components/schemas/GeospatialGovernanceDeliveryResultJsonSchema"
         errorEnvelope:
           $ref: "#/components/schemas/ErrorEnvelopeJsonSchema"
 
@@ -2982,7 +3058,31 @@ components:
         $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
         $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-result.json" }
         type: { type: string, const: object }
-        required: { type: array, items: { type: string }, const: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, compressedPayload, receiptId, receivedAt, disclaimer] }
+        required: { type: array, items: { type: string }, const: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, receiptId, receivedAt, disclaimer] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceDeliveryInputJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/delivery-input.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [eventId, receiptId, receiptHash, idempotencyKey] }
+        additionalProperties: { type: boolean, const: false }
+        properties: { type: object }
+
+    GeospatialGovernanceDeliveryResultJsonSchema:
+      type: object
+      additionalProperties: true
+      required: [$schema, $id, type, required, properties, additionalProperties]
+      properties:
+        $schema: { type: string, const: "https://json-schema.org/draft/2020-12/schema" }
+        $id: { type: string, const: "https://api.guardianposse.com/schemas/geospatial-governance/delivery-result.json" }
+        type: { type: string, const: object }
+        required: { type: array, items: { type: string }, const: [deliveryId, status, replayed, governanceActionReceiptId, eventId, receiptId, receiptHash, acceptedAt, disclaimer] }
         additionalProperties: { type: boolean, const: false }
         properties: { type: object }
 
@@ -3036,11 +3136,10 @@ components:
         compressedSha256: "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
         decodedSha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
         roundTripEqual: true
-        compressedPayload: bWFuaWZlc3QtdjE=
         receiptId: "018f3bb5-2f1f-7e35-8c55-5f9d52b9d804"
         receivedAt: "2025-01-15T12:00:01Z"
         disclaimer: Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.
-      required: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, compressedPayload, receiptId, receivedAt, disclaimer]
+      required: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, receiptId, receivedAt, disclaimer]
       properties:
         requestId: { type: string, format: uuid }
         tenantId: { type: string }
@@ -3060,9 +3159,6 @@ components:
           type: boolean
           const: true
           description: Required true for a successful response.
-        compressedPayload:
-          type: string
-          contentEncoding: base64
           maxLength: 524288
         receiptId: { type: string, format: uuid }
         receivedAt: { type: string, format: date-time }

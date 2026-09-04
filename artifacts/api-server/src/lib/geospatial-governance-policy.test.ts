@@ -101,8 +101,8 @@ describe("geospatial governance policy", () => {
     expect(cli).not.toMatch(/console\.(?:log|error).*token/i);
   });
 
-  it("publishes six stable draft-2020-12 schema documents with validating examples and no credentials", () => {
-    expect(Object.keys(GEOSPATIAL_CONTRACT_SCHEMAS)).toHaveLength(6);
+  it("publishes eight stable draft-2020-12 schema documents with validating examples and no credentials", () => {
+    expect(Object.keys(GEOSPATIAL_CONTRACT_SCHEMAS)).toHaveLength(8);
     for (const schema of Object.values(GEOSPATIAL_CONTRACT_SCHEMAS)) {
       expect(schema.$schema).toBe(GEOSPATIAL_SCHEMA_VERSION);
       expect(schema.$id).toMatch(/^https:\/\/api\.guardianposse\.com\/schemas\//);

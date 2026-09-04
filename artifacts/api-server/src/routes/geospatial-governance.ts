@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getUserEmail, isAdmin, requireAdmin, requireAuth } from "../middleware/security.js";
 import { nc2Decode, nc2Encode } from "../lib/embeddedCodec.js";
 import { canonicalGeospatialSignatureInput, constantTimeGeospatialEqual, decodeCodecInput, GEOSPATIAL_CONTRACT_EXAMPLES, GEOSPATIAL_CONTRACT_SCHEMAS, GEOSPATIAL_FORBIDDEN_METADATA_FIELDS, GEOSPATIAL_SCHEMA_VERSION, geospatialChainHash, geospatialSha256, geospatialSignature, idempotencyOutcome, isFreshGeospatialTimestamp, machineClientAllows, nativeSourceProjection, roundTripHashesMatch } from "../lib/geospatial-governance-policy.js";
+import { appendGovernanceAction } from "../lib/governance-action.js";
 
 const EVENT_TYPES = ["source_asset", "processing", "derived_asset", "review", "model_revision", "access_grant", "access_revoke", "release", "export", "defect"] as const;
 const SCOPES = ["governance:write", "governance:read", "codecs:request", "posture:read"] as const;
@@ -24,6 +25,12 @@ const clientSchema = z.object({ name: z.string().min(1).max(128), tenantId: z.st
 const crmClientSchema = z.object({ name: z.string().min(1).max(128).optional(), scopes: z.array(z.enum(SCOPES)).min(1), expiresAt: z.coerce.date() });
 const evidenceSchema = z.object({ controlId: z.string().min(1).max(128), requirementReference: z.string().min(1).max(512), evidenceId: z.string().min(1).max(256), evidenceHash: z.string().regex(/^[a-fA-F0-9]{64}$/i), sourceRoute: z.string().min(1).max(512), capturedAt: z.coerce.date(), reviewState: z.enum(["PENDING", "REVIEWED", "ACCEPTED", "REJECTED"]) });
 const codecSchema = z.object({ tenantId: z.string().min(1).max(128), projectId: z.string().min(1).max(128), requestId: z.string().uuid(), label: z.string().min(1).max(256).optional(), encoding: z.enum(["utf8", "base64"]), data: z.string().max(262144) }).strict();
+const deliverySchema = z.object({
+  eventId: z.string().uuid(), receiptId: z.string().uuid(), receiptHash: z.string().regex(/^[a-f0-9]{64}$/i),
+  codecReceiptId: z.string().uuid().optional(), codecReceiptHash: z.string().regex(/^[a-f0-9]{64}$/i).optional(),
+  idempotencyKey: z.string().min(1).max(256), evidenceReferences: z.array(z.string().min(1).max(512)).max(100).optional(),
+  limitations: z.array(z.string().min(1).max(2000)).max(50).optional(),
+}).strict().refine((value) => Boolean(value.codecReceiptId) === Boolean(value.codecReceiptHash), { message: "codec receipt identifier and hash must be supplied together" });
 
 type MachineClient = { client_id: string; tenant_id: string; token_sha256: string; key_id: string; allowed_project_ids: string[]; scopes: string[]; expires_at: Date; revoked_at: Date | null };
 function header(req: Request, key: string) { const value = req.headers[key.toLowerCase()]; return Array.isArray(value) ? value[0] : value; }
@@ -47,7 +54,7 @@ geospatialGovernancePublicRouter.use("/geospatial-governance/events", (req, _res
 });
 geospatialGovernancePublicRouter.get("/geospatial-governance/contract", (_req, res) => res.json({
   schemaVersion: GEOSPATIAL_SCHEMA_VERSION, version: "geospatial-governance/v1",
-  endpointPaths: { contract: "/api/geospatial-governance/contract", events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip" },
+  endpointPaths: { contract: "/api/geospatial-governance/contract", events: "/api/geospatial-governance/events", eventById: "/api/geospatial-governance/events/{eventId}", codecRoundTrip: "/api/geospatial-governance/codec/round-trip", deliveries: "/api/geospatial-governance/deliveries" },
   limits: { maxRequestBytes: 262144, timestampSkewSeconds: 300, nonceMinLength: 16, nonceMaxLength: 256 },
   eventTypes: EVENT_TYPES,
   signing: { authorization: "Bearer token", requiredHeaders: ["X-GP-Key-Id", "X-GP-Timestamp", "X-GP-Nonce", "X-GP-Content-SHA256", "X-GP-Signature-256"], canonicalInput: "method\npath\ntimestamp\nnonce\nbodyHash", algorithm: "HMAC-SHA256 keyed by token" },
@@ -242,13 +249,76 @@ geospatialGovernancePublicRouter.post("/geospatial-governance/codec/round-trip",
       originalBytes: source.length, compressedBytes: compressedBytes.length,
       ratio: source.length === 0 ? 0 : compressedBytes.length / source.length,
       sourceSha256, compressedSha256, decodedSha256, roundTripEqual: true,
-      compressedPayload: encoded.compressed, receiptId, receivedAt,
+       receiptId, receivedAt,
       disclaimer: "Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.",
     };
     await dbClient.query("INSERT INTO geospatial_governance_codec_receipts (receipt_id,client_id,request_id,tenant_id,project_id,request_sha256,source_sha256,compressed_sha256,decoded_sha256,metadata) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [receiptId, client.client_id, input.requestId, input.tenantId, input.projectId, requestSha256, sourceSha256, compressedSha256, decodedSha256, JSON.stringify(response)]);
     await dbClient.query("COMMIT");
     res.status(201).json(response);
   } catch (error) { await dbClient.query("ROLLBACK"); throw error; } finally { dbClient.release(); }
+});
+
+const deliveryDisclaimer = "Governed local delivery claim only; it is not certification, a compliance determination, spatial correctness, or a transport of source data.";
+function deliveryResponse(row: any, replayed: boolean) {
+  return {
+    deliveryId: row.delivery_id, status: row.status, replayed, governanceActionReceiptId: row.governance_action_row_id,
+    eventId: row.event_id, receiptId: row.receipt_id, receiptHash: row.receipt_hash,
+    ...(row.codec_receipt_id ? { codecReceiptId: row.codec_receipt_id, codecReceiptHash: row.codec_receipt_hash } : {}),
+    acceptedAt: row.accepted_at, disclaimer: deliveryDisclaimer,
+  };
+}
+
+geospatialGovernancePublicRouter.post("/geospatial-governance/deliveries", machineAuth, async (req, res) => {
+  const parsed = deliverySchema.safeParse(req.body);
+  if (!parsed.success || !metadataOnly(req.body)) return void res.status(400).json({ error: "invalid_delivery_metadata" });
+  const input = parsed.data, client: MachineClient = (req as any).geospatialClient;
+  const binding = await pool.query<any>(
+    `SELECT e.event_id,e.client_id,e.tenant_id,e.project_id,r.receipt_id,r.hash AS receipt_hash
+       FROM geospatial_governance_events e JOIN geospatial_governance_receipts r ON r.event_id=e.event_id
+      WHERE e.event_id=$1 AND r.receipt_id=$2`, [input.eventId, input.receiptId],
+  );
+  const source = binding.rows[0];
+  if (!source || source.client_id !== client.client_id || !machineClientAllows(client, "governance:write", source.tenant_id, source.project_id)) return void res.status(403).json({ error: "client_scope_denied" });
+  if (!safeEqual(source.receipt_hash, input.receiptHash.toLowerCase())) return void res.status(409).json({ error: "receipt_hash_mismatch" });
+  let codec: any = null;
+  if (input.codecReceiptId) {
+    const codecResult = await pool.query<any>(
+      `SELECT receipt_id,client_id,tenant_id,project_id,compressed_sha256 FROM geospatial_governance_codec_receipts WHERE receipt_id=$1`,
+      [input.codecReceiptId],
+    );
+    codec = codecResult.rows[0];
+    if (!codec || codec.client_id !== client.client_id || codec.tenant_id !== source.tenant_id || codec.project_id !== source.project_id) return void res.status(403).json({ error: "codec_receipt_scope_denied" });
+    if (!safeEqual(codec.compressed_sha256, input.codecReceiptHash!.toLowerCase())) return void res.status(409).json({ error: "codec_receipt_hash_mismatch" });
+  }
+  const requestSha256 = sha((req as Request & { geospatialRawBody?: Buffer }).geospatialRawBody!);
+  const existing = await pool.query<any>(
+    "SELECT * FROM geospatial_governance_deliveries WHERE tenant_id=$1 AND client_id=$2 AND idempotency_key=$3",
+    [source.tenant_id, client.client_id, input.idempotencyKey],
+  );
+  if (existing.rowCount) {
+    if (idempotencyOutcome(existing.rows[0].request_sha256, requestSha256) === "conflict") return void res.status(409).json({ error: "idempotency_conflict" });
+    return void res.json(deliveryResponse(existing.rows[0], true));
+  }
+  const deliveryId = randomUUID();
+  const action = await appendGovernanceAction({
+    actionId: deliveryId, requestId: `spiderclaw-delivery:${client.client_id}:${input.idempotencyKey}`,
+    agent: "SpiderClaw", actor: `machine-client:${client.client_id}`, actionType: "governed_metadata_delivery",
+    target: "cpweaeo-bridge", phase: "evidence", decision: "allowed", outcome: "executed",
+    decidedAt: new Date().toISOString(), startedAt: new Date().toISOString(), completedAt: new Date().toISOString(),
+    evidenceHashes: [source.receipt_hash, ...(codec ? [codec.compressed_sha256] : []), ...(input.evidenceReferences ?? []).map(sha)],
+    receiptIds: [source.receipt_id, ...(codec ? [codec.receipt_id] : [])],
+  });
+  const inserted = await pool.query<any>(
+    `INSERT INTO geospatial_governance_deliveries
+     (delivery_id,event_id,receipt_id,client_id,tenant_id,project_id,idempotency_key,request_sha256,receipt_hash,codec_receipt_id,codec_receipt_hash,governance_action_row_id,status)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'ACCEPTED')
+     ON CONFLICT (tenant_id,client_id,idempotency_key) DO NOTHING RETURNING *`,
+    [deliveryId, source.event_id, source.receipt_id, client.client_id, source.tenant_id, source.project_id, input.idempotencyKey, requestSha256, source.receipt_hash, codec?.receipt_id ?? null, codec?.compressed_sha256 ?? null, action.rowId],
+  );
+  if (inserted.rowCount) return void res.status(202).json(deliveryResponse(inserted.rows[0], action.replayed));
+  const winner = await pool.query<any>("SELECT * FROM geospatial_governance_deliveries WHERE tenant_id=$1 AND client_id=$2 AND idempotency_key=$3", [source.tenant_id, client.client_id, input.idempotencyKey]);
+  if (idempotencyOutcome(winner.rows[0]?.request_sha256 ?? null, requestSha256) === "conflict") return void res.status(409).json({ error: "idempotency_conflict" });
+  res.json(deliveryResponse(winner.rows[0], true));
 });
 
 geospatialGovernancePublicRouter.get("/geospatial-governance/events/:eventId", machineAuth, async (req, res) => {

@@ -90,6 +90,29 @@ export const geospatialGovernanceCodecReceiptsTable = pgTable("geospatial_govern
   tenantProjectIndex: index("geospatial_governance_codec_tenant_project_idx").on(t.tenantId, t.projectId, t.receivedAt),
 }));
 
+/** SpiderClaw's metadata-only CPWEAEO delivery claim; never a content transport or compliance decision. */
+export const geospatialGovernanceDeliveriesTable = pgTable("geospatial_governance_deliveries", {
+  deliveryId: uuid("delivery_id").primaryKey(),
+  eventId: uuid("event_id").notNull().references(() => geospatialGovernanceEventsTable.eventId),
+  receiptId: uuid("receipt_id").notNull().references(() => geospatialGovernanceReceiptsTable.receiptId),
+  clientId: uuid("client_id").notNull().references(() => geospatialGovernanceServiceClientsTable.clientId),
+  tenantId: text("tenant_id").notNull(),
+  projectId: text("project_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestSha256: text("request_sha256").notNull(),
+  receiptHash: text("receipt_hash").notNull(),
+  codecReceiptId: uuid("codec_receipt_id").references(() => geospatialGovernanceCodecReceiptsTable.receiptId),
+  codecReceiptHash: text("codec_receipt_hash"),
+  governanceActionRowId: integer("governance_action_row_id"),
+  status: text("status").notNull().default("ACCEPTED"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => ({
+  tenantClientIdempotencyUnique: uniqueIndex("geospatial_governance_deliveries_tenant_client_idempotency_uq").on(t.tenantId, t.clientId, t.idempotencyKey),
+  tenantProjectDeliveryUnique: uniqueIndex("geospatial_governance_deliveries_tenant_project_delivery_uq").on(t.tenantId, t.projectId, t.deliveryId),
+  statusIndex: index("geospatial_governance_deliveries_status_idx").on(t.tenantId, t.projectId, t.status, t.acceptedAt),
+}));
+
 export const frameworkNativeSourcesTable = pgTable("framework_native_sources", {
   sourceId: text("source_id").primaryKey(),
   status: text("status").notNull().default("CONNECTED_NO_EVIDENCE"),

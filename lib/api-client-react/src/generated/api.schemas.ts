@@ -203,11 +203,65 @@ export interface GeospatialGovernanceEventPage {
   nextCursor: string | null;
 }
 
+/**
+ * Metadata-only delivery linkage. Tenant/project and raw source data are not accepted.
+ */
+export interface GeospatialGovernanceDeliveryInput {
+  eventId: string;
+  receiptId: string;
+  /** @pattern ^[a-fA-F0-9]{64}$ */
+  receiptHash: string;
+  codecReceiptId?: string;
+  /**
+     * Persisted codec compressed SHA-256 metadata hash.
+     * @pattern ^[a-fA-F0-9]{64}$
+     */
+  codecReceiptHash?: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  idempotencyKey: string;
+  /**
+     * @maxItems 100
+     * @items.minLength 1
+     * @items.maxLength 512
+     */
+  evidenceReferences?: string[];
+  /**
+     * @maxItems 50
+     * @items.minLength 1
+     * @items.maxLength 2000
+     */
+  limitations?: string[];
+}
+
+/**
+ * Governed local delivery claim only; never certification, compliance, spatial correctness, or source-data transport.
+ */
+export interface GeospatialGovernanceDeliveryResult {
+  deliveryId: string;
+  status: 'ACCEPTED';
+  replayed: boolean;
+  /** @minimum 1 */
+  governanceActionReceiptId: number;
+  eventId: string;
+  receiptId: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  receiptHash: string;
+  codecReceiptId?: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  codecReceiptHash?: string;
+  acceptedAt: string;
+  disclaimer: string;
+}
+
 export type GeospatialGovernanceContractEndpointPaths = {
   contract: '/api/geospatial-governance/contract';
   events: '/api/geospatial-governance/events';
   eventById: '/api/geospatial-governance/events/{eventId}';
   codecRoundTrip: '/api/geospatial-governance/codec/round-trip';
+  deliveries: '/api/geospatial-governance/deliveries';
 };
 
 export type GeospatialGovernanceContractLimits = {
@@ -302,10 +356,11 @@ export interface GeospatialGovernanceCodecRoundTripResult {
   compressedSha256: string;
   /** @pattern ^[a-f0-9]{64}$ */
   decodedSha256: string;
-  /** Required true for a successful response. */
+  /**
+     * Required true for a successful response.
+     * @maxLength 524288
+     */
   roundTripEqual: true;
-  /** @maxLength 524288 */
-  compressedPayload: string;
   receiptId: string;
   receivedAt: string;
   /** Codec integrity only; this response makes no compliance determination and does not establish spatial correctness. */
@@ -317,6 +372,8 @@ export type GeospatialGovernanceContractExamples = {
   receipt: GeospatialGovernanceReceipt;
   codecRoundTripInput: GeospatialGovernanceCodecRoundTripInput;
   codecRoundTripResult: GeospatialGovernanceCodecRoundTripResult;
+  deliveryInput: GeospatialGovernanceDeliveryInput;
+  deliveryResult: GeospatialGovernanceDeliveryResult;
 };
 
 export type GeospatialGovernanceEventInputJsonSchemaProperties = { [key: string]: unknown };
@@ -373,9 +430,33 @@ export interface GeospatialGovernanceCodecRoundTripResultJsonSchema {
   $schema: 'https://json-schema.org/draft/2020-12/schema';
   $id: 'https://api.guardianposse.com/schemas/geospatial-governance/codec-round-trip-result.json';
   type: 'object';
-  required: ["requestId","tenantId","projectId","algorithm","codecFingerprint","originalBytes","compressedBytes","ratio","sourceSha256","compressedSha256","decodedSha256","roundTripEqual","compressedPayload","receiptId","receivedAt","disclaimer"];
+  required: ["requestId","tenantId","projectId","algorithm","codecFingerprint","originalBytes","compressedBytes","ratio","sourceSha256","compressedSha256","decodedSha256","roundTripEqual","receiptId","receivedAt","disclaimer"];
   additionalProperties: false;
   properties: GeospatialGovernanceCodecRoundTripResultJsonSchemaProperties;
+  [key: string]: unknown;
+ }
+
+export type GeospatialGovernanceDeliveryInputJsonSchemaProperties = { [key: string]: unknown };
+
+export interface GeospatialGovernanceDeliveryInputJsonSchema {
+  $schema: 'https://json-schema.org/draft/2020-12/schema';
+  $id: 'https://api.guardianposse.com/schemas/geospatial-governance/delivery-input.json';
+  type: 'object';
+  required: ["eventId","receiptId","receiptHash","idempotencyKey"];
+  additionalProperties: false;
+  properties: GeospatialGovernanceDeliveryInputJsonSchemaProperties;
+  [key: string]: unknown;
+ }
+
+export type GeospatialGovernanceDeliveryResultJsonSchemaProperties = { [key: string]: unknown };
+
+export interface GeospatialGovernanceDeliveryResultJsonSchema {
+  $schema: 'https://json-schema.org/draft/2020-12/schema';
+  $id: 'https://api.guardianposse.com/schemas/geospatial-governance/delivery-result.json';
+  type: 'object';
+  required: ["deliveryId","status","replayed","governanceActionReceiptId","eventId","receiptId","receiptHash","acceptedAt","disclaimer"];
+  additionalProperties: false;
+  properties: GeospatialGovernanceDeliveryResultJsonSchemaProperties;
   [key: string]: unknown;
  }
 
@@ -395,6 +476,8 @@ export interface GeospatialGovernanceDiscoverySchemas {
   eventRecord: GeospatialGovernanceEventRecordJsonSchema;
   codecRoundTripInput: GeospatialGovernanceCodecRoundTripInputJsonSchema;
   codecRoundTripResult: GeospatialGovernanceCodecRoundTripResultJsonSchema;
+  deliveryInput: GeospatialGovernanceDeliveryInputJsonSchema;
+  deliveryResult: GeospatialGovernanceDeliveryResultJsonSchema;
   errorEnvelope: ErrorEnvelopeJsonSchema;
 }
 

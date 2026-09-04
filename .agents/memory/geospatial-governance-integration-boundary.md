@@ -20,3 +20,9 @@ Guardian CRM customer software keys use the immutable CRM project ID as both the
 **Why:** Project names are mutable and may not be unique. Binding authorization to a name, shared fleet key, or administrator credential would allow identity drift and weaken revocation and attribution.
 
 **How to apply:** Derive tenant and project bindings server-side after project access checks. Never accept those identifiers from the browser, never persist plaintext device tokens in browser storage, and return plaintext only on issuance or rotation.
+
+SpiderClaw bridge deliveries are durable metadata-only claims derived from an authenticated event and its persisted receipt. They may reference a Nucleus integrity receipt by ID and digest, but never carry source or compressed bytes, geometry, imagery, point clouds, prompts, or commands.
+
+**Why:** A durable bridge must survive restart and prevent duplicate effects without turning CPWEAEO into a CUI/content transport or treating codec success as a compliance result.
+
+**How to apply:** Bind each delivery to tenant, project, client, event, receipt hash, and an idempotency key; append one governance action containing only hashes and receipt IDs. Exact retries replay the original record, while changed bytes conflict. SpiderClaw records the governed claim but does not invoke a local model or network egress. Nucleus round-trip endpoints return receipt metadata only.

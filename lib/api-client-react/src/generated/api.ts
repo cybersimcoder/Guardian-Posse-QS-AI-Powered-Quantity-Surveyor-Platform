@@ -87,6 +87,8 @@ import type {
   GeospatialGovernanceCodecRoundTripInput,
   GeospatialGovernanceCodecRoundTripResult,
   GeospatialGovernanceContract,
+  GeospatialGovernanceDeliveryInput,
+  GeospatialGovernanceDeliveryResult,
   GeospatialGovernanceEventInput,
   GeospatialGovernanceEventPage,
   GeospatialGovernanceEventRecord,
@@ -8370,6 +8372,85 @@ export function useGetGeospatialGovernanceEvent<TData = Awaited<ReturnType<typeo
 
 
 
+
+export const getCreateGeospatialGovernanceDeliveryUrl = () => {
+
+
+
+
+  return `/api/geospatial-governance/deliveries`
+}
+
+/**
+ * Machine-authenticated metadata-only CPWEAEO bridge operation requiring governance:write and authorization derived from the persisted event and receipt. Tenant and project are never accepted from the caller. It records no source bytes, geometry, imagery, files, prompts, commands, or CUI and does not certify compliance or spatial correctness.
+ * @summary Record a signed SpiderClaw governed metadata delivery claim
+ */
+export const createGeospatialGovernanceDelivery = async (geospatialGovernanceDeliveryInput: GeospatialGovernanceDeliveryInput, options?: Parameters<typeof customFetch>[1]): Promise<GeospatialGovernanceDeliveryResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GeospatialGovernanceDeliveryResult>(getCreateGeospatialGovernanceDeliveryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(geospatialGovernanceDeliveryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateGeospatialGovernanceDeliveryMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>, TError,CreateGeospatialGovernanceDeliveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>, TError,CreateGeospatialGovernanceDeliveryMutationVariables, TContext> => {
+
+const mutationKey = ['createGeospatialGovernanceDelivery'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>, CreateGeospatialGovernanceDeliveryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createGeospatialGovernanceDelivery(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGeospatialGovernanceDeliveryMutationResult = NonNullable<Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>>
+    export type CreateGeospatialGovernanceDeliveryMutationBody = BodyType<GeospatialGovernanceDeliveryInput>
+    export type CreateGeospatialGovernanceDeliveryMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ErrorEnvelope>
+    export type CreateGeospatialGovernanceDeliveryMutationVariables = {data: BodyType<GeospatialGovernanceDeliveryInput>}
+
+    /**
+ * @summary Record a signed SpiderClaw governed metadata delivery claim
+ */
+export const useCreateGeospatialGovernanceDelivery = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>, TError,CreateGeospatialGovernanceDeliveryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGeospatialGovernanceDelivery>>,
+        TError,
+        CreateGeospatialGovernanceDeliveryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateGeospatialGovernanceDeliveryMutationOptions(options));
+    }
 
 export const getRoundTripGeospatialGovernanceCodecUrl = () => {
 
