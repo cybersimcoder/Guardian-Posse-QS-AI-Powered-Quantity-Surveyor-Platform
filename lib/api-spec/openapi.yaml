@@ -39,6 +39,10 @@ tags:
     description: Tenant-authorized white-label workspace operations
   - name: Governance Report Workspaces
     description: Owner-scoped durable governance report workspace operations
+  - name: geospatial-governance
+    description: Signed, tenant-scoped geospatial governance event receipts
+  - name: framework-native-sources
+    description: Native framework source connectivity and operator evidence status
 paths:
   /white-label-workspaces/{slug}/telemetry:
     get:
@@ -2173,20 +2177,662 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /geospatial-governance/contract:
+    get:
+      operationId: getGeospatialGovernanceContract
+      tags: [geospatial-governance]
+      summary: Get the public geospatial governance integration contract
+      description: Describes supported event types, signing requirements, and the receipt semantics. It contains no tenant data or credentials.
+      responses:
+        "200":
+          description: Public integration contract
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceContract"
+
+  /geospatial-governance/clients:
+    get:
+      operationId: listGeospatialGovernanceClients
+      tags: [geospatial-governance]
+      summary: List geospatial governance service clients
+      description: Requires an administrator Bearer session. Service-client secrets are never returned.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Admin-visible service-client metadata without secrets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeospatialGovernanceClient"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createGeospatialGovernanceClient
+      tags: [geospatial-governance]
+      summary: Create a geospatial governance service client
+      description: Requires an administrator Bearer session. The plaintext token is returned exactly once in this creation response and cannot be retrieved later.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeospatialGovernanceClientInput"
+      responses:
+        "201":
+          description: Created client metadata and its one-time plaintext token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceClientIssued"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /geospatial-governance/clients/{clientId}/rotate:
+    post:
+      operationId: rotateGeospatialGovernanceClient
+      tags: [geospatial-governance]
+      summary: Rotate a geospatial governance service-client token
+      description: Requires an administrator Bearer session. The replacement plaintext token is returned exactly once; no subsequent response includes it.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceClientId"
+      responses:
+        "200":
+          description: Rotated client metadata and one-time replacement plaintext token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceClientIssued"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /geospatial-governance/clients/{clientId}/revoke:
+    post:
+      operationId: revokeGeospatialGovernanceClient
+      tags: [geospatial-governance]
+      summary: Revoke a geospatial governance service client
+      description: Requires an administrator Bearer session. Revocation is idempotent and never returns a secret.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceClientId"
+      responses:
+        "200":
+          description: Revoked service-client metadata without a secret
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceClient"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /geospatial-governance/events:
+    get:
+      operationId: listGeospatialGovernanceEvents
+      tags: [geospatial-governance]
+      summary: List geospatial governance events
+      description: Requires an administrator Bearer session. Filters are bounded and results are cursor-paginated.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceTenantFilter"
+        - $ref: "#/components/parameters/GeospatialGovernanceProjectFilter"
+        - $ref: "#/components/parameters/GeospatialGovernanceEventTypeFilter"
+        - $ref: "#/components/parameters/Cursor"
+        - $ref: "#/components/parameters/PageSize"
+      responses:
+        "200":
+          description: Cursor-paginated event summaries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceEventPage"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      operationId: createGeospatialGovernanceEvent
+      tags: [geospatial-governance]
+      summary: Submit a signed geospatial governance event
+      description: >
+        Machine-authenticated endpoint. Required headers are Authorization: Bearer {token},
+        X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256.
+        X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over
+        method + newline + path + newline + timestamp + newline + nonce + newline + body hash.
+        The body hash is SHA-256 of the exact request body. A duplicate idempotency key returns
+        the original receipt with replayed true.
+      security: [{ ServiceClientBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceKeyId"
+        - $ref: "#/components/parameters/GeospatialGovernanceTimestamp"
+        - $ref: "#/components/parameters/GeospatialGovernanceNonce"
+        - $ref: "#/components/parameters/GeospatialGovernanceContentSha256"
+        - $ref: "#/components/parameters/GeospatialGovernanceSignature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeospatialGovernanceEventInput"
+      responses:
+        "201":
+          description: New idempotent event receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceReceipt"
+        "200":
+          description: Existing receipt returned for an idempotent replay
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceReceipt"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: Idempotency key was previously used with a different payload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /geospatial-governance/events/{eventId}:
+    get:
+      operationId: getGeospatialGovernanceEvent
+      tags: [geospatial-governance]
+      summary: Get an event and its receipt
+      description: Machine-authenticated. Requests require the same Bearer and X-GP signing headers as event submission; the signed body hash is the SHA-256 of the empty body.
+      security: [{ ServiceClientBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceEventId"
+        - $ref: "#/components/parameters/GeospatialGovernanceKeyId"
+        - $ref: "#/components/parameters/GeospatialGovernanceTimestamp"
+        - $ref: "#/components/parameters/GeospatialGovernanceNonce"
+        - $ref: "#/components/parameters/GeospatialGovernanceContentSha256"
+        - $ref: "#/components/parameters/GeospatialGovernanceSignature"
+      responses:
+        "200":
+          description: Tenant-authorized event and receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceEventRecord"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /geospatial-governance/codec/round-trip:
+    post:
+      operationId: roundTripGeospatialGovernanceCodec
+      tags: [geospatial-governance]
+      summary: Perform a signed codec round-trip integrity check
+      description: >
+        Machine-authenticated endpoint requiring the codecs:request service-client scope.
+        Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp,
+        X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is
+        the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline +
+        path + newline + timestamp + newline + nonce + newline + body hash. The body hash
+        is SHA-256 of the exact request body. The complete request body is limited to 256 KiB.
+      security: [{ ServiceClientBearer: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GeospatialGovernanceKeyId"
+        - $ref: "#/components/parameters/GeospatialGovernanceTimestamp"
+        - $ref: "#/components/parameters/GeospatialGovernanceNonce"
+        - $ref: "#/components/parameters/GeospatialGovernanceContentSha256"
+        - $ref: "#/components/parameters/GeospatialGovernanceSignature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripInput"
+      responses:
+        "200":
+          description: Successful, lossless codec round-trip receipt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeospatialGovernanceCodecRoundTripResult"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: The service client does not hold the codecs:request scope or is not authorized for the tenant/project
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "409":
+          description: Round-trip hash mismatch, or an idempotency/request ID conflict with a different payload
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "413":
+          description: Request body exceeds the 256 KiB limit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+
+  /framework-native-sources:
+    get:
+      operationId: listFrameworkNativeSources
+      tags: [framework-native-sources]
+      summary: List framework-native source statuses
+      description: Requires an authenticated Bearer session. Status reports connectivity and supplied evidence only; it never asserts certification.
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Source statuses without a certification assertion
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/FrameworkNativeSourceStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /framework-native-sources/{sourceId}/status:
+    get:
+      operationId: getFrameworkNativeSourceStatus
+      tags: [framework-native-sources]
+      summary: Get a framework-native source status
+      description: Requires an authenticated Bearer session. A status is not a certification, attestation, or compliance determination.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/FrameworkNativeSourceId"
+      responses:
+        "200":
+          description: Connectivity and evidence status, not certification
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FrameworkNativeSourceStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /framework-native-sources/{sourceId}/evidence:
+    post:
+      operationId: createFrameworkNativeSourceEvidence
+      tags: [framework-native-sources]
+      summary: Ingest operator-supplied framework evidence
+      description: Requires an authenticated operator Bearer session. Requirement references are operator-supplied; this API does not provide built-in copyrighted IEC text.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/FrameworkNativeSourceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FrameworkNativeEvidenceInput" }
+      responses:
+        "201":
+          description: Recorded operator-supplied evidence
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FrameworkNativeEvidence" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
 components:
   securitySchemes:
     BearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    ServiceClientBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: Geospatial governance service-client token
   parameters:
+    GeospatialGovernanceClientId:
+      name: clientId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    GeospatialGovernanceEventId:
+      name: eventId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    GeospatialGovernanceTenantFilter:
+      name: tenantId
+      in: query
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    GeospatialGovernanceProjectFilter:
+      name: projectId
+      in: query
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    GeospatialGovernanceEventTypeFilter:
+      name: eventType
+      in: query
+      schema: { $ref: "#/components/schemas/GeospatialGovernanceEventType" }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string, minLength: 1, maxLength: 512 }
+    PageSize:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    GeospatialGovernanceKeyId:
+      name: X-GP-Key-Id
+      in: header
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 128 }
+    GeospatialGovernanceTimestamp:
+      name: X-GP-Timestamp
+      in: header
+      required: true
+      description: RFC 3339 UTC timestamp included in the signature input.
+      schema: { type: string, format: date-time }
+    GeospatialGovernanceNonce:
+      name: X-GP-Nonce
+      in: header
+      required: true
+      description: Single-use request nonce included in the signature input.
+      schema: { type: string, minLength: 16, maxLength: 256 }
+    GeospatialGovernanceContentSha256:
+      name: X-GP-Content-SHA256
+      in: header
+      required: true
+      description: Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.
+      schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+    GeospatialGovernanceSignature:
+      name: X-GP-Signature-256
+      in: header
+      required: true
+      description: Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
+      schema: { type: string, pattern: "^[a-f0-9]{64}$" }
+    FrameworkNativeSourceId:
+      name: sourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [cmmc-l1-hub, nist-ai-rmf-hub, nist800171r3-hub, iec62443-3-3-hub]
     GovernanceReportWorkspaceId:
       name: workspaceId
       in: path
       required: true
       schema:
         type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Unauthorized:
+      description: Authentication is required or the supplied authentication is invalid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Forbidden:
+      description: The authenticated caller is not authorized for this operation
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    GeospatialGovernanceScope:
+      type: string
+      enum: [governance:write, governance:read, codecs:request, posture:read]
+
+    GeospatialGovernanceEventType:
+      type: string
+      enum: [source_asset, processing, derived_asset, review, model_revision, access_grant, access_revoke, release, export, defect]
+
+    GeospatialGovernanceClientInput:
+      type: object
+      additionalProperties: false
+      required: [name, tenantId, allowedProjectIds, scopes, expiresAt]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 128 }
+        tenantId: { type: string, minLength: 1, maxLength: 128 }
+        allowedProjectIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 128 }
+        scopes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: "#/components/schemas/GeospatialGovernanceScope" }
+        expiresAt: { type: string, format: date-time }
+
+    GeospatialGovernanceClient:
+      type: object
+      additionalProperties: false
+      required: [clientId, name, tenantId, allowedProjectIds, scopes, expiresAt, keyId, status, createdAt]
+      properties:
+        clientId: { type: string, format: uuid }
+        name: { type: string }
+        tenantId: { type: string }
+        allowedProjectIds:
+          type: array
+          items: { type: string }
+        scopes:
+          type: array
+          items: { $ref: "#/components/schemas/GeospatialGovernanceScope" }
+        expiresAt: { type: string, format: date-time }
+        keyId: { type: string }
+        status: { type: string, enum: [ACTIVE, REVOKED, EXPIRED] }
+        createdAt: { type: string, format: date-time }
+        rotatedAt: { type: ["string", "null"], format: date-time }
+        revokedAt: { type: ["string", "null"], format: date-time }
+
+    GeospatialGovernanceClientIssued:
+      allOf:
+        - $ref: "#/components/schemas/GeospatialGovernanceClient"
+        - type: object
+          additionalProperties: false
+          required: [token]
+          properties:
+            token:
+              type: string
+              minLength: 1
+              writeOnly: true
+              description: Plaintext service-client token. It is returned exactly once, only by creation or rotation.
+
+    GeospatialGovernanceEventInput:
+      type: object
+      additionalProperties: false
+      description: Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.
+      required: [eventId, eventType, tenantId, projectId, occurredAt, idempotencyKey]
+      properties:
+        eventId: { type: string, format: uuid }
+        eventType: { $ref: "#/components/schemas/GeospatialGovernanceEventType" }
+        tenantId: { type: string, minLength: 1, maxLength: 128 }
+        projectId: { type: string, minLength: 1, maxLength: 128 }
+        occurredAt: { type: string, format: date-time }
+        idempotencyKey: { type: string, minLength: 1, maxLength: 256 }
+        subjectIdentifiers:
+          type: array
+          maxItems: 100
+          items: { type: string, minLength: 1, maxLength: 256 }
+        hashes:
+          type: array
+          maxItems: 100
+          items: { $ref: "#/components/schemas/GeospatialGovernanceHashReference" }
+        marking: { type: string, maxLength: 256 }
+        evidenceReferences:
+          type: array
+          maxItems: 100
+          items: { type: string, minLength: 1, maxLength: 512 }
+        limitations:
+          type: array
+          maxItems: 50
+          items: { type: string, minLength: 1, maxLength: 2000 }
+
+    GeospatialGovernanceHashReference:
+      type: object
+      additionalProperties: false
+      required: [algorithm, value]
+      properties:
+        algorithm: { type: string, enum: [SHA-256, SHA-384, SHA-512] }
+        value: { type: string, pattern: "^[a-fA-F0-9]{64,128}$" }
+        subjectIdentifier: { type: string, maxLength: 256 }
+
+    GeospatialGovernanceReceipt:
+      type: object
+      additionalProperties: false
+      required: [receiptId, replayed, tenantId, projectId, eventId, eventType, payloadSha256, predecessorHash, hash, receivedAt, disclaimer]
+      properties:
+        receiptId: { type: string, format: uuid }
+        replayed: { type: boolean }
+        tenantId: { type: string }
+        projectId: { type: string }
+        eventId: { type: string, format: uuid }
+        eventType: { $ref: "#/components/schemas/GeospatialGovernanceEventType" }
+        payloadSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        predecessorHash: { type: ["string", "null"], pattern: "^[a-f0-9]{64}$" }
+        hash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        receivedAt: { type: string, format: date-time }
+        disclaimer:
+          type: string
+          description: Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination.
+
+    GeospatialGovernanceEventRecord:
+      type: object
+      additionalProperties: false
+      required: [event, receipt]
+      properties:
+        event: { $ref: "#/components/schemas/GeospatialGovernanceEventInput" }
+        receipt: { $ref: "#/components/schemas/GeospatialGovernanceReceipt" }
+
+    GeospatialGovernanceEventPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/GeospatialGovernanceEventRecord" }
+        nextCursor: { type: ["string", "null"] }
+
+    GeospatialGovernanceContract:
+      type: object
+      additionalProperties: false
+      required: [version, eventTypes, signing, receiptDisclaimer]
+      properties:
+        version: { type: string }
+        eventTypes:
+          type: array
+          items: { $ref: "#/components/schemas/GeospatialGovernanceEventType" }
+        signing:
+          type: object
+          additionalProperties: false
+          required: [authorization, requiredHeaders, canonicalInput, algorithm]
+          properties:
+            authorization: { type: string, const: "Bearer token" }
+            requiredHeaders:
+              type: array
+              items: { type: string, enum: [X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, X-GP-Signature-256] }
+            canonicalInput: { type: string, const: "method\\npath\\ntimestamp\\nnonce\\nbodyHash" }
+            algorithm: { type: string, const: "HMAC-SHA256 keyed by token" }
+        receiptDisclaimer: { type: string }
+
+    GeospatialGovernanceCodecRoundTripInput:
+      type: object
+      additionalProperties: false
+      description: The entire serialized JSON request body, including data and optional label, must not exceed 262144 bytes (256 KiB).
+      required: [tenantId, projectId, requestId, encoding, data]
+      properties:
+        tenantId: { type: string, minLength: 1, maxLength: 128 }
+        projectId: { type: string, minLength: 1, maxLength: 128 }
+        requestId: { type: string, format: uuid }
+        label: { type: string, minLength: 1, maxLength: 256 }
+        encoding: { type: string, enum: [utf8, base64] }
+        data:
+          type: string
+          maxLength: 262144
+          description: UTF-8 text or base64 input. The complete serialized request body is limited to 256 KiB, so clients must leave space for JSON fields and escaping.
+
+    GeospatialGovernanceCodecRoundTripResult:
+      type: object
+      additionalProperties: false
+      description: A successful response always proves byte-for-byte equality of the decoded payload only.
+      required: [requestId, tenantId, projectId, algorithm, codecFingerprint, originalBytes, compressedBytes, ratio, sourceSha256, compressedSha256, decodedSha256, roundTripEqual, compressedPayload, receiptId, receivedAt, disclaimer]
+      properties:
+        requestId: { type: string, format: uuid }
+        tenantId: { type: string }
+        projectId: { type: string }
+        algorithm:
+          type: string
+          const: NC2-LZ77
+          description: Exact codec algorithm identifier.
+        codecFingerprint: { type: string, pattern: "^[a-f0-9]{64}$" }
+        originalBytes: { type: integer, minimum: 0, maximum: 262144 }
+        compressedBytes: { type: integer, minimum: 0, maximum: 524288 }
+        ratio: { type: number, minimum: 0 }
+        sourceSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        compressedSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        decodedSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        roundTripEqual:
+          type: boolean
+          const: true
+          description: Required true for a successful response.
+        compressedPayload:
+          type: string
+          contentEncoding: base64
+          maxLength: 524288
+        receiptId: { type: string, format: uuid }
+        receivedAt: { type: string, format: date-time }
+        disclaimer:
+          type: string
+          description: Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.
+
+    FrameworkNativeSourceStatus:
+      type: object
+      additionalProperties: false
+      required: [sourceId, status, score, evidenceCount, checkedAt, disclaimer]
+      properties:
+        sourceId:
+          type: string
+          enum: [cmmc-l1-hub, nist-ai-rmf-hub, nist800171r3-hub, iec62443-3-3-hub]
+        status: { type: string, enum: [CONNECTED_NO_EVIDENCE, CONNECTED_WITH_EVIDENCE, DEGRADED] }
+        score: { type: ["number", "null"], minimum: 0, maximum: 100 }
+        evidenceCount: { type: integer, minimum: 0 }
+        checkedAt: { type: string, format: date-time }
+        disclaimer:
+          type: string
+          description: Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination.
+
+    FrameworkNativeEvidenceInput:
+      type: object
+      additionalProperties: false
+      required: [controlId, requirementReference, evidenceId, evidenceHash, sourceRoute, capturedAt, reviewState]
+      properties:
+        controlId: { type: string, minLength: 1, maxLength: 128 }
+        requirementReference:
+          type: string
+          minLength: 1
+          maxLength: 512
+          description: Operator-supplied requirement reference; no framework text is supplied by this API.
+        evidenceId: { type: string, minLength: 1, maxLength: 256 }
+        evidenceHash: { type: string, pattern: "^[a-fA-F0-9]{64}$" }
+        sourceRoute: { type: string, minLength: 1, maxLength: 512 }
+        capturedAt: { type: string, format: date-time }
+        reviewState: { type: string, enum: [PENDING, REVIEWED, ACCEPTED, REJECTED] }
+
+    FrameworkNativeEvidence:
+      allOf:
+        - $ref: "#/components/schemas/FrameworkNativeEvidenceInput"
+        - type: object
+          additionalProperties: false
+          required: [sourceId, ingestedAt]
+          properties:
+            sourceId:
+              type: string
+              enum: [cmmc-l1-hub, nist-ai-rmf-hub, nist800171r3-hub, iec62443-3-3-hub]
+            ingestedAt: { type: string, format: date-time }
+
     GovernanceReportDocumentInput:
       type: object
       additionalProperties: true

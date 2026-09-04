@@ -211,6 +211,7 @@ import { sovereignPackageRouter } from "./sovereign-package.js";
 import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
+import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 
 const router: IRouter = Router();
 
@@ -221,6 +222,9 @@ router.use(auditMiddleware);
 router.use(operationalConvergenceRouter);
 // Tenant-scoped governed learning owns its own authenticated/admin boundaries.
 router.use(governedLearningRouter);
+// The protocol contract and its machine-signed endpoints own their own
+// credential boundary, so they must precede the broad browser JWT wall.
+router.use(geospatialGovernancePublicRouter);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
@@ -526,6 +530,7 @@ const protectedRouter = Router();
 protectedRouter.use(requireAuth);
 // Immutable, owner-scoped governance report workspaces.
 protectedRouter.use(governanceReportWorkspacesRouter);
+protectedRouter.use(geospatialGovernanceProtectedRouter);
 // Customer-scoped install planning and AI provider secrets. This is mounted
 // behind the verified-auth wall: provider configuration never accepts headers
 // that merely claim an owner identity.

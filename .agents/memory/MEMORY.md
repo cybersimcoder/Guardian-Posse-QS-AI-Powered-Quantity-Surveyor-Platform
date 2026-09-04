@@ -146,3 +146,4 @@
 - [Reality-capture capacity boundary](reality-capture-capacity-boundary.md) — size validated standard exports; native Leica formats and regulatory claims remain evidence-dependent.
 - [Nucleus field evidence trust](nucleus-field-evidence-trust.md) — retain credential history and per-stream continuity; distinguish node signatures, Hub chains, and unverified imports.
 - [Governance report approval boundary](governance-report-approval-boundary.md) — reports never infer evidence or authority; APPROVED requires explicit human attestation.
+- [Geospatial governance integration boundary](geospatial-governance-integration-boundary.md) — tenant-bound signed clients exchange metadata and hashes only; connected sources remain unscored without a real catalog.

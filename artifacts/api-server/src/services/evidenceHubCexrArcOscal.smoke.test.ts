@@ -24,6 +24,7 @@ import {
   confidenceLevel,
   getAssessorQuestions,
 } from "../routes/evidence-hub-arc.js";
+import { nativePostureState } from "../routes/evidence-hub-cexr.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // OSCAL — implementationStatus
@@ -210,6 +211,20 @@ describe("ARC — getAssessorQuestions()", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // CEXR — xlsx workbook structure (mock data, no server/DB required)
 // ─────────────────────────────────────────────────────────────────────────────
+
+describe("CEXR — native source posture state", () => {
+  it("keeps a connected source without a catalog score as null and NO_EVIDENCE", () => {
+    expect(nativePostureState(null, null, 0)).toEqual({
+      score: null, status: "NO_EVIDENCE", evidenceState: "NO_EVIDENCE",
+    });
+  });
+
+  it("keeps evidence-only source posture unscored rather than fabricating zero", () => {
+    expect(nativePostureState(0, 0, 1)).toEqual({
+      score: null, status: "EVIDENCE_ONLY", evidenceState: "EVIDENCE_ONLY",
+    });
+  });
+});
 
 describe("CEXR — xlsx workbook structure (ExcelJS, mock data)", () => {
   const MOCK_SNAPS = [

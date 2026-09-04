@@ -17,3 +17,4 @@ export * from "./platform-users";
 export * from "./loot";
 export * from "./cui-exchange";
 export * from "./governance-report-workspaces";
+export * from "./geospatial-governance";

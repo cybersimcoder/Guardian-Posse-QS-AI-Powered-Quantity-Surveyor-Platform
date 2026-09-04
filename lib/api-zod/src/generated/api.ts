@@ -2812,3 +2812,1082 @@ export const CreateGovernanceReportPostureImportBody = zod.object({
 export const ExportGovernanceReportWorkspaceParams = zod.object({
   workspaceId: zod.coerce.string(),
 });
+
+/**
+ * Describes supported event types, signing requirements, and the receipt semantics. It contains no tenant data or credentials.
+ * @summary Get the public geospatial governance integration contract
+ */
+export const GetGeospatialGovernanceContractResponse = zod.object({
+  version: zod.string(),
+  eventTypes: zod.array(
+    zod.enum([
+      "source_asset",
+      "processing",
+      "derived_asset",
+      "review",
+      "model_revision",
+      "access_grant",
+      "access_revoke",
+      "release",
+      "export",
+      "defect",
+    ]),
+  ),
+  signing: zod.object({
+    authorization: zod.literal("Bearer token"),
+    requiredHeaders: zod.array(
+      zod.enum([
+        "X-GP-Key-Id",
+        "X-GP-Timestamp",
+        "X-GP-Nonce",
+        "X-GP-Content-SHA256",
+        "X-GP-Signature-256",
+      ]),
+    ),
+    canonicalInput: zod.literal("method\npath\ntimestamp\nnonce\nbodyHash"),
+    algorithm: zod.literal("HMAC-SHA256 keyed by token"),
+  }),
+  receiptDisclaimer: zod.string(),
+});
+
+/**
+ * Requires an administrator Bearer session. Service-client secrets are never returned.
+ * @summary List geospatial governance service clients
+ */
+export const ListGeospatialGovernanceClientsResponseItem = zod.object({
+  clientId: zod.string().uuid(),
+  name: zod.string(),
+  tenantId: zod.string(),
+  allowedProjectIds: zod.array(zod.string()),
+  scopes: zod.array(
+    zod.enum([
+      "governance:write",
+      "governance:read",
+      "codecs:request",
+      "posture:read",
+    ]),
+  ),
+  expiresAt: zod.date(),
+  keyId: zod.string(),
+  status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+  createdAt: zod.date(),
+  rotatedAt: zod.date().nullish(),
+  revokedAt: zod.date().nullish(),
+});
+export const ListGeospatialGovernanceClientsResponse = zod.array(
+  ListGeospatialGovernanceClientsResponseItem,
+);
+
+/**
+ * Requires an administrator Bearer session. The plaintext token is returned exactly once in this creation response and cannot be retrieved later.
+ * @summary Create a geospatial governance service client
+ */
+export const createGeospatialGovernanceClientBodyNameMax = 128;
+
+export const createGeospatialGovernanceClientBodyTenantIdMax = 128;
+
+export const createGeospatialGovernanceClientBodyAllowedProjectIdsItemMax = 128;
+
+export const createGeospatialGovernanceClientBodyAllowedProjectIdsMax = 100;
+
+export const CreateGeospatialGovernanceClientBody = zod.object({
+  name: zod.string().min(1).max(createGeospatialGovernanceClientBodyNameMax),
+  tenantId: zod
+    .string()
+    .min(1)
+    .max(createGeospatialGovernanceClientBodyTenantIdMax),
+  allowedProjectIds: zod
+    .array(
+      zod
+        .string()
+        .min(1)
+        .max(createGeospatialGovernanceClientBodyAllowedProjectIdsItemMax),
+    )
+    .min(1)
+    .max(createGeospatialGovernanceClientBodyAllowedProjectIdsMax),
+  scopes: zod
+    .array(
+      zod.enum([
+        "governance:write",
+        "governance:read",
+        "codecs:request",
+        "posture:read",
+      ]),
+    )
+    .min(1),
+  expiresAt: zod.date(),
+});
+
+/**
+ * Requires an administrator Bearer session. The replacement plaintext token is returned exactly once; no subsequent response includes it.
+ * @summary Rotate a geospatial governance service-client token
+ */
+export const RotateGeospatialGovernanceClientParams = zod.object({
+  clientId: zod.coerce.string().uuid(),
+});
+
+export const RotateGeospatialGovernanceClientResponse = zod
+  .object({
+    clientId: zod.string().uuid(),
+    name: zod.string(),
+    tenantId: zod.string(),
+    allowedProjectIds: zod.array(zod.string()),
+    scopes: zod.array(
+      zod.enum([
+        "governance:write",
+        "governance:read",
+        "codecs:request",
+        "posture:read",
+      ]),
+    ),
+    expiresAt: zod.date(),
+    keyId: zod.string(),
+    status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+    createdAt: zod.date(),
+    rotatedAt: zod.date().nullish(),
+    revokedAt: zod.date().nullish(),
+  })
+  .and(
+    zod.object({
+      token: zod
+        .string()
+        .min(1)
+        .describe(
+          "Plaintext service-client token. It is returned exactly once, only by creation or rotation.",
+        ),
+    }),
+  );
+
+/**
+ * Requires an administrator Bearer session. Revocation is idempotent and never returns a secret.
+ * @summary Revoke a geospatial governance service client
+ */
+export const RevokeGeospatialGovernanceClientParams = zod.object({
+  clientId: zod.coerce.string().uuid(),
+});
+
+export const RevokeGeospatialGovernanceClientResponse = zod.object({
+  clientId: zod.string().uuid(),
+  name: zod.string(),
+  tenantId: zod.string(),
+  allowedProjectIds: zod.array(zod.string()),
+  scopes: zod.array(
+    zod.enum([
+      "governance:write",
+      "governance:read",
+      "codecs:request",
+      "posture:read",
+    ]),
+  ),
+  expiresAt: zod.date(),
+  keyId: zod.string(),
+  status: zod.enum(["ACTIVE", "REVOKED", "EXPIRED"]),
+  createdAt: zod.date(),
+  rotatedAt: zod.date().nullish(),
+  revokedAt: zod.date().nullish(),
+});
+
+/**
+ * Requires an administrator Bearer session. Filters are bounded and results are cursor-paginated.
+ * @summary List geospatial governance events
+ */
+export const listGeospatialGovernanceEventsQueryTenantIdMax = 128;
+
+export const listGeospatialGovernanceEventsQueryProjectIdMax = 128;
+
+export const listGeospatialGovernanceEventsQueryCursorMax = 512;
+
+export const listGeospatialGovernanceEventsQueryLimitDefault = 50;
+export const listGeospatialGovernanceEventsQueryLimitMax = 100;
+
+export const ListGeospatialGovernanceEventsQueryParams = zod.object({
+  tenantId: zod.coerce
+    .string()
+    .min(1)
+    .max(listGeospatialGovernanceEventsQueryTenantIdMax)
+    .optional(),
+  projectId: zod.coerce
+    .string()
+    .min(1)
+    .max(listGeospatialGovernanceEventsQueryProjectIdMax)
+    .optional(),
+  eventType: zod
+    .enum([
+      "source_asset",
+      "processing",
+      "derived_asset",
+      "review",
+      "model_revision",
+      "access_grant",
+      "access_revoke",
+      "release",
+      "export",
+      "defect",
+    ])
+    .optional(),
+  cursor: zod.coerce
+    .string()
+    .min(1)
+    .max(listGeospatialGovernanceEventsQueryCursorMax)
+    .optional(),
+  limit: zod.coerce
+    .number()
+    .min(1)
+    .max(listGeospatialGovernanceEventsQueryLimitMax)
+    .default(listGeospatialGovernanceEventsQueryLimitDefault),
+});
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventTenantIdMax = 128;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventProjectIdMax = 128;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventIdempotencyKeyMax = 256;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventSubjectIdentifiersItemMax = 256;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventSubjectIdentifiersMax = 100;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventHashesItemValueRegExp =
+  new RegExp("^[a-fA-F0-9]{64,128}$");
+export const listGeospatialGovernanceEventsResponseItemsItemEventHashesItemSubjectIdentifierMax = 256;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventHashesMax = 100;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventMarkingMax = 256;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventEvidenceReferencesItemMax = 512;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventEvidenceReferencesMax = 100;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventLimitationsItemMax = 2000;
+
+export const listGeospatialGovernanceEventsResponseItemsItemEventLimitationsMax = 50;
+
+export const listGeospatialGovernanceEventsResponseItemsItemReceiptPayloadSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const listGeospatialGovernanceEventsResponseItemsItemReceiptPredecessorHashRegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const listGeospatialGovernanceEventsResponseItemsItemReceiptHashRegExp =
+  new RegExp("^[a-f0-9]{64}$");
+
+export const ListGeospatialGovernanceEventsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      event: zod
+        .object({
+          eventId: zod.string().uuid(),
+          eventType: zod.enum([
+            "source_asset",
+            "processing",
+            "derived_asset",
+            "review",
+            "model_revision",
+            "access_grant",
+            "access_revoke",
+            "release",
+            "export",
+            "defect",
+          ]),
+          tenantId: zod
+            .string()
+            .min(1)
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventTenantIdMax,
+            ),
+          projectId: zod
+            .string()
+            .min(1)
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventProjectIdMax,
+            ),
+          occurredAt: zod.date(),
+          idempotencyKey: zod
+            .string()
+            .min(1)
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventIdempotencyKeyMax,
+            ),
+          subjectIdentifiers: zod
+            .array(
+              zod
+                .string()
+                .min(1)
+                .max(
+                  listGeospatialGovernanceEventsResponseItemsItemEventSubjectIdentifiersItemMax,
+                ),
+            )
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventSubjectIdentifiersMax,
+            )
+            .optional(),
+          hashes: zod
+            .array(
+              zod.object({
+                algorithm: zod.enum(["SHA-256", "SHA-384", "SHA-512"]),
+                value: zod
+                  .string()
+                  .regex(
+                    listGeospatialGovernanceEventsResponseItemsItemEventHashesItemValueRegExp,
+                  ),
+                subjectIdentifier: zod
+                  .string()
+                  .max(
+                    listGeospatialGovernanceEventsResponseItemsItemEventHashesItemSubjectIdentifierMax,
+                  )
+                  .optional(),
+              }),
+            )
+            .max(listGeospatialGovernanceEventsResponseItemsItemEventHashesMax)
+            .optional(),
+          marking: zod
+            .string()
+            .max(listGeospatialGovernanceEventsResponseItemsItemEventMarkingMax)
+            .optional(),
+          evidenceReferences: zod
+            .array(
+              zod
+                .string()
+                .min(1)
+                .max(
+                  listGeospatialGovernanceEventsResponseItemsItemEventEvidenceReferencesItemMax,
+                ),
+            )
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventEvidenceReferencesMax,
+            )
+            .optional(),
+          limitations: zod
+            .array(
+              zod
+                .string()
+                .min(1)
+                .max(
+                  listGeospatialGovernanceEventsResponseItemsItemEventLimitationsItemMax,
+                ),
+            )
+            .max(
+              listGeospatialGovernanceEventsResponseItemsItemEventLimitationsMax,
+            )
+            .optional(),
+        })
+        .describe(
+          "Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.",
+        ),
+      receipt: zod.object({
+        receiptId: zod.string().uuid(),
+        replayed: zod.boolean(),
+        tenantId: zod.string(),
+        projectId: zod.string(),
+        eventId: zod.string().uuid(),
+        eventType: zod.enum([
+          "source_asset",
+          "processing",
+          "derived_asset",
+          "review",
+          "model_revision",
+          "access_grant",
+          "access_revoke",
+          "release",
+          "export",
+          "defect",
+        ]),
+        payloadSha256: zod
+          .string()
+          .regex(
+            listGeospatialGovernanceEventsResponseItemsItemReceiptPayloadSha256RegExp,
+          ),
+        predecessorHash: zod
+          .string()
+          .regex(
+            listGeospatialGovernanceEventsResponseItemsItemReceiptPredecessorHashRegExp,
+          )
+          .nullable(),
+        hash: zod
+          .string()
+          .regex(
+            listGeospatialGovernanceEventsResponseItemsItemReceiptHashRegExp,
+          ),
+        receivedAt: zod.date(),
+        disclaimer: zod
+          .string()
+          .describe(
+            "Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination.",
+          ),
+      }),
+    }),
+  ),
+  nextCursor: zod.string().nullable(),
+});
+
+/**
+ * Machine-authenticated endpoint. Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline + path + newline + timestamp + newline + nonce + newline + body hash. The body hash is SHA-256 of the exact request body. A duplicate idempotency key returns the original receipt with replayed true.
+
+ * @summary Submit a signed geospatial governance event
+ */
+export const createGeospatialGovernanceEventHeaderXGPKeyIdMax = 128;
+
+export const createGeospatialGovernanceEventHeaderXGPNonceMin = 16;
+export const createGeospatialGovernanceEventHeaderXGPNonceMax = 256;
+
+export const createGeospatialGovernanceEventHeaderXGPContentSHA256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const createGeospatialGovernanceEventHeaderXGPSignature256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+
+export const CreateGeospatialGovernanceEventHeader = zod.object({
+  "X-GP-Key-Id": zod
+    .string()
+    .min(1)
+    .max(createGeospatialGovernanceEventHeaderXGPKeyIdMax),
+  "X-GP-Timestamp": zod
+    .date()
+    .describe("RFC 3339 UTC timestamp included in the signature input."),
+  "X-GP-Nonce": zod
+    .string()
+    .min(createGeospatialGovernanceEventHeaderXGPNonceMin)
+    .max(createGeospatialGovernanceEventHeaderXGPNonceMax)
+    .describe("Single-use request nonce included in the signature input."),
+  "X-GP-Content-SHA256": zod
+    .string()
+    .regex(createGeospatialGovernanceEventHeaderXGPContentSHA256RegExp)
+    .describe(
+      "Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.",
+    ),
+  "X-GP-Signature-256": zod
+    .string()
+    .regex(createGeospatialGovernanceEventHeaderXGPSignature256RegExp)
+    .describe(
+      "Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.",
+    ),
+});
+
+export const createGeospatialGovernanceEventBodyTenantIdMax = 128;
+
+export const createGeospatialGovernanceEventBodyProjectIdMax = 128;
+
+export const createGeospatialGovernanceEventBodyIdempotencyKeyMax = 256;
+
+export const createGeospatialGovernanceEventBodySubjectIdentifiersItemMax = 256;
+
+export const createGeospatialGovernanceEventBodySubjectIdentifiersMax = 100;
+
+export const createGeospatialGovernanceEventBodyHashesItemValueRegExp =
+  new RegExp("^[a-fA-F0-9]{64,128}$");
+export const createGeospatialGovernanceEventBodyHashesItemSubjectIdentifierMax = 256;
+
+export const createGeospatialGovernanceEventBodyHashesMax = 100;
+
+export const createGeospatialGovernanceEventBodyMarkingMax = 256;
+
+export const createGeospatialGovernanceEventBodyEvidenceReferencesItemMax = 512;
+
+export const createGeospatialGovernanceEventBodyEvidenceReferencesMax = 100;
+
+export const createGeospatialGovernanceEventBodyLimitationsItemMax = 2000;
+
+export const createGeospatialGovernanceEventBodyLimitationsMax = 50;
+
+export const CreateGeospatialGovernanceEventBody = zod
+  .object({
+    eventId: zod.string().uuid(),
+    eventType: zod.enum([
+      "source_asset",
+      "processing",
+      "derived_asset",
+      "review",
+      "model_revision",
+      "access_grant",
+      "access_revoke",
+      "release",
+      "export",
+      "defect",
+    ]),
+    tenantId: zod
+      .string()
+      .min(1)
+      .max(createGeospatialGovernanceEventBodyTenantIdMax),
+    projectId: zod
+      .string()
+      .min(1)
+      .max(createGeospatialGovernanceEventBodyProjectIdMax),
+    occurredAt: zod.date(),
+    idempotencyKey: zod
+      .string()
+      .min(1)
+      .max(createGeospatialGovernanceEventBodyIdempotencyKeyMax),
+    subjectIdentifiers: zod
+      .array(
+        zod
+          .string()
+          .min(1)
+          .max(createGeospatialGovernanceEventBodySubjectIdentifiersItemMax),
+      )
+      .max(createGeospatialGovernanceEventBodySubjectIdentifiersMax)
+      .optional(),
+    hashes: zod
+      .array(
+        zod.object({
+          algorithm: zod.enum(["SHA-256", "SHA-384", "SHA-512"]),
+          value: zod
+            .string()
+            .regex(createGeospatialGovernanceEventBodyHashesItemValueRegExp),
+          subjectIdentifier: zod
+            .string()
+            .max(
+              createGeospatialGovernanceEventBodyHashesItemSubjectIdentifierMax,
+            )
+            .optional(),
+        }),
+      )
+      .max(createGeospatialGovernanceEventBodyHashesMax)
+      .optional(),
+    marking: zod
+      .string()
+      .max(createGeospatialGovernanceEventBodyMarkingMax)
+      .optional(),
+    evidenceReferences: zod
+      .array(
+        zod
+          .string()
+          .min(1)
+          .max(createGeospatialGovernanceEventBodyEvidenceReferencesItemMax),
+      )
+      .max(createGeospatialGovernanceEventBodyEvidenceReferencesMax)
+      .optional(),
+    limitations: zod
+      .array(
+        zod
+          .string()
+          .min(1)
+          .max(createGeospatialGovernanceEventBodyLimitationsItemMax),
+      )
+      .max(createGeospatialGovernanceEventBodyLimitationsMax)
+      .optional(),
+  })
+  .describe(
+    "Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.",
+  );
+
+export const createGeospatialGovernanceEventResponsePayloadSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const createGeospatialGovernanceEventResponsePredecessorHashRegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const createGeospatialGovernanceEventResponseHashRegExp = new RegExp(
+  "^[a-f0-9]{64}$",
+);
+
+export const CreateGeospatialGovernanceEventResponse = zod.object({
+  receiptId: zod.string().uuid(),
+  replayed: zod.boolean(),
+  tenantId: zod.string(),
+  projectId: zod.string(),
+  eventId: zod.string().uuid(),
+  eventType: zod.enum([
+    "source_asset",
+    "processing",
+    "derived_asset",
+    "review",
+    "model_revision",
+    "access_grant",
+    "access_revoke",
+    "release",
+    "export",
+    "defect",
+  ]),
+  payloadSha256: zod
+    .string()
+    .regex(createGeospatialGovernanceEventResponsePayloadSha256RegExp),
+  predecessorHash: zod
+    .string()
+    .regex(createGeospatialGovernanceEventResponsePredecessorHashRegExp)
+    .nullable(),
+  hash: zod.string().regex(createGeospatialGovernanceEventResponseHashRegExp),
+  receivedAt: zod.date(),
+  disclaimer: zod
+    .string()
+    .describe(
+      "Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination.",
+    ),
+});
+
+/**
+ * Machine-authenticated. Requests require the same Bearer and X-GP signing headers as event submission; the signed body hash is the SHA-256 of the empty body.
+ * @summary Get an event and its receipt
+ */
+export const GetGeospatialGovernanceEventParams = zod.object({
+  eventId: zod.coerce.string().uuid(),
+});
+
+export const getGeospatialGovernanceEventHeaderXGPKeyIdMax = 128;
+
+export const getGeospatialGovernanceEventHeaderXGPNonceMin = 16;
+export const getGeospatialGovernanceEventHeaderXGPNonceMax = 256;
+
+export const getGeospatialGovernanceEventHeaderXGPContentSHA256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const getGeospatialGovernanceEventHeaderXGPSignature256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+
+export const GetGeospatialGovernanceEventHeader = zod.object({
+  "X-GP-Key-Id": zod
+    .string()
+    .min(1)
+    .max(getGeospatialGovernanceEventHeaderXGPKeyIdMax),
+  "X-GP-Timestamp": zod
+    .date()
+    .describe("RFC 3339 UTC timestamp included in the signature input."),
+  "X-GP-Nonce": zod
+    .string()
+    .min(getGeospatialGovernanceEventHeaderXGPNonceMin)
+    .max(getGeospatialGovernanceEventHeaderXGPNonceMax)
+    .describe("Single-use request nonce included in the signature input."),
+  "X-GP-Content-SHA256": zod
+    .string()
+    .regex(getGeospatialGovernanceEventHeaderXGPContentSHA256RegExp)
+    .describe(
+      "Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.",
+    ),
+  "X-GP-Signature-256": zod
+    .string()
+    .regex(getGeospatialGovernanceEventHeaderXGPSignature256RegExp)
+    .describe(
+      "Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.",
+    ),
+});
+
+export const getGeospatialGovernanceEventResponseEventTenantIdMax = 128;
+
+export const getGeospatialGovernanceEventResponseEventProjectIdMax = 128;
+
+export const getGeospatialGovernanceEventResponseEventIdempotencyKeyMax = 256;
+
+export const getGeospatialGovernanceEventResponseEventSubjectIdentifiersItemMax = 256;
+
+export const getGeospatialGovernanceEventResponseEventSubjectIdentifiersMax = 100;
+
+export const getGeospatialGovernanceEventResponseEventHashesItemValueRegExp =
+  new RegExp("^[a-fA-F0-9]{64,128}$");
+export const getGeospatialGovernanceEventResponseEventHashesItemSubjectIdentifierMax = 256;
+
+export const getGeospatialGovernanceEventResponseEventHashesMax = 100;
+
+export const getGeospatialGovernanceEventResponseEventMarkingMax = 256;
+
+export const getGeospatialGovernanceEventResponseEventEvidenceReferencesItemMax = 512;
+
+export const getGeospatialGovernanceEventResponseEventEvidenceReferencesMax = 100;
+
+export const getGeospatialGovernanceEventResponseEventLimitationsItemMax = 2000;
+
+export const getGeospatialGovernanceEventResponseEventLimitationsMax = 50;
+
+export const getGeospatialGovernanceEventResponseReceiptPayloadSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const getGeospatialGovernanceEventResponseReceiptPredecessorHashRegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const getGeospatialGovernanceEventResponseReceiptHashRegExp = new RegExp(
+  "^[a-f0-9]{64}$",
+);
+
+export const GetGeospatialGovernanceEventResponse = zod.object({
+  event: zod
+    .object({
+      eventId: zod.string().uuid(),
+      eventType: zod.enum([
+        "source_asset",
+        "processing",
+        "derived_asset",
+        "review",
+        "model_revision",
+        "access_grant",
+        "access_revoke",
+        "release",
+        "export",
+        "defect",
+      ]),
+      tenantId: zod
+        .string()
+        .min(1)
+        .max(getGeospatialGovernanceEventResponseEventTenantIdMax),
+      projectId: zod
+        .string()
+        .min(1)
+        .max(getGeospatialGovernanceEventResponseEventProjectIdMax),
+      occurredAt: zod.date(),
+      idempotencyKey: zod
+        .string()
+        .min(1)
+        .max(getGeospatialGovernanceEventResponseEventIdempotencyKeyMax),
+      subjectIdentifiers: zod
+        .array(
+          zod
+            .string()
+            .min(1)
+            .max(
+              getGeospatialGovernanceEventResponseEventSubjectIdentifiersItemMax,
+            ),
+        )
+        .max(getGeospatialGovernanceEventResponseEventSubjectIdentifiersMax)
+        .optional(),
+      hashes: zod
+        .array(
+          zod.object({
+            algorithm: zod.enum(["SHA-256", "SHA-384", "SHA-512"]),
+            value: zod
+              .string()
+              .regex(
+                getGeospatialGovernanceEventResponseEventHashesItemValueRegExp,
+              ),
+            subjectIdentifier: zod
+              .string()
+              .max(
+                getGeospatialGovernanceEventResponseEventHashesItemSubjectIdentifierMax,
+              )
+              .optional(),
+          }),
+        )
+        .max(getGeospatialGovernanceEventResponseEventHashesMax)
+        .optional(),
+      marking: zod
+        .string()
+        .max(getGeospatialGovernanceEventResponseEventMarkingMax)
+        .optional(),
+      evidenceReferences: zod
+        .array(
+          zod
+            .string()
+            .min(1)
+            .max(
+              getGeospatialGovernanceEventResponseEventEvidenceReferencesItemMax,
+            ),
+        )
+        .max(getGeospatialGovernanceEventResponseEventEvidenceReferencesMax)
+        .optional(),
+      limitations: zod
+        .array(
+          zod
+            .string()
+            .min(1)
+            .max(getGeospatialGovernanceEventResponseEventLimitationsItemMax),
+        )
+        .max(getGeospatialGovernanceEventResponseEventLimitationsMax)
+        .optional(),
+    })
+    .describe(
+      "Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.",
+    ),
+  receipt: zod.object({
+    receiptId: zod.string().uuid(),
+    replayed: zod.boolean(),
+    tenantId: zod.string(),
+    projectId: zod.string(),
+    eventId: zod.string().uuid(),
+    eventType: zod.enum([
+      "source_asset",
+      "processing",
+      "derived_asset",
+      "review",
+      "model_revision",
+      "access_grant",
+      "access_revoke",
+      "release",
+      "export",
+      "defect",
+    ]),
+    payloadSha256: zod
+      .string()
+      .regex(getGeospatialGovernanceEventResponseReceiptPayloadSha256RegExp),
+    predecessorHash: zod
+      .string()
+      .regex(getGeospatialGovernanceEventResponseReceiptPredecessorHashRegExp)
+      .nullable(),
+    hash: zod
+      .string()
+      .regex(getGeospatialGovernanceEventResponseReceiptHashRegExp),
+    receivedAt: zod.date(),
+    disclaimer: zod
+      .string()
+      .describe(
+        "Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination.",
+      ),
+  }),
+});
+
+/**
+ * Machine-authenticated endpoint requiring the codecs:request service-client scope. Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline + path + newline + timestamp + newline + nonce + newline + body hash. The body hash is SHA-256 of the exact request body. The complete request body is limited to 256 KiB.
+
+ * @summary Perform a signed codec round-trip integrity check
+ */
+export const roundTripGeospatialGovernanceCodecHeaderXGPKeyIdMax = 128;
+
+export const roundTripGeospatialGovernanceCodecHeaderXGPNonceMin = 16;
+export const roundTripGeospatialGovernanceCodecHeaderXGPNonceMax = 256;
+
+export const roundTripGeospatialGovernanceCodecHeaderXGPContentSHA256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const roundTripGeospatialGovernanceCodecHeaderXGPSignature256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+
+export const RoundTripGeospatialGovernanceCodecHeader = zod.object({
+  "X-GP-Key-Id": zod
+    .string()
+    .min(1)
+    .max(roundTripGeospatialGovernanceCodecHeaderXGPKeyIdMax),
+  "X-GP-Timestamp": zod
+    .date()
+    .describe("RFC 3339 UTC timestamp included in the signature input."),
+  "X-GP-Nonce": zod
+    .string()
+    .min(roundTripGeospatialGovernanceCodecHeaderXGPNonceMin)
+    .max(roundTripGeospatialGovernanceCodecHeaderXGPNonceMax)
+    .describe("Single-use request nonce included in the signature input."),
+  "X-GP-Content-SHA256": zod
+    .string()
+    .regex(roundTripGeospatialGovernanceCodecHeaderXGPContentSHA256RegExp)
+    .describe(
+      "Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.",
+    ),
+  "X-GP-Signature-256": zod
+    .string()
+    .regex(roundTripGeospatialGovernanceCodecHeaderXGPSignature256RegExp)
+    .describe(
+      "Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.",
+    ),
+});
+
+export const roundTripGeospatialGovernanceCodecBodyTenantIdMax = 128;
+
+export const roundTripGeospatialGovernanceCodecBodyProjectIdMax = 128;
+
+export const roundTripGeospatialGovernanceCodecBodyLabelMax = 256;
+
+export const roundTripGeospatialGovernanceCodecBodyDataMax = 262144;
+
+export const RoundTripGeospatialGovernanceCodecBody = zod
+  .object({
+    tenantId: zod
+      .string()
+      .min(1)
+      .max(roundTripGeospatialGovernanceCodecBodyTenantIdMax),
+    projectId: zod
+      .string()
+      .min(1)
+      .max(roundTripGeospatialGovernanceCodecBodyProjectIdMax),
+    requestId: zod.string().uuid(),
+    label: zod
+      .string()
+      .min(1)
+      .max(roundTripGeospatialGovernanceCodecBodyLabelMax)
+      .optional(),
+    encoding: zod.enum(["utf8", "base64"]),
+    data: zod
+      .string()
+      .max(roundTripGeospatialGovernanceCodecBodyDataMax)
+      .describe(
+        "UTF-8 text or base64 input. The complete serialized request body is limited to 256 KiB, so clients must leave space for JSON fields and escaping.",
+      ),
+  })
+  .describe(
+    "The entire serialized JSON request body, including data and optional label, must not exceed 262144 bytes (256 KiB).",
+  );
+
+export const roundTripGeospatialGovernanceCodecResponseCodecFingerprintRegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const roundTripGeospatialGovernanceCodecResponseOriginalBytesMin = 0;
+export const roundTripGeospatialGovernanceCodecResponseOriginalBytesMax = 262144;
+
+export const roundTripGeospatialGovernanceCodecResponseCompressedBytesMin = 0;
+export const roundTripGeospatialGovernanceCodecResponseCompressedBytesMax = 524288;
+
+export const roundTripGeospatialGovernanceCodecResponseRatioMin = 0;
+
+export const roundTripGeospatialGovernanceCodecResponseSourceSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const roundTripGeospatialGovernanceCodecResponseCompressedSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp =
+  new RegExp("^[a-f0-9]{64}$");
+export const roundTripGeospatialGovernanceCodecResponseCompressedPayloadMax = 524288;
+
+export const RoundTripGeospatialGovernanceCodecResponse = zod
+  .object({
+    requestId: zod.string().uuid(),
+    tenantId: zod.string(),
+    projectId: zod.string(),
+    algorithm: zod
+      .literal("NC2-LZ77")
+      .describe("Exact codec algorithm identifier."),
+    codecFingerprint: zod
+      .string()
+      .regex(roundTripGeospatialGovernanceCodecResponseCodecFingerprintRegExp),
+    originalBytes: zod
+      .number()
+      .min(roundTripGeospatialGovernanceCodecResponseOriginalBytesMin)
+      .max(roundTripGeospatialGovernanceCodecResponseOriginalBytesMax),
+    compressedBytes: zod
+      .number()
+      .min(roundTripGeospatialGovernanceCodecResponseCompressedBytesMin)
+      .max(roundTripGeospatialGovernanceCodecResponseCompressedBytesMax),
+    ratio: zod.number().min(roundTripGeospatialGovernanceCodecResponseRatioMin),
+    sourceSha256: zod
+      .string()
+      .regex(roundTripGeospatialGovernanceCodecResponseSourceSha256RegExp),
+    compressedSha256: zod
+      .string()
+      .regex(roundTripGeospatialGovernanceCodecResponseCompressedSha256RegExp),
+    decodedSha256: zod
+      .string()
+      .regex(roundTripGeospatialGovernanceCodecResponseDecodedSha256RegExp),
+    roundTripEqual: zod
+      .boolean()
+      .describe("Required true for a successful response."),
+    compressedPayload: zod
+      .string()
+      .max(roundTripGeospatialGovernanceCodecResponseCompressedPayloadMax),
+    receiptId: zod.string().uuid(),
+    receivedAt: zod.date(),
+    disclaimer: zod
+      .string()
+      .describe(
+        "Codec integrity only; this response makes no compliance determination and does not establish spatial correctness.",
+      ),
+  })
+  .describe(
+    "A successful response always proves byte-for-byte equality of the decoded payload only.",
+  );
+
+/**
+ * Requires an authenticated Bearer session. Status reports connectivity and supplied evidence only; it never asserts certification.
+ * @summary List framework-native source statuses
+ */
+export const listFrameworkNativeSourcesResponseScoreMin = 0;
+export const listFrameworkNativeSourcesResponseScoreMax = 100;
+
+export const listFrameworkNativeSourcesResponseEvidenceCountMin = 0;
+
+export const ListFrameworkNativeSourcesResponseItem = zod.object({
+  sourceId: zod.enum([
+    "cmmc-l1-hub",
+    "nist-ai-rmf-hub",
+    "nist800171r3-hub",
+    "iec62443-3-3-hub",
+  ]),
+  status: zod.enum([
+    "CONNECTED_NO_EVIDENCE",
+    "CONNECTED_WITH_EVIDENCE",
+    "DEGRADED",
+  ]),
+  score: zod
+    .number()
+    .min(listFrameworkNativeSourcesResponseScoreMin)
+    .max(listFrameworkNativeSourcesResponseScoreMax)
+    .nullable(),
+  evidenceCount: zod
+    .number()
+    .min(listFrameworkNativeSourcesResponseEvidenceCountMin),
+  checkedAt: zod.date(),
+  disclaimer: zod
+    .string()
+    .describe(
+      "Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination.",
+    ),
+});
+export const ListFrameworkNativeSourcesResponse = zod.array(
+  ListFrameworkNativeSourcesResponseItem,
+);
+
+/**
+ * Requires an authenticated Bearer session. A status is not a certification, attestation, or compliance determination.
+ * @summary Get a framework-native source status
+ */
+export const GetFrameworkNativeSourceStatusParams = zod.object({
+  sourceId: zod.enum([
+    "cmmc-l1-hub",
+    "nist-ai-rmf-hub",
+    "nist800171r3-hub",
+    "iec62443-3-3-hub",
+  ]),
+});
+
+export const getFrameworkNativeSourceStatusResponseScoreMin = 0;
+export const getFrameworkNativeSourceStatusResponseScoreMax = 100;
+
+export const getFrameworkNativeSourceStatusResponseEvidenceCountMin = 0;
+
+export const GetFrameworkNativeSourceStatusResponse = zod.object({
+  sourceId: zod.enum([
+    "cmmc-l1-hub",
+    "nist-ai-rmf-hub",
+    "nist800171r3-hub",
+    "iec62443-3-3-hub",
+  ]),
+  status: zod.enum([
+    "CONNECTED_NO_EVIDENCE",
+    "CONNECTED_WITH_EVIDENCE",
+    "DEGRADED",
+  ]),
+  score: zod
+    .number()
+    .min(getFrameworkNativeSourceStatusResponseScoreMin)
+    .max(getFrameworkNativeSourceStatusResponseScoreMax)
+    .nullable(),
+  evidenceCount: zod
+    .number()
+    .min(getFrameworkNativeSourceStatusResponseEvidenceCountMin),
+  checkedAt: zod.date(),
+  disclaimer: zod
+    .string()
+    .describe(
+      "Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination.",
+    ),
+});
+
+/**
+ * Requires an authenticated operator Bearer session. Requirement references are operator-supplied; this API does not provide built-in copyrighted IEC text.
+ * @summary Ingest operator-supplied framework evidence
+ */
+export const CreateFrameworkNativeSourceEvidenceParams = zod.object({
+  sourceId: zod.enum([
+    "cmmc-l1-hub",
+    "nist-ai-rmf-hub",
+    "nist800171r3-hub",
+    "iec62443-3-3-hub",
+  ]),
+});
+
+export const createFrameworkNativeSourceEvidenceBodyControlIdMax = 128;
+
+export const createFrameworkNativeSourceEvidenceBodyRequirementReferenceMax = 512;
+
+export const createFrameworkNativeSourceEvidenceBodyEvidenceIdMax = 256;
+
+export const createFrameworkNativeSourceEvidenceBodyEvidenceHashRegExp =
+  new RegExp("^[a-fA-F0-9]{64}$");
+export const createFrameworkNativeSourceEvidenceBodySourceRouteMax = 512;
+
+export const CreateFrameworkNativeSourceEvidenceBody = zod.object({
+  controlId: zod
+    .string()
+    .min(1)
+    .max(createFrameworkNativeSourceEvidenceBodyControlIdMax),
+  requirementReference: zod
+    .string()
+    .min(1)
+    .max(createFrameworkNativeSourceEvidenceBodyRequirementReferenceMax)
+    .describe(
+      "Operator-supplied requirement reference; no framework text is supplied by this API.",
+    ),
+  evidenceId: zod
+    .string()
+    .min(1)
+    .max(createFrameworkNativeSourceEvidenceBodyEvidenceIdMax),
+  evidenceHash: zod
+    .string()
+    .regex(createFrameworkNativeSourceEvidenceBodyEvidenceHashRegExp),
+  sourceRoute: zod
+    .string()
+    .min(1)
+    .max(createFrameworkNativeSourceEvidenceBodySourceRouteMax),
+  capturedAt: zod.date(),
+  reviewState: zod.enum(["PENDING", "REVIEWED", "ACCEPTED", "REJECTED"]),
+});

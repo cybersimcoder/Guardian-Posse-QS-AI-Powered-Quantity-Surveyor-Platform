@@ -53,6 +53,7 @@ import OscalSsp from '@/pages/OscalSsp';
 import AssessmentReadiness from '@/pages/AssessmentReadiness';
 import FrameworkOperations from '@/pages/FrameworkOperations';
 import ReportStudio from '@/pages/ReportStudio';
+import GeospatialIntegration from '@/pages/GeospatialIntegration';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -158,6 +159,7 @@ function Router() {
         <Route path="/assessment-readiness" component={AssessmentReadiness} />
         <Route path="/framework-operations" component={FrameworkOperations} />
         <Route path="/report-studio" component={ReportStudio} />
+        <Route path="/geospatial-integration" component={GeospatialIntegration} />
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

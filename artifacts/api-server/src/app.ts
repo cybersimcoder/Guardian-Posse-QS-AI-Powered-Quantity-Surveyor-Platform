@@ -315,6 +315,14 @@ const relayCallbackJson = express.json({
   limit: "256kb",
   verify: (req, _res, buffer) => { (req as Request & { relayRawBody?: Buffer }).relayRawBody = Buffer.from(buffer); },
 });
+// Geospatial governance signatures cover the literal request body. This route
+// parser retains those bytes and is deliberately capped at the contract's 256KB.
+const geospatialGovernanceJson = express.json({
+  limit: "256kb",
+  verify: (req, _res, buffer) => { (req as Request & { geospatialRawBody?: Buffer }).geospatialRawBody = Buffer.from(buffer); },
+});
+app.use("/api/geospatial-governance", geospatialGovernanceJson);
+app.use("/api-server/api/geospatial-governance", geospatialGovernanceJson);
 app.use("/api/qs", relayCallbackJson);
 app.use("/api-server/api/qs", relayCallbackJson);
 app.use("/api/relay/zapier/activate", relayCallbackJson);

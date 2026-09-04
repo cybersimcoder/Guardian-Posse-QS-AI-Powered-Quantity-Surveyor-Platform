@@ -22,6 +22,7 @@ import type {
   AnalysisJob,
   AnalyzePhotoRequest,
   AskQuestionRequest,
+  BadRequestResponse,
   BoqItem,
   CnAppealInput,
   CnAuditEntry,
@@ -57,6 +58,7 @@ import type {
   CrmDealUpdate,
   CrmPipelineStage,
   ErrorEnvelope,
+  ForbiddenResponse,
   FpeActivity,
   FpeActivityUpdate,
   FpeDashboard,
@@ -71,6 +73,19 @@ import type {
   FpeTornado,
   FpeUploadedFile,
   FpeVarianceReport,
+  FrameworkNativeEvidence,
+  FrameworkNativeEvidenceInput,
+  FrameworkNativeSourceStatus,
+  GeospatialGovernanceClient,
+  GeospatialGovernanceClientInput,
+  GeospatialGovernanceClientIssued,
+  GeospatialGovernanceCodecRoundTripInput,
+  GeospatialGovernanceCodecRoundTripResult,
+  GeospatialGovernanceContract,
+  GeospatialGovernanceEventInput,
+  GeospatialGovernanceEventPage,
+  GeospatialGovernanceEventRecord,
+  GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
@@ -90,11 +105,13 @@ import type {
   ListCrmContactsParams,
   ListCrmDealsParams,
   ListFpeActivitiesParams,
+  ListGeospatialGovernanceEventsParams,
   ListMeasurementsParams,
   ListPhotosParams,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
+  NotFoundResponse,
   Photo,
   PhotoSet,
   ProgressClaim,
@@ -107,6 +124,7 @@ import type {
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
+  UnauthorizedResponse,
   UploadUrlRequest,
   UploadUrlResponse,
   WhiteLabelWorkspaceTelemetry,
@@ -8297,3 +8315,1218 @@ export function useExportGovernanceReportWorkspace<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Describes supported event types, signing requirements, and the receipt semantics. It contains no tenant data or credentials.
+ * @summary Get the public geospatial governance integration contract
+ */
+export const getGetGeospatialGovernanceContractUrl = () => {
+  return `/api/geospatial-governance/contract`;
+};
+
+export const getGeospatialGovernanceContract = async (
+  options?: RequestInit,
+): Promise<GeospatialGovernanceContract> => {
+  return customFetch<GeospatialGovernanceContract>(
+    getGetGeospatialGovernanceContractUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetGeospatialGovernanceContractQueryKey = () => {
+  return [`/api/geospatial-governance/contract`] as const;
+};
+
+export const getGetGeospatialGovernanceContractQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGeospatialGovernanceContract>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGeospatialGovernanceContract>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGeospatialGovernanceContractQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getGeospatialGovernanceContract>>
+  > = ({ signal }) =>
+    getGeospatialGovernanceContract({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGeospatialGovernanceContract>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGeospatialGovernanceContractQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGeospatialGovernanceContract>>
+>;
+export type GetGeospatialGovernanceContractQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get the public geospatial governance integration contract
+ */
+
+export function useGetGeospatialGovernanceContract<
+  TData = Awaited<ReturnType<typeof getGeospatialGovernanceContract>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGeospatialGovernanceContract>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGeospatialGovernanceContractQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Requires an administrator Bearer session. Service-client secrets are never returned.
+ * @summary List geospatial governance service clients
+ */
+export const getListGeospatialGovernanceClientsUrl = () => {
+  return `/api/geospatial-governance/clients`;
+};
+
+export const listGeospatialGovernanceClients = async (
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClient[]> => {
+  return customFetch<GeospatialGovernanceClient[]>(
+    getListGeospatialGovernanceClientsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListGeospatialGovernanceClientsQueryKey = () => {
+  return [`/api/geospatial-governance/clients`] as const;
+};
+
+export const getListGeospatialGovernanceClientsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGeospatialGovernanceClients>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGeospatialGovernanceClients>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListGeospatialGovernanceClientsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listGeospatialGovernanceClients>>
+  > = ({ signal }) =>
+    listGeospatialGovernanceClients({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGeospatialGovernanceClients>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGeospatialGovernanceClientsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGeospatialGovernanceClients>>
+>;
+export type ListGeospatialGovernanceClientsQueryError = ErrorType<
+  UnauthorizedResponse | ForbiddenResponse
+>;
+
+/**
+ * @summary List geospatial governance service clients
+ */
+
+export function useListGeospatialGovernanceClients<
+  TData = Awaited<ReturnType<typeof listGeospatialGovernanceClients>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGeospatialGovernanceClients>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGeospatialGovernanceClientsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Requires an administrator Bearer session. The plaintext token is returned exactly once in this creation response and cannot be retrieved later.
+ * @summary Create a geospatial governance service client
+ */
+export const getCreateGeospatialGovernanceClientUrl = () => {
+  return `/api/geospatial-governance/clients`;
+};
+
+export const createGeospatialGovernanceClient = async (
+  geospatialGovernanceClientInput: GeospatialGovernanceClientInput,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClientIssued> => {
+  return customFetch<GeospatialGovernanceClientIssued>(
+    getCreateGeospatialGovernanceClientUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(geospatialGovernanceClientInput),
+    },
+  );
+};
+
+export const getCreateGeospatialGovernanceClientMutationOptions = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | ForbiddenResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeospatialGovernanceClient>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceClientInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGeospatialGovernanceClient>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceClientInput> },
+  TContext
+> => {
+  const mutationKey = ["createGeospatialGovernanceClient"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGeospatialGovernanceClient>>,
+    { data: BodyType<GeospatialGovernanceClientInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGeospatialGovernanceClient(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGeospatialGovernanceClientMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGeospatialGovernanceClient>>
+>;
+export type CreateGeospatialGovernanceClientMutationBody =
+  BodyType<GeospatialGovernanceClientInput>;
+export type CreateGeospatialGovernanceClientMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | ForbiddenResponse
+>;
+
+/**
+ * @summary Create a geospatial governance service client
+ */
+export const useCreateGeospatialGovernanceClient = <
+  TError = ErrorType<
+    BadRequestResponse | UnauthorizedResponse | ForbiddenResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeospatialGovernanceClient>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceClientInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGeospatialGovernanceClient>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceClientInput> },
+  TContext
+> => {
+  return useMutation(
+    getCreateGeospatialGovernanceClientMutationOptions(options),
+  );
+};
+
+/**
+ * Requires an administrator Bearer session. The replacement plaintext token is returned exactly once; no subsequent response includes it.
+ * @summary Rotate a geospatial governance service-client token
+ */
+export const getRotateGeospatialGovernanceClientUrl = (clientId: string) => {
+  return `/api/geospatial-governance/clients/${clientId}/rotate`;
+};
+
+export const rotateGeospatialGovernanceClient = async (
+  clientId: string,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClientIssued> => {
+  return customFetch<GeospatialGovernanceClientIssued>(
+    getRotateGeospatialGovernanceClientUrl(clientId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getRotateGeospatialGovernanceClientMutationOptions = <
+  TError = ErrorType<
+    UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>,
+    TError,
+    { clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>,
+  TError,
+  { clientId: string },
+  TContext
+> => {
+  const mutationKey = ["rotateGeospatialGovernanceClient"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>,
+    { clientId: string }
+  > = (props) => {
+    const { clientId } = props ?? {};
+
+    return rotateGeospatialGovernanceClient(clientId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RotateGeospatialGovernanceClientMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>
+>;
+
+export type RotateGeospatialGovernanceClientMutationError = ErrorType<
+  UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Rotate a geospatial governance service-client token
+ */
+export const useRotateGeospatialGovernanceClient = <
+  TError = ErrorType<
+    UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>,
+    TError,
+    { clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof rotateGeospatialGovernanceClient>>,
+  TError,
+  { clientId: string },
+  TContext
+> => {
+  return useMutation(
+    getRotateGeospatialGovernanceClientMutationOptions(options),
+  );
+};
+
+/**
+ * Requires an administrator Bearer session. Revocation is idempotent and never returns a secret.
+ * @summary Revoke a geospatial governance service client
+ */
+export const getRevokeGeospatialGovernanceClientUrl = (clientId: string) => {
+  return `/api/geospatial-governance/clients/${clientId}/revoke`;
+};
+
+export const revokeGeospatialGovernanceClient = async (
+  clientId: string,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceClient> => {
+  return customFetch<GeospatialGovernanceClient>(
+    getRevokeGeospatialGovernanceClientUrl(clientId),
+    {
+      ...options,
+      method: "POST",
+    },
+  );
+};
+
+export const getRevokeGeospatialGovernanceClientMutationOptions = <
+  TError = ErrorType<
+    UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>,
+    TError,
+    { clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>,
+  TError,
+  { clientId: string },
+  TContext
+> => {
+  const mutationKey = ["revokeGeospatialGovernanceClient"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>,
+    { clientId: string }
+  > = (props) => {
+    const { clientId } = props ?? {};
+
+    return revokeGeospatialGovernanceClient(clientId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RevokeGeospatialGovernanceClientMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>
+>;
+
+export type RevokeGeospatialGovernanceClientMutationError = ErrorType<
+  UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Revoke a geospatial governance service client
+ */
+export const useRevokeGeospatialGovernanceClient = <
+  TError = ErrorType<
+    UnauthorizedResponse | ForbiddenResponse | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>,
+    TError,
+    { clientId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof revokeGeospatialGovernanceClient>>,
+  TError,
+  { clientId: string },
+  TContext
+> => {
+  return useMutation(
+    getRevokeGeospatialGovernanceClientMutationOptions(options),
+  );
+};
+
+/**
+ * Requires an administrator Bearer session. Filters are bounded and results are cursor-paginated.
+ * @summary List geospatial governance events
+ */
+export const getListGeospatialGovernanceEventsUrl = (
+  params?: ListGeospatialGovernanceEventsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/geospatial-governance/events?${stringifiedParams}`
+    : `/api/geospatial-governance/events`;
+};
+
+export const listGeospatialGovernanceEvents = async (
+  params?: ListGeospatialGovernanceEventsParams,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceEventPage> => {
+  return customFetch<GeospatialGovernanceEventPage>(
+    getListGeospatialGovernanceEventsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListGeospatialGovernanceEventsQueryKey = (
+  params?: ListGeospatialGovernanceEventsParams,
+) => {
+  return [
+    `/api/geospatial-governance/events`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListGeospatialGovernanceEventsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  params?: ListGeospatialGovernanceEventsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListGeospatialGovernanceEventsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>
+  > = ({ signal }) =>
+    listGeospatialGovernanceEvents(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGeospatialGovernanceEventsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>
+>;
+export type ListGeospatialGovernanceEventsQueryError = ErrorType<
+  UnauthorizedResponse | ForbiddenResponse
+>;
+
+/**
+ * @summary List geospatial governance events
+ */
+
+export function useListGeospatialGovernanceEvents<
+  TData = Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>,
+  TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>,
+>(
+  params?: ListGeospatialGovernanceEventsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGeospatialGovernanceEvents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGeospatialGovernanceEventsQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Machine-authenticated endpoint. Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline + path + newline + timestamp + newline + nonce + newline + body hash. The body hash is SHA-256 of the exact request body. A duplicate idempotency key returns the original receipt with replayed true.
+
+ * @summary Submit a signed geospatial governance event
+ */
+export const getCreateGeospatialGovernanceEventUrl = () => {
+  return `/api/geospatial-governance/events`;
+};
+
+export const createGeospatialGovernanceEvent = async (
+  geospatialGovernanceEventInput: GeospatialGovernanceEventInput,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceReceipt> => {
+  return customFetch<GeospatialGovernanceReceipt>(
+    getCreateGeospatialGovernanceEventUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(geospatialGovernanceEventInput),
+    },
+  );
+};
+
+export const getCreateGeospatialGovernanceEventMutationOptions = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceEventInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceEventInput> },
+  TContext
+> => {
+  const mutationKey = ["createGeospatialGovernanceEvent"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>,
+    { data: BodyType<GeospatialGovernanceEventInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGeospatialGovernanceEvent(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGeospatialGovernanceEventMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>
+>;
+export type CreateGeospatialGovernanceEventMutationBody =
+  BodyType<GeospatialGovernanceEventInput>;
+export type CreateGeospatialGovernanceEventMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | ErrorEnvelope
+>;
+
+/**
+ * @summary Submit a signed geospatial governance event
+ */
+export const useCreateGeospatialGovernanceEvent = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceEventInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGeospatialGovernanceEvent>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceEventInput> },
+  TContext
+> => {
+  return useMutation(
+    getCreateGeospatialGovernanceEventMutationOptions(options),
+  );
+};
+
+/**
+ * Machine-authenticated. Requests require the same Bearer and X-GP signing headers as event submission; the signed body hash is the SHA-256 of the empty body.
+ * @summary Get an event and its receipt
+ */
+export const getGetGeospatialGovernanceEventUrl = (eventId: string) => {
+  return `/api/geospatial-governance/events/${eventId}`;
+};
+
+export const getGeospatialGovernanceEvent = async (
+  eventId: string,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceEventRecord> => {
+  return customFetch<GeospatialGovernanceEventRecord>(
+    getGetGeospatialGovernanceEventUrl(eventId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetGeospatialGovernanceEventQueryKey = (eventId: string) => {
+  return [`/api/geospatial-governance/events/${eventId}`] as const;
+};
+
+export const getGetGeospatialGovernanceEventQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  eventId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetGeospatialGovernanceEventQueryKey(eventId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>
+  > = ({ signal }) =>
+    getGeospatialGovernanceEvent(eventId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!eventId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGeospatialGovernanceEventQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>
+>;
+export type GetGeospatialGovernanceEventQueryError = ErrorType<
+  UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Get an event and its receipt
+ */
+
+export function useGetGeospatialGovernanceEvent<
+  TData = Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  eventId: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGeospatialGovernanceEvent>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGeospatialGovernanceEventQueryOptions(
+    eventId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Machine-authenticated endpoint requiring the codecs:request service-client scope. Required headers are Authorization: Bearer {token}, X-GP-Key-Id, X-GP-Timestamp, X-GP-Nonce, X-GP-Content-SHA256, and X-GP-Signature-256. X-GP-Signature-256 is the hexadecimal HMAC-SHA256, keyed by the plaintext token, over method + newline + path + newline + timestamp + newline + nonce + newline + body hash. The body hash is SHA-256 of the exact request body. The complete request body is limited to 256 KiB.
+
+ * @summary Perform a signed codec round-trip integrity check
+ */
+export const getRoundTripGeospatialGovernanceCodecUrl = () => {
+  return `/api/geospatial-governance/codec/round-trip`;
+};
+
+export const roundTripGeospatialGovernanceCodec = async (
+  geospatialGovernanceCodecRoundTripInput: GeospatialGovernanceCodecRoundTripInput,
+  options?: RequestInit,
+): Promise<GeospatialGovernanceCodecRoundTripResult> => {
+  return customFetch<GeospatialGovernanceCodecRoundTripResult>(
+    getRoundTripGeospatialGovernanceCodecUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(geospatialGovernanceCodecRoundTripInput),
+    },
+  );
+};
+
+export const getRoundTripGeospatialGovernanceCodecMutationOptions = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceCodecRoundTripInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceCodecRoundTripInput> },
+  TContext
+> => {
+  const mutationKey = ["roundTripGeospatialGovernanceCodec"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>,
+    { data: BodyType<GeospatialGovernanceCodecRoundTripInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return roundTripGeospatialGovernanceCodec(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RoundTripGeospatialGovernanceCodecMutationResult = NonNullable<
+  Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>
+>;
+export type RoundTripGeospatialGovernanceCodecMutationBody =
+  BodyType<GeospatialGovernanceCodecRoundTripInput>;
+export type RoundTripGeospatialGovernanceCodecMutationError = ErrorType<
+  BadRequestResponse | UnauthorizedResponse | ErrorEnvelope
+>;
+
+/**
+ * @summary Perform a signed codec round-trip integrity check
+ */
+export const useRoundTripGeospatialGovernanceCodec = <
+  TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>,
+    TError,
+    { data: BodyType<GeospatialGovernanceCodecRoundTripInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof roundTripGeospatialGovernanceCodec>>,
+  TError,
+  { data: BodyType<GeospatialGovernanceCodecRoundTripInput> },
+  TContext
+> => {
+  return useMutation(
+    getRoundTripGeospatialGovernanceCodecMutationOptions(options),
+  );
+};
+
+/**
+ * Requires an authenticated Bearer session. Status reports connectivity and supplied evidence only; it never asserts certification.
+ * @summary List framework-native source statuses
+ */
+export const getListFrameworkNativeSourcesUrl = () => {
+  return `/api/framework-native-sources`;
+};
+
+export const listFrameworkNativeSources = async (
+  options?: RequestInit,
+): Promise<FrameworkNativeSourceStatus[]> => {
+  return customFetch<FrameworkNativeSourceStatus[]>(
+    getListFrameworkNativeSourcesUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListFrameworkNativeSourcesQueryKey = () => {
+  return [`/api/framework-native-sources`] as const;
+};
+
+export const getListFrameworkNativeSourcesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFrameworkNativeSources>>,
+  TError = ErrorType<UnauthorizedResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFrameworkNativeSources>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListFrameworkNativeSourcesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listFrameworkNativeSources>>
+  > = ({ signal }) => listFrameworkNativeSources({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFrameworkNativeSources>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListFrameworkNativeSourcesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFrameworkNativeSources>>
+>;
+export type ListFrameworkNativeSourcesQueryError =
+  ErrorType<UnauthorizedResponse>;
+
+/**
+ * @summary List framework-native source statuses
+ */
+
+export function useListFrameworkNativeSources<
+  TData = Awaited<ReturnType<typeof listFrameworkNativeSources>>,
+  TError = ErrorType<UnauthorizedResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listFrameworkNativeSources>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListFrameworkNativeSourcesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Requires an authenticated Bearer session. A status is not a certification, attestation, or compliance determination.
+ * @summary Get a framework-native source status
+ */
+export const getGetFrameworkNativeSourceStatusUrl = (
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+) => {
+  return `/api/framework-native-sources/${sourceId}/status`;
+};
+
+export const getFrameworkNativeSourceStatus = async (
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+  options?: RequestInit,
+): Promise<FrameworkNativeSourceStatus> => {
+  return customFetch<FrameworkNativeSourceStatus>(
+    getGetFrameworkNativeSourceStatusUrl(sourceId),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetFrameworkNativeSourceStatusQueryKey = (
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+) => {
+  return [`/api/framework-native-sources/${sourceId}/status`] as const;
+};
+
+export const getGetFrameworkNativeSourceStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getGetFrameworkNativeSourceStatusQueryKey(sourceId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>
+  > = ({ signal }) =>
+    getFrameworkNativeSourceStatus(sourceId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!sourceId,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetFrameworkNativeSourceStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>
+>;
+export type GetFrameworkNativeSourceStatusQueryError = ErrorType<
+  UnauthorizedResponse | NotFoundResponse
+>;
+
+/**
+ * @summary Get a framework-native source status
+ */
+
+export function useGetFrameworkNativeSourceStatus<
+  TData = Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>,
+  TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
+>(
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getFrameworkNativeSourceStatus>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetFrameworkNativeSourceStatusQueryOptions(
+    sourceId,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Requires an authenticated operator Bearer session. Requirement references are operator-supplied; this API does not provide built-in copyrighted IEC text.
+ * @summary Ingest operator-supplied framework evidence
+ */
+export const getCreateFrameworkNativeSourceEvidenceUrl = (
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+) => {
+  return `/api/framework-native-sources/${sourceId}/evidence`;
+};
+
+export const createFrameworkNativeSourceEvidence = async (
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub",
+  frameworkNativeEvidenceInput: FrameworkNativeEvidenceInput,
+  options?: RequestInit,
+): Promise<FrameworkNativeEvidence> => {
+  return customFetch<FrameworkNativeEvidence>(
+    getCreateFrameworkNativeSourceEvidenceUrl(sourceId),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(frameworkNativeEvidenceInput),
+    },
+  );
+};
+
+export const getCreateFrameworkNativeSourceEvidenceMutationOptions = <
+  TError = ErrorType<
+    | BadRequestResponse
+    | UnauthorizedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>,
+    TError,
+    {
+      sourceId:
+        | "cmmc-l1-hub"
+        | "nist-ai-rmf-hub"
+        | "nist800171r3-hub"
+        | "iec62443-3-3-hub";
+      data: BodyType<FrameworkNativeEvidenceInput>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>,
+  TError,
+  {
+    sourceId:
+      | "cmmc-l1-hub"
+      | "nist-ai-rmf-hub"
+      | "nist800171r3-hub"
+      | "iec62443-3-3-hub";
+    data: BodyType<FrameworkNativeEvidenceInput>;
+  },
+  TContext
+> => {
+  const mutationKey = ["createFrameworkNativeSourceEvidence"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>,
+    {
+      sourceId:
+        | "cmmc-l1-hub"
+        | "nist-ai-rmf-hub"
+        | "nist800171r3-hub"
+        | "iec62443-3-3-hub";
+      data: BodyType<FrameworkNativeEvidenceInput>;
+    }
+  > = (props) => {
+    const { sourceId, data } = props ?? {};
+
+    return createFrameworkNativeSourceEvidence(sourceId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateFrameworkNativeSourceEvidenceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>
+>;
+export type CreateFrameworkNativeSourceEvidenceMutationBody =
+  BodyType<FrameworkNativeEvidenceInput>;
+export type CreateFrameworkNativeSourceEvidenceMutationError = ErrorType<
+  | BadRequestResponse
+  | UnauthorizedResponse
+  | ForbiddenResponse
+  | NotFoundResponse
+>;
+
+/**
+ * @summary Ingest operator-supplied framework evidence
+ */
+export const useCreateFrameworkNativeSourceEvidence = <
+  TError = ErrorType<
+    | BadRequestResponse
+    | UnauthorizedResponse
+    | ForbiddenResponse
+    | NotFoundResponse
+  >,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>,
+    TError,
+    {
+      sourceId:
+        | "cmmc-l1-hub"
+        | "nist-ai-rmf-hub"
+        | "nist800171r3-hub"
+        | "iec62443-3-3-hub";
+      data: BodyType<FrameworkNativeEvidenceInput>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createFrameworkNativeSourceEvidence>>,
+  TError,
+  {
+    sourceId:
+      | "cmmc-l1-hub"
+      | "nist-ai-rmf-hub"
+      | "nist800171r3-hub"
+      | "iec62443-3-3-hub";
+    data: BodyType<FrameworkNativeEvidenceInput>;
+  },
+  TContext
+> => {
+  return useMutation(
+    getCreateFrameworkNativeSourceEvidenceMutationOptions(options),
+  );
+};

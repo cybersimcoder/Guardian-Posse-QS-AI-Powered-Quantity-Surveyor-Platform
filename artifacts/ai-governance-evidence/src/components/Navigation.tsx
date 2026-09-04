@@ -31,6 +31,7 @@ const COMPLIANCE_ITEMS = [
   { label: 'OSCAL SSP Generator',    href: '/oscal-ssp',                      icon: Code2,       external: false },
   { label: 'ARC — Assessment Ready', href: '/assessment-readiness',           icon: ClipboardCheck, external: false },
   { label: 'Report Studio',          href: '/report-studio',                  icon: FileText,    external: false },
+  { label: 'Geospatial Integration', href: '/geospatial-integration',         icon: Database,    external: false },
 ];
 
 /* ── SpiderClaw Compliance dropdown (login-required) ─────────────────── */

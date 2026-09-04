@@ -28,6 +28,10 @@ const HUB_DEFS = [
   { id: "pci-hub",        name: "PCI DSS 4.0",             short: "PCI",     threshold: 90, color: "#EF4444" },
   { id: "iso27001-hub",   name: "ISO/IEC 27001:2022",      short: "ISO",     threshold: 80, color: "#F59E0B" },
   { id: "nist800171-hub", name: "NIST SP 800-171 Rev 2",   short: "NIST",    threshold: 90, color: "#6366F1" },
+  { id: "cmmc-l1-hub",    name: "CMMC Level 1",            short: "CMMC L1", threshold: 95, color: "#14B8A6", nativeSource: true },
+  { id: "nist-ai-rmf-hub", name: "NIST AI RMF",            short: "AI RMF",  threshold: 80, color: "#A855F7", nativeSource: true },
+  { id: "nist800171r3-hub", name: "NIST SP 800-171 Rev 3", short: "NIST R3", threshold: 90, color: "#4F46E5", nativeSource: true },
+  { id: "iec62443-3-3-hub", name: "IEC 62443-3-3",         short: "IEC",     threshold: 90, color: "#0EA5E9", nativeSource: true },
 ];
 
 interface HubSnap {
@@ -44,44 +48,88 @@ interface HubSnap {
   total:        number;
   overdue:      number;
   trend30d:     number | null;
-  status:       "AUTHORIZED" | "AT_RISK" | "NON_COMPLIANT" | "NO_DATA";
+  status:       "AUTHORIZED" | "AT_RISK" | "NON_COMPLIANT" | "NO_DATA" | "NO_EVIDENCE" | "EVIDENCE_ONLY";
+  connectionStatus: "CONNECTED" | "NOT_CONNECTED";
+  evidenceState: "NO_EVIDENCE" | "EVIDENCE_ONLY" | null;
+  sourceUpdatedAt: string | null;
+}
+
+/** Native feeds provide connection/evidence state independently of scored posture. */
+export function nativePostureState(catalogDenominator: number | null, score: number | null, evidenceCount: number) {
+  const hasCatalogScore = catalogDenominator !== null && catalogDenominator > 0 && score !== null;
+  return {
+    score: hasCatalogScore ? score : null,
+    status: hasCatalogScore ? null : evidenceCount > 0 ? "EVIDENCE_ONLY" as const : "NO_EVIDENCE" as const,
+    evidenceState: evidenceCount > 0 ? "EVIDENCE_ONLY" as const : "NO_EVIDENCE" as const,
+  };
 }
 
 async function gatherSnaps(): Promise<HubSnap[]> {
   await ensureSnapshotTableReady();
-  const rows = await pool.query<{
-    hub_id: string; score: number; met: number; partial: number;
+  await pool.query(
+    `INSERT INTO framework_native_sources (source_id,status,score,catalog_denominator)
+     VALUES ('cmmc-l1-hub','CONNECTED_NO_EVIDENCE',NULL,0),
+            ('nist-ai-rmf-hub','CONNECTED_NO_EVIDENCE',NULL,0),
+            ('nist800171r3-hub','CONNECTED_NO_EVIDENCE',NULL,0),
+            ('iec62443-3-3-hub','CONNECTED_NO_EVIDENCE',NULL,0)
+     ON CONFLICT (source_id) DO NOTHING`,
+  );
+  const [rows, nativeRows] = await Promise.all([
+    pool.query<{
+      hub_id: string; score: number | null; met: number; partial: number;
     not_met: number; na: number; total_controls: number;
     overdue_count: number; snapshot_date: string;
-  }>(
+    }>(
     `SELECT DISTINCT ON (hub_id)
        hub_id, score, met, partial, not_met, na, total_controls, overdue_count,
        snapshot_date::text
      FROM compliance_posture_snapshots
      ORDER BY hub_id, snapshot_date DESC`,
-  );
+    ),
+    pool.query<{
+      source_id: string; score: number | null; catalog_denominator: number | null;
+      evidence_count: number; checked_at: string | null;
+    }>(
+      `SELECT s.source_id, s.score, s.catalog_denominator, s.checked_at::text,
+              COUNT(e.id)::int AS evidence_count
+       FROM framework_native_sources s
+       LEFT JOIN framework_native_source_evidence e ON e.source_id = s.source_id
+       WHERE s.source_id IN ('cmmc-l1-hub','nist-ai-rmf-hub','nist800171r3-hub','iec62443-3-3-hub')
+       GROUP BY s.source_id, s.score, s.catalog_denominator, s.checked_at`,
+    ),
+  ]);
   const latest: Record<string, typeof rows.rows[0]> = {};
   for (const r of rows.rows) latest[r.hub_id] = r;
+  const native: Record<string, typeof nativeRows.rows[0]> = {};
+  for (const r of nativeRows.rows) native[r.source_id] = r;
 
   // 30-day-ago rows
-  const old = await pool.query<{ hub_id: string; score: number }>(
+  const old = await pool.query<{ hub_id: string; score: number | null }>(
     `SELECT DISTINCT ON (hub_id) hub_id, score
      FROM compliance_posture_snapshots
      WHERE snapshot_date <= CURRENT_DATE - INTERVAL '29 days'
      ORDER BY hub_id, snapshot_date DESC`,
   );
   const oldest: Record<string, number> = {};
-  for (const r of old.rows) oldest[r.hub_id] = r.score;
+  for (const r of old.rows) if (r.score !== null) oldest[r.hub_id] = r.score;
 
   return HUB_DEFS.map(h => {
     const snap = latest[h.id];
-    const score = snap?.score ?? null;
+    const nativeSource = "nativeSource" in h && h.nativeSource ? native[h.id] : undefined;
+    // Native sources are evidence feeds, not posture calculators. A null score
+    // or non-positive catalog denominator must remain null; never infer 0%.
+    const nativeState = nativeSource
+      ? nativePostureState(nativeSource.catalog_denominator, nativeSource.score, nativeSource.evidence_count)
+      : null;
+    const score = nativeState?.score ?? (nativeSource ? null : snap?.score ?? null);
     const trend = score !== null && oldest[h.id] !== undefined ? score - oldest[h.id] : null;
     let status: HubSnap["status"] = "NO_DATA";
     if (score !== null) {
       if (score < h.threshold) status = "NON_COMPLIANT";
       else if (score < h.threshold + 6 || (trend !== null && trend < -3)) status = "AT_RISK";
       else status = "AUTHORIZED";
+    } else if (nativeState?.status) {
+      status = nativeState.status;
     }
     return {
       hubId: h.id, frameworkName: h.name, short: h.short,
@@ -90,6 +138,9 @@ async function gatherSnaps(): Promise<HubSnap[]> {
       notMet: snap?.not_met ?? 0, na: snap?.na ?? 0,
       total: snap?.total_controls ?? 0, overdue: snap?.overdue_count ?? 0,
       trend30d: trend, status,
+      connectionStatus: nativeSource ? "CONNECTED" : "NOT_CONNECTED",
+      evidenceState: nativeState?.evidenceState ?? null,
+      sourceUpdatedAt: nativeSource?.checked_at ?? snap?.snapshot_date ?? null,
     };
   });
 }
@@ -141,10 +192,10 @@ cexrRouter.get("/print", requireAuth, async (_req, res) => {
     const today        = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
     const STATUS_COLOR: Record<string, string> = {
-      AUTHORIZED: "#10B981", AT_RISK: "#F59E0B", NON_COMPLIANT: "#EF4444", NO_DATA: "#94A3B8",
+      AUTHORIZED: "#10B981", AT_RISK: "#F59E0B", NON_COMPLIANT: "#EF4444", NO_DATA: "#94A3B8", NO_EVIDENCE: "#94A3B8", EVIDENCE_ONLY: "#38BDF8",
     };
     const STATUS_LABEL: Record<string, string> = {
-      AUTHORIZED: "✓ AUTHORIZED", AT_RISK: "⚠ AT RISK", NON_COMPLIANT: "✕ NON-COMPLIANT", NO_DATA: "— NO DATA",
+      AUTHORIZED: "✓ AUTHORIZED", AT_RISK: "⚠ AT RISK", NON_COMPLIANT: "✕ NON-COMPLIANT", NO_DATA: "— NO DATA", NO_EVIDENCE: "— NO EVIDENCE", EVIDENCE_ONLY: "○ EVIDENCE ONLY",
     };
 
     const frameworkRows = snaps.map(s => `
@@ -220,7 +271,7 @@ cexrRouter.get("/print", requireAuth, async (_req, res) => {
   <div class="stat-box"><div class="stat-num" style="color:#10B981">${totalMet}</div><div class="stat-lbl">Controls Met</div></div>
   <div class="stat-box"><div class="stat-num" style="color:${totalPoam > 0 ? "#F59E0B" : "#10B981"}">${totalPoam}</div><div class="stat-lbl">Open POA&amp;M Items</div></div>
   <div class="stat-box"><div class="stat-num" style="color:${totalOverdue > 0 ? "#EF4444" : "#10B981"}">${totalOverdue}</div><div class="stat-lbl">Overdue POA&amp;M</div></div>
-  <div class="stat-box"><div class="stat-num">${authorized}<span style="color:#94A3B8;font-size:18px">/8</span></div><div class="stat-lbl">Frameworks Authorized</div></div>
+  <div class="stat-box"><div class="stat-num">${authorized}<span style="color:#94A3B8;font-size:18px">/${snaps.length}</span></div><div class="stat-lbl">Frameworks Authorized</div></div>
 </div>
 
 <!-- Framework Status Table -->
@@ -246,7 +297,7 @@ cexrRouter.get("/print", requireAuth, async (_req, res) => {
       <tr><td style="padding:10px 12px;font-weight:600">Evidence Chain Custody Ledger (ECCL)</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">${ecclCount} events recorded · SHA-256 chain-linked · CRTA-CR anchored</td></tr>
       <tr style="background:#F8FAFC"><td style="padding:10px 12px;font-weight:600">Compliance Posture Trend Snapshots</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">Daily snapshots written · 30-day trend computed per framework · Postgres-persisted</td></tr>
       <tr><td style="padding:10px 12px;font-weight:600">POA&amp;M Schedule Persistence</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">First-write locks scheduled completion dates · Overdue detection accurate across sessions</td></tr>
-      <tr style="background:#F8FAFC"><td style="padding:10px 12px;font-weight:600">Cross-Framework Crosswalk</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">10 GP receipt primitives mapped across all 8 frameworks · Downloadable xlsx</td></tr>
+      <tr style="background:#F8FAFC"><td style="padding:10px 12px;font-weight:600">Cross-Framework Crosswalk</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">10 GP receipt primitives mapped across all ${snaps.length} frameworks · Downloadable xlsx</td></tr>
       <tr><td style="padding:10px 12px;font-weight:600">Compliance Priority Remediation Engine (CPRE)</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">Risk-scored ranking of all open POA&amp;M items · Family criticality × cross-framework leverage</td></tr>
       <tr style="background:#F8FAFC"><td style="padding:10px 12px;font-weight:600">OSCAL SSP Export</td><td style="padding:10px 12px;color:#10B981;font-weight:700">ACTIVE</td><td style="padding:10px 12px;color:#64748B">NIST OSCAL 1.1.2 System Security Plan · Machine-readable · Per-framework</td></tr>
     </tbody>
@@ -345,7 +396,7 @@ cexrRouter.get("/export.xlsx", requireAuth, async (_req, res) => {
     const ws2 = wb.addWorksheet("🛡 Framework Status");
     ws2.mergeCells("A1:J1");
     const f1 = ws2.getCell("A1");
-    f1.value     = "FRAMEWORK POSTURE STATUS — ALL 8 FRAMEWORKS";
+     f1.value     = `FRAMEWORK POSTURE STATUS — ALL ${snaps.length} FRAMEWORKS`;
     f1.font      = { bold: true, size: 13, color: { argb: "FFC9A227" }, name: "Calibri" };
     f1.fill      = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
     f1.alignment = { horizontal: "center", vertical: "middle" };
@@ -363,8 +414,8 @@ cexrRouter.get("/export.xlsx", requireAuth, async (_req, res) => {
     ws2.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: 10 } };
     [32, 10, 10, 12, 18, 12, 10, 14, 10, 12].forEach((w, i) => { ws2.getColumn(i + 1).width = w; });
 
-    const STATUS_FILL: Record<string, string> = { AUTHORIZED: "FFD1FAE5", AT_RISK: "FFFEF3C7", NON_COMPLIANT: "FFFEE2E2", NO_DATA: "FFF1F5F9" };
-    const STATUS_FG:   Record<string, string> = { AUTHORIZED: "FF065F46", AT_RISK: "FF92400E", NON_COMPLIANT: "FFB91C1C", NO_DATA: "FF94A3B8" };
+    const STATUS_FILL: Record<string, string> = { AUTHORIZED: "FFD1FAE5", AT_RISK: "FFFEF3C7", NON_COMPLIANT: "FFFEE2E2", NO_DATA: "FFF1F5F9", NO_EVIDENCE: "FFF1F5F9", EVIDENCE_ONLY: "FFE0F2FE" };
+    const STATUS_FG:   Record<string, string> = { AUTHORIZED: "FF065F46", AT_RISK: "FF92400E", NON_COMPLIANT: "FFB91C1C", NO_DATA: "FF94A3B8", NO_EVIDENCE: "FF94A3B8", EVIDENCE_ONLY: "FF0369A1" };
 
     snaps.forEach((s, idx) => {
       const r = ws2.addRow([
@@ -418,10 +469,10 @@ cexrRouter.post("/send-email", requireAuth, async (req, res) => {
     const overdue    = snaps.reduce((a, s) => a + s.overdue, 0);
 
     const STATUS_LABEL: Record<string, string> = {
-      AUTHORIZED: "✓ AUTHORIZED", AT_RISK: "⚠ AT RISK", NON_COMPLIANT: "✕ NON-COMPLIANT", NO_DATA: "— NO DATA",
+      AUTHORIZED: "✓ AUTHORIZED", AT_RISK: "⚠ AT RISK", NON_COMPLIANT: "✕ NON-COMPLIANT", NO_DATA: "— NO DATA", NO_EVIDENCE: "— NO EVIDENCE", EVIDENCE_ONLY: "○ EVIDENCE ONLY",
     };
     const STATUS_COLOR: Record<string, string> = {
-      AUTHORIZED: "#065F46", AT_RISK: "#92400E", NON_COMPLIANT: "#B91C1C", NO_DATA: "#94A3B8",
+      AUTHORIZED: "#065F46", AT_RISK: "#92400E", NON_COMPLIANT: "#B91C1C", NO_DATA: "#94A3B8", NO_EVIDENCE: "#94A3B8", EVIDENCE_ONLY: "#0369A1",
     };
 
     // ── Email HTML (table-based for client compatibility) ────────────────────
@@ -463,7 +514,7 @@ cexrRouter.post("/send-email", requireAuth, async (req, res) => {
         { label: "Met",           value: snaps.reduce((a,s)=>a+s.met,0).toString(),   color: "#059669" },
         { label: "Open POA&M",   value: openPoam.toString(),  color: openPoam > 0 ? "#d97706" : "#059669" },
         { label: "Overdue",       value: overdue.toString(),   color: overdue > 0 ? "#dc2626" : "#059669" },
-        { label: "Authorized",    value: `${authorized}/8`,    color: "#1d4ed8" },
+         { label: "Authorized",    value: `${authorized}/${snaps.length}`,    color: "#1d4ed8" },
       ].map(k => `<td align="center" style="background:#f8fafc;border-radius:8px;padding:12px 8px;width:16%">
         <div style="font-size:20px;font-weight:800;color:${k.color};font-family:'Courier New',monospace">${k.value}</div>
         <div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-top:4px;font-family:Arial,sans-serif">${k.label}</div>
@@ -476,8 +527,8 @@ cexrRouter.post("/send-email", requireAuth, async (req, res) => {
   <tr><td style="padding:0 36px 12px">
     <div style="background:${authorized === 8 ? "#d1fae5" : atRisk > 0 ? "#fef3c7" : "#fee2e2"};border-radius:8px;padding:12px 16px;border-left:4px solid ${authorized === 8 ? "#059669" : atRisk > 0 ? "#d97706" : "#dc2626"}">
       <p style="margin:0;font-size:13px;font-weight:bold;color:${authorized === 8 ? "#065f46" : atRisk > 0 ? "#92400e" : "#b91c1c"};font-family:Arial,sans-serif">
-        ${authorized === 8 ? "✓ All 8 frameworks authorized — continuous ATO maintained."
-          : `${authorized}/8 authorized · ${atRisk} at risk · ${nonComp} non-compliant`}
+        ${authorized === snaps.length ? `✓ All ${snaps.length} frameworks authorized — continuous ATO maintained.`
+          : `${authorized}/${snaps.length} authorized · ${atRisk} at risk · ${nonComp} non-compliant`}
       </p>
     </div>
   </td></tr>
@@ -582,7 +633,7 @@ cexrRouter.post("/send-email", requireAuth, async (req, res) => {
     const sent = await sendMail({
       to,
       subject: subject || `Guardian Posse — Compliance Executive Report · ${todayFull}`,
-      text: `Compliance Executive Report attached.\n\nAvg Score: ${avgScore !== null ? avgScore + "%" : "—"} · Authorized: ${authorized}/8 · Open POA&M: ${openPoam} · Overdue: ${overdue}${note ? "\n\n" + note : ""}\n\n—\nGuardian Posse® AI Governance Evidence Platform · VOSB`,
+      text: `Compliance Executive Report attached.\n\nAvg Score: ${avgScore !== null ? avgScore + "%" : "—"} · Authorized: ${authorized}/${snaps.length} · Open POA&M: ${openPoam} · Overdue: ${overdue}${note ? "\n\n" + note : ""}\n\n—\nGuardian Posse® AI Governance Evidence Platform · VOSB`,
       html: emailHtml,
       attachments: [{ filename: xlsxFilename, content: xlsxBuf, contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }],
     });

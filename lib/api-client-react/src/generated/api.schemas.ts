@@ -5,6 +5,351 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GeospatialGovernanceScope =
+  (typeof GeospatialGovernanceScope)[keyof typeof GeospatialGovernanceScope];
+
+export const GeospatialGovernanceScope = {
+  "governance:write": "governance:write",
+  "governance:read": "governance:read",
+  "codecs:request": "codecs:request",
+  "posture:read": "posture:read",
+} as const;
+
+export type GeospatialGovernanceEventType =
+  (typeof GeospatialGovernanceEventType)[keyof typeof GeospatialGovernanceEventType];
+
+export const GeospatialGovernanceEventType = {
+  source_asset: "source_asset",
+  processing: "processing",
+  derived_asset: "derived_asset",
+  review: "review",
+  model_revision: "model_revision",
+  access_grant: "access_grant",
+  access_revoke: "access_revoke",
+  release: "release",
+  export: "export",
+  defect: "defect",
+} as const;
+
+export interface GeospatialGovernanceClientInput {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  name: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  tenantId: string;
+  /**
+   * @minItems 1
+   * @maxItems 100
+   */
+  allowedProjectIds: string[];
+  /** @minItems 1 */
+  scopes: GeospatialGovernanceScope[];
+  expiresAt: string;
+}
+
+export type GeospatialGovernanceClientStatus =
+  (typeof GeospatialGovernanceClientStatus)[keyof typeof GeospatialGovernanceClientStatus];
+
+export const GeospatialGovernanceClientStatus = {
+  ACTIVE: "ACTIVE",
+  REVOKED: "REVOKED",
+  EXPIRED: "EXPIRED",
+} as const;
+
+export interface GeospatialGovernanceClient {
+  clientId: string;
+  name: string;
+  tenantId: string;
+  allowedProjectIds: string[];
+  scopes: GeospatialGovernanceScope[];
+  expiresAt: string;
+  keyId: string;
+  status: GeospatialGovernanceClientStatus;
+  createdAt: string;
+  /** @nullable */
+  rotatedAt?: string | null;
+  /** @nullable */
+  revokedAt?: string | null;
+}
+
+export type GeospatialGovernanceClientIssued = GeospatialGovernanceClient & {
+  /**
+   * Plaintext service-client token. It is returned exactly once, only by creation or rotation.
+   * @minLength 1
+   */
+  token: string;
+};
+
+export type GeospatialGovernanceHashReferenceAlgorithm =
+  (typeof GeospatialGovernanceHashReferenceAlgorithm)[keyof typeof GeospatialGovernanceHashReferenceAlgorithm];
+
+export const GeospatialGovernanceHashReferenceAlgorithm = {
+  "SHA-256": "SHA-256",
+  "SHA-384": "SHA-384",
+  "SHA-512": "SHA-512",
+} as const;
+
+export interface GeospatialGovernanceHashReference {
+  algorithm: GeospatialGovernanceHashReferenceAlgorithm;
+  /** @pattern ^[a-fA-F0-9]{64,128}$ */
+  value: string;
+  /** @maxLength 256 */
+  subjectIdentifier?: string;
+}
+
+/**
+ * Metadata-only event. Raw geometry, coordinates, imagery, and other raw geospatial payloads are not accepted.
+ */
+export interface GeospatialGovernanceEventInput {
+  eventId: string;
+  eventType: GeospatialGovernanceEventType;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  tenantId: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  projectId: string;
+  occurredAt: string;
+  /**
+   * @minLength 1
+   * @maxLength 256
+   */
+  idempotencyKey: string;
+  /** @maxItems 100 */
+  subjectIdentifiers?: string[];
+  /** @maxItems 100 */
+  hashes?: GeospatialGovernanceHashReference[];
+  /** @maxLength 256 */
+  marking?: string;
+  /** @maxItems 100 */
+  evidenceReferences?: string[];
+  /** @maxItems 50 */
+  limitations?: string[];
+}
+
+export interface GeospatialGovernanceReceipt {
+  receiptId: string;
+  replayed: boolean;
+  tenantId: string;
+  projectId: string;
+  eventId: string;
+  eventType: GeospatialGovernanceEventType;
+  /** @pattern ^[a-f0-9]{64}$ */
+  payloadSha256: string;
+  /**
+   * @nullable
+   * @pattern ^[a-f0-9]{64}$
+   */
+  predecessorHash: string | null;
+  /** @pattern ^[a-f0-9]{64}$ */
+  hash: string;
+  receivedAt: string;
+  /** Receipt records submitted metadata and integrity linkage only; it is not a certification, validation of source data, or compliance determination. */
+  disclaimer: string;
+}
+
+export interface GeospatialGovernanceEventRecord {
+  event: GeospatialGovernanceEventInput;
+  receipt: GeospatialGovernanceReceipt;
+}
+
+export interface GeospatialGovernanceEventPage {
+  items: GeospatialGovernanceEventRecord[];
+  /** @nullable */
+  nextCursor: string | null;
+}
+
+export type GeospatialGovernanceContractSigningRequiredHeadersItem =
+  (typeof GeospatialGovernanceContractSigningRequiredHeadersItem)[keyof typeof GeospatialGovernanceContractSigningRequiredHeadersItem];
+
+export const GeospatialGovernanceContractSigningRequiredHeadersItem = {
+  "X-GP-Key-Id": "X-GP-Key-Id",
+  "X-GP-Timestamp": "X-GP-Timestamp",
+  "X-GP-Nonce": "X-GP-Nonce",
+  "X-GP-Content-SHA256": "X-GP-Content-SHA256",
+  "X-GP-Signature-256": "X-GP-Signature-256",
+} as const;
+
+export type GeospatialGovernanceContractSigning = {
+  authorization: "Bearer token";
+  requiredHeaders: GeospatialGovernanceContractSigningRequiredHeadersItem[];
+  canonicalInput: "method\npath\ntimestamp\nnonce\nbodyHash";
+  algorithm: "HMAC-SHA256 keyed by token";
+};
+
+export interface GeospatialGovernanceContract {
+  version: string;
+  eventTypes: GeospatialGovernanceEventType[];
+  signing: GeospatialGovernanceContractSigning;
+  receiptDisclaimer: string;
+}
+
+export type GeospatialGovernanceCodecRoundTripInputEncoding =
+  (typeof GeospatialGovernanceCodecRoundTripInputEncoding)[keyof typeof GeospatialGovernanceCodecRoundTripInputEncoding];
+
+export const GeospatialGovernanceCodecRoundTripInputEncoding = {
+  utf8: "utf8",
+  base64: "base64",
+} as const;
+
+/**
+ * The entire serialized JSON request body, including data and optional label, must not exceed 262144 bytes (256 KiB).
+ */
+export interface GeospatialGovernanceCodecRoundTripInput {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  tenantId: string;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  projectId: string;
+  requestId: string;
+  /**
+   * @minLength 1
+   * @maxLength 256
+   */
+  label?: string;
+  encoding: GeospatialGovernanceCodecRoundTripInputEncoding;
+  /**
+   * UTF-8 text or base64 input. The complete serialized request body is limited to 256 KiB, so clients must leave space for JSON fields and escaping.
+   * @maxLength 262144
+   */
+  data: string;
+}
+
+/**
+ * A successful response always proves byte-for-byte equality of the decoded payload only.
+ */
+export interface GeospatialGovernanceCodecRoundTripResult {
+  requestId: string;
+  tenantId: string;
+  projectId: string;
+  /** Exact codec algorithm identifier. */
+  algorithm: "NC2-LZ77";
+  /** @pattern ^[a-f0-9]{64}$ */
+  codecFingerprint: string;
+  /**
+   * @minimum 0
+   * @maximum 262144
+   */
+  originalBytes: number;
+  /**
+   * @minimum 0
+   * @maximum 524288
+   */
+  compressedBytes: number;
+  /** @minimum 0 */
+  ratio: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sourceSha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  compressedSha256: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  decodedSha256: string;
+  /** Required true for a successful response. */
+  roundTripEqual: true;
+  /** @maxLength 524288 */
+  compressedPayload: string;
+  receiptId: string;
+  receivedAt: string;
+  /** Codec integrity only; this response makes no compliance determination and does not establish spatial correctness. */
+  disclaimer: string;
+}
+
+export type FrameworkNativeSourceStatusSourceId =
+  (typeof FrameworkNativeSourceStatusSourceId)[keyof typeof FrameworkNativeSourceStatusSourceId];
+
+export const FrameworkNativeSourceStatusSourceId = {
+  "cmmc-l1-hub": "cmmc-l1-hub",
+  "nist-ai-rmf-hub": "nist-ai-rmf-hub",
+  "nist800171r3-hub": "nist800171r3-hub",
+  "iec62443-3-3-hub": "iec62443-3-3-hub",
+} as const;
+
+export type FrameworkNativeSourceStatusStatus =
+  (typeof FrameworkNativeSourceStatusStatus)[keyof typeof FrameworkNativeSourceStatusStatus];
+
+export const FrameworkNativeSourceStatusStatus = {
+  CONNECTED_NO_EVIDENCE: "CONNECTED_NO_EVIDENCE",
+  CONNECTED_WITH_EVIDENCE: "CONNECTED_WITH_EVIDENCE",
+  DEGRADED: "DEGRADED",
+} as const;
+
+export interface FrameworkNativeSourceStatus {
+  sourceId: FrameworkNativeSourceStatusSourceId;
+  status: FrameworkNativeSourceStatusStatus;
+  /**
+   * @minimum 0
+   * @maximum 100
+   * @nullable
+   */
+  score: number | null;
+  /** @minimum 0 */
+  evidenceCount: number;
+  checkedAt: string;
+  /** Connectivity and operator-supplied evidence status only; never a certification, attestation, or compliance determination. */
+  disclaimer: string;
+}
+
+export type FrameworkNativeEvidenceInputReviewState =
+  (typeof FrameworkNativeEvidenceInputReviewState)[keyof typeof FrameworkNativeEvidenceInputReviewState];
+
+export const FrameworkNativeEvidenceInputReviewState = {
+  PENDING: "PENDING",
+  REVIEWED: "REVIEWED",
+  ACCEPTED: "ACCEPTED",
+  REJECTED: "REJECTED",
+} as const;
+
+export interface FrameworkNativeEvidenceInput {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  controlId: string;
+  /**
+   * Operator-supplied requirement reference; no framework text is supplied by this API.
+   * @minLength 1
+   * @maxLength 512
+   */
+  requirementReference: string;
+  /**
+   * @minLength 1
+   * @maxLength 256
+   */
+  evidenceId: string;
+  /** @pattern ^[a-fA-F0-9]{64}$ */
+  evidenceHash: string;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  sourceRoute: string;
+  capturedAt: string;
+  reviewState: FrameworkNativeEvidenceInputReviewState;
+}
+
+export type FrameworkNativeEvidence = FrameworkNativeEvidenceInput & {
+  sourceId:
+    | "cmmc-l1-hub"
+    | "nist-ai-rmf-hub"
+    | "nist800171r3-hub"
+    | "iec62443-3-3-hub";
+  ingestedAt: string;
+};
+
 export interface GovernanceReportDocumentInput {
   [key: string]: unknown;
 }
@@ -2224,6 +2569,59 @@ export interface FpeDashboard {
   avgCpi?: number | null;
 }
 
+/**
+ * Invalid request
+ */
+export type BadRequestResponse = ErrorEnvelope;
+
+/**
+ * Authentication is required or the supplied authentication is invalid
+ */
+export type UnauthorizedResponse = ErrorEnvelope;
+
+/**
+ * The authenticated caller is not authorized for this operation
+ */
+export type ForbiddenResponse = ErrorEnvelope;
+
+/**
+ * Requested resource not found
+ */
+export type NotFoundResponse = ErrorEnvelope;
+
+export type GeospatialGovernanceTenantFilterParameter = string;
+
+export type GeospatialGovernanceProjectFilterParameter = string;
+
+export type GeospatialGovernanceEventTypeFilterParameter =
+  GeospatialGovernanceEventType;
+
+export type CursorParameter = string;
+
+export type PageSizeParameter = number;
+
+export type GeospatialGovernanceKeyIdParameter = string;
+
+/**
+ * RFC 3339 UTC timestamp included in the signature input.
+ */
+export type GeospatialGovernanceTimestampParameter = string;
+
+/**
+ * Single-use request nonce included in the signature input.
+ */
+export type GeospatialGovernanceNonceParameter = string;
+
+/**
+ * Lowercase hexadecimal SHA-256 of the exact request body; for GET, SHA-256 of an empty body.
+ */
+export type GeospatialGovernanceContentSha256Parameter = string;
+
+/**
+ * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
+ */
+export type GeospatialGovernanceSignatureParameter = string;
+
 export type GetWhiteLabelWorkspaceTelemetryParams = {
   /**
    * @minimum 1
@@ -2289,4 +2687,28 @@ export type ImportFpeFileBody = {
 export type ListFpeActivitiesParams = {
   subproject?: string;
   criticalOnly?: boolean;
+};
+
+export type ListGeospatialGovernanceEventsParams = {
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  tenantId?: GeospatialGovernanceTenantFilterParameter;
+  /**
+   * @minLength 1
+   * @maxLength 128
+   */
+  projectId?: GeospatialGovernanceProjectFilterParameter;
+  eventType?: GeospatialGovernanceEventTypeFilterParameter;
+  /**
+   * @minLength 1
+   * @maxLength 512
+   */
+  cursor?: CursorParameter;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: PageSizeParameter;
 };

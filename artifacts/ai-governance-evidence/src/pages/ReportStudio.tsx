@@ -25,6 +25,16 @@ const REPORT_TYPES: ReportType[] = ["SSP", "SAP", "SAR", "POA&M", "cATO Package"
 const APPROVAL_STATES: ApprovalState[] = ["DRAFT", "REVIEWED", "APPROVED"];
 const SEVERITY_OPTIONS = ["Low", "Moderate", "High", "Critical", "Informational"];
 const STATUS_OPTIONS = ["Open", "Closed", "Risk Accepted", "Mitigated"];
+export const POSTURE_HUB_BY_FRAMEWORK: Partial<Record<ActiveFramework, string>> = {
+  "CMMC Level 2": "cmmc-hub",
+  "CMMC Level 1": "cmmc-l1-hub",
+  "SOC 2 Type II": "soc2-hub",
+  "FedRAMP Moderate": "fedramp-hub",
+  "NIST AI RMF": "nist-ai-rmf-hub",
+  "ISO/IEC 27001:2022": "iso27001-hub",
+  "NIST SP 800-171 Rev 3": "nist800171r3-hub",
+  "IEC 62443-3-3": "iec62443-3-3-hub",
+};
 
 function getDefaultDetails(reportType: ReportType): any {
   switch (reportType) {
@@ -368,26 +378,20 @@ export default function ReportStudio() {
       if (!res.ok) throw new Error("Failed to fetch CEXR data");
       const cexrData = await res.json();
       const frameworksData = cexrData.frameworks || [];
-
       for (const fw of formData.frameworks) {
-        let match = null;
-        if (fw === "CMMC Level 2") match = frameworksData.find((f: any) => f.hubId === "cmmc-hub");
-        if (fw === "SOC 2 Type II") match = frameworksData.find((f: any) => f.hubId === "soc2-hub");
-        if (fw === "FedRAMP Moderate") match = frameworksData.find((f: any) => f.hubId === "fedramp-hub");
-        if (fw === "ISO/IEC 27001:2022") match = frameworksData.find((f: any) => f.hubId === "iso27001-hub");
-
-        const payload = match ? {
+        const hubId = POSTURE_HUB_BY_FRAMEWORK[fw];
+        const match = hubId ? frameworksData.find((f: any) => f.hubId === hubId) : null;
+        if (!match) continue;
+        const capturedAt = new Date().toISOString();
+        const payload = {
           framework: fw,
           source: GovernanceReportPostureImportSource.route,
-          capturedAt: new Date().toISOString(),
-          freshnessState: GovernanceReportPostureImportFreshnessState.UNKNOWN,
-          rawSnapshot: match as Record<string, unknown>
-        } : {
-          framework: fw,
-          source: GovernanceReportPostureImportSource.route,
-          capturedAt: new Date().toISOString(),
-          freshnessState: GovernanceReportPostureImportFreshnessState.NOT_CONNECTED,
-          rawSnapshot: {}
+          capturedAt,
+          sourceUpdatedAt: match.sourceUpdatedAt || capturedAt,
+          freshnessState: match.connectionStatus === "CONNECTED"
+            ? GovernanceReportPostureImportFreshnessState.FRESH
+            : GovernanceReportPostureImportFreshnessState.UNKNOWN,
+          rawSnapshot: { ...match, sourceHubId: hubId } as Record<string, unknown>
         };
 
         await createPostureImport.mutateAsync({
