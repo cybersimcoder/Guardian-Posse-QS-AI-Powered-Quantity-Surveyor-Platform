@@ -31,4 +31,7 @@ async function get(path: string) { await serverReady; return { status: (await fe
 describe("recruiting routes — guest-accessible endpoints", () => {
   it("GET /recruiting/jobs → non-500", async () => { expect((await get("/recruiting/jobs")).status).toBeLessThan(500); });
   it("GET /recruiting/nav-stats → non-500", async () => { expect((await get("/recruiting/nav-stats")).status).toBeLessThan(500); });
+  it("GET /recruiting/operational-readiness rejects an anonymous caller", async () => {
+    expect((await get("/recruiting/operational-readiness")).status).toBe(401);
+  });
 });

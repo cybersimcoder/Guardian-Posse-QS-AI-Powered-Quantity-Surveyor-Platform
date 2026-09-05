@@ -44,10 +44,21 @@ These numbers demonstrate the scale of the buyer’s exposure. They do not prove
 |---|---:|---:|---:|---|
 | Calculator Runtime | $250,000/year | $750,000/year | $2,000,000/year | Phase, multi-phase program, and enterprise portfolio rights |
 | Project Controls | $350,000/year | $1,250,000/year | $3,500,000/year | Project, major-program, and enterprise-portfolio rights |
+| DataCenter Package (provisional) | $300,000/year | $1,250,000/year | $4,000,000/year | One facility, multi-facility program, and enterprise/OEM portfolio rights |
 
 Implementation, integration, data preparation, training, field work, and offline delivery should be quoted separately.
 
 For a contractually validated $20 million calculator outcome, the workbook models optional outcome components of 2.5%, 5%, and 10%—$500,000, $1 million, and $2 million. These are negotiation scenarios, not independently established industry standards. FAR value-engineering shares provide much higher 25%–55% analogues in specified federal contract circumstances, but they are not normal software subscription benchmarks. [source-46]
+
+The recommended ordinary starting point is **5% of independently verified net realized savings**. Use 2.5% where the fixed license is the principal compensation and Guardian Posse bears little performance risk; use 7.5% only where meaningful compensation is at risk and Guardian Posse materially controls delivery and measurement; retain 10% as an upper negotiation ceiling rather than the default for very large outcomes.
+
+For larger savings, use a declining marginal schedule: 7.5% of the first $5 million, 5% of the next $15 million, and 2.5% above $20 million. Credit 50% of the annual fixed license against the outcome component, require an independently accepted baseline and counterfactual, and negotiate an absolute dollar cap. On $20 million of verified savings, the tiered outcome component is $1.125 million before the license credit.
+
+## DataCenter Package pricing basis
+
+Sunbird's current public DCIM pricing lists Power IQ monitoring at $66 per node annually, dcTrack Operations at $234 per cabinet annually, and the DCIM Suite at $333 per cabinet annually. These figures are useful scalable commodity-software floors, but they do not establish total implementation cost or equivalence to a governed package that combines data-center engineering calculations, sovereign delivery, project-controls handoff, and portable evidence.
+
+The provisional DataCenter asks therefore use $300,000 / $1.25 million / $4 million annual tiers. They remain low-confidence strategy ranges until a dedicated package boundary, installer, live telemetry integrations, and acceptance evidence exist. Any savings fee must distinguish energy savings, cooling optimization, capacity deferral, avoided capital expense, and risk reduction rather than combining them without an approved measurement method.
 
 ## Evidence needed to turn the $20M example into a premium sales asset
 

@@ -151,3 +151,5 @@
 - [Geospatial governance integration boundary](geospatial-governance-integration-boundary.md) — tenant-bound signed clients exchange metadata and hashes only; connected sources remain unscored without a real catalog.
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — prefer a mature patched Orval release; preserve Zod 3 output and generated-file normalization explicitly.
 - [Dogfooding promotion trust boundary](dogfooding-promotion-trust-boundary.md) — customer-ready releases require externally anchored signatures, seven distinct approvers, and live drift revalidation.
+- [Cross-platform release signing](cross-platform-release-signing.md) — Windows, macOS, payload, and customer-evidence signatures are separate trust authorities and cannot substitute for one another.
+- [Large-savings pricing posture](large-savings-pricing-posture.md) — default to 5% verified net savings, declining marginal rates, license credit, and procurement-specific acceptance controls.

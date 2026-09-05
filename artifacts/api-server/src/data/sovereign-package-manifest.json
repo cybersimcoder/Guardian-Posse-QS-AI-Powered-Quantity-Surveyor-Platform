@@ -23,7 +23,9 @@
       "nativeServiceComponentIds": [
         "spiderclaw",
         "quadradisic-governor",
-        "kojie-tools-calculator-library"
+        "kojie-tools-calculator-library",
+        "verified-legal-ai",
+        "kojie-talent-scout"
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
@@ -56,7 +58,9 @@
         "spiderclaw",
         "mint-pi-network-telemetry",
         "quadradisic-governor",
-        "kojie-tools-calculator-library"
+        "kojie-tools-calculator-library",
+        "verified-legal-ai",
+        "kojie-talent-scout"
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
@@ -85,7 +89,9 @@
         "lsoa"
       ],
       "nativeServiceComponentIds": [
-        "spiderclaw"
+        "spiderclaw",
+        "verified-legal-ai",
+        "kojie-talent-scout"
       ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [
@@ -114,7 +120,9 @@
         "lsoa"
       ],
       "nativeServiceComponentIds": [
-        "spiderclaw"
+        "spiderclaw",
+        "verified-legal-ai",
+        "kojie-talent-scout"
       ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [
@@ -1437,6 +1445,260 @@
       "trainingCapability": {
         "supported": false,
         "detail": "Local agent execution only; no training capability is installed."
+      }
+    },
+    {
+      "id": "verified-legal-ai",
+      "name": "Verified Legal AI",
+      "description": "Standalone loopback legal-verification web application. The static offline verifier and its public assets are bundled; live legal verification, corpus, replay, governance, and audit persistence require the configured Guardian Posse API or a separately delivered full local stack.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "standalone-package",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "standalone-product-archive",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "path": "releases/standalone-products/verified-legal-ai-1.0.0-linux-x86_64.tar.gz",
+            "sha256": "9ad8b84116b0da8d52cfd2ae8f9c534f4967a1987b674c239e804a90eecb79d3",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-archive",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "releases/standalone-products/verified-legal-ai-1.0.0-linux-aarch64.tar.gz",
+            "sha256": "9ad8b84116b0da8d52cfd2ae8f9c534f4967a1987b674c239e804a90eecb79d3",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "linux",
+            "path": "scripts/product-packages/install-product-linux.sh",
+            "sha256": "eca12e49d8c762ad2d57ef815c429769a2421de53ab8ccb0e16fd6a2727ea89a",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-payload",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "releases/standalone-products/verified-legal-ai-1.0.0-macos-aarch64.tar.gz",
+            "sha256": "9ad8b84116b0da8d52cfd2ae8f9c534f4967a1987b674c239e804a90eecb79d3",
+            "signature": {
+              "status": "unsigned",
+              "detail": "Input payload only; production requires the Developer ID Installer-signed, notarized, stapled PKG."
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "scripts/product-packages/install-product-macos.sh",
+            "sha256": "78163bbadde3d85fa0c10983e10f6a767b1abeee0059242eb329449a08b1c97f",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-archive",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "releases/standalone-products/verified-legal-ai-1.0.0-windows-x86_64.zip",
+            "sha256": "eaa8502cd414c6f391c8597aa863a8b3daa40e9882bce0a9847a16487381fb00",
+            "signature": {
+              "status": "unsigned",
+              "detail": "Payload trust is the pinned Ed25519 manifest; production bootstrap must be timestamped Authenticode-signed."
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "scripts/product-packages/install-product-windows.ps1",
+            "sha256": "fc33fe5b99c7942a11f037cbf9e47598bcf81fd320f71b16950180ca94eca627",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "GP_SHARED_API_URL",
+        "GP_SHARED_API_PROXY",
+        "GP_PORT"
+      ],
+      "secretReferences": [
+        "GUARDIAN_POSSE_API_AUTH_REFERENCE"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/legal-verify/health",
+          "expectedStatus": 200,
+          "authRequired": true
+        },
+        {
+          "type": "http",
+          "path": "/api/legal-verify/readiness",
+          "expectedStatus": 200,
+          "authRequired": true
+        }
+      ],
+      "unsupportedModes": [
+        "static-assets-only-live-verification",
+        "offline-corpus-or-audit-persistence",
+        "windows-aarch64",
+        "macos-x86_64"
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "The package does not train on legal or customer data."
+      }
+    },
+    {
+      "id": "kojie-talent-scout",
+      "name": "Kojie Talent Scout",
+      "description": "Standalone loopback recruiting web application. It requires configured shared API and customer-owned authentication, database, model, job-board, email, and enrichment integrations; it makes no fully offline claim.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "standalone-package",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "standalone-product-archive",
+            "platform": "linux",
+            "architecture": "x86_64",
+            "path": "releases/standalone-products/kojie-talent-scout-1.0.0-linux-x86_64.tar.gz",
+            "sha256": "65fe861946e6f8e3a211781237dcb6819ef3cdc3cacaeeec5d070fbc8d1b11c4",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-archive",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "releases/standalone-products/kojie-talent-scout-1.0.0-linux-aarch64.tar.gz",
+            "sha256": "65fe861946e6f8e3a211781237dcb6819ef3cdc3cacaeeec5d070fbc8d1b11c4",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "linux",
+            "path": "scripts/product-packages/install-product-linux.sh",
+            "sha256": "eca12e49d8c762ad2d57ef815c429769a2421de53ab8ccb0e16fd6a2727ea89a",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-payload",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "releases/standalone-products/kojie-talent-scout-1.0.0-macos-aarch64.tar.gz",
+            "sha256": "65fe861946e6f8e3a211781237dcb6819ef3cdc3cacaeeec5d070fbc8d1b11c4",
+            "signature": {
+              "status": "unsigned",
+              "detail": "Input payload only; production requires the Developer ID Installer-signed, notarized, stapled PKG."
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "macos",
+            "architecture": "aarch64",
+            "path": "scripts/product-packages/install-product-macos.sh",
+            "sha256": "78163bbadde3d85fa0c10983e10f6a767b1abeee0059242eb329449a08b1c97f",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "standalone-product-archive",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "releases/standalone-products/kojie-talent-scout-1.0.0-windows-x86_64.zip",
+            "sha256": "3ab5de75795235aa443f79424a1135b845afbe32a304a63c3b0d6fcee22d8f82",
+            "signature": {
+              "status": "unsigned",
+              "detail": "Payload trust is the pinned Ed25519 manifest; production bootstrap must be timestamped Authenticode-signed."
+            }
+          },
+          {
+            "kind": "standalone-product-installer",
+            "platform": "windows",
+            "architecture": "x86_64",
+            "path": "scripts/product-packages/install-product-windows.ps1",
+            "sha256": "fc33fe5b99c7942a11f037cbf9e47598bcf81fd320f71b16950180ca94eca627",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "GP_SHARED_API_URL",
+        "GP_SHARED_API_PROXY",
+        "GP_PORT"
+      ],
+      "secretReferences": [
+        "TALENT_SCOUT_AUTH_REFERENCE",
+        "TALENT_SCOUT_DATABASE_REFERENCE",
+        "TALENT_SCOUT_INTEGRATIONS_REFERENCE"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/recruiting/health",
+          "expectedStatus": 200,
+          "authRequired": true
+        },
+        {
+          "type": "http",
+          "path": "/api/recruiting/operational-readiness",
+          "expectedStatus": 200,
+          "authRequired": true
+        }
+      ],
+      "unsupportedModes": [
+        "fully-offline-operation",
+        "bundled-customer-auth-or-database",
+        "windows-aarch64",
+        "macos-x86_64"
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "No customer recruiting data or model training is bundled."
       }
     }
   ]

@@ -36,11 +36,51 @@ import { assessResumeSafety } from "../services/promptInjectionGuard.js";
 import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
+import crypto from "node:crypto";
 
 const router = Router();
 
 const APOLLO_KEY = process.env.APOLLO_API_KEY ?? null;
 const HUNTER_KEY = process.env.HUNTER_API_KEY ?? null;
+function readinessMachineAuthorized(req: Request) {
+  const expected = process.env.GP_PRODUCT_READINESS_TOKEN_SHA256;
+  const token = req.header("authorization")?.match(/^Bearer ([A-Za-z0-9._~-]{32,512})$/)?.[1];
+  const actual = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
+  return Boolean(expected && token && expected.length === actual.length
+    && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(actual)));
+}
+
+// Authenticated, bounded package readiness.  Boolean capability results are
+// safe to expose to a signed-in operator; values and provider credentials are
+// never returned.
+router.get("/recruiting/health", async (req, res) => {
+  if (!readinessMachineAuthorized(req)) return res.status(401).json({ error: "product_readiness_authentication_required" });
+  let database = false;
+  try {
+    await Promise.race([
+      db.execute(sql`SELECT 1`),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 750)),
+    ]);
+    database = true;
+  } catch { /* readiness remains false */ }
+  const auth = Boolean(process.env.CLERK_SECRET_KEY);
+  const ready = database && auth;
+  return res.status(ready ? 200 : 503).json({ ready, database, authConfigured: auth, recruitingRoute: true });
+});
+
+router.get("/recruiting/operational-readiness", async (req, res) => {
+  if (!readinessMachineAuthorized(req)) return res.status(401).json({ error: "product_readiness_authentication_required" });
+  let database = false;
+  try { await db.execute(sql`SELECT 1`); database = true; } catch { /* bounded false */ }
+  const providers = {
+    email: Boolean(process.env.RESEND_API_KEY || process.env.GMAIL_CLIENT_ID),
+    enrichment: Boolean(process.env.APOLLO_API_KEY || process.env.HUNTER_API_KEY),
+    jobBoards: Boolean(process.env.SERPAPI_API_KEY || process.env.JOOBLE_API_KEY || process.env.ADZUNA_APP_ID),
+    model: Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY),
+  };
+  const ready = database && Boolean(process.env.CLERK_SECRET_KEY) && Object.values(providers).every(Boolean);
+  return res.status(ready ? 200 : 503).json({ ready, database, authConfigured: Boolean(process.env.CLERK_SECRET_KEY), providers });
+});
 
 if (!APOLLO_KEY) console.warn("[recruiting] APOLLO_API_KEY not set — Apollo endpoints will return 503");
 if (!HUNTER_KEY) console.warn("[recruiting] HUNTER_API_KEY not set — Hunter endpoints will return 503");

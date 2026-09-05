@@ -26,6 +26,7 @@
  */
 
 import { Router } from "express";
+import crypto from "node:crypto";
 import { getAuth, clerkClient } from "@clerk/express";
 import { pool } from "@workspace/db";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -88,6 +89,42 @@ function requireClerkAuth(req: any, res: any, next: any) {
   req.clerkUserId = userId;
   next();
 }
+function requireProductReadinessAuth(req: any, res: any, next: any) {
+  const configured = process.env.GP_PRODUCT_READINESS_TOKEN_SHA256;
+  const token = req.header("authorization")?.match(/^Bearer ([A-Za-z0-9._~-]{32,512})$/)?.[1];
+  const digest = token ? crypto.createHash("sha256").update(token).digest("hex") : "";
+  if (!configured || !token || configured.length !== digest.length ||
+      !crypto.timingSafeEqual(Buffer.from(configured), Buffer.from(digest))) {
+    return res.status(401).json({ error: "product_readiness_authentication_required" });
+  }
+  next();
+}
+
+// Package readiness is authenticated and intentionally reports capabilities,
+// never configuration values, credentials, corpus contents, or ledger data.
+async function operationalReadiness(_req: any, res: any) {
+  let database = false;
+  try {
+    await Promise.race([
+      pool.query("SELECT 1"),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 750)),
+    ]);
+    database = true;
+  } catch { /* bounded readiness failure */ }
+  const verifierAssets = Boolean(VERIFY_BUNDLE_HTML_SHA256 && VERIFY_BUNDLE_MJS_SHA256
+    && VERIFIER_HASHES_SIGNATURE_B64 && VERIFIER_HASHES_PUBLIC_KEY_PEM);
+  const model = isGeminiConfigured();
+  const ready = database && verifierAssets && model;
+  return res.status(ready ? 200 : 503).json({
+    ready, database, verifierAssets, modelConfigured: model,
+    // A route handler existing is separately represented, avoiding false
+    // claims that a static bundle proves live verification.
+    verificationRoute: true,
+  });
+}
+
+router.get("/legal-verify/health", requireProductReadinessAuth, operationalReadiness);
+router.get("/legal-verify/readiness", requireProductReadinessAuth, operationalReadiness);
 
 interface ClerkIdentity {
   email: string | null;

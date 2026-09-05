@@ -922,14 +922,14 @@ content_type = "text/markdown"
 id = "EJTp_llXXu5N4WFttz49p"
 uri = "file://research/Guardian_Posse_Sovereign_Software_Market_Analysis_2026.xlsx"
 type = "table"
-title = "Expanded Sovereign Software Market Analysis"
-description = "Revised Excel workbook with public competitor price evidence, DOE economic exposure, and value-based Calculator Runtime and Project Controls scenarios."
+title = "Guardian Posse Sovereign Software Market Analysis — Updated Pricing"
+description = "Updated Excel workbook with Project Controls positioning, provisional DataCenter Package tiers, formula-driven shared-savings guidance, $20M and $100M scenarios, public DCIM evidence, and procurement guardrails."
 logical_id = "695baa59-265a-4b25-9850-da40fefb039f"
-content_hash = "sha256:cf143b2379a91fa11c94525a5c5c61d455a7b991e65bf8955976816fa4816a92"
-size = 49920
-mtime_ms = 1788599873698
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/52e29069-05f2-4d7d-8969-0e0c203b789f"
-storage_version_token = "1788599889562195"
+content_hash = "sha256:1ddae9693ae763caa9e5138613b4a7eb72ed3fda4c844b70804eeb616de15de6"
+size = 60497
+mtime_ms = 1788606178247
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/66bdf485-8f9d-4ea9-b049-2c0d9960fba8"
+storage_version_token = "1788606198046738"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 [[outputs]]

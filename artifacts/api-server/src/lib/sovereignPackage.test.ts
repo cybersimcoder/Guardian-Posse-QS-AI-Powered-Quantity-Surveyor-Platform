@@ -19,21 +19,21 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw", "verified-legal-ai", "kojie-talent-scout"],
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
       sharedRuntimeComponentIds: expect.arrayContaining(["verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw", "verified-legal-ai", "kojie-talent-scout"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw", "quadradisic-governor", "kojie-tools-calculator-library"],
+      nativeServiceComponentIds: ["spiderclaw", "quadradisic-governor", "kojie-tools-calculator-library", "verified-legal-ai", "kojie-talent-scout"],
       nativePackageComponentIds: ["calculator-runtime", "project-controls", "gp-rtos-pcm-premium"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry", "quadradisic-governor", "kojie-tools-calculator-library"],
+      nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry", "quadradisic-governor", "kojie-tools-calculator-library", "verified-legal-ai", "kojie-talent-scout"],
       nativePackageComponentIds: ["calculator-runtime", "project-controls", "gp-rtos-pcm-premium"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));

@@ -275,6 +275,8 @@ RUN_CALCULATOR=0; has_component calculator-runtime && RUN_CALCULATOR=1
 RUN_PROJECT_CONTROLS=0; has_component project-controls && RUN_PROJECT_CONTROLS=1
 RUN_QUADRADISIC=0; has_component quadradisic-governor && RUN_QUADRADISIC=1
 RUN_KOJIE_TOOLS=0; has_component kojie-tools-calculator-library && [ "$RUN_CALCULATOR" = 0 ] && RUN_KOJIE_TOOLS=1
+RUN_VERIFIED_LEGAL=0; has_component verified-legal-ai && RUN_VERIFIED_LEGAL=1
+RUN_TALENT_SCOUT=0; has_component kojie-talent-scout && RUN_TALENT_SCOUT=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -297,6 +299,18 @@ for id in "${STAGED_COMPONENTS[@]}"; do
   if has_component "$id" && ! { [ "$id" = kojie-tools-calculator-library ] && [ "$RUN_CALCULATOR" = 1 ]; }; then
     printf '%s\tpending\tverified archive staged only; no host activation or live readiness is claimed\n' "$id" >>"$STAGES_FILE"
   fi
+done
+for standalone in verified-legal-ai kojie-talent-scout; do
+  run=0; [ "$standalone" = verified-legal-ai ] && run="$RUN_VERIFIED_LEGAL"; [ "$standalone" = kojie-talent-scout ] && run="$RUN_TALENT_SCOUT"
+  [ "$run" = 1 ] || continue
+  standalone_status=failed; standalone_detail="standalone product installer failed"
+  standalone_args=("$standalone")
+  if [ "$SKIP_START" = 1 ]; then
+    standalone_status=pending; standalone_detail="standalone product is not activated because --skip-start was requested; readiness remains NOT_READY"
+  elif bash "$REPO_ROOT/scripts/product-packages/install-product-linux.sh" "${standalone_args[@]}"; then
+    standalone_status=passed; standalone_detail="immutable loopback product activated; its own /__gp/readiness remains authoritative for configured shared API readiness"
+  fi
+  printf '%s\t%s\t%s\n' "$standalone" "$standalone_status" "$standalone_detail" >>"$STAGES_FILE"
 done
 if [ "$RUN_CALCULATOR" = 1 ]; then
   echo "SOVEREIGN_COMPONENT_START:calculator-runtime"
@@ -625,7 +639,7 @@ NODE
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
-    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","gp-rtos-pcm-premium","lsoa","kojie-tools-calculator-library","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime"].includes(x)).join(","))' "$plan_json")"
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","gp-rtos-pcm-premium","lsoa","kojie-tools-calculator-library","verified-legal-ai","kojie-talent-scout","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime"].includes(x)).join(","))' "$plan_json")"
     if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
       --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
       --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then

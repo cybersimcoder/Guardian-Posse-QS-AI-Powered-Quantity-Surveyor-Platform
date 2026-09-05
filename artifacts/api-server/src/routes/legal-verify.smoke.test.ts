@@ -63,4 +63,8 @@ describe("legal-verify routes — public and auth gates", () => {
   it("GET /legal-verify/contract → non-500 (public)", async () => {
     expect((await get("/legal-verify/contract")).status).toBeLessThan(500);
   });
+
+  it("GET /legal-verify/readiness is authenticated", async () => {
+    expect((await get("/legal-verify/readiness")).status).toBe(401);
+  });
 });
