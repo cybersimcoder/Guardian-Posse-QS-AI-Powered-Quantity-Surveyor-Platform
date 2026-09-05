@@ -6,22 +6,6 @@ import {
 } from "lucide-react";
 import { useMeetingReceipts } from "@/hooks/useMeetingReceipts";
 
-const BG_OPTIONS = [
-  { id: "NONE",    label: "None",      style: "",        preview: "bg-white/10" },
-  { id: "BLUR",    label: "Soft Blur", style: "blur-sm", preview: "bg-gradient-to-br from-slate-500 to-slate-700" },
-  { id: "GP_TEAL", label: "GP Teal",   style: "",        preview: "bg-[#006666]" },
-  { id: "GP_DEEP", label: "Deep Blue", style: "",        preview: "bg-[#07102a]" },
-  { id: "NAVY",    label: "Navy",      style: "",        preview: "bg-[#1e3a5f]" },
-  { id: "FOREST",  label: "Forest",    style: "",        preview: "bg-[#0a4a22]" },
-];
-
-const BG_COLORS: Record<string, string> = {
-  GP_TEAL: "#006666",
-  GP_DEEP:  "#0D2040",
-  NAVY:     "#1e3a5f",
-  FOREST:   "#0a4a22",
-};
-
 function detectBrowserMode(): string {
   const ua = navigator.userAgent;
   if (ua.includes("Firefox")) return "WASM_POLYFILL";
@@ -46,33 +30,35 @@ export default function SecureMeetPreJoin() {
   const [displayName, setDisplayName] = useState("You");
   const [micOn,       setMicOn]       = useState(true);
   const [camOn,       setCamOn]       = useState(true);
-  const [selectedBg,  setSelectedBg]  = useState("NONE");
   const [sealing,     setSealing]     = useState(false);
   const [cameraError, setCameraError] = useState(false);
 
   const {
     receipts,
     sealLinkShare,
-    sealBackground,
     sealBrowserCapability,
     sealPreJoin,
   } = useMeetingReceipts();
 
-  useEffect(() => {
-    let active = true;
+  const initMedia = useCallback(() => {
+    setCameraError(false);
     navigator.mediaDevices
       .getUserMedia({ video: true, audio: true })
       .then((stream) => {
-        if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
         streamRef.current = stream;
         if (videoRef.current) videoRef.current.srcObject = stream;
       })
-      .catch(() => { if (active) setCameraError(true); });
+      .catch(() => {
+        setCameraError(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    initMedia();
     return () => {
-      active = false;
       streamRef.current?.getTracks().forEach((t) => t.stop());
     };
-  }, []);
+  }, [initMedia]);
 
   useEffect(() => {
     if (roomId) {
@@ -97,20 +83,13 @@ export default function SecureMeetPreJoin() {
     const participantId = crypto.randomUUID();
     sessionStorage.setItem("gp-meet-participant-id", participantId);
     sessionStorage.setItem("gp-meet-display-name", displayName);
-    sessionStorage.setItem("gp-meet-bg", selectedBg);
 
-    const bgR = await sealBackground(selectedBg, participantId);
     const wcR = await sealBrowserCapability(participantId, detectBrowserMode());
-    await sealPreJoin(roomId, participantId, bgR.tag, wcR.tag);
+    await sealPreJoin(roomId, participantId, wcR.tag);
 
-    sessionStorage.setItem("gp-meet-prejoin-receipts", JSON.stringify([bgR, wcR]));
+    sessionStorage.setItem("gp-meet-prejoin-receipts", JSON.stringify([wcR]));
     navigate(`/secure-meet/room/${roomId}`);
-  }, [roomId, displayName, selectedBg, navigate, sealBackground, sealBrowserCapability, sealPreJoin]);
-
-  const videoContainerStyle: React.CSSProperties =
-    selectedBg !== "NONE" && selectedBg !== "BLUR" && BG_COLORS[selectedBg]
-      ? { background: BG_COLORS[selectedBg] }
-      : {};
+  }, [roomId, displayName, navigate, sealBrowserCapability, sealPreJoin]);
 
   return (
     <div className="min-h-screen bg-[#050A14] text-white flex flex-col">
@@ -130,13 +109,19 @@ export default function SecureMeetPreJoin() {
         {/* Left — Camera preview */}
         <div className="flex-1 flex flex-col gap-4">
           <div
-            className="rounded-2xl overflow-hidden aspect-video relative border border-white/20"
-            style={videoContainerStyle}
+            className="rounded-2xl overflow-hidden aspect-video relative border border-white/20 bg-[#07102a]"
           >
             {cameraError ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-                <VideoOff className="w-10 h-10 text-white/60 mb-2" />
-                <span className="text-sm text-white/70">Camera not available</span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 p-4 text-center">
+                <VideoOff className="w-10 h-10 text-red-400 mb-3" />
+                <span className="text-sm font-semibold text-white mb-2">Camera / Mic Access Denied</span>
+                <span className="text-xs text-white/60 mb-4">Please allow permissions in your browser to join.</span>
+                <button
+                  onClick={initMedia}
+                  className="px-4 py-2 bg-[#00FFC8]/10 text-[#00FFC8] border border-[#00FFC8]/30 rounded-lg text-xs font-mono hover:bg-[#00FFC8]/20 transition-colors"
+                >
+                  Try Again
+                </button>
               </div>
             ) : (
               <video
@@ -144,91 +129,46 @@ export default function SecureMeetPreJoin() {
                 autoPlay
                 muted
                 playsInline
-                className={`w-full h-full object-cover scale-x-[-1] ${selectedBg === "BLUR" ? "blur-sm" : ""}`}
+                className={`w-full h-full object-cover scale-x-[-1]`}
               />
             )}
-            {!camOn && (
+            {!camOn && !cameraError && (
               <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
                 <VideoOff className="w-8 h-8 text-white/70" />
               </div>
             )}
             {receipts.length > 0 && (
-              <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/70 rounded-lg px-2 py-1">
-                <CheckCircle2 className="w-3 h-3 text-[#00FFC8]" />
+              <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-[#001020]/90 border border-[#00FFC8]/30 rounded-lg px-2.5 py-1.5 backdrop-blur-sm">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFC8]" />
                 <span className="text-[13px] font-mono text-[#00FFC8]">{receipts[0]?.receiptId} sealed</span>
-              </div>
-            )}
-            {/* BG label */}
-            {selectedBg !== "NONE" && (
-              <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/60 rounded-md px-2 py-0.5">
-                <span className="text-[8px] font-mono text-[#00E5FF]">
-                  {BG_OPTIONS.find(b => b.id === selectedBg)?.label}
-                </span>
               </div>
             )}
           </div>
 
           {/* Controls */}
-          <div className="flex gap-3 justify-center">
+          <div className="flex gap-4 justify-center py-4">
             <button
               onClick={toggleMic}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
+              className={`flex items-center justify-center gap-2 h-11 min-w-[120px] px-5 rounded-xl border text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] ${
                 micOn
-                  ? "border-white/30 bg-white/[0.08] text-white hover:bg-white/[0.14]"
-                  : "border-red-500/50 bg-red-500/20 text-red-300"
+                  ? "border-white/30 bg-[#0A1A3F] text-white hover:bg-[#0F2350] hover:border-white/40 focus:ring-[#00FFC8]"
+                  : "border-[#FF4D4D]/50 bg-[#FF4D4D]/10 text-[#FF8080] hover:bg-[#FF4D4D]/20 focus:ring-[#FF4D4D]"
               }`}
             >
-              {micOn ? <Mic className="w-4 h-4" /> : <MicOff className="w-4 h-4" />}
+              {micOn ? <Mic className="w-4 h-4 text-[#00FFC8]" /> : <MicOff className="w-4 h-4" />}
               {micOn ? "Mic On" : "Mic Off"}
             </button>
             <button
               onClick={toggleCam}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-semibold transition-colors ${
+              className={`flex items-center justify-center gap-2 h-11 min-w-[120px] px-5 rounded-xl border text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] ${
                 camOn
-                  ? "border-white/30 bg-white/[0.08] text-white hover:bg-white/[0.14]"
-                  : "border-red-500/50 bg-red-500/20 text-red-300"
+                  ? "border-white/30 bg-[#0A1A3F] text-white hover:bg-[#0F2350] hover:border-white/40 focus:ring-[#00FFC8]"
+                  : "border-[#FF4D4D]/50 bg-[#FF4D4D]/10 text-[#FF8080] hover:bg-[#FF4D4D]/20 focus:ring-[#FF4D4D]"
               }`}
             >
-              {camOn ? <Video className="w-4 h-4" /> : <VideoOff className="w-4 h-4" />}
-              {camOn ? "Camera On" : "Camera Off"}
+              {camOn ? <Video className="w-4 h-4 text-[#00FFC8]" /> : <VideoOff className="w-4 h-4" />}
+              {camOn ? "Cam On" : "Cam Off"}
             </button>
-          </div>
-
-          {/* Background options */}
-          <div>
-            <div className="text-[13px] font-mono text-white/65 uppercase tracking-widest mb-2">Virtual Background (MBBG-CR sealed)</div>
-            <div className="grid grid-cols-6 gap-2">
-              {BG_OPTIONS.map((bg) => (
-                <button
-                  key={bg.id}
-                  onClick={() => setSelectedBg(bg.id)}
-                  className={`rounded-lg overflow-hidden border transition-all ${
-                    selectedBg === bg.id
-                      ? "border-[#00FFC8] ring-2 ring-[#00FFC8]/40 shadow-[0_0_12px_rgba(0,255,200,0.25)]"
-                      : "border-white/20 hover:border-white/40"
-                  }`}
-                  title={bg.label}
-                >
-                  <div className={`h-10 ${bg.preview} relative`}>
-                    {bg.id === "BLUR" && (
-                      <div className="absolute inset-0 flex items-center justify-center backdrop-blur-sm">
-                        <span className="text-[8px] text-white font-mono font-bold drop-shadow">blur</span>
-                      </div>
-                    )}
-                    {bg.id === "NONE" && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-[8px] text-white/70 font-mono">none</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className={`text-[7px] font-mono text-center py-0.5 ${
-                    selectedBg === bg.id ? "text-[#00FFC8] bg-[#00FFC8]/10" : "text-white/55 bg-white/[0.03]"
-                  }`}>
-                    {bg.label}
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 

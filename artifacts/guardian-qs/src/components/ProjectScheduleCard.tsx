@@ -141,8 +141,8 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
           </p>
         </div>
         <Link href="/schedule-snapshot">
-          <a className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground hover:text-primary inline-flex items-center gap-1 shrink-0">
-            Full analyzer <ExternalLink className="w-3 h-3" />
+          <a className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground hover:text-primary inline-flex items-center gap-1 shrink-0 min-h-[44px] px-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            Full analyzer <ExternalLink className="w-4 h-4" aria-hidden="true" />
           </a>
         </Link>
       </header>
@@ -256,9 +256,9 @@ export default function ProjectScheduleCard({ projectId, projectName }: Props) {
           <Button
             variant="outline"
             onClick={() => setChatOpen(true)}
-            className="w-full h-10 gap-2 border-primary/30 text-primary hover:bg-primary/10"
+            className="w-full min-h-[44px] gap-2 border-primary/30 text-primary font-bold hover:bg-primary/10"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-5 h-5" aria-hidden="true" />
             Ask the latest schedule anything
           </Button>
         )

@@ -298,36 +298,34 @@ export default function ProjectEnclave() {
           <div className="flex flex-wrap gap-2 shrink-0">
             {!s?.initialized && (
               <Button
-                size="sm"
                 onClick={initKeys}
                 disabled={!!busy}
-                className="bg-violet-600 hover:bg-violet-500 text-white font-mono text-[11px] tracking-wide"
+                className="bg-violet-600 hover:bg-violet-500 text-white font-mono text-sm tracking-wide min-h-[44px] focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
-                {busy === "init-keys" ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Key className="w-3.5 h-3.5 mr-1.5" />}
+                {busy === "init-keys" ? <RefreshCw className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : <Key className="w-4 h-4 mr-2" aria-hidden="true" />}
                 INIT KEYS
               </Button>
             )}
             {s?.initialized && !s?.sealed && (
               <Button
-                size="sm"
                 onClick={sealEnclave}
                 disabled={!!busy}
-                className="bg-violet-600 hover:bg-violet-500 text-white font-mono text-[11px] tracking-wide"
+                className="bg-violet-600 hover:bg-violet-500 text-white font-mono text-sm tracking-wide min-h-[44px] focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 focus-visible:ring-offset-card"
               >
-                {busy === "seal" ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Lock className="w-3.5 h-3.5 mr-1.5" />}
+                {busy === "seal" ? <RefreshCw className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : <Lock className="w-4 h-4 mr-2" aria-hidden="true" />}
                 SEAL ENCLAVE
               </Button>
             )}
             {s?.initialized && (
-              <Button size="sm" variant="outline" onClick={anchorPhotos} disabled={!!busy}
-                className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-mono text-[11px]">
-                {busy === "photo-anchor" ? <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <Layers className="w-3.5 h-3.5 mr-1.5" />}
+              <Button variant="outline" onClick={anchorPhotos} disabled={!!busy}
+                className="border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/10 font-mono text-sm min-h-[44px] focus-visible:ring-2 focus-visible:ring-cyan-400">
+                {busy === "photo-anchor" ? <RefreshCw className="w-4 h-4 animate-spin mr-2" aria-hidden="true" /> : <Layers className="w-4 h-4 mr-2" aria-hidden="true" />}
                 ANCHOR PHOTOS
               </Button>
             )}
-            <Button size="sm" variant="outline" onClick={fetchStatus}
-              className="border-border/40 text-muted-foreground hover:bg-border/20 font-mono text-[11px]">
-              <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            <Button variant="outline" onClick={fetchStatus} aria-label="Refresh status"
+              className="border-border/40 text-muted-foreground hover:bg-border/20 font-mono text-sm min-h-[44px] focus-visible:ring-2 focus-visible:ring-border">
+              <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
               REFRESH
             </Button>
           </div>
@@ -490,9 +488,9 @@ export default function ProjectEnclave() {
                 </div>
               </div>
               {s?.initialized && (
-                <Button size="sm" variant="outline" onClick={siemPush} disabled={!!busy}
-                  className="h-7 text-[9px] font-mono border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 px-2">
-                  {busy === "siem-push" ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Send className="w-3 h-3" />}
+                <Button variant="outline" onClick={siemPush} disabled={!!busy} aria-label="Push to SIEM"
+                  className="min-h-[44px] text-sm font-mono border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 px-4 focus-visible:ring-2 focus-visible:ring-emerald-400">
+                  {busy === "siem-push" ? <RefreshCw className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Send className="w-5 h-5" aria-hidden="true" />}
                 </Button>
               )}
             </div>
@@ -577,15 +575,16 @@ export default function ProjectEnclave() {
             </div>
 
             {/* Channel selector */}
-            <div className="grid grid-cols-2 gap-1.5 mb-3">
+            <div className="grid grid-cols-2 gap-2 mb-3">
               {(["spiderclaw", "pcm-rtos", "on-prem-c2", "siem"] as const).map(ch => (
                 <button
                   key={ch}
                   onClick={() => setC2Channel(ch)}
-                  className={`text-[9px] font-mono py-1.5 rounded-lg border transition-all ${
+                  aria-pressed={c2Channel === ch}
+                  className={`text-sm font-mono min-h-[44px] py-1.5 rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     c2Channel === ch
                       ? "border-primary/60 bg-primary/15 text-primary"
-                      : "border-border/30 bg-background/40 text-muted-foreground/60 hover:border-border/60"
+                      : "border-border/30 bg-background/40 text-muted-foreground/60 hover:border-border/60 hover:text-foreground"
                   }`}
                 >
                   {ch === "spiderclaw" ? "SpiderClaw" : ch === "pcm-rtos" ? "PCM^RTOS" : ch === "on-prem-c2" ? "On-Prem C2" : "SIEM"}
@@ -593,27 +592,31 @@ export default function ProjectEnclave() {
               ))}
             </div>
 
+            <label htmlFor="c2-command" className="sr-only">C2 Command</label>
             <textarea
+              id="c2-command"
               value={c2Command}
               onChange={e => setC2Command(e.target.value)}
               placeholder="Enter C2 command (will be SHA-384 hashed + ML-DSA-65 signed)…"
-              className="w-full h-20 text-[10px] font-mono bg-background/50 border border-border/30 rounded-lg p-2.5 text-foreground placeholder:text-muted-foreground/40 resize-none focus:outline-none focus:border-primary/40"
+              className="w-full min-h-[88px] text-sm font-mono bg-background/50 border border-border/30 rounded-lg p-3 text-foreground placeholder:text-muted-foreground/50 resize-y focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             />
             <div className="flex items-center gap-2 mt-2">
+              <label htmlFor="c2-priority" className="sr-only">Priority</label>
               <select
+                id="c2-priority"
                 value={c2Priority}
                 onChange={e => setC2Priority(e.target.value as any)}
-                className="flex-1 text-[9px] font-mono bg-background/50 border border-border/30 rounded-lg px-2 py-1.5 text-muted-foreground focus:outline-none"
+                className="flex-1 text-sm font-mono min-h-[44px] bg-background/50 border border-border/30 rounded-lg px-3 py-1.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {["MEDIUM", "HIGH", "CRITICAL"].map(p => <option key={p} value={p}>{p}</option>)}
               </select>
               <Button
-                size="sm"
                 onClick={dispatchC2}
                 disabled={!!busy || !c2Command.trim() || !s?.initialized}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground font-mono text-[10px] tracking-wide"
+                aria-label="Dispatch C2 Command"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-mono text-sm tracking-wide min-h-[44px] min-w-[44px]"
               >
-                {busy === "c2-dispatch" ? <RefreshCw className="w-3 h-3 animate-spin" /> : <ArrowRight className="w-3 h-3" />}
+                {busy === "c2-dispatch" ? <RefreshCw className="w-5 h-5 animate-spin" aria-hidden="true" /> : <ArrowRight className="w-5 h-5" aria-hidden="true" />}
               </Button>
             </div>
             {!s?.initialized && (

@@ -1,9 +1,14 @@
 // ── Batch module-integrity smoke — atombeam-grid SecureMeet pages ─────────────
 
 import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import SecureMeetPreJoin from "../SecureMeet/PreJoin";
+import SecureMeetLanding from "../SecureMeet/Landing";
+import SecureMeetRoom from "../SecureMeet/Room";
 
 vi.mock("wouter", () => ({
   useLocation: () => ["/", vi.fn()],
+  useParams:   () => ({ roomId: "test-room" }),
   useRoute:    () => [false, {}],
   Link:        ({ children }: any) => children,
   Route:       ({ children }: any) => children,
@@ -23,20 +28,38 @@ vi.mock("framer-motion", () => ({
   useAnimation:    () => ({ start: vi.fn() }),
   useInView:       () => false,
 }));
+// mock getUserMedia so it fails predictably for our tests
+if (!global.navigator) {
+  (global as any).navigator = {};
+}
+Object.defineProperty(global.navigator, 'mediaDevices', {
+  value: {
+    getUserMedia: vi.fn(() => Promise.reject(new Error("Camera access denied"))),
+    getDisplayMedia: vi.fn(() => Promise.reject(new Error("Screen access denied"))),
+  },
+  writable: true,
+  configurable: true,
+});
 
 describe("atombeam-grid pages/SecureMeet — module-integrity batch smoke", () => {
-  it("SecureMeet/Landing — imports without throwing", async () => {
-    const mod = await import(/* @vite-ignore */ "../SecureMeet/Landing.tsx");
-    expect(Object.keys(mod).length).toBeGreaterThan(0);
+  it("SecureMeet/Landing — has no MBBG-CR background claim", async () => {
+    render(<SecureMeetLanding />);
+    expect(screen.queryByText(/MBBG-CR/i)).toBeNull();
+    expect(screen.queryByText(/Background/i)).toBeNull();
   });
 
-  it("SecureMeet/PreJoin — imports without throwing", async () => {
-    const mod = await import(/* @vite-ignore */ "../SecureMeet/PreJoin.tsx");
-    expect(Object.keys(mod).length).toBeGreaterThan(0);
+  it("SecureMeet/PreJoin — has no background selector and shows camera failure", async () => {
+    render(<SecureMeetPreJoin />);
+    expect(screen.queryByText(/MBBG-CR/i)).toBeNull();
+    expect(screen.queryByText(/Virtual Background/i)).toBeNull();
+    // Since getUserMedia is mocked to reject, it should render the failure UI
+    expect(await screen.findByText("Camera / Mic Access Denied")).not.toBeNull();
   });
 
-  it("SecureMeet/Room — imports without throwing", async () => {
-    const mod = await import(/* @vite-ignore */ "../SecureMeet/Room.tsx");
-    expect(Object.keys(mod).length).toBeGreaterThan(0);
+  it("SecureMeet/Room — has no background transcript claim and shows camera failure", async () => {
+    render(<SecureMeetRoom />);
+    expect(screen.queryByText(/MBKG-CR sealed/i)).toBeNull();
+    // getUserMedia is rejected here too, should have the Retry button
+    expect(await screen.findByRole("button", { name: "Retry" })).not.toBeNull();
   });
 });

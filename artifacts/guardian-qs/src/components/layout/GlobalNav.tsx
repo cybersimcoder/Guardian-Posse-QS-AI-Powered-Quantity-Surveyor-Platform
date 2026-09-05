@@ -308,6 +308,8 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
       label: "Open Guardian QS",
       items: [
         { name: "Dashboard",                path: "/dashboard",                  icon: LayoutDashboard },
+        { name: "Nuclear Compliance",       path: "/nuclear-compliance",         icon: ShieldCheck },
+        { name: "Connection Fabric",        path: "/connection-fabric",          icon: Network },
       ],
     },
   ],

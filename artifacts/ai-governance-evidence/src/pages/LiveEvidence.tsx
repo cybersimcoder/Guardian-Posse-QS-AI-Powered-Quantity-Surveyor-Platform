@@ -143,8 +143,9 @@ export default function LiveEvidence() {
               <RefreshCw className={`w-3.5 h-3.5 ${isAnyFetching ? 'animate-spin text-primary' : ''}`} /> 
               {isAnyFetching ? 'Syncing...' : 'Force Sync'}
             </button>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2 max-w-[400px]">
               <Link href="/evidence-provenance" className="px-2.5 py-1 rounded text-[10px] font-mono border border-border/40 text-muted-foreground hover:bg-muted/20 transition-colors">/evidence-provenance</Link>
+              <Link href="/agent-activity" className="px-2.5 py-1 rounded text-[10px] font-mono border border-border/40 text-muted-foreground hover:bg-muted/20 transition-colors">/agent-activity</Link>
               <Link href="/cmmc-monitor" className="px-2.5 py-1 rounded text-[10px] font-mono border border-border/40 text-muted-foreground hover:bg-muted/20 transition-colors">/cmmc-monitor</Link>
               <Link href="/registry" className="px-2.5 py-1 rounded text-[10px] font-mono border border-border/40 text-muted-foreground hover:bg-muted/20 transition-colors">/registry</Link>
               <Link href="/packages" className="px-2.5 py-1 rounded text-[10px] font-mono border border-border/40 text-muted-foreground hover:bg-muted/20 transition-colors">/packages</Link>

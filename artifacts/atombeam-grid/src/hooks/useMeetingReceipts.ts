@@ -76,19 +76,6 @@ export function useMeetingReceipts() {
     return r;
   }, [push]);
 
-  const sealBackground = useCallback(async (bg: string, participantId: string) => {
-    const partHash = await sha16(`participant:${participantId}`);
-    const bgHash = await sha16(`background:${bg}`);
-    const r = await seal("MBBG-CR", "GP-#810", "Virtual Background Governance Receipt", {
-      "PARTICIPANT IDENTITY": partHash,
-      "BACKGROUND TYPE": bg,
-      "CONTENT HASH": bgHash,
-      "SELECTION TIMESTAMP": new Date().toISOString(),
-    });
-    push(r);
-    return r;
-  }, [push]);
-
   const sealBrowserCapability = useCallback(async (participantId: string, mode: string) => {
     const partHash = await sha16(`participant:${participantId}`);
     const capHash = await sha16(`webcrypto:${navigator.userAgent.slice(0, 40)}:ml-kem-768`);
@@ -104,12 +91,11 @@ export function useMeetingReceipts() {
     return r;
   }, [push]);
 
-  const sealPreJoin = useCallback(async (meetingId: string, participantId: string, bgReceipt: string, wcReceipt: string) => {
+  const sealPreJoin = useCallback(async (meetingId: string, participantId: string, wcReceipt: string) => {
     const partHash = await sha16(`participant:${participantId}`);
     const r = await seal("MBPJ-CR", "GP-#815", "Pre-Join Identity Seal Receipt", {
       "PARTICIPANT IDENTITY": partHash,
       "LOBBY ENTRY": new Date().toISOString(),
-      "MBBG-CR REFERENCE": bgReceipt,
       "MBWC-CR REFERENCE": wcReceipt,
       "DECISION": "JOINED",
     });
@@ -148,7 +134,6 @@ export function useMeetingReceipts() {
     receipts,
     sealLinkShare,
     sealJoin,
-    sealBackground,
     sealBrowserCapability,
     sealPreJoin,
     sealHandshake,

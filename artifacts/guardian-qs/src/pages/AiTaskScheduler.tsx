@@ -149,46 +149,50 @@ function SubmitTaskModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-[#0f1929] border border-slate-700/50 rounded-xl shadow-2xl w-full max-w-md p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="submit-task-title">
+      <div className="bg-[#0f1929] border border-slate-700/50 rounded-xl shadow-2xl w-full max-w-md p-6 overflow-y-auto max-h-[90vh]">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-semibold text-white">Submit AI Task</h3>
-          <button onClick={onClose} className="text-slate-500 hover:text-slate-300 text-lg">✕</button>
+          <h3 id="submit-task-title" className="font-semibold text-white">Submit AI Task</h3>
+          <button onClick={onClose} aria-label="Close modal" className="text-slate-500 hover:text-slate-300 min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">✕</button>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Task Type</label>
+            <label htmlFor="task-type" className="block text-sm font-medium text-slate-300 mb-1">Task Type <span className="text-red-400" aria-hidden="true">*</span></label>
             <select
+              id="task-type"
               value={typeKey}
               onChange={e => setTypeKey(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+              aria-required="true"
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 min-h-[44px] text-base text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
             >
               {taskTypes.map(t => (
                 <option key={t.type_key} value={t.type_key}>{t.display_name}</option>
               ))}
             </select>
             {selected && (
-              <p className="text-xs text-slate-500 mt-1">{selected.description}</p>
+              <p className="text-xs text-slate-500 mt-1.5">{selected.description}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Title (optional)</label>
+            <label htmlFor="task-title" className="block text-sm font-medium text-slate-300 mb-1">Title (optional)</label>
             <input
+              id="task-title"
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder={selected?.display_name ?? "Task title"}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder:text-slate-600"
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 min-h-[44px] text-base text-white placeholder:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Priority</label>
+            <label htmlFor="task-priority" className="block text-sm font-medium text-slate-300 mb-1">Priority</label>
             <select
+              id="task-priority"
               value={priority}
               onChange={e => setPriority(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"
+              className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 min-h-[44px] text-base text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500"
             >
               {["critical", "high", "normal", "low", "background"].map(p => (
                 <option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>
@@ -197,16 +201,16 @@ function SubmitTaskModal({
           </div>
 
           {selected?.deadline_minutes && (
-            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2">
-              <p className="text-xs text-amber-300">
-                ⏱ Deadline: {selected.deadline_minutes} min ({selected.deadline_policy})
+            <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2" role="status">
+              <p className="text-sm text-amber-300 font-medium">
+                <span aria-hidden="true">⏱ </span>Deadline: {selected.deadline_minutes} min ({selected.deadline_policy})
               </p>
             </div>
           )}
 
           {error && (
-            <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2">
-              <p className="text-xs text-red-300">{error}</p>
+            <div className="rounded-lg bg-red-500/10 border border-red-500/20 px-3 py-2" role="alert">
+              <p className="text-sm text-red-300 font-medium">{error}</p>
             </div>
           )}
         </div>
@@ -214,14 +218,14 @@ function SubmitTaskModal({
         <div className="flex gap-3 mt-6">
           <button
             onClick={onClose}
-            className="flex-1 py-2 rounded-lg border border-slate-700 text-sm text-slate-300 hover:bg-slate-800"
+            className="flex-1 min-h-[44px] py-2 rounded-lg border border-slate-700 text-base font-medium text-slate-300 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={submitting || !typeKey}
-            className="flex-1 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-sm font-medium text-white"
+            className="flex-1 min-h-[44px] py-2 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-base font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f1929]"
           >
             {submitting ? "Submitting…" : "Submit Task"}
           </button>
@@ -346,19 +350,20 @@ export default function AiTaskScheduler() {
             <div className="flex gap-2">
               <button
                 onClick={runMonitor}
-                className="px-4 py-2 rounded-lg border border-amber-500/30 text-amber-300 text-sm hover:bg-amber-500/10"
+                className="px-4 py-2 min-h-[44px] rounded-lg border border-amber-500/30 text-amber-300 text-sm font-medium hover:bg-amber-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 ⏱ Run Deadline Monitor
               </button>
               <button
                 onClick={() => setShowSubmit(true)}
-                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium"
+                className="px-4 py-2 min-h-[44px] rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070e1a]"
               >
                 + Submit Task
               </button>
               <button
                 onClick={fetchAll}
-                className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 text-sm hover:bg-slate-800"
+                aria-label="Refresh tasks"
+                className="px-4 py-2 min-h-[44px] rounded-lg border border-slate-700 text-slate-300 text-sm font-medium hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
               >
                 ↻
               </button>

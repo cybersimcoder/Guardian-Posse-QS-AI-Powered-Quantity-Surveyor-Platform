@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
 import {
   Shield, Cpu, Lock, Radio, Zap, Package,
   ChevronRight, ExternalLink, CheckCircle2, ArrowRight,
@@ -8,12 +9,6 @@ import {
 } from "lucide-react";
 
 /* ── brand tokens ─────────────────────────────────────────── */
-const bg      = "#04080e";
-const card    = "#0a0f18";
-const cardDp  = "#070b14";
-const border  = "rgba(255,255,255,0.13)";
-const muted   = "rgba(255,255,255,0.78)";
-const text    = "#ffffff";
 
 const CYAN    = "#00E5FF";
 const VIOLET  = "#a78bfa";
@@ -534,391 +529,275 @@ function matchFilter(p: Product, key: string): boolean {
 }
 
 /* ── ProductCard ─────────────────────────────────────────── */
-function ProductCard({ p, onClick }: { p: Product; onClick: () => void }) {
-  const Icon = p.icon;
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.25 }}
-      onClick={onClick}
-      className="group cursor-pointer rounded-2xl border transition-all duration-200 overflow-hidden"
-      style={{
-        background: `linear-gradient(145deg, ${p.accent}10 0%, ${card} 55%, ${p.accent}06 100%)`,
-        borderColor: p.accent + "40",
-        boxShadow: `0 0 0 0 ${p.accent}00`,
-      }}
-      whileHover={{
-        borderColor: p.accent + "80",
-        boxShadow: `0 0 28px ${p.accent}18`,
-        scale: 1.012,
-      }}
-    >
-      {/* accent stripe — full gradient */}
-      <div className="h-[3px] w-full" style={{ background: `linear-gradient(90deg, ${p.accent}, ${p.accent}60, transparent)` }} />
-
-      <div className="p-6">
-        {/* header row */}
-        <div className="flex items-start justify-between gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: p.accent + "22", border: `1.5px solid ${p.accent}60` }}
-            >
-              <Icon className="w-5 h-5" style={{ color: p.accent }} />
-            </div>
-            <div>
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-0.5" style={{ color: p.accent }}>
-                {p.category}
-              </div>
-              <div className="font-display font-black text-base leading-tight" style={{ color: text }}>
-                {p.name}
-              </div>
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 mt-1 shrink-0 opacity-40 group-hover:opacity-100 transition-opacity" style={{ color: p.accent }} />
-        </div>
-
-        {/* version pill */}
-        <div
-          className="inline-block text-[10px] font-mono px-2.5 py-1 rounded-full mb-3"
-          style={{ background: p.accent + "20", color: p.accent, border: `1px solid ${p.accent}50` }}
-        >
-          {p.version}
-        </div>
-
-        {/* tagline */}
-        <div className="text-sm font-bold mb-2" style={{ color: text }}>
-          {p.tagline}
-        </div>
-
-        {/* one-liner */}
-        <div className="text-xs leading-relaxed mb-4" style={{ color: muted }}>
-          {p.oneLiner}
-        </div>
-
-        {/* specs grid */}
-        <div className="space-y-2 mb-4">
-          {p.specs.slice(0, 3).map(s => (
-            <div key={s.label} className="flex gap-2 text-xs items-start">
-              <span className="shrink-0 font-mono font-bold" style={{ color: p.accent, minWidth: 84 }}>{s.label}</span>
-              <span style={{ color: "rgba(255,255,255,0.90)" }}>{s.value}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* badge */}
-        {p.badge && (
-          <div
-            className="text-[10px] font-mono px-2.5 py-1 rounded-lg border inline-block mt-1"
-            style={{ color: p.accent, borderColor: p.accent + "45", background: p.accent + "12" }}
-          >
-            {p.badge}
-          </div>
-        )}
-      </div>
-
-      {/* CTA footer */}
-      <div
-        className="px-6 py-3 border-t flex items-center justify-between"
-        style={{ borderColor: p.accent + "30", background: `linear-gradient(90deg, ${p.accent}10, transparent)` }}
-      >
-        <span className="text-xs font-bold" style={{ color: p.accent }}>{p.ctaLabel}</span>
-        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" style={{ color: p.accent }} />
-      </div>
-    </motion.div>
-  );
-}
-
-/* ── ProductModal ─────────────────────────────────────────── */
-function ProductModal({ p, onClose }: { p: Product; onClose: () => void }) {
-  const Icon = p.icon;
-  return (
-    <AnimatePresence>
-      <motion.div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        style={{ background: "rgba(0,0,0,0.80)", backdropFilter: "blur(8px)" }}
-      >
-        <motion.div
-          className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border"
-          initial={{ scale: 0.93, opacity: 0, y: 24 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.93, opacity: 0, y: 24 }}
-          transition={{ type: "spring", stiffness: 300, damping: 28 }}
-          style={{ background: card, borderColor: p.accent + "40" }}
-          onClick={e => e.stopPropagation()}
-        >
-          {/* accent bar */}
-          <div className="h-1 w-full rounded-t-3xl" style={{ background: `linear-gradient(90deg, ${p.accent}, ${p.accent}40, transparent)` }} />
-
-          <div className="p-8">
-            {/* header */}
-            <div className="flex items-center gap-4 mb-6">
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-                style={{ background: p.accent + "18", border: `1px solid ${p.accent}40` }}
-              >
-                <Icon className="w-7 h-7" style={{ color: p.accent }} />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-1" style={{ color: p.accent }}>
-                  {p.category}
-                </div>
-                <div className="font-display font-black text-2xl leading-tight" style={{ color: text }}>
-                  {p.name}
-                </div>
-                <div className="text-xs font-mono mt-0.5" style={{ color: muted }}>{p.version}</div>
-              </div>
-              <button
-                onClick={onClose}
-                className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-white/10"
-                style={{ color: muted }}
-                aria-label="Close"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* tagline */}
-            <div className="text-lg font-semibold mb-2" style={{ color: text }}>{p.tagline}</div>
-            <div className="text-sm leading-relaxed mb-6" style={{ color: muted }}>{p.oneLiner}</div>
-
-            {/* full specs */}
-            <div className="rounded-xl border mb-6 overflow-hidden" style={{ borderColor: border }}>
-              <div className="px-4 py-2 text-[10px] font-mono font-bold uppercase tracking-widest border-b" style={{ color: p.accent, borderColor: border, background: p.accent + "0a" }}>
-                Technical Specifications
-              </div>
-              <div className="divide-y" style={{ borderColor: border }}>
-                {p.specs.map(s => (
-                  <div key={s.label} className="flex gap-4 px-4 py-2.5 text-xs">
-                    <span className="shrink-0 font-mono font-bold" style={{ color: p.accent, minWidth: 96 }}>{s.label}</span>
-                    <span style={{ color: text }}>{s.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* bullets */}
-            <div className="mb-6">
-              <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-3" style={{ color: p.accent }}>
-                Capabilities
-              </div>
-              <ul className="space-y-2">
-                {p.bullets.map((b, i) => (
-                  <li key={i} className="flex gap-3 text-sm" style={{ color: muted }}>
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" style={{ color: p.accent }} />
-                    {b}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* patent line */}
-            {p.patents && (
-              <div
-                className="rounded-lg px-4 py-3 text-xs font-mono mb-6"
-                style={{ background: p.accent + "0a", border: `1px solid ${p.accent}20`, color: p.accent }}
-              >
-                ⬡ {p.patents}
-              </div>
-            )}
-
-            {/* CTA — external (http) and cross-artifact (/guardianposse-grid/*) use plain <a>;
-                 guardian-qs-internal paths use wouter <Link> for client-side navigation. */}
-            {p.ctaHref.startsWith("http") ? (
-              <a
-                href={p.ctaHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
-                style={{ background: p.accent, color: "#070a0c" }}
-              >
-                {p.ctaLabel}
-                <ExternalLink className="w-4 h-4" />
-              </a>
-            ) : p.ctaHref.startsWith("/guardian") ? (
-              /* Cross-artifact navigation — must be a full page load, not a wouter pushState */
-              <a
-                href={p.ctaHref}
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
-                style={{ background: p.accent, color: "#070a0c" }}
-              >
-                {p.ctaLabel}
-                <ArrowRight className="w-4 h-4" />
-              </a>
-            ) : (
-              <Link
-                href={p.ctaHref}
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
-                style={{ background: p.accent, color: "#070a0c" }}
-              >
-                {p.ctaLabel}
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            )}
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
-  );
-}
-
-/* ── Page ─────────────────────────────────────────────────── */
 export default function Products() {
-  const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [activeFilter, setActiveFilter] = useState("all");
   const [selected, setSelected] = useState<Product | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const animationDuration = shouldReduceMotion ? 0 : 0.25;
 
   const visible = PRODUCTS.filter(p => matchFilter(p, activeFilter));
 
+  // Set the first visible product as selected if none is selected or if the selected one is not visible
+  useEffect(() => {
+    if (visible.length > 0) {
+      if (!selected || !visible.find(p => p.id === selected.id)) {
+        setSelected(visible[0]);
+      }
+    } else {
+      setSelected(null);
+    }
+  }, [visible, selected]);
+
   return (
-    <div className="min-h-screen" style={{ background: bg, color: text }}>
+    <div className="min-h-[100dvh] bg-background text-foreground font-sans pb-20 relative overflow-hidden">
+      {/* Background texture & gradient */}
+      <div className="absolute inset-0 pointer-events-none stage-radial opacity-60 mix-blend-screen" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
 
-      {/* ── hero ──────────────────────────────────────────── */}
-      <div className="relative overflow-hidden border-b" style={{ borderColor: CYAN + "25" }}>
-        {/* rich layered background */}
-        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 80% 60% at 50% -10%, ${VIOLET}18 0%, transparent 65%)` }} />
-        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 50% 40% at 0% 100%, ${TEAL}10 0%, transparent 60%)` }} />
-        <div className="absolute inset-0" style={{ background: `radial-gradient(ellipse 40% 40% at 100% 80%, ${INDIGO}10 0%, transparent 60%)` }} />
-        {/* dot grid */}
-        <div
-          className="absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage: `radial-gradient(circle, ${CYAN} 1px, transparent 1px)`,
-            backgroundSize: "36px 36px",
-          }}
-        />
-        {/* top accent bar */}
-        <div className="h-[3px] w-full absolute top-0" style={{ background: `linear-gradient(90deg, ${VIOLET}, ${CYAN}, ${TEAL}, ${GOLD})` }} />
+      <div className="max-w-6xl mx-auto px-6 py-10 relative z-10">
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 text-center">
-          <div
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-widest mb-6 border"
-            style={{ background: VIOLET + "20", borderColor: VIOLET + "60", color: VIOLET }}
-          >
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: VIOLET }} />
-            Guardian Posse™ Products
+        <header className="mb-10">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="h-2 w-2 rounded-full bg-primary animate-pulse" style={{ boxShadow: '0 0 10px rgba(0,229,255,0.5)' }} />
+            <span className="text-xs font-sans font-semibold italic text-primary tracking-widest uppercase">
+              Guardian Posse · Product Catalogue
+            </span>
           </div>
-
-          <h1 className="font-display font-black text-5xl md:text-6xl leading-none tracking-tight mb-5">
-            <span style={{ color: text }}>The GP</span>{" "}
-            <span style={{ background: `linear-gradient(90deg, ${CYAN}, ${VIOLET})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Product Suite</span>
-          </h1>
-          <p className="text-lg max-w-2xl mx-auto leading-relaxed" style={{ color: muted }}>
-            Ten governed products. Three SDKs. One cryptographic chain that seals every action across
-            nuclear, defense, federal, and OT environments — from SpiderClaw V2 cross-platform sovereignty
-            to post-quantum comms and embedded RTOS governance.
+          <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Products & Capabilities</h1>
+          <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+            Select a product to view its technical specifications, compliance evidence, and patent chain. All capabilities are supported by the Guardian QS platform.
           </p>
+        </header>
 
-          {/* stat row */}
-          <div className="flex flex-wrap justify-center gap-8 mt-12">
-            {[
-              { v: "600+", l: "Inventions Filed",    c: CYAN    },
-              { v: "90+",  l: "Patent Families",      c: VIOLET  },
-              { v: "110",  l: "CMMC L2 Practices",    c: EMERALD },
-              { v: "13",   l: "Products & SDKs",      c: GOLD    },
-            ].map(s => (
-              <div key={s.l} className="text-center px-4">
-                <div className="font-display font-black text-4xl" style={{ color: s.c }}>{s.v}</div>
-                <div className="text-xs font-mono mt-1 uppercase tracking-wider" style={{ color: muted }}>{s.l}</div>
+        {/* Status/Scope Summary Band */}
+        <section className="mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/[0.035] p-5 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
+            <div>
+              <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">White Label Program</div>
+              <h2 className="text-lg font-semibold text-white">Deploy the full stack under your brand</h2>
+              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
+                Every product in the Guardian Posse suite ships under your brand via the White Label Program — nuclear operators, federal integrators, and defense contractors welcome.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <a href="/whitelabel-program" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
+                White Label Program <ArrowRight className="h-3 w-3" />
+              </a>
+              <a href="/services" className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-cyan-300 transition-colors motion-reduce:transition-none hover:bg-cyan-500/20 hover:border-cyan-500/60">
+                Services & Pricing <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Left Column - Products List */}
+          <div className="lg:col-span-2 space-y-6">
+
+            <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
+              <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4">Categories</h2>
+              <div className="flex flex-wrap gap-2">
+                {FILTERS.map(f => {
+                  const isActive = activeFilter === f.key;
+                  return (
+                    <button
+                      key={f.key}
+                      onClick={() => setActiveFilter(f.key)}
+                      aria-pressed={isActive}
+                      className={cn(
+                        "px-4 py-2 rounded-lg border text-sm font-medium transition-all hover-lift motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:hover:box-shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                        isActive
+                          ? "bg-primary/10 border-primary/50 text-primary shadow-[0_0_10px_rgba(0,229,255,0.1)]"
+                          : "bg-background border-border text-muted-foreground hover:border-border/80"
+                      )}
+                    >
+                      {f.label}
+                    </button>
+                  );
+                })}
               </div>
-            ))}
+            </section>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <AnimatePresence mode="popLayout">
+                {visible.map(p => {
+                  const Icon = p.icon;
+                  const isSelected = selected?.id === p.id;
+                  return (
+                    <motion.button
+                      key={p.id}
+                      layout
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: animationDuration }}
+                      onClick={() => setSelected(p)}
+                      className={cn(
+                        "group flex flex-col text-left p-4 rounded-xl border transition-all hover-lift motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:hover:box-shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background relative overflow-hidden",
+                        isSelected
+                          ? "bg-muted border-foreground/30 shadow-[0_2px_15px_rgba(0,0,0,0.3)]"
+                          : "bg-card border-border hover:border-foreground/20"
+                      )}
+                    >
+                      {isSelected && (
+                         <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
+                      )}
+
+                      <div className="flex items-center gap-3 mb-3 w-full">
+                        <div
+                          className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border"
+                          style={{
+                            background: isSelected ? p.accent + "20" : p.accent + "10",
+                            borderColor: isSelected ? p.accent + "50" : p.accent + "20"
+                          }}
+                        >
+                          <Icon className="w-5 h-5" style={{ color: p.accent }} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-0.5" style={{ color: p.accent }}>
+                            {p.category}
+                          </div>
+                          <div className={cn("text-base font-bold truncate", isSelected ? "text-foreground" : "text-foreground/90")}>
+                            {p.name}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-xs text-muted-foreground line-clamp-2 mb-3">
+                        {p.tagline}
+                      </div>
+
+                      {p.badge && (
+                        <div className="mt-auto self-start text-[10px] font-mono bg-background border border-border px-2 py-1 rounded text-muted-foreground">
+                          {p.badge}
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
+              </AnimatePresence>
+
+              {visible.length === 0 && (
+                <div className="md:col-span-2 text-center py-12 text-muted-foreground bg-card border border-border rounded-xl">
+                  <Package className="w-10 h-10 mx-auto mb-3 opacity-40" />
+                  <div className="text-sm">No products in this category</div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right Column - Selected Product Details */}
+          <div className="space-y-6">
+            <div className="sticky top-6">
+              <AnimatePresence mode="wait">
+                {selected ? (
+                  <motion.div
+                    key={selected.id}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
+                    className="bg-card border border-border rounded-xl shadow-md overflow-hidden flex flex-col"
+                  >
+                    {/* Header Accent Bar */}
+                    <div className="h-1.5 w-full" style={{ background: `linear-gradient(90deg, ${selected.accent}, ${selected.accent}40, transparent)` }} />
+
+                    <div className="p-6">
+                      <div className="flex items-center gap-4 mb-5">
+                        <div
+                          className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 border"
+                          style={{ background: selected.accent + "18", borderColor: selected.accent + "40" }}
+                        >
+                          <selected.icon className="w-6 h-6" style={{ color: selected.accent }} />
+                        </div>
+                        <div>
+                          <h2 className="text-xl font-display font-bold text-foreground leading-tight">
+                            {selected.name}
+                          </h2>
+                          <div className="text-[11px] font-mono mt-1 text-muted-foreground">{selected.version}</div>
+                        </div>
+                      </div>
+
+                      <div className="text-sm font-semibold mb-2 text-foreground/90">{selected.tagline}</div>
+                      <p className="text-[13px] leading-relaxed mb-6 text-muted-foreground">{selected.oneLiner}</p>
+
+                      <div className="space-y-6">
+                        {/* Specs */}
+                        <div>
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2" style={{ color: selected.accent }}>
+                            Technical Specifications
+                          </div>
+                          <div className="bg-background border border-border rounded-lg overflow-hidden divide-y divide-border">
+                            {selected.specs.map(s => (
+                              <div key={s.label} className="flex gap-3 px-3 py-2 text-xs">
+                                <span className="shrink-0 font-mono font-bold" style={{ color: selected.accent, minWidth: 80 }}>{s.label}</span>
+                                <span className="text-foreground/90">{s.value}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Capabilities */}
+                        <div>
+                          <div className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2" style={{ color: selected.accent }}>
+                            Capabilities
+                          </div>
+                          <ul className="space-y-2">
+                            {selected.bullets.map((b, i) => (
+                              <li key={i} className="flex gap-2 text-xs text-muted-foreground">
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: selected.accent }} />
+                                <span className="leading-relaxed">{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        {/* Patents */}
+                        {selected.patents && (
+                          <div
+                            className="rounded-lg px-3 py-2.5 text-[11px] font-mono border"
+                            style={{ background: selected.accent + "0a", borderColor: selected.accent + "20", color: selected.accent }}
+                          >
+                            ⬡ {selected.patents}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Actions footer */}
+                    <div className="mt-auto p-4 bg-muted/40 border-t border-border flex justify-end">
+                       {selected.ctaHref.startsWith("http") ? (
+                        <a
+                          href={selected.ctaHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 motion-reduce:transition-none shadow-sm"
+                          style={{ background: selected.accent, color: "#000", boxShadow: `0 0 15px ${selected.accent}40` }}
+                        >
+                          {selected.ctaLabel} <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      ) : (
+                        <Link
+                          href={selected.ctaHref}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-200 motion-reduce:transition-none shadow-sm"
+                          style={{ background: selected.accent, color: "#000", boxShadow: `0 0 15px ${selected.accent}40` }}
+                        >
+                          {selected.ctaLabel} <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <div className="bg-card border border-border border-dashed rounded-xl p-10 flex flex-col items-center justify-center text-center text-muted-foreground h-[400px]">
+                    <Layers className="w-12 h-12 mb-4 opacity-20" />
+                    <p className="text-sm">Select a product from the left to view its details and specifications.</p>
+                  </div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* ── filter bar ────────────────────────────────────── */}
-      <div className="sticky top-0 z-30 border-b" style={{ background: bg + "f0", borderColor: CYAN + "20", backdropFilter: "blur(14px)" }}>
-        <div className="max-w-6xl mx-auto px-6 py-3 flex gap-2 overflow-x-auto scrollbar-none">
-          {FILTERS.map(f => (
-            <button
-              key={f.key}
-              onClick={() => setActiveFilter(f.key)}
-              className="shrink-0 px-4 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider border transition-all duration-200"
-              style={
-                activeFilter === f.key
-                  ? { background: VIOLET + "28", borderColor: VIOLET + "70", color: VIOLET, boxShadow: `0 0 12px ${VIOLET}22` }
-                  : { background: "rgba(255,255,255,0.04)", borderColor: "rgba(255,255,255,0.15)", color: muted }
-              }
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ── product grid ──────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-6 py-12">
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
-        >
-          <AnimatePresence mode="popLayout">
-            {visible.map(p => (
-              <ProductCard key={p.id} p={p} onClick={() => setSelected(p)} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {visible.length === 0 && (
-          <div className="text-center py-24" style={{ color: muted }}>
-            <Package className="w-10 h-10 mx-auto mb-3 opacity-40" />
-            <div className="text-sm">No products in this category</div>
-          </div>
-        )}
-      </div>
-
-      {/* ── bottom CTA strip ──────────────────────────────── */}
-      <div className="border-t" style={{ borderColor: CYAN + "25" }}>
-        <div
-          className="max-w-6xl mx-auto px-6 py-16 text-center relative overflow-hidden"
-        >
-          {/* ambient glow */}
-          <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse 70% 60% at 50% 50%, ${VIOLET}12 0%, transparent 70%)` }} />
-          <div className="relative z-10">
-            <div
-              className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-widest mb-5 border"
-              style={{ background: GOLD + "18", borderColor: GOLD + "50", color: GOLD }}
-            >
-              White Label Program
-            </div>
-            <div className="font-display font-black text-4xl mb-4" style={{ color: text }}>
-              Deploy the full stack{" "}
-              <span style={{ color: CYAN }}>under your brand</span>
-            </div>
-            <p className="text-base mb-10 max-w-xl mx-auto leading-relaxed" style={{ color: muted }}>
-              Every product in the Guardian Posse suite ships under your brand via the White Label Program —
-              nuclear operators, federal integrators, and defense contractors welcome.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <a
-                href="/whitelabel-program"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm transition-all duration-200"
-                style={{ background: `linear-gradient(135deg, ${VIOLET}, ${INDIGO})`, color: "#ffffff", boxShadow: `0 0 20px ${VIOLET}40` }}
-              >
-                White Label Program <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
-                href="/services"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm border transition-all duration-200"
-                style={{ borderColor: CYAN + "55", color: CYAN, background: CYAN + "12" }}
-              >
-                Services & Pricing <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── modal ─────────────────────────────────────────── */}
-      {selected && (
-        <ProductModal p={selected} onClose={() => setSelected(null)} />
-      )}
     </div>
   );
 }

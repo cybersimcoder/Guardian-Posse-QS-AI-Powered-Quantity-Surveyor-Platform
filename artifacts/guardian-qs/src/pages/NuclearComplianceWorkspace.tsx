@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Shield, FileCheck, CheckCircle2, XCircle, AlertTriangle, AlertCircle, PlaySquare, Eye, ChevronRight, Activity, Database, Download } from "lucide-react";
+import { Shield, FileCheck, CheckCircle2, XCircle, AlertTriangle, AlertCircle, PlaySquare, Eye, ChevronRight, Activity, Database, Download, Network } from "lucide-react";
 import {
   useGetProjects,
   useGetPilots,
@@ -100,6 +100,12 @@ export default function NuclearComplianceWorkspace() {
             </p>
           </div>
           <div className="flex items-center gap-3">
+            <Link href="/connection-fabric">
+              <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/10">
+                <Network className="h-4 w-4 mr-2" />
+                Connection Fabric
+              </Button>
+            </Link>
             <Link href="/ai-governance-evidence">
               <Button variant="outline" className="border-primary/50 text-primary hover:bg-primary/10">
                 <Database className="h-4 w-4 mr-2" />

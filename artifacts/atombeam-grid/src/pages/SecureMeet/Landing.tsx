@@ -201,7 +201,7 @@ export default function SecureMeetLanding() {
         </h1>
         <p className="text-lg text-white/75 max-w-xl mx-auto mb-12">
           Real WebRTC video calls with PQC governance receipts generated live — link share,
-          calendar invites, auto email notifications, background selection, and meeting
+          calendar invites, auto email notifications, and meeting
           closure, all sealed with ML-KEM-768 + ML-DSA-65.
         </p>
 
@@ -472,11 +472,10 @@ export default function SecureMeetLanding() {
         {/* Receipt assurance strip */}
         <div className="mt-10 w-full max-w-2xl">
           <div className="text-[13px] font-mono text-white/50 uppercase tracking-widest mb-4">Receipts generated on every call</div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
             {[
               { id: "MLLS-CR", label: "Link Share" },
               { id: "MLJN-CR", label: "Join" },
-              { id: "MBBG-CR", label: "Background" },
               { id: "MBWC-CR", label: "Browser PQC" },
               { id: "MLSD-CR", label: "Sovereignty" },
             ].map((r) => (

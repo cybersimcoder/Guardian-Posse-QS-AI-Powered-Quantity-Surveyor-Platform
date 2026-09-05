@@ -33,6 +33,7 @@ import CmmcEvidence from '@/pages/CmmcEvidence';
 import CmmcMonitor from '@/pages/CmmcMonitor';
 import CmmcScoreCard from '@/pages/CmmcScoreCard';
 import NuclearCompliance from '@/pages/NuclearCompliance';
+import AgentActivityLedger from '@/pages/AgentActivityLedger';
 // Moved from Guardian QS
 import SpiderclawCompliancePortal from '@/pages/SpiderclawCompliancePortal';
 import SpiderclawComplianceRepo from '@/pages/SpiderclawComplianceRepo';
@@ -55,6 +56,7 @@ import AssessmentReadiness from '@/pages/AssessmentReadiness';
 import FrameworkOperations from '@/pages/FrameworkOperations';
 import ReportStudio from '@/pages/ReportStudio';
 import GeospatialIntegration from '@/pages/GeospatialIntegration';
+import ConnectionFabric from '@/pages/ConnectionFabric';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
@@ -132,6 +134,9 @@ function Router() {
         <Route path="/spiderclaw-compliance-portal">
           {() => <ProtectedRoute component={SpiderclawCompliancePortal} />}
         </Route>
+        <Route path="/agent-activity">
+          {() => <ProtectedRoute component={AgentActivityLedger} />}
+        </Route>
         <Route path="/spiderclaw-compliance-repo">
           {() => <ProtectedRoute component={SpiderclawComplianceRepo} />}
         </Route>
@@ -164,6 +169,9 @@ function Router() {
         <Route path="/framework-operations" component={FrameworkOperations} />
         <Route path="/report-studio" component={ReportStudio} />
         <Route path="/geospatial-integration" component={GeospatialIntegration} />
+        <Route path="/connection-fabric">
+          {() => <ProtectedRoute component={ConnectionFabric} />}
+        </Route>
         <Route path="/about" component={About} />
         <Route component={NotFound} />
       </Switch>

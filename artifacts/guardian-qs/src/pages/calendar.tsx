@@ -283,7 +283,8 @@ export default function ProjectCalendar() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <select
-            className="bg-card border border-border text-foreground text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary"
+            aria-label="Project filter"
+            className="bg-card border border-border text-foreground text-sm rounded-lg px-3 py-1.5 min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             value={projectFilter}
             onChange={e => setProjectFilter(e.target.value ? parseInt(e.target.value) : "")}
           >
@@ -294,41 +295,37 @@ export default function ProjectCalendar() {
           {(month !== today.getMonth() + 1 || year !== today.getFullYear()) && (
             <Button
               variant="outline"
-              size="sm"
-              className="gap-2 border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+              className="gap-2 border-border text-foreground hover:bg-muted min-h-[44px] min-w-[44px]"
               onClick={() => { setMonth(today.getMonth() + 1); setYear(today.getFullYear()); setSelectedDate(todayStr); }}
             >
-              <CalendarCheck2 className="w-4 h-4" />
+              <CalendarCheck2 className="w-5 h-5" aria-hidden="true" />
               Today
             </Button>
           )}
           <Button
             variant="outline"
-            size="sm"
-            className="gap-2 border-primary/40 text-primary hover:bg-primary/10"
+            className="gap-2 border-primary text-primary hover:bg-primary/10 min-h-[44px] min-w-[44px]"
             onClick={handleExtract}
             disabled={extracting}
           >
-            {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+            {extracting ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Sparkles className="w-5 h-5" aria-hidden="true" />}
             Extract from Docs
           </Button>
           <Button
             variant="outline"
-            size="sm"
-            className="gap-2 border-primary/40 text-primary hover:bg-primary/10"
+            className="gap-2 border-primary text-primary hover:bg-primary/10 min-h-[44px] min-w-[44px]"
             onClick={handleSendDigest}
             disabled={sending}
             title="Email a deadline digest for the next 7 days"
           >
-            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+            {sending ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Mail className="w-5 h-5" aria-hidden="true" />}
             Send Digest
           </Button>
           <Button
-            size="sm"
-            className="gap-2 bg-primary text-background hover:bg-primary/90"
+            className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90 font-bold min-h-[44px] min-w-[44px]"
             onClick={() => { setNewEvent(e => ({ ...e, date: selectedDate ?? todayStr })); setShowAddEvent(true); }}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-5 h-5" aria-hidden="true" />
             Add Event
           </Button>
         </div>
@@ -348,14 +345,14 @@ export default function ProjectCalendar() {
         <div className="flex-1 flex flex-col min-w-0 rounded-xl border border-border bg-card overflow-hidden">
           {/* Month nav */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-border/60">
-            <button onClick={() => navigate(-1)} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-              <ChevronLeft className="w-4 h-4" />
+            <button onClick={() => navigate(-1)} aria-label="Previous month" className="p-1.5 rounded-lg hover:bg-muted text-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
-            <h2 className="font-display font-black text-foreground text-lg tracking-wide">
+            <h2 aria-live="polite" className="font-display font-black text-foreground text-lg tracking-wide">
               {MONTHS[month - 1]} <span className="text-primary">{year}</span>
             </h2>
-            <button onClick={() => navigate(1)} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
-              <ChevronRight className="w-4 h-4" />
+            <button onClick={() => navigate(1)} aria-label="Next month" className="p-1.5 rounded-lg hover:bg-muted text-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
@@ -506,39 +503,46 @@ export default function ProjectCalendar() {
       {/* Add Event Modal */}
       {showAddEvent && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setShowAddEvent(false)}>
-          <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-card border border-border rounded-2xl w-full max-w-md p-6 space-y-4" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="add-event-title">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-black text-foreground text-lg">Add Calendar Event</h2>
-              <button onClick={() => setShowAddEvent(false)} className="text-muted-foreground hover:text-foreground">
-                <X className="w-5 h-5" />
+              <h2 id="add-event-title" className="font-display font-black text-foreground text-lg">Add Calendar Event</h2>
+              <button onClick={() => setShowAddEvent(false)} aria-label="Close modal" className="text-muted-foreground hover:text-foreground min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div>
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Title *</label>
+                <label htmlFor="event-title" className="text-sm font-semibold text-foreground block mb-1">Title <span className="text-destructive" aria-hidden="true">*</span></label>
                 <input
-                  className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  id="event-title"
+                  className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                   placeholder="e.g. DSAR submission deadline"
                   value={newEvent.title}
                   onChange={e => setNewEvent(n => ({ ...n, title: e.target.value }))}
+                  aria-required="true"
+                  aria-invalid={!newEvent.title ? "true" : "false"}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Start Date *</label>
+                  <label htmlFor="event-start-date" className="text-sm font-semibold text-foreground block mb-1">Start Date <span className="text-destructive" aria-hidden="true">*</span></label>
                   <input
+                    id="event-start-date"
                     type="date"
-                    className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                     value={newEvent.date}
                     onChange={e => setNewEvent(n => ({ ...n, date: e.target.value }))}
+                    aria-required="true"
+                    aria-invalid={!newEvent.date ? "true" : "false"}
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">End Date <span className="text-muted-foreground/60">(opt.)</span></label>
+                  <label htmlFor="event-end-date" className="text-sm font-semibold text-foreground block mb-1">End Date <span className="text-muted-foreground/60 font-normal">(opt.)</span></label>
                   <input
+                    id="event-end-date"
                     type="date"
-                    className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                     value={newEvent.endDate}
                     min={newEvent.date || undefined}
                     onChange={e => setNewEvent(n => ({ ...n, endDate: e.target.value }))}
@@ -546,9 +550,10 @@ export default function ProjectCalendar() {
                 </div>
               </div>
               <div>
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Type</label>
+                <label htmlFor="event-type" className="text-sm font-semibold text-foreground block mb-1">Type</label>
                 <select
-                  className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  id="event-type"
+                  className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                   value={newEvent.type}
                   onChange={e => setNewEvent(n => ({ ...n, type: e.target.value }))}
                 >
@@ -560,9 +565,10 @@ export default function ProjectCalendar() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Project</label>
+                <label htmlFor="event-project" className="text-sm font-semibold text-foreground block mb-1">Project</label>
                 <select
-                  className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                  id="event-project"
+                  className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                   value={newEvent.projectId}
                   onChange={e => setNewEvent(n => ({ ...n, projectId: e.target.value }))}
                 >
@@ -571,9 +577,10 @@ export default function ProjectCalendar() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider block mb-1">Notes</label>
+                <label htmlFor="event-notes" className="text-sm font-semibold text-foreground block mb-1">Notes</label>
                 <textarea
-                  className="w-full bg-muted border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-none h-20"
+                  id="event-notes"
+                  className="w-full bg-input border border-border rounded-lg px-3 py-2 min-h-[44px] text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 resize-y h-24"
                   placeholder="Optional notes…"
                   value={newEvent.notes}
                   onChange={e => setNewEvent(n => ({ ...n, notes: e.target.value }))}
@@ -581,15 +588,20 @@ export default function ProjectCalendar() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" size="sm" onClick={() => setShowAddEvent(false)}>Cancel</Button>
+            {(!newEvent.title || !newEvent.date) && (
+              <p role="alert" className="text-xs font-semibold text-destructive mt-2">
+                * Title and Start Date are required.
+              </p>
+            )}
+
+            <div className="flex justify-end gap-3 mt-6">
+              <Button variant="outline" className="min-h-[44px] border-border text-foreground hover:bg-muted" onClick={() => setShowAddEvent(false)}>Cancel</Button>
               <Button
-                size="sm"
-                className="bg-primary text-background hover:bg-primary/90"
+                className="bg-primary text-primary-foreground font-bold hover:bg-primary/90 min-h-[44px]"
                 onClick={() => createMutation.mutate()}
                 disabled={!newEvent.title || !newEvent.date || createMutation.isPending}
               >
-                {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                {createMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin mr-2" aria-hidden="true" /> : null}
                 Save Event
               </Button>
             </div>

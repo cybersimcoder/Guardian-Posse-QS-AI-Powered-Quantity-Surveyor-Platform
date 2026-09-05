@@ -156,3 +156,4 @@
 - [Excel leading-equals text](excel-leading-equals-text.md) — OpenPyXL treats explanatory text beginning with `=` as a formula; force string type or Excel may repair the workbook.
 - [Governed training promotion boundary](governed-training-promotion-boundary.md) — platform usage becomes hash-only review candidates; only a separate executed run plus TCR may be called training.
 - [Nuclear compliance evidence boundary](nuclear-compliance-evidence-boundary.md) — evidence stays pilot-bound, independently reviewed, freshness-reverified, and separate from certification claims.
+- [Enterprise AI activity observability](enterprise-ai-activity-observability.md) — govern vendor AI through controlled or reported events; never infer closed-vendor internal actions.

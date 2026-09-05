@@ -13,13 +13,6 @@ import { MessageSquare } from "lucide-react";
 
 const STUN = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 
-const BG_COLORS: Record<string, string> = {
-  GP_TEAL: "#006666",
-  GP_DEEP:  "#0D2040",
-  NAVY:     "#1e3a5f",
-  FOREST:   "#0a4a22",
-};
-
 function detectEngineClass(): string {
   const ua = navigator.userAgent;
   if (ua.includes("Firefox")) return "GECKO";
@@ -63,6 +56,7 @@ export default function SecureMeetRoom() {
   const [sealedRec,     setSealedRec]     = useState<{ tag: string; duration: string } | null>(null);
   const recStartRef = useRef<number | null>(null);
   const [transcript, setTranscript] = useState<{ id: string; speaker: string; text: string; ts: string; tag: string }[]>([]);
+  const [cameraError, setCameraError] = useState(false);
 
   // Email notification state
   const [emailSending,    setEmailSending]    = useState(false);
@@ -74,7 +68,6 @@ export default function SecureMeetRoom() {
     })()
   );
 
-  const bg          = sessionStorage.getItem("gp-meet-bg") || "NONE";
   const displayName = sessionStorage.getItem("gp-meet-display-name") || "You";
 
   const { receipts, sealJoin, sealHandshake, sealSovereignty } = useMeetingReceipts();
@@ -182,22 +175,26 @@ export default function SecureMeetRoom() {
 
   const { send } = useMeetingSignal(roomId, (msg) => handleSignalMessage(msg, send));
 
-  useEffect(() => {
-    let active = true;
+  const initMedia = useCallback(() => {
+    setCameraError(false);
     navigator.mediaDevices.getUserMedia({ video: true, audio: true })
       .then((stream) => {
-        if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
         localStreamRef.current = stream;
         if (localVideoRef.current) localVideoRef.current.srcObject = stream;
         if (pcRef.current) stream.getTracks().forEach((t) => pcRef.current!.addTrack(t, stream));
       })
-      .catch(() => {});
+      .catch(() => {
+        setCameraError(true);
+      });
+  }, []);
+
+  useEffect(() => {
+    initMedia();
     return () => {
-      active = false;
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
       pcRef.current?.close();
     };
-  }, []);
+  }, [initMedia]);
 
   const toggleMic = useCallback(() => {
     localStreamRef.current?.getAudioTracks().forEach((t) => { t.enabled = !micOn; });
@@ -235,7 +232,6 @@ export default function SecureMeetRoom() {
       { speaker: "Remote",    text: "CRTA chain anchored. Governance receipts generating." },
       { speaker: displayName, text: "All voice streams sealed under AGTR-CR chain." },
       { speaker: "Remote",    text: "Confirmed sovereignty declaration received." },
-      { speaker: displayName, text: "Background governance active — MBKG-CR sealed." },
       { speaker: "Remote",    text: "PQ handshake verified. No relay downgrade detected." },
       { speaker: displayName, text: "AI transcript governance receipt AGTR-CR live." },
       { speaker: "Remote",    text: "Session epoch bound — replay window closed." },
@@ -335,9 +331,6 @@ export default function SecureMeetRoom() {
     }
   }, [emailSending, emailReceiptTag, roomId, displayName]);
 
-  const videoContainerStyle: React.CSSProperties =
-    bg !== "NONE" && bg !== "BLUR" && BG_COLORS[bg] ? { background: BG_COLORS[bg] } : {};
-
   return (
     <div className="h-screen bg-[#050A14] text-white flex flex-col overflow-hidden">
 
@@ -420,17 +413,28 @@ export default function SecureMeetRoom() {
 
           {/* Local PiP */}
           <div
-            className="absolute bottom-20 right-6 w-36 h-24 rounded-xl overflow-hidden border-2 border-[#00FFC8]/50 shadow-[0_0_16px_rgba(0,255,200,0.2)]"
-            style={videoContainerStyle}
+            className="absolute bottom-20 right-6 w-36 h-24 rounded-xl overflow-hidden border-2 border-[#00FFC8]/50 shadow-[0_0_16px_rgba(0,255,200,0.2)] bg-[#07102a]"
           >
-            <video
-              ref={localVideoRef}
-              autoPlay
-              muted
-              playsInline
-              className={`w-full h-full object-cover scale-x-[-1] ${bg === "BLUR" ? "blur-sm" : ""}`}
-            />
-            {!camOn && (
+            {cameraError ? (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-center p-1">
+                <VideoOff className="w-5 h-5 text-red-400 mb-1" />
+                <button
+                  onClick={initMedia}
+                  className="px-2 py-0.5 bg-white/10 text-white border border-white/20 rounded text-[9px] font-mono hover:bg-white/20 transition-colors"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <video
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className={`w-full h-full object-cover scale-x-[-1]`}
+              />
+            )}
+            {!camOn && !cameraError && (
               <div className="absolute inset-0 bg-black/80 flex items-center justify-center">
                 <VideoOff className="w-5 h-5 text-white/70" />
               </div>
@@ -576,61 +580,61 @@ export default function SecureMeetRoom() {
       </div>
 
       {/* Controls bar */}
-      <div className="shrink-0 border-t border-white/15 bg-black/50 px-6 py-3 flex items-center justify-center gap-3">
+      <div className="shrink-0 border-t border-white/15 bg-[#050A14] px-6 py-4 flex items-center justify-center gap-4">
         <button
           onClick={toggleMic}
-          className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl border transition-colors ${
+          className={`flex flex-col items-center justify-center gap-1 w-20 h-14 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] ${
             micOn
-              ? "border-white/25 bg-white/[0.08] text-white hover:bg-white/[0.14]"
-              : "border-red-500/50 bg-red-500/20 text-red-300"
+              ? "border-white/25 bg-[#0A1A3F] text-white hover:bg-[#0F2350] focus:ring-[#00FFC8]"
+              : "border-[#FF4D4D]/50 bg-[#FF4D4D]/10 text-[#FF8080] hover:bg-[#FF4D4D]/20 focus:ring-[#FF4D4D]"
           }`}
         >
-          {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
-          <span className="text-[8px] font-mono">{micOn ? "Mute" : "Unmute"}</span>
+          {micOn ? <Mic className="w-5 h-5 text-[#00FFC8]" /> : <MicOff className="w-5 h-5" />}
+          <span className="text-[10px] font-mono">{micOn ? "Mute" : "Unmute"}</span>
         </button>
 
         <button
           onClick={toggleCam}
-          className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl border transition-colors ${
+          className={`flex flex-col items-center justify-center gap-1 w-20 h-14 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] ${
             camOn
-              ? "border-white/25 bg-white/[0.08] text-white hover:bg-white/[0.14]"
-              : "border-red-500/50 bg-red-500/20 text-red-300"
+              ? "border-white/25 bg-[#0A1A3F] text-white hover:bg-[#0F2350] focus:ring-[#00FFC8]"
+              : "border-[#FF4D4D]/50 bg-[#FF4D4D]/10 text-[#FF8080] hover:bg-[#FF4D4D]/20 focus:ring-[#FF4D4D]"
           }`}
         >
-          {camOn ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
-          <span className="text-[8px] font-mono">{camOn ? "Stop Video" : "Start Video"}</span>
+          {camOn ? <Video className="w-5 h-5 text-[#00FFC8]" /> : <VideoOff className="w-5 h-5" />}
+          <span className="text-[10px] font-mono">{camOn ? "Stop Vid" : "Start Vid"}</span>
         </button>
 
         {/* Share Screen — distinct cyan accent */}
         <button
           onClick={shareScreen}
-          className="flex flex-col items-center gap-1 px-4 py-2 rounded-xl border border-[#00E5FF]/45 bg-[#00E5FF]/10 text-[#00E5FF] hover:bg-[#00E5FF]/20 hover:border-[#00E5FF]/65 transition-colors"
+          className="flex flex-col items-center justify-center gap-1 w-24 h-14 rounded-xl border border-[#00E5FF]/45 bg-[#00E5FF]/10 text-[#00E5FF] hover:bg-[#00E5FF]/20 hover:border-[#00E5FF]/65 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] focus:ring-[#00E5FF]"
         >
           <Monitor className="w-5 h-5" />
-          <span className="text-[8px] font-mono font-semibold">Share Screen</span>
+          <span className="text-[10px] font-mono font-semibold">Share Screen</span>
         </button>
 
         {/* Record — FAM-RC RCRK-CR, with live timer */}
         <button
           onClick={toggleRecording}
-          className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl border transition-colors min-w-[72px] ${
+          className={`flex flex-col items-center justify-center gap-1 min-w-[5rem] h-14 px-3 rounded-xl border transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] ${
             isRecording
-              ? "border-red-500/60 bg-red-500/25 text-red-300 hover:bg-red-500/35"
-              : "border-white/25 bg-white/[0.08] text-white/85 hover:bg-white/[0.14]"
+              ? "border-red-500/60 bg-red-500/25 text-red-300 hover:bg-red-500/35 focus:ring-red-500"
+              : "border-white/25 bg-[#0A1A3F] text-white hover:bg-[#0F2350] focus:ring-[#00FFC8]"
           }`}
         >
-          <Circle className={`w-5 h-5 ${isRecording ? "fill-red-400 text-red-400" : ""}`} />
-          <span className="text-[8px] font-mono font-semibold">
+          <Circle className={`w-5 h-5 ${isRecording ? "fill-red-400 text-red-400 animate-pulse" : ""}`} />
+          <span className="text-[10px] font-mono font-semibold">
             {isRecording ? fmtElapsed(recElapsed) : "Record"}
           </span>
         </button>
 
         <button
           onClick={endCall}
-          className="flex flex-col items-center gap-1 px-5 py-2 rounded-xl border border-red-500/50 bg-red-500/20 text-red-300 hover:bg-red-500/30 transition-colors ml-4"
+          className="flex flex-col items-center justify-center gap-1 w-20 h-14 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#050A14] focus:ring-red-500 ml-4"
         >
           <PhoneOff className="w-5 h-5" />
-          <span className="text-[8px] font-mono font-semibold">End Call</span>
+          <span className="text-[10px] font-mono font-semibold">End Call</span>
         </button>
       </div>
     </div>

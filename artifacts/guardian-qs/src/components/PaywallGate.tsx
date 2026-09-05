@@ -1011,8 +1011,9 @@ export function PaywallGate({ children }: PaywallGateProps) {
               </div>
               <form onSubmit={handleSignin} className="space-y-4">
                 <div className="space-y-1">
-                  <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">6-Digit Code</label>
+                  <label htmlFor="otp-code" className="text-xs font-semibold text-foreground block mb-1">6-Digit Code</label>
                   <input
+                    id="otp-code"
                     type="text"
                     inputMode="numeric"
                     pattern="[0-9]{6}"
@@ -1022,22 +1023,24 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                     placeholder="000000"
-                    className="w-full px-4 py-4 rounded-xl bg-card border border-border text-foreground text-center text-2xl font-mono tracking-[0.5em] placeholder:text-muted-foreground/30 focus:outline-none focus:border-primary/60 transition-colors"
+                    aria-invalid={error ? "true" : "false"}
+                    aria-required="true"
+                    className="w-full min-h-[44px] px-4 py-4 rounded-xl bg-input border border-border text-foreground text-center text-2xl font-mono tracking-[0.5em] placeholder:text-muted-foreground/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors"
                   />
                 </div>
-                {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                {error && <p role="alert" className="text-xs font-semibold text-destructive flex items-center gap-1.5"><AlertCircle className="w-3 h-3" aria-hidden="true" />{error}</p>}
                 <button type="submit" disabled={otpSending || otpCode.length !== 6}
-                  className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                  className="w-full min-h-[44px] py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card">
                   {otpSending
-                    ? <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" /> Verifying…</>
-                    : <><Lock className="w-4 h-4" /> Verify & Sign In</>}
+                    ? <><span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" aria-hidden="true" /> Verifying…</>
+                    : <><Lock className="w-4 h-4" aria-hidden="true" /> Verify & Sign In</>}
                 </button>
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
                   <button type="button" onClick={() => { setOtpSent(false); setOtpCode(""); setError(""); }}
-                    className="hover:text-foreground transition-colors">← Use a different email</button>
+                    className="hover:text-foreground transition-colors min-h-[44px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">← Use a different email</button>
                   <button type="button" disabled={otpSending}
                     onClick={() => { setOtpSent(false); setOtpCode(""); setError(""); handleSignin({ preventDefault: () => {} } as React.FormEvent); }}
-                    className="hover:text-foreground transition-colors disabled:opacity-50">Resend code</button>
+                    className="hover:text-foreground transition-colors disabled:opacity-50 min-h-[44px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Resend code</button>
                 </div>
               </form>
             </>
@@ -1240,20 +1243,22 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 {/* ── Tool & Feature Discovery Search ── */}
                 <div className="mb-5 relative">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                    <label htmlFor="tool-search" className="sr-only">Search calculators</label>
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground pointer-events-none" aria-hidden="true" />
                     <input
+                      id="tool-search"
                       type="text"
                       value={toolSearch}
                       onChange={e => { setToolSearch(e.target.value); setSearchOpen(true); }}
                       onFocus={() => setSearchOpen(true)}
                       onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
                       placeholder="Search 263 calculators, tools &amp; features…"
-                      className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground text-sm focus:outline-none focus:border-primary/60 transition-colors"
+                      className="w-full min-h-[44px] pl-10 pr-10 py-2.5 rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors"
                     />
                     {toolSearch && (
-                      <button type="button" onClick={() => { setToolSearch(""); setSearchOpen(false); }}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
-                        <X className="w-3.5 h-3.5" />
+                      <button type="button" aria-label="Clear search" onClick={() => { setToolSearch(""); setSearchOpen(false); }}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+                        <X className="w-4 h-4" aria-hidden="true" />
                       </button>
                     )}
                   </div>
@@ -1337,36 +1342,37 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     </div>
                     <form onSubmit={handleStep1} className="space-y-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Full Name</label>
-                        <input type="text" value={inputName} onChange={e => setInputName(e.target.value)} placeholder="Jane Doe"
-                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                        <label htmlFor="signup-name" className="text-sm font-semibold text-foreground block">Full Name</label>
+                        <input id="signup-name" type="text" value={inputName} onChange={e => setInputName(e.target.value)} placeholder="Jane Doe"
+                          className="w-full px-4 py-3 min-h-[44px] rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors" />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Work Email</label>
+                        <label htmlFor="signup-email" className="text-sm font-semibold text-foreground block">Work Email</label>
                         <div className="relative">
-                          <input type="email" required value={inputEmail}
+                          <input id="signup-email" type="email" required value={inputEmail}
                             onChange={e => { setInputEmail(e.target.value); setEmailTouched(true); }}
                             onBlur={() => setEmailTouched(true)}
                             placeholder="you@yourfirm.com"
-                            className={`w-full px-4 py-3 pr-10 rounded-xl bg-card border text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors ${emailTouched && !emailValid ? "border-red-400/60 focus:border-red-400/80" : emailTouched && emailValid ? "border-primary/60" : "border-border focus:border-primary/60"}`}
+                            aria-invalid={emailTouched && !emailValid ? "true" : "false"}
+                            className={`w-full px-4 py-3 min-h-[44px] pr-10 rounded-xl bg-input border text-foreground placeholder:text-muted-foreground focus:outline-none transition-colors ${emailTouched && !emailValid ? "border-red-400/60 focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-1" : emailTouched && emailValid ? "border-primary/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" : "border-border focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"}`}
                           />
-                          {emailTouched && emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />}
-                          {emailTouched && !emailValid && inputEmail && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-400" />}
+                          {emailTouched && emailValid && <CheckCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-primary" aria-hidden="true" />}
+                          {emailTouched && !emailValid && inputEmail && <AlertCircle className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-red-400" aria-hidden="true" />}
                         </div>
                         {emailTouched && emailValid && isFreeDomain && (
                           <p className="text-[11px] text-secondary flex items-center gap-1"><Zap className="w-3 h-3" />Corporate email unlocks higher support priority</p>
                         )}
                       </div>
                       <label className="flex items-start gap-3 cursor-pointer group">
-                        <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-primary shrink-0 cursor-pointer" />
-                        <span className="text-xs text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
-                          I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organization.
+                        <input type="checkbox" checked={agreedToTerms} onChange={e => setAgreedToTerms(e.target.checked)} className="mt-1 w-5 h-5 accent-primary shrink-0 cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1" />
+                        <span className="text-sm text-muted-foreground leading-relaxed group-hover:text-foreground transition-colors">
+                          I agree to the <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none">Terms of Service</a> and <a href="/legal" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none">Privacy Policy</a>. This platform processes radiation survey data; regulatory compliance remains with my organization.
                         </span>
                       </label>
-                      {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                      {error && <p role="alert" className="text-sm font-semibold text-destructive flex items-center gap-1.5"><AlertCircle className="w-4 h-4" aria-hidden="true" />{error}</p>}
                       <button type="submit" disabled={!agreedToTerms || !emailValid}
-                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                        Continue <ArrowRight className="w-4 h-4" />
+                        className="w-full min-h-[44px] py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-base disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                        Continue <ArrowRight className="w-5 h-5" aria-hidden="true" />
                       </button>
                     </form>
                   </>
@@ -1381,14 +1387,14 @@ export function PaywallGate({ children }: PaywallGateProps) {
                     </div>
                     <form onSubmit={handleStep2} className="space-y-4">
                       <div className="space-y-1">
-                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Company / Organization</label>
-                        <input type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Guardian Posse Federal"
-                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors" />
+                        <label htmlFor="signup-company" className="text-sm font-semibold text-foreground block">Company / Organization</label>
+                        <input id="signup-company" type="text" value={inputCompany} onChange={e => setInputCompany(e.target.value)} placeholder="Guardian Posse Federal"
+                          className="w-full px-4 py-3 min-h-[44px] rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors" />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Your Role</label>
-                        <select value={inputRole} onChange={e => setInputRole(e.target.value)}
-                          className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground focus:outline-none focus:border-primary/60 transition-colors">
+                        <label htmlFor="signup-role" className="text-sm font-semibold text-foreground block">Your Role</label>
+                        <select id="signup-role" value={inputRole} onChange={e => setInputRole(e.target.value)}
+                          className="w-full px-4 py-3 min-h-[44px] rounded-xl bg-input border border-border text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors">
                           <option value="">Select your role…</option>
                           <optgroup label="Business Owner">
                             <option>Business Owner / Entrepreneur</option>
@@ -1465,27 +1471,28 @@ export function PaywallGate({ children }: PaywallGateProps) {
 
                       {inputRole === "Business Owner / Entrepreneur" && (
                         <div className="space-y-1 animate-in fade-in duration-200">
-                          <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Business Name</label>
+                          <label htmlFor="signup-biz-name" className="text-sm font-semibold text-foreground block">Business Name</label>
                           <input
+                            id="signup-biz-name"
                             type="text"
                             value={inputBusinessName}
                             onChange={e => setInputBusinessName(e.target.value)}
                             placeholder="e.g. Guardian Posse Federal"
-                            className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60 transition-colors"
+                            className="w-full px-4 py-3 min-h-[44px] rounded-xl bg-input border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 transition-colors"
                           />
                         </div>
                       )}
 
                       <button type="submit"
-                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
-                        Continue <ArrowRight className="w-4 h-4" />
+                        className="w-full min-h-[44px] py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                        Continue <ArrowRight className="w-5 h-5" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => setSignupStep(1)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                      <button type="button" onClick={() => setSignupStep(1)} className="w-full min-h-[44px] text-sm text-muted-foreground hover:text-foreground transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">← Back</button>
                     </form>
 
                     <div className="mt-5 p-4 rounded-xl border border-primary/20 bg-primary/5 flex items-center gap-4">
                       <div className="w-10 h-10 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center shrink-0">
-                        <PhoneCall className="w-5 h-5 text-primary" />
+                        <PhoneCall className="w-5 h-5 text-primary" aria-hidden="true" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-foreground">Prefer to talk first?</p>
@@ -1495,7 +1502,7 @@ export function PaywallGate({ children }: PaywallGateProps) {
                         href="https://calendly.com/cpwe"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="shrink-0 px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap"
+                        className="shrink-0 px-4 py-2 min-h-[44px] flex items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-background"
                       >
                         Schedule a Call
                       </a>
@@ -1511,21 +1518,23 @@ export function PaywallGate({ children }: PaywallGateProps) {
                       <p className="text-sm text-muted-foreground">How did you hear about Kojie.works?</p>
                     </div>
                     <form onSubmit={handleSignup} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="How did you hear about us?">
                         {["LinkedIn", "Google / Search", "NRC / Industry Forum", "Colleague Referral", "Conference / Event", "Podcast / Webinar", "Reddit / Social", "Other"].map(opt => (
                           <button key={opt} type="button"
                             onClick={() => setHowFound(opt)}
-                            className={`py-3 px-4 rounded-xl border text-sm text-left transition-all ${howFound === opt ? "border-primary bg-primary/10 text-primary font-semibold" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}>
+                            role="radio"
+                            aria-checked={howFound === opt}
+                            className={`py-3 px-4 min-h-[44px] rounded-xl border text-sm text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${howFound === opt ? "border-primary bg-primary/10 text-primary font-bold" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}>
                             {opt}
                           </button>
                         ))}
                       </div>
-                      {error && <p className="text-xs text-red-400 flex items-center gap-1.5"><AlertCircle className="w-3 h-3" />{error}</p>}
+                      {error && <p role="alert" className="text-sm font-semibold text-destructive flex items-center gap-1.5"><AlertCircle className="w-4 h-4" aria-hidden="true" />{error}</p>}
                       <button type="submit"
-                        className="w-full py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm">
-                        Create My Account <ArrowRight className="w-4 h-4" />
+                        className="w-full min-h-[44px] py-3.5 rounded-xl bg-primary text-primary-foreground font-bold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+                        Create My Account <ArrowRight className="w-5 h-5" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => setSignupStep(2)} className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1">← Back</button>
+                      <button type="button" onClick={() => setSignupStep(2)} className="w-full min-h-[44px] text-sm font-medium text-muted-foreground hover:text-foreground transition-colors py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">← Back</button>
                     </form>
                   </>
                 )}
@@ -1534,15 +1543,15 @@ export function PaywallGate({ children }: PaywallGateProps) {
                 <>
                 <div className="mt-6 flex items-center gap-2">
                   <div className="flex-1 h-px bg-border" />
-                  <span className="text-xs text-muted-foreground">or</span>
+                  <span className="text-xs font-semibold text-muted-foreground">or</span>
                   <div className="flex-1 h-px bg-border" />
                 </div>
                 <button onClick={() => { setError(""); setStep("signin"); window.history.replaceState({}, "", "/?signin=1"); }}
-                  className="mt-4 w-full py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-sm font-medium">
+                  className="mt-4 w-full min-h-[44px] py-3 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-card">
                   Sign in to existing account
                 </button>
-                <p className="mt-4 text-center text-xs text-muted-foreground leading-relaxed">
-                  <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block">View pricing &amp; plans →</button>
+                <p className="mt-4 text-center text-sm text-muted-foreground leading-relaxed">
+                  <button onClick={() => { setStep("pricing"); loadPlans(); }} className="text-primary hover:underline mt-1 inline-block min-h-[44px] px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">View pricing &amp; plans →</button>
                 </p>
                 </>
                 )}

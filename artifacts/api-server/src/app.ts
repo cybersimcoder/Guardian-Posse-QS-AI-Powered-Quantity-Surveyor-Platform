@@ -19,8 +19,16 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
+import { guardianFabricManifest } from "./lib/guardianFabric.js";
 
 const app: Express = express();
+
+// Public discovery is informational only. Trust is explicitly out-of-band;
+// this unsigned manifest must never be treated as a key bootstrap.
+app.get("/.well-known/guardian-posse", (_req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json(guardianFabricManifest(process.env.GUARDIAN_FABRIC_RECIPIENT ?? "guardian-posse"));
+});
 
 // Clerk Frontend API proxy — MUST be mounted before any body parsers because
 // it streams raw bytes upstream to Clerk. No-op in development; only active

@@ -216,6 +216,8 @@ import { governedLearningRouter } from "./governed-learning.js";
 import governedTrainingRouter from "./governed-training.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
 import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
+import guardianConnectionFabricRouter from "./guardian-connection-fabric.js";
+import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity-ledger.js";
 
 const router: IRouter = Router();
 
@@ -231,6 +233,13 @@ router.use(governedTrainingRouter);
 // The protocol contract and its machine-signed endpoints own their own
 // credential boundary, so they must precede the broad browser JWT wall.
 router.use(geospatialGovernancePublicRouter);
+// A distinct public-key-only protocol boundary; it is intentionally mounted
+// before the browser JWT wall and does not share relay/SSO/HMAC credentials.
+router.use(guardianConnectionFabricRouter);
+// The signed ingestion boundary is intentionally public-key authenticated and
+// must precede the broad browser-auth wall; all other ledger routes self-gate.
+router.use(agentActivityPublicRouter);
+router.use(agentActivityRouter);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
