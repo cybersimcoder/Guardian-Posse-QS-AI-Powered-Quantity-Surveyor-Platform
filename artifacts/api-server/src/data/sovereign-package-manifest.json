@@ -27,6 +27,7 @@
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
+        "project-controls",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
@@ -59,6 +60,7 @@
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
+        "project-controls",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
@@ -93,7 +95,8 @@
         "gp-rtos-posix-proof-runtime",
         "gp-rtos-pcm-premium",
         "quadradisic-governor",
-        "kojie-tools-calculator-library"
+        "kojie-tools-calculator-library",
+        "project-controls"
       ],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
@@ -120,7 +123,8 @@
         "mint-industrial-network-gateway",
         "gp-rtos-posix-proof-runtime",
         "quadradisic-governor",
-        "kojie-tools-calculator-library"
+        "kojie-tools-calculator-library",
+        "project-controls"
       ],
       "detail": "Windows x86_64 uses the PowerShell-native blue/green supervisor and stable Node ingress, installs SpiderClaw as a verified native service, and keeps LSOA separate in its verified native ZIP."
     }
@@ -417,7 +421,7 @@
             "kind": "calculator-runtime-package",
             "platform": "linux",
             "path": "releases/sovereign-components/calculator-runtime-1.0.0-linux.tar.gz",
-            "sha256": "500b7fe75af0afa4ad960dbfb26c74de91fb3886277479dc1a70ed63489d3500",
+            "sha256": "e45088cb740c11734c4f927a847a752c400df2fd4613102dd12895b6720d3d7a",
             "signature": {
               "status": "unsigned"
             }
@@ -440,6 +444,68 @@
       "trainingCapability": {
         "supported": false,
         "detail": "Deterministic calculator runtime; it does not train models."
+      }
+    },
+    {
+      "id": "project-controls",
+      "name": "Forward Plan Engine — Project Controls Intelligence",
+      "description": "Dedicated loopback static runtime for the Forward Plan Engine shell. It depends on Calculator Runtime, which alone carries the complete 18-item Kojie Tools project-controls subset; this package never activates Kojie Tools separately.",
+      "version": "1.0.0",
+      "optional": false,
+      "dependencies": [
+        "calculator-runtime"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "native-package",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "forward-plan-engine-package",
+            "platform": "linux",
+            "path": "releases/sovereign-components/forward-plan-engine-1.0.0-linux.tar.gz",
+            "sha256": "14666379ee400414326b8572da944bab7a41d766f2d3a681215a7a6eba3bc044",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "FPE_PORT",
+        "FPE_API_URL",
+        "CALCULATOR_RUNTIME_URL"
+      ],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/__gp/health",
+          "expectedStatus": 200,
+          "authRequired": false
+        },
+        {
+          "type": "http",
+          "path": "/__gp/readiness",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "calculatorRuntimeContract": {
+        "category": "project-controls",
+        "count": 18,
+        "inventory": "kojie-tools-calculator-inventory.json",
+        "activation": "calculator-runtime-only"
+      },
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Static Project Controls shell; it does not train models."
       }
     },
     {

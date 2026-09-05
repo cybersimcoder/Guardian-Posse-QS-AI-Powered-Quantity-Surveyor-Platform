@@ -13,6 +13,17 @@ const port = Number(process.env.CALCULATOR_PORT || process.env.PORT || 8787);
 const maxBody = 1024 * 1024;
 const maxResponse = 5 * 1024 * 1024;
 const timeoutMs = 10_000;
+const inventoryFile = path.join(root, "kojie-tools-calculator-inventory.json");
+let projectControls = [];
+try {
+  const inventory = JSON.parse(fs.readFileSync(inventoryFile, "utf8"));
+  projectControls = (inventory.items || [])
+    .filter(item => item.categoryKey === "project-controls")
+    .map(({ id, route, label }) => ({ id, route, label }));
+  if (projectControls.length !== 18) throw new Error(`expected 18 project-controls calculators, found ${projectControls.length}`);
+} catch (error) {
+  throw new Error(`Calculator Runtime inventory proof is invalid: ${error.message}`);
+}
 let upstream;
 if (!["offline", "online"].includes(mode)) throw new Error("CALCULATOR_MODE must be offline or online");
 if (mode === "online") {
@@ -81,7 +92,7 @@ function proxy(req, res) {
 }
 http.createServer((req,res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
-  if (pathname === "/__gp/health") return json(res,200,{status:"ok",service:"calculator-runtime",mode});
+  if (pathname === "/__gp/health") return json(res,200,{status:"ok",service:"calculator-runtime",mode,calculatorSubsets:{projectControls:{count:projectControls.length,items:projectControls}}});
   if (pathname === "/__gp/smoke") return json(res,200,{operation:"add",inputs:[2,3],result:5});
   if (pathname === "/api" || pathname.startsWith("/api/")) {
     if (mode === "offline") return json(res,503,{error:"api unavailable in offline mode"});

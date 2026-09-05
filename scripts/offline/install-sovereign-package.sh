@@ -272,6 +272,7 @@ RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
 RUN_MINT_TELEMETRY=0; has_component mint-pi-network-telemetry && RUN_MINT_TELEMETRY=1
 RUN_RTOS_PREMIUM=0; has_component gp-rtos-pcm-premium && RUN_RTOS_PREMIUM=1
 RUN_CALCULATOR=0; has_component calculator-runtime && RUN_CALCULATOR=1
+RUN_PROJECT_CONTROLS=0; has_component project-controls && RUN_PROJECT_CONTROLS=1
 RUN_QUADRADISIC=0; has_component quadradisic-governor && RUN_QUADRADISIC=1
 RUN_KOJIE_TOOLS=0; has_component kojie-tools-calculator-library && [ "$RUN_CALCULATOR" = 0 ] && RUN_KOJIE_TOOLS=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
@@ -314,6 +315,25 @@ if [ "$RUN_CALCULATOR" = 1 ]; then
     fi
   fi
   printf 'calculator-runtime\t%s\t%s\n' "$calculator_status" "$calculator_detail" >>"$STAGES_FILE"
+fi
+if [ "$RUN_PROJECT_CONTROLS" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:project-controls"
+  fpe_status=failed
+  fpe_detail="standalone Forward Plan Engine installer failed"
+  fpe_args=(--root "${FPE_RUNTIME_ROOT:-/opt/forward-plan-engine}" --port "${FPE_PORT:-8790}")
+  [ "$SKIP_START" = 1 ] && fpe_args+=(--skip-start)
+  # The plan dependency resolver installs Calculator Runtime first. FPE never
+  # invokes the Kojie installer: Calculator Runtime is its sole calculator host.
+  if bash "$SCRIPT_DIR/install-forward-plan-engine.sh" "${fpe_args[@]}"; then
+    if [ "$SKIP_START" = 1 ]; then
+      fpe_status=pending
+      fpe_detail="FPE archive and static shell candidate verified; activation skipped, therefore NOT_READY"
+    else
+      fpe_status=passed
+      fpe_detail="FPE shell activated; /__gp/readiness remains STAGED until its explicit API dependency is configured and live"
+    fi
+  fi
+  printf 'project-controls\t%s\t%s\n' "$fpe_status" "$fpe_detail" >>"$STAGES_FILE"
 fi
 if [ "$RUN_KOJIE_TOOLS" = 1 ]; then
   echo "SOVEREIGN_COMPONENT_START:kojie-tools-calculator-library"

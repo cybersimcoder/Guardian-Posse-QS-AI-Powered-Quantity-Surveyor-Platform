@@ -29,12 +29,12 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw", "quadradisic-governor", "kojie-tools-calculator-library"],
-      nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
+      nativePackageComponentIds: ["calculator-runtime", "project-controls", "gp-rtos-pcm-premium"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry", "quadradisic-governor", "kojie-tools-calculator-library"],
-      nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
+      nativePackageComponentIds: ["calculator-runtime", "project-controls", "gp-rtos-pcm-premium"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -47,6 +47,12 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.components.find(component => component.id === "calculator-runtime")).toMatchObject({
       deliveryMode: "native-package",
       deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "calculator-runtime-package" })] },
+    });
+    expect(sovereignPackageManifest.components.find(component => component.id === "project-controls")).toMatchObject({
+      deliveryMode: "native-package",
+      dependencies: ["calculator-runtime"],
+      calculatorRuntimeContract: { category: "project-controls", count: 18, activation: "calculator-runtime-only" },
+      deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "forward-plan-engine-package" })] },
     });
     for (const component of sovereignPackageManifest.components) {
       const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
@@ -335,6 +341,22 @@ describe("Sovereign Package contract", () => {
     });
     expect(windowsSpiderclaw.installCommand).toContain("-SpiderClawExecutable");
     expect(windowsSpiderclaw.installCommand).toContain("artifacts\\api-server\\dist\\index.mjs");
+  });
+
+  it("installs Project Controls after Calculator Runtime without a second Kojie activation", () => {
+    const plan = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["project-controls"],
+      target: { platform: "linux", architecture: "x86_64" },
+    });
+    const ids = plan.selectedComponents.map(component => component.id);
+    expect(ids).toContain("project-controls");
+    expect(ids).toContain("calculator-runtime");
+    expect(ids.indexOf("calculator-runtime")).toBeLessThan(
+      ids.indexOf("project-controls"),
+    );
+    // Calculator Runtime owns this transitive library dependency; the
+    // orchestrator suppresses its standalone activation when Runtime is present.
+    expect(ids).toContain("kojie-tools-calculator-library");
   });
 
   it("returns no executable command for online managed installation", () => {
