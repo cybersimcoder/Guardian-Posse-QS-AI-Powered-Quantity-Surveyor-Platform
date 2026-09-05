@@ -91,6 +91,114 @@ if grep -RniE 'atombeam|neurpac' "$STAGE" >/dev/null; then
   exit 1
 fi
 
+# Generate a deterministic SPDX 2.3 inventory for the delivered source and
+# static assets. The SBOM intentionally excludes itself and the release manifest.
+node - "$STAGE" "$VERSION" <<'NODE'
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const [root, version] = process.argv.slice(2);
+const slash = value => value.split(path.sep).join("/");
+const files = [];
+function visit(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a,b)=>a.name.localeCompare(b.name))) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) visit(absolute);
+    else if (entry.isFile()) {
+      const relative = slash(path.relative(root, absolute));
+      if (relative === "package/sbom.spdx.json" || relative === "package/release-manifest.json") continue;
+      const bytes = fs.readFileSync(absolute);
+      files.push({
+        fileName: `./${relative}`,
+        SPDXID: `SPDXRef-File-${files.length + 1}`,
+        checksums: [{ algorithm: "SHA256", checksumValue: crypto.createHash("sha256").update(bytes).digest("hex") }],
+      });
+    }
+  }
+}
+visit(root);
+const document = {
+  spdxVersion: "SPDX-2.3",
+  dataLicense: "CC0-1.0",
+  SPDXID: "SPDXRef-DOCUMENT",
+  name: `gp-rtos-pcm-premium-${version}`,
+  documentNamespace: `https://guardianposse.com/spdx/gp-rtos-pcm-premium-${version}`,
+  creationInfo: {
+    created: "1970-01-01T00:00:00Z",
+    creators: ["Organization: Guardian Posse"],
+  },
+  packages: [
+    {
+      name: "GP-RTOS + PCM^RTOS Premium AI Governance Proof",
+      SPDXID: "SPDXRef-Package",
+      versionInfo: version,
+      downloadLocation: "NOASSERTION",
+      filesAnalyzed: true,
+      licenseConcluded: "NOASSERTION",
+      licenseDeclared: "NOASSERTION",
+      copyrightText: "NOASSERTION",
+    },
+    {
+      name: "FreeRTOS-Kernel",
+      SPDXID: "SPDXRef-FreeRTOS",
+      versionInfo: "11.1.0",
+      downloadLocation: "NOASSERTION",
+      filesAnalyzed: false,
+      licenseConcluded: "MIT",
+      licenseDeclared: "MIT",
+      copyrightText: "NOASSERTION",
+    },
+  ],
+  files,
+  relationships: [
+    { spdxElementId: "SPDXRef-DOCUMENT", relationshipType: "DESCRIBES", relatedSpdxElement: "SPDXRef-Package" },
+    { spdxElementId: "SPDXRef-Package", relationshipType: "DEPENDS_ON", relatedSpdxElement: "SPDXRef-FreeRTOS" },
+    ...files.map(file => ({
+      spdxElementId: "SPDXRef-Package",
+      relationshipType: "CONTAINS",
+      relatedSpdxElement: file.SPDXID,
+    })),
+  ],
+};
+fs.writeFileSync(path.join(root, "package/sbom.spdx.json"), `${JSON.stringify(document, null, 2)}\n`);
+NODE
+
+# Seal every delivered regular file except this manifest itself. The installer
+# enforces both hashes and exact set equality before any package code executes.
+node - "$STAGE" "$VERSION" <<'NODE'
+const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const [root, version] = process.argv.slice(2);
+const slash = value => value.split(path.sep).join("/");
+const files = [];
+function visit(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true }).sort((a,b)=>a.name.localeCompare(b.name))) {
+    const absolute = path.join(directory, entry.name);
+    if (entry.isDirectory()) visit(absolute);
+    else if (entry.isFile()) {
+      const relative = slash(path.relative(root, absolute));
+      if (relative === "package/release-manifest.json") continue;
+      const bytes = fs.readFileSync(absolute);
+      files.push({
+        path: relative,
+        size: bytes.length,
+        sha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+      });
+    }
+  }
+}
+visit(root);
+fs.writeFileSync(path.join(root, "package/release-manifest.json"), `${JSON.stringify({
+  schema: "gp.rtos-pcm.release-manifest.v1",
+  packageId: "gp-rtos-pcm-premium",
+  version,
+  algorithm: "sha256",
+  signed: false,
+  files,
+}, null, 2)}\n`);
+NODE
+
 mkdir -p "$OUT_DIR"
 tar --sort=name --mtime='@0' --owner=0 --group=0 --numeric-owner \
   -czf "$OUT" -C "$STAGE" .

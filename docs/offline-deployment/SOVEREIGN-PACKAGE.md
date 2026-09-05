@@ -159,7 +159,8 @@ capability is active. Each selected bundled capability receives its own stage:
   asserting that outbound access and network-device changes are disabled.
 - GP-RTOS + PCM^RTOS Premium AI Governance Proof is a Linux x86_64/aarch64
   native package. Its installer verifies the local archive, safely extracts to
-  an immutable release, builds and runs the FreeRTOS GCC/POSIX harness, requires
+  an immutable release, verifies the exact internal per-file release manifest
+  and SPDX 2.3 SBOM, builds and runs the FreeRTOS GCC/POSIX harness, requires
   exactly five passing round trips, verifies the bundled AI Governance static
   artifact, and only then switches the active release symlink. Readiness is
   `POSIX_PROOF_READY`; target RTOS readiness and certification remain false.
@@ -264,9 +265,10 @@ capability receives its own activation state and readiness evidence:
   equivalence, hardware qualification, or certification.
 - **GP-RTOS + PCM^RTOS Premium AI Governance Proof** is the activatable
   higher-assurance Linux package. It adds a deterministic archive, immutable
-  release/rollback boundary, GP-owned PCM runtime source, a brand-neutral
-  vendored MIT FreeRTOS dependency, AI Governance Evidence static assets, and
-  status-preserving formal/evidence material. “Premium” describes package and
+  release/rollback boundary, exact payload manifest, SPDX 2.3 SBOM, GP-owned PCM
+  runtime source, a brand-neutral vendored MIT FreeRTOS dependency, AI
+  Governance Evidence static assets, and status-preserving formal/evidence
+  material. “Premium” describes package and
   verification scope; it is not a commercial entitlement and does not imply
   target execution, WCET, publisher signing, or certification.
 - **GP-MEZA Critical Demonstrations** provides deterministic, hash-bound

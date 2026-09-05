@@ -48,4 +48,6 @@ Bundle the MIT FreeRTOS dependency under a neutral third-party path and exclude
 partner codec code, terminology, and claims. Emit `POSIX_PROOF_READY` with
 target/certification/signing false; dry-run is `NOT_READY`. Preserve immutable
 releases and limit rollback/uninstall to file activation because no firmware is
-delivered.
+delivered. Seal the exact payload file set and hashes in an internal release
+manifest, include an SPDX SBOM, and verify both before package code executes;
+SBOM presence is inventory evidence, not readiness or publisher authentication.

@@ -89,12 +89,69 @@ if (inventory.schema!=="gp-rtos-ai-governance-static-inventory-v1" ||
  !inventory.requiredEvidenceClasses.every(x=>page.includes(x))) throw Error("AI Governance inventory does not match static artifact");
 NODE
 }
+verify_release_manifest() {
+  local release="$1"
+  local expected_version="${2:-}"
+  node - "$release" "$expected_version" <<'NODE'
+const crypto=require("crypto"), fs=require("fs"), path=require("path");
+const [root,expectedVersion]=process.argv.slice(2);
+const manifestPath=path.join(root,"package/release-manifest.json");
+const sbomPath=path.join(root,"package/sbom.spdx.json");
+if(!fs.existsSync(manifestPath)||!fs.existsSync(sbomPath)) throw Error("release manifest or SPDX SBOM is missing");
+const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
+if(manifest.schema!=="gp.rtos-pcm.release-manifest.v1" ||
+   manifest.packageId!=="gp-rtos-pcm-premium" ||
+   manifest.algorithm!=="sha256" || manifest.signed!==false ||
+   (expectedVersion && manifest.version!==expectedVersion) ||
+   !Array.isArray(manifest.files)) throw Error("release manifest contract is invalid");
+const sbom=JSON.parse(fs.readFileSync(sbomPath,"utf8"));
+if(sbom.spdxVersion!=="SPDX-2.3" || sbom.SPDXID!=="SPDXRef-DOCUMENT" ||
+   !Array.isArray(sbom.packages) || !sbom.packages.some(x=>x.SPDXID==="SPDXRef-FreeRTOS" && x.licenseDeclared==="MIT")) {
+  throw Error("SPDX SBOM contract is invalid");
+}
+const expected=new Map();
+for(const row of manifest.files) {
+  if(!row || typeof row.path!=="string" || row.path.startsWith("/") ||
+     row.path.split("/").includes("..") || !/^[a-f0-9]{64}$/.test(row.sha256||"") ||
+     !Number.isSafeInteger(row.size) || row.size<0 || expected.has(row.path)) {
+    throw Error("release manifest contains an unsafe or duplicate file entry");
+  }
+  expected.set(row.path,row);
+}
+const actual=[];
+function visit(directory) {
+  for(const entry of fs.readdirSync(directory,{withFileTypes:true})) {
+    const absolute=path.join(directory,entry.name);
+    if(entry.isDirectory()) visit(absolute);
+    else if(entry.isFile()) {
+      const relative=path.relative(root,absolute).split(path.sep).join("/");
+      if(relative==="package/release-manifest.json" ||
+         relative==="readiness-receipt.json" ||
+         relative.startsWith("native/gp-rtos-harness/build/")) continue;
+      actual.push(relative);
+    } else {
+      throw Error(`unsupported installed entry: ${path.relative(root,absolute)}`);
+    }
+  }
+}
+visit(root);
+actual.sort();
+const declared=[...expected.keys()].sort();
+if(JSON.stringify(actual)!==JSON.stringify(declared)) throw Error("installed payload file set differs from release manifest");
+for(const relative of actual) {
+  const bytes=fs.readFileSync(path.join(root,relative)), row=expected.get(relative);
+  const digest=crypto.createHash("sha256").update(bytes).digest("hex");
+  if(bytes.length!==row.size || digest!==row.sha256) throw Error(`payload integrity mismatch: ${relative}`);
+}
+NODE
+}
 verify_installed() {
   local current="$ROOT/current"
   [[ -L "$current" ]] || die "no current release symlink at $current"
   local release; release="$(readlink -f "$current")"
   [[ "$release" == "$ROOT/releases/"* ]] || die "current symlink escapes releases"
   [[ -f "$release/readiness-receipt.json" ]] || die "installed readiness receipt is missing"
+  verify_release_manifest "$release" "$(basename "$release")"
   verify_static_bundle "$release"
   verify_harness_receipt "$release/native/gp-rtos-harness/build/gp-rtos-run.json"
   node - "$release/readiness-receipt.json" <<'NODE'
@@ -161,7 +218,16 @@ if tar -tvf "$ARCHIVE" | awk 'substr($0,1,1)=="l" || substr($0,1,1)=="h"{found=1
   die "archive links are not permitted"
 fi
 if ((DRY_RUN)); then
-  emit dry-run "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "archive hash and safe member list verified; nothing extracted or activated"
+  DRY_STAGE="$(mktemp -d)"
+  trap 'rm -rf "$DRY_STAGE"' EXIT
+  tar -xf "$ARCHIVE" -C "$DRY_STAGE" --no-same-owner --no-same-permissions
+  find "$DRY_STAGE" -type l -o -type f -perm /6000 | grep -q . &&
+    die "unsafe extracted link or privileged permission"
+  verify_release_manifest "$DRY_STAGE" "$VERSION"
+  verify_static_bundle "$DRY_STAGE"
+  rm -rf "$DRY_STAGE"
+  trap - EXIT
+  emit dry-run "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "archive hash, exact payload manifest, SPDX SBOM, and static evidence bundle verified; nothing activated"
   exit 0
 fi
 
@@ -180,6 +246,7 @@ if(r.archiveSha256!==hash || r.version!==version || r.status!=="passed") {
 }
 NODE
   verify_static_bundle "$RELEASE"
+  verify_release_manifest "$RELEASE" "$VERSION"
   verify_harness_receipt "$RELEASE/native/gp-rtos-harness/build/gp-rtos-run.json"
   NEW_LINK="$ROOT/.current.${VERSION}.$$"
   ln -s "releases/$VERSION" "$NEW_LINK"
@@ -193,6 +260,7 @@ trap cleanup EXIT
 tar -xf "$ARCHIVE" -C "$STAGE" --no-same-owner --no-same-permissions
 [[ ! -e "$STAGE/native/gp-rtos-harness" ]] && die "archive lacks native/gp-rtos-harness"
 find "$STAGE" -type l -o -type f -perm /6000 | grep -q . && die "unsafe extracted link or privileged permission"
+verify_release_manifest "$STAGE" "$VERSION"
 verify_static_bundle "$STAGE"
 ( cd "$STAGE/native/gp-rtos-harness" && make clean all run )
 verify_harness_receipt "$STAGE/native/gp-rtos-harness/build/gp-rtos-run.json"
@@ -203,6 +271,8 @@ fs.writeFileSync(out,JSON.stringify({
  schema:"gp-rtos-pcm-proof-readiness-v1",status:"passed",readiness:"POSIX_PROOF_READY",
  targetRtosReady:false,certification:false,signed:false,root,version,archive,archiveSha256:hash,
  harnessReceipt:"native/gp-rtos-harness/build/gp-rtos-run.json",
+  releaseManifest:"package/release-manifest.json",
+  sbom:"package/sbom.spdx.json",
  governanceStaticArtifact:"artifacts/ai-governance-evidence/dist/public/index.html",
  governanceInventory:"native/gp-rtos-harness/ai-governance-static-inventory.json",
  limitations:["POSIX simulator proof on Linux build host; not licensed vendor RTOS.","Not on-target execution and does not establish WCET or footprint.","Not certified and not signed."]
