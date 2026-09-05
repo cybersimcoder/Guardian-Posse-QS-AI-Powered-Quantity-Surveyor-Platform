@@ -30,15 +30,13 @@
  */
 
 import { createHmac } from "node:crypto";
-import { db } from "@workspace/db";
+import { pool } from "@workspace/db";
 import {
-  trainingConfigReceiptsTable,
   type TrainingConfigReceipt,
 } from "@workspace/db/schema";
-import { and, desc, eq, sql } from "drizzle-orm";
 
 export const GENESIS_TCR_TAG = "0".repeat(64) as string;
-const TCR_LOCK_KEY = 0x54435220n; // "TCR " in hex
+export const TCR_LOCK_KEY = 0x54435220n; // "TCR " in hex
 
 function getKey(): Buffer | null {
   const k = process.env.COMPLIANCE_RECEIPT_KEY ?? "";
@@ -71,64 +69,70 @@ function tcrHmac(
   return createHmac("sha256", key).update(msg).digest("hex");
 }
 
-export async function recordTrainingCertification(input: {
+export type TrainingCertificationInput = {
   modelId: string;
   datasetHash: string;
   hyperparamsHash: string;
   frameworkId: string;
   computeBudget: string;
   certifiedBy: string;
-}): Promise<TrainingConfigReceipt | null> {
+};
+export type TrainingCertificationTransaction = {
+  query(text: string, values?: unknown[]): Promise<{ rows: any[] }>;
+};
+
+const TCR_COLUMNS = `id,tcr_serial AS "tcrSerial",model_id AS "modelId",dataset_hash AS "datasetHash",
+  hyperparams_hash AS "hyperparamsHash",framework_id AS "frameworkId",compute_budget AS "computeBudget",
+  certified_by AS "certifiedBy",tcr_tag AS "tcrTag",prev_tcr_tag AS "prevTcrTag",keyed,
+  issued_at AS "issuedAt",created_at AS "createdAt"`;
+
+/**
+ * Issues/reuses a TCR inside the caller's PostgreSQL transaction. The caller
+ * owns BEGIN/COMMIT/ROLLBACK, allowing a governed job and its receipt to cross
+ * the durability boundary atomically.
+ */
+export async function recordTrainingCertificationInTransaction(
+  client: TrainingCertificationTransaction,
+  input: TrainingCertificationInput,
+): Promise<TrainingConfigReceipt | null> {
   const key = getKey();
   const issuedAt = new Date().toISOString();
+  await client.query("SELECT pg_advisory_xact_lock($1)", [TCR_LOCK_KEY.toString()]);
+  const existing = await client.query(`SELECT ${TCR_COLUMNS} FROM training_config_receipts
+    WHERE model_id=$1 AND dataset_hash=$2 AND hyperparams_hash=$3 AND framework_id=$4
+      AND compute_budget=$5 AND certified_by=$6 LIMIT 1`,
+  [input.modelId, input.datasetHash, input.hyperparamsHash, input.frameworkId, input.computeBudget, input.certifiedBy]);
+  if (existing.rows[0]) return existing.rows[0] as TrainingConfigReceipt;
+  const previous = await client.query(`SELECT tcr_serial AS "tcrSerial",tcr_tag AS "tcrTag"
+    FROM training_config_receipts ORDER BY tcr_serial DESC LIMIT 1`);
+  const prevTcrTag = previous.rows[0]?.tcrTag ?? GENESIS_TCR_TAG;
+  const nextSerial = Number(previous.rows[0]?.tcrSerial ?? 0) + 1;
+  const tcrTag = key ? tcrHmac(key, { ...input, issuedAt, prevTcrTag }) : null;
+  const inserted = await client.query(`INSERT INTO training_config_receipts
+    (tcr_serial,model_id,dataset_hash,hyperparams_hash,framework_id,compute_budget,certified_by,tcr_tag,prev_tcr_tag,keyed,issued_at)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING ${TCR_COLUMNS}`,
+  [nextSerial, input.modelId, input.datasetHash, input.hyperparamsHash, input.frameworkId,
+    input.computeBudget, input.certifiedBy, tcrTag, prevTcrTag, !!key, issuedAt]);
+  return inserted.rows[0] as TrainingConfigReceipt ?? null;
+}
 
-  return db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(${TCR_LOCK_KEY})`);
-    // A request retry is the same certification identity, not a new training
-    // run. The advisory lock makes this lookup/insert race-safe.
-    const existing = await tx.select().from(trainingConfigReceiptsTable).where(and(
-      eq(trainingConfigReceiptsTable.modelId, input.modelId),
-      eq(trainingConfigReceiptsTable.datasetHash, input.datasetHash),
-      eq(trainingConfigReceiptsTable.hyperparamsHash, input.hyperparamsHash),
-      eq(trainingConfigReceiptsTable.frameworkId, input.frameworkId),
-      eq(trainingConfigReceiptsTable.computeBudget, input.computeBudget),
-      eq(trainingConfigReceiptsTable.certifiedBy, input.certifiedBy),
-    )).limit(1);
-    if (existing[0]) return existing[0];
-
-    const prev = await tx
-      .select()
-      .from(trainingConfigReceiptsTable)
-      .orderBy(desc(trainingConfigReceiptsTable.tcrSerial))
-      .limit(1);
-
-    const prevTcrTag = prev[0]?.tcrTag ?? GENESIS_TCR_TAG;
-    const nextSerial = (prev[0]?.tcrSerial ?? 0) + 1;
-
-    const tcrTag = key
-      ? tcrHmac(key, { ...input, issuedAt, prevTcrTag })
-      : null;
-
-    const [row] = await tx
-      .insert(trainingConfigReceiptsTable)
-      .values({
-        tcrSerial: nextSerial,
-        ...input,
-        tcrTag,
-        prevTcrTag,
-        keyed: !!key,
-        issuedAt,
-      })
-      .returning();
-
-    return row ?? null;
-  });
+/** Standalone API behavior: own a transaction around the same atomic issuer. */
+export async function recordTrainingCertification(input: TrainingCertificationInput): Promise<TrainingConfigReceipt | null> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const receipt = await recordTrainingCertificationInTransaction(client, input);
+    await client.query("COMMIT");
+    return receipt;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function getTcrChain(limit = 50): Promise<TrainingConfigReceipt[]> {
-  return db
-    .select()
-    .from(trainingConfigReceiptsTable)
-    .orderBy(desc(trainingConfigReceiptsTable.tcrSerial))
-    .limit(limit);
+  const result = await pool.query(`SELECT ${TCR_COLUMNS} FROM training_config_receipts ORDER BY tcr_serial DESC LIMIT $1`, [limit]);
+  return result.rows as TrainingConfigReceipt[];
 }

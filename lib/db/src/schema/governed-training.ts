@@ -1,0 +1,41 @@
+import { bigint, boolean, index, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+
+/** Durable execution boundary. Source bytes are deliberately absent from this schema. */
+export const governedTrainingJobsTable = pgTable("governed_training_jobs", {
+  jobId: text("job_id").primaryKey(),
+  targetId: text("target_id").notNull(),
+  candidateId: text("candidate_id").notNull(),
+  corpusId: text("corpus_id").notNull(),
+  state: text("state").notNull(),
+  failureClass: text("failure_class"),
+  requestSnapshot: jsonb("request_snapshot").notNull(),
+  requestHash: text("request_hash").notNull(),
+  corpusManifestHash: text("corpus_manifest_hash").notNull(),
+  corpusSourceHash: text("corpus_source_hash").notNull(),
+  corpusContentType: text("corpus_content_type").notNull(),
+  transformationId: text("transformation_id").notNull(),
+  transformationVersion: text("transformation_version").notNull(),
+  stagedTrainHash: text("staged_train_hash"),
+  stagedValidationHash: text("staged_validation_hash"),
+  derivedDatasetHash: text("derived_dataset_hash"),
+  hyperparametersHash: text("hyperparameters_hash").notNull(),
+  baseModelHash: text("base_model_hash").notNull(),
+  adapterObjectPath: text("adapter_object_path"),
+  adapterGeneration: text("adapter_generation"),
+  adapterHash: text("adapter_hash"),
+  tcrSerial: bigint("tcr_serial", { mode: "number" }),
+  certificationState: text("certification_state").notNull().default("not-issued"),
+  leaseToken: text("lease_token"),
+  leaseOwner: text("lease_owner"),
+  leaseExpiresAt: timestamp("lease_expires_at", { withTimezone: true }),
+  logHash: text("log_hash"),
+  cancelRequested: boolean("cancel_requested").notNull().default(false),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+}, table => [
+  uniqueIndex("governed_training_one_active_target").on(table.targetId).where(sql`state IN ('queued', 'running')`),
+  index("governed_training_jobs_created_idx").on(table.createdAt),
+]);

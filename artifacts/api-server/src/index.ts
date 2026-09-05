@@ -291,6 +291,14 @@ async function loadApp() {
 
     // Heavy, DB-dependent initialization runs non-fatally in the background.
     void runStartupTasks();
+    // Explicitly opt-in only. The worker itself refuses non-Apple-Silicon hosts
+    // and an absent/invalid MLX capability probe, so this cannot simulate MLX on
+    // the API deployment host.
+    if (process.env.GOVERNED_TRAINING_WORKER === "1") {
+      void import("./services/governedTrainingWorker.js")
+        .then(({ startGovernedTrainingWorker }) => startGovernedTrainingWorker())
+        .catch(err => console.error("[governed-training] worker unavailable:", err));
+    }
   } catch (err) {
     // Keep the port open (so the failure is observable over HTTP) but report the
     // service as unhealthy so the deploy fails loudly with this logged error

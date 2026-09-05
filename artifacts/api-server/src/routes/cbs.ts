@@ -31,6 +31,7 @@ import {
   validateLocalRelativePath,
   verifyCorpusUploadToken,
 } from "../lib/cbsCorpusCustody.js";
+import { verifiedApprovedCorpusBytes } from "../lib/cbsCorpusVerifier.js";
 
 const router = Router();
 const corpusStorage = new ObjectStorageService();
@@ -242,28 +243,7 @@ function localCorpusDirectory(): string {
 }
 
 async function verifyCorpusSource(row: CorpusRow): Promise<void> {
-  const envelope = JSON.parse(String(row.source_envelope));
-  let ciphertext: Buffer;
-  if (row.source_storage === "object-store-encrypted") {
-    if (!row.source_generation) throw new Error("corpus_generation_missing");
-    const file = await corpusStorage.getObjectEntityFile(String(row.source_locator), String(row.source_generation));
-    ciphertext = await readBoundedObject(file);
-  } else if (row.source_storage === "local-encrypted") {
-    const locator = String(row.source_locator);
-    if (!/^[0-9a-f-]{36}\.bin$/i.test(locator)) throw new Error("invalid_local_corpus_locator");
-    ciphertext = fs.readFileSync(path.join(localCorpusDirectory(), locator));
-    if (ciphertext.length > MAX_CORPUS_BYTES + 64) throw new Error("corpus_ciphertext_too_large");
-  } else {
-    throw new Error("unsupported_corpus_storage");
-  }
-  const source = decryptCorpusBytes(ciphertext, envelope);
-  if (
-    source.length !== Number(row.source_bytes) ||
-    sha256(source) !== row.source_sha256 ||
-    sha256(String(row.manifest_json)) !== row.manifest_sha256
-  ) {
-    throw new Error("corpus_provenance_validation_failed");
-  }
+  await verifiedApprovedCorpusBytes(row, corpusStorage, row.approval_status === "approved");
 }
 
 async function persistPendingCorpus(input: {

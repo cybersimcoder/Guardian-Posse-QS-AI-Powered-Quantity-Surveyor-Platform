@@ -18,3 +18,5 @@ export * from "./loot";
 export * from "./cui-exchange";
 export * from "./governance-report-workspaces";
 export * from "./geospatial-governance";
+export * from "./governed-training";
+export * from "./governed-training-targets";

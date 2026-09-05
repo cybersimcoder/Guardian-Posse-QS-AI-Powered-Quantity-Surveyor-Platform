@@ -201,6 +201,19 @@ export class ObjectStorageService {
     return { objectPath, objectGeneration: generation };
   }
 
+  /** Immutable server-produced LoRA adapter; never accepts a client upload path. */
+  async storeTrainingAdapterObject(jobId: string, bytes: Buffer): Promise<{ objectPath: string; objectGeneration: string }> {
+    if (!/^[0-9a-f-]{36}$/i.test(jobId)) throw new Error("Invalid training job id");
+    const objectPath = `/objects/governed-training/adapters/${jobId}/adapter.safetensors`;
+    const objectFile = this.getObjectEntityFileHandle(objectPath);
+    await objectFile.save(bytes, { resumable: false, preconditionOpts: { ifGenerationMatch: 0 },
+      metadata: { contentType: "application/octet-stream", cacheControl: "no-store", metadata: { "governed-training": "mlx-lora-v1" } } });
+    const [metadata] = await objectFile.getMetadata();
+    const objectGeneration = String(metadata.generation ?? "");
+    if (!/^\d+$/.test(objectGeneration)) throw new Error("Training adapter object generation unavailable");
+    return { objectPath, objectGeneration };
+  }
+
   private getObjectEntityFileHandle(objectPath: string, generation?: string): File {
     if (!objectPath.startsWith("/objects/")) {
       throw new ObjectNotFoundError();

@@ -7,11 +7,145 @@ import {
   changeLogTable, projectsTable, auditLogsTable, baselinesTable,
 } from "@workspace/db/schema";
 import { eq, and, asc, desc, inArray, like, sql } from "drizzle-orm";
+import { requireAuth } from "../middleware/security.js";
+import { appendGovernanceAction } from "../lib/governance-action.js";
+import {
+  canonical, domainHash, emitGovernedTrainingEvent, sha256 as trainingSha256,
+  type NumericBucket,
+} from "../services/governedTrainingBridge.js";
 
 const router = Router();
 
 const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 const userOf = (req: any): string => (req.verifiedEmail as string) ?? "anonymous";
+
+type CmGovernanceRequest = {
+  actionId: string;
+  actorHash: string;
+  inputHash: string;
+  projectId: number;
+  action: string;
+};
+
+function countBucket(value: number): NumericBucket {
+  if (value === 0) return "zero";
+  if (value === 1) return "one";
+  if (value <= 10) return "two-to-ten";
+  if (value <= 100) return "eleven-to-one-hundred";
+  return "over-one-hundred";
+}
+
+/**
+ * CM mutations are a governed live-tool source.  Deliberately only canonical,
+ * bounded identifiers and hashes cross this seam: customer configuration
+ * material, commit messages, addresses, and request bodies never do.
+ */
+async function authorizeCmMutation(req: any, res: any, projectId: number): Promise<string | null> {
+  if (!Number.isSafeInteger(projectId) || projectId < 1) {
+    res.status(400).json({ error: "invalid_project_id" });
+    return null;
+  }
+  const [project] = await db.select({ ownerEmail: projectsTable.ownerEmail })
+    .from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+  if (!project) {
+    res.status(404).json({ error: "project_not_found" });
+    return null;
+  }
+  const actor = req.verifiedEmail as string;
+  if (req.verifiedIsAdmin !== true && project.ownerEmail !== actor) {
+    res.status(403).json({ error: "project_access_denied" });
+    return null;
+  }
+  return actor;
+}
+
+async function requestCmGovernance(
+  actor: string, projectId: number, action: string, boundedInput: Record<string, unknown>,
+): Promise<CmGovernanceRequest> {
+  const inputHash = domainHash("cm/governance/input/v1", canonical(boundedInput));
+  const actorHash = domainHash("cm/governance/actor/v1", actor);
+  const actionId = `cm_${domainHash("cm/governance/action/v1", canonical({ projectId, action, actorHash, inputHash })).slice(0, 48)}`;
+  const request: CmGovernanceRequest = { actionId, actorHash, inputHash, projectId, action };
+  const approvalRequired = action === "cm.baseline.approve";
+  const base = {
+    actionId, agent: "site-command-center.cm", actor: actorHash, actionType: action,
+    target: `cm/project/${projectId}`, payloadHashes: { input: inputHash },
+    context: { projectId, status: "pending", itemCountBucket: "one" },
+  } as const;
+  await appendGovernanceAction({
+    ...base, requestId: domainHash("cm/governance/request/v1", actionId),
+    phase: "request", decision: "pending", outcome: "requested", approvalRequired,
+  });
+  await appendGovernanceAction({
+    ...base, requestId: domainHash("cm/governance/authorization/v1", actionId),
+    phase: "authorization", decision: "allowed", outcome: "allowed", approvalRequired,
+    approvalSatisfied: approvalRequired, approver: approvalRequired ? actorHash : null,
+    decidedAt: new Date().toISOString(),
+  });
+  return request;
+}
+
+async function completeCmGovernance(
+  request: CmGovernanceRequest, artifactId: number, status: string, itemCount = 1,
+): Promise<void> {
+  const outputHash = domainHash("cm/governance/output/v1", canonical({ artifactId, status, itemCount: countBucket(itemCount) }));
+  const completedAt = new Date().toISOString();
+  const approvalRequired = request.action === "cm.baseline.approve";
+  const base = {
+    actionId: request.actionId, agent: "site-command-center.cm", actor: request.actorHash,
+    actionType: request.action, target: `cm/project/${request.projectId}`,
+    payloadHashes: { input: request.inputHash, output: outputHash },
+    evidenceHashes: [outputHash],
+    context: { projectId: request.projectId, artifactId, status, itemCountBucket: countBucket(itemCount) },
+  };
+  await appendGovernanceAction({
+    ...base, requestId: domainHash("cm/governance/execution/v1", request.actionId),
+    phase: "execution", decision: "allowed", outcome: "executed", startedAt: completedAt, completedAt,
+    approvalRequired, approvalSatisfied: approvalRequired, approver: approvalRequired ? request.actorHash : null,
+  });
+  await appendGovernanceAction({
+    ...base, requestId: domainHash("cm/governance/evidence/v1", request.actionId),
+    phase: "evidence", decision: "allowed", outcome: "executed", completedAt,
+    approvalRequired, approvalSatisfied: approvalRequired, approver: approvalRequired ? request.actorHash : null,
+  });
+  // The bridge independently validates every hash and its domain-separated
+  // idempotency key. This is an outcome signal only; it makes no training claim.
+  await emitGovernedTrainingEvent({
+    eventClass: request.action === "cm.baseline.approve" ? "approval.reviewed" : "outcome.recorded",
+    tenantId: `project:${request.projectId}`,
+    actorId: request.actorHash,
+    idempotencyKey: domainHash("cm/training/idempotency/v1", canonical({ actionId: request.actionId, artifactId, status })),
+    toolId: "site-command-center.cm", toolVersion: "v1", runHash: domainHash("cm/training/run/v1", request.actionId),
+    inputHash: request.inputHash, outputHash, correlationHash: domainHash("cm/training/correlation/v1", request.actionId),
+    outcome: request.action === "cm.baseline.approve" ? "accepted" : "success",
+    inputSizeBucket: "one", outputSizeBucket: countBucket(itemCount),
+  });
+}
+
+// Narrow test seam for the security-critical ledger boundary. Route handlers
+// remain the only callers in production; this lets regression tests prove the
+// redaction and sequencing policy without exposing CM records themselves.
+export const cmGovernanceTestSeam = {
+  authorizeCmMutation,
+  requestCmGovernance,
+  completeCmGovernance,
+};
+
+// CM records include configuration payloads, revision messages, repository
+// trees, baseline notes, and audit detail.  Gate the whole project-scoped CM
+// surface, rather than relying on individual read handlers to remember a
+// scope check.  The actor and tenant are derived exclusively from requireAuth
+// and the authoritative project row, never client headers/body fields.
+router.use("/projects/:projectId/cm", requireAuth, async (req, res, next) => {
+  try {
+    const actor = await authorizeCmMutation(req, res, Number(req.params.projectId));
+    if (!actor) return;
+    res.locals.cmProjectScope = { projectId: Number(req.params.projectId), actor };
+    next();
+  } catch {
+    res.status(500).json({ error: "project_scope_unavailable" });
+  }
+});
 
 // ── Project-scope guards (defends against cross-project IDOR) ────────────────
 async function ownsCi(projectId: number, ciId: number): Promise<boolean> {
@@ -148,13 +282,19 @@ router.get("/projects/:projectId/cm/config-items", async (req, res) => {
   }
 });
 
-router.post("/projects/:projectId/cm/config-items", async (req, res) => {
+router.post("/projects/:projectId/cm/config-items", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const { ciNumber, ciType, title, description, classification, authorityLevel, ownerEmail, tags } = req.body;
     if (!ciNumber || !ciType || !title) {
       return res.status(400).json({ error: "ciNumber, ciType, title required" });
     }
+    const governed = await requestCmGovernance(actor, projectId, "cm.config-item.create", {
+      ciType: trainingSha256(canonical(ciType)), classification: trainingSha256(canonical(classification ?? "non-safety")),
+      fieldCount: countBucket(Object.keys(req.body ?? {}).length),
+    });
     const [row] = await db.insert(cmConfigItemsTable).values({
       projectId, ciNumber, ciType, title,
       description: description ?? "",
@@ -163,6 +303,7 @@ router.post("/projects/:projectId/cm/config-items", async (req, res) => {
       ownerEmail: ownerEmail ?? userOf(req),
       tags: tags ?? [],
     }).returning();
+    await completeCmGovernance(governed, row.id, "created");
     await audit(req, "ci.created", { projectId, ciId: row.id, ciNumber, ciType, classification: row.classification });
     res.json({ ok: true, row });
   } catch (err: any) {
@@ -173,16 +314,23 @@ router.post("/projects/:projectId/cm/config-items", async (req, res) => {
   }
 });
 
-router.patch("/projects/:projectId/cm/config-items/:id", async (req, res) => {
+router.patch("/projects/:projectId/cm/config-items/:id", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const id = Number(req.params.id);
     if (!(await ownsCi(projectId, id))) return denyScope(res);
     const allowed = ["title", "description", "classification", "authorityLevel", "status", "ownerEmail", "tags"] as const;
     const update: any = {};
     for (const k of allowed) if (req.body[k] !== undefined) update[k] = req.body[k];
+    const governed = await requestCmGovernance(actor, projectId, "cm.config-item.update", {
+      ciId: id, fieldCount: countBucket(Object.keys(update).length),
+      fieldSetHash: trainingSha256(canonical(Object.keys(update).sort())),
+    });
     const [row] = await db.update(cmConfigItemsTable).set(update)
       .where(and(eq(cmConfigItemsTable.id, id), eq(cmConfigItemsTable.projectId, projectId))).returning();
+    await completeCmGovernance(governed, row.id, "updated", Object.keys(update).length);
     await audit(req, "ci.updated", { projectId, ciId: id, fields: Object.keys(update) });
     res.json({ ok: true, row });
   } catch (err: any) {
@@ -193,9 +341,10 @@ router.patch("/projects/:projectId/cm/config-items/:id", async (req, res) => {
   }
 });
 
-router.delete("/projects/:projectId/cm/config-items/:id", async (req, res) => {
+router.delete("/projects/:projectId/cm/config-items/:id", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    if (!(await authorizeCmMutation(req, res, projectId))) return;
     const id = Number(req.params.id);
     if (!(await ownsCi(projectId, id))) return denyScope(res);
     await db.delete(cmConfigItemsTable)
@@ -224,9 +373,11 @@ router.get("/projects/:projectId/cm/config-items/:id/revisions", async (req, res
   }
 });
 
-router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, res) => {
+router.post("/projects/:projectId/cm/config-items/:id/revisions", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const ciId = Number(req.params.id);
     const { message, payload, changeRequestId, scheme, approve, authorName } = req.body;
 
@@ -239,6 +390,11 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, re
     // cross-project / pending CR references allowed.
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
     if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    const governed = await requestCmGovernance(actor, projectId, "cm.revision.create", {
+      ciId, changeRequestId: changeRequestId ?? null, approvalRequested: approve === true,
+      scheme: scheme === "numeric" || scheme === "semver" ? scheme : "alpha",
+      messageHash: trainingSha256(canonical(message ?? "")), payloadHash: trainingSha256(canonical(payload ?? {})),
+    });
 
     // Use a transaction so prior-rev supersede + CI pointer move are atomic with
     // the new revision insert. Critically, draft revisions DO NOT supersede the
@@ -295,6 +451,7 @@ router.post("/projects/:projectId/cm/config-items/:id/revisions", async (req, re
 
       return rev;
     });
+    await completeCmGovernance(governed, result.id, approve ? "released" : "draft");
 
     await audit(req, approve ? "revision.released" : "revision.drafted", {
       projectId, ciId, ciNumber: ci.ciNumber, revId: result.id, revLabel: result.revLabel,
@@ -324,9 +481,11 @@ router.get("/projects/:projectId/cm/baselines", async (req, res) => {
   }
 });
 
-router.post("/projects/:projectId/cm/baselines", async (req, res) => {
+router.post("/projects/:projectId/cm/baselines", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const {
       baselineRef, name, description, baselineType, changeRequestId, notes,
       includeAllReleased, snapshot: providedSnapshot,
@@ -336,6 +495,11 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
     // Sweep 30 (a): change-authority validation
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
     if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    const governed = await requestCmGovernance(actor, projectId, "cm.baseline.create", {
+      baselineType: trainingSha256(canonical(baselineType ?? "functional")),
+      changeRequestId: changeRequestId ?? null, suppliedSnapshotCount: countBucket(Array.isArray(providedSnapshot) ? providedSnapshot.length : 0),
+      includeAllReleased: includeAllReleased !== false,
+    });
 
     let snapshot: any[] = [];
     if (Array.isArray(providedSnapshot) && providedSnapshot.length) {
@@ -387,6 +551,7 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
       createdBy: userOf(req),
       notes: notes ?? "",
     }).returning();
+    await completeCmGovernance(governed, row.id, "created", snapshot.filter((s: any) => s.ciId).length);
     await audit(req, "baseline.created", {
       projectId, baselineId: row.id, baselineRef, baselineType: blType,
       itemCount: snapshot.filter((s: any) => s.ciId).length,
@@ -403,10 +568,14 @@ router.post("/projects/:projectId/cm/baselines", async (req, res) => {
   }
 });
 
-router.post("/projects/:projectId/cm/baselines/:id/approve", async (req, res) => {
+router.post("/projects/:projectId/cm/baselines/:id/approve", requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
+    if (!(await ownsBaseline(projectId, id))) return denyScope(res);
+    const governed = await requestCmGovernance(actor, projectId, "cm.baseline.approve", { baselineId: id });
     const now = new Date();
 
     // Atomic: scope-check, supersede prior approved-of-type, then approve target.
@@ -437,6 +606,9 @@ router.post("/projects/:projectId/cm/baselines/:id/approve", async (req, res) =>
     });
 
     if (!result) return denyScope(res);
+    // This strongest CM approval signal is emitted only after the approval
+    // transaction has durably committed.
+    await completeCmGovernance(governed, result.id, "approved");
     await audit(req, "baseline.approved", {
       projectId, baselineId: result.id, baselineRef: result.baselineRef,
       baselineType: result.baselineType,
@@ -571,9 +743,10 @@ router.get("/projects/:projectId/cm/repositories", async (req, res) => {
   }
 });
 
-router.post("/projects/:projectId/cm/repositories", async (req, res) => {
+router.post("/projects/:projectId/cm/repositories", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    if (!(await authorizeCmMutation(req, res, projectId))) return;
     const { name, kind, description, defaultBranch } = req.body;
     if (!name) return res.status(400).json({ error: "name required" });
     const branch = defaultBranch ?? "main";
@@ -598,9 +771,10 @@ router.post("/projects/:projectId/cm/repositories", async (req, res) => {
   }
 });
 
-router.delete("/projects/:projectId/cm/repositories/:id", async (req, res) => {
+router.delete("/projects/:projectId/cm/repositories/:id", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    if (!(await authorizeCmMutation(req, res, projectId))) return;
     const id = Number(req.params.id);
     if (!(await ownsRepo(projectId, id))) return denyScope(res);
     await db.delete(cmRepositoriesTable)
@@ -660,9 +834,11 @@ router.get("/projects/:projectId/cm/repositories/:id/tags", async (req, res) => 
   }
 });
 
-router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res) => {
+router.post("/projects/:projectId/cm/repositories/:id/commits", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const repoId = Number(req.params.id);
     const { branch, message, treeJson, parentHashes, changeRequestId, signedOffBy, authorName } = req.body;
     if (!message) return res.status(400).json({ error: "message required" });
@@ -675,6 +851,11 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
     // Sweep 30 (a): change-authority validation on commits
     const crCheck = await validateChangeRequest(projectId, changeRequestId);
     if (!crCheck.ok) return res.status(400).json({ error: crCheck.error });
+    const governed = await requestCmGovernance(actor, projectId, "cm.repository.commit", {
+      repoId, changeRequestId: changeRequestId ?? null, branchHash: trainingSha256(canonical(branchName)),
+      parentCount: countBucket(Array.isArray(parentHashes) ? parentHashes.length : 0),
+      messageHash: trainingSha256(canonical(message)), treeHash: trainingSha256(canonical(treeJson ?? {})),
+    });
 
     const [br] = await db.select().from(cmBranchesTable)
       .where(and(eq(cmBranchesTable.repositoryId, repoId), eq(cmBranchesTable.name, branchName))).limit(1);
@@ -711,6 +892,7 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
     if (branchName === repo.defaultBranch) {
       await db.update(cmRepositoriesTable).set({ headHash: commitHash }).where(eq(cmRepositoriesTable.id, repoId));
     }
+    await completeCmGovernance(governed, c.id, "committed", parents.length);
 
     await audit(req, "commit.created", {
       projectId, repoId, repoName: repo.name, branch: branchName,
@@ -728,13 +910,18 @@ router.post("/projects/:projectId/cm/repositories/:id/commits", async (req, res)
   }
 });
 
-router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res) => {
+router.post("/projects/:projectId/cm/repositories/:id/branches", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const repoId = Number(req.params.id);
     if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
     const { name, fromBranch } = req.body;
     if (!name) return res.status(400).json({ error: "name required" });
+    const governed = await requestCmGovernance(actor, projectId, "cm.repository.branch", {
+      repoId, branchHash: trainingSha256(canonical(name)), sourceBranchHash: trainingSha256(canonical(fromBranch ?? "")),
+    });
     let head: string | null = null;
     if (fromBranch) {
       const [src] = await db.select().from(cmBranchesTable)
@@ -745,6 +932,7 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res
       repositoryId: repoId, name, headHash: head,
       isProtected: false, createdBy: userOf(req),
     }).returning();
+    await completeCmGovernance(governed, b.id, "created");
     await audit(req, "branch.created", { projectId, repoId, branch: name, fromBranch: fromBranch ?? null });
     res.json({ ok: true, branch: b });
   } catch (err: any) {
@@ -755,19 +943,26 @@ router.post("/projects/:projectId/cm/repositories/:id/branches", async (req, res
   }
 });
 
-router.post("/projects/:projectId/cm/repositories/:id/tags", async (req, res) => {
+router.post("/projects/:projectId/cm/repositories/:id/tags", requireAuth, async (req, res) => {
   try {
     const projectId = Number(req.params.projectId);
+    const actor = await authorizeCmMutation(req, res, projectId);
+    if (!actor) return;
     const repoId = Number(req.params.id);
     if (!(await ownsRepo(projectId, repoId))) return denyScope(res);
     const { name, commitHash, message, baselineId } = req.body;
     if (!name || !commitHash) return res.status(400).json({ error: "name, commitHash required" });
+    const governed = await requestCmGovernance(actor, projectId, "cm.repository.tag", {
+      repoId, baselineId: baselineId ?? null, tagHash: trainingSha256(canonical(name)),
+      commitHash: trainingSha256(canonical(commitHash)), messageHash: trainingSha256(canonical(message ?? "")),
+    });
     const [t] = await db.insert(cmTagsTable).values({
       repositoryId: repoId, name, commitHash,
       message: message ?? "",
       baselineId: baselineId ?? null,
       taggedBy: userOf(req),
     }).returning();
+    await completeCmGovernance(governed, t.id, "created");
     await audit(req, "tag.created", { projectId, repoId, tag: name, commitHash, baselineId: baselineId ?? null });
     res.json({ ok: true, tag: t });
   } catch (err: any) {
