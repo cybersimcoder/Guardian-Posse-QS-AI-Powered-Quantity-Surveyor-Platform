@@ -39,11 +39,11 @@ describe("Brown Federal public platform demo", () => {
     expect(visibleText).not.toMatch(/kojie/i);
   });
 
-  it("keeps the public journey and connected-pilot handoff Brown-owned", () => {
+  it("keeps the public journey within the supported partner experience", () => {
     render(<BrownFederalDemo />);
 
-    expect(screen.getByRole("link", { name: /back to brown federal/i }).getAttribute("href"))
-      .toBe("/brown-federal-services/");
+    expect(screen.getByRole("link", { name: /brown federal services partner overview/i }).getAttribute("href"))
+      .toBe("/partners/brown-ai");
     expect(screen.getByRole("link", { name: /pilot sign in/i }).getAttribute("href"))
       .toBe("/brown-federal-workspace");
     expect(screen.getByRole("link", { name: /request a connected pilot/i }).getAttribute("href"))

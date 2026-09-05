@@ -35,7 +35,7 @@ const fullPartner = {
   licensed_modules: ["Evidence"],
   compliance_frameworks: ["CMMC L2"],
   status: "active",
-  artifact_path: "/brown-federal-services",
+  artifact_path: null,
   created_at: new Date(),
   updated_at: new Date(),
   pi_nodes: ["cloud-private"],

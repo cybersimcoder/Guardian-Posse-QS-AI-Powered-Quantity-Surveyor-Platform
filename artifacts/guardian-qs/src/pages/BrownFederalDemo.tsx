@@ -403,11 +403,11 @@ export default function BrownFederalDemo() {
             </div>
           </div>
           <a 
-            href="/brown-federal-services/" 
-            aria-label="Back to Brown Federal"
+            href="/partners/brown-ai"
+            aria-label="Brown Federal Services partner overview"
             className="text-[#7A9ABE] hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5"
           >
-            <ChevronRight className="w-3.5 h-3.5 rotate-180" /> <span className="hidden sm:inline">Back to Brown Federal</span>
+            <ChevronRight className="w-3.5 h-3.5 rotate-180" /> <span className="hidden sm:inline">Partner overview</span>
           </a>
         </nav>
 

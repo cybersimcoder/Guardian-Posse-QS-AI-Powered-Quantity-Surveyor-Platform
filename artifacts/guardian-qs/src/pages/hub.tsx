@@ -915,17 +915,6 @@ const ALL_PLATFORMS: AllPlatform[] = [
     iconColor: "text-orange-400",
   },
   {
-    title: "BFS AI Services",
-    tagline: "Brown Federal Services · Federal AI Deployment Partner",
-    desc: "Brown Federal Services is positioned to deploy AI-governed nuclear D&D solutions into DOE program offices — MARSSIM surveys, radiation telemetry, project controls, and VeriGate-sealed compliance evidence. Contract in process.",
-    href: "/brown-federal-services/",
-    badge: "Partner",
-    bullets: ["4-phase AI services delivery", "CMMC L1+L2 · FedRAMP · FISMA", "On-prem & air-gap ready"],
-    Icon: GraduationCap,
-    iconBg: "bg-cyan-400/10",
-    iconColor: "text-cyan-400",
-  },
-  {
     title: "Offline Governance Proof",
     tagline: "Prove compliance when the network is dark",
     desc: "Four patent-pending mechanisms so customers can hand an auditor irrefutable proof without any network or cloud access. Hash chain continuity · Air-Gap Proof Package · Physical Anchor Receipt · Cross-Node Witness. FAM-PG GP-#605–#608.",

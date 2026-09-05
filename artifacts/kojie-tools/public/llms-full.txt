@@ -371,7 +371,6 @@ PCM^RTOS runs on the SovereignPi hardware series (FPEH gateway, GHUB controller,
 | VeriGate | CRTA compliance chain engine | /verified-legal-ai |
 | PCM^RTOS | Real-time OS for Pi fleet sovereignty | /guardianposse-grid |
 | CMMC Evidence Hub | 110-practice DoD compliance | /cmmc-evidence |
-| GP Mastery | President/CIO certification program | /gp-mastery |
 | Guardian CRM | Provable business development chain | /guardian-crm |
 | AI Governance Evidence | AI-act-aligned governance receipts | /ai-governance-evidence |
 

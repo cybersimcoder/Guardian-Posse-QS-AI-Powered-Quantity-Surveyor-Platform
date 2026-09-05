@@ -1,5 +1,5 @@
 # Guardian Posse™ White-Label Delivery Package
-## Brown Federal Services AI — Partner Configuration Guide
+## Partner Configuration Guide
 
 **Tier:** Professional Partner  
 **Issued:** July 2026  

@@ -89,9 +89,9 @@ export const FW: FrameworkMeta = {
           id: '3.2.2',
           title: 'Ensure personnel are trained to carry out assigned responsibilities',
           status: 'MET',
-          mechanism: 'Role-specific training documented. GP Mastery certification program covers CUI handling. CRTA-CR on each certification.',
+          mechanism: 'Role-specific internal training documented. CUI handling training is sealed with a CRTA-CR certification receipt.',
           gpReceipt: 'CRTA-CR',
-          artifact: 'GP Mastery cert log + CRTA-CR certification receipt',
+          artifact: 'Internal training certification log + CRTA-CR certification receipt',
         },
         {
           id: '3.2.3',

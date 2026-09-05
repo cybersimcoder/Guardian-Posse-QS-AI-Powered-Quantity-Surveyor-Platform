@@ -103,8 +103,8 @@ function ScaffoldChecklist({ partner }: { partner: WLPartner }) {
       id: "artifact",
       done: !!partner.artifact_path,
       label: "Branded artifact created",
-      hint: `Create artifacts/${partner.slug}/ (copy from brown-federal-services)`,
-      code: `cp -r artifacts/brown-federal-services artifacts/${partner.slug}`,
+      hint: `Create artifacts/${partner.slug}/ from the supported white-label template`,
+      code: `pnpm exec tsx scripts/scaffold-white-label.ts ${partner.slug}`,
     },
     {
       id: "nav",
@@ -449,8 +449,8 @@ function PartnerForm({
 
         <form onSubmit={submit} className="p-6 space-y-5">
           <div className="grid grid-cols-2 gap-4">
-            <Field label="Partner Name *" name="name" placeholder="Brown Federal Services" />
-            <Field label="Slug *" name="slug" placeholder="brown-federal-services" />
+            <Field label="Partner Name *" name="name" placeholder="Example Partner" />
+            <Field label="Slug *" name="slug" placeholder="example-partner" />
           </div>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Abbreviation" name="abbrev" placeholder="BF" />
@@ -502,7 +502,7 @@ function PartnerForm({
             <Field label="Contact Email" name="contact_email" placeholder="jane@partner.com" />
           </div>
 
-          <Field label="Artifact Path" name="artifact_path" placeholder="/brown-federal-services" />
+          <Field label="Artifact Path" name="artifact_path" placeholder="/example-partner" />
 
           <Textarea label="Licensed Modules (one per line)" name="licensed_modules" rows={4}
                     placeholder={DEFAULT_MODULES.slice(0, 4).join("\n")} />

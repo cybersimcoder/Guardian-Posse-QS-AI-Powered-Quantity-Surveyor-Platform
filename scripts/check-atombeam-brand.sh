@@ -50,10 +50,9 @@ KOJIE_TOOLS_SRC="${_BRAND_GUARD_KOJIE_TOOLS_SRC:-artifacts/kojie-tools/src}"
 KOJIE_SCOUT_SRC="${_BRAND_GUARD_KOJIE_SCOUT_SRC:-artifacts/kojie-talent-scout/src}"
 AI_GOVERNANCE_EVIDENCE_SRC="${_BRAND_GUARD_AGE_SRC:-artifacts/ai-governance-evidence/src}"
 FORWARD_PLAN_SRC="${_BRAND_GUARD_FPE_SRC:-artifacts/forward-plan-engine/src}"
-GP_MASTERY_SRC="${_BRAND_GUARD_GP_MASTERY_SRC:-artifacts/gp-mastery/src}"
 
 # Warn (but do not fail) when a configured scan directory does not exist.
-for _dir in "$ATOMBEAM_GRID_SRC" "$GUARDIAN_QS_SRC" "$GUARDIAN_CRM_SRC" "$VERIFIED_LEGAL_AI_SRC" "$VLA_COMPONENTS_DIR" "$KOJIE_TOOLS_SRC" "$KOJIE_SCOUT_SRC" "$FORWARD_PLAN_SRC" "$GP_MASTERY_SRC"; do
+for _dir in "$ATOMBEAM_GRID_SRC" "$GUARDIAN_QS_SRC" "$GUARDIAN_CRM_SRC" "$VERIFIED_LEGAL_AI_SRC" "$VLA_COMPONENTS_DIR" "$KOJIE_TOOLS_SRC" "$KOJIE_SCOUT_SRC" "$FORWARD_PLAN_SRC"; do
   if [ ! -d "$_dir" ]; then
     echo "⚠️  brand-guard warning: scan directory does not exist and will be skipped: $_dir" >&2
   fi
@@ -72,7 +71,6 @@ ALL_FILES=$(find \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
     "$FORWARD_PLAN_SRC" \
-    "$GP_MASTERY_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
 # GP_PURE_FILES — all GP artifacts EXCEPT guardianposse-grid (which may legitimately
@@ -86,7 +84,6 @@ GP_PURE_FILES=$(find \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
     "$FORWARD_PLAN_SRC" \
-    "$GP_MASTERY_SRC" \
     \( -name "*.tsx" -o -name "*.ts" \) 2>/dev/null | sort -u | grep -v '^$')
 
 # CSS_FILES — stylesheets across all GP artifacts
@@ -99,7 +96,6 @@ CSS_FILES=$(find \
     "$KOJIE_SCOUT_SRC" \
     "$AI_GOVERNANCE_EVIDENCE_SRC" \
     "$FORWARD_PLAN_SRC" \
-    "$GP_MASTERY_SRC" \
     -name "*.css" 2>/dev/null | sort -u | grep -v '^$')
 
 # GP_HTML_FILES — index.html in pure GP artifact roots (guardianposse-grid exempt)
@@ -111,7 +107,6 @@ GP_HTML_FILES=$(find \
     "artifacts/kojie-talent-scout" \
     "artifacts/ai-governance-evidence" \
     "artifacts/forward-plan-engine" \
-    "artifacts/gp-mastery" \
     -maxdepth 1 -name "index.html" 2>/dev/null | sort -u | grep -v '^$')
 
 if [ -z "$ALL_FILES" ]; then

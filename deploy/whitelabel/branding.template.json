@@ -1,16 +1,16 @@
 {
   "_comment": "Guardian Posse™ White-Label Brand Token Template. Copy and fill in your brand values. Pass the filled file path to the WL_BRANDING_FILE env var on api-server.",
   "partner": {
-    "name":          "Brown Federal Services AI",
-    "shortName":     "BFSAI",
-    "platformName":  "Brown Federal Compliance Platform",
-    "logoUrl":       "https://your-cdn.example.com/bfsai-logo.svg",
-    "faviconUrl":    "https://your-cdn.example.com/bfsai-favicon.png",
-    "supportUrl":    "https://support.brownfederalservices.ai",
-    "contactEmail":  "compliance@brownfederalservices.ai",
-    "termsUrl":      "https://brownfederalservices.ai/terms",
-    "privacyUrl":    "https://brownfederalservices.ai/privacy",
-    "appDomain":     "compliance.brownfederalservices.ai"
+    "name":          "Example Partner",
+    "shortName":     "EXAMPLE",
+    "platformName":  "Example Compliance Platform",
+    "logoUrl":       "https://your-cdn.example.com/logo.svg",
+    "faviconUrl":    "https://your-cdn.example.com/favicon.png",
+    "supportUrl":    "https://support.example.com",
+    "contactEmail":  "compliance@example.com",
+    "termsUrl":      "https://example.com/terms",
+    "privacyUrl":    "https://example.com/privacy",
+    "appDomain":     "compliance.example.com"
   },
   "theme": {
     "primaryColor":      "#1a4b8c",
@@ -32,7 +32,7 @@
     "maxFacilities":      15
   },
   "reports": {
-    "footerLine1": "Brown Federal Services AI — Powered by Guardian Posse™ (confidential)",
+    "footerLine1": "Example Partner — Powered by Guardian Posse™ (confidential)",
     "footerLine2": "NRC 73.54 + CMMC L2 continuous evidence — not for public distribution",
     "classificationBanner": "CONTROLLED UNCLASSIFIED INFORMATION (CUI)",
     "showGPBranding": false

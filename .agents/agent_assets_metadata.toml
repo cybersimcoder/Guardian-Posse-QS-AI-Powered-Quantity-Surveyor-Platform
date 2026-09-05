@@ -655,23 +655,6 @@ description = "USPTO 37 CFR 1.84-compliant line-art drawings. FIG. 1: Full 5-lay
 logical_id = "18953b0c-e7f8-4560-b82e-9517bca46254"
 
 [[outputs]]
-id = "_BSe5qp8RUO3rca2nNnUs"
-uri = "file://downloads/GP_Mastery_Study_Guide.html"
-type = "text"
-title = "GP Mastery Study Guide HTML — Updated with LSOA"
-description = "14 LSOA references across Module 3, 4, 7, 9, and 14 — including capability table, two-perspective architecture diagram, comparison table, terminology entry, and live-products card."
-logical_id = "754fff6f-64de-4d91-96e7-1891c018cf63"
-content_type = "text/html"
-
-[[outputs]]
-id = "mwaU2YlFtTjiiPArjjdTH"
-uri = "file://artifacts/gp-mastery/public/GP_Mastery_Study_Guide.docx"
-type = "word_document"
-title = "GP Mastery Study Guide DOCX — Complete"
-description = "700 paragraphs · 107 headings · 23 tables. Rebuilt from the full study-guide.html: all Plain English callouts, Common Technical Questions, How Many Agents, How to Verify a Vault Record, Nucleus Video Codec (GHVC-CR), Acronym Glossary, Speaker Quick Reference, LSOA, all 11 verticals, and all other previously missing sections."
-logical_id = "0926c473-56f8-4256-9a70-405c1f19c10a"
-
-[[outputs]]
 id = "5uBMULK4ZbH6KP1mFBSrJ"
 uri = "file://patent-filing/portfolio/GP-MEZA-00_REGULATORY_IP_BOUNDARY_MEMO.docx"
 type = "word_document"

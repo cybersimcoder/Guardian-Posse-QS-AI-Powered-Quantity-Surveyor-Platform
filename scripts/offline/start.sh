@@ -520,7 +520,6 @@ fi
 #
 #  PORT   ARTIFACT                  BROWSER PATH
 #  5174   forward-plan-engine       /forward-plan-engine/
-#  5175   gp-mastery                /gp-mastery/
 #  5176   atombeam-grid             /guardianposse-grid/
 #  5177   guardian-crm              /guardian-crm/
 #  5178   verified-legal-ai         /verified-legal-ai/
@@ -537,7 +536,6 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
   SIBLING_CONFIG=(
     "forward-plan-engine:5174:/forward-plan-engine/"
-    "gp-mastery:5175:/gp-mastery/"
     "atombeam-grid:5176:/guardianposse-grid/"
     "guardian-crm:5177:/guardian-crm/"
     "verified-legal-ai:5178:/verified-legal-ai/"
@@ -719,7 +717,6 @@ echo "  Nucleus Decoder:        http://localhost:${NUCLEUS_DECODER_PORT}  (POST 
 echo "  Guardian QS:            http://localhost:${GUARDIAN_PORT}"
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  Forward Plan Engine:    http://localhost:5174/forward-plan-engine/"
-  echo "  GP Mastery:             http://localhost:5175/gp-mastery/"
   echo "  PCM^RTOS Grid:          http://localhost:5176/guardianposse-grid/"
   echo "  Guardian CRM:           http://localhost:5177/guardian-crm/"
   echo "  Verified Legal AI:      http://localhost:5178/verified-legal-ai/"

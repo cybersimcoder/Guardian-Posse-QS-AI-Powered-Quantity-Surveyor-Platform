@@ -174,13 +174,6 @@ describe("Hub homepage — smoke", () => {
       .toBe("/kojie-tools/");
   });
 
-  it("takes the BFS AI Services platform card to its Brown Federal white-label site", () => {
-    render(<Hub />);
-
-    expect(screen.getByTestId("hub-platform-bfs-ai-services").getAttribute("href"))
-      .toBe("/brown-federal-services/");
-  });
-
   it("shows both partnership marks flanking the AI Governer shield", () => {
     render(<Hub />);
 

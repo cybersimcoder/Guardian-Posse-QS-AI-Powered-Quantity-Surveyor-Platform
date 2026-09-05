@@ -302,7 +302,6 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "Kojie Nuclear Tools",      path: "/kojie-tools/",               icon: Radiation,    external: true },
         { name: "Talent Scout",             path: "/talent-scout/",              icon: Briefcase,    external: true },
         { name: "Sovereign Desktop Agent",  path: "/lsoa-desktop-agent/",        icon: Monitor,      external: true },
-        { name: "Brown Federal Services",   path: "/brown-federal-services",     icon: Building2,    external: true },
       ],
     },
     {

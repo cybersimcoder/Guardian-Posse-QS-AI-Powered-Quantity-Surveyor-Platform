@@ -47,7 +47,7 @@ export const whiteLabelRegistryReady = pool.query(`
   ALTER TABLE white_label_partners
     ADD COLUMN IF NOT EXISTS desktop_nodes JSONB NOT NULL DEFAULT '[]'::jsonb
 `).then(async () => {
-  // Seed BFS as first registered partner
+  // Retain the BFS partner record without claiming a standalone deployed artifact.
   await pool.query(`
     INSERT INTO white_label_partners
       (slug, name, abbrev, tagline, description, website,
@@ -66,8 +66,13 @@ export const whiteLabelRegistryReady = pool.query(`
        '["CMMC L2","NIST 800-171","NRC / DOE Regulatory","DCAA Audit","OT / ICS / SCADA","AI Governance"]'::jsonb,
        '["FPE-HARVEST-Pi","CMMC-Pi","GP-HUB-Pi Pro"]'::jsonb,
        'active',
-       '/brown-federal-services')
+        NULL)
     ON CONFLICT (slug) DO NOTHING
+  `);
+  await pool.query(`
+    UPDATE white_label_partners
+    SET artifact_path = NULL, updated_at = NOW()
+    WHERE slug = 'brown-federal-services'
   `);
   console.log("[white-label-registry] table ready");
 }).catch((e: unknown) => console.error("[white-label-registry] table error:", e));
