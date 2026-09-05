@@ -51,3 +51,17 @@ releases and limit rollback/uninstall to file activation because no firmware is
 delivered. Seal the exact payload file set and hashes in an internal release
 manifest, include an SPDX SBOM, and verify both before package code executes;
 SBOM presence is inventory evidence, not readiness or publisher authentication.
+
+Calculator Runtime is an independently selectable native package, not the root
+dependency of VeriGate or the shared governance API. Its Linux release carries
+the complete static calculator library and uses the same immutable bytes for
+offline and connected modes.
+
+**Why:** Treating calculators as the generic shared-runtime root caused every
+governance package to inherit a false calculator dependency and made platform
+support depend on unrelated delivery media.
+
+**How to apply:** Offline mode serves local calculator assets and rejects backend
+requests. Connected mode requires an explicit credential-free HTTPS upstream
+and bounded proxy behavior. Neither mode upgrades unclassified backend-dependent
+routes into offline-ready claims; online Hub execution remains a separate gate.

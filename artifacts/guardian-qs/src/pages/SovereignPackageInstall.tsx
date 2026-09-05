@@ -477,12 +477,14 @@ export default function SovereignPackageInstall() {
                           "mt-1 text-[10px] font-mono uppercase tracking-wide",
                           support.mode === "shared-runtime" ? "text-emerald-400/80"
                             : support.mode === "native-service" ? "text-cyan-300/80"
+                            : support.mode === "native-package" ? "text-violet-300/80"
                             : support.mode === "separate-desktop" ? "text-blue-300/80"
                               : support.mode === "staged" ? "text-amber-400/80"
                                 : "text-red-400/80",
                         )}>
                           {support.mode === "shared-runtime" ? "Shared runtime"
                             : support.mode === "native-service" ? "Native service package"
+                            : support.mode === "native-package" ? "Native package"
                             : support.mode === "separate-desktop" ? "Desktop package"
                               : support.mode === "staged" ? "Stage only"
                                 : "Unavailable"}

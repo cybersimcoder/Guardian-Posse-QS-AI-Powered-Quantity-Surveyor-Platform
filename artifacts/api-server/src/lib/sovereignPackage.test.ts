@@ -17,24 +17,24 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.platforms.map(platform => platform.id)).toEqual(["linux", "macos", "windows"]);
     expect(sovereignPackageManifest.platforms.find(platform => platform.id === "macos")?.architectures).toEqual(["aarch64"]);
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
-      nativePackageComponentIds: ["gp-rtos-pcm-premium"],
+      nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry"],
-      nativePackageComponentIds: ["gp-rtos-pcm-premium"],
+      nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -44,8 +44,10 @@ describe("Sovereign Package contract", () => {
     expect(createHash("sha256").update(readFileSync(
       resolve(workspaceRoot, sovereignPackageManifest.sharedRuntimeDeliveryIntegrityPath),
     )).digest("hex")).toBe(sovereignPackageManifest.sharedRuntimeDeliveryIntegritySha256);
-    expect(sovereignPackageManifest.components.find(component => component.id === "calculator-runtime")
-      ?.deliveryIntegrity.artifacts).toEqual(shared.artifacts);
+    expect(sovereignPackageManifest.components.find(component => component.id === "calculator-runtime")).toMatchObject({
+      deliveryMode: "native-package",
+      deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "calculator-runtime-package" })] },
+    });
     for (const component of sovereignPackageManifest.components) {
       const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
       const componentOnly = component.id === "spiderclaw"
@@ -158,38 +160,38 @@ describe("Sovereign Package contract", () => {
       mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "macos", architecture: "aarch64" },
     });
     expect(macShared.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking",
+      "verigate", "nucleus-codebooks", "evidence-tracking",
     ]);
     const critical = buildInstallPlan({
       mode: "online", selectedComponentIds: ["gp-meza-critical-demo"], target: { platform: "linux", architecture: "x86_64" },
     });
     expect(critical.installCommand).toBeNull();
     expect(critical.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "gp-meza-critical-demo",
+      "verigate", "nucleus-codebooks", "evidence-tracking", "gp-meza-critical-demo",
     ]);
     const closure = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["spiderclaw"], target: { platform: "linux", architecture: "aarch64" },
     });
     expect(closure.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "spiderclaw",
+      "verigate", "nucleus-codebooks", "ai-governance-govrnd", "spiderclaw",
     ]);
     const regulatory = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["regulatory-intelligence"], target: { platform: "linux", architecture: "x86_64" },
     });
     expect(regulatory.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "regulatory-intelligence",
+      "verigate", "nucleus-codebooks", "evidence-tracking", "regulatory-intelligence",
     ]);
     const siem = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["audit-siem-export"], target: { platform: "linux", architecture: "x86_64" },
     });
     expect(siem.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "audit-siem-export",
+      "verigate", "nucleus-codebooks", "evidence-tracking", "audit-siem-export",
     ]);
     const quadradisic = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["quadradisic-governor"], target: { platform: "linux", architecture: "x86_64" },
     });
     expect(quadradisic.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "quadradisic-governor",
+      "verigate", "nucleus-codebooks", "evidence-tracking", "quadradisic-governor",
     ]);
     expect(sovereignPackageManifest.components.find(component => component.id === "quadradisic-governor")).toMatchObject({
       optional: true,
@@ -239,7 +241,7 @@ describe("Sovereign Package contract", () => {
       mode: "offline", selectedComponentIds: ["gp-rtos-pcm-premium"], target: { platform: "linux", architecture: "x86_64" },
     });
     expect(premium.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd",
+      "verigate", "nucleus-codebooks", "ai-governance-govrnd",
       "evidence-tracking", "gp-rtos-pcm-premium",
     ]);
     expect(componentSupportStatus(
@@ -250,7 +252,7 @@ describe("Sovereign Package contract", () => {
       mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "aarch64" },
     });
     expect(mint.selectedComponents.map(component => component.id)).toEqual([
-      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "mint-pi-network-telemetry",
+      "verigate", "nucleus-codebooks", "evidence-tracking", "mint-pi-network-telemetry",
     ]);
     expect(() => buildInstallPlan({
       mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "x86_64" },
@@ -279,13 +281,13 @@ describe("Sovereign Package contract", () => {
       mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "windows", architecture: "x86_64" },
     });
     expect(windows.installCommand).toContain("install-sovereign-package.ps1");
-    expect(windows.installCommand).toContain("-Component calculator-runtime");
+    expect(windows.installCommand).not.toContain("calculator-runtime");
     expect(windows.installCommand).not.toContain("bash ");
     expect(windows.prerequisites).toContain("powershell:5.1+");
     const windowsCritical = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["gp-meza-critical-demo"], target: { platform: "windows", architecture: "x86_64" },
     });
-    expect(windowsCritical.installCommand).toContain("-Component calculator-runtime,verigate,nucleus-codebooks,evidence-tracking,gp-meza-critical-demo");
+    expect(windowsCritical.installCommand).toContain("-Component verigate,nucleus-codebooks,evidence-tracking,gp-meza-critical-demo");
     const meza = sovereignPackageManifest.components.find(component => component.id === "gp-meza-critical-demo")!;
     expect(componentSupportStatus(meza, { platform: "windows", architecture: "x86_64" })).toMatchObject({
       supported: true,

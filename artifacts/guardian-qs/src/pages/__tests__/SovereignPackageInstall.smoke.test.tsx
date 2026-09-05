@@ -134,6 +134,7 @@ describe("SovereignPackageInstall", () => {
         "windows/x86_64": {
           sharedRuntimeComponentIds: ["core-node"],
           nativeServiceComponentIds: ["spiderclaw"],
+          nativePackageComponentIds: ["calculator-package"],
           separateDesktopComponentIds: ["lsoa"],
           stagedComponentIds: [],
           unsupportedComponentIds: [],
@@ -142,6 +143,7 @@ describe("SovereignPackageInstall", () => {
         "linux/x86_64": {
           sharedRuntimeComponentIds: ["core-node"],
           nativeServiceComponentIds: ["spiderclaw"],
+          nativePackageComponentIds: ["calculator-package"],
           separateDesktopComponentIds: ["lsoa"],
           stagedComponentIds: [],
           unsupportedComponentIds: [],
@@ -164,6 +166,12 @@ describe("SovereignPackageInstall", () => {
       name: "SpiderClaw",
       deliveryMode: "native-service",
     };
+    const calculatorPackage = {
+      ...core,
+      id: "calculator-package",
+      name: "Calculator Package",
+      deliveryMode: "native-package",
+    };
 
     expect(getComponentSupport(manifest, core, "windows", "x86_64")).toMatchObject({
       supported: true,
@@ -180,6 +188,10 @@ describe("SovereignPackageInstall", () => {
     expect(getComponentSupport(manifest, spiderClaw, "linux", "x86_64")).toMatchObject({
       supported: true,
       mode: "native-service",
+    });
+    expect(getComponentSupport(manifest, calculatorPackage, "linux", "x86_64")).toMatchObject({
+      supported: true,
+      mode: "native-package",
     });
   });
   it("resolves transitive component dependencies in manifest order", () => {

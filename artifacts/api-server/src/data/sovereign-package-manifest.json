@@ -10,7 +10,6 @@
   "supportMatrix": {
     "linux/x86_64": {
       "sharedRuntimeComponentIds": [
-        "calculator-runtime",
         "verigate",
         "nucleus-codebooks",
         "ai-governance-govrnd",
@@ -26,6 +25,7 @@
         "spiderclaw"
       ],
       "nativePackageComponentIds": [
+        "calculator-runtime",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
@@ -41,7 +41,6 @@
     },
     "linux/aarch64": {
       "sharedRuntimeComponentIds": [
-        "calculator-runtime",
         "verigate",
         "nucleus-codebooks",
         "ai-governance-govrnd",
@@ -58,6 +57,7 @@
         "mint-pi-network-telemetry"
       ],
       "nativePackageComponentIds": [
+        "calculator-runtime",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
@@ -72,7 +72,6 @@
     },
     "macos/aarch64": {
       "sharedRuntimeComponentIds": [
-        "calculator-runtime",
         "verigate",
         "nucleus-codebooks",
         "ai-governance-govrnd",
@@ -101,7 +100,6 @@
     },
     "windows/x86_64": {
       "sharedRuntimeComponentIds": [
-        "calculator-runtime",
         "verigate",
         "nucleus-codebooks",
         "ai-governance-govrnd",
@@ -130,7 +128,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "41f7ca5ff87ead626273be1438600fa97db0240d35cf70c758923646ac5faddb",
+  "sharedRuntimeDeliveryIntegritySha256": "8310fb2d86aa8bfe0bbbb43ba36739816b452d3ec93f8be02e10654322ad669b",
   "platforms": [
     {
       "id": "linux",
@@ -400,10 +398,12 @@
     {
       "id": "calculator-runtime",
       "name": "Calculator Runtime",
-      "description": "Deterministic calculation service runtime.",
+      "description": "Native standalone Linux calculator SPA runtime. It serves the complete Kojie Tools Calculator Library locally; route backend dependency classification remains unverified and backend-dependent features are unavailable offline.",
       "version": "1.0.0",
       "optional": false,
-      "dependencies": [],
+      "dependencies": [
+        "kojie-tools-calculator-library"
+      ],
       "platforms": [
         "linux"
       ],
@@ -411,10 +411,20 @@
         "x86_64",
         "aarch64"
       ],
-      "deliveryMode": "container",
+      "deliveryMode": "native-package",
       "deliveryIntegrity": {
         "integrityScope": "delivered-artifact",
-        "artifacts": []
+        "artifacts": [
+          {
+            "kind": "calculator-runtime-package",
+            "platform": "linux",
+            "path": "releases/sovereign-components/calculator-runtime-1.0.0-linux.tar.gz",
+            "sha256": "500b7fe75af0afa4ad960dbfb26c74de91fb3886277479dc1a70ed63489d3500",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
       },
       "settings": [
         "CALCULATOR_PORT",
@@ -424,7 +434,7 @@
       "readinessProbes": [
         {
           "type": "http",
-          "path": "/health",
+          "path": "/__gp/health",
           "expectedStatus": 200,
           "authRequired": false
         }
@@ -440,9 +450,7 @@
       "description": "Policy and verification enforcement service.",
       "version": "1.0.0",
       "optional": false,
-      "dependencies": [
-        "calculator-runtime"
-      ],
+      "dependencies": [],
       "platforms": [
         "linux"
       ],

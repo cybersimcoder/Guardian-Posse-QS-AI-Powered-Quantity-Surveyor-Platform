@@ -264,13 +264,14 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export quadradisic-governor)
+SERVER_COMPONENTS=(verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export quadradisic-governor)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
 RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
 RUN_MINT_TELEMETRY=0; has_component mint-pi-network-telemetry && RUN_MINT_TELEMETRY=1
 RUN_RTOS_PREMIUM=0; has_component gp-rtos-pcm-premium && RUN_RTOS_PREMIUM=1
+RUN_CALCULATOR=0; has_component calculator-runtime && RUN_CALCULATOR=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -289,10 +290,30 @@ STAGED_COMPONENTS=(
   gp-rtos-posix-proof-runtime
 )
 for id in "${STAGED_COMPONENTS[@]}"; do
-  if has_component "$id"; then
+  # Calculator Runtime carries the complete verified calculator SPA itself; its
+  # library dependency must not be restaged as a separate shared/API component.
+  if has_component "$id" && ! { [ "$id" = kojie-tools-calculator-library ] && [ "$RUN_CALCULATOR" = 1 ]; }; then
     printf '%s\tpending\tverified archive staged only; no host activation or live readiness is claimed\n' "$id" >>"$STAGES_FILE"
   fi
 done
+if [ "$RUN_CALCULATOR" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:calculator-runtime"
+  calculator_status=failed
+  calculator_detail="standalone Calculator Runtime installer failed"
+  calculator_args=(--mode offline --root "${CALCULATOR_RUNTIME_ROOT:-/opt/calculator-runtime}" --port "${CALCULATOR_PORT:-8787}")
+  [ "${CALCULATOR_RUNTIME_MODE:-offline}" = offline ] || die "Sovereign Package offline execution cannot enable Calculator Runtime online mode."
+  [ "$SKIP_START" = 1 ] && calculator_args+=(--skip-start)
+  if bash "$SCRIPT_DIR/install-calculator-runtime.sh" "${calculator_args[@]}"; then
+    if [ "$SKIP_START" = 1 ]; then
+      calculator_status=pending
+      calculator_detail="standalone native calculator runtime archive verified and candidate-probed; service activation was skipped and readiness remains NOT_READY"
+    else
+      calculator_status=passed
+      calculator_detail="standalone native calculator runtime archive verified, activated, and candidate-probed; inventory backend classification remains unverified"
+    fi
+  fi
+  printf 'calculator-runtime\t%s\t%s\n' "$calculator_status" "$calculator_detail" >>"$STAGES_FILE"
+fi
 if [ "$RUN_BASE" = 1 ]; then
   for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && echo "SOVEREIGN_COMPONENT_START:$id"; done
   echo "Running local API package installer"
@@ -322,8 +343,8 @@ const add=(id,checks)=>{
   rows.push([id,missing.length?"failed":"passed",detail]);
 };
 let hit;
-hit=marker("calculator-runtime","recommend-calculators");
-add("calculator-runtime",[{name:"compiled-route-marker",ok:!!hit,value:hit}]);
+// Calculator Runtime is a native package with its own verified installer; it
+// is intentionally not evidence for, or activated by, the shared API runtime.
 hit=marker("verigate","relay-status");
 add("verigate",[{name:"compiled-relay-status-marker",ok:!!hit,value:hit}]);
 const govMarker=marker("ai-governance-govrnd","governance-feed");

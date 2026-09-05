@@ -36,6 +36,12 @@ terminal receipt. Reloading the page retrieves recent durable runs.
 Online mode remains plan-only because this hub has no safe managed online
 executor. It never silently falls back to the offline installer.
 
+This is distinct from the standalone **Calculator Runtime** connected mode.
+`install-calculator-runtime.sh --mode online --online-upstream https://…`
+configures that local runtime to proxy its `/api` requests to an explicit HTTPS
+upstream. It does not ask Sovereign Hub to execute an online plan. Offline
+Calculator Runtime rejects `/api` requests and makes no outbound request.
+
 The server passes only the reviewed component IDs and their dependencies to the
 orchestrator. A deselected optional component is neither installed nor staged.
 The execution receipt wraps the installer receipt with the plan digest, exact
@@ -184,8 +190,9 @@ pass before the receipt can be `READY`.
 
 ### Linux and Windows support boundaries
 
-Linux supports the shared runtime and LSOA desktop package on x86_64 and
-aarch64. Each LSOA archive contains and is checked for a native executable of
+Linux supports the standalone Calculator Runtime and LSOA desktop package on
+x86_64 and aarch64. Calculator Runtime is not part of the shared runtime.
+Each LSOA archive contains and is checked for a native executable of
 the selected architecture. Evidence Collection — SpiderClaw uses the verified
 native service package for the selected architecture and remains pending until
 its separate privileged service activation is approved and completed.
@@ -203,7 +210,7 @@ rollback, and process-tree termination contract as the Bash path:
 powershell -NoProfile -ExecutionPolicy Bypass `
   -File scripts\offline\install-sovereign-package.ps1 `
   -Mode offline `
-  -Component calculator-runtime,verigate,nucleus-codebooks,ai-governance-govrnd,evidence-tracking
+  -Component verigate,nucleus-codebooks,ai-governance-govrnd,evidence-tracking
 ```
 
 Windows LSOA is a separate native x86_64 ZIP installed by
@@ -248,6 +255,15 @@ capability receives its own activation state and readiness evidence:
   staged until a target web-service activation contract is approved. Individual
   route backend and external-data dependencies remain `unverified`; catalog
   presence alone is not an offline-readiness claim.
+- **Calculator Runtime** is a Linux x86_64/aarch64 native package, not a
+  container or shared runtime. Selecting it includes the complete calculator
+  library archive dependency and installs a self-contained static SPA server.
+  The package verifies local archive SHA-256, an exact internal payload
+  manifest, and an SPDX 2.3 SBOM before executing package code. Its health
+  endpoint is `/__gp/health`; `/__gp/smoke` deterministically reports
+  `2 + 3 = 5`. It currently has no macOS or Windows support. The catalog's
+  backend-dependency classification remains unverified, so backend-dependent
+  features are unavailable offline.
 - **MINT Home Networking Appliance** is separate from industrial networking.
   The Raspberry Pi 5 home archive contains dashboard, VPN, VLAN, DDNS,
   diagnostic, licensing, and update scripts. It is staging-only until remote
@@ -314,10 +330,10 @@ independent clean-host packet-isolation and transactional rollback evidence.
 ### macOS support boundary
 
 The first shared-runtime macOS target is Apple Silicon only
-(`macos/aarch64`). Calculator Runtime, VeriGate, Nucleus Codebooks, AI
-Governance / Gov^rnd, and Evidence Tracking use the same verified built
-Node/API assets and supervisor-owned runtime lanes. Intel macOS is not a
-declared target.
+(`macos/aarch64`). VeriGate, Nucleus Codebooks, AI Governance / Gov^rnd, and
+Evidence Tracking use the verified built Node/API assets and supervisor-owned
+runtime lanes. Calculator Runtime is Linux-only and is not a macOS target.
+Intel macOS is not a declared target.
 
 LSOA is separate from the shared runtime. Its Apple Silicon desktop archive is
 installed by `install-lsoa-macos.sh` under the user's Applications directory

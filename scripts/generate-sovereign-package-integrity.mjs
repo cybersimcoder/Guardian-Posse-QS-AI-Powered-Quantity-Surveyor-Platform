@@ -73,7 +73,6 @@ const artifacts = [
 const integrity = {
   integrityScope: "delivered-artifact",
   componentIds: [
-    "calculator-runtime",
     "verigate",
     "nucleus-codebooks",
     "ai-governance-govrnd",

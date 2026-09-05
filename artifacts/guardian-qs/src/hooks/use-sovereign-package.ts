@@ -55,6 +55,7 @@ export type Manifest = {
   supportMatrix?: Record<string, {
     sharedRuntimeComponentIds: string[];
     nativeServiceComponentIds?: string[];
+    nativePackageComponentIds?: string[];
     separateDesktopComponentIds: string[];
     stagedComponentIds?: string[];
     unsupportedComponentIds: string[];
@@ -68,7 +69,7 @@ export type Manifest = {
   components: ManifestComponent[];
 };
 
-export type ComponentSupportMode = "shared-runtime" | "native-service" | "separate-desktop" | "staged" | "unsupported";
+export type ComponentSupportMode = "shared-runtime" | "native-service" | "native-package" | "separate-desktop" | "staged" | "unsupported";
 export type ComponentSupport = { supported: boolean; mode: ComponentSupportMode; detail: string };
 
 export function resolveComponentDependencyClosure(manifest: Manifest, requestedIds: string[]): string[] {
@@ -111,6 +112,9 @@ export function getComponentSupport(
   if (matrix?.nativeServiceComponentIds?.includes(component.id)) {
     return { supported: true, mode: "native-service", detail: "Verified native service package; activation and pairing remain separate." };
   }
+  if (matrix?.nativePackageComponentIds?.includes(component.id)) {
+    return { supported: true, mode: "native-package", detail: "Verified native package with component-owned activation and readiness checks." };
+  }
   if (matrix?.separateDesktopComponentIds.includes(component.id)) {
     return { supported: true, mode: "separate-desktop", detail: "Verified separate desktop package" };
   }
@@ -123,6 +127,8 @@ export function getComponentSupport(
       ? "separate-desktop"
       : component.deliveryMode === "native-service"
         ? "native-service"
+      : component.deliveryMode === "native-package"
+        ? "native-package"
       : component.deliveryMode === "package-archive"
         ? "staged"
         : "shared-runtime";
