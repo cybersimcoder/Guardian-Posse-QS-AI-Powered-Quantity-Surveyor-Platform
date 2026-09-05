@@ -150,3 +150,4 @@
 - [Governance report approval boundary](governance-report-approval-boundary.md) — reports never infer evidence or authority; APPROVED requires explicit human attestation.
 - [Geospatial governance integration boundary](geospatial-governance-integration-boundary.md) — tenant-bound signed clients exchange metadata and hashes only; connected sources remain unscored without a real catalog.
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — prefer a mature patched Orval release; preserve Zod 3 output and generated-file normalization explicitly.
+- [Dogfooding promotion trust boundary](dogfooding-promotion-trust-boundary.md) — customer-ready releases require externally anchored signatures, seven distinct approvers, and live drift revalidation.

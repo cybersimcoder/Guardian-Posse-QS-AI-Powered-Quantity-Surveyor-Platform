@@ -208,6 +208,7 @@ import aitRouter from "./ait.js";
 import grdRouter from "./grd.js";
 import wsmRouter from "./wsm.js";
 import { sovereignPackageRouter } from "./sovereign-package.js";
+import { sovereignDogfoodingRouter } from "./sovereign-dogfooding.js";
 import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
@@ -535,6 +536,7 @@ protectedRouter.use(geospatialGovernanceProtectedRouter);
 // behind the verified-auth wall: provider configuration never accepts headers
 // that merely claim an owner identity.
 protectedRouter.use("/sovereign-package", sovereignPackageRouter);
+protectedRouter.use(sovereignDogfoodingRouter);
 
 import calcWorkflowsRouter from "./calc-workflows";
 import calcPhaseTagsRouter from "./calc-phase-tags";

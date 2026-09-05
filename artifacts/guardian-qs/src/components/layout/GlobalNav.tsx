@@ -170,6 +170,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
         { name: "Vulnerability Tracking",     path: "/sovereign-vulnerability",   icon: ShieldAlert },
         { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
         { name: "Package Installer",          path: "/sovereign-package-install", icon: Package },
+        { name: "Dogfooding Gate",            path: "/sovereign-dogfooding",       icon: ShieldCheck },
         { name: "Scripts Directory",          path: "/scripts-directory",         icon: Terminal },
         { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
         { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },

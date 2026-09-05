@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
 import type manifestShape from "../data/sovereign-package-manifest.json";
 import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
@@ -30,12 +30,93 @@ type SovereignManifestComponent = Omit<
 export type SovereignManifest = Omit<SovereignManifestShape, "components"> & {
   components: SovereignManifestComponent[];
 };
+type TrustedArtifactKey = { publicKey: crypto.KeyObject; fingerprint: string };
+function topLevelJsonObjectKeys(raw: string): string[] {
+  const keys: string[] = []; let depth = 0, inString = false, escaped = false, start = -1;
+  for (let i = 0; i < raw.length; i++) {
+    const char = raw[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') {
+        inString = false;
+        if (depth === 1 && start >= 0) {
+          let next = i + 1; while (/\s/.test(raw[next] ?? "")) next++;
+          if (raw[next] === ":") keys.push(JSON.parse(raw.slice(start, i + 1)));
+        }
+        start = -1;
+      }
+    } else if (char === '"') { inString = true; start = i; }
+    else if (char === "{" || char === "[") depth++;
+    else if (char === "}" || char === "]") depth--;
+  }
+  return keys;
+}
+export function loadSovereignArtifactTrustedKeys(raw = process.env.SOVEREIGN_ARTIFACT_TRUSTED_KEYS_JSON): Map<string, TrustedArtifactKey> {
+  if (!raw) return new Map();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("registry must be an object");
+    const seenNames = topLevelJsonObjectKeys(raw);
+    if (new Set(seenNames).size !== seenNames.length) throw new Error("duplicate key id");
+    const result = new Map<string, TrustedArtifactKey>();
+    for (const [keyId, configured] of Object.entries(parsed)) {
+      if (!/^[A-Za-z0-9._:-]{1,120}$/.test(keyId)) throw new Error("invalid key id");
+      let pem: string, pinnedFingerprint: string | undefined;
+      if (typeof configured === "string") pem = configured;
+      else if (configured && typeof configured === "object" && !Array.isArray(configured)) {
+        const entry = configured as any;
+        if (typeof entry.publicKeyPem === "string") pem = entry.publicKeyPem;
+        else if (typeof entry.publicKeyPath === "string" && entry.publicKeyPath.startsWith("/")) pem = readFileSync(entry.publicKeyPath, "utf8");
+        else throw new Error("trusted key needs publicKeyPem or absolute publicKeyPath");
+        pinnedFingerprint = entry.sha256Fingerprint;
+      } else throw new Error("invalid trusted key entry");
+      const publicKey = crypto.createPublicKey(pem);
+      if (publicKey.asymmetricKeyType !== "ed25519") throw new Error("trusted key is not Ed25519");
+      const fingerprint = crypto.createHash("sha256").update(publicKey.export({ type: "spki", format: "der" })).digest("hex");
+      if (pinnedFingerprint !== undefined && (typeof pinnedFingerprint !== "string" || pinnedFingerprint.toLowerCase() !== fingerprint)) throw new Error("trusted key fingerprint mismatch");
+      result.set(keyId, { publicKey, fingerprint });
+    }
+    return result;
+  } catch (error: any) {
+    throw new Error(`Invalid SOVEREIGN_ARTIFACT_TRUSTED_KEYS_JSON: ${error.message}`);
+  }
+}
+export function verifyExternallyTrustedEd25519(
+  bytes: Buffer, material: { algorithm: unknown; keyId: unknown; signature: unknown },
+  registry = loadSovereignArtifactTrustedKeys(),
+): boolean {
+  if (material.algorithm !== "Ed25519" || typeof material.keyId !== "string" || !material.keyId || typeof material.signature !== "string") return false;
+  try {
+    const key = registry.get(material.keyId);
+    if (!key) return false;
+    const signature = Buffer.from(material.signature, "base64");
+    if (!signature.length || signature.toString("base64").replace(/=+$/, "") !== material.signature.replace(/=+$/, "")) return false;
+    return crypto.verify(null, bytes, key.publicKey, signature);
+  } catch { return false; }
+}
+/** Backward-compatible name; publicKey in material is deliberately ignored. */
+export const verifyDetachedEd25519Artifact = verifyExternallyTrustedEd25519;
 const manifestPath = [
   resolve(process.cwd(), "src/data/sovereign-package-manifest.json"),
   resolve(process.cwd(), "artifacts/api-server/src/data/sovereign-package-manifest.json"),
   resolve(process.cwd(), "../../artifacts/api-server/src/data/sovereign-package-manifest.json"),
 ].find(existsSync);
 if (!manifestPath) throw new Error("Sovereign Package manifest is unavailable");
+function approvedCanonicalWorkspaceRoot(): string {
+  const configured = process.env.SOVEREIGN_CANONICAL_WORKSPACE_ROOT;
+  if (!configured || !isAbsolute(configured)) throw new Error("SOVEREIGN_CANONICAL_WORKSPACE_ROOT must be an explicit absolute approved root");
+  return realpathSync(configured);
+}
+export function resolveContainedCanonicalFile(root: string, declaredPath: string): string {
+  if (typeof declaredPath !== "string" || !declaredPath || isAbsolute(declaredPath) ||
+    declaredPath.split(/[\\/]/).includes("..")) throw new Error("Canonical delivery path must be a contained relative path");
+  const approvedRoot = realpathSync(root);
+  const target = realpathSync(resolve(approvedRoot, declaredPath));
+  const fromRoot = relative(approvedRoot, target);
+  if (!fromRoot || fromRoot.startsWith("..") || isAbsolute(fromRoot)) throw new Error("Canonical delivery path escapes approved workspace root");
+  return target;
+}
 const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as SovereignManifest;
 const sharedIntegrityPath = [
   resolve(process.cwd(), manifest.sharedRuntimeDeliveryIntegrityPath),
@@ -308,3 +389,68 @@ export function buildInstallPlan(request: PlanRequest) {
 }
 
 export const sovereignPackageManifest = manifest;
+
+/**
+ * Resolve release evidence from the immutable package source, rather than from
+ * values posted by a client.  Every declared delivery file is read and checked
+ * against the manifest before its digest becomes a release binding.
+ */
+export function resolveSovereignReleaseBinding(packageId: string, componentId: string, version: string) {
+  if (!packageId || !componentId || !version) throw new Error("packageId, componentId, and version are required");
+  const component = sovereignPackageManifest.components.find(item => item.id === componentId);
+  if (!component || component.version !== version) throw new Error("Requested package component/version is not in the canonical Sovereign manifest");
+  // Components are the package boundary in the Sovereign manifest.  Accept the
+  // historical package aliases only when they identify that actual component.
+  if (packageId !== component.id && packageId !== "sovereign-package") {
+    throw new Error("packageId does not identify the canonical component package");
+  }
+  const artifacts = component.deliveryIntegrity.artifacts;
+  if (!artifacts.length) throw new Error("Canonical component has no immutable delivery artifacts");
+  const canonicalManifestPath = manifestPath!;
+  const trustedKeys = loadSovereignArtifactTrustedKeys();
+  const approvedRoot = approvedCanonicalWorkspaceRoot();
+  if (realpathSync(canonicalManifestPath) !== resolveContainedCanonicalFile(approvedRoot, "artifacts/api-server/src/data/sovereign-package-manifest.json")) {
+    throw new Error("Loaded Sovereign manifest is not beneath the approved canonical workspace root");
+  }
+  const sourceArtifacts = artifacts.map(artifact => {
+    let path: string;
+    try { path = resolveContainedCanonicalFile(approvedRoot, artifact.path); }
+    catch { throw new Error(`Manifest-declared artifact path is missing, unsafe, or escapes the canonical root: ${artifact.path}`); }
+    const bytes = readFileSync(path);
+    const digest = crypto.createHash("sha256").update(bytes).digest("hex");
+    if (digest !== artifact.sha256) throw new Error(`Manifest-declared artifact digest mismatch: ${artifact.path}`);
+    const signatureContract = artifact.signature as any;
+    let signatureVerified = false;
+    if (signatureContract?.status === "signed") {
+      if ("publicKey" in signatureContract || "publicKeyPath" in signatureContract) throw new Error(`Manifest artifact must not provide trust authority: ${artifact.path}`);
+      if (signatureContract.detachedSignaturePath !== undefined &&
+        (typeof signatureContract.detachedSignaturePath !== "string" || signatureContract.detachedSignaturePath.startsWith("/") || signatureContract.detachedSignaturePath.split(/[\\/]/).includes(".."))) {
+        throw new Error(`Manifest artifact signature path is unsafe: ${artifact.path}`);
+      }
+      const detachedSignature = typeof signatureContract.detachedSignature === "string" ? signatureContract.detachedSignature :
+        typeof signatureContract.detachedSignaturePath === "string" ? readFileSync(resolveContainedCanonicalFile(approvedRoot, signatureContract.detachedSignaturePath)).toString("utf8").trim() : null;
+      signatureVerified = verifyExternallyTrustedEd25519(bytes, {
+        algorithm: signatureContract.algorithm, keyId: signatureContract.keyId,
+        signature: detachedSignature,
+      }, trustedKeys);
+      if (!signatureVerified) throw new Error(`Manifest artifact signature verification failed: ${artifact.path}`);
+    }
+    return { kind: artifact.kind, path: artifact.path, sha256: digest, signatureStatus: artifact.signature?.status ?? "missing", signatureKeyId: artifact.signature?.keyId ?? null, signatureVerified };
+  });
+  const manifestBytes = readFileSync(canonicalManifestPath);
+  const manifestSignature = process.env.SOVEREIGN_MANIFEST_SIGNATURE ??
+    (process.env.SOVEREIGN_MANIFEST_SIGNATURE_PATH ? readFileSync(process.env.SOVEREIGN_MANIFEST_SIGNATURE_PATH, "utf8").trim() : null);
+  const manifestSignatureVerified = verifyExternallyTrustedEd25519(manifestBytes, {
+    algorithm: "Ed25519", keyId: process.env.SOVEREIGN_MANIFEST_SIGNING_KEY_ID,
+    signature: manifestSignature,
+  }, trustedKeys);
+  return {
+    packageId: component.id,
+    componentId: component.id,
+    version: component.version,
+    manifestDigest: crypto.createHash("sha256").update(manifestBytes).digest("hex"),
+    manifestSignatureVerified,
+    artifactDigest: crypto.createHash("sha256").update(canonicalJson(sourceArtifacts)).digest("hex"),
+    sourceDescriptor: { manifestPath: "src/data/sovereign-package-manifest.json", componentId: component.id, version: component.version, artifacts: sourceArtifacts },
+  };
+}

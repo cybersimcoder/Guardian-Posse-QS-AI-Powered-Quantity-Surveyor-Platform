@@ -36,6 +36,7 @@ import SovereignHubPage from "@/pages/SovereignHubPage";
 import FleetLiveDashboard from "@/pages/FleetLiveDashboard";
 import HubAutomations from "@/pages/HubAutomations";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
+import SovereignDogfoodingGate from "@/pages/SovereignDogfoodingGate";
 import LsoaDashboard from "@/pages/LsoaDashboard";
 import AgentWatchback from "@/pages/AgentWatchback";
 import OperatorThreatWatch from "@/pages/OperatorThreatWatch";
@@ -1033,6 +1034,7 @@ function GatedRouter() {
             <Route path="/sovereign-vulnerability" component={SovereignVulnerabilityPanel} />
             <Route path="/sovereign-config" component={SovereignConfigPanel} />
             <Route path="/sovereign-package-install" component={SovereignPackageInstall} />
+            <Route path="/sovereign-dogfooding" component={SovereignDogfoodingGate} />
             <Route path="/scripts-directory" component={ScriptsDirectory} />
             <Route path="/govrnd-council" component={GovrndCouncilHub} />
             <Route path="/zapier-evidence" component={ZapierEvidenceInbox} />

@@ -17,12 +17,18 @@ import { db } from "@workspace/db";
 import { fpeRegulationPacks, fpeRegulationCorpus } from "@workspace/db/schema";
 import { eq, count } from "drizzle-orm";
 import crypto from "crypto";
+import { resolveTrainingPackBinding } from "../services/fpeTrainingPackBinding.js";
+import { ensureDogfoodingSchema } from "../services/sovereignDogfoodingGate.js";
 
 const router = Router();
 
 function mintCrta(payload: object): string {
   const h = crypto.createHash("sha256").update(JSON.stringify(payload)).digest("hex").slice(0, 12).toUpperCase();
   return `TPAK-CR-${h}`;
+}
+export async function trainingPackMetadata(pack: { packId: string; version: string }) {
+  const binding = await resolveTrainingPackBinding(pack.packId);
+  return { trainingPackVersion: binding.packVersion, contentSha256: binding.contentSha256 };
 }
 
 // ── GET /fpe/training-packs ───────────────────────────────────────────────────
@@ -36,7 +42,9 @@ router.get("/fpe/training-packs", async (_req: Request, res: Response) => {
           .select({ count: count() })
           .from(fpeRegulationCorpus)
           .where(eq(fpeRegulationCorpus.packId, p.packId));
-        return { ...p, corpusCount: Number(c) };
+        // Backward-compatible provenance metadata.  Consumers that do not
+        // participate in the release gate can ignore these additive fields.
+        return { ...p, corpusCount: Number(c), ...(await trainingPackMetadata(p)) };
       })
     );
     res.json({ ok: true, packs: withCounts });
@@ -65,6 +73,7 @@ router.get("/fpe/training-packs/corpus-stats", async (_req: Request, res: Respon
 router.post("/fpe/training-packs/:packId/install", async (req: Request, res: Response) => {
   const packId = String(req.params.packId);
   try {
+    await ensureDogfoodingSchema();
     const [pack] = await db
       .select()
       .from(fpeRegulationPacks)
@@ -102,6 +111,7 @@ router.post("/fpe/training-packs/:packId/install", async (req: Request, res: Res
 router.delete("/fpe/training-packs/:packId", async (req: Request, res: Response) => {
   const packId = String(req.params.packId);
   try {
+    await ensureDogfoodingSchema();
     const [pack] = await db
       .select()
       .from(fpeRegulationPacks)
