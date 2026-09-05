@@ -124,17 +124,17 @@ function LiveDemo() {
         />
       </div>
 
-      <div className="flex gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <button
           onClick={run}
           disabled={!note.trim() || running}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold px-5 py-2 hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground text-sm font-bold px-5 py-3 sm:py-2 hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto min-h-[44px]"
         >
           <Zap className="w-4 h-4" />
           {running ? "Processing…" : "Send via Zapier"}
         </button>
         {(done || stepIdx >= 0) && (
-          <button onClick={reset} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-3">
+          <button onClick={reset} className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors px-3 w-full sm:w-auto min-h-[44px]">
             <XIcon className="w-3.5 h-3.5" /> Reset
           </button>
         )}

@@ -32,6 +32,7 @@ import HipaaEvidence from '@/pages/HipaaEvidence';
 import CmmcEvidence from '@/pages/CmmcEvidence';
 import CmmcMonitor from '@/pages/CmmcMonitor';
 import CmmcScoreCard from '@/pages/CmmcScoreCard';
+import NuclearCompliance from '@/pages/NuclearCompliance';
 // Moved from Guardian QS
 import SpiderclawCompliancePortal from '@/pages/SpiderclawCompliancePortal';
 import SpiderclawComplianceRepo from '@/pages/SpiderclawComplianceRepo';
@@ -121,6 +122,9 @@ function Router() {
         <Route path="/cmmc-l2" component={CmmcEvidence} />
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />
+        <Route path="/nuclear-compliance">
+          {() => <ProtectedRoute component={NuclearCompliance} />}
+        </Route>
         {/* SpiderClaw compliance suite — require sign-in */}
         <Route path="/live-evidence">
           {() => <ProtectedRoute component={LiveEvidence} />}

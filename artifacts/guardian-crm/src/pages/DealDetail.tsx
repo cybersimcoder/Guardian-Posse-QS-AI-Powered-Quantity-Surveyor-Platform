@@ -45,27 +45,27 @@ export default function DealDetail() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       {/* Header Profile */}
-      <div className="flex flex-col md:flex-row gap-6 items-start justify-between flex-shrink-0">
-        <div className="flex gap-4 items-start">
-          <div className="w-16 h-16 bg-primary/10 border border-primary/30 flex items-center justify-center text-primary">
+      <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
+        <div className="flex flex-col sm:flex-row gap-4 items-start min-w-0 w-full">
+          <div className="w-16 h-16 shrink-0 bg-primary/10 border border-primary/30 flex items-center justify-center text-primary hidden sm:flex">
             <Briefcase className="w-8 h-8" />
           </div>
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-3xl font-bold tracking-tight">{deal.title}</h1>
+          <div className="min-w-0 w-full">
+            <div className="flex items-center gap-3 mb-1 flex-wrap">
+              <h1 className="text-3xl font-bold tracking-tight truncate">{deal.title}</h1>
               <CmmcBadge posture={deal.cmmcRequired} />
             </div>
             <div className="text-xl font-mono text-primary my-2">
               {formatCurrency(deal.value)}
             </div>
-            <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <Users className="w-4 h-4" />
-              Principal: <Link href={`/contacts/${deal.contactId}`} className="text-primary hover:underline">{deal.contactName}</Link>
+            <p className="text-sm text-muted-foreground flex items-center gap-2 truncate">
+              <Users className="w-4 h-4 shrink-0" />
+              Principal: <Link href={`/contacts/${deal.contactId}`} className="text-primary hover:underline truncate">{deal.contactName}</Link>
             </p>
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-3 min-w-[280px]">
+        <div className="flex flex-col items-end gap-3 w-full sm:w-auto sm:min-w-[280px]">
           <div className="w-full bg-card/50 border border-border p-3 space-y-3">
             <div>
               <div className="flex justify-between items-center mb-1">
@@ -184,14 +184,14 @@ export default function DealDetail() {
                           <ActivityIcon className="w-3 h-3 text-primary" />
                         </div>
                         <div className="flex-1 bg-background border border-border/50 p-4 space-y-2 group hover:border-primary/30 transition-colors">
-                          <div className="flex justify-between items-start">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-mono px-1.5 py-0.5 bg-muted text-muted-foreground uppercase border border-border/50">
+                          <div className="flex justify-between items-start gap-2 flex-wrap sm:flex-nowrap">
+                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                              <span className="text-xs font-mono px-1.5 py-0.5 bg-muted text-muted-foreground uppercase border border-border/50 shrink-0">
                                 {activity.type}
                               </span>
-                              <h4 className="font-medium text-sm">{activity.subject}</h4>
+                              <h4 className="font-medium text-sm truncate">{activity.subject}</h4>
                             </div>
-                            <span className="text-xs font-mono text-muted-foreground">
+                            <span className="text-xs font-mono text-muted-foreground shrink-0">
                               {new Date(activity.createdAt).toLocaleString()}
                             </span>
                           </div>

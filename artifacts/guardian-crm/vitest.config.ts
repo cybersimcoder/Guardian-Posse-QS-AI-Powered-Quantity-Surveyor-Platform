@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig } from 'vitest/config'
 import react from "@vitejs/plugin-react";
 import path from "path";
 
@@ -6,14 +6,14 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": path.resolve(import.meta.dirname, "src"),
+      "@": path.resolve(__dirname, "src"),
+      "@assets": path.resolve(__dirname, "..", "..", "attached_assets"),
     },
+    dedupe: ["react", "react-dom"],
   },
   test: {
-    environment: "jsdom",
-    globals: false,
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
-    restoreMocks: true,
-    clearMocks: true,
-  },
-});
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    globals: true,
+  }
+})

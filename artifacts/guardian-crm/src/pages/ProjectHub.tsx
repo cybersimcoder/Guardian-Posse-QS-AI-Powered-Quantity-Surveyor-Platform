@@ -4,10 +4,11 @@
 
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   FolderOpen, Plus, Loader2, Shield, GitBranch, Zap, Globe,
   Clock, ChevronRight, Radio, Lock, Brain, BarChart3, Cpu, AlertTriangle,
-  CheckCircle2, Circle, Layers,
+  CheckCircle2, Circle, Layers, X
 } from "lucide-react";
 
 function getApiBase() {
@@ -93,8 +94,9 @@ function ProjectCard({ p }: { p: Project }) {
 
 // ── New Project Modal ─────────────────────────────────────────────────────────
 
-function NewProjectModal({ onClose, onCreate }: {
-  onClose: () => void;
+function NewProjectModal({ open, onOpenChange, onCreate }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   onCreate: (p: Project, meta: ProjectMeta) => void;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
@@ -123,6 +125,7 @@ function NewProjectModal({ onClose, onCreate }: {
       const meta: ProjectMeta = { projectType: form.projectType, framework: form.framework, architecture: form.architecture };
       sessionStorage.setItem(`proj_meta_${p.id}`, JSON.stringify(meta));
       onCreate(p, meta);
+      onOpenChange(false);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Create failed");
       setSaving(false);
@@ -133,57 +136,56 @@ function NewProjectModal({ onClose, onCreate }: {
   const TypeIcon = typeConfig.icon;
 
   return (
-    <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg border border-border bg-card shadow-2xl">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col bg-card">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border/50 p-5">
+        <DialogHeader className="flex flex-row items-center justify-between border-b border-border/50 p-5 flex-shrink-0 text-left">
           <div className="space-y-0.5">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-primary">
+            <DialogDescription className="text-[10px] font-mono uppercase tracking-widest text-primary">
               DARN-CR · GP-#1749 · New Sovereign Project
-            </div>
-            <div className="font-bold">Start a Project</div>
+            </DialogDescription>
+            <DialogTitle className="font-bold">Start a Project</DialogTitle>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-xs font-mono border border-border/40 px-3 py-1.5 hover:border-border transition-colors">✕</button>
-        </div>
+        </DialogHeader>
 
         {/* Step indicator */}
-        <div className="flex border-b border-border/30">
+        <div className="flex border-b border-border/30 flex-shrink-0">
           {[1, 2].map(s => (
-            <button key={s} onClick={() => s < 2 || step > 1 ? setStep(s as 1 | 2) : null}
+            <button key={s} type="button" onClick={() => s < 2 || step > 1 ? setStep(s as 1 | 2) : null}
               className={`flex-1 py-2.5 text-[10px] font-mono uppercase tracking-wider transition-colors ${step === s ? "bg-primary/10 text-primary border-b-2 border-primary" : "text-muted-foreground hover:text-foreground"}`}>
               {s === 1 ? "1 · Identity" : "2 · Architecture"}
             </button>
           ))}
         </div>
 
-        <div className="p-5 space-y-4">
+        <div className="p-5 space-y-4 overflow-y-auto">
           {step === 1 && (
             <>
               <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Project Name *</label>
-                <input value={form.name} onChange={e => set("name", e.target.value)}
+                <label htmlFor="f-name" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Project Name *</label>
+                <input id="f-name" value={form.name} onChange={e => set("name", e.target.value)}
                   placeholder="e.g. Apex Defense CMMC L2 Assessment"
                   className="w-full border border-border/50 bg-background px-3 py-2 text-sm focus:border-primary/50 focus:outline-none" />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Client Name</label>
-                <input value={form.clientName} onChange={e => set("clientName", e.target.value)}
+                <label htmlFor="f-client" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Client Name</label>
+                <input id="f-client" value={form.clientName} onChange={e => set("clientName", e.target.value)}
                   placeholder="e.g. Apex Defense Systems LLC"
                   className="w-full border border-border/50 bg-background px-3 py-2 text-sm focus:border-primary/50 focus:outline-none" />
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Address / Site</label>
-                <input value={form.address} onChange={e => set("address", e.target.value)}
+                <label htmlFor="f-addr" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Address / Site</label>
+                <input id="f-addr" value={form.address} onChange={e => set("address", e.target.value)}
                   placeholder="e.g. 1234 Defense Ave, Arlington, VA"
                   className="w-full border border-border/50 bg-background px-3 py-2 text-sm focus:border-primary/50 focus:outline-none" />
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Project Type</label>
+              <div className="space-y-2" role="group" aria-labelledby="f-ptype">
+                <label id="f-ptype" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Project Type</label>
                 <div className="grid grid-cols-2 gap-2">
                   {PROJECT_TYPES.map(t => {
                     const Icon = t.icon;
                     return (
-                      <button key={t.value} onClick={() => set("projectType", t.value)}
+                      <button type="button" key={t.value} onClick={() => set("projectType", t.value)}
                         className={`flex items-center gap-2 border px-3 py-2 text-xs transition-all ${form.projectType === t.value ? "border-primary bg-primary/10 text-primary" : "border-border/40 hover:border-border text-muted-foreground"}`}>
                         <Icon className={`w-3.5 h-3.5 ${form.projectType === t.value ? "text-primary" : t.color}`} />
                         {t.label}
@@ -192,7 +194,7 @@ function NewProjectModal({ onClose, onCreate }: {
                   })}
                 </div>
               </div>
-              <button onClick={() => setStep(2)} className="w-full py-2.5 bg-card border border-primary/40 text-primary text-sm font-mono hover:bg-primary/10 transition-colors">
+              <button type="button" onClick={() => setStep(2)} className="w-full py-2.5 min-h-[44px] sm:min-h-[auto] bg-card border border-primary/40 text-primary text-sm font-mono hover:bg-primary/10 transition-colors mt-2">
                 Next: Architecture →
               </button>
             </>
@@ -200,22 +202,22 @@ function NewProjectModal({ onClose, onCreate }: {
 
           {step === 2 && (
             <>
-              <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Compliance Framework</label>
+              <div className="space-y-2" role="group" aria-labelledby="f-fw">
+                <label id="f-fw" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Compliance Framework</label>
                 <div className="grid grid-cols-2 gap-2">
                   {FRAMEWORKS.map(f => (
-                    <button key={f} onClick={() => set("framework", f)}
+                    <button key={f} type="button" onClick={() => set("framework", f)}
                       className={`border px-3 py-1.5 text-xs transition-all ${form.framework === f ? "border-primary bg-primary/10 text-primary" : "border-border/40 hover:border-border text-muted-foreground"}`}>
                       {f}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="space-y-2">
-                <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Network Architecture</label>
+              <div className="space-y-2" role="group" aria-labelledby="f-arch">
+                <label id="f-arch" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Network Architecture</label>
                 <div className="space-y-2">
                   {ARCH_TYPES.map(a => (
-                    <button key={a.value} onClick={() => set("architecture", a.value)}
+                    <button key={a.value} type="button" onClick={() => set("architecture", a.value)}
                       className={`w-full flex items-center gap-3 border px-3 py-2 text-xs transition-all ${form.architecture === a.value ? "border-primary bg-primary/10 text-primary" : "border-border/40 hover:border-border text-muted-foreground"}`}>
                       <div className={`w-3 h-3 border rounded-full ${form.architecture === a.value ? "border-primary bg-primary" : "border-muted-foreground/40"}`} />
                       {a.label}
@@ -239,10 +241,10 @@ function NewProjectModal({ onClose, onCreate }: {
 
               {error && <div className="text-xs text-red-400 border border-red-400/20 bg-red-400/5 px-3 py-2">{error}</div>}
 
-              <div className="flex gap-3">
-                <button onClick={() => setStep(1)} className="flex-1 py-2.5 border border-border/50 text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">← Back</button>
-                <button onClick={handleCreate} disabled={saving || !form.name.trim()}
-                  className="flex-1 py-2.5 bg-primary text-background text-sm font-bold font-mono hover:opacity-90 transition-opacity disabled:opacity-40 flex items-center justify-center gap-2">
+              <div className="flex flex-col sm:flex-row gap-3 mt-2">
+                <button type="button" onClick={() => setStep(1)} className="w-full sm:w-1/2 py-2.5 min-h-[44px] sm:min-h-[auto] border border-border/50 text-sm font-mono text-muted-foreground hover:text-foreground transition-colors">← Back</button>
+                <button type="button" onClick={handleCreate} disabled={saving || !form.name.trim()}
+                  className="w-full sm:w-1/2 py-2.5 min-h-[44px] sm:min-h-[auto] bg-primary text-background text-sm font-bold font-mono hover:opacity-90 transition-opacity disabled:opacity-40 flex items-center justify-center gap-2">
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                   {saving ? "Creating…" : "Launch Project"}
                 </button>
@@ -250,8 +252,8 @@ function NewProjectModal({ onClose, onCreate }: {
             </>
           )}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -380,7 +382,7 @@ export default function ProjectHub() {
         ))}
       </div>
 
-      {showModal && <NewProjectModal onClose={() => setShowModal(false)} onCreate={handleCreated} />}
+      <NewProjectModal open={showModal} onOpenChange={setShowModal} onCreate={handleCreated} />
     </div>
   );
 }

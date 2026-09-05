@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   Video, Calendar, Clock, Users, FileText, AlertCircle,
   Loader2, Plus, X, ChevronRight, Search, Check, Zap,
@@ -62,10 +63,11 @@ function fmtTime(iso: string) {
 
 // ── Create Modal ──────────────────────────────────────────────────────────────
 
-function CreateModal({ contacts, contactsError, onClose, onCreated }: {
+function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   contacts: Contact[];
   contactsError?: string | null;
-  onClose: () => void;
   onCreated: (id: number) => void;
 }) {
   const now = new Date();
@@ -104,6 +106,7 @@ function CreateModal({ contacts, contactsError, onClose, onCreated }: {
       if (!res.ok) { const j = await res.json(); setErr(j.error ?? "Failed"); return; }
       const created = await res.json();
       onCreated(created.id);
+      onOpenChange(false);
     } catch { setErr("Network error"); }
     finally { setLoading(false); }
   }
@@ -112,77 +115,78 @@ function CreateModal({ contacts, contactsError, onClose, onCreated }: {
   const lbl = "block text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-1";
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/90 flex items-center justify-center p-4">
-      <div className="w-full max-w-lg border border-border bg-background shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
-          <div>
-            <div className="font-bold text-sm font-mono uppercase tracking-wider">Log Meeting</div>
-            <div className="text-[10px] font-mono text-muted-foreground">CRTA receipt minted on save</div>
-          </div>
-          <button onClick={onClose}><X className="w-4 h-4 text-muted-foreground hover:text-foreground" /></button>
-        </div>
-        <form onSubmit={submit} className="p-5 space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2">
-              <label className={lbl}>Meeting Title *</label>
-              <input className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="Q3 Kickoff with Acme Corp" required />
-            </div>
-            <div>
-              <label className={lbl}>Date & Time *</label>
-              <input type="datetime-local" className={inp} value={form.heldAt} onChange={e => set("heldAt", e.target.value)} required />
-            </div>
-            <div>
-              <label className={lbl}>Duration (minutes)</label>
-              <input type="number" className={inp} value={form.durationMinutes} onChange={e => set("durationMinutes", e.target.value)} placeholder="60" min="1" />
-            </div>
-            <div>
-              <label className={lbl}>Meeting Type</label>
-              <select className={inp} value={form.meetingType} onChange={e => set("meetingType", e.target.value)}>
-                {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className={lbl}>Contact</label>
-              {contactsError ? (
-                <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-yellow-700/40 bg-yellow-900/10 text-yellow-400 text-xs font-mono">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  Could not load contacts — type a name manually in Attendees or retry
-                </div>
-              ) : (
-                <select className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
-                  <option value="">— No contact —</option>
-                  {contacts.map(c => (
-                    <option key={c.id} value={c.id}>
-                      {c.firstName} {c.lastName}{c.company ? ` · ${c.company}` : ""}
-                    </option>
-                  ))}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col">
+        <DialogHeader className="px-5 py-3 border-b border-border flex-shrink-0 text-left">
+          <DialogTitle className="font-bold text-sm font-mono uppercase tracking-wider">Log Meeting</DialogTitle>
+          <DialogDescription className="text-[10px] font-mono text-muted-foreground">
+            CRTA receipt minted on save
+          </DialogDescription>
+        </DialogHeader>
+        <div className="overflow-y-auto flex-1">
+          <form onSubmit={submit} className="p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="col-span-1 sm:col-span-2">
+                <label htmlFor="f-title" className={lbl}>Meeting Title *</label>
+                <input id="f-title" className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="Q3 Kickoff with Acme Corp" required />
+              </div>
+              <div>
+                <label htmlFor="f-heldAt" className={lbl}>Date & Time *</label>
+                <input id="f-heldAt" type="datetime-local" className={inp} value={form.heldAt} onChange={e => set("heldAt", e.target.value)} required />
+              </div>
+              <div>
+                <label htmlFor="f-duration" className={lbl}>Duration (minutes)</label>
+                <input id="f-duration" type="number" className={inp} value={form.durationMinutes} onChange={e => set("durationMinutes", e.target.value)} placeholder="60" min="1" />
+              </div>
+              <div>
+                <label htmlFor="f-meetingType" className={lbl}>Meeting Type</label>
+                <select id="f-meetingType" className={inp} value={form.meetingType} onChange={e => set("meetingType", e.target.value)}>
+                  {Object.entries(TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                 </select>
-              )}
+              </div>
+              <div>
+                <label htmlFor="f-contactId" className={lbl}>Contact</label>
+                {contactsError ? (
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 border border-yellow-700/40 bg-yellow-900/10 text-yellow-400 text-xs font-mono">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    Could not load contacts — type a name manually in Attendees or retry
+                  </div>
+                ) : (
+                  <select id="f-contactId" className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
+                    <option value="">— No contact —</option>
+                    {contacts.map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.firstName} {c.lastName}{c.company ? ` · ${c.company}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+              <div>
+                <label htmlFor="f-location" className={lbl}>Location / Platform</label>
+                <input id="f-location" className={inp} value={form.location} onChange={e => set("location", e.target.value)} placeholder="Zoom / Teams / In-person" />
+              </div>
+              <div>
+                <label htmlFor="f-attendees" className={lbl}>Attendees</label>
+                <input id="f-attendees" className={inp} value={form.attendees} onChange={e => set("attendees", e.target.value)} placeholder="Names, roles…" />
+              </div>
+              <div className="col-span-1 sm:col-span-2">
+                <label htmlFor="f-notes" className={lbl}>Notes</label>
+                <textarea id="f-notes" className={inp + " resize-none h-20 sm:h-auto"} rows={3} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Agenda, discussion points…" />
+              </div>
             </div>
-            <div>
-              <label className={lbl}>Location / Platform</label>
-              <input className={inp} value={form.location} onChange={e => set("location", e.target.value)} placeholder="Zoom / Teams / In-person" />
+            {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
+            <div className="flex gap-2 pt-2 pb-2">
+              <button type="submit" disabled={loading} className="flex-1 justify-center px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2 h-11 sm:h-9">
+                {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" /> : <Plus className="w-3.5 h-3.5 shrink-0" />}
+                LOG MEETING
+              </button>
+              <button type="button" onClick={() => onOpenChange(false)} className="px-4 py-2 border border-border/60 text-xs font-mono text-muted-foreground hover:border-border transition-colors h-11 sm:h-9">CANCEL</button>
             </div>
-            <div>
-              <label className={lbl}>Attendees</label>
-              <input className={inp} value={form.attendees} onChange={e => set("attendees", e.target.value)} placeholder="Names, roles…" />
-            </div>
-            <div className="col-span-2">
-              <label className={lbl}>Notes</label>
-              <textarea className={inp + " resize-none"} rows={3} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Agenda, discussion points…" />
-            </div>
-          </div>
-          {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
-          <div className="flex justify-end gap-2 pt-1">
-            <button type="button" onClick={onClose} className="px-4 py-2 border border-border/60 text-xs font-mono text-muted-foreground hover:border-border transition-colors">CANCEL</button>
-            <button type="submit" disabled={loading} className="px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2">
-              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-              LOG MEETING
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </form>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -290,17 +294,16 @@ export default function MeetingLog() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      {showCreate && (
-        <CreateModal
-          contacts={contacts}
-          contactsError={contactsError}
-          onClose={() => setShowCreate(false)}
-          onCreated={id => { setShowCreate(false); navigate(`/meetings/${id}`); }}
-        />
-      )}
+      <CreateModal
+        open={showCreate}
+        onOpenChange={setShowCreate}
+        contacts={contacts}
+        contactsError={contactsError}
+        onCreated={id => { setShowCreate(false); navigate(`/meetings/${id}`); }}
+      />
 
       {/* Header */}
-      <div className="flex items-start justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Meeting Log</h1>
           <p className="text-sm text-muted-foreground font-mono">
@@ -309,9 +312,9 @@ export default function MeetingLog() {
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors"
+          className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-mono font-bold hover:bg-primary/90 transition-colors w-full sm:w-auto h-11 sm:h-9"
         >
-          <Plus className="w-4 h-4" /> LOG MEETING
+          <Plus className="w-4 h-4 shrink-0" /> LOG MEETING
         </button>
       </div>
 

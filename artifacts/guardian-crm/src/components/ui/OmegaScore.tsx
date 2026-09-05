@@ -13,7 +13,7 @@ export function OmegaScore({ score, className, showBar = true }: OmegaScoreProps
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <span className={cn("font-mono font-bold text-sm px-1.5 py-0.5 border", colorClass)}>
-        Ω {(score).toFixed(2)}
+        Ω {(score ?? 0).toFixed(2)}
       </span>
       {showBar && (
         <div className="h-1.5 w-16 bg-muted overflow-hidden">

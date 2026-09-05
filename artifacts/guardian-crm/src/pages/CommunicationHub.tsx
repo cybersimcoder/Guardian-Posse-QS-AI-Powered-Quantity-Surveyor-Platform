@@ -217,7 +217,7 @@ export default function CommunicationHub() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-start justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row items-start justify-between flex-shrink-0 gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Communication Register</h1>
           <p className="text-sm text-muted-foreground font-mono">
@@ -226,7 +226,7 @@ export default function CommunicationHub() {
         </div>
         <Link
           href="/cm-process"
-          className="flex items-center gap-1.5 px-3 py-2 border border-border/60 text-xs font-mono text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors"
+          className="flex items-center gap-1.5 px-3 py-2 border border-border/60 text-xs font-mono text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors w-full sm:w-auto justify-center sm:justify-start"
         >
           <FileText className="w-3.5 h-3.5" /> CM PROCESS GUIDE
         </Link>

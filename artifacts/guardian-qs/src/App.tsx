@@ -306,6 +306,7 @@ import SovereignComposer from "@/pages/SovereignComposer";
 import WhiteLabelUpdates from "@/pages/WhiteLabelUpdates";
 import WhiteLabelRegistryPage from "@/pages/WhiteLabelRegistryPage";
 import SiteComposerPreview from "@/pages/SiteComposerPreview";
+import NuclearComplianceWorkspace from "@/pages/NuclearComplianceWorkspace";
 import { CalcRoutes, CALC_ROUTE_COUNT } from "@/routes/calcRoutes";
 
 if (typeof console !== "undefined") {
@@ -925,6 +926,7 @@ function GatedRouter() {
             <Route path="/score/:token" component={ScoreCard} />
             <Route path="/attest/:receiptId" component={AttestationPage} />
             <Route path="/arc-certification" component={ArcCertification} />
+            <Route path="/nuclear-compliance" component={NuclearComplianceWorkspace} />
             <Route path="/sovereign-visibility" component={SovereignVisibility} />
             <Route path="/ai-transparency" component={AiTransparency} />
             <Route path="/grid-sovereignty" component={GridSovereignty} />

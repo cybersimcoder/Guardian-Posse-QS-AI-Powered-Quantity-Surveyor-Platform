@@ -149,7 +149,7 @@ export default function SovereignPiFleet() {
   return (
     <div className="space-y-8">
       {/* Page header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
             <Cpu className="w-6 h-6 text-amber-500" />
@@ -162,7 +162,7 @@ export default function SovereignPiFleet() {
         <button
           onClick={() => void load()}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm font-medium disabled:opacity-50"
+          className="flex items-center justify-center w-full sm:w-auto gap-2 px-4 py-2 rounded-lg border border-border bg-background hover:bg-muted transition-colors text-sm font-medium disabled:opacity-50 h-11 sm:h-auto"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -171,17 +171,17 @@ export default function SovereignPiFleet() {
 
       {/* Summary bar */}
       {data && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-4 text-center">
-            <div className="text-2xl font-bold text-emerald-400">{data.summary.live}</div>
+            <div className="text-2xl font-bold text-emerald-400">{data.summary?.live ?? 0}</div>
             <div className="text-xs text-emerald-600 uppercase tracking-wide font-semibold mt-1">Live</div>
           </div>
           <div className="rounded-xl border border-amber-800/50 bg-amber-950/20 p-4 text-center">
-            <div className="text-2xl font-bold text-amber-400">{data.summary.stale}</div>
+            <div className="text-2xl font-bold text-amber-400">{data.summary?.stale ?? 0}</div>
             <div className="text-xs text-amber-600 uppercase tracking-wide font-semibold mt-1">Stale (&gt;5 min)</div>
           </div>
           <div className="rounded-xl border border-slate-700/50 bg-slate-900/30 p-4 text-center">
-            <div className="text-2xl font-bold text-slate-400">{data.summary.unseen}</div>
+            <div className="text-2xl font-bold text-slate-400">{data.summary?.unseen ?? 0}</div>
             <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mt-1">Never Seen</div>
           </div>
         </div>

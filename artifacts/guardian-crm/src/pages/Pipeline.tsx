@@ -48,7 +48,7 @@ export default function PipelineView() {
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
               {stageInfo.deals.map((deal) => (
                 <Link key={deal.id} href={`/deals/${deal.id}`} className="block">
-                  <div className="bg-card border border-border/50 p-3 hover:border-primary/50 transition-colors cursor-pointer group">
+                  <div className="bg-card border border-border/50 p-3 hover:border-primary/50 transition-colors cursor-pointer group min-h-[44px]">
                     <div className="flex justify-between items-start mb-2 gap-2">
                       <h4 className="font-medium text-sm leading-tight group-hover:text-primary transition-colors">{deal.title}</h4>
                       <CmmcBadge posture={deal.cmmcRequired} className="flex-shrink-0 py-0 text-[10px]" />

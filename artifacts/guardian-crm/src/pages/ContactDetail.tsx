@@ -292,34 +292,34 @@ export default function ContactDetail() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       {/* Header Profile */}
-      <div className="flex flex-col md:flex-row gap-6 items-start justify-between flex-shrink-0">
-        <div className="flex gap-6 items-start">
-          <div className="w-20 h-20 bg-sidebar-accent border border-border flex items-center justify-center text-2xl font-mono text-muted-foreground uppercase tracking-widest">
+      <div className="flex flex-col sm:flex-row gap-6 items-start justify-between flex-shrink-0">
+        <div className="flex flex-col sm:flex-row gap-6 items-start min-w-0 w-full">
+          <div className="w-20 h-20 shrink-0 bg-sidebar-accent border border-border flex items-center justify-center text-2xl font-mono text-muted-foreground uppercase tracking-widest hidden sm:flex">
             {contact.firstName[0]}{contact.lastName[0]}
           </div>
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <h1 className="text-3xl font-bold tracking-tight">{contact.firstName} {contact.lastName}</h1>
+          <div className="min-w-0 w-full">
+            <div className="flex items-center gap-3 mb-1 flex-wrap">
+              <h1 className="text-3xl font-bold tracking-tight truncate">{contact.firstName} {contact.lastName}</h1>
               <CmmcBadge posture={contact.cmmcPosture} />
             </div>
-            <p className="text-lg text-muted-foreground flex items-center gap-2">
-              <Building2 className="w-4 h-4" />
-              {contact.title} {contact.company ? `at ${contact.company}` : ''}
+            <p className="text-lg text-muted-foreground flex items-center gap-2 truncate">
+              <Building2 className="w-4 h-4 shrink-0" />
+              <span className="truncate">{contact.title} {contact.company ? `at ${contact.company}` : ''}</span>
             </p>
-            <div className="flex items-center gap-4 mt-3">
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Mail className="w-4 h-4" />
-                <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors">{contact.email || 'NO_EMAIL'}</a>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 mt-3">
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground truncate">
+                <Mail className="w-4 h-4 shrink-0" />
+                <a href={`mailto:${contact.email}`} className="hover:text-primary transition-colors truncate">{contact.email || 'NO_EMAIL'}</a>
               </div>
-              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Phone className="w-4 h-4" />
-                <a href={`tel:${contact.phone}`} className="hover:text-primary transition-colors">{contact.phone || 'NO_PHONE'}</a>
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground truncate">
+                <Phone className="w-4 h-4 shrink-0" />
+                <a href={`tel:${contact.phone}`} className="hover:text-primary transition-colors truncate">{contact.phone || 'NO_PHONE'}</a>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-3 min-w-[250px]">
+        <div className="flex flex-col items-end gap-3 w-full sm:w-auto sm:min-w-[250px]">
           <div className="w-full bg-card/50 border border-border p-3 space-y-2">
             <div className="flex justify-between items-center">
               <span className="text-xs font-mono text-muted-foreground uppercase">Network Ω Score</span>

@@ -11,12 +11,12 @@ export default function ActivityFeed() {
 
   return (
     <div className="space-y-6 h-full flex flex-col max-w-4xl mx-auto">
-      <div className="flex items-center justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Global Signal Feed</h1>
           <p className="text-sm text-muted-foreground font-mono">ALL SECURE COMMUNIQUES AND EVENTS</p>
         </div>
-        <Button className="font-mono rounded-none">
+        <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9">
           EMIT SIGNAL
         </Button>
       </div>
@@ -25,7 +25,7 @@ export default function ActivityFeed() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input 
           placeholder="SEARCH SIGNALS..." 
-          className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary"
+          className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary h-11 sm:h-9"
         />
       </div>
 

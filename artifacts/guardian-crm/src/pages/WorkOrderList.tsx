@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useListCrmContacts, useListCrmDeals } from "@workspace/api-client-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   ClipboardList, Plus, X, Loader2, AlertTriangle,
   Clock, CheckCircle2, Circle, ChevronRight, GitBranch,
@@ -59,10 +60,10 @@ const PRIORITY_COLOR: Record<string, string> = {
 const TYPES = ["implementation","assessment","integration","audit","remediation"];
 const PRIORITIES = ["low","medium","high","critical"];
 
-function field(label: string, children: React.ReactNode) {
+function field(id: string, label: string, children: React.ReactNode) {
   return (
     <div className="space-y-1">
-      <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{label}</label>
+      <label htmlFor={id} className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{label}</label>
       {children}
     </div>
   );
@@ -70,7 +71,7 @@ function field(label: string, children: React.ReactNode) {
 
 // ── Create Modal ──────────────────────────────────────────────────────────────
 
-function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+function CreateModal({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: () => void }) {
   const { data: contacts } = useListCrmContacts({});
   const { data: deals } = useListCrmDeals({});
   const [form, setForm] = useState({
@@ -107,7 +108,7 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
       });
       if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error((e as {error?:string}).error ?? `HTTP ${res.status}`); }
       onCreated();
-      onClose();
+      onOpenChange(false);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed to create work order");
     } finally {
@@ -118,68 +119,67 @@ function CreateModal({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const inp = "w-full bg-background border border-border/60 px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-primary rounded-none";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-card border border-border w-full max-w-xl shadow-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border sticky top-0 bg-card z-10">
-          <div>
-            <div className="text-sm font-bold font-mono tracking-wider">CREATE WORK ORDER</div>
-            <div className="text-[10px] font-mono text-muted-foreground">WOCO-CR baseline will be minted on save</div>
-          </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
-          </button>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-xl p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col">
+        <DialogHeader className="px-5 py-3 border-b border-border flex-shrink-0 text-left">
+          <DialogTitle className="text-sm font-bold font-mono tracking-wider">CREATE WORK ORDER</DialogTitle>
+          <DialogDescription className="text-[10px] font-mono text-muted-foreground">
+            WOCO-CR baseline will be minted on save
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="overflow-y-auto flex-1">
+          <form onSubmit={submit} className="p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-contact", "Contact *", (
+                <select id="f-contact" className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
+                  <option value="">— select contact —</option>
+                  {contacts?.map(c => <option key={c.id} value={c.id}>{c.firstName} {c.lastName} · {c.company}</option>)}
+                </select>
+              ))}
+              {field("f-deal", "Linked Deal", (
+                <select id="f-deal" className={inp} value={form.dealId} onChange={e => set("dealId", e.target.value)}>
+                  <option value="">— none —</option>
+                  {deals?.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}
+                </select>
+              ))}
+            </div>
+
+            {field("f-title", "Title *", <input id="f-title" className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="CMMC L2 Implementation — Phase 1" />)}
+            {field("f-description", "Description", <textarea id="f-description" className={inp + " resize-none h-20 sm:h-16"} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Scope, deliverables, success criteria…" />)}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-type", "Type", (
+                <select id="f-type" className={inp} value={form.type} onChange={e => set("type", e.target.value)}>
+                  {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                </select>
+              ))}
+              {field("f-priority", "Priority", (
+                <select id="f-priority" className={inp} value={form.priority} onChange={e => set("priority", e.target.value)}>
+                  {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
+                </select>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {field("f-assignee", "Assignee",   <input id="f-assignee" className={inp} value={form.assignee}       onChange={e => set("assignee",       e.target.value)} placeholder="Jane Smith" />)}
+              {field("f-hours", "Est. Hours", <input id="f-hours" className={inp} type="number" min="0" step="0.5" value={form.estimatedHours} onChange={e => set("estimatedHours", e.target.value)} placeholder="40" />)}
+              {field("f-due", "Due Date",   <input id="f-due" className={inp} type="date" value={form.dueDate} onChange={e => set("dueDate", e.target.value)} />)}
+            </div>
+
+            {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
+
+            <div className="flex gap-2 pt-2 pb-2">
+              <Button type="submit" disabled={loading} className="font-mono rounded-none gap-2 flex-1 h-11 sm:h-9">
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {loading ? "MINTING WOCO-CR…" : "CREATE WORK ORDER"}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-mono rounded-none h-11 sm:h-9">CANCEL</Button>
+            </div>
+          </form>
         </div>
-
-        <form onSubmit={submit} className="p-5 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            {field("Contact *", (
-              <select className={inp} value={form.contactId} onChange={e => set("contactId", e.target.value)}>
-                <option value="">— select contact —</option>
-                {contacts?.map(c => <option key={c.id} value={c.id}>{c.firstName} {c.lastName} · {c.company}</option>)}
-              </select>
-            ))}
-            {field("Linked Deal", (
-              <select className={inp} value={form.dealId} onChange={e => set("dealId", e.target.value)}>
-                <option value="">— none —</option>
-                {deals?.map(d => <option key={d.id} value={d.id}>{d.title}</option>)}
-              </select>
-            ))}
-          </div>
-
-          {field("Title *", <input className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="CMMC L2 Implementation — Phase 1" />)}
-          {field("Description", <textarea className={inp + " resize-none h-16"} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Scope, deliverables, success criteria…" />)}
-
-          <div className="grid grid-cols-2 gap-3">
-            {field("Type", (
-              <select className={inp} value={form.type} onChange={e => set("type", e.target.value)}>
-                {TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-            ))}
-            {field("Priority", (
-              <select className={inp} value={form.priority} onChange={e => set("priority", e.target.value)}>
-                {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-              </select>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-3 gap-3">
-            {field("Assignee",   <input className={inp} value={form.assignee}       onChange={e => set("assignee",       e.target.value)} placeholder="Jane Smith" />)}
-            {field("Est. Hours", <input className={inp} type="number" min="0" step="0.5" value={form.estimatedHours} onChange={e => set("estimatedHours", e.target.value)} placeholder="40" />)}
-            {field("Due Date",   <input className={inp} type="date" value={form.dueDate} onChange={e => set("dueDate", e.target.value)} />)}
-          </div>
-
-          {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
-
-          <div className="flex gap-2 pt-1">
-            <Button type="submit" disabled={loading} className="font-mono rounded-none gap-2 flex-1">
-              {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {loading ? "MINTING WOCO-CR…" : "CREATE WORK ORDER"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose} className="font-mono rounded-none">CANCEL</Button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -212,15 +212,15 @@ export default function WorkOrderList() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      {showCreate && <CreateModal onClose={() => setShowCreate(false)} onCreated={loadWorkOrders} />}
+      <CreateModal open={showCreate} onOpenChange={setShowCreate} onCreated={loadWorkOrders} />
 
-      <div className="flex items-start justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Work Orders</h1>
           <p className="text-sm text-muted-foreground font-mono">WOCO-CR · BSLN-CR · CHANGE MANAGEMENT · GOV^RND</p>
         </div>
-        <Button className="font-mono rounded-none gap-2" onClick={() => setShowCreate(true)}>
-          <Plus className="w-4 h-4" /> CREATE WORK ORDER
+        <Button className="font-mono rounded-none gap-2 w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
+          <Plus className="w-4 h-4 shrink-0" /> CREATE WORK ORDER
         </Button>
       </div>
 

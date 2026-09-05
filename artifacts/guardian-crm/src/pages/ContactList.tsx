@@ -5,8 +5,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { OmegaScore } from "@/components/ui/OmegaScore";
 import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Link } from "wouter";
-import { Search, X, Loader2 } from "lucide-react";
+import { Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -15,16 +16,16 @@ import { useQueryClient } from "@tanstack/react-query";
 const STAGES = ["prospect","qualified","proposal","negotiation","closed_won","closed_lost"];
 const CMMC   = ["none","l1","l2","l3"];
 
-function field(label: string, children: React.ReactNode) {
+function field(id: string, label: string, children: React.ReactNode) {
   return (
     <div className="space-y-1">
-      <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{label}</label>
+      <label htmlFor={id} className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">{label}</label>
       {children}
     </div>
   );
 }
 
-function CreateModal({ onClose }: { onClose: () => void }) {
+function CreateModal({ open, onOpenChange }: { open: boolean, onOpenChange: (open: boolean) => void }) {
   const qc = useQueryClient();
   const { mutateAsync, isPending } = useCreateCrmContact();
   const [form, setForm] = useState({
@@ -43,7 +44,7 @@ function CreateModal({ onClose }: { onClose: () => void }) {
     try {
       await mutateAsync({ data: form as CrmContactInput });
       await qc.invalidateQueries();
-      onClose();
+      onOpenChange(false);
     } catch {
       setErr("Failed to create contact. Please try again.");
     }
@@ -52,59 +53,58 @@ function CreateModal({ onClose }: { onClose: () => void }) {
   const inp = "w-full bg-background border border-border/60 px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-primary rounded-none";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-card border border-border w-full max-w-lg shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
-          <div>
-            <div className="text-sm font-bold font-mono tracking-wider">INITIALIZE CONTACT</div>
-            <div className="text-[10px] font-mono text-muted-foreground">CRTA receipt will be minted on save</div>
-          </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-4 h-4" />
-          </button>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col">
+        <DialogHeader className="px-5 py-3 border-b border-border flex-shrink-0 text-left">
+          <DialogTitle className="text-sm font-bold font-mono tracking-wider">INITIALIZE CONTACT</DialogTitle>
+          <DialogDescription className="text-[10px] font-mono text-muted-foreground">
+            CRTA receipt will be minted on save
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="overflow-y-auto flex-1">
+          <form onSubmit={submit} className="p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-fname", "First Name *", <input id="f-fname" className={inp} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="Jane" />)}
+              {field("f-lname", "Last Name *",  <input id="f-lname" className={inp} value={form.lastName}  onChange={e => set("lastName",  e.target.value)} placeholder="Smith" />)}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-email", "Email",   <input id="f-email" className={inp} type="email" value={form.email}   onChange={e => set("email",   e.target.value)} placeholder="jane@example.com" />)}
+              {field("f-phone", "Phone",   <input id="f-phone" className={inp} type="tel"   value={form.phone}   onChange={e => set("phone",   e.target.value)} placeholder="+1 555 000 0000" />)}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-company", "Company", <input id="f-company" className={inp} value={form.company} onChange={e => set("company", e.target.value)} placeholder="Acme Corp" />)}
+              {field("f-title", "Title",   <input id="f-title" className={inp} value={form.title}   onChange={e => set("title",   e.target.value)} placeholder="CISO" />)}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {field("f-stage", "Stage", (
+                <select id="f-stage" className={inp} value={form.stage} onChange={e => set("stage", e.target.value)}>
+                  {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              ))}
+              {field("f-cmmc", "CMMC Posture", (
+                <select id="f-cmmc" className={inp} value={form.cmmcPosture} onChange={e => set("cmmcPosture", e.target.value)}>
+                  {CMMC.map(c => <option key={c} value={c}>{c.toUpperCase()}</option>)}
+                </select>
+              ))}
+            </div>
+            {field("f-notes", "Notes", (
+              <textarea id="f-notes" className={inp + " resize-none h-20 sm:h-16"} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Meeting context, source, notes…" />
+            ))}
+
+            {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
+
+            <div className="flex gap-2 pt-2 pb-2">
+              <Button type="submit" disabled={isPending} className="font-mono rounded-none gap-2 flex-1 h-11 sm:h-9">
+                {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                {isPending ? "MINTING RECEIPT…" : "INITIALIZE"}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-mono rounded-none h-11 sm:h-9">CANCEL</Button>
+            </div>
+          </form>
         </div>
-
-        <form onSubmit={submit} className="p-5 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            {field("First Name *", <input className={inp} value={form.firstName} onChange={e => set("firstName", e.target.value)} placeholder="Jane" />)}
-            {field("Last Name *",  <input className={inp} value={form.lastName}  onChange={e => set("lastName",  e.target.value)} placeholder="Smith" />)}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {field("Email",   <input className={inp} type="email" value={form.email}   onChange={e => set("email",   e.target.value)} placeholder="jane@example.com" />)}
-            {field("Phone",   <input className={inp} type="tel"   value={form.phone}   onChange={e => set("phone",   e.target.value)} placeholder="+1 555 000 0000" />)}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {field("Company", <input className={inp} value={form.company} onChange={e => set("company", e.target.value)} placeholder="Acme Corp" />)}
-            {field("Title",   <input className={inp} value={form.title}   onChange={e => set("title",   e.target.value)} placeholder="CISO" />)}
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {field("Stage", (
-              <select className={inp} value={form.stage} onChange={e => set("stage", e.target.value)}>
-                {STAGES.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
-            ))}
-            {field("CMMC Posture", (
-              <select className={inp} value={form.cmmcPosture} onChange={e => set("cmmcPosture", e.target.value)}>
-                {CMMC.map(c => <option key={c} value={c}>{c.toUpperCase()}</option>)}
-              </select>
-            ))}
-          </div>
-          {field("Notes", (
-            <textarea className={inp + " resize-none h-16"} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Meeting context, source, notes…" />
-          ))}
-
-          {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
-
-          <div className="flex gap-2 pt-1">
-            <Button type="submit" disabled={isPending} className="font-mono rounded-none gap-2 flex-1">
-              {isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {isPending ? "MINTING RECEIPT…" : "INITIALIZE"}
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose} className="font-mono rounded-none">CANCEL</Button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -117,22 +117,24 @@ export default function ContactList() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      {showCreate && <CreateModal onClose={() => setShowCreate(false)} />}
-      <div className="flex items-center justify-between flex-shrink-0">
+      <CreateModal open={showCreate} onOpenChange={setShowCreate} />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Contact Registry</h1>
           <p className="text-sm text-muted-foreground font-mono">CRYPTOGRAPHICALLY VERIFIED ENTITIES</p>
         </div>
-        <Button className="font-mono rounded-none" onClick={() => setShowCreate(true)}>
+        <Button className="font-mono rounded-none w-full sm:w-auto h-11 sm:h-9" onClick={() => setShowCreate(true)}>
           INITIALIZE CONTACT
         </Button>
       </div>
 
       <div className="relative flex-shrink-0">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <label htmlFor="f-search" className="sr-only">Search</label>
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
         <Input 
+          id="f-search"
           placeholder="SEARCH REGISTRY..." 
-          className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary"
+          className="pl-10 font-mono bg-card/50 border-border/50 rounded-none focus-visible:ring-primary h-11 sm:h-9"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />

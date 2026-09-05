@@ -203,13 +203,13 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
 
   return (
     <div className="border border-border/40 bg-card/10">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 py-3 border-b border-border/30 gap-3">
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
-          <FileText className="w-3.5 h-3.5" />
-          Meeting Transcript
-          {hasTranscript && <span className="text-emerald-400 flex items-center gap-1"><Check className="w-3 h-3" /> ON RECORD</span>}
+          <FileText className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Meeting Transcript</span>
+          {hasTranscript && <span className="text-emerald-400 flex items-center gap-1 shrink-0"><Check className="w-3 h-3" /> ON RECORD</span>}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {meeting.transcriptFileKey && (
             <button onClick={downloadTranscript}
               className="flex items-center gap-1.5 px-2.5 py-1 border border-border/60 text-[10px] font-mono text-muted-foreground hover:border-primary/40 hover:text-primary transition-colors">
@@ -412,22 +412,23 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
 
   return (
     <div className="border border-border/40 bg-card/10">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/30">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between px-4 py-3 border-b border-border/30 gap-3">
         <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
-          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-          Formal Meeting Minutes
+          <Sparkles className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+          <span className="truncate">Formal Meeting Minutes</span>
           {hasExisting && (
-            <span className="flex items-center gap-1 text-teal-400 ml-1">
+            <span className="flex items-center gap-1 text-teal-400 ml-1 shrink-0">
               <Check className="w-3 h-3" /> ON RECORD
             </span>
           )}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
         {hasExisting && (
           <a
             href={`${getApiBase()}/../communication-hub`}
             className="flex items-center gap-1.5 text-[10px] font-mono text-teal-400 hover:text-teal-300 transition-colors"
           >
-            <ExternalLink className="w-3 h-3" /> VIEW IN REGISTER
+            <ExternalLink className="w-3 h-3 shrink-0" /> VIEW IN REGISTER
           </a>
         )}
         {status === "done" && result && !hasExisting && (
@@ -435,9 +436,10 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
             href={`${getApiBase()}/../communication-hub`}
             className="flex items-center gap-1.5 text-[10px] font-mono text-teal-400 hover:text-teal-300 transition-colors"
           >
-            <ExternalLink className="w-3 h-3" /> VIEW IN REGISTER
+            <ExternalLink className="w-3 h-3 shrink-0" /> VIEW IN REGISTER
           </a>
         )}
+        </div>
       </div>
 
       <div className="p-4 space-y-3">
@@ -629,7 +631,7 @@ export default function MeetingDetail() {
 
       {/* Header */}
       <div className="flex-shrink-0 space-y-2">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 flex-wrap">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight">{meeting.title}</h1>
             <div className="flex items-center gap-3 flex-wrap">

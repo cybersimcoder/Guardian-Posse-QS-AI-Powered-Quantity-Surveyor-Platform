@@ -234,7 +234,7 @@ function AlignmentRow({ row }: { row: typeof ALIGNMENT[0] }) {
         <Icon className="w-3.5 h-3.5" />
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider">{row.area}</span>
       </div>
-      <div className="grid sm:grid-cols-3 gap-0 divide-x divide-border/20">
+      <div className="grid sm:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-border/20">
         <div className="p-3 space-y-1">
           <div className="text-[9px] font-mono uppercase text-muted-foreground/50 mb-1">gpcybersecurity.com</div>
           <p className="text-xs text-muted-foreground leading-relaxed">{row.gpCyber}</p>
@@ -313,17 +313,17 @@ function ContactRescanPanel() {
         )}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
         <button
           onClick={runScan}
           disabled={!selectedId || status === "scanning"}
-          className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40"
+          className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40 w-full sm:w-auto min-h-[44px]"
         >
           {status === "scanning" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Shield className="w-3.5 h-3.5" />}
           {status === "scanning" ? "Scanning…" : "Run Compliance Scan"}
         </button>
         {selectedContact && (
-          <span className="text-[10px] font-mono text-muted-foreground">
+          <span className="text-[10px] font-mono text-muted-foreground text-center sm:text-left">
             {selectedContact.firstName} {selectedContact.lastName} · {selectedContact.company ?? "—"}
           </span>
         )}
@@ -559,11 +559,11 @@ function CybDocQueue() {
             </div>
 
             {/* Push buttons */}
-            <div className="flex gap-3 pt-1 flex-wrap">
+            <div className="flex flex-col sm:flex-row gap-3 pt-1 sm:flex-wrap">
               <button
                 onClick={() => push(selected.size > 0 ? Array.from(selected) : undefined)}
                 disabled={pushStatus === "pushing" || (selected.size === 0 && pending.length === 0)}
-                className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-background text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40">
+                className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2 bg-amber-500 text-background text-xs font-bold font-mono uppercase hover:opacity-90 transition-opacity disabled:opacity-40 w-full sm:w-auto min-h-[44px]">
                 {pushStatus === "pushing" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 {pushStatus === "pushing"
                   ? "Pushing…"
@@ -575,7 +575,7 @@ function CybDocQueue() {
                 <button
                   onClick={() => push()}
                   disabled={pushStatus === "pushing"}
-                  className="flex items-center gap-2 px-4 py-2 border border-amber-400/40 text-amber-300 text-xs font-mono uppercase hover:bg-amber-400/10 transition-colors disabled:opacity-40">
+                  className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2 border border-amber-400/40 text-amber-300 text-xs font-mono uppercase hover:bg-amber-400/10 transition-colors disabled:opacity-40 w-full sm:w-auto min-h-[44px]">
                   <Send className="w-3.5 h-3.5" /> Push All ({pending.length})
                 </button>
               )}
@@ -907,7 +907,7 @@ export default function PlatformAlignment() {
           (kojie.works) and gpcybersecurity.com — polling five relay endpoints, cross-validating CM
           baselines and proof surfaces, and enabling governed document delivery via the CybDoc push channel.
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 text-[10px] font-mono">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-2 text-[10px] font-mono">
           <div><span className="text-muted-foreground/60">GP#: </span>GP-#1748</div>
           <div><span className="text-muted-foreground/60">Stage: </span><span className="text-emerald-400">submitted</span></div>
           <div><span className="text-muted-foreground/60">Filed: </span>2026-08-01</div>

@@ -369,8 +369,8 @@ function CompliancePostureSignal({ contactId }: { contactId: number }) {
 
       {scan && (
         <>
-          <div className="grid grid-cols-4 gap-2 text-[10px] font-mono">
-            <div className="col-span-4 sm:col-span-1">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 text-[10px] font-mono">
+            <div className="col-span-3 sm:col-span-1 border-b sm:border-b-0 sm:border-r border-border/30 pb-2 sm:pb-0 sm:pr-2 mb-1 sm:mb-0">
               <div className="text-muted-foreground/50 uppercase mb-0.5">Risk Score</div>
               <div className={`text-lg font-bold ${postureColor(scan.overallPosture)}`}>{scan.riskScore}</div>
             </div>
@@ -474,12 +474,12 @@ export default function PreMeetingBrief() {
   return (
     <div className="space-y-6 h-full flex flex-col">
       {/* Header */}
-      <div className="flex items-start justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row items-start justify-between flex-shrink-0 gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Pre-Meeting Intelligence</h1>
           <p className="text-sm text-muted-foreground font-mono">CRMPL-CR · DATA-PRIVACY ATTESTED · GOV^RND SIGNED</p>
         </div>
-        <div className="text-xs font-mono border border-primary/30 px-2 py-1 text-primary bg-primary/5">
+        <div className="text-xs font-mono border border-primary/30 px-2 py-1 text-primary bg-primary/5 w-full sm:w-auto text-center sm:text-left">
           GP-#1245 · FAM-CRM
         </div>
       </div>
@@ -521,11 +521,11 @@ export default function PreMeetingBrief() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-1">
           <Button
             onClick={() => generateBrief()}
             disabled={!selectedId || loading}
-            className="font-mono rounded-none gap-2"
+            className="font-mono rounded-none gap-2 min-h-[44px] w-full sm:w-auto"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
             {loading ? "GENERATING BRIEF..." : "GENERATE INTELLIGENCE BRIEF"}

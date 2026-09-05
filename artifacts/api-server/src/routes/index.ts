@@ -111,6 +111,8 @@ import nucleusC2Router from "./nucleus-c2";
 import nucleusFieldRouter from "./nucleus-field.js";
 import nucleusProxyRouter from "./nucleus-proxy.js";
 import nucleusFieldServerRouter from "./nucleus-field-server.js";
+import nuclearEvidenceBrokerRouter from "./nuclear-evidence-broker.js";
+import complianceFoundationRouter from "./compliance-foundation.js";
 import adminSettingsRouter from "./admin-settings";
 import adminOtpRouter     from "./admin-otp";
 import oversightRouter from "./oversight";
@@ -1339,6 +1341,11 @@ router.use("/attestation", attestationRouter);
 // ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
+
+// Reference-only compliance broker: proposes and independently reviews
+// verified direct evidence; it never asserts automatic compliance.
+router.use(nuclearEvidenceBrokerRouter);
+router.use(complianceFoundationRouter);
 
 // ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
 // Collected by CMMC-Pi agent, LSOA agent, or SpiderClaw offline model.

@@ -9,18 +9,18 @@ export default function AuditTrail() {
 
   return (
     <div className="space-y-6 h-full flex flex-col">
-      <div className="flex items-center justify-between flex-shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Cryptographic Audit Ledger</h1>
           <p className="text-sm text-muted-foreground font-mono">TAMPER-EVIDENT STATE MACHINE LOG</p>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="text-xs font-mono bg-sidebar px-3 py-1.5 border border-border/50 flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
+          <div className="text-xs font-mono bg-sidebar px-3 py-1.5 border border-border/50 flex items-center justify-center gap-2 h-11 sm:h-9">
             <Database className="w-3 h-3 text-primary" />
             <span>LEDGER SYNC: OK</span>
           </div>
-          <Button variant="outline" className="font-mono rounded-none" onClick={() => refetch()}>
-            <RefreshCw className="w-4 h-4 mr-2" /> REFRESH
+          <Button variant="outline" className="font-mono rounded-none h-11 sm:h-9" onClick={() => refetch()}>
+            <RefreshCw className="w-4 h-4 mr-2 shrink-0" /> REFRESH
           </Button>
         </div>
       </div>

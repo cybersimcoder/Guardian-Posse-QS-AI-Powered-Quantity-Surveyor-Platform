@@ -3,9 +3,13 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import InstallerPiPage from "./InstallerPiPage";
 
+const clerkAuth = vi.hoisted(() => ({
+  getToken: vi.fn<() => Promise<string | null>>(),
+}));
+
 vi.mock("@clerk/react", () => ({
   useAuth: () => ({
-    getToken: vi.fn().mockResolvedValue("fake-token"),
+    getToken: clerkAuth.getToken,
     isLoaded: true,
     isSignedIn: true,
   }),
@@ -67,6 +71,7 @@ global.fetch = vi.fn((url: string | URL | Request) => {
 describe("InstallerPiPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    clerkAuth.getToken.mockResolvedValue("fake-token");
   });
 
   it("shows payload availability labels as unsigned", async () => {

@@ -206,11 +206,11 @@ function ArchitectureTab({ meta }: { meta: ProjectMeta }) {
             <input type="range" min={2} max={12} value={nodeCount} onChange={e => setNodeCount(Number(e.target.value))} className="flex-1 accent-primary" />
             <span className="text-xs font-mono text-primary w-4">{nodeCount}</span>
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {Array.from({ length: nodeCount }).map((_, i) => (
               <div key={i} className={`border px-2 py-1.5 text-[9px] font-mono flex items-center gap-1.5 ${meshStatus === "active" ? "border-emerald-400/40 text-emerald-300" : "border-border/30 text-muted-foreground/50"}`}>
-                <Radio className="w-2.5 h-2.5" /> NODE-{String(i + 1).padStart(2, "0")}
-                {meshStatus === "active" && <span className="ml-auto text-emerald-400">●</span>}
+                <Radio className="w-2.5 h-2.5 shrink-0" /> <span className="truncate">NODE-{String(i + 1).padStart(2, "0")}</span>
+                {meshStatus === "active" && <span className="ml-auto text-emerald-400 shrink-0">●</span>}
               </div>
             ))}
           </div>
@@ -894,7 +894,7 @@ export default function ProjectDetail({ params }: { params: { id: string } }) {
           <span>/</span>
           <span className="text-foreground/70">{project.name}</span>
         </div>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-3 flex-wrap">
               <div className="text-[10px] font-mono border border-primary/30 bg-primary/5 text-primary px-2.5 py-1">

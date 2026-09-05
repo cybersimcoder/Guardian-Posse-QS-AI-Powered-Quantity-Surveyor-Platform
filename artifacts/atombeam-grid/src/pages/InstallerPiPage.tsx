@@ -514,27 +514,48 @@ function GovTrainingControlCenter() {
   useEffect(() => {
     if (!isLoaded || !isSignedIn) return;
 
-    setLoading(true);
-    getToken().then(token => {
-      if (!token) {
-        setLoading(false);
-        setError("Admin access required.");
-        return;
-      }
-      fetch(`${API_BASE}governed-training/candidates`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-      .then(res => {
+    // Clerk does not expose getToken until authentication has loaded. A loaded,
+    // signed-in state without it is an integration error, rather than a state
+    // that should be silently treated as an anonymous user.
+    if (typeof getToken !== "function") {
+      setError("Authentication is unavailable. Please refresh and try again.");
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadCandidates = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const token = await getToken();
+        if (!token) throw new Error("Admin access required.");
+
+        const res = await fetch(`${API_BASE}governed-training/candidates`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
         if (!res.ok) {
           if (res.status === 401 || res.status === 403) throw new Error("Admin access required.");
           throw new Error("Failed to load candidates");
         }
-        return res.json();
-      })
-      .then(json => { setData(json); setError(""); })
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
-    });
+
+        const json = await res.json();
+        if (!cancelled) {
+          setData(json);
+          setError("");
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Failed to load candidates");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadCandidates();
+    return () => { cancelled = true; };
   }, [isLoaded, isSignedIn, getToken]);
 
   if (!isLoaded || !isSignedIn) return null;

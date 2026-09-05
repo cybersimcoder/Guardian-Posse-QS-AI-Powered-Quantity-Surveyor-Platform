@@ -19,6 +19,7 @@ const COMPLIANCE_ITEMS = [
   { label: 'Buying Triggers',        href: '/buying-triggers',                icon: TrendingUp,  external: false },
   { label: 'CMMC L2 Evidence Workspace', href: '/cmmc-l2',                        icon: ShieldCheck, external: false },
   { label: 'CMMC Monitor',           href: '/cmmc-monitor',                   icon: ShieldCheck, external: false },
+  { label: 'Nuclear Compliance',     href: '/nuclear-compliance',             icon: ShieldCheck, external: false },
   { label: 'OTComply Evidence Chain',href: '/collect',                        icon: Zap,         external: false },
   { label: 'Collection Center',      href: '/evidence-collection-center',     icon: FileCheck2,  external: false },
   { label: 'Evidence Packages',      href: '/packages',                       icon: Package,     external: false },

@@ -37,9 +37,9 @@ function Step({ n, title, children }: { n: string; title: string; children: Reac
 
 function DefItem({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-3 gap-3 py-2 border-b border-border/20 last:border-0">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-3 py-2 border-b border-border/20 last:border-0">
       <div className="text-xs font-mono text-primary uppercase tracking-wide col-span-1">{term}</div>
-      <div className="text-xs text-muted-foreground leading-relaxed col-span-2">{children}</div>
+      <div className="text-xs text-muted-foreground leading-relaxed sm:col-span-2">{children}</div>
     </div>
   );
 }
@@ -348,10 +348,10 @@ export default function CMProcess() {
           ].map(({ type, when, must, tone }) => (
             <div key={type} className="border border-border/40 bg-background/30 p-4 space-y-2">
               <div className="text-xs font-bold font-mono text-primary uppercase">{type}</div>
-              <div className="grid grid-cols-3 gap-2 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                 <div><span className="font-mono text-muted-foreground/60">WHEN: </span>{when}</div>
-                <div className="col-span-2"><span className="font-mono text-muted-foreground/60">MUST INCLUDE: </span>{must}</div>
-                <div className="col-span-3"><span className="font-mono text-muted-foreground/60">TONE: </span>{tone}</div>
+                <div className="sm:col-span-2"><span className="font-mono text-muted-foreground/60">MUST INCLUDE: </span>{must}</div>
+                <div className="sm:col-span-3"><span className="font-mono text-muted-foreground/60">TONE: </span>{tone}</div>
               </div>
             </div>
           ))}

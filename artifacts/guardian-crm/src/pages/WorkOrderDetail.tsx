@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
   ArrowLeft, GitBranch, CheckCircle2, XCircle, Loader2,
   AlertTriangle, Clock, X, Plus, Shield, ChevronDown, ChevronUp,
@@ -79,8 +80,8 @@ function shortHash(h?: string | null) { return h ? h.slice(7, 21) + "…" : "—
 
 // ── Propose Change Order Modal ────────────────────────────────────────────────
 
-function ProposeModal({ workOrderId, currentHash, onClose, onCreated }: {
-  workOrderId: number; currentHash?: string | null; onClose: () => void; onCreated: () => void;
+function ProposeModal({ open, onOpenChange, workOrderId, currentHash, onCreated }: {
+  open: boolean; onOpenChange: (open: boolean) => void; workOrderId: number; currentHash?: string | null; onCreated: () => void;
 }) {
   const [form, setForm] = useState({
     changeType: "scope", title: "", description: "", justification: "", impactAssessment: "",
@@ -107,7 +108,7 @@ function ProposeModal({ workOrderId, currentHash, onClose, onCreated }: {
       });
       if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error((e as {error?:string}).error ?? `HTTP ${res.status}`); }
       onCreated();
-      onClose();
+      onOpenChange(false);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Failed");
     } finally { setLoading(false); }
@@ -116,49 +117,48 @@ function ProposeModal({ workOrderId, currentHash, onClose, onCreated }: {
   const inp = "w-full bg-background border border-border/60 px-2.5 py-1.5 text-sm font-mono focus:outline-none focus:border-primary rounded-none";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-card border border-border w-full max-w-lg shadow-2xl">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border">
-          <div>
-            <div className="text-sm font-bold font-mono tracking-wider">PROPOSE CHANGE ORDER</div>
-            <div className="text-[10px] font-mono text-muted-foreground">Baseline: {shortHash(currentHash)}</div>
-          </div>
-          <button onClick={onClose}><X className="w-4 h-4 text-muted-foreground hover:text-foreground" /></button>
-        </div>
-        <form onSubmit={submit} className="p-5 space-y-3">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg p-0 gap-0 border-border rounded-none max-h-[100dvh] flex flex-col">
+        <DialogHeader className="px-5 py-3 border-b border-border flex-shrink-0 text-left">
+          <DialogTitle className="text-sm font-bold font-mono tracking-wider">PROPOSE CHANGE ORDER</DialogTitle>
+          <DialogDescription className="text-[10px] font-mono text-muted-foreground">
+            Baseline: {shortHash(currentHash)}
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="p-5 space-y-3 overflow-y-auto">
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Change Type</label>
-            <select className={inp} value={form.changeType} onChange={e => set("changeType", e.target.value)}>
+            <label htmlFor="f-changeType" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Change Type</label>
+            <select id="f-changeType" className={inp} value={form.changeType} onChange={e => set("changeType", e.target.value)}>
               {CHANGE_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Title *</label>
-            <input className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="Add POAM remediation milestone to scope" />
+            <label htmlFor="f-title" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Title *</label>
+            <input id="f-title" className={inp} value={form.title} onChange={e => set("title", e.target.value)} placeholder="Add POAM remediation milestone to scope" />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Description *</label>
-            <textarea className={inp + " resize-none h-20"} value={form.description} onChange={e => set("description", e.target.value)} placeholder="What exactly is changing and why…" />
+            <label htmlFor="f-desc" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Description *</label>
+            <textarea id="f-desc" className={inp + " resize-none h-20"} value={form.description} onChange={e => set("description", e.target.value)} placeholder="What exactly is changing and why…" />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Justification</label>
-            <textarea className={inp + " resize-none h-14"} value={form.justification} onChange={e => set("justification", e.target.value)} placeholder="Business or regulatory reason for this change…" />
+            <label htmlFor="f-just" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Justification</label>
+            <textarea id="f-just" className={inp + " resize-none h-14"} value={form.justification} onChange={e => set("justification", e.target.value)} placeholder="Business or regulatory reason for this change…" />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Impact Assessment</label>
-            <textarea className={inp + " resize-none h-14"} value={form.impactAssessment} onChange={e => set("impactAssessment", e.target.value)} placeholder="Schedule, cost, compliance posture impact…" />
+            <label htmlFor="f-impact" className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">Impact Assessment</label>
+            <textarea id="f-impact" className={inp + " resize-none h-14"} value={form.impactAssessment} onChange={e => set("impactAssessment", e.target.value)} placeholder="Schedule, cost, compliance posture impact…" />
           </div>
           {err && <p className="text-xs text-red-400 font-mono">{err}</p>}
-          <div className="flex gap-2 pt-1">
-            <Button type="submit" disabled={loading} className="font-mono rounded-none gap-2 flex-1">
+          <div className="flex flex-col sm:flex-row gap-2 pt-3 mt-2">
+            <Button type="submit" disabled={loading} className="font-mono rounded-none gap-2 flex-1 h-11 sm:h-9">
               {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {loading ? "SUBMITTING…" : "PROPOSE CHANGE ORDER"}
             </Button>
-            <Button type="button" variant="outline" onClick={onClose} className="font-mono rounded-none">CANCEL</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="font-mono rounded-none h-11 sm:h-9 w-full sm:w-auto">CANCEL</Button>
           </div>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -433,14 +433,13 @@ export default function WorkOrderDetail() {
 
   return (
     <div className="space-y-6 h-full flex flex-col overflow-y-auto pb-6">
-      {showPropose && (
-        <ProposeModal
-          workOrderId={wo.id}
-          currentHash={wo.currentHash}
-          onClose={() => setShowPropose(false)}
-          onCreated={load}
-        />
-      )}
+      <ProposeModal
+        open={showPropose}
+        onOpenChange={setShowPropose}
+        workOrderId={wo.id}
+        currentHash={wo.currentHash}
+        onCreated={load}
+      />
 
       {/* Back + header */}
       <div className="flex-shrink-0 space-y-3">
@@ -551,12 +550,12 @@ export default function WorkOrderDetail() {
 
       {/* Communications Panel */}
       <div className="flex-shrink-0 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted-foreground">
             <Mail className="w-3.5 h-3.5" />
             Client Communications ({comms.length})
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Generate buttons */}
             {wo.changeOrders.some(c => c.status === "implemented") && (
               <button
