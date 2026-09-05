@@ -60,6 +60,34 @@ Sunbird's current public DCIM pricing lists Power IQ monitoring at $66 per node 
 
 The provisional DataCenter asks therefore use $300,000 / $1.25 million / $4 million annual tiers. They remain low-confidence strategy ranges until a dedicated package boundary, installer, live telemetry integrations, and acceptance evidence exist. Any savings fee must distinguish energy savings, cooling optimization, capacity deferral, avoided capital expense, and risk reduction rather than combining them without an approved measurement method.
 
+## Why the prices are commercially defensible
+
+The price is not justified by saying the software is innovative or by multiplying the largest imaginable project number by a percentage. It is justified by tying each charge to a distinct contracted obligation:
+
+1. **Annual license:** continuing package access, updates, support and exact project/site/portfolio/OEM usage rights.
+2. **Implementation:** customer-specific configuration, data preparation, integrations, policy mapping, deployment and acceptance work.
+3. **Sovereign delivery:** signed releases, offline media, controlled update procedures, local lifecycle operations and specialized support.
+4. **Enterprise/OEM rights:** broader deployment and redistribution rights with correspondingly greater support and downstream exposure.
+5. **Outcome component:** separately earned compensation for accepted incremental value only after the baseline, counterfactual, attribution and verification conditions pass.
+
+This separation prevents double charging. The annual license remains consideration for capability and rights; the outcome component prices performance risk. Crediting 50% of the annual license against the outcome component further protects the buyer.
+
+### Package-specific justification
+
+- **Calculator Runtime:** The buyer is purchasing bounded engineering tools, governed deployment, evidence and phase/program/portfolio rights—not isolated arithmetic. At the $750,000 Program tier, the fixed license equals 3.75% of the illustrative $20 million value. The recommended hybrid model totals $1.5 million and leaves 92.5% of accepted value with the customer.
+- **Project Controls:** It should normally price above Calculator Runtime because it governs additional decisions and obligations across forward planning, schedule/cost variance, change, risk, evidence and portfolio workflows. The $1.75 million hybrid illustration leaves 91.25% of a verified $20 million outcome with the customer.
+- **DataCenter Package:** The provisional premium over public per-node/per-cabinet DCIM pricing assumes a broader governed-calculation, sovereign-delivery and evidence scope. It remains proposed until its dedicated package, installer, telemetry integrations and acceptance evidence exist.
+
+The $20 million and $100 million inputs remain internal scenarios until customer-authorized evidence exists. Tunable, proposed and pre-fielded assumptions may or may not require updates or revision as operational data arrives.
+
+### Break-even defense
+
+For each annual tier, show the conservative savings required to provide the buyer 5×, 10× and 20× gross value-to-license. This converts an abstract price into a testable negotiation question: whether the customer believes the authorized scope can conservatively support the threshold. It does not assert that the package will create that result.
+
+### Premium chargeability gate
+
+Do not charge a premium merely because the affected project is large. A premium becomes defensible only when the package scope and entitlements are exact, the contracted deployment path has passed acceptance, the economic baseline is customer-approved, attribution can be separated from unrelated actions, savings are independently or customer-finance verified, and the executed contract authorizes the compensation structure.
+
 ## Evidence needed to turn the $20M example into a premium sales asset
 
 1. Customer authorization to identify the project or provide a sanitized case.
