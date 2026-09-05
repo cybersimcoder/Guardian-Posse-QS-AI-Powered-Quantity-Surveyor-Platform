@@ -903,3 +903,31 @@ type = "image"
 title = "CPWEAEO Brown Federal white-label GUI verification"
 description = "Live preview capture of the Brown Federal synthetic demo, showing the rendered white-label workspace and its operational intelligence panels."
 logical_id = "ddf407e9-b0df-40ba-b5f6-afe6f09405a3"
+
+[[outputs]]
+id = "nUoUINO1rvjtKqZoObYmZ"
+uri = "file://research/notes.md"
+type = "text"
+title = "Research Notes: Sovereign Software Market Intelligence"
+description = "Live research plan and findings log for the pricing and competitor workbook."
+logical_id = "44378347-2781-489f-8a69-a75c80da1ad7"
+content_hash = "sha256:9e21352a308b9e33856e9a561c507d4f018f2d9e1abe5f1e8f672e2b0a28f7c2"
+size = 2231
+mtime_ms = 1788596841399
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/44378347-2781-489f-8a69-a75c80da1ad7/7e2d5c05-05f0-47b3-8e36-36b9925f12cd"
+storage_version_token = "1788596841859965"
+content_type = "text/markdown"
+
+[[outputs]]
+id = "EJTp_llXXu5N4WFttz49p"
+uri = "file://research/Guardian_Posse_Sovereign_Software_Market_Analysis_2026.xlsx"
+type = "table"
+title = "Guardian Posse Sovereign Software Market Analysis 2026"
+description = "Downloadable Excel workbook with competitor pricing, funding-versus-product analysis, package mappings, recommended white-label license tiers, target buyers, and source evidence."
+logical_id = "695baa59-265a-4b25-9850-da40fefb039f"
+content_hash = "sha256:dffe6a2658de82b02a875a1b424482c2a8515e1711885d1728a425c927cd9089"
+size = 40361
+mtime_ms = 1788597128045
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/fcc5164e-aac9-4fbe-8682-761d37dc9a3f"
+storage_version_token = "1788597154190647"
+content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

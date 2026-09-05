@@ -1,0 +1,266 @@
+[
+  {
+    "id": "source-01",
+    "organization": "Coralogix",
+    "title": "AI Observability / Olly",
+    "url": "https://coralogix.com/coralogix-raises-200m-to-scale-the-observability-backbone-for-the-age-of-ai",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-02",
+    "organization": "Secureframe",
+    "title": "Comply / Comply AI",
+    "url": "https://secureframe.com/pricing",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-03",
+    "organization": "Vanta",
+    "title": "Vanta AI Agent / Trust Center",
+    "url": "https://www.vanta.com/pricing",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-04",
+    "organization": "Drata",
+    "title": "Drata AI / Agent Governance",
+    "url": "https://drata.com/pricing",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-05",
+    "organization": "Arize AI",
+    "title": "Arize AX / Phoenix",
+    "url": "https://www.arize.com/pricing",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-06",
+    "organization": "Credo AI",
+    "title": "AI Governance Platform",
+    "url": "https://www.credo.ai/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-07",
+    "organization": "Holistic AI",
+    "title": "Enterprise AI Governance Platform",
+    "url": "https://www.holisticai.com/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-08",
+    "organization": "Fiddler AI",
+    "title": "AI Observability",
+    "url": "https://www.fiddler.ai/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-09",
+    "organization": "BigID",
+    "title": "Data & AI Governance",
+    "url": "https://bigid.com/solutions/data-ai",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-10",
+    "organization": "PreVeil",
+    "title": "PreVeil Pass",
+    "url": "https://www.preveil.com/preveil-pass/",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-11",
+    "organization": "Dragos",
+    "title": "Dragos Platform",
+    "url": "https://www.dragos.com/industries/public-sector-cybersecurity",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-12",
+    "organization": "Claroty",
+    "title": "Claroty Platform / xDome",
+    "url": "https://claroty.com/press-releases/claroty-secures-150-million-in-series-f-funding-to-lead-charge-on-securing-the-worlds-mission-critical-infrastructure",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-13",
+    "organization": "Nozomi Networks",
+    "title": "Nozomi Platform / Guardian Air",
+    "url": "https://www.nozominetworks.com/press-release/mitsubishi-electric-to-acquire-nozomi-networks",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-14",
+    "organization": "Armis",
+    "title": "Armis Centrix",
+    "url": "https://www.armis.com/newsroom/press/cybersecurity-leader-armis-closes-435-million-round-at-6-1-billion-valuation",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-15",
+    "organization": "Cobalt",
+    "title": "Offensive Security Platform",
+    "url": "https://www.cobalt.io/platform/pricing",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-16",
+    "organization": "HackerOne",
+    "title": "Agentic PTaaS",
+    "url": "https://www.hackerone.com/press-release/hackerone-launches-advanced-team-ai-agents-continuous-threat-exposure-management",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-17",
+    "organization": "Bugcrowd",
+    "title": "Pen Testing as a Service",
+    "url": "https://www.bugcrowd.com/products/pen-testing-as-a-service/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-18",
+    "organization": "Microsoft",
+    "title": "Microsoft Sentinel",
+    "url": "https://azure.microsoft.com/en-us/pricing/details/azure-sentinel/",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-19",
+    "organization": "Cisco Splunk",
+    "title": "Splunk Enterprise Security",
+    "url": "https://www.splunk.com/en_us/products/pricing/cyber-security.html",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-20",
+    "organization": "Palantir",
+    "title": "Gotham / Foundry / AIP",
+    "url": "https://investors.palantir.com/files/2025%20FY%20PLTR%2010-K.pdf",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-21",
+    "organization": "Govini",
+    "title": "Ark.ai",
+    "url": "https://www.govini.com/news/govini-awarded-919-million-usg-wide-supply-chain-risk-illumination-contract-vehicle-sponsored-by-the-office-of-the-undersecretary-of-defense-for-acquisition-and-sustainment",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-22",
+    "organization": "Oracle",
+    "title": "Primavera Cloud",
+    "url": "https://www.oracle.com/construction-engineering/primavera-cloud/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-23",
+    "organization": "Deltek",
+    "title": "Costpoint / GovCon suite",
+    "url": "https://www.deltek.com/industries/government-contracting",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-24",
+    "organization": "Esri",
+    "title": "ArcGIS Online",
+    "url": "https://www.esri.com/en-us/arcgis/products/arcgis-online/buy",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-25",
+    "organization": "Relativity",
+    "title": "RelativityOne Government",
+    "url": "https://www.relativity.com/solutions/government/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-26",
+    "organization": "Everlaw",
+    "title": "Everlaw for Government",
+    "url": "https://www.everlaw.com/government/",
+    "confidence": "Medium",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-27",
+    "organization": "Harvey",
+    "title": "Harvey Legal AI",
+    "url": "https://www.harvey.ai/blog/harvey-raises-300-million-series-e",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-28",
+    "organization": "Torq",
+    "title": "HyperSOC",
+    "url": "https://torq.io/news/torqseriesc",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-29",
+    "organization": "Tines",
+    "title": "Workflow Automation",
+    "url": "https://www.tines.com/blog/series-c-fundraise",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-30",
+    "organization": "Cyera",
+    "title": "Data Security Platform / Omni DLP",
+    "url": "https://www.cyera.com/press-releases/ai-native-security-leader-cyera-doubles-customer-base-in-six-months-reaching-6-billion-valuation",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-31",
+    "organization": "Google / Wiz",
+    "title": "Wiz CNAPP",
+    "url": "https://blog.google/company-news/inside-google/company-announcements/google-agreement-acquire-wiz",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-32",
+    "organization": "Glean",
+    "title": "Enterprise AI Agents / Search",
+    "url": "https://www.glean.com/press/glean-raises-150m-series-f-at-7-2b-valuation-to-accelerate-enterprise-ai-agent-innovation-globally",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-33",
+    "organization": "Hightouch",
+    "title": "AI Decisioning",
+    "url": "https://hightouch.com/blog/hightouch-funding-series-c",
+    "confidence": "High",
+    "use": "pricing/product/funding/market evidence"
+  }
+]
