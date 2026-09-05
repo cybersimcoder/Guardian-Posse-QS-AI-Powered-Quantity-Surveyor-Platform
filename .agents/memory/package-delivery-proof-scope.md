@@ -14,3 +14,9 @@ When shared runtime payloads are stored in an external integrity record, the man
 **How to apply:** Verify the anchored shared record first, then every selected delivered artifact, recording expected and actual digests. For multi-component archives, verify archive members and manifest entries at the exact paths consumed by the installer; successful source builds do not prove correct package layout. Run an explicit activation stage for each selected component and execute its distinct local readiness probe. Bind receipt component IDs to the server-authorized execution scope with exact set equality; a receipt may not narrow or substitute that scope. Any unsigned, unmapped, pending, or failed component keeps the receipt `NOT_READY`.
 
 For content-addressed API builds, regenerate in dependency order: build the delivery files, update their paths and digests in the shared integrity record, hash that completed record, then update the manifest trust-root digest and any intentionally duplicated runtime declaration. Rebuilding after anchoring invalidates the anchor.
+
+Evidence Collection and Evidence Tracking are separate customer package boundaries. Collection runs explicitly approved jobs and emits bounded metadata, hashes, provenance, and references; Tracking preserves evidence and receipts after collection.
+
+**Why:** Calling custody storage a collector overstates its behavior, while bundling a collection worker into every install silently expands source access and operational authority.
+
+**How to apply:** Keep the collection worker optional and governed; dependency closure may add trust and custody services but never implies collector authorization. Package copy, training, activation stages, and readiness receipts must preserve the distinction.

@@ -17,12 +17,12 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.platforms.map(platform => platform.id)).toEqual(["linux", "macos", "windows"]);
     expect(sovereignPackageManifest.platforms.find(platform => platform.id === "macos")?.architectures).toEqual(["aarch64"]);
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
@@ -170,6 +170,19 @@ describe("Sovereign Package contract", () => {
     expect(closure.selectedComponents.map(component => component.id)).toEqual([
       "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "spiderclaw",
     ]);
+    const regulatory = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["regulatory-intelligence"], target: { platform: "linux", architecture: "x86_64" },
+    });
+    expect(regulatory.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "regulatory-intelligence",
+    ]);
+    expect(sovereignPackageManifest.components.find(component => component.id === "spiderclaw")).toMatchObject({
+      name: "Evidence Collection — SpiderClaw",
+      optional: true,
+    });
+    expect(sovereignPackageManifest.components.find(component => component.id === "gp-meza-critical-demo")).toMatchObject({
+      optional: true,
+    });
     const windows = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["evidence-tracking"], target: { platform: "windows", architecture: "x86_64" },
     });

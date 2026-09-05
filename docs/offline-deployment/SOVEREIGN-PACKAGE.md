@@ -143,11 +143,14 @@ capability is active. Each selected bundled capability receives its own stage:
   delivered web artifact.
 - Evidence Tracking requires its separately declared and verified
   `evidenceHubEngine` artifact plus the compiled readiness-registration marker.
+- Regulatory Intelligence requires the compiled `reg-tracker/status` marker.
 - Nucleus Codebooks runs its codebook build and governed local runtime
   provisioning as its own stage.
 
-SpiderClaw is different: the API bundle does not activate its standalone
-service. Its already verified archive, checksum, and package manifest are copied
+Evidence Collection — SpiderClaw is different: Evidence Tracking preserves
+evidence and receipts after collection; SpiderClaw runs approved collection jobs
+and records governed collection results. The API bundle does not activate its
+standalone service. Its already verified archive, checksum, and package manifest are copied
 to the protected `.guardian-posse/packages/spiderclaw` staging directory, and
 the component remains pending until an operator performs an approved root
 service activation. Staging never runs network discovery or network-device
@@ -165,8 +168,9 @@ pass before the receipt can be `READY`.
 
 Linux supports the shared runtime and LSOA desktop package on x86_64 and
 aarch64. Each LSOA archive contains and is checked for a native executable of
-the selected architecture. SpiderClaw remains Linux aarch64/Pi-oriented and
-staged for its separate privileged service path.
+the selected architecture. Evidence Collection — SpiderClaw uses the verified
+native service package for the selected architecture and remains pending until
+its separate privileged service activation is approved and completed.
 Context/Modelfile customization is available on Linux, but MLX LoRA training is
 not.
 
@@ -184,8 +188,37 @@ powershell -NoProfile -ExecutionPolicy Bypass `
 
 Windows LSOA is a separate native x86_64 ZIP installed by
 `install-lsoa-windows.ps1`; it is never passed to the shared runtime supervisor.
-Windows ARM64 and Windows SpiderClaw are not declared targets. The Windows path
-never silently falls back to Bash or a network installer.
+Windows ARM64 is not a declared target. Windows x86_64 Evidence Collection —
+SpiderClaw uses the verified PowerShell service controller and native service
+host. The Windows path never silently falls back to Bash or a network installer.
+
+### Individually selectable package offers
+
+The manifest exposes bounded capabilities rather than one all-or-nothing
+appliance. Dependency closure may add shared trust services, but each selected
+capability receives its own activation state and readiness evidence:
+
+- **Evidence Collection — SpiderClaw** runs operator-approved collection jobs
+  and records metadata, hashes, provenance, and evidence references. It does not
+  perform autonomous network discovery, ingest unrestricted source content, or
+  determine compliance.
+- **Evidence Tracking** preserves collected evidence, provenance, and receipts.
+  It does not run collectors. Collection and tracking are intentionally separate
+  so customers can deploy the custody layer without enabling a worker.
+- **Regulatory Intelligence** maintains configured baselines and change alerts.
+  Its output is a review signal with source and supersession context—not legal
+  advice, certification, or proof that a requirement applies.
+- **GP-MEZA Critical Demonstrations** provides deterministic, hash-bound
+  demonstrations as an optional proof package. Demonstration success is not
+  target readiness or independent certification.
+- **LSOA** remains the optional local sovereign desktop agent. Installer
+  readiness proves the delivered application and launch integration, not a
+  running GUI, local model, or active user session.
+
+Recommended deployment sequence for evidence operations is: install Evidence
+Tracking first, activate Evidence Collection only after collector scope and
+source authorization are approved, then enable Regulatory Intelligence when an
+owner is assigned to review baseline and supersession alerts.
 
 ### macOS support boundary
 
@@ -197,9 +230,10 @@ declared target.
 
 LSOA is separate from the shared runtime. Its Apple Silicon desktop archive is
 installed by `install-lsoa-macos.sh` under the user's Applications directory
-with an architecture-checked command launcher. SpiderClaw remains Linux
-arm64/Pi-only; macOS planning rejects it rather than representing it as
-installed.
+with an architecture-checked command launcher. Evidence Collection — SpiderClaw
+uses the verified launchd adapter and local native-service runtime on Apple
+Silicon; readiness remains pending until approved service activation and its
+manifest probe pass.
 
 Native release acceptance remains:
 

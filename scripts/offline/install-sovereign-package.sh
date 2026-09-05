@@ -264,7 +264,7 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking)
+SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
@@ -324,6 +324,10 @@ const evidenceMarker=marker("evidence-tracking","install-readiness")||marker("ev
 add("evidence-tracking",[
   {name:"verified-evidenceHubEngine-artifact",ok:!!evidenceEngine,value:evidenceEngine&&evidenceEngine.path},
   {name:"compiled-readiness-registration-marker",ok:!!evidenceMarker,value:evidenceMarker}
+]);
+const regulatoryMarker=marker("regulatory-intelligence","reg-tracker/status");
+add("regulatory-intelligence",[
+  {name:"compiled-regulatory-status-marker",ok:!!regulatoryMarker,value:regulatoryMarker}
 ]);
 fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
 NODE

@@ -78,6 +78,7 @@ const integrity = {
     "nucleus-codebooks",
     "ai-governance-govrnd",
     "evidence-tracking",
+    "regulatory-intelligence",
     "spiderclaw",
   ],
   artifacts,
