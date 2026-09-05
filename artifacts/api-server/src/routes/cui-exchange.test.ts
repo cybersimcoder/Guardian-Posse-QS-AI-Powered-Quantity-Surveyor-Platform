@@ -6,6 +6,28 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { nc2DecodeStrict } from "../lib/embeddedCodec.js";
 
+const bridgeHarness = vi.hoisted(() => ({
+  events: [] as Array<Record<string, unknown>>,
+  failConnect: false,
+}));
+vi.mock("@workspace/db", () => ({
+  pool: {
+    query: async () => ({ rows: [] }),
+    connect: async () => {
+      if (bridgeHarness.failConnect) throw new Error("emitter unavailable");
+      return {
+        query: async (sql: string, values?: unknown[]) => {
+          if (sql.startsWith("INSERT INTO governed_training_event_ledger")) {
+            bridgeHarness.events.push(JSON.parse(String(values?.[6])));
+          }
+          return { rows: [] };
+        },
+        release: () => undefined,
+      };
+    },
+  },
+}));
+
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => {
     const raw = req.headers.authorization;
@@ -154,6 +176,50 @@ describe("CUI enclave document exchange boundary", () => {
     expect(replay.status).toBe(200);
     expect((replay.body as { idempotent: boolean }).idempotent).toBe(true);
 
+    // These went through the real bridge, including its SHA-256 idempotency
+    // validator; the database adapter above only replaces persistence.
+    expect(bridgeHarness.events.map(event => event.eventClass)).toEqual([
+      "usage.completed", "approval.reviewed", "outcome.recorded", "outcome.recorded", "outcome.recorded",
+    ]);
+    for (const event of bridgeHarness.events) {
+      expect(event).toMatchObject({
+        toolId: "cui-evidence-review-chain", toolVersion: "v1",
+        inputSizeBucket: "one", outputSizeBucket: "one",
+      });
+      for (const field of ["runHash", "inputHash", "outputHash", "contextHash", "tenantHash", "actorHash"]) {
+        expect(event[field]).toMatch(/^[a-f0-9]{64}$/);
+      }
+      expect(event.idempotencyKey).toMatch(/^[a-f0-9]{64}$/);
+      expect(JSON.stringify(event)).not.toContain("alice@example.test");
+      expect(JSON.stringify(event)).not.toContain("Independent evidence review completed");
+    }
+
+  });
+
+  it("audits a governed-emitter outage without reversing a completed mapping", async () => {
+    bridgeHarness.failConnect = true;
+    const created = await request("/cui-exchange/documents", "alice@example.test", "POST", {
+      filename: "emitter-outage.txt", mimeType: "text/plain",
+      content: Buffer.from("Access control evidence.").toString("base64"),
+      purpose: "authorized CUI compliance review",
+    });
+    const id = (created.body as { document: { id: string } }).document.id;
+    expect((await request(`/cui-exchange/documents/${id}/approve-analysis`, "alice@example.test", "POST")).status).toBe(200);
+    expect((await request(`/cui-exchange/documents/${id}/map`, "alice@example.test", "POST")).status).toBe(200);
+    bridgeHarness.failConnect = false;
+
+    const ledger = JSON.parse(fs.readFileSync(path.join(stateDir, "ledger.json"), "utf8")) as {
+      documents: Record<string, { lifecycle: string }>;
+      receipts: Array<{ event: string; details: Record<string, unknown> }>;
+    };
+    expect(ledger.documents[id].lifecycle).toBe("mapped");
+    expect(ledger.receipts.at(-1)).toMatchObject({
+      event: "governed_training_emission_failed",
+      details: {
+        operation: "mapping_completed", errorClass: "governed_emitter_unavailable",
+        idempotencyKey: expect.stringMatching(/^[a-f0-9]{64}$/),
+      },
+    });
   });
 
   it("rejects decompression bombs before output exceeds the approved bound", () => {

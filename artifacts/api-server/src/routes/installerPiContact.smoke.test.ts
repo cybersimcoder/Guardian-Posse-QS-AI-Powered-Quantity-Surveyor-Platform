@@ -17,7 +17,9 @@ import { describe, it, expect, afterAll } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
+import { pool } from "@workspace/db";
 import { installerPiRouter } from "./installer-pi.js";
+import { domainHash, ensureGovernedTrainingLedger } from "../services/governedTrainingBridge.js";
 
 let server: http.Server;
 let baseUrl: string;
@@ -45,11 +47,11 @@ afterAll(async () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyJson = any;
 
-async function post(path: string, body: AnyJson = {}): Promise<{ status: number; body: AnyJson }> {
+async function post(path: string, body: AnyJson = {}, headers: Record<string, string> = {}): Promise<{ status: number; body: AnyJson }> {
   await serverReady;
   const res = await fetch(`${baseUrl}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
   });
   return { status: res.status, body: (await res.json()) as AnyJson };
@@ -146,5 +148,43 @@ describe("POST /api/installer-pi/sessions — contact-token gate (#814)", () => 
     });
     expect(s2).toBe(403);
     expect((b2 as AnyJson).code).toBe("CONTACT_REQUIRED");
+  });
+
+  it("emits hash-only operational evidence only after an administrator-authenticated session persists", async () => {
+    const previousAdminKey = process.env.ADMIN_KEY;
+    process.env.ADMIN_KEY = "installer-governed-test-key";
+    try {
+      await ensureGovernedTrainingLedger();
+      const { status, body } = await post("/api/installer-pi/sessions", {
+        targetNodes: ["NODE-A"],
+      }, { "x-admin-key": process.env.ADMIN_KEY });
+      expect(status).toBe(200);
+      expect(body.sessionId).toEqual(expect.any(String));
+
+      const runHash = domainHash("installer-pi/session/v1", body.sessionId);
+      let rows: Array<{ payload_json: Record<string, unknown> }> = [];
+      for (let attempt = 0; attempt < 20; attempt++) {
+        ({ rows } = await pool.query(
+          `SELECT payload_json FROM governed_training_event_ledger
+           WHERE payload_json->>'runHash' = $1`,
+          [runHash],
+        ));
+        if (rows.length) break;
+        await new Promise(resolve => setTimeout(resolve, 25));
+      }
+
+      expect(rows).toHaveLength(1);
+      expect(rows[0].payload_json).toMatchObject({
+        eventClass: "outcome.recorded",
+        toolId: "installer-pi-operational-outcomes",
+        outcome: "accepted",
+        inputSizeBucket: "two-to-ten",
+        outputSizeBucket: "one",
+      });
+      expect(JSON.stringify(rows[0].payload_json)).not.toContain("NODE-A");
+    } finally {
+      if (previousAdminKey === undefined) delete process.env.ADMIN_KEY;
+      else process.env.ADMIN_KEY = previousAdminKey;
+    }
   });
 });

@@ -31,7 +31,7 @@ import * as crypto from "node:crypto";
 import ExcelJS from "exceljs";
 import PDFDocument from "pdfkit";
 import nodemailer from "nodemailer";
-import { db } from "@workspace/db";
+import { db, auditLogsTable } from "@workspace/db";
 import {
   cmmcEvidenceArtifactsTable,
   cmmcEvidenceLinksTable,
@@ -42,8 +42,92 @@ import { eq, and, inArray } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { loadVerifiedNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
+import {
+  domainHash,
+  emitGovernedTrainingEvent,
+  type GovernedTrainingEventInput,
+} from "../services/governedTrainingBridge.js";
 
 const router = Router();
+
+/**
+ * Produces a hash-only receipt for an actual evidence-mapping review. The
+ * evidence fingerprint is the artifact's immutable SHA-256, not a label,
+ * filename, rationale, or document body.
+ */
+export function evidenceMappingReviewTrainingEvent(input: {
+  actorId: string;
+  linkId: number;
+  artifactId: string;
+  artifactSha256: string;
+  controlId: string;
+  priorState: string;
+  decision: "accepted" | "rejected";
+}): GovernedTrainingEventInput {
+  const actionId = `${input.linkId}:${input.artifactId}:${input.decision}`;
+  return {
+    eventClass: "approval.reviewed",
+    tenantId: input.actorId,
+    actorId: input.actorId,
+    idempotencyKey: domainHash(
+      "cmmc/evidence-mapping-review/idempotency/v1",
+      `${actionId}:${input.artifactSha256}`,
+    ),
+    toolId: "cmmc-evidence-hub",
+    toolVersion: "v1",
+    runHash: domainHash("cmmc/evidence-mapping-review/run/v1", actionId),
+    inputHash: domainHash(
+      "cmmc/evidence-mapping-review/input/v1",
+      `${input.artifactSha256}:${input.controlId}:${input.priorState}`,
+    ),
+    outputHash: domainHash(
+      "cmmc/evidence-mapping-review/output/v1",
+      `${input.artifactSha256}:${input.controlId}:${input.decision}`,
+    ),
+    contextHash: domainHash("cmmc/evidence-fingerprint/v1", input.artifactSha256),
+    outcome: input.decision === "accepted" ? "accepted" : "rejected",
+  };
+}
+
+/**
+ * The primary review is already committed when this is called. If the
+ * independent governed ledger is unavailable, retain a hash-only audit marker
+ * without rolling back or misrepresenting the review outcome.
+ */
+async function emitEvidenceMappingReviewAfterSuccess(input: Parameters<typeof evidenceMappingReviewTrainingEvent>[0]): Promise<void> {
+  try {
+    await emitGovernedTrainingEvent(evidenceMappingReviewTrainingEvent(input));
+  } catch {
+    try {
+      await db.insert(auditLogsTable).values({
+        eventType: "governed_training.emission_failed",
+        userEmail: null,
+        ipAddress: null,
+        userAgent: null,
+        method: null,
+        path: null,
+        statusCode: null,
+        latencyMs: null,
+        metadata: {
+          action: "evidence_mapping_review",
+          failureClass: "emitter_unavailable",
+          idempotencyKey: domainHash(
+            "cmmc/evidence-mapping-review/failure-idempotency/v1",
+            `${input.linkId}:${input.artifactId}:${input.decision}:${input.artifactSha256}`,
+          ),
+          evidenceFingerprint: input.artifactSha256,
+          reviewRunHash: domainHash(
+            "cmmc/evidence-mapping-review/run/v1",
+            `${input.linkId}:${input.artifactId}:${input.decision}`,
+          ),
+        },
+      });
+    } catch {
+      // The action remains successful even if both independently auditable
+      // ledgers are unavailable; no customer content is logged or retained.
+    }
+  }
+}
 
 // ── State files ───────────────────────────────────────────────────────────────
 
@@ -2960,10 +3044,11 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
   const linkId = Number(req.params.id);
   if (!Number.isFinite(linkId)) { res.status(400).json({ error: "invalid_link_id" }); return; }
 
-  const { state, rationale } = req.body as { state?: string; rationale?: string };
-  if (!state || !["accepted", "rejected"].includes(state)) {
+  const { state: requestedState, rationale } = req.body as { state?: string; rationale?: string };
+  if (requestedState !== "accepted" && requestedState !== "rejected") {
     res.status(400).json({ error: "state must be 'accepted' or 'rejected'" }); return;
   }
+  const state: "accepted" | "rejected" = requestedState;
 
   const [link] = await db
     .select()
@@ -3026,6 +3111,18 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
     .where(eq(cmmcEvidenceLinksTable.id, linkId))
     .returning();
 
+  if (!updated) {
+    res.status(409).json({ error: "link_changed" }); return;
+  }
+  await emitEvidenceMappingReviewAfterSuccess({
+    actorId: email,
+    linkId,
+    artifactId: artifact.id,
+    artifactSha256: artifact.sha256,
+    controlId: link.controlId,
+    priorState: link.state,
+    decision: state,
+  });
   res.json({ ok: true, link: updated });
 });
 

@@ -17,10 +17,11 @@ export interface GuardianProject {
 }
 
 export async function fetchUserProjects(email: string): Promise<GuardianProject[]> {
-  if (!email.trim()) return [];
   try {
+    const token = localStorage.getItem("gp_token");
+    if (!token) return [];
     const res = await fetch(PROJECTS_API, {
-      headers: { "x-user-email": email.trim() },
+      headers: { Authorization: `Bearer ${token}` },
     });
     if (!res.ok) return [];
     const data = await res.json();
@@ -42,10 +43,15 @@ export interface CalcSessionPayload {
 
 export async function saveCalcSession(payload: CalcSessionPayload): Promise<{ ok: boolean; id?: number }> {
   try {
+    const token = localStorage.getItem("gp_token");
+    if (!token) return { ok: false };
+    const { userEmail: _userEmail, ...session } = payload;
     const res = await fetch(SESSIONS_API, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      // The server derives the persisted actor from the verified token; a
+      // caller-supplied email is never trusted as an identity.
+      body: JSON.stringify(session),
     });
     if (!res.ok) return { ok: false };
     const data = await res.json();

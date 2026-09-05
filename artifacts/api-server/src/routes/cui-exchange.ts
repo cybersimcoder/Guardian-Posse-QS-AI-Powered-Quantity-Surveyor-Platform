@@ -28,6 +28,7 @@ import { getUserEmail, isAdmin, requireAdmin, requireAuth } from "../middleware/
 import { isEnclaveOffline } from "../enclave/config.js";
 import { getEgressStats } from "../enclave/egressGuard.js";
 import { isCuiTlsConfigured } from "../enclave/tlsConfig.js";
+import { emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
 
 export const CUI_POLICY_VERSION = "cui-policy-v1.0";
 const MAX_DOCUMENT_BYTES = 1_500_000;
@@ -179,6 +180,8 @@ type Ledger = {
   receipts: Receipt[];
   chainHead: string | null;
 };
+
+type GovernedEvidenceOperation = "mapping_completed" | "review_accepted" | "review_rejected" | "sealed" | "transfer_queued" | "transfer_revoked" | "transfer_acknowledged";
 
 function vaultDir(): string {
   return path.resolve(process.env.CUI_ENCLAVE_STATE_DIR ?? path.join(os.homedir(), ".local", "state", "cui-enclave"));
@@ -488,6 +491,71 @@ function redactError(error: unknown): { error: string; code?: string } {
   return { error: e.code ?? e.message ?? "cui_operation_failed", ...(e.code ? { code: e.code } : {}) };
 }
 
+/**
+ * This deliberately emits only hashes and fixed enum values. It is invoked
+ * after the CUI transition is durably saved, so a ledger outage can never
+ * change the result of an authenticated CUI operation.
+ */
+async function emitGovernedEvidenceOutcome(
+  operation: GovernedEvidenceOperation,
+  doc: DocumentRecord,
+  actorId: string,
+  transfer?: Transfer,
+): Promise<void> {
+  const inputHash = doc.mapping?.inputDigest ?? doc.sourceSha256;
+  const outputHash = transfer?.envelopeDigest ?? doc.mapping?.outputDigest ?? doc.ciphertextSha256;
+  const contextHash = sha256(canonical({
+    policyVersion: doc.policyVersion,
+    operation,
+    transferEnvelopeDigest: transfer?.envelopeDigest ?? null,
+  }));
+  const runHash = sha256(canonical({ operation, documentId: doc.id, inputHash, outputHash, contextHash }));
+  const idempotencyKey = sha256(`governed-training/cui-evidence/idempotency/v1\0${canonical({ operation, runHash })}`);
+  const outcome = operation === "review_rejected" || operation === "transfer_revoked" ? "rejected" : "success";
+  const eventClass = operation.startsWith("review_") ? "approval.reviewed"
+    : operation === "mapping_completed" ? "usage.completed" : "outcome.recorded";
+  try {
+    await emitGovernedTrainingEvent({
+      eventClass,
+      // The bridge hashes identities again. Hash here as well so its caller
+      // never supplies an email or tenant identifier.
+      tenantId: sha256(doc.tenantId),
+      actorId: sha256(actorId),
+      idempotencyKey,
+      toolId: "cui-evidence-review-chain",
+      toolVersion: "v1",
+      runHash,
+      inputHash,
+      outputHash,
+      contextHash,
+      outcome,
+      inputSizeBucket: "one",
+      outputSizeBucket: "one",
+    });
+  } catch {
+    // Do not retain the emitter exception: it may contain connection details
+    // or other unbounded data. The CUI receipt makes the bounded failure
+    // observable without exposing document content or rationale.
+    try {
+      const auditLedger = loadLedger();
+      appendReceipt(auditLedger, {
+        event: "governed_training_emission_failed",
+        documentId: doc.id,
+        ...(transfer ? { transferId: transfer.id } : {}),
+        tenantId: doc.tenantId,
+        actor: actorId,
+        policyVersion: CUI_POLICY_VERSION,
+        at: new Date().toISOString(),
+        details: { operation, errorClass: "governed_emitter_unavailable", idempotencyKey },
+      });
+      saveLedger(auditLedger);
+    } catch {
+      // The primary CUI mutation is already durable. Avoid turning an audit
+      // sink failure into a false failed action response.
+    }
+  }
+}
+
 export const cuiExchangeRouter = Router();
 cuiExchangeRouter.use(requireAuth);
 cuiExchangeRouter.use((req, res, next) => {
@@ -620,7 +688,7 @@ cuiExchangeRouter.post("/cui-exchange/documents/:id/release-quarantine", require
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/documents/:id/map", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/documents/:id/map", async (req, res) => {
   try {
     const ledger = loadLedger(); const doc = getDocument(req, ledger); const email = actor(req);
     if (doc.lifecycle !== "approved_for_analysis" || !doc.analysisApprovedBy) throw httpError(409, "analysis_not_approved");
@@ -656,11 +724,12 @@ cuiExchangeRouter.post("/cui-exchange/documents/:id/map", (req, res) => {
     doc.lifecycle = "mapped"; doc.updatedAt = now;
     appendReceipt(ledger, { event: "mapped", documentId: doc.id, tenantId: doc.tenantId, actor: email, purpose: doc.purpose, policyVersion: CUI_POLICY_VERSION, at: now, details: { modelId: doc.mapping.modelId, modelConfigDigest: doc.mapping.modelConfigDigest, inputDigest, outputDigest: doc.mapping.outputDigest, evidenceReferences: output.evidenceReferences, promptInjectionSignal: injection, nonCertifying: true } });
     saveLedger(ledger);
+    await emitGovernedEvidenceOutcome("mapping_completed", doc, email);
     res.json({ ok: true, document: publicDocument(doc), plaintext: false, model: "local-only", hostedFallback: false });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/documents/:id/review", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/documents/:id/review", async (req, res) => {
   try {
     const ledger = loadLedger(); const doc = getDocument(req, ledger); const email = actor(req);
     const decision = req.body?.decision as string; const rationale = String(req.body?.rationale ?? "").trim();
@@ -673,18 +742,22 @@ cuiExchangeRouter.post("/cui-exchange/documents/:id/review", (req, res) => {
     doc.review = { reviewId: crypto.randomUUID(), reviewerEmail: email, decision, rationale, createdAt: now, policyVersion: CUI_POLICY_VERSION };
     doc.mapping.reviewState = decision; doc.updatedAt = now;
     appendReceipt(ledger, { event: `review_${decision}`, documentId: doc.id, tenantId: doc.tenantId, actor: email, purpose: doc.purpose, policyVersion: CUI_POLICY_VERSION, at: now, details: { reviewId: doc.review.reviewId, decision, rationaleDigest: sha256(rationale), distinctFromAnalysisActor: true } });
-    saveLedger(ledger); res.json({ ok: true, document: publicDocument(doc), plaintext: false });
+    saveLedger(ledger);
+    await emitGovernedEvidenceOutcome(decision === "accepted" ? "review_accepted" : "review_rejected", doc, email);
+    res.json({ ok: true, document: publicDocument(doc), plaintext: false });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/documents/:id/seal", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/documents/:id/seal", async (req, res) => {
   try {
     const ledger = loadLedger(); const doc = getDocument(req, ledger); const email = actor(req);
     if (doc.lifecycle !== "mapped" || doc.mapping?.reviewState !== "accepted" || !doc.review) throw httpError(409, "distinct_review_acceptance_required");
     assertCurrentPolicy(doc);
     const now = new Date().toISOString(); doc.lifecycle = "sealed"; doc.updatedAt = now;
     appendReceipt(ledger, { event: "sealed", documentId: doc.id, tenantId: doc.tenantId, actor: email, purpose: doc.purpose, policyVersion: CUI_POLICY_VERSION, at: now, details: { reviewId: doc.review.reviewId, sourceSha256: doc.sourceSha256, ciphertextSha256: doc.ciphertextSha256 } });
-    saveLedger(ledger); res.json({ ok: true, document: publicDocument(doc), plaintext: false });
+    saveLedger(ledger);
+    await emitGovernedEvidenceOutcome("sealed", doc, email);
+    res.json({ ok: true, document: publicDocument(doc), plaintext: false });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
@@ -713,7 +786,7 @@ cuiExchangeRouter.get("/cui-exchange/recipients", (req, res) => {
   } catch (error) { res.status(401).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/documents/:id/transfer", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/documents/:id/transfer", async (req, res) => {
   try {
     const ledger = loadLedger(); const doc = getDocument(req, ledger); const email = actor(req);
     if (doc.lifecycle !== "sealed") throw httpError(409, "document_not_sealed");
@@ -737,7 +810,9 @@ cuiExchangeRouter.post("/cui-exchange/documents/:id/transfer", (req, res) => {
     const transfer: Transfer = { id: transferId, documentId: doc.id, tenantId: doc.tenantId, recipientId: recipient.id, purpose, lifecycle: "queued_for_transfer", envelopeDigest: sha256(canonical({ documentId: doc.id, transportCiphertextSha256, wrappedTransferKey, recipientKeyFingerprint: recipient.encryptionKeyFingerprint, recipientId: recipient.id, purpose, expiresAt, nonce })), nonceHash: sha256(nonce), expiresAt, createdBy: email, createdAt: now.toISOString(), deliveredAt: null, revokedAt: null, transportPath: outgoingPath, transportCiphertextSha256, wrappedTransferKey, recipientKeyFingerprint: recipient.encryptionKeyFingerprint };
     ledger.transfers[transfer.id] = transfer; doc.lifecycle = "queued_for_transfer"; doc.recipientId = recipient.id; doc.transferId = transfer.id; doc.updatedAt = now.toISOString();
     appendReceipt(ledger, { event: "queued_for_transfer", documentId: doc.id, transferId: transfer.id, tenantId: doc.tenantId, actor: email, purpose, policyVersion: CUI_POLICY_VERSION, at: now.toISOString(), details: { recipientId: recipient.id, envelopeDigest: transfer.envelopeDigest, nonceHash: transfer.nonceHash, expiresAt, transportCiphertextSha256, recipientKeyFingerprint: recipient.encryptionKeyFingerprint, transport: "mTLS-required-at-retrieval-and-ack", encryptedEnvelope: true } });
-    saveLedger(ledger); res.status(201).json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false, transport: "mTLS-required" });
+    saveLedger(ledger);
+    await emitGovernedEvidenceOutcome("transfer_queued", doc, email, transfer);
+    res.status(201).json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false, transport: "mTLS-required" });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
@@ -752,7 +827,7 @@ cuiExchangeRouter.get("/cui-exchange/transfers", (req, res) => {
   } catch (error) { res.status(401).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/transfers/:id/ack", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/transfers/:id/ack", async (req, res) => {
   try {
     const ledger = loadLedger(); const transfer = ledger.transfers[req.params.id]; const email = actor(req);
     if (!transfer) throw httpError(404, "transfer_not_found");
@@ -767,11 +842,13 @@ cuiExchangeRouter.post("/cui-exchange/transfers/:id/ack", (req, res) => {
     }
     const now = new Date().toISOString(); transfer.lifecycle = "delivered"; transfer.deliveredAt = now; doc.lifecycle = "delivered"; doc.updatedAt = now;
     appendReceipt(ledger, { event: "delivered", documentId: doc.id, transferId: transfer.id, tenantId: doc.tenantId, actor: email, purpose: transfer.purpose, policyVersion: CUI_POLICY_VERSION, at: now, details: { recipientId: recipient.id, certificateFingerprint: recipient.certificateFingerprint, mtlsVerified: true, envelopeDigest: transfer.envelopeDigest } });
-    saveLedger(ledger); res.json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false });
+    saveLedger(ledger);
+    await emitGovernedEvidenceOutcome("transfer_acknowledged", doc, email, transfer);
+    res.json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 
-cuiExchangeRouter.post("/cui-exchange/transfers/:id/revoke", (req, res) => {
+cuiExchangeRouter.post("/cui-exchange/transfers/:id/revoke", async (req, res) => {
   try {
     const ledger = loadLedger(); const transfer = ledger.transfers[req.params.id]; const email = actor(req);
     if (!transfer) throw httpError(404, "transfer_not_found");
@@ -779,7 +856,9 @@ cuiExchangeRouter.post("/cui-exchange/transfers/:id/revoke", (req, res) => {
     const now = new Date().toISOString(); transfer.lifecycle = "revoked"; transfer.revokedAt = now; doc.lifecycle = "revoked"; doc.revokedAt = now; doc.updatedAt = now;
     if (transfer.transportPath) { try { fs.unlinkSync(transfer.transportPath); } catch { /* already absent */ } transfer.transportPath = null; }
     appendReceipt(ledger, { event: "revoked", documentId: doc.id, transferId: transfer.id, tenantId: doc.tenantId, actor: email, purpose: transfer.purpose, policyVersion: CUI_POLICY_VERSION, at: now, details: { envelopeDigest: transfer.envelopeDigest } });
-    saveLedger(ledger); res.json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false });
+    saveLedger(ledger);
+    await emitGovernedEvidenceOutcome("transfer_revoked", doc, email, transfer);
+    res.json({ ok: true, transfer: publicTransfer(transfer), document: publicDocument(doc), plaintext: false });
   } catch (error) { const e = error as { status?: number }; res.status(e.status ?? 500).json(redactError(error)); }
 });
 

@@ -8,7 +8,8 @@ import { pool } from "@workspace/db";
 import { z } from "zod/v4";
 import { requireAdmin, requireAuth, getUserEmail } from "../middleware/security.js";
 import {
-  SHA256_HEX, approvalReceipt, candidateIdFor, datasetManifest, evidenceHash, type UsageEvidence,
+  SHA256_HEX, approvalReceipt, candidateIdFor, datasetManifest, evidenceHash, domainHash, emitGovernedTrainingEvent,
+  type UsageEvidence,
 } from "../services/governedTrainingBridge.js";
 
 const router: IRouter = Router();
@@ -77,8 +78,8 @@ function publicCandidate(row: any) {
 router.post("/governed-training/usage-evidence", requireAuth, async (req, res): Promise<void> => {
   const parsed = EvidenceBody.safeParse(req.body);
   const key = req.get("x-idempotency-key");
-  if (!parsed.success || !key || key.length < 16 || key.length > 200) {
-    res.status(400).json({ error: "A valid hash-only body and X-Idempotency-Key (16-200 characters) are required", issues: parsed.success ? undefined : parsed.error.issues });
+  if (!parsed.success || !key || !SHA256_HEX.test(key)) {
+    res.status(400).json({ error: "A valid hash-only body and SHA-256 X-Idempotency-Key are required", issues: parsed.success ? undefined : parsed.error.issues });
     return;
   }
   const submittedBy = getUserEmail(req);
@@ -113,6 +114,11 @@ router.post("/governed-training/usage-evidence", requireAuth, async (req, res): 
       await client.query(`INSERT INTO governed_tool_usage_evidence(evidence_id,submitted_by,idempotency_key,tool_id,run_hash,input_hash,output_hash,context_hash,occurred_at,evidence_hash) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [evidence.evidenceId, submittedBy, key, evidence.toolId, evidence.runHash, evidence.inputHash, evidence.outputHash, evidence.contextHash, evidence.occurredAt, evidence.evidenceHash]);
       await client.query(`INSERT INTO governed_training_candidates(candidate_id,evidence_id,status) VALUES($1,$2,'candidate')`, [candidateId, evidence.evidenceId]);
+      await emitGovernedTrainingEvent({
+        eventClass: "usage.completed", tenantId: submittedBy, actorId: submittedBy, idempotencyKey: key,
+        toolId: evidence.toolId, toolVersion: "legacy-v1", runHash: evidence.runHash, inputHash: evidence.inputHash,
+        outputHash: evidence.outputHash, contextHash: evidence.contextHash, correlationHash: evidence.evidenceHash, outcome: "success",
+      }, client);
       await client.query("COMMIT");
     } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
     res.status(201).json({ evidenceId: evidence.evidenceId, evidenceHash: evidence.evidenceHash, candidate: { candidateId, status: "candidate" }, statement: "Usage evidence created a candidate only; no training occurred and no model changed." });
@@ -133,8 +139,19 @@ router.post("/governed-training/candidates/:candidateId/review", requireAuth, re
   try {
     await ensureTables();
     const reviewer = getUserEmail(req)!;
-    const result = await pool.query(`UPDATE governed_training_candidates SET review_decision=$1,rationale_hash=$2,reviewed_by=$3,reviewed_at=now() WHERE candidate_id=$4 AND status='candidate' RETURNING *`, [parsed.data.decision, parsed.data.rationaleHash, reviewer, req.params.candidateId]);
-    if (!result.rows[0]) { res.status(404).json({ error: "Candidate not found or no longer reviewable" }); return; }
+    const client = await pool.connect();
+    let result: { rows: any[] };
+    try {
+      await client.query("BEGIN");
+      result = await client.query(`UPDATE governed_training_candidates SET review_decision=$1,rationale_hash=$2,reviewed_by=$3,reviewed_at=now() WHERE candidate_id=$4 AND status='candidate' RETURNING *`, [parsed.data.decision, parsed.data.rationaleHash, reviewer, req.params.candidateId]);
+      if (!result.rows[0]) { await client.query("ROLLBACK"); res.status(404).json({ error: "Candidate not found or no longer reviewable" }); return; }
+      await emitGovernedTrainingEvent({
+        eventClass: "approval.reviewed", tenantId: reviewer, actorId: reviewer, idempotencyKey: domainHash("governed-training/review-idempotency/v1", `${req.params.candidateId}:${parsed.data.decision}`),
+        toolId: "governed-training-review", toolVersion: "v1", runHash: domainHash("governed-training/candidate/v1", result.rows[0].evidence_id),
+        inputHash: parsed.data.rationaleHash, outcome: parsed.data.decision === "approved" ? "accepted" : "rejected",
+      }, client);
+      await client.query("COMMIT");
+    } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
     res.json({ candidate: publicCandidate(result.rows[0]), statement: "Review does not train or alter a model." });
   } catch { res.status(503).json({ error: "Candidate review is unavailable" }); }
 });
@@ -142,28 +159,36 @@ router.post("/governed-training/candidates/:candidateId/review", requireAuth, re
 router.post("/governed-training/candidates/:candidateId/promote", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   try {
     await ensureTables();
-    const candidate = await pool.query(`SELECT c.*, e.* FROM governed_training_candidates c JOIN governed_tool_usage_evidence e ON e.evidence_id=c.evidence_id WHERE c.candidate_id=$1`, [req.params.candidateId]);
-    const row = candidate.rows[0];
-    if (!row) { res.status(404).json({ error: "Candidate not found" }); return; }
-    if (row.status === "approved-for-training") {
-      const prior = await pool.query(`SELECT * FROM governed_training_dataset_manifests m JOIN governed_training_approval_receipts r ON r.manifest_id=m.manifest_id WHERE m.candidate_id=$1`, [row.candidate_id]);
-      res.status(200).json({ status: "approved-for-training", manifest: prior.rows[0]?.manifest_json, receipt: prior.rows[0]?.receipt_json, replayed: true });
-      return;
-    }
-    if (row.review_decision !== "approved") { res.status(409).json({ error: "An explicit admin approval review is required before promotion" }); return; }
-    const evidence: UsageEvidence = { evidenceId: row.evidence_id, submittedBy: row.submitted_by, toolId: row.tool_id, runHash: row.run_hash, inputHash: row.input_hash, outputHash: row.output_hash, contextHash: row.context_hash, occurredAt: row.occurred_at?.toISOString?.() ?? row.occurred_at ?? null, evidenceHash: row.evidence_hash };
-    const manifestId = id(), receiptId = id(), approvedAt = new Date().toISOString(), approvedBy = getUserEmail(req)!;
-    const { manifest, manifestSha256 } = datasetManifest(row.candidate_id, evidence);
-    const { receipt, receiptSha256 } = approvalReceipt({ receiptId, candidateId: row.candidate_id, manifestId, manifestSha256, approvedBy, approvedAt });
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      const candidate = await client.query(`SELECT c.*, e.* FROM governed_training_candidates c JOIN governed_tool_usage_evidence e ON e.evidence_id=c.evidence_id WHERE c.candidate_id=$1 FOR UPDATE OF c`, [req.params.candidateId]);
+      const row = candidate.rows[0];
+      if (!row) { await client.query("ROLLBACK"); res.status(404).json({ error: "Candidate not found" }); return; }
+      if (row.status === "approved-for-training") {
+        const prior = await client.query(`SELECT * FROM governed_training_dataset_manifests m JOIN governed_training_approval_receipts r ON r.manifest_id=m.manifest_id WHERE m.candidate_id=$1`, [row.candidate_id]);
+        await client.query("COMMIT");
+        res.status(200).json({ status: "approved-for-training", manifest: prior.rows[0]?.manifest_json, receipt: prior.rows[0]?.receipt_json, replayed: true });
+        return;
+      }
+      if (row.review_decision !== "approved") { await client.query("ROLLBACK"); res.status(409).json({ error: "An explicit admin approval review is required before promotion" }); return; }
+      const evidence: UsageEvidence = { evidenceId: row.evidence_id, submittedBy: row.submitted_by, toolId: row.tool_id, runHash: row.run_hash, inputHash: row.input_hash, outputHash: row.output_hash, contextHash: row.context_hash, occurredAt: row.occurred_at?.toISOString?.() ?? row.occurred_at ?? null, evidenceHash: row.evidence_hash };
+      const manifestId = id(), receiptId = id(), approvedAt = new Date().toISOString(), approvedBy = getUserEmail(req)!;
+      const { manifest, manifestSha256 } = datasetManifest(row.candidate_id, evidence);
+      const { receipt, receiptSha256 } = approvalReceipt({ receiptId, candidateId: row.candidate_id, manifestId, manifestSha256, approvedBy, approvedAt });
       await client.query(`INSERT INTO governed_training_dataset_manifests(manifest_id,candidate_id,version,manifest_json,manifest_sha256) VALUES($1,$2,1,$3,$4)`, [manifestId, row.candidate_id, JSON.stringify(manifest), manifestSha256]);
       await client.query(`INSERT INTO governed_training_approval_receipts(receipt_id,candidate_id,manifest_id,approved_by,approved_at,receipt_json,receipt_sha256) VALUES($1,$2,$3,$4,$5,$6,$7)`, [receiptId, row.candidate_id, manifestId, approvedBy, approvedAt, JSON.stringify(receipt), receiptSha256]);
-      await client.query(`UPDATE governed_training_candidates SET status='approved-for-training' WHERE candidate_id=$1`, [row.candidate_id]);
+      const transitioned = await client.query(`UPDATE governed_training_candidates SET status='approved-for-training' WHERE candidate_id=$1 AND status='candidate' AND review_decision='approved' RETURNING candidate_id`, [row.candidate_id]);
+      if (!transitioned.rows[0]) throw new Error("Candidate transition conflict");
+      await emitGovernedTrainingEvent({
+        eventClass: "outcome.recorded", tenantId: approvedBy, actorId: approvedBy, idempotencyKey: domainHash("governed-training/promotion-idempotency/v1", row.candidate_id),
+        toolId: "governed-training-promotion", toolVersion: "v1", runHash: row.run_hash, inputHash: row.input_hash,
+        outputHash: manifestSha256, contextHash: receiptSha256, correlationHash: row.evidence_hash, outcome: "accepted",
+      }, client);
       await client.query("COMMIT");
+      res.status(201).json({ status: "approved-for-training", manifest: { ...manifest, manifestSha256 }, receipt: { ...receipt, receiptSha256 }, statement: "Approved for a future training step only. No training, model alteration, or Training Configuration Receipt certification occurred." });
+      return;
     } catch (error) { await client.query("ROLLBACK"); throw error; } finally { client.release(); }
-    res.status(201).json({ status: "approved-for-training", manifest: { ...manifest, manifestSha256 }, receipt: { ...receipt, receiptSha256 }, statement: "Approved for a future training step only. No training, model alteration, or Training Configuration Receipt certification occurred." });
   } catch { res.status(503).json({ error: "Candidate promotion is unavailable" }); }
 });
 

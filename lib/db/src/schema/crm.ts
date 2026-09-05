@@ -20,6 +20,9 @@ export const crmContacts = pgTable("crm_contacts", {
 
 export const crmDeals = pgTable("crm_deals", {
   id: serial("id").primaryKey(),
+  // Immutable resource tenant/owner. New deals are assigned from the verified
+  // principal; legacy null rows remain admin-only (see crmDealAuthorization).
+  ownerEmail: text("owner_email"),
   title: text("title").notNull(),
   contactId: integer("contact_id").notNull().references(() => crmContacts.id),
   value: real("value").notNull().default(0),

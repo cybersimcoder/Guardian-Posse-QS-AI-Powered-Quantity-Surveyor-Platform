@@ -1,7 +1,9 @@
 import { Router } from "express";
-import { db } from "@workspace/db";
-import { calcSessionsTable } from "@workspace/db/schema";
+import { db, auditLogsTable } from "@workspace/db";
+import { calcSessionsTable, projectsTable } from "@workspace/db/schema";
 import { eq, desc, and } from "drizzle-orm";
+import { getUserEmail, isAdmin, requireAuth } from "../middleware/security.js";
+import { canonical, domainHash, emitGovernedTrainingEvent, sha256, type NumericBucket } from "../services/governedTrainingBridge.js";
 
 const router = Router();
 
@@ -9,6 +11,7 @@ const router = Router();
 const RATE_WINDOW_MS = 5 * 60 * 1000;
 const RATE_LIMIT = 10;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const TOOL_RE = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
@@ -22,6 +25,59 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
+function sizeBucket(value: unknown): NumericBucket {
+  const size = value && typeof value === "object"
+    ? (Array.isArray(value) ? value.length : Object.keys(value as Record<string, unknown>).length)
+    : 0;
+  if (size === 0) return "zero";
+  if (size === 1) return "one";
+  if (size <= 10) return "two-to-ten";
+  if (size <= 100) return "eleven-to-one-hundred";
+  return "over-one-hundred";
+}
+
+/** Hash-only representation of a persisted calculator run; no user content leaves this boundary. */
+export function governedCalculationHashes(sessionId: number, projectId: number, tool: string, inputs: unknown, outputs: unknown) {
+  return {
+    runHash: domainHash("governed-training/calculation-run/v1", `calc-session:${sessionId}`),
+    inputHash: sha256(canonical(inputs ?? {})),
+    outputHash: sha256(canonical(outputs ?? {})),
+    contextHash: domainHash("governed-training/calculation-context/v1", `guardian-qs:${projectId}:${tool}`),
+    correlationHash: domainHash("governed-training/calculation-project/v1", String(projectId)),
+    inputSizeBucket: sizeBucket(inputs),
+    outputSizeBucket: sizeBucket(outputs),
+  };
+}
+
+export function governedCalculationIdempotencyKey(sessionId: number): string {
+  return domainHash("governed-training/calc-session-idempotency/v1", String(sessionId));
+}
+
+async function recordEmissionFailure(): Promise<void> {
+  try {
+    await db.insert(auditLogsTable).values({
+      eventType: "governed_training_emission_failed",
+      method: "POST",
+      path: "/calc-sessions",
+      statusCode: 503,
+      // Deliberately fixed, bounded fields: no actor, IP, calculator input,
+      // output, project name, or other customer content is copied to this audit.
+      metadata: { component: "calc-session", disposition: "ledger-unavailable" },
+    });
+  } catch {
+    // A database outage can prevent both the ledger and its audit record. Do
+    // not roll back a successful saved calculation; retain a safe server log.
+    console.error("[CalcSessions] governed training emission failed; audit write unavailable");
+  }
+}
+
+async function requireProjectAccess(projectId: number, email: string): Promise<boolean> {
+  const [project] = await db.select({
+    ownerEmail: projectsTable.ownerEmail,
+  }).from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+  return !!project && (isAdmin(email) || project.ownerEmail === email);
+}
+
 // Cleanup stale buckets periodically
 setInterval(() => {
   const now = Date.now();
@@ -31,7 +87,7 @@ setInterval(() => {
 }, RATE_WINDOW_MS);
 
 // POST /calc-sessions — save a calculator result linked to a project
-router.post("/calc-sessions", async (req, res) => {
+router.post("/calc-sessions", requireAuth, async (req, res) => {
   try {
     const ip = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ?? req.socket.remoteAddress ?? "unknown";
     if (!checkRateLimit(ip)) {
@@ -40,7 +96,6 @@ router.post("/calc-sessions", async (req, res) => {
 
     const {
       projectId,
-      userEmail,
       tool,
       toolLabel,
       sessionLabel,
@@ -48,8 +103,12 @@ router.post("/calc-sessions", async (req, res) => {
       outputs,
     } = req.body ?? {};
 
-    if (!tool) return res.status(400).json({ error: "missing_tool" });
+    if (typeof tool !== "string" || !TOOL_RE.test(tool)) return res.status(400).json({ error: "invalid_tool" });
     if (!projectId) return res.status(400).json({ error: "missing_projectId" });
+    const verifiedEmail = (req as any).verifiedEmail as string;
+    if (!await requireProjectAccess(Number(projectId), verifiedEmail)) {
+      return res.status(403).json({ error: "forbidden" });
+    }
 
     const hash = `S144-CS-${Date.now().toString(16).toUpperCase()}`;
 
@@ -57,7 +116,7 @@ router.post("/calc-sessions", async (req, res) => {
       .insert(calcSessionsTable)
       .values({
         projectId:     Number(projectId),
-        userEmail:     userEmail ?? null,
+        userEmail:     verifiedEmail,
         tool,
         toolLabel:     toolLabel ?? null,
         sessionLabel:  sessionLabel ?? null,
@@ -67,7 +126,27 @@ router.post("/calc-sessions", async (req, res) => {
       })
       .returning();
 
-    res.json({ ok: true, id: row.id, sovereignHash: hash });
+    // The database insert is the durable action boundary. Emit only after it
+    // succeeds and only from authenticated server-side execution.
+    let governedTraining = "recorded";
+    try {
+      const hashes = governedCalculationHashes(row.id, Number(projectId), tool, inputs, outputs);
+      await emitGovernedTrainingEvent({
+        eventClass: "usage.completed",
+        tenantId: `guardian-qs-project:${projectId}`,
+        actorId: verifiedEmail,
+        idempotencyKey: governedCalculationIdempotencyKey(row.id),
+        toolId: `kojie-tools/${tool}`,
+        toolVersion: "v1",
+        ...hashes,
+        outcome: "success",
+      });
+    } catch {
+      governedTraining = "unavailable";
+      await recordEmissionFailure();
+    }
+
+    res.json({ ok: true, id: row.id, sovereignHash: hash, governedTraining });
   } catch (err: any) {
     console.error("[CalcSessions POST]", err?.message);
     res.status(500).json({ error: "internal_error" });
@@ -75,11 +154,13 @@ router.post("/calc-sessions", async (req, res) => {
 });
 
 // GET /calc-sessions?projectId=xxx — list saved calcs for a project
-router.get("/calc-sessions", async (req, res) => {
+router.get("/calc-sessions", requireAuth, async (req, res) => {
   try {
     const { projectId } = req.query;
 
     if (!projectId) return res.status(400).json({ error: "missing_projectId" });
+    const verifiedEmail = (req as any).verifiedEmail as string;
+    if (!await requireProjectAccess(Number(projectId), verifiedEmail)) return res.status(403).json({ error: "forbidden" });
 
     const rows = await db
       .select()
@@ -96,13 +177,15 @@ router.get("/calc-sessions", async (req, res) => {
 });
 
 // DELETE /calc-sessions/:id?projectId=xxx — remove a saved calc (ownership required)
-router.delete("/calc-sessions/:id", async (req, res) => {
+router.delete("/calc-sessions/:id", requireAuth, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ error: "invalid_id" });
 
     const { projectId } = req.query;
     if (!projectId) return res.status(400).json({ error: "missing_projectId" });
+    const verifiedEmail = (req as any).verifiedEmail as string;
+    if (!await requireProjectAccess(Number(projectId), verifiedEmail)) return res.status(403).json({ error: "forbidden" });
 
     const [existing] = await db
       .select({ id: calcSessionsTable.id, projectId: calcSessionsTable.projectId })

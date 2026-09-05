@@ -36,6 +36,7 @@ import {
 import { profileToTags } from "../services/scoutScoring.js";
 import { buildEnrichmentHaystack } from "../services/enrichmentHaystack.js";
 import { computeCohortFitness } from "../services/cohortFitness.js";
+import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 
 const router: IRouter = Router();
 router.use("/recruiter", requireAuth, requireAdmin);
@@ -443,6 +444,11 @@ router.post("/recruiter/interviews/:id/finalize", handle(async (req, res) => {
   }).where(eq(recruiterInterviewSessionsTable.id, id)).returning();
 
   audit({ action: "selection.interview.finalize", actor: actor(req), id, recommendation, normalized: score.normalized });
+  await emitPersistedOutcome({
+    tenantId: "talent-scout", actorId: actor(req), toolId: "talent-scout",
+    action: "candidate.interviewed", entityType: "candidate", entityId: updated.contactId,
+    relatedId: updated.sequenceId, outcome: "verified", contextBucket: "interviewed",
+  });
   res.json({ session: updated, score });
 }));
 

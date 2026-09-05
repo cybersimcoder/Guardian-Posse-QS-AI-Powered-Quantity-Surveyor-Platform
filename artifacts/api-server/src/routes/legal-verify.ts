@@ -71,6 +71,7 @@ import {
   type VerificationResult,
 } from "../services/legalVerifyContract.js";
 import { performReplay, replayStaleRuns } from "../services/legalVerifyReplay.js";
+import { emitLegalRunEvent } from "../services/legalVerifyGovernedEvents.js";
 
 const router: Router = Router();
 
@@ -212,6 +213,26 @@ function buildAudit(manifest: RunManifest, persisted: boolean) {
      *  to the #11 bundle root. ARCOS-methodology-aligned; combination claim. */
     assuranceCase: manifest.assuranceCase ?? null,
   };
+}
+
+function governedVerdict(verdict: string): "verified" | "caveated" | "abstained" {
+  return verdict === "verified" || verdict === "abstained" ? verdict : "caveated";
+}
+
+async function emitCompletedVerification(manifest: RunManifest, runId: string | null, actorId: string) {
+  // A result without a persisted ledger run has no durable real-run identifier,
+  // so it is deliberately not emitted as training-governance evidence.
+  if (!runId) return;
+  const base = {
+    action: "verification" as const, actorId, runId, inputHash: manifest.inputHash,
+    outputHash: manifest.outputHash, source: manifest.source, verdict: governedVerdict(manifest.verdict),
+    citationCount: manifest.citationCount, toolVersion: manifest.engineVersion,
+  };
+  await emitLegalRunEvent({ ...base, eventClass: "usage.completed", outcome: "success" });
+  await emitLegalRunEvent({
+    ...base, eventClass: "outcome.recorded",
+    outcome: manifest.verdict === "verified" ? "verified" : "unverified",
+  });
 }
 
 // Plain-language stability label for a run ledger row. Computed by diffing a
@@ -823,6 +844,7 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
     const { result, manifest } = await runGemini(question, jurisdiction);
     // Ledger write is best-effort and must never break the response.
     const runId = await recordRun({ manifest, createdBy: (req as any).clerkUserId ?? null });
+    await emitCompletedVerification(manifest, runId, (req as any).clerkUserId);
     return res.json({ ...result, audit: buildAudit(manifest, runId !== null) });
   } catch (err: any) {
     // HYBRID fallback — never break the demo. Curated answers run through the same
@@ -851,6 +873,7 @@ router.post("/legal-verify", requireClerkAuth, async (req, res) => {
     const prevRoot = await getLatestBundleRoot();
     const manifest = buildCuratedManifest(result, question, jurisdiction, prevRoot);
     const runId = await recordRun({ manifest, createdBy: (req as any).clerkUserId ?? null });
+    await emitCompletedVerification(manifest, runId, (req as any).clerkUserId);
     return res.json({ ...result, audit: buildAudit(manifest, runId !== null) });
   }
 });
@@ -917,6 +940,22 @@ router.get("/legal-verify/audit-pack", requireClerkAdmin, async (req, res) => {
     const host = req.get("host");
     const verifierHashesUrl = host ? `${proto}://${host}/api/legal-verify/verifier-hashes` : undefined;
     const archive = buildAuditPackArchive(pack, { verifierHashesUrl });
+    // The archive has now been built server-side; this is an observable export
+    // intent, not a client-side click claim. Anchor it to an included real run.
+    const exportedRun = pack.runs.at(-1);
+    if (exportedRun) {
+      const bundle = exportedRun.bundle as any;
+      await emitLegalRunEvent({
+        action: "audit-pack-export", actorId: (req as any).clerkUserId, runId: exportedRun.runId,
+        // The pack's input receipt is derived solely from its included
+        // cryptographic root; no question or audit-pack text is re-hashed here.
+        inputHash: crypto.createHash("sha256").update(`verified-legal-ai/audit-pack/v1\u0000${bundle.root}`).digest("hex"),
+        outputHash: bundle.root,
+        source: exportedRun.source === "ai" ? "ai" : "curated",
+        verdict: governedVerdict(exportedRun.verdict ?? "caveated"), citationCount: pack.runCount,
+        eventClass: "usage.completed", outcome: "success", toolVersion: ENGINE_VERSION,
+      });
+    }
     const stamp = pack.exportedAt.replace(/[:.]/g, "-");
     res.setHeader("Content-Type", "application/zip");
     res.setHeader(
@@ -960,6 +999,16 @@ router.post("/legal-verify/replay/:runId", requireClerkAdmin, async (req, res) =
     );
     const origGrounded = diff.originalGroundedCitations.length;
     const replayGrounded = diff.replayGroundedCitations.length;
+    if (replayRunId) {
+      await emitLegalRunEvent({
+        action: "replay", actorId: (req as any).clerkUserId, runId: replayRunId,
+        inputHash: manifest.inputHash, outputHash: manifest.outputHash, source: manifest.source,
+        verdict: governedVerdict(manifest.verdict), citationCount: manifest.citationCount,
+        correlationHash: crypto.createHash("sha256").update(`verified-legal-ai/run/v1\u0000${original.runId}`).digest("hex"),
+        eventClass: "outcome.recorded", outcome: stable ? "verified" : "unverified",
+        toolVersion: manifest.engineVersion,
+      });
+    }
 
     res.json({
       stable,
@@ -1010,6 +1059,24 @@ router.post("/legal-verify/replay-stale", requireClerkAdmin, async (req, res) =>
       maxBatch: Number(req.query.max ?? req.body?.max),
       userId: (req as any).clerkUserId ?? null,
     });
+    // Only persisted replay rows represent completed real actions. Batch
+    // failures and non-persisted attempts are intentionally not represented as
+    // successful governed evidence.
+    await Promise.all(outcome.results
+      .filter((item) => item.error === null && item.replayRunId)
+      .map(async (item) => {
+        const replay = await getRun(item.replayRunId!);
+        if (!replay) return;
+        await emitLegalRunEvent({
+          action: "replay", actorId: (req as any).clerkUserId, runId: replay.runId,
+          inputHash: replay.inputHash, outputHash: replay.outputHash,
+          source: replay.source === "ai" ? "ai" : "curated",
+          verdict: governedVerdict(replay.verdict), citationCount: Number(replay.citationCount ?? 0),
+          correlationHash: crypto.createHash("sha256").update(`verified-legal-ai/run/v1\u0000${item.runId}`).digest("hex"),
+          eventClass: "outcome.recorded", outcome: item.stable ? "verified" : "unverified",
+          toolVersion: replay.engineVersion,
+        });
+      }));
     res.json(outcome);
   } catch (err: any) {
     res.status(500).json({ error: "Batch replay failed.", detail: err?.message ?? String(err) });

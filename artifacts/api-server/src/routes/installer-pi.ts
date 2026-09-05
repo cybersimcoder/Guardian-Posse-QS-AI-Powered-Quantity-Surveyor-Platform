@@ -17,6 +17,11 @@ import { createId } from "@paralleldrive/cuid2";
 import { pool } from "@workspace/db";
 import { buildInstallationReadinessReceipt } from "../lib/installationReadiness.js";
 import componentPackageCatalogue from "../data/component-package-catalogue.json";
+import {
+  domainHash,
+  emitGovernedTrainingEvent,
+  sha256,
+} from "../services/governedTrainingBridge.js";
 
 export const installerPiRouter = Router();
 
@@ -87,6 +92,7 @@ interface InMemorySession {
     deployedTo: string[];
   }>;
   installationReadiness?: Record<string, unknown>;
+  governedTrainingEligible: boolean;
   startedAt: number;
   timer?:    ReturnType<typeof setTimeout>;
 }
@@ -105,6 +111,77 @@ const INSTALLER_RELEASE_VERSION = "installer-pi-catalogue-v1";
 const INSTALLER_BUNDLE_DIGEST = crypto.createHash("sha256")
   .update(JSON.stringify(PACKAGES))
   .digest("hex");
+const INSTALLER_GOVERNED_TOOL_ID = "installer-pi-operational-outcomes";
+const INSTALLER_GOVERNED_TOOL_VERSION = "v1";
+const INSTALLER_GOVERNED_CONTEXT_HASH = sha256("installer-pi/governed-operational-outcomes/v1");
+
+function installerRunHash(sessionId: string) {
+  return domainHash("installer-pi/session/v1", sessionId);
+}
+
+function installerSelectionHash() {
+  return sha256(JSON.stringify(PACKAGES.map(({ id, files }) => ({
+    id,
+    fileCount: files.length,
+  }))));
+}
+
+/**
+ * Governed training emission is strictly hash-only operational telemetry. It is
+ * intentionally limited to administrator-authenticated launches; contact-gate
+ * details are customer content and must never enter this pathway.
+ */
+async function emitInstallerOperationalOutcome(
+  sess: InMemorySession,
+  event: "selection" | "readiness-not-ready",
+) {
+  if (!sess.governedTrainingEligible) return;
+
+  const runHash = installerRunHash(sess.id);
+  const isSelection = event === "selection";
+  const inputHash = isSelection
+    ? installerSelectionHash()
+    : sha256("installer-pi/readiness/target-evidence-required/v1");
+  const outputHash = isSelection
+    ? sha256("installer-pi/selection/accepted/v1")
+    : sha256("installer-pi/readiness/not-ready/v1");
+
+  try {
+    await emitGovernedTrainingEvent({
+      eventClass: "outcome.recorded",
+      tenantId: "platform",
+      actorId: "installer-administrator",
+      idempotencyKey: domainHash("installer-pi/governed-idempotency/v1", `${sess.id}:${event}`),
+      toolId: INSTALLER_GOVERNED_TOOL_ID,
+      toolVersion: INSTALLER_GOVERNED_TOOL_VERSION,
+      runHash,
+      inputHash,
+      outputHash,
+      contextHash: INSTALLER_GOVERNED_CONTEXT_HASH,
+      outcome: isSelection ? "accepted" : "failure",
+      inputSizeBucket: isSelection ? "two-to-ten" : "one",
+      outputSizeBucket: "one",
+    });
+  } catch {
+    // A ledger outage must not alter the completed installer operation. Store
+    // only a fixed event kind and hashes, never exception text or user input.
+    await pool.query(
+      `INSERT INTO installer_pi_governed_emission_failures
+        (id, event_kind, run_hash, input_hash, output_hash, failure_bucket)
+       VALUES ($1,$2,$3,$4,$5,$6)`,
+      [
+        createId(), event, runHash, inputHash, outputHash,
+        "governed-ledger-unavailable",
+      ],
+    ).catch(() => {
+      sess.log.push({
+        ts: now(),
+        level: "warn",
+        msg: "Governed operational ledger emission was unavailable; local audit storage was also unavailable.",
+      });
+    });
+  }
+}
 
 function sessionReadinessReceipt(
   sess: InMemorySession,
@@ -249,6 +326,7 @@ async function persistInstallationReadiness(sess: InMemorySession) {
     [createId(), sess.id, finalReceipt.receiptHash, JSON.stringify(finalReceipt)],
   );
   sess.installationReadiness = finalReceipt;
+  await emitInstallerOperationalOutcome(sess, "readiness-not-ready");
 }
 
 async function advancePhase(sess: InMemorySession) {
@@ -336,6 +414,15 @@ async function ensureTables() {
       receipt       JSONB NOT NULL,
       created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS installer_pi_governed_emission_failures (
+      id             TEXT PRIMARY KEY,
+      event_kind     TEXT NOT NULL CHECK (event_kind IN ('selection', 'readiness-not-ready')),
+      run_hash       TEXT NOT NULL,
+      input_hash     TEXT NOT NULL,
+      output_hash    TEXT NOT NULL,
+      failure_bucket TEXT NOT NULL CHECK (failure_bucket = 'governed-ledger-unavailable'),
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
   `);
 }
 ensureTables().catch(() => {});
@@ -413,8 +500,9 @@ installerPiRouter.post("/contact", async (req, res) => {
 
 /** POST /installer-pi/sessions — requires contactToken or x-admin-key */
 installerPiRouter.post("/sessions", async (req, res) => {
+  const administratorAuthenticated = isAdmin(req);
   // Gate: admin key OR valid contact token
-  if (!isAdmin(req)) {
+  if (!administratorAuthenticated) {
     const tok = req.body?.contactToken as string | undefined;
     if (!tok || !contactTokens.has(tok)) {
       return res.status(403).json({
@@ -445,16 +533,23 @@ installerPiRouter.post("/sessions", async (req, res) => {
   const sess: InMemorySession = {
     id, status: "running", phase: "IDLE", phaseIdx: 0,
     nodes, log: [], receipts: [], startedAt: Date.now(),
+    governedTrainingEligible: administratorAuthenticated,
   };
   activeSessions.set(id, sess);
 
+  let sessionPersisted = false;
   try {
     await pool.query(
       `INSERT INTO installer_pi_sessions (id, status, phase, phase_index, target_nodes, log, started_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`,
       [id, "running", "IDLE", 0, JSON.stringify(nodes), JSON.stringify([]), new Date()],
     );
+    sessionPersisted = true;
   } catch { /* non-fatal */ }
+
+  // The session creation is now server-observable. This is deliberately after
+  // persistence and only for an authenticated administrator action.
+  if (sessionPersisted) void emitInstallerOperationalOutcome(sess, "selection");
 
   // kick off phase progression
   setTimeout(() => startSession(sess), 300);

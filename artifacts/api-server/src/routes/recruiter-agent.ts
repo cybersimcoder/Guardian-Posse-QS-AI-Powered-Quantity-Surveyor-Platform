@@ -60,6 +60,7 @@ import { chatWithFallback } from "../lib/aiClient.js";
 import { composeDraftPrompt, parseDraftResponse, SYSTEM_PROMPT, RULES_SUMMARY } from "../services/scoutDraftPrompt.js";
 import { pickRelevantJdSnippets } from "../services/jdKnowledge.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
+import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Enrichment haystack builder
@@ -2494,6 +2495,11 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
     await db.update(recruiterMessagesTable).set({
       status: "failed", failureReason: reason,
     }).where(eq(recruiterMessagesTable.id, id));
+    await emitPersistedOutcome({
+      tenantId: "talent-scout", actorId: actor(req), toolId: "talent-scout",
+      action: "outreach.failed", entityType: "outreach", entityId: id,
+      relatedId: msg.contactId, outcome: "failure", contextBucket: "send-failed",
+    });
     audit({ action: "message.send.fail", actor: actor(req), status: "fail", messageId: id, contactId: msg.contactId, error: reason, provider });
     res.status(502).json({ error: "Send failed", detail: reason });
     return;
@@ -2855,6 +2861,13 @@ router.post("/recruiter/feedback", handle(async (req: Request, res: Response) =>
 
   const { nextWeights, nextCellWeights, delta, cellDelta, feedbackRow } = txResult;
   console.info(JSON.stringify({ ts: new Date().toISOString(), type: "AUDIT", action: "feedback.submit", actor: actor(req), sequenceId, contactId, signal, deltaTags: Object.keys(delta).length, deltaCells: Object.keys(cellDelta).length }));
+  const feedbackOutcome = signal === "accept" ? "accepted" : signal === "reply" ? "verified" : "rejected";
+  const feedbackBucket = signal === "accept" ? "shortlisted" : signal === "skip" ? "dismissed" : signal;
+  await emitPersistedOutcome({
+    tenantId: "talent-scout", actorId: actor(req), toolId: "talent-scout",
+    action: `candidate.${feedbackBucket}`, entityType: "candidate", entityId: contactId,
+    relatedId: sequenceId, outcome: feedbackOutcome, contextBucket: feedbackBucket,
+  });
   res.status(201).json({ feedback: feedbackRow, weights: nextWeights, cellWeights: nextCellWeights });
 }));
 

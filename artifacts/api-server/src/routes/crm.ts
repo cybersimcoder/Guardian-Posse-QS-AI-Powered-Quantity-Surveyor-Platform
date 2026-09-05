@@ -18,6 +18,9 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
+import { requireAuth } from "../middleware/security.js";
+import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
 
 export const crmRouter = Router();
 crmRouter.use(crmClientsRouter);
@@ -25,6 +28,7 @@ crmRouter.use(crmClientsRouter);
 // ── Runtime column bootstrap for deal-close sealing ──────────────────────────
 pool.query(`
   ALTER TABLE crm_deals
+    ADD COLUMN IF NOT EXISTS owner_email TEXT,
     ADD COLUMN IF NOT EXISTS close_crta_tag TEXT,
     ADD COLUMN IF NOT EXISTS cea_close_ref  TEXT
 `).catch(() => { /* table may not exist yet */ });
@@ -231,13 +235,14 @@ crmRouter.get("/deals", async (req, res) => {
   }
 });
 
-crmRouter.post("/deals", async (req, res) => {
+crmRouter.post("/deals", requireAuth, async (req, res) => {
   try {
     const { title, contactId, value, stage, probability, cmmcRequired, closeDate, description } = req.body;
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect" });
     const { hash } = await mintCrtaReceipt("deal.created", { title, contactId, value });
 
     const [deal] = await db.insert(crmDeals).values({
+      ownerEmail: (req as any).verifiedEmail,
       title,
       contactId,
       value: value ?? 0,
@@ -271,10 +276,28 @@ crmRouter.get("/deals/:id", async (req, res) => {
   }
 });
 
-crmRouter.patch("/deals/:id", async (req, res) => {
+crmRouter.patch("/deals/:id", requireAuth, async (req, res) => {
   try {
-    const id = parseInt(req.params.id);
-    const updates = req.body;
+    const id = parseInt(String(req.params.id));
+    const updates = { ...(req.body ?? {}) };
+    // Ownership is assigned from the authenticated principal at create time
+    // and is not caller-editable through a deal mutation.
+    delete updates.ownerEmail;
+    const [existingDeal] = await db.select({
+      id: crmDeals.id,
+      ownerEmail: crmDeals.ownerEmail,
+    }).from(crmDeals).where(eq(crmDeals.id, id)).limit(1);
+    if (!existingDeal) return res.status(404).json({ error: "Deal not found" });
+    const authorization = authorizeCrmDealMutation({
+      actorEmail: (req as any).verifiedEmail,
+      isAdmin: (req as any).verifiedIsAdmin === true,
+      dealOwnerEmail: existingDeal.ownerEmail,
+    });
+    if (!authorization.allowed) {
+      // Do not disclose the target deal's tenant or existence beyond the
+      // authenticated authorization boundary.
+      return res.status(403).json({ error: "Not authorized to mutate this deal" });
+    }
 
     // #1018 — Prevent zero from overwriting a real contract value.
     // If the caller sends value:0 (or value:"0"), fetch the current row and
@@ -304,6 +327,27 @@ crmRouter.patch("/deals/:id", async (req, res) => {
     if (!updated) return res.status(404).json({ error: "Deal not found" });
     const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, updated.contactId));
     await appendAuditLog("deal.updated", "deal", id, updates);
+
+    // A persisted stage is an observed business outcome, not evidence that an
+    // AI recommendation caused it. Emit only after the authenticated write.
+    if (typeof updates.stage === "string") {
+      const stage = updates.stage;
+      const outcome = stage === "closed_won" ? "success"
+        : stage === "closed_lost" ? "failure" : "unverified";
+      const contextBucket = stage === "closed_won" ? "won"
+        : stage === "closed_lost" ? "lost" : "advanced";
+      await emitPersistedOutcome({
+        tenantId: authorization.tenantId,
+        actorId: (req as any).verifiedEmail,
+        toolId: "guardian-crm",
+        action: `opportunity.stage.${contextBucket}`,
+        entityType: "opportunity",
+        entityId: updated.id,
+        relatedId: updated.contactId,
+        outcome,
+        contextBucket,
+      });
+    }
 
     // #1342 — Seal a closed_won deal with a CRTA receipt fed into CEA
     let closeCrtaTag: string | null = null;

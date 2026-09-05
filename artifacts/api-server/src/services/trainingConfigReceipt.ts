@@ -35,7 +35,7 @@ import {
   trainingConfigReceiptsTable,
   type TrainingConfigReceipt,
 } from "@workspace/db/schema";
-import { desc, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 
 export const GENESIS_TCR_TAG = "0".repeat(64) as string;
 const TCR_LOCK_KEY = 0x54435220n; // "TCR " in hex
@@ -84,6 +84,17 @@ export async function recordTrainingCertification(input: {
 
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${TCR_LOCK_KEY})`);
+    // A request retry is the same certification identity, not a new training
+    // run. The advisory lock makes this lookup/insert race-safe.
+    const existing = await tx.select().from(trainingConfigReceiptsTable).where(and(
+      eq(trainingConfigReceiptsTable.modelId, input.modelId),
+      eq(trainingConfigReceiptsTable.datasetHash, input.datasetHash),
+      eq(trainingConfigReceiptsTable.hyperparamsHash, input.hyperparamsHash),
+      eq(trainingConfigReceiptsTable.frameworkId, input.frameworkId),
+      eq(trainingConfigReceiptsTable.computeBudget, input.computeBudget),
+      eq(trainingConfigReceiptsTable.certifiedBy, input.certifiedBy),
+    )).limit(1);
+    if (existing[0]) return existing[0];
 
     const prev = await tx
       .select()

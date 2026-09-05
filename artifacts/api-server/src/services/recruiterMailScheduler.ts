@@ -48,6 +48,7 @@ import {
   recruitingContactsTable,
 } from "@workspace/db";
 import { eq, sql, and, inArray, desc } from "drizzle-orm";
+import { emitPersistedOutcome } from "./governedOutcomeEmitter.js";
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 const IMAP_HOST = "imap.gmail.com";
@@ -200,6 +201,22 @@ async function processMessage(
     const msg = err instanceof Error ? err.message : String(err);
     if (/duplicate key|gmail_uid_unique/i.test(msg)) return "duplicate";
     throw err;
+  }
+
+  // The persisted inbound row/pipeline transition is the observed outcome.
+  // It is not a claim that a model or draft caused the candidate's reply.
+  if (outbound.approvedBy) {
+    await emitPersistedOutcome({
+      tenantId: "talent-scout",
+      actorId: outbound.approvedBy,
+      toolId: "talent-scout",
+      action: "outreach.replied",
+      entityType: "outreach",
+      entityId: outbound.id,
+      relatedId: outbound.contactId,
+      outcome: "verified",
+      contextBucket: "replied",
+    });
   }
 
   const [contact] = await db

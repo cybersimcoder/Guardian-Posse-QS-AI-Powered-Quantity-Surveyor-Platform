@@ -15,6 +15,9 @@ import {
 
 export const fpeProjects = pgTable("fpe_projects", {
   id: serial("id").primaryKey(),
+  // FPE uses the same owner/admin access convention as QS projects. Existing
+  // unowned records remain admin-only until an administrator assigns an owner.
+  ownerEmail: text("owner_email"),
   name: text("name").notNull(),
   description: text("description"),
   dataDate: text("data_date"),          // ISO date string; schedule cutoff

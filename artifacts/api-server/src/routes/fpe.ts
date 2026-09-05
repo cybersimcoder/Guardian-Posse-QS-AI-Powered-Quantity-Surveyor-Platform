@@ -6,10 +6,14 @@
  * infrastructure project controllers.
  */
 
-import { Router, Request, Response } from "express";
+import { Router, Request, Response, NextFunction } from "express";
 import multer from "multer";
 import { db } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { emitGovernedTrainingEvent } from "../services/governedTrainingBridge.js";
+import { activityEstimateChangedEvent, activityOutcomeRecordedEvent, recordFpeEmissionFailure, simulationCompletedEvent, simulationFailedEvent } from "../services/fpeGovernedTraining.js";
+import { canMutateFpeProject, fpeTenantScope, type FpeProjectAccess } from "../services/fpeProjectAccess.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   fpeProjects,
   fpeActivities,
@@ -24,7 +28,9 @@ import { eq, and, desc, sql } from "drizzle-orm";
     await db.execute(sql`
       ALTER TABLE fpe_activities
         ADD COLUMN IF NOT EXISTS data_source text,
-        ADD COLUMN IF NOT EXISTS pi_node_id  text
+        ADD COLUMN IF NOT EXISTS pi_node_id  text;
+      ALTER TABLE fpe_projects
+        ADD COLUMN IF NOT EXISTS owner_email text
     `);
   } catch {
     // columns already exist — safe to ignore
@@ -34,6 +40,46 @@ import { eq, and, desc, sql } from "drizzle-orm";
 export const fpeRouter = Router();
 
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+
+/** Ledger availability is non-critical to an already-persisted FPE action. */
+async function emitFpeGovernedEvent(req: Request, event: Parameters<typeof emitGovernedTrainingEvent>[0]): Promise<void> {
+  try {
+    await emitGovernedTrainingEvent(event);
+  } catch {
+    try {
+      await recordFpeEmissionFailure(event);
+    } catch {
+      // The primary FPE action has already succeeded; never turn an evidence outage into a false action failure.
+    }
+  }
+}
+
+type AuthenticatedFpeRequest = Request & { verifiedEmail: string; verifiedIsAdmin: boolean };
+async function requireFpeProjectMutationAccess(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const projectId = parseInt(rawId, 10);
+  if (!Number.isSafeInteger(projectId) || projectId < 1) {
+    res.status(400).json({ error: "invalid_project_id" });
+    return;
+  }
+  const [project] = await db.select({ ownerEmail: fpeProjects.ownerEmail })
+    .from(fpeProjects).where(eq(fpeProjects.id, projectId)).limit(1);
+  if (!project) {
+    res.status(404).json({ error: "project_not_found" });
+    return;
+  }
+  const actor = req as AuthenticatedFpeRequest;
+  if (!canMutateFpeProject(actor.verifiedEmail, actor.verifiedIsAdmin, project.ownerEmail)) {
+    res.status(403).json({ error: "project_access_denied" });
+    return;
+  }
+  res.locals.fpeProjectAccess = {
+    projectId,
+    ownerEmail: project.ownerEmail,
+    tenantId: fpeTenantScope(projectId, project.ownerEmail),
+  };
+  next();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers — PERT / Monte Carlo
@@ -835,11 +881,12 @@ fpeRouter.get("/fpe/projects", async (_req, res) => {
   }
 });
 
-fpeRouter.post("/fpe/projects", async (req, res) => {
+fpeRouter.post("/fpe/projects", requireAuth, async (req, res) => {
   try {
     const { name, description, dataDate } = req.body as { name: string; description?: string; dataDate?: string };
     if (!name?.trim()) return res.status(400).json({ error: "name is required" });
-    const [proj] = await db.insert(fpeProjects).values({ name: name.trim(), description, dataDate }).returning();
+    const ownerEmail = (req as AuthenticatedFpeRequest).verifiedEmail;
+    const [proj] = await db.insert(fpeProjects).values({ name: name.trim(), description, dataDate, ownerEmail }).returning();
     return res.status(201).json({ ...proj, totalActivities: 0, subprojects: [], hasSimulation: false });
   } catch (err) {
     return res.status(500).json({ error: String(err) });
@@ -871,9 +918,9 @@ fpeRouter.get("/fpe/projects/:id", async (req, res) => {
   }
 });
 
-fpeRouter.patch("/fpe/projects/:id", async (req, res) => {
+fpeRouter.patch("/fpe/projects/:id", requireAuth, requireFpeProjectMutationAccess, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
     const { name, description, dataDate, status } = req.body as {
       name?: string;
       description?: string;
@@ -897,7 +944,6 @@ fpeRouter.patch("/fpe/projects/:id", async (req, res) => {
 // ADMIN-ONLY: this endpoint overwrites existing project metadata and bulk-
 // deletes all activities for the target project. Require a valid admin JWT or
 // ADMIN_KEY before allowing any writes.
-import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 /** Inline simulation runner — same logic as the POST /simulate handler.
  *  Called at the end of the demo seed so every chart shows live data immediately.
@@ -1220,9 +1266,9 @@ fpeRouter.post("/fpe/seed-gp-demo", requireAuth, requireAdmin, async (req, res) 
 });
 
 
-fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
+fpeRouter.delete("/fpe/projects/:id", requireAuth, requireFpeProjectMutationAccess, async (req, res) => {
   try {
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
     await db.delete(fpeProjects).where(eq(fpeProjects.id, id));
     return res.status(204).end();
   } catch (err) {
@@ -1234,9 +1280,10 @@ fpeRouter.delete("/fpe/projects/:id", async (req, res) => {
 // Routes — File Import
 // ─────────────────────────────────────────────────────────────────────────────
 
-fpeRouter.post("/fpe/projects/:id/import", upload.single("file"), async (req, res) => {
+fpeRouter.post("/fpe/projects/:id/import", requireAuth, requireFpeProjectMutationAccess, upload.single("file"), async (req, res) => {
   const startMs = Date.now();
-  const projectId = parseInt(req.params["id"] as string, 10);
+  const rawProjectId = req.params["id"];
+  const projectId = parseInt(Array.isArray(rawProjectId) ? rawProjectId[0] : rawProjectId, 10);
   const fileType = (req.body?.fileType ?? req.query?.fileType ?? "csv_schedule") as string;
 
   if (!req.file) return res.status(400).json({ error: "No file uploaded" });
@@ -1409,9 +1456,10 @@ fpeRouter.get("/fpe/projects/:id/activities", async (req, res) => {
   }
 });
 
-fpeRouter.patch("/fpe/projects/:id/activities/:actId", async (req, res) => {
+fpeRouter.patch("/fpe/projects/:id/activities/:actId", requireAuth, requireFpeProjectMutationAccess, async (req, res) => {
   try {
-    const actId = parseInt(req.params.actId, 10);
+    const projectId = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
+    const actId = parseInt(Array.isArray(req.params.actId) ? req.params.actId[0] : req.params.actId, 10);
     const { optimisticDuration, mostLikelyDuration, pessimisticDuration, riskLevel, budgetedCost, earnedValue, actualCost } = req.body as {
       optimisticDuration?: number;
       mostLikelyDuration?: number;
@@ -1430,7 +1478,23 @@ fpeRouter.patch("/fpe/projects/:id/activities/:actId", async (req, res) => {
     if (earnedValue !== undefined) updates.earnedValue = earnedValue;
     if (actualCost !== undefined) updates.actualCost = actualCost;
 
-    const [updated] = await db.update(fpeActivities).set(updates).where(eq(fpeActivities.id, actId)).returning();
+    const [updated] = await db.update(fpeActivities).set(updates)
+      .where(and(eq(fpeActivities.id, actId), eq(fpeActivities.projectId, projectId))).returning();
+    if (!updated) return res.status(404).json({ error: "Activity not found" });
+    const changedEstimateCount = [optimisticDuration, mostLikelyDuration, pessimisticDuration]
+      .filter((value) => value !== undefined).length;
+    if (changedEstimateCount > 0) {
+      const actorId = (req as Request & { verifiedEmail: string }).verifiedEmail;
+      await emitFpeGovernedEvent(req, activityEstimateChangedEvent(
+        projectId, updated.id, changedEstimateCount, res.locals.fpeProjectAccess.tenantId, actorId, updated.updatedAt,
+      ));
+    }
+    if (actualCost !== undefined) {
+      const actorId = (req as Request & { verifiedEmail: string }).verifiedEmail;
+      await emitFpeGovernedEvent(req, activityOutcomeRecordedEvent(
+        projectId, updated.id, updated.budgetedCost != null, res.locals.fpeProjectAccess.tenantId, actorId, updated.updatedAt,
+      ));
+    }
     return res.json(updated);
   } catch (err) {
     return res.status(500).json({ error: String(err) });
@@ -1760,10 +1824,11 @@ fpeRouter.get("/fpe/projects/:id/interrelations", async (req, res) => {
 // Routes — Monte Carlo Simulation
 // ─────────────────────────────────────────────────────────────────────────────
 
-fpeRouter.post("/fpe/projects/:id/simulate", async (req, res) => {
+fpeRouter.post("/fpe/projects/:id/simulate", requireAuth, requireFpeProjectMutationAccess, async (req, res) => {
   const startMs = Date.now();
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id, 10);
+  let simulationStarted = false;
   try {
-    const id = parseInt(req.params.id, 10);
     const [proj] = await db.select().from(fpeProjects).where(eq(fpeProjects.id, id));
     if (!proj) return res.status(404).json({ error: "Project not found" });
 
@@ -1772,6 +1837,7 @@ fpeRouter.post("/fpe/projects/:id/simulate", async (req, res) => {
 
     const acts = await db.select().from(fpeActivities).where(eq(fpeActivities.projectId, id));
     if (acts.length === 0) return res.status(400).json({ error: "No activities found" });
+    simulationStarted = true;
 
     const rng = makePrng(Date.now());
     const totalDurations: number[] = [];
@@ -1935,6 +2001,16 @@ fpeRouter.post("/fpe/projects/:id/simulate", async (req, res) => {
       })
       .returning();
 
+    const actorId = (req as Request & { verifiedEmail: string }).verifiedEmail;
+    await emitFpeGovernedEvent(req, simulationCompletedEvent({
+      projectId: id,
+      simulationId: sim.id,
+      runCount,
+      distributionType: distributionType === "triangular" ? "triangular" : "pert_beta",
+      activityCount: acts.length,
+      durationDays: mean,
+    }, res.locals.fpeProjectAccess.tenantId, actorId));
+
     return res.json({
       ...sim,
       completionDistribution: bins,
@@ -1942,7 +2018,12 @@ fpeRouter.post("/fpe/projects/:id/simulate", async (req, res) => {
       sCurveData,
     });
   } catch (err) {
-    console.error("[FPE] simulate error:", err);
+    if (simulationStarted) {
+      const actorId = (req as Request & { verifiedEmail: string }).verifiedEmail;
+      await emitFpeGovernedEvent(req, simulationFailedEvent(
+        id, res.locals.fpeProjectAccess.tenantId, actorId, `fpe.simulation.failed.${id}.${Date.now()}`,
+      ));
+    }
     return res.status(500).json({ error: String(err) });
   }
 });

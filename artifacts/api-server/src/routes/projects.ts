@@ -1,5 +1,5 @@
 import { Router, type Request } from "express";
-import { db } from "@workspace/db";
+import { db, auditLogsTable } from "@workspace/db";
 import {
   projectsTable,
   projectCalcPinsTable,
@@ -27,10 +27,27 @@ import {
 import { eq, and, count, avg, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { analyzeImageWithTriad, extractPanoOcr } from "../lib/visionAnalysis.js";
-import { getUserEmail, isAdmin } from "../middleware/security.js";
+import { getUserEmail, isAdmin, requireAuth } from "../middleware/security.js";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
+import { canonical, domainHash, emitGovernedTrainingEvent, sha256 } from "../services/governedTrainingBridge.js";
 
 const router = Router();
+
+async function auditGovernedEmissionFailure(action: "boq-correction"): Promise<void> {
+  try {
+    await db.insert(auditLogsTable).values({
+      eventType: "governed_training_emission_failed",
+      method: "PATCH",
+      path: "/projects/:projectId/boq/:itemId",
+      statusCode: 503,
+      // Fixed enums only: never copy BOQ descriptions, quantities, identity,
+      // project details, or other customer content to this secondary audit.
+      metadata: { component: "guardian-qs", action, disposition: "ledger-unavailable" },
+    });
+  } catch {
+    console.error("[Projects] governed training emission failed; audit write unavailable");
+  }
+}
 
 async function checkProjectAccess(
   id: number,
@@ -1049,7 +1066,7 @@ router.get("/projects/:id/timeline", async (req, res) => {
 });
 
 // ─── BOQ Item Update / Delete ─────────────────────────────────────────────
-router.patch("/projects/:projectId/boq/:itemId", async (req, res) => {
+router.patch("/projects/:projectId/boq/:itemId", requireAuth, async (req, res) => {
   const projectId = Number(req.params.projectId);
   const access = await checkProjectAccess(projectId, req);
   if (!access) {
@@ -1070,7 +1087,46 @@ router.patch("/projects/:projectId/boq/:itemId", async (req, res) => {
     .where(and(eq(boqItemsTable.id, itemId), eq(boqItemsTable.projectId, projectId)))
     .returning();
   if (!item) return res.status(404).json({ error: "not_found" });
-  res.json(item);
+  // The manual correction is durable now. Emit a hash-only event after that
+  // boundary; only fields that the endpoint permits to be overridden enter
+  // the hash, never the BOQ description or other customer content.
+  let governedTraining = "recorded";
+  try {
+    const changedValues = {
+      measuredQuantity: item.measuredQuantity,
+      approvedQuantity: item.approvedQuantity,
+      completionPct: item.completionPct,
+      variance: item.variance,
+    };
+    await emitGovernedTrainingEvent({
+      eventClass: "correction.accepted",
+      tenantId: `guardian-qs-project:${projectId}`,
+      actorId: (req as any).verifiedEmail as string,
+      idempotencyKey: domainHash(
+        "governed-training/boq-correction-idempotency/v1",
+        `${projectId}:${item.id}:${sha256(canonical(changedValues))}`,
+      ),
+      toolId: "guardian-qs/boq-correction",
+      toolVersion: "v1",
+      runHash: domainHash("governed-training/boq-correction-run/v1", `${projectId}:${item.id}:${sha256(canonical(changedValues))}`),
+      inputHash: sha256(canonical({
+        measuredQuantity: measuredQuantity ?? null,
+        approvedQuantity: approvedQuantity ?? null,
+        completionPct: completionPct ?? null,
+        variance: variance ?? null,
+      })),
+      outputHash: sha256(canonical(changedValues)),
+      contextHash: domainHash("governed-training/boq-correction-context/v1", `${projectId}:${item.id}`),
+      correlationHash: domainHash("governed-training/boq-project/v1", String(projectId)),
+      outcome: "accepted",
+      inputSizeBucket: "two-to-ten",
+      outputSizeBucket: "two-to-ten",
+    });
+  } catch {
+    governedTraining = "unavailable";
+    await auditGovernedEmissionFailure("boq-correction");
+  }
+  res.json({ ...item, governedTraining });
 });
 
 router.delete("/projects/:projectId/boq/:itemId", async (req, res) => {

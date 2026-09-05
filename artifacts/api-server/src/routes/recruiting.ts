@@ -37,6 +37,7 @@ import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import crypto from "node:crypto";
+import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 
 const router = Router();
 
@@ -2187,6 +2188,23 @@ router.patch("/recruiting/pipeline/:id", async (req, res) => {
       ))
       .returning();
     if (!row) return res.status(404).json({ error: "not_found_or_not_owner" });
+    const stageOutcomes: Record<string, { action: string; outcome: "accepted" | "rejected" | "verified"; bucket: string }> = {
+      contacted: { action: "candidate.contacted", outcome: "verified", bucket: "contacted" },
+      interview: { action: "candidate.interviewed", outcome: "verified", bucket: "interviewed" },
+      hired: { action: "candidate.hired", outcome: "accepted", bucket: "hired" },
+      rejected: { action: "candidate.rejected", outcome: "rejected", bucket: "rejected" },
+      shortlisted: { action: "candidate.shortlisted", outcome: "accepted", bucket: "shortlisted" },
+    };
+    const stageEvent = typeof row.stage === "string" ? stageOutcomes[row.stage] : undefined;
+    // Guest workspaces are intentionally supported by this route, but governed
+    // training evidence is emitted only for an authenticated actor.
+    if (stageEvent && !owner.startsWith("guest:")) {
+      await emitPersistedOutcome({
+        tenantId: "talent-scout", actorId: owner, toolId: "talent-scout",
+        action: stageEvent.action, entityType: "candidate", entityId: row.contactId,
+        relatedId: row.id, outcome: stageEvent.outcome, contextBucket: stageEvent.bucket,
+      });
+    }
     return res.json(row);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "update_failed") });

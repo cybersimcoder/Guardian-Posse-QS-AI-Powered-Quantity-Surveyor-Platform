@@ -58,7 +58,7 @@ const mockRunFpeSimulation = vi.fn(() => ({
   isPending: false,
 }));
 const mockGetFpeSimulation = vi.fn(() => ({
-  data: undefined,
+  data: undefined as unknown,
   isLoading: false,
   refetch: vi.fn(),
 }));
