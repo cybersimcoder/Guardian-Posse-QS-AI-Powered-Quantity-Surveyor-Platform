@@ -153,11 +153,44 @@ capability is active. Each selected bundled capability receives its own stage:
 - Audit & SIEM Export requires both compiled `log-agg/install-readiness` and
   `log-agg/export/oscal` markers, then its live local logging-table readiness
   probe.
-- Quadradisic Governor requires the compiled authenticated
-  `quadradisic/readiness` route and a live probe proving the current audit key,
+- Quadradisic Governor is a dedicated Linux x86_64/aarch64 native service
+  package. Its installer verifies the archive sidecar, exact immutable file
+  manifest, file modes, and SPDX 2.3 SBOM before activation. `--skip-start`
+  remains `STAGED/NOT_READY`. `READY` requires a loopback-only process, verified
+  operator-token authentication, the configured current audit signing key,
   database-backed chain verification, and a complete non-truncated governance
-  chain. This does not create an authorization decision or prove hardware
-  execution.
+  chain. A non-authorizing four-vote self-test proves deterministic policy
+  execution without creating a receipt or authorization. This does not prove
+  target-hardware execution, safety, compliance, or independent certification.
+  The default release media are
+  `releases/sovereign-components/quadradisic-governor-1.0.0-linux.tar.gz`
+  and its `.sha256` sidecar. Direct installation uses:
+
+  ```bash
+  sudo bash scripts/offline/install-quadradisic-governor.sh \
+    --env-file /secure/operator/quadradisic.env
+  ```
+
+  The protected environment file must provide `DATABASE_URL`,
+  `AUDIT_SIGNING_KEY`, and `QGX_OPERATOR_TOKEN`; it may also provide
+  `AUDIT_SIGNING_KEY_ID` and `QGX_OPERATOR_EMAIL`. Secret values are not
+  accepted as dedicated command-line arguments. Sovereign orchestration passes
+  this file only through the operator-controlled `QGX_ENV_FILE` path.
+
+- Kojie Tools Calculator Library is a dedicated Linux x86_64/aarch64 static
+  service package under `/kojie-tools/`. The release includes an exact immutable
+  file manifest and SPDX 2.3 SBOM and supports verify, rollback, and deactivation
+  while retaining versioned releases. `READY` proves the loopback service loaded
+  the bundled inventory with exactly 299 unique routes and can serve the SPA and
+  inventory; it does not prove that every route is offline-only or that any
+  backend/external-data dependency is available. `/api/*` deliberately returns
+  503 in this standalone boundary. Direct installation uses:
+
+  ```bash
+  sudo bash scripts/offline/install-kojie-tools-calculator-library.sh
+  ```
+
+  `--skip-start` remains `STAGED/NOT_READY`.
 - Nucleus Codebooks runs its codebook build and governed local runtime
   provisioning as its own stage.
 - MINT-Pi Network Telemetry is a separate Linux aarch64 native service. Its

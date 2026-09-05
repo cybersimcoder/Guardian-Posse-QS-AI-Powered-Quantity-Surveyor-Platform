@@ -42,6 +42,10 @@ createdb -h 127.0.0.1 -p "$PG_PORT" -U postgres "$PG_DBNAME"
 
 export DATABASE_URL="postgresql://postgres@127.0.0.1:${PG_PORT}/${PG_DBNAME}"
 export EPHEMERAL_DATABASE_TESTS="1"
+# Every Vitest worker writes to the same disposable governance stream. Give
+# only that stream one isolated key so cross-worker appends remain verifiable
+# without changing the global audit-key state exercised by unit tests.
+export GOVERNANCE_TEST_SIGNING_KEY="ephemeral-governance-stream-key-not-for-production"
 echo "[ephemeral-db] DATABASE_URL -> $DATABASE_URL"
 
 # Step 1: push the full drizzle schema. This is the source-of-truth for ALL

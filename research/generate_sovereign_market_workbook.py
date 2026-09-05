@@ -42,10 +42,10 @@ competitors = [
 
 packages = [
 ("LSOA Desktop Package","Local sovereign assistant and evidence workflow","Local Ollama; optional governed Hub","Knowledge workers in regulated/air-gapped environments","$24,000","$60,000","$120,000","25 / 100 / 250 seats","Annual; deployment + support separate",24000,60000,120000,"Sell by governed endpoint/site, not tokens. Strong local/offline differentiation; first releases require signing/notarization evidence.","Medium"),
-("Calculator Runtime","Offline calculator/tool library","Offline and explicitly connected modes","DOE field engineering; project controls; estimators","$18,000","$45,000","$90,000","1 / 5 / 20 sites","Annual site license",18000,45000,90000,"Use site licensing with optional enterprise redistribution. Do not price against generic consumer calculators.","High"),
+("Calculator Runtime","Offline calculator/tool library","Offline and explicitly connected modes","DOE field engineering; project controls; estimators","$250,000","$750,000","$2,000,000","1 phase / multi-phase program / enterprise portfolio","Annual license; optional audited outcome fee separate",250000,750000,2000000,"Value-price against governed high-consequence decisions, not consumer calculators. These asks assume paid validation; the cited $20M case remains unverified until customer/outcome documentation is available.","Medium"),
 ("AI Governance / Gov^rnd","Evidence-bound AI governance bundle","Online or sovereign/offline package","CIO, CISO, AI governance, federal program offices","$150,000","$350,000","$750,000","1 / 5 / enterprise sites","Annual white-label; onboarding 20–35%",150000,350000,750000,"Bundle value is broader than observability alone: governance receipts, verification, compression/codebooks and calculators. Avoid unsupported '11 layers' claims until catalog is contractually defined.","Medium"),
 ("Evidence Tracking","Hash-linked evidence and receipt workflows","Server plus portable offline verification","CMMC, nuclear, DOE, legal and audit teams","$85,000","$225,000","$500,000","1 / 5 / enterprise repositories","Annual + storage/support",85000,225000,500000,"Price as evidence custody/workflow, not collection. Retention SLA and authoritative custody controls must be specified per contract.","Medium"),
-("Project Controls Package","Forward planning and variance/control surface","Web/server; sovereign package option","DOE contractors, EPCs, capital programs, PMOs","$90,000","$240,000","$600,000","1 / 10 / enterprise programs","Annual by program portfolio",90000,240000,600000,"Position below major ERP replacement cost as governed controls intelligence; do not claim unproven forecasting accuracy.","Medium"),
+("Project Controls Package","Forward planning and variance/control surface","Web/server; sovereign package option","DOE contractors, EPCs, capital programs, PMOs","$350,000","$1,250,000","$3,500,000","1 project / major program / enterprise portfolio","Annual portfolio license; services and outcome fee separate",350000,1250000,3500000,"Broader decision exposure supports pricing above a point calculator and above visible license-only competitor floors. Require paid pilot evidence; do not claim ERP parity or unproven savings/forecast accuracy.","Medium"),
 ("Evidence Collection — SpiderClaw","Approved field collectors with provenance and receipts","Linux x86_64/aarch64; staged/online/offline boundaries","Field compliance, nuclear, OT and air-gapped teams","$45,000","$125,000","$300,000","1 / 10 / 50 nodes","Annual node fleet + deployment",45000,125000,300000,"Keep separate from tracking/custody. READY requires live target evidence; collectors must be approved and bounded.","High"),
 ("MINT Home Networking Alliance","Local home-network telemetry/agent package","Pi/local boundary","Executive home offices, small regulated teams, alliance members","$6,000","$18,000","$50,000","1 / 10 / 50 sites","Annual managed appliance/site",6000,18000,50000,"Treat as emerging offer until supported topology and security specification are explicit.","Low"),
 ("MINT Industrial Network Gateway","Industrial network telemetry/gateway direction","Privileged OT gateway; target evidence required","Utilities, water, nuclear and industrial operators","$75,000","$225,000","$650,000","1 / 5 / 20 facilities","Annual facility license",75000,225000,650000,"High willingness-to-pay but do not claim protocol coverage, isolation or certification without field evidence.","Low"),
@@ -56,10 +56,35 @@ packages = [
 ("Pentesting Package","Packaged authorized field testing toolkit","SpiderClaw/Pi deployment assets","Authorized assessors and critical-infrastructure teams","$35,000","$100,000","$275,000","5 / 25 / 100 assessments","Annual platform + per-engagement services",35000,100000,275000,"Separate software license from professional testing fees; define authorization and test coverage contractually.","Low"),
 ("Verified Legal Package","Independent verification, Merkle bundles and offline verifiers","Web plus browser/Node offline verification","Legal, regulatory, audit and investigation teams","$75,000","$200,000","$500,000","1 / 10 / enterprise matters","Annual + matter-volume tier",75000,200000,500000,"Differentiate verification from generic legal drafting. Do not claim the audit pack proves complete history.","High"),
 ("Audit & SIEM Export","Portable audit/evidence export with offline verification","Server/API export; SIEM connector coverage unverified","Auditors, SOCs and compliance teams","$30,000","$90,000","$225,000","1 / 10 / enterprise destinations","Annual export destination",30000,90000,225000,"Sell as verifiable export/bridge, not a full SIEM replacement until vendor connectors are proven.","Medium"),
-("Quadradisic Governor","Proposed advanced AI governor with PCM","Package boundary not yet evidenced","Advanced AI assurance buyers after productization","N/A","N/A","N/A","Not ready for commercial quote","Discovery/pilot only",None,None,None,"Do not publish pricing or capability claims until a distinct package specification, readiness boundary and acceptance test exist.","Low"),
+("Quadradisic Governor","Authenticated governance decisions with full-chain readiness verification","Standalone Linux x86_64/aarch64 loopback runtime","Advanced AI assurance and regulated decision systems","$150,000","$400,000","$1,000,000","1 deployment / 5 deployments / enterprise","Annual deployment license; integration separate",150000,400000,1000000,"Production package boundary is now evidenced. Self-test votes are non-authorizing; READY still requires authenticated access, database reachability, current audit key and a valid complete governance chain.","Medium"),
 ]
 
 funding = [r for r in competitors if r[6]]
+
+public_price_evidence = [
+("Oracle","Primavera P6 Professional","2023 reseller retail","$3,520 license + $774 first-year support","Per named user","License + maintenance","Tier 3","Not a paid transaction or current universal Oracle price","https://www.taradigm.com/how-much-does-primavera-p6-cost"),
+("Oracle","Primavera P6 Professional","2025 reseller index","$3,880 perpetual + 22% maintenance","Per named user","License + maintenance","Tier 3","Conflicts with other reseller figures; channel indication only","https://prmyazilim.com/en/primavera-p6-pricing"),
+("Oracle","Primavera Unifier Project Controls","2016 Texas DIR price list","$3,950 license + $890 support","Per application user; 25-user minimum","License + support","Tier 3","Historical vendor schedule; arithmetic first-year 25-user floor is $121,000","https://www.oracle.com/us/corporate/pricing/primavera-pricelist-tx-3673322.pdf"),
+("Oracle","Primavera P6 EPPM Cloud","2016 Texas DIR price list","$120","Hosted named user; 25-user minimum","Subscription list price","Tier 3","Historical list structure; stated term must be confirmed before annualizing","https://www.oracle.com/us/corporate/pricing/primavera-pricelist-tx-3673322.pdf"),
+("Infrastructure Ontario","Primavera P6 EPPM RFQ","2025 procurement notice","25 licenses; price not public","Solicitation quantity","Procurement demand","Tier 1","Not an award, obligation or paid price","https://www.merx.com/infrastructureontario/solicitations/Request-for-Quote-for-Oracle-Primavera-P6-EPPM-Software-Licenses/0000299592"),
+("Splunk","Enterprise platform","2026 consultant estimate","$50k–$90k at 50 GB/day; $400k–$800k at 500+ GB/day","Annual ingest estimate","Software estimate","Tier 3","Consultant estimate, not Splunk list price or customer invoice","https://uptrace.dev/blog/splunk-pricing"),
+("Splunk","Implementation","2026 consultant estimate","$50k–$200k enterprise setup; $150–$300/hour services","Project / hourly","Implementation/services estimate","Tier 3","Shows hidden-cost layer; not independently audited","https://uptrace.dev/blog/splunk-pricing"),
+("Dragos","CentralStore Cloud","Reddit indexed anecdote","$240,000 for one year, software only","Up to 50 connected SiteStores","Social price claim","Tier 3","Unverified anecdote; requires quote or award cross-check","https://www.reddit.com/r/cybersecurity/comments/1m87wyb/dragos_nozomi_pricing/"),
+("Secureframe","Comply","Current public page","Starts at $7,000/year","Entry plan","Published SaaS floor","Tier 3","Not sovereign/offline or complex-enterprise equivalence","https://secureframe.com/pricing"),
+("Cobalt","Autonomous pentest offer","2026 promotion","$3,500/test","Per test","Promotional service price","Tier 3","Not an annual platform or field-deployment price","https://www.cobalt.io/platform/pricing"),
+]
+
+doe_value_evidence = [
+("DOE Environmental Management portfolio","> $500B","Remaining cleanup estimate as of May 2025","Program exposure; not vendor value","High","https://www.gao.gov/products/gao-26-107820"),
+("Largest EM capital projects","$69M–$18.5B","Project cost range as of Aug. 2025","Project scale; not price","High","https://www.gao.gov/products/gao-26-107820"),
+("Largest EM operations activities","$1B–$177B","Activity cost range as of Aug. 2025","Operations scale; not price","High","https://www.gao.gov/products/gao-26-107820"),
+("Hanford closed-tank grouting","$18B","GAO-identified potential savings","Potential only; not realized or vendor-attributed","High","https://www.gao.gov/products/gao-26-107820"),
+("Remaining low-activity-waste grouting","Up to $210B","GAO-identified potential savings","Potential only; not realized or vendor-attributed","High","https://www.gao.gov/products/gao-26-107820"),
+("Transuranic shipment optimization","$700M","GAO-identified potential savings","Potential only; not realized or vendor-attributed","High","https://www.gao.gov/products/gao-26-107820"),
+("West Valley Phase I contract","$333M original + $196M modifications","Six-year contract extended three years","Contract/change exposure; categories must remain separate","High","https://www.energy.gov/documents/doe-oig-17-05pdf"),
+("West Valley major maintenance",">$13M actual vs. $9M whole-contract budget","DOE OIG finding","Concrete control/baseline exposure; not software savings","High","https://www.energy.gov/documents/doe-oig-17-05pdf"),
+("EM FY2019 operations share","77% / about $5.5B","National Academies review","Most spend sat outside capital-project control coverage","High","https://nap.nationalacademies.org/catalog/26000/improving-project-management-and-project-controls-in-the-department-of-energy"),
+]
 
 wb = xlsxwriter.Workbook(OUT)
 wb.set_properties({"title":"Guardian Posse Sovereign Software Market Analysis 2026","subject":"Competitive intelligence and recommended white-label pricing","author":"Guardian Posse / Kojie.Works","comments":"Research snapshot; recommendations are not appraisals or guarantees."})
@@ -87,23 +112,26 @@ for col,(label,val) in enumerate([("Competitors reviewed",len(competitors)),("Pa
 ws.merge_range("B7:F7","Executive findings",section)
 findings=[
 "Most enterprise competitors publish no numeric price. Pricing is usually quote-based, consumption-based, per test, or contract-based. This supports a consultative annual license rather than a low self-service SaaS price.",
+"Visible competitor license prices materially understate total buyer cost when minimum seats, maintenance, configuration, integration, training and services sit outside the advertised number.",
+"A documented $20M single-phase benefit would justify pricing Calculator Runtime as high-consequence decision infrastructure, not as a commodity calculator. Until the outcome is independently verified, it remains a valuation scenario rather than a public performance claim.",
+"Project Controls addresses broader portfolio exposure than the calculator alone. Revised strategic asks are $350k / $1.25M / $3.5M annually, with implementation and any capped, audited outcome fee stated separately.",
 "Coralogix’s $200M Series F is financing for an already-delivered observability platform plus accelerated agentic development. It is not evidence that one observability feature is priced or valued at $200M.",
 "Funding, valuations and government contract ceilings are not product prices. The workbook keeps them in separate columns and flags contract ceilings such as Govini’s $919M BPA and Palantir’s aggregate IDIQ exposure.",
 "Guardian Posse’s strongest defensible positioning is sovereign/offline deployment plus portable verification and evidence-bound governance. Claims must stay within each package’s tested boundary.",
 "Recommended pricing uses three annual white-label bands: Entry, Program and Enterprise/OEM. Services, integration, field validation, hardware and regulated-environment acceptance should be separately scoped.",
-"Quadradisic Governor should remain discovery/pilot-only until a dedicated commercial specification and acceptance boundary exists."
+"Quadradisic Governor now has a dedicated Linux package and acceptance boundary; commercial claims remain limited to its authenticated, chain-verified governance behavior."
 ]
 for i,t in enumerate(findings,8): ws.merge_range(i,1,i,5,t,cell_alt if i%2 else cell); ws.set_row(i,36)
-ws.merge_range("B16:F16","Recommended commercial structure",section)
+ws.merge_range("B19:F19","Recommended commercial structure",section)
 for r,text in enumerate([
 "1. Annual license paid in advance; three-year terms receive no more than 10–15% annualized discount.",
 "2. Define entitlement by sites, nodes, programs, destinations or OEM products—not ambiguous 'unlimited installs.'",
 "3. Charge implementation/onboarding separately at roughly 20–35% of first-year license when integration, policy mapping or field deployment is required.",
 "4. Use a paid 60–90 day evaluation for proof runtimes and emerging packages; credit part of the fee toward year one.",
 "5. Put offline/air-gapped delivery, update cadence, support response, evidence retention and readiness acceptance directly in the order form."
-],17): ws.merge_range(r,1,r,5,text,cell); ws.set_row(r,28)
-ws.merge_range("B23:F23","Important limitation",section)
-ws.merge_range("B24:F26","This workbook is decision support, not a formal valuation, legal opinion, procurement quote, or representation of competitor contract terms. “Quote-based” means no reliable public numeric list price was found. Recommended Guardian Posse prices are strategy ranges derived from public anchors, breadth, deployment complexity and buyer value; they require validation through customer interviews and paid pilots.",note)
+],20): ws.merge_range(r,1,r,5,text,cell); ws.set_row(r,28)
+ws.merge_range("B26:F26","Important limitation",section)
+ws.merge_range("B27:F29","This workbook is decision support, not a formal valuation, legal opinion, procurement quote, or representation of competitor contract terms. “Quote-based” means no reliable public numeric list price was found. Recommended Guardian Posse prices are strategy ranges derived from public anchors, breadth, deployment complexity and buyer value; they require validation through customer interviews and paid pilots. The $20M calculator example is not independently verified in the public record located for this research.",note)
 ws.freeze_panes(2,1)
 
 ws=wb.add_worksheet("Competitor Landscape"); ws.hide_gridlines(2)
@@ -173,10 +201,10 @@ mheaders=["GP Package","Closest market categories","Named comparators","Defensib
 ws.write_row(0,0,mheaders,hdr)
 maps=[
 ("LSOA Desktop","Enterprise AI assistants; local AI","Glean; local-first Arize Phoenix","Local Ollama and local evidence workflow with optional governed Hub","That local operation alone proves security/compliance","Per governed endpoint/site; premium for offline support","DOE contractors; legal/compliance teams; executive secure workspaces","Paid pilot → annual site license"),
-("Calculator Runtime","Engineering calculators; field tools","Primavera/Deltek adjacent; no exact public comparator","Offline bounded runtime with explicit connected mode","Certification or correctness beyond validated tools","Site value and redistribution rights","DOE/nuclear field teams; EPC estimators; PMOs","Department pilot → site bundle"),
+("Calculator Runtime","Engineering calculators; field tools","Primavera/Deltek adjacent; no exact public comparator","Offline bounded runtime with explicit connected mode","Certification, causation, or the $20M result without authorized evidence","High-consequence decision value plus redistribution rights; fixed fee and audited outcome fee remain separate","DOE/nuclear field teams; EPC estimators; PMOs","Paid phase validation → program license"),
 ("AI Governance / Gov^rnd","AI governance, observability, GRC","Coralogix; Vanta; Drata; Secureframe; Credo AI","Evidence-bound governance plus portable verification and sovereign delivery","Blanket superiority, certification, or '$200M observability value'","Breadth + deployment complexity support six-figure program pricing","CIO/CISO; federal AI programs; regulated enterprises","Governance assessment → paid pilot → 3-year program"),
 ("Evidence Tracking","GRC evidence; e-discovery","Secureframe; Vanta; Relativity; Everlaw","Hash-linked receipts and independent offline verification","Complete history, immutable custody or compliance without contract evidence","Repository/program pricing with retention add-on","CMMC assessors; nuclear QA; legal investigations","Evidence-workflow pilot"),
-("Project Controls","PPM, EVM, GovCon ERP","Oracle Primavera; Deltek; Palantir/Govini adjacent","Governed project intelligence without replacing ERP","ERP parity or unproven forecast accuracy","Price below enterprise ERP replacement, above point dashboard","DOE primes; EPCs; capital programs","One-program deployment"),
+("Project Controls","PPM, EVM, GovCon ERP","Oracle Primavera; Deltek; InEight; Palantir/Govini adjacent","Governed project intelligence without replacing ERP","ERP parity, causal savings, or unproven forecast accuracy","Price above point-tool license floors because portfolio exposure, integration and governance scope are broader","DOE primes; EPCs; capital programs","Paid project pilot → portfolio deployment"),
 ("Evidence Collection — SpiderClaw","Field collection; OT evidence","BigID/Cyera adjacent; Dragos/Claroty for OT context","Approved collectors, provenance and verifiable field receipts; offline boundary","Autonomous discovery, custody, or compliance determination","Node/fleet license plus deployment services","Nuclear decommissioning; water; utilities; inspectors","10-node field pilot"),
 ("MINT Home Networking Alliance","Managed network appliance","No exact evidenced comparator","Local appliance direction","Production security or supported topology not yet evidenced","Low entry, managed-site recurring fee after validation","Executive homes; remote regulated staff","Design partner only"),
 ("MINT Industrial Network Gateway","OT gateway/security","Dragos; Claroty; Nozomi; Armis","Potential sovereign facility-local governance/evidence layer","Protocol coverage, segmentation or certification without tests","Facility license; large integration and field-validation fee","Water/wastewater; DOE sites; nuclear facilities","Paid field-validation pilot"),
@@ -224,6 +252,61 @@ ws.write("B20","Three-year license value",cell); ws.write_formula("C20","=C16*(1
 ws.write("B21","Illustrative 3-year TCV",cell); ws.write_formula("C21","=C17+C18+C20",money,1102500)
 ws.merge_range("D15:E21","Yellow cells are negotiable assumptions. The model deliberately separates recurring license, implementation, and offline delivery. Hardware, travel, field validation, data migration, custom integrations and professional services should be quoted separately.",note)
 
+ws=wb.add_worksheet("Public Price Evidence"); ws.hide_gridlines(2)
+eheaders=["Organization","Product","Evidence date/type","Public figure","Unit","Classification","Source tier","Caveat","Source"]
+ws.write_row(0,0,eheaders,hdr); ws.set_row(0,48)
+for i,row in enumerate(public_price_evidence,1):
+    for j,v in enumerate(row):
+        ws.write_url(i,j,v,link,string=v) if j==8 else ws.write(i,j,v,cell_alt if i%2==0 else cell)
+ws.add_table(0,0,len(public_price_evidence),len(eheaders)-1,{"name":"PublicPriceEvidence","style":"Table Style Medium 3","columns":[{"header":h} for h in eheaders]})
+for c,w in enumerate([21,28,22,27,25,25,13,48,45]): ws.set_column(c,c,w)
+ws.freeze_panes(1,2)
+
+ws=wb.add_worksheet("DOE Value Evidence"); ws.hide_gridlines(2)
+dheaders=["Exposure / opportunity","Public figure","Meaning","Classification guardrail","Confidence","Source"]
+ws.write_row(0,0,dheaders,hdr); ws.set_row(0,44)
+for i,row in enumerate(doe_value_evidence,1):
+    for j,v in enumerate(row):
+        ws.write_url(i,j,v,link,string=v) if j==5 else ws.write(i,j,v,cell_alt if i%2==0 else cell)
+ws.add_table(0,0,len(doe_value_evidence),len(dheaders)-1,{"name":"DOEValueEvidence","style":"Table Style Medium 4","columns":[{"header":h} for h in dheaders]})
+for c,w in enumerate([32,24,43,48,14,48]): ws.set_column(c,c,w)
+ws.freeze_panes(1,1)
+
+ws=wb.add_worksheet("Calculator Value Scenarios"); ws.hide_gridlines(2)
+ws.set_column("A:A",3); ws.set_column("B:B",36); ws.set_column("C:C",25); ws.set_column("D:D",20); ws.set_column("E:E",50)
+ws.merge_range("B1:E1","CALCULATOR & PROJECT CONTROLS VALUE SCENARIOS",title)
+ws.write_row("B3",["Input","Value","Status","Use"],hdr)
+ws.write("B4","Claimed one-phase calculator benefit",cell); ws.write_number("C4",20000000,input_fmt); ws.write("D4","Unverified input",cell); ws.write("E4","Do not publish as realized savings until customer-authorized evidence and independent/customer finance validation exist.",cell)
+ws.write("B5","Illustrative project/program baseline",cell); ws.write_number("C5",500000000,input_fmt); ws.write("D5","Negotiable model input",cell); ws.write("E5","Replace with an approved baseline and preserve scope, date and inflation basis.",cell)
+ws.merge_range("B7:E7","Calculator fixed-license and outcome-fee scenarios",section)
+ws.write_row("B8",["Scenario","Rate on $20M input","Illustrative amount","Interpretation"],hdr)
+calc_scenarios=[
+("Entry annual fixed license",0.0125,250000,"1.25% of claimed benefit; revised phase-level strategic ask, not proof of market price."),
+("Program annual fixed license",0.0375,750000,"3.75% of claimed benefit; multi-phase/program entitlement."),
+("Enterprise annual fixed license",0.10,2000000,"10% of claimed benefit; portfolio and redistribution rights require contract definition."),
+("Low optional outcome component",0.025,500000,"Only on qualifying audited net savings; separate from license and services."),
+("Base optional outcome component",0.05,1000000,"Negotiation scenario, not an independent universal value-capture benchmark."),
+("High optional outcome component",0.10,2000000,"Requires risk-bearing, independent measurement, buyer acceptance and a cap."),
+("FAR construction contractor-share analogue",0.25,5000000,"Regulatory value-engineering analogue; not a software-price recommendation."),
+("FAR fixed-price default analogue",0.50,10000000,"Upper contractual comparison only; not a normal subscription recommendation."),
+("FAR construction fixed-price analogue",0.55,11000000,"Upper contractual comparison only; exceptional proof and procurement fit required."),
+]
+for i,row in enumerate(calc_scenarios,9):
+    fmt=cell_alt if i%2==0 else cell
+    ws.write(i,1,row[0],fmt); ws.write_number(i,2,row[1],wb.add_format({"border":1,"num_format":"0.00%"})); ws.write_number(i,3,row[2],money); ws.write(i,4,row[3],fmt)
+ws.merge_range("B20:E20","Project Controls avoided-loss scenarios",section)
+ws.write_row("B21",["Scenario","Outcome-component formula","Amount on $500M baseline","Guardrail"],hdr)
+pc_scenarios=[
+("Low","P × 10% exposure × 10% mitigation × 25% share",1250000,"Conservative scenario; external overrun data does not prove product efficacy."),
+("Base","P × 23% exposure × 25% mitigation × 50% share",14375000,"Decision threshold/outcome model, not an annual license recommendation."),
+("High","P × 37% exposure × 35% mitigation × 55% share",35612500,"Requires causal evidence, audited savings and an explicit cap."),
+]
+for i,row in enumerate(pc_scenarios,22):
+    fmt=cell_alt if i%2==0 else cell
+    ws.write(i,1,row[0],fmt); ws.write(i,2,row[1],fmt); ws.write_number(i,3,row[2],money); ws.write(i,4,row[3],fmt)
+ws.merge_range("B27:E29","Commercial conclusion: a visible competitor license price does not cap the value of a system operating on hundreds of millions or billions of dollars of project exposure. Use fixed annual licensing for access and support; quote implementation separately; add only a capped, audited outcome component when the baseline, counterfactual, eligible savings and attribution method are contractually defined.",note)
+ws.freeze_panes(3,1)
+
 ws=wb.add_worksheet("Sources & Methodology"); ws.hide_gridlines(2)
 ws.set_column("A:A",5); ws.set_column("B:B",22); ws.set_column("C:C",38); ws.set_column("D:D",18); ws.set_column("E:E",48); ws.set_column("F:F",52)
 ws.write_row(0,0,["#","Organization","Source / URL","Source tier","Use in analysis","Method note"],hdr)
@@ -238,6 +321,8 @@ method_rows=[
 "Research window is September 2024 through September 2026; current product/pricing pages without publication dates are labeled “Current.”",
 "Official vendor sources establish what a vendor says it offers. They do not independently prove deployment quality, compliance, certification, market share or feature parity.",
 "Funding, acquisition value, company valuation, government contract ceiling and software price are distinct. The workbook never converts one into another.",
+"Advertised license price is not total cost of ownership. Minimum seats, support, hosting, implementation, integration, migration, training and professional services are recorded separately when public evidence exists.",
+"Potential savings, avoided loss, realized cash savings and value-engineering shares are distinct. Outcome pricing requires a contractual baseline, counterfactual, audit method, exclusions and cap.",
 "“Quote-based” means a reliable public numeric list price was not found. It does not mean free, inexpensive or unavailable.",
 "Recommended Guardian Posse prices are strategic ranges, not facts observed in market contracts. They combine public anchors, package breadth, deployment complexity, regulated-buyer value and maturity/readiness.",
 "Advantages are written as bounded, evidence-based differences. “Better” depends on buyer requirements, validated deployment evidence, support, integrations and procurement fit.",

@@ -101,6 +101,11 @@ const SENSITIVE_VALUE = /^(?:Bearer\s+[A-Za-z0-9._~+/-]+=*|(?:sk|pk|ghp|github_p
 const VALID_DIGEST = /^(?:[a-f0-9]{64}|[a-f0-9]{96}|[a-f0-9]{128})$/i;
 let idempotencyIndexReady: Promise<void> | null = null;
 
+function governanceTestSigningKey(): string | undefined {
+  if (process.env.EPHEMERAL_DATABASE_TESTS !== "1") return undefined;
+  return process.env.GOVERNANCE_TEST_SIGNING_KEY || undefined;
+}
+
 async function ensureGovernanceIdempotencyIndex(): Promise<void> {
   if (!idempotencyIndexReady) {
     const ready = pool.query(
@@ -319,6 +324,7 @@ export async function appendGovernanceAction(input: GovernanceActionInput): Prom
           ? 500
           : 200,
     metadata: { governance: redactGovernancePayload(envelope) as Record<string, unknown> },
+    signingKey: governanceTestSigningKey(),
   });
   if (rowId === null) {
     const raceWinner = await findGovernanceActionByRequestId(envelope.requestId);
@@ -358,7 +364,12 @@ export async function listGovernanceActions(filters: GovernanceActionFilters = {
 }
 
 export async function verifyGovernanceChain() {
-  const verification = await loadAndVerifyChain(GOVERNANCE_STREAM);
+  const verification = await loadAndVerifyChain(
+    GOVERNANCE_STREAM,
+    2000,
+    200_000,
+    { explicitKey: governanceTestSigningKey() },
+  );
   return {
     ...verification,
     status: verification.valid ? "intact" : verification.truncated ? "incomplete" : "broken",

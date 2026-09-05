@@ -262,5 +262,203 @@
     "url": "https://hightouch.com/blog/hightouch-funding-series-c",
     "confidence": "High",
     "use": "pricing/product/funding/market evidence"
+  },
+  {
+    "id": "source-34",
+    "organization": "Taradigm / Oracle Primavera",
+    "title": "How Much Does Primavera P6 Cost?",
+    "url": "https://www.taradigm.com/how-much-does-primavera-p6-cost",
+    "publication_date": "2023-11-07",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-primavera-taradigm.md",
+    "confidence": "Medium",
+    "use": "reseller list-price, maintenance, and setup-cost evidence; not buyer-paid pricing"
+  },
+  {
+    "id": "source-35",
+    "organization": "Technology Evaluation Centers / Deltek",
+    "title": "Deltek Costpoint Reviews, Pricing & Features - 2026",
+    "url": "https://www3.technologyevaluation.com/solutions/16463/deltek-costpoint",
+    "publication_date": "2026 page; underlying cited analyst material 2022-2023",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-deltek-tec.md",
+    "confidence": "Medium",
+    "use": "Costpoint subscription, complexity, customization, learning-curve, and switching-cost evidence; no numeric price"
+  },
+  {
+    "id": "source-36",
+    "organization": "Uptrace",
+    "title": "Splunk Pricing & Costs: Free vs Enterprise",
+    "url": "https://uptrace.dev/blog/splunk-pricing",
+    "publication_date": "2025-12-23",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-splunk-uptrace.md",
+    "confidence": "Low",
+    "use": "consulting-blog cost estimates for Splunk; not independently verified"
+  },
+  {
+    "id": "source-37",
+    "organization": "PeerSpot / Dragos reviewers",
+    "title": "What is your experience regarding pricing and costs for Dragos?",
+    "url": "https://www.peerspot.com/questions/what-is-your-experience-regarding-pricing-and-costs-for-dragos",
+    "publication_date": "2025-05-14 page/result date",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-dragos-peerspot.md",
+    "confidence": "Low",
+    "use": "practitioner cost and licensing comments; no absolute price"
+  },
+  {
+    "id": "source-38",
+    "organization": "PRM / Primavera reseller",
+    "title": "PRIMAVERA P6 PRICING - PRM",
+    "url": "https://prmyazilim.com/en/primavera-p6-pricing",
+    "publication_date": "Updated June 2025",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-competitive-snippets.md",
+    "confidence": "Low",
+    "use": "reseller list-price lead: $3,880 named-user perpetual P6 Pro, excluding stated 22% maintenance"
+  },
+  {
+    "id": "source-39",
+    "organization": "Reddit / r/cybersecurity user",
+    "title": "Dragos & Nozomi pricing",
+    "url": "https://www.reddit.com/r/cybersecurity/comments/1m87wyb/dragos_nozomi_pricing/",
+    "publication_date": "Not supplied by indexed result; retrieved 2026-09-05",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-competitive-snippets.md",
+    "confidence": "Low",
+    "use": "unverified one-year software-only Dragos CentralStore configuration claim of $240,000"
+  },
+  {
+    "id": "source-40",
+    "organization": "PeerSpot reviewers",
+    "title": "Claroty Platform vs Dragos comparison",
+    "url": "https://www.peerspot.com/products/comparisons/claroty-platform_vs_dragos",
+    "publication_date": "Not supplied by indexed result; retrieved 2026-09-05",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-competitive-snippets.md",
+    "confidence": "Low",
+    "use": "tiered-license, pricing-complexity, dashboard, and third-party-integration complaint lead"
+  },
+  {
+    "id": "source-41",
+    "organization": "G2 reviewers",
+    "title": "Splunk Enterprise Reviews 2026: Details, Pricing, & Features",
+    "url": "https://www.g2.com/products/splunk-enterprise/reviews",
+    "publication_date": "2026 page edition; retrieved 2026-09-05",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-competitive-snippets.md",
+    "confidence": "Low",
+    "use": "qualitative small-organization licensing-cost barrier"
+  },
+  {
+    "id": "source-42",
+    "organization": "Planning Planet forum",
+    "title": "Actual Costs in P6 - EV Nirvana??",
+    "url": "https://planningplanet.com/forums/oracle-primavera-pm6/880888/actual-costs-p6-ev-nirvana",
+    "publication_date": "Not supplied by indexed result; retrieved 2026-09-05",
+    "tier": "3",
+    "saved_evidence": "research/sources/practitioner-competitive-snippets.md",
+    "confidence": "Low",
+    "use": "Primavera actual-cost practitioner-discussion lead; no numeric claim retained"
+  },
+  {
+    "id": "source-43",
+    "organization": "U.S. Government Accountability Office",
+    "title": "Nuclear Waste Cleanup: DOE Needs to Improve Cost and Schedule Information",
+    "url": "https://www.gao.gov/products/gao-26-107820",
+    "publication_date": "2026-03-02",
+    "tier": "1",
+    "saved_evidence": "research/sources/gao-26-107820-doe-cleanup-cost-schedule.md",
+    "confidence": "High",
+    "use": "DOE cleanup exposure and potential-savings evidence"
+  },
+  {
+    "id": "source-44",
+    "organization": "DOE Office of Inspector General",
+    "title": "Department of Energy's West Valley Demonstration Project",
+    "url": "https://www.energy.gov/documents/doe-oig-17-05pdf",
+    "publication_date": "2017-04",
+    "tier": "1",
+    "saved_evidence": "research/sources/doe-oig-17-05-west-valley.pdf",
+    "confidence": "High",
+    "use": "contract modifications, maintenance and baseline-control evidence"
+  },
+  {
+    "id": "source-45",
+    "organization": "National Academies",
+    "title": "Improving Project Management and Project Controls in DOE",
+    "url": "https://nap.nationalacademies.org/catalog/26000/improving-project-management-and-project-controls-in-the-department-of-energy",
+    "publication_date": "2021",
+    "tier": "1",
+    "saved_evidence": "research/sources/national-academies-26000-project-controls.md",
+    "confidence": "High",
+    "use": "DOE project-control coverage and EVMS context"
+  },
+  {
+    "id": "source-46",
+    "organization": "Acquisition.gov",
+    "title": "FAR 48.104-2 Sharing Acquisition Savings",
+    "url": "https://www.acquisition.gov/far/48.104-2",
+    "publication_date": "effective 2026-03-13",
+    "tier": "1",
+    "saved_evidence": "research/sources/far-48-104-2-sharing-acquisition-savings.html",
+    "confidence": "High",
+    "use": "federal value-engineering shared-savings analogue"
+  },
+  {
+    "id": "source-47",
+    "organization": "U.S. Government Accountability Office",
+    "title": "Cost Estimating and Assessment Guide",
+    "url": "https://www.energy.gov/sites/default/files/2024-08/gao-20-195g.pdf",
+    "publication_date": "2020-03",
+    "tier": "1",
+    "saved_evidence": "research/sources/gao-20-195g-cost-estimating-guide.pdf",
+    "confidence": "High",
+    "use": "risk, sensitivity and independent-estimate requirements"
+  },
+  {
+    "id": "source-48",
+    "organization": "Johns Hopkins Institute for Applied Economics",
+    "title": "Cost Overruns in Infrastructure Projects",
+    "url": "https://sites.krieger.jhu.edu/iae/files/2020/10/Cost-Overruns-in-Infrastructure-Projects-10-04-2020.pdf",
+    "publication_date": "2020",
+    "tier": "2",
+    "saved_evidence": "research/sources/jhu-cost-overruns-infrastructure-2020.pdf",
+    "confidence": "Medium",
+    "use": "infrastructure overrun reference-class context"
+  },
+  {
+    "id": "source-49",
+    "organization": "Connecticut Legislative Program Review and Investigations Committee",
+    "title": "DOT Project Delivery Final Report",
+    "url": "https://cslib.contentdm.oclc.org/digital/api/collection/p128501coll2/id/188625/download",
+    "publication_date": "not visible in retrieved text",
+    "tier": "1",
+    "saved_evidence": "research/sources/connecticut-lpri-project-cost-overruns.pdf",
+    "confidence": "High",
+    "use": "public project overrun rates and reporting recommendations"
+  },
+  {
+    "id": "source-50",
+    "organization": "Oracle",
+    "title": "Construction and Engineering Global Price List for Texas DIR",
+    "url": "https://www.oracle.com/us/corporate/pricing/primavera-pricelist-tx-3673322.pdf",
+    "publication_date": "2016-11-10",
+    "tier": "3",
+    "saved_evidence": "research/sources/oracle-primavera-global-price-list.pdf",
+    "confidence": "Medium",
+    "use": "historical P6 and Unifier price structure"
+  },
+  {
+    "id": "source-51",
+    "organization": "Infrastructure Ontario",
+    "title": "RFQ for 25 Oracle Primavera P6 EPPM Licenses",
+    "url": "https://www.merx.com/infrastructureontario/solicitations/Request-for-Quote-for-Oracle-Primavera-P6-EPPM-Software-Licenses/0000299592",
+    "publication_date": "2025-08-01",
+    "tier": "1",
+    "saved_evidence": "research/sources/infrastructure-ontario-p6-rfq-2025.md",
+    "confidence": "High",
+    "use": "public procurement demand and quantity; no award price"
   }
 ]

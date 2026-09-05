@@ -135,6 +135,8 @@
 - [OTComply CMMC custody handoff](otcomply-cmmc-custody-handoff.md) — outbound evidence is server-mediated, hash-reverified, idempotent, and generated SANS-example drafts remain documentation-only.
 - [CUI enclave custody boundary](cui-enclave-custody-boundary.md) — bind mutable custody state to signed receipts; require installed zero-egress and directly verified mTLS, never labels or headers.
 - [Audit chain cross-process serialization](audit-chain-cross-process-serialization.md) — every chained append must hold a transaction-scoped PostgreSQL advisory lock for its stream.
+- [Disposable governance stream key](disposable-governance-stream-key.md) — shared-DB test workers need one stream-only key; never set a global audit key for the suite.
+- [Sovereign software value pricing](sovereign-software-value-pricing.md) — price high-consequence packages against governed economic exposure, not visible competitor seat-license floors.
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.

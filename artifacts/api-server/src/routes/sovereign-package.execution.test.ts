@@ -32,14 +32,14 @@ describe("sovereign package execution contract", () => {
 
     expect(scope.requestedComponentIds).toEqual(["evidence-tracking"]);
     expect(scope.includedComponentIds).toEqual([
-      "calculator-runtime",
       "verigate",
       "nucleus-codebooks",
       "evidence-tracking",
     ]);
+    expect(scope.includedComponentIds).not.toContain("calculator-runtime");
     expect(scope.includedComponentIds).not.toContain("spiderclaw");
     expect(scope.includedComponentIds).not.toContain("lsoa");
-    expect(scope.executionComponents.find(component => component.id === "calculator-runtime")?.dependency).toBe(true);
+    expect(scope.executionComponents.find(component => component.id === "verigate")?.dependency).toBe(true);
     expect(scope.executionComponents.find(component => component.id === "evidence-tracking")?.selected).toBe(true);
   });
 

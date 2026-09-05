@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.8.0",
+  "manifestVersion": "1.10.0",
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
@@ -15,21 +15,21 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export",
-        "quadradisic-governor"
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
       ],
       "nativeServiceComponentIds": [
-        "spiderclaw"
+        "spiderclaw",
+        "quadradisic-governor",
+        "kojie-tools-calculator-library"
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
-        "kojie-tools-calculator-library",
         "mint-industrial-network-gateway",
         "gp-rtos-posix-proof-runtime"
       ],
@@ -46,22 +46,22 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export",
-        "quadradisic-governor"
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
       ],
       "nativeServiceComponentIds": [
         "spiderclaw",
-        "mint-pi-network-telemetry"
+        "mint-pi-network-telemetry",
+        "quadradisic-governor",
+        "kojie-tools-calculator-library"
       ],
       "nativePackageComponentIds": [
         "calculator-runtime",
         "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
-        "kojie-tools-calculator-library",
         "mint-home-networking-appliance",
         "mint-industrial-network-gateway",
         "gp-rtos-posix-proof-runtime",
@@ -77,8 +77,7 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export",
-        "quadradisic-governor"
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -86,15 +85,15 @@
       "nativeServiceComponentIds": [
         "spiderclaw"
       ],
-      "stagedComponentIds": [
-        "kojie-tools-calculator-library"
-      ],
+      "stagedComponentIds": [],
       "unsupportedComponentIds": [
         "mint-pi-network-telemetry",
         "mint-home-networking-appliance",
         "mint-industrial-network-gateway",
         "gp-rtos-posix-proof-runtime",
-        "gp-rtos-pcm-premium"
+        "gp-rtos-pcm-premium",
+        "quadradisic-governor",
+        "kojie-tools-calculator-library"
       ],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
@@ -106,8 +105,7 @@
         "evidence-tracking",
         "regulatory-intelligence",
         "audit-siem-export",
-        "gp-meza-critical-demo",
-        "quadradisic-governor"
+        "gp-meza-critical-demo"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -115,20 +113,20 @@
       "nativeServiceComponentIds": [
         "spiderclaw"
       ],
-      "stagedComponentIds": [
-        "kojie-tools-calculator-library"
-      ],
+      "stagedComponentIds": [],
       "unsupportedComponentIds": [
         "mint-pi-network-telemetry",
         "mint-home-networking-appliance",
         "mint-industrial-network-gateway",
-        "gp-rtos-posix-proof-runtime"
+        "gp-rtos-posix-proof-runtime",
+        "quadradisic-governor",
+        "kojie-tools-calculator-library"
       ],
       "detail": "Windows x86_64 uses the PowerShell-native blue/green supervisor and stable Node ingress, installs SpiderClaw as a verified native service, and keeps LSOA separate in its verified native ZIP."
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "8310fb2d86aa8bfe0bbbb43ba36739816b452d3ec93f8be02e10654322ad669b",
+  "sharedRuntimeDeliveryIntegritySha256": "fec2c85f090d24de9e61159b4e5e1265cc763efeafb1d6287e390e11129e8afb",
   "platforms": [
     {
       "id": "linux",
@@ -967,24 +965,60 @@
         "evidence-tracking"
       ],
       "platforms": [
-        "linux",
-        "macos",
-        "windows"
+        "linux"
       ],
       "architecture": [
         "x86_64",
         "aarch64"
       ],
-      "deliveryMode": "built-runtime",
+      "deliveryMode": "native-package",
       "deliveryIntegrity": {
         "integrityScope": "delivered-artifact",
-        "artifacts": []
+        "artifacts": [
+          {
+            "kind": "package-archive",
+            "path": "releases/sovereign-components/quadradisic-governor-1.0.0-linux.tar.gz",
+            "sha256": "953ba870626e2667dd1e6895f68d7d53da69147448107c51e0e749451c30321f",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "checksum",
+            "path": "releases/sovereign-components/quadradisic-governor-1.0.0-linux.tar.gz.sha256",
+            "sha256": "e39ff864686504d3cd66101fc1b6b6c4fac12a81e034a4cff9ab8f50c1079cc8",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "dedicated-installer",
+            "path": "scripts/offline/install-quadradisic-governor.sh",
+            "sha256": "7ac870516903a56dccddec22d75dd3e036b00ebe5ad26d49f2d15b80d0aedb76",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "runtime-launcher",
+            "path": "scripts/quadradisic-runtime/run-api.sh",
+            "sha256": "dcb67062edac111cfbe6e332cc7d5a4b72309d18ae093b4b7bb7bb109944649f",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
       },
       "settings": [
-        "AUDIT_HMAC_KEY_ID"
+        "AUDIT_SIGNING_KEY_ID"
       ],
       "secretReferences": [
-        "AUDIT_HMAC_KEY"
+        "AUDIT_SIGNING_KEY",
+        "QGX_OPERATOR_TOKEN"
       ],
       "readinessProbes": [
         {
@@ -1007,22 +1041,48 @@
       "optional": true,
       "dependencies": [],
       "platforms": [
-        "linux",
-        "macos",
-        "windows"
+        "linux"
       ],
       "architecture": [
         "x86_64",
         "aarch64"
       ],
-      "deliveryMode": "package-archive",
+      "deliveryMode": "native-package",
       "deliveryIntegrity": {
         "integrityScope": "delivered-artifact",
         "artifacts": [
           {
-            "kind": "web-package-archive",
-            "path": "releases/sovereign-components/kojie-tools-calculator-library-1.0.0-web.tar.gz",
-            "sha256": "bbb032ee9f76a89f2e3fd241b7719a1d59592fd17d3f03329b01242b3586769a",
+            "kind": "package-archive",
+            "path": "releases/sovereign-components/kojie-tools-calculator-library-1.0.0-linux.tar.gz",
+            "sha256": "232ebac7eb021807c96b8b84a86f8f5eb966537ed67d88dd6d8d96c7dbf46ae7",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "checksum",
+            "path": "releases/sovereign-components/kojie-tools-calculator-library-1.0.0-linux.tar.gz.sha256",
+            "sha256": "3c24b8515876d4261022c8f310daa05e5c4ced257ee921af02a2d1c70c820eff",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "dedicated-installer",
+            "path": "scripts/offline/install-kojie-tools-calculator-library.sh",
+            "sha256": "f939319af080eb19615c4b72fcb96f8a05b359ea44271853467a907ef15ce5b4",
+            "platform": "linux",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "runtime-entrypoint",
+            "path": "scripts/kojie-tools-runtime/server.mjs",
+            "sha256": "c3feb2a3ce4217324082b01fdc3ec2f2e48d2bdc77f8716996f4ffef7dcdc36f",
+            "platform": "linux",
             "signature": {
               "status": "unsigned"
             }
@@ -1031,7 +1091,14 @@
       },
       "settings": [],
       "secretReferences": [],
-      "readinessProbes": [],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/kojie-tools/health",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
       "trainingCapability": {
         "supported": false,
         "detail": "Contains deterministic calculators and related tools. Catalog inclusion does not prove a route is offline-only; backend and external-data dependencies remain explicitly unverified until classified."

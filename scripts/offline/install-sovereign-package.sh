@@ -264,7 +264,7 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export quadradisic-governor)
+SERVER_COMPONENTS=(verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
@@ -272,6 +272,8 @@ RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
 RUN_MINT_TELEMETRY=0; has_component mint-pi-network-telemetry && RUN_MINT_TELEMETRY=1
 RUN_RTOS_PREMIUM=0; has_component gp-rtos-pcm-premium && RUN_RTOS_PREMIUM=1
 RUN_CALCULATOR=0; has_component calculator-runtime && RUN_CALCULATOR=1
+RUN_QUADRADISIC=0; has_component quadradisic-governor && RUN_QUADRADISIC=1
+RUN_KOJIE_TOOLS=0; has_component kojie-tools-calculator-library && [ "$RUN_CALCULATOR" = 0 ] && RUN_KOJIE_TOOLS=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -284,7 +286,6 @@ STAGES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-stages.XXXXXX")"
 MEZA_REPORT_FILE="$(mktemp "$CONFIG_DIR/.gp-meza-critical-demo.XXXXXX.json")"
 trap 'rm -f "$STAGES_FILE" "$MEZA_REPORT_FILE"' EXIT
 STAGED_COMPONENTS=(
-  kojie-tools-calculator-library
   mint-home-networking-appliance
   mint-industrial-network-gateway
   gp-rtos-posix-proof-runtime
@@ -313,6 +314,41 @@ if [ "$RUN_CALCULATOR" = 1 ]; then
     fi
   fi
   printf 'calculator-runtime\t%s\t%s\n' "$calculator_status" "$calculator_detail" >>"$STAGES_FILE"
+fi
+if [ "$RUN_KOJIE_TOOLS" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:kojie-tools-calculator-library"
+  kojie_status=failed
+  kojie_detail="dedicated Kojie Tools Calculator Library installation failed"
+  kojie_args=(--root "${KOJIE_PACKAGE_ROOT:-/opt/kojie-tools-calculator-library}" --port "${KOJIE_PORT:-8092}")
+  [ "$SKIP_START" = 1 ] && kojie_args+=(--skip-start)
+  if bash "$SCRIPT_DIR/install-kojie-tools-calculator-library.sh" "${kojie_args[@]}"; then
+    if [ "$SKIP_START" = 1 ]; then
+      kojie_status=pending
+      kojie_detail="verified immutable static library staged; service activation skipped and readiness remains NOT_READY"
+    else
+      kojie_status=passed
+      kojie_detail="verified 299-route static library activated on loopback; backend dependency classification remains unverified"
+    fi
+  fi
+  printf 'kojie-tools-calculator-library\t%s\t%s\n' "$kojie_status" "$kojie_detail" >>"$STAGES_FILE"
+fi
+if [ "$RUN_QUADRADISIC" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:quadradisic-governor"
+  qgx_status=failed
+  qgx_detail="dedicated Quadradisic Governor package installation failed"
+  qgx_args=(--root "${QGX_PACKAGE_ROOT:-/opt/quadradisic-governor}" --port "${QGX_PORT:-8091}")
+  [ "$SKIP_START" = 1 ] && qgx_args+=(--skip-start)
+  [ -z "${QGX_ENV_FILE:-}" ] || qgx_args+=(--env-file "$QGX_ENV_FILE")
+  if bash "$SCRIPT_DIR/install-quadradisic-governor.sh" "${qgx_args[@]}"; then
+    if [ "$SKIP_START" = 1 ]; then
+      qgx_status=pending
+      qgx_detail="verified immutable Quadradisic runtime staged; live authenticated database and chain readiness skipped"
+    else
+      qgx_status=passed
+      qgx_detail="dedicated Quadradisic runtime activated with live authenticated audit-key and governance-chain readiness"
+    fi
+  fi
+  printf 'quadradisic-governor\t%s\t%s\n' "$qgx_status" "$qgx_detail" >>"$STAGES_FILE"
 fi
 if [ "$RUN_BASE" = 1 ]; then
   for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && echo "SOVEREIGN_COMPONENT_START:$id"; done
@@ -368,10 +404,6 @@ const siemExportMarker=marker("audit-siem-export","log-agg/export/oscal");
 add("audit-siem-export",[
   {name:"compiled-log-readiness-marker",ok:!!siemReadinessMarker,value:siemReadinessMarker},
   {name:"compiled-siem-export-marker",ok:!!siemExportMarker,value:siemExportMarker}
-]);
-const quadradisicMarker=marker("quadradisic-governor","quadradisic/readiness");
-add("quadradisic-governor",[
-  {name:"compiled-quadradisic-readiness-marker",ok:!!quadradisicMarker,value:quadradisicMarker}
 ]);
 fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
 NODE

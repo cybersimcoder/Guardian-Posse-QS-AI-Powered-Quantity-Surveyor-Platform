@@ -28,12 +28,12 @@ describe("Sovereign Package contract", () => {
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw", "quadradisic-governor", "kojie-tools-calculator-library"],
       nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry"],
+      nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry", "quadradisic-governor", "kojie-tools-calculator-library"],
       nativePackageComponentIds: ["calculator-runtime", "gp-rtos-pcm-premium"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -50,7 +50,7 @@ describe("Sovereign Package contract", () => {
     });
     for (const component of sovereignPackageManifest.components) {
       const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
-      const componentOnly = component.id === "spiderclaw"
+      const componentOnly = ["spiderclaw", "quadradisic-governor"].includes(component.id)
         ? component.deliveryIntegrity.artifacts.filter(artifact => ["package-archive", "checksum", "manifest", "dedicated-installer"].includes(artifact.kind))
         : [];
       const delivery = usesShared
@@ -198,7 +198,6 @@ describe("Sovereign Package contract", () => {
       readinessProbes: [expect.objectContaining({ path: "/api/quadradisic/readiness", authRequired: true })],
     });
     for (const stagedId of [
-      "kojie-tools-calculator-library",
       "mint-home-networking-appliance",
       "mint-industrial-network-gateway",
       "gp-rtos-posix-proof-runtime",
@@ -209,6 +208,12 @@ describe("Sovereign Package contract", () => {
         readinessProbes: [],
       });
     }
+    expect(sovereignPackageManifest.components.find(component => component.id === "kojie-tools-calculator-library")).toMatchObject({
+      deliveryMode: "native-package",
+      platforms: ["linux"],
+      deliveryIntegrity: { artifacts: expect.arrayContaining([expect.objectContaining({ kind: "package-archive" })]) },
+      readinessProbes: [expect.objectContaining({ path: "/kojie-tools/health" })],
+    });
     expect(componentSupportStatus(
       sovereignPackageManifest.components.find(component => component.id === "mint-home-networking-appliance")!,
       { platform: "linux", architecture: "aarch64" },
@@ -247,7 +252,7 @@ describe("Sovereign Package contract", () => {
     expect(componentSupportStatus(
       sovereignPackageManifest.components.find(component => component.id === "kojie-tools-calculator-library")!,
       { platform: "windows", architecture: "x86_64" },
-    )).toMatchObject({ supported: true, mode: "staged" });
+    )).toMatchObject({ supported: false, mode: "unsupported" });
     const mint = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "aarch64" },
     });
