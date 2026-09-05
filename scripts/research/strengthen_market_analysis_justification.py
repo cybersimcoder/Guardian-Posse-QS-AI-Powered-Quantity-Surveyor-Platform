@@ -71,6 +71,12 @@ def status_cell(cell, status: str) -> None:
     cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 
+def literal_text(cell, value: str) -> None:
+    """Store leading-equals explanatory text as text, never as an Excel formula."""
+    cell.value = value
+    cell.data_type = "s"
+
+
 def build_justification_sheet(wb) -> None:
     name = "Commercial Justification"
     if name in wb.sheetnames:
@@ -494,13 +500,17 @@ def strengthen_existing_sheets(wb) -> None:
     pricing_model["B12"] = "Recommended outcome-share starting point"
     pricing_model["C12"] = 0.05
     pricing_model["C12"].number_format = "0.0%"
-    pricing_model["D12"] = "= independently verified net realized savings × rate"
+    literal_text(pricing_model["D12"], "= independently verified net realized savings × rate")
     pricing_model["E12"] = "Use declining marginal rates for large outcomes; 10% is a ceiling, not the standard."
     pricing_model["B13"] = "Fixed-license credit against outcome component"
     pricing_model["C13"] = 0.50
     pricing_model["C13"].number_format = "0.0%"
-    pricing_model["D13"] = "= outcome component − MIN(outcome component, annual license × credit)"
+    literal_text(pricing_model["D13"], "= outcome component − MIN(outcome component, annual license × credit)")
     pricing_model["E13"] = "Reduces double-charging concerns while preserving the separately earned annual license."
+    for row in range(5, 12):
+        cell = pricing_model.cell(row, 4)
+        if isinstance(cell.value, str) and cell.value.startswith("="):
+            literal_text(cell, cell.value)
     for row in [12, 13]:
         for col in range(2, 6):
             pricing_model.cell(row, col).alignment = Alignment(wrap_text=True, vertical="top")

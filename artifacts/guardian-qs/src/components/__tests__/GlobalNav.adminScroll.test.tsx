@@ -174,7 +174,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.getByText(/1 · Download Governance SDK/i)).toBeTruthy();
     expect(screen.getByText(/2 · Install Encoder \/ Decoder/i)).toBeTruthy();
     expect(screen.getByText(/3 · Configure Codebook/i)).toBeTruthy();
-    expect(screen.getByText(/VeriGate Pi Testbed/i)).toBeTruthy();
+    expect(screen.queryByText(/VeriGate Pi Testbed/i)).toBeNull();
     expect(screen.getByText(/Gather Installation Logs/i)).toBeTruthy();
     expect(screen.getByText(/Post-Install Monitoring/i)).toBeTruthy();
   });

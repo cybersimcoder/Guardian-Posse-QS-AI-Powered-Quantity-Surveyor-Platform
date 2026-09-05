@@ -922,14 +922,14 @@ content_type = "text/markdown"
 id = "EJTp_llXXu5N4WFttz49p"
 uri = "file://research/Guardian_Posse_Sovereign_Software_Market_Analysis_2026.xlsx"
 type = "table"
-title = "Guardian Posse Market Analysis — Strengthened Commercial Justification"
-description = "Revised workbook with a formal Commercial Justification schedule, package-specific pricing defense, buyer-retained value, break-even thresholds, evidence gates, strict-honesty status labels, and stronger Calculator, Project Controls, and DataCenter rationale."
+title = "Guardian Posse Market Analysis — Excel-Compatible Repair"
+description = "Corrected workbook with explanatory pricing labels stored as text rather than invalid formulas. Validated with OpenPyXL, ZIP integrity checks, and a LibreOffice open/save round trip with zero formula-corruption warnings."
 logical_id = "695baa59-265a-4b25-9850-da40fefb039f"
-content_hash = "sha256:b6b94c788bd4eb2e1e056310b15025fef24d2cfb9b28b22c793b738da349ee1f"
-size = 68963
-mtime_ms = 1788606393855
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/b9dcdfe0-7974-4a63-95c9-e3833e6345b5"
-storage_version_token = "1788606412332862"
+content_hash = "sha256:b964914dcccece9919cdb7f6920eabdd417f25cf83da0342b6ccfa504af4e44c"
+size = 69029
+mtime_ms = 1788607361028
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/f2a05cbb-f639-4ed5-9f3f-df2ca4076404"
+storage_version_token = "1788607388769015"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 [[outputs]]

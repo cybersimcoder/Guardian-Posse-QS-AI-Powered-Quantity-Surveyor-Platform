@@ -514,6 +514,17 @@ export default function OtComplianceL2() {
             the zone most frequently targeted in OT attacks because it bridges process
             control and the enterprise network.
           </p>
+          <div className="mt-6 max-w-3xl border border-amber-500/40 bg-amber-500/10 rounded-lg p-4">
+            <div className="flex items-center gap-2 text-amber-300 font-mono text-xs font-bold uppercase tracking-[0.18em]">
+              <AlertTriangle className="w-4 h-4" />
+              Proposed deployment boundary
+            </div>
+            <p className="mt-2 text-sm text-foreground leading-relaxed">
+              Managed service hosting, SCADA/historian REST API connectivity, the customer portal,
+              and HSM integration are proposed—not running in your environment. The first customer
+              engagement will drive implementation, integration, and acceptance.
+            </p>
+          </div>
         </div>
 
         {/* Stats bar */}

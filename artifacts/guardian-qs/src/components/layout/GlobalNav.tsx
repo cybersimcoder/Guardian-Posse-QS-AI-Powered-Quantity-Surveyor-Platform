@@ -26,7 +26,7 @@ import {
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
   Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
-  MoreHorizontal, Usb, Bot, Video, ClipboardCheck, TestTube2, Terminal,
+  MoreHorizontal, Usb, Bot, Video, ClipboardCheck, Terminal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
 import { isAdminEmail } from "@workspace/admin-emails";
@@ -220,7 +220,6 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
       label: "② Verify Installation",
       items: [
         { name: "VeriGate Receipt Bridge", path: "/verigate-sovereign-bridge",             icon: GitMerge },
-        { name: "VeriGate Pi Testbed",    path: "/guardianposse-grid/verigate-pi-testbed", icon: TestTube2,  external: true },
         { name: "Installation Testbed",   path: "/guardianposse-grid/pcm-testbed",         icon: ClipboardCheck, external: true },
       ],
     },
@@ -368,7 +367,6 @@ const CYBERSEC_MENU: DropdownMenuDef = {
         { name: "NIST AI RMF Scorer",         path: "/calc/nist-ai-rmf",               icon: Brain },
         { name: "Nuclear CDA Screener",       path: "/calc/nuclear-cyber-screener",   icon: Radiation },
         { name: "NERC CIP BES Classifier",    path: "/calc/nerc-cip-classifier",      icon: BatteryCharging },
-        { name: "SpiderClaw Compliance",      path: "/kojie-tools/zeroclaw-compliance", icon: Shield,      external: true },
         { name: "Security Risk Metrics",      path: "/srm-dashboard",                  icon: ShieldAlert },
       ],
     },

@@ -153,3 +153,4 @@
 - [Dogfooding promotion trust boundary](dogfooding-promotion-trust-boundary.md) — customer-ready releases require externally anchored signatures, seven distinct approvers, and live drift revalidation.
 - [Cross-platform release signing](cross-platform-release-signing.md) — Windows, macOS, payload, and customer-evidence signatures are separate trust authorities and cannot substitute for one another.
 - [Large-savings pricing posture](large-savings-pricing-posture.md) — default to 5% verified net savings, declining marginal rates, license credit, and procurement-specific acceptance controls.
+- [Excel leading-equals text](excel-leading-equals-text.md) — OpenPyXL treats explanatory text beginning with `=` as a formula; force string type or Excel may repair the workbook.

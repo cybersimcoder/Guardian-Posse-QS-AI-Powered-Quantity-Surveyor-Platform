@@ -96,9 +96,9 @@ const NAV_MENUS: NavMenu[] = [
     label: 'Compliance',
     hint: 'Your live posture — covered, missing, and what to do next',
     featured: {
-      label: 'Compliance Console',
-      sub: 'Unified 8-framework posture, live scores, risk register, quick actions',
-      href: '/compliance',
+      label: 'Compliance Posture Hub',
+      sub: 'Framework coverage, evidence posture, and operational gaps',
+      href: '/compliance-hub',
       color: '#8B5CF6',
     },
     width: 860,
@@ -108,7 +108,6 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Live Posture',
           items: [
-            { label: 'Compliance Console',      href: '/compliance',                desc: 'Unified entry point — 8-framework posture, live OTComply scores, risk register, quick-access to every sub-system' },
             { label: 'Compliance Posture Hub',  href: '/compliance-hub',            desc: '10-framework dashboard — SOC 2, CMMC, NIST CSF, ISO 27001, FedRAMP, NERC CIP, DOE C2M2, and more' },
             { label: 'AI Risk Register',        href: '/risk-register',             desc: 'Every AI risk assigned, scored, and monitored — ISO 42001 · NIST AI RMF · EU AI Act Art. 9' },
             { label: 'Security Briefing',       href: '/security-briefing',         desc: 'Executive-level governance brief — the chain explained for leadership and program offices' },
@@ -130,8 +129,6 @@ const NAV_MENUS: NavMenu[] = [
           items: [
             { label: 'SpiderClaw™',              href: '/spiderclaw',                desc: 'Local compliance agent — crawls your site, laces governance threads, seals every RTOS node automatically' },
             { label: 'AutoReport & POAM Engine', href: '/spiderclaw-autoreport',     desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
-            { label: 'ZeroClaw Compliance',      href: '/zeroclaw',                  desc: 'SpiderClaw C2 chain — cybersecurity kill-chain evidence sealed before an adversary can rewrite it, live and running' },
-            { label: 'Offline Compliance Chain', href: '/offline-compliance-chain',  desc: 'CMMC posture 69→~96/110 with 8 CRTA-bound receipt families — no internet dependency' },
           ],
         },
         {
@@ -140,7 +137,6 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'Nuclear Ops Hub',          href: '/nuclear-ops',               desc: 'Command center — live telemetry, ALARA dose, RTOS posture, NRC regulatory coverage in one view' },
             { label: 'OT Managed Compliance',    href: '/ot-managed-compliance',     desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
             { label: 'Maritime Compliance',      href: '/maritime-chain',            desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
-            { label: 'Offline Compliance Chain', href: '/offline-compliance-chain',  desc: 'Air-gapped CMMC compliance — receipts sealed locally, uploaded in bulk on reconnect' },
           ],
         },
         {
@@ -185,21 +181,12 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'PCM^bot ROI',             href: '/pcm-bot-roi',               desc: 'Governance return for robotics programs — model evidence value across your fleet' },
           ],
         },
-        {
-          heading: 'Readiness Assessments',
-          items: [
-            { label: 'LWQP Checkpoint',         href: '/lwqp-checkpoint',           desc: '10-minute quantum-preparedness self-assessment — know your PQC readiness before your next audit' },
-            { label: 'FIPS 140-3 Readiness',    href: '/fips-readiness',            desc: 'Cryptographic module readiness against FIPS 140-3 validation requirements' },
-            { label: 'RTOS SDK Gate',           href: '/rtos-sdk',                  desc: 'Pre-integration audit — portability blockers, CMMC gaps, step-by-step path into PCM^RTOS governance' },
-          ],
-        },
       ],
       [
         {
           heading: 'Live Testbeds',
           items: [
             { label: 'PCM Integration Testbed', href: '/pcm-testbed',               desc: '110 formal-property proofs — runnable in browser, auditor-ready, live right now' },
-            { label: 'VeriGate Pi Testbed',     href: '/verigate-pi-testbed',       desc: 'Two simulated Pi field agents — Clean, Drift, and Replay scenarios with persisted CRTA receipts' },
             { label: 'Virtual Switch Proof',    href: '/virtual-switch-testbed',    desc: 'Pi-Monitor inline on virtual L3 switch — SHA-256 + CRTA chain across Clean, Tamper, and Replay scenarios' },
             { label: 'Visualizer',              href: '/visualizer',                desc: 'Live graph of governance chains across your infrastructure — see the whole picture at once' },
           ],
@@ -237,12 +224,9 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Get Up and Running',
           items: [
             { label: 'InstallerPi Enclave',       href: '/installer-pi',              desc: 'Bootstrap any Pi fleet — Nucleus SDK + Platform Hub + GP OS Stack, CRTA-signed and deployed in one launch' },
-            { label: 'Crossover Live Demo',      href: '/pi-fleet',                  desc: 'MacBook Hub (10.0.0.2) ↔ SovereignPi (10.0.0.1) — plug in the crossover cable and watch telemetry appear live' },
             { label: 'DOE Convention Demo',      href: '/doe-demo',                  desc: '8 Pi nodes · power/water/air telemetry · FEMP calculators · CRTA receipt chain — live scripted demo' },
             { label: 'Pi Fleet Dashboard',      href: '/pi-fleet',                  desc: 'All your SovereignPi nodes — live status, heartbeat, and governance receipt in one view' },
             { label: 'Home Network Setup',      href: '/home-network',              desc: 'Three steps — name your network, pick zones, deploy. One-click setup, no commands required.' },
-            { label: 'SovereignPi Hardware',    href: '/sovereignpi-series',        desc: 'Seven purpose-built Pi types — Hub · Harvest · MINT · PenTest · PCM-Signal · PostQuantum · CMMC' },
-            { label: 'Personal Hub Networking', href: '/personal-hub-networking',   desc: '10 inventions — WireGuard attestation · PQ tunnels · firewall witness · packet sovereignty · hardware identity lock' },
           ],
         },
       ],
@@ -251,7 +235,6 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Advanced',
           items: [
             { label: 'Sovereign Platform Mesh', href: '/sovereign-platform-network', desc: 'Fleet mesh discovery, 10-receipt enrollment, SPNHB-CR liveness across all GP platforms' },
-            { label: 'VeriGate Pi Testbed',     href: '/verigate-pi-testbed',       desc: 'Run Clean, Drift, and Replay scenarios — persisted CRTA receipts, no physical Pi needed' },
             { label: 'SpiderClaw Compliance',   href: '/spiderclaw-compliance',     desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
           ],
         },
