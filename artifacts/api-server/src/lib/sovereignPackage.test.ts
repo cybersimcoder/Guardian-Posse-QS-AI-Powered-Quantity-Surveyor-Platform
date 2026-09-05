@@ -17,12 +17,12 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.platforms.map(platform => platform.id)).toEqual(["linux", "macos", "windows"]);
     expect(sovereignPackageManifest.platforms.find(platform => platform.id === "macos")?.architectures).toEqual(["aarch64"]);
     expect(sovereignPackageManifest.supportMatrix["macos/aarch64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
     expect(sovereignPackageManifest.supportMatrix["windows/x86_64"]).toEqual(expect.objectContaining({
-      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence"]),
+      sharedRuntimeComponentIds: expect.arrayContaining(["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export"]),
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
     }));
@@ -32,7 +32,7 @@ describe("Sovereign Package contract", () => {
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
-      nativeServiceComponentIds: ["spiderclaw"],
+      nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -176,6 +176,34 @@ describe("Sovereign Package contract", () => {
     expect(regulatory.selectedComponents.map(component => component.id)).toEqual([
       "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "regulatory-intelligence",
     ]);
+    const siem = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["audit-siem-export"], target: { platform: "linux", architecture: "x86_64" },
+    });
+    expect(siem.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "audit-siem-export",
+    ]);
+    const mint = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "aarch64" },
+    });
+    expect(mint.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "mint-pi-network-telemetry",
+    ]);
+    expect(() => buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "x86_64" },
+    })).toThrow(/not supported on linux\/x86_64/);
+    expect(sovereignPackageManifest.components.find(component => component.id === "audit-siem-export")).toMatchObject({
+      name: "Audit & SIEM Export",
+      optional: true,
+      readinessProbes: [expect.objectContaining({ path: "/api/log-agg/install-readiness" })],
+    });
+    expect(sovereignPackageManifest.components.find(component => component.id === "mint-pi-network-telemetry")).toMatchObject({
+      name: "MINT-Pi Network Telemetry",
+      optional: true,
+      deliveryMode: "native-service",
+      readinessProbes: [expect.objectContaining({
+        command: "bash scripts/offline/install-mint-pi-telemetry.sh --verify-install",
+      })],
+    });
     expect(sovereignPackageManifest.components.find(component => component.id === "spiderclaw")).toMatchObject({
       name: "Evidence Collection — SpiderClaw",
       optional: true,

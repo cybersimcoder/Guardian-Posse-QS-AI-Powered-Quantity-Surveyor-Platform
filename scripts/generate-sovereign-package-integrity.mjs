@@ -79,6 +79,7 @@ const integrity = {
     "ai-governance-govrnd",
     "evidence-tracking",
     "regulatory-intelligence",
+    "audit-siem-export",
     "spiderclaw",
   ],
   artifacts,

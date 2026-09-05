@@ -378,8 +378,8 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
     // Native service installation is a durable lifecycle result.  Readiness is
     // represented by the installer receipt/probes, not by relabelling an
     // installed service as unsupported when --skip-start was requested.
-    if (id === "spiderclaw") return "installed";
-    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "gp-meza-critical-demo"].includes(id)) return "unsupported";
+    if (id === "spiderclaw" || id === "mint-pi-network-telemetry") return "installed";
+    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export", "gp-meza-critical-demo"].includes(id)) return "unsupported";
     return "skipped";
   }
   return "skipped";

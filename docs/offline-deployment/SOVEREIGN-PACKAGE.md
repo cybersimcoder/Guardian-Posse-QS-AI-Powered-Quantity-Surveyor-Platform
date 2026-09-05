@@ -144,8 +144,14 @@ capability is active. Each selected bundled capability receives its own stage:
 - Evidence Tracking requires its separately declared and verified
   `evidenceHubEngine` artifact plus the compiled readiness-registration marker.
 - Regulatory Intelligence requires the compiled `reg-tracker/status` marker.
+- Audit & SIEM Export requires both compiled `log-agg/install-readiness` and
+  `log-agg/export/oscal` markers, then its live local logging-table readiness
+  probe.
 - Nucleus Codebooks runs its codebook build and governed local runtime
   provisioning as its own stage.
+- MINT-Pi Network Telemetry is a separate Linux aarch64 native service. Its
+  verifier requires an active systemd service and a fresh local status receipt
+  asserting that outbound access and network-device changes are disabled.
 
 Evidence Collection — SpiderClaw is different: Evidence Tracking preserves
 evidence and receipts after collection; SpiderClaw runs approved collection jobs
@@ -208,6 +214,15 @@ capability receives its own activation state and readiness evidence:
 - **Regulatory Intelligence** maintains configured baselines and change alerts.
   Its output is a review signal with source and supersession context—not legal
   advice, certification, or proof that a requirement applies.
+- **Audit & SIEM Export** aggregates local audit records and creates
+  operator-requested OSCAL or NDJSON exports for approved SIEM ingestion. It
+  does not transmit an export, configure a destination, or establish
+  compliance.
+- **MINT-Pi Network Telemetry** is available only on Linux aarch64. It records
+  interface names, address families, and hashed MAC values in a local hash
+  chain. It does not collect IP addresses or packets, discover peer devices,
+  change routes/firewalls/DNS, enforce segmentation, or transmit telemetry.
+  The local hash chain is not a signature, enrollment proof, or certification.
 - **GP-MEZA Critical Demonstrations** provides deterministic, hash-bound
   demonstrations as an optional proof package. Demonstration success is not
   target readiness or independent certification.
@@ -218,7 +233,26 @@ capability receives its own activation state and readiness evidence:
 Recommended deployment sequence for evidence operations is: install Evidence
 Tracking first, activate Evidence Collection only after collector scope and
 source authorization are approved, then enable Regulatory Intelligence when an
-owner is assigned to review baseline and supersession alerts.
+owner is assigned to review baseline and supersession alerts. Add Audit & SIEM
+Export only after the receiving system, approved fields, retention, and transfer
+procedure are documented. Install MINT-Pi Network Telemetry only on the intended
+aarch64 edge host; the current package does not activate the separate MINT
+Network Gateway.
+
+### MINT-Pi telemetry versus MINT Network Gateway
+
+The selectable `mint-pi-network-telemetry` component is intentionally narrower
+than the MINT Network Gateway. The telemetry service is local-only and starts
+with `RestrictAddressFamilies=AF_UNIX`; it cannot open IPv4 or IPv6 sockets. It
+records only bounded interface metadata and makes no host or network-device
+configuration changes.
+
+Do not represent telemetry readiness as proof of routing, firewall enforcement,
+segmentation, peer inventory, switch polling, remote enrollment, or gateway
+activation. The privileged MINT Network Gateway remains outside this package
+catalog until its installer removes remote-script execution and unsafe
+interpolation, uses approved encrypted transport and credential custody, and
+produces independent packet-isolation and rollback evidence.
 
 ### macOS support boundary
 

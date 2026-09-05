@@ -264,11 +264,12 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence)
+SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
 RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
+RUN_MINT_TELEMETRY=0; has_component mint-pi-network-telemetry && RUN_MINT_TELEMETRY=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -328,6 +329,12 @@ add("evidence-tracking",[
 const regulatoryMarker=marker("regulatory-intelligence","reg-tracker/status");
 add("regulatory-intelligence",[
   {name:"compiled-regulatory-status-marker",ok:!!regulatoryMarker,value:regulatoryMarker}
+]);
+const siemReadinessMarker=marker("audit-siem-export","log-agg/install-readiness");
+const siemExportMarker=marker("audit-siem-export","log-agg/export/oscal");
+add("audit-siem-export",[
+  {name:"compiled-log-readiness-marker",ok:!!siemReadinessMarker,value:siemReadinessMarker},
+  {name:"compiled-siem-export-marker",ok:!!siemExportMarker,value:siemExportMarker}
 ]);
 fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
 NODE
@@ -400,6 +407,23 @@ NODE
   fi
   printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
 fi
+if [ "$RUN_MINT_TELEMETRY" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:mint-pi-network-telemetry"
+  mint_status=failed
+  mint_detail="MINT-Pi telemetry installation failed"
+  mint_args=(install)
+  if [ "$SKIP_START" = 1 ]; then mint_args+=(--skip-start); fi
+  if bash "$SCRIPT_DIR/install-mint-pi-telemetry.sh" "${mint_args[@]}"; then
+    if [ "$SKIP_START" = 1 ]; then
+      mint_status=pending
+      mint_detail="bounded local telemetry service installed but start and live verification were skipped"
+    else
+      mint_status=passed
+      mint_detail="bounded local telemetry service installed and verified without outbound access or network-device changes"
+    fi
+  fi
+  printf 'mint-pi-network-telemetry\t%s\t%s\n' "$mint_status" "$mint_detail" >>"$STAGES_FILE"
+fi
 if has_component lsoa; then
   echo "SOVEREIGN_COMPONENT_START:lsoa"
   lsoa_status=failed
@@ -461,7 +485,7 @@ NODE
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
-    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>x!=="spiderclaw"&&x!=="lsoa").join(","))' "$plan_json")"
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","lsoa"].includes(x)).join(","))' "$plan_json")"
     if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
       --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
       --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then
@@ -499,7 +523,7 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
     else if(skipped==="1") detail="probe pending: start/probes skipped";
     else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
      else if(probe.type==="command" && typeof probe.command==="string" &&
-        /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install)(\s|$)/.test(probe.command) &&
+         /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install|bash scripts\/offline\/install-mint-pi-telemetry\.sh --verify-install)(\s|$)/.test(probe.command) &&
         /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
       cp.execSync(probe.command,{cwd:process.env.SOVEREIGN_REPO_ROOT||process.cwd(),stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
     }

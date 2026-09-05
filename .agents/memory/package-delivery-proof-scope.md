@@ -20,3 +20,9 @@ Evidence Collection and Evidence Tracking are separate customer package boundari
 **Why:** Calling custody storage a collector overstates its behavior, while bundling a collection worker into every install silently expands source access and operational authority.
 
 **How to apply:** Keep the collection worker optional and governed; dependency closure may add trust and custody services but never implies collector authorization. Package copy, training, activation stages, and readiness receipts must preserve the distinction.
+
+MINT-Pi telemetry and the MINT Network Gateway are separate package boundaries. Telemetry may inventory bounded local interface metadata without outbound sockets or device changes; gateway claims require privileged installer hardening and packet-level evidence.
+
+**Why:** A telemetry receipt cannot prove routing, segmentation, firewall enforcement, peer discovery, switch polling, or rollback, and presenting it as gateway readiness would materially overstate the installed capability.
+
+**How to apply:** Keep telemetry optional and architecture-bounded, hash MAC values, omit addresses and payloads, and fail readiness unless the local no-egress service is active with a fresh receipt. Do not catalog the gateway until its installer and acceptance evidence are independently sufficient.

@@ -7,6 +7,7 @@
     "ai-governance-govrnd",
     "evidence-tracking",
     "regulatory-intelligence",
+    "audit-siem-export",
     "spiderclaw"
   ],
   "artifacts": [
@@ -92,8 +93,8 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/app-V5XG6NT5.mjs",
-      "sha256": "440c440d5d4983ae20fcc7ba7c1179ccba56fcfb763d551c25a3945dc0f72806",
+      "path": "artifacts/api-server/dist/app-AORJMFFD.mjs",
+      "sha256": "6083cb2e2412c30fdd6f486db8f88b2c4db1e0243b4498b7ac01d5d0dbd3f415",
       "signature": {
         "status": "unsigned"
       }
@@ -661,7 +662,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "223a13e7004074454fd2516dc7ec1407372c8869d53d6b55156799da0cb662d1",
+      "sha256": "f3dc86d242941cafcf4feb0853fcb1ae0b6080a9f74a1507c62fdf31260ce8f6",
       "signature": {
         "status": "unsigned"
       }

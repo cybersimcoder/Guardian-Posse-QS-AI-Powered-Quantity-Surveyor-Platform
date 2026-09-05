@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.5.0",
+  "manifestVersion": "1.6.0",
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
@@ -15,7 +15,8 @@
         "nucleus-codebooks",
         "ai-governance-govrnd",
         "evidence-tracking",
-        "regulatory-intelligence"
+        "regulatory-intelligence",
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -24,7 +25,9 @@
         "spiderclaw"
       ],
       "stagedComponentIds": [],
-      "unsupportedComponentIds": [],
+      "unsupportedComponentIds": [
+        "mint-pi-network-telemetry"
+      ],
       "detail": "Linux x86_64 activates shared services through the blue/green runtime, installs SpiderClaw as a verified native service, and installs LSOA separately as a desktop archive."
     },
     "linux/aarch64": {
@@ -34,13 +37,15 @@
         "nucleus-codebooks",
         "ai-governance-govrnd",
         "evidence-tracking",
-        "regulatory-intelligence"
+        "regulatory-intelligence",
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
       ],
       "nativeServiceComponentIds": [
-        "spiderclaw"
+        "spiderclaw",
+        "mint-pi-network-telemetry"
       ],
       "stagedComponentIds": [],
       "unsupportedComponentIds": [],
@@ -53,7 +58,8 @@
         "nucleus-codebooks",
         "ai-governance-govrnd",
         "evidence-tracking",
-        "regulatory-intelligence"
+        "regulatory-intelligence",
+        "audit-siem-export"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -62,7 +68,9 @@
         "spiderclaw"
       ],
       "stagedComponentIds": [],
-      "unsupportedComponentIds": [],
+      "unsupportedComponentIds": [
+        "mint-pi-network-telemetry"
+      ],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
     "windows/x86_64": {
@@ -73,6 +81,7 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
+        "audit-siem-export",
         "gp-meza-critical-demo"
       ],
       "separateDesktopComponentIds": [
@@ -82,12 +91,14 @@
         "spiderclaw"
       ],
       "stagedComponentIds": [],
-      "unsupportedComponentIds": [],
+      "unsupportedComponentIds": [
+        "mint-pi-network-telemetry"
+      ],
       "detail": "Windows x86_64 uses the PowerShell-native blue/green supervisor and stable Node ingress, installs SpiderClaw as a verified native service, and keeps LSOA separate in its verified native ZIP."
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "b5e070ff683b6e15b8ca0ff51112eb920d1026e6fa93a46eddb970d1b3349ac5",
+  "sharedRuntimeDeliveryIntegritySha256": "40ee9c3ed94dd9db8535f1bd352fde31fa2695ef1ccba4340b4ea94b76a9c5c8",
   "platforms": [
     {
       "id": "linux",
@@ -728,6 +739,108 @@
       "trainingCapability": {
         "supported": false,
         "detail": "Tracks configured regulatory baselines and change signals. Curated references are not legal advice, certification, or automatically current authority."
+      }
+    },
+    {
+      "id": "audit-siem-export",
+      "name": "Audit & SIEM Export",
+      "description": "Local audit aggregation and bounded OSCAL or NDJSON export for approved SIEM ingestion. It does not transmit exports or configure a SIEM destination.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [
+        "evidence-tracking"
+      ],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "built-runtime",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "LOG_AGG_RETENTION_DAYS",
+        "LOG_AGG_ARCHIVE_POLICY"
+      ],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/log-agg/install-readiness",
+          "expectedStatus": 200,
+          "authRequired": false
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Aggregates local audit records and creates operator-requested exports. It does not train models, send records, configure destinations, or establish compliance."
+      }
+    },
+    {
+      "id": "mint-pi-network-telemetry",
+      "name": "MINT-Pi Network Telemetry",
+      "description": "Bounded local interface telemetry for a Linux aarch64 MINT-Pi. Records interface names, address families, and hashed MAC values without packet capture, address collection, network discovery, device changes, or outbound transmission.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [
+        "evidence-tracking"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "aarch64"
+      ],
+      "deliveryMode": "native-service",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "mint-pi-telemetry-runtime",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "scripts/mint-pi/mint-telemetry-agent.mjs",
+            "sha256": "874ec00dcf5072bd86b8e6fd0f76464f2cb053b286a061bb5e0989f4b4a5b688",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "mint-pi-telemetry-installer",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "scripts/offline/install-mint-pi-telemetry.sh",
+            "sha256": "1d94cc99dd0c38d1167a176dc6f1a9125204fbe411a4a3bb22c062c54a23047f",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "MINT_TELEMETRY_STATE_DIR",
+        "MINT_TELEMETRY_INTERVAL_MS"
+      ],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "command",
+          "command": "bash scripts/offline/install-mint-pi-telemetry.sh --verify-install",
+          "expectedStatus": 0,
+          "authRequired": false,
+          "platform": "linux",
+          "architecture": "aarch64"
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Records bounded local interface metadata only. It does not inspect payloads, map peer devices, enforce network policy, transmit telemetry, or train models."
       }
     },
     {
