@@ -84,7 +84,7 @@ export interface PlanRequest {
   networkingMode?: NetworkingMode;
 }
 
-export type ComponentSupportMode = "shared-runtime" | "native-service" | "separate-desktop" | "staged" | "unsupported";
+export type ComponentSupportMode = "shared-runtime" | "native-service" | "native-package" | "separate-desktop" | "staged" | "unsupported";
 
 export function componentSupportStatus(
   component: SovereignManifest["components"][number],
@@ -95,6 +95,7 @@ export function componentSupportStatus(
   ] as {
     sharedRuntimeComponentIds?: readonly string[];
     nativeServiceComponentIds?: readonly string[];
+    nativePackageComponentIds?: readonly string[];
     separateDesktopComponentIds?: readonly string[];
     stagedComponentIds?: readonly string[];
     unsupportedComponentIds?: readonly string[];
@@ -121,6 +122,13 @@ export function componentSupportStatus(
       detail: "Delivered as a verified native service and requires live service readiness evidence.",
     };
   }
+  if (matrix?.nativePackageComponentIds?.includes(component.id)) {
+    return {
+      supported: true,
+      mode: "native-package",
+      detail: "Delivered as a verified native package and activated only after its package-specific proof checks pass.",
+    };
+  }
   if (matrix?.separateDesktopComponentIds?.includes(component.id)) {
     return {
       supported: true,
@@ -141,6 +149,8 @@ export function componentSupportStatus(
       ? "separate-desktop"
       : component.deliveryMode === "package-archive"
         ? "staged"
+        : component.deliveryMode === "native-package"
+          ? "native-package"
         : component.deliveryMode === "native-service"
           ? "native-service"
         : "shared-runtime";

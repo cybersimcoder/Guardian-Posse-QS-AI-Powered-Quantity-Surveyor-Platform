@@ -5,7 +5,14 @@ import os from "node:os";
 import path from "node:path";
 
 const stateDir = process.env.MINT_TELEMETRY_STATE_DIR || "/var/lib/gp-mint-telemetry";
-const intervalMs = Math.max(5_000, Number(process.env.MINT_TELEMETRY_INTERVAL_MS || 30_000));
+const intervalInput = process.env.MINT_TELEMETRY_INTERVAL_MS || "30000";
+if (!/^[0-9]+$/.test(intervalInput)) {
+  throw new Error("MINT_TELEMETRY_INTERVAL_MS must be an integer number of milliseconds.");
+}
+const intervalMs = Number(intervalInput);
+if (!Number.isSafeInteger(intervalMs) || intervalMs < 5_000 || intervalMs > 86_400_000) {
+  throw new Error("MINT_TELEMETRY_INTERVAL_MS must be between 5000 and 86400000.");
+}
 const statusPath = path.join(stateDir, "status.json");
 const chainPath = path.join(stateDir, "receipts.ndjson");
 
@@ -14,12 +21,19 @@ function sha256(value) {
 }
 
 function previousHash() {
+  if (!fs.existsSync(chainPath)) return "GENESIS";
+  const lines = fs.readFileSync(chainPath, "utf8").trim().split("\n").filter(Boolean);
+  if (!lines.length) return "GENESIS";
+  let last;
   try {
-    const lines = fs.readFileSync(chainPath, "utf8").trim().split("\n").filter(Boolean);
-    return lines.length ? JSON.parse(lines.at(-1)).receiptHash : "GENESIS";
+    last = JSON.parse(lines.at(-1));
   } catch {
-    return "GENESIS";
+    throw new Error("Receipt chain is malformed; refusing to reset its hash chain.");
   }
+  if (!/^[a-f0-9]{64}$/.test(last.receiptHash || "")) {
+    throw new Error("Receipt chain has an invalid receiptHash; refusing to continue.");
+  }
+  return last.receiptHash;
 }
 
 function collectInterfaces() {

@@ -26,7 +26,7 @@ fail() { printf ' FAIL %s\n' "$1"; FAIL=$((FAIL+1)); }
 
 assert_contains() {
   local file="$1" pattern="$2" label="$3"
-  if grep -qF "$pattern" "$file" 2>/dev/null; then pass "$label"
+  if grep -qF -- "$pattern" "$file" 2>/dev/null; then pass "$label"
   else
     fail "$label"
     printf '       expected  : %s\n' "$pattern" >&2
@@ -37,7 +37,7 @@ assert_contains() {
 
 assert_not_contains() {
   local file="$1" pattern="$2" label="$3"
-  if ! grep -qF "$pattern" "$file" 2>/dev/null; then pass "$label"
+  if ! grep -qF -- "$pattern" "$file" 2>/dev/null; then pass "$label"
   else fail "$label"; printf '       unexpected: %s\n' "$pattern" >&2; fi
 }
 
@@ -176,6 +176,7 @@ if DRY_OUT="$(HOME="$M10_HOME" bash "$SCRIPT" \
     --fleet-iface lo \
     --crossover-ip 10.10.10.2 \
     --hub-crossover-ip 10.10.10.1 \
+    --hub-url http://192.0.2.10:8080 \
     --skip-snmp \
     --node-id mint-pi-dryrun-test \
     2>&1)"; then
@@ -192,6 +193,52 @@ else
     fail "M10: --dry-run exits 0 (exit code $?)"
     printf '       output:\n%s\n' "$DRY_OUT" >&2
   fi
+fi
+if [[ -z "$(find "$M10_HOME" -mindepth 1 -print -quit)" ]]; then
+  pass "M10: --dry-run creates no files in HOME"
+else
+  fail "M10: --dry-run creates no files in HOME"
+fi
+
+# ── M11: high-risk installer paths are explicitly hardened ────────────────────
+assert_not_contains "$SCRIPT" 'eval ' "M11: installer does not use eval"
+assert_not_contains "$SCRIPT" 'nodesource.com/setup' "M11: installer does not execute NodeSource remotely"
+assert_contains "$SCRIPT" 'Single-NIC mode requires an explicit --hub-url.' "M11: single-NIC mode requires --hub-url"
+assert_contains "$SCRIPT" 'sudo nft -c -f "$NFTABLES_CONF"' "M11: nftables syntax is checked before loading"
+assert_contains "$SCRIPT" 'ALLOW_FLEET_SSH=0' "M11: fleet SSH is closed by default"
+assert_contains "$SCRIPT" '--allow-fleet-ssh' "M11: fleet SSH requires explicit option"
+assert_contains "$SCRIPT" 'SNMP v2c' "M11: SNMP is accurately documented as v2c"
+
+# ── M12: input validation rejects unsafe and placeholder values before writes ─
+for invalid_args in \
+  '--hub-port 0' \
+  '--proxy-port 65536' \
+  '--crossover-ip 999.1.1.1' \
+  '--node-id bad/id' \
+  '--hub-url http://192.0.2.1:65536' \
+  '--hub-url http://REPLACE_WITH_HUB_IP:8080'; do
+  if HOME="$TMPDIR_TEST/m12-home" bash "$SCRIPT" --dry-run --skip-snmp $invalid_args >/dev/null 2>&1; then
+    fail "M12: invalid input rejected ($invalid_args)"
+  else
+    pass "M12: invalid input rejected ($invalid_args)"
+  fi
+done
+
+# ── M13: telemetry rejects unsafe intervals and corrupted receipt chains ───────
+TELEMETRY_AGENT="$(cd "$(dirname "$SCRIPT")/../mint-pi" && pwd)/mint-telemetry-agent.mjs"
+M13_DIR="$TMPDIR_TEST/m13"
+mkdir -p "$M13_DIR"
+if MINT_TELEMETRY_STATE_DIR="$M13_DIR" MINT_TELEMETRY_INTERVAL_MS=not-a-number \
+    node "$TELEMETRY_AGENT" >/dev/null 2>&1; then
+  fail "M13: telemetry rejects non-integer interval"
+else
+  pass "M13: telemetry rejects non-integer interval"
+fi
+printf '{"receiptHash":"not-a-hash"}\n' > "$M13_DIR/receipts.ndjson"
+if MINT_TELEMETRY_STATE_DIR="$M13_DIR" node "$TELEMETRY_AGENT" >/dev/null 2>&1; then
+  fail "M13: telemetry refuses malformed receipt chain"
+else
+  pass "M13: telemetry refuses malformed receipt chain"
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────

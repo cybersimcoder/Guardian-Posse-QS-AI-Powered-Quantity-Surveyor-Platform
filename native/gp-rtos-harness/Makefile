@@ -2,7 +2,7 @@
 # Guardian Posse · FAM-GR GP-#629–#632 + FAM-NL GP-#637–#640
 #              + FAM-C2 GP-#641–#644 + FAM-AW GP-#645–#648
 #
-# 100% Guardian Posse IP. Zero external dependencies (bundled SHA-256).
+# Guardian Posse governance code with a separately vendored MIT FreeRTOS kernel.
 # Builds: NC2-LZ77 · CRTA chain · RTOS-Agnostic Wrapper · FreeRTOS POSIX demo
 # No libssl, no OpenSSL, no third-party libs.
 #
@@ -20,8 +20,8 @@
 CC    ?= gcc
 BUILD := build
 
-# ── FreeRTOS kernel (shared with existing harness — MIT licence) ──────────────
-KERNEL := ../atombeam-codec-harness/freertos/kernel
+# ── FreeRTOS kernel (brand-neutral vendored third-party source — MIT) ─────────
+KERNEL := ../vendor/freertos-kernel
 PORT   := $(KERNEL)/portable/ThirdParty/GCC/Posix
 
 # ── Include paths ──────────────────────────────────────────────────────────────
@@ -46,8 +46,6 @@ KERNEL_SRC := \
 	$(PORT)/port.c \
 	$(PORT)/utils/wait_for_event.c
 
-KERNEL_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(KERNEL_SRC))
-
 # ── Guardian Posse governance source ──────────────────────────────────────────
 GP_SRC   := src/gp_sha256.c src/gp_nc2.c src/gp_crta.c src/gp_rtos_wrap.c
 DEMO_SRC := demo/gp_rtos_demo.c
@@ -59,15 +57,10 @@ BIN := $(BUILD)/gp_rtos_demo
 
 all: $(BIN)
 
-# Build kernel objects (vendored — suppress extra warnings with -w)
-$(BUILD)/%.o: %.c
-	@mkdir -p $(dir $@)
-	$(CC) -std=gnu11 -O2 -g -w $(INCLUDES) -pthread -c $< -o $@
-
 # Link the demo binary
-$(BIN): $(KERNEL_OBJ) $(GP_SRC) $(DEMO_SRC)
+$(BIN): $(KERNEL_SRC) $(GP_SRC) $(DEMO_SRC)
 	@mkdir -p $(BUILD)
-	$(CC) $(CFLAGS) $(GP_SRC) $(DEMO_SRC) $(KERNEL_OBJ) -o $@ $(LDFLAGS)
+	$(CC) $(CFLAGS) $(GP_SRC) $(DEMO_SRC) $(KERNEL_SRC) -o $@ $(LDFLAGS)
 
 # Build and run — JSON receipts to stdout, human log to stderr
 run: $(BIN)

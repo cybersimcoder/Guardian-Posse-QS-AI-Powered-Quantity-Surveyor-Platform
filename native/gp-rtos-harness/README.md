@@ -1,7 +1,11 @@
 # GP-RTOS Native Harness
 ### Guardian Posse · FAM-GR GP-#629–#632 + FAM-NL GP-#637–#640 + FAM-C2 GP-#641–#644
 
-**100% Guardian Posse IP. Zero AtomBeam dependency.**
+**Guardian Posse governance layer with zero third-party codec dependency.**
+
+The scheduler is the separately identified, MIT-licensed FreeRTOS kernel
+vendored under `native/vendor/freertos-kernel`. The GP governance, Nucleus
+codec seam, and receipt code remain Guardian Posse-owned.
 
 This harness demonstrates the complete GP-RTOS governance stack running under the
 FreeRTOS GCC/POSIX simulator port:
@@ -18,8 +22,8 @@ FreeRTOS GCC/POSIX simulator port:
 ## Honesty Boundary
 
 This harness runs the **real FreeRTOS GCC/POSIX ("Linux simulator") port** via pthreads
-on the build host (x86_64 or aarch64). This is the same honest boundary as the existing
-`native/atombeam-codec-harness/freertos/` harness.
+on the build host (x86_64 or aarch64). This is a host simulator boundary, not a
+target-device RTOS qualification.
 
 **What it proves:**
 - NC2-LZ77 encode/decode roundtrip is correct in C
@@ -44,8 +48,8 @@ on the build host (x86_64 or aarch64). This is the same honest boundary as the e
 sudo apt-get install -y gcc g++ make libssl-dev
 ```
 
-FreeRTOS kernel source is shared with the existing harness at:
-`../atombeam-codec-harness/freertos/kernel/`
+FreeRTOS kernel source is bundled at:
+`../vendor/freertos-kernel/`
 
 ---
 

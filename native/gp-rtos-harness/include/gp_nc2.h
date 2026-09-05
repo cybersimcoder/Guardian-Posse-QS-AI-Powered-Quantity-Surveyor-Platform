@@ -19,7 +19,7 @@
  * Thread safety: gp_nc2_encode() uses file-static tables — call from ONE
  * task/thread at a time. gp_nc2_decode() is reentrant (read-only on input).
  *
- * Zero AtomBeam dependency. Zero external codec dependency.
+ * Zero third-party codec dependency. Zero external codec dependency.
  */
 #ifndef GP_NC2_H
 #define GP_NC2_H

@@ -157,6 +157,12 @@ capability is active. Each selected bundled capability receives its own stage:
 - MINT-Pi Network Telemetry is a separate Linux aarch64 native service. Its
   verifier requires an active systemd service and a fresh local status receipt
   asserting that outbound access and network-device changes are disabled.
+- GP-RTOS + PCM^RTOS Premium AI Governance Proof is a Linux x86_64/aarch64
+  native package. Its installer verifies the local archive, safely extracts to
+  an immutable release, builds and runs the FreeRTOS GCC/POSIX harness, requires
+  exactly five passing round trips, verifies the bundled AI Governance static
+  artifact, and only then switches the active release symlink. Readiness is
+  `POSIX_PROOF_READY`; target RTOS readiness and certification remain false.
 
 Evidence Collection — SpiderClaw is different: Evidence Tracking preserves
 evidence and receipts after collection; SpiderClaw runs approved collection jobs
@@ -182,6 +188,8 @@ aarch64. Each LSOA archive contains and is checked for a native executable of
 the selected architecture. Evidence Collection — SpiderClaw uses the verified
 native service package for the selected architecture and remains pending until
 its separate privileged service activation is approved and completed.
+The premium GP-RTOS + PCM^RTOS proof package is installable only on these two
+Linux architectures. Windows and macOS remain unsupported for activation.
 Context/Modelfile customization is available on Linux, but MLX LoRA training is
 not.
 
@@ -254,6 +262,13 @@ capability receives its own activation state and readiness evidence:
   five-payload harness receipt demonstrates host POSIX-simulator round-trip and
   receipt checks only—not target MCU execution, WCET, SafeRTOS/VxWorks
   equivalence, hardware qualification, or certification.
+- **GP-RTOS + PCM^RTOS Premium AI Governance Proof** is the activatable
+  higher-assurance Linux package. It adds a deterministic archive, immutable
+  release/rollback boundary, GP-owned PCM runtime source, a brand-neutral
+  vendored MIT FreeRTOS dependency, AI Governance Evidence static assets, and
+  status-preserving formal/evidence material. “Premium” describes package and
+  verification scope; it is not a commercial entitlement and does not imply
+  target execution, WCET, publisher signing, or certification.
 - **GP-MEZA Critical Demonstrations** provides deterministic, hash-bound
   demonstrations as an optional proof package. Demonstration success is not
   target readiness or independent certification.
@@ -287,10 +302,12 @@ Neither staged archive is activated by the Sovereign Package installer.
 Home networking targets a Raspberry Pi 5 household/small-office appliance and
 includes VPN-oriented functions. Industrial networking targets managed
 plant/OT boundaries and must not inherit home VPN defaults. The industrial
-gateway remains NOT_READY until its installer removes remote-script execution
-and unsafe interpolation, uses approved encrypted transport and credential
-custody, constrains forwarding and management access, and produces independent
-clean-host packet-isolation and rollback evidence.
+gateway has removed remote-script execution and unsafe `eval` interpolation,
+validates operator inputs, closes fleet SSH by default, disables SNMP by
+default, and validates nftables rules before fail-closed loading. It remains
+NOT_READY until it uses approved authenticated encrypted relay transport and
+credential custody, constrains forwarding to approved peers, and produces
+independent clean-host packet-isolation and transactional rollback evidence.
 
 ### macOS support boundary
 

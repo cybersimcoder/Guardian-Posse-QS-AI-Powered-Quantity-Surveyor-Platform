@@ -29,10 +29,12 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.supportMatrix["linux/x86_64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw"],
+      nativePackageComponentIds: ["gp-rtos-pcm-premium"],
     }));
     expect(sovereignPackageManifest.supportMatrix["linux/aarch64"]).toEqual(expect.objectContaining({
       separateDesktopComponentIds: ["lsoa"],
       nativeServiceComponentIds: ["spiderclaw", "mint-pi-network-telemetry"],
+      nativePackageComponentIds: ["gp-rtos-pcm-premium"],
     }));
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
     const shared = JSON.parse(readFileSync(
@@ -88,6 +90,7 @@ describe("Sovereign Package contract", () => {
       const selectedIds = new Set([
         ...(matrix.sharedRuntimeComponentIds ?? []),
         ...(matrix.nativeServiceComponentIds ?? []),
+        ...(matrix.nativePackageComponentIds ?? []),
         ...(matrix.separateDesktopComponentIds ?? []),
         ...(matrix.stagedComponentIds ?? []),
       ]);
@@ -216,6 +219,29 @@ describe("Sovereign Package contract", () => {
       sovereignPackageManifest.components.find(component => component.id === "gp-rtos-posix-proof-runtime")!,
       { platform: "linux", architecture: "x86_64" },
     )).toMatchObject({ supported: true, mode: "staged" });
+    expect(sovereignPackageManifest.components.find(component => component.id === "gp-rtos-pcm-premium")).toMatchObject({
+      optional: true,
+      deliveryMode: "native-package",
+      dependencies: ["ai-governance-govrnd", "evidence-tracking"],
+      readinessProbes: [expect.objectContaining({
+        command: "bash scripts/offline/install-gp-rtos-proof-package.sh --verify-install",
+      })],
+    });
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "gp-rtos-pcm-premium")!,
+      { platform: "linux", architecture: "x86_64" },
+    )).toMatchObject({ supported: true, mode: "native-package" });
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "gp-rtos-pcm-premium")!,
+      { platform: "windows", architecture: "x86_64" },
+    )).toMatchObject({ supported: false, mode: "unsupported" });
+    const premium = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["gp-rtos-pcm-premium"], target: { platform: "linux", architecture: "x86_64" },
+    });
+    expect(premium.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd",
+      "evidence-tracking", "gp-rtos-pcm-premium",
+    ]);
     expect(componentSupportStatus(
       sovereignPackageManifest.components.find(component => component.id === "kojie-tools-calculator-library")!,
       { platform: "windows", architecture: "x86_64" },

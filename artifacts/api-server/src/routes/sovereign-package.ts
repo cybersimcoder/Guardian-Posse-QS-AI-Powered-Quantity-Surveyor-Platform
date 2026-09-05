@@ -380,6 +380,7 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
       "mint-home-networking-appliance",
       "mint-industrial-network-gateway",
       "gp-rtos-posix-proof-runtime",
+      "gp-rtos-pcm-premium",
     ].includes(id)) return "staged";
     // Native service installation is a durable lifecycle result.  Readiness is
     // represented by the installer receipt/probes, not by relabelling an

@@ -1,0 +1,6 @@
+{
+  "schema": "gp-rtos-ai-governance-static-inventory-v1",
+  "artifact": "artifacts/ai-governance-evidence/dist/public/index.html",
+  "requiredEvidenceClasses": ["CRTA-CR", "MIA-CR", "IAR-CR", "ACL-CR"],
+  "purpose": "Static AI Governance evidence bundled with the offline GP-RTOS proof package."
+}

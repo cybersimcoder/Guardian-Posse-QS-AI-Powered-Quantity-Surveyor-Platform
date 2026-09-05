@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.7.0",
+  "manifestVersion": "1.8.0",
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
@@ -24,6 +24,9 @@
       ],
       "nativeServiceComponentIds": [
         "spiderclaw"
+      ],
+      "nativePackageComponentIds": [
+        "gp-rtos-pcm-premium"
       ],
       "stagedComponentIds": [
         "kojie-tools-calculator-library",
@@ -54,11 +57,15 @@
         "spiderclaw",
         "mint-pi-network-telemetry"
       ],
+      "nativePackageComponentIds": [
+        "gp-rtos-pcm-premium"
+      ],
       "stagedComponentIds": [
         "kojie-tools-calculator-library",
         "mint-home-networking-appliance",
         "mint-industrial-network-gateway",
-        "gp-rtos-posix-proof-runtime"
+        "gp-rtos-posix-proof-runtime",
+        "gp-rtos-pcm-premium"
       ],
       "unsupportedComponentIds": [],
       "detail": "Linux aarch64 activates the shared runtime, installs SpiderClaw as a verified native service, and installs the verified LSOA desktop archive separately."
@@ -87,7 +94,8 @@
         "mint-pi-network-telemetry",
         "mint-home-networking-appliance",
         "mint-industrial-network-gateway",
-        "gp-rtos-posix-proof-runtime"
+        "gp-rtos-posix-proof-runtime",
+        "gp-rtos-pcm-premium"
       ],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
@@ -122,7 +130,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "51aaec7ecb38a34cabe32ace7bc0cd42e3a4cc38c41c737d0eddbaf5185d0a09",
+  "sharedRuntimeDeliveryIntegritySha256": "41f7ca5ff87ead626273be1438600fa97db0240d35cf70c758923646ac5faddb",
   "platforms": [
     {
       "id": "linux",
@@ -830,7 +838,7 @@
             "platform": "linux",
             "architecture": "aarch64",
             "path": "scripts/mint-pi/mint-telemetry-agent.mjs",
-            "sha256": "874ec00dcf5072bd86b8e6fd0f76464f2cb053b286a061bb5e0989f4b4a5b688",
+            "sha256": "1684e82d36f50df508d4616d36e4a3f64df73c903780d78a66c9b3f34761145e",
             "signature": {
               "status": "unsigned"
             }
@@ -840,7 +848,7 @@
             "platform": "linux",
             "architecture": "aarch64",
             "path": "scripts/offline/install-mint-pi-telemetry.sh",
-            "sha256": "1d94cc99dd0c38d1167a176dc6f1a9125204fbe411a4a3bb22c062c54a23047f",
+            "sha256": "d117b4914940ebb96f5eaa36ab53f94adf283331cfd1a087714d0e3ad2e5b74e",
             "signature": {
               "status": "unsigned"
             }
@@ -1053,7 +1061,7 @@
             "kind": "industrial-networking-package-archive",
             "platform": "linux",
             "path": "releases/sovereign-components/mint-industrial-network-gateway-1.0.0-linux.tar.gz",
-            "sha256": "8e61778acf10613f147961bc7980cdd5d216660c3bcb46d31bba42fc0bf57d76",
+            "sha256": "b1de303abb02c6f977d34235c3ec17ba5cff2c49b59ced641ccdef9b7347e124",
             "signature": {
               "status": "unsigned"
             }
@@ -1103,6 +1111,56 @@
       "trainingCapability": {
         "supported": false,
         "detail": "Repeatable POSIX-host proof harness only. Staging does not claim target RTOS execution, real WCET enforcement, hardware qualification, or safety certification."
+      }
+    },
+    {
+      "id": "gp-rtos-pcm-premium",
+      "name": "GP-RTOS + PCM^RTOS Premium AI Governance Proof",
+      "description": "Offline Linux premium proof package combining the GP-RTOS FreeRTOS GCC/POSIX host harness, PCM^RTOS and Nucleus PCM source, AI Governance Evidence static application, and status-preserving formal property sources. Readiness proves the delivered host-simulator package only.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [
+        "ai-governance-govrnd",
+        "evidence-tracking"
+      ],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "native-package",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "gp-rtos-pcm-premium-package",
+            "platform": "linux",
+            "path": "releases/sovereign-components/gp-rtos-pcm-premium-1.0.0-linux.tar.gz",
+            "sha256": "326c385a9b7a3d0e8a290c4c1030335eb0d9a71f7b211c96293f707c197c734e",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [
+        "GP_RTOS_PREMIUM_ROOT"
+      ],
+      "secretReferences": [],
+      "readinessProbes": [
+        {
+          "type": "command",
+          "command": "bash scripts/offline/install-gp-rtos-proof-package.sh --verify-install",
+          "expectedStatus": 0,
+          "authRequired": false,
+          "platform": "linux"
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Premium identifies the bundled evidence and installer scope; it does not imply model training, target RTOS execution, WCET, hardware qualification, certification, or signed publisher identity."
       }
     },
     {

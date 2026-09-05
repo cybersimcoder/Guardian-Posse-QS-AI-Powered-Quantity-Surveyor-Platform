@@ -27,7 +27,7 @@
 #    • Applies nftables firewall: only whitelisted Pi MACs/IPs can reach the Hub
 #    • Emits 8 CRTA-anchored governance receipts per epoch (MNTRL/MNTFW/MNTOB
 #      etc.) for every traffic batch, config change, and VLAN event
-#    • Polls the managed switch via SNMP v3 — no switch-side agent required
+#    • Optionally polls the managed switch via SNMP v2c — no switch-side agent required
 #    • Is DEMO AGNOSTIC — works with any router, any managed switch vendor,
 #      any IP range, as long as the Pi fleet is on the same broadcast domain
 #
@@ -44,8 +44,9 @@
 #    --proxy-port <port>      MINT proxy port (fleet-facing)      (default: 8080)
 #    --node-id <id>           This MINT Pi's node ID              (default: mint-pi-<hostname>)
 #    --hub-url <url>          Direct hub URL (bypasses auto crossover config)
-#    --snmp-community <s>     SNMP v3 auth string for managed switch (default: guardian)
-#    --skip-snmp              Skip managed switch SNMP governance setup
+#    --snmp-community <s>     Enable SNMP v2c with this community string
+#    --skip-snmp              Disable managed switch SNMP governance setup (default)
+#    --allow-fleet-ssh        Allow SSH from the fleet interface (disabled by default)
 #    --dry-run                Print what would be done without making changes
 #
 #  After install:
@@ -68,7 +69,6 @@ warn()  { echo -e "${YEL}[ WARN ]${RST} $*"; }
 step()  { echo; echo -e "${BLD}── $* ${RST}"; }
 sep()   { echo -e "${BLD}─────────────────────────────────────────────────────${RST}"; }
 dryrun(){ [[ "$DRY_RUN" == "1" ]] && echo -e "${YEL}[DRYRUN]${RST} $*" && return 0; return 1; }
-runcmd(){ dryrun "$*" || eval "$*"; }
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
 HUB_IFACE=""
@@ -80,8 +80,9 @@ HUB_PORT="8080"
 PROXY_PORT="8080"              # MINT Pi listens on same port as Hub — transparent
 NODE_ID="mint-pi-$(hostname -s 2>/dev/null || echo mint)"
 HUB_URL_OVERRIDE=""
-SNMP_COMMUNITY="guardian"
-SKIP_SNMP=0
+SNMP_COMMUNITY=""
+SKIP_SNMP=1
+ALLOW_FLEET_SSH=0
 DRY_RUN=0
 
 # ── Argument parsing ──────────────────────────────────────────────────────────
@@ -103,15 +104,51 @@ while [[ $# -gt 0 ]]; do
     --node-id=*)       NODE_ID="${1#*=}"; shift ;;
     --hub-url)         [[ $# -ge 2 ]] || fail "--hub-url requires a value";      HUB_URL_OVERRIDE="$2";   shift 2 ;;
     --hub-url=*)       HUB_URL_OVERRIDE="${1#*=}"; shift ;;
-    --snmp-community)  [[ $# -ge 2 ]] || fail "--snmp-community requires a value"; SNMP_COMMUNITY="$2";  shift 2 ;;
-    --snmp-community=*) SNMP_COMMUNITY="${1#*=}"; shift ;;
+    --snmp-community)  [[ $# -ge 2 ]] || fail "--snmp-community requires a value"; SNMP_COMMUNITY="$2"; SKIP_SNMP=0; shift 2 ;;
+    --snmp-community=*) SNMP_COMMUNITY="${1#*=}"; SKIP_SNMP=0; shift ;;
     --skip-snmp)       SKIP_SNMP=1; shift ;;
+    --allow-fleet-ssh) ALLOW_FLEET_SSH=1; shift ;;
     --dry-run)         DRY_RUN=1; shift ;;
     -h|--help)
       sed -n '2,/^[^#]/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'; exit 0 ;;
     *) fail "Unknown option: '$1'. Run with --help." ;;
   esac
 done
+
+# Inputs are interpolated into privileged configuration files; reject values that
+# could change their syntax before performing any installation action.
+valid_iface() { [[ "$1" =~ ^[[:alnum:]_.:-]{1,15}$ ]]; }
+valid_ipv4() {
+  local ip="$1" octet
+  [[ "$ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 1
+  IFS=. read -r -a _octets <<<"$ip"
+  for octet in "${_octets[@]}"; do [[ "$octet" =~ ^[0-9]+$ && $((10#$octet)) -le 255 ]] || return 1; done
+}
+valid_port() { [[ "$1" =~ ^[0-9]+$ ]] && (( 10#$1 >= 1 && 10#$1 <= 65535 )); }
+valid_node_id() { [[ "$1" =~ ^[[:alnum:]][[:alnum:]_.-]{0,63}$ ]]; }
+valid_hub_url() {
+  [[ "$1" =~ ^https?://[[:alnum:].-]+(:[0-9]{1,5})?(/[^[:space:]\"\'\\\`\$]*)?$ ]] ||
+    return 1
+  [[ ! "$1" =~ [Rr][Ee][Pp][Ll][Aa][Cc][Ee]|[Pp][Ll][Aa][Cc][Ee][Hh][Oo][Ll][Dd][Ee][Rr]|[Yy][Oo][Uu][Rr]_|\<|\>|example\. ]] ||
+    return 1
+  local authority="${1#*://}" port host
+  authority="${authority%%/*}"
+  host="${authority%%:*}"
+  [[ ! "$host" =~ ^[0-9.]+$ ]] || valid_ipv4 "$host" || return 1
+  if [[ "$authority" == *:* ]]; then
+    port="${authority##*:}"
+    valid_port "$port" || return 1
+  fi
+}
+[[ -z "$HUB_IFACE" || $(valid_iface "$HUB_IFACE"; echo $?) -eq 0 ]] || fail "Invalid --hub-iface."
+[[ -z "$FLEET_IFACE" || $(valid_iface "$FLEET_IFACE"; echo $?) -eq 0 ]] || fail "Invalid --fleet-iface."
+valid_ipv4 "$CROSSOVER_IP" || fail "Invalid --crossover-ip IPv4 address."
+valid_ipv4 "$HUB_CROSSOVER_IP" || fail "Invalid --hub-crossover-ip IPv4 address."
+valid_port "$HUB_PORT" || fail "Invalid --hub-port (must be 1-65535)."
+valid_port "$PROXY_PORT" || fail "Invalid --proxy-port (must be 1-65535)."
+valid_node_id "$NODE_ID" || fail "Invalid --node-id (1-64 alphanumeric, '.', '_' or '-')."
+[[ -z "$HUB_URL_OVERRIDE" ]] || valid_hub_url "$HUB_URL_OVERRIDE" || fail "Invalid or placeholder --hub-url."
+[[ -z "$SNMP_COMMUNITY" || "$SNMP_COMMUNITY" =~ ^[[:alnum:]_.-]{1,64}$ ]] || fail "Invalid --snmp-community."
 
 # ── Platform guard ────────────────────────────────────────────────────────────
 [[ "$(uname -s)" == "Linux" ]] || fail "MINT Pi installer requires Linux (got $(uname -s))."
@@ -156,13 +193,7 @@ if command -v node >/dev/null 2>&1; then
   ok "Node.js $NODE_VER"
   NODE_BIN="$(command -v node)"
 else
-  info "Node.js not found — installing via NodeSource..."
-  if ! dryrun "install nodejs"; then
-    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - >/dev/null
-    sudo apt-get install -y -qq nodejs
-    NODE_BIN="$(command -v node)"
-  fi
-  ok "Node.js installed"
+  fail "Node.js is required and must be preinstalled; refusing to download or execute a remote installer."
 fi
 
 # ── Step 2: NIC auto-detection ────────────────────────────────────────────────
@@ -218,6 +249,7 @@ if [[ $SINGLE_NIC_MODE -eq 0 ]]; then
 else
   HUB_IFACE="${ALL_IFACES[0]:-eth0}"
   FLEET_IFACE="$HUB_IFACE"
+  [[ -n "$HUB_URL_OVERRIDE" ]] || fail "Single-NIC mode requires an explicit --hub-url."
   ok "Single-NIC mode: $HUB_IFACE (crossover + fleet on same interface)"
 fi
 
@@ -291,17 +323,7 @@ IFACES
 
   HUB_BACKEND_URL="http://${HUB_CROSSOVER_IP}:${HUB_PORT}"
 else
-  # Single-NIC: Hub URL must be provided directly
-  if [[ -n "$HUB_URL_OVERRIDE" ]]; then
-    HUB_BACKEND_URL="$HUB_URL_OVERRIDE"
-  elif [[ -f "$HOME/hub-info.env" ]]; then
-    HUB_BACKEND_URL="$(grep "^HUB_URL=" "$HOME/hub-info.env" | cut -d= -f2-)"
-    info "Loaded HUB_URL from ~/hub-info.env: $HUB_BACKEND_URL"
-  else
-    warn "No crossover IP and no --hub-url supplied."
-    warn "Set HUB_URL env var or pass --hub-url http://<hub-ip>:$HUB_PORT"
-    HUB_BACKEND_URL="http://REPLACE_WITH_HUB_IP:${HUB_PORT}"
-  fi
+  HUB_BACKEND_URL="$HUB_URL_OVERRIDE"
 fi
 
 ok "Hub backend URL: $HUB_BACKEND_URL"
@@ -319,7 +341,7 @@ ok "IP forwarding enabled (persisted to $SYSCTL_CONF)"
 # ── Step 5: nftables firewall ─────────────────────────────────────────────────
 step "5. nftables firewall (GP-#1220 MNTFW-CR)"
 NFTABLES_CONF="/etc/nftables.d/gp-mint.nft"
-sudo mkdir -p /etc/nftables.d
+if ! dryrun "mkdir /etc/nftables.d"; then sudo mkdir -p /etc/nftables.d; fi
 
 if ! dryrun "write $NFTABLES_CONF"; then
   sudo tee "$NFTABLES_CONF" > /dev/null <<NFTEOF
@@ -333,8 +355,7 @@ table inet gp_mint {
     type filter hook input priority 0; policy drop;
     # Allow established connections
     ct state established,related accept
-    # Allow SSH from fleet (management)
-    iifname "${FLEET_IFACE}" tcp dport 22 accept
+$( [[ "$ALLOW_FLEET_SSH" == "1" ]] && echo '    # Explicitly enabled fleet SSH management' && echo "    iifname \"${FLEET_IFACE}\" tcp dport 22 accept" )
     # Allow Pi field agents to reach the MINT proxy (same port as Hub)
     iifname "${FLEET_IFACE}" tcp dport ${PROXY_PORT} accept
     # Allow ICMP (ping) for diagnostics
@@ -369,8 +390,9 @@ NFTEOF
     grep -q "gp-mint.nft" /etc/nftables.conf 2>/dev/null || \
       echo 'include "/etc/nftables.d/gp-mint.nft"' | sudo tee -a /etc/nftables.conf > /dev/null
   fi
-  sudo nft -f "$NFTABLES_CONF" 2>/dev/null || warn "nft load deferred — will apply on next boot"
-  sudo systemctl enable nftables 2>/dev/null || true
+  sudo nft -c -f "$NFTABLES_CONF"
+  sudo nft -f "$NFTABLES_CONF"
+  sudo systemctl enable nftables
 fi
 ok "nftables rules: fleet→hub forwarding with masquerade + deny-by-default"
 
@@ -392,6 +414,7 @@ if ! dryrun "mkdir $MINT_DIR $MINT_LOG_DIR"; then
 fi
 
 # Write the proxy server
+if ! dryrun "write $MINT_DIR/proxy.js"; then
 cat > "$MINT_DIR/proxy.js" <<'PROXYEOF'
 #!/usr/bin/env node
 // Guardian Posse MINT™ Networking Pi — HTTP Proxy
@@ -503,6 +526,7 @@ server.listen(PROXY_PORT, "0.0.0.0", () => {
 process.on("SIGTERM", () => { emitReceipt("shutdown"); server.close(() => process.exit(0)); });
 process.on("SIGINT",  () => { emitReceipt("shutdown"); server.close(() => process.exit(0)); });
 PROXYEOF
+fi
 
 ok "Proxy daemon: $MINT_DIR/proxy.js"
 
@@ -534,19 +558,33 @@ StandardError=append:${MINT_LOG_DIR}/proxy.log
 # Kill cleanly on SIGTERM
 KillSignal=SIGTERM
 TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=${MINT_LOG_DIR}
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
 
 [Install]
 WantedBy=multi-user.target
 SVCEOF
   sudo systemctl daemon-reload
   sudo systemctl enable gp-mint-proxy
-  sudo systemctl restart gp-mint-proxy 2>/dev/null || sudo systemctl start gp-mint-proxy 2>/dev/null || warn "Service start deferred — run: sudo systemctl start gp-mint-proxy"
+  sudo systemctl restart gp-mint-proxy
 fi
 ok "Systemd: gp-mint-proxy (enabled + started)"
 
 # ── Step 8: SNMP switch governance (optional) ─────────────────────────────────
 if [[ $SKIP_SNMP -eq 0 ]]; then
-  step "8. Managed switch SNMP v3 governance (GP-#1222 MNTOB-CR)"
+  step "8. Managed switch SNMP v2c governance (GP-#1222 MNTOB-CR)"
   SNMP_CONFIG="/etc/gp-mint/snmp.conf"
   if ! dryrun "mkdir /etc/gp-mint"; then
     sudo mkdir -p /etc/gp-mint
@@ -554,10 +592,10 @@ if [[ $SKIP_SNMP -eq 0 ]]; then
   fi
   if ! dryrun "write $SNMP_CONFIG"; then
     sudo tee "$SNMP_CONFIG" > /dev/null <<SNMPEOF
-# Guardian Posse MINT Pi — SNMP v3 switch governance
+# Guardian Posse MINT Pi — SNMP v2c switch governance
 # FAM-MNT GP-#1222 MNTOB-CR
 # Edit SWITCH_IP to point at your managed switch's management IP.
-# No switch-side agent required — read-only SNMP v3 polling only.
+# No switch-side agent required — read-only SNMP v2c polling only.
 SWITCH_IP=192.168.1.1
 SNMP_COMMUNITY=${SNMP_COMMUNITY}
 POLL_INTERVAL_SEC=30
@@ -565,7 +603,7 @@ POLL_INTERVAL_SEC=30
 SNMPEOF
   fi
   ok "SNMP config: $SNMP_CONFIG (edit SWITCH_IP to your switch's management IP)"
-  info "SNMP governance: no switch firmware change required — read-only SNMP v3 poll"
+  info "SNMP governance: read-only SNMP v2c poll (community configured by operator)"
 fi
 
 # ── Step 9: MINT Pi node config + hub-info.env ────────────────────────────────
@@ -627,9 +665,9 @@ ok "Field Pis HUB_URL: $MINT_HUB_URL (MINT Pi proxy → Hub crossover)"
 # ── Step 10: ARCS self-certification ─────────────────────────────────────────
 step "10. ARCS self-certification (mint-pi role)"
 ARCS_CERT_DIR="$HOME/.gp-arcs"
+if ! dryrun "write $ARCS_CERT_DIR/arcs-cert.json"; then
 mkdir -p "$ARCS_CERT_DIR"
-ARCS_CERT_HASH="$(echo -n "${ARCS_ROLE}:${ARCS_VERSION}:${NODE_ID}:${ARCS_TIMESTAMP}" \
-  | openssl dgst -sha256 | awk '{print $2}')"
+ARCS_CERT_HASH="$(echo -n "${ARCS_ROLE}:${ARCS_VERSION}:${NODE_ID}:${ARCS_TIMESTAMP}" | openssl dgst -sha256 | awk '{print $2}')"
 cat > "$ARCS_CERT_DIR/arcs-cert.json" <<ARCS
 {
   "role":      "${ARCS_ROLE}",
@@ -648,6 +686,9 @@ cat > "$ARCS_CERT_DIR/arcs-cert.json" <<ARCS
   }
 }
 ARCS
+else
+  ARCS_CERT_HASH="dry-run"
+fi
 ok "ARCS cert: $ARCS_CERT_DIR/arcs-cert.json (hash: ${ARCS_CERT_HASH:0:16}…)"
 
 # ── Done ──────────────────────────────────────────────────────────────────────

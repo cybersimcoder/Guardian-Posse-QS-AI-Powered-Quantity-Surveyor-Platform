@@ -270,6 +270,7 @@ for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
 RUN_MEZA=0; has_component gp-meza-critical-demo && RUN_MEZA=1
 RUN_MINT_TELEMETRY=0; has_component mint-pi-network-telemetry && RUN_MINT_TELEMETRY=1
+RUN_RTOS_PREMIUM=0; has_component gp-rtos-pcm-premium && RUN_RTOS_PREMIUM=1
 [ "$TRAINING_MODE" != lora ] || die "The selected manifest components declare no training capability; LoRA is not installed by this package."
 if [ "$RUN_BASE" = 1 ]; then
   [ -d "$REPO_ROOT/node_modules" ] || die "Strict offline prerequisite missing: verified node_modules bundle."
@@ -363,6 +364,33 @@ if [ "$RUN_MEZA" = 1 ]; then
     meza_detail="4/4 GP-MEZA demonstrations produced verified hash-bound local-build receipts; target readiness remains unestablished"
   fi
   printf 'gp-meza-critical-demo\t%s\t%s\n' "$meza_status" "$meza_detail" >>"$STAGES_FILE"
+fi
+if [ "$RUN_RTOS_PREMIUM" = 1 ]; then
+  echo "SOVEREIGN_COMPONENT_START:gp-rtos-pcm-premium"
+  rtos_status=failed
+  rtos_detail="GP-RTOS + PCM^RTOS premium proof package installation failed"
+  if [ "$SKIP_START" = 1 ]; then
+    rtos_status=pending
+    rtos_detail="verified premium archive staged; POSIX proof execution skipped by operator"
+  else
+    rtos_archive="$REPO_ROOT/releases/sovereign-components/gp-rtos-pcm-premium-1.0.0-linux.tar.gz"
+    rtos_hash="$(node - "$MANIFEST" <<'NODE'
+const fs=require("fs"); const m=JSON.parse(fs.readFileSync(process.argv[2]));
+const c=m.components.find(x=>x.id==="gp-rtos-pcm-premium");
+const a=c?.deliveryIntegrity?.artifacts?.find(x=>x.kind==="gp-rtos-pcm-premium-package");
+if(a?.sha256) process.stdout.write(a.sha256);
+NODE
+)"
+    if bash "$SCRIPT_DIR/install-gp-rtos-proof-package.sh" \
+      --archive "$rtos_archive" --sha256 "$rtos_hash" \
+      --root "${GP_RTOS_PREMIUM_ROOT:-/opt/gp-rtos-proof}" --version 1.0.0 >/dev/null &&
+       bash "$SCRIPT_DIR/install-gp-rtos-proof-package.sh" \
+         --root "${GP_RTOS_PREMIUM_ROOT:-/opt/gp-rtos-proof}" --verify-install >/dev/null; then
+      rtos_status=passed
+      rtos_detail="verified premium archive activated with five-payload POSIX proof; target RTOS readiness and certification remain false"
+    fi
+  fi
+  printf 'gp-rtos-pcm-premium\t%s\t%s\n' "$rtos_status" "$rtos_detail" >>"$STAGES_FILE"
 fi
 if [ "$RUN_CODEBOOKS" = 1 ]; then
   echo "SOVEREIGN_COMPONENT_START:nucleus-codebooks"
@@ -500,7 +528,7 @@ NODE
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
-    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","lsoa","kojie-tools-calculator-library","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime"].includes(x)).join(","))' "$plan_json")"
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","gp-rtos-pcm-premium","lsoa","kojie-tools-calculator-library","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime"].includes(x)).join(","))' "$plan_json")"
     if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
       --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
       --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then
@@ -538,7 +566,7 @@ for(const c of m.components||[]) if(included.has(c.id)) for(const probe of c.rea
     else if(skipped==="1") detail="probe pending: start/probes skipped";
     else if(probe.authRequired===true && !authToken) detail="probe pending: approved local authentication token unavailable";
      else if(probe.type==="command" && typeof probe.command==="string" &&
-         /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install|bash scripts\/offline\/install-mint-pi-telemetry\.sh --verify-install)(\s|$)/.test(probe.command) &&
+         /^(nucleus-codebook|lsoa-agent|bash scripts\/offline\/install-lsoa-(linux|macos)\.sh --verify-install|bash scripts\/offline\/install-mint-pi-telemetry\.sh --verify-install|bash scripts\/offline\/install-gp-rtos-proof-package\.sh --verify-install)(\s|$)/.test(probe.command) &&
         /^[a-zA-Z0-9_.:/= -]+$/.test(probe.command)) {
       cp.execSync(probe.command,{cwd:process.env.SOVEREIGN_REPO_ROOT||process.cwd(),stdio:"ignore",timeout:5000,shell:"/bin/bash"}); ok=true; detail="approved local command exited 0";
     }

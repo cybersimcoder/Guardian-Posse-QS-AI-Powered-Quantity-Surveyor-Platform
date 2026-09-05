@@ -32,3 +32,20 @@ Large route-based tool suites should ship as one verified product archive with a
 **Why:** Hundreds of per-calculator runtime copies would create avoidable build, versioning, and trust-root drift, while some calculator routes depend on backend or external data.
 
 **How to apply:** Give every unique route a stable identity, retain all category placements and duplicate-route provenance, and classify backend dependencies before claiming an individual calculator works offline. Keep the archive staged until a target service activation contract exists.
+
+Premium GP-RTOS packaging is a higher-assurance Linux/POSIX proof tier, not a
+commercial entitlement or target-RTOS qualification. It may become ready only
+after exact archive verification, safe extraction, a five-payload native harness
+run, AI Governance static-artifact verification, and immutable release cutover.
+
+**Why:** A FreeRTOS GCC/POSIX host simulator can prove delivered scheduler,
+codec, and receipt behavior without proving MCU execution, WCET, firmware
+rollback, safety certification, or publisher identity. Tier language must not
+upgrade that evidence.
+
+**How to apply:** Support Linux x86_64/aarch64 only until target evidence exists.
+Bundle the MIT FreeRTOS dependency under a neutral third-party path and exclude
+partner codec code, terminology, and claims. Emit `POSIX_PROOF_READY` with
+target/certification/signing false; dry-run is `NOT_READY`. Preserve immutable
+releases and limit rollback/uninstall to file activation because no firmware is
+delivered.

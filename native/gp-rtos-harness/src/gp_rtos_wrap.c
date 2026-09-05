@@ -2,7 +2,7 @@
  * gp_rtos_wrap.c — RTOS-Agnostic AI Governance Wrapper
  * FAM-AW: GP-#645–#648 (AWRT-CR / AWCA-CR / AWAG-CR / AWSD-CR)
  *
- * Guardian Posse IP — Zero AtomBeam dependency.
+ * Guardian Posse IP — Zero third-party codec dependency.
  * Compiles with any backend: FreeRTOS (default), stub, Zephyr, bare-metal.
  */
 

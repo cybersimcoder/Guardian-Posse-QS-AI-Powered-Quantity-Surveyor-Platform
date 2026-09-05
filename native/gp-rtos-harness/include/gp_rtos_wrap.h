@@ -19,7 +19,7 @@
  *   -DGP_RTOS_BACKEND_STUB       (unit-test / bare-metal stub)
  *   (future: -DGP_RTOS_BACKEND_SAFERTOS, -DGP_RTOS_BACKEND_ZEPHYR)
  *
- * Guardian Posse IP — FAM-AW · Zero AtomBeam dependency.
+ * Guardian Posse IP — FAM-AW · Zero third-party codec dependency.
  */
 #ifndef GP_RTOS_WRAP_H
 #define GP_RTOS_WRAP_H

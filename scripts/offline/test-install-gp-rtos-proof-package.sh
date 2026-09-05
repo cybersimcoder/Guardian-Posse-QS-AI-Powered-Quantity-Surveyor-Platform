@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(mktemp -d)"; trap 'chmod -R u+w "$ROOT" 2>/dev/null || true; rm -rf "$ROOT"' EXIT
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/install-gp-rtos-proof-package.sh"
+PAYLOAD="$ROOT/payload"; mkdir -p "$PAYLOAD/native/gp-rtos-harness" "$PAYLOAD/artifacts/ai-governance-evidence/dist/public"
+cp "$(dirname "$SCRIPT")/../../native/gp-rtos-harness/ai-governance-static-inventory.json" "$PAYLOAD/native/gp-rtos-harness/"
+printf 'CRTA-CR MIA-CR IAR-CR ACL-CR\n' >"$PAYLOAD/artifacts/ai-governance-evidence/dist/public/index.html"
+cat >"$PAYLOAD/native/gp-rtos-harness/Makefile" <<'EOF'
+.PHONY: clean all run
+clean: ; rm -rf build
+all: ; mkdir -p build
+run: all ; printf '%s\n' '{"honesty":"POSIX simulator; NOT on-target; NOT WCET; NOT cert.","receipts":[{"roundtripValid":true},{"roundtripValid":true},{"roundtripValid":true},{"roundtripValid":true},{"roundtripValid":true}],"summary":{"payloads":5,"pass":5,"fail":0,"result":"PASS"}}' > build/gp-rtos-run.json
+EOF
+tar -C "$PAYLOAD" -cf "$ROOT/proof.tar" .
+HASH="$(sha256sum "$ROOT/proof.tar" | awk '{print $1}')"
+bash "$SCRIPT" --archive "$ROOT/proof.tar" --sha256 "$HASH" --root "$ROOT/install" --version test-v1 >/dev/null
+bash "$SCRIPT" --root "$ROOT/install" --verify-install >/dev/null
+[[ -L "$ROOT/install/current" && ! -w "$ROOT/install/releases/test-v1/readiness-receipt.json" ]]
+# Exact retries are idempotent.
+bash "$SCRIPT" --archive "$ROOT/proof.tar" --sha256 "$HASH" --root "$ROOT/install" --version test-v1 >/dev/null
+cp -a "$PAYLOAD" "$ROOT/failing"
+sed -i 's/"pass":5/"pass":4/' "$ROOT/failing/native/gp-rtos-harness/Makefile"
+tar -C "$ROOT/failing" -cf "$ROOT/failing.tar" .
+FAIL_HASH="$(sha256sum "$ROOT/failing.tar" | awk '{print $1}')"
+if bash "$SCRIPT" --archive "$ROOT/failing.tar" --sha256 "$FAIL_HASH" --root "$ROOT/install" --version test-v2 >/dev/null 2>&1; then exit 1; fi
+[[ "$(readlink "$ROOT/install/current")" == "releases/test-v1" ]]
+# A second valid release can be rolled back without firmware/device changes.
+cp -a "$PAYLOAD" "$ROOT/payload-v2"
+tar -C "$ROOT/payload-v2" -cf "$ROOT/proof-v2.tar" .
+HASH_V2="$(sha256sum "$ROOT/proof-v2.tar" | awk '{print $1}')"
+bash "$SCRIPT" --archive "$ROOT/proof-v2.tar" --sha256 "$HASH_V2" --root "$ROOT/install" --version test-v2 >/dev/null
+[[ "$(readlink "$ROOT/install/current")" == "releases/test-v2" ]]
+bash "$SCRIPT" --root "$ROOT/install" --rollback >/dev/null
+[[ "$(readlink "$ROOT/install/current")" == "releases/test-v1" ]]
+bash "$SCRIPT" --root "$ROOT/install" --uninstall >/dev/null
+[[ ! -e "$ROOT/install/current" && -d "$ROOT/install/releases/test-v1" ]]
+mkdir -p "$ROOT/bad"; printf x >"$ROOT/bad/x"; tar -C "$ROOT/bad" -cf "$ROOT/bad.tar" x --transform='s|x|../escape|'
+BAD="$(sha256sum "$ROOT/bad.tar"|awk '{print $1}')"
+if bash "$SCRIPT" --archive "$ROOT/bad.tar" --sha256 "$BAD" --root "$ROOT/other" --dry-run >/dev/null 2>&1; then exit 1; fi
+echo "PASS: GP-RTOS proof-package installer regression tests"
