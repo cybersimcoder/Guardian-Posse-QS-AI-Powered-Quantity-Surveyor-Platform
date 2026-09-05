@@ -101,7 +101,7 @@ describe('AgentActivityLedger', () => {
 
     // Check coverage banner text
     expect(screen.getByText(/Observability Coverage & Constraints/i)).toBeTruthy();
-    
+
     // Check that we eventually call our API endpoints
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/api/agent-activity/v1/projects/1/events?'), expect.any(Object));
@@ -127,20 +127,20 @@ describe('AgentActivityLedger', () => {
 
     // Clear calls
     mockFetch.mockClear();
-    
+
     // Set runId filter
     const searchInput = screen.getByPlaceholderText(/Run ID/i);
     fireEvent.change(searchInput, { target: { value: 'run-99' } });
-    
+
     // Set observability
     const obsSelect = screen.getAllByRole('combobox').find(el => el.textContent?.includes('Coverage: All')) as HTMLSelectElement;
     fireEvent.change(obsSelect, { target: { value: 'VENDOR_REPORTED' } });
-    
-    const applyBtn = screen.getByText('Apply');
-    fireEvent.click(applyBtn);
 
-    // Filter changes trigger useQuery refetch automatically, but button isn't actually needed for state.
-    // However wait for the call
+    // Assert inert apply button is gone, and text explains immediate apply
+    expect(screen.queryByRole('button', { name: /Apply/i })).toBeNull();
+    expect(screen.getByText(/Filters apply immediately/i)).toBeTruthy();
+
+    // Filter changes trigger useQuery refetch automatically
     await waitFor(() => {
       const calls = [...mockFetch.mock.calls].reverse();
       const eventCall = calls.find(c => c[0].includes('/events?'));
@@ -177,7 +177,7 @@ describe('AgentActivityLedger', () => {
 
     fireEvent.change(nameInput, { target: { value: 'my-new-source' } });
     fireEvent.change(pemInput, { target: { value: '-----BEGIN PUBLIC KEY-----\nAAAA\n-----END PUBLIC KEY-----' } });
-    
+
     // Let the component handle the new call naturally; we already mocked POST above
     mockFetch.mockClear();
 
@@ -196,7 +196,7 @@ describe('AgentActivityLedger', () => {
       expect(body.privateKey).toBeUndefined();
     });
   });
-  
+
   it('can list sources with vendor/product/fingerprint and click revoke', async () => {
     mockFetch.mockImplementation((url: string, options: any) => {
       if (url.includes('/verify')) return Promise.resolve({ ok: true, json: async () => ({ valid: true, eventCount: 1, failures: [] }) });
@@ -251,6 +251,158 @@ describe('AgentActivityLedger', () => {
     });
   });
 
+  it('renders chain status, durable fault, and filters by FAILURE', async () => {
+    mockFetch.mockImplementation((url: string, options: any) => {
+      if (url.includes('/verify')) return Promise.resolve({ ok: true, json: async () => ({ valid: true, eventCount: 1, failures: [] }) });
+      if (url.includes('/sources')) return Promise.resolve({ ok: true, json: async () => ({ sources: [] }) });
+      if (url.includes('/coverage-health')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            checkedAt: '2025-01-01T12:00:00Z',
+            allTime: {
+              chainVerification: { valid: false, invalidEventCount: 3 }
+            },
+            selectedRange: { from: null, to: null, runs: { missingStart: 0, missingTerminal: 0 } },
+            routes: [
+              {
+                sourceId: 'internal',
+                route: 'faulty-route',
+                status: 'PARTIAL',
+                allTime: {
+                  invocationCount: 50,
+                  scopedInvocationCount: 10,
+                  eventCount: 100,
+                  failedEventCount: 5,
+                  lastInvocationAt: null,
+                  lastEventAt: null,
+                  lastErrorCode: 'TIMEOUT'
+                },
+                selectedRange: {
+                  eventCount: 0,
+                  failedEventCount: 0,
+                  lastEventAt: null,
+                  limitations: {}
+                }
+              }
+            ]
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({ events: [], limit: 100, offset: 0 }) });
+    });
+
+    renderComponent();
+    setProjectId('1');
+
+    // Wait for data load
+    await waitFor(() => {
+      expect(screen.getByText('Activity Timeline')).toBeTruthy();
+    });
+
+    // Test the status filter specifically applies "FAILURE" (not FAILED)
+    const statusSelect = screen.getAllByRole('combobox').find(el => el.textContent?.includes('Status: All')) as HTMLSelectElement;
+    fireEvent.change(statusSelect, { target: { value: 'FAILURE' } });
+
+    expect(screen.queryByRole('button', { name: /Apply/i })).toBeNull();
+
+    await waitFor(() => {
+      const calls = [...mockFetch.mock.calls].reverse();
+      const eventCall = calls.find(c => c[0].includes('/events?'));
+      expect(eventCall).toBeTruthy();
+      expect(eventCall![0]).toContain('status=FAILURE');
+    });
+
+    // Switch to coverage health tab
+    const coverageTab = screen.getByRole('tab', { name: /Coverage Health/i });
+    fireEvent.pointerDown(coverageTab);
+    fireEvent.mouseDown(coverageTab);
+    fireEvent.click(coverageTab);
+
+    await waitFor(() => {
+      // Chain verification failed check
+      expect(screen.getByText('Verification failed.')).toBeTruthy();
+      expect(screen.getByText(/Invalid Events: 3/)).toBeTruthy();
+      expect(screen.getByText(/All-time ledger history. Never restricted by date range/)).toBeTruthy();
+
+      // Durable Recorder fault
+      expect(screen.getByText(/Durable Recorder Fault \(Coverage Degraded\)/)).toBeTruthy();
+      expect(screen.getByText(/TIMEOUT/)).toBeTruthy();
+    });
+  });
+
+  it('renders coverage health correctly with SCOPE_REQUIRED and proper labeling', async () => {
+    mockFetch.mockImplementation((url: string, options: any) => {
+      if (url.includes('/verify')) return Promise.resolve({ ok: true, json: async () => ({ valid: true, eventCount: 1, failures: [] }) });
+      if (url.includes('/sources')) return Promise.resolve({ ok: true, json: async () => ({ sources: [] }) });
+      if (url.includes('/coverage-health')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            checkedAt: '2025-01-01T12:00:00Z',
+            allTime: {
+              chainVerification: { valid: true, invalidEventCount: 0 }
+            },
+            selectedRange: { from: null, to: null, runs: { missingStart: 0, missingTerminal: 0 } },
+            routes: [
+              {
+                sourceId: 'internal',
+                route: 'my-agent-route',
+                status: 'SCOPE_REQUIRED',
+                allTime: {
+                  invocationCount: 50,
+                  scopedInvocationCount: 0,
+                  eventCount: 100,
+                  failedEventCount: 0,
+                  lastInvocationAt: null,
+                  lastEventAt: null,
+                  lastErrorCode: null
+                },
+                selectedRange: {
+                  eventCount: 0, // Zero events in selected range
+                  failedEventCount: 0,
+                  lastEventAt: null,
+                  limitations: {}
+                }
+              }
+            ]
+          })
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => ({ events: [], limit: 100, offset: 0 }) });
+    });
+
+    renderComponent();
+    setProjectId('1');
+
+    // Wait for data load
+    await waitFor(() => {
+      expect(screen.getByText('Activity Timeline')).toBeTruthy();
+    });
+
+    // Switch to coverage health tab
+    const coverageTab = screen.getByRole('tab', { name: /Coverage Health/i });
+    fireEvent.pointerDown(coverageTab);
+    fireEvent.mouseDown(coverageTab);
+    fireEvent.click(coverageTab);
+
+    await waitFor(() => {
+      expect(screen.getByText(/NOT OBSERVED, not necessarily that no AI activity occurred/)).toBeTruthy();
+      expect(screen.getByText(/my-agent-route/)).toBeTruthy();
+      expect(screen.getByText('SCOPE_REQUIRED')).toBeTruthy();
+
+      // Ensure no interactive button for this
+      expect(screen.queryByRole('button', { name: /Propose Scope Config/i })).toBeNull();
+      // Ensure text is correctly presented as Next step
+      expect(screen.getByText(/Next step:/)).toBeTruthy();
+      expect(screen.getByText('Propose Scope Config')).toBeTruthy();
+
+      // Check labels for all-time vs selected range
+      expect(screen.getByText('Invocations (All-Time)')).toBeTruthy();
+      expect(screen.getByText('Events (Range)')).toBeTruthy();
+    });
+  });
+
   it('export points to the correct deterministic JSON endpoint', async () => {
     mockFetch.mockImplementation((url: string, options: any) => {
       if (url.includes('/verify')) return Promise.resolve({ ok: true, json: async () => ({ valid: true, eventCount: 1, failures: [] }) });
@@ -263,11 +415,11 @@ describe('AgentActivityLedger', () => {
       }
       return Promise.resolve({ ok: true, json: async () => ({ events: [], limit: 100, offset: 0 }) });
     });
-    
+
     // Mock URL.createObjectURL
     global.URL.createObjectURL = vi.fn().mockReturnValue('blob:http://localhost/xyz');
     global.URL.revokeObjectURL = vi.fn();
-    
+
     renderComponent();
     setProjectId('1');
 

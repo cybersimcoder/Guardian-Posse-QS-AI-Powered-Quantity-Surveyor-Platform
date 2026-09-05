@@ -85,6 +85,13 @@ describe("agent activity ledger protocol primitives", () => {
     expect(ledger.revokeSourceKeyDto({ source_id: "source-a", key_id: "key-a", revoked_at: "2025-01-01T00:00:00.000Z" }))
       .toEqual({ sourceId: "source-a", keyId: "key-a", revokedAt: "2025-01-01T00:00:00.000Z" });
   });
+  it("preserves required and not-instrumented coverage statuses without observations", () => {
+    expect(ledger.coverageStatus("SCOPE_REQUIRED", false)).toBe("SCOPE_REQUIRED");
+    expect(ledger.coverageStatus("NOT_INSTRUMENTED", false)).toBe("NOT_INSTRUMENTED");
+    expect(ledger.coverageStatus("PARTIAL", false)).toBe("NOT_OBSERVED");
+    expect(ledger.coverageStatus("INSTRUMENTED", false)).toBe("NOT_OBSERVED");
+    expect(ledger.coverageStatus("PARTIAL", true)).toBe("PARTIAL");
+  });
   it("canonicalizes only Ed25519 PUBLIC KEY armor before storage", () => {
     const { publicKey, privateKey } = generateKeyPairSync("ed25519");
     const supplied = publicKey.export({ type: "spki", format: "pem" }).toString().replace(/\n/g, "\r\n");

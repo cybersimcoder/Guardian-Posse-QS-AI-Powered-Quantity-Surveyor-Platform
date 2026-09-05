@@ -138,5 +138,25 @@ export const aiLedgerIngestNoncesTable = pgTable("ai_ledger_ingest_nonces", {
   expiryIndex: index("ai_ledger_ingest_nonce_expiry_idx").on(t.expiresAt),
 }));
 
+/** Content-free route coverage counters maintained independently of event append. */
+export const aiLedgerCoverageTable = pgTable("ai_ledger_coverage", {
+  id: serial("id").primaryKey(),
+  tenantId: text("tenant_id").notNull(),
+  projectId: integer("project_id").notNull()
+    .references(() => projectsTable.id, { onDelete: "cascade" }),
+  sourceId: text("source_id").notNull(),
+  route: text("route").notNull(),
+  invocationCount: bigint("invocation_count", { mode: "number" }).notNull().default(0),
+  scopedInvocationCount: bigint("scoped_invocation_count", { mode: "number" }).notNull().default(0),
+  eventCount: bigint("event_count", { mode: "number" }).notNull().default(0),
+  failedEventCount: bigint("failed_event_count", { mode: "number" }).notNull().default(0),
+  lastInvocationAt: timestamp("last_invocation_at", { withTimezone: true }),
+  lastEventAt: timestamp("last_event_at", { withTimezone: true }),
+  lastErrorCode: text("last_error_code"),
+}, t => ({
+  coverageUnique: uniqueIndex("ai_ledger_coverage_unique").on(t.tenantId, t.projectId, t.sourceId, t.route),
+}));
+
 export type AiLedgerSource = typeof aiLedgerSourcesTable.$inferSelect;
 export type AiActionEvent = typeof aiActionEventsTable.$inferSelect;
+export type AiLedgerCoverage = typeof aiLedgerCoverageTable.$inferSelect;

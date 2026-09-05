@@ -86,6 +86,46 @@ export interface AgentActivityFilters {
   observability?: string;
 }
 
+export interface CoverageHealthRoute {
+  sourceId: string;
+  route: string;
+  status: 'INSTRUMENTED' | 'PARTIAL' | 'SCOPE_REQUIRED' | 'NOT_INSTRUMENTED' | 'NOT_OBSERVED';
+  allTime: {
+    invocationCount: number;
+    scopedInvocationCount: number;
+    eventCount: number;
+    failedEventCount: number;
+    lastInvocationAt: string | null;
+    lastEventAt: string | null;
+    lastErrorCode: string | null;
+  };
+  selectedRange: {
+    eventCount: number;
+    failedEventCount: number;
+    lastEventAt: string | null;
+    limitations: Record<string, number>;
+  };
+}
+
+export interface CoverageHealthResponse {
+  checkedAt: string;
+  allTime: {
+    chainVerification: {
+      valid: boolean;
+      invalidEventCount: number;
+    };
+  };
+  selectedRange: {
+    from: string | null;
+    to: string | null;
+    runs: {
+      missingStart: number;
+      missingTerminal: number;
+    };
+  };
+  routes: CoverageHealthRoute[];
+}
+
 export interface LedgerResponse {
   events: AgentActivityEventBrief[];
   limit: number;
@@ -125,6 +165,20 @@ async function fetchApi(path: string, options?: RequestInit) {
     throw new Error(err);
   }
   return res.json();
+}
+
+export function useAgentActivityCoverageHealth(projectId: number, filters: AgentActivityFilters) {
+  return useQuery<CoverageHealthResponse>({
+    queryKey: ['agent-activity', 'coverage-health', projectId, filters],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      for (const [k, v] of Object.entries(filters)) {
+        if (v) params.append(k, v);
+      }
+      return fetchApi(`/projects/${projectId}/coverage-health?${params.toString()}`);
+    },
+    enabled: !!projectId,
+  });
 }
 
 export function useAgentActivityLedger(projectId: number, filters: AgentActivityFilters) {
@@ -178,9 +232,9 @@ export function useAgentActivityEnrollSourceKey() {
         keyId: `key-${Date.now()}`,
         publicKeyPem: data.publicKeyPem,
       };
-      return fetchApi(`/projects/${data.projectId}/sources`, { 
-        method: 'POST', 
-        body: JSON.stringify(payload) 
+      return fetchApi(`/projects/${data.projectId}/sources`, {
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
     },
     onSuccess: (_, variables) => {
@@ -193,8 +247,8 @@ export function useAgentActivityRevokeSourceKey() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (data: { projectId: number; sourceId: string; keyId: string }) => {
-      return fetchApi(`/projects/${data.projectId}/sources/${data.sourceId}/keys/${data.keyId}/revoke`, { 
-        method: 'POST' 
+      return fetchApi(`/projects/${data.projectId}/sources/${data.sourceId}/keys/${data.keyId}/revoke`, {
+        method: 'POST'
       });
     },
     onSuccess: (_, variables) => {

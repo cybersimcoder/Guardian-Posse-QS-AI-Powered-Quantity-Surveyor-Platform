@@ -5,15 +5,55 @@
  */
 import { Router } from "express";
 import { exec as nodeExec } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import os from "node:os";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
+import { verifyToken } from "../middleware/security.js";
+import { recordInternalAgentActivity, recordInternalActivityInvocation, type InternalActivityEvent } from "../services/internalAgentActivityRecorder.js";
 
 const execAsync = promisify(nodeExec);
 const router = Router();
+
+export async function ledgerScope(req: any, projectId: unknown) {
+  if (projectId === undefined || projectId === null || projectId === "") return null;
+  const id = Number(projectId);
+  if (!Number.isInteger(id) || id <= 0) { const error: any = new Error("invalid_project_id"); error.status = 400; throw error; }
+  const header = req.headers.authorization as string | undefined;
+  const token = header?.startsWith("Bearer ") ? verifyToken(header.slice(7)) : null;
+  if (!token) { const error: any = new Error("authentication_required"); error.status = 401; throw error; }
+  const project = await pool.query("SELECT owner_email FROM qs_projects WHERE id=$1", [id]);
+  if (!project.rows[0]) { const error: any = new Error("project_not_found"); error.status = 404; throw error; }
+  if (!token.isAdmin && String(project.rows[0].owner_email ?? "").toLowerCase() !== token.email.toLowerCase()) { const error: any = new Error("project_owner_required"); error.status = 403; throw error; }
+  return { projectId: id, actor: token.email };
+}
+type ActivityScope = { projectId: number; actor: string; route: string; toolRef: "tool:sc-command-propose" | "tool:sc-command-execute"; operationId: string; runId: string; correlationId: string; startedAt: string };
+/** Scoped callers may supply `operationId` in the JSON body (or the
+ * x-agent-operation-id header) to correlate retry attempts. It is never an
+ * idempotency key: every HTTP execution receives a new run/attempt ID. */
+export function clientCorrelation(req: any, bodyOperationId: unknown) {
+  const value = bodyOperationId ?? req.headers["x-agent-operation-id"];
+  if (value === undefined || value === null || value === "") return randomUUID();
+  if (typeof value !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) {
+    const error: any = new Error("invalid_operation_id"); error.status = 400; throw error;
+  }
+  return value.toLowerCase();
+}
+export async function startActivity(scope: { projectId: number; actor: string } | null, route: ActivityScope["route"], toolRef: ActivityScope["toolRef"], correlationId: string) {
+  if (!scope) return null;
+  const operation: ActivityScope = { ...scope, route, toolRef, operationId: randomUUID(), runId: randomUUID(), correlationId, startedAt: new Date().toISOString() };
+  await recordInternalActivityInvocation(operation);
+  await recordInternalAgentActivity({ ...operation, events: [{ occurredAt: operation.startedAt, actionType: "RUN_STARTED", status: "SUCCESS" }] });
+  return operation;
+}
+const activity = (scope: ActivityScope | null, events: Omit<InternalActivityEvent, "occurredAt">[]) =>
+  scope ? recordInternalAgentActivity({ ...scope, events: events.map(event => ({ ...event, occurredAt: new Date().toISOString() })) }) : Promise.resolve(undefined);
+async function invalidOperationAttempt(scope: { projectId: number; actor: string }, route: ActivityScope["route"], toolRef: ActivityScope["toolRef"]) {
+  const operation = await startActivity(scope, route, toolRef, randomUUID());
+  await activity(operation, [{ actionType:"ERROR",status:"FAILURE",errorCode:"INVALID_OPERATION_ID" }, { actionType:"RUN_COMPLETED",status:"FAILURE",errorCode:"INVALID_OPERATION_ID" }]);
+}
 
 let tablesReady = false;
 async function ready() {
@@ -115,9 +155,15 @@ function checkCommand(cmd: string): { allowed: boolean; reason?: string } {
 // ── POST /api/spiderclaw/agent/command/propose ────────────────────────────────
 
 router.post("/agent/command/propose", async (req, res) => {
+  let scope: { projectId: number; actor: string } | null = null; let operation: ActivityScope | null = null;
   try {
-    const { task, context = "" } = req.body as { task?: string; context?: string };
-    if (!task?.trim()) return void res.status(400).json({ error: "task required" });
+    const { task, context = "", projectId, operationId } = req.body as { task?: string; context?: string; projectId?: number; operationId?: string };
+    scope = await ledgerScope(req, projectId);
+    let correlationId: string;
+    try { correlationId = scope ? clientCorrelation(req, operationId) : randomUUID(); }
+    catch (error) { if (scope) await invalidOperationAttempt(scope, "sc-command/propose", "tool:sc-command-propose"); return void res.status((error as any).status ?? 400).json({ error: (error as Error).message }); }
+    operation = await startActivity(scope, "sc-command/propose", "tool:sc-command-propose", correlationId);
+    if (!task?.trim()) { await activity(operation, [{ actionType:"ERROR",status:"FAILURE",errorCode:"TASK_REQUIRED"},{actionType:"RUN_COMPLETED",status:"FAILURE",errorCode:"TASK_REQUIRED"}]); return void res.status(400).json({ error: "task required" }); }
 
     const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
     const start = Date.now();
@@ -155,20 +201,32 @@ router.post("/agent/command/propose", async (req, res) => {
       response: proposed,
       durationMs: Date.now() - start,
     });
+    await activity(operation, [
+      { actionType: "PROMPT_SUBMITTED", status: "SUCCESS", prompt: task, input: context },
+      { actionType: "POLICY_DECISION", status: gate.allowed ? "SUCCESS" : "DENIED", policyDecision: gate.allowed ? "ALLOWED" : "DENIED" },
+      { actionType: "OUTPUT_PRODUCED", status: "SUCCESS", output: proposed }, { actionType: "RUN_COMPLETED", status: gate.allowed ? "SUCCESS" : "DENIED", latencyMs: Date.now() - start },
+    ]);
 
     res.json({ proposed, gate, task });
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    await activity(operation, [{ actionType: "ERROR", status: "FAILURE", errorCode: "PROPOSE_FAILED" }, { actionType: "RUN_COMPLETED", status: "FAILURE", errorCode: "PROPOSE_FAILED" }]);
+    res.status((e as any).status ?? 500).json({ error: (e as Error).message });
   }
 });
 
 // ── POST /api/spiderclaw/agent/command/execute ────────────────────────────────
 
 router.post("/agent/command/execute", async (req, res) => {
+  let scope: { projectId: number; actor: string } | null = null; let operation: ActivityScope | null = null;
   try {
+    const { command, task = "", projectId, operationId } = req.body as { command?: string; task?: string; projectId?: number; operationId?: string };
+    scope = await ledgerScope(req, projectId);
+    let correlationId: string;
+    try { correlationId = scope ? clientCorrelation(req, operationId) : randomUUID(); }
+    catch (error) { if (scope) await invalidOperationAttempt(scope, "sc-command/execute", "tool:sc-command-execute"); return void res.status((error as any).status ?? 400).json({ error: (error as Error).message }); }
+    operation = await startActivity(scope, "sc-command/execute", "tool:sc-command-execute", correlationId);
     await ready();
-    const { command, task = "" } = req.body as { command?: string; task?: string };
-    if (!command?.trim()) return void res.status(400).json({ error: "command required" });
+    if (!command?.trim()) { await activity(operation,[{actionType:"ERROR",status:"FAILURE",errorCode:"COMMAND_REQUIRED"},{actionType:"RUN_COMPLETED",status:"FAILURE",errorCode:"COMMAND_REQUIRED"}]); return void res.status(400).json({ error: "command required" }); }
 
     const gate = checkCommand(command.trim());
     if (!gate.allowed) {
@@ -177,6 +235,10 @@ router.post("/agent/command/execute", async (req, res) => {
          VALUES ($1,$2,FALSE,FALSE,$3)`,
         [task || command, command, gate.reason]
       );
+      await activity(operation, [
+        { actionType: "POLICY_DECISION", status: "DENIED", policyDecision: "DENIED" },
+        { actionType: "ERROR", status: "DENIED", errorCode: "COMMAND_BLOCKED", input: command }, { actionType: "RUN_COMPLETED", status: "DENIED", errorCode: "COMMAND_BLOCKED" },
+      ]);
       return void res.status(403).json({ error: "Command blocked", reason: gate.reason });
     }
 
@@ -206,6 +268,12 @@ router.post("/agent/command/execute", async (req, res) => {
        VALUES ($1,$2,TRUE,$3,$4,$5,$6,TRUE,$7) RETURNING id`,
       [task || command, command, stdout.slice(0, 8000), stderr.slice(0, 2000), exitCode, outputHash, durationMs]
     );
+    await activity(operation, [
+      { actionType: "POLICY_DECISION", status: "SUCCESS", policyDecision: "ALLOWED" },
+      { actionType: "TOOL_CALLED", status: "SUCCESS", input: command },
+      { actionType: exitCode === 0 ? "OUTPUT_PRODUCED" : "ERROR", status: exitCode === 0 ? "SUCCESS" : "FAILURE", result: outputRaw, errorCode: exitCode === 0 ? undefined : "COMMAND_EXIT_NONZERO", latencyMs: durationMs },
+      { actionType: "RUN_COMPLETED", status: exitCode === 0 ? "SUCCESS" : "FAILURE", errorCode: exitCode === 0 ? undefined : "COMMAND_EXIT_NONZERO", latencyMs: durationMs },
+    ]);
 
     res.json({
       id: row.id,
@@ -218,7 +286,8 @@ router.post("/agent/command/execute", async (req, res) => {
       receipt: `SCAE-${row.id}-${outputHash}`,
     });
   } catch (e) {
-    res.status(500).json({ error: (e as Error).message });
+    await activity(operation, [{ actionType: "ERROR", status: "FAILURE", errorCode: "EXECUTE_FAILED" }, { actionType: "RUN_COMPLETED", status: "FAILURE", errorCode: "EXECUTE_FAILED" }]);
+    res.status((e as any).status ?? 500).json({ error: (e as Error).message });
   }
 });
 
