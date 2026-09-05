@@ -51,7 +51,7 @@ describe("Sovereign Package contract", () => {
     for (const component of sovereignPackageManifest.components) {
       const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
       const componentOnly = component.id === "spiderclaw"
-        ? component.deliveryIntegrity.artifacts.filter(artifact => ["package-archive", "checksum", "manifest"].includes(artifact.kind))
+        ? component.deliveryIntegrity.artifacts.filter(artifact => ["package-archive", "checksum", "manifest", "dedicated-installer"].includes(artifact.kind))
         : [];
       const delivery = usesShared
         ? { ...shared, artifacts: [...shared.artifacts, ...componentOnly] }
@@ -273,6 +273,13 @@ describe("Sovereign Package contract", () => {
     expect(sovereignPackageManifest.components.find(component => component.id === "spiderclaw")).toMatchObject({
       name: "Evidence Collection — SpiderClaw",
       optional: true,
+      deliveryIntegrity: {
+        artifacts: expect.arrayContaining([
+          expect.objectContaining({ kind: "package-archive", platform: "linux" }),
+          expect.objectContaining({ kind: "checksum", platform: "linux" }),
+          expect.objectContaining({ kind: "dedicated-installer", platform: "linux" }),
+        ]),
+      },
     });
     expect(sovereignPackageManifest.components.find(component => component.id === "gp-meza-critical-demo")).toMatchObject({
       optional: true,

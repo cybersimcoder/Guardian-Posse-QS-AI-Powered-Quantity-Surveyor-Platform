@@ -596,6 +596,33 @@
         "integrityScope": "delivered-artifact",
         "artifacts": [
           {
+            "kind": "package-archive",
+            "platform": "linux",
+            "path": "releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz",
+            "sha256": "ef474b0e90b7db174a292458845747be0b71bfc3d09889019995df0c6ff005c1",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "checksum",
+            "platform": "linux",
+            "path": "releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz.sha256",
+            "sha256": "a2a10ce0e445ffab93bd084ff64e80c4716d8b5ddf907f57a5dbf20f839ef1e0",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
+            "kind": "dedicated-installer",
+            "platform": "linux",
+            "path": "scripts/offline/install-spiderclaw.sh",
+            "sha256": "d13391c0f540f9cd212c84d1a0ac4bd2fd7147eb44f9b79858742ab7f8c536ac",
+            "signature": {
+              "status": "unsigned"
+            }
+          },
+          {
             "kind": "native-service-controller",
             "path": "scripts/spiderclaw-service/servicectl.sh",
             "sha256": "2fcef2000134855507ffd989c781d9879cccca965600220c0f485b00a6e2737d",
@@ -624,7 +651,7 @@
             "kind": "native-service-runtime",
             "platform": "linux",
             "path": "scripts/spiderclaw-pi/run-api.sh",
-            "sha256": "65ca5c31fa878629d8a4933c6a163ba9c7f54fcaf661f4f92b771cbe4bda9f2b",
+            "sha256": "c5d0317af564cd33032e63549d141aa49b9c4568592d36777e041b2a49df0af3",
             "signature": {
               "status": "unsigned"
             }

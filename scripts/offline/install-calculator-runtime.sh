@@ -91,7 +91,7 @@ pid=$!; ready=0; for _ in $(seq 1 30); do
      curl -fsS --max-time 1 "http://127.0.0.1:$PORT/__gp/smoke" | grep -q '"result":5'; then ready=1; break; fi; sleep .2; done
 kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true
 [ "$ready" = 1 ] || die "candidate health or deterministic smoke check failed; active release preserved"
-old="$(readlink -f "$current" 2>/dev/null || true)"
+old=""; [ ! -L "$current" ] || old="$(readlink -f "$current")"
 ln -sfn "$target" "$current"
 if [ -n "$old" ] && [ "$old" != "$target" ]; then ln -sfn "$old" "$previous"; fi
 state=READY; readiness=SERVICE_READY

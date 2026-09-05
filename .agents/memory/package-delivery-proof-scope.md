@@ -65,3 +65,14 @@ support depend on unrelated delivery media.
 requests. Connected mode requires an explicit credential-free HTTPS upstream
 and bounded proxy behavior. Neither mode upgrades unclassified backend-dependent
 routes into offline-ready claims; online Hub execution remains a separate gate.
+
+SpiderClaw standalone Linux media must carry a dedicated runtime build rather
+than the complete shared API distribution.
+
+**Why:** The shared API embeds the Sovereign manifest, which names the
+SpiderClaw archive digest. Putting that API build inside the archive creates an
+impossible self-referential trust root and violates the standalone boundary.
+
+**How to apply:** Build a narrow SpiderClaw entry from its collection/status
+routers, seal it with an exact manifest and SBOM, and keep package verification
+separate from live API/Ollama/model readiness.

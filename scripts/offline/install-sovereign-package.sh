@@ -429,6 +429,29 @@ fi
 # folded into the API blue/green supervisor (nor into LSOA desktop handling).
 if has_component spiderclaw; then
   echo "SOVEREIGN_COMPONENT_START:spiderclaw"
+  if [ "$(uname -s)" = Linux ]; then
+    spider_status=failed
+    spider_detail="dedicated standalone SpiderClaw package installation failed"
+    spider_args=(
+      --archive "$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz"
+      --sha256-file "$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz.sha256"
+      --root "${SOVEREIGN_SPIDERCLAW_PACKAGE_ROOT:-/opt/spiderclaw-package}"
+      --port "${SPIDERCLAW_PORT:-8080}"
+      --model "${AI_LOCAL_MODEL:-llama3.2:3b}"
+    )
+    [ -z "${SPIDERCLAW_ENV_FILE:-}" ] || spider_args+=(--env-file "$SPIDERCLAW_ENV_FILE")
+    [ "$SKIP_START" = 0 ] || spider_args+=(--skip-start)
+    if bash "$SCRIPT_DIR/install-spiderclaw.sh" "${spider_args[@]}"; then
+      if [ "$SKIP_START" = 1 ]; then
+        spider_status=pending
+        spider_detail="standalone archive verified and activated; service start skipped and readiness remains NOT_READY"
+      else
+        spider_status=passed
+        spider_detail="standalone archive verified and service activation completed; live readiness remains authoritative"
+      fi
+    fi
+    printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
+  else
   SPIDER_CONTROLLER="$REPO_ROOT/scripts/spiderclaw-service/servicectl.sh"
   SPIDER_EXECUTABLE="$(node - "$INTEGRITY_FILE" "$REPO_ROOT" <<'NODE'
 const fs=require("fs"),path=require("path"); const [evidenceFile,root]=process.argv.slice(2);
@@ -470,6 +493,7 @@ NODE
     fi
   fi
   printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
+  fi
 fi
 if [ "$RUN_MINT_TELEMETRY" = 1 ]; then
   echo "SOVEREIGN_COMPONENT_START:mint-pi-network-telemetry"

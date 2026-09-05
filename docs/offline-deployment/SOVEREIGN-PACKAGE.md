@@ -173,12 +173,16 @@ capability is active. Each selected bundled capability receives its own stage:
 
 Evidence Collection — SpiderClaw is different: Evidence Tracking preserves
 evidence and receipts after collection; SpiderClaw runs approved collection jobs
-and records governed collection results. The API bundle does not activate its
-standalone service. Its already verified archive, checksum, and package manifest are copied
-to the protected `.guardian-posse/packages/spiderclaw` staging directory, and
-the component remains pending until an operator performs an approved root
-service activation. Staging never runs network discovery or network-device
-configuration. LSOA likewise remains pending unless its target-native installer
+and records governed collection results. On Linux, the dedicated
+`install-spiderclaw.sh` verifies the standalone archive and sidecar, safely
+extracts one immutable release, verifies its exact file manifest and SPDX 2.3
+SBOM, performs static candidate checks, and atomically activates `current`.
+The archive carries the self-contained API build and service controller, but it
+does not carry PostgreSQL data, Ollama, a model, or operator configuration.
+`--skip-start` therefore remains `STAGED/NOT_READY`; normal activation is
+`READY` only when the live API, Ollama, and configured model probes all pass.
+Staging never runs network discovery or network-device configuration. LSOA
+likewise remains pending unless its target-native installer
 actually runs. Linux x86_64 and aarch64 install the matching Electron archive,
 a user launcher, and a desktop entry. macOS arm64 installs the application under
 the user's Applications directory plus a command launcher. Windows x86_64 uses

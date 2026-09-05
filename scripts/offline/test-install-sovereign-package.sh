@@ -9,6 +9,8 @@ cp "$ROOT/scripts/offline/install-sovereign-package.sh" "$FAKE/scripts/offline/"
 for s in install.sh build-codebook.sh provision-governed-nucleus-runtime.sh finetune-regulations.sh start.sh; do
   printf '#!/usr/bin/env bash\necho %s >> "${STAGE_MARKER:?}"\nexit 0\n' "$s" >"$FAKE/scripts/offline/$s"; chmod +x "$FAKE/scripts/offline/$s"
 done
+printf '#!/usr/bin/env bash\necho install-calculator-runtime.sh >> "${STAGE_MARKER:?}"\nexit 0\n' >"$FAKE/scripts/offline/install-calculator-runtime.sh"
+chmod +x "$FAKE/scripts/offline/install-calculator-runtime.sh"
 cat >"$FAKE/scripts/offline/sovereign-runtime-supervisor.sh" <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -146,12 +148,12 @@ node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const s=r.stages.filter(x=>x.id==="calculator-runtime");
  const start=r.stages.find(x=>x.id==="runtime-start");
- process.exit(s.length===1&&s[0].status==="passed"&&!r.stages.some(x=>x.id==="calculator-runtime"&&x.status==="pending")&&
+  process.exit(s.length===1&&s[0].status==="pending"&&
    !r.stages.some(x=>x.id==="base-package"||x.id==="local-governance-provisioning")&&
     start&&start.status==="pending"&&r.readinessProbes.length===5&&r.readinessProbes.every(x=>x.ready===false)&&
    r.integrity.artifacts.length===4&&r.integrity.artifacts.every(x=>x.status==="passed"&&x.path&&x.expectedSha256===x.actualSha256)?0:1);
 ' "$receipt" || { echo "FAIL mapped component duplicated as pending"; exit 1; }
-grep -qx 'install.sh' "$STAGE_MARKER" && ! grep -q 'build-codebook.sh\|provision-governed-nucleus-runtime.sh' "$STAGE_MARKER" ||
+grep -qx 'install-calculator-runtime.sh' "$STAGE_MARKER" && ! grep -q 'install.sh\|build-codebook.sh\|provision-governed-nucleus-runtime.sh' "$STAGE_MARKER" ||
   { echo "FAIL unselected stages ran"; exit 1; }
 # Exercise distinct local URLs and prove an arbitrary host is rejected without
 # ever being handed to curl.
@@ -161,7 +163,7 @@ printf '%s\n' "$*" >>"${CURL_MARKER:?}"
 last="${!#}"
 case "$last" in
   *"/relative") status=204 ;;
-  "http://localhost:17340/distinct"*) status=201 ;;
+  "http://localhost:7340/distinct"*) status=201 ;;
   *) status=200 ;;
 esac
 [[ " $* " == *" -w "* ]] && printf '%s' "$status"
@@ -173,7 +175,7 @@ run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://d
 node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const start=r.stages.find(x=>x.id==="runtime-start"), probes=r.readinessProbes;
- process.exit(start&&start.status==="passed"&&Number.isInteger(start.pid)&&
+  process.exit(start&&start.status==="passed"&&start.pid===null&&
     probes.some(x=>x.type==="supervisor-identity"&&x.ready&&x.runId===r.runId&&x.releaseId===r.runtimeReleaseId)&&
      probes.some(x=>x.probe?.path==="/relative"&&x.ready&&x.live===true)&&
      probes.some(x=>x.probe?.url==="http://localhost:7340/distinct"&&x.ready&&x.live===true)&&
@@ -186,8 +188,8 @@ node -e '
  process.exit(r.state==="READY"&&!allLive?1:0);
 ' "$receipt" || { echo "FAIL receipt reported READY without every component-specific live probe"; exit 1; }
 ! grep -q 'example.com\\|/private' "$CURL_MARKER" || { echo "FAIL forbidden/authless probe reached curl"; exit 1; }
-# Integrity can pass while activation fails: replace the runtime with a
-# correctly declared fixture that lacks the calculator route marker.
+# A separately packaged calculator no longer depends on a compiled route marker
+# in the shared API runtime.
 printf 'compiled runtime without selected route\n' >"$FAKE/runtime.bin"
 NO_MARKER_HASH="$(sha256sum "$FAKE/runtime.bin" | awk '{print $1}')"
 node - "$FAKE/artifacts/api-server/src/data/sovereign-package-manifest.json" "$NO_MARKER_HASH" <<'NODE'
@@ -199,8 +201,8 @@ run_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://d
 node -e '
  const r=JSON.parse(require("fs").readFileSync(process.argv[1]));
  const s=r.stages.filter(x=>x.id==="calculator-runtime");
- process.exit(s.length===1&&s[0].status==="failed"&&/compiled-route-marker=missing/.test(s[0].detail)?0:1);
-' "$receipt" || { echo "FAIL missing component activation marker was not failed"; exit 1; }
+ process.exit(s.length===1&&s[0].status==="pending"?0:1);
+' "$receipt" || { echo "FAIL separate calculator package inherited shared-runtime marker"; exit 1; }
 # Restore the approved declaration, then tamper the file without changing it.
 printf 'compiled recommend-calculators route marker\n' >"$FAKE/runtime.bin"
 node - "$FAKE/artifacts/api-server/src/data/sovereign-package-manifest.json" "$RUNTIME_HASH" <<'NODE'
