@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, fireEvent } from "@testing-library/re
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import SovereignPackageInstall from "../SovereignPackageInstall";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { getComponentSupport } from "@/hooks/use-sovereign-package";
+import { getComponentSupport, resolveComponentDependencyClosure } from "@/hooks/use-sovereign-package";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
@@ -182,6 +182,17 @@ describe("SovereignPackageInstall", () => {
       mode: "native-service",
     });
   });
+  it("resolves transitive component dependencies in manifest order", () => {
+    const manifest = {
+      ...mockManifest,
+      components: [
+        mockManifest.components[0],
+        { ...mockManifest.components[0], id: "verigate", name: "VeriGate", dependencies: ["core-node"], optional: true },
+        { ...mockManifest.components[0], id: "evidence", name: "Evidence", dependencies: ["verigate"], optional: true },
+      ],
+    } as any;
+    expect(resolveComponentDependencyClosure(manifest, ["evidence"])).toEqual(["core-node", "verigate", "evidence"]);
+  });
   afterEach(() => cleanup());
 
   beforeEach(() => {
@@ -241,6 +252,35 @@ describe("SovereignPackageInstall", () => {
     expect(screen.getByTestId("gp-meza-critical-evidence")).toHaveTextContent("local-deterministic-demonstration");
     expect(screen.getByTestId("gp-meza-critical-evidence")).toHaveTextContent("does not establish target readiness");
     expect(screen.getByRole("button", { name: /Execute Selected Package/i })).toBeInTheDocument();
+  });
+
+  it("auto-selects and retains the complete required package chain", async () => {
+    const dependencyManifest = {
+      ...mockManifest,
+      components: [
+        { ...mockManifest.components[0], optional: true },
+        { ...mockManifest.components[0], id: "verigate", name: "VeriGate", dependencies: ["core-node"], optional: true },
+        { ...mockManifest.components[0], id: "evidence", name: "Evidence Tracking", dependencies: ["verigate"], optional: true },
+      ],
+    };
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes("/api/sovereign-package/manifest")) return { ok: true, json: async () => dependencyManifest };
+      if (url.includes("/api/sovereign-package/providers")) return { ok: true, json: async () => mockProviders };
+      if (url.includes("/api/sovereign-package/executions")) return { ok: true, json: async () => ({ runs: [] }) };
+      if (url.includes("/api/sovereign-package/model-targets")) return { ok: true, json: async () => ({ targets: [] }) };
+      if (url.includes("/api/sovereign-package/preparations")) return { ok: true, json: async () => ({ preparations: [] }) };
+      return { ok: false, status: 404 };
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={queryClient}><SovereignPackageInstall /></QueryClientProvider>);
+    await screen.findByText("Sovereign Installer");
+    fireEvent.click(screen.getByTestId("component-evidence"));
+    expect(screen.getByTestId("component-core-node")).toHaveAttribute("aria-label", "Deselect Core Node");
+    expect(screen.getByTestId("component-verigate")).toHaveAttribute("aria-label", "Deselect VeriGate");
+    expect(screen.getByTestId("component-evidence")).toHaveAttribute("aria-label", "Deselect Evidence Tracking");
+    expect(screen.getByTestId("required-by-core-node")).toHaveTextContent("required by Evidence Tracking");
+    fireEvent.click(screen.getByTestId("component-core-node"));
+    expect(screen.getByTestId("component-core-node")).toHaveAttribute("aria-label", "Deselect Core Node");
   });
 
   it("starts a governed run with the reviewed scope and a reference instead of a secret value", async () => {

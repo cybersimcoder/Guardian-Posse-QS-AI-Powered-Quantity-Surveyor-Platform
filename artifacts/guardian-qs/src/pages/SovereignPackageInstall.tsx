@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   useSovereignManifest,
   useSovereignProviders,
@@ -15,7 +15,7 @@ import {
    ExecutionRun,
    NetworkingPlan
 } from "@/hooks/use-sovereign-package";
-import { getComponentSupport } from "@/hooks/use-sovereign-package";
+import { getComponentSupport, resolveComponentDependencyClosure } from "@/hooks/use-sovereign-package";
 import {
   Loader2, ShieldCheck, Key, Activity,
   Trash2, CheckCircle2, TerminalSquare, AlertTriangle,
@@ -35,7 +35,7 @@ export default function SovereignPackageInstall() {
   const [mode, setMode] = useState<"online" | "offline">("offline");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("");
   const [selectedArch, setSelectedArch] = useState<string>("");
-  const [selectedComponents, setSelectedComponents] = useState<string[]>([]);
+  const [requestedComponents, setRequestedComponents] = useState<string[]>([]);
   const [selectedProvider, setSelectedProvider] = useState<string>("");
   const [selectedRegPacks, setSelectedRegPacks] = useState<string[]>([]);
   const [networkingMode, setNetworkingMode] = useState<"none" | "discovery" | "configure">("none");
@@ -49,6 +49,10 @@ export default function SovereignPackageInstall() {
     manifest
       ? getComponentSupport(manifest, component, selectedPlatform, selectedArch)
       : { supported: false, mode: "unsupported" as const, detail: "Manifest unavailable" };
+  const selectedComponents = useMemo(
+    () => manifest ? resolveComponentDependencyClosure(manifest, requestedComponents) : [],
+    [manifest, requestedComponents],
+  );
 
   // Set defaults once manifest loads
   useEffect(() => {
@@ -58,7 +62,7 @@ export default function SovereignPackageInstall() {
         setSelectedPlatform(p.id);
         setSelectedArch(p.architectures[0] || "");
       }
-      setSelectedComponents(manifest.components.filter(c => !c.optional).map(c => c.id));
+      setRequestedComponents(manifest.components.filter(c => !c.optional).map(c => c.id));
     }
   }, [manifest, selectedPlatform]);
 
@@ -66,7 +70,7 @@ export default function SovereignPackageInstall() {
   // every incompatible selection, including required components.
   useEffect(() => {
     if (manifest && selectedPlatform && selectedArch) {
-      setSelectedComponents(prev => {
+      setRequestedComponents(prev => {
         const supported = prev.filter(id => {
           const comp = manifest.components.find(c => c.id === id);
           return Boolean(comp && componentSupport(comp).supported);
@@ -80,7 +84,7 @@ export default function SovereignPackageInstall() {
   }, [selectedPlatform, selectedArch, manifest]);
 
   const toggleComponent = (id: string) => {
-    setSelectedComponents(prev =>
+    setRequestedComponents(prev =>
       prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
     );
   };
@@ -424,6 +428,9 @@ export default function SovereignPackageInstall() {
               <h2 className="text-xs font-sans font-semibold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                 <Boxes className="h-4 w-4" /> Subsystem Components
               </h2>
+              <p className="mb-4 text-xs leading-relaxed text-slate-500">
+                Selecting a component automatically includes its complete required package chain. Auto-selected dependencies remain checked while another selected component requires them.
+              </p>
               {matrixEntry && (
                 <div className="mb-4 rounded-lg border border-blue-500/20 bg-blue-500/5 px-3 py-2 text-[11px] leading-relaxed text-blue-200/80">
                   {matrixEntry.detail}
@@ -435,10 +442,18 @@ export default function SovereignPackageInstall() {
                   const isCompatible = support.supported;
 
                   const isSelected = selectedComponents.includes(c.id);
+                  const isRequested = requestedComponents.includes(c.id);
+                  const requiredBy = manifest.components.filter(parent =>
+                    requestedComponents.includes(parent.id) &&
+                    parent.id !== c.id &&
+                    resolveComponentDependencyClosure(manifest, [parent.id]).includes(c.id)
+                  );
                   const depsMet = c.dependencies.every(d => selectedComponents.includes(d));
                   return (
                     <button
                       key={c.id}
+                      data-testid={`component-${c.id}`}
+                      aria-label={`${isSelected ? "Deselect" : "Select"} ${c.name}`}
                       disabled={!isCompatible}
                       onClick={() => { toggleComponent(c.id); setPlan(null); }}
                       className={cn(
@@ -481,6 +496,11 @@ export default function SovereignPackageInstall() {
                         {isCompatible && !depsMet && !isSelected && c.dependencies.length > 0 && (
                           <div className="text-[10px] text-amber-500/80 mt-1 flex items-center gap-1">
                             <AlertTriangle className="h-3 w-3" /> Requires: {c.dependencies.join(", ")}
+                          </div>
+                        )}
+                        {isCompatible && isSelected && requiredBy.length > 0 && !isRequested && (
+                          <div className="text-[10px] text-cyan-300/80 mt-1 flex items-center gap-1" data-testid={`required-by-${c.id}`}>
+                            <CheckCircle2 className="h-3 w-3" /> Auto-selected · required by {requiredBy.map(parent => parent.name).join(", ")}
                           </div>
                         )}
                       </div>

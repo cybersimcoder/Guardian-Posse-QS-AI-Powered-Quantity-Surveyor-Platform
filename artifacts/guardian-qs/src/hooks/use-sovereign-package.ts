@@ -71,6 +71,26 @@ export type Manifest = {
 export type ComponentSupportMode = "shared-runtime" | "native-service" | "separate-desktop" | "staged" | "unsupported";
 export type ComponentSupport = { supported: boolean; mode: ComponentSupportMode; detail: string };
 
+export function resolveComponentDependencyClosure(manifest: Manifest, requestedIds: string[]): string[] {
+  const byId = new Map(manifest.components.map(component => [component.id, component]));
+  const resolved = new Set<string>();
+  const visiting = new Set<string>();
+
+  const include = (id: string) => {
+    if (resolved.has(id)) return;
+    if (visiting.has(id)) throw new Error(`Circular component dependency detected at ${id}`);
+    const component = byId.get(id);
+    if (!component) throw new Error(`Unknown component dependency: ${id}`);
+    visiting.add(id);
+    for (const dependencyId of component.dependencies) include(dependencyId);
+    visiting.delete(id);
+    resolved.add(id);
+  };
+
+  for (const id of requestedIds) include(id);
+  return manifest.components.filter(component => resolved.has(component.id)).map(component => component.id);
+}
+
 export function getComponentSupport(
   manifest: Manifest,
   component: Pick<ManifestComponent, "id" | "name" | "platforms" | "architecture" | "deliveryMode">,
