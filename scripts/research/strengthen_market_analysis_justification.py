@@ -77,6 +77,33 @@ def literal_text(cell, value: str) -> None:
     cell.data_type = "s"
 
 
+def normalize_table_filters(wb) -> None:
+    """Keep each table's embedded AutoFilter identical to its table range."""
+    for ws in wb.worksheets:
+        if ws.tables:
+            ws.auto_filter.ref = None
+        for table in ws.tables.values():
+            if table.autoFilter is not None:
+                table.autoFilter.ref = table.ref
+
+
+def validate_excel_compatibility(path: Path) -> None:
+    """Fail the build on the Excel repair conditions encountered in this workbook."""
+    wb = load_workbook(path, data_only=False)
+    for ws in wb.worksheets:
+        for table in ws.tables.values():
+            if table.autoFilter is None or table.autoFilter.ref != table.ref:
+                raise ValueError(
+                    f"{ws.title}/{table.displayName}: table range {table.ref} "
+                    f"does not match AutoFilter range {table.autoFilter.ref if table.autoFilter else 'missing'}"
+                )
+    pricing_model = wb["Pricing Model"]
+    for row in range(5, 14):
+        cell = pricing_model.cell(row, 4)
+        if cell.data_type != "s":
+            raise ValueError(f"Pricing Model!{cell.coordinate} must be explanatory text, not a formula")
+
+
 def build_justification_sheet(wb) -> None:
     name = "Commercial Justification"
     if name in wb.sheetnames:
@@ -586,12 +613,14 @@ def main() -> None:
     wb = load_workbook(WORKBOOK)
     build_justification_sheet(wb)
     strengthen_existing_sheets(wb)
+    normalize_table_filters(wb)
     wb.calculation.fullCalcOnLoad = True
     wb.calculation.forceFullCalc = True
     wb.calculation.calcMode = "auto"
     temporary = WORKBOOK.with_suffix(".strengthened.xlsx")
     wb.save(temporary)
     os.replace(temporary, WORKBOOK)
+    validate_excel_compatibility(WORKBOOK)
     update_markdown()
 
 

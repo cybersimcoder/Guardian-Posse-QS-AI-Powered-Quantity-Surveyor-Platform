@@ -44,7 +44,10 @@ def set_row(ws, row: int, values: list) -> None:
 
 
 def update_table_ref(ws, table_name: str, ref: str) -> None:
-    ws.tables[table_name].ref = ref
+    table = ws.tables[table_name]
+    table.ref = ref
+    if table.autoFilter is not None:
+        table.autoFilter.ref = ref
 
 
 def section_title(ws, row: int, text: str, end_col: int = 5) -> None:
@@ -396,10 +399,8 @@ def update_workbook() -> None:
 
     build_savings_sheet(wb)
 
-    pricing.auto_filter.ref = f"A1:N{pricing.max_row}"
-    market.auto_filter.ref = f"A1:H{market.max_row}"
-    evidence.auto_filter.ref = f"A1:I{evidence.max_row}"
     for ws in [pricing, market, evidence]:
+        ws.auto_filter.ref = None
         ws.sheet_properties.pageSetUpPr.fitToPage = True
         ws.page_setup.fitToWidth = 1
         ws.page_setup.fitToHeight = 0

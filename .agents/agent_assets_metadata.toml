@@ -922,14 +922,14 @@ content_type = "text/markdown"
 id = "EJTp_llXXu5N4WFttz49p"
 uri = "file://research/Guardian_Posse_Sovereign_Software_Market_Analysis_2026.xlsx"
 type = "table"
-title = "Guardian Posse Market Analysis — Excel-Compatible Repair"
-description = "Corrected workbook with explanatory pricing labels stored as text rather than invalid formulas. Validated with OpenPyXL, ZIP integrity checks, and a LibreOffice open/save round trip with zero formula-corruption warnings."
+title = "Guardian Posse Market Analysis — Excel Table Repair"
+description = "Rebuilt workbook with corrected Excel table and AutoFilter metadata, preserved pricing formulas, explicit-text pricing labels, and fail-closed generator validation for both repair conditions."
 logical_id = "695baa59-265a-4b25-9850-da40fefb039f"
-content_hash = "sha256:b964914dcccece9919cdb7f6920eabdd417f25cf83da0342b6ccfa504af4e44c"
-size = 69029
-mtime_ms = 1788607361028
-storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/f2a05cbb-f639-4ed5-9f3f-df2ca4076404"
-storage_version_token = "1788607388769015"
+content_hash = "sha256:fa95e9c8041f1ca7ff1df51c565e7d1cc0eef9d7aa27b13c2c27da0cec9819c8"
+size = 68948
+mtime_ms = 1788607663935
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/695baa59-265a-4b25-9850-da40fefb039f/2d616f96-1f13-4721-94e4-0518a50a48bb"
+storage_version_token = "1788607670409406"
 content_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 [[outputs]]
