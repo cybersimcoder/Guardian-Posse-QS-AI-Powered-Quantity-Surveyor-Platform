@@ -21,8 +21,14 @@ Evidence Collection and Evidence Tracking are separate customer package boundari
 
 **How to apply:** Keep the collection worker optional and governed; dependency closure may add trust and custody services but never implies collector authorization. Package copy, training, activation stages, and readiness receipts must preserve the distinction.
 
-MINT-Pi telemetry and the MINT Network Gateway are separate package boundaries. Telemetry may inventory bounded local interface metadata without outbound sockets or device changes; gateway claims require privileged installer hardening and packet-level evidence.
+MINT-Pi telemetry, MINT home networking, and MINT industrial networking are separate package boundaries. Telemetry may inventory bounded local interface metadata without outbound sockets or device changes. Home networking is a Pi appliance/VPN boundary. Industrial networking is a privileged OT gateway boundary and requires installer hardening plus packet-level evidence.
 
-**Why:** A telemetry receipt cannot prove routing, segmentation, firewall enforcement, peer discovery, switch polling, or rollback, and presenting it as gateway readiness would materially overstate the installed capability.
+**Why:** A telemetry receipt cannot prove routing, segmentation, firewall enforcement, peer discovery, switch polling, or rollback. Home VPN defaults and household-appliance assumptions are also unsafe evidence for an industrial OT deployment.
 
-**How to apply:** Keep telemetry optional and architecture-bounded, hash MAC values, omit addresses and payloads, and fail readiness unless the local no-egress service is active with a fresh receipt. Do not catalog the gateway until its installer and acceptance evidence are independently sufficient.
+**How to apply:** Keep separate IDs, archives, threat models, and acceptance gates. Telemetry may activate only with fresh no-egress evidence. Home and industrial archives remain staging-only until each has its own hardened installer, activation, rollback, and target-specific readiness evidence.
+
+Large route-based tool suites should ship as one verified product archive with a machine-readable per-route inventory, rather than duplicating a web runtime for every calculator. Route inclusion is not offline-readiness evidence.
+
+**Why:** Hundreds of per-calculator runtime copies would create avoidable build, versioning, and trust-root drift, while some calculator routes depend on backend or external data.
+
+**How to apply:** Give every unique route a stable identity, retain all category placements and duplicate-route provenance, and classify backend dependencies before claiming an individual calculator works offline. Keep the archive staged until a target service activation contract exists.

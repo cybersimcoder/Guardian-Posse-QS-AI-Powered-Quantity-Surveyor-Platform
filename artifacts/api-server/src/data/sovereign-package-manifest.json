@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.6.0",
+  "manifestVersion": "1.7.0",
   "packageId": "guardian-posse-sovereign-package",
   "title": "Guardian Posse Sovereign Package",
   "minimumDiskGb": 20,
@@ -16,7 +16,8 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export"
+        "audit-siem-export",
+        "quadradisic-governor"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -24,9 +25,14 @@
       "nativeServiceComponentIds": [
         "spiderclaw"
       ],
-      "stagedComponentIds": [],
+      "stagedComponentIds": [
+        "kojie-tools-calculator-library",
+        "mint-industrial-network-gateway",
+        "gp-rtos-posix-proof-runtime"
+      ],
       "unsupportedComponentIds": [
-        "mint-pi-network-telemetry"
+        "mint-pi-network-telemetry",
+        "mint-home-networking-appliance"
       ],
       "detail": "Linux x86_64 activates shared services through the blue/green runtime, installs SpiderClaw as a verified native service, and installs LSOA separately as a desktop archive."
     },
@@ -38,7 +44,8 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export"
+        "audit-siem-export",
+        "quadradisic-governor"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -47,7 +54,12 @@
         "spiderclaw",
         "mint-pi-network-telemetry"
       ],
-      "stagedComponentIds": [],
+      "stagedComponentIds": [
+        "kojie-tools-calculator-library",
+        "mint-home-networking-appliance",
+        "mint-industrial-network-gateway",
+        "gp-rtos-posix-proof-runtime"
+      ],
       "unsupportedComponentIds": [],
       "detail": "Linux aarch64 activates the shared runtime, installs SpiderClaw as a verified native service, and installs the verified LSOA desktop archive separately."
     },
@@ -59,7 +71,8 @@
         "ai-governance-govrnd",
         "evidence-tracking",
         "regulatory-intelligence",
-        "audit-siem-export"
+        "audit-siem-export",
+        "quadradisic-governor"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -67,9 +80,14 @@
       "nativeServiceComponentIds": [
         "spiderclaw"
       ],
-      "stagedComponentIds": [],
+      "stagedComponentIds": [
+        "kojie-tools-calculator-library"
+      ],
       "unsupportedComponentIds": [
-        "mint-pi-network-telemetry"
+        "mint-pi-network-telemetry",
+        "mint-home-networking-appliance",
+        "mint-industrial-network-gateway",
+        "gp-rtos-posix-proof-runtime"
       ],
       "detail": "Apple Silicon activates shared Node/API subsystems through the blue/green runtime supervisor, installs SpiderClaw as a verified native service, and retains LSOA as a separate desktop archive."
     },
@@ -82,7 +100,8 @@
         "evidence-tracking",
         "regulatory-intelligence",
         "audit-siem-export",
-        "gp-meza-critical-demo"
+        "gp-meza-critical-demo",
+        "quadradisic-governor"
       ],
       "separateDesktopComponentIds": [
         "lsoa"
@@ -90,15 +109,20 @@
       "nativeServiceComponentIds": [
         "spiderclaw"
       ],
-      "stagedComponentIds": [],
+      "stagedComponentIds": [
+        "kojie-tools-calculator-library"
+      ],
       "unsupportedComponentIds": [
-        "mint-pi-network-telemetry"
+        "mint-pi-network-telemetry",
+        "mint-home-networking-appliance",
+        "mint-industrial-network-gateway",
+        "gp-rtos-posix-proof-runtime"
       ],
       "detail": "Windows x86_64 uses the PowerShell-native blue/green supervisor and stable Node ingress, installs SpiderClaw as a verified native service, and keeps LSOA separate in its verified native ZIP."
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "40ee9c3ed94dd9db8535f1bd352fde31fa2695ef1ccba4340b4ea94b76a9c5c8",
+  "sharedRuntimeDeliveryIntegritySha256": "51aaec7ecb38a34cabe32ace7bc0cd42e3a4cc38c41c737d0eddbaf5185d0a09",
   "platforms": [
     {
       "id": "linux",
@@ -632,7 +656,7 @@
             "platform": "windows",
             "architecture": "x86_64",
             "path": "artifacts/api-server/dist/index.mjs",
-            "sha256": "eb99ad27661ccf45acb0398b13ca9a25db18eabd1201b3e7a456d66ebf1fc420",
+            "sha256": "d9df17585231c67b77b7cff778780344b8b6d3b7ca6aba478d277a1781282233",
             "signature": {
               "status": "unsigned"
             }
@@ -888,6 +912,197 @@
       "trainingCapability": {
         "supported": false,
         "detail": "Deterministic decision-boundary demonstrations only; no model, training corpus, or third-party codec is used."
+      }
+    },
+    {
+      "id": "quadradisic-governor",
+      "name": "Quadradisic Governor",
+      "description": "Authenticated four-policy-vote execution governance with bounded decisions and keyed, chain-linked receipts. It governs declared execution requests; it does not prove hardware execution or provide independent certification.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [
+        "evidence-tracking"
+      ],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "built-runtime",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": []
+      },
+      "settings": [
+        "AUDIT_HMAC_KEY_ID"
+      ],
+      "secretReferences": [
+        "AUDIT_HMAC_KEY"
+      ],
+      "readinessProbes": [
+        {
+          "type": "http",
+          "path": "/api/quadradisic/readiness",
+          "expectedStatus": 200,
+          "authRequired": true
+        }
+      ],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Applies deterministic server policy votes to digest-bound requests. It does not train models, execute target hardware, or establish safety or compliance certification."
+      }
+    },
+    {
+      "id": "kojie-tools-calculator-library",
+      "name": "Kojie Tools Calculator Library",
+      "description": "Separately selectable verified web bundle for the complete Kojie Tools catalog: 299 unique routes and 325 category placements. Individual route identities are recorded in the bundled machine-readable inventory; backend dependency classification remains unverified.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "package-archive",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "web-package-archive",
+            "path": "releases/sovereign-components/kojie-tools-calculator-library-1.0.0-web.tar.gz",
+            "sha256": "bbb032ee9f76a89f2e3fd241b7719a1d59592fd17d3f03329b01242b3586769a",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [],
+      "secretReferences": [],
+      "readinessProbes": [],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Contains deterministic calculators and related tools. Catalog inclusion does not prove a route is offline-only; backend and external-data dependencies remain explicitly unverified until classified."
+      }
+    },
+    {
+      "id": "mint-home-networking-appliance",
+      "name": "MINT Home Networking Appliance",
+      "description": "Separately staged Raspberry Pi 5 home-network appliance scripts for local dashboard, VPN, VLAN, DDNS, diagnostics, licensing, and updates. Activation is withheld pending removal of remote bootstrap execution, hardened credential custody, authenticated dashboard transport, and rollback evidence.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "aarch64"
+      ],
+      "deliveryMode": "package-archive",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "home-networking-package-archive",
+            "platform": "linux",
+            "architecture": "aarch64",
+            "path": "releases/sovereign-components/mint-home-networking-appliance-1.0.0-linux-aarch64.tar.gz",
+            "sha256": "899265fa324c2a75697d1adeb65e9b4993020db09b11b00a5ea3ce5b524829cc",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [],
+      "secretReferences": [],
+      "readinessProbes": [],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Home-network appliance prototype only. Staging does not authorize VPN exposure, network-device changes, credential publication, or production activation."
+      }
+    },
+    {
+      "id": "mint-industrial-network-gateway",
+      "name": "MINT Industrial Network Gateway",
+      "description": "Separately staged Linux industrial/OT gateway prototype with dual-NIC or single-NIC topology, nftables/NAT, HTTP relay, and switch-polling scaffold. Activation remains blocked pending authenticated transport, least-privilege forwarding, credential repair, packet-isolation tests, and fail-closed rollback evidence.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "package-archive",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "industrial-networking-package-archive",
+            "platform": "linux",
+            "path": "releases/sovereign-components/mint-industrial-network-gateway-1.0.0-linux.tar.gz",
+            "sha256": "8e61778acf10613f147961bc7980cdd5d216660c3bcb46d31bba42fc0bf57d76",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [],
+      "secretReferences": [],
+      "readinessProbes": [],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Industrial gateway prototype only. It does not establish authenticated SNMPv3, signed switch governance, secure OT segmentation, or compliance certification."
+      }
+    },
+    {
+      "id": "gp-rtos-posix-proof-runtime",
+      "name": "GP-RTOS POSIX Proof Runtime",
+      "description": "Separately staged native source, host binary, and five-payload proof receipt for the FreeRTOS GCC/POSIX simulator harness. It demonstrates host round-trip and receipt checks, not on-target MCU execution, WCET, SafeRTOS/VxWorks equivalence, or certification.",
+      "version": "1.0.0",
+      "optional": true,
+      "dependencies": [],
+      "platforms": [
+        "linux"
+      ],
+      "architecture": [
+        "x86_64",
+        "aarch64"
+      ],
+      "deliveryMode": "package-archive",
+      "deliveryIntegrity": {
+        "integrityScope": "delivered-artifact",
+        "artifacts": [
+          {
+            "kind": "posix-proof-package-archive",
+            "platform": "linux",
+            "path": "releases/sovereign-components/gp-rtos-posix-proof-runtime-1.0.0-linux.tar.gz",
+            "sha256": "f223de1c7a5b28531fb3af2363bed024a3c98e17efeb77c7682733ae4e541995",
+            "signature": {
+              "status": "unsigned"
+            }
+          }
+        ]
+      },
+      "settings": [],
+      "secretReferences": [],
+      "readinessProbes": [],
+      "trainingCapability": {
+        "supported": false,
+        "detail": "Repeatable POSIX-host proof harness only. Staging does not claim target RTOS execution, real WCET enforcement, hardware qualification, or safety certification."
       }
     },
     {

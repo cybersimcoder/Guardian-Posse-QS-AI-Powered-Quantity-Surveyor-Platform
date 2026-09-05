@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { KOJIE_TOOLS_UNIQUE_ROUTE_COUNT } from "@/lib/catalogInventory";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
@@ -198,7 +199,7 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
 
         {/* Body */}
         <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
-          You can use all 267 calculators for free. Downloading and printing requires a
+          You can use all {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools. Downloading and printing requires a
           subscription so every exported document has a verified owner and full data lineage —
           a hard requirement for NRC and DOE submittals.
         </p>

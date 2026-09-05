@@ -19,6 +19,7 @@ import {
 
 const router = Router();
 const ACTION_TYPE = "quadradisic.execution.declaration";
+const READINESS_DISCLAIMER = "Readiness is tamper-evident operational evidence only; it is not independent certification and does not prove that hardware executed.";
 
 function actionIdFor(requestId: string): string {
   return `qgx-${createHash("sha256").update(requestId).digest("hex").slice(0, 32)}`;
@@ -68,6 +69,58 @@ async function responseFor(actionId: string, replayed: boolean) {
     proofNote: "Tamper-evident operational evidence; not independent certification, legal advice, or proof that hardware executed.",
   };
 }
+
+router.get("/readiness", async (req, res) => {
+  const actor = getUserEmail(req);
+  if (!actor || actor.startsWith("unverified:")) {
+    return res.status(401).json({ ok: false, ready: false, error: "verified authentication is required" });
+  }
+
+  try {
+    // verifyGovernanceChain reads the canonical audit store, so a successful
+    // verification is also the database-reachability check for this probe.
+    const [chainVerification, auditKey] = await Promise.all([
+      verifyGovernanceChain(),
+      Promise.resolve(auditKeyRingStatus()),
+    ]);
+    const ready = auditKey.currentKeyConfigured
+      && chainVerification.valid === true
+      && chainVerification.truncated !== true;
+    if (!ready) {
+      return res.status(503).json({
+        ok: false,
+        ready: false,
+        status: "not_ready",
+        auditKey,
+        database: { reachable: true, checkedBy: "governance-chain-verification" },
+        chainVerification,
+        authorizationDecision: false,
+        disclaimer: READINESS_DISCLAIMER,
+      });
+    }
+    return res.json({
+      ok: true,
+      ready: true,
+      status: "ready",
+      auditKey,
+      database: { reachable: true, checkedBy: "governance-chain-verification" },
+      chainVerification,
+      authorizationDecision: false,
+      disclaimer: READINESS_DISCLAIMER,
+    });
+  } catch (error) {
+    console.error("[quadradisic-governor] readiness failed", error);
+    return res.status(503).json({
+      ok: false,
+      ready: false,
+      status: "unknown",
+      database: { reachable: false, checkedBy: "governance-chain-verification" },
+      authorizationDecision: false,
+      error: "quadradisic readiness is unavailable; no authorization is implied",
+      disclaimer: READINESS_DISCLAIMER,
+    });
+  }
+});
 
 router.post("/govern", async (req, res) => {
   let request;

@@ -182,6 +182,44 @@ describe("Sovereign Package contract", () => {
     expect(siem.selectedComponents.map(component => component.id)).toEqual([
       "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "audit-siem-export",
     ]);
+    const quadradisic = buildInstallPlan({
+      mode: "offline", selectedComponentIds: ["quadradisic-governor"], target: { platform: "linux", architecture: "x86_64" },
+    });
+    expect(quadradisic.selectedComponents.map(component => component.id)).toEqual([
+      "calculator-runtime", "verigate", "nucleus-codebooks", "evidence-tracking", "quadradisic-governor",
+    ]);
+    expect(sovereignPackageManifest.components.find(component => component.id === "quadradisic-governor")).toMatchObject({
+      optional: true,
+      readinessProbes: [expect.objectContaining({ path: "/api/quadradisic/readiness", authRequired: true })],
+    });
+    for (const stagedId of [
+      "kojie-tools-calculator-library",
+      "mint-home-networking-appliance",
+      "mint-industrial-network-gateway",
+      "gp-rtos-posix-proof-runtime",
+    ]) {
+      expect(sovereignPackageManifest.components.find(component => component.id === stagedId)).toMatchObject({
+        optional: true,
+        deliveryMode: "package-archive",
+        readinessProbes: [],
+      });
+    }
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "mint-home-networking-appliance")!,
+      { platform: "linux", architecture: "aarch64" },
+    )).toMatchObject({ supported: true, mode: "staged" });
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "mint-industrial-network-gateway")!,
+      { platform: "linux", architecture: "x86_64" },
+    )).toMatchObject({ supported: true, mode: "staged" });
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "gp-rtos-posix-proof-runtime")!,
+      { platform: "linux", architecture: "x86_64" },
+    )).toMatchObject({ supported: true, mode: "staged" });
+    expect(componentSupportStatus(
+      sovereignPackageManifest.components.find(component => component.id === "kojie-tools-calculator-library")!,
+      { platform: "windows", architecture: "x86_64" },
+    )).toMatchObject({ supported: true, mode: "staged" });
     const mint = buildInstallPlan({
       mode: "offline", selectedComponentIds: ["mint-pi-network-telemetry"], target: { platform: "linux", architecture: "aarch64" },
     });

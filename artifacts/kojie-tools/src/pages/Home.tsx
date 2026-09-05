@@ -11,6 +11,7 @@ import {
 import SiteMeta from "@/components/SiteMeta";
 import FeaturedPartnerBFS from "@/components/FeaturedPartnerBFS";
 import { PLATFORM_URL } from "@/lib/platform";
+import { KOJIE_TOOLS_UNIQUE_ROUTE_COUNT } from "@/lib/catalogInventory";
 
 const BASE = import.meta.env.BASE_URL ?? "/";
 
@@ -47,7 +48,7 @@ const HUBS: Hub[] = [
   {
     id: "tools",
     label: "Nuclear Tools",
-    tagline: "264 free calculators.",
+    tagline: `${KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools.`,
     desc: "HP dose budgets, MARSSIM surveys, arc flash, NEC wire sizing, EVM, NDA reporting — every calc cites its regulation.",
     color: "#00E5FF",
     icon: <Radiation className="w-5 h-5" />,
@@ -118,7 +119,7 @@ export default function Home() {
     <>
       <SiteMeta
         title="Kojie.works — Nuclear & Critical Infrastructure Tools"
-        description="264 free professional calculators for nuclear decommissioning, HP dose assessment, MARSSIM surveys, arc flash, NEC compliance, and more. Every result cites its regulation."
+        description={`${KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools for nuclear decommissioning, HP dose assessment, MARSSIM surveys, arc flash, NEC compliance, and more. The inventory includes calculators and related professional features.`}
         canonical="https://kojie.works"
         type="website"
       />
@@ -147,14 +148,14 @@ export default function Home() {
             </h1>
 
             <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed mb-4">
-              264 free calculators for HP, D&D, MARSSIM, arc flash, NEC, and project controls — all free, all citing the reg they implement.
+              {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools for HP, D&amp;D, MARSSIM, arc flash, NEC, and project controls — calculators and related professional features in one library.
             </p>
 
             {/* Status chips */}
             <div className="flex flex-wrap justify-center items-center gap-2 mb-8">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/35 bg-primary/8 text-primary text-[11px] font-mono font-bold uppercase tracking-widest">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse shrink-0" />
-                264 Tools — Free
+                {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} Catalog Tools
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-500/35 bg-emerald-500/8 text-emerald-400 text-[11px] font-mono font-bold uppercase tracking-widest">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />

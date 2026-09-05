@@ -374,12 +374,18 @@ function stageStatusToComponentState(id: string, status: string): ExecutionCompo
   if (status === "passed") return "installed";
   if (status === "failed") return "failed";
   if (status === "pending") {
-    if (id === "lsoa") return "staged";
+    if ([
+      "lsoa",
+      "kojie-tools-calculator-library",
+      "mint-home-networking-appliance",
+      "mint-industrial-network-gateway",
+      "gp-rtos-posix-proof-runtime",
+    ].includes(id)) return "staged";
     // Native service installation is a durable lifecycle result.  Readiness is
     // represented by the installer receipt/probes, not by relabelling an
     // installed service as unsupported when --skip-start was requested.
     if (id === "spiderclaw" || id === "mint-pi-network-telemetry") return "installed";
-    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export", "gp-meza-critical-demo"].includes(id)) return "unsupported";
+    if (!["calculator-runtime", "verigate", "nucleus-codebooks", "ai-governance-govrnd", "evidence-tracking", "regulatory-intelligence", "audit-siem-export", "quadradisic-governor", "gp-meza-critical-demo"].includes(id)) return "unsupported";
     return "skipped";
   }
   return "skipped";

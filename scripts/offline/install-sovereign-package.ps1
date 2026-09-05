@@ -102,8 +102,14 @@ process.exit(valid?0:1);
   if($mezaReady){$mezaReport=Get-Content $mezaReportPath -Raw|ConvertFrom-Json}
   $mezaDetail=if($mezaReady){"Exact GP-MEZA-01 through GP-MEZA-04 report and receipt hashes verified."}else{"GP-MEZA report or receipt integrity verification failed; readiness remains NOT_READY."}
 }
-$runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa" -and $_ -ne "spiderclaw" -and $_ -ne "gp-meza-critical-demo"})
+$stagedComponents=@("kojie-tools-calculator-library","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime")
+$runtimeComponents=@($plan.includedComponentIds|Where-Object{$_ -ne "lsoa" -and $_ -ne "spiderclaw" -and $_ -ne "gp-meza-critical-demo" -and $_ -notin $stagedComponents})
 $stages=@();$readinessProbes=@();$desktopReady=$true
+foreach($componentId in $stagedComponents){
+  if($plan.includedComponentIds -contains $componentId){
+    $stages+=@{id=$componentId;status="pending";detail="Verified archive staged only; no host activation or live readiness is claimed."}
+  }
+}
 if($plan.includedComponentIds -contains "gp-meza-critical-demo"){
   $stages+=@{id="gp-meza-critical-demo";status=$(if($mezaReady){"passed"}else{"failed"});detail=$mezaDetail}
   $readinessProbes+=@{componentId="gp-meza-critical-demo";type="command";ready=$mezaReady;live=$true;detail=$mezaDetail}

@@ -8,11 +8,11 @@ vi.mock("../middleware/security.js", () => ({
 }));
 
 vi.mock("../lib/auditKeyRing.js", () => ({
-  auditKeyRingStatus: () => ({
+  auditKeyRingStatus: vi.fn(() => ({
     currentKeyId: "test-key",
     currentKeyConfigured: true,
     retiredKeyIds: [],
-  }),
+  })),
 }));
 
 vi.mock("../lib/governance-action.js", () => ({
@@ -31,6 +31,7 @@ import {
   getGovernanceActionByRowId,
   verifyGovernanceChain,
 } from "../lib/governance-action.js";
+import { auditKeyRingStatus } from "../lib/auditKeyRing.js";
 import { QUADRADISIC_POLICY_VERSION } from "../lib/quadradisic-governor.js";
 
 const requestBody = {
@@ -69,6 +70,11 @@ const serverReady = new Promise<void>((resolve, reject) => {
 beforeEach(() => {
   appended = [];
   vi.clearAllMocks();
+  vi.mocked(auditKeyRingStatus).mockReturnValue({
+    currentKeyId: "test-key",
+    currentKeyConfigured: true,
+    retiredKeyIds: [],
+  });
   vi.mocked(findGovernanceActionByRequestId).mockResolvedValue(null);
   vi.mocked(verifyGovernanceChain).mockResolvedValue({
     valid: true,
@@ -113,6 +119,70 @@ async function post(body = requestBody, authenticated = true) {
 }
 
 describe("quadradisic governor route", () => {
+  it("requires authenticated access to the readiness probe", async () => {
+    await serverReady;
+    const response = await fetch(`${baseUrl}/api/quadradisic/readiness`);
+    expect(response.status).toBe(401);
+    expect(verifyGovernanceChain).not.toHaveBeenCalled();
+  });
+
+  it("reports ready only after key, chain, and database verification", async () => {
+    await serverReady;
+    const response = await fetch(`${baseUrl}/api/quadradisic/readiness`, {
+      headers: { "x-test-auth": "yes" },
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      ok: true,
+      ready: true,
+      status: "ready",
+      auditKey: { currentKeyConfigured: true },
+      database: { reachable: true, checkedBy: "governance-chain-verification" },
+      chainVerification: { valid: true, truncated: false, status: "intact" },
+      authorizationDecision: false,
+      disclaimer: expect.stringContaining("not independent certification"),
+    });
+    expect(appendGovernanceAction).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the chain is incomplete or the current audit key is unavailable", async () => {
+    await serverReady;
+    vi.mocked(verifyGovernanceChain).mockResolvedValueOnce({
+      valid: false,
+      truncated: true,
+      status: "incomplete",
+      count: 1,
+    } as never);
+    const incomplete = await fetch(`${baseUrl}/api/quadradisic/readiness`, {
+      headers: { "x-test-auth": "yes" },
+    });
+    expect(incomplete.status).toBe(503);
+    expect(await incomplete.json()).toMatchObject({
+      ok: false,
+      ready: false,
+      status: "not_ready",
+      chainVerification: { valid: false, truncated: true },
+      authorizationDecision: false,
+    });
+
+    vi.mocked(auditKeyRingStatus).mockReturnValueOnce({
+      currentKeyId: "test-key",
+      currentKeyConfigured: false,
+      retiredKeyIds: [],
+    });
+    const missingKey = await fetch(`${baseUrl}/api/quadradisic/readiness`, {
+      headers: { "x-test-auth": "yes" },
+    });
+    expect(missingKey.status).toBe(503);
+    expect(await missingKey.json()).toMatchObject({
+      ok: false,
+      ready: false,
+      auditKey: { currentKeyConfigured: false },
+      authorizationDecision: false,
+    });
+    expect(appendGovernanceAction).not.toHaveBeenCalled();
+  });
+
   it("rejects unauthenticated and malformed requests", async () => {
     expect((await post(requestBody, false)).status).toBe(401);
     const malformed = await post({ ...requestBody, inputDigest: "raw prompt" });

@@ -264,7 +264,7 @@ if [ ! -f "$CONFIG_TEMPLATE" ] || ! cmp -s "$tmp_template" "$CONFIG_TEMPLATE"; t
 # Existing installers own implementation.  Strict mode blocks their download
 # branches; preflight makes the error deterministic before they are called.
 has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
-SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export)
+SERVER_COMPONENTS=(calculator-runtime verigate ai-governance-govrnd evidence-tracking regulatory-intelligence audit-siem-export quadradisic-governor)
 RUN_BASE=0
 for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && RUN_BASE=1; done
 RUN_CODEBOOKS=0; has_component nucleus-codebooks && RUN_CODEBOOKS=1
@@ -281,6 +281,17 @@ fi
 STAGES_FILE="$(mktemp "$CONFIG_DIR/.sovereign-stages.XXXXXX")"
 MEZA_REPORT_FILE="$(mktemp "$CONFIG_DIR/.gp-meza-critical-demo.XXXXXX.json")"
 trap 'rm -f "$STAGES_FILE" "$MEZA_REPORT_FILE"' EXIT
+STAGED_COMPONENTS=(
+  kojie-tools-calculator-library
+  mint-home-networking-appliance
+  mint-industrial-network-gateway
+  gp-rtos-posix-proof-runtime
+)
+for id in "${STAGED_COMPONENTS[@]}"; do
+  if has_component "$id"; then
+    printf '%s\tpending\tverified archive staged only; no host activation or live readiness is claimed\n' "$id" >>"$STAGES_FILE"
+  fi
+done
 if [ "$RUN_BASE" = 1 ]; then
   for id in "${SERVER_COMPONENTS[@]}"; do has_component "$id" && echo "SOVEREIGN_COMPONENT_START:$id"; done
   echo "Running local API package installer"
@@ -335,6 +346,10 @@ const siemExportMarker=marker("audit-siem-export","log-agg/export/oscal");
 add("audit-siem-export",[
   {name:"compiled-log-readiness-marker",ok:!!siemReadinessMarker,value:siemReadinessMarker},
   {name:"compiled-siem-export-marker",ok:!!siemExportMarker,value:siemExportMarker}
+]);
+const quadradisicMarker=marker("quadradisic-governor","quadradisic/readiness");
+add("quadradisic-governor",[
+  {name:"compiled-quadradisic-readiness-marker",ok:!!quadradisicMarker,value:quadradisicMarker}
 ]);
 fs.appendFileSync(out,rows.map(r=>r.join("\t")).join("\n")+(rows.length?"\n":""));
 NODE
@@ -485,7 +500,7 @@ NODE
 else
   echo "Activating candidate runtime through the blue/green supervisor"
   if [ -f "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" ]; then
-    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","lsoa"].includes(x)).join(","))' "$plan_json")"
+    component_csv="$(node -e 'process.stdout.write(JSON.parse(process.argv[1]).includedComponentIds.filter(x=>!["spiderclaw","mint-pi-network-telemetry","lsoa","kojie-tools-calculator-library","mint-home-networking-appliance","mint-industrial-network-gateway","gp-rtos-posix-proof-runtime"].includes(x)).join(","))' "$plan_json")"
     if GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/sovereign-runtime-supervisor.sh" activate \
       --run-id "$RUNTIME_RUN_ID" --release-id "$RUNTIME_RELEASE_ID" \
       --control-port "$LOCAL_API_PORT" --result "$ACTIVATION_FILE" --components "$component_csv"; then

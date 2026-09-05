@@ -80,6 +80,7 @@ const integrity = {
     "evidence-tracking",
     "regulatory-intelligence",
     "audit-siem-export",
+    "quadradisic-governor",
     "spiderclaw",
   ],
   artifacts,

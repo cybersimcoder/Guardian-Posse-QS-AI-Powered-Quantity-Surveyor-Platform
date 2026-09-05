@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, type ReactNode } fro
 import { useLocation } from "wouter";
 import { Search, X, ChevronRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/navCategories";
+import { KOJIE_TOOLS_UNIQUE_ROUTE_COUNT } from "@/lib/catalogInventory";
 
 // ─── Flat search index ────────────────────────────────────────────────────────
 
@@ -288,7 +289,7 @@ export default function GlobalSearch() {
             type="text"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search 267 calculators, tools & features…"
+            placeholder={`Search ${KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools & features…`}
             className="flex-1 bg-transparent text-sm text-foreground placeholder-muted-foreground/50 outline-none"
           />
           {query && (

@@ -147,6 +147,11 @@ capability is active. Each selected bundled capability receives its own stage:
 - Audit & SIEM Export requires both compiled `log-agg/install-readiness` and
   `log-agg/export/oscal` markers, then its live local logging-table readiness
   probe.
+- Quadradisic Governor requires the compiled authenticated
+  `quadradisic/readiness` route and a live probe proving the current audit key,
+  database-backed chain verification, and a complete non-truncated governance
+  chain. This does not create an authorization decision or prove hardware
+  execution.
 - Nucleus Codebooks runs its codebook build and governed local runtime
   provisioning as its own stage.
 - MINT-Pi Network Telemetry is a separate Linux aarch64 native service. Its
@@ -223,6 +228,32 @@ capability receives its own activation state and readiness evidence:
   chain. It does not collect IP addresses or packets, discover peer devices,
   change routes/firewalls/DNS, enforce segmentation, or transmit telemetry.
   The local hash chain is not a signature, enrollment proof, or certification.
+- **Quadradisic Governor** is an optional authenticated shared-runtime control.
+  It binds digest-only requests to four deterministic server-policy votes,
+  bounded authorization decisions, and keyed chain receipts. The votes are not
+  autonomous agents, and readiness is not hardware execution or independent
+  certification.
+- **Kojie Tools Calculator Library** is a separately selectable verified web
+  archive. Its machine-readable inventory contains all 299 unique routes and
+  all 325 category placements, including duplicate-route provenance. It remains
+  staged until a target web-service activation contract is approved. Individual
+  route backend and external-data dependencies remain `unverified`; catalog
+  presence alone is not an offline-readiness claim.
+- **MINT Home Networking Appliance** is separate from industrial networking.
+  The Raspberry Pi 5 home archive contains dashboard, VPN, VLAN, DDNS,
+  diagnostic, licensing, and update scripts. It is staging-only until remote
+  bootstrap execution, credential publication, dashboard authentication and
+  transport, exposure defaults, and rollback behavior are hardened.
+- **MINT Industrial Network Gateway** is a distinct Linux industrial/OT
+  prototype archive. It is staging-only while unauthenticated/plaintext relay,
+  broad forwarding, weak switch credentials, unsafe command handling, packet
+  isolation, and rollback evidence remain unresolved. It must not be described
+  as authenticated SNMPv3, signed switch governance, proven segmentation, or
+  certified OT enforcement.
+- **GP-RTOS POSIX Proof Runtime** is a separately staged Linux proof archive. Its
+  five-payload harness receipt demonstrates host POSIX-simulator round-trip and
+  receipt checks only—not target MCU execution, WCET, SafeRTOS/VxWorks
+  equivalence, hardware qualification, or certification.
 - **GP-MEZA Critical Demonstrations** provides deterministic, hash-bound
   demonstrations as an optional proof package. Demonstration success is not
   target readiness or independent certification.
@@ -239,7 +270,7 @@ procedure are documented. Install MINT-Pi Network Telemetry only on the intended
 aarch64 edge host; the current package does not activate the separate MINT
 Network Gateway.
 
-### MINT-Pi telemetry versus MINT Network Gateway
+### MINT package boundaries: telemetry, home, and industrial
 
 The selectable `mint-pi-network-telemetry` component is intentionally narrower
 than the MINT Network Gateway. The telemetry service is local-only and starts
@@ -249,10 +280,17 @@ configuration changes.
 
 Do not represent telemetry readiness as proof of routing, firewall enforcement,
 segmentation, peer inventory, switch polling, remote enrollment, or gateway
-activation. The privileged MINT Network Gateway remains outside this package
-catalog until its installer removes remote-script execution and unsafe
-interpolation, uses approved encrypted transport and credential custody, and
-produces independent packet-isolation and rollback evidence.
+activation. The Home Networking Appliance and Industrial Network Gateway are
+different package IDs, archives, target environments, and threat boundaries.
+Neither staged archive is activated by the Sovereign Package installer.
+
+Home networking targets a Raspberry Pi 5 household/small-office appliance and
+includes VPN-oriented functions. Industrial networking targets managed
+plant/OT boundaries and must not inherit home VPN defaults. The industrial
+gateway remains NOT_READY until its installer removes remote-script execution
+and unsafe interpolation, uses approved encrypted transport and credential
+custody, constrains forwarding and management access, and produces independent
+clean-host packet-isolation and rollback evidence.
 
 ### macOS support boundary
 

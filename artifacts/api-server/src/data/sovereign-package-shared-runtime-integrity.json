@@ -8,6 +8,7 @@
     "evidence-tracking",
     "regulatory-intelligence",
     "audit-siem-export",
+    "quadradisic-governor",
     "spiderclaw"
   ],
   "artifacts": [
@@ -93,8 +94,8 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/app-AORJMFFD.mjs",
-      "sha256": "6083cb2e2412c30fdd6f486db8f88b2c4db1e0243b4498b7ac01d5d0dbd3f415",
+      "path": "artifacts/api-server/dist/app-W2UO5VIE.mjs",
+      "sha256": "377e027aaaa1b8effbe0220b29c09ca4dee5d20d37f6ea8d9b3e43efd87f0129",
       "signature": {
         "status": "unsigned"
       }
@@ -662,7 +663,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "f3dc86d242941cafcf4feb0853fcb1ae0b6080a9f74a1507c62fdf31260ce8f6",
+      "sha256": "d9df17585231c67b77b7cff778780344b8b6d3b7ca6aba478d277a1781282233",
       "signature": {
         "status": "unsigned"
       }
