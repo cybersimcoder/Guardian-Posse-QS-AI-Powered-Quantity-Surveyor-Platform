@@ -1,0 +1,30 @@
+{
+  "schema": "gp.component-package-catalogue.v1",
+  "delivery": "unsigned-source-payload-archive",
+  "packages": [
+    {
+      "id": "nucleus-sdk",
+      "version": "1.0.0",
+      "targets": [
+        { "platform": "windows", "architecture": "x86_64", "format": "zip", "readinessLabel": "NOT_CUSTOMER_READY: a timestamped Authenticode signature on the Windows bootstrap is required." },
+        { "platform": "macos", "architecture": "aarch64", "format": "tar.gz", "readinessLabel": "NOT_CUSTOMER_READY: Developer ID signing, notarization, and stapling are required." }
+      ]
+    },
+    {
+      "id": "platform-hub",
+      "version": "1.0.0",
+      "targets": [
+        { "platform": "windows", "architecture": "x86_64", "format": "zip", "readinessLabel": "NOT_CUSTOMER_READY: a timestamped Authenticode signature on the Windows bootstrap is required." },
+        { "platform": "macos", "architecture": "aarch64", "format": "tar.gz", "readinessLabel": "NOT_CUSTOMER_READY: Developer ID signing, notarization, and stapling are required." }
+      ]
+    },
+    {
+      "id": "gpos-stack",
+      "version": "1.0.0",
+      "targets": [
+        { "platform": "windows", "architecture": "x86_64", "format": "zip", "readinessLabel": "NOT_CUSTOMER_READY: a timestamped Authenticode signature on the Windows bootstrap is required." },
+        { "platform": "macos", "architecture": "aarch64", "format": "tar.gz", "readinessLabel": "NOT_CUSTOMER_READY: Developer ID signing, notarization, and stapling are required." }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,9 @@
     "lwqp:verify": "tsx ./src/lwqp-verify-checkpoint.ts",
     "test:live-gui": "node ./live-gui-acceptance.mjs",
     "test:a11y-reconnecting": "node ./offline/macos-app/reconnecting-a11y.test.mjs",
-    "test:a11y-setup": "node ./offline/macos-app/setup-a11y.test.mjs"
+    "test:a11y-setup": "node ./offline/macos-app/setup-a11y.test.mjs",
+    "component-packages:build": "node ./component-packages/build-component-package.mjs",
+    "component-packages:test": "node ./component-packages/tests/run-tests.mjs"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.6.1",

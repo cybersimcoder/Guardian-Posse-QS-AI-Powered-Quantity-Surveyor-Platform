@@ -17,7 +17,7 @@ import {
   RotateCcw, Play, Hash, ShieldCheck, UserCheck, X, AlertTriangle,
   Building2, Mail, Briefcase, FileText,
 } from "lucide-react";
-import { useUser } from "@clerk/react";
+import { useUser, useAuth } from "@clerk/react";
 import { API_BASE } from "@/lib/api";
 
 // ── Types mirroring the backend ───────────────────────────────────────────────
@@ -41,6 +41,27 @@ interface SessionState {
   receipts:   Receipt[];
   elapsedMs:  number;
 }
+
+interface PackageDeliveryTarget {
+  platform: string;
+  architecture: string;
+  format: string;
+  readinessLabel: string;
+}
+
+interface PackageDelivery {
+  version: string;
+  targets: PackageDeliveryTarget[];
+}
+
+interface GovernedTrainingCandidate {
+  candidateId: string;
+  status: string;
+  manifestSha256?: string;
+  approvalReceiptSha256?: string;
+  statement?: string;
+}
+
 
 // ── Package catalogue (matches backend) ───────────────────────────────────────
 
@@ -90,6 +111,11 @@ const PACKAGES = [
     totalMb: 31.7,
   },
 ] as const;
+
+type BasePackage = typeof PACKAGES[number];
+type PackageWithDelivery = BasePackage & {
+  delivery?: PackageDelivery;
+};
 
 const PHASES: Phase[] = ["IDLE","FETCHING","VERIFYING","ENCODING","SIGNING","DEPLOYING","COMPLETE"];
 
@@ -250,7 +276,7 @@ function ReceiptCard({ r, idx }: { r: Receipt; idx: number }) {
 // ── Package manifest card ─────────────────────────────────────────────────────
 
 function PkgCard({ pkg, phase, receipts }: {
-  pkg: typeof PACKAGES[number];
+  pkg: PackageWithDelivery;
   phase: Phase;
   receipts: Receipt[];
 }) {
@@ -287,6 +313,7 @@ function PkgCard({ pkg, phase, receipts }: {
 
       <div className="text-[10px] font-mono text-muted-foreground/50 leading-relaxed">{pkg.description}</div>
 
+
       {/* File list */}
       <div className="space-y-1.5">
         {pkg.files.map((f, i) => {
@@ -310,7 +337,29 @@ function PkgCard({ pkg, phase, receipts }: {
         })}
       </div>
 
-      {/* Patent badges */}
+      {/* Payload Availability */}
+      {pkg.delivery && (
+        <div className="pt-3 border-t border-white/5 space-y-2">
+          <div className="text-[9px] font-mono font-bold text-muted-foreground/40 uppercase tracking-widest">Payload Availability</div>
+          <div className="space-y-2">
+             {pkg.delivery.targets.map(t => (
+                <div key={`${t.platform}-${t.architecture}`} className="bg-black/20 p-2.5 rounded-lg border border-white/5 text-[10px] space-y-1.5">
+                   <div className="flex justify-between font-mono text-cyan-300">
+                     <span>{t.platform} / {t.architecture}</span>
+                     <span className="text-muted-foreground/50">{t.format}</span>
+                   </div>
+                   <div className="text-amber-400/80 font-mono flex gap-1.5 items-start">
+                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                     <span className="leading-tight text-[9px]">
+                       UNSIGNED PAYLOAD — {t.readinessLabel}
+                     </span>
+                   </div>
+                </div>
+             ))}
+          </div>
+        </div>
+      )}
+{/* Patent badges */}
       <div className="flex flex-wrap gap-1 pt-1 border-t border-white/5">
         {pkg.patents.map(p => (
           <span key={p} className="text-[8px] font-mono px-1.5 py-0.5 rounded border"
@@ -453,6 +502,83 @@ function ContactGate({
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
+
+// ── Gov Training Control Center ───────────────────────────────────────────────
+
+function GovTrainingControlCenter() {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  const [data, setData] = useState<{ candidates: GovernedTrainingCandidate[], terminology: string } | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn) return;
+
+    setLoading(true);
+    getToken().then(token => {
+      if (!token) {
+        setLoading(false);
+        setError("Admin access required.");
+        return;
+      }
+      fetch(`${API_BASE}governed-training/candidates`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => {
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) throw new Error("Admin access required.");
+          throw new Error("Failed to load candidates");
+        }
+        return res.json();
+      })
+      .then(json => { setData(json); setError(""); })
+      .catch(err => setError(err.message))
+      .finally(() => setLoading(false));
+    });
+  }, [isLoaded, isSignedIn, getToken]);
+
+  if (!isLoaded || !isSignedIn) return null;
+
+  return (
+    <div className="rounded-xl border border-border/25 bg-card/10 p-6 space-y-4 mt-8">
+      <div className="flex items-center justify-between">
+         <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Governed Training Control Center</h2>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center gap-2 text-muted-foreground/40 text-[10px] font-mono"><Loader2 className="w-3 h-3 animate-spin" /> Fetching queue...</div>
+      ) : error ? (
+        <div className="text-red-400/80 text-[11px] font-mono bg-red-500/10 border border-red-500/20 p-3 rounded">{error}</div>
+      ) : data ? (
+        <div className="space-y-4">
+          <p className="text-[10px] font-mono text-muted-foreground/50 max-w-2xl leading-relaxed">{data.terminology}</p>
+          {data.candidates.length === 0 ? (
+            <div className="text-[10px] font-mono text-muted-foreground/30">No candidates in queue.</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {data.candidates.map(c => (
+                <div key={c.candidateId} className="border border-white/5 bg-black/20 rounded-lg p-4 space-y-2 text-sm transition-colors hover:border-white/10">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                     <span className="font-mono text-[10px] text-cyan-400">{c.candidateId}</span>
+                     <span className="text-[9px] font-mono uppercase tracking-widest px-2 py-1 rounded bg-white/5 border border-white/5 text-muted-foreground/70 shrink-0">{c.status}</span>
+                  </div>
+                  <div className="space-y-1">
+                    {c.manifestSha256 && <div className="text-[9px] font-mono text-muted-foreground/40 truncate" title={c.manifestSha256}>Manifest: {c.manifestSha256}</div>}
+                    {c.approvalReceiptSha256 && <div className="text-[9px] font-mono text-muted-foreground/40 truncate" title={c.approvalReceiptSha256}>Receipt: {c.approvalReceiptSha256}</div>}
+                  </div>
+                  <div className="text-[9px] font-mono text-amber-500/80 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded inline-block mt-2">
+                    {c.statement}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function InstallerPiPage() {
   const { isSignedIn, user } = useUser();
   const [session, setSession] = useState<SessionState | null>(null);
@@ -460,7 +586,31 @@ export default function InstallerPiPage() {
   const [showGate, setShowGate] = useState(false);
   const [customNodes, setCustomNodes] = useState("");
   const [showNodeInput, setShowNodeInput] = useState(false);
+
   const termRef = useRef<HTMLDivElement>(null);
+  const [packages, setPackages] = useState<PackageWithDelivery[]>(PACKAGES as unknown as PackageWithDelivery[]);
+
+  useEffect(() => {
+    fetch(`${API_BASE}installer-pi/packages`)
+      .then(r => {
+        if (!r.ok) throw new Error(`Package catalogue request failed (${r.status})`);
+        return r.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data)) return;
+        setPackages(PACKAGES.map((base) => {
+          const remote = data.find((item: unknown): item is { id: string; delivery?: PackageDelivery } => (
+            typeof item === "object"
+            && item !== null
+            && "id" in item
+            && item.id === base.id
+          ));
+          return { ...base, delivery: remote?.delivery };
+        }));
+      })
+      .catch(err => console.error("Failed to fetch packages", err));
+  }, []);
+
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Auto-scroll terminal
@@ -727,7 +877,7 @@ export default function InstallerPiPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {PACKAGES.map(pkg => (
+              {packages.map(pkg => (
                 <PkgCard
                   key={pkg.id}
                   pkg={pkg}
@@ -880,6 +1030,11 @@ export default function InstallerPiPage() {
               ))}
             </div>
           </div>
+        </div>
+
+        {/* Gov Training Control Center */}
+        <div className="mt-8">
+          <GovTrainingControlCenter />
         </div>
       </div>
     </div>

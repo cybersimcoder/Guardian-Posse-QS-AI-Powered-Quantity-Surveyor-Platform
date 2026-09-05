@@ -16,6 +16,7 @@ import crypto from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
 import { pool } from "@workspace/db";
 import { buildInstallationReadinessReceipt } from "../lib/installationReadiness.js";
+import componentPackageCatalogue from "../data/component-package-catalogue.json";
 
 export const installerPiRouter = Router();
 
@@ -501,7 +502,12 @@ installerPiRouter.get("/sessions/:id/readiness", async (req, res) => {
 
 /** GET /installer-pi/packages — package catalogue (no session needed) */
 installerPiRouter.get("/packages", (_req, res) => {
-  res.json(PACKAGES);
+  // The existing catalogue fields remain stable for the UI; delivery metadata
+  // exposes only the real, unsigned source-payload package contract.
+  res.json(PACKAGES.map((pkg) => ({
+    ...pkg,
+    delivery: componentPackageCatalogue.packages.find((item) => item.id === pkg.id) ?? null,
+  })));
 });
 
 export { PACKAGES as INSTALLER_PACKAGES };

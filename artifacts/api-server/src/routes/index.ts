@@ -211,6 +211,7 @@ import { sovereignPackageRouter } from "./sovereign-package.js";
 import { sovereignDogfoodingRouter } from "./sovereign-dogfooding.js";
 import operationalConvergenceRouter from "./operational-convergence.js";
 import { governedLearningRouter } from "./governed-learning.js";
+import governedTrainingRouter from "./governed-training.js";
 import { governanceReportWorkspacesRouter } from "./governance-report-workspaces.js";
 import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 
@@ -223,6 +224,8 @@ router.use(auditMiddleware);
 router.use(operationalConvergenceRouter);
 // Tenant-scoped governed learning owns its own authenticated/admin boundaries.
 router.use(governedLearningRouter);
+// Hash-only tool usage evidence becomes a governed candidate only; it never trains a model.
+router.use(governedTrainingRouter);
 // The protocol contract and its machine-signed endpoints own their own
 // credential boundary, so they must precede the broad browser JWT wall.
 router.use(geospatialGovernancePublicRouter);

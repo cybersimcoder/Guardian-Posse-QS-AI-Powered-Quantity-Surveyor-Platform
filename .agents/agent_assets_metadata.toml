@@ -945,3 +945,17 @@ mtime_ms = 1788599858380
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7f22ba40-99d7-4e1d-9df2-8bc84d0c0c2f/cb6ab791-0c75-4013-a04b-f445b0fdd316"
 storage_version_token = "1788599890103665"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "4UnDhUcbFpy5wwSO4nYF2"
+uri = "file://releases/gp-control-center-component-packages-1.0.0.zip"
+type = "unspecified"
+title = "Cluster Control Center Component Packages 1.0.0"
+description = "Verified bundle containing Windows x86_64 and macOS arm64 unsigned payload archives plus SHA-256 sidecars for Nucleus SDK, Platform Hub, and GP OS Stack. These are not customer-ready native releases until the stated platform signing requirements are satisfied."
+logical_id = "7b524268-597a-4342-b24a-a69271586b20"
+content_hash = "sha256:f2a74e093001e89c5a678106b49591abd77c5906f97df36215066362d32e8223"
+size = 162435
+mtime_ms = 1788610586251
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/7b524268-597a-4342-b24a-a69271586b20/07f077c5-cbd9-4c78-add0-aa2dd8db1fee"
+storage_version_token = "1788610597348654"
+content_type = "application/octet-stream"
