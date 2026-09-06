@@ -89,6 +89,7 @@
 - [Shared API database cold-start isolation](shared-api-database-cold-start-isolation.md) — transient table-bootstrap failures must disable affected routes, never terminate unrelated products sharing the API.
 - [CyberDoc posture mapping boundary](cyberdoc-posture-mapping-boundary.md) — uploaded-document mappings are fingerprint-bound evidence signals, never automatic compliance determinations.
 - [CMMC Level 2 baseline status](cmmc-level2-baseline-status.md) — retain the 110-requirement Rev. 2 catalog; Phase II is suspended, while Phase I self-assessment remains.
+- [CMMC Level 2 source custody](cmmc-level2-source-custody.md) — authority requires retained NIST Rev. 2 PDF + exact 110-row NIST CSV; the blocked DoD guide remains locator-only.
 - [CMMC policy configuration control](cmmc-policy-configuration-control.md) — every CMMC policy is a linked CM-plan configuration item; linkage never counts as implementation evidence.
 - [CMMC evidence product ownership](cmmc-evidence-product-ownership.md) — AI Governance Evidence is the CMMC L2 system of record; Guardian QS preserves only a compatibility handoff.
 - [OTComply CMMC custody handoff](otcomply-cmmc-custody-handoff.md) — outbound evidence is server-mediated, hash-reverified, idempotent, and generated SANS-example drafts remain documentation-only.

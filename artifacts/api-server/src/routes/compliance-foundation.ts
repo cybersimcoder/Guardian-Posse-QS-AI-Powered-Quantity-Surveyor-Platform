@@ -4,18 +4,20 @@
  */
 import crypto from "node:crypto";
 import { Router } from "express";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import {
   db, projectsTable, REGULATIONS,
-  complianceFrameworkVersionsTable, complianceRequirementsTable, complianceAssessmentObjectivesTable,
+  complianceFrameworkVersionsTable, complianceFrameworkSourceObjectsTable, complianceRequirementsTable, complianceAssessmentObjectivesTable,
   nuclearPilotSystemsTable, complianceApplicabilityDecisionsTable, complianceImplementationStatementsTable,
   complianceRequiredEvidenceTypesTable, complianceSubmittedEvidenceReferencesTable,
   complianceVerificationResultsTable, complianceIndependentReviewsTable, compliancePoamItemsTable,
   complianceCrossFrameworkMappingsTable, complianceAuditLineageTable, complianceExportLineageTable,
 } from "@workspace/db";
-import { requireAuth } from "../middleware/security.js";
+import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { appendComplianceAuditLineage } from "../services/complianceAuditLineage.js";
 import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
+import { ObjectStorageService } from "../lib/objectStorage.js";
+import { CMMC_L2_ASSESSMENT_GUIDE_LOCATOR, CMMC_L2_REV2_CANONICAL_IDENTIFIERS, CMMC_L2_REV2_SOURCES, fetchCmmcL2Source, hasRecentCmmcReverification, parseOfficialCmmcRev2Csv } from "../services/cmmcL2SourceCustody.js";
 
 const router = Router();
 const tenant = (projectId: number) => `project:${projectId}`;
@@ -75,6 +77,30 @@ export async function refreshBeforeComplianceRead<T>(
 }
 const actor = (req: any) => String(req.verifiedEmail);
 const isAdmin = (req: any) => req.verifiedIsAdmin === true;
+export const CMMC_L2_REV2_FRAMEWORK_KEY = "CMMC_L2_NIST_800_171_REV2";
+export const CMMC_L2_REV2_VERSION = "NIST-SP-800-171-REV2-CMMC-L2";
+export const CMMC_L2_REV2_PUBLISHER = "National Institute of Standards and Technology (NIST)";
+export const CMMC_L2_REV2_ROOT_URI = CMMC_L2_REV2_SOURCES[0].uri;
+
+/** Catalog authority is a custody predicate, not a UI boolean. */
+export function isCmmcL2PostureAuthoritative(version: {
+  frameworkKey: string; publisher: string; sourceUri: string; availability: string;
+  authoritativeLocalSource: boolean; approvedAt: Date | null; lastReverifiedAt: Date | null;
+  version: string; sourceSha256: string | null;
+}, sources: Array<{ sourceKey: string; sourceUri: string; sha256: string; objectGeneration: string }>,
+requirements: Array<{ controlKey: string; catalogDepth: string }>, now = Date.now()): boolean {
+  return version.frameworkKey === CMMC_L2_REV2_FRAMEWORK_KEY && version.version === CMMC_L2_REV2_VERSION &&
+    version.publisher === CMMC_L2_REV2_PUBLISHER && version.sourceUri === CMMC_L2_REV2_ROOT_URI && version.availability === "AVAILABLE" &&
+    version.authoritativeLocalSource && !!version.approvedAt &&
+    hasRecentCmmcReverification(version.lastReverifiedAt, now) &&
+    sources.length === CMMC_L2_REV2_SOURCES.length &&
+    requirements.length === CMMC_L2_REV2_CANONICAL_IDENTIFIERS.size && new Set(requirements.map(requirement => requirement.controlKey)).size === CMMC_L2_REV2_CANONICAL_IDENTIFIERS.size &&
+    requirements.every(requirement => requirement.catalogDepth === "AVAILABLE" && CMMC_L2_REV2_CANONICAL_IDENTIFIERS.has(requirement.controlKey)) &&
+    version.sourceSha256 === sources.find(source => source.sourceKey === "nist-sp-800-171r2")?.sha256 &&
+    CMMC_L2_REV2_SOURCES.every(source => sources.some(stored =>
+      stored.sourceKey === source.key && stored.sourceUri === source.uri &&
+      /^[a-f0-9]{64}$/.test(stored.sha256) && /^[0-9]+$/.test(stored.objectGeneration)));
+}
 
 async function assertProject(req: any, projectId: number) {
   if (!Number.isSafeInteger(projectId) || projectId < 1) throw Object.assign(new Error("invalid_project_id"), { status: 400 });
@@ -88,7 +114,7 @@ async function audit(projectId: number, req: any, eventType: string, entityType:
 }
 function fail(res: any, error: unknown) { const e = error as { status?: number; message?: string }; res.status(e.status ?? 400).json({ error: e.message ?? "compliance_operation_failed" }); }
 
-async function loadPilotComplianceRows(pilotId: number) {
+export async function loadPilotComplianceRows(pilotId: number) {
   const decisions = await db.select().from(complianceApplicabilityDecisionsTable)
     .where(eq(complianceApplicabilityDecisionsTable.pilotSystemId, pilotId));
   return Promise.all(decisions.map(async d => {
@@ -125,6 +151,113 @@ router.use(requireAuth);
 router.get("/compliance-foundation/frameworks", async (_req, res) => {
   const frameworks = await db.select().from(complianceFrameworkVersionsTable).orderBy(asc(complianceFrameworkVersionsTable.frameworkKey));
   res.json({ frameworks, claims: { certification: false, catalogDepthIsCompliance: false } });
+});
+
+/** Returns metadata only; publisher bytes never have a public/download route. */
+router.get("/compliance-foundation/cmmc-l2/source-custody", async (_req, res) => {
+  try {
+    const versions = await db.select().from(complianceFrameworkVersionsTable)
+      .where(and(eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY), eq(complianceFrameworkVersionsTable.version, CMMC_L2_REV2_VERSION)))
+      .orderBy(desc(complianceFrameworkVersionsTable.id));
+    const current = versions.find(v => !v.retiredAt) ?? null;
+    const sources = current ? await db.select({
+      sourceKey: complianceFrameworkSourceObjectsTable.sourceKey, sourceUri: complianceFrameworkSourceObjectsTable.sourceUri,
+      sha256: complianceFrameworkSourceObjectsTable.sha256, byteSize: complianceFrameworkSourceObjectsTable.byteSize,
+      contentType: complianceFrameworkSourceObjectsTable.contentType, objectGeneration: complianceFrameworkSourceObjectsTable.objectGeneration,
+      importedAt: complianceFrameworkSourceObjectsTable.importedAt, lastReverifiedAt: complianceFrameworkSourceObjectsTable.lastReverifiedAt,
+    }).from(complianceFrameworkSourceObjectsTable).where(eq(complianceFrameworkSourceObjectsTable.frameworkVersionId, current.id)) : [];
+    const requirements = current ? await db.select({ controlKey: complianceRequirementsTable.controlKey, catalogDepth: complianceRequirementsTable.catalogDepth })
+      .from(complianceRequirementsTable).where(eq(complianceRequirementsTable.frameworkVersionId, current.id)) : [];
+    res.json({ framework: current, sources, postureAuthoritative: !!current && isCmmcL2PostureAuthoritative(current, sources, requirements), assessmentGuide: CMMC_L2_ASSESSMENT_GUIDE_LOCATOR, assessmentGuideRetained: false, evidence: false, sourceCustody: true });
+  } catch (error) { fail(res, error); }
+});
+
+/* Fixed-source import: deliberately accepts no URL, no supplied bytes, and no
+ * client hash.  The admin who invokes this endpoint is the approval actor. */
+router.post("/compliance-foundation/cmmc-l2/import", requireAdmin, async (req, res) => {
+  try {
+    const fetched = await Promise.all(CMMC_L2_REV2_SOURCES.map(source => fetchCmmcL2Source(source)));
+    const csv = fetched.find(source => source.key === "nist-sp-800-171r2-security-reqs");
+    if (!csv) throw new Error("cmmc_csv_source_missing");
+    const requirements = parseOfficialCmmcRev2Csv(csv.bytes);
+    const storage = new ObjectStorageService();
+    const stored = await Promise.all(fetched.map(async source => ({
+      source,
+      retained: await storage.storeComplianceSourceObject(source.key, source.sha256, source.bytes, source.contentType),
+    })));
+    const result = await db.transaction(async tx => {
+      const existing = await tx.select().from(complianceFrameworkVersionsTable).where(and(
+        eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY),
+        eq(complianceFrameworkVersionsTable.version, CMMC_L2_REV2_VERSION),
+      )).limit(1);
+      if (existing[0]) return { version: existing[0], idempotent: true };
+
+      // If an earlier CMMC Rev2 catalog exists, its keys must reconcile exactly;
+      // registry material from other frameworks is not silently repurposed.
+      const prior = await tx.select({ id: complianceFrameworkVersionsTable.id }).from(complianceFrameworkVersionsTable)
+        .where(and(eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY), isNull(complianceFrameworkVersionsTable.retiredAt)));
+      if (prior.length) {
+        const keys = await tx.select({ controlKey: complianceRequirementsTable.controlKey }).from(complianceRequirementsTable)
+          .where(inArray(complianceRequirementsTable.frameworkVersionId, prior.map(p => p.id)));
+        if (keys.length && (keys.length !== 110 || keys.some(k => !requirements.some(r => r.controlKey === k.controlKey)))) {
+          throw new Error("cmmc_existing_catalog_keys_do_not_reconcile");
+        }
+      }
+      const now = new Date();
+      const [version] = await tx.insert(complianceFrameworkVersionsTable).values({
+        frameworkKey: CMMC_L2_REV2_FRAMEWORK_KEY, frameworkName: "CMMC Level 2 (NIST SP 800-171 Rev. 2)",
+        version: CMMC_L2_REV2_VERSION, publisher: CMMC_L2_REV2_PUBLISHER, sourceUri: CMMC_L2_REV2_ROOT_URI,
+        sourceReference: `NIST SP 800-171 Rev. 2; assessment-method locator only: ${CMMC_L2_ASSESSMENT_GUIDE_LOCATOR.uri}`,
+        sourceSha256: fetched.find(x => x.key === "nist-sp-800-171r2")!.sha256,
+        importedBy: actor(req), reverifiedBy: actor(req), approvedBy: actor(req),
+        lastReverifiedAt: now, approvedAt: now, availability: "AVAILABLE", authoritativeLocalSource: true,
+      }).returning();
+      await tx.insert(complianceFrameworkSourceObjectsTable).values(stored.map(({ source, retained }) => ({
+        frameworkVersionId: version.id, sourceKey: source.key, sourceUri: source.uri,
+        objectPath: retained.objectPath, objectGeneration: retained.objectGeneration, byteSize: source.bytes.length,
+        contentType: source.contentType, sha256: source.sha256, importedBy: actor(req),
+        reverifiedBy: actor(req), lastReverifiedAt: now,
+      })));
+      await tx.insert(complianceRequirementsTable).values(requirements.map(requirement => ({
+        frameworkVersionId: version.id, ...requirement, catalogDepth: "AVAILABLE" as const,
+      })));
+      await tx.update(complianceFrameworkVersionsTable).set({ retiredAt: now })
+        .where(and(eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY), ne(complianceFrameworkVersionsTable.id, version.id), isNull(complianceFrameworkVersionsTable.retiredAt)));
+      return { version, idempotent: false };
+    });
+    res.status(result.idempotent ? 200 : 201).json({ framework: result.version, idempotent: result.idempotent, approved: true,
+      assessmentGuide: CMMC_L2_ASSESSMENT_GUIDE_LOCATOR, assessmentGuideRetained: false,
+      assessmentGuideReason: "publisher_unavailable: assessment-method locator only; it is not a catalog source or evidence", evidence: false });
+  } catch (error) { fail(res, error); }
+});
+
+router.post("/compliance-foundation/cmmc-l2/reverify", requireAdmin, async (req, res) => {
+  try {
+    const [version] = await db.select().from(complianceFrameworkVersionsTable).where(and(
+      eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY), eq(complianceFrameworkVersionsTable.version, CMMC_L2_REV2_VERSION), isNull(complianceFrameworkVersionsTable.retiredAt),
+    )).limit(1);
+    if (!version) throw new Error("cmmc_l2_catalog_not_imported");
+    const sources = await db.select().from(complianceFrameworkSourceObjectsTable)
+      .where(eq(complianceFrameworkSourceObjectsTable.frameworkVersionId, version.id));
+    if (sources.length !== CMMC_L2_REV2_SOURCES.length) throw new Error("cmmc_source_custody_incomplete");
+    const storage = new ObjectStorageService();
+    const retained = await Promise.all(sources.map(async source => {
+      const expected = CMMC_L2_REV2_SOURCES.find(s => s.key === source.sourceKey);
+      if (!expected || source.sourceUri !== expected.uri) throw new Error("cmmc_source_allowlist_mismatch");
+      const bytes = await storage.readComplianceSourceObject(source.objectPath, source.objectGeneration);
+      if (bytes.length !== source.byteSize || crypto.createHash("sha256").update(bytes).digest("hex") !== source.sha256) throw new Error("cmmc_source_reverification_hash_mismatch");
+      return { source, bytes };
+    }));
+    parseOfficialCmmcRev2Csv(retained.find(x => x.source.sourceKey === "nist-sp-800-171r2-security-reqs")!.bytes);
+    const now = new Date();
+    await db.transaction(async tx => {
+      await tx.update(complianceFrameworkSourceObjectsTable).set({ reverifiedBy: actor(req), lastReverifiedAt: now })
+        .where(eq(complianceFrameworkSourceObjectsTable.frameworkVersionId, version.id));
+      await tx.update(complianceFrameworkVersionsTable).set({ reverifiedBy: actor(req), lastReverifiedAt: now })
+        .where(eq(complianceFrameworkVersionsTable.id, version.id));
+    });
+    res.json({ frameworkVersionId: version.id, reverifiedAt: now.toISOString(), requirementsReconciled: 110, evidence: false });
+  } catch (error) { fail(res, error); }
 });
 
 /** Seed only project-owned registry material.  Unavailable Wave 3 entries are

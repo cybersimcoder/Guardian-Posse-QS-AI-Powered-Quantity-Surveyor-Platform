@@ -8,7 +8,7 @@ import {
   MessageSquare, User, Send, Lock, ArrowDownToLine, FileSpreadsheet,
 } from 'lucide-react';
 import { buildPoamWorkbook, downloadPoamWorkbook, type PoamRow } from '@/lib/poamXlsx';
-import { getApiBase } from '@/lib/api';
+import { apiHeaders, getApiBase } from '@/lib/api';
 import { Link } from 'wouter';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -55,21 +55,37 @@ interface OicReceipt {
 
 interface PostureData {
   otcomply: { synced: boolean; lastSync: string; source: string };
-  score: { met: number; total: number; percent: number };
+  score: { met: number; accepted: number; applicable: number; total: number; unassessed: number; percent: number } | null;
   families: ControlFamily[];
-  poams: { open: OpenPoam[]; closedCount: number };
+  poams: { open: OpenPoam[]; closedCount: number; active: number; overdue: number };
   gpChainIntegrity: { chainRoot: string; verifiedAt: string };
   famOic: OicReceipt[];
+  certification: false;
+  assessmentLabel: string;
+  selection: { projectId: number | null; pilotId: number | null; selectionRequired: boolean };
+  available: { projects: Array<{ id: number; name: string }>; pilots: Array<{ id: number; projectId: number; systemName: string; active: boolean }> };
+  stateCounts: { accepted: number; missing: number; stale: number; unsupported: number; 'active-poam': number; 'not-applicable': number };
+  nextActions: string[];
+  catalog: { sourceAuthority: { authoritative: boolean; current: boolean; reason: string | null } };
 }
 
 // ── Fetcher ───────────────────────────────────────────────────────────────────
 
-async function fetchPosture(): Promise<PostureData> {
+async function fetchPosture(projectId: number | null, pilotId: number | null): Promise<PostureData> {
   const base = getApiBase();
-  const res = await fetch(`${base}/api/otcomply/intelligence/posture`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json() as { ok: boolean } & PostureData;
-  return data;
+  const query = new URLSearchParams();
+  if (projectId !== null) query.set('projectId', String(projectId));
+  if (pilotId !== null) query.set('pilotId', String(pilotId));
+  const res = await fetch(`${base}/api/otcomply/intelligence/posture${query.size ? `?${query}` : ''}`, {
+    headers: apiHeaders(),
+  });
+  if (!res.ok) {
+    if (res.status === 401) throw new Error('Sign in is required to view evidence-backed posture.');
+    if (res.status === 403) throw new Error('You do not have access to the requested project or pilot.');
+    if (res.status === 400) throw new Error('The selected project or pilot is invalid.');
+    throw new Error('Evidence-backed posture is temporarily unavailable.');
+  }
+  return await res.json() as PostureData;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -361,11 +377,13 @@ function PoamNoteForm({ poamId, currentPct, onSaved }: NoteFormProps) {
 export default function Dashboard() {
   const [expandedPoam, setExpandedPoam] = useState<string | null>(null);
   const [poamExporting, setPoamExporting] = useState(false);
+  const [projectId, setProjectId] = useState<number | null>(null);
+  const [pilotId, setPilotId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const isAdmin = useIsAdmin();
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['otcomply-posture'],
-    queryFn: fetchPosture,
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ['otcomply-posture', projectId, pilotId],
+    queryFn: () => fetchPosture(projectId, pilotId),
     staleTime: 5 * 60 * 1000,
   });
 
@@ -462,12 +480,24 @@ export default function Dashboard() {
                 OTComply Intelligence Layer
               </span>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
-                Compliance <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>Dashboard</span>
+                Evidence-backed <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>self-assessment</span>
               </h1>
               <p className="text-muted-foreground text-sm max-w-xl">
-                CMMC Level 2 posture — 110 controls tracked, cryptographically sealed via FAM-OIC chain. OTComply passthrough feeds this layer directly.
+                CMMC Level 2 evidence posture for a selected project and pilot. This is not certification; acceptance requires current, verified evidence and independent review.
               </p>
             </div>
+            {data && (
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                <select aria-label="Project" value={projectId ?? ''} onChange={e => { setProjectId(e.target.value ? Number(e.target.value) : null); setPilotId(null); }} className="bg-card border border-border rounded px-2 py-2 text-xs">
+                  <option value="">Select project</option>
+                  {data.available.projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+                </select>
+                <select aria-label="Pilot" value={pilotId ?? ''} disabled={projectId === null} onChange={e => setPilotId(e.target.value ? Number(e.target.value) : null)} className="bg-card border border-border rounded px-2 py-2 text-xs disabled:opacity-50">
+                  <option value="">Select pilot</option>
+                  {data.available.pilots.filter(pilot => pilot.projectId === projectId).map(pilot => <option key={pilot.id} value={pilot.id}>{pilot.systemName}</option>)}
+                </select>
+              </div>
+            )}
             <div className="flex items-center gap-3">
               {data && (
                 <div className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-mono ${
@@ -500,14 +530,24 @@ export default function Dashboard() {
       {isError && (
         <div className="max-w-6xl mx-auto px-4 py-16 text-center">
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-4" />
-          <p className="text-muted-foreground">Failed to load dashboard data.</p>
+          <p className="text-muted-foreground">{error instanceof Error ? error.message : 'Failed to load dashboard data.'}</p>
           <button onClick={() => refetch()} className="mt-4 px-4 py-2 text-sm bg-primary text-primary-foreground rounded hover:bg-primary/90">
             Retry
           </button>
         </div>
       )}
 
-      {data && (
+      {data && !data.score && (
+        <div className="max-w-6xl mx-auto px-4 py-12">
+          <div className="bg-card border border-yellow-500/30 rounded-lg p-6">
+            <h2 className="font-semibold text-foreground">Catalog authority unavailable</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{data.catalog.sourceAuthority.reason ?? 'No score is available until the official baseline is registered and re-verifiable.'}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Phase II is suspended July 13 2026. Phase I self-assessment remains. This is not certification.</p>
+          </div>
+        </div>
+      )}
+
+      {data && data.score && (
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
 
           {/* Score + sync strip */}
@@ -519,21 +559,21 @@ export default function Dashboard() {
           >
             {/* Score ring */}
             <div className="sm:col-span-1 bg-card border border-border rounded-lg p-6 flex flex-col items-center justify-center">
-              <div className="text-xs text-muted-foreground uppercase tracking-wider font-mono mb-4">CMMC Level 2 Score</div>
+                <div className="text-xs text-muted-foreground uppercase tracking-wider font-mono mb-4">Accepted evidence posture</div>
               <ScoreRing met={data.score.met} total={data.score.total} />
               <div className="mt-4 text-center">
-                <div className="text-sm font-semibold text-foreground">{data.score.met} of {data.score.total} controls</div>
-                <div className="text-xs text-muted-foreground mt-1">32 CFR Part 170 · NIST SP 800-171 Rev 2</div>
+                <div className="text-sm font-semibold text-foreground">{data.score.accepted} accepted of {data.score.total} catalog controls</div>
+                <div className="text-xs text-muted-foreground mt-1">Not certification · NIST SP 800-171 Rev. 2</div>
               </div>
             </div>
 
             {/* Stats strip */}
             <div className="sm:col-span-2 grid grid-cols-2 gap-4">
               {[
-                { label: 'Controls Met', value: String(data.score.met), icon: CheckCircle2, color: 'text-emerald-400' },
-                { label: 'Open POAMs', value: String(data.poams.open.length), icon: ClipboardList, color: 'text-yellow-400' },
-                { label: 'Closed POAMs', value: String(data.poams.closedCount), icon: CheckCircle2, color: 'text-primary' },
-                { label: 'FAM-OIC Receipts', value: String(data.famOic.length), icon: Shield, color: 'text-primary' },
+                { label: 'Accepted', value: String(data.stateCounts.accepted), icon: CheckCircle2, color: 'text-emerald-400' },
+                { label: 'Missing / unassessed', value: String(data.stateCounts.missing), icon: AlertCircle, color: 'text-yellow-400' },
+                { label: 'Stale / unsupported', value: `${data.stateCounts.stale} / ${data.stateCounts.unsupported}`, icon: AlertTriangle, color: 'text-red-400' },
+                { label: 'Active / overdue POA&Ms', value: `${data.poams.active} / ${data.poams.overdue}`, icon: ClipboardList, color: 'text-yellow-400' },
               ].map((stat) => {
                 const Icon = stat.icon;
                 return (
@@ -599,6 +639,13 @@ export default function Dashboard() {
               ))}
             </div>
           </motion.div>
+
+          <div className="bg-card border border-border rounded-lg p-5">
+            <h2 className="text-lg font-bold text-foreground">Next evidence actions</h2>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              {data.nextActions.map(action => <li key={action} className="flex gap-2"><span className="text-primary">•</span>{action}</li>)}
+            </ul>
+          </div>
 
           {/* Open POAMs */}
           {data.poams.open.length > 0 && (
@@ -771,15 +818,15 @@ export default function Dashboard() {
             </motion.div>
           )}
 
-          {/* FAM-OIC Receipt Strip */}
-          <motion.div
+          {/* Legacy receipts are intentionally not posture evidence. */}
+          {data.famOic.length > 0 && <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             <div className="flex items-center gap-2 mb-5">
               <Shield className="w-5 h-5 text-primary" />
-              <h2 className="text-xl font-bold text-foreground">FAM-OIC Receipt Chain</h2>
+                <h2 className="text-xl font-bold text-foreground">Legacy receipt metadata</h2>
               <span className="text-xs font-mono text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
                 GP-#1438–#1447
               </span>
@@ -797,7 +844,7 @@ export default function Dashboard() {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </motion.div>}
 
           {/* CyberDocs CTA */}
           <motion.div
@@ -834,8 +881,8 @@ export default function Dashboard() {
 
           {/* Last sync note */}
           <div className="text-xs text-muted-foreground/60 text-center font-mono pb-4">
-            OTComply Intelligence Layer · FAM-OIC (GP-#1438–#1447) · OICIL-CR master receipt ·{' '}
-            <span className="text-primary/60">OICSV-CR score validation: {data.score.percent}%</span>
+             Evidence-backed self-assessment · accepted evidence only · certification: false ·{' '}
+             <span className="text-primary/60">{data.score.percent}% accepted applicable requirements</span>
           </div>
         </div>
       )}

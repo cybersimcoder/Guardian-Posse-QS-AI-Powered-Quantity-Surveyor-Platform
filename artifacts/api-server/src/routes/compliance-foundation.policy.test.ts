@@ -89,8 +89,11 @@ describe("compliance foundation policy", () => {
   it("imports registry summaries only as hashed, non-authoritative PARTIAL catalog material", () => {
     const source = fs.readFileSync(path.resolve("src/routes/compliance-foundation.ts"), "utf8");
     expect(source).not.toContain('version: "project-registry-current"');
-    expect(source).not.toContain("authoritativeLocalSource: true");
+    // The registry seeding branch must remain explicitly partial; the separate
+    // fixed official CMMC import is allowed to establish authority only after
+    // custody checks and approval.
     expect(source).toContain('availability: "PARTIAL", authoritativeLocalSource: false');
+    expect(source).toContain('authoritativeLocalSource: true');
     expect(source).toContain("sourceSha256");
     expect(source).toContain("sourceLocator: regulation.section");
   });

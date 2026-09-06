@@ -78,6 +78,42 @@ export function useGetFrameworks() {
   });
 }
 
+/** Source custody metadata only; this endpoint never returns publisher bytes. */
+export function useCmmcL2SourceCustody() {
+  return useQuery({
+    queryKey: ["cmmc-l2-source-custody"],
+    queryFn: async () => {
+      const res = await fetch(`${getApiBase()}/api/compliance-foundation/cmmc-l2/source-custody`, { headers: apiHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load CMMC source custody");
+      return res.json();
+    },
+  });
+}
+
+export function useImportCmmcL2Sources() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`${getApiBase()}/api/compliance-foundation/cmmc-l2/import`, { method: "POST", headers: apiHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "CMMC import failed");
+      return res.json();
+    },
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["cmmc-l2-source-custody"] }); queryClient.invalidateQueries({ queryKey: ["compliance-frameworks"] }); },
+  });
+}
+
+export function useReverifyCmmcL2Sources() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const res = await fetch(`${getApiBase()}/api/compliance-foundation/cmmc-l2/reverify`, { method: "POST", headers: apiHeaders(), credentials: "include" });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "CMMC reverification failed");
+      return res.json();
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["cmmc-l2-source-custody"] }),
+  });
+}
+
 export function useGetFrameworkRequirements(frameworkKey: string) {
   return useQuery({
     queryKey: ["framework-requirements", frameworkKey],

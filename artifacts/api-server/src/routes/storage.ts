@@ -10,6 +10,13 @@ import { ObjectPermission } from "../lib/objectAcl";
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
+/** Dedicated custody/evidence prefixes must never fall through to this generic
+ * route, regardless of whether the caller is unauthenticated or authenticated. */
+export function isProtectedPrivateObjectPath(rawPath: string): boolean {
+  const path = rawPath.replace(/^\/+/, "");
+  return ["evidence", "cbs-corpus", "compliance-sources"].some(prefix => path === prefix || path.startsWith(`${prefix}/`));
+}
+
 /**
  * POST /storage/uploads/request-url
  *
@@ -95,14 +102,8 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
     const wildcardPath = Array.isArray(raw) ? raw.join("/") : raw;
 
     // Block the evidence/ prefix — must use the authorized evidence endpoint.
-    const normalizedWild = wildcardPath.replace(/^\/+/, "");
-    if (
-      normalizedWild.startsWith("evidence/") ||
-      normalizedWild === "evidence" ||
-      normalizedWild.startsWith("cbs-corpus/") ||
-      normalizedWild === "cbs-corpus"
-    ) {
-      res.status(403).json({ error: "Protected evidence and corpus objects require their dedicated authorized route" });
+    if (isProtectedPrivateObjectPath(wildcardPath)) {
+      res.status(403).json({ error: "Protected evidence, corpus, and compliance source objects cannot use the generic download route" });
       return;
     }
 

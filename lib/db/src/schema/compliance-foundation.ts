@@ -42,6 +42,11 @@ export const complianceFrameworkVersionsTable = pgTable("compliance_framework_ve
   sourceUri: text("source_uri").notNull(),
   sourceReference: text("source_reference").notNull(),
   sourceSha256: text("source_sha256"),
+  importedBy: text("imported_by"),
+  reverifiedBy: text("reverified_by"),
+  approvedBy: text("approved_by"),
+  lastReverifiedAt: timestamp("last_reverified_at", { withTimezone: true }),
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
   availability: catalogAvailability("availability").notNull().default("AVAILABLE"),
   authoritativeLocalSource: boolean("authoritative_local_source").notNull().default(false),
   importedAt: timestamp("imported_at", { withTimezone: true }).defaultNow().notNull(),
@@ -50,6 +55,28 @@ export const complianceFrameworkVersionsTable = pgTable("compliance_framework_ve
 }, (t) => ({
   frameworkVersionUnique: uniqueIndex("compliance_framework_version_unique").on(t.frameworkKey, t.version),
   availabilityIndex: index("compliance_framework_availability_idx").on(t.availability),
+}));
+
+/** Private immutable publisher artifacts backing an authoritative catalog.  These
+ * are source custody records, explicitly not submitted compliance evidence. */
+export const complianceFrameworkSourceObjectsTable = pgTable("compliance_framework_source_objects", {
+  id: serial("id").primaryKey(),
+  frameworkVersionId: integer("framework_version_id").notNull().references(() => complianceFrameworkVersionsTable.id, { onDelete: "cascade" }),
+  sourceKey: text("source_key").notNull(),
+  sourceUri: text("source_uri").notNull(),
+  objectPath: text("object_path").notNull(),
+  objectGeneration: text("object_generation").notNull(),
+  byteSize: integer("byte_size").notNull(),
+  contentType: text("content_type").notNull(),
+  sha256: text("sha256").notNull(),
+  importedBy: text("imported_by").notNull(),
+  importedAt: timestamp("imported_at", { withTimezone: true }).defaultNow().notNull(),
+  reverifiedBy: text("reverified_by"),
+  lastReverifiedAt: timestamp("last_reverified_at", { withTimezone: true }),
+}, (t) => ({
+  sourceObjectUnique: uniqueIndex("compliance_framework_source_object_unique").on(t.frameworkVersionId, t.sourceKey),
+  sourceObjectHash: check("compliance_framework_source_object_sha256", sql`${t.sha256} ~ '^[a-f0-9]{64}$'`),
+  sourceObjectGeneration: check("compliance_framework_source_object_generation", sql`${t.objectGeneration} ~ '^[0-9]+$'`),
 }));
 
 /** A requirement/control is catalog text, never evidence and never an implementation claim. */

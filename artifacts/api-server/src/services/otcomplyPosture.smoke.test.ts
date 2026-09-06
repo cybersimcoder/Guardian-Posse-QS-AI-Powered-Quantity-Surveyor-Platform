@@ -21,7 +21,7 @@
 // POST /poams/:id/notes lines 1041-1046).
 
 import { describe, it, expect } from "vitest";
-import { CMMC_L2_FAMILIES, OPEN_POAMS } from "../routes/otcomply-intelligence.js";
+import { CMMC_L2_FAMILIES, evaluateEvidencePosture, isProjectionReviewerIndependent } from "../routes/otcomply-intelligence.js";
 
 // ── POAM note validation helpers (mirrors the route guard) ───────────────────
 
@@ -39,9 +39,7 @@ function validatePoamNote(note: unknown, author: unknown): { ok: true } | { ok: 
 
 function computePosture() {
   const total   = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
-  const met     = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
-  const percent = Math.round((met / total) * 1000) / 10;
-  return { total, met, percent };
+  return { total };
 }
 
 // ── FAM-OIC receipt count (static — 10 entries, GP-#1438–#1447) ───────────────
@@ -57,26 +55,52 @@ describe("OTComply posture smoke — headline numbers match the Dashboard", () =
     expect(total).toBe(110);
   });
 
-  it("met practices == 105", () => {
-    const { met } = computePosture();
-    expect(met).toBe(105);
-  });
-
-  it("percent == 95.5 (OICCP-CR cryptographic snapshot value)", () => {
-    const { percent } = computePosture();
-    expect(percent).toBe(95.5);
-  });
-
   it("families.length == 14 (all CMMC L2 domains present)", () => {
     expect(CMMC_L2_FAMILIES.length).toBe(14);
   });
 
-  it("open POAMs == 5 (active gap list)", () => {
-    expect(OPEN_POAMS.length).toBe(5);
-  });
-
   it("FAM-OIC receipt chain has 10 entries (GP-#1438–#1447)", () => {
     expect(FAM_OIC_COUNT).toBe(10);
+  });
+});
+
+describe("evidence-backed posture predicate", () => {
+  const accepted = {
+    decision: "APPLICABLE",
+    evidence: { sourceVerificationStatus: "VERIFIED", revokedAt: null },
+    verification: { outcome: "PASS", validUntil: null },
+    review: { decision: "ACCEPTED", reviewerActorId: "independent-reviewer", verifierActorId: "verifier" },
+  };
+  it("accepts only current verified PASS evidence with independent acceptance", () => {
+    expect(evaluateEvidencePosture(accepted)).toBe("accepted");
+  });
+  it("reports missing when no applicability or evidence exists", () => {
+    expect(evaluateEvidencePosture({})).toBe("missing");
+    expect(evaluateEvidencePosture({ decision: "APPLICABLE" })).toBe("missing");
+  });
+  it("reports stale current evidence whose verification expired", () => {
+    expect(evaluateEvidencePosture({ ...accepted, verification: { outcome: "PASS", validUntil: new Date(0) } })).toBe("stale");
+  });
+  it("rejects revoked/unverified, failed, unreviewed, and self-reviewed evidence", () => {
+    expect(evaluateEvidencePosture({ ...accepted, evidence: { sourceVerificationStatus: "VERIFIED", revokedAt: new Date() } })).toBe("unsupported");
+    expect(evaluateEvidencePosture({ ...accepted, evidence: { sourceVerificationStatus: "UNVERIFIED", revokedAt: null } })).toBe("unsupported");
+    expect(evaluateEvidencePosture({ ...accepted, verification: { outcome: "FAIL", validUntil: null } })).toBe("unsupported");
+    expect(evaluateEvidencePosture({ ...accepted, review: null })).toBe("unsupported");
+    expect(evaluateEvidencePosture({ ...accepted, review: { decision: "ACCEPTED", reviewerActorId: "verifier", verifierActorId: "verifier" } })).toBe("unsupported");
+  });
+  it("makes an active canonical POA&M non-accepted", () => {
+    expect(evaluateEvidencePosture({ ...accepted, activePoam: true })).toBe("active-poam");
+  });
+  it("does not count N/A or invented inheritance without the absent durable model", () => {
+    expect(evaluateEvidencePosture({ ...accepted, decision: "NOT_APPLICABLE", decisionRationale: "cloud hosted" })).toBe("unsupported");
+  });
+  it("requires source re-verification rather than accepting an old VERIFIED label", () => {
+    expect(evaluateEvidencePosture({ ...accepted, sourceCurrent: false })).toBe("unsupported");
+  });
+  it("rejects a reviewer who owns or stated the current implementation", () => {
+    const review = { reviewerActorId: "owner", verifierActorId: "verifier" };
+    expect(isProjectionReviewerIndependent(review, [{ ownerActorId: "owner", statedBy: "implementer" }])).toBe(false);
+    expect(isProjectionReviewerIndependent(review, [{ ownerActorId: "someone-else", statedBy: "owner" }])).toBe(false);
   });
 });
 

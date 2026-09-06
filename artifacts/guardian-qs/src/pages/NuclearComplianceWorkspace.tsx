@@ -25,7 +25,10 @@ import {
   useClosePoam,
   useGetPilotEvidence,
   useExportPilot,
-  useGetBrokerSources
+  useGetBrokerSources,
+  useCmmcL2SourceCustody,
+  useImportCmmcL2Sources,
+  useReverifyCmmcL2Sources
 } from "@/hooks/use-nuclear-compliance";
 import { useAuth } from "@/lib/authContext";
 
@@ -42,9 +45,21 @@ export default function NuclearComplianceWorkspace() {
   
   const { data: frameworks } = useGetFrameworks();
   const { data: brokerSources } = useGetBrokerSources();
+  const { data: cmmcCustody } = useCmmcL2SourceCustody();
 
   const createPilot = useCreatePilot();
   const exportPilot = useExportPilot();
+  const importCmmc = useImportCmmcL2Sources();
+  const reverifyCmmc = useReverifyCmmcL2Sources();
+
+  const handleCmmcCustody = async (operation: "import" | "reverify") => {
+    try {
+      await (operation === "import" ? importCmmc : reverifyCmmc).mutateAsync();
+      toast({ title: operation === "import" ? "CMMC source set imported" : "CMMC sources reverified", description: "Private source custody metadata refreshed; this is not compliance evidence." });
+    } catch (err: any) {
+      toast({ title: "Admin source custody operation failed", description: err.message, variant: "destructive" });
+    }
+  };
 
   const [newPilotName, setNewPilotName] = useState("");
   const [newPilotBoundary, setNewPilotBoundary] = useState("");
@@ -114,6 +129,24 @@ export default function NuclearComplianceWorkspace() {
             </Link>
           </div>
         </div>
+
+        <Card className="glass-panel border-primary/30">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg flex items-center gap-2"><FileCheck className="h-5 w-5 text-primary" /> CMMC Level 2 Source Custody</CardTitle>
+            <CardDescription>Admin-only import and immutable-generation reverification of the fixed NIST source set. The DoD assessment guide is a publisher-unavailable locator only. Source custody is not submitted compliance evidence.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex flex-wrap gap-2 items-center">
+              <Badge variant={cmmcCustody?.postureAuthoritative ? "default" : "secondary"}>{cmmcCustody?.postureAuthoritative ? "AUTHORITATIVE · RECENTLY REVERIFIED" : "NOT AUTHORITATIVE"}</Badge>
+              <span className="text-xs text-muted-foreground">{cmmcCustody?.framework?.lastReverifiedAt ? `Last reverified ${new Date(cmmcCustody.framework.lastReverifiedAt).toLocaleString()}` : "No approved local source set"}</span>
+            </div>
+            <div className="text-xs text-muted-foreground">{cmmcCustody?.sources?.length ?? 0}/2 private immutable NIST source objects retained; bytes are never displayed or downloadable here. DoD assessment-guide custody: {cmmcCustody?.assessmentGuide?.custodyStatus ?? "publisher_unavailable"} (locator only; not evidence).</div>
+          </CardContent>
+          <CardFooter className="gap-2">
+            <Button size="sm" onClick={() => handleCmmcCustody("import")} disabled={importCmmc.isPending || reverifyCmmc.isPending}>{importCmmc.isPending ? "Importing…" : "Import fixed source set"}</Button>
+            <Button size="sm" variant="outline" onClick={() => handleCmmcCustody("reverify")} disabled={!cmmcCustody?.framework || importCmmc.isPending || reverifyCmmc.isPending}>{reverifyCmmc.isPending ? "Reverifying…" : "Reverify immutable sources"}</Button>
+          </CardFooter>
+        </Card>
 
         {/* Project & Pilot Selection */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

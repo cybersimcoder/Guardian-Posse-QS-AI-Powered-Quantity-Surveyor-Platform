@@ -857,6 +857,14 @@ describe("CMMC Evidence Registry — contract tests", () => {
     expect(status).toBe(403);
     expect(body.error).toMatch(/evidence/i);
   });
+  it("17b. GET /storage/objects/compliance-sources/* → 403 with no source bytes for every caller", async () => {
+    for (const principal of ["anon", "user"]) {
+      const { status, body } = await call("GET", principal, "/storage/objects/compliance-sources/cmmc-l2-rev2/nist/private-source");
+      expect(status).toBe(403);
+      expect(body.error).toMatch(/compliance source/i);
+      expect(JSON.stringify(body)).not.toContain("private-source");
+    }
+  });
 
   // ── 18. OTComply bridge: known control ID is bridged ─────────────────────────
   it("18. OTComply bridge accepts a control ID that exists in CMMC_L2_FAMILIES", async () => {

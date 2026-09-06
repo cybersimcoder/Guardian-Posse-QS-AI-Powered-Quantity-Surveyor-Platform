@@ -54,9 +54,10 @@ interface PostureScore {
 
 async function fetchPostureScore(): Promise<PostureScore> {
   const base = getApiBase();
-  const res = await fetch(`${base}/api/otcomply/intelligence/posture`);
+  const res = await fetch(`${base}/api/otcomply/intelligence/posture`, { headers: apiHeaders() });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json() as { ok: boolean; score: PostureScore };
+  if (!data.score) throw new Error("catalog authority unavailable");
   return data.score;
 }
 
@@ -275,7 +276,7 @@ const CROSS_CONTROLS: CrossControl[] = [
 
   // ── SOC 2 ─────────────────────────────────────────────────────────────────
   { id:"CC1.1", framework:"SOC 2", family:"CC1 Control Env", name:"Demonstrates Commitment to Integrity & Ethics", requirement:"The entity demonstrates a commitment to integrity and ethical values.", evidenceArtifact:"Gov^rnd Agent Chain (GGAD-CR through GGAP-CR); CTF Alignment attestation; STRICT-HONESTY policy in legal.tsx", automationPath:"crta-audit-chain", collectionFrequency:"Continuous", status:"Automated", receiptTag:"GGAD-CR-{cycleId}" },
-  { id:"CC3.1", framework:"SOC 2", family:"CC3 Risk Assess", name:"Specifies Objectives",                         requirement:"The entity specifies objectives with sufficient clarity to enable identification and assessment of risks.", evidenceArtifact:"OTComply posture objectives; CMMC L2 95.5% target; AI Risk Register objectives", automationPath:"otcomply-posture", collectionFrequency:"Monthly", status:"Automated", receiptTag:"OTAG-CR-{scanId}" },
+  { id:"CC3.1", framework:"SOC 2", family:"CC3 Risk Assess", name:"Specifies Objectives",                         requirement:"The entity specifies objectives with sufficient clarity to enable identification and assessment of risks.", evidenceArtifact:"OTComply posture objectives; AI Risk Register objectives", automationPath:"otcomply-posture", collectionFrequency:"Monthly", status:"Automated", receiptTag:"OTAG-CR-{scanId}" },
   { id:"CC4.1", framework:"SOC 2", family:"CC4 Monitoring", name:"Conducts Ongoing Evaluations",                   requirement:"The entity selects, develops, and performs ongoing evaluations to ascertain controls are present and functioning.", evidenceArtifact:"SpiderClaw continuous monitor; enclave posture monitor; OTComply drift receipt; cATO ATOM-CR", automationPath:"sc-cmmc-monitor", collectionFrequency:"Continuous", status:"Automated", receiptTag:"SCMC-DRIFT-{ts}" },
   { id:"CC6.1", framework:"SOC 2", family:"CC6 Logical Access", name:"Logical Access Security",                   requirement:"The entity implements logical access security software, infrastructure, and architectures over protected information assets.", evidenceArtifact:"requireAuth middleware; Clerk tenant MFA; requireActionToken OTP; CRTA audit chain on all access events", automationPath:"crta-audit-chain", collectionFrequency:"Continuous", status:"Automated", receiptTag:"CRTA-AUTH-{ts}" },
   { id:"CC6.6", framework:"SOC 2", family:"CC6 Logical Access", name:"Restricts Logical Access to Boundary",      requirement:"The entity implements controls to prevent or detect and act upon the introduction of unauthorized or malicious software.", evidenceArtifact:"Egress guard default-deny; pnpm audit gate; SAST scan; SBOM freshness check; no unauthorized outbound connections", automationPath:"enclave-posture", collectionFrequency:"Continuous", status:"Automated", receiptTag:"ENCLAVE-POSTURE-{ts}" },
@@ -295,6 +296,7 @@ const CROSS_CONTROLS: CrossControl[] = [
 // ── Helper components ─────────────────────────────────────────────────────────
 
 const STATUS_CFG: Record<string, { label: string; cls: string; Icon: React.FC<{className?:string}> }> = {
+  CATALOG_ONLY: { label:"Catalog only", cls:"border-slate-500/40 bg-slate-500/10 text-slate-300", Icon:MinusCircle },
   MET:        { label:"MET",       cls:"border-emerald-500/40 bg-emerald-500/10 text-emerald-300", Icon:CheckCircle2 },
   PARTIAL:    { label:"PARTIAL",   cls:"border-amber-500/40 bg-amber-500/10 text-amber-300",      Icon:AlertCircle  },
   NOT_MET:    { label:"NOT MET",   cls:"border-red-500/40 bg-red-500/10 text-red-300",             Icon:XCircle      },
@@ -356,10 +358,10 @@ function RegistryTab() {
   } => ({
     id: p.id, framework:"CMMC", family: `${p.domain} — ${p.domainName}`,
     name: `${p.ref} ${p.domainName}`, requirement: p.requirement,
-    evidenceArtifact: p.evidenceArtifact ?? p.platformEvidence,
-    status: p.status, frequency: p.status === "MET" ? "Continuous" : "Manual",
-    automationPath: p.status === "MET" ? "crta-audit-chain" : null,
-    receiptTag: p.evidenceArtifact?.startsWith("GET") ? "CRTA-{ts}" : null,
+    evidenceArtifact: "Static catalog mapping only — evidence acceptance is shown in the scoped Dashboard.",
+    status: "Catalog only", frequency: "Not an assessment",
+    automationPath: null,
+    receiptTag: null,
     extra: { gap: p.gap, customerGuidance: p.customerGuidance, evidenceMethods: p.evidenceMethods },
   })), []);
 
@@ -932,15 +934,15 @@ function ProcessMapTab() {
 // ── Tab 4: Configuration Management ──────────────────────────────────────────
 function ConfigMgmtTab() {
   const cmControls = [
-    { id:"CM.L2-3.4.1", name:"Baseline Configuration",      status:"MET",     artifact:"CM Vault baseline snapshot; SBOM; ARCS Pi node inventory" },
-    { id:"CM.L2-3.4.2", name:"Security Config Enforcement", status:"MET",     artifact:"DCSA agent enforces config baseline continuously; DCSAI-CR receipt" },
-    { id:"CM.L2-3.4.3", name:"Change Control",              status:"PARTIAL",  artifact:"CM Vault CR workflow with CISO approval chain" },
-    { id:"CM.L2-3.4.4", name:"Security Impact Analysis",    status:"PARTIAL",  artifact:"CR form security-impact field; VeriGate gate on AI-generated analyses" },
-    { id:"CM.L2-3.4.5", name:"Least-Privilege Access",      status:"MET",     artifact:"requireAuth → requireAdmin → requireActionToken stack" },
-    { id:"CM.L2-3.4.6", name:"Nonessential Functions",      status:"MET",     artifact:"Egress guard allowlist (only required hosts); no unnecessary services" },
-    { id:"CM.L2-3.4.7", name:"Deny by Exception",           status:"MET",     artifact:"Default-deny outbound (egressGuard.ts); allowlist is the exception" },
-    { id:"CM.L2-3.4.8", name:"User-Installed Software",     status:"PARTIAL",  artifact:"DCSA agent monitors installed-software inventory delta" },
-    { id:"CM.L2-3.4.9", name:"Third-Party Components",      status:"MET",     artifact:"pnpm audit gate on every commit; SBOM; supply chain VTG chain" },
+    { id:"CM.L2-3.4.1", name:"Baseline Configuration",      status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.2", name:"Security Config Enforcement", status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.3", name:"Change Control",              status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.4", name:"Security Impact Analysis",    status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.5", name:"Least-Privilege Access",      status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.6", name:"Nonessential Functions",      status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.7", name:"Deny by Exception",           status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.8", name:"User-Installed Software",     status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
+    { id:"CM.L2-3.4.9", name:"Third-Party Components",      status:"CATALOG_ONLY", artifact:"Static catalog mapping only — view the scoped Dashboard for evidence." },
   ];
 
   const linkItems = [
@@ -1050,7 +1052,7 @@ function CatoTab() {
   ];
 
   const certPaths = [
-    { label:"CMMC Level 2",       score:"89%",  detail:"98/110 practices MET · SPRS –3 · C3PAO-ready package", href:"/registry",       color:"text-violet-400 border-violet-500/30" },
+    { label:"CMMC Level 2",       score:"Catalog",  detail:"Static catalog coverage only — view Dashboard for scoped evidence-backed self-assessment", href:"/dashboard", color:"text-violet-400 border-violet-500/30" },
     { label:"FedRAMP Moderate",   score:"94%",  detail:"AC/AU/CA/CM/SC/SI/RA families · pre-authorization prep · cATO CA-2 wired", href:"/fedramp",        color:"text-sky-400 border-sky-500/30" },
     { label:"NERC CIP",           score:"90%",  detail:"CIP-002 through CIP-013 · OT/ICS posture · Pi mesh compliance", href:"/nerc-cip",       color:"text-amber-400 border-amber-500/30" },
     { label:"NRC 73.54",          score:"87%",  detail:"Cybersecurity plan · CDA protection · defense-in-depth", href:"/primitives",     color:"text-orange-400 border-orange-500/30" },
@@ -1134,7 +1136,6 @@ function CatoTab() {
 // ── Summary stats ─────────────────────────────────────────────────────────────
 function SummaryStats() {
   const cmmc  = CMMC_L2_PRACTICES;
-  const metCount  = cmmc.filter(p => p.status === "MET").length;
   const autoCount = AUTOMATION_PATHS.filter(p => p.status === "Active").length;
   const procCount = PROCESS_REGISTRY.length;
   const crossCount = CROSS_CONTROLS.length;
@@ -1145,7 +1146,7 @@ function SummaryStats() {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
       {[
         { label:"Controls Mapped",    value:`${totalControls}`,          color:"text-cyan-400"   },
-        { label:"CMMC Practices MET", value:`${metCount}/110`,           color:"text-emerald-400"},
+        { label:"CMMC Catalog Items", value:`${cmmc.length} (not assessed)`, color:"text-slate-400"},
         { label:"Automation Pipelines",value:`${autoCount} active`,       color:"text-violet-400" },
         { label:"Processes Documented",value:`${procCount}`,              color:"text-amber-400"  },
         { label:"Automated Processes", value:`${autoProcs}/${procCount}`, color:"text-green-400"  },

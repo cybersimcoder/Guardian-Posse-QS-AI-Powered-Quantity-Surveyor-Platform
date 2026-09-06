@@ -30,7 +30,7 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
-import { requireAdmin, requireAuth, getUserEmail } from "../middleware/security.js";
+import { requireAdmin, requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import {
   pushEvidenceBundle, buildRelayAttestation, revokeBundle,
@@ -42,13 +42,26 @@ import {
 import {
   generatePack, buildDeltaPack, addCustodyEvent, buildEmbeddedVerifier, readPacks,
 } from "../services/evidencePack.js";
-import { db } from "@workspace/db";
+import { db, projectsTable } from "@workspace/db";
 import {
   cmmcEvidenceArtifactsTable,
   cmmcEvidenceLinksTable,
+  complianceFrameworkVersionsTable,
+  complianceFrameworkSourceObjectsTable,
+  complianceRequirementsTable,
+  complianceRequiredEvidenceTypesTable,
+  nuclearPilotSystemsTable,
+  complianceApplicabilityDecisionsTable,
+  complianceSubmittedEvidenceReferencesTable,
+  complianceVerificationResultsTable,
+  complianceIndependentReviewsTable,
+  compliancePoamItemsTable,
 } from "@workspace/db";
-import { eq, and as dbAnd } from "drizzle-orm";
+import { eq, and as dbAnd, desc, isNull } from "drizzle-orm";
 import { getRun as getLegalVerifyRun } from "../services/legalVerifyLedger.js";
+import { refreshAcceptedProposalStatuses } from "../services/nuclearEvidenceBroker.js";
+import { CMMC_L2_REV2_FRAMEWORK_KEY, CMMC_L2_REV2_VERSION, isCmmcL2PostureAuthoritative, loadPilotComplianceRows } from "./compliance-foundation.js";
+import { CMMC_L2_REV2_CANONICAL_IDENTIFIERS } from "../services/cmmcL2SourceCustody.js";
 
 const router = Router();
 
@@ -1065,7 +1078,9 @@ const CLOSED_POAMS = [
 // These are the canonical data sources for the /posture endpoint.
 // Smoke and drift tests import these directly so the assertions can never
 // silently diverge from what the endpoint actually serves.
-export { CMMC_L2_FAMILIES, OPEN_POAMS };
+// Identifier identity is shared with source custody; no status/mechanism from
+// this historical projection is used when importing the official CSV.
+export { CMMC_L2_FAMILIES, OPEN_POAMS, CMMC_L2_REV2_CANONICAL_IDENTIFIERS };
 export type { FamilyDef };
 
 // POAM notes helpers and path exported so the persistence smoke test can
@@ -1140,74 +1155,219 @@ function buildFamOicReceipts(): Array<{ id: string; gp: string; desc: string; ta
     hmacHex(sha256hex(`oic:${label}:${hn}`), JSON.stringify({ ...payload, ts }));
 
   return [
-    { id: "OICCP-CR", gp: "GP-#1438", desc: "Compliance Posture Receipt — 110-control CMMC L2 cryptographic snapshot",         tag: mk("oiccp", { controls: 110, met: 105, percent: 95.5 }) },
+    { id: "OICCP-CR", gp: "GP-#1438", desc: "Legacy posture receipt — not assessment evidence and never a compliance score",     tag: mk("oiccp", { catalogControls: 110, evidenceEffect: "none" }) },
     { id: "OICCF-CR", gp: "GP-#1439", desc: "Control Family Receipt — per-family evidence bundle for all 14 CMMC L2 families", tag: mk("oiccf", { families: 14, gpReceipts: CMMC_L2_FAMILIES.map(f => f.gpReceipt) }) },
     { id: "OICPM-CR", gp: "GP-#1440", desc: "POAM Management Receipt — lifecycle seal: gap → remediation → closure",           tag: mk("oicpm", { openPoams: OPEN_POAMS.length, closedPoams: CLOSED_POAMS.length }) },
     { id: "OICVL-CR", gp: "GP-#1441", desc: "Validation Lifecycle Receipt — chains assessment date to evidence package",        tag: mk("oicvl", { closedPoams: CLOSED_POAMS.length, lastClosed: CLOSED_POAMS[CLOSED_POAMS.length-1]?.closedDate }) },
     { id: "OICEV-CR", gp: "GP-#1442", desc: "Evidence Vault Link Receipt — maps evidence vault entries to OTComply records",   tag: mk("oicev", { vaultFamilies: 14, otcomplySource: "OTComply Passthrough v1.0" }) },
     { id: "OICCD-CR", gp: "GP-#1443", desc: "CyberDocs Cross-Reference Receipt — seals the doc-to-control mapping",           tag: mk("oiccd", { cyberdocsPath: "/guardian-qs/cyberdocs", controlCount: 110 }) },
-    { id: "OICCR-CR", gp: "GP-#1444", desc: "Cross-Chain Compliance Receipt — bridges OTComply findings into GP native chain", tag: mk("oiccr", { gpFamilies: ["FAM-L1","FAM-EV","FAM-CA","FAM-ATO","FAM-KEV","FAM-OIC"], met: 105 }) },
+    { id: "OICCR-CR", gp: "GP-#1444", desc: "Cross-Chain receipt — mapping metadata only, not evidence or a compliance score", tag: mk("oiccr", { gpFamilies: ["FAM-L1","FAM-EV","FAM-CA","FAM-ATO","FAM-KEV","FAM-OIC"], evidenceEffect: "none" }) },
     { id: "OICIL-CR", gp: "GP-#1445", desc: "Intelligence Layer Receipt — master receipt for OTComply passthrough",            tag: mk("oicil", { layer: "OTComply Intelligence Layer", endpoint: "/api/otcomply/intelligence/posture" }) },
-    { id: "OICSV-CR", gp: "GP-#1446", desc: "Score Validation Receipt — cryptographic proof that 95.5% posture is reproducible",tag: mk("oicsv", { met: 105, total: 110, percent: 95.5, methodology: "NIST SP 800-171A DoD Assessment" }) },
+    { id: "OICSV-CR", gp: "GP-#1446", desc: "Legacy score receipt — hashes and generated receipts do not establish accepted evidence",tag: mk("oicsv", { evidenceEffect: "none" }) },
     { id: "OICSD-CR", gp: "GP-#1447", desc: "FAM-OIC Sovereign Deployment Receipt — chain summary, next free GP-#1448",       tag: mk("oicsd", { famOic: "GP-#1438–#1447", nextFree: "GP-#1448" }) },
   ];
 }
 
-// ── GET /posture ──────────────────────────────────────────────────────────────
-// (mounted at /otcomply/intelligence → full path /api/otcomply/intelligence/posture)
-// OICCP-CR dashboard payload — CMMC L2 posture, FAM-OIC receipts, POAM summary
+// ── Evidence-backed CMMC L2 posture ───────────────────────────────────────────
+// This projection deliberately treats the historical CMMC_L2_FAMILIES array as
+// a 110-item catalog only. Its labels, mechanisms, hashes, and generated
+// FAM-OIC receipts are never inputs to an accepted result.
+type EvidencePostureState = "accepted" | "missing" | "stale" | "unsupported" | "active-poam" | "not-applicable";
+const catalogControls = CMMC_L2_FAMILIES.flatMap(f => f.controls.map(c => ({
+  id: c.id, title: c.title, family: f.abbrev, familyName: f.name,
+})));
+const activePoamStatuses = new Set(["OPEN", "IN_PROGRESS"]);
+const normalizeControlKey = (key: string) => key.replace(/^CMMC:/i, "").trim().toUpperCase();
+export function isProjectionReviewerIndependent(
+  review: { reviewerActorId: string; verifierActorId: string } | null | undefined,
+  implementations: Array<{ ownerActorId: string; statedBy: string }>,
+): boolean {
+  return Boolean(review) && review!.reviewerActorId !== review!.verifierActorId &&
+    !implementations.some(i => i.ownerActorId === review!.reviewerActorId || i.statedBy === review!.reviewerActorId);
+}
 
-router.get("/posture", (_req: Request, res: Response) => {
-  const ts = new Date().toISOString();
-  const met   = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
-  const total = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
+export function evaluateEvidencePosture(input: {
+  decision?: string;
+  decisionRationale?: string;
+  evidence?: { sourceVerificationStatus: string; revokedAt: Date | null } | null;
+  sourceCurrent?: boolean;
+  verification?: { outcome: string; validUntil: Date | null } | null;
+  review?: { decision: string; reviewerActorId: string; verifierActorId: string } | null;
+  activePoam?: boolean;
+}): EvidencePostureState {
+  // There is no durable inheritance model in the canonical foundation. Never
+  // infer inheritance from cloud/provider wording or a static catalog label.
+  if (input.decision === "NOT_APPLICABLE") {
+    // The foundation records rationale/decider but has no expiry, boundary,
+    // responsibility, source-evidence, and independent approval fields needed
+    // to make an N/A countable. Keep it visible but unsupported.
+    return "unsupported";
+  }
+  if (!input.decision || input.decision === "PENDING") return "missing";
+  if (input.activePoam) return "active-poam";
+  if (!input.evidence || !input.verification) return "missing";
+  if (input.evidence.revokedAt || input.evidence.sourceVerificationStatus !== "VERIFIED" || input.sourceCurrent === false) return "unsupported";
+  if (input.verification.validUntil && input.verification.validUntil.getTime() < Date.now()) return "stale";
+  if (input.verification.outcome !== "PASS") return "unsupported";
+  if (!input.review || input.review.decision !== "ACCEPTED" || input.review.reviewerActorId === input.review.verifierActorId) return "unsupported";
+  return "accepted";
+}
 
-  const metSum          = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
-  const pct  = Math.round((met / total) * 1000) / 10;                         // 95.5
+router.get("/posture", requireAuth, async (req: Request, res: Response) => {
+  try {
+    const email = getUserEmail(req);
+    if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+    const projectValue = req.query.projectId;
+    const pilotValue = req.query.pilotId;
+    const projectId = projectValue === undefined ? null : Number(projectValue);
+    const pilotId = pilotValue === undefined ? null : Number(pilotValue);
+    if ((projectId !== null && (!Number.isSafeInteger(projectId) || projectId < 1)) ||
+        (pilotId !== null && (!Number.isSafeInteger(pilotId) || pilotId < 1))) {
+      res.status(400).json({ error: "invalid_scope_id" }); return;
+    }
 
-  const chainInput  = JSON.stringify({ met, total, pct, ts, families: CMMC_L2_FAMILIES.map(f => ({ abbrev: f.abbrev, score: f.score })) });
-  const chainRoot   = hmacHex(sha256hex(`oic:posture:${os.hostname()}`), chainInput);
+    const allProjects = await db.select({ id: projectsTable.id, name: projectsTable.name, ownerEmail: projectsTable.ownerEmail })
+      .from(projectsTable);
+    const projects = isAdmin(email) ? allProjects : allProjects.filter(p => p.ownerEmail === email);
+    if (projectId !== null && !projects.some(p => p.id === projectId)) {
+      res.status(403).json({ error: "project_access_denied" }); return;
+    }
+    const authorizedProjectIds = new Set(projects.map(p => p.id));
+    const authorizedPilots = (await db.select().from(nuclearPilotSystemsTable))
+      .filter(p => authorizedProjectIds.has(p.projectId));
+    const selectedProjectPilots = projectId === null ? [] : authorizedPilots.filter(p => p.projectId === projectId);
+    const pilots = authorizedPilots.map(p => ({ id: p.id, projectId: p.projectId, systemName: p.systemName, active: p.active }));
+    const pilot = pilotId === null ? null : selectedProjectPilots.find(p => p.id === pilotId);
+    if (pilotId !== null && !pilot) { res.status(403).json({ error: "pilot_access_denied" }); return; }
 
-  return res.json({
-    ok: true,
-    otcomply: {
-      synced: true,
-      lastSync: ts,
-      source: "OTComply Passthrough v1.0 — self-attested CMMC L2 posture derived from GP platform evidence",
-    },
-    score: { met, total, percent: pct },
-    families: CMMC_L2_FAMILIES.map(f => ({
-      abbrev: f.abbrev,
-      name: f.name,
-      practices: f.practices,
-      met: f.met,
-      score: f.score,
-      poams: f.controls.filter(c => c.status === "OPEN-POAM").length,
-      gpReceipt: f.gpReceipt,
-    })),
-    poams: {
-      open: ((): typeof OPEN_POAMS => {
-        const notes = readPoamNotes();
-        const now   = Date.now();
-        return OPEN_POAMS.map(p => {
-          const poamNotes       = notes[p.id] ?? [];
-          const lastNote        = poamNotes[poamNotes.length - 1];
-          const percentComplete = lastNote?.percentComplete ?? 0;
-          const staleDays: number | null = lastNote
-            ? Math.floor((now - new Date(lastNote.ts).getTime()) / (1000 * 60 * 60 * 24))
-            : null;
-          return { ...p, notes: poamNotes, percentComplete, staleDays } as any;
-        });
-      })(),
-      closedCount: CLOSED_POAMS.length,
-    },
-    gpChainIntegrity: {
-      chainRoot,
-      verifiedAt: ts,
-    },
-    famOic: buildFamOicReceipts(),
-    invention: "FAM-OIC · GP-#1438–#1447 · OICCP-CR Compliance Posture Receipt",
-  });
+    // Only the one fixed source-custody identity is eligible.  Never broaden
+    // this selector with a display-name/version heuristic.
+    const [authoritativeVersion] = await db.select().from(complianceFrameworkVersionsTable).where(dbAnd(
+      eq(complianceFrameworkVersionsTable.frameworkKey, CMMC_L2_REV2_FRAMEWORK_KEY),
+      eq(complianceFrameworkVersionsTable.version, CMMC_L2_REV2_VERSION),
+      isNull(complianceFrameworkVersionsTable.retiredAt),
+    )).limit(1);
+    const authoritativeRequirements = authoritativeVersion
+      ? await db.select().from(complianceRequirementsTable)
+        .where(eq(complianceRequirementsTable.frameworkVersionId, authoritativeVersion.id))
+      : [];
+    const authoritativeSources = authoritativeVersion
+      ? await db.select().from(complianceFrameworkSourceObjectsTable).where(eq(complianceFrameworkSourceObjectsTable.frameworkVersionId, authoritativeVersion.id))
+      : [];
+    const officialBaseline = Boolean(authoritativeVersion) &&
+      isCmmcL2PostureAuthoritative(authoritativeVersion!, authoritativeSources, authoritativeRequirements);
+    const catalogAuthority = {
+      authoritative: officialBaseline, current: officialBaseline,
+      frameworkVersion: authoritativeVersion?.version ?? null, sourceUri: authoritativeVersion?.sourceUri ?? null,
+      reason: officialBaseline ? null : "The exact CMMC L2 Rev2 source-custody identity, two immutable NIST sources, approved 110-control catalog, and recent reverification are required.",
+    };
+    if (!officialBaseline) {
+      res.json({
+        schema: "cmmc-l2-evidence-posture/v1", generatedAt: new Date().toISOString(), certification: false,
+        assessmentLabel: "Evidence-backed self-assessment", selection: { projectId, pilotId, selectionRequired: !pilot },
+        available: { projects: projects.map(p => ({ id: p.id, name: p.name })), pilots },
+        catalog: { framework: "CMMC Level 2 / NIST SP 800-171 Rev. 2", controlCount: null,
+          sourceAuthority: { ...catalogAuthority, authoritative: false, current: false,
+            reason: authoritativeVersion ? "The authoritative version does not contain the exact official 110 AVAILABLE requirements baseline." : catalogAuthority.reason } },
+        boundary: pilot ? { systemName: pilot.systemName, systemBoundary: pilot.systemBoundary } : null,
+        score: null, stateCounts: null, families: [], poams: { active: 0, overdue: 0, open: [], closedCount: 0 },
+        readyForAssessment: false,
+        nextActions: ["Retain and re-verify exact official CMMC L2 / NIST SP 800-171 Rev. 2 source bytes and hash, then register its 110 requirements in the canonical foundation."],
+        policyNotice: "Phase II is suspended July 13 2026. Phase I self-assessment remains. This endpoint never certifies.",
+      });
+      return;
+    }
+    if (!pilot) {
+      res.json({
+        schema: "cmmc-l2-evidence-posture/v1", generatedAt: new Date().toISOString(), certification: false,
+        assessmentLabel: "Evidence-backed self-assessment", selection: { projectId, pilotId, selectionRequired: true },
+        available: { projects: projects.map(p => ({ id: p.id, name: p.name })), pilots },
+        catalog: { framework: "CMMC Level 2 / NIST SP 800-171 Rev. 2", controlCount: 110, sourceAuthority: catalogAuthority },
+        boundary: null, score: { accepted: 0, met: 0, applicable: 110, total: 110, unassessed: 110, percent: 0 },
+        stateCounts: { accepted: 0, missing: 110, stale: 0, unsupported: 0, "active-poam": 0, "not-applicable": 0 },
+        families: [], poams: { active: 0, overdue: 0, open: [], closedCount: 0 }, readyForAssessment: false,
+        nextActions: ["Select an authorized project and pilot; no tenant data is aggregated."],
+        policyNotice: "Phase II is suspended July 13 2026. Phase I self-assessment remains. This endpoint never certifies.",
+      });
+      return;
+    }
+    const refresh = await refreshAcceptedProposalStatuses({ projectId: pilot.projectId, pilotSystemId: pilot.id, actor: email });
+    if (refresh.failures.length) {
+      res.status(503).json({ error: "source_reverification_failed", detail: "Accepted evidence posture is unavailable until source re-verification succeeds." });
+      return;
+    }
+    const sharedRows = await loadPilotComplianceRows(pilot.id);
+    const allEvidenceTypes = await db.select().from(complianceRequiredEvidenceTypesTable);
+    const evidenceTypesByRequirement = new Map<number, typeof allEvidenceTypes>();
+    for (const evidenceType of allEvidenceTypes) {
+      const entries = evidenceTypesByRequirement.get(evidenceType.requirementId) ?? [];
+      entries.push(evidenceType);
+      evidenceTypesByRequirement.set(evidenceType.requirementId, entries);
+    }
+    const rows = new Map(sharedRows.map(row => [normalizeControlKey(row.requirement?.controlKey ?? ""), row]));
+    const controls = authoritativeRequirements.map(requirement => {
+      const row = rows.get(normalizeControlKey(requirement.controlKey));
+      const cadence = evidenceTypesByRequirement.get(requirement.id) ?? [];
+      const evidenceCheckedAt = row?.evidence?.lastReverifiedAt ?? null;
+      const cadenceStale = cadence.some(c => c.requiredForAcceptance && c.cadenceDays !== null &&
+        (!evidenceCheckedAt || evidenceCheckedAt.getTime() + c.cadenceDays * 86_400_000 < Date.now()));
+      const state = evaluateEvidencePosture(row ? {
+        decision: row.applicability.decision, decisionRationale: row.applicability.rationale, evidence: row.evidence,
+        verification: row.verification, review: row.review,
+        activePoam: Boolean(row.poam && activePoamStatuses.has(row.poam.status)),
+        sourceCurrent: Boolean(row.evidence?.lastReverifiedAt) && !cadenceStale,
+      } : {});
+      const implementationConflict = Boolean(row?.review && !isProjectionReviewerIndependent(row.review, row.implementations));
+      const safeState = implementationConflict ? "unsupported" : state;
+      return { id: requirement.controlKey, title: requirement.title, family: requirement.controlKey.split(".")[0] ?? "Other",
+        familyName: requirement.controlKey.split(".")[0] ?? "Other", state: safeState, reason: safeState === "unsupported" && row?.applicability.decision === "NOT_APPLICABLE"
+        ? "N/A is not countable: the canonical schema lacks durable expiry, boundary, responsibility, source evidence, and independent approval fields."
+        : implementationConflict ? "The reviewer is a current implementation owner or stater and is not independent." : undefined };
+    });
+    const states = ["accepted", "missing", "stale", "unsupported", "active-poam", "not-applicable"] as const;
+    const stateCounts = Object.fromEntries(states.map(state => [state, controls.filter(c => c.state === state).length])) as Record<EvidencePostureState, number>;
+    const familyKeys = [...new Set(controls.map(c => c.family))];
+    const families = familyKeys.map(family => {
+      const familyControls = controls.filter(c => c.family === family);
+      return { abbrev: family, name: family, practices: familyControls.length,
+        stateCounts: Object.fromEntries(states.map(s => [s, familyControls.filter(c => c.state === s).length])),
+        accepted: familyControls.filter(c => c.state === "accepted").length,
+        // Compatibility fields are calculated from the evidence projection,
+        // never from CMMC_L2_FAMILIES' historical labels.
+        met: familyControls.filter(c => c.state === "accepted").length,
+        score: familyControls.length ? Math.round(familyControls.filter(c => c.state === "accepted").length / familyControls.length * 100) : 0,
+        poams: familyControls.filter(c => c.state === "active-poam").length,
+        gpReceipt: "not-assessment-evidence",
+      };
+    });
+    const applicable = controls.length - stateCounts["not-applicable"];
+    // POA&Ms are scoped through this selected pilot's applicability rows, never
+    // by tenant alone (a tenant can operate more than one pilot).
+    const openPoams = sharedRows.flatMap(row =>
+      row.poam && activePoamStatuses.has(row.poam.status) ? [row.poam] : []);
+    const today = new Date().toISOString().slice(0, 10);
+    const overduePoams = openPoams.filter(p => p.dueDate < today).length;
+    res.json({
+      schema: "cmmc-l2-evidence-posture/v1", generatedAt: new Date().toISOString(),
+      certification: false, assessmentLabel: "Evidence-backed self-assessment",
+      selection: { projectId, pilotId, selectionRequired: !pilot },
+      available: { projects: projects.map(p => ({ id: p.id, name: p.name })), pilots },
+      catalog: { framework: "CMMC Level 2 / NIST SP 800-171 Rev. 2", controlCount: controls.length, sourceAuthority: catalogAuthority },
+      boundary: pilot ? { systemName: pilot.systemName, systemBoundary: pilot.systemBoundary } : null,
+      score: { accepted: stateCounts.accepted, met: stateCounts.accepted, applicable, total: controls.length, unassessed: stateCounts.missing, percent: applicable ? Math.round(stateCounts.accepted / applicable * 1000) / 10 : 0 },
+      stateCounts, families, poams: { active: openPoams.length, overdue: overduePoams, open: [], closedCount: 0 },
+      otcomply: { synced: Boolean(pilot), lastSync: new Date().toISOString(), source: "Canonical compliance foundation and durable evidence registry" },
+      gpChainIntegrity: { chainRoot: "Not used for assessment acceptance", verifiedAt: new Date().toISOString() },
+      famOic: [],
+      readyForAssessment: Boolean(authoritativeVersion) && applicable > 0 && stateCounts.accepted === applicable,
+      nextActions: !pilot ? ["Select an authorized project and pilot; no tenant data is aggregated."]
+        : ["Record applicability for each CMMC L2 requirement.", "Submit project/pilot-scoped evidence, verify PASS, and obtain independent acceptance.", "Resolve active POA&Ms and refresh stale evidence."],
+      controls,
+    });
+  } catch (error) {
+    console.error("[otcomply] evidence posture error:", error);
+    res.status(500).json({ error: "evidence_posture_unavailable" });
+  }
 });
 
 // ── POAM Notes types + helpers ────────────────────────────────────────────────
@@ -1334,16 +1494,15 @@ router.post("/poams/:id/notes", requireAuth, requireAdmin, (req: Request, res: R
 // (mounted at /otcomply/intelligence → full path /api/otcomply/intelligence/control-registry)
 // OICCF-CR full 110-control registry organized by family
 
-router.get("/control-registry", (_req: Request, res: Response) => {
-  const met   = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.met, 0);
+router.get("/control-registry", requireAuth, (_req: Request, res: Response) => {
   const total = CMMC_L2_FAMILIES.reduce((acc, f) => acc + f.practices, 0);
   return res.json({
     ok:        true,
-    framework: "CMMC Level 2 — NIST SP 800-171 Rev 2",
+    framework: "CMMC Level 2 catalog — NIST SP 800-171 Rev 2",
     total,
-    met,
-    families:  CMMC_L2_FAMILIES,
-    invention: "FAM-OIC · GP-#1439 · OICCF-CR Control Family Receipt",
+    catalogOnly: true,
+    families: CMMC_L2_FAMILIES.map(f => ({ ...f, met: 0, score: 0, controls: f.controls.map(c => ({ ...c, status: "CATALOG_ONLY" })) })),
+    disclaimer: "This is a static catalog, not a posture or assessment result. View the scoped evidence-backed self-assessment for accepted evidence.",
   });
 });
 

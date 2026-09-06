@@ -105,7 +105,9 @@ function Router() {
       <Navigation />
       <Switch>
         <Route path="/" component={Home} />
-        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/dashboard">
+          {() => <ProtectedRoute component={Dashboard} />}
+        </Route>
         <Route path="/registry" component={Registry} />
         <Route path="/packages" component={Packages} />
         <Route path="/verticals" component={Verticals} />

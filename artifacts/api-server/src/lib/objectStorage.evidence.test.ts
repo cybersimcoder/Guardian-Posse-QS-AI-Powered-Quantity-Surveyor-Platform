@@ -60,4 +60,17 @@ describe("ObjectStorageService evidence finalization", () => {
       { generation: Number(GENERATION) },
     );
   });
+
+  it("allows only the internal exact-generation compliance custody read", async () => {
+    const bytes = Buffer.from("private publisher source");
+    const exactFile = {
+      exists: vi.fn().mockResolvedValue([true]),
+      download: vi.fn().mockResolvedValue([bytes]),
+    };
+    const file = vi.fn().mockReturnValue(exactFile);
+    vi.spyOn(objectStorageClient, "bucket").mockReturnValue({ file } as any);
+    const service = new ObjectStorageService();
+    await expect(service.readComplianceSourceObject("/objects/compliance-sources/cmmc-l2-rev2/nist/source", GENERATION)).resolves.toEqual(bytes);
+    expect(file).toHaveBeenCalledWith("objects/compliance-sources/cmmc-l2-rev2/nist/source", { generation: Number(GENERATION) });
+  });
 });

@@ -5,11 +5,11 @@ import {
   Shield, AlertCircle, Loader2, RefreshCw, ChevronDown, ChevronUp,
   Download, Search, CheckCircle2, AlertTriangle, Clock,
 } from 'lucide-react';
-import { getApiBase } from '@/lib/api';
+import { apiHeaders, getApiBase } from '@/lib/api';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type ControlStatus = 'MET' | 'PARTIAL' | 'OPEN-POAM';
+type ControlStatus = 'MET' | 'PARTIAL' | 'OPEN-POAM' | 'CATALOG_ONLY';
 
 interface Control {
   id: string;
@@ -24,7 +24,8 @@ interface Family {
   abbrev: string;
   name: string;
   practices: number;
-  met: number;
+  met?: number;
+  catalogOnly?: boolean;
   score: number;
   gpReceipt: string;
   controls: Control[];
@@ -41,7 +42,7 @@ interface RegistryData {
 
 async function fetchRegistry(): Promise<RegistryData> {
   const base = getApiBase();
-  const res = await fetch(`${base}/api/otcomply/intelligence/control-registry`);
+  const res = await fetch(`${base}/api/otcomply/intelligence/control-registry`, { headers: apiHeaders() });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json() as Promise<RegistryData>;
 }
@@ -49,6 +50,11 @@ async function fetchRegistry(): Promise<RegistryData> {
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function StatusChip({ status }: { status: ControlStatus }) {
+  if (status === 'CATALOG_ONLY') return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-900/40 text-slate-300 border border-slate-700/30">
+      <Clock className="w-2.5 h-2.5" /> CATALOG ONLY
+    </span>
+  );
   if (status === 'MET') return (
     <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-900/40 text-emerald-400 border border-emerald-700/30">
       <CheckCircle2 className="w-2.5 h-2.5" /> MET

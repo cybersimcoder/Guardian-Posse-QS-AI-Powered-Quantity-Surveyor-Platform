@@ -201,6 +201,46 @@ export class ObjectStorageService {
     return { objectPath, objectGeneration: generation };
   }
 
+  /** Retain publisher source bytes only under the private source-custody prefix.
+   * The content hash is part of the path and `ifGenerationMatch: 0` prevents
+   * replacement; this method deliberately has no corresponding public URL. */
+  async storeComplianceSourceObject(
+    sourceKey: string,
+    sha256: string,
+    bytes: Buffer,
+    contentType: string,
+  ): Promise<{ objectPath: string; objectGeneration: string }> {
+    if (!/^[a-z0-9-]+$/.test(sourceKey) || !/^[a-f0-9]{64}$/.test(sha256)) {
+      throw new Error("Invalid compliance source identity");
+    }
+    if (createHash("sha256").update(bytes).digest("hex") !== sha256) {
+      throw new Error("Compliance source hash mismatch");
+    }
+    const objectPath = `/objects/compliance-sources/cmmc-l2-rev2/${sourceKey}/${sha256}`;
+    const objectFile = this.getObjectEntityFileHandle(objectPath);
+    try {
+      await objectFile.save(bytes, {
+        resumable: false,
+        preconditionOpts: { ifGenerationMatch: 0 },
+        metadata: { contentType, cacheControl: "no-store", metadata: { "compliance-source-custody": "cmmc-l2-rev2" } },
+      });
+    } catch (err: any) {
+      if (Number(err?.code) !== 409 && Number(err?.code) !== 412) throw err;
+    }
+    const [metadata] = await objectFile.getMetadata();
+    const objectGeneration = String(metadata.generation ?? "");
+    if (!/^\d+$/.test(objectGeneration)) throw new Error("Compliance source object generation unavailable");
+    return { objectPath, objectGeneration };
+  }
+
+  /** Read an exact immutable generation for source custody reverification. */
+  async readComplianceSourceObject(objectPath: string, objectGeneration: string): Promise<Buffer> {
+    if (!objectPath.startsWith("/objects/compliance-sources/")) throw new ObjectNotFoundError();
+    const file = await this.getObjectEntityFile(objectPath, objectGeneration);
+    const [bytes] = await file.download();
+    return Buffer.from(bytes);
+  }
+
   /** Immutable server-produced LoRA adapter; never accepts a client upload path. */
   async storeTrainingAdapterObject(jobId: string, bytes: Buffer): Promise<{ objectPath: string; objectGeneration: string }> {
     if (!/^[0-9a-f-]{36}$/i.test(jobId)) throw new Error("Invalid training job id");
