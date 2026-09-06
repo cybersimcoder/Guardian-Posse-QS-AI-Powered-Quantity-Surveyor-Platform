@@ -10,6 +10,7 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { projectsTable } from "./projects";
 
 // ── Forward Plan Engine ────────────────────────────────────────────────────────
 
@@ -139,6 +140,11 @@ export const fpeRegulationCorpus = pgTable("fpe_regulation_corpus", {
 export const fpePiNodes = pgTable("fpe_pi_nodes", {
   id: serial("id").primaryKey(),
   nodeId: text("node_id").notNull().unique(),         // UUID from /etc/machine-id
+  // C2 authority is fail-closed: legacy nodes remain unscoped until a global
+  // administrator explicitly assigns this immutable governance scope.
+  projectId: integer("project_id").references(() => projectsTable.id, { onDelete: "set null" }),
+  projectScopedAt: timestamp("project_scoped_at", { withTimezone: true }),
+  projectScopedBy: text("project_scoped_by"),
   hostname: text("hostname"),
   tier: text("tier").notNull().default("home"),       // home | enterprise | ot | nuclear
   installedPackIds: jsonb("installed_pack_ids").notNull().default([]),  // string[]
@@ -156,6 +162,7 @@ export const fpePiNodes = pgTable("fpe_pi_nodes", {
 }, (t) => [
   index("fpe_pi_nodes_last_seen_idx").on(t.lastSeenAt),
   index("fpe_pi_nodes_tier_idx").on(t.tier),
+  index("fpe_pi_nodes_project_idx").on(t.projectId),
 ]);
 
 // Compact, outbound-poll command channel for DHCP/NAT-connected Pis.

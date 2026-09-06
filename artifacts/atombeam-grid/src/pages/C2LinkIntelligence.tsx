@@ -5,6 +5,7 @@ import {
   assessLinkHealth, selectC2Params, runC2Epoch, jamrReceipt, camaAlert, dltgHandoff,
   type MissionTier, type C2EpochResult, type JamrReceipt, type CamaReceipt, type DltgReceipt,
 } from "@/lib/nucleusC2LinkIntelligence";
+import { C2EdgeBridgePanel } from "@/components/C2EdgeBridgePanel";
 
 const INVENTIONS = [
   { abbrev: "LACG", gp: "GP-#673", pcm: "PCM-DLX",   c: "cyan",   title: "Link-Adaptive Compression Governance",   desc: "AI reads SNR, bandwidth, and latency before each epoch and selects codec params optimized for link survivability. When bandwidth drops below 200 kbps, 8KB window + depth 4 activates automatically — receipted." },
@@ -41,7 +42,7 @@ function HashBox({ label, value, c = 'cyan' }: { label: string; value: string; c
   );
 }
 
-type Tab = 'demo' | 'inventions' | 'regulatory';
+type Tab = 'demo' | 'inventions' | 'regulatory' | 'bridge';
 
 export default function C2LinkIntelligence() {
   const [tab, setTab] = useState<Tab>('demo');
@@ -144,10 +145,10 @@ export default function C2LinkIntelligence() {
       {/* Tabs */}
       <div className="border-b border-slate-800 sticky top-0 bg-[#0a0e1a]/95 backdrop-blur-sm z-10">
         <div className="max-w-7xl mx-auto px-6 flex gap-1">
-          {(['demo', 'inventions', 'regulatory'] as Tab[]).map((t, i) => (
+          {(['demo', 'inventions', 'regulatory', 'bridge'] as Tab[]).map((t, i) => (
             <button key={t} onClick={() => setTab(t)}
               className={`px-5 py-4 text-sm font-medium border-b-2 transition-colors ${tab === t ? 'border-cyan-400 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}>
-              {['① Live C2 Epoch', '② 8 Inventions', '③ Regulatory'][i]}
+              {['① Live C2 Epoch', '② 8 Inventions', '③ Regulatory', '④ Innovation Bridge'][i]}
             </button>
           ))}
         </div>
@@ -381,6 +382,16 @@ export default function C2LinkIntelligence() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {tab === 'bridge' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold mb-2">Innovation Bridge — C2 Edge Status</h2>
+              <p className="text-slate-400">Strict-honesty control panel for project-scoped Edge Nodes. Shows live proof of heartbeat, capabilities, and ledger reporting.</p>
+            </div>
+            <C2EdgeBridgePanel />
           </div>
         )}
       </div>

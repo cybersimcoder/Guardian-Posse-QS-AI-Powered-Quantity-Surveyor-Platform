@@ -77,4 +77,5 @@ describe("createIndexes strict mode", () => {
     queryMock.mockResolvedValue({ rows: [] });
     await expect(createIndexes({ strict: true })).resolves.toBeUndefined();
   });
+
 });

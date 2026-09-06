@@ -40,6 +40,22 @@ vi.mock("../middleware/security.js", () => ({
     }
     next();
   },
+  requireAuth: (
+    _req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction,
+  ) => next(),
+  // This legacy suite covers the machine-only surface, not the admin plane.
+  requireAdmin: (
+    _req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction,
+  ) => next(),
+  requireSuperAdmin: (
+    _req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction,
+  ) => next(),
 }));
 // Avoid real filesystem writes from the C2EL log-ingest route
 vi.mock("node:fs/promises", () => ({
