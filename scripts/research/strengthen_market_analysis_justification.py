@@ -303,9 +303,8 @@ def build_justification_sheet(wb) -> None:
 
     title_bar(ws, 28, "§3 · Package-specific commercial justification")
     header(ws, 29, ["Package", "Current evidence state", "What the buyer is paying for", "Economic rationale", "Market-floor relationship", "Why higher tiers cost more", "Required sales disclosure"])
-    packages = [
-        [
-            "Calculator Runtime\n$250K / $750K / $2M",
+    bespoke = {
+        "Calculator Runtime": [
             "BUILT",
             "Bounded engineering tools, offline/connected runtime, governed use and phase/program/portfolio entitlements",
             "A validated calculation may influence high-consequence estimating, field or project decisions; the license price is independent of an unverified savings claim",
@@ -313,8 +312,7 @@ def build_justification_sheet(wb) -> None:
             "More phases, users and portfolio/OEM rights increase economic scope and support burden",
             "The $20M example remains a scenario until the baseline, counterfactual, attribution and finance validation are accepted",
         ],
-        [
-            "Project Controls\n$350K / $1.25M / $3.5M",
+        "Project Controls Package": [
             "BUILT",
             "Forward planning, schedule/cost variance, change/risk control, governed evidence and broader program workflows",
             "It governs more decisions across more phases than Calculator Runtime; therefore its strategic price should normally exceed the point-tool package",
@@ -322,8 +320,7 @@ def build_justification_sheet(wb) -> None:
             "Project → major program → enterprise portfolio rights expand exposure, data, integrations, governance and support",
             "Do not claim ERP parity, causal savings or forecast accuracy without accepted field evidence",
         ],
-        [
-            "DataCenter Package\n$300K / $1.25M / $4M",
+        "DataCenter Package": [
             "PROPOSED",
             "Proposed governed power, cooling, capacity and project-decision calculators with evidence and sovereign delivery",
             "Energy, cooling and capacity decisions can govern substantial operating and capital exposure, but the package must be accepted before premium claims mature",
@@ -331,24 +328,56 @@ def build_justification_sheet(wb) -> None:
             "Facility → multi-facility program → enterprise/OEM rights expand cabinet count, telemetry, integration and portfolio decision exposure",
             "Dedicated installer, telemetry coverage, acceptance evidence and exact package boundary remain proposed and may require revision as operational data arrives",
         ],
-    ]
+    }
+    packages = []
+    pricing = wb["GP Package Pricing"]
+    for pricing_row in range(2, pricing.max_row + 1):
+        name = str(pricing.cell(pricing_row, 1).value or "").strip()
+        if not name:
+            continue
+        entry = str(pricing.cell(pricing_row, 5).value or "").replace("$", "$")
+        program = str(pricing.cell(pricing_row, 6).value or "").replace("$", "$")
+        enterprise = str(pricing.cell(pricing_row, 7).value or "").replace("$", "$")
+        if name in bespoke:
+            details = bespoke[name]
+        else:
+            confidence = str(pricing.cell(pricing_row, 14).value or "")
+            state = "CONDITIONAL" if confidence.lower().startswith("low") else "BUILT"
+            scope = str(pricing.cell(pricing_row, 2).value or "")
+            boundary = str(pricing.cell(pricing_row, 3).value or "")
+            buyers = str(pricing.cell(pricing_row, 4).value or "")
+            entitlement = str(pricing.cell(pricing_row, 8).value or "")
+            guardrail = str(pricing.cell(pricing_row, 13).value or "")
+            details = [
+                state,
+                f"{scope}; contracted delivery boundary: {boundary}",
+                f"The package addresses a bounded operational need for {buyers}. Price reflects governed delivery, support and defined usage rights—not feature count alone.",
+                "Visible software, hardware or services prices are comparison floors only unless scope, deployment, evidence, rights, implementation and support are demonstrably equivalent.",
+                f"Entry, Program and Enterprise progression follows the contracted entitlement unit: {entitlement}. Larger scope increases deployment, governance and support exposure.",
+                guardrail,
+            ]
+        packages.append([f"{name}\n{entry} / {program} / {enterprise}", *details])
     for row, values in enumerate(packages, start=30):
         for col, value in enumerate(values, start=2):
             ws.cell(row, col, value)
         status_cell(ws.cell(row, 3), values[1])
         ws.row_dimensions[row].height = 103
-    body_style(ws, 30, 32)
+    package_end_row = 29 + len(packages)
+    body_style(ws, 30, package_end_row)
 
-    title_bar(ws, 34, "§4 · Buyer-value tests: the price must leave a compelling majority of accepted value with the customer")
-    header(ws, 35, ["Package / scenario", "Fixed annual price", "Verified savings input", "Illustrative hybrid total", "Effective total %", "Customer-retained value", "Disclosure"])
+    value_title_row = package_end_row + 2
+    value_header_row = value_title_row + 1
+    value_start_row = value_header_row + 1
+    title_bar(ws, value_title_row, "§4 · Buyer-value tests: the price must leave a compelling majority of accepted value with the customer")
+    header(ws, value_header_row, ["Package / scenario", "Fixed annual price", "Verified savings input", "Illustrative hybrid total", "Effective total %", "Customer-retained value", "Disclosure"])
     value_rows = [
         [
             "Calculator Runtime — Program",
             750_000,
             20_000_000,
             1_500_000,
-            "=E36/D36",
-            "=D36-E36",
+            f"=E{value_start_row}/D{value_start_row}",
+            f"=D{value_start_row}-E{value_start_row}",
             "Uses the declining schedule and 50% license credit; savings input remains unverified until accepted",
         ],
         [
@@ -356,8 +385,8 @@ def build_justification_sheet(wb) -> None:
             1_250_000,
             20_000_000,
             1_750_000,
-            "=E37/D37",
-            "=D37-E37",
+            f"=E{value_start_row + 1}/D{value_start_row + 1}",
+            f"=D{value_start_row + 1}-E{value_start_row + 1}",
             "Illustrates why broader Project Controls can cost more while the customer still retains over 90% of value",
         ],
         [
@@ -365,12 +394,12 @@ def build_justification_sheet(wb) -> None:
             1_250_000,
             100_000_000,
             3_750_000,
-            "=E38/D38",
-            "=D38-E38",
+            f"=E{value_start_row + 2}/D{value_start_row + 2}",
+            f"=D{value_start_row + 2}-E{value_start_row + 2}",
             "Proposed scenario; savings categories must not be combined without an approved measurement plan",
         ],
     ]
-    for row, values in enumerate(value_rows, start=36):
+    for row, values in enumerate(value_rows, start=value_start_row):
         for col, value in enumerate(values, start=2):
             ws.cell(row, col, value)
         for col in [3, 4, 5, 7]:
@@ -378,10 +407,14 @@ def build_justification_sheet(wb) -> None:
         ws.cell(row, 6).number_format = "0.00%"
         ws.cell(row, 7).fill = PatternFill("solid", fgColor=LIGHT_GREEN)
         ws.row_dimensions[row].height = 67
-    body_style(ws, 36, 38)
+    value_end_row = value_start_row + len(value_rows) - 1
+    body_style(ws, value_start_row, value_end_row)
 
-    title_bar(ws, 40, "§5 · Break-even proof: savings required to deliver 5×, 10× and 20× gross value-to-license")
-    header(ws, 41, ["Package tier", "Annual license", "5× value threshold", "10× value threshold", "20× value threshold", "How to use", "Limitation"])
+    break_even_title_row = value_end_row + 2
+    break_even_header_row = break_even_title_row + 1
+    break_even_start_row = break_even_header_row + 1
+    title_bar(ws, break_even_title_row, "§5 · Break-even proof: savings required to deliver 5×, 10× and 20× gross value-to-license")
+    header(ws, break_even_header_row, ["Package tier", "Annual license", "5× value threshold", "10× value threshold", "20× value threshold", "How to use", "Limitation"])
     break_even = [
         ["Calculator — Entry", 250_000],
         ["Calculator — Program", 750_000],
@@ -393,7 +426,7 @@ def build_justification_sheet(wb) -> None:
         ["DataCenter — Program", 1_250_000],
         ["DataCenter — Enterprise", 4_000_000],
     ]
-    for row, (tier, price) in enumerate(break_even, start=42):
+    for row, (tier, price) in enumerate(break_even, start=break_even_start_row):
         ws.cell(row, 2, tier)
         ws.cell(row, 3, price)
         ws.cell(row, 4, f"=C{row}*5")
@@ -404,10 +437,14 @@ def build_justification_sheet(wb) -> None:
         for col in range(3, 7):
             ws.cell(row, col).number_format = '$#,##0'
         ws.row_dimensions[row].height = 44
-    body_style(ws, 42, 50)
+    break_even_end_row = break_even_start_row + len(break_even) - 1
+    body_style(ws, break_even_start_row, break_even_end_row)
 
-    title_bar(ws, 52, "§6 · Premium chargeability gate")
-    header(ws, 53, ["Gate", "Required answer", "Evidence", "If YES", "If NO", "Owner", "State"])
+    gates_title_row = break_even_end_row + 2
+    gates_header_row = gates_title_row + 1
+    gates_start_row = gates_header_row + 1
+    title_bar(ws, gates_title_row, "§6 · Premium chargeability gate")
+    header(ws, gates_header_row, ["Gate", "Required answer", "Evidence", "If YES", "If NO", "Owner", "State"])
     gates = [
         ["Package definition", "Are included capabilities, exclusions and entitlements exact?", "Order form + package specification", "Price the defined tier", "Do not quote an enterprise premium", "Product + Commercial", "CONDITIONAL"],
         ["Installation/readiness", "Has the contracted deployment path passed acceptance?", "Signed installation and readiness receipts", "Charge delivered deployment rights", "Remain pilot/proposed", "Installer + Evidence", "CONDITIONAL"],
@@ -416,14 +453,17 @@ def build_justification_sheet(wb) -> None:
         ["Savings acceptance", "Has customer finance or an independent verifier accepted realized net savings?", "Signed acceptance statement", "Outcome component becomes earned", "Forecast only; no fee", "Customer finance", "CONDITIONAL"],
         ["Procurement authority", "Does the contract expressly authorize the compensation structure?", "Executed clause/order form and approvals", "Invoice under the contract", "Do not rely on generic FAR analogies", "Contracting/legal", "CONDITIONAL"],
     ]
-    for row, values in enumerate(gates, start=54):
+    for row, values in enumerate(gates, start=gates_start_row):
         for col, value in enumerate(values, start=2):
             ws.cell(row, col, value)
         status_cell(ws.cell(row, 8), values[-1])
         ws.row_dimensions[row].height = 60
-    body_style(ws, 54, 59)
+    gates_end_row = gates_start_row + len(gates) - 1
+    body_style(ws, gates_start_row, gates_end_row)
 
-    title_bar(ws, 61, "§7 · Negotiation posture")
+    negotiation_title_row = gates_end_row + 2
+    negotiation_start_row = negotiation_title_row + 1
+    title_bar(ws, negotiation_title_row, "§7 · Negotiation posture")
     negotiation = [
         ("1.", "Lead with the annual tier that matches the contracted project/site/portfolio rights—not the largest imaginable savings number."),
         ("2.", "Show visible competitor prices as floors for narrower license scope, never as proof that competitors lack equivalent private capabilities."),
@@ -432,7 +472,7 @@ def build_justification_sheet(wb) -> None:
         ("5.", "If the buyer rejects outcome pricing, preserve the annual license and separately scoped implementation; do not discount away delivered rights and support."),
         ("6.", "Do not publish the $20M or $100M examples as realized results until customer authorization and independent/customer-finance verification exist."),
     ]
-    for row, (number, text) in enumerate(negotiation, start=62):
+    for row, (number, text) in enumerate(negotiation, start=negotiation_start_row):
         ws.cell(row, 2, number)
         ws.cell(row, 2).font = Font(name="Aptos Display", size=12, bold=True, color=TEAL)
         ws.merge_cells(start_row=row, start_column=3, end_row=row, end_column=8)
@@ -441,25 +481,33 @@ def build_justification_sheet(wb) -> None:
         ws.cell(row, 3).border = Border(bottom=THIN_GRAY)
         ws.row_dimensions[row].height = 37
 
-    title_bar(ws, 69, "Attestation & revision boundary")
-    ws.merge_cells("B70:H72")
-    ws["B70"] = (
+    attestation_title_row = negotiation_start_row + len(negotiation) + 1
+    attestation_start_row = attestation_title_row + 1
+    attestation_end_row = attestation_start_row + 2
+    title_bar(ws, attestation_title_row, "Attestation & revision boundary")
+    ws.merge_cells(
+        start_row=attestation_start_row,
+        start_column=2,
+        end_row=attestation_end_row,
+        end_column=8,
+    )
+    attestation_cell = ws.cell(attestation_start_row, 2)
+    attestation_cell.value = (
         "Guardian Posse, LLC attests that this instrument distinguishes current package capability, measured or "
         "illustrative scenarios, proposed DataCenter scope and conditional outcome compensation. Pricing is justified "
         "by contracted scope, rights, deployment burden, evidence and accepted value—not by unsupported claims. "
         "Tunable, proposed and pre-fielded assumptions may or may not require updates or revision as operational data "
         "arrives. Document GP-COMM-PRICE-001 · Revision 2.0 · 2026."
     )
-    ws["B70"].font = Font(name="Georgia", size=10, italic=True, color=NAVY)
-    ws["B70"].alignment = Alignment(wrap_text=True, vertical="center")
-    ws["B70"].fill = PatternFill("solid", fgColor=LIGHT_BLUE)
-    ws["B70"].border = Border(left=MEDIUM_NAVY, right=MEDIUM_NAVY, top=MEDIUM_NAVY, bottom=MEDIUM_NAVY)
-    ws.row_dimensions[70].height = 35
-    ws.row_dimensions[71].height = 35
-    ws.row_dimensions[72].height = 35
+    attestation_cell.font = Font(name="Georgia", size=10, italic=True, color=NAVY)
+    attestation_cell.alignment = Alignment(wrap_text=True, vertical="center")
+    attestation_cell.fill = PatternFill("solid", fgColor=LIGHT_BLUE)
+    attestation_cell.border = Border(left=MEDIUM_NAVY, right=MEDIUM_NAVY, top=MEDIUM_NAVY, bottom=MEDIUM_NAVY)
+    for row in range(attestation_start_row, attestation_end_row + 1):
+        ws.row_dimensions[row].height = 35
 
     ws.print_title_rows = "1:11"
-    ws.print_area = "B1:H72"
+    ws.print_area = f"B1:H{attestation_end_row}"
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.orientation = "landscape"
     ws.page_setup.fitToWidth = 1
