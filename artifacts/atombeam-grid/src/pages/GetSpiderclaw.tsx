@@ -101,8 +101,7 @@ export default function GetSpiderclaw() {
   const installCmds: Record<OS, { available: boolean; cmd?: string; note: string }> = {
     linux: {
       available: true,
-      cmd: `curl -fsSL https://kojie.works/spiderclaw/install.sh | bash`,
-      note: "Tested on Ubuntu 22.04+, Debian 11+, RHEL 8+, and Raspberry Pi OS (arm64/arm7).",
+      note: "Sign in to generate a user-scoped installer token. Trial tokens are one-time; subscriber tokens remain valid for 24 hours.",
     },
     macos: {
       available: false,
@@ -194,10 +193,10 @@ export default function GetSpiderclaw() {
             {installCmds[os].available ? (
               <SpiderClawPaywallGate label="SpiderClaw install command" showInstallToken>
                 <div className="border border-primary/30 bg-card rounded-xl p-5">
-                  <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">Install command</div>
-                  <code className="block bg-background border border-border rounded-lg px-4 py-3 text-sm font-mono text-primary break-all mb-3">
-                    {installCmds[os].cmd}
-                  </code>
+                  <div className="text-xs font-mono uppercase tracking-widest text-primary mb-3">Authenticated installer</div>
+                  <p className="text-sm text-foreground mb-3">
+                    Your signed install command is generated below after access is verified.
+                  </p>
                   <p className="text-xs text-muted-foreground">{installCmds[os].note}</p>
                 </div>
               </SpiderClawPaywallGate>
@@ -376,9 +375,9 @@ export default function GetSpiderclaw() {
             <div className="text-left max-w-sm w-full sm:w-auto">
               <SpiderClawPaywallGate label="install command" showInstallToken>
                 <div className="bg-card border border-primary/30 rounded-xl px-6 py-4">
-                  <code className="text-sm font-mono text-primary">
-                    curl -fsSL https://kojie.works/spiderclaw/install.sh | bash
-                  </code>
+                  <span className="text-sm text-primary">
+                    Generate your authenticated Linux / Pi install command below.
+                  </span>
                 </div>
               </SpiderClawPaywallGate>
             </div>

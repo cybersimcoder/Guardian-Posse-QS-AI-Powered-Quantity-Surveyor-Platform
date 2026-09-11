@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   ShieldCheck, AlertTriangle, CheckCircle2, Clock,
   ChevronDown, Zap, Download, Bot, Users, Network,
@@ -217,8 +217,8 @@ const DOMAINS: Domain[] = [
 
 const ALL_PRACTICES = DOMAINS.flatMap((d) => d.practices.map((p) => p.id));
 const AUTO_COUNT = DOMAINS.flatMap((d) => d.practices).filter((p) => p.spiderAuto).length;
-const GP_POSTURE_SCORE = 99;
 const GP_POSTURE_CHAIN = "FAM-L1 · GP-#1055–#1064";
+const STORAGE_KEY = "gp-cmmc-l1-self-assessment-v1";
 
 function statusIcon(s: Status) {
   if (s === "implemented") return <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />;
@@ -240,10 +240,15 @@ function nextStatus(s: Status): Status {
 
 export default function CmmcL1Readiness() {
   const [statuses, setStatuses] = useState<Record<string, Status>>(() => {
-    const allPractices = DOMAINS.flatMap((d) => d.practices);
-    return Object.fromEntries(
-      allPractices.map((p) => [p.id, (p.spiderAuto ? "implemented" : "not_started") as Status])
-    );
+    const empty = Object.fromEntries(ALL_PRACTICES.map((id) => [id, "not_started" as Status]));
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Record<string, Status>;
+      return Object.fromEntries(
+        ALL_PRACTICES.map((id) => [id, ["not_started", "in_progress", "implemented"].includes(saved[id]) ? saved[id] : empty[id]])
+      );
+    } catch {
+      return empty;
+    }
   });
   const [open, setOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(DOMAINS.map((d) => [d.id, true]))
@@ -255,6 +260,9 @@ export default function CmmcL1Readiness() {
   const inProgress = useMemo(() =>
     ALL_PRACTICES.filter((id) => statuses[id] === "in_progress").length, [statuses]);
   const score = Math.round((implemented / 17) * 100);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(statuses));
+  }, [statuses]);
 
   const toggle = (id: string) =>
     setStatuses((prev) => ({ ...prev, [id]: nextStatus(prev[id]) }));
@@ -299,11 +307,18 @@ export default function CmmcL1Readiness() {
           { icon: <ShieldCheck className="w-4 h-4" />, label: "17 Practices", sub: "All self-attested · No auditor required" },
           { icon: <Bot className="w-4 h-4" />, label: `${AUTO_COUNT} Auto-Monitored`, sub: "SpiderClaw continuous coverage" },
           { icon: <Users className="w-4 h-4" />, label: "300,000+ Contractors", sub: "Every DoD FCI handler must comply" },
-          { icon: <Activity className="w-4 h-4" />, label: `${GP_POSTURE_SCORE}% GP Posture`, sub: `${GP_POSTURE_CHAIN} · all 17 addressed` },
+          { icon: <Activity className="w-4 h-4" />, label: `${score}% Self-Assessment`, sub: `${implemented}/17 user-marked implemented` },
         ]}
         tags={["FAR 52.204-21", "DFARS 252.204-7012", "SP 800-171 Subset", "Annual Self-Attestation", "No C3PAO Required"]}
       >
         <div className="flex flex-col sm:flex-row gap-3">
+          <a
+            href="#cmmc-l1-controls"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-primary/50 bg-primary/10 text-primary font-bold rounded hover:bg-primary/15 transition-all uppercase tracking-wide text-sm"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            Review all 17 controls
+          </a>
           <Link
             href="/get-spiderclaw"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground font-bold rounded hover:bg-primary/90 transition-all uppercase tracking-wide text-sm"
@@ -311,18 +326,18 @@ export default function CmmcL1Readiness() {
             <Download className="w-4 h-4" />
             Get SpiderClaw — auto-monitor {AUTO_COUNT} practices
           </Link>
-          <a
-            href="/spiderclaw-autoreport"
+          <Link
+            href="/spiderclaw-autoreport#poam-engine"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border/60 bg-white/5 text-foreground font-bold rounded hover:bg-white/10 transition-all uppercase tracking-wide text-sm"
           >
             <FileText className="w-4 h-4" />
             POAM Engine
-          </a>
+          </Link>
         </div>
       </ChainPageHero>
 
       {/* Two-column layout */}
-      <section className="py-10 px-6">
+      <section id="cmmc-l1-controls" className="py-10 px-6 scroll-mt-28">
         <div className="container mx-auto max-w-5xl">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -421,20 +436,20 @@ export default function CmmcL1Readiness() {
             {/* Right — score + POAM + receipt */}
             <div className="space-y-4">
 
-              {/* GP Platform Posture */}
+              {/* Monitorable coverage — not evidence acceptance */}
               <div className="border border-blue-500/30 bg-blue-500/5 rounded-xl p-4">
                 <div className="text-[13px] font-mono uppercase tracking-widest text-blue-400/70 mb-2">
-                  GP Platform Posture
+                  SpiderClaw Monitorable Coverage
                 </div>
                 <div className="flex items-end gap-2 mb-1">
-                  <span className="text-4xl font-bold font-mono text-blue-400">{GP_POSTURE_SCORE}%</span>
-                  <span className="text-xs text-muted-foreground mb-1 pb-0.5">self-assessed</span>
+                  <span className="text-4xl font-bold font-mono text-blue-400">{AUTO_COUNT}/17</span>
+                  <span className="text-xs text-muted-foreground mb-1 pb-0.5">can be monitored</span>
                 </div>
                 <div className="h-1.5 bg-blue-500/15 rounded-full mb-2.5 overflow-hidden">
-                  <div className="h-full bg-blue-400 rounded-full" style={{ width: `${GP_POSTURE_SCORE}%` }} />
+                  <div className="h-full bg-blue-400 rounded-full" style={{ width: `${(AUTO_COUNT / 17) * 100}%` }} />
                 </div>
                 <div className="text-[13px] font-mono text-blue-400/60">{GP_POSTURE_CHAIN}</div>
-                <div className="text-[13px] text-muted-foreground/60 mt-0.5">12/17 auto-monitored · 5 manual-evidence practices</div>
+                <div className="text-[13px] text-muted-foreground/60 mt-0.5">Capability only · no practice is implemented without current scoped evidence</div>
               </div>
 
               {/* Score card */}

@@ -2,7 +2,7 @@
 // SpiderClaw™ AutoReport & POAM Engine
 // FAM-SW Extended (GP-#569–#572) + FAM-ZC Extended (GP-#144–#146)
 
-import { useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { PageMeta } from '@/components/PageMeta';
 import { SpiderClawWorkModal } from '@/components/SpiderClawWorkModal';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -748,6 +748,13 @@ const ZC_REPORT_INVENTIONS = [
 export default function SpiderClawAutoReport() {
   const [modalCode, setModalCode] = useState<string | null>(null);
   const allInv = [...SW_REPORT_INVENTIONS, ...ZC_REPORT_INVENTIONS];
+  useEffect(() => {
+    if (!window.location.hash) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.querySelector(window.location.hash)?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PageMeta
@@ -788,7 +795,7 @@ export default function SpiderClawAutoReport() {
       </section>
 
       {/* Pipeline diagram */}
-      <section className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30">
+      <section id="poam-engine" className="max-w-5xl mx-auto px-6 py-10 border-b border-border/30 scroll-mt-28">
         <div className="text-center mb-6">
           <p className="text-[13px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">Automation Pipeline</p>
           <h2 className="text-xl font-bold">Calculators → Receipts → Reports → POAMs</h2>

@@ -30,6 +30,8 @@ interface InstallerToken {
   curlCommand: string;
   expiresAt: string;
   ttlHours: number;
+  entitlementType: "subscription" | "trial";
+  trialUsesRemaining: number | null;
 }
 
 async function apiFetch(
@@ -52,7 +54,13 @@ async function apiFetch(
 
 // ── Install Token Panel ───────────────────────────────────────────────────────
 
-function InstallTokenPanel({ getToken }: { getToken: () => Promise<string | null> }) {
+function InstallTokenPanel({
+  getToken,
+  isSubscribed,
+}: {
+  getToken: () => Promise<string | null>;
+  isSubscribed: boolean;
+}) {
   const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [tokenData, setTokenData] = useState<InstallerToken | null>(null);
   const [copied, setCopied] = useState(false);
@@ -120,8 +128,9 @@ function InstallTokenPanel({ getToken }: { getToken: () => Promise<string | null
         {state === "idle" && (
           <div className="flex items-center justify-between gap-4">
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Generate a subscriber-scoped, 24-hour signed install URL. The token is validated
-              server-side — no unauthenticated download is possible.
+              {isSubscribed
+                ? "Generate a subscriber-scoped, 24-hour signed install URL. The token is validated server-side."
+                : "Generate a one-time, 24-hour signed trial installer. Issuing it uses one of your five trial activations."}
             </p>
             <button
               onClick={generate}
@@ -179,7 +188,8 @@ function InstallTokenPanel({ getToken }: { getToken: () => Promise<string | null
 
             <div className="flex items-center justify-between">
               <p className="text-[11px] text-muted-foreground/60 font-mono">
-                Token ID: {tokenData.tokenId} · valid 24 h · HMAC-SHA256 signed
+                Token ID: {tokenData.tokenId} · {tokenData.entitlementType === "trial" ? "one-time trial" : "subscriber"} · valid 24 h
+                {tokenData.trialUsesRemaining !== null ? ` · ${tokenData.trialUsesRemaining} trial installs remaining` : ""}
               </p>
               <button
                 onClick={generate}
@@ -351,11 +361,11 @@ export function SpiderClawPaywallGate({
             <p className="text-xs text-green-300 font-mono">Subscription active — full access unlocked</p>
           </div>
         )}
-        <div onClick={!access.isSubscribed ? handleTrialUse : undefined}>
+        <div onClick={!access.isSubscribed && !showInstallToken ? handleTrialUse : undefined}>
           {children}
         </div>
-        {showInstallToken && access.isSubscribed && (
-          <InstallTokenPanel getToken={getToken} />
+        {showInstallToken && (
+          <InstallTokenPanel getToken={getToken} isSubscribed={access.isSubscribed} />
         )}
       </div>
     );

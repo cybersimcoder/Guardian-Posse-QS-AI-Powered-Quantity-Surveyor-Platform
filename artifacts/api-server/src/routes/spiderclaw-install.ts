@@ -28,6 +28,7 @@ const TOKEN_SECRET =
   process.env.SPIDERCLAW_TOKEN_SECRET ?? "spiderclaw-installer-token-secret-dev-CHANGE-IN-PROD";
 const INSTALLER_UPSTREAM = "https://kojie.works/spiderclaw/install.sh";
 const TOKEN_TTL_HOURS = 24;
+const FREE_TRIAL_INSTALLS = 5;
 const ELIGIBLE_PRODUCTS = new Set(["spiderclaw", "cybersecurity", "ai-governance"]);
 
 // ── DB bootstrap ─────────────────────────────────────────────────────────────
@@ -44,10 +45,15 @@ async function ensureTable() {
         expires_at   TIMESTAMPTZ NOT NULL,
         ip           TEXT,
         used_at      TIMESTAMPTZ,
+        entitlement_type TEXT NOT NULL DEFAULT 'subscription',
         revoked      BOOLEAN     NOT NULL DEFAULT FALSE,
         revoke_reason TEXT
       )
     `);
+    await db.query(
+      `ALTER TABLE spiderclaw_installer_tokens
+       ADD COLUMN IF NOT EXISTS entitlement_type TEXT NOT NULL DEFAULT 'subscription'`
+    );
     await db.query(
       `CREATE INDEX IF NOT EXISTS sc_tokens_user_key_idx   ON spiderclaw_installer_tokens (user_key)`
     );
@@ -101,14 +107,6 @@ router.post("/installer-token", async (req, res) => {
     const userKey = getUserKey(req);
     if (!userKey) return res.status(401).json({ error: "auth_required" });
 
-    const subscribed = await isSubscribed(userKey);
-    if (!subscribed) {
-      return res.status(403).json({
-        error: "subscription_required",
-        message: "An active SpiderClaw, Cybersecurity, or AI Governance subscription is required.",
-      });
-    }
-
     // Generate token: raw (returned to client) + hmac hash (stored in DB)
     const rawToken = crypto.randomBytes(32).toString("hex");
     const tokenHash = hmacToken(rawToken);
@@ -117,13 +115,48 @@ router.post("/installer-token", async (req, res) => {
 
     const db = await pool.connect();
     let tokenId: string;
+    let entitlementType: "subscription" | "trial" = "subscription";
+    let trialUsesRemaining: number | null = null;
     try {
+      await db.query("BEGIN");
+      const membership = await db.query<{ product_key: string }>(
+        `SELECT product_key FROM whop_memberships WHERE user_key = $1 AND active = TRUE`,
+        [userKey]
+      );
+      const subscribed = membership.rows.some((row) => ELIGIBLE_PRODUCTS.has(row.product_key));
+      if (!subscribed) {
+        entitlementType = "trial";
+        const trial = await db.query<{ usage_count: number }>(
+          `INSERT INTO whop_trial_usage (user_key, product_key, usage_count)
+           VALUES ($1, 'spiderclaw', 1)
+           ON CONFLICT (user_key, product_key)
+           DO UPDATE SET
+             usage_count = whop_trial_usage.usage_count + 1,
+             updated_at = NOW()
+           WHERE whop_trial_usage.usage_count < $2
+           RETURNING usage_count`,
+          [userKey, FREE_TRIAL_INSTALLS]
+        );
+        if (!trial.rows[0]) {
+          await db.query("ROLLBACK");
+          return res.status(403).json({
+            error: "subscription_required",
+            message: "All 5 SpiderClaw trial installs have been used. Subscribe to issue another installer token.",
+          });
+        }
+        trialUsesRemaining = Math.max(0, FREE_TRIAL_INSTALLS - trial.rows[0].usage_count);
+      }
       const ins = await db.query<{ id: string }>(
-        `INSERT INTO spiderclaw_installer_tokens (token_hash, user_key, expires_at, ip)
-         VALUES ($1, $2, $3, $4) RETURNING id`,
-        [tokenHash, userKey, expiresAt, ip]
+        `INSERT INTO spiderclaw_installer_tokens
+           (token_hash, user_key, expires_at, ip, entitlement_type)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [tokenHash, userKey, expiresAt, ip, entitlementType]
       );
       tokenId = ins.rows[0].id;
+      await db.query("COMMIT");
+    } catch (error) {
+      await db.query("ROLLBACK");
+      throw error;
     } finally {
       db.release();
     }
@@ -134,7 +167,8 @@ router.post("/installer-token", async (req, res) => {
         ? "https://guardianposse.com"
         : `https://${process.env.REPLIT_DEV_DOMAIN}`);
 
-    const installUrl = `${origin}/api-server/api/spiderclaw/install.sh?token=${rawToken}`;
+    const apiPrefix = process.env.NODE_ENV === "production" ? "/api/" : "/api-server/api/";
+    const installUrl = `${origin}${apiPrefix}spiderclaw/install.sh?token=${rawToken}`;
 
     return res.json({
       token: rawToken,
@@ -143,6 +177,8 @@ router.post("/installer-token", async (req, res) => {
       curlCommand: `curl -fsSL "${installUrl}" | bash`,
       expiresAt: expiresAt.toISOString(),
       ttlHours: TOKEN_TTL_HOURS,
+      entitlementType,
+      trialUsesRemaining,
     });
   } catch (err) {
     console.error("[spiderclaw-install] /installer-token error:", err);
@@ -173,8 +209,9 @@ router.get("/install.sh", async (req, res) => {
       revoked: boolean;
       revoke_reason: string | null;
       used_at: Date | null;
+      entitlement_type: "subscription" | "trial";
     }>(
-      `SELECT id, user_key, expires_at, revoked, revoke_reason, used_at
+      `SELECT id, user_key, expires_at, revoked, revoke_reason, used_at, entitlement_type
        FROM spiderclaw_installer_tokens
        WHERE token_hash = $1`,
       [tokenHash]
@@ -184,9 +221,12 @@ router.get("/install.sh", async (req, res) => {
     if (!row) return fail(401, "Invalid installer token.");
     if (row.revoked) return fail(403, `Token revoked: ${row.revoke_reason ?? "subscription lapsed"}.`);
     if (new Date() > row.expires_at) return fail(401, "Installer token expired (24h TTL).");
+    if (row.entitlement_type === "trial" && row.used_at) {
+      return fail(403, "Trial installer token has already been used.");
+    }
 
-    // Re-verify subscription is still active (catches lapsed users who never triggered webhook)
-    const stillSubscribed = await isSubscribed(row.user_key);
+    // Paid tokens are rechecked; trial authorization was atomically consumed at issuance.
+    const stillSubscribed = row.entitlement_type === "trial" || await isSubscribed(row.user_key);
     if (!stillSubscribed) {
       await db.query(
         `UPDATE spiderclaw_installer_tokens SET revoked = TRUE, revoke_reason = 'subscription_lapsed'
