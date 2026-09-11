@@ -4,6 +4,7 @@
 
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'wouter';
 import {
   FileText, BarChart3, ShieldCheck, AlertCircle,
   CheckCircle2, Package, ArrowRight, RefreshCw,
@@ -565,10 +566,10 @@ export default function FedAtoPackage() {
           {[
             { label: 'Continuous ATO (cATO)',     href: '/continuous-ato',          sub: 'The authorization engine',     color: 'text-emerald-400' },
             { label: 'AutoReport & POAM Engine',  href: '/spiderclaw-autoreport',   sub: 'SC-POAM-CR · POAM source',     color: 'text-orange-400' },
-            { label: 'SpiderClaw™',                 href: '/zeroclaw',                sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
+            { label: 'SpiderClaw™',               href: '/spiderclaw',              sub: 'ZC-AUT-CR · SAR source',       color: 'text-cyan-400' },
             { label: 'Accreditation Matrix',      href: '/accreditation',           sub: 'CMMC · FedRAMP · NERC CIP',    color: 'text-violet-400' },
           ].map(b => (
-            <a key={b.label} href={b.href}
+            <Link key={b.label} href={b.href}
               className="flex items-center justify-between rounded-xl border border-border/30 p-4 hover:bg-muted/10 transition-colors group"
             >
               <div>
@@ -576,7 +577,7 @@ export default function FedAtoPackage() {
                 <p className="text-[13px] font-mono text-muted-foreground/50 mt-0.5">{b.sub}</p>
               </div>
               <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
-            </a>
+            </Link>
           ))}
         </div>
       </section>
