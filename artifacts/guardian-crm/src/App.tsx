@@ -106,7 +106,12 @@ function ClerkExchangeEffect() {
       body: JSON.stringify({ clerkUserId: user.id }),
     })
       .then(r => r.ok ? r.json() : null)
-      .then(data => { if (data?.token) localStorage.setItem("gp_token", data.token); })
+      .then(data => {
+        if (data?.token) {
+          localStorage.setItem("gp_token", data.token);
+          window.dispatchEvent(new Event("gp-auth-ready"));
+        }
+      })
       .catch(() => { /* non-fatal */ });
   }, [isLoaded, user?.id]);
 

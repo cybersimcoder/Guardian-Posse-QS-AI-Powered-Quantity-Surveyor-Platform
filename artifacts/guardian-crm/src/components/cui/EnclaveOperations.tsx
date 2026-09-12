@@ -75,6 +75,9 @@ function useEnclaveSnapshot() {
 
   useEffect(() => {
     void refresh();
+    const refreshAfterAuth = () => void refresh();
+    window.addEventListener("gp-auth-ready", refreshAfterAuth);
+    return () => window.removeEventListener("gp-auth-ready", refreshAfterAuth);
   }, [refresh]);
 
   return { configured, snapshot, loading, error, refresh };
@@ -178,6 +181,8 @@ export function SalesEnclaveIntake() {
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<{ document: CuiDocument; receiptId: string } | null>(null);
+  const transportVerified = snapshot.status?.ok === true
+    && snapshot.status.transport.clientCertificateVerified === true;
 
   const recent = useMemo(
     () => snapshot.documents
@@ -264,12 +269,17 @@ export function SalesEnclaveIntake() {
       <button
         type="button"
         onClick={() => void store()}
-        disabled={!configured || !snapshot.status || !note.trim() || purpose.trim().length < 3 || saving}
+        disabled={!configured || !transportVerified || !note.trim() || purpose.trim().length < 3 || saving}
         className="inline-flex items-center gap-2 rounded-lg bg-primary text-black text-sm font-bold px-5 py-2.5 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
       >
         {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Database className="w-4 h-4" />}
         {saving ? "Encrypting in enclave…" : "Store in Secure Enclave"}
       </button>
+      {configured && snapshot.status && !transportVerified && (
+        <p className="text-xs text-amber-300/80">
+          Storage remains disabled until the enclave reports a healthy connection and verified mTLS client certificate.
+        </p>
+      )}
 
       {submitError && (
         <div className="flex items-start gap-2 border border-red-400/30 bg-red-400/5 p-3 text-xs text-red-300">
@@ -309,12 +319,15 @@ export function SecureMessageEnclave() {
   const [transfering, setTransfering] = useState(false);
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const [selectedRecipientId, setSelectedRecipientId] = useState("");
+  const [transferPurpose, setTransferPurpose] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
   const [result, setResult] = useState<{ document: CuiDocument; receiptId: string } | null>(null);
   const [lifecycleBusyId, setLifecycleBusyId] = useState<string | null>(null);
   const [reviewRationale, setReviewRationale] = useState(
     "Reviewed for authorized CUI transfer; content and recipient purpose are appropriate.",
   );
+  const transportVerified = snapshot.status?.ok === true
+    && snapshot.status.transport.clientCertificateVerified === true;
 
   const sealedDocuments = useMemo(
     () => snapshot.documents.filter(document => document.lifecycle === "sealed"),
@@ -325,6 +338,17 @@ export function SecureMessageEnclave() {
     if (!selectedDocumentId && sealedDocuments[0]) setSelectedDocumentId(sealedDocuments[0].id);
     if (!selectedRecipientId && snapshot.recipients[0]) setSelectedRecipientId(snapshot.recipients[0].id);
   }, [sealedDocuments, selectedDocumentId, selectedRecipientId, snapshot.recipients]);
+
+  useEffect(() => {
+    const recipient = snapshot.recipients.find(item => item.id === selectedRecipientId);
+    if (!recipient) {
+      setTransferPurpose("");
+      return;
+    }
+    if (!recipient.allowedPurposes.includes(transferPurpose)) {
+      setTransferPurpose(recipient.allowedPurposes[0] ?? "");
+    }
+  }, [selectedRecipientId, snapshot.recipients, transferPurpose]);
 
   async function storeMessage() {
     if (!message.trim() || !subject.trim() || !purpose.trim() || storing) return;
@@ -363,7 +387,7 @@ export function SecureMessageEnclave() {
       await cuiEnclave.queueTransfer({
         documentId: selectedDocumentId,
         recipientId: selectedRecipientId,
-        purpose: purpose.trim(),
+        purpose: transferPurpose,
       });
       setSelectedDocumentId("");
       await refresh();
@@ -484,7 +508,7 @@ export function SecureMessageEnclave() {
           <button
             type="button"
             onClick={() => void storeMessage()}
-            disabled={!configured || !snapshot.status || !subject.trim() || !message.trim() || purpose.trim().length < 3 || storing}
+            disabled={!configured || !transportVerified || !subject.trim() || !message.trim() || purpose.trim().length < 3 || storing}
             className="inline-flex items-center gap-2 bg-primary text-black px-4 py-2 text-xs font-bold font-mono uppercase tracking-wider disabled:opacity-40"
           >
             {storing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Database className="w-3.5 h-3.5" />}
@@ -520,10 +544,21 @@ export function SecureMessageEnclave() {
               </option>
             ))}
           </select>
+          <select
+            value={transferPurpose}
+            onChange={event => setTransferPurpose(event.target.value)}
+            disabled={!selectedRecipientId}
+            aria-label="Authorized transfer purpose"
+            className="w-full bg-background border border-border px-3 py-2 text-xs font-mono focus:outline-none focus:border-primary/60 disabled:opacity-50"
+          >
+            <option value="">Select an authorized purpose</option>
+            {(snapshot.recipients.find(recipient => recipient.id === selectedRecipientId)?.allowedPurposes ?? [])
+              .map(allowedPurpose => <option key={allowedPurpose} value={allowedPurpose}>{allowedPurpose}</option>)}
+          </select>
           <button
             type="button"
             onClick={() => void queueTransfer()}
-            disabled={!selectedDocumentId || !selectedRecipientId || purpose.trim().length < 3 || transfering}
+            disabled={!transportVerified || !selectedDocumentId || !selectedRecipientId || !transferPurpose || transfering}
             className="inline-flex items-center gap-2 border border-primary/50 text-primary px-4 py-2 text-xs font-bold font-mono uppercase tracking-wider disabled:opacity-40"
           >
             {transfering ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
@@ -592,7 +627,7 @@ export function SecureMessageEnclave() {
                       <button
                         type="button"
                         onClick={() => void advanceLifecycle(document)}
-                        disabled={Boolean(lifecycleBusyId)}
+                        disabled={!transportVerified || Boolean(lifecycleBusyId)}
                         className="inline-flex items-center justify-center gap-1.5 border border-primary/40 px-3 py-1.5 text-primary hover:bg-primary/10 disabled:opacity-40"
                       >
                         {lifecycleBusyId === document.id && <RefreshCw className="w-3 h-3 animate-spin" />}

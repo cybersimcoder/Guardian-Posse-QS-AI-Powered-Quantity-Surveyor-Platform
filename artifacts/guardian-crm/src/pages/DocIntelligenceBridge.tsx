@@ -2,14 +2,14 @@
 // GP-#1746 DICB-CR · Five DocDetective engines surfaced inside the CRM
 // Live document analysis for CM records: classify, extract, flag, route
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Brain, FileSearch, Network, DollarSign, Clock, Copy,
   Loader2, ChevronRight, ChevronDown, ChevronUp, AlertTriangle,
-  CheckCircle2, Shield, ExternalLink, FileText, ArrowRight,
-  Hash, Zap, Database, BarChart3, RefreshCw,
+  Shield, ExternalLink, FileText, ArrowRight,
+  Hash, Zap, Database, BarChart3,
 } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -137,19 +137,37 @@ const ENGINES = [
 // ── CM Action routing ──────────────────────────────────────────────────────────
 
 const CM_ROUTES: Record<string, { action: string; href: string; color: string }> = {
-  "Work Order":        { action: "Route to Work Orders register",  href: "/work-orders",    color: "text-primary"   },
-  "Change Order":      { action: "Route to Change Orders register", href: "/work-orders",   color: "text-violet-400"},
-  "Invoice":           { action: "Log in Communications Register",  href: "/communications", color: "text-amber-400" },
-  "Contract":          { action: "File under CM Process Guide",     href: "/cm-process",    color: "text-cyan-400"  },
-  "SOP":               { action: "File under CM Standards",         href: "/cm-standards",  color: "text-emerald-400"},
-  "Meeting Minutes":   { action: "Log to Meeting Records",          href: "/meetings",       color: "text-blue-400"  },
+  "Work Order":        { action: "Review in Work Orders register",   href: "/work-orders",     color: "text-primary"   },
+  "Change Order":      { action: "Review in Work Orders register",   href: "/work-orders",     color: "text-violet-400"},
+  "Invoice":           { action: "Review in Communications Register", href: "/communications", color: "text-amber-400" },
+  "Contract":          { action: "Review with CM Process Guide",     href: "/cm-process",      color: "text-cyan-400"  },
+  "SOP":               { action: "Review with CM Standards",         href: "/cm-standards",    color: "text-emerald-400"},
+  "Meeting Minutes":   { action: "Review in Meeting Records",        href: "/meetings",        color: "text-blue-400"  },
 };
 
 function cmAction(docType: string) {
   for (const [key, val] of Object.entries(CM_ROUTES)) {
     if (docType.toLowerCase().includes(key.toLowerCase())) return val;
   }
-  return { action: "File in Communications Register", href: "/communications", color: "text-muted-foreground" };
+  return { action: "Review in Communications Register", href: "/communications", color: "text-muted-foreground" };
+}
+
+function authHeaders(): Record<string, string> {
+  const token = localStorage.getItem("gp_token");
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
+function isDetectResult(value: unknown): value is DetectResult {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<DetectResult>;
+  return typeof candidate.docType === "string"
+    && ["high", "medium", "low"].includes(String(candidate.confidence))
+    && Array.isArray(candidate.referenceIds)
+    && Array.isArray(candidate.flags)
+    && typeof candidate.excerpt === "string";
 }
 
 // ── DocDetective live demo ─────────────────────────────────────────────────────
@@ -237,16 +255,23 @@ function DocDetectivePanel() {
     if (!text.trim() || loading) return;
     setLoading(true); setError(null); setResult(null);
     try {
+      if (!localStorage.getItem("gp_token")) {
+        throw new Error("Authentication required. Sign in, then run DocDetective again.");
+      }
       const res = await fetch(`${getApiBase()}/api/contractor-forensics/detect`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders(),
+        credentials: "include",
         body: JSON.stringify({ text: text.trim() }),
       });
       if (!res.ok) {
         const b = await res.json().catch(() => ({ error: res.statusText })) as { error?: string };
         throw new Error(b.error ?? `Server error ${res.status}`);
       }
-      const data = await res.json() as DetectResult;
+      const data: unknown = await res.json();
+      if (!isDetectResult(data)) {
+        throw new Error("DocDetective returned an invalid response. No CRM action was taken.");
+      }
       setResult(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
@@ -269,7 +294,7 @@ function DocDetectivePanel() {
       {/* Presets */}
       <div className="flex gap-2 flex-wrap">
         {PRESETS.map(p => (
-          <button key={p.label} onClick={() => { setText(p.text); setResult(null); setError(null); }}
+          <button type="button" key={p.label} onClick={() => { setText(p.text); setResult(null); setError(null); }}
             className="text-[10px] font-mono border border-border/40 px-2.5 py-1 hover:border-cyan-400/40 hover:text-cyan-300 transition-colors">
             {p.label}
           </button>
@@ -283,7 +308,7 @@ function DocDetectivePanel() {
           className="w-full bg-background border border-border text-xs px-3 py-2 font-mono text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-cyan-400/60 resize-none" />
       </div>
 
-      <button onClick={run} disabled={!text.trim() || loading}
+      <button type="button" onClick={run} disabled={!text.trim() || loading}
         className="flex items-center gap-2 px-4 py-2 bg-cyan-500 text-background text-xs font-bold font-mono uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed">
         {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
         {loading ? "Analyzing…" : "Run DocDetective"}
@@ -363,13 +388,13 @@ function DocDetectivePanel() {
                 </div>
                 <Link href={route.href}
                   className="flex items-center gap-1.5 text-xs font-mono border border-emerald-400/40 px-3 py-2 text-emerald-300 hover:bg-emerald-400/10 transition-colors shrink-0">
-                  Go <ArrowRight className="w-3 h-3" />
+                  Open register <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
             )}
 
             {/* Excerpt toggle */}
-            <button onClick={() => setExpanded(o => !o)}
+            <button type="button" onClick={() => setExpanded(o => !o)}
               className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors">
               {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               {expanded ? "Hide" : "Show"} AI excerpt
@@ -380,113 +405,12 @@ function DocDetectivePanel() {
               </div>
             )}
 
-            <div className="text-[9px] font-mono text-muted-foreground/30 pt-1 border-t border-border/20">
-              DICB-CR GP-#1746 · DocDetective INV-DI-001 · {new Date().toISOString().slice(0, 19)}Z
+            <div className="text-[9px] font-mono text-muted-foreground/40 pt-1 border-t border-border/20">
+              Analysis displayed locally · no CRM record filed by this action
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-// ── Corpus Engine Panel (INV-DI-002–005) ──────────────────────────────────────
-// AbortController is tied to component unmount; a 30 s timeout surfaces an
-// inline error with a RETRY button so no request can silently hang or drop.
-
-const CORPUS_TIMEOUT_MS = 30_000;
-
-function CorpusEnginePanel({ engine }: { engine: typeof ENGINES[0] }) {
-  const [loading, setLoading] = useState(false);
-  const [error, setError]   = useState<string | null>(null);
-  const [done, setDone]     = useState(false);
-  const abortRef            = useRef<AbortController | null>(null);
-
-  // Cancel any in-flight request when the panel unmounts.
-  useEffect(() => () => { abortRef.current?.abort(); }, []);
-
-  async function run() {
-    if (loading) return;
-    // Cancel any previous in-flight request before starting a new one.
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    // Use a local flag so timeout detection is always deterministic,
-    // regardless of how the runtime surfaces the abort reason on DOMException.
-    let didTimeout = false;
-    const timeoutId = setTimeout(() => {
-      didTimeout = true;
-      controller.abort();
-    }, CORPUS_TIMEOUT_MS);
-
-    setLoading(true);
-    setError(null);
-    setDone(false);
-
-    try {
-      const res = await fetch(
-        `${getApiBase()}/api/doc-intelligence/${engine.id}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({}),
-          signal: controller.signal,
-        },
-      );
-      clearTimeout(timeoutId);
-      if (!res.ok) {
-        const b = await res.json().catch(() => ({ error: res.statusText })) as { error?: string };
-        throw new Error(b.error ?? `Server error ${res.status}`);
-      }
-      setDone(true);
-    } catch (err: unknown) {
-      clearTimeout(timeoutId);
-      if (err instanceof DOMException && err.name === "AbortError") {
-        if (didTimeout) {
-          // Timeout path — always surfaces a visible error + RETRY button.
-          setError("Request timed out after 30 s — the corpus engine did not respond.");
-        }
-        // Non-timeout abort (e.g. unmount): surface nothing.
-      } else {
-        setError(err instanceof Error ? err.message : String(err));
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="mt-3 space-y-2">
-      <button
-        onClick={run}
-        disabled={loading}
-        className={`flex items-center gap-2 px-4 py-2 text-xs font-bold font-mono uppercase tracking-widest transition-opacity disabled:opacity-40 disabled:cursor-not-allowed ${engine.color.replace("text-", "bg-").replace("400", "500")} text-background hover:opacity-90`}
-      >
-        {loading
-          ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          : <Zap className="w-3.5 h-3.5" />}
-        {loading ? "Running…" : "Run Corpus Analysis"}
-      </button>
-
-      {error && (
-        <div className="border border-red-500/30 bg-red-500/5 p-3 flex items-start gap-2 text-xs text-red-300">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          <span className="flex-1">{error}</span>
-          <button
-            onClick={run}
-            className="flex items-center gap-1 ml-2 border border-red-400/40 px-2 py-1 text-[10px] font-mono hover:bg-red-400/10 transition-colors shrink-0"
-          >
-            <RefreshCw className="w-3 h-3" /> RETRY
-          </button>
-        </div>
-      )}
-
-      {done && (
-        <div className="border border-emerald-400/30 bg-emerald-400/5 p-3 flex items-center gap-2 text-xs text-emerald-300">
-          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> Corpus analysis complete.
-        </div>
-      )}
     </div>
   );
 }
@@ -499,9 +423,10 @@ function EngineCard({ engine, open, onToggle }: {
   onToggle: () => void;
 }) {
   const { icon: Icon } = engine;
+  const panelId = `engine-panel-${engine.id}`;
   return (
     <div className={`border ${engine.border} ${engine.bg}`}>
-      <button onClick={onToggle} className="w-full flex items-start gap-3 p-4 text-left">
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={panelId} className="w-full flex items-start gap-3 p-4 text-left">
         <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${engine.color}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -520,7 +445,7 @@ function EngineCard({ engine, open, onToggle }: {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="px-4 pb-4 space-y-3 border-t border-border/20 pt-3">
+            <div id={panelId} className="px-4 pb-4 space-y-3 border-t border-border/20 pt-3">
               <div className="text-xs text-muted-foreground leading-relaxed">{engine.cmApplicability}</div>
               <div className="space-y-1">
                 <div className="text-[9px] font-mono uppercase text-muted-foreground/50">Capabilities</div>
@@ -534,11 +459,14 @@ function EngineCard({ engine, open, onToggle }: {
                 <>
                   <div className="text-[10px] font-mono text-muted-foreground/40 border border-border/20 px-3 py-1.5">
                     ↗ Full corpus mode available in{" "}
-                    <a href="/guardian-qs/" className="text-primary hover:underline" target="_blank" rel="noreferrer">
+                    <a href="/guardian-qs/doc-intelligence" className="text-primary hover:underline" target="_blank" rel="noreferrer">
                       Guardian QS Doc Intelligence
                     </a>
                   </div>
-                  <CorpusEnginePanel engine={engine} />
+                  <a href="/guardian-qs/doc-intelligence" target="_blank" rel="noreferrer"
+                    className="inline-flex items-center gap-2 border border-primary/40 px-4 py-2 text-xs font-bold font-mono uppercase tracking-wider text-primary hover:bg-primary/5">
+                    Open Corpus Analysis <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
                 </>
               )}
             </div>
@@ -565,7 +493,7 @@ export default function DocIntelligenceBridge() {
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground border border-border/40 px-2.5 py-1">
             5 Engines · INV-DI-001–005
           </div>
-          <a href="/guardian-qs/" target="_blank" rel="noreferrer"
+          <a href="/guardian-qs/doc-intelligence" target="_blank" rel="noreferrer"
             className="ml-auto flex items-center gap-1 text-[10px] font-mono text-primary border border-primary/30 px-2.5 py-1 hover:bg-primary/5 transition-colors">
             Full Corpus Mode <ExternalLink className="w-3 h-3" />
           </a>
@@ -577,8 +505,8 @@ export default function DocIntelligenceBridge() {
         <p className="text-sm text-muted-foreground max-w-2xl">
           Five GP-proprietary document intelligence engines surfaced inside the CRM for CM records triage.
           Paste any CM document — Work Order, Change Order, SOP, invoice, contract — and DocDetective
-          classifies it, extracts structured metadata, flags anomalies, and routes it to the correct
-          CRM register. Full corpus analysis (60K–600K+ documents) runs in Guardian QS.
+          classifies it, extracts structured metadata, flags anomalies, and suggests the relevant
+          CRM register for human review. Opening a register does not file the analysis. Full corpus analysis runs in Guardian QS.
         </p>
       </div>
 
@@ -627,9 +555,9 @@ export default function DocIntelligenceBridge() {
         </div>
         <div className="text-sm font-semibold">Doc Intelligence CRM Bridge</div>
         <div className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
-          Protocol that exposes the five GP DocDetective engines (INV-DI-001–005) as a unified CM records
-          triage layer inside the CRM, mapping AI document analysis output to specific CRM registers and
-          generating a CRTA-anchored routing receipt for each classified document.
+          Protocol definition for exposing five document-intelligence engines (INV-DI-001–005) as a unified
+          CM records triage layer. The live CRM control currently analyzes one document and suggests a register;
+          it does not persist the analysis or mint a routing receipt.
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 text-[10px] font-mono">
           <div><span className="text-muted-foreground/60">GP#: </span><span>GP-#1746</span></div>
