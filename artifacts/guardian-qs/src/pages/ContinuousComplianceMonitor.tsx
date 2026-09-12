@@ -7,7 +7,7 @@
  * deficiency pipeline, executive attestation.
  */
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 import SiteMeta from "@/components/SiteMeta";
 
 const BASE = getApiBase();
@@ -55,7 +55,32 @@ interface Snapshot {
   created_at: string;
 }
 
+interface Attestation {
+  attestation_id: string;
+  score: number;
+  rating: string;
+  attested_by: string;
+  statement: string;
+  valid_days: number;
+  expires_at: string;
+  receipt_crta: string;
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
+async function cpmFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${BASE}/api/cpm${path}`, {
+    ...options,
+    credentials: "include",
+    headers: apiHeaders(options.headers as Record<string, string> | undefined),
+  });
+  const payload = await response.json().catch(() => null) as ({ error?: string } & T) | null;
+  if (!response.ok) {
+    throw new Error(payload?.error || `Continuous Compliance API returned HTTP ${response.status}`);
+  }
+  if (!payload) throw new Error("Continuous Compliance API returned an empty response");
+  return payload;
+}
+
 function fmt(iso: string) {
   try { return new Date(iso).toLocaleDateString(undefined, { dateStyle: "short" }); }
   catch { return iso; }
@@ -158,7 +183,7 @@ function ControlRow({ control, onUpdate }: {
                 className="text-xs border border-white/15 text-white/40 px-3 py-1.5 rounded-lg hover:border-white/25 transition-all">
                 Update Status
               </button>
-              <a href={`${BASE}/cpm/framework-map/${control.family}`} target="_blank" rel="noreferrer"
+              <a href={`${BASE}/api/cpm/framework-map/${control.family}`} target="_blank" rel="noreferrer"
                 className="text-xs border border-sky-500/20 text-sky-400/60 px-3 py-1.5 rounded-lg hover:border-sky-500/30 transition-all">
                 Framework Map (CPMF)
               </a>
@@ -186,9 +211,11 @@ export default function ContinuousComplianceMonitor() {
   const [familyFilter, setFamilyFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [attesting, setAttesting] = useState(false);
-  const [attestResult, setAttestResult] = useState<object | null>(null);
+  const [attestResult, setAttestResult] = useState<Attestation | null>(null);
   const [attestBy, setAttestBy] = useState("CISO");
   const [snapshotting, setSnapshotting] = useState(false);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -196,26 +223,29 @@ export default function ContinuousComplianceMonitor() {
       if (familyFilter) params.set("family", familyFilter);
       if (statusFilter) params.set("status", statusFilter);
       const [sd, sc, cd, snapd, defd] = await Promise.all([
-        fetch(`${BASE}/cpm/stats`).then(r => r.json()),
-        fetch(`${BASE}/cpm/score`).then(r => r.json()),
-        fetch(`${BASE}/cpm/controls?${params}`).then(r => r.json()),
-        fetch(`${BASE}/cpm/drift?limit=15`).then(r => r.json()),
-        fetch(`${BASE}/cpm/deficiencies`).then(r => r.json()),
+        cpmFetch<Stats>("/stats"),
+        cpmFetch<ScoreResult>("/score"),
+        cpmFetch<{ controls: Control[] }>(`/controls?${params}`),
+        cpmFetch<{ snapshots: Snapshot[] }>("/drift?limit=15"),
+        cpmFetch<{ deficiencies: unknown[] }>("/deficiencies"),
       ]);
-      setStats(sd as Stats);
-      setScoreResult(sc as ScoreResult);
-      setControls((cd.controls ?? []) as Control[]);
-      setSnapshots((snapd.snapshots ?? []) as Snapshot[]);
-      setDeficiencies((defd.deficiencies ?? []) as unknown[]);
-    } catch { /* non-fatal */ }
+      setStats(sd);
+      setScoreResult(sc);
+      setControls(cd.controls ?? []);
+      setSnapshots(snapd.snapshots ?? []);
+      setDeficiencies(defd.deficiencies ?? []);
+      setLastRefreshedAt(new Date().toISOString());
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Unable to load compliance posture" });
+    }
     finally { setLoading(false); }
   }, [familyFilter, statusFilter]);
 
   useEffect(() => { load(); }, [load]);
 
   async function updateControl(id: string, data: object) {
-    await fetch(`${BASE}/cpm/controls/${id}`, {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
+    await cpmFetch(`/controls/${id}`, {
+      method: "PATCH",
       body: JSON.stringify(data),
     });
     await load();
@@ -223,21 +253,32 @@ export default function ContinuousComplianceMonitor() {
 
   async function attest() {
     setAttesting(true);
+    setNotice(null);
     try {
-      const r = await fetch(`${BASE}/cpm/attest`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+      const r = await cpmFetch<Attestation>("/attest", {
+        method: "POST",
         body: JSON.stringify({ attested_by: attestBy }),
-      }).then(d => d.json());
+      });
       setAttestResult(r);
+      setNotice({ kind: "success", text: `Attestation ${r.attestation_id} generated and retained.` });
+      await load();
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Attestation generation failed" });
     } finally { setAttesting(false); }
   }
 
   async function triggerSnapshot() {
     setSnapshotting(true);
+    setNotice(null);
     try {
-      // Force a drift snapshot by patching a dummy control
-      await fetch(`${BASE}/cpm/stats`); // just refreshes
+      const result = await cpmFetch<{ snapshot: Snapshot }>("/snapshot", { method: "POST" });
       await load();
+      setNotice({
+        kind: "success",
+        text: `Posture refreshed · ${result.snapshot.score}/100 · drift ${result.snapshot.drift_from_prev >= 0 ? "+" : ""}${result.snapshot.drift_from_prev}.`,
+      });
+    } catch (error) {
+      setNotice({ kind: "error", text: error instanceof Error ? error.message : "Posture refresh failed" });
     } finally { setSnapshotting(false); }
   }
 
@@ -265,6 +306,23 @@ export default function ContinuousComplianceMonitor() {
             className="shrink-0 flex items-center gap-2 px-4 py-2 bg-sky-500/15 border border-sky-500/30 text-sky-400 text-sm rounded-lg hover:bg-sky-500/25 transition-all disabled:opacity-50">
             {snapshotting ? "…" : "⟳"} Refresh Posture
           </button>
+        </div>
+
+        <div className="mb-5 flex flex-col gap-2">
+          {lastRefreshedAt && (
+            <p className="text-[10px] font-mono text-white/25">
+              Live posture loaded {new Date(lastRefreshedAt).toLocaleString()}
+            </p>
+          )}
+          {notice && (
+            <div role="status" className={`rounded-lg border px-4 py-3 text-xs ${
+              notice.kind === "success"
+                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                : "border-red-500/25 bg-red-500/10 text-red-300"
+            }`}>
+              {notice.text}
+            </div>
+          )}
         </div>
 
         {loading ? (
@@ -383,7 +441,7 @@ export default function ContinuousComplianceMonitor() {
                           </span>
                           <span className="text-white/30">{s.control_count} controls</span>
                           <span className="text-white/20 font-mono text-[9px] ml-auto">{fmt(s.created_at)}</span>
-                          <a href={`${BASE}/cpm/evidence/${s.snapshot_id}`} target="_blank" rel="noreferrer"
+                          <a href={`${BASE}/api/cpm/evidence/${s.snapshot_id}`} target="_blank" rel="noreferrer"
                             className="text-[9px] text-white/20 hover:text-white/40 transition-colors">CPMJ →</a>
                         </div>
                       ))}
@@ -422,7 +480,7 @@ export default function ContinuousComplianceMonitor() {
 
             {/* Attestation */}
             {tab === "attest" && (
-              <div className="grid sm:grid-cols-2 gap-5">
+              <div className="grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-5">
                 <div className="border border-white/8 bg-white/2 rounded-xl p-5 space-y-4">
                   <p className="text-[10px] font-mono text-white/20 uppercase tracking-widest">CPMI · Compliance Attestation Generator</p>
                   <div>
@@ -438,24 +496,46 @@ export default function ContinuousComplianceMonitor() {
                       <p className={`text-2xl font-bold font-mono ${scoreColor(scoreResult.score)}`}>{scoreResult.score}/100 — {scoreResult.rating}</p>
                     </div>
                   )}
-                  <button onClick={attest} disabled={attesting}
+                  <button onClick={attest} disabled={attesting || !attestBy.trim()}
                     className="w-full py-2.5 bg-sky-500/15 border border-sky-500/30 text-sky-400 text-sm font-mono rounded-lg hover:bg-sky-500/25 transition-all disabled:opacity-50">
                     {attesting ? "Generating…" : "Generate Attestation (CPMI)"}
                   </button>
                 </div>
                 <div>
                   {attestResult ? (
-                    <div className={`border rounded-xl p-5 space-y-3 ${scoreBg((attestResult as Record<string, number>).score)}`}>
-                      <p className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Attestation Sealed</p>
-                      <p className={`text-2xl font-bold font-mono ${scoreColor((attestResult as Record<string, number>).score)}`}>
-                        {(attestResult as Record<string, number>).score}/100
-                      </p>
-                      <p className="text-xs text-white/60 italic leading-relaxed">{(attestResult as Record<string, string>).statement}</p>
-                      <div className="text-xs space-y-1 text-white/40">
-                        <div>Attested by: {(attestResult as Record<string, string>).attested_by}</div>
-                        <div>Valid until: {(attestResult as Record<string, string>).expires_at}</div>
+                    <div className={`border rounded-xl p-5 space-y-4 ${scoreBg(attestResult.score)}`}>
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-[10px] font-mono text-white/30 uppercase tracking-widest">Attestation generated</p>
+                          <p className="mt-1 text-xs font-mono text-white/45">{attestResult.attestation_id}</p>
+                        </div>
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono text-emerald-300">
+                          RETAINED
+                        </span>
                       </div>
-                      <p className="text-[8px] font-mono text-white/15">{(attestResult as Record<string, string>).receipt_crta}</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                          <p className="text-[9px] uppercase tracking-wider text-white/25">Posture</p>
+                          <p className={`text-xl font-bold font-mono ${scoreColor(attestResult.score)}`}>{attestResult.score}/100</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] uppercase tracking-wider text-white/25">Rating</p>
+                          <p className="text-sm font-mono text-white/70">{attestResult.rating}</p>
+                        </div>
+                        <div>
+                          <p className="text-[9px] uppercase tracking-wider text-white/25">Validity</p>
+                          <p className="text-sm font-mono text-white/70">{attestResult.valid_days} days</p>
+                        </div>
+                      </div>
+                      <p className="text-xs text-white/60 leading-relaxed">{attestResult.statement}</p>
+                      <div className="grid sm:grid-cols-2 gap-2 text-xs text-white/40">
+                        <div>Attested by: <span className="text-white/65">{attestResult.attested_by}</span></div>
+                        <div>Valid until: <span className="text-white/65">{fmt(attestResult.expires_at)}</span></div>
+                      </div>
+                      <div className="rounded-lg border border-white/8 bg-black/20 p-3">
+                        <p className="mb-1 text-[9px] uppercase tracking-wider text-white/25">CRTA receipt</p>
+                        <p className="break-all text-[10px] font-mono text-sky-300/70">{attestResult.receipt_crta}</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="border border-white/8 rounded-xl p-5 flex flex-col items-center justify-center h-full min-h-64 text-white/20">

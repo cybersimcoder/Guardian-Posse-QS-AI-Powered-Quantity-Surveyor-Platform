@@ -9,7 +9,8 @@
  *   LNAQ Compliance Relay
  */
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { isOfflineHub } from "@/lib/hubUrl";
 import SiteMeta from "@/components/SiteMeta";
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -188,36 +189,67 @@ export default function LanNetworkAnalyst() {
   const [scanError, setScanError]   = useState("");
 
   const base = getApiBase();
+  const runningOnMacHub = isOfflineHub();
+  const apiOrigin = runningOnMacHub && typeof window !== "undefined"
+    ? `http://${window.location.hostname}:8080`
+    : base;
+
+  const lnaFetch = useCallback(async <T,>(path: string, options: RequestInit = {}): Promise<T> => {
+    const response = await fetch(`${apiOrigin}/api/lna${path}`, {
+      ...options,
+      credentials: "include",
+      headers: apiHeaders(options.headers as Record<string, string> | undefined),
+    });
+    const payload = await response.json().catch(() => null) as ({ error?: string; detail?: string } & T) | null;
+    if (!response.ok) throw new Error(payload?.detail || payload?.error || `LAN scan returned HTTP ${response.status}`);
+    if (!payload) throw new Error("LAN scan returned an empty response");
+    return payload;
+  }, [apiOrigin]);
 
   const load = useCallback(async () => {
     try {
       const [devRes, sesRes, recRes] = await Promise.all([
-        fetch(`${base}/lna/devices`),
-        fetch(`${base}/lna/sessions`),
-        fetch(`${base}/lna/reconcile`),
+        lnaFetch<{ devices: Device[] }>("/devices"),
+        lnaFetch<{ sessions: Session[] }>("/sessions"),
+        lnaFetch<Reconcile>("/reconcile"),
       ]);
-      const [dev, ses, rec] = await Promise.all([devRes.json(), sesRes.json(), recRes.json()]);
-      setDevices(dev.devices ?? []);
-      setSessions(ses.sessions ?? []);
-      setReconcile(rec);
+      setDevices(devRes.devices ?? []);
+      setSessions(sesRes.sessions ?? []);
+      setReconcile(recRes);
     } catch {
       // no sessions yet — that's fine
     } finally {
       setLoading(false);
     }
-  }, [base]);
+  }, [lnaFetch]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    void load();
+    if (
+      runningOnMacHub &&
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("autorun") === "1"
+    ) {
+      window.history.replaceState({}, "", window.location.pathname);
+      void runScan();
+    }
+  }, [load, runningOnMacHub]);
 
   async function runScan() {
+    if (!runningOnMacHub && typeof window !== "undefined") {
+      window.location.assign("http://127.0.0.1:5173/lan-network-analyst?autorun=1");
+      return;
+    }
     setScanError("");
     setScanning(true);
     try {
-      const res = await fetch(`${base}/lna/scan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await lnaFetch("/scan", {
+        method: "POST",
+        body: JSON.stringify({ agentId: "mac-hub", agentVersion: "native-host-scan" }),
+      });
       await load();
-    } catch {
-      setScanError("Scan failed — check the API server.");
+    } catch (error) {
+      setScanError(error instanceof Error ? error.message : "LAN scan failed.");
     } finally {
       setScanning(false);
     }
@@ -291,7 +323,7 @@ export default function LanNetworkAnalyst() {
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${scanning ? "bg-emerald-500 animate-ping" : "bg-emerald-400"}`} />
-            {scanning ? "SCANNING…" : "RUN LAN SCAN"}
+            {scanning ? "SCANNING…" : runningOnMacHub ? "RUN LAN SCAN" : "OPEN MAC HUB SCAN"}
           </button>
         </div>
       </div>

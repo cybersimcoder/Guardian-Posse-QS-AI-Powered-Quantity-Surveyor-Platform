@@ -13,7 +13,7 @@ import {
   ChevronRight, Lock, Cpu, Activity, BookOpen, Send,
   BarChart3, Layers, Wifi, WifiOff, AlertTriangle
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ── Design tokens ─────────────────────────────────────────────────────────────
 const BG     = "#030810";
@@ -100,6 +100,18 @@ interface RelayLog {
 export default function GrcDashboard() {
   const BASE = getApiBase();
 
+  async function commandFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+    const response = await fetch(`${BASE}/api/${path}`, {
+      ...options,
+      credentials: "include",
+      headers: apiHeaders(options.headers as Record<string, string> | undefined),
+    });
+    const payload = await response.json().catch(() => null) as ({ error?: string } & T) | null;
+    if (!response.ok) throw new Error(payload?.error || `Command API returned HTTP ${response.status}`);
+    if (!payload) throw new Error("Command API returned an empty response");
+    return payload;
+  }
+
   const [tab,        setTab]        = useState<"codec"|"posture"|"rag"|"relay">("codec");
   const [grcStatus,  setGrcStatus]  = useState<GrcStatus | null>(null);
   const [fdaStatus,  setFdaStatus]  = useState<FdaStatus | null>(null);
@@ -127,10 +139,10 @@ export default function GrcDashboard() {
   const fetchAll = useCallback(async () => {
     try {
       const [gs, fs, cs, rl] = await Promise.all([
-        fetch(`${BASE}grc/status`,          { credentials: "include" }).then(r => r.json()),
-        fetch(`${BASE}fda/status`,          { credentials: "include" }).then(r => r.json()),
-        fetch(`${BASE}fda/corpus/chunks`,   { credentials: "include" }).then(r => r.json()),
-        fetch(`${BASE}grc/relay-log`,       { credentials: "include" }).then(r => r.json()),
+        commandFetch<GrcStatus>("grc/status"),
+        commandFetch<FdaStatus>("fda/status"),
+        commandFetch<{ ok: boolean; chunks: CorpusChunk[] }>("fda/corpus/chunks"),
+        commandFetch<{ ok: boolean; log: RelayLog[] }>("grc/relay-log"),
       ]);
       if (gs.ok)  setGrcStatus(gs);
       if (fs.ok)  setFdaStatus(fs);
@@ -147,41 +159,47 @@ export default function GrcDashboard() {
     if (!encodeInput.trim()) return;
     let data: unknown;
     try { data = JSON.parse(encodeInput); } catch { data = encodeInput; }
-    const r = await fetch(`${BASE}grc/relay/encode`, {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data, dataType: "manual" }),
-    });
-    const d = await r.json() as Record<string, unknown>;
-    setEncodeResult(d);
-    if (d.ok) flash(true, `Encoded · CPS ${d.cps} · ${d.originalBytes}B → ${d.compressedBytes}B · ${d.sealTag}`);
+    try {
+      const d = await commandFetch<Record<string, unknown>>("grc/relay/encode", {
+        method: "POST",
+        body: JSON.stringify({ data, dataType: "manual" }),
+      });
+      setEncodeResult(d);
+      flash(true, `Encoded · CPS ${d.cps} · ${d.originalBytes}B → ${d.compressedBytes}B · ${d.sealTag}`);
+    } catch (error) {
+      flash(false, error instanceof Error ? error.message : "Compression failed");
+    }
   }
 
   async function handleDecode() {
     if (!decodeInput.trim() || !decodeSeal.trim()) return;
-    const r = await fetch(`${BASE}grc/relay/decode`, {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ compressed: decodeInput, sealTag: decodeSeal }),
-    });
-    const d = await r.json() as Record<string, unknown>;
-    setDecodeResult(d);
-    if (d.ok) flash(true, `Decoded + verified · receipt ${d.receiptId}`);
-    else flash(false, String(d.error));
+    try {
+      const d = await commandFetch<Record<string, unknown>>("grc/relay/decode", {
+        method: "POST",
+        body: JSON.stringify({ compressed: decodeInput, sealTag: decodeSeal }),
+      });
+      setDecodeResult(d);
+      flash(true, `Decoded + verified · receipt ${d.receiptId}`);
+    } catch (error) {
+      flash(false, error instanceof Error ? error.message : "Verification failed");
+    }
   }
 
   async function handleInfer() {
     if (!ragQuery.trim()) return;
     setInferring(true);
-    const r = await fetch(`${BASE}fda/infer`, {
-      method: "POST", credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: ragQuery, framework: ragFramework || undefined, model: "gemma3:4b", k: 6 }),
-    });
-    const d = await r.json() as Record<string, unknown>;
-    setRagResult(d);
-    setInferring(false);
-    if (d.ok) flash(true, `Inference complete · ${d.chunksUsed} chunks · ${d.latencyMs}ms · ${String(d.model)}`);
+    try {
+      const d = await commandFetch<Record<string, unknown>>("fda/infer", {
+        method: "POST",
+        body: JSON.stringify({ query: ragQuery, framework: ragFramework || undefined, model: "gemma3:4b", k: 6 }),
+      });
+      setRagResult(d);
+      flash(true, `Inference complete · ${d.chunksUsed} chunks · ${d.latencyMs}ms · ${String(d.model)}`);
+    } catch (error) {
+      flash(false, error instanceof Error ? error.message : "Inference failed");
+    } finally {
+      setInferring(false);
+    }
   }
 
   // ── Layout ────────────────────────────────────────────────────────────────

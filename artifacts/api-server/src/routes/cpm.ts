@@ -176,7 +176,16 @@ export const cpmTableReady: Promise<void> = (async () => {
 
 // ── CPME: Drift detection (runs every 30 min) ─────────────────────────────────
 
-async function snapshotAndDetectDrift() {
+interface PostureSnapshotResult {
+  snapshot_id: string;
+  score: number;
+  drift_from_prev: number;
+  control_count: number;
+  receipt_crta: string;
+  created_at: string;
+}
+
+async function snapshotAndDetectDrift(): Promise<PostureSnapshotResult | null> {
   try {
     const controls = await pool.query<{ status: string; family: string; weight: number }>(
       `SELECT status, family, weight FROM cpm_controls`
@@ -204,8 +213,18 @@ async function snapshotAndDetectDrift() {
     await pool.query(
       `INSERT INTO cpm_posture_snapshots (snapshot_id, score, by_family, control_count, drift_from_prev, receipt_crta) VALUES ($1,$2,$3,$4,$5,$6)`,
       [snapId, score, JSON.stringify(byFamily), controls.rowCount, driftFromPrev, crta]
-    ).catch(() => {});
-  } catch { /* non-fatal */ }
+    );
+    return {
+      snapshot_id: snapId,
+      score,
+      drift_from_prev: driftFromPrev,
+      control_count: controls.rowCount ?? controls.rows.length,
+      receipt_crta: crta,
+      created_at: new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
 }
 
 cpmTableReady.then(() => {
@@ -343,6 +362,16 @@ router.get("/cpm/drift", async (req: Request, res: Response) => {
       total_snapshots: r.rowCount,
     });
   } catch { res.status(500).json({ error: "drift query failed" }); }
+});
+
+// POST /cpm/snapshot — CPME: operator-triggered posture refresh + durable snapshot
+router.post("/cpm/snapshot", async (_req: Request, res: Response) => {
+  await cpmTableReady;
+  const snapshot = await snapshotAndDetectDrift();
+  if (!snapshot) {
+    return void res.status(500).json({ error: "posture snapshot failed" });
+  }
+  res.status(201).json({ ok: true, snapshot });
 });
 
 // GET /cpm/framework-map/:family — CPMF: multi-framework mapping
