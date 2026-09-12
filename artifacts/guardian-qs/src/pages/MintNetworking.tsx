@@ -5,7 +5,7 @@
  * Layer 3 distribution switch governance chain for manufacturing and OT networks.
  * Easy install. GP relay built in. No VPN. Not agreeable. Governed.
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
 import {
@@ -13,9 +13,9 @@ import {
   ArrowRight, ArrowUpRight, ChevronDown, ChevronUp,
   CheckCircle2, GitMerge, Lock, AlertTriangle, Server,
   Layers, Terminal, Wifi, Database, Cable,
-  X, Loader2, Sparkles, RefreshCw, Play, Copy, Check,
+  X, Loader2, Sparkles, Play, Copy, Check,
 } from "lucide-react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 
 // ── Palette ───────────────────────────────────────────────────────────────────
 const TEAL = "#14b8a6";
@@ -172,27 +172,6 @@ function InstallStep({ n, title, body, code }: { n: string; title: string; body:
   );
 }
 
-// ── Crypto helper (browser Web Crypto) ───────────────────────────────────────
-async function sha256hex(data: string): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
-function genMerkleRoot(hashes: string[]): string {
-  // Deterministic simple Merkle from pre-hashed hex strings (sync for display)
-  if (hashes.length === 0) return "0".repeat(64);
-  let layer = [...hashes];
-  // We can't do crypto.subtle synchronously, so do a simple XOR-fold for display
-  // The real computation happens async and updates
-  return layer.reduce((a, b) => {
-    let r = "";
-    for (let i = 0; i < Math.min(a.length, b.length); i++) {
-      r += ((parseInt(a[i], 16) ^ parseInt(b[i], 16))).toString(16);
-    }
-    return r.padEnd(64, "0").slice(0, 64);
-  });
-}
-
 // ── Verdict badge ─────────────────────────────────────────────────────────────
 function VerdictBadge({ v }: { v: string }) {
   const cfg: Record<string, { bg: string; border: string; color: string }> = {
@@ -218,79 +197,57 @@ function VerdictBadge({ v }: { v: string }) {
 // ── Dual Gate Launch Modal ────────────────────────────────────────────────────
 function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
   type Phase = "detecting" | "ready" | "running" | "done" | "error";
+  type MintLiveStatus = {
+    connected: boolean;
+    nodeId: string | null;
+    latestAt: string | null;
+    observationCount: number;
+    sourceAuthentication: "signed_nucleus_receipt" | "authenticated_hub_heartbeat" | "unavailable";
+    codebookBound: boolean;
+    minimums: { zscore: number; temporal: number; correlation: number; range: number };
+  };
   const [phase, setPhase]       = useState<Phase>("detecting");
-  const [switchIp, setSwitchIp] = useState("10.0.0.1");
-  const [macAddr, setMacAddr]   = useState("");
-  const [merkle, setMerkle]     = useState("computing…");
-  const [epoch, setEpoch]       = useState(0);
   const [copied, setCopied]     = useState(false);
   const [result, setResult]     = useState<Record<string, unknown> | null>(null);
   const [errMsg, setErrMsg]     = useState("");
   const [frameworks, setFrameworks] = useState(["ISA-62443", "NERC-CIP", "CMMC-L2"]);
+  const [liveStatus, setLiveStatus] = useState<MintLiveStatus | null>(null);
 
-  // Numeric fields Gate B can analyse
-  const MINT_FIELDS = {
-    vlan_count: 8,
-    acl_rule_count: 24,
-    boundary_crossing_count: 142,
-    epoch_window_ms: 300_000,
-    firmware_version_hash: "17.3.5",
-  };
-
-  // Recompute Merkle root whenever inputs change
-  const recomputeMerkle = useCallback(async (ip: string, mac: string, ep: number) => {
-    const roots = await Promise.all([
-      sha256hex(`MNTLS:${ip}:${ep}`),
-      sha256hex(`MNTVR:${ip}:${ep}`),
-      sha256hex(`MNTOB:${ip}:${ep}`),
-      sha256hex(`MNTSC:${mac || "00:00:00:00:00:00"}:${ep}`),
-      sha256hex(`MNTRL:${ip}:${ep}`),
-      sha256hex(`MNTAR:${mac || "00:00:00:00:00:00"}:${ep}`),
-      sha256hex(`MNTFW:${ip}:${ep}`),
-    ]);
-    const root = await sha256hex(roots.join(":"));
-    setMerkle(root);
-  }, []);
-
-  // Boot: simulate scanning animation, then move to "ready"
+  // Read the authenticated Hub evidence window. No demo values are synthesized.
   useEffect(() => {
-    const now = Math.floor(Date.now() / 1000);
-    const t1 = setTimeout(() => setEpoch(now), 350);
-    const t2 = setTimeout(() => setMacAddr("aa:bb:cc:dd:ee:ff"), 750);
-    const t3 = setTimeout(async () => {
-      await recomputeMerkle("10.0.0.1", "aa:bb:cc:dd:ee:ff", now);
-      setPhase("ready");
-    }, 1300);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    const controller = new AbortController();
+    void fetch(`${getApiBase()}/api/verigate2/mint-live/status`, {
+      headers: apiHeaders(),
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async response => {
+        const data = await response.json() as MintLiveStatus & { error?: string };
+        if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
+        setLiveStatus(data);
+        if (!data.connected) {
+          throw new Error(data.latestAt
+            ? `MINT Hub heartbeat is stale. Last observation: ${new Date(data.latestAt).toLocaleString()}.`
+            : "No live MINT-Pi Hub heartbeat has been received.");
+        }
+        setPhase("ready");
+      })
+      .catch(error => {
+        if (controller.signal.aborted) return;
+        setErrMsg(error instanceof Error ? error.message : String(error));
+        setPhase("error");
+      });
+    return () => controller.abort();
   }, []);
-
-  // Recompute whenever fields change (after ready)
-  useEffect(() => {
-    if (phase !== "ready") return;
-    recomputeMerkle(switchIp, macAddr, epoch);
-  }, [switchIp, macAddr, epoch, phase, recomputeMerkle]);
 
   function toggleFramework(fw: string) {
     setFrameworks(f => f.includes(fw) ? f.filter(x => x !== fw) : [...f, fw]);
   }
 
-  function freshEpoch() {
-    const now = Math.floor(Date.now() / 1000);
-    setEpoch(now);
-  }
-
   const payload = {
-    records: [{
-      receipt: "MNTSD-CR",
-      merkle_root: merkle,
-      epoch,
-      co_sig: "<ml-dsa-65>",
-      switch_ip: switchIp,
-      source: "mint-mntsd-cr",
-      ...MINT_FIELDS,
-    }],
-    source_label: "mint-mntsd-cr",
+    evidence_source: "live MINT-Pi Hub telemetry",
+    live_status: liveStatus,
     compliance_frameworks: frameworks,
   };
   const payloadStr = JSON.stringify(payload, null, 2);
@@ -305,10 +262,11 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
     setPhase("running");
     setErrMsg("");
     try {
-      const res = await fetch(`${getApiBase()}/api/verigate2/run`, {
+      const res = await fetch(`${getApiBase()}/api/verigate2/mint-live`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        headers: apiHeaders(),
+        credentials: "include",
+        body: JSON.stringify({ compliance_frameworks: frameworks }),
       });
       const data = await res.json() as Record<string, unknown>;
       if (!res.ok) throw new Error((data as { error?: string }).error ?? `HTTP ${res.status}`);
@@ -321,7 +279,7 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
   }
 
   const receipt0 = result && Array.isArray((result as { receipts?: unknown[] }).receipts)
-    ? (result as { receipts: Record<string, unknown>[] }).receipts[0]
+    ? (result as { receipts: Record<string, unknown>[] }).receipts.at(-1) ?? null
     : null;
 
   return (
@@ -367,12 +325,12 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-xs text-slate-400">
                   <Sparkles className="w-3.5 h-3.5 animate-pulse" style={{ color: VG2L }} />
-                  Auto-detecting MINT agent configuration…
+                  Reading authenticated MINT Hub evidence…
                 </div>
                 {[
-                  { label: "Current epoch", val: epoch > 0 ? String(epoch) : "…", done: epoch > 0 },
-                  { label: "MAC address",   val: macAddr || "…",                  done: macAddr.length > 0 },
-                  { label: "Merkle root",   val: merkle.startsWith("computing") ? "…" : merkle.slice(0, 20) + "…", done: !merkle.startsWith("computing") },
+                  { label: "Hub node", val: liveStatus?.nodeId ?? "…", done: Boolean(liveStatus?.nodeId) },
+                  { label: "Observations", val: liveStatus ? String(liveStatus.observationCount) : "…", done: Boolean(liveStatus?.observationCount) },
+                  { label: "Nucleus lock", val: liveStatus?.codebookBound ? "receipt bound" : "not available", done: Boolean(liveStatus) },
                 ].map(r => (
                   <div key={r.label} className="flex items-center gap-3 px-4 py-2.5 rounded-xl border"
                     style={{ borderColor: `${VG2}20`, background: `${VG2}05` }}>
@@ -387,67 +345,19 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
             {/* ready / running / error phase — show form */}
             {(phase === "ready" || phase === "running" || phase === "error") && (
               <div className="space-y-4">
-                {/* fields row */}
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
-                      Switch IP (management VLAN)
-                    </label>
-                    <input
-                      value={switchIp}
-                      onChange={e => setSwitchIp(e.target.value)}
-                      placeholder="10.0.0.1"
-                      className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-1"
-                      style={{ borderColor: `${VG2}30`, caretColor: VG2L }}
-                      spellCheck={false}
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
-                      Device MAC (auto-detected)
-                    </label>
-                    <input
-                      value={macAddr}
-                      onChange={e => setMacAddr(e.target.value)}
-                      placeholder="aa:bb:cc:dd:ee:ff"
-                      className="w-full rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none focus:ring-1"
-                      style={{ borderColor: `${VG2}30`, caretColor: VG2L }}
-                      spellCheck={false}
-                    />
-                  </div>
-                </div>
-
-                {/* epoch + merkle root */}
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
-                      Epoch (Unix)
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        value={epoch}
-                        onChange={e => setEpoch(Number(e.target.value))}
-                        className="flex-1 rounded-lg border bg-background px-3 py-2 text-sm font-mono text-white focus:outline-none"
-                        style={{ borderColor: `${VG2}30` }}
-                        type="number"
-                      />
-                      <button onClick={freshEpoch}
-                        className="p-2 rounded-lg border transition-colors"
-                        style={{ borderColor: `${VG2}30`, color: VG2L }}
-                        title="Refresh to now">
-                        <RefreshCw className="w-3.5 h-3.5" />
-                      </button>
+                  {[
+                    ["Live Hub node", liveStatus?.nodeId ?? "Unavailable"],
+                    ["Observation window", `${liveStatus?.observationCount ?? 0} authenticated heartbeat(s)`],
+                    ["Latest observation", liveStatus?.latestAt ? new Date(liveStatus.latestAt).toLocaleString() : "Unavailable"],
+                    ["Nucleus codebook", liveStatus?.codebookBound ? "Signed receipt bound" : "No same-node receipt"],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-lg border px-3 py-2"
+                      style={{ borderColor: `${VG2}25`, background: `${VG2}05` }}>
+                      <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">{label}</div>
+                      <div className="font-mono text-xs text-slate-200 mt-1">{value}</div>
                     </div>
-                  </div>
-                  <div>
-                    <label className="block font-mono text-[10px] uppercase tracking-widest text-slate-500 mb-1.5">
-                      7-Root Merkle Root (auto)
-                    </label>
-                    <div className="rounded-lg border px-3 py-2 font-mono text-[10px] break-all leading-relaxed"
-                      style={{ borderColor: `${VG2}20`, background: `${VG2}06`, color: `${VG2L}90` }}>
-                      {merkle.startsWith("computing") ? "computing…" : merkle.slice(0, 40) + "…"}
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
                 {/* Compliance frameworks */}
@@ -473,7 +383,7 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
-                      Generated Payload
+                      Live Evidence Request
                     </label>
                     <button onClick={handleCopy}
                       className="flex items-center gap-1 font-mono text-[10px] px-2 py-0.5 rounded border transition-colors"
@@ -491,6 +401,9 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
                 {phase === "error" && (
                   <div className="rounded-xl px-4 py-3 border border-red-500/30 bg-red-500/8 text-red-400 text-xs font-mono">
                     ⚠ {errMsg}
+                    <div className="mt-2 text-slate-400">
+                      VeriGate² will not replace missing Hub history, Nucleus codebook receipts, or timestamps with demo evidence.
+                    </div>
                   </div>
                 )}
               </div>
@@ -555,9 +468,9 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
                   </span>
                 </div>
 
-                <button onClick={() => { setPhase("ready"); setResult(null); }}
+                <button type="button" onClick={() => { setPhase("ready"); setResult(null); }}
                   className="w-full text-xs text-slate-500 hover:text-slate-300 transition-colors py-1 font-mono">
-                  ← Run again with different parameters
+                  ← Run again against the current live Hub window
                 </button>
               </div>
             )}
@@ -573,10 +486,10 @@ function DualGateLaunchModal({ onClose }: { onClose: () => void }) {
                 style={{ background: `linear-gradient(135deg, ${VG2}, #9333ea)`,
                   boxShadow: `0 0 24px ${VG2}40` }}>
                 <Play className="w-4 h-4" />
-                Launch Dual Gate Analysis
+                Run VeriGate² on Live Hub Evidence
               </motion.button>
               <p className="text-center font-mono text-[10px] text-slate-600 mt-2">
-                Free Evaluate tier · 500 records/day · no credit card
+                Gate B is deterministic telemetry analysis · AI Governor is a separate governed service
               </p>
             </div>
           )}

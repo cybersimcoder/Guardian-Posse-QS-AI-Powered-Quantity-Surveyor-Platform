@@ -4294,6 +4294,18 @@ const NODE_ID = process.env.NODE_ID || "MNTX-pi";
 const API_KEY  = process.env.KOJIE_API_KEY || "";
 let prevCrta   = "GENESIS";
 function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
+async function localHealth(port) {
+  try {
+    const response = await fetch(\`http://127.0.0.1:\${port}/health\`, { signal: AbortSignal.timeout(2000) });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch { return null; }
+}
+function firstString(value, keys) {
+  if (!value || typeof value !== "object") return null;
+  for (const key of keys) if (typeof value[key] === "string" && value[key].length > 0) return value[key];
+  return null;
+}
 async function post(path, body) {
   try { const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { method:"POST",
     headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
@@ -4310,9 +4322,19 @@ async function mintHeartbeat() {
   const ts  = new Date().toISOString();
   const interfaces = getNetworkInterfaces();
   const peerCount  = interfaces.length;
+  const [encoder, decoder] = await Promise.all([localHealth(7340), localHealth(7341)]);
+  const codecVersion = firstString(encoder, ["codecVersion", "codec_version", "version", "runtimeVersion"]);
+  const codebookDigest = firstString(encoder, ["codebookDigest", "codebook_digest", "codebookFingerprint", "codecFingerprint"]);
   const crtaHash   = crta("MNTX", NODE_ID, String(peerCount), JSON.stringify(interfaces.map(i=>i.mac)), prevCrta, ts);
   prevCrta = crtaHash;
-  const receipt = { type:"MNTX-CR", gp:"GP-#1849", nodeId:NODE_ID, interfaces, peerCount, crtaHash, ts };
+  const receipt = {
+    type:"MNTX-CR", gp:"GP-#1849", nodeId:NODE_ID, interfaces, peerCount, crtaHash, ts,
+    agentVersion:"mint-live-v2",
+    nucleus:{
+      encoderHealthy:Boolean(encoder), decoderHealthy:Boolean(decoder),
+      codecVersion, codebookDigest,
+    },
+  };
   await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"MNTX-CR", receipt });
   console.log(\`[MNTX] \${ts} ifaces:\${peerCount} crta:\${crtaHash.slice(0,12)}…\`);
 }

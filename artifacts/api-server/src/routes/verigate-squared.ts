@@ -17,6 +17,8 @@ import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import { validateVg2ApiKey } from "./verigate2-subscriptions.js";
+import { requireAuth } from "../middleware/security.js";
+import { ensurePiTelemetryTables } from "./pi-telemetry.js";
 
 const router = Router();
 
@@ -392,8 +394,16 @@ function combineVerdicts(a: GAVerdict, b: GBVerdict): V2Verdict {
 
 function computeConfidence(a: GateAResult, b: GateBResult): number {
   let c = 1.0;
-  for (const l of a.layers) { if (l.verdict==="WARN") c-=0.07; if (l.verdict==="FAIL") c-=0.28; }
-  for (const l of b.layers) { if (l.verdict==="WARN") c-=0.07; if (l.verdict==="FAIL") c-=0.22; }
+  for (const l of a.layers) {
+    if (l.verdict==="SKIP") c-=0.04;
+    if (l.verdict==="WARN") c-=0.07;
+    if (l.verdict==="FAIL") c-=0.28;
+  }
+  for (const l of b.layers) {
+    if (l.verdict==="SKIP") c-=0.04;
+    if (l.verdict==="WARN") c-=0.07;
+    if (l.verdict==="FAIL") c-=0.22;
+  }
   return Math.max(0, Math.min(1, Number(c.toFixed(3))));
 }
 
@@ -436,7 +446,210 @@ function tag(seq: number, h: string, prev: string, src: string): string {
   return sha256(`${src}:${seq}:${h}:${prev}`).slice(0, 16);
 }
 
+type MintLiveRow = {
+  node_id: string;
+  epoch_seq: string;
+  payload: Record<string, unknown>;
+  received_at: string;
+  crypto_status: string;
+};
+
+type NucleusBinding = {
+  codebook_artifact_digest: string | null;
+  runtime_version: string | null;
+  event_ts: string;
+};
+
+async function collectMintLiveRecords(): Promise<{
+  nodeId: string | null;
+  latestAt: string | null;
+  fresh: boolean;
+  records: Record<string, unknown>[];
+  sourceAuthentication: "signed_nucleus_receipt" | "authenticated_hub_heartbeat" | "unavailable";
+  codebookBound: boolean;
+}> {
+  await ensurePiTelemetryTables();
+  const rows = await pool.query<MintLiveRow>(`
+    SELECT p.node_id, p.epoch_seq, p.payload, p.received_at, p.crypto_status
+    FROM pi_telemetry_packets p
+    WHERE p.accepted = TRUE
+      AND p.payload->>'receiptType' = 'MNTX-CR'
+      AND p.node_id = (
+        SELECT node_id
+        FROM pi_telemetry_packets
+        WHERE accepted = TRUE AND payload->>'receiptType' = 'MNTX-CR'
+        ORDER BY received_at DESC
+        LIMIT 1
+      )
+      AND p.received_at > NOW() - INTERVAL '10 minutes'
+    ORDER BY p.received_at DESC
+    LIMIT 8
+  `);
+  if (rows.rows.length === 0) {
+    return {
+      nodeId: null,
+      latestAt: null,
+      fresh: false,
+      records: [],
+      sourceAuthentication: "unavailable",
+      codebookBound: false,
+    };
+  }
+
+  const nodeId = rows.rows[0].node_id;
+  let nucleus: NucleusBinding | null = null;
+  try {
+    const binding = await pool.query<NucleusBinding>(
+      `SELECT codebook_artifact_digest, runtime_version, event_ts
+       FROM nucleus_field_receipts
+       WHERE node_id = $1
+         AND codebook_artifact_digest IS NOT NULL
+         AND runtime_version IS NOT NULL
+       ORDER BY sequence DESC
+       LIMIT 1`,
+      [nodeId],
+    );
+    nucleus = binding.rows[0] ?? null;
+  } catch {
+    // Nucleus field custody may not be installed on this Hub. Absence remains explicit.
+  }
+
+  const latestAt = rows.rows[0].received_at;
+  const fresh = Date.now() - Date.parse(latestAt) <= 90_000;
+  const records = rows.rows.slice().reverse().map((row) => {
+    const payload = row.payload ?? {};
+    const reportedNucleus = payload.nucleus && typeof payload.nucleus === "object"
+      ? payload.nucleus as Record<string, unknown>
+      : null;
+    const reportedCodecVersion = reportedNucleus?.encoderHealthy === true
+      && reportedNucleus?.decoderHealthy === true
+      && typeof reportedNucleus?.codebookDigest === "string"
+      && reportedNucleus.codebookDigest.length >= 16
+      && typeof reportedNucleus?.codecVersion === "string"
+      ? reportedNucleus.codecVersion
+      : null;
+    const interfaces = Array.isArray(payload.interfaces)
+      ? payload.interfaces.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object")
+      : [];
+    const uniqueMacs = new Set(
+      interfaces.map(item => item.mac).filter((value): value is string => typeof value === "string" && value.length > 0),
+    );
+    return {
+      source: row.node_id,
+      seq: Number(row.epoch_seq),
+      timestamp: row.received_at,
+      interface_count: interfaces.length,
+      peer_count: typeof payload.peerCount === "number" ? payload.peerCount : interfaces.length,
+      unique_mac_count: uniqueMacs.size,
+      ...(reportedCodecVersion ? {
+        codec_version: reportedCodecVersion,
+        nucleus_encoder_healthy: 1,
+        nucleus_decoder_healthy: 1,
+      } : {}),
+      ...(nucleus ? {
+        codec_version: nucleus.runtime_version,
+        codebook_digest_present: nucleus.codebook_artifact_digest ? 1 : 0,
+        nucleus_receipt_timestamp: nucleus.event_ts,
+      } : {}),
+    };
+  });
+
+  return {
+    nodeId,
+    latestAt,
+    fresh,
+    records,
+    sourceAuthentication: nucleus ? "signed_nucleus_receipt" : "authenticated_hub_heartbeat",
+    codebookBound: Boolean(nucleus?.codebook_artifact_digest),
+  };
+}
+
+async function persistAnalysis(runId: string, sourceLabel: string, records: Record<string, unknown>[], receipts: V2Receipt[]) {
+  const summary = {
+    total: receipts.length,
+    verified_sq: receipts.filter(r => r.combined_verdict === "VERIFIED²").length,
+    verified_a: receipts.filter(r => r.combined_verdict === "VERIFIED/A").length,
+    caveated: receipts.filter(r => r.combined_verdict === "CAVEATED").length,
+    contested: receipts.filter(r => r.combined_verdict === "CONTESTED").length,
+    rejected: receipts.filter(r => r.combined_verdict === "REJECTED").length,
+    avg_confidence: receipts.length > 0
+      ? Number((receipts.reduce((sum, receipt) => sum + receipt.confidence, 0) / receipts.length).toFixed(3))
+      : 0,
+  };
+  await pool.query(
+    `INSERT INTO vg2_runs(run_id,source_label,record_count,summary,completed_at)
+     VALUES($1,$2,$3,$4,NOW()) ON CONFLICT(run_id) DO NOTHING`,
+    [runId, sourceLabel, records.length, JSON.stringify(summary)],
+  );
+  for (const receipt of receipts) {
+    await pool.query(
+      `INSERT INTO vg2_receipts(run_id,record_index,source_id,combined_verdict,confidence,gate_a,gate_b,handshake_hash,payload_hash,crta_tag,prev_tag)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+      [
+        receipt.run_id, receipt.record_index, receipt.source_id, receipt.combined_verdict, receipt.confidence,
+        JSON.stringify(receipt.gate_a), JSON.stringify(receipt.gate_b), receipt.handshake_hash,
+        receipt.payload_hash, receipt.crta_tag, receipt.prev_tag,
+      ],
+    );
+  }
+  return summary;
+}
+
 // ── Routes ─────────────────────────────────────────────────────────────────────
+router.get("/verigate2/mint-live/status", requireAuth, async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const live = await collectMintLiveRecords();
+    res.json({
+      ok: true,
+      connected: live.fresh,
+      nodeId: live.nodeId,
+      latestAt: live.latestAt,
+      observationCount: live.records.length,
+      sourceAuthentication: live.sourceAuthentication,
+      codebookBound: live.codebookBound,
+      minimums: { zscore: 4, temporal: 5, correlation: 4, range: 6 },
+    });
+  } catch (error) {
+    console.error("[vg2] mint live status:", error);
+    res.status(503).json({ error: "Live MINT Hub evidence is unavailable." });
+  }
+});
+
+router.post("/verigate2/mint-live", requireAuth, async (_req: Request, res: Response) => {
+  try {
+    await ensureTables();
+    const live = await collectMintLiveRecords();
+    if (!live.fresh || !live.nodeId || live.records.length === 0) {
+      return res.status(409).json({
+        error: "No fresh MINT-Pi Hub heartbeat is available. Start or reconnect the live MINT agent before running VeriGate².",
+        latestAt: live.latestAt,
+      });
+    }
+    const runId = `vg2-mint-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+    const receipts = analyzeRecords(live.records, live.nodeId, runId);
+    const summary = await persistAnalysis(runId, live.nodeId, live.records, receipts);
+    res.json({
+      ok: true,
+      runId,
+      summary,
+      receipts,
+      liveEvidence: {
+        nodeId: live.nodeId,
+        latestAt: live.latestAt,
+        observationCount: live.records.length,
+        sourceAuthentication: live.sourceAuthentication,
+        codebookBound: live.codebookBound,
+        aiGovernorExecuted: false,
+        note: "Gate B is deterministic telemetry analysis. AI Governor is not represented as executed by this run.",
+      },
+    });
+  } catch (error) {
+    console.error("[vg2] mint live run:", error);
+    res.status(500).json({ error: "Live MINT analysis failed." });
+  }
+});
+
 router.post("/verigate2/run", async (req: Request, res: Response) => {
   try {
     await ensureTables();
@@ -496,30 +709,7 @@ router.post("/verigate2/run", async (req: Request, res: Response) => {
     const runId   = `vg2-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     const receipts = analyzeRecords(records, source_label, runId);
 
-    const summary = {
-      total:       receipts.length,
-      verified_sq: receipts.filter(r=>r.combined_verdict==="VERIFIED²").length,
-      verified_a:  receipts.filter(r=>r.combined_verdict==="VERIFIED/A").length,
-      caveated:    receipts.filter(r=>r.combined_verdict==="CAVEATED").length,
-      contested:   receipts.filter(r=>r.combined_verdict==="CONTESTED").length,
-      rejected:    receipts.filter(r=>r.combined_verdict==="REJECTED").length,
-      avg_confidence: receipts.length>0
-        ? Number((receipts.reduce((a,r)=>a+r.confidence,0)/receipts.length).toFixed(3)) : 0,
-    };
-
-    await pool.query(
-      `INSERT INTO vg2_runs(run_id,source_label,record_count,summary,completed_at)
-       VALUES($1,$2,$3,$4,NOW()) ON CONFLICT(run_id) DO NOTHING`,
-      [runId, source_label, records.length, JSON.stringify(summary)],
-    );
-    for (const r of receipts) {
-      await pool.query(
-        `INSERT INTO vg2_receipts(run_id,record_index,source_id,combined_verdict,confidence,gate_a,gate_b,handshake_hash,payload_hash,crta_tag,prev_tag)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-        [r.run_id,r.record_index,r.source_id,r.combined_verdict,r.confidence,
-         JSON.stringify(r.gate_a),JSON.stringify(r.gate_b),r.handshake_hash,r.payload_hash,r.crta_tag,r.prev_tag],
-      );
-    }
+    const summary = await persistAnalysis(runId, source_label, records, receipts);
 
     res.json({ ok:true, runId, summary, receipts });
   } catch(err) {
