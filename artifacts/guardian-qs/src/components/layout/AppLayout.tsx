@@ -9,7 +9,8 @@ import { AmbientStage } from "@/components/branding/AmbientStage";
 import { StageHeader } from "@/components/branding/StageHeader";
 import { GlobalNav } from "@/components/layout/GlobalNav";
 import { BreadcrumbBar } from "@/components/layout/BreadcrumbBar";
-import { useRoute } from "wouter";
+import { ProjectShell } from "@/components/layout/ProjectShell";
+import { isWorkspaceWorkflow, WorkflowShell } from "@/components/layout/WorkflowShell";
 import { useRef, useEffect } from "react";
 
 function shouldSuppressAmbient(location: string): boolean {
@@ -20,10 +21,16 @@ function shouldSuppressAmbient(location: string): boolean {
 }
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const [isProjectRoute, params] = useRoute("/projects/:id/*?");
   const [location] = useLocation();
   const reduce = useReducedMotion();
-  const projectId = isProjectRoute ? params.id : undefined;
+  const projectMatch = location.match(/^\/projects\/([^/]+)(?:\/|$)/);
+  const projectId = projectMatch?.[1];
+  const isProjectRoute = Boolean(projectId);
+  const workspaceChildren = isProjectRoute && projectId
+    ? <ProjectShell projectId={projectId}>{children}</ProjectShell>
+    : isWorkspaceWorkflow(location)
+      ? <WorkflowShell>{children}</WorkflowShell>
+      : children;
   const mainRef = useRef<HTMLElement>(null);
 
   // Scroll to top on every route change
@@ -49,7 +56,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <StageHeader />
 
         {reduce ? (
-          <div>{children}</div>
+          <div>
+            {workspaceChildren}
+          </div>
         ) : (
           <motion.div
             key={location}
@@ -57,7 +66,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: "easeOut", delay: 0.05 }}
           >
-            {children}
+            {workspaceChildren}
           </motion.div>
         )}
 

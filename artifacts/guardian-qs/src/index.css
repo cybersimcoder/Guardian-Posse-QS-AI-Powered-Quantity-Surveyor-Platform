@@ -280,3 +280,83 @@ label.text-muted-foreground {
 .text-slate-500 { color: hsl(215 16% 60%); }
 .text-gray-400  { color: hsl(215 16% 72%); }
 .text-gray-500  { color: hsl(215 12% 60%); }
+
+/* ── Projects + compliance workflow surface ────────────────────────────────
+   Route shells apply these restrained defaults to the full workflow family
+   without changing page data, actions, calculations, or evidence semantics. */
+.workflow-content {
+  container-type: inline-size;
+}
+
+.workflow-content > :first-child {
+  width: 100%;
+}
+
+.workflow-content :where(table) {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.workflow-content :where(th) {
+  background: hsl(var(--card) / 0.9);
+  color: hsl(var(--muted-foreground));
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.workflow-content :where(tbody tr) {
+  transition: background-color 160ms ease;
+}
+
+.workflow-content :where(tbody tr:hover) {
+  background: hsl(var(--primary) / 0.035);
+}
+
+.workflow-content :where(input, select, textarea) {
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.workflow-content :where(input, select, textarea):focus-visible {
+  border-color: hsl(var(--primary) / 0.7);
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
+}
+
+.workflow-content :where(button, a) {
+  scroll-margin-top: 7rem;
+}
+
+@container (max-width: 680px) {
+  .workflow-content :where(table) {
+    font-size: 0.75rem;
+  }
+}
+
+/* Legacy dark-surface utility classes occur throughout the workflow pages.
+   Raise them to semantic AA-safe colors when those pages render in light mode. */
+.light .workflow-content
+  :where(
+    [class~="text-foreground/20"],
+    [class~="text-foreground/25"],
+    [class~="text-foreground/30"],
+    [class~="text-foreground/40"],
+    [class~="text-foreground/45"],
+    [class~="text-foreground/50"],
+    [class~="text-foreground/55"]
+  ) {
+  color: hsl(var(--muted-foreground));
+}
+
+.light .workflow-content
+  :where(
+    [class~="text-cyan-300/60"],
+    [class~="text-cyan-300/70"],
+    [class~="text-cyan-300/80"],
+    [class~="text-cyan-400/50"],
+    [class~="text-cyan-400/60"],
+    .text-cyan-300,
+    .text-cyan-400
+  ) {
+  color: hsl(190 100% 27%);
+}

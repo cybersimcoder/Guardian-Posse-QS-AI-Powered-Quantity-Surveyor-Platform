@@ -149,17 +149,17 @@ function FreqBadge({ freq }: { freq: string }) {
               : freq === "Daily"       ? "text-cyan-400 border-cyan-500/30 bg-cyan-500/5"
               : freq === "Per-Event"   ? "text-violet-400 border-violet-500/30 bg-violet-500/5"
               : freq === "Monthly"     ? "text-amber-400 border-amber-500/30 bg-amber-500/5"
-              : "text-white/40 border-white/10 bg-white/2";
+              : "text-muted-foreground/80 border-border bg-white/2";
   return <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${color}`}>{freq}</span>;
 }
 
 function SectionHead({ icon: Icon, label, count }: { icon: React.FC<{className?:string}>; label: string; count?: number }) {
   return (
     <div className="flex items-center gap-2 mb-4">
-      <Icon className="w-4 h-4 text-white/50" />
-      <h2 className="text-[10px] font-mono uppercase tracking-widest text-white/40">{label}</h2>
+      <Icon className="w-4 h-4 text-muted-foreground" />
+      <h2 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/80">{label}</h2>
       {count !== undefined && (
-        <span className="ml-auto text-[10px] font-mono text-white/30">{count} records</span>
+        <span className="ml-auto text-[10px] font-mono text-muted-foreground/60">{count} records</span>
       )}
     </div>
   );
@@ -176,26 +176,26 @@ function WorkflowTab() {
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 relative z-10">
 
           {/* Step 1: Projects */}
-          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-cyan-500/40 transition-colors group relative shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-5 hover:border-cyan-500/40 transition-colors group relative shadow-xl">
             <div className="w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4 text-cyan-400 group-hover:scale-110 transition-transform">
               <Database className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white mb-2">1. Projects</h3>
-            <p className="text-xs text-white/50 leading-relaxed mb-4">
+            <h3 className="text-sm font-semibold text-foreground mb-2">1. Projects</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
               Define the scope, baselines, and assessment objectives for your current engagement.
             </p>
-            <Link href="/projects" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 hover:text-cyan-300">
+            <Link href="/program" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 hover:text-cyan-300">
               Open Projects <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
           {/* Step 2: Controls */}
-          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-sky-500/40 transition-colors group relative shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-5 hover:border-sky-500/40 transition-colors group relative shadow-xl">
             <div className="w-10 h-10 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mb-4 text-sky-400 group-hover:scale-110 transition-transform">
               <Shield className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white mb-2">2. Controls</h3>
-            <p className="text-xs text-white/50 leading-relaxed mb-4">
+            <h3 className="text-sm font-semibold text-foreground mb-2">2. Controls</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
               Select a framework requirement and inspect the evidence artifact the registry expects.
             </p>
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-sky-400">
@@ -204,12 +204,12 @@ function WorkflowTab() {
           </div>
 
           {/* Step 3: CyberDoc / Evidence */}
-          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-blue-500/40 transition-colors group relative shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-5 hover:border-blue-500/40 transition-colors group relative shadow-xl">
             <div className="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center mb-4 text-blue-400 group-hover:scale-110 transition-transform">
               <FileText className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white mb-2">3. CyberDoc</h3>
-            <p className="text-xs text-white/50 leading-relaxed mb-4">
+            <h3 className="text-sm font-semibold text-foreground mb-2">3. CyberDoc</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
               Submit policies and reports. CyberDoc returns fingerprint-bound candidate control mappings for review.
             </p>
             <Link href="/cyber-doc-upload" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-blue-400 hover:text-blue-300">
@@ -218,12 +218,12 @@ function WorkflowTab() {
           </div>
 
           {/* Step 4: Review / Receipt */}
-          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-indigo-500/40 transition-colors group relative shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-5 hover:border-indigo-500/40 transition-colors group relative shadow-xl">
             <div className="w-10 h-10 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mb-4 text-indigo-400 group-hover:scale-110 transition-transform">
               <CheckCheck className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white mb-2">4. Review</h3>
-            <p className="text-xs text-white/50 leading-relaxed mb-4">
+            <h3 className="text-sm font-semibold text-foreground mb-2">4. Review</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
               A reviewer accepts or rejects the signal. Retained CyberDoc results include a tamper-evident receipt.
             </p>
             <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-indigo-400">
@@ -232,12 +232,12 @@ function WorkflowTab() {
           </div>
 
           {/* Step 5: Package Flow */}
-          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-violet-500/40 transition-colors group relative shadow-xl">
+          <div className="bg-card border border-border rounded-xl p-5 hover:border-violet-500/40 transition-colors group relative shadow-xl">
             <div className="w-10 h-10 rounded-full bg-violet-500/10 border border-violet-500/30 flex items-center justify-center mb-4 text-violet-400 group-hover:scale-110 transition-transform">
               <Download className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white mb-2">5. Package Flow</h3>
-            <p className="text-xs text-white/50 leading-relaxed mb-4">
+            <h3 className="text-sm font-semibold text-foreground mb-2">5. Package Flow</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed mb-4">
               Assemble reviewed artifacts and receipts into a package for authorization or audit preparation.
             </p>
             <Link href="/evidence-packages" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-violet-400 hover:text-violet-300">
@@ -248,9 +248,9 @@ function WorkflowTab() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/8 bg-black/20 p-6 mt-8">
-        <h3 className="text-sm font-semibold text-white mb-4">Collection Center Topology</h3>
-        <p className="text-xs text-white/60 leading-relaxed max-w-4xl">
+      <div className="rounded-xl border border-border/60 bg-card/50 p-6 mt-8">
+        <h3 className="text-sm font-semibold text-foreground mb-4">Collection Center Topology</h3>
+        <p className="text-xs text-foreground/80 leading-relaxed max-w-4xl">
           The Evidence Collection Center connects operational inputs to structured compliance requirements.
           Guardian Posse combines telemetry pipelines, bounded document analysis, and reviewable process records so each asserted
           control state can point to retained evidence and its stated limitations.
@@ -310,11 +310,11 @@ function RegistryTab() {
       {/* Filters */}
       <div className="flex flex-wrap gap-2 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/30" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/60" />
           <input
             value={query} onChange={e => setQuery(e.target.value)}
             placeholder="Search control ID, requirement, or artifact…"
-            className="w-full bg-black/20 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-white placeholder-white/25 focus:outline-none focus:border-white/25"
+            className="w-full bg-card/50 border border-border rounded-lg pl-8 pr-3 py-1.5 text-xs text-foreground placeholder-white/25 focus:outline-none focus:border-white/25"
           />
         </div>
         <div className="flex flex-wrap gap-1">
@@ -323,15 +323,16 @@ function RegistryTab() {
               className={`text-[10px] font-mono px-2.5 py-1 rounded border transition-colors ${
                 framework === f
                   ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-300"
-                  : "border-white/10 text-white/40 hover:border-white/20"
+                  : "border-border text-muted-foreground/80 hover:border-white/20"
               }`}>{f}</button>
           ))}
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/8 overflow-hidden">
-        <div className="grid grid-cols-[120px_1fr_1fr_100px_90px] gap-0 text-[9px] font-mono text-white/30 uppercase tracking-wider px-3 py-2 border-b border-white/6 bg-black/20">
+      <div className="rounded-xl border border-border/60 overflow-x-auto custom-scrollbar">
+        <div className="min-w-[760px]">
+        <div className="grid grid-cols-[120px_1fr_1fr_100px_90px] gap-0 text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider px-3 py-2 border-b border-border/40 bg-card/50">
           <span>Control ID</span><span>Requirement</span><span>Evidence Artifact</span>
           <span>Frequency</span><span>Status</span>
         </div>
@@ -342,49 +343,49 @@ function RegistryTab() {
               <div key={r.id}>
                 <button
                   onClick={() => setExpanded(isOpen ? null : r.id)}
-                  className="w-full grid grid-cols-[120px_1fr_1fr_100px_90px] gap-0 px-3 py-2.5 text-left hover:bg-white/2 transition-colors"
+                  className="w-full grid grid-cols-[120px_1fr_1fr_100px_90px] gap-0 px-3 py-2.5 text-left hover:bg-white/5 transition-colors"
                 >
                   <div>
                     <div className="text-[10px] font-mono text-cyan-300/80">{r.id}</div>
-                    <div className="text-[9px] text-white/30">{r.framework}</div>
+                    <div className="text-[9px] text-muted-foreground/60">{r.framework}</div>
                   </div>
                   <div className="pr-3">
-                    <div className="text-[10px] text-white/70 line-clamp-2 leading-relaxed">{r.requirement}</div>
+                    <div className="text-[10px] text-foreground/90 line-clamp-2 leading-relaxed">{r.requirement}</div>
                   </div>
                   <div className="pr-3">
-                    <div className="text-[10px] text-white/50 line-clamp-2 font-mono leading-relaxed">{r.evidenceArtifact}</div>
+                    <div className="text-[10px] text-muted-foreground line-clamp-2 font-mono leading-relaxed">{r.evidenceArtifact}</div>
                   </div>
                   <div><FreqBadge freq={r.frequency} /></div>
                   <div className="flex items-start gap-1">
                     <StatusBadge status={r.status} />
-                    {isOpen ? <ChevronUp className="w-3 h-3 text-white/30 mt-0.5" /> : <ChevronDown className="w-3 h-3 text-white/30 mt-0.5" />}
+                    {isOpen ? <ChevronUp className="w-3 h-3 text-muted-foreground/60 mt-0.5" /> : <ChevronDown className="w-3 h-3 text-muted-foreground/60 mt-0.5" />}
                   </div>
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-1 bg-black/20 space-y-2 border-t border-white/4">
+                  <div className="px-4 pb-4 pt-1 bg-card/50 space-y-2 border-t border-border/30">
                     {r.extra.gap && (
                       <div className="flex gap-2 rounded border border-amber-500/20 bg-amber-500/5 p-2">
                         <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
                         <div>
                           <div className="text-[10px] font-semibold text-amber-300 mb-0.5">Gap / POA&M</div>
-                          <div className="text-[10px] text-white/55 leading-relaxed">{r.extra.gap}</div>
+                          <div className="text-[10px] text-foreground/55 leading-relaxed">{r.extra.gap}</div>
                         </div>
                       </div>
                     )}
                     <div>
-                      <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-1">Exact Evidence Artifact</div>
+                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-1">Exact Evidence Artifact</div>
                       <code className="text-[10px] text-emerald-300/80 font-mono leading-relaxed block">{r.evidenceArtifact}</code>
                     </div>
                     {r.receiptTag && (
                       <div className="flex items-center gap-2 text-[10px]">
-                        <span className="text-white/30">Receipt Tag:</span>
+                        <span className="text-muted-foreground/60">Receipt Tag:</span>
                         <code className="text-violet-300/80 font-mono">{r.receiptTag}</code>
                       </div>
                     )}
                     {r.extra.customerGuidance && (
                       <div>
-                        <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-1">Customer Guidance</div>
-                        <div className="text-[10px] text-white/50 leading-relaxed">{r.extra.customerGuidance}</div>
+                        <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-1">Customer Guidance</div>
+                        <div className="text-[10px] text-muted-foreground leading-relaxed">{r.extra.customerGuidance}</div>
                       </div>
                     )}
                   </div>
@@ -393,9 +394,10 @@ function RegistryTab() {
             );
           })}
         </div>
+        </div>
       </div>
       {filtered.length > 200 && (
-        <p className="text-[10px] text-white/30 text-center font-mono">
+        <p className="text-[10px] text-muted-foreground/60 text-center font-mono">
           Showing 200 of {filtered.length}. Narrow your search to see more.
         </p>
       )}
@@ -422,32 +424,32 @@ function AutomationTab() {
           const isOpen = expanded === p.id;
           const totalControls = p.controls.reduce((s, c) => s + c.ids.length, 0);
           return (
-            <div key={p.id} className="rounded-xl border border-white/8 bg-black/15">
+            <div key={p.id} className="rounded-xl border border-border/60 bg-card/30">
               <button onClick={() => setExpanded(isOpen ? null : p.id)}
-                className="w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-white/2 transition-colors">
+                className="w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-white/5 transition-colors">
                 <Zap className="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-semibold text-white/90">{p.name}</span>
+                    <span className="text-sm font-semibold text-foreground/90">{p.name}</span>
                     <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${statusColor[p.status]}`}>{p.status}</span>
                     <FreqBadge freq={p.frequency} />
                   </div>
-                  <div className="text-[10px] text-white/40 mt-0.5 font-mono">{p.gpChain}</div>
-                  <div className="text-xs text-white/55 mt-1 leading-relaxed line-clamp-2">{p.description}</div>
+                  <div className="text-[10px] text-muted-foreground/80 mt-0.5 font-mono">{p.gpChain}</div>
+                  <div className="text-xs text-foreground/55 mt-1 leading-relaxed line-clamp-2">{p.description}</div>
                 </div>
                 <div className="flex-shrink-0 text-right">
-                  <div className="text-[10px] font-mono text-white/30">{totalControls} controls</div>
-                  {isOpen ? <ChevronUp className="w-4 h-4 text-white/30 ml-auto mt-1" /> : <ChevronDown className="w-4 h-4 text-white/30 ml-auto mt-1" />}
+                  <div className="text-[10px] font-mono text-muted-foreground/60">{totalControls} controls</div>
+                  {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground/60 ml-auto mt-1" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/60 ml-auto mt-1" />}
                 </div>
               </button>
               {isOpen && (
-                <div className="px-4 pb-4 pt-2 border-t border-white/6 space-y-3">
+                <div className="px-4 pb-4 pt-2 border-t border-border/40 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-2">Controls Satisfied</div>
+                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">Controls Satisfied</div>
                       {p.controls.map(c => (
                         <div key={c.framework} className="mb-1.5">
-                          <div className="text-[10px] font-semibold text-white/60">{c.framework}</div>
+                          <div className="text-[10px] font-semibold text-foreground/80">{c.framework}</div>
                           <div className="flex flex-wrap gap-1 mt-0.5">
                             {c.ids.map(id => (
                               <code key={id} className="text-[9px] font-mono px-1 py-0.5 rounded bg-white/5 text-cyan-300/70">{id}</code>
@@ -457,19 +459,19 @@ function AutomationTab() {
                       ))}
                     </div>
                     <div>
-                      <div className="text-[9px] font-mono text-white/30 uppercase tracking-wider mb-2">Output Artifacts</div>
+                      <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-wider mb-2">Output Artifacts</div>
                       <ul className="space-y-1">
                         {p.outputArtifacts.map(a => (
-                          <li key={a} className="flex items-start gap-1.5 text-[10px] text-white/55">
+                          <li key={a} className="flex items-start gap-1.5 text-[10px] text-foreground/55">
                             <CheckCircle2 className="w-3 h-3 text-cyan-400/50 flex-shrink-0 mt-0.5" />{a}
                           </li>
                         ))}
                       </ul>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-3 text-[10px] pt-2 border-t border-white/5">
-                    <div><span className="text-white/30">Endpoint: </span><code className="text-violet-300/80 font-mono">{p.endpoint}</code></div>
-                    <div><span className="text-white/30">Receipt: </span><code className="text-cyan-300/80 font-mono">{p.receiptTagPattern}</code></div>
+                  <div className="flex flex-wrap gap-3 text-[10px] pt-2 border-t border-border/30">
+                    <div><span className="text-muted-foreground/60">Endpoint: </span><code className="text-violet-300/80 font-mono">{p.endpoint}</code></div>
+                    <div><span className="text-muted-foreground/60">Receipt: </span><code className="text-cyan-300/80 font-mono">{p.receiptTagPattern}</code></div>
                   </div>
                 </div>
               )}
@@ -512,7 +514,7 @@ function ProcessMapTab() {
     <div className="space-y-4">
       <SectionHead icon={ClipboardList} label="Say / Do Process Registry" count={filtered.length} />
 
-      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs text-white/55 leading-relaxed">
+      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs text-foreground/55 leading-relaxed">
         <span className="font-semibold text-cyan-300">Principle:</span> "Say what you do, do what you say." Every process has a written procedure (<span className="italic">Says</span>) and an automated or documented artifact proving we execute it (<span className="italic">Does</span>). The <span className="italic">Evidence</span> column is the tamper-evident proof that the two match.
       </div>
 
@@ -521,14 +523,14 @@ function ProcessMapTab() {
         {domains.map(d => (
           <button key={d} onClick={() => setDomainFilter(d)}
             className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors ${
-              domainFilter === d ? "border-violet-500/50 bg-violet-500/10 text-violet-300" : "border-white/10 text-white/40 hover:border-white/20"
+              domainFilter === d ? "border-violet-500/50 bg-violet-500/10 text-violet-300" : "border-border text-muted-foreground/80 hover:border-white/20"
             }`}>{d}</button>
         ))}
-        <span className="border-l border-white/10 mx-1" />
+        <span className="border-l border-border mx-1" />
         {statuses.map(s => (
           <button key={s} onClick={() => setStatusFilter(s)}
             className={`text-[10px] font-mono px-2 py-1 rounded border transition-colors ${
-              statusFilter === s ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-300" : "border-white/10 text-white/40 hover:border-white/20"
+              statusFilter === s ? "border-cyan-500/50 bg-cyan-500/10 text-cyan-300" : "border-border text-muted-foreground/80 hover:border-white/20"
             }`}>{s}</button>
         ))}
       </div>
@@ -538,14 +540,14 @@ function ProcessMapTab() {
         {filtered.map(p => {
           const isOpen = expanded === p.id;
           return (
-            <div key={p.id} className="rounded-xl border border-white/8 bg-black/10">
+            <div key={p.id} className="rounded-xl border border-border/60 bg-black/10">
               <button onClick={() => setExpanded(isOpen ? null : p.id)}
-                className="w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-white/2 transition-colors">
-                <FileCheck2 className="w-4 h-4 text-white/30 flex-shrink-0 mt-0.5" />
+                className="w-full px-4 py-3 flex items-start gap-3 text-left hover:bg-white/5 transition-colors">
+                <FileCheck2 className="w-4 h-4 text-muted-foreground/60 flex-shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <code className="text-[10px] font-mono text-white/50">{p.id}</code>
-                    <span className="text-sm font-semibold text-white/85">{p.name}</span>
+                    <code className="text-[10px] font-mono text-muted-foreground">{p.id}</code>
+                    <span className="text-sm font-semibold text-foreground/85">{p.name}</span>
                     <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${statusColor[p.status]}`}>{p.status}</span>
                     {p.automated && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded border border-green-500/30 text-green-400 bg-green-500/5">Automated</span>}
                     <FreqBadge freq={p.frequency} />
@@ -554,25 +556,25 @@ function ProcessMapTab() {
                     {p.controls.slice(0,4).map(c => (
                       <code key={c} className="text-[9px] font-mono px-1 py-0.5 rounded bg-white/5 text-cyan-300/60">{c}</code>
                     ))}
-                    {p.controls.length > 4 && <span className="text-[9px] text-white/30">+{p.controls.length - 4} more</span>}
+                    {p.controls.length > 4 && <span className="text-[9px] text-muted-foreground/60">+{p.controls.length - 4} more</span>}
                   </div>
                 </div>
-                {isOpen ? <ChevronUp className="w-4 h-4 text-white/30 flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-white/30 flex-shrink-0" />}
+                {isOpen ? <ChevronUp className="w-4 h-4 text-muted-foreground/60 flex-shrink-0" /> : <ChevronDown className="w-4 h-4 text-muted-foreground/60 flex-shrink-0" />}
               </button>
               {isOpen && (
-                <div className="px-4 pb-4 pt-2 border-t border-white/6 space-y-3">
+                <div className="px-4 pb-4 pt-2 border-t border-border/40 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="rounded-lg border border-violet-500/20 bg-violet-500/5 p-3">
                       <div className="text-[9px] font-mono text-violet-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                         <BookOpen className="w-3 h-3" /> Says (Policy / Procedure)
                       </div>
-                      <div className="text-[10px] text-white/65 leading-relaxed">{p.says}</div>
+                      <div className="text-[10px] text-foreground/65 leading-relaxed">{p.says}</div>
                     </div>
                     <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
                       <div className="text-[9px] font-mono text-cyan-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                         <Cpu className="w-3 h-3" /> Does (Code / Automation)
                       </div>
-                      <div className="text-[10px] text-white/65 leading-relaxed">{p.does}</div>
+                      <div className="text-[10px] text-foreground/65 leading-relaxed">{p.does}</div>
                     </div>
                     <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
                       <div className="text-[9px] font-mono text-cyan-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
@@ -584,10 +586,10 @@ function ProcessMapTab() {
                   {p.gap && (
                     <div className="flex gap-2 rounded border border-amber-500/20 bg-amber-500/5 p-2">
                       <AlertCircle className="w-3.5 h-3.5 text-amber-400 flex-shrink-0 mt-0.5" />
-                      <div className="text-[10px] text-white/55 leading-relaxed"><span className="font-semibold text-amber-300">Gap: </span>{p.gap}</div>
+                      <div className="text-[10px] text-foreground/55 leading-relaxed"><span className="font-semibold text-amber-300">Gap: </span>{p.gap}</div>
                     </div>
                   )}
-                  <div className="flex items-center gap-2 text-[10px] text-white/30">
+                  <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
                     <Clock className="w-3 h-3" /> {p.frequency}
                     <span className="mx-1">·</span>
                     <span>Owner: {p.owner}</span>
@@ -634,14 +636,14 @@ function ConfigMgmtTab() {
       {/* CM control grid */}
       <div className="grid grid-cols-1 gap-2">
         {cmControls.map(c => (
-          <div key={c.id} className="flex items-start gap-3 rounded-lg border border-white/6 bg-black/10 px-3 py-2.5">
+          <div key={c.id} className="flex items-start gap-3 rounded-lg border border-border/40 bg-black/10 px-3 py-2.5">
             <StatusBadge status={c.status} />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <code className="text-[10px] font-mono text-cyan-300/80">{c.id}</code>
-                <span className="text-[10px] font-semibold text-white/80">{c.name}</span>
+                <span className="text-[10px] font-semibold text-foreground/80">{c.name}</span>
               </div>
-              <div className="text-[10px] text-white/40 font-mono mt-0.5 leading-relaxed">{c.artifact}</div>
+              <div className="text-[10px] text-muted-foreground/80 font-mono mt-0.5 leading-relaxed">{c.artifact}</div>
             </div>
           </div>
         ))}
@@ -653,25 +655,25 @@ function ConfigMgmtTab() {
           <Link2 className="w-4 h-4 text-amber-400" />
           <h3 className="text-sm font-semibold text-amber-300">Configuration Management Link: guardian-qs ↔ gpcybersecurity.com</h3>
         </div>
-        <p className="text-xs text-white/55 leading-relaxed">
-          <span className="font-semibold text-white/80">guardian-qs</span> owns the compliance evidence layer — it records, chains, and packages control artifacts.
-          <span className="font-semibold text-white/80"> gpcybersecurity.com</span> owns the threat operations layer — it generates threat intel, runs pen tests, and manages the security baseline.
+        <p className="text-xs text-foreground/55 leading-relaxed">
+          <span className="font-semibold text-foreground/80">guardian-qs</span> owns the compliance evidence layer — it records, chains, and packages control artifacts.
+          <span className="font-semibold text-foreground/80"> gpcybersecurity.com</span> owns the threat operations layer — it generates threat intel, runs pen tests, and manages the security baseline.
           Configuration Management is the integration point: both platforms agree on what's installed, what changed, and what the threat landscape looks like. Together they close CM without either platform duplicating the other's function.
         </p>
 
         <div className="space-y-2">
           {linkItems.map((l, i) => (
-            <div key={i} className="grid grid-cols-[90px_60px_1fr_auto] gap-2 items-start rounded border border-white/6 bg-black/15 px-3 py-2">
+            <div key={i} className="grid grid-cols-[90px_60px_1fr_auto] gap-2 items-start rounded border border-border/40 bg-card/30 px-3 py-2">
               <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                 l.role === "guardian-qs" ? "text-cyan-400 bg-cyan-500/10 border border-cyan-500/20"
                 : l.role === "Both" ? "text-violet-400 bg-violet-500/10 border border-violet-500/20"
                 : "text-amber-400 bg-amber-500/10 border border-amber-500/20"
               }`}>{l.role}</span>
-              <span className="text-[10px] font-mono text-white/30 text-center mt-0.5">{l.direction}</span>
+              <span className="text-[10px] font-mono text-muted-foreground/60 text-center mt-0.5">{l.direction}</span>
               <div>
-                <div className="text-[10px] text-white/70 leading-relaxed">{l.what}</div>
+                <div className="text-[10px] text-foreground/90 leading-relaxed">{l.what}</div>
               </div>
-              <div className="text-[9px] font-mono text-white/25 text-right">{l.control}</div>
+              <div className="text-[9px] font-mono text-foreground/25 text-right">{l.control}</div>
             </div>
           ))}
         </div>
@@ -693,16 +695,16 @@ function ConfigMgmtTab() {
       </div>
 
       {/* CM vault link */}
-      <div className="rounded-xl border border-white/8 bg-black/15 p-4 flex items-center gap-4">
-        <Database className="w-8 h-8 text-white/20 flex-shrink-0" />
+      <div className="rounded-xl border border-border/60 bg-card/30 p-4 flex items-center gap-4">
+        <Database className="w-8 h-8 text-foreground/20 flex-shrink-0" />
         <div className="flex-1">
-          <div className="text-sm font-semibold text-white/80 mb-0.5">CM Vault — Full CMII-Aligned Configuration Management</div>
-          <div className="text-xs text-white/45 leading-relaxed">
+          <div className="text-sm font-semibold text-foreground/80 mb-0.5">CM Vault — Full CMII-Aligned Configuration Management</div>
+          <div className="text-xs text-foreground/45 leading-relaxed">
             The CM Vault implements a full configuration management system aligned to CMII (13 Principles), EIA-649C, ASME NQA-1 Req.3, and MIL-HDBK-61B. It manages baselines, revisions, change requests, branches, tags, and commits — exactly the CM process the DoD expects to see on any CMMC L2 assessment.
           </div>
         </div>
         <button onClick={() => navigate("/projects/1/cm-vault")}
-          className="flex-shrink-0 flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
+          className="flex-shrink-0 flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-muted-foreground hover:border-white/25 hover:text-foreground/90 transition-colors">
           Open CM Vault <ArrowRight className="w-3 h-3" />
         </button>
       </div>
@@ -743,13 +745,13 @@ function CatoTab() {
       {/* cATO receipts */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {catoChain.map((r, i) => (
-          <div key={r.tag} className="rounded-lg border border-white/8 bg-black/15 p-3">
+          <div key={r.tag} className="rounded-lg border border-border/60 bg-card/30 p-3">
             <div className="flex items-start justify-between gap-2 mb-1.5">
               <code className="text-[10px] font-mono text-cyan-300/80">{r.tag}</code>
               <span className="text-[9px] font-mono text-green-400 border border-green-500/30 bg-green-500/5 px-1 rounded">Active</span>
             </div>
-            <div className="text-[11px] font-semibold text-white/80 mb-0.5">{r.name}</div>
-            <div className="text-[10px] text-white/40 leading-relaxed">{r.desc}</div>
+            <div className="text-[11px] font-semibold text-foreground/80 mb-0.5">{r.name}</div>
+            <div className="text-[10px] text-muted-foreground/80 leading-relaxed">{r.desc}</div>
           </div>
         ))}
       </div>
@@ -760,10 +762,10 @@ function CatoTab() {
           <RefreshCw className="w-4 h-4 text-cyan-400" />
           <span className="text-sm font-semibold text-cyan-300">Why This Authorization Never Expires</span>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-white/55 leading-relaxed">
-          <div><span className="font-semibold text-white/70">Continuous Assessment (ATOM-CR)</span> — SpiderClaw runs posture checks on every code deployment. Any drift fires a new assessment cycle.</div>
-          <div><span className="font-semibold text-white/70">Living POA&M (ATOR-CR)</span> — KEV ingest auto-creates POA&M items for new CVEs. Gap closure triggers a new ATOR-CR.</div>
-          <div><span className="font-semibold text-white/70">Rolling Pen Test (ATOI-CR)</span> — GPCybersecurity runs the 8-gate AI escape simulation monthly. Each run produces a new ATOI-CR refreshing the independence attestation.</div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-foreground/55 leading-relaxed">
+          <div><span className="font-semibold text-foreground/90">Continuous Assessment (ATOM-CR)</span> — SpiderClaw runs posture checks on every code deployment. Any drift fires a new assessment cycle.</div>
+          <div><span className="font-semibold text-foreground/90">Living POA&M (ATOR-CR)</span> — KEV ingest auto-creates POA&M items for new CVEs. Gap closure triggers a new ATOR-CR.</div>
+          <div><span className="font-semibold text-foreground/90">Rolling Pen Test (ATOI-CR)</span> — GPCybersecurity runs the 8-gate AI escape simulation monthly. Each run produces a new ATOI-CR refreshing the independence attestation.</div>
         </div>
       </div>
 
@@ -772,12 +774,12 @@ function CatoTab() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         {certPaths.map(c => (
           <button key={c.label} onClick={() => navigate(c.path)}
-            className={`rounded-xl border ${c.color.split(" ")[1]} bg-black/15 p-4 text-left hover:bg-white/2 transition-colors group`}>
+            className={`rounded-xl border ${c.color.split(" ")[1]} bg-card/30 p-4 text-left hover:bg-white/5 transition-colors group`}>
             <div className="flex items-start justify-between gap-1 mb-2">
               <div className={`text-sm font-semibold ${c.color.split(" ")[0]}`}>{c.label}</div>
               <div className={`text-xl font-bold font-mono ${c.color.split(" ")[0]}`}>{c.score}</div>
             </div>
-            <div className="text-[10px] text-white/40 leading-relaxed">{c.detail}</div>
+            <div className="text-[10px] text-muted-foreground/80 leading-relaxed">{c.detail}</div>
             <div className={`flex items-center gap-1 mt-3 text-[10px] font-mono ${c.color.split(" ")[0]} opacity-0 group-hover:opacity-100 transition-opacity`}>
               View evidence <ArrowRight className="w-3 h-3" />
             </div>
@@ -788,19 +790,19 @@ function CatoTab() {
       {/* Quick actions */}
       <div className="flex flex-wrap gap-2 pt-2">
         <button onClick={() => navigate("/evidence-packages")}
-          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
+          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-muted-foreground hover:border-white/25 hover:text-foreground/90 transition-colors">
           <Download className="w-3 h-3" /> Download Packages
         </button>
         <button onClick={() => navigate("/evidence-relay")}
-          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
+          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-muted-foreground hover:border-white/25 hover:text-foreground/90 transition-colors">
           <ExternalLink className="w-3 h-3" /> Evidence Relay
         </button>
         <button onClick={() => { window.location.href = "/ai-governance-evidence/cmmc-monitor"; }}
-          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
+          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-muted-foreground hover:border-white/25 hover:text-foreground/90 transition-colors">
           <Activity className="w-3 h-3" /> CMMC Monitor
         </button>
         <button onClick={() => navigate("/spiderclaw-compliance-portal")}
-          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-white/50 hover:border-white/25 hover:text-white/70 transition-colors">
+          className="flex items-center gap-1.5 text-[10px] font-mono px-3 py-1.5 rounded border border-white/15 text-muted-foreground hover:border-white/25 hover:text-foreground/90 transition-colors">
           <Shield className="w-3 h-3" /> Compliance Portal
         </button>
       </div>
@@ -828,9 +830,9 @@ function SummaryStats() {
         { label:"Automated Processes", value:`${autoProcs}/${procCount}`, color:"text-green-400"  },
         { label:"Frameworks Covered",  value:"7",                         color:"text-sky-400"    },
       ].map(s => (
-        <div key={s.label} className="rounded-lg border border-white/8 bg-black/20 px-3 py-2.5 text-center">
+        <div key={s.label} className="rounded-lg border border-border/60 bg-card/50 px-3 py-2.5 text-center">
           <div className={`text-lg font-bold font-mono ${s.color}`}>{s.value}</div>
-          <div className="text-[9px] text-white/30 uppercase tracking-wider mt-0.5">{s.label}</div>
+          <div className="text-[9px] text-muted-foreground/60 uppercase tracking-wider mt-0.5">{s.label}</div>
         </div>
       ))}
     </div>
@@ -845,7 +847,7 @@ export default function EvidenceCollectionCenter() {
         title="Evidence Collection Center — Guardian Posse™"
         description="The authoritative hub for all evidence collection — exact control-to-artifact mapping, 14 automated collection pipelines, say/do process registry, CM linkage, and continuous ATO."
       />
-      <div className="min-h-screen bg-[#07111f] text-white">
+      <div className="min-h-screen bg-card text-foreground">
         <div className="max-w-7xl mx-auto px-4 py-8 space-y-6">
 
           {/* Header */}
@@ -858,7 +860,7 @@ export default function EvidenceCollectionCenter() {
             <p className="text-[10px] font-mono text-cyan-400/60 uppercase tracking-widest">
               Guardian Posse™ · Every control → one exact artifact · 14 automated pipelines · Say/Do verified
             </p>
-            <p className="text-sm text-white/45 max-w-3xl leading-relaxed">
+            <p className="text-sm text-foreground/45 max-w-3xl leading-relaxed">
               Every claim is falsifiable. Every control maps to one exact evidence artifact. Every process has both a written procedure and an automated proof that we execute it. The CRTA chain seals every artifact with a tamper-evident receipt an auditor can independently verify.
             </p>
           </header>
@@ -866,7 +868,7 @@ export default function EvidenceCollectionCenter() {
           <SummaryStats />
 
           <Tabs defaultValue="workflow">
-            <TabsList className="bg-black/30 border border-white/8 flex flex-wrap h-auto gap-1 p-1">
+            <TabsList className="bg-muted/30 border border-border/60 flex flex-wrap h-auto gap-1 p-1">
               <TabsTrigger value="workflow"   className="text-[11px] data-[state=active]:bg-white/10"><Activity className="w-3 h-3 mr-1.5" />Evidence Flow</TabsTrigger>
               <TabsTrigger value="registry"   className="text-[11px] data-[state=active]:bg-white/10"><Database className="w-3 h-3 mr-1.5" />Control Registry</TabsTrigger>
               <TabsTrigger value="automation" className="text-[11px] data-[state=active]:bg-white/10"><Zap className="w-3 h-3 mr-1.5" />Automation Paths</TabsTrigger>
