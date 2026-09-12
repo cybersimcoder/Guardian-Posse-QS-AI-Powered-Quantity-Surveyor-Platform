@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 
 let tableReady = false;
-async function ensureTable() {
+export async function ensureInferenceAuditTable() {
   if (tableReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS sc_inference_audit (
@@ -39,7 +39,7 @@ export interface InferenceLogOpts {
 
 export async function logInference(opts: InferenceLogOpts): Promise<void> {
   try {
-    await ensureTable();
+    await ensureInferenceAuditTable();
     const promptHash  = createHash("sha256").update(opts.prompt).digest("hex").slice(0, 16);
     const responseHash = createHash("sha256").update(opts.response).digest("hex").slice(0, 16);
     await pool.query(

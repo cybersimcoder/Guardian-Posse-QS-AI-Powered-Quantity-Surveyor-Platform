@@ -122,3 +122,4 @@
 - [Mac Hub LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI hands LAN discovery to the local Hub; only native macOS neighbor evidence may produce device records.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.
+- [SpiderClaw Agent Hub execution](spiderclaw-agent-hub-execution.md) — operational tabs execute on the Mac Hub; missing Ollama degrades to labeled deterministic local output.

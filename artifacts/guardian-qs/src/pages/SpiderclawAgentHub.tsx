@@ -1,7 +1,36 @@
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { isOfflineHub } from "@/lib/hubUrl";
 
 const API = getApiBase();
+
+function agentApiOrigin(): string {
+  if (typeof window !== "undefined" && isOfflineHub()) {
+    return `http://${window.location.hostname}:8080`;
+  }
+  return API;
+}
+
+async function agentRequest<T>(path: string, options: RequestInit = {}): Promise<T | null> {
+  const response = await fetch(`${agentApiOrigin()}/api/spiderclaw/agent${path}`, {
+    ...options,
+    credentials: "include",
+    headers: apiHeaders(options.headers as Record<string, string> | undefined),
+  });
+  if (response.status === 204) return null;
+  const payload = await response.json().catch(() => null) as (T & { error?: string; detail?: string }) | null;
+  if (!response.ok) {
+    throw new Error(payload?.detail || payload?.error || `Agent Hub returned HTTP ${response.status}`);
+  }
+  if (!payload) throw new Error("Agent Hub returned an empty response");
+  return payload;
+}
+
+function openMacHub(tab: Tab = "status") {
+  if (typeof window !== "undefined") {
+    window.location.assign(`http://127.0.0.1:5173/spiderclaw-agent-hub?tab=${tab}`);
+  }
+}
 
 type Tab = "status" | "command" | "briefing" | "audit" | "ctf";
 
@@ -21,7 +50,7 @@ interface CommandExecResult { id: number; command: string; stdout: string; stder
 interface CommandHistoryRow { id: number; created_at: string; task_description: string; proposed_command: string; executed: boolean; exit_code: number | null; output_hash: string | null; allowed: boolean; deny_reason: string | null; duration_ms: number; }
 interface DbDoctor { dbSize: string; activeConnections: number; bloatTables: { relname: string; dead_pct: string; total_size: string }[]; largestTables: { relname: string; total_size: string }[]; unusedIndexes: { indexrelname: string; idx_scan: string; table_size: string }[]; recommendations: string[]; health: string; }
 interface FirewallReport { source: string; rules: string; risk?: string; findings?: string[]; recommendations?: string[]; }
-interface Briefing { id: number; date_key: string; narrative: string; action_items: string[]; model: string; token_count: number; created_at: string; }
+interface Briefing { id: number; date_key: string; narrative: string; action_items: string[]; model: string; token_count: number; created_at: string; output_hash?: string; receipt_tag?: string; }
 interface AuditRow { id: number; created_at: string; user_label: string; model: string; route: string; prompt_hash: string; response_hash: string; duration_ms: number; token_count: number; }
 interface AuditStats { total_inferences: string; unique_models: string; avg_duration_ms: string; total_tokens: string; }
 
@@ -70,8 +99,7 @@ function StatusTab() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/checklist`);
-      if (r.ok) setData(await r.json());
+      setData(await agentRequest<Checklist>("/checklist"));
     } finally { setLoading(false); }
   }, []);
 
@@ -80,8 +108,7 @@ function StatusTab() {
   async function runProbe() {
     setProbing(true);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/internet-probe`);
-      if (r.ok) setProbe(await r.json());
+      setProbe(await agentRequest("/internet-probe"));
     } finally { setProbing(false); }
   }
 
@@ -174,8 +201,7 @@ function CommandTab() {
   const [error, setError] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
-    const r = await fetch(`${API}/api/spiderclaw/agent/command/history`);
-    if (r.ok) setHistory(await r.json());
+    setHistory(await agentRequest<CommandHistoryRow[]>("/command/history") ?? []);
   }, []);
 
   useEffect(() => { loadHistory(); }, [loadHistory]);
@@ -184,12 +210,11 @@ function CommandTab() {
     if (!task.trim()) return;
     setProposing(true); setProposal(null); setExecResult(null); setError(null);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/command/propose`, {
+      const d = await agentRequest<CommandProposal>("/command/propose", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ task: task.trim() }),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
+      if (!d) throw new Error("No command proposal was returned");
       setProposal(d);
     } catch (e) { setError((e as Error).message); }
     finally { setProposing(false); }
@@ -199,12 +224,11 @@ function CommandTab() {
     if (!proposal?.proposed) return;
     setExecuting(true); setExecResult(null); setError(null);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/command/execute`, {
+      const d = await agentRequest<CommandExecResult>("/command/execute", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ command: proposal.proposed, task: proposal.task }),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
+      if (!d) throw new Error("No command receipt was returned");
       setExecResult(d);
       loadHistory();
     } catch (e) { setError((e as Error).message); }
@@ -214,17 +238,17 @@ function CommandTab() {
   async function loadDbDoctor() {
     setLoadingDb(true);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/db-doctor`);
-      if (r.ok) setDbDoc(await r.json());
-    } finally { setLoadingDb(false); }
+      setDbDoc(await agentRequest("/db-doctor"));
+    } catch (e) { setError((e as Error).message); }
+    finally { setLoadingDb(false); }
   }
 
   async function loadFirewall() {
     setLoadingFw(true);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/firewall`);
-      if (r.ok) setFwReport(await r.json());
-    } finally { setLoadingFw(false); }
+      setFwReport(await agentRequest("/firewall"));
+    } catch (e) { setError((e as Error).message); }
+    finally { setLoadingFw(false); }
   }
 
   const riskColor: Record<string, string> = { low: "text-green-400", medium: "text-yellow-400", high: "text-red-400" };
@@ -398,12 +422,13 @@ function BriefingTab() {
   const loadLatest = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const [lr, hr] = await Promise.all([
-        fetch(`${API}/api/spiderclaw/agent/briefing/latest`),
-        fetch(`${API}/api/spiderclaw/agent/briefing/history`),
+      const [latest, prior] = await Promise.all([
+        agentRequest<Briefing>("/briefing/latest"),
+        agentRequest<Briefing[]>("/briefing/history"),
       ]);
-      if (lr.ok) { const d = await lr.json(); setBriefing(d); setSelected(d); }
-      if (hr.ok) setHistory(await hr.json());
+      setBriefing(latest);
+      setSelected(latest);
+      setHistory(prior ?? []);
     } catch (e) { setError((e as Error).message); }
     finally { setLoading(false); }
   }, []);
@@ -413,9 +438,8 @@ function BriefingTab() {
   async function generate() {
     setGenerating(true); setError(null);
     try {
-      const r = await fetch(`${API}/api/spiderclaw/agent/briefing/generate`, { method: "POST" });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error);
+      const d = await agentRequest<Briefing>("/briefing/generate", { method: "POST" });
+      if (!d) throw new Error("No briefing receipt was returned");
       setBriefing(d); setSelected(d);
       setHistory(prev => [d, ...prev.filter(h => h.date_key !== d.date_key)]);
     } catch (e) { setError((e as Error).message); }
@@ -431,7 +455,7 @@ function BriefingTab() {
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold">{selected?.date_key ?? "Today's Briefing"}</h3>
-          {selected && <p className="text-xs text-muted-foreground">{selected.model} · {selected.token_count} tokens · {fmt(selected.created_at)}</p>}
+           {selected && <p className="text-xs text-muted-foreground">{selected.model} · {selected.token_count} tokens · {fmt(selected.created_at)}{selected.receipt_tag ? ` · ${selected.receipt_tag}` : ""}</p>}
         </div>
         <button className="bg-primary text-primary-foreground text-sm px-4 py-2 rounded disabled:opacity-50" onClick={generate} disabled={generating}>
           {generating ? "Generating… (~60s)" : "⚡ Generate Now"}
@@ -505,8 +529,8 @@ function AuditTab() {
       const params = new URLSearchParams({ limit: String(LIMIT), offset: String(offset) });
       if (filterModel) params.set("model", filterModel);
       if (filterRoute) params.set("route", filterRoute);
-      const r = await fetch(`${API}/api/spiderclaw/agent/inference-audit?${params}`);
-      if (r.ok) { const d = await r.json(); setRows(d.rows); setTotal(d.total); setStats(d.stats); }
+      const d = await agentRequest<{ rows: AuditRow[]; total: number; stats: AuditStats }>(`/inference-audit?${params}`);
+      if (d) { setRows(d.rows); setTotal(d.total); setStats(d.stats); }
     } finally { setLoading(false); }
   }, [offset, filterModel, filterRoute]);
 
@@ -679,7 +703,11 @@ const TABS: { id: Tab; label: string; badge?: string }[] = [
 ];
 
 export default function SpiderclawAgentHub() {
-  const [tab, setTab] = useState<Tab>("status");
+  const initialTab = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("tab")
+    : null;
+  const [tab, setTab] = useState<Tab>(TABS.some(item => item.id === initialTab) ? initialTab as Tab : "status");
+  const runningOnHub = isOfflineHub();
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
@@ -698,6 +726,18 @@ export default function SpiderclawAgentHub() {
           FAM-GOA · FAM-CTF · Pre-equip, align, command, brief, and audit your local AI agent. Character certified before air-gap. Everything stays on-device and on-chain.
         </p>
       </div>
+
+      {!runningOnHub && (
+        <div className="mb-6 flex items-center justify-between gap-4 rounded border border-cyan-500/35 bg-cyan-500/8 px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold text-cyan-300">Mac Hub execution required</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Briefing, command, status, and audit actions execute on your connected Hub computer, not this cloud page.</p>
+          </div>
+          <button className="shrink-0 rounded bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950" onClick={() => openMacHub(tab)}>
+            Open on Mac Hub
+          </button>
+        </div>
+      )}
 
       {/* Tab bar */}
       <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto">
@@ -719,11 +759,22 @@ export default function SpiderclawAgentHub() {
         ))}
       </div>
 
-      {tab === "status"   && <StatusTab />}
-      {tab === "command"  && <CommandTab />}
-      {tab === "briefing" && <BriefingTab />}
-      {tab === "audit"    && <AuditTab />}
-      {tab === "ctf"      && <CtfAlignmentTab />}
+      {runningOnHub ? (
+        <>
+          {tab === "status"   && <StatusTab />}
+          {tab === "command"  && <CommandTab />}
+          {tab === "briefing" && <BriefingTab />}
+          {tab === "audit"    && <AuditTab />}
+          {tab === "ctf"      && <CtfAlignmentTab />}
+        </>
+      ) : (
+        <div className="rounded border border-border p-8 text-center">
+          <p className="text-sm text-muted-foreground">This operational tab is disabled in the cloud so commands and local evidence cannot run on the wrong computer.</p>
+          <button className="mt-4 rounded bg-primary px-4 py-2 text-sm text-primary-foreground" onClick={() => openMacHub(tab)}>
+            Continue on Mac Hub
+          </button>
+        </div>
+      )}
     </div>
   );
 }

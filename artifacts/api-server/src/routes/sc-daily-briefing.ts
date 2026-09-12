@@ -22,6 +22,7 @@ import { Router } from "express";
 import { exec as nodeExec } from "node:child_process";
 import { promisify } from "node:util";
 import os from "node:os";
+import { createHash } from "node:crypto";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
@@ -41,8 +42,12 @@ async function ready() {
       action_items JSONB DEFAULT '[]',
       metrics JSONB DEFAULT '{}',
       model TEXT NOT NULL,
-      token_count INTEGER DEFAULT 0
+      token_count INTEGER DEFAULT 0,
+      output_hash TEXT,
+      receipt_tag TEXT
     );
+    ALTER TABLE sc_daily_briefings ADD COLUMN IF NOT EXISTS output_hash TEXT;
+    ALTER TABLE sc_daily_briefings ADD COLUMN IF NOT EXISTS receipt_tag TEXT;
     CREATE UNIQUE INDEX IF NOT EXISTS sc_daily_briefings_date_key
       ON sc_daily_briefings (date_key);
   `);
@@ -141,29 +146,64 @@ RAG CORPUS
 Documents: ${rag.docs} | Chunks: ${rag.chunks}
 `.trim();
 
+  const deterministicFallback = () => {
+    const actionItems: string[] = [];
+    const failedJobs = Number(db.jobFails24h);
+    if (sys.memUsedPct >= 85) actionItems.push(`Review memory pressure; measured utilization is ${sys.memUsedPct}%.`);
+    if (failedJobs > 0) actionItems.push(`Review ${failedJobs} failed scheduled job run(s) from the last 24 hours.`);
+    if ((db.bloatedTables as unknown[]).length > 0) actionItems.push("Review the reported database table bloat before scheduling maintenance.");
+    if (Number(rag.docs) === 0) actionItems.push("Load an approved local RAG corpus before relying on document-grounded agent answers.");
+    if (actionItems.length === 0) actionItems.push("No threshold breach was detected; continue routine monitoring and review this brief.");
+
+    return {
+      narrative: [
+        `Local deterministic operations brief for ${dateKey}.`,
+        `The Hub reports ${sys.cpus} CPU core(s), load ${sys.load1}/${sys.load5}, ${sys.memUsedPct}% memory use, and ${sys.uptimeHrs} hours of uptime.`,
+        `The local database reports size ${db.dbSize}, ${db.activeConnections} active connection(s), and ${db.jobRuns24h} scheduled job run(s) in the last 24 hours with ${db.jobFails24h} failure(s).`,
+        `The approved local RAG corpus contains ${rag.docs} document(s) and ${rag.chunks} chunk(s).`,
+        "Ollama was unavailable, so this receipt contains metrics-based synthesis only and no model-generated conclusions.",
+      ].join("\n\n"),
+      actionItems,
+      metrics: { system: sys, db, rag, generationMode: "deterministic-local-fallback" },
+      model: "deterministic-local-health-v1",
+      tokens: 0,
+    };
+  };
+
   const start = Date.now();
-  const r = await fetch(`${ep.baseUrl}/chat/completions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-    body: JSON.stringify({
-      model: ep.model,
-      messages: [
-        {
-          role: "system",
-          content: `You are a senior cybersecurity and DevOps engineer producing a daily operational briefing for a governing AI platform. Write in a clear, professional tone. Identify risks, note what is healthy, and provide 3-5 specific action items. Keep the narrative under 400 words. End with a JSON block: {"action_items": ["item1","item2",...]}`,
-        },
-        { role: "user", content: `Generate today's operational briefing:\n\n${context}` },
-      ],
-      max_tokens: 800,
-    }),
-    signal: AbortSignal.timeout(120_000),
-  });
+  let r: Response;
+  try {
+    r = await fetch(`${ep.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+      body: JSON.stringify({
+        model: ep.model,
+        messages: [
+          {
+            role: "system",
+            content: `You are a senior cybersecurity and DevOps engineer producing a daily operational briefing for a governing AI platform. Write in a clear, professional tone. Identify risks, note what is healthy, and provide 3-5 specific action items. Keep the narrative under 400 words. End with a JSON block: {"action_items": ["item1","item2",...]}`,
+          },
+          { role: "user", content: `Generate today's operational briefing:\n\n${context}` },
+        ],
+        max_tokens: 800,
+      }),
+      signal: AbortSignal.timeout(120_000),
+    });
+  } catch {
+    return deterministicFallback();
+  }
 
   const data = await r.json() as {
+    error?: { message?: string } | string;
     choices?: { message?: { content?: string } }[];
     usage?: { total_tokens?: number };
   };
+  if (!r.ok) {
+    const detail = typeof data.error === "string" ? data.error : data.error?.message;
+    throw new Error(detail || `Local model returned HTTP ${r.status}`);
+  }
   const raw = data.choices?.[0]?.message?.content ?? "";
+  if (!raw.trim()) throw new Error("Local model returned an empty briefing");
   const tokens = data.usage?.total_tokens ?? 0;
   const durationMs = Date.now() - start;
 
@@ -202,19 +242,7 @@ router.get("/agent/briefing/latest", async (_req, res) => {
     );
 
     if (rows.length) return void res.json(rows[0]);
-
-    // Generate if not yet created today
-    const b = await generateBriefing(today);
-    const { rows: [saved] } = await pool.query(
-      `INSERT INTO sc_daily_briefings (date_key, narrative, action_items, metrics, model, token_count)
-       VALUES ($1,$2,$3,$4,$5,$6)
-       ON CONFLICT (date_key) DO UPDATE
-         SET narrative=EXCLUDED.narrative, action_items=EXCLUDED.action_items,
-             metrics=EXCLUDED.metrics, token_count=EXCLUDED.token_count
-       RETURNING *`,
-      [today, b.narrative, JSON.stringify(b.actionItems), JSON.stringify(b.metrics), b.model, b.tokens]
-    );
-    res.json(saved);
+    res.status(204).end();
   } catch (e) {
     res.status(500).json({ error: (e as Error).message });
   }
@@ -225,14 +253,19 @@ router.post("/agent/briefing/generate", async (_req, res) => {
     await ready();
     const today = new Date().toISOString().slice(0, 10);
     const b = await generateBriefing(today);
+    const outputHash = createHash("sha256")
+      .update(JSON.stringify({ dateKey: today, narrative: b.narrative, actionItems: b.actionItems, metrics: b.metrics, model: b.model }))
+      .digest("hex");
+    const receiptTag = `DOBS-CR-${today}-${outputHash.slice(0, 16)}`;
     const { rows: [saved] } = await pool.query(
-      `INSERT INTO sc_daily_briefings (date_key, narrative, action_items, metrics, model, token_count)
-       VALUES ($1,$2,$3,$4,$5,$6)
+      `INSERT INTO sc_daily_briefings (date_key, narrative, action_items, metrics, model, token_count, output_hash, receipt_tag)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
        ON CONFLICT (date_key) DO UPDATE
          SET narrative=EXCLUDED.narrative, action_items=EXCLUDED.action_items,
-             metrics=EXCLUDED.metrics, token_count=EXCLUDED.token_count, created_at=NOW()
+             metrics=EXCLUDED.metrics, model=EXCLUDED.model, token_count=EXCLUDED.token_count,
+             output_hash=EXCLUDED.output_hash, receipt_tag=EXCLUDED.receipt_tag, created_at=NOW()
        RETURNING *`,
-      [today, b.narrative, JSON.stringify(b.actionItems), JSON.stringify(b.metrics), b.model, b.tokens]
+      [today, b.narrative, JSON.stringify(b.actionItems), JSON.stringify(b.metrics), b.model, b.tokens, outputHash, receiptTag]
     );
     res.json(saved);
   } catch (e) {

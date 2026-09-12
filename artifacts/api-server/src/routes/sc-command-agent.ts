@@ -152,6 +152,19 @@ function checkCommand(cmd: string): { allowed: boolean; reason?: string } {
   return { allowed: false, reason: "Command not on allow list — add it via the admin allow list or rephrase the task." };
 }
 
+function deterministicReadOnlyCommand(task: string): string {
+  const normalized = task.toLowerCase();
+  if (/(disk|storage|space|filesystem)/.test(normalized)) return "df -h";
+  if (/(memory|ram)/.test(normalized)) return "free -h";
+  if (/(uptime|load average|system load)/.test(normalized)) return "uptime";
+  if (/(connection|listening port|network socket)/.test(normalized)) return "ss -tulpen";
+  if (/(process|running service)/.test(normalized)) return "ps aux";
+  if (/(recent log|system log|journal)/.test(normalized)) return "journalctl -n 100 --no-pager";
+  if (/(host name|hostname)/.test(normalized)) return "hostname";
+  if (/(operating system|os version|linux version)/.test(normalized)) return "cat /etc/os-release";
+  return "";
+}
+
 // ── POST /api/spiderclaw/agent/command/propose ────────────────────────────────
 
 router.post("/agent/command/propose", async (req, res) => {
@@ -168,34 +181,41 @@ router.post("/agent/command/propose", async (req, res) => {
     const ep = resolveOpenAICompatEndpoint({ forceLocal: true });
     const start = Date.now();
 
-    const r = await fetch(`${ep.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
-      body: JSON.stringify({
-        model: ep.model,
-        messages: [
-          {
-            role: "system",
-            content: `You are a cybersecurity-trained Linux/PostgreSQL system agent. Given a task description, propose EXACTLY ONE shell command that accomplishes it safely. Return ONLY the command — no explanation, no markdown, no newlines. The command must be safe, non-destructive, and ideally read-only. If the task requires a destructive operation, propose the safest equivalent (e.g., VACUUM ANALYZE instead of DROP).`,
-          },
-          {
-            role: "user",
-            content: context ? `Context: ${context}\n\nTask: ${task}` : `Task: ${task}`,
-          },
-        ],
-        max_tokens: 150,
-        temperature: 0.1,
-      }),
-      signal: AbortSignal.timeout(60_000),
-    });
-
-    const data = await r.json() as { choices?: { message?: { content?: string } }[] };
-    const proposed = (data.choices?.[0]?.message?.content ?? "").trim().replace(/^```\w*\n?/, "").replace(/\n?```$/, "").trim();
+    let proposed = "";
+    let proposalModel = ep.model;
+    try {
+      const r = await fetch(`${ep.baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ep.apiKey}` },
+        body: JSON.stringify({
+          model: ep.model,
+          messages: [
+            {
+              role: "system",
+              content: `You are a cybersecurity-trained Linux/PostgreSQL system agent. Given a task description, propose EXACTLY ONE shell command that accomplishes it safely. Return ONLY the command — no explanation, no markdown, no newlines. The command must be safe, non-destructive, and ideally read-only. If the task requires a destructive operation, propose the safest equivalent (e.g., VACUUM ANALYZE instead of DROP).`,
+            },
+            {
+              role: "user",
+              content: context ? `Context: ${context}\n\nTask: ${task}` : `Task: ${task}`,
+            },
+          ],
+          max_tokens: 150,
+          temperature: 0.1,
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!r.ok) throw new Error(`model_http_${r.status}`);
+      const data = await r.json() as { choices?: { message?: { content?: string } }[] };
+      proposed = (data.choices?.[0]?.message?.content ?? "").trim().replace(/^```\w*\n?/, "").replace(/\n?```$/, "").trim();
+    } catch {
+      proposed = deterministicReadOnlyCommand(task);
+      proposalModel = "deterministic-readonly-command-v1";
+    }
 
     const gate = checkCommand(proposed);
 
     await logInference({
-      model: ep.model,
+      model: proposalModel,
       route: "sc-command/propose",
       prompt: task,
       response: proposed,

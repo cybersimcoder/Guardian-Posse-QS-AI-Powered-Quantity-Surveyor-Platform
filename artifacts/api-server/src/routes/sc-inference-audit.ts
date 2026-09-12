@@ -4,13 +4,14 @@
  */
 import { Router } from "express";
 import { pool } from "@workspace/db";
-import { logInference } from "../lib/inferenceAudit.js";
+import { ensureInferenceAuditTable, logInference } from "../lib/inferenceAudit.js";
 
 const router = Router();
 
 // GET /api/spiderclaw/agent/inference-audit
 router.get("/agent/inference-audit", async (req, res) => {
   try {
+    await ensureInferenceAuditTable();
     const limit = Math.min(parseInt((req.query.limit as string) ?? "100"), 500);
     const offset = parseInt((req.query.offset as string) ?? "0");
     const model = (req.query.model as string) || null;
@@ -82,6 +83,7 @@ router.post("/agent/inference-audit", async (req, res) => {
 // GET /api/spiderclaw/agent/inference-audit/models — distinct model list
 router.get("/agent/inference-audit/models", async (_req, res) => {
   try {
+    await ensureInferenceAuditTable();
     const { rows } = await pool.query<{ model: string; count: string }>(
       `SELECT model, COUNT(*)::text AS count FROM sc_inference_audit GROUP BY model ORDER BY count DESC`
     );
