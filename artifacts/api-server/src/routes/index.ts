@@ -524,7 +524,7 @@ import { lchPublicRouter, lchProtectedRouter } from "./lch.js";
 router.use(lchPublicRouter);
 
 // FAM-LAP — Local Agent Protocol public endpoints (GP-#2310–#2319)
-// No JWT — agent identity via LAP-Agent-Id header; localhost trust model.
+// No user JWT — agent identity requires LAP-Agent-Id plus an active session token.
 import { lapPublicRouter, lapProtectedRouter } from "./lap.js";
 router.use(lapPublicRouter);
 

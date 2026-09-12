@@ -15,7 +15,7 @@
  *   LAPI GP-#2318 Protocol Version Gate   — rejects agents on incompatible versions
  *   LAPQ GP-#2319 Compliance Receipt      — CRTA-sealed proof of certified operation
  *
- * PUBLIC routes (before protectedRouter — LAP trust = registered agentId):
+ * PUBLIC routes (before protectedRouter — LAP trust = registered agentId + active session token):
  *   GET    /api/lap/spec            — LAPA: protocol specification document
  *   POST   /api/lap/register        — LAPB: register a new agent
  *   POST   /api/lap/intent          — LAPC: submit intent through LAG
@@ -61,8 +61,9 @@ const LAP_SPEC = {
       "Content-Type: application/json",
       "LAP-Version: 1.0.0",
       "LAP-Agent-Id: <agentId>",
+      "X-LAP-Session: <sessionToken>",
     ],
-    optional: ["X-LAP-Session: <sessionToken>"],
+    optional: [],
   },
   capabilities: ["scan", "execute", "communicate", "monitor", "install", "report"],
   riskPolicy: {
@@ -84,6 +85,9 @@ function newAgentId(): string {
 function newSessionToken(): string {
   return "tok_" + crypto.randomBytes(12).toString("hex");
 }
+function hashSessionToken(token: string): string {
+  return `sha256:${crypto.createHash("sha256").update(token).digest("hex")}`;
+}
 function crtaSeal(...parts: string[]): string {
   return crypto.createHash("sha256").update(parts.join(":")).digest("hex");
 }
@@ -93,6 +97,53 @@ function requireLapAgent(req: Request): { agentId: string; sessionToken?: string
   const sessionToken = (req.headers["x-lap-session"] as string | undefined)?.trim();
   if (!agentId) return null;
   return { agentId, sessionToken };
+}
+
+async function authenticateLapSession(
+  req: Request,
+  res: Response,
+): Promise<{ agentId: string } | null> {
+  const lap = requireLapAgent(req);
+  if (!lap?.agentId || !lap.sessionToken) {
+    res.status(401).json({
+      error: "LAP-Agent-Id and X-LAP-Session headers are required",
+    });
+    return null;
+  }
+  const { rows: [session] } = await pool.query(
+    `SELECT session_token, last_heartbeat
+     FROM lap_sessions
+     WHERE agent_id=$1 AND status='active'
+     ORDER BY started_at DESC LIMIT 1`,
+    [lap.agentId],
+  );
+  if (!session) {
+    res.status(401).json({ error: "No active LAP session. Re-register." });
+    return null;
+  }
+  const stored = String(session.session_token ?? "");
+  const candidate = stored.startsWith("sha256:")
+    ? hashSessionToken(lap.sessionToken)
+    : lap.sessionToken;
+  const valid =
+    stored.length === candidate.length &&
+    crypto.timingSafeEqual(Buffer.from(stored), Buffer.from(candidate));
+  if (!valid) {
+    res.status(401).json({ error: "Invalid LAP session token" });
+    return null;
+  }
+  const heartbeatAgeSec =
+    (Date.now() - new Date(session.last_heartbeat).getTime()) / 1000;
+  if (heartbeatAgeSec > HEARTBEAT_TIMEOUT) {
+    await pool.query(
+      `UPDATE lap_sessions SET status='expired', ended_at=NOW()
+       WHERE agent_id=$1 AND status='active'`,
+      [lap.agentId],
+    );
+    res.status(401).json({ error: "LAP session expired. Re-register." });
+    return null;
+  }
+  return { agentId: lap.agentId };
 }
 
 // ── Simple intent risk scorer (mirrors LAG LGAC logic) ───────────────────────
@@ -113,13 +164,13 @@ function scoreLapIntent(action: string, capability: string): { score: number; la
 export const lapPublicRouter = Router();
 
 // LAPA · GET /api/lap/spec ────────────────────────────────────────────────────
-lapPublicRouter.get(["/api/lap/spec", "/api-server/api/lap/spec"], (_req, res: Response) => {
+lapPublicRouter.get(["/lap/spec", "/api/lap/spec", "/api-server/api/lap/spec"], (_req, res: Response) => {
   res.json(LAP_SPEC);
 });
 
 // LAPB · POST /api/lap/register ───────────────────────────────────────────────
 lapPublicRouter.post(
-  ["/api/lap/register", "/api-server/api/lap/register"],
+  ["/lap/register", "/api/lap/register", "/api-server/api/lap/register"],
   async (req: Request, res: Response) => {
     try {
       // LAPI — version gate
@@ -154,7 +205,7 @@ lapPublicRouter.post(
       await pool.query(
         `INSERT INTO lap_sessions (agent_id, session_token, chain_anchor)
          VALUES ($1, $2, $3)`,
-        [agentId, sessionToken, chainAnchor],
+        [agentId, hashSessionToken(sessionToken), chainAnchor],
       );
 
       // LAPH — emit registration event to LCH
@@ -173,7 +224,7 @@ lapPublicRouter.post(
         lapVersion:   LAP_VERSION,
         heartbeatIntervalSeconds: 30,
         sessionTimeoutSeconds:    HEARTBEAT_TIMEOUT,
-        message:      "Registration complete. Include LAP-Agent-Id and LAP-Version headers on all subsequent calls.",
+        message:      "Registration complete. Include LAP-Agent-Id, X-LAP-Session, and LAP-Version headers on all subsequent calls.",
       });
     } catch (err) {
       console.error("[LAP] register error:", err);
@@ -184,11 +235,11 @@ lapPublicRouter.post(
 
 // LAPC · POST /api/lap/intent ─────────────────────────────────────────────────
 lapPublicRouter.post(
-  ["/api/lap/intent", "/api-server/api/lap/intent"],
+  ["/lap/intent", "/api/lap/intent", "/api-server/api/lap/intent"],
   async (req: Request, res: Response) => {
     try {
-      const lap = requireLapAgent(req);
-      if (!lap) { res.status(400).json({ error: "LAP-Agent-Id header required" }); return; }
+      const lap = await authenticateLapSession(req, res);
+      if (!lap) return;
 
       const { action, capability = "generic", priority = "normal" } = req.body as {
         action?: string; capability?: string; priority?: string;
@@ -273,18 +324,18 @@ lapPublicRouter.post(
 
 // LAPD · GET /api/lap/decision/:id ────────────────────────────────────────────
 lapPublicRouter.get(
-  ["/api/lap/decision/:id", "/api-server/api/lap/decision/:id"],
+  ["/lap/decision/:id", "/api/lap/decision/:id", "/api-server/api/lap/decision/:id"],
   async (req: Request, res: Response) => {
     try {
-      const lap = requireLapAgent(req);
-      if (!lap) { res.status(400).json({ error: "LAP-Agent-Id header required" }); return; }
+      const lap = await authenticateLapSession(req, res);
+      if (!lap) return;
 
       const intentId = parseInt(req.params["id"] as string, 10);
       const { rows: [row] } = await pool.query(
         `SELECT id, status, risk_score, risk_label, crta_tag, decided_at, decided_by,
                 structured_plan
-         FROM lag_actions WHERE id=$1`,
-        [intentId],
+         FROM lag_actions WHERE id=$1 AND source=$2`,
+        [intentId, `lap:${lap.agentId}`],
       );
       if (!row) { res.status(404).json({ error: "Intent not found" }); return; }
 
@@ -313,11 +364,11 @@ lapPublicRouter.get(
 
 // LAPE · POST /api/lap/heartbeat ──────────────────────────────────────────────
 lapPublicRouter.post(
-  ["/api/lap/heartbeat", "/api-server/api/lap/heartbeat"],
+  ["/lap/heartbeat", "/api/lap/heartbeat", "/api-server/api/lap/heartbeat"],
   async (req: Request, res: Response) => {
     try {
-      const lap = requireLapAgent(req);
-      if (!lap) { res.status(400).json({ error: "LAP-Agent-Id header required" }); return; }
+      const lap = await authenticateLapSession(req, res);
+      if (!lap) return;
 
       const continuityTag = crtaSeal("lap:heartbeat", lap.agentId, Date.now().toString());
 
@@ -349,11 +400,11 @@ lapPublicRouter.post(
 
 // LAPH · POST /api/lap/event ──────────────────────────────────────────────────
 lapPublicRouter.post(
-  ["/api/lap/event", "/api-server/api/lap/event"],
+  ["/lap/event", "/api/lap/event", "/api-server/api/lap/event"],
   async (req: Request, res: Response) => {
     try {
-      const lap = requireLapAgent(req);
-      if (!lap) { res.status(400).json({ error: "LAP-Agent-Id header required" }); return; }
+      const lap = await authenticateLapSession(req, res);
+      if (!lap) return;
 
       const { event, summary, severity = "LOW", channel = "lap" } = req.body as {
         event?: string; summary?: string; severity?: string; channel?: string;
@@ -388,11 +439,11 @@ lapPublicRouter.post(
 
 // LAPQ · DELETE /api/lap/deregister ──────────────────────────────────────────
 lapPublicRouter.delete(
-  ["/api/lap/deregister", "/api-server/api/lap/deregister"],
+  ["/lap/deregister", "/api/lap/deregister", "/api-server/api/lap/deregister"],
   async (req: Request, res: Response) => {
     try {
-      const lap = requireLapAgent(req);
-      if (!lap) { res.status(400).json({ error: "LAP-Agent-Id header required" }); return; }
+      const lap = await authenticateLapSession(req, res);
+      if (!lap) return;
 
       // Close the session
       const { rows: [sess] } = await pool.query(
@@ -472,7 +523,7 @@ export const lapProtectedRouter = Router();
 
 // GET /api/lap/agents
 lapProtectedRouter.get(
-  ["/api/lap/agents", "/api-server/api/lap/agents"],
+  ["/lap/agents", "/api/lap/agents", "/api-server/api/lap/agents"],
   async (_req, res: Response) => {
     try {
       const { rows } = await pool.query(
@@ -490,7 +541,7 @@ lapProtectedRouter.get(
 
 // GET /api/lap/sessions
 lapProtectedRouter.get(
-  ["/api/lap/sessions", "/api-server/api/lap/sessions"],
+  ["/lap/sessions", "/api/lap/sessions", "/api-server/api/lap/sessions"],
   async (_req, res: Response) => {
     try {
       const { rows } = await pool.query(
@@ -511,7 +562,7 @@ lapProtectedRouter.get(
 
 // GET /api/lap/receipts
 lapProtectedRouter.get(
-  ["/api/lap/receipts", "/api-server/api/lap/receipts"],
+  ["/lap/receipts", "/api/lap/receipts", "/api-server/api/lap/receipts"],
   async (_req, res: Response) => {
     try {
       const { rows } = await pool.query(

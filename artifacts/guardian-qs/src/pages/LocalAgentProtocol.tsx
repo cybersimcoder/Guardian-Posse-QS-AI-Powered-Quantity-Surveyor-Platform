@@ -7,7 +7,8 @@
  * Any process that follows the walkthrough is LAP-certified by the end.
  */
 import { useState, useEffect, useCallback } from "react";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { isOfflineHub } from "@/lib/hubUrl";
 import SiteMeta from "@/components/SiteMeta";
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -116,25 +117,31 @@ export default function LocalAgentProtocol() {
   const [spec, setSpec]         = useState<Record<string, unknown> | null>(null);
   const [activeStep, setActiveStep] = useState(1);
   const base = getApiBase();
+  const localHub = isOfflineHub();
+  const apiOrigin = localHub && typeof window !== "undefined"
+    ? `http://${window.location.hostname}:8080`
+    : base;
 
   // Derive display URL for curl examples (without trailing slash, without /api/)
   const origin = typeof window !== "undefined" ? window.location.origin : "https://your-hub";
-  const apiRoot = `${origin}${base.includes("/api-server") ? "/api-server" : ""}`;
+  const apiRoot = localHub && typeof window !== "undefined"
+    ? `http://${window.location.hostname}:8080`
+    : `${origin}${base.includes("/api-server") ? "/api-server" : ""}`;
 
   const load = useCallback(async () => {
     try {
       const [aRes, sRes, rRes, specRes] = await Promise.all([
-        fetch(`${base}lap/agents`),
-        fetch(`${base}lap/sessions`),
-        fetch(`${base}lap/receipts`),
-        fetch(`${base}lap/spec`),
+        fetch(`${apiOrigin}/api/lap/agents`, { credentials: "include", headers: apiHeaders() }),
+        fetch(`${apiOrigin}/api/lap/sessions`, { credentials: "include", headers: apiHeaders() }),
+        fetch(`${apiOrigin}/api/lap/receipts`, { credentials: "include", headers: apiHeaders() }),
+        fetch(`${apiOrigin}/api/lap/spec`, { credentials: "include", headers: apiHeaders() }),
       ]);
       if (aRes.ok)   { const d = await aRes.json();   setAgents(d.agents ?? []); }
       if (sRes.ok)   { const d = await sRes.json();   setSessions(d.sessions ?? []); }
       if (rRes.ok)   { const d = await rRes.json();   setReceipts(d.receipts ?? []); }
       if (specRes.ok){ setSpec(await specRes.json()); }
     } catch { /* skip */ }
-  }, [base]);
+  }, [apiOrigin]);
 
   useEffect(() => { load(); const i = setInterval(load, 8_000); return () => clearInterval(i); }, [load]);
   useEffect(() => { if (tab === "agents" || tab === "sessions" || tab === "receipts") load(); }, [tab, load]);
@@ -167,6 +174,7 @@ curl -s -X POST ${apiRoot}/api/lap/intent \\
   -H "Content-Type: application/json" \\
   -H "LAP-Version: 1.0.0" \\
   -H "LAP-Agent-Id: <agentId>" \\
+  -H "X-LAP-Session: <sessionToken>" \\
   -d '{
     "action":     "scan subnet 192.168.1.0/24",
     "capability": "scan",
@@ -179,7 +187,8 @@ curl -s -X POST ${apiRoot}/api/lap/intent \\
   const curlStep3 = `# LAPD · Step 3 — Poll for LAG decision (if requiresApproval was true)
 curl -s ${apiRoot}/api/lap/decision/42 \\
   -H "LAP-Version: 1.0.0" \\
-  -H "LAP-Agent-Id: <agentId>"
+  -H "LAP-Agent-Id: <agentId>" \\
+  -H "X-LAP-Session: <sessionToken>"
 
 # Returns when approved:
 # { "decision": "approved", "executionSteps": ["scan subnet 192.168.1.0/24"],
@@ -188,7 +197,8 @@ curl -s ${apiRoot}/api/lap/decision/42 \\
 # Poll every 5s until decision != "pending"
 while true; do
   STATUS=$(curl -s ${apiRoot}/api/lap/decision/42 \\
-    -H "LAP-Agent-Id: <agentId>" | jq -r '.decision')
+    -H "LAP-Agent-Id: <agentId>" \\
+    -H "X-LAP-Session: <sessionToken>" | jq -r '.decision')
   [ "$STATUS" != "pending" ] && echo "Decision: $STATUS" && break
   sleep 5
 done`;
@@ -205,7 +215,8 @@ curl -s -X POST ${apiRoot}/api/lap/heartbeat \\
 # Shell loop pattern:
 while true; do
   curl -sf -X POST ${apiRoot}/api/lap/heartbeat \\
-    -H "LAP-Agent-Id: <agentId>" -H "LAP-Version: 1.0.0" > /dev/null
+    -H "LAP-Agent-Id: <agentId>" -H "X-LAP-Session: <sessionToken>" \\
+    -H "LAP-Version: 1.0.0" > /dev/null
   sleep 30
 done &`;
 
@@ -214,6 +225,7 @@ curl -s -X POST ${apiRoot}/api/lap/event \\
   -H "Content-Type: application/json" \\
   -H "LAP-Version: 1.0.0" \\
   -H "LAP-Agent-Id: <agentId>" \\
+  -H "X-LAP-Session: <sessionToken>" \\
   -d '{
     "event":    "scan_complete",
     "summary":  "12 devices found, 0 rogues — LAN clean",
@@ -225,12 +237,14 @@ curl -s -X POST ${apiRoot}/api/lap/event \\
 curl -s -X POST ${apiRoot}/api/lap/event \\
   -H "Content-Type: application/json" \\
   -H "LAP-Agent-Id: <agentId>" \\
+  -H "X-LAP-Session: <sessionToken>" \\
   -d '{"event":"rogue_detected","summary":"Unknown MAC aa:bb:cc on 192.168.1.221","severity":"HIGH"}'`;
 
   const curlStep6 = `# LAPQ · Step 6 — Deregister and receive compliance receipt
 curl -s -X DELETE ${apiRoot}/api/lap/deregister \\
   -H "LAP-Version: 1.0.0" \\
-  -H "LAP-Agent-Id: <agentId>"
+  -H "LAP-Agent-Id: <agentId>" \\
+  -H "X-LAP-Session: <sessionToken>"
 
 # Returns your LAP Compliance Receipt:
 # {
@@ -255,12 +269,14 @@ REG=\$(curl -sf -X POST \$HUB/api/lap/register \\
   -H "Content-Type: application/json" -H "LAP-Version: 1.0.0" \\
   -d "{\\"agentName\\":\\"$AGENT_NAME\\",\\"capabilities\\":[\\"scan\\",\\"monitor\\"]}")
 AGENT_ID=\$(echo \$REG | jq -r '.agentId')
+SESSION_TOKEN=\$(echo \$REG | jq -r '.sessionToken')
 echo "[LAP] Registered as: \$AGENT_ID"
 
 # 4. Start heartbeat in background
 ( while true; do
     curl -sf -X POST \$HUB/api/lap/heartbeat \\
-      -H "LAP-Agent-Id: \$AGENT_ID" -H "LAP-Version: 1.0.0" > /dev/null
+      -H "LAP-Agent-Id: \$AGENT_ID" -H "X-LAP-Session: \$SESSION_TOKEN" \\
+      -H "LAP-Version: 1.0.0" > /dev/null
     sleep 30
   done ) &
 HB_PID=\$!
@@ -268,19 +284,21 @@ HB_PID=\$!
 # 2. Submit intent
 INTENT=\$(curl -sf -X POST \$HUB/api/lap/intent \\
   -H "Content-Type: application/json" -H "LAP-Version: 1.0.0" \\
-  -H "LAP-Agent-Id: \$AGENT_ID" \\
+  -H "LAP-Agent-Id: \$AGENT_ID" -H "X-LAP-Session: \$SESSION_TOKEN" \\
   -d "{\\"action\\":\\"scan subnet\\",\\"capability\\":\\"scan\\"}")
 echo "[LAP] Intent: \$(echo \$INTENT | jq -r '.status')"
 
 # 5. Emit an event
 curl -sf -X POST \$HUB/api/lap/event \\
-  -H "Content-Type: application/json" -H "LAP-Agent-Id: \$AGENT_ID" \\
-  -d "{\\"summary\\":\\"Agent cycle complete\\",\\"severity\\":\\"LOW\\"}"
+  -H "Content-Type: application/json" -H "LAP-Version: 1.0.0" \\
+  -H "LAP-Agent-Id: \$AGENT_ID" -H "X-LAP-Session: \$SESSION_TOKEN" \\
+  -d "{\\"event\\":\\"agent_cycle_complete\\",\\"summary\\":\\"Agent cycle complete\\",\\"severity\\":\\"LOW\\"}"
 
 # 6. Deregister + get compliance receipt
 kill \$HB_PID 2>/dev/null
 RECEIPT=\$(curl -sf -X DELETE \$HUB/api/lap/deregister \\
-  -H "LAP-Version: 1.0.0" -H "LAP-Agent-Id: \$AGENT_ID")
+  -H "LAP-Version: 1.0.0" -H "LAP-Agent-Id: \$AGENT_ID" \\
+  -H "X-LAP-Session: \$SESSION_TOKEN")
 echo "[LAP] Receipt: \$(echo \$RECEIPT | jq -r '.receipt.crtaTag')"
 echo "[LAP] Certified: \$(echo \$RECEIPT | jq -r '.receipt.certification')"`;
 

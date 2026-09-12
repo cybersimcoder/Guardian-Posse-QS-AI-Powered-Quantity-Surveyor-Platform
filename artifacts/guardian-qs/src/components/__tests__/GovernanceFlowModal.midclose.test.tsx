@@ -214,7 +214,7 @@ describe("GovernanceFlowModal — offline proof contract", () => {
     );
   });
 
-  it("shows PROVEN only for a completed backend run with a valid terminal seal", async () => {
+  it("shows PROVEN for a completed backend run with a valid terminal seal", async () => {
     render(<ModalHarness />);
     fireEvent.click(
       screen.getByRole("button", { name: /Run Offline Proof/i }),
@@ -227,16 +227,15 @@ describe("GovernanceFlowModal — offline proof contract", () => {
     expect(screen.getAllByText(/output · 2222/i)).toHaveLength(11);
   });
 
-  it("shows relay work as degraded and replayable without claiming PROVEN", async () => {
+  it("shows a verified local CRTA proof while relay work remains queued", async () => {
     vi.stubGlobal("fetch", jsonFetch(proofResponse("degraded")));
     render(<ModalHarness />);
     fireEvent.click(
       screen.getByRole("button", { name: /Run Offline Proof/i }),
     );
 
-    expect(await screen.findByText("DEGRADED · backend run")).toBeTruthy();
-    expect(screen.queryByText("PROVEN · terminal verification")).toBeNull();
-    expect(screen.getByText("Terminal seal — NOT PROVEN")).toBeTruthy();
+    expect(await screen.findByText("LOCAL CRTA PROVEN · relay queued")).toBeTruthy();
+    expect(screen.getByText("Terminal seal — LOCAL PROOF VERIFIED")).toBeTruthy();
     expect(screen.getAllByText(/QUEUED \/ REPLAYABLE/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/relay unavailable; queued for replay/i).length).toBeGreaterThan(0);
   });

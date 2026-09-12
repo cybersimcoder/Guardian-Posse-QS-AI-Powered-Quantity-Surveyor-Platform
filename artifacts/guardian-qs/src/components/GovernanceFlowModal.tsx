@@ -677,10 +677,14 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       }
       setStatuses(statusMap);
       setRun(proof);
+      const hasFailedLocalStep = proof.steps.some(
+        step => step.status === "failed" || step.status === "skipped",
+      );
       const proven =
-        proof.status === "completed" &&
+        proof.status !== "failed" &&
         proof.terminal.sealed &&
-        proof.terminal.verification.valid;
+        proof.terminal.verification.valid &&
+        !hasFailedLocalStep;
       setDone(proven);
       const firstIssue = proof.steps.findIndex(step => step.status !== "passed");
       setActiveIdx(
@@ -694,7 +698,7 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
       if (!proven) {
         setRunError(
           proof.terminal.failureReason ??
-            "The local proof completed without a terminally verified operational result.",
+            "The local proof completed without a terminally verified CRTA result.",
         );
       }
       queueMicrotask(() => {
@@ -825,7 +829,9 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                 >
                   {done ? <CheckCircle2 className="w-3 h-3" /> : <Activity className="w-3 h-3" />}
                   {done
-                    ? "PROVEN · terminal verification"
+                    ? run.status === "degraded"
+                      ? "LOCAL CRTA PROVEN · relay queued"
+                      : "PROVEN · terminal verification"
                     : runFinalizationFailed
                       ? "FAILED · run finalization"
                       : `${run.status.toUpperCase()} · backend run`}
@@ -1208,7 +1214,11 @@ export function GovernanceFlowModal({ open, onClose, autoStart }: Props) {
                   <div className="flex items-center gap-2">
                     <Lock className="w-4 h-4" style={{ color: done ? "#34D399" : "#F59E0B" }} />
                     <span className="text-xs font-bold" style={{ color: done ? "#34D399" : "#F59E0B" }}>
-                      {done ? "Terminal seal — PROVEN" : "Terminal seal — NOT PROVEN"}
+                      {done
+                        ? run.status === "degraded"
+                          ? "Terminal seal — LOCAL PROOF VERIFIED"
+                          : "Terminal seal — PROVEN"
+                        : "Terminal seal — NOT PROVEN"}
                     </span>
                   </div>
                   <div className="space-y-1.5">
