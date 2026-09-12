@@ -75,6 +75,10 @@ export default function Nav() {
   }, [activeCategory]);
 
   const navigate = (path: string) => {
+    if (path.startsWith("/guardian-qs/")) {
+      window.location.assign(path);
+      return;
+    }
     setLoc(path);
     setMobileOpen(false);
     setActiveCategory(null);

@@ -250,6 +250,8 @@ export default function GlobalSearch() {
     close();
     if (entry.href) {
       window.location.href = entry.href;
+    } else if (entry.path.startsWith("/guardian-qs/")) {
+      window.location.assign(entry.path);
     } else {
       setLoc(entry.path);
     }
