@@ -3,7 +3,12 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
-  useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
+  useQuery:       () => ({
+    data: { error: "Authentication required. Please sign in." },
+    isLoading: false,
+    isError: true,
+    error: new Error("Authentication required. Please sign in."),
+  }),
   useMutation:    () => ({ mutate: vi.fn(), isPending: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
   QueryClient:    class {},
@@ -33,5 +38,10 @@ describe("EvidenceRelayDashboard — smoke (loading state)", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("shows a service warning instead of crashing on an API error", async () => {
+    const C = await load();
+    render(<C />);
+    expect(document.body.textContent).toContain("Some Evidence Relay data is temporarily unavailable.");
   });
 });

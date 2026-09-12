@@ -5,14 +5,30 @@
  * Relay status · push bundles · inventory · delivery log · posture certs
  */
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getApiBase } from "@/lib/api";
+import { apiHeaders, getApiBase } from "@/lib/api";
 import { flushBridgeQueue, getBridgeQueueCount } from "@/lib/evcBridge";
 
 const API = getApiBase();
 
 // ── helpers ───────────────────────────────────────────────────────────────────
+
+async function relayFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    credentials: "include",
+    headers: apiHeaders(options.headers as Record<string, string> | undefined),
+  });
+  const payload = await response.json().catch(() => null) as ({ error?: string } & T) | null;
+  if (!response.ok) {
+    throw new Error(payload?.error || `Evidence Relay returned HTTP ${response.status}`);
+  }
+  if (!payload) {
+    throw new Error("Evidence Relay returned an empty response");
+  }
+  return payload;
+}
 
 function timeAgo(iso: string): string {
   const s = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
@@ -77,15 +93,12 @@ interface PostureSubscriber {
 // ── sub-components ────────────────────────────────────────────────────────────
 
 function RelayStatusBar() {
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ["relay-status"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/relay/status`);
-      return r.json() as Promise<{
+    queryFn:  () => relayFetch<{
         online: boolean; registered: boolean; relayId: string | null;
         evidencePushed: number; evidenceFailed: number; lastEvidenceAt: string | null;
-      }>;
-    },
+      }>("/api/relay/status"),
     refetchInterval: 30_000,
   });
 
@@ -94,7 +107,7 @@ function RelayStatusBar() {
       <div className="flex items-center gap-2">
         <StatusDot ok={!!data?.online} />
         <span className="text-white/60">Relay</span>
-        <span className="font-medium text-white/80">{data?.online ? "online" : "offline"}</span>
+        <span className="font-medium text-white/80">{isError ? "status unavailable" : data?.online ? "online" : "offline"}</span>
       </div>
       <div className="flex items-center gap-2">
         <StatusDot ok={!!data?.registered} />
@@ -123,12 +136,10 @@ function PushBundlePanel({ postureScore, captureCount }: { postureScore: number;
 
   const { mutate: doPush, isPending } = useMutation({
     mutationFn: async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/relay/push`, {
+      return relayFetch<{ push: RelayPush }>("/api/otcomply/intelligence/evidence/relay/push", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ captureCount, postureScore }),
       });
-      return r.json() as Promise<{ push: RelayPush }>;
     },
     onSuccess: (d) => {
       setPushResult(d.push);
@@ -178,10 +189,7 @@ function PushBundlePanel({ postureScore, captureCount }: { postureScore: number;
 function RelayInventory() {
   const { data, isLoading } = useQuery({
     queryKey: ["relay-inventory"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/relay/inventory`);
-      return r.json() as Promise<{ pushes: RelayPush[]; total: number }>;
-    },
+    queryFn:  () => relayFetch<{ pushes: RelayPush[]; total: number }>("/api/otcomply/intelligence/evidence/relay/inventory"),
     refetchInterval: 20_000,
   });
 
@@ -228,20 +236,15 @@ function PostureCertPanel() {
 
   const { data: certs } = useQuery({
     queryKey: ["posture-certs"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/posture/certs`);
-      return r.json() as Promise<{ certs: PostureCert[] }>;
-    },
+    queryFn:  () => relayFetch<{ certs: PostureCert[] }>("/api/otcomply/intelligence/evidence/posture/certs"),
   });
 
   const { mutate: doCert, isPending } = useMutation({
     mutationFn: async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/posture/certify`, {
+      return relayFetch<{ cert: PostureCert }>("/api/otcomply/intelligence/evidence/posture/certify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ certifier: certifier || "System Operator" }),
       });
-      return r.json() as Promise<{ cert: PostureCert }>;
     },
     onSuccess: (d) => {
       setResult(d.cert);
@@ -304,20 +307,15 @@ function SubscriberPanel() {
 
   const { data } = useQuery({
     queryKey: ["posture-subscribers"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/posture/subscribers`);
-      return r.json() as Promise<{ subscribers: PostureSubscriber[] }>;
-    },
+    queryFn:  () => relayFetch<{ subscribers: PostureSubscriber[] }>("/api/otcomply/intelligence/evidence/posture/subscribers"),
   });
 
   const { mutate: addSub, isPending } = useMutation({
     mutationFn: async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/posture/subscribe`, {
+      return relayFetch("/api/otcomply/intelligence/evidence/posture/subscribe", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint, orgName }),
       });
-      return r.json();
     },
     onSuccess: () => {
       setEndpoint(""); setOrgName("");
@@ -383,31 +381,22 @@ export default function EvidenceRelayDashboard() {
   }, []);
 
   // Fetch posture + capture count for push panel
-  const { data: posture } = useQuery({
+  const { data: posture, isError: postureUnavailable } = useQuery({
     queryKey: ["relay-posture"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/posture`);
-      return r.json() as Promise<{ overallScore: number }>;
-    },
+    queryFn:  () => relayFetch<{ overallScore: number }>("/api/otcomply/intelligence/posture"),
   });
-  const { data: feed } = useQuery({
+  const { data: feed, isError: feedUnavailable } = useQuery({
     queryKey: ["relay-feed"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/feed`);
-      return r.json() as Promise<{ captures: unknown[]; total: number }>;
-    },
+    queryFn:  () => relayFetch<{ feed: unknown[]; total: number }>("/api/otcomply/intelligence/evidence/feed"),
   });
 
   const captureCount = feed?.total ?? 0;
   const postureScore = posture?.overallScore ?? 0;
 
   // Velocity
-  const { data: velocity } = useQuery({
+  const { data: velocity, isError: velocityUnavailable } = useQuery({
     queryKey: ["posture-velocity"],
-    queryFn:  async () => {
-      const r = await fetch(`${API}/api/otcomply/intelligence/evidence/posture/velocity`);
-      return r.json() as Promise<{ capturesLast24h: number; capturesLast7d: number; velocityPerDay: number }>;
-    },
+    queryFn:  () => relayFetch<{ capturesLast24h: number; capturesLast7d: number; velocityPerDay: number }>("/api/otcomply/intelligence/evidence/posture/velocity"),
     refetchInterval: 60_000,
   });
 
@@ -451,13 +440,19 @@ export default function EvidenceRelayDashboard() {
       {/* relay status */}
       <RelayStatusBar />
 
+      {(postureUnavailable || feedUnavailable || velocityUnavailable) && (
+        <div role="alert" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          Some Evidence Relay data is temporarily unavailable. The dashboard remains usable; unavailable operations will retry automatically.
+        </div>
+      )}
+
       {/* velocity strip */}
       {velocity && (
         <div className="grid grid-cols-3 gap-3">
           {[
             { label: "Last 24h",    value: velocity.capturesLast24h,         tag: "EPSV-CR GP-#1487", color: "text-cyan-400" },
             { label: "Last 7 days", value: velocity.capturesLast7d,          tag: "Evidence velocity",  color: "text-blue-400" },
-            { label: "Per day avg", value: velocity.velocityPerDay.toFixed(1), tag: "Evidence rate",    color: "text-purple-400" },
+            { label: "Per day avg", value: Number.isFinite(velocity.velocityPerDay) ? velocity.velocityPerDay.toFixed(1) : "—", tag: "Evidence rate", color: "text-purple-400" },
           ].map(m => (
             <div key={m.label} className="p-3 bg-white/[0.03] border border-white/10 rounded-lg text-center">
               <div className={`text-2xl font-bold font-mono ${m.color}`}>{m.value}</div>
