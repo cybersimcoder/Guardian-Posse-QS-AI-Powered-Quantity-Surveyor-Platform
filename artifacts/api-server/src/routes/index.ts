@@ -239,7 +239,6 @@ router.use(guardianConnectionFabricRouter);
 // The signed ingestion boundary is intentionally public-key authenticated and
 // must precede the broad browser-auth wall; all other ledger routes self-gate.
 router.use(agentActivityPublicRouter);
-router.use(agentActivityRouter);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
@@ -543,6 +542,7 @@ router.use(whiteLabelTelemetryRouter);
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();
 protectedRouter.use(requireAuth);
+protectedRouter.use(agentActivityRouter);
 // Immutable, owner-scoped governance report workspaces.
 protectedRouter.use(governanceReportWorkspacesRouter);
 protectedRouter.use(geospatialGovernanceProtectedRouter);
@@ -1354,7 +1354,7 @@ router.use(piTelemetryRouter);
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.
 router.use(nuclearEvidenceBrokerRouter);
-router.use(complianceFoundationRouter);
+protectedRouter.use(complianceFoundationRouter);
 
 // ── CMMC Hardware & Software Inventory (CM.L2-3.4.1 / CM.L2-3.4.2) ─────────
 // Collected by CMMC-Pi agent, LSOA agent, or SpiderClaw offline model.

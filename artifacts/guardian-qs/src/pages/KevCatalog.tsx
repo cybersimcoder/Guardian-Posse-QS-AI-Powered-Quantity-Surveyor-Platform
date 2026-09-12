@@ -31,16 +31,26 @@ interface KevItem {
 }
 interface KevControl { framework: string; control_id: string; control_name: string; severity: string }
 
+async function fetchJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  const payload = await response.json().catch(() => null) as ({ error?: string } & T) | null;
+  if (!response.ok) {
+    throw new Error(payload?.error || `CISA KEV service returned HTTP ${response.status}`);
+  }
+  if (!payload) {
+    throw new Error("CISA KEV service returned an empty response");
+  }
+  return payload;
+}
+
 function ControlRow({ cveId }: { cveId: string }) {
-  const { data, isLoading } = useQuery<{ controls: KevControl[] }>({
+  const { data, isLoading, isError } = useQuery<{ controls: KevControl[] }>({
     queryKey: ["kev-controls", cveId],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/kev/catalog/${cveId}/controls`);
-      return r.json();
-    },
+    queryFn: () => fetchJson(`${API_BASE}/api/kev/catalog/${cveId}/controls`),
     staleTime: 30 * 60 * 1000,
   });
   if (isLoading) return <div className="py-4 text-xs text-muted-foreground font-mono animate-pulse">Loading controls…</div>;
+  if (isError) return <div className="py-4 text-xs text-red-400 font-mono">Control mappings are temporarily unavailable.</div>;
   if (!data?.controls?.length) return <div className="py-4 text-xs text-muted-foreground font-mono">No control mappings indexed yet.</div>;
 
   const bySeverity: Record<string, KevControl[]> = {};
@@ -163,30 +173,28 @@ export default function KevCatalog() {
 
   const { data: stats } = useQuery<KevStats>({
     queryKey: ["kev-stats"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/kev/stats`);
-      return r.json();
-    },
+    queryFn: () => fetchJson(`${API_BASE}/api/kev/stats`),
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data, isLoading } = useQuery<{ items: KevItem[]; total: number; page: number; limit: number }>({
+  const {
+    data,
+    isLoading,
+    isError: catalogUnavailable,
+    error: catalogError,
+  } = useQuery<{ items: KevItem[]; total: number; page: number; limit: number }>({
     queryKey: ["kev-catalog", debouncedQ, page],
     queryFn: async () => {
       const params = new URLSearchParams({ page: String(page), limit: "50" });
       if (debouncedQ) params.set("q", debouncedQ);
-      const r = await fetch(`${API_BASE}/api/kev/catalog?${params}`);
-      return r.json();
+      return fetchJson(`${API_BASE}/api/kev/catalog?${params}`);
     },
     staleTime: 5 * 60 * 1000,
   });
 
   const { data: threatFeed } = useQuery<{ items: any[] }>({
     queryKey: ["kev-threats-feed"],
-    queryFn: async () => {
-      const r = await fetch(`${API_BASE}/api/kev/threats/feed`);
-      return r.json();
-    },
+    queryFn: () => fetchJson(`${API_BASE}/api/kev/threats/feed`),
     staleTime: 15 * 60 * 1000,
   });
 
@@ -219,6 +227,21 @@ export default function KevCatalog() {
             Auto-drafts POA&amp;M entries for your nuclear D&amp;D projects.
           </p>
         </div>
+
+        {catalogUnavailable && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+            <div>
+              <div className="font-semibold">CISA KEV data is temporarily unavailable.</div>
+              <div className="mt-1 text-xs text-red-200/75">
+                {catalogError instanceof Error ? catalogError.message : "The catalog service could not be reached. Please try again."}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Stats row */}
         {stats && (
@@ -271,6 +294,12 @@ export default function KevCatalog() {
                       </td>
                     </tr>
                   ))
+                ) : catalogUnavailable ? (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-16 text-center text-sm text-red-300">
+                      Catalog records could not be loaded.
+                    </td>
+                  </tr>
                 ) : data?.items?.length ? (
                   data.items.map(item => <KevRow key={item.cve_id} item={item} />)
                 ) : (

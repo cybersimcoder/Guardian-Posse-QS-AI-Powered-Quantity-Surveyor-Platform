@@ -3,7 +3,12 @@ import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
-  useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
+  useQuery:       () => ({
+    data: undefined,
+    isLoading: false,
+    isError: true,
+    error: new Error("Authentication required. Please sign in."),
+  }),
   useMutation:    () => ({ mutate: vi.fn(), isPending: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
   QueryClient:    class {},
@@ -52,5 +57,11 @@ describe("KevCatalog — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("shows an explicit service error instead of a blank page", async () => {
+    const C = await load();
+    render(<C />);
+    expect(document.body.textContent).toContain("CISA KEV data is temporarily unavailable.");
+    expect(document.body.textContent).toContain("Authentication required. Please sign in.");
   });
 });
