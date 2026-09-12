@@ -3,14 +3,15 @@
 // Validates the contract that the Dashboard's React Query pattern relies on:
 //
 //   1. POST /poams/:id/notes  { note, author, percentComplete: N }
-//   2. Immediately GET /posture  (same in-process server, no restart)
-//   3. The POAM's percentComplete in /posture equals N
+//   2. Immediately GET /poams  (same in-process server, no restart)
+//   3. The POAM's percentComplete in /poams equals N
 //   4. The new note text appears in the POAM's notes array
 //
 // This is the server-side proof that calling
 //   queryClient.invalidateQueries({ queryKey: ['otcomply-posture'] })
-// in the Dashboard's onSaved callback is sufficient to update the progress bar —
-// because /posture recomputes percentComplete live from the notes store on every
+// in the Dashboard's onSaved callback is sufficient to update the progress bar
+// once the live POAM payload is refetched — because /poams recomputes
+// percentComplete from the notes store on every
 // request.  No page reload is required.
 
 import { describe, it, expect, afterAll } from "vitest";
@@ -90,7 +91,7 @@ describe.skipIf(!HAS_SESSION_SECRET)(
     // ── Test 1: single note ─────────────────────────────────────────────────
 
     it(
-      "POST a note then GET /posture reflects the new percentComplete immediately",
+      "POST a note then GET /poams reflects the new percentComplete immediately",
       async () => {
         await withServer(async (base, token) => {
           // ── Step 1: submit a remediation note ──────────────────────────────
@@ -120,27 +121,26 @@ describe.skipIf(!HAS_SESSION_SECRET)(
           expect(postBody.note.percentComplete).toBe(BASE_PCT);
           addedNoteIds.push(postBody.note.noteId);
 
-          // ── Step 2: fetch posture on the same server — no navigation ───────
+          // ── Step 2: fetch POAM posture on the same server — no navigation ──
           const postureRes = await fetch(
-            `${base}/otcomply/intelligence/posture`,
+            `${base}/otcomply/intelligence/poams`,
+            { headers: { Authorization: `Bearer ${token}` } },
           );
-          expect(postureRes.status, "GET /posture should return 200").toBe(200);
+          expect(postureRes.status, "GET /poams should return 200").toBe(200);
 
           const posture = await postureRes.json() as {
-            ok:    boolean;
-            poams: {
-              open: Array<{
-                id:              string;
-                percentComplete: number;
-                staleDays:       number | null;
-                notes:           Array<{ noteId: string; note: string }>;
-              }>;
-            };
+            ok:   boolean;
+            open: Array<{
+              id:              string;
+              percentComplete: number;
+              staleDays:       number | null;
+              notes:           Array<{ noteId: string; note: string }>;
+            }>;
           };
           expect(posture.ok).toBe(true);
 
           // ── Step 3: progress bar value matches what was just submitted ──────
-          const updatedPoam = posture.poams.open.find(
+          const updatedPoam = posture.open.find(
             (p) => p.id === TEST_POAM_ID,
           );
           expect(
@@ -180,7 +180,7 @@ describe.skipIf(!HAS_SESSION_SECRET)(
     // ── Test 2: second note overwrites the bar reading ──────────────────────
 
     it(
-      "a second note with a higher percentComplete replaces the bar reading in /posture",
+      "a second note with a higher percentComplete replaces the bar reading in /poams",
       async () => {
         await withServer(async (base, token) => {
           // Post the lower-percent note first
@@ -231,17 +231,16 @@ describe.skipIf(!HAS_SESSION_SECRET)(
 
           // Posture must show the LATEST note's percentComplete
           const postureRes = await fetch(
-            `${base}/otcomply/intelligence/posture`,
+            `${base}/otcomply/intelligence/poams`,
+            { headers: { Authorization: `Bearer ${token}` } },
           );
           const posture = await postureRes.json() as {
-            ok:    boolean;
-            poams: {
-              open: Array<{ id: string; percentComplete: number }>;
-            };
+            ok:   boolean;
+            open: Array<{ id: string; percentComplete: number }>;
           };
           expect(posture.ok).toBe(true);
 
-          const updatedPoam = posture.poams.open.find(
+          const updatedPoam = posture.open.find(
             (p) => p.id === TEST_POAM_ID,
           );
           expect(

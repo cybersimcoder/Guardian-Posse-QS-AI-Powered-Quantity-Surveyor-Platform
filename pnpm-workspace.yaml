@@ -78,7 +78,8 @@ overrides:
   '@tailwindcss/oxide>@tailwindcss/oxide-linux-x64-musl': '-'
   '@tailwindcss/oxide>@tailwindcss/oxide-win32-arm64-msvc': '-'
   '@tailwindcss/oxide>@tailwindcss/oxide-win32-x64-msvc': '-'
-  '@xmldom/xmldom': 0.8.13
+  '@xmldom/xmldom@^0.8.0': 0.8.15
+  '@xmldom/xmldom@^0.9.0': 0.9.12
   esbuild: 0.28.2
   esbuild>@esbuild/aix-ppc64: '-'
   esbuild>@esbuild/android-arm: '-'
@@ -118,7 +119,7 @@ overrides:
   lightningcss>lightningcss-win32-arm64-msvc: '-'
   lightningcss>lightningcss-win32-x64-msvc: '-'
   lodash: 4.18.0
-  nodemailer@<9.0.1: ^9.0.1
+  nodemailer@<9.1.1: ^9.1.1
   path-to-regexp: 8.4.0
   picomatch: 2.3.2
   rollup>@rollup/rollup-android-arm-eabi: '-'
