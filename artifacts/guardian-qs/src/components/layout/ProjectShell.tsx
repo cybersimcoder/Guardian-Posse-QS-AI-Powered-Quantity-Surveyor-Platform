@@ -9,6 +9,94 @@ import {
   Menu, ChevronDown
 } from "lucide-react";
 
+export const PROJECT_WORKFLOW_GROUPS = [
+  {
+    label: "Overview",
+    items: [
+      { name: "Dashboard", suffix: "", icon: LayoutDashboard },
+      { name: "Project Photos", suffix: "/photos", icon: Folder },
+      { name: "Ask Intelligence", suffix: "/ask", icon: Activity },
+    ]
+  },
+  {
+    label: "Delivery Controls",
+    items: [
+      { name: "Controls Hub", suffix: "/controls", icon: Activity },
+      { name: "Timeline", suffix: "/timeline", icon: Activity },
+      { name: "Measurements", suffix: "/measurements", icon: Database },
+      { name: "Progress Claims", suffix: "/claims", icon: FileText },
+      { name: "Baselines", suffix: "/baselines", icon: FileSignature },
+      { name: "Baseline Compare", suffix: "/baseline-compare", icon: FileSearch },
+      { name: "Monte Carlo", suffix: "/monte-carlo", icon: Activity },
+      { name: "Variations", suffix: "/variations", icon: Wrench },
+      { name: "Risk Register", suffix: "/risk", icon: ShieldCheck },
+      { name: "Predictive Signals", suffix: "/predictive-signals", icon: Activity },
+      { name: "Issue Log", suffix: "/issue-log", icon: FileText },
+      { name: "Submittal Register", suffix: "/submittals", icon: Folder },
+      { name: "RFI Log", suffix: "/rfi-log", icon: FileText },
+      { name: "Risk Report", suffix: "/risk-report", icon: FileText },
+      { name: "Project Report", suffix: "/report", icon: FileText },
+      { name: "Supply Chain", suffix: "/supply-chain", icon: FileText },
+      { name: "Intel Notes", suffix: "/intel-notes", icon: FileText },
+    ]
+  },
+  {
+    label: "Asset & Maintenance",
+    items: [
+      { name: "Asset Register", suffix: "/asset-register", icon: Database },
+      { name: "Tag Register", suffix: "/tag-register", icon: Database },
+      { name: "Loop Datasheets", suffix: "/loop-datasheets", icon: FileText },
+      { name: "Loop Performance", suffix: "/loop-performance", icon: Activity },
+      { name: "Work Orders", suffix: "/work-orders", icon: Wrench },
+      { name: "PM Schedules", suffix: "/pm-schedules", icon: Folder },
+      { name: "Parts Inventory", suffix: "/parts-inventory", icon: Database },
+      { name: "OEE Dashboard", suffix: "/oee-dashboard", icon: Activity },
+    ]
+  },
+  {
+    label: "Radiological Compliance",
+    items: [
+      { name: "RWP", suffix: "/rwp", icon: ShieldCheck },
+      { name: "ALARA", suffix: "/alara", icon: ShieldCheck },
+      { name: "MARSSIM", suffix: "/marssim", icon: ShieldCheck },
+      { name: "MARSAME", suffix: "/marsame", icon: ShieldCheck },
+      { name: "Survey Plan", suffix: "/survey-plan", icon: FileText },
+      { name: "Survey Units", suffix: "/survey-units", icon: Folder },
+      { name: "FSSR", suffix: "/fssr", icon: FileText },
+      { name: "Characterization", suffix: "/char-survey", icon: Activity },
+      { name: "Waste Characterization", suffix: "/waste-char", icon: Database },
+      { name: "LLRW Manifest", suffix: "/llrw-manifest", icon: FileText },
+      { name: "Remediation", suffix: "/remediation-verify", icon: CheckCircle2 },
+      { name: "Restricted Release", suffix: "/restricted-release", icon: ShieldCheck },
+      { name: "Contingency Plan", suffix: "/contingency-plan", icon: FileText },
+      { name: "Annual Report", suffix: "/rp-annual-report", icon: FileText },
+    ]
+  },
+  {
+    label: "Controlled Documents",
+    items: [
+      { name: "HSA", suffix: "/hsa", icon: FileText },
+      { name: "DWP", suffix: "/dwp", icon: FileText },
+      { name: "Monthly Report", suffix: "/monthly-report", icon: FileText },
+    ]
+  },
+  {
+    label: "Assurance",
+    items: [
+      { name: "Compliance Trail", suffix: "/compliance-trail", icon: ShieldCheck },
+      { name: "CM Vault", suffix: "/cm-vault", icon: Lock },
+      { name: "Cybersecurity", suffix: "/cybersecurity", icon: Lock },
+      { name: "PCM CMII", suffix: "/pcm-cmii", icon: ShieldCheck },
+      { name: "PCM Spine", suffix: "/pcm-spine", icon: ShieldCheck },
+      { name: "Project Enclave", suffix: "/enclave", icon: Lock },
+    ]
+  }
+] as const;
+
+export const PROJECT_WORKFLOW_ROUTE_TEMPLATES = PROJECT_WORKFLOW_GROUPS.flatMap(group =>
+  group.items.map(item => `/projects/:id${item.suffix}`)
+);
+
 export function ProjectShell({ projectId, children }: { projectId: string, children: React.ReactNode }) {
   const [location] = useLocation();
 
@@ -22,89 +110,13 @@ export function ProjectShell({ projectId, children }: { projectId: string, child
     enabled: !!projectId,
   });
 
-  const navGroups = [
-    {
-      label: "Overview",
-      items: [
-        { name: "Dashboard", path: `/projects/${projectId}`, icon: LayoutDashboard },
-        { name: "Project Photos", path: `/projects/${projectId}/photos`, icon: Folder },
-        { name: "Ask Intelligence", path: `/projects/${projectId}/ask`, icon: Activity },
-      ]
-    },
-    {
-      label: "Delivery Controls",
-      items: [
-        { name: "Controls Hub", path: `/projects/${projectId}/controls`, icon: Activity },
-        { name: "Timeline", path: `/projects/${projectId}/timeline`, icon: Activity },
-        { name: "Measurements", path: `/projects/${projectId}/measurements`, icon: Database },
-        { name: "Progress Claims", path: `/projects/${projectId}/claims`, icon: FileText },
-        { name: "Baselines", path: `/projects/${projectId}/baselines`, icon: FileSignature },
-        { name: "Baseline Compare", path: `/projects/${projectId}/baseline-compare`, icon: FileSearch },
-        { name: "Monte Carlo", path: `/projects/${projectId}/monte-carlo`, icon: Activity },
-        { name: "Variations", path: `/projects/${projectId}/variations`, icon: Wrench },
-        { name: "Risk Register", path: `/projects/${projectId}/risk`, icon: ShieldCheck },
-        { name: "Predictive Signals", path: `/projects/${projectId}/predictive-signals`, icon: Activity },
-        { name: "Issue Log", path: `/projects/${projectId}/issue-log`, icon: FileText },
-        { name: "Submittal Register", path: `/projects/${projectId}/submittals`, icon: Folder },
-        { name: "RFI Log", path: `/projects/${projectId}/rfi-log`, icon: FileText },
-        { name: "Risk Report", path: `/projects/${projectId}/risk-report`, icon: FileText },
-        { name: "Project Report", path: `/projects/${projectId}/report`, icon: FileText },
-        { name: "Supply Chain", path: `/projects/${projectId}/supply-chain`, icon: FileText },
-        { name: "Intel Notes", path: `/projects/${projectId}/intel-notes`, icon: FileText },
-      ]
-    },
-    {
-      label: "Asset & Maintenance",
-      items: [
-        { name: "Asset Register", path: `/projects/${projectId}/asset-register`, icon: Database },
-        { name: "Tag Register", path: `/projects/${projectId}/tag-register`, icon: Database },
-        { name: "Loop Datasheets", path: `/projects/${projectId}/loop-datasheets`, icon: FileText },
-        { name: "Loop Performance", path: `/projects/${projectId}/loop-performance`, icon: Activity },
-        { name: "Work Orders", path: `/projects/${projectId}/work-orders`, icon: Wrench },
-        { name: "PM Schedules", path: `/projects/${projectId}/pm-schedules`, icon: Folder },
-        { name: "Parts Inventory", path: `/projects/${projectId}/parts-inventory`, icon: Database },
-        { name: "OEE Dashboard", path: `/projects/${projectId}/oee-dashboard`, icon: Activity },
-      ]
-    },
-    {
-      label: "Radiological Compliance",
-      items: [
-        { name: "RWP", path: `/projects/${projectId}/rwp`, icon: ShieldCheck },
-        { name: "ALARA", path: `/projects/${projectId}/alara`, icon: ShieldCheck },
-        { name: "MARSSIM", path: `/projects/${projectId}/marssim`, icon: ShieldCheck },
-        { name: "MARSAME", path: `/projects/${projectId}/marsame`, icon: ShieldCheck },
-        { name: "Survey Plan", path: `/projects/${projectId}/survey-plan`, icon: FileText },
-        { name: "Survey Units", path: `/projects/${projectId}/survey-units`, icon: Folder },
-        { name: "FSSR", path: `/projects/${projectId}/fssr`, icon: FileText },
-        { name: "Characterization", path: `/projects/${projectId}/char-survey`, icon: Activity },
-        { name: "Waste Characterization", path: `/projects/${projectId}/waste-char`, icon: Database },
-        { name: "LLRW Manifest", path: `/projects/${projectId}/llrw-manifest`, icon: FileText },
-        { name: "Remediation", path: `/projects/${projectId}/remediation-verify`, icon: CheckCircle2 },
-        { name: "Restricted Release", path: `/projects/${projectId}/restricted-release`, icon: ShieldCheck },
-        { name: "Contingency Plan", path: `/projects/${projectId}/contingency-plan`, icon: FileText },
-        { name: "Annual Report", path: `/projects/${projectId}/rp-annual-report`, icon: FileText },
-      ]
-    },
-    {
-      label: "Controlled Documents",
-      items: [
-        { name: "HSA", path: `/projects/${projectId}/hsa`, icon: FileText },
-        { name: "DWP", path: `/projects/${projectId}/dwp`, icon: FileText },
-        { name: "Monthly Report", path: `/projects/${projectId}/monthly-report`, icon: FileText },
-      ]
-    },
-    {
-      label: "Assurance",
-      items: [
-        { name: "Compliance Trail", path: `/projects/${projectId}/compliance-trail`, icon: ShieldCheck },
-        { name: "CM Vault", path: `/projects/${projectId}/cm-vault`, icon: Lock },
-        { name: "Cybersecurity", path: `/projects/${projectId}/cybersecurity`, icon: Lock },
-        { name: "PCM CMII", path: `/projects/${projectId}/pcm-cmii`, icon: ShieldCheck },
-        { name: "PCM Spine", path: `/projects/${projectId}/pcm-spine`, icon: ShieldCheck },
-        { name: "Project Enclave", path: `/projects/${projectId}/enclave`, icon: Lock },
-      ]
-    }
-  ];
+  const navGroups = PROJECT_WORKFLOW_GROUPS.map(group => ({
+    ...group,
+    items: group.items.map(item => ({
+      ...item,
+      path: `/projects/${projectId}${item.suffix}`,
+    })),
+  }));
 
   const currentItem = navGroups.flatMap(group => group.items).find(item =>
     location === item.path || location === `${item.path}/`

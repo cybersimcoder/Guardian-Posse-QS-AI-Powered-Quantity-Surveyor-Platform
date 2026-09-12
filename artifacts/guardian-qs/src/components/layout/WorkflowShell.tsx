@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 type WorkflowItem = { name: string; path: string; icon: LucideIcon };
 type WorkflowGroup = { label: string; description: string; items: WorkflowItem[] };
 
-const GROUPS: WorkflowGroup[] = [
+export const WORKFLOW_GROUPS: WorkflowGroup[] = [
   {
     label: "Portfolio",
     description: "Project delivery and controlled records",
@@ -76,7 +76,7 @@ const GROUPS: WorkflowGroup[] = [
   },
 ] ;
 
-const WORKFLOW_PATHS = new Set<string>(GROUPS.flatMap(group => group.items.map(item => item.path)));
+export const WORKFLOW_PATHS = new Set<string>(WORKFLOW_GROUPS.flatMap(group => group.items.map(item => item.path)));
 
 export function isWorkspaceWorkflow(location: string): boolean {
   return WORKFLOW_PATHS.has(location.replace(/\/$/, "") || "/");
@@ -84,7 +84,7 @@ export function isWorkspaceWorkflow(location: string): boolean {
 
 export function WorkflowShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const currentGroup = GROUPS.find(group => group.items.some(item => item.path === location)) ?? GROUPS[0];
+  const currentGroup = WORKFLOW_GROUPS.find(group => group.items.some(item => item.path === location)) ?? WORKFLOW_GROUPS[0];
   const currentItem = currentGroup.items.find(item => item.path === location);
 
   return (
@@ -105,7 +105,7 @@ export function WorkflowShell({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label="Portfolio and compliance workflows" className="overflow-x-auto px-3 py-2 custom-scrollbar md:px-4">
           <div className="flex min-w-max items-center gap-1">
-            {GROUPS.map(group => (
+            {WORKFLOW_GROUPS.map(group => (
               <div key={group.label} className="flex items-center gap-1 border-r border-border/70 pr-2 last:border-r-0">
                 <span className="px-1 font-mono text-[8px] uppercase tracking-[0.16em] text-muted-foreground/60">
                   {group.label}
