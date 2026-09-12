@@ -111,13 +111,13 @@ function riskColor(score: number): string {
   if (score >= 75) return "text-red-400";
   if (score >= 50) return "text-amber-400";
   if (score >= 25) return "text-yellow-400";
-  return "text-emerald-400";
+  return "text-cyan-400";
 }
 function riskBg(score: number): string {
   if (score >= 75) return "bg-red-900/30 border-red-700/40";
   if (score >= 50) return "bg-amber-900/30 border-amber-700/40";
   if (score >= 25) return "bg-yellow-900/30 border-yellow-700/40";
-  return "bg-emerald-900/30 border-emerald-700/40";
+  return "bg-cyan-900/30 border-cyan-700/40";
 }
 function riskLabel(score: number): string {
   if (score >= 75) return "HIGH RISK";
@@ -254,13 +254,13 @@ export default function CyberDocUpload() {
       <div className="border-b border-slate-800 bg-[#05101e]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-lg bg-emerald-900/40 border border-emerald-700/30">
-              <Shield className="w-6 h-6 text-emerald-400" />
+            <div className="p-2.5 rounded-lg bg-cyan-900/40 border border-cyan-700/30">
+              <Shield className="w-6 h-6 text-cyan-400" />
             </div>
             <div className="flex-1">
               <h1 className="text-xl font-bold text-white">Cybersecurity Document Audit</h1>
               <p className="text-sm text-slate-400 mt-0.5">
-                Local AI analysis · Nucleus chain receipt · Forwarded to gpcybersecurity.com
+                Analyze unstructured documents for fingerprint-bound, reviewer-ready control mapping signals.
               </p>
             </div>
             <a
@@ -268,7 +268,7 @@ export default function CyberDocUpload() {
               target="_blank"
               rel="noreferrer"
               data-testid="cyberdoc-otcomply-link"
-              className="inline-flex items-center gap-1 text-xs text-emerald-300 hover:text-emerald-200"
+              className="inline-flex items-center gap-1 text-xs text-cyan-300 hover:text-cyan-200"
             >
               otcomply.com <ExternalLink className="w-3 h-3" />
             </a>
@@ -276,9 +276,13 @@ export default function CyberDocUpload() {
 
           {/* Pipeline badge */}
           <div className="mt-4 flex flex-wrap gap-2 items-center text-xs text-slate-400">
-            {["Upload", "AI Detection", "Chain Seal", "Nucleus Codec Compress", "gpcybersecurity.com"].map((step, i, arr) => (
+            {["Project Scope", "Control Mapping", "CyberDoc Analysis", "Human Review", "Evidence Package"].map((step, i, arr) => (
               <span key={step} className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">
+                <span className={`px-2 py-0.5 rounded font-mono border ${
+                  i === 2
+                    ? "bg-cyan-500/10 border-cyan-500/30 text-cyan-300"
+                    : "bg-slate-800 border-slate-700 text-slate-300"
+                }`}>
                   {step}
                 </span>
                 {i < arr.length - 1 && <ChevronRight className="w-3 h-3 text-slate-600" />}
@@ -296,7 +300,7 @@ export default function CyberDocUpload() {
               {/* Drag & drop zone */}
               <div
                 className={`relative rounded-lg border-2 border-dashed transition-colors cursor-pointer ${
-                  dragging ? "border-emerald-500 bg-emerald-900/10" : "border-slate-700 hover:border-emerald-700"
+                  dragging ? "border-cyan-500 bg-cyan-900/10" : "border-slate-700 hover:border-cyan-700"
                 }`}
                 onDragOver={e => { e.preventDefault(); setDragging(true); }}
                 onDragLeave={() => setDragging(false)}
@@ -306,7 +310,7 @@ export default function CyberDocUpload() {
                 <input id="file-input" type="file" accept=".txt,.pdf,.doc,.docx,.md" className="hidden" onChange={handleFileInput} />
                 <div className="flex flex-col items-center gap-2 py-8 text-center pointer-events-none">
                   <Upload className="w-8 h-8 text-slate-500" />
-                  <p className="text-sm text-slate-400">Drop a document or <span className="text-emerald-400">click to browse</span></p>
+                  <p className="text-sm text-slate-400">Drop a document or <span className="text-cyan-400">click to browse</span></p>
                   <p className="text-xs text-slate-600">.txt · .md · .pdf (text extracted) · .doc</p>
                 </div>
               </div>
@@ -319,7 +323,7 @@ export default function CyberDocUpload() {
                   value={docText}
                   onChange={e => setDocText(e.target.value)}
                   rows={7}
-                  className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2.5 focus:outline-none focus:border-emerald-600 resize-y font-mono"
+                  className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2.5 focus:outline-none focus:border-cyan-600 resize-y font-mono"
                   placeholder="Paste cybersecurity policy, audit finding, incident report, or other document text here…"
                 />
                 <p className="text-xs text-slate-600">{docText.length.toLocaleString()} characters</p>
@@ -334,7 +338,7 @@ export default function CyberDocUpload() {
                     value={docName}
                     onChange={e => setDocName(e.target.value)}
                     placeholder="e.g. CDA-Inventory-2026-Q2"
-                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2 focus:outline-none focus:border-emerald-600"
+                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 placeholder-slate-600 px-3 py-2 focus:outline-none focus:border-cyan-600"
                   />
                 </div>
                 <div className="space-y-1">
@@ -342,7 +346,7 @@ export default function CyberDocUpload() {
                   <select
                     value={docType}
                     onChange={e => setDocType(e.target.value)}
-                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 px-3 py-2 focus:outline-none focus:border-emerald-600"
+                    className="w-full rounded-lg bg-slate-800 border border-slate-700 text-sm text-slate-200 px-3 py-2 focus:outline-none focus:border-cyan-600"
                   >
                     {["Unknown", "Policy", "Assessment", "Audit Report", "Incident Report", "Procedure", "Risk Register", "Baseline Config", "Other"].map(t => (
                       <option key={t} value={t}>{t}</option>
@@ -361,7 +365,7 @@ export default function CyberDocUpload() {
               <button
                 onClick={handleSubmit}
                 disabled={submitting || docText.trim().length < 30}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold px-4 py-3 transition-colors"
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold px-4 py-3 transition-colors"
               >
                 {submitting
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> Analyzing…</>
@@ -393,8 +397,8 @@ export default function CyberDocUpload() {
                   <p className="text-xs text-slate-400 mb-1 uppercase tracking-wide">AI Detection</p>
                   {a.aiGeneratedFlag
                     ? <AlertTriangle className="w-8 h-8 text-red-400 mx-auto my-1" />
-                    : <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto my-1" />}
-                  <p className={`text-sm font-semibold ${a.aiGeneratedFlag ? "text-red-400" : "text-emerald-400"}`}>
+                    : <CheckCircle2 className="w-8 h-8 text-cyan-400 mx-auto my-1" />}
+                  <p className={`text-sm font-semibold ${a.aiGeneratedFlag ? "text-red-400" : "text-cyan-400"}`}>
                     {a.aiGeneratedFlag ? "AI-Generated" : "Human-Authored"}
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">{a.aiConfidence}% confidence</p>
@@ -450,7 +454,7 @@ export default function CyberDocUpload() {
                     <ul className="space-y-1.5">
                       {a.keyFindings.map((f, i) => (
                         <li key={i} className="text-sm text-slate-300 flex items-start gap-2">
-                          <span className="text-emerald-500 mt-0.5">▸</span>{f}
+                          <span className="text-cyan-500 mt-0.5">▸</span>{f}
                         </li>
                       ))}
                     </ul>
@@ -513,7 +517,7 @@ export default function CyberDocUpload() {
                               <span className={`flex-shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                                 mapping.status === "gap-indicated"
                                   ? "bg-amber-900/40 text-amber-300 border border-amber-700/30"
-                                  : "bg-emerald-900/40 text-emerald-300 border border-emerald-700/30"
+                                  : "bg-cyan-900/40 text-cyan-300 border border-cyan-700/30"
                               }`}>
                                 {mapping.status === "gap-indicated" ? "Gap indicated" : "Evidence found"}
                               </span>
@@ -554,7 +558,7 @@ export default function CyberDocUpload() {
                     </a>
                     <span className={`px-2 py-1 rounded-full text-[10px] font-semibold border ${
                       result.proofPackage?.status === "generated"
-                        ? "bg-emerald-900/40 text-emerald-300 border-emerald-700/30"
+                        ? "bg-cyan-900/40 text-cyan-300 border-cyan-700/30"
                         : result.proofPackage?.status === "reviewer-required"
                           ? "bg-amber-900/40 text-amber-300 border-amber-700/30"
                           : "bg-slate-800 text-slate-300 border-slate-700"
@@ -643,16 +647,16 @@ export default function CyberDocUpload() {
               </div>
 
               {/* Nucleus chain receipt (collapsible) */}
-              <div className="rounded-xl border border-emerald-800/30 bg-emerald-900/10">
+              <div className="rounded-xl border border-cyan-800/30 bg-cyan-900/10">
                 <button
-                  className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-emerald-400"
+                  className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-cyan-400"
                   onClick={() => setShowReceipt(!showReceipt)}
                 >
                   <span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4" /> Nucleus Chain Receipt</span>
                   <ChevronDown className={`w-4 h-4 transition-transform ${showReceipt ? "rotate-180" : ""}`} />
                 </button>
                 {showReceipt && (
-                  <div className="px-4 pb-4 space-y-2 font-mono text-xs text-emerald-300">
+                  <div className="px-4 pb-4 space-y-2 font-mono text-xs text-cyan-300">
                     <Row label="Receipt Type"  value={result.receipt.type} />
                     <Row label="Doc ID"         value={result.docId} />
                     <Row label="Fingerprint"    value={shortHash(result.fingerprint)} full={result.fingerprint} />
@@ -671,7 +675,7 @@ export default function CyberDocUpload() {
                 <button
                   onClick={handlePush}
                   disabled={pushing}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-cyan-700 hover:bg-cyan-600 disabled:bg-slate-700 disabled:text-slate-500 text-white text-sm font-semibold transition-colors"
                 >
                   {pushing
                     ? <><Loader2 className="w-4 h-4 animate-spin" /> Forwarding…</>
@@ -687,7 +691,7 @@ export default function CyberDocUpload() {
                   href="https://gpcybersecurity.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-emerald-800/40 text-emerald-400 text-sm font-medium hover:border-emerald-600 transition-colors"
+                  className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-cyan-800/40 text-cyan-400 text-sm font-medium hover:border-cyan-600 transition-colors"
                 >
                   <ExternalLink className="w-4 h-4" /> GP Cybersecurity
                 </a>
@@ -699,7 +703,7 @@ export default function CyberDocUpload() {
                   animate={{ opacity: 1, y: 0 }}
                   className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2.5 border ${
                     pushMsg.startsWith("✓")
-                      ? "bg-emerald-900/20 border-emerald-700/30 text-emerald-300"
+                      ? "bg-cyan-900/20 border-cyan-700/30 text-cyan-300"
                       : "bg-red-900/20 border-red-700/30 text-red-300"
                   }`}
                 >
@@ -715,18 +719,19 @@ export default function CyberDocUpload() {
         {!result && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5">
             <h3 className="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
-              <Info className="w-4 h-4 text-slate-500" /> How the pipeline works
+              <Info className="w-4 h-4 text-slate-500" /> How the Evidence Pipeline works
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-500">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-500">
               {[
-                ["1. Upload", "Paste or drop any cybersecurity document — policy, audit, incident report, or config baseline."],
-                ["2. AI Detection", "Local AI classifies document type, scores cybersecurity risk, detects AI authorship, and maps compliance gaps (IEC 62443 · NIST 800-82 · 10 CFR 73.54)."],
-                ["3. Chain Receipt", "A SHA-384 HMAC governance receipt (CDOC-CR) binds the fingerprint into the Nucleus chain — tamper-evident provenance."],
-                ["4. Relay to GP", "Nucleus codec-compressed findings (no raw text) are sealed into a bundle and forwarded to gpcybersecurity.com for consulting follow-up."],
+                ["1. Project Scope", "Start from Projects to define the engagement and assessment scope before submitting supporting material here."],
+                ["2. Control Mapping", "CyberDoc proposes mappings to supported framework controls; a proposal is an evidence signal, not proof that a control is implemented."],
+                ["3. CyberDoc Analysis", "Local analysis fingerprints the submitted text, scores risk, and returns candidate findings with stated limitations."],
+                ["4. Human Review", "A reviewer decides whether the candidate evidence is relevant and sufficient. The retained CyberDoc result includes a tamper-evident receipt."],
+                ["5. Package Flow", "Reviewed artifacts and receipts can be assembled into an evidence package for authorization or audit preparation."],
               ].map(([title, desc]) => (
-                <div key={title} className="space-y-0.5">
-                  <p className="font-semibold text-slate-400">{title}</p>
-                  <p>{desc}</p>
+                <div key={title} className="space-y-1">
+                  <p className="font-semibold text-cyan-400/80">{title}</p>
+                  <p className="leading-relaxed">{desc}</p>
                 </div>
               ))}
             </div>
@@ -754,7 +759,7 @@ export default function CyberDocUpload() {
                       <span className="text-sky-400 font-mono" title="Mapped controls">{d.mappedControls} controls</span>
                     )}
                     <span className={`px-2 py-0.5 rounded-full font-medium ${
-                      d.pushStatus === "pushed"  ? "bg-emerald-900/40 text-emerald-400 border border-emerald-700/30" :
+                      d.pushStatus === "pushed"  ? "bg-cyan-900/40 text-cyan-400 border border-cyan-700/30" :
                       d.pushStatus === "error"   ? "bg-red-900/40 text-red-400 border border-red-700/30" :
                       "bg-slate-700 text-slate-400 border border-slate-600"
                     }`}>
@@ -781,10 +786,10 @@ function Row({ label, value, full }: { label: string; value: string; full?: stri
   };
   return (
     <div className="flex items-start gap-3">
-      <span className="text-emerald-700 w-32 flex-shrink-0">{label}</span>
-      <button onClick={copy} title={full ?? value} className="text-left break-all hover:text-emerald-200 transition-colors">
+      <span className="text-cyan-700 w-32 flex-shrink-0">{label}</span>
+      <button onClick={copy} title={full ?? value} className="text-left break-all hover:text-cyan-200 transition-colors">
         {value}{" "}
-        {full && <span className="text-emerald-800 text-[10px]">{copied ? "✓ copied" : "(copy)"}</span>}
+        {full && <span className="text-cyan-800 text-[10px]">{copied ? "✓ copied" : "(copy)"}</span>}
       </button>
     </div>
   );

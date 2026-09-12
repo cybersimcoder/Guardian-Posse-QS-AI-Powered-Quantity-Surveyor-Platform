@@ -15,7 +15,7 @@
  */
 
 import { useState, useMemo } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import SiteMeta from "@/components/SiteMeta";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -161,6 +161,102 @@ function SectionHead({ icon: Icon, label, count }: { icon: React.FC<{className?:
       {count !== undefined && (
         <span className="ml-auto text-[10px] font-mono text-white/30">{count} records</span>
       )}
+    </div>
+  );
+}
+
+function WorkflowTab() {
+  return (
+    <div className="space-y-6">
+      <SectionHead icon={Activity} label="Evidence Workflow" />
+      <div className="relative">
+        {/* Background connector line */}
+        <div className="absolute top-1/2 left-0 w-full h-[2px] bg-gradient-to-r from-cyan-500/20 via-cyan-500/20 to-violet-500/20 -translate-y-1/2 hidden lg:block" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 relative z-10">
+
+          {/* Step 1: Projects */}
+          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-cyan-500/40 transition-colors group relative shadow-xl">
+            <div className="w-10 h-10 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4 text-cyan-400 group-hover:scale-110 transition-transform">
+              <Database className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-white mb-2">1. Projects</h3>
+            <p className="text-xs text-white/50 leading-relaxed mb-4">
+              Define the scope, baselines, and assessment objectives for your current engagement.
+            </p>
+            <Link href="/projects" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-cyan-400 hover:text-cyan-300">
+              Open Projects <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          {/* Step 2: Controls */}
+          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-sky-500/40 transition-colors group relative shadow-xl">
+            <div className="w-10 h-10 rounded-full bg-sky-500/10 border border-sky-500/30 flex items-center justify-center mb-4 text-sky-400 group-hover:scale-110 transition-transform">
+              <Shield className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-white mb-2">2. Controls</h3>
+            <p className="text-xs text-white/50 leading-relaxed mb-4">
+              Select a framework requirement and inspect the evidence artifact the registry expects.
+            </p>
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-sky-400">
+              Registry available below
+            </div>
+          </div>
+
+          {/* Step 3: CyberDoc / Evidence */}
+          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-blue-500/40 transition-colors group relative shadow-xl">
+            <div className="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/30 flex items-center justify-center mb-4 text-blue-400 group-hover:scale-110 transition-transform">
+              <FileText className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-white mb-2">3. CyberDoc</h3>
+            <p className="text-xs text-white/50 leading-relaxed mb-4">
+              Submit policies and reports. CyberDoc returns fingerprint-bound candidate control mappings for review.
+            </p>
+            <Link href="/cyber-doc-upload" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-blue-400 hover:text-blue-300">
+              Upload Evidence <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+          {/* Step 4: Review / Receipt */}
+          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-indigo-500/40 transition-colors group relative shadow-xl">
+            <div className="w-10 h-10 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mb-4 text-indigo-400 group-hover:scale-110 transition-transform">
+              <CheckCheck className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-white mb-2">4. Review</h3>
+            <p className="text-xs text-white/50 leading-relaxed mb-4">
+              A reviewer accepts or rejects the signal. Retained CyberDoc results include a tamper-evident receipt.
+            </p>
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-indigo-400">
+              Human decision required
+            </div>
+          </div>
+
+          {/* Step 5: Package Flow */}
+          <div className="bg-[#07111f] border border-white/10 rounded-xl p-5 hover:border-violet-500/40 transition-colors group relative shadow-xl">
+            <div className="w-10 h-10 rounded-full bg-violet-500/10 border border-violet-500/30 flex items-center justify-center mb-4 text-violet-400 group-hover:scale-110 transition-transform">
+              <Download className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-semibold text-white mb-2">5. Package Flow</h3>
+            <p className="text-xs text-white/50 leading-relaxed mb-4">
+              Assemble reviewed artifacts and receipts into a package for authorization or audit preparation.
+            </p>
+            <Link href="/evidence-packages" className="inline-flex items-center gap-1.5 text-[10px] font-mono text-violet-400 hover:text-violet-300">
+              View Packages <ArrowRight className="w-3 h-3" />
+            </Link>
+          </div>
+
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-white/8 bg-black/20 p-6 mt-8">
+        <h3 className="text-sm font-semibold text-white mb-4">Collection Center Topology</h3>
+        <p className="text-xs text-white/60 leading-relaxed max-w-4xl">
+          The Evidence Collection Center connects operational inputs to structured compliance requirements.
+          Guardian Posse combines telemetry pipelines, bounded document analysis, and reviewable process records so each asserted
+          control state can point to retained evidence and its stated limitations.
+          Begin in the workflow above, or drill into specific registries and configurations using the specialized tabs.
+        </p>
+      </div>
     </div>
   );
 }
@@ -365,7 +461,7 @@ function AutomationTab() {
                       <ul className="space-y-1">
                         {p.outputArtifacts.map(a => (
                           <li key={a} className="flex items-start gap-1.5 text-[10px] text-white/55">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-400/50 flex-shrink-0 mt-0.5" />{a}
+                            <CheckCircle2 className="w-3 h-3 text-cyan-400/50 flex-shrink-0 mt-0.5" />{a}
                           </li>
                         ))}
                       </ul>
@@ -478,8 +574,8 @@ function ProcessMapTab() {
                       </div>
                       <div className="text-[10px] text-white/65 leading-relaxed">{p.does}</div>
                     </div>
-                    <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
-                      <div className="text-[9px] font-mono text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                    <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
+                      <div className="text-[9px] font-mono text-cyan-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
                         <CheckCheck className="w-3 h-3" /> Evidence (Proof They Match)
                       </div>
                       <div className="text-[10px] text-emerald-300/80 font-mono leading-relaxed">{p.evidence}</div>
@@ -636,7 +732,7 @@ function CatoTab() {
     { label:"NERC CIP",           score:"90%",  detail:"CIP-002 through CIP-014 · OT/ICS posture · Pi mesh compliance", path:"/evidence-packages",         color:"text-amber-400 border-amber-500/30" },
     { label:"NRC 73.54",          score:"87%",  detail:"Cybersecurity plan · CDA protection · defense-in-depth", path:"/evidence-packages",         color:"text-orange-400 border-orange-500/30" },
     { label:"SOC 2",              score:"88%",  detail:"CC1/CC3/CC4/CC6/CC7/CC8/CC9 · VeriGate + CRTA as core evidence", path:"/evidence-packages",         color:"text-rose-400 border-rose-500/30" },
-    { label:"NIST AI RMF",        score:"98%",  detail:"Govern/Measure/Manage/Map — VeriGate + Legal AI + pen test coverage", path:"/evidence-relay",            color:"text-emerald-400 border-emerald-500/30" },
+    { label:"NIST AI RMF",        score:"98%",  detail:"Govern/Measure/Manage/Map — VeriGate + Legal AI + pen test coverage", path:"/evidence-relay",            color:"text-cyan-400 border-cyan-500/30" },
     { label:"ARCS Pi Cert",       score:"100%", detail:"Per-node self-certification · hub aggregate · DARPA ARCOS-inspired", path:"/arc-certification",         color:"text-cyan-400 border-cyan-500/30" },
   ];
 
@@ -726,7 +822,7 @@ function SummaryStats() {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
       {[
         { label:"Controls Mapped",    value:`${totalControls}`,          color:"text-cyan-400"   },
-        { label:"CMMC Practices MET", value:`${metCount}/110`,           color:"text-emerald-400"},
+        { label:"CMMC Practices MET", value:`${metCount}/110`,           color:"text-cyan-400"},
         { label:"Automation Pipelines",value:`${autoCount} active`,       color:"text-violet-400" },
         { label:"Processes Documented",value:`${procCount}`,              color:"text-amber-400"  },
         { label:"Automated Processes", value:`${autoProcs}/${procCount}`, color:"text-green-400"  },
@@ -755,11 +851,11 @@ export default function EvidenceCollectionCenter() {
           {/* Header */}
           <header className="space-y-2">
             <div className="flex items-center gap-3">
-              <FileCheck2 className="w-5 h-5 text-emerald-400" />
+              <FileCheck2 className="w-5 h-5 text-cyan-400" />
               <h1 className="text-2xl font-cormorant font-semibold tracking-wide">Evidence Collection Center</h1>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-emerald-500/30 text-emerald-400 bg-emerald-500/5">Second to None</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-400 bg-cyan-500/5">Second to None</span>
             </div>
-            <p className="text-[10px] font-mono text-emerald-400/60 uppercase tracking-widest">
+            <p className="text-[10px] font-mono text-cyan-400/60 uppercase tracking-widest">
               Guardian Posse™ · Every control → one exact artifact · 14 automated pipelines · Say/Do verified
             </p>
             <p className="text-sm text-white/45 max-w-3xl leading-relaxed">
@@ -769,8 +865,9 @@ export default function EvidenceCollectionCenter() {
 
           <SummaryStats />
 
-          <Tabs defaultValue="registry">
+          <Tabs defaultValue="workflow">
             <TabsList className="bg-black/30 border border-white/8 flex flex-wrap h-auto gap-1 p-1">
+              <TabsTrigger value="workflow"   className="text-[11px] data-[state=active]:bg-white/10"><Activity className="w-3 h-3 mr-1.5" />Evidence Flow</TabsTrigger>
               <TabsTrigger value="registry"   className="text-[11px] data-[state=active]:bg-white/10"><Database className="w-3 h-3 mr-1.5" />Control Registry</TabsTrigger>
               <TabsTrigger value="automation" className="text-[11px] data-[state=active]:bg-white/10"><Zap className="w-3 h-3 mr-1.5" />Automation Paths</TabsTrigger>
               <TabsTrigger value="process"    className="text-[11px] data-[state=active]:bg-white/10"><ClipboardList className="w-3 h-3 mr-1.5" />Process Map</TabsTrigger>
@@ -779,6 +876,7 @@ export default function EvidenceCollectionCenter() {
             </TabsList>
 
             <div className="mt-4">
+              <TabsContent value="workflow">   <WorkflowTab />   </TabsContent>
               <TabsContent value="registry">   <RegistryTab />   </TabsContent>
               <TabsContent value="automation"> <AutomationTab /> </TabsContent>
               <TabsContent value="process">    <ProcessMapTab /></TabsContent>
