@@ -35,8 +35,9 @@ describe("MARSSIM evidence panels", () => {
       />,
     );
 
-    expect(screen.getByTestId("sign-evidence-panel")).toBeTruthy();
-    expect(screen.getByText((_, element) => element?.textContent === "● tied: 1")).toBeTruthy();
+    const signPanel = screen.getByTestId("sign-evidence-panel");
+    expect(signPanel).toBeTruthy();
+    expect(signPanel.textContent).toContain("tied: 1");
     expect(screen.getByText("excluded")).toBeTruthy();
     expect(screen.getByText(/Exact binomial upper-tail/)).toBeTruthy();
   });

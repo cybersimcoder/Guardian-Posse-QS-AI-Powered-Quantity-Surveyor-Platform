@@ -101,6 +101,37 @@ html { scroll-padding-top: var(--bars-h); }
   }
 }
 
+.marssim-grid {
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(circle at top left, hsl(var(--primary) / 0.06), transparent 34rem),
+    linear-gradient(to right, hsl(var(--border) / 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border) / 0.1) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.marssim-card {
+  background: hsl(var(--card) / 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.6);
+  box-shadow: 0 8px 16px -4px rgb(0 0 0 / 0.2), 0 4px 8px -4px rgb(0 0 0 / 0.1);
+}
+
+@media print {
+  .marssim-grid {
+    background: #fff !important;
+  }
+
+  .marssim-card {
+    background: #fff !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-color: #cbd5e1 !important;
+    box-shadow: none;
+  }
+}
+
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

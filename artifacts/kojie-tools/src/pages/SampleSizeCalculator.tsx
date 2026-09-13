@@ -270,8 +270,8 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
     <p>• The background reference area must be measured with at least n ≥ ${result.nmin} samples for the WRS test to be valid per NUREG-1575 §9.3.3.</p>
     <p>• Measurements must be randomly placed and representative of the survey unit area per NUREG-1575 §9.2.</p>
     <p>• For H-3: all measurements must use Liquid Scintillation Counting (LSC) — direct scan is not valid (18.6 keV β).</p>
-    ${parseFloat(sigmaR) > 1.5 ? `<p>• <strong>⚠ σ<sub>r</sub> = ${sR} &gt; 1.5:</strong> High variability ratio detected. Consider additional characterization data to verify σ<sub>B</sub> before finalizing survey design.</p>` : ""}
-    ${result.nmin < 7 ? `<p>• <strong>⚠ Note:</strong> N<sub>min</sub> = ${result.nmin} is below the MARSSIM minimum of 7 for Class 1 WRS test (NUREG-1575 Table 5.3). Use N = 7 as the floor for Class 1 areas.</p>` : ""}
+    ${parseFloat(sigmaR) > 1.5 ? `<p><strong>Notice — σ<sub>r</sub> = ${sR} &gt; 1.5:</strong> High variability ratio detected. Consider additional characterization data to verify σ<sub>B</sub> before finalizing survey design.</p>` : ""}
+    ${result.nmin < 7 ? `<p><strong>Notice:</strong> N<sub>min</sub> = ${result.nmin} is below the MARSSIM minimum of 7 for Class 1 WRS test (NUREG-1575 Table 5.3). Use N = 7 as the floor for Class 1 areas.</p>` : ""}
   </section>
 
   <section>
@@ -317,7 +317,7 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
   }
 
   return (
-    <>
+    <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM Sample Size Calculator — N_min NUREG-1575 Appendix B | Kojie"
         description="Free MARSSIM minimum sample size calculator (N_min). Compute the minimum number of measurements required per survey unit using the NUREG-1575 Appendix B Wilcoxon Rank Sum formula. Inputs: DCGL_W, background σ, α, β."
@@ -385,7 +385,7 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
         />
 
         {/* Formula box */}
-        <div className="bg-card border border-primary/20 rounded-2xl p-5 space-y-3">
+        <div className="marssim-card !border-primary/20 rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-wider">
             <BookOpen className="w-3.5 h-3.5" /> NUREG-1575 Appendix B Formula
           </div>
@@ -465,7 +465,7 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
         )}
 
         {/* Inputs */}
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+        <div className="marssim-card rounded-2xl p-6 space-y-5">
           <h2 className="font-bold text-foreground">Survey Unit Parameters</h2>
 
           <div className="grid sm:grid-cols-2 gap-5">
@@ -666,6 +666,6 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
 
         <CalcLeadCapture hasResult={result !== null} source="sample-size" />
       </div>
-    </>
+    </div>
   );
 }

@@ -356,7 +356,7 @@ export default function ScanPlanner() {
           }
         ]}
       />
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-screen bg-background text-foreground marssim-grid">
       {/* Header */}
       <div className="border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 text-center">
@@ -379,7 +379,7 @@ export default function ScanPlanner() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
 
         {/* MARSSIM class selector */}
-        <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="rounded-2xl border border-border marssim-card p-6">
           <h2 className="font-display font-bold text-lg mb-4">Survey Unit Classification</h2>
           <div className="grid md:grid-cols-3 gap-3">
             {MARSSIM_CLASSES.map(c => (
@@ -397,7 +397,7 @@ export default function ScanPlanner() {
         </div>
 
         {/* Inputs */}
-        <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="rounded-2xl border border-border marssim-card p-6">
           <h2 className="font-display font-bold text-lg mb-5">Survey Unit &amp; Instrument Parameters</h2>
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-4">
@@ -483,7 +483,7 @@ export default function ScanPlanner() {
 
         {/* SVG Grid Visualization */}
         {L_ft > 0 && W_ft > 0 && scanLines.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-2xl border border-border marssim-card p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="font-display font-bold">Survey Unit Floor Plan — Scan Grid</h3>

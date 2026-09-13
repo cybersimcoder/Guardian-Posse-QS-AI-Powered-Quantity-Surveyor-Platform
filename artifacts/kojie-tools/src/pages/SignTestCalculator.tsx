@@ -86,7 +86,7 @@ const ISOTOPE_PRESETS = [
 ];
 
 export default function SignTestCalculator() {
-  const [measurements, setMeasurements] = useState("");
+  const [measurements, setMeasurements] = useState("1820\n2340\n980\n1540\n3200\n760\n1100\n4100\n2800\n1650\n890\n2100\n1380\n960\n3700\n1240\n2650\n1480\n820\n1720");
   const [dcglW, setDcglW]     = useState("5000");
   const [dcglEmc, setDcglEmc] = useState("15000");
   const [result, setResult]   = useState<SignResult | null>(null);
@@ -123,7 +123,7 @@ export default function SignTestCalculator() {
   }
 
   return (
-    <>
+    <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM Sign Test Calculator — NUREG-1575 §8.4 | Kojie"
         description="Free MARSSIM Sign Test calculator per NUREG-1575 §8.4 and Table A-4. Enter survey unit measurements and DCGL_W to get observed exceedances, critical value k_c, p-value, and PASS/FAIL for NRC license termination surveys."
@@ -185,7 +185,7 @@ export default function SignTestCalculator() {
         </div>
 
         {/* WRS vs Sign Test explanation */}
-        <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+        <div className="marssim-card rounded-2xl p-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-mono text-primary uppercase tracking-wider">
             <BookOpen className="w-3.5 h-3.5" /> Sign Test vs WRS Test
           </div>
@@ -232,7 +232,7 @@ export default function SignTestCalculator() {
         )}
 
         {/* Inputs */}
-        <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+        <div className="marssim-card rounded-2xl p-6 space-y-5">
           <h2 className="font-bold text-foreground">Survey Unit Data</h2>
 
           <div className="space-y-1.5">
@@ -326,7 +326,7 @@ export default function SignTestCalculator() {
             </div>
 
             {/* Measurement detail */}
-            <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
+            <div className="marssim-card rounded-2xl p-5 space-y-4">
               <h3 className="font-bold text-foreground text-sm">Measurement Breakdown</h3>
 
               {result.exceedances.length > 0 && (
@@ -341,7 +341,7 @@ export default function SignTestCalculator() {
                           title={aboveEmc ? "ABOVE DCGL_EMC — immediate HP notification required" : "Exceeds DCGL_W"}
                           className={`text-xs px-2 py-1 rounded-md font-mono border ${aboveEmc ? "bg-destructive/20 border-destructive text-destructive font-bold" : "bg-secondary/10 border-secondary/30 text-secondary"}`}
                         >
-                          {v.toLocaleString()}{aboveEmc ? " ⚠ EMC" : ""}
+                          {v.toLocaleString()}{aboveEmc ? " — EMC REVIEW" : ""}
                         </span>
                       );
                     })}
@@ -390,7 +390,7 @@ export default function SignTestCalculator() {
             />
 
             {/* Interpretation guide */}
-            <div className="bg-card border border-border rounded-2xl p-5 space-y-2">
+            <div className="marssim-card rounded-2xl p-5 space-y-2">
               <h3 className="font-bold text-foreground text-sm flex items-center gap-2">
                 <Info className="w-4 h-4 text-muted-foreground" /> MARSSIM Interpretation Guide
               </h3>
@@ -429,6 +429,6 @@ export default function SignTestCalculator() {
         <FailCTA show={result?.pass === false} context="This Sign Test result indicates the survey unit exceeds DCGL_W. A full re-survey and remediation plan is required before NRC licence termination." />
         <CalcLeadCapture hasResult={result !== null} source="sign-test" />
       </div>
-    </>
+    </div>
   );
 }

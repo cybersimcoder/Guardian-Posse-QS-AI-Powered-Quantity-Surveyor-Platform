@@ -14,7 +14,7 @@ import {
 } from "@/lib/marssimEvidence";
 import type { MarssimWrsResult } from "@/lib/marssimWrs";
 
-const cardClass = "rounded-2xl border border-primary/20 bg-primary/[0.03] p-5 space-y-4";
+const cardClass = "rounded-2xl marssim-card p-5 space-y-4";
 
 function QualityStatus({ status }: { status: EvidenceQualityCheck["status"] }) {
   if (status === "pass") return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-label="Pass" />;
@@ -104,8 +104,8 @@ function CoordinateCoveragePreview({ rows }: { rows: ValidatedCoordinate[] }) {
         <text x="620" y="143" textAnchor="end" fill="currentColor" className="text-[10px]">{formatEvidenceNumber(maxX)}</text>
       </svg>
       <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-        <span className="text-emerald-400">● reference</span>
-        <span className="text-sky-400">● survey</span>
+        <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-emerald-400 rounded-sm" /> reference</span>
+        <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-sky-400 rounded-sm" /> survey</span>
         <span>Coverage preview only; coordinate provenance remains part of the reviewer record.</span>
       </div>
     </div>
@@ -179,7 +179,7 @@ function DistributionPlot({
     <div className="rounded-xl border border-border/60 bg-background/40 p-3" data-testid="wrs-distribution-plot">
       <div className="flex items-center justify-between gap-3 text-[11px] text-muted-foreground mb-2">
         <span>{label}</span>
-        <span className="flex items-center gap-3"><span className="text-emerald-400">● adjusted reference</span><span className="text-sky-400">● survey</span></span>
+        <span className="flex items-center gap-3"><span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-emerald-400 rounded-sm" /> adjusted reference</span><span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-sky-400 rounded-sm" /> survey</span></span>
       </div>
       <svg viewBox="0 0 640 92" className="w-full h-24" role="img" aria-label="Reference and survey value distribution overlap">
         <line x1="24" x2="616" y1="48" y2="48" stroke="currentColor" className="text-border" strokeWidth="1" />
@@ -378,8 +378,10 @@ export function SignEvidencePanel({
           <text x="24" y="141" fill="currentColor" className="text-[10px]">0</text>
           <text x="616" y="141" textAnchor="end" fill="currentColor" className="text-[10px]">{formatEvidenceNumber(max)}</text>
         </svg>
-        <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
-          <span className="text-emerald-400">● below: {below}</span><span className="text-amber-300">● tied: {ties}</span><span className="text-red-400">● above: {above}</span>
+        <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground mt-2">
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-emerald-400 rounded-sm" /> below: {below}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-amber-300 rounded-sm" /> tied: {ties}</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-red-400 rounded-sm" /> above: {above}</span>
         </div>
       </div>
       <div className="rounded-xl border border-border/60 overflow-x-auto">

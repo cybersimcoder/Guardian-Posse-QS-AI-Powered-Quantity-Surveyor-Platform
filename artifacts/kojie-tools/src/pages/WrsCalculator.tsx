@@ -207,7 +207,7 @@ export default function WrsCalculator() {
       const below  = v < signDcglW;
       const excEmc = v > dcglEmc;
       const excDcgl = v > signDcglW;
-      const sign   = excEmc ? "⛔ EMC" : excDcgl ? "S⁺ (above DCGL_W)" : below ? "S⁻ (below DCGL_W)" : "= DCGL_W (tied, excl.)";
+      const sign   = excEmc ? "EMC REVIEW" : excDcgl ? "S⁺ (above DCGL_W)" : below ? "S⁻ (below DCGL_W)" : "= DCGL_W (tied, excl.)";
       const cls    = excEmc ? "fail" : excDcgl ? "warn" : "pass";
       return `<tr>
         <td>M${i+1}</td>
@@ -387,7 +387,7 @@ export default function WrsCalculator() {
         <tr><td>Tied at DCGL<sub>W</sub></td><td>n_tied</td><td>${signResult.nTied}</td><td>Excluded from test</td></tr>
         <tr><td>Effective sample size</td><td>n_eff</td><td>${signResult.nEff}</td><td>n − n_tied</td></tr>
         <tr><td>S⁻ (below DCGL<sub>W</sub>)</td><td>S⁻</td><td>${signResult.sMinus}</td><td>Count of measurements strictly below DCGL<sub>W</sub></td></tr>
-        <tr><td>S⁺ (above DCGL<sub>W</sub>)</td><td>S⁺</td><td>${signResult.sPlus}</td><td>${signResult.sPlus > 0 ? "⚠ Above-DCGL readings — see individual table" : "None"}</td></tr>
+        <tr><td>S⁺ (above DCGL<sub>W</sub>)</td><td>S⁺</td><td>${signResult.sPlus}</td><td>${signResult.sPlus > 0 ? "Review: Above-DCGL readings — see individual table" : "None"}</td></tr>
         <tr><td>Expected value under H₀</td><td>μ</td><td>${(signResult.nEff * 0.5).toFixed(3)}</td><td>n_eff / 2</td></tr>
         <tr><td>Standard deviation under H₀</td><td>σ</td><td>${Math.sqrt(signResult.nEff * 0.25).toFixed(3)}</td><td>√(n_eff / 4)</td></tr>
         <tr><td>Z-score (continuity corrected)</td><td>Z</td><td>${signResult.Z.toFixed(4)}</td><td>(S⁻ − 0.5 − μ) / σ</td></tr>
@@ -404,7 +404,7 @@ export default function WrsCalculator() {
         S⁻ = ${signResult.sMinus} ${signResult.pass ? "≥" : "<"} S⁻<sub>crit</sub> = ${signResult.critSMinus} &nbsp;|&nbsp;
         Z = ${signResult.Z.toFixed(3)} &nbsp;|&nbsp; p = ${signResult.pValue.toFixed(4)} &nbsp;|&nbsp;
         n_eff = ${signResult.nEff}
-        ${signResult.n < 4 ? "<br><strong>⚠ Minimum 4 measurements required per NUREG-1575 Table 5.3 for Class 3; Class 2 requires 5.</strong>" : ""}
+        ${signResult.n < 4 ? "<br><strong>Notice: Minimum 4 measurements required per NUREG-1575 Table 5.3 for Class 3; Class 2 requires 5.</strong>" : ""}
       </div>
     </div>
   </section>
@@ -504,7 +504,7 @@ export default function WrsCalculator() {
     const svRowsHtml = sv.map((v, i) => {
       const excEmc = wrsDcglW > 0 && v > wrsDcglEmc;
       const excDcgl = wrsDcglW > 0 && v > wrsDcglW;
-      const flag = excEmc ? "⛔ EMC" : excDcgl ? "⚠ >DCGL_W" : wrsDcglW > 0 ? "✓ OK" : "—";
+      const flag = excEmc ? "EMC REVIEW" : excDcgl ? "ABOVE DCGL_W" : wrsDcglW > 0 ? "OK" : "—";
       return `<tr><td>S${i + 1}</td><td>${fmt(v)}</td><td class="${excEmc ? "fail" : excDcgl ? "warn" : "pass"}">${flag}</td></tr>`;
     }).join("");
 
@@ -535,7 +535,7 @@ export default function WrsCalculator() {
           <tbody>${wrsEmcViolations.map((v, i) =>
             `<tr><td>${i+1}</td><td class="fail">${fmt(v)}</td><td>${wrsDcglEmc.toLocaleString()}</td><td>Issue NCR — Investigate elevated area</td></tr>`
           ).join("")}</tbody>
-        </table>` : `<p class="pass-note">✓ No EMC exceedances detected. All survey measurements are below DCGL<sub>EMC</sub>.</p>`}
+        </table>` : `<p class="pass-note">No EMC exceedances detected. All survey measurements are below DCGL<sub>EMC</sub>.</p>`}
 
         <h3>Individual Survey Measurement Comparison</h3>
         <table>
@@ -718,7 +718,7 @@ export default function WrsCalculator() {
         <tr><td>Critical Z (α = 0.05, one-sided)</td><td>Z<sub>α</sub></td><td>1.6449</td><td>Upper-tail critical value</td></tr>
         <tr><td>Critical W value</td><td>W<sub>critical</sub></td><td>${wrsResult.W_critical.toFixed(3)}</td><td>μ + Z<sub>α</sub> × σ</td></tr>
         <tr><td>p-value (one-sided)</td><td>p</td><td>${wrsResult.pValue.toFixed(4)}</td><td>P(W ≥ W<sub>s</sub> | H₀) via normal approx.</td></tr>
-        <tr><td>Margin to critical value</td><td>—</td><td>${(wrsResult.W_critical - wrsResult.W_s).toFixed(3)} (${marginPct}%)</td><td>${Number(marginPct) < 10 ? "⚠ Marginal — consider augmented sampling" : "Adequate margin"}</td></tr>
+        <tr><td>Margin to critical value</td><td>—</td><td>${(wrsResult.W_critical - wrsResult.W_s).toFixed(3)} (${marginPct}%)</td><td>${Number(marginPct) < 10 ? "Marginal — consider augmented sampling" : "Adequate margin"}</td></tr>
       </tbody>
     </table>
 
@@ -728,7 +728,7 @@ export default function WrsCalculator() {
       <div class="verdict-sub">
         W<sub>s</sub> = ${wrsResult.W_s.toFixed(2)} ${wrsResult.pass ? "≤" : ">"} W<sub>critical</sub> = ${wrsResult.W_critical.toFixed(2)} &nbsp;|&nbsp; 
         Z = ${wrsResult.Z.toFixed(3)} &nbsp;|&nbsp; p = ${wrsResult.pValue.toFixed(4)} &nbsp;|&nbsp; α = 0.05
-        ${wrsResult.n < 7 || wrsResult.m < 7 ? "<br><strong>⚠ Sample size warning: MARSSIM Table 5.3 requires n ≥ 7 for Class 1. Current dataset may have insufficient statistical power.</strong>" : ""}
+        ${wrsResult.n < 7 || wrsResult.m < 7 ? "<br><strong>Notice: MARSSIM Table 5.3 requires n ≥ 7 for Class 1. Current dataset may have insufficient statistical power.</strong>" : ""}
       </div>
     </div>
   </section>
@@ -799,7 +799,7 @@ export default function WrsCalculator() {
   }`;
 
   return (
-    <>
+    <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM WRS Test & Sign Test Calculator | Nuclear Decommissioning FSS | Kojie"
         description="Free MARSSIM statistical test calculators: Wilcoxon Rank Sum (WRS) test for Class 1 survey units and Sign Test for Class 2 & 3 areas. Instant pass/fail per NUREG-1575 Rev.1 with proper tie correction. No account required."
@@ -1260,7 +1260,7 @@ export default function WrsCalculator() {
                       </div>
                     ) : (
                       <p className="text-[13px] text-muted-foreground">
-                        ✓ All {sv.length} survey readings are below DCGL_EMC. No individual EMC exceedances detected.
+                        All {sv.length} survey readings are below DCGL_EMC. No individual EMC exceedances detected.
                         {wrsDcglViolations.length > 0 && ` Note: ${wrsDcglViolations.length} reading(s) exceed DCGL_W — the WRS test governs clearance, not individual comparison.`}
                       </p>
                     )}
@@ -1651,6 +1651,6 @@ export default function WrsCalculator() {
         />
         <CalcLeadCapture hasResult={wrsResult !== null || signResult !== null} source="wrs" />
       </div>
-    </>
+    </div>
   );
 }

@@ -208,10 +208,10 @@ export default function DcglCalculator() {
         <tr><td>DCGL<sub>W</sub> entered for screening</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>Confirm approved site-specific basis</td></tr>
         <tr><td>DCGL<sub>W</sub> scaled to survey area (${area} cm²)</td><td>${scaledDcgl.toLocaleString()} dpm</td><td>DCGL<sub>W</sub> × (${area} / 100)</td></tr>
         <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm</td><td>Field measurement</td></tr>
-        <tr><td>Fraction of DCGL<sub>W</sub></td><td>${ratio}%</td><td>${Number(ratio) > 90 ? "⚠ High — marginal" : Number(ratio) > 50 ? "Moderate" : "✓ Low"}</td></tr>
+        <tr><td>Fraction of DCGL<sub>W</sub></td><td>${ratio}%</td><td>${Number(ratio) > 90 ? "High — marginal" : Number(ratio) > 50 ? "Moderate" : "Low"}</td></tr>
         <tr><td>Site dose model</td><td>Not calculated by this screening tool</td><td>Use approved site-specific model</td></tr>
         <tr><td>EMC planning value (= 3 × DCGL<sub>W</sub>)</td><td>${emcThreshold.toLocaleString()} dpm/100cm²</td><td>Confirm FSS/LTP criterion before use</td></tr>
-        <tr><td>EMC screening flag</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "⚠ Review required" : "No flag at entered planning value"}</td><td>Measured ${isEmc ? ">" : "≤"} entered planning value</td></tr>
+        <tr><td>EMC screening flag</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "Review required" : "No flag at entered planning value"}</td><td>Measured ${isEmc ? ">" : "≤"} entered planning value</td></tr>
       </tbody>
     </table>
 
@@ -225,7 +225,7 @@ export default function DcglCalculator() {
     </div>
 
     ${isEmc ? `<div class="emc-box">
-      <p class="emc-title">⚠ EMC SCREENING FLAG — Review the Approved Site Procedure</p>
+      <p class="emc-title">EMC SCREENING FLAG — Review the Approved Site Procedure</p>
       <p style="margin-top:6px;font-size:9.5pt">
         The measured activity (${measuredVal.toLocaleString()} dpm) exceeds DCGL<sub>EMC</sub> 
          (${emcThreshold.toLocaleString()} dpm = 3 × DCGL<sub>W</sub>). Evaluate this finding under the approved
@@ -238,11 +238,11 @@ export default function DcglCalculator() {
   <section>
     <h2>3. Next Steps</h2>
     ${pass
-      ? `<p>✓ This individual measurement passes the DCGL<sub>W</sub> comparison.</p>
+      ? `<p>This individual measurement passes the DCGL<sub>W</sub> comparison.</p>
          <p>Include this data point in the survey unit dataset for the WRS or Sign Test (per survey class assignment). 
          A single-point pass does not constitute survey unit clearance — the governing statistical decision is 
          made at the unit level per NUREG-1575 §9.3.</p>
-         ${Number(ratio) > 90 ? "<p>⚠ Marginal result (&gt;90% of DCGL_W): flag as an elevated data point in the Survey Unit Summary Report.</p>" : ""}`
+         ${Number(ratio) > 90 ? "<p>Notice: Marginal result (&gt;90% of DCGL_W); flag as an elevated data point in the Survey Unit Summary Report.</p>" : ""}`
       : `<p>This measurement fails the DCGL<sub>W</sub> criterion. Required actions:</p>
          <p>1. Issue a Non-Conformance Report (NCR) identifying the elevated location.</p>
          <p>2. Perform targeted decontamination at this location.</p>
@@ -293,7 +293,7 @@ export default function DcglCalculator() {
   }
 
   return (
-    <>
+    <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie"
         description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14 (5,000 dpm/100cm²) and H-3 (15,000 dpm/100cm²). Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria per MARSSIM NUREG-1575."
@@ -403,7 +403,7 @@ export default function DcglCalculator() {
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Inputs */}
-          <div className="bg-card border border-border rounded-2xl p-6 space-y-5">
+          <div className="marssim-card rounded-2xl p-6 space-y-5">
             <h2 className="text-base font-bold text-foreground flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">1</span>
               Input Parameters
@@ -828,6 +828,6 @@ export default function DcglCalculator() {
         <FailCTA show={hasResult && !pass} isotope={isotopeId} />
         <CalcLeadCapture hasResult={hasResult} source="dcgl" />
       </div>
-    </>
+    </div>
   );
 }

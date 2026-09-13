@@ -24,7 +24,7 @@ export default function MarsSimLanding() {
   const [, setLoc] = useLocation();
 
   return (
-    <>
+    <div className="marssim-grid min-h-screen">
       <SiteMeta
         title="MARSSIM • ALARA • NRC Compliance Software — Kojie | Nuclear Decommissioning"
         description="The only purpose-built MARSSIM Final Status Survey, ALARA dose optimization, and NRC compliance platform. Every calculation traces directly to the regulation it satisfies — 10 CFR 20.1101 ALARA, 10 CFR 20.1402 unrestricted release, NUREG-1575 statistics, and 10 CFR 61.55 waste classification. 4-agent AI consensus on every determination."
@@ -108,7 +108,7 @@ export default function MarsSimLanding() {
         <section className="grid md:grid-cols-2 gap-10 items-center">
           <div className="space-y-5">
             <h2 className="text-2xl font-display font-bold text-foreground">The Nuclear D&D Software Problem</h2>
-            <div className="space-y-3 prose-custom">
+            <div className="space-y-3 prose-custom marssim-card p-6 rounded-2xl">
               <p>There are approximately <strong>4,000 active NRC material licenses</strong> in the United States. Every single one will eventually need to be terminated. The process requires a MARSSIM-compliant Final Status Survey — and until now, every facility was managing it with <strong>Excel spreadsheets and Word documents</strong>.</p>
               <p>The consequences: missed survey units, incorrect WRS calculations, incomplete documentation, and NRC license termination delays that cost facilities <strong>thousands of dollars per day</strong> in ongoing license maintenance fees.</p>
               <p>Kojie was built to solve this. Purpose-built for MARSSIM. AI-verified. Regulatory-grade.</p>
@@ -122,13 +122,13 @@ export default function MarsSimLanding() {
               { old: "H-3 scan method errors", new: "Real-time method/isotope validation" },
               { old: "Single reviewer sign-off", new: "4-agent AI consensus verification" },
             ].map(row => (
-              <div key={row.old} className="flex gap-3 p-3 bg-card border border-border rounded-xl text-sm">
+              <div key={row.old} className="flex gap-3 p-3 marssim-card rounded-xl text-sm">
                 <div className="flex-1">
                   <span className="text-red-400 text-xs">❌ Old way: </span>
                   <span className="text-muted-foreground">{row.old}</span>
                 </div>
                 <div className="flex-1">
-                  <span className="text-primary text-xs">✓ Kojie: </span>
+                  <span className="text-primary text-xs">Kojie: </span>
                   <span className="text-foreground">{row.new}</span>
                 </div>
               </div>
@@ -144,7 +144,7 @@ export default function MarsSimLanding() {
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map(f => (
-              <div key={f.title} className="p-5 bg-card border border-border rounded-2xl hover:border-primary/30 transition-colors space-y-3">
+              <div key={f.title} className="p-5 marssim-card rounded-2xl hover:border-primary/30 transition-colors space-y-3">
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">{f.icon}</div>
                 <h3 className="font-bold text-foreground">{f.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
@@ -161,7 +161,7 @@ export default function MarsSimLanding() {
           </div>
           <div className="space-y-4">
             {steps.map((s, i) => (
-              <div key={s.n} className="flex gap-5 p-5 bg-card border border-border rounded-2xl">
+              <div key={s.n} className="flex gap-5 p-5 marssim-card rounded-2xl">
                 <div className="text-3xl font-display font-bold text-primary/20 shrink-0 tabular-nums leading-none pt-1">{s.n}</div>
                 <div>
                   <h3 className="font-bold text-foreground">{s.title}</h3>
@@ -186,7 +186,7 @@ export default function MarsSimLanding() {
           </div>
 
           {/* ── FLOW DIAGRAM — Data Intelligence Pipeline ─────────────── */}
-          <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#00c8a033" }}>
+          <div className="rounded-2xl border p-5 sm:p-8 marssim-card" style={{ borderColor: "#00c8a033" }}>
             <p className="text-[13px] font-mono uppercase tracking-widest text-primary mb-6">Data Intelligence Flow</p>
 
             {/* Desktop horizontal pipeline */}
@@ -251,7 +251,7 @@ export default function MarsSimLanding() {
           </div>
 
           {/* ── INTELLIGENCE LAYER STACK ──────────────────────────────── */}
-          <div className="rounded-2xl border p-5 sm:p-8 bg-card" style={{ borderColor: "#a78bfa33" }}>
+          <div className="rounded-2xl border p-5 sm:p-8 marssim-card" style={{ borderColor: "#a78bfa33" }}>
             <p className="text-[13px] font-mono uppercase tracking-widest mb-1" style={{ color: "#a78bfa" }}>Intelligence Layer</p>
             <h3 className="text-lg font-display font-bold text-foreground mb-1">The Verified-AI Stack — Top to Bottom</h3>
             <p className="text-xs text-muted-foreground mb-6">No layer trusts the layer above without checking it. That's the point.</p>
@@ -547,6 +547,6 @@ export default function MarsSimLanding() {
           </div>
         </section>
       </div>
-    </>
+    </div>
   );
 }
