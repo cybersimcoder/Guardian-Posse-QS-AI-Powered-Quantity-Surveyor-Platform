@@ -6,10 +6,10 @@ const BASE_URL = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 type RAG = "green" | "yellow" | "red" | "gray";
 const RAG_STYLE: Record<RAG, { border: string; bg: string; text: string; badge: string; dot: string }> = {
-  green:  { border: "border-green-500/30",  bg: "bg-green-500/10",  text: "text-green-400",  badge: "bg-green-500  text-white", dot: "bg-green-400"  },
-  yellow: { border: "border-yellow-500/30", bg: "bg-yellow-500/10", text: "text-yellow-400", badge: "bg-yellow-500 text-black", dot: "bg-yellow-400" },
-  red:    { border: "border-red-500/30",    bg: "bg-red-500/10",    text: "text-red-400",    badge: "bg-red-500   text-white", dot: "bg-red-400"    },
-  gray:   { border: "border-gray-700",      bg: "bg-gray-800/20",   text: "text-gray-400",  badge: "bg-gray-600  text-white", dot: "bg-gray-500"   },
+  green:  { border: "border-green-200",  bg: "bg-green-50",  text: "text-green-700",  badge: "bg-green-600  text-white", dot: "bg-green-500"  },
+  yellow: { border: "border-yellow-200", bg: "bg-yellow-50", text: "text-yellow-700", badge: "bg-yellow-500 text-black", dot: "bg-yellow-500" },
+  red:    { border: "border-red-200",    bg: "bg-red-50",    text: "text-red-700",    badge: "bg-red-600   text-white", dot: "bg-red-500"    },
+  gray:   { border: "border-slate-200",  bg: "bg-slate-50",  text: "text-slate-500",  badge: "bg-slate-500  text-white", dot: "bg-slate-400"   },
 };
 
 const STATUS_LABELS: Record<RAG, string> = { green: "On Track", yellow: "At Risk", red: "Off Track", gray: "Not Started" };
@@ -141,40 +141,57 @@ export default function ProjectStatusReport() {
   const overallStyle = RAG_STYLE[overall];
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-100 py-8 px-4">
+    <div className="min-h-screen bg-slate-50 text-slate-900 py-8 px-4 font-sans selection:bg-blue-100 selection:text-blue-900">
       <SiteMeta
         title="Project Controls Status Report | RAG Dashboard | kojie.works"
         description="Period-over-period project controls status report with RAG (Red/Amber/Green) assessment by dimension (Budget, Schedule, Scope, Quality, Resources), EVM roll-up by WBS, and integrated EVM metrics."
         canonical={`${BASE_URL}/project-status-report`}
       />
 
+      {/* Print Header */}
+      <div className="hidden print:flex justify-between items-end mb-8 border-b border-slate-300 pb-4">
+        <div>
+          <h1 className="text-2xl font-bold font-serif text-slate-900">Project Controls Status Report</h1>
+          <p className="text-slate-600 text-sm mt-1">EVM roll-up by WBS · Period reporting</p>
+        </div>
+        <div className="text-right text-xs text-slate-500 font-mono">
+          <div>Generated: {TODAY}</div>
+          <div>Guardian Posse® Kojie Nuclear Tools</div>
+        </div>
+      </div>
+
       {/* Header */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex items-start gap-4">
-          <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-            <ClipboardList className="w-7 h-7 text-blue-400" />
+      <div className="max-w-7xl mx-auto mb-8 print:hidden">
+        <div className="flex items-center justify-between">
+          <div className="flex items-start gap-4">
+            <div className="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <ClipboardList className="w-7 h-7 text-blue-700" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-slate-900 font-serif">Project Controls Status Report</h1>
+              <p className="text-slate-600 mt-1 text-sm">RAG assessment by dimension · EVM roll-up by WBS · Period reporting · Per ANSI/EIA-748, DOE O 413.3B</p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">Project Controls Status Report</h1>
-            <p className="text-gray-400 mt-1">RAG assessment by dimension · EVM roll-up by WBS · Period reporting · Per ANSI/EIA-748, DOE O 413.3B, DCMA 14-Point</p>
-          </div>
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 shadow-sm rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+            Print Report
+          </button>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* Project Header Fields */}
-        <div className="bg-[#111] border border-gray-800 rounded-xl p-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { label: "Project Name", value: projectName, set: setProjectName, placeholder: "Smith-East Lab D&D — KUMC" },
               { label: "Project Manager / PC", value: projectManager, set: setProjectManager, placeholder: "James Collins" },
               { label: "Report Period", value: reportPeriod, set: setReportPeriod, placeholder: `April 2026 — Period 18` },
             ].map(f => (
               <div key={f.label}>
-                <label className="block text-xs text-gray-400 mb-1 uppercase tracking-wider">{f.label}</label>
+                <label className="block text-[11px] text-slate-500 mb-1.5 uppercase tracking-wider font-bold">{f.label}</label>
                 <input
-                  className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-3 py-2 text-gray-200 focus:border-blue-500 outline-none"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400/20 outline-none transition-all print:border-none print:px-0 print:py-0 print:font-semibold print:text-base print:bg-transparent"
                   value={f.value} onChange={e => f.set(e.target.value)}
                   placeholder={f.placeholder}
                 />
@@ -188,34 +205,34 @@ export default function ProjectStatusReport() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
               <div className={`w-4 h-4 rounded-full ${overallStyle.dot}`} />
-              <span className="font-bold text-white text-lg">Overall Project Status</span>
-              <span className={`px-3 py-1 rounded-full text-sm font-bold ${overallStyle.badge}`}>{STATUS_LABELS[overall]}</span>
+              <span className="font-bold text-slate-900 font-serif text-xl">Overall Project Status</span>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${overallStyle.badge}`}>{STATUS_LABELS[overall]}</span>
             </div>
-            <span className="text-xs text-gray-500">{TODAY}</span>
+            <span className="text-xs text-slate-500 font-mono">{TODAY}</span>
           </div>
 
           {/* Dimension ratings */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             {DIMENSIONS.map(dim => {
               const r = ratings[dim.key];
               const s = RAG_STYLE[r];
               return (
-                <div key={dim.key} className={`rounded-xl border ${s.border} ${s.bg} p-3`}>
-                  <div className="text-xs text-gray-400 mb-2 uppercase tracking-wider">{dim.label}</div>
-                  <div className="flex gap-1.5">
+                <div key={dim.key} className={`rounded-xl border ${s.border} ${s.bg} p-4 print:border-none print:p-2`}>
+                  <div className="text-[11px] text-slate-500 mb-3 uppercase tracking-wider font-bold">{dim.label}</div>
+                  <div className="flex gap-1.5 print:hidden">
                     {(["green", "yellow", "red"] as RAG[]).map(rag => (
                       <button
                         key={rag}
                         onClick={() => setRatings(prev => ({ ...prev, [dim.key]: rag }))}
                         className={`flex-1 h-7 rounded text-xs font-semibold transition-all ${
-                          r === rag ? RAG_STYLE[rag].badge : "bg-gray-800 text-gray-500 hover:bg-gray-700"
+                          r === rag ? RAG_STYLE[rag].badge : "bg-white text-slate-500 border border-slate-200 hover:bg-slate-50"
                         }`}
                       >
                         {rag === "green" ? "G" : rag === "yellow" ? "A" : "R"}
                       </button>
                     ))}
                   </div>
-                  <div className={`text-xs mt-2 font-semibold ${s.text}`}>{STATUS_LABELS[r]}</div>
+                  <div className={`text-sm mt-3 font-semibold ${s.text} print:mt-1`}>{STATUS_LABELS[r]}</div>
                 </div>
               );
             })}
@@ -223,17 +240,17 @@ export default function ProjectStatusReport() {
         </div>
 
         {/* Narrative */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             { label: "Period Highlights", value: highlights, set: setHighlights, placeholder: "Key accomplishments this period…" },
             { label: "Issues & Concerns", value: concerns,  set: setConcerns,  placeholder: "Active risks, blockers, concerns…" },
             { label: "Actions & Next Steps", value: actions, set: setActions,  placeholder: "Owner: Action item by date…" },
           ].map(f => (
-            <div key={f.label} className="bg-[#111] border border-gray-800 rounded-xl p-4">
-              <label className="block text-xs text-gray-400 mb-2 uppercase tracking-wider font-semibold">{f.label}</label>
+            <div key={f.label} className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+              <label className="block text-[11px] text-slate-500 mb-3 uppercase tracking-wider font-bold">{f.label}</label>
               <textarea
                 rows={4}
-                className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg px-3 py-2 text-gray-200 text-sm focus:border-blue-500 outline-none resize-none"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 text-sm focus:border-blue-400 focus:ring-1 focus:ring-blue-400/20 outline-none resize-none transition-all print:border-none print:px-0 print:py-0 print:text-base print:bg-transparent"
                 value={f.value} onChange={e => f.set(e.target.value)}
                 placeholder={f.placeholder}
               />
@@ -246,20 +263,20 @@ export default function ProjectStatusReport() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
               { label: "BAC", value: fmtM(totals.bac), sub: "Budget at Completion" },
-              { label: "EAC", value: totals.eac ? fmtM(totals.eac) : "—", sub: "Estimate at Completion (BAC/CPI)", rag: totals.cpi ? cpiRag(totals.cpi) : "gray" as RAG },
-              { label: "CPI", value: totals.cpi ? fmtIx(totals.cpi) : "—", sub: "Cost Performance Index (EV/AC)", rag: totals.cpi ? cpiRag(totals.cpi) : "gray" as RAG },
-              { label: "SPI", value: totals.spi ? fmtIx(totals.spi) : "—", sub: "Schedule Performance Index (EV/PV)", rag: totals.spi ? spiRag(totals.spi) : "gray" as RAG },
+              { label: "EAC", value: totals.eac ? fmtM(totals.eac) : "—", sub: "Estimate at Completion", rag: totals.cpi ? cpiRag(totals.cpi) : "gray" as RAG },
+              { label: "CPI", value: totals.cpi ? fmtIx(totals.cpi) : "—", sub: "Cost Performance (EV/AC)", rag: totals.cpi ? cpiRag(totals.cpi) : "gray" as RAG },
+              { label: "SPI", value: totals.spi ? fmtIx(totals.spi) : "—", sub: "Schedule Performance (EV/PV)", rag: totals.spi ? spiRag(totals.spi) : "gray" as RAG },
               { label: "EV", value: fmtM(totals.ev), sub: "Earned Value (BCWP)" },
               { label: "AC", value: fmtM(totals.ac), sub: "Actual Cost (ACWP)" },
-              { label: "CV", value: fmtM(totals.cv), sub: totals.cv >= 0 ? "Cost Variance (under budget)" : "Cost Variance (over budget)", rag: totals.cv >= 0 ? "green" : "red" as RAG },
-              { label: "VAC", value: totals.vac !== null ? fmtM(totals.vac) : "—", sub: "Variance at Completion (BAC−EAC)", rag: (totals.vac ?? 0) >= 0 ? "green" : "red" as RAG },
+              { label: "CV", value: fmtM(totals.cv), sub: totals.cv >= 0 ? "Cost Var (under)" : "Cost Var (over)", rag: totals.cv >= 0 ? "green" : "red" as RAG },
+              { label: "VAC", value: totals.vac !== null ? fmtM(totals.vac) : "—", sub: "Var at Completion", rag: (totals.vac ?? 0) >= 0 ? "green" : "red" as RAG },
             ].map(t => {
               const s = t.rag ? RAG_STYLE[t.rag] : null;
               return (
-                <div key={t.label} className={`rounded-xl p-4 border ${s ? `${s.border} ${s.bg}` : "border-gray-800 bg-[#111]"}`}>
-                  <div className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t.label}</div>
-                  <div className={`text-xl font-bold ${s ? s.text : "text-blue-400"}`}>{t.value}</div>
-                  <div className="text-xs text-gray-500 mt-1">{t.sub}</div>
+                <div key={t.label} className={`rounded-xl p-4 border shadow-sm ${s ? `${s.border} ${s.bg}` : "border-slate-200 bg-white"}`}>
+                  <div className="text-[11px] text-slate-500 uppercase tracking-wider font-bold mb-1.5">{t.label}</div>
+                  <div className={`text-xl font-bold font-mono ${s ? s.text : "text-slate-900"}`}>{t.value}</div>
+                  <div className="text-xs text-slate-500 mt-1.5">{t.sub}</div>
                 </div>
               );
             })}
@@ -267,22 +284,22 @@ export default function ProjectStatusReport() {
         )}
 
         {/* WBS EVM Table */}
-        <div className="bg-[#111] border border-gray-800 rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-800">
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
             <div className="flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-blue-400" />
-              <span className="font-semibold text-white">WBS / Work Package EVM Detail</span>
+              <ClipboardList className="w-5 h-5 text-blue-700" />
+              <span className="font-bold text-slate-900 font-serif text-lg">WBS / Work Package EVM Detail</span>
             </div>
-            <button onClick={addItem} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm hover:bg-blue-500/20 transition-colors">
+            <button onClick={addItem} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm font-semibold hover:bg-blue-100 transition-colors print:hidden">
               <Plus className="w-4 h-4" /> Add Work Package
             </button>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-800 text-gray-400 text-xs uppercase tracking-wider">
-                  <th className="text-left px-3 py-3 min-w-[180px]">Work Package / WBS</th>
+                <tr className="border-b border-slate-200 bg-slate-100 text-slate-600 text-[10px] uppercase tracking-wider font-bold">
+                  <th className="text-left px-4 py-3 min-w-[180px]">Work Package / WBS</th>
                   <th className="text-right px-3 py-3 w-24">BAC ($)</th>
                   <th className="text-right px-3 py-3 w-24">PV ($)</th>
                   <th className="text-right px-3 py-3 w-24">EV ($)</th>
@@ -293,16 +310,16 @@ export default function ProjectStatusReport() {
                   <th className="text-center px-3 py-3 w-16">SPI</th>
                   <th className="text-right px-3 py-3 w-24">EAC ($)</th>
                   <th className="text-right px-3 py-3 w-24">VAC ($)</th>
-                  <th className="text-left px-3 py-3 min-w-[140px]">Remarks</th>
-                  <th className="w-8 px-2" />
+                  <th className="text-left px-4 py-3 min-w-[160px]">Remarks</th>
+                  <th className="w-8 px-2 print:hidden" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-800/50">
+              <tbody className="divide-y divide-slate-100">
                 {parsed.map((item) => (
-                  <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-3 py-2">
+                  <tr key={item.id} className="hover:bg-slate-50 transition-colors group">
+                    <td className="px-4 py-2">
                       <input
-                        className="w-full bg-transparent border-b border-gray-700 focus:border-blue-500 outline-none text-gray-200 placeholder-gray-600 py-0.5"
+                        className="w-full bg-transparent border-b border-transparent focus:border-blue-400 outline-none text-slate-900 font-medium placeholder:text-slate-400 py-1 transition-colors print:border-none"
                         placeholder="e.g. 01 — Radiological Characterization"
                         value={item.name}
                         onChange={e => updateItem(item.id, "name", e.target.value)}
@@ -312,7 +329,7 @@ export default function ProjectStatusReport() {
                       <td key={f} className="px-3 py-2">
                         <input
                           type="number" min="0"
-                          className="w-full bg-[#0a0a0a] border border-gray-700 rounded px-2 py-1 text-right text-gray-200 focus:border-blue-500 outline-none"
+                          className="w-full bg-white border border-slate-200 rounded px-2 py-1.5 text-right font-mono text-xs text-slate-900 focus:border-blue-400 outline-none print:border-none print:bg-transparent print:p-0"
                           placeholder="0"
                           value={item[f]}
                           onChange={e => updateItem(item.id, f, e.target.value)}
@@ -323,7 +340,7 @@ export default function ProjectStatusReport() {
                       <td key={f} className="px-3 py-2">
                         <input
                           type="number" min="0" max="100"
-                          className="w-full bg-[#0a0a0a] border border-gray-700 rounded px-2 py-1 text-right text-gray-200 focus:border-blue-500 outline-none"
+                          className="w-full bg-white border border-slate-200 rounded px-2 py-1.5 text-right font-mono text-xs text-slate-900 focus:border-blue-400 outline-none print:border-none print:bg-transparent print:p-0"
                           placeholder="0"
                           value={item[f]}
                           onChange={e => updateItem(item.id, f, e.target.value)}
@@ -332,34 +349,34 @@ export default function ProjectStatusReport() {
                     ))}
                     <td className="px-3 py-2 text-center">
                       {item.cpi !== null ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${RAG_STYLE[item.cpiRag].badge}`}>
-                          {ragIcon(item.cpiRag)}{fmtIx(item.cpi)}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono ${RAG_STYLE[item.cpiRag].badge}`}>
+                          {fmtIx(item.cpi)}
                         </span>
-                      ) : <span className="text-gray-600">—</span>}
+                      ) : <span className="text-slate-400">—</span>}
                     </td>
                     <td className="px-3 py-2 text-center">
                       {item.spi !== null ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${RAG_STYLE[item.spiRag].badge}`}>
-                          {ragIcon(item.spiRag)}{fmtIx(item.spi)}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono ${RAG_STYLE[item.spiRag].badge}`}>
+                          {fmtIx(item.spi)}
                         </span>
-                      ) : <span className="text-gray-600">—</span>}
+                      ) : <span className="text-slate-400">—</span>}
                     </td>
-                    <td className="px-3 py-2 text-right text-gray-300">{item.eac ? fmtM(item.eac) : "—"}</td>
-                    <td className={`px-3 py-2 text-right font-semibold ${item.vac !== null ? (item.vac >= 0 ? "text-green-400" : "text-red-400") : "text-gray-600"}`}>
+                    <td className="px-3 py-2 text-right text-slate-600 font-mono text-xs">{item.eac ? fmtM(item.eac) : "—"}</td>
+                    <td className={`px-3 py-2 text-right font-mono text-xs font-semibold ${item.vac !== null ? (item.vac >= 0 ? "text-green-600" : "text-red-600") : "text-slate-600"}`}>
                       {item.vac !== null ? fmtM(item.vac) : "—"}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-4 py-2">
                       <input
-                        className="w-full bg-transparent border-b border-gray-700 focus:border-blue-500 outline-none text-gray-400 placeholder-gray-600 py-0.5"
+                        className="w-full bg-transparent border-b border-transparent focus:border-blue-400 outline-none text-slate-600 placeholder:text-slate-400 text-xs py-1 transition-colors print:border-none"
                         placeholder="Variance explanation…"
                         value={item.remarks}
                         onChange={e => updateItem(item.id, "remarks", e.target.value)}
                       />
                     </td>
-                    <td className="px-2 py-2">
+                    <td className="px-2 py-2 print:hidden">
                       {items.length > 1 && (
-                        <button onClick={() => removeItem(item.id)} className="text-gray-600 hover:text-red-400 transition-colors">
-                          <Trash2 className="w-3 h-3" />
+                        <button onClick={() => removeItem(item.id)} className="text-slate-400 opacity-0 group-hover:opacity-100 hover:text-red-500 transition-all p-1">
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </td>
@@ -368,29 +385,29 @@ export default function ProjectStatusReport() {
               </tbody>
               {totals && (
                 <tfoot>
-                  <tr className="border-t-2 border-gray-700 bg-[#0d0d0d] font-semibold">
-                    <td className="px-3 py-2 text-gray-300">PROJECT TOTAL</td>
-                    <td className="px-3 py-2 text-right text-gray-200">{fmtM(totals.bac)}</td>
-                    <td className="px-3 py-2 text-right text-gray-200">{fmtM(totals.pv)}</td>
-                    <td className="px-3 py-2 text-right text-gray-200">{fmtM(totals.ev)}</td>
-                    <td className="px-3 py-2 text-right text-gray-200">{fmtM(totals.ac)}</td>
+                  <tr className="border-t-2 border-slate-300 bg-slate-100 font-bold">
+                    <td className="px-4 py-3 text-slate-900 font-serif tracking-wide">PROJECT TOTAL</td>
+                    <td className="px-3 py-3 text-right text-slate-900 font-mono text-xs">{fmtM(totals.bac)}</td>
+                    <td className="px-3 py-3 text-right text-slate-900 font-mono text-xs">{fmtM(totals.pv)}</td>
+                    <td className="px-3 py-3 text-right text-slate-900 font-mono text-xs">{fmtM(totals.ev)}</td>
+                    <td className="px-3 py-3 text-right text-slate-900 font-mono text-xs">{fmtM(totals.ac)}</td>
                     <td colSpan={2} />
-                    <td className="px-3 py-2 text-center">
+                    <td className="px-3 py-3 text-center">
                       {totals.cpi !== null && (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${RAG_STYLE[cpiRag(totals.cpi)].badge}`}>
-                          {ragIcon(cpiRag(totals.cpi))}{fmtIx(totals.cpi)}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono ${RAG_STYLE[cpiRag(totals.cpi)].badge}`}>
+                          {fmtIx(totals.cpi)}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-center">
+                    <td className="px-3 py-3 text-center">
                       {totals.spi !== null && (
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${RAG_STYLE[spiRag(totals.spi)].badge}`}>
-                          {ragIcon(spiRag(totals.spi))}{fmtIx(totals.spi)}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-bold font-mono ${RAG_STYLE[spiRag(totals.spi)].badge}`}>
+                          {fmtIx(totals.spi)}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-right text-gray-200">{totals.eac ? fmtM(totals.eac) : "—"}</td>
-                    <td className={`px-3 py-2 text-right ${totals.vac !== null ? (totals.vac >= 0 ? "text-green-400" : "text-red-400") : "text-gray-600"}`}>
+                    <td className="px-3 py-3 text-right text-slate-900 font-mono text-xs">{totals.eac ? fmtM(totals.eac) : "—"}</td>
+                    <td className={`px-3 py-3 text-right font-mono text-xs ${totals.vac !== null ? (totals.vac >= 0 ? "text-green-600" : "text-red-600") : "text-slate-600"}`}>
                       {totals.vac !== null ? fmtM(totals.vac) : "—"}
                     </td>
                     <td colSpan={2} />
@@ -403,13 +420,13 @@ export default function ProjectStatusReport() {
 
         {/* DCMA 14-Point Quick Check */}
         {totals && (
-          <div className="bg-[#111] border border-gray-800 rounded-xl p-5">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
-              <ClipboardList className="w-4 h-4 text-blue-400" />
-              <span className="font-semibold text-white">DCMA 14-Point Schedule Health Indicators</span>
-              <span className="text-xs text-gray-500">Computed from EVM data above</span>
+              <ClipboardList className="w-5 h-5 text-blue-700" />
+              <span className="font-bold text-slate-900 font-serif text-lg">DCMA 14-Point Schedule Health Indicators</span>
+              <span className="text-xs text-slate-500 font-mono ml-2">Computed from EVM data</span>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               {[
                 {
                   label: "BEI Baseline Execution",
@@ -436,12 +453,12 @@ export default function ProjectStatusReport() {
                   threshold: "≥ $0",
                 },
               ].map(check => (
-                <div key={check.label} className={`rounded-lg p-3 border ${check.pass === true ? "border-green-500/30 bg-green-500/10" : check.pass === false ? "border-red-500/30 bg-red-500/10" : "border-gray-700 bg-gray-800/20"}`}>
-                  <div className="text-gray-400 mb-1">{check.label}</div>
-                  <div className={`text-lg font-bold ${check.pass === true ? "text-green-400" : check.pass === false ? "text-red-400" : "text-gray-400"}`}>{check.value}</div>
-                  <div className="text-gray-500 mt-0.5">Threshold: {check.threshold}</div>
+                <div key={check.label} className={`rounded-xl p-4 border ${check.pass === true ? "border-green-200 bg-green-50" : check.pass === false ? "border-red-200 bg-red-50" : "border-slate-200 bg-slate-50"}`}>
+                  <div className="text-xs text-slate-600 font-bold mb-2 uppercase tracking-wide">{check.label}</div>
+                  <div className={`text-xl font-bold font-mono ${check.pass === true ? "text-green-700" : check.pass === false ? "text-red-700" : "text-slate-900"}`}>{check.value}</div>
+                  <div className="text-xs text-slate-500 mt-1">Threshold: {check.threshold}</div>
                   {check.pass !== null && (
-                    <div className={`mt-1 font-semibold ${check.pass ? "text-green-400" : "text-red-400"}`}>{check.pass ? "✓ Pass" : "✗ Fail"}</div>
+                    <div className={`mt-2 text-xs font-bold uppercase tracking-wider ${check.pass ? "text-green-700" : "text-red-700"}`}>{check.pass ? "✓ Pass" : "✗ Fail"}</div>
                   )}
                 </div>
               ))}
@@ -450,21 +467,21 @@ export default function ProjectStatusReport() {
         )}
 
         {/* Reference */}
-        <div className="bg-[#111] border border-gray-800 rounded-xl overflow-hidden">
-          <button className="w-full flex items-center justify-between px-5 py-4 hover:bg-white/[0.02] transition-colors" onClick={() => setShowRef(r => !r)}>
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm print:hidden">
+          <button className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-50 transition-colors" onClick={() => setShowRef(r => !r)}>
             <div className="flex items-center gap-2">
-              <Info className="w-4 h-4 text-gray-400" />
-              <span className="text-sm font-semibold text-gray-300">Standards & Methodology Reference</span>
+              <Info className="w-4 h-4 text-slate-500" />
+              <span className="text-sm font-bold text-slate-700">Standards & Methodology Reference</span>
             </div>
-            <span className="text-gray-500 text-sm">{showRef ? "Hide" : "Show"}</span>
+            <span className="text-slate-500 text-xs font-semibold uppercase tracking-wider">{showRef ? "Hide" : "Show"}</span>
           </button>
           {showRef && (
-            <div className="px-5 pb-5 text-xs text-gray-400 space-y-2 border-t border-gray-800 pt-4">
-              <p><span className="text-white font-semibold">RAG thresholds (CPI/SPI)</span>: Green ≥ 0.95 (within 5%), Amber 0.85–0.95 (5–15% variance), Red &lt; 0.85 (&gt;15% variance). Consistent with DCMA 14-Point §5.1–5.2 and DOE O 413.3B surveillance criteria.</p>
-              <p><span className="text-white font-semibold">BEI</span> = EV / PV. DCMA benchmark: BEI ≥ 0.95. Values below 0.95 indicate the baseline is not being executed as planned and the schedule needs corrective action (DCMA Assessment Guide §3.1).</p>
-              <p><span className="text-white font-semibold">EAC (Estimate at Completion)</span> = BAC / CPI. This assumes past cost performance continues. Alternative: EAC = AC + ETC (re-estimated remaining work), used when historical CPI is not predictive of future performance.</p>
-              <p><span className="text-white font-semibold">VAC (Variance at Completion)</span> = BAC − EAC. Positive = projected under-run; Negative = projected overrun. Negative VAC requires formal EAC corrective action per ANSI/EIA-748 §27.</p>
-              <p><span className="text-white font-semibold">Standards</span>: ANSI/EIA-748 (EVMS 32 guidelines), DOE O 413.3B (CD-0 through CD-4 gate reviews), DCMA 14-Point Schedule Assessment, AACE RP 10S-90 (EVM terminology), PMBOK 7th ed, ISO 21502.</p>
+            <div className="px-5 pb-5 text-xs text-slate-600 space-y-3 border-t border-slate-200 pt-4 leading-relaxed">
+              <p><span className="text-slate-900 font-bold">RAG thresholds (CPI/SPI)</span>: Green ≥ 0.95 (within 5%), Amber 0.85–0.95 (5–15% variance), Red &lt; 0.85 (&gt;15% variance). Consistent with DCMA 14-Point §5.1–5.2 and DOE O 413.3B surveillance criteria.</p>
+              <p><span className="text-slate-900 font-bold">BEI</span> = EV / PV. DCMA benchmark: BEI ≥ 0.95. Values below 0.95 indicate the baseline is not being executed as planned and the schedule needs corrective action (DCMA Assessment Guide §3.1).</p>
+              <p><span className="text-slate-900 font-bold">EAC (Estimate at Completion)</span> = BAC / CPI. This assumes past cost performance continues. Alternative: EAC = AC + ETC (re-estimated remaining work), used when historical CPI is not predictive of future performance.</p>
+              <p><span className="text-slate-900 font-bold">VAC (Variance at Completion)</span> = BAC − EAC. Positive = projected under-run; Negative = projected overrun. Negative VAC requires formal EAC corrective action per ANSI/EIA-748 §27.</p>
+              <p><span className="text-slate-900 font-bold">Standards</span>: ANSI/EIA-748 (EVMS 32 guidelines), DOE O 413.3B (CD-0 through CD-4 gate reviews), DCMA 14-Point Schedule Assessment, AACE RP 10S-90 (EVM terminology), PMBOK 7th ed, ISO 21502.</p>
             </div>
           )}
         </div>

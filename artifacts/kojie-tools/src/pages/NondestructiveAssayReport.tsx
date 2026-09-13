@@ -30,23 +30,24 @@
  */
 import { useState, useMemo, useEffect } from "react";
 import { bridgeNdaIsotopes } from "@/lib/calcDataBridge";
-import { Beaker, Download, Plus, Trash2, AlertTriangle, CheckCircle2, FileText, Info, Zap } from "lucide-react";
+import { Beaker, Download, Plus, Trash2, AlertTriangle, CheckCircle2, FileText, Info, Zap, Printer } from "lucide-react";
 import { trackCalcUse } from "@/lib/calcTrack";
 import SiteMeta from "@/components/SiteMeta";
 import IsotopeIdAssist from "@/components/IsotopeIdAssist";
+import { openNuclearReport, type NuclearReportConfig } from "@/lib/openNuclearReport";
 
 // ── Aesthetic tokens ─────────────────────────────────────────────────────────
-const bg = "#080b0d";
-const card = "#0f1316";
-const cardDeep = "#0a0d10";
-const fg = "#ffffff";
-const muted = "rgba(255,255,255,0.72)";
-const mutedHi = "rgba(255,255,255,0.88)";
-const border = "rgba(255,255,255,0.08)";
-const primary = "#00c8a0";
-const gold = "#d4a843";
-const violet = "#a78bfa";
-const danger = "#ef6b6b";
+const bg = "#ffffff";
+const card = "#ffffff";
+const cardDeep = "#f8fafc";
+const fg = "#0f172a";
+const muted = "#64748b";
+const mutedHi = "#475569";
+const border = "#e2e8f0";
+const primary = "#006677"; // restrained cyan/teal for light mode
+const gold = "#927110";    // restrained gold for light mode
+const violet = "#5b21b6";
+const danger = "#991b1b";
 
 // ── Nuclide library ──────────────────────────────────────────────────────────
 // Branching ratios + half-lives from ENSDF / NuDat 3.0
@@ -389,8 +390,59 @@ export default function NondestructiveAssayReport() {
     URL.revokeObjectURL(url);
   };
 
+  const printReport = () => {
+    const cfg: NuclearReportConfig = {
+      title: "Non-Destructive Assay Report",
+      subtitle: "HPGe / NaI Gamma Spectrometry · Peak ID & Activity",
+      standard: "ANSI N42.14 · 10 CFR 61.55 · 49 CFR 173.435",
+      surveyId: containerId,
+      date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+      inputs: [
+        { label: "Container Mass", value: containerMassKg.toString(), unit: "kg" },
+        { label: "Container Volume", value: containerVolM3.toString(), unit: "m³" },
+        { label: "Detector Type", value: detector },
+        { label: "Rel. Efficiency", value: detectorEffPct.toString(), unit: "%" },
+        { label: "Geometry", value: geometry },
+        { label: "Live Time", value: liveTime.toString(), unit: "s" },
+        { label: "Bg Live Time", value: bgLiveTime.toString(), unit: "s" },
+      ],
+      pointTable: {
+        headers: ["E (keV)", "Net cts", "Bg cts", "Nuclide ID", "A (Bq)", "MDA (Bq)"],
+        rows: results.map(r => ({
+          cells: [
+            r.row.energyKev.toFixed(2),
+            r.row.netCounts.toString(),
+            r.row.bgCounts.toString(),
+            r.match?.lib.symbol ?? "—",
+            r.activityBq.toExponential(3),
+            r.mdaBq.toExponential(3)
+          ],
+          status: r.aboveMda ? "INFO" : "ND"
+        }))
+      },
+      results: [
+        { label: "Total Activity", value: totals.totalBq.toExponential(3), unit: "Bq", status: "INFO" },
+        { label: "Waste Class (10 CFR 61.55)", value: totals.wasteClass, status: totals.wasteClass === ">C" ? "FAIL" : totals.wasteClass === "C" ? "WARN" : "PASS" },
+        { label: "Transport Type (49 CFR 173)", value: totals.transportType, status: totals.transportType === "Type A" ? "PASS" : "INFO" }
+      ],
+      findings: [
+        `Determined waste class is ${totals.wasteClass}.`,
+        `Required DOT package type is ${totals.transportType}.`,
+        "Self-attenuation correction within container matrix is not applied here. For drums > 50 lb/ft³ density, apply transmission-corrected efficiency per ASTM C1133 §10.",
+        "Pure β-emitters (Sr-90, Tc-99, Ni-63, H-3, C-14) require separate radiochem and are listed in the rollup with a no-γ flag."
+      ],
+      references: [
+        "ANSI N42.14 — Calibration and Use of Germanium Spectrometers",
+        "NUREG/CR-5550 — Passive Nondestructive Assay of Nuclear Materials",
+        "10 CFR 61.55 — Waste Classification",
+        "49 CFR 173.435 — A1 / A2 transport activity limits"
+      ]
+    };
+    openNuclearReport(cfg);
+  };
+
   return (
-    <div style={{ background: bg, color: fg, minHeight: "100vh", fontFamily: "'Raleway', sans-serif" }}>
+    <div style={{ background: bg, color: fg, minHeight: "100vh", fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}>
       <SiteMeta
         title="Non-Destructive Assay Report Builder | Kojie.works"
         description="HPGe / NaI gamma-spec NDA: peak ID, activity, MDA, 10 CFR 61.55 classification, DOT A1/A2 transport check. Math-receipted Markdown report. ANSI N42.14 · NUREG/CR-5550 · NUREG-1507."
@@ -402,9 +454,9 @@ export default function NondestructiveAssayReport() {
         <div style={{ marginBottom: 28 }}>
           <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px", border: `1px solid ${border}`, background: cardDeep, borderRadius: 999, marginBottom: 18 }}>
             <Beaker style={{ width: 13, height: 13, color: violet }} />
-            <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>NDA · Gamma Spectrometry · v1.0</span>
+            <span style={{ fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: violet, letterSpacing: "0.18em", textTransform: "uppercase" }}>NDA · Gamma Spectrometry · v1.0</span>
           </div>
-          <h1 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
+          <h1 style={{ fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", fontSize: 44, fontWeight: 600, margin: "0 0 10px", lineHeight: 1.15, letterSpacing: "-0.01em" }}>
             Non-Destructive Assay Report Builder
           </h1>
           <p style={{ fontSize: 15, color: mutedHi, lineHeight: 1.55, margin: 0, maxWidth: 920 }}>
@@ -415,7 +467,7 @@ export default function NondestructiveAssayReport() {
 
         {/* Container & detector setup */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22 }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 18px" }}>1 · Container & Detector Setup</h3>
+          <h3 style={{ fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", fontSize: 22, fontWeight: 600, margin: "0 0 18px" }}>1 · Container & Detector Setup</h3>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: 14 }}>
             <Field label="Container ID">
               <input value={containerId} onChange={e => setContainerId(e.target.value)} style={inputStyle} data-testid="input-container-id" />
@@ -452,13 +504,13 @@ export default function NondestructiveAssayReport() {
         {/* Peak data table */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 18 }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: 0 }}>2 · Peak Data — gross / background</h3>
+            <h3 style={{ fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", fontSize: 22, fontWeight: 600, margin: 0 }}>2 · Peak Data — gross / background</h3>
             <button onClick={addPeak} style={btnSecondary} data-testid="add-peak"><Plus style={{ width: 14, height: 14 }} /> Add peak</button>
           </div>
 
           <div style={{ overflowX: "auto" }}>
             <div style={{ minWidth: 1100 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "100px 100px 100px 110px 1fr 90px 110px 90px 90px 40px", gap: 10, padding: "8px 10px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "100px 100px 100px 110px 1fr 90px 110px 90px 90px 40px", gap: 10, padding: "8px 10px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                 <span>E (keV)</span><span>Net cts</span><span>Bg cts</span><span>ε (abs)</span><span>Auto-ID</span><span>Yield %</span><span>A (Bq)</span><span>σ %</span><span>MDA (Bq)</span><span></span>
               </div>
               {results.map(r => (
@@ -468,19 +520,19 @@ export default function NondestructiveAssayReport() {
                   <input type="number" step="1"     value={r.row.bgCounts}   onChange={e => updatePeak(r.row.id, { bgCounts:   +e.target.value || 0 })} style={cellInput} />
                   <input type="number" step="0.0001" value={r.row.efficiency} onChange={e => updatePeak(r.row.id, { efficiency: +e.target.value || 0 })} style={cellInput} />
                   {r.match
-                    ? <span style={{ color: primary, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700 }}>{r.match.lib.symbol} <span style={{ color: muted, fontWeight: 400 }}>· {r.match.lib.halfLife}</span></span>
-                    : <span style={{ color: danger, fontFamily: "'JetBrains Mono', monospace", fontSize: 11 }}>no match</span>}
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: gold }}>{r.match ? (r.match.peakY * 100).toFixed(2) : "—"}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: r.aboveMda ? primary : muted }}>{r.activityBq > 0 ? r.activityBq.toExponential(2) : "—"}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: mutedHi }}>{r.uncertaintyPct > 0 ? r.uncertaintyPct.toFixed(1) : "—"}</span>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>{r.mdaBq > 0 ? r.mdaBq.toExponential(2) : "—"}</span>
+                    ? <span style={{ color: primary, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, fontWeight: 700 }}>{r.match.lib.symbol} <span style={{ color: muted, fontWeight: 400 }}>· {r.match.lib.halfLife}</span></span>
+                    : <span style={{ color: danger, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 11 }}>no match</span>}
+                  <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: gold }}>{r.match ? (r.match.peakY * 100).toFixed(2) : "—"}</span>
+                  <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: r.aboveMda ? primary : muted }}>{r.activityBq > 0 ? r.activityBq.toExponential(2) : "—"}</span>
+                  <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: mutedHi }}>{r.uncertaintyPct > 0 ? r.uncertaintyPct.toFixed(1) : "—"}</span>
+                  <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: muted }}>{r.mdaBq > 0 ? r.mdaBq.toExponential(2) : "—"}</span>
                   <button onClick={() => removePeak(r.row.id)} style={{ background: "transparent", border: "none", color: danger, cursor: "pointer", padding: 4 }}><Trash2 style={{ width: 14, height: 14 }} /></button>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>
+          <div style={{ marginTop: 14, padding: "10px 12px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 8, fontSize: 12.5, color: mutedHi, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace" }}>
             <span style={{ color: gold }}>A (Bq) = </span>N_net / (T_live · ε · y) &nbsp;·&nbsp;
             <span style={{ color: gold }}>MDA = </span>(4.65√B + 3) / (T_live · ε · y) &nbsp;·&nbsp;
             <span style={{ color: gold }}>σ_rel = </span>√(N + 2B) / N
@@ -495,28 +547,28 @@ export default function NondestructiveAssayReport() {
 
         {/* Isotope rollup */}
         <div style={{ background: card, border: `1px solid ${border}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22 }}>
-          <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 18px" }}>3 · Isotope Rollup</h3>
+          <h3 style={{ fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", fontSize: 22, fontWeight: 600, margin: "0 0 18px" }}>3 · Isotope Rollup</h3>
           {rollup.length === 0
             ? <p style={{ fontSize: 13, color: muted, margin: 0 }}>No isotopes above MDA. Add peaks or check efficiency / yield inputs.</p>
             : (
               <div style={{ overflowX: "auto" }}>
-                <div style={{ minWidth: 1000, display: "grid", gridTemplateColumns: "120px 110px 120px 120px 130px 130px 110px 100px", gap: 10, padding: "8px 10px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                <div style={{ minWidth: 1000, display: "grid", gridTemplateColumns: "120px 110px 120px 120px 130px 130px 110px 100px", gap: 10, padding: "8px 10px", borderBottom: `1px solid ${border}`, fontSize: 12.5, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase" }}>
                   <span>Isotope</span><span>T½</span><span>A (Bq)</span><span>A (μCi)</span><span>C (Ci/m³)</span><span>vs Class A</span><span>vs Class C</span><span>vs A2</span>
                 </div>
                 {rollup.map(r => (
                   <div key={r.symbol} style={{ minWidth: 1000, display: "grid", gridTemplateColumns: "120px 110px 120px 120px 130px 130px 110px 100px", gap: 10, padding: "10px", borderBottom: `1px solid ${border}`, alignItems: "center" }}>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: primary, fontWeight: 700 }}>{r.symbol}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: muted }}>{r.halfLife}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: fg }}>{r.activityBq.toExponential(3)}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: mutedHi }}>{(r.activityCi * 1e6).toExponential(3)}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: gold }}>{r.concCiM3.toExponential(3)}</span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: r.classFracA > 1 ? danger : (r.classFracA > 0.1 ? gold : mutedHi) }}>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, color: primary, fontWeight: 700 }}>{r.symbol}</span>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: muted }}>{r.halfLife}</span>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, color: fg }}>{r.activityBq.toExponential(3)}</span>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, color: mutedHi }}>{(r.activityCi * 1e6).toExponential(3)}</span>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, color: gold }}>{r.concCiM3.toExponential(3)}</span>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: r.classFracA > 1 ? danger : (r.classFracA > 0.1 ? gold : mutedHi) }}>
                       {r.classA_CiM3 ? `${r.classFracA.toExponential(2)}` : "—"}
                     </span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: r.classFracC > 1 ? danger : (r.classFracC > 0.1 ? gold : mutedHi) }}>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: r.classFracC > 1 ? danger : (r.classFracC > 0.1 ? gold : mutedHi) }}>
                       {r.classC_CiM3 ? `${r.classFracC.toExponential(2)}` : "—"}
                     </span>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 12.5, color: r.a2_fraction > 1 ? danger : mutedHi }}>
+                    <span style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 12.5, color: r.a2_fraction > 1 ? danger : mutedHi }}>
                       {r.a2_TBq ? r.a2_fraction.toExponential(2) : "—"}
                     </span>
                   </div>
@@ -535,19 +587,24 @@ export default function NondestructiveAssayReport() {
         {/* Export */}
         <div style={{ background: cardDeep, border: `1px solid ${gold}`, borderRadius: 14, padding: "22px 26px", marginBottom: 22, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 280 }}>
-            <h3 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: 22, fontWeight: 600, margin: "0 0 6px", color: gold }}>4 · Export Math-Receipted Report</h3>
+            <h3 style={{ fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", fontSize: 22, fontWeight: 600, margin: "0 0 6px", color: gold }}>4 · Export Math-Receipted Report</h3>
             <p style={{ fontSize: 13, color: mutedHi, margin: 0, lineHeight: 1.55 }}>
               Markdown deliverable: detector setup, peak data, per-peak activity + MDA, isotope rollup, 10 CFR 61.55 classification, 49 CFR 173.435 transport check, code basis, caveats — sha256-fingerprinted on inputs.
             </p>
           </div>
-          <button onClick={downloadReport} style={btnPrimary} data-testid="download-report">
-            <Download style={{ width: 16, height: 16 }} /> Download .md report
-          </button>
+          <div style={{ display: "flex", gap: 12 }}>
+            <button onClick={printReport} style={btnSecondary} data-testid="print-report">
+              <Printer style={{ width: 16, height: 16 }} /> Print Report
+            </button>
+            <button onClick={downloadReport} style={btnPrimary} data-testid="download-report">
+              <Download style={{ width: 16, height: 16 }} /> Download .md report
+            </button>
+          </div>
         </div>
 
         {/* Code basis footer */}
         <div style={{ padding: "20px 24px", background: cardDeep, border: `1px solid ${border}`, borderRadius: 12 }}>
-          <div style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
+          <div style={{ fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: gold, letterSpacing: "0.14em", marginBottom: 12, fontWeight: 700 }}>CODE BASIS · MATH-RECEIPTED</div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 10, fontSize: 12.5, color: mutedHi, lineHeight: 1.55 }}>
             <Cite code="ANSI N42.14"   what="Calibration & use of germanium spectrometers" />
             <Cite code="ANSI N15.20"   what="NDA statistical terminology & notation" />
@@ -567,7 +624,7 @@ export default function NondestructiveAssayReport() {
           <div style={{ marginTop: 14, padding: "10px 12px", background: card, border: `1px solid ${border}`, borderRadius: 8, display: "flex", alignItems: "flex-start", gap: 10 }}>
             <Info style={{ width: 14, height: 14, color: violet, flexShrink: 0, marginTop: 2 }} />
             <p style={{ fontSize: 12.5, color: mutedHi, lineHeight: 1.55, margin: 0 }}>
-              <span style={{ color: violet, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>SCOPE · </span>
+              <span style={{ color: violet, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", fontSize: 13, fontWeight: 700, letterSpacing: "0.08em" }}>SCOPE · </span>
               Self-attenuation, coincidence summing, and matrix-density corrections are not applied here — for high-density (&gt;50 lb/ft³) drums or close-geometry counts, supply efficiency values that are already corrected (transmission-source method per ASTM C1133 §10).
               Pure β-emitters (Sr-90, Tc-99, Ni-63, H-3, C-14) and α-emitters (Pu, Am, Cm) require LSC / α-spec / passive-neutron coincidence as primary techniques — they appear in the rollup with library-only flags.
             </p>
@@ -582,7 +639,7 @@ export default function NondestructiveAssayReport() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label style={{ display: "block", fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
+      <label style={{ display: "block", fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: muted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );
@@ -593,10 +650,10 @@ function VerdictCard({ label, big, sub, tone, icon }: { label: string; big: stri
     <div style={{ padding: "20px 22px", background: cardDeep, border: `1px solid ${tone}`, borderRadius: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, color: tone }}>
         {icon}
-        <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.14em", fontWeight: 700 }}>{label}</span>
+        <span style={{ fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", letterSpacing: "0.14em", fontWeight: 700 }}>{label}</span>
       </div>
-      <div style={{ fontSize: 28, fontFamily: "'Cormorant Garamond', serif", color: tone, fontWeight: 600, marginBottom: 6 }}>{big}</div>
-      <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "'JetBrains Mono', monospace" }}>{sub}</div>
+      <div style={{ fontSize: 28, fontFamily: "ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif", color: tone, fontWeight: 600, marginBottom: 6 }}>{big}</div>
+      <div style={{ fontSize: 12.5, color: mutedHi, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace" }}>{sub}</div>
     </div>
   );
 }
@@ -604,7 +661,7 @@ function VerdictCard({ label, big, sub, tone, icon }: { label: string; big: stri
 function Cite({ code, what }: { code: string; what: string }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <span style={{ fontSize: 13, fontFamily: "'JetBrains Mono', monospace", color: gold, fontWeight: 600 }}>{code}</span>
+      <span style={{ fontSize: 13, fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace", color: gold, fontWeight: 600 }}>{code}</span>
       <span style={{ fontSize: 12.5, color: mutedHi }}>{what}</span>
     </div>
   );
@@ -618,7 +675,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 8,
   color: fg,
   fontSize: 13,
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace",
   outline: "none",
 };
 const selectStyle: React.CSSProperties = { ...inputStyle, appearance: "none", cursor: "pointer" };
@@ -630,7 +687,7 @@ const cellInput: React.CSSProperties = {
   borderRadius: 6,
   color: fg,
   fontSize: 13,
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace",
   outline: "none",
 };
 const btnPrimary: React.CSSProperties = {
@@ -638,7 +695,7 @@ const btnPrimary: React.CSSProperties = {
   padding: "12px 22px",
   background: gold, color: "#000",
   border: "none", borderRadius: 10,
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace",
   fontSize: 13, fontWeight: 700, letterSpacing: "0.08em",
   cursor: "pointer",
 };
@@ -647,7 +704,7 @@ const btnSecondary: React.CSSProperties = {
   padding: "8px 14px",
   background: cardDeep, color: primary,
   border: `1px solid ${primary}`, borderRadius: 8,
-  fontFamily: "'JetBrains Mono', monospace",
+  fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Courier New', monospace",
   fontSize: 12.5, fontWeight: 700, letterSpacing: "0.08em",
   cursor: "pointer",
 };

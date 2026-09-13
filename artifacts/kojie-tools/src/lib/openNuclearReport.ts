@@ -108,10 +108,10 @@ function esc(s: string): string {
 }
 
 function field(label: string, value: string): string {
-  return `<div style="padding:8px 12px;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0">
-    <div style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:2px;font-family:Arial,sans-serif">${esc(label)}</div>
-    <div style="font-size:12px;color:#0f172a;font-weight:600;font-family:Arial,sans-serif">${esc(value || "—")}</div>
-  </div>`;
+  return `<td style="padding:10px 12px;border-right:1px solid #e2e8f0;width:25%;">
+    <div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:600;">${esc(label)}</div>
+    <div style="font-size:12px;color:#0f172a;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;">${esc(value || "—")}</div>
+  </td>`;
 }
 
 // ── Pure HTML builder ──────────────────────────────────────────────────────────
@@ -138,38 +138,38 @@ export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
   ];
 
   const headerHtml = `
-    <table style="width:100%;border-collapse:collapse;border:1px solid #e2e8f0;margin-bottom:16px">
-      <tr>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:24px;border-top:2px solid #0f172a;border-bottom:1px solid #cbd5e1;">
+      <tr style="border-bottom:1px solid #e2e8f0;">
         ${headerFields.slice(0,4).map(([l,v]) => field(l,v)).join("")}
       </tr>
       <tr>
         ${headerFields.slice(4,8).map(([l,v]) => field(l,v)).join("")}
       </tr>
-      ${cfg.purpose ? `<tr><td colspan="4" style="padding:8px 12px;border-top:1px solid #e2e8f0"><span style="font-size:9px;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;font-family:Arial,sans-serif">Purpose / Scope: </span><span style="font-size:12px;color:#0f172a;font-family:Arial,sans-serif">${esc(cfg.purpose)}</span></td></tr>` : ""}
+      ${cfg.purpose ? `<tr><td colspan="4" style="padding:10px 12px;border-top:1px solid #e2e8f0"><span style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.08em;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Purpose / Scope: </span><span style="font-size:12px;color:#0f172a;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:500;">${esc(cfg.purpose)}</span></td></tr>` : ""}
     </table>`;
 
   // ── Inputs table ────────────────────────────────────────────────────────────
   const inputsHtml = cfg.inputs.length > 0 ? `
-    <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;font-family:Arial,sans-serif">
-        INPUT PARAMETERS
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif">
+    <div style="margin-bottom:24px">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        1.0 Input Parameters
+      </h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
         <thead>
-          <tr style="background:#f1f5f9">
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:40%">Parameter</th>
-            <th style="text-align:right;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:30%">Value</th>
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:15%">Unit</th>
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em">Note</th>
+          <tr style="border-bottom:1px solid #94a3b8">
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:40%;font-weight:600;">Parameter</th>
+            <th style="text-align:right;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:30%;font-weight:600;">Value</th>
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:15%;font-weight:600;">Unit</th>
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Note</th>
           </tr>
         </thead>
         <tbody>
           ${cfg.inputs.map((inp, i) => `
-          <tr style="background:${i%2===0?"#ffffff":"#f8fafc"}">
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;color:#374151">${esc(inp.label)}</td>
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;text-align:right;font-family:'Courier New',monospace;font-weight:700;color:#0f172a">${esc(inp.value)}</td>
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;color:#64748b;font-family:'Courier New',monospace">${esc(inp.unit ?? "")}</td>
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;color:#64748b;font-size:11px">${esc(inp.note ?? "")}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;background:${i%2===0?"#ffffff":"#f8fafc"}">
+            <td style="padding:6px 8px;color:#334155;font-weight:500;">${esc(inp.label)}</td>
+            <td style="padding:6px 8px;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-weight:400;color:#0f172a">${esc(inp.value)}</td>
+            <td style="padding:6px 8px;color:#64748b;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:11px;">${esc(inp.unit ?? "")}</td>
+            <td style="padding:6px 8px;color:#64748b;font-size:11px">${esc(inp.note ?? "")}</td>
           </tr>`).join("")}
         </tbody>
       </table>
@@ -177,24 +177,24 @@ export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
 
   // ── Calculation chain ───────────────────────────────────────────────────────
   const chainHtml = (cfg.calcChain && cfg.calcChain.length > 0) ? `
-    <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;font-family:Arial,sans-serif">
-        CALCULATION CHAIN
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif">
+    <div style="margin-bottom:24px">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        2.0 Calculation Chain
+      </h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
         <thead>
-          <tr style="background:#f1f5f9">
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:25%">Step</th>
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:45%">Formula / Basis</th>
-            <th style="text-align:left;padding:6px 10px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em">Result</th>
+          <tr style="border-bottom:1px solid #94a3b8">
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:25%;font-weight:600;">Step</th>
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:45%;font-weight:600;">Formula / Basis</th>
+            <th style="text-align:left;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Result</th>
           </tr>
         </thead>
         <tbody>
           ${cfg.calcChain.map((c, i) => `
-          <tr style="background:${i%2===0?"#ffffff":"#f8fafc"}">
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;font-weight:600;color:#374151">${esc(c.step)}</td>
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;font-family:'Courier New',monospace;font-size:11px;color:#1e293b">${esc(c.formula)}</td>
-            <td style="padding:6px 10px;border:1px solid #e2e8f0;font-family:'Courier New',monospace;font-weight:700;color:#0f172a">${esc(c.result)}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;background:${i%2===0?"#ffffff":"#f8fafc"}">
+            <td style="padding:6px 8px;font-weight:600;color:#334155">${esc(c.step)}</td>
+            <td style="padding:6px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:11px;color:#1e293b">${esc(c.formula)}</td>
+            <td style="padding:6px 8px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-weight:700;color:#0f172a;font-size:11px;">${esc(c.result)}</td>
           </tr>`).join("")}
         </tbody>
       </table>
@@ -202,99 +202,117 @@ export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
 
   // ── Point table (smear / multi-location) ────────────────────────────────────
   const pointHtml = cfg.pointTable ? `
-    <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;font-family:Arial,sans-serif">
-        SURVEY POINT RESULTS
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:11px;font-family:Arial,sans-serif">
+    <div style="margin-bottom:24px">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        3.0 Survey Point Results
+      </h3>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
         <thead>
-          <tr style="background:#f1f5f9">
-            ${cfg.pointTable.headers.map(h => `<th style="text-align:center;padding:5px 8px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em">${esc(h)}</th>`).join("")}
-            <th style="text-align:center;padding:5px 8px;border:1px solid #e2e8f0;font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:0.06em;width:60px">Status</th>
+          <tr style="border-bottom:1px solid #94a3b8">
+            ${cfg.pointTable.headers.map(h => `<th style="text-align:center;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">${esc(h)}</th>`).join("")}
+            <th style="text-align:center;padding:6px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:70px;font-weight:600;">Status</th>
           </tr>
         </thead>
         <tbody>
           ${cfg.pointTable.rows.map((r2, i) => `
-          <tr style="background:${r2.status ? rowBg(r2.status) : i%2===0?"#ffffff":"#f8fafc"}">
-            ${r2.cells.map(c2 => `<td style="padding:5px 8px;border:1px solid #e2e8f0;text-align:center;font-family:'Courier New',monospace;color:#0f172a">${esc(c2)}</td>`).join("")}
-            <td style="padding:5px 8px;border:1px solid #e2e8f0;text-align:center">${statusChip(r2.status)}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;background:${r2.status ? rowBg(r2.status) : i%2===0?"#ffffff":"#f8fafc"}">
+            ${r2.cells.map(c2 => `<td style="padding:6px 8px;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;color:#0f172a">${esc(c2)}</td>`).join("")}
+            <td style="padding:6px 8px;text-align:center">${statusChip(r2.status)}</td>
           </tr>`).join("")}
         </tbody>
       </table>
     </div>` : "";
 
   // ── Results table ───────────────────────────────────────────────────────────
+  const resultsSectionIndex = (cfg.pointTable ? 4 : 3).toString();
   const resultsHtml = cfg.results.length > 0 ? `
-    <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;font-family:Arial,sans-serif">
-        RESULTS &amp; COMPLIANCE DETERMINATION
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:Arial,sans-serif">
+    <div style="margin-bottom:24px">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        ${resultsSectionIndex}.0 Results &amp; Compliance Determination
+      </h3>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
         <thead>
-          <tr style="background:#0f172a">
-            <th style="text-align:left;padding:8px 10px;border:1px solid #1e293b;font-size:9px;color:#e2e8f0;text-transform:uppercase;letter-spacing:0.06em;width:35%">Parameter</th>
-            <th style="text-align:right;padding:8px 10px;border:1px solid #1e293b;font-size:9px;color:#e2e8f0;text-transform:uppercase;letter-spacing:0.06em;width:25%">Value</th>
-            <th style="text-align:left;padding:8px 10px;border:1px solid #1e293b;font-size:9px;color:#e2e8f0;text-transform:uppercase;letter-spacing:0.06em;width:15%">Unit</th>
-            <th style="text-align:center;padding:8px 10px;border:1px solid #1e293b;font-size:9px;color:#e2e8f0;text-transform:uppercase;letter-spacing:0.06em;width:10%">Status</th>
-            <th style="text-align:left;padding:8px 10px;border:1px solid #1e293b;font-size:9px;color:#e2e8f0;text-transform:uppercase;letter-spacing:0.06em">Note</th>
+          <tr style="border-bottom:1px solid #94a3b8">
+            <th style="text-align:left;padding:8px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:35%;font-weight:600;">Parameter</th>
+            <th style="text-align:right;padding:8px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:25%;font-weight:600;">Value</th>
+            <th style="text-align:left;padding:8px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:15%;font-weight:600;">Unit</th>
+            <th style="text-align:center;padding:8px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;width:10%;font-weight:600;">Status</th>
+            <th style="text-align:left;padding:8px 8px;font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Note</th>
           </tr>
         </thead>
         <tbody>
           ${cfg.results.map(res => `
-          <tr style="background:${rowBg(res.status)}">
-            <td style="padding:8px 10px;border:1px solid #e2e8f0;font-weight:700;color:#0f172a">${esc(res.label)}</td>
-            <td style="padding:8px 10px;border:1px solid #e2e8f0;text-align:right;font-family:'Courier New',monospace;font-size:14px;font-weight:800;color:#0f172a">${esc(res.value)}</td>
-            <td style="padding:8px 10px;border:1px solid #e2e8f0;color:#64748b;font-family:'Courier New',monospace;font-size:11px">${esc(res.unit ?? "")}</td>
-            <td style="padding:8px 10px;border:1px solid #e2e8f0;text-align:center">${statusChip(res.status)}</td>
-            <td style="padding:8px 10px;border:1px solid #e2e8f0;font-size:11px;color:#374151">${esc(res.note ?? "")}</td>
+          <tr style="border-bottom:1px solid #e2e8f0;background:${rowBg(res.status)}">
+            <td style="padding:8px 8px;font-weight:700;color:#0f172a">${esc(res.label)}</td>
+            <td style="padding:8px 8px;text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:13px;font-weight:700;color:#0f172a">${esc(res.value)}</td>
+            <td style="padding:8px 8px;color:#64748b;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:11px">${esc(res.unit ?? "")}</td>
+            <td style="padding:8px 8px;text-align:center">${statusChip(res.status)}</td>
+            <td style="padding:8px 8px;font-size:11px;color:#374151">${esc(res.note ?? "")}</td>
           </tr>`).join("")}
         </tbody>
       </table>
     </div>` : "";
 
   // ── Findings ─────────────────────────────────────────────────────────────────
+  const findingsSectionIndex = (parseInt(resultsSectionIndex) + 1).toString();
   const findingsHtml = (cfg.findings && cfg.findings.length > 0) ? `
-    <div style="margin-bottom:16px;border:2px solid #e2e8f0;border-radius:4px;padding:10px 14px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;font-family:Arial,sans-serif">
-        COMPLIANCE FINDINGS &amp; REQUIRED ACTIONS
-      </div>
-      <ul style="margin:0;padding-left:20px">
-        ${cfg.findings.map(f => `<li style="font-size:12px;color:#374151;margin-bottom:4px;font-family:Arial,sans-serif">${esc(f)}</li>`).join("")}
+    <div style="margin-bottom:24px;">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        ${findingsSectionIndex}.0 Findings &amp; Required Actions
+      </h3>
+      <ul style="margin:0;padding-left:24px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+        ${cfg.findings.map(f => `<li style="font-size:13px;color:#334155;margin-bottom:6px;line-height:1.4">${esc(f)}</li>`).join("")}
       </ul>
     </div>` : "";
 
   // ── Notes ────────────────────────────────────────────────────────────────────
+  const notesSectionIndex = (parseInt(findingsSectionIndex) + 1).toString();
   const notesHtml = cfg.notes ? `
-    <div style="margin-bottom:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:4px;padding:10px 14px">
-      <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;font-family:Arial,sans-serif">Notes</div>
-      <p style="margin:0;font-size:12px;color:#374151;font-family:Arial,sans-serif">${esc(cfg.notes)}</p>
+    <div style="margin-bottom:24px;">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        ${notesSectionIndex}.0 Notes
+      </h3>
+      <p style="margin:0;font-size:12px;color:#334155;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.5;">${esc(cfg.notes)}</p>
     </div>` : "";
 
   // ── References ───────────────────────────────────────────────────────────────
+  const refsSectionIndex = (parseInt(notesSectionIndex) + (cfg.notes ? 1 : 0)).toString();
   const refsHtml = (cfg.references && cfg.references.length > 0) ? `
-    <div style="margin-bottom:16px">
-      <div style="font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;font-family:Arial,sans-serif">Regulatory References</div>
-      <ul style="margin:0;padding-left:16px;columns:2">
-        ${cfg.references.map(r3 => `<li style="font-size:10px;color:#475569;margin-bottom:2px;font-family:'Courier New',monospace">${esc(r3)}</li>`).join("")}
+    <div style="margin-bottom:24px">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 8px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        ${refsSectionIndex}.0 Regulatory References
+      </h3>
+      <ul style="margin:0;padding-left:16px;columns:1;list-style-type:square;">
+        ${cfg.references.map(r3 => `<li style="font-size:11px;color:#475569;margin-bottom:4px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;line-height:1.3;">${esc(r3)}</li>`).join("")}
       </ul>
     </div>` : "";
 
   // ── Signature block ───────────────────────────────────────────────────────────
+  const sigSectionIndex = (parseInt(refsSectionIndex) + (cfg.references && cfg.references.length > 0 ? 1 : 0)).toString();
   const sigHtml = `
-    <table style="width:100%;border-collapse:collapse;margin-top:8px;border:1px solid #e2e8f0">
-      <tr>
-        <td style="padding:14px 16px;border-right:1px solid #e2e8f0;width:50%">
-          <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;font-family:Arial,sans-serif">Prepared By</div>
-          <div style="border-bottom:1px solid #0f172a;margin-bottom:4px;height:24px;color:#374151;font-size:12px;font-family:Arial,sans-serif">${esc(cfg.preparedBy ?? "")}</div>
-          <div style="font-size:9px;color:#94a3b8;font-family:Arial,sans-serif">Name / Title / Signature &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: ${esc(cfg.date ?? "_____________")}</div>
-        </td>
-        <td style="padding:14px 16px;width:50%">
-          <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:12px;font-family:Arial,sans-serif">Reviewed By</div>
-          <div style="border-bottom:1px solid #0f172a;margin-bottom:4px;height:24px;color:#374151;font-size:12px;font-family:Arial,sans-serif">${esc(cfg.reviewedBy ?? "")}</div>
-          <div style="font-size:9px;color:#94a3b8;font-family:Arial,sans-serif">Name / Title / Signature &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Date: _______________</div>
-        </td>
-      </tr>
-    </table>`;
+    <div style="page-break-inside:avoid;margin-top:32px;">
+      <h3 style="font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-size:16px;font-weight:700;color:#0f172a;margin:0 0 16px 0;border-bottom:1px solid #cbd5e1;padding-bottom:4px;">
+        ${sigSectionIndex}.0 Verification &amp; Signatures
+      </h3>
+      <table style="width:100%;border-collapse:collapse;margin-top:8px;">
+        <tr>
+          <td style="padding:0 24px 0 0;width:50%;vertical-align:bottom;">
+            <div style="border-bottom:1px solid #0f172a;margin-bottom:6px;height:28px;color:#334155;font-size:14px;font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-style:italic;">${esc(cfg.preparedBy ?? "")}</div>
+            <div style="font-size:10px;color:#64748b;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:space-between;">
+              <span>Prepared By (Signature / Name)</span>
+              <span>Date: ${esc(cfg.date ?? "_____________")}</span>
+            </div>
+          </td>
+          <td style="padding:0 0 0 24px;width:50%;vertical-align:bottom;">
+            <div style="border-bottom:1px solid #0f172a;margin-bottom:6px;height:28px;color:#334155;font-size:14px;font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-style:italic;">${esc(cfg.reviewedBy ?? "")}</div>
+            <div style="font-size:10px;color:#64748b;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:space-between;">
+              <span>Reviewed By (Signature / Name)</span>
+              <span>Date: _______________</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>`;
 
   // ── Full HTML document ────────────────────────────────────────────────────────
   return `<!DOCTYPE html>
@@ -304,78 +322,73 @@ export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>${esc(docNum)} · ${esc(cfg.title)}</title>
   <style>
-    @page { size: letter portrait; margin: 0.75in 0.75in 0.75in 0.75in; }
+    @page { size: letter portrait; margin: 0.8in 0.8in 0.8in 0.8in; }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 0; background: #fff; color: #0f172a; }
+    body { margin: 0; padding: 0; background: #f8fafc; color: #0f172a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .no-print { display: block; }
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
-      table { page-break-inside: avoid; }
+      table, tr { page-break-inside: avoid; }
+      .page-break { page-break-before: always; }
     }
+    ::selection { background: #00E5FF; color: #020e1f; }
   </style>
 </head>
 <body>
 
   <!-- Print action bar (no-print) -->
-  <div class="no-print" style="position:fixed;top:0;left:0;right:0;background:#0f172a;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.4)">
-    <div style="display:flex;align-items:center;gap:12px">
-      <span style="font-size:11px;font-weight:800;color:#f1f5f9;letter-spacing:0.1em;text-transform:uppercase;font-family:Arial,sans-serif">Guardian Posse® Kojie Nuclear Tools</span>
-      <span style="font-size:10px;color:#64748b;font-family:Arial,sans-serif">— ${esc(docNum)}</span>
+  <div class="no-print" style="position:fixed;top:0;left:0;right:0;background:#020e1f;border-bottom:1px solid #1e293b;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,0.15)">
+    <div style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:12px;font-weight:600;color:#00E5FF;letter-spacing:0.05em;text-transform:uppercase;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Guardian Posse® Kojie Nuclear Tools</span>
+      <span style="font-size:12px;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace">${esc(docNum)}</span>
     </div>
     <button onclick="window.print()"
-      style="background:#c9a227;color:#0f172a;border:none;border-radius:6px;padding:7px 20px;font-size:12px;font-weight:800;cursor:pointer;letter-spacing:0.05em;font-family:Arial,sans-serif">
-      🖨 Print / Save PDF
+      style="background:#f8fafc;color:#020e1f;border:1px solid #cbd5e1;border-radius:6px;padding:8px 24px;font-size:12px;font-weight:600;cursor:pointer;letter-spacing:0.02em;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;transition:all 0.15s ease;"
+      onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
+      Print / Save PDF
     </button>
   </div>
 
   <!-- Page content -->
-  <div style="max-width:8.5in;margin:0 auto;padding:56px 0 24px">
-
-    <!-- ── Document Header ──────────────────────────────────────────────── -->
-    <div style="margin-bottom:18px">
-      <!-- Top band -->
-      <div style="background:#0f172a;color:#f1f5f9;padding:14px 18px;border-radius:4px 4px 0 0;display:flex;align-items:center;justify-content:space-between">
+  <div style="max-width:8.5in;margin:0 auto;padding:72px 0 32px;background:#fff;box-shadow:0 0 0 1px #e2e8f0;min-height:11in;" class="print-container">
+    <div style="padding:48px 48px;">
+      <!-- ── Document Header ──────────────────────────────────────────────── -->
+      <div style="margin-bottom:32px;border-bottom:3px solid #0f172a;padding-bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;">
         <div>
-          <div style="font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.12em;margin-bottom:4px;font-family:Arial,sans-serif">
-            Guardian Posse® Kojie Nuclear Tools · ${esc(docNum)}
+          <div style="font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:600;">
+            Calculation Sheet · ${esc(docNum)}
           </div>
-          <div style="font-size:18px;font-weight:800;font-family:Arial,sans-serif;line-height:1.2">${esc(cfg.title)}</div>
-          ${cfg.subtitle ? `<div style="font-size:12px;color:#94a3b8;margin-top:3px;font-family:Arial,sans-serif">${esc(cfg.subtitle)}</div>` : ""}
+          <h1 style="font-size:28px;font-weight:700;font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;line-height:1.1;margin:0;color:#0f172a;letter-spacing:-0.01em;">${esc(cfg.title)}</h1>
+          ${cfg.subtitle ? `<div style="font-size:15px;color:#475569;margin-top:6px;font-family:ui-serif,Georgia,Cambria,'Times New Roman',Times,serif;font-style:italic;">${esc(cfg.subtitle)}</div>` : ""}
         </div>
-        <div style="text-align:right;flex-shrink:0;margin-left:20px">
-          <div style="font-size:9px;color:#64748b;font-family:Arial,sans-serif">REGULATORY STANDARD</div>
-          <div style="font-size:10px;color:#c9a227;font-weight:700;font-family:'Courier New',monospace;white-space:nowrap">${esc(cfg.standard)}</div>
-          <div style="font-size:9px;color:#475569;margin-top:6px;font-family:Arial,sans-serif">Generated: ${esc(now)} · ${esc(time)}</div>
+        <div style="text-align:right;flex-shrink:0;margin-left:24px">
+          <div style="font-size:9px;color:#64748b;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;">Regulatory Standard</div>
+          <div style="font-size:11px;color:#0f172a;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;white-space:nowrap;margin-top:4px;">${esc(cfg.standard)}</div>
+          <div style="font-size:10px;color:#64748b;margin-top:12px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">Generated: ${esc(now)} · ${esc(time)}</div>
         </div>
       </div>
       <!-- Survey header fields -->
       ${headerHtml}
-    </div>
 
-    ${inputsHtml}
-    ${chainHtml}
-    ${pointHtml}
-    ${resultsHtml}
-    ${findingsHtml}
-    ${notesHtml}
-    ${refsHtml}
+      ${inputsHtml}
+      ${chainHtml}
+      ${pointHtml}
+      ${resultsHtml}
+      ${findingsHtml}
+      ${notesHtml}
+      ${refsHtml}
 
-    <!-- ── Signature Block ──────────────────────────────────────────────── -->
-    <div style="margin-bottom:16px">
-      <div style="font-size:10px;font-weight:700;color:#1e293b;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;border-bottom:2px solid #0f172a;padding-bottom:4px;font-family:Arial,sans-serif">
-        VERIFICATION &amp; SIGNATURE
-      </div>
       ${sigHtml}
     </div>
 
     <!-- ── Footer ──────────────────────────────────────────────────────── -->
-    <div style="border-top:1px solid #e2e8f0;padding-top:10px;text-align:center">
-      <p style="font-size:9px;color:#94a3b8;margin:0 0 2px;font-family:Arial,sans-serif;letter-spacing:0.05em">
+    <div style="border-top:1px solid #e2e8f0;margin:0 48px;padding-top:12px;text-align:center;">
+      <p style="font-size:9px;color:#94a3b8;margin:0 0 4px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0.05em;text-transform:uppercase;font-weight:500;">
         Guardian Posse® AI Governance &amp; Nuclear D&amp;D Tools — Kojie Platform — gpcybersecurity.com — VOSB
       </p>
-      <p style="font-size:9px;color:#94a3b8;margin:0;font-family:Arial,sans-serif">
-        ⚠ This document is machine-generated from user-entered inputs. The preparer is responsible for verifying all inputs, results, and regulatory applicability before use in any official capacity.
+      <p style="font-size:9px;color:#94a3b8;margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;line-height:1.4;">
+        Notice: This document is machine-generated from user-entered inputs. The preparer is responsible for verifying all inputs, results, and regulatory applicability before use in any official capacity.
       </p>
     </div>
 
@@ -383,6 +396,7 @@ export function buildNuclearReportHtml(cfg: NuclearReportConfig): string {
 </body>
 </html>`;
 }
+
 
 // ── Tab opener (browser-only) ──────────────────────────────────────────────────
 /**
