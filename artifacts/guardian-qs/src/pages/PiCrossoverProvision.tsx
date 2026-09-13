@@ -78,28 +78,55 @@ const SECURITY_CONTROLS: ControlEntry[] = [
   },
 ];
 
+function ExecutionStatusBar({ hub, target, state }: { hub: string, target: string, state: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-6 bg-card border rounded-lg p-4 mb-6 text-sm">
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Hub</span>
+        <span className="text-foreground">{hub || "Not set"}</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Target</span>
+        <span className="text-foreground">{target || "Not set"}</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Destination</span>
+        <span className="text-muted-foreground">No local output folder selected</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Permission</span>
+        <span className="text-foreground">Write</span>
+      </div>
+      <div className="flex flex-col gap-1 ml-auto text-right">
+        <span className="text-xs font-medium text-muted-foreground">State</span>
+        <span className="text-foreground font-medium">{state}</span>
+      </div>
+    </div>
+  );
+}
+
 function SecurityControlsPanel() {
   return (
-    <div className="rounded-xl border border-cyan-500/20 bg-[#060d12] p-4 mb-6">
-      <div className="flex items-center gap-2 mb-3">
-        <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-        <span className="text-xs font-mono text-cyan-400 uppercase tracking-widest font-bold">
+    <div className="rounded-lg border bg-card p-4 mb-6">
+      <div className="flex items-center gap-2 mb-4">
+        <ShieldCheck className="w-4 h-4 text-primary" />
+        <span className="text-sm font-medium text-foreground">
           Active Security Controls
         </span>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
         {SECURITY_CONTROLS.map(c => (
-          <div key={c.ref} className="flex gap-2 rounded-lg border border-cyan-500/10 bg-cyan-950/20 p-2.5">
+          <div key={c.ref} className="flex gap-3 rounded-md border bg-muted/30 p-3">
             <div className="shrink-0 mt-0.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+              <CheckCircle2 className="w-4 h-4 text-primary" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-mono font-bold text-cyan-300">{c.ref}</span>
-                <span className="text-[9px] text-muted-foreground/60 font-mono">{c.framework}</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-medium text-foreground">{c.ref}</span>
+                <span className="text-xs text-muted-foreground">{c.framework}</span>
               </div>
-              <div className="text-[10px] font-semibold text-foreground/80 mt-0.5 truncate">{c.title}</div>
-              <div className="text-[10px] text-muted-foreground/70 mt-0.5 leading-relaxed">{c.rationale}</div>
+              <div className="text-sm font-medium text-foreground mt-1 truncate">{c.title}</div>
+              <div className="text-xs text-muted-foreground mt-1 leading-relaxed">{c.rationale}</div>
             </div>
           </div>
         ))}
@@ -121,9 +148,9 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={copy}
-      className="flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono border border-cyan-500/20 text-cyan-400 hover:bg-cyan-500/10 transition-colors shrink-0"
+      className="flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border border-border text-foreground hover:bg-muted transition-colors shrink-0"
     >
-      {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
       {copied ? "Copied" : "Copy"}
     </button>
   );
@@ -131,10 +158,10 @@ function CopyButton({ text }: { text: string }) {
 
 function CodeBlock({ code, label }: { code: string; label?: string }) {
   return (
-    <div className="mt-2 rounded-lg border border-cyan-500/15 bg-[#020608] overflow-hidden">
+    <div className="mt-2 rounded-lg border bg-muted/20 overflow-hidden">
       {label && (
-        <div className="flex items-center justify-between px-3 py-1.5 border-b border-cyan-500/10">
-          <span className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest">{label}</span>
+        <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/30">
+          <span className="text-xs font-medium text-muted-foreground">{label}</span>
           <CopyButton text={code} />
         </div>
       )}
@@ -143,7 +170,7 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
           <CopyButton text={code} />
         </div>
       )}
-      <pre className="px-3 py-2 text-[11px] font-mono text-cyan-300/90 whitespace-pre-wrap overflow-x-auto leading-relaxed">
+      <pre className="px-3 py-3 text-xs font-mono text-foreground whitespace-pre-wrap overflow-x-auto leading-relaxed">
         {code}
       </pre>
     </div>
@@ -216,14 +243,14 @@ export default function PiCrossoverProvision() {
       });
       const d = await r.json() as { reachable?: boolean; latencyMs?: number; error?: string };
       if (d.reachable) {
-        setPingResult(`✓ Pi reachable at ${piIp} — ${d.latencyMs ?? "?"}ms`);
+        setPingResult(`Pass: Pi reachable at ${piIp} — ${d.latencyMs ?? "?"}ms`);
         setStepStatus(s => ({ ...s, 4: "done", 5: "active" }));
         setActiveStep(5);
       } else {
-        setPingResult(`✗ No response from ${piIp}${d.error ? ` — ${d.error}` : ""}`);
+        setPingResult(`Fail: No response from ${piIp}${d.error ? ` — ${d.error}` : ""}`);
       }
     } catch {
-      setPingResult(`✗ Ping timed out (8 s). Check IP config on both ends.`);
+      setPingResult(`Fail: Ping timed out (8 s). Check IP config on both ends.`);
     } finally {
       setPinging(false);
     }
@@ -254,12 +281,12 @@ export default function PiCrossoverProvision() {
       if (!r.ok || !d.ok) {
         throw new Error(d.error ?? `Registration endpoint returned HTTP ${r.status}`);
       }
-      setRegistrationResult(`✓ ${d.message ?? "Pi registered and visible in Live Pi Dashboard."}`);
+      setRegistrationResult(`Pass: ${d.message ?? "Pi registered and visible in Live Pi Dashboard."}`);
       setStepStatus(s => ({ ...s, 7: "done" }));
       setActiveStep(7);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown registration error";
-      setRegistrationResult(`✗ Pi was certified but not registered: ${message}`);
+      setRegistrationResult(`Fail: Pi was certified but not registered: ${message}`);
       setStepStatus(s => ({ ...s, 7: "error" }));
       setActiveStep(7);
     } finally {
@@ -279,15 +306,15 @@ export default function PiCrossoverProvision() {
       });
       const d = await r.json() as { ok?: boolean; crtaTag?: string; error?: string };
       if (d.ok && d.crtaTag) {
-        setArcsResult(`✓ ARCS receipt issued — ${d.crtaTag}`);
+        setArcsResult(`Pass: ARCS receipt issued — ${d.crtaTag}`);
         setStepStatus(s => ({ ...s, 6: "done", 7: "active" }));
         setActiveStep(7);
         void registerFleetNode(d.crtaTag);
       } else {
-        setArcsResult(`✗ Certification failed${d.error ? `: ${d.error}` : " — check logs"}`);
+        setArcsResult(`Fail: Certification failed${d.error ? `: ${d.error}` : " — check logs"}`);
       }
     } catch {
-      setArcsResult("✗ ARCS endpoint unreachable. Start the API server first.");
+      setArcsResult("Fail: ARCS endpoint unreachable. Start the API server first.");
     } finally {
       setArcsRunning(false);
     }
@@ -325,9 +352,9 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
   // ── Step card renderer ──────────────────────────────────────────────────
   function StepIcon({ step }: { step: number }) {
     const status = stepStatus[step];
-    if (status === "done")  return <CheckCircle2 className="w-5 h-5 text-cyan-400 shrink-0" />;
-    if (status === "error") return <AlertTriangle className="w-5 h-5 text-red-400 shrink-0" />;
-    if (status === "active") return <Circle className="w-5 h-5 text-cyan-400 shrink-0 animate-pulse" />;
+    if (status === "done")  return <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />;
+    if (status === "error") return <AlertTriangle className="w-5 h-5 text-destructive shrink-0" />;
+    if (status === "active") return <Circle className="w-5 h-5 text-primary shrink-0 animate-pulse" />;
     return <Circle className="w-5 h-5 text-muted-foreground/30 shrink-0" />;
   }
 
@@ -342,35 +369,35 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
     return (
       <div
         key={step}
-        className={`rounded-xl border transition-colors overflow-hidden ${
+        className={`rounded-lg border transition-colors overflow-hidden ${
           status === "active"
-            ? "border-cyan-500/40 bg-cyan-950/10"
+            ? "border-primary bg-primary/5"
             : status === "done"
-            ? "border-cyan-500/20 bg-[#060d12]"
-            : "border-white/5 bg-[#060d12]/50"
+            ? "border-border bg-card"
+            : "border-border/50 bg-card/50"
         }`}
       >
         <button
           onClick={() => setActiveStep(step)}
-          className="w-full flex items-center gap-3 px-4 py-3 text-left"
+          className="w-full flex items-center gap-4 px-4 py-3 text-left focus:outline-none"
         >
           <StepIcon step={step} />
           <div className="flex-1 min-w-0">
-            <div className={`text-sm font-semibold ${status === "active" ? "text-cyan-100" : status === "done" ? "text-foreground/80" : "text-muted-foreground/50"}`}>
+            <div className={`text-sm font-medium ${status === "active" ? "text-primary" : status === "done" ? "text-foreground" : "text-muted-foreground"}`}>
               Step {step} — {s.title}
             </div>
-            <div className="text-[10px] font-mono text-muted-foreground/40 mt-0.5">{s.reg}</div>
+            <div className="text-xs text-muted-foreground mt-0.5">{s.reg}</div>
           </div>
           {status === "done" && (
-            <span className="text-[9px] font-mono text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-1.5 py-0.5 rounded uppercase tracking-widest">
+            <span className="text-xs font-medium text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded">
               Done
             </span>
           )}
         </button>
         {isOpen && (
-          <div className="px-4 pb-4 border-t border-cyan-500/10">
-            <div className="pt-3">{content}</div>
-            {action && <div className="mt-3">{action}</div>}
+          <div className="px-4 pb-4 border-t">
+            <div className="pt-4">{content}</div>
+            {action && <div className="mt-4">{action}</div>}
           </div>
         )}
       </div>
@@ -378,7 +405,7 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
   }
 
   return (
-    <div className="min-h-screen bg-[#050c10] text-foreground px-4 py-6">
+    <div className="min-h-screen bg-background text-foreground px-4 py-8">
       <ClusterAdminReport
         pageTitle="Pi Direct Provision"
         getData={() => [
@@ -397,17 +424,12 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
         ]}
       />
       <div className="max-w-3xl mx-auto">
+        <ExecutionStatusBar hub={hubIp} target={piIp} state="Idle" />
 
         {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <Network className="w-5 h-5 text-cyan-400" />
-            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              GP Hub — Pi Direct Provision
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold text-foreground mb-1">Crossover-Cable Pi Provisioning</h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold text-foreground mb-2">Crossover-Cable Pi Provisioning</h1>
+          <p className="text-base text-muted-foreground leading-relaxed">
             Connect a Raspberry Pi directly to the Hub Mac Mini via crossover Ethernet for
             zero-router, air-gap-compatible provisioning. No DHCP server, no internet required.
             The Hub serves the bundle, issues the ARCS certificate, and registers the node —
@@ -418,14 +440,14 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
         <SecurityControlsPanel />
 
         {/* Config bar */}
-        <div className="rounded-xl border border-cyan-500/20 bg-[#060d12] p-4 mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest font-bold">
+        <div className="rounded-lg border bg-card p-4 mb-6">
+          <div className="flex items-center gap-2 mb-4">
+            <Terminal className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium text-foreground">
               Network Configuration
             </span>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
               { label: "Hub IP",    value: hubIp,   set: setHubIp   },
               { label: "Pi IP",     value: piIp,    set: setPiIp    },
@@ -433,41 +455,41 @@ curl -s -X POST http://${hubIp}:${apiPort}/api/arcs/certify \\
               { label: "API Port",  value: String(apiPort), set: (v: string) => setApiPort(Number(v)) },
             ].map(({ label, value, set }) => (
               <div key={label}>
-                <div className="text-[9px] font-mono text-muted-foreground/60 uppercase tracking-widest mb-1">{label}</div>
+                <div className="text-xs font-medium text-muted-foreground mb-1">{label}</div>
                 <input
                   value={value}
                   onChange={e => set(e.target.value)}
-                  className="w-full bg-[#020608] border border-cyan-500/20 rounded px-2 py-1.5 text-xs font-mono text-cyan-200 focus:outline-none focus:border-cyan-500/50"
+                  className="w-full bg-background border border-border rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 />
               </div>
             ))}
           </div>
-          <div className="mt-2 text-[10px] text-muted-foreground/50">
+          <div className="mt-3 text-xs text-muted-foreground">
             Commands below update automatically. Hub IP defaults to this page's hostname when accessed over LAN.
           </div>
         </div>
 
         {/* Network topology diagram */}
-        <div className="rounded-xl border border-cyan-500/15 bg-[#060d12] p-4 mb-6">
-          <div className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">Network Topology</div>
-          <div className="flex items-center justify-center gap-0 font-mono text-xs">
-            <div className="flex flex-col items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-950/20 px-4 py-2">
-              <Cpu className="w-5 h-5 text-cyan-400" />
-              <span className="text-[10px] text-cyan-300 font-semibold">Hub Mac Mini</span>
-              <span className="text-[9px] text-muted-foreground/60">{hubIp}</span>
-              <span className="text-[9px] text-muted-foreground/40">port :{apiPort}</span>
+        <div className="rounded-lg border bg-card p-4 mb-8">
+          <div className="text-xs font-medium text-muted-foreground mb-4">Network Topology</div>
+          <div className="flex items-center justify-center gap-0 text-sm">
+            <div className="flex flex-col items-center gap-1 rounded-md border bg-muted/30 px-6 py-3">
+              <Cpu className="w-5 h-5 text-primary" />
+              <span className="font-medium text-foreground">Hub Mac Mini</span>
+              <span className="text-xs text-muted-foreground">{hubIp}</span>
+              <span className="text-xs text-muted-foreground/70">port :{apiPort}</span>
             </div>
-            <div className="flex items-center px-2">
-              <div className="h-[2px] w-16 bg-gradient-to-r from-cyan-500/60 to-cyan-500/60" />
-              <div className="text-[9px] text-cyan-400/70 font-mono -translate-y-2 absolute">
+            <div className="flex items-center px-4">
+              <div className="h-px w-16 bg-border" />
+              <div className="text-xs text-muted-foreground -translate-y-3 absolute">
                 crossover
               </div>
             </div>
-            <div className="flex flex-col items-center gap-1 rounded-lg border border-green-500/30 bg-green-950/20 px-4 py-2">
-              <Wifi className="w-5 h-5 text-green-400" />
-              <span className="text-[10px] text-green-300 font-semibold">Raspberry Pi</span>
-              <span className="text-[9px] text-muted-foreground/60">{piIp}</span>
-              <span className="text-[9px] text-muted-foreground/40">eth0 static</span>
+            <div className="flex flex-col items-center gap-1 rounded-md border bg-muted/30 px-6 py-3">
+              <Wifi className="w-5 h-5 text-green-500" />
+              <span className="font-medium text-foreground">Raspberry Pi</span>
+              <span className="text-xs text-muted-foreground">{piIp}</span>
+              <span className="text-xs text-muted-foreground/70">eth0 static</span>
             </div>
           </div>
         </div>

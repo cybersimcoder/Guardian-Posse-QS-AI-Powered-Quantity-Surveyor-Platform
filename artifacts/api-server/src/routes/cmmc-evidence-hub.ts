@@ -47,6 +47,11 @@ import {
   emitGovernedTrainingEvent,
   type GovernedTrainingEventInput,
 } from "../services/governedTrainingBridge.js";
+import {
+  LocalHubDocumentWriterError,
+  writeLocalHubDocumentBytes,
+  type LocalHubDocumentReceipt,
+} from "../services/localHubDocumentWriter.js";
 
 const router = Router();
 
@@ -548,10 +553,21 @@ router.get("/export/compliance.xlsx", requireClerkAdminOrLegacyAuth, async (_req
 
   domainSheet.views = [{ state: "frozen", ySplit: 1 }];
 
+  const date = new Date().toISOString().slice(0, 10);
+  const filename = `gp-cmmc-l2-compliance-${date}.xlsx`;
+  const bytes = Buffer.from(await wb.xlsx.writeBuffer());
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(bytes, filename);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.setHeader("Content-Disposition", `attachment; filename="gp-cmmc-l2-compliance-${new Date().toISOString().slice(0,10)}.xlsx"`);
-  await wb.xlsx.write(res);
-  res.end();
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Length", String(bytes.length));
+  exposeLocalHubReceipt(res, receipt);
+  res.send(bytes);
 });
 
 // ── GET /export/poam.xlsx ─────────────────────────────────────────────────────
@@ -626,10 +642,21 @@ router.get("/export/poam.xlsx", requireClerkAdminOrLegacyAuth, async (_req: Requ
 
   sheet.views = [{ state: "frozen", ySplit: 5 }];
 
+  const date = new Date().toISOString().slice(0, 10);
+  const filename = `gp-cmmc-l2-poam-${date}.xlsx`;
+  const bytes = Buffer.from(await wb.xlsx.writeBuffer());
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(bytes, filename);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.setHeader("Content-Disposition", `attachment; filename="gp-cmmc-l2-poam-${new Date().toISOString().slice(0,10)}.xlsx"`);
-  await wb.xlsx.write(res);
-  res.end();
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Length", String(bytes.length));
+  exposeLocalHubReceipt(res, receipt);
+  res.send(bytes);
 });
 
 // ── GET /export/status-report.xlsx ───────────────────────────────────────────
@@ -716,10 +743,21 @@ router.get("/export/status-report.xlsx", requireClerkAdminOrLegacyAuth, async (_
     poamSheet.addRow({ poamId: `GP-POAM-${(i+1).toString().padStart(3,"0")}`, id: p.id, domain: p.domain, title: p.title, status: p.status, due, notes: (notes[p.id] ?? []).join("; ") || "" });
   });
 
+  const date = new Date().toISOString().slice(0, 10);
+  const filename = `gp-cmmc-l2-status-report-${date}.xlsx`;
+  const bytes = Buffer.from(await wb.xlsx.writeBuffer());
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(bytes, filename);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
   res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-  res.setHeader("Content-Disposition", `attachment; filename="gp-cmmc-l2-status-report-${new Date().toISOString().slice(0,10)}.xlsx"`);
-  await wb.xlsx.write(res);
-  res.end();
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Length", String(bytes.length));
+  exposeLocalHubReceipt(res, receipt);
+  res.send(bytes);
 });
 
 // ── GET /export/status-report.pdf ─────────────────────────────────────────────
@@ -730,11 +768,13 @@ router.get("/export/status-report.pdf", requireClerkAdminOrLegacyAuth, async (_r
   const domains = buildDomainSummary();
   const now     = new Date().toISOString().slice(0, 10);
 
-  res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `attachment; filename="gp-cmmc-l2-status-report-${now}.pdf"`);
-
   const doc = new PDFDocument({ margin: 60, size: "LETTER" });
-  doc.pipe(res);
+  const pdfChunks: Buffer[] = [];
+  const pdfBytesPromise = new Promise<Buffer>((resolve, reject) => {
+    doc.on("data", (chunk: Buffer) => pdfChunks.push(Buffer.from(chunk)));
+    doc.on("end", () => resolve(Buffer.concat(pdfChunks)));
+    doc.on("error", reject);
+  });
 
   const GP_NAVY  = "#1A237E";
   const GP_TEAL  = "#00838F";
@@ -845,6 +885,26 @@ router.get("/export/status-report.pdf", requireClerkAdminOrLegacyAuth, async (_r
   }
 
   doc.end();
+  let bytes: Buffer;
+  try {
+    bytes = await pdfBytesPromise;
+  } catch {
+    localHubFailure(res);
+    return;
+  }
+  const filename = `gp-cmmc-l2-status-report-${now}.pdf`;
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(bytes, filename);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Length", String(bytes.length));
+  exposeLocalHubReceipt(res, receipt);
+  res.send(bytes);
 });
 
 // ── POST /export/email ────────────────────────────────────────────────────────
@@ -916,6 +976,14 @@ router.post("/export/email", requireClerkAdminOrLegacyAuth, async (req: Request,
 
   const fileNameMap = { compliance: "gp-cmmc-compliance", poam: "gp-cmmc-poam", status: "gp-cmmc-status-report" };
   const fileName = `${fileNameMap[reportType]}-${now}.xlsx`;
+  const attachmentBytes = Buffer.from(buffer);
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(attachmentBytes, fileName);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
 
   const transporter = nodemailer.createTransport({
     service: "gmail",
@@ -950,10 +1018,24 @@ router.post("/export/email", requireClerkAdminOrLegacyAuth, async (req: Request,
     to,
     subject: emailSubject,
     html: htmlBody,
-    attachments: [{ filename: fileName, content: Buffer.from(buffer) }],
+    attachments: [{ filename: fileName, content: attachmentBytes }],
   });
 
-  res.json({ ok: true, to, fileName, sentAt: new Date().toISOString() });
+  res.json({
+    ok: true,
+    to,
+    fileName,
+    sentAt: new Date().toISOString(),
+    ...(receipt ? {
+      localHub: {
+        hubId: receipt.hubId,
+        relativePath: receipt.relativePath,
+        bytes: receipt.bytes,
+        sha256: receipt.sha256,
+        persistedAt: receipt.persistedAt,
+      },
+    } : {}),
+  });
 });
 
 // ── Retired legacy filesystem upload endpoints ───────────────────────────────
@@ -1089,6 +1171,51 @@ function safeContentDisposition(filename: string): string {
   const base = path.basename(filename).replace(/[^\w.\-_ ]/g, "_").slice(0, 200);
   const encoded = encodeURIComponent(base);
   return `attachment; filename="${base}"; filename*=UTF-8''${encoded}`;
+}
+
+/**
+ * Retain generated documents only when an operator explicitly configured a
+ * local Hub.  In PI mode archival is part of the request contract; outside PI
+ * mode a missing/unavailable local Hub leaves the hosted download/email path
+ * unchanged.  The writer's receipt contains only a relative path.
+ */
+async function retainGeneratedDocument(
+  bytes: Uint8Array,
+  basename: string,
+  segments: readonly string[] = ["cmmc", "exports"],
+): Promise<LocalHubDocumentReceipt | null> {
+  const configured = Boolean(process.env.GP_LOCAL_HUB_DIR && process.env.GP_LOCAL_HUB_ID);
+  if (!configured && process.env.PI_HUB_MODE === "1") {
+    throw new LocalHubDocumentWriterError(
+      "LOCAL_HUB_UNCONFIGURED",
+      "local Hub archival is required in PI hub mode",
+    );
+  }
+  if (!configured) return null;
+  try {
+    return await writeLocalHubDocumentBytes({ basename, segments, bytes });
+  } catch (error) {
+    if (error instanceof LocalHubDocumentWriterError) throw error;
+    throw new LocalHubDocumentWriterError("LOCAL_HUB_IO_ERROR", "local Hub archival failed");
+  }
+}
+
+function localHubFailure(res: Response): void {
+  if (!res.headersSent) {
+    res.status(503).json({ error: "local_hub_unavailable" });
+  }
+}
+
+function exposeLocalHubReceipt(res: Response, receipt: LocalHubDocumentReceipt | null): void {
+  if (!receipt) return;
+  // This header intentionally contains no configured root or absolute path.
+  res.setHeader("X-Local-Hub-Receipt", JSON.stringify({
+    hubId: receipt.hubId,
+    relativePath: receipt.relativePath,
+    bytes: receipt.bytes,
+    sha256: receipt.sha256,
+    persistedAt: receipt.persistedAt,
+  }));
 }
 
 /**
@@ -2949,9 +3076,23 @@ router.get("/evidence/export/oscal", requireClerkAdminOrLegacyAuth, async (req: 
       },
     },
   };
+  const filename = `cmmc-oscal-assessment-results-${generatedAt.slice(0, 10)}.json`;
+  // Serialize once so the retained artifact and hosted response are byte
+  // identical.  In particular, do not use res.json(), which may append a
+  // newline or apply a different serialization path.
+  const bytes = Buffer.from(JSON.stringify(oscal));
+  let receipt: LocalHubDocumentReceipt | null;
+  try {
+    receipt = await retainGeneratedDocument(bytes, filename, ["cmmc", "evidence", "exports"]);
+  } catch {
+    localHubFailure(res);
+    return;
+  }
   res.setHeader("Content-Type", "application/json");
-  res.setHeader("Content-Disposition", safeContentDisposition(`cmmc-oscal-assessment-results-${generatedAt.slice(0, 10)}.json`));
-  res.json(oscal);
+  res.setHeader("Content-Disposition", safeContentDisposition(filename));
+  res.setHeader("Content-Length", String(bytes.length));
+  exposeLocalHubReceipt(res, receipt);
+  res.send(bytes);
 });
 
 // ── GET /evidence/artifacts/:id/download ──────────────────────────────────────

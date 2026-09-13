@@ -246,22 +246,22 @@ function makeStages(): Stage[] {
 
 function Indicator({ status }: { status: StageStatus }) {
   const map: Record<StageStatus, string> = {
-    idle: "bg-slate-700",
-    running: "bg-amber-400 animate-pulse",
-    pass: "bg-emerald-400",
-    fail: "bg-red-500",
-    blocked: "bg-slate-600",
+    idle: "bg-muted-foreground",
+    running: "bg-primary animate-pulse",
+    pass: "bg-green-500",
+    fail: "bg-destructive",
+    blocked: "bg-muted",
   };
   return <div className={`h-2 w-2 rounded-full shrink-0 mt-1.5 ${map[status]}`} />;
 }
 
 function Badge({ status }: { status: StageStatus }) {
   const map: Record<StageStatus, string> = {
-    idle: "text-slate-500",
-    running: "text-amber-400 animate-pulse",
-    pass: "text-emerald-400",
-    fail: "text-red-400",
-    blocked: "text-slate-600",
+    idle: "text-muted-foreground",
+    running: "text-primary animate-pulse",
+    pass: "text-green-600",
+    fail: "text-destructive",
+    blocked: "text-muted-foreground",
   };
   const labels: Record<StageStatus, string> = {
     idle: "IDLE",
@@ -271,7 +271,7 @@ function Badge({ status }: { status: StageStatus }) {
     blocked: "BLOCKED",
   };
   return (
-    <span className={`text-xs font-mono ${map[status]}`}>{labels[status]}</span>
+    <span className={`text-xs font-medium ${map[status]}`}>{labels[status]}</span>
   );
 }
 
@@ -284,10 +284,10 @@ function ResultDetail({ stage }: { stage: Stage }) {
   if (stage.status === "fail" || stage.status === "blocked") {
     const msgs = r.blockers ?? r.incomplete ?? [JSON.stringify(r).slice(0, 200)];
     return (
-      <div className="mt-2 space-y-1">
+      <div className="mt-3 space-y-2">
         {(msgs as string[]).map((m, i) => (
-          <div key={i} className="text-xs font-mono text-red-400 bg-red-950/40 rounded px-2 py-1">
-            ✗ {m}
+          <div key={i} className="text-xs font-medium text-destructive bg-destructive/10 rounded px-3 py-2">
+            Fail: {m}
           </div>
         ))}
       </div>
@@ -295,56 +295,82 @@ function ResultDetail({ stage }: { stage: Stage }) {
   }
 
   return (
-    <div className="mt-2 rounded bg-slate-950 border border-slate-800 px-3 py-2 text-xs font-mono space-y-0.5">
+    <div className="mt-3 rounded bg-card border px-4 py-3 text-xs font-medium space-y-1.5">
       {r.crtaTag && (
-        <div>
-          <span className="text-slate-400">CRTA </span>
-          <span className="text-emerald-300">{String(r.crtaTag)}</span>
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">CRTA</span>
+          <span className="text-foreground">{String(r.crtaTag)}</span>
         </div>
       )}
       {r.pqTag && (
-        <div>
-          <span className="text-slate-400">PQ   </span>
-          <span className="text-violet-300">{String(r.pqTag).slice(0, 40)}…</span>
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">PQ</span>
+          <span className="text-foreground">{String(r.pqTag).slice(0, 40)}…</span>
         </div>
       )}
       {r.pubFingerprint && (
-        <div>
-          <span className="text-slate-400">Key  </span>
-          <span className="text-sky-300">{String(r.pubFingerprint).slice(0, 40)}…</span>
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">Key</span>
+          <span className="text-foreground">{String(r.pubFingerprint).slice(0, 40)}…</span>
         </div>
       )}
       {r.enrolledCount != null && (
-        <div>
-          <span className="text-slate-400">Fleet </span>
-          <span className="text-emerald-300">
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">Fleet</span>
+          <span className="text-foreground">
             {String(r.enrolledCount)} enrolled · {String(r.rejectedCount ?? 0)} rejected
           </span>
         </div>
       )}
       {r.clearedForOps != null && (
-        <div className={r.clearedForOps ? "text-emerald-400 font-bold" : "text-amber-400"}>
-          {r.clearedForOps ? "✓ HUB CLEARED FOR OPERATIONS" : "◌ seal issued — stages still pending"}
+        <div className={r.clearedForOps ? "text-green-600 font-bold" : "text-primary font-medium"}>
+          {r.clearedForOps ? "Pass: HUB CLEARED FOR OPERATIONS" : "Seal issued — stages still pending"}
         </div>
       )}
       {r.avgLanPingMs != null && (
-        <div>
-          <span className="text-slate-400">LAN  </span>
-          <span className="text-emerald-300">{String(r.avgLanPingMs)} ms avg</span>
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">LAN</span>
+          <span className="text-foreground">{String(r.avgLanPingMs)} ms avg</span>
         </div>
       )}
       {r.macosVersion && (
-        <div>
-          <span className="text-slate-400">macOS </span>
-          <span className="text-emerald-300">{String(r.macosVersion)}</span>
+        <div className="flex gap-2">
+          <span className="text-muted-foreground w-12">macOS</span>
+          <span className="text-foreground">{String(r.macosVersion)}</span>
         </div>
       )}
     </div>
   );
 }
 
-// ── Main panel ────────────────────────────────────────────────────────────────
+function ExecutionStatusBar({ state }: { state: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-6 bg-card border rounded-lg p-4 mb-6 text-sm">
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Hub</span>
+        <span className="text-foreground">MacBook Pro M3 Max</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Target</span>
+        <span className="text-foreground">Local System</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Destination</span>
+        <span className="text-muted-foreground">No local output folder selected</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Permission</span>
+        <span className="text-foreground">Write</span>
+      </div>
+      <div className="flex flex-col gap-1 ml-auto text-right">
+        <span className="text-xs font-medium text-muted-foreground">Status</span>
+        <span className="text-foreground font-medium">{state}</span>
+      </div>
+    </div>
+  );
+}
 
+// ── Main panel ────────────────────────────────────────────────────────────────
 export default function MacHubReadinessPanel() {
   const { user } = isOfflineMode ? { user: null } : useUser();
   const clerkUserId = user?.id ?? null;
@@ -405,7 +431,7 @@ export default function MacHubReadinessPanel() {
   const pct = Math.round((doneCount / stages.length) * 100);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0f] text-slate-100 p-6 font-sans">
+    <div className="min-h-screen bg-background text-foreground p-4 md:p-8 font-sans max-w-5xl mx-auto">
       <ClusterAdminReport
         pageTitle="Mac Hub Readiness"
         adminEmail={user?.primaryEmailAddress?.emailAddress}
@@ -419,30 +445,20 @@ export default function MacHubReadinessPanel() {
         ]}
       />
 
-      {/* ── Mac menubar aesthetic strip ── */}
-      <div className="mb-6 flex items-center gap-2 px-4 py-2 rounded-xl bg-[#161620] border border-[#2a2a3a] text-xs font-mono text-slate-500">
-        <span className="h-3 w-3 rounded-full bg-red-500/80" />
-        <span className="h-3 w-3 rounded-full bg-amber-400/80" />
-        <span className="h-3 w-3 rounded-full bg-emerald-500/80" />
-        <span className="ml-3 flex-1 text-center text-slate-400">
-          Guardian Posse Hub — MacBook Pro (Hub) — Sovereign Command Station
-          <span className="ml-3 text-slate-600 text-[10px]">C2 Edge → Mac Mini · Pi Fleet</span>
-        </span>
-        <span className="text-slate-400">FAM-MOR · GP-NP-116</span>
-      </div>
+      <ExecutionStatusBar state={running ? "Running" : complete ? "Complete" : "Idle"} />
 
       {/* ── Header ── */}
       <div className="mb-8">
-        <div className="flex items-center gap-3 mb-1">
-          <div className={`h-2 w-2 rounded-full ${clearedForOps ? "bg-emerald-400 animate-pulse" : "bg-slate-600"}`} />
-          <span className="text-xs font-mono text-emerald-500 tracking-widest uppercase">
-            FAM-MOR · GP-#2050–#2059 · GP-NP-116 (preparing)
+        <div className="flex items-center gap-2 mb-2">
+          <div className={`h-2 w-2 rounded-full ${clearedForOps ? "bg-green-500 animate-pulse" : "bg-muted-foreground"}`} />
+          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
+            FAM-MOR · GP-#2050–#2059
           </span>
         </div>
-        <h1 className="text-3xl font-bold text-white mb-1">
+        <h1 className="text-3xl font-bold text-foreground mb-2">
           Mac Hub Operational Readiness
         </h1>
-        <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">
+        <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
           10-stage pipeline that takes a MacBook Pro Hub from cold boot to sovereign
           operational readiness. Boot attestation through PQ quantum seal — every stage
           emits a CRTA receipt. The Hub cannot issue fleet commands until all 10 stages pass.
@@ -461,7 +477,7 @@ export default function MacHubReadinessPanel() {
           ].map((r) => (
             <span
               key={r}
-              className="px-2 py-0.5 rounded text-xs font-mono bg-[#161620] text-emerald-400 border border-emerald-900/50"
+              className="px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground"
             >
               {r}
             </span>
@@ -471,15 +487,15 @@ export default function MacHubReadinessPanel() {
 
       {/* ── Progress bar ── */}
       {(running || complete) && (
-        <div className="mb-6">
-          <div className="flex justify-between text-xs font-mono text-slate-500 mb-1">
+        <div className="mb-8 bg-card border rounded-lg p-6">
+          <div className="flex justify-between text-sm font-medium text-muted-foreground mb-3">
             <span>{doneCount}/{stages.length} stages complete · {pct}%</span>
             <span>{passCount} PASS · {failCount} FAIL/BLOCKED</span>
           </div>
-          <div className="h-1 rounded-full bg-[#1a1a2e] overflow-hidden">
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-700 ${
-                failCount > 0 ? "bg-red-500" : "bg-emerald-500"
+                failCount > 0 ? "bg-destructive" : "bg-primary"
               }`}
               style={{ width: `${pct}%` }}
             />
@@ -487,19 +503,19 @@ export default function MacHubReadinessPanel() {
 
           {/* Cleared for ops banner */}
           {complete && clearedForOps && (
-            <div className="mt-4 px-5 py-4 rounded-xl bg-emerald-950/60 border border-emerald-600/60 text-emerald-300 font-mono">
-              <div className="text-lg font-bold mb-0.5">✓ HUB CLEARED FOR OPERATIONS</div>
-              <div className="text-xs text-emerald-500">
+            <div className="mt-6 px-6 py-5 rounded-lg bg-green-500/10 border border-green-500/30 text-green-600">
+              <div className="text-lg font-bold mb-1">Pass: HUB CLEARED FOR OPERATIONS</div>
+              <div className="text-sm">
                 MacBook Pro M3 Max · All 10 FAM-MOR stages sealed · Sovereign fleet command authorised
               </div>
-              <div className="mt-1 text-xs text-emerald-600">
+              <div className="mt-2 text-xs opacity-90">
                 PQ seal anchored · CRTA chain complete · Fleet can now receive mission broadcasts
               </div>
             </div>
           )}
           {complete && !clearedForOps && failCount > 0 && (
-            <div className="mt-4 px-4 py-3 rounded-xl bg-red-950/40 border border-red-700/50 text-red-400 text-sm font-mono">
-              ✗ Hub NOT cleared for ops — {failCount} stage(s) failed. Resolve blockers and re-run.
+            <div className="mt-6 px-6 py-5 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm font-medium">
+              Fail: Hub NOT cleared for ops — {failCount} stage(s) failed. Resolve blockers and re-run.
             </div>
           )}
         </div>
@@ -510,14 +526,14 @@ export default function MacHubReadinessPanel() {
         <button
           onClick={runFullSequence}
           disabled={running}
-          className="px-5 py-2.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-sm transition-colors"
+          className="px-5 py-2.5 rounded bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground font-medium text-sm transition-colors"
         >
           {running ? "Running Readiness Sequence…" : "Run Full Readiness Sequence"}
         </button>
         <button
           onClick={() => { setStages(makeStages()); setComplete(false); setClearedForOps(false); }}
           disabled={running}
-          className="px-4 py-2.5 rounded-lg border border-[#2a2a3a] hover:border-slate-600 text-slate-400 text-sm transition-colors disabled:opacity-40"
+          className="px-5 py-2.5 rounded border bg-card hover:bg-muted text-foreground text-sm font-medium transition-colors disabled:opacity-40"
         >
           Reset
         </button>
@@ -526,44 +542,44 @@ export default function MacHubReadinessPanel() {
       {/* ── Stage list — terminal-style vertical pipeline ── */}
       <div className="relative">
         {/* Connector line */}
-        <div className="absolute left-[7px] top-2 bottom-8 w-px bg-[#1e2035]" />
+        <div className="absolute left-[11px] top-4 bottom-8 w-px bg-border" />
 
-        <div className="space-y-3">
+        <div className="space-y-4">
           {stages.map((stage, idx) => (
-            <div key={stage.id} className="relative pl-6">
+            <div key={stage.id} className="relative pl-8">
               {/* Stage indicator dot */}
-              <div className="absolute left-0 top-1.5">
+              <div className="absolute left-0 top-3">
                 <Indicator status={stage.status} />
               </div>
 
               <div
-                className={`rounded-xl border p-4 transition-all duration-300 ${
+                className={`rounded-lg border p-5 transition-all duration-300 ${
                   stage.status === "pass"
-                    ? "border-emerald-800/60 bg-emerald-950/20"
+                    ? "border-green-500/30 bg-green-500/5"
                     : stage.status === "fail" || stage.status === "blocked"
-                      ? "border-red-800/60 bg-red-950/20"
+                      ? "border-destructive/30 bg-destructive/5"
                       : stage.status === "running"
-                        ? "border-amber-700/60 bg-amber-950/10"
-                        : "border-[#1e2035] bg-[#0f0f1a]"
+                        ? "border-primary/30 bg-primary/5"
+                        : "border-border bg-card"
                 }`}
               >
                 {/* Stage header */}
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5 flex-wrap">
-                      <span className="text-xs font-mono text-slate-400">{String(idx + 1).padStart(2, "0")}</span>
-                      <span className="text-xs font-mono text-slate-400">{stage.gp}</span>
-                      <span className="text-xs font-mono text-emerald-600">{stage.receipt}</span>
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-xs font-medium text-muted-foreground">{String(idx + 1).padStart(2, "0")}</span>
+                      <span className="text-xs font-medium text-muted-foreground">{stage.gp}</span>
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">{stage.receipt}</span>
                     </div>
-                    <div className="font-semibold text-white text-sm">{stage.name}</div>
-                    <div className="text-xs text-slate-500 font-mono">{stage.subtitle}</div>
+                    <div className="font-semibold text-foreground text-base mt-2">{stage.name}</div>
+                    <div className="text-sm text-muted-foreground mt-1">{stage.subtitle}</div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-3 shrink-0">
                     <Badge status={stage.status} />
                     <button
                       onClick={() => runStage(stage)}
                       disabled={running}
-                      className="px-2 py-1 text-xs rounded bg-[#1a1a2e] hover:bg-[#252540] text-slate-400 transition-colors disabled:opacity-40 font-mono"
+                      className="px-3 py-1.5 text-xs rounded border bg-background hover:bg-muted text-foreground transition-colors disabled:opacity-40 font-medium"
                     >
                       Run
                     </button>
@@ -571,10 +587,10 @@ export default function MacHubReadinessPanel() {
                 </div>
 
                 {/* Description */}
-                <p className="mt-2 text-xs text-slate-500 leading-relaxed">{stage.description}</p>
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{stage.description}</p>
 
                 {/* Regulatory */}
-                <div className="mt-1.5 text-xs font-mono text-slate-400">{stage.regulatory}</div>
+                <div className="mt-3 text-xs font-medium text-muted-foreground opacity-80">{stage.regulatory}</div>
 
                 {/* Result */}
                 <ResultDetail stage={stage} />
@@ -585,15 +601,15 @@ export default function MacHubReadinessPanel() {
       </div>
 
       {/* ── Security posture footer ── */}
-      <div className="mt-10 border-t border-[#1e2035] pt-6 text-xs font-mono text-slate-400">
-        <div className="mb-1 text-slate-500">SECURITY POSTURE</div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-          <div>SSRF guard: mDNS enrollment (RFC-1918 only)</div>
-          <div>HMAC-SHA256 CRTA: every stage receipt</div>
-          <div>Secure Boot: Full Security required (no bypass)</div>
-          <div>ML-KEM-768: key ceremony + quantum seal</div>
-          <div>MFA gate: TOTP / Hardware-Key / Biometric before ops</div>
-          <div>Quantum seal: gated on all 9 prior stages passing</div>
+      <div className="mt-12 border-t pt-8 text-sm text-muted-foreground">
+        <div className="font-semibold text-foreground mb-4">Security Posture</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="bg-card border rounded p-3 text-xs">SSRF guard: mDNS enrollment (RFC-1918 only)</div>
+          <div className="bg-card border rounded p-3 text-xs">HMAC-SHA256 CRTA: every stage receipt</div>
+          <div className="bg-card border rounded p-3 text-xs">Secure Boot: Full Security required (no bypass)</div>
+          <div className="bg-card border rounded p-3 text-xs">ML-KEM-768: key ceremony + quantum seal</div>
+          <div className="bg-card border rounded p-3 text-xs">MFA gate: TOTP / Hardware-Key / Biometric before ops</div>
+          <div className="bg-card border rounded p-3 text-xs">Quantum seal: gated on all 9 prior stages passing</div>
         </div>
       </div>
     </div>

@@ -27,6 +27,29 @@ import { cn } from "@/lib/utils";
 import DisciplineModelInstaller from "@/components/DisciplineModelInstaller";
 import SovereignInstallationOverlook from "@/components/SovereignInstallationOverlook";
 
+function ExecutionStatusBar({ platform, arch, dest, state }: { platform: string, arch: string, dest: string, state: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-6 bg-card border rounded-lg p-4 mb-8 text-sm">
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Target Platform</span>
+        <span className="text-foreground">{platform ? `${platform} / ${arch}` : "Not set"}</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Destination</span>
+        <span className="text-muted-foreground">{dest || "No local output folder selected"}</span>
+      </div>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-medium text-muted-foreground">Permission</span>
+        <span className="text-foreground">Write</span>
+      </div>
+      <div className="flex flex-col gap-1 ml-auto text-right">
+        <span className="text-xs font-medium text-muted-foreground">Status</span>
+        <span className="text-foreground font-medium">{state}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function SovereignPackageInstall() {
   const { toast } = useToast();
   const { data: manifest, isLoading: isManifestLoading, error: manifestError } = useSovereignManifest();
@@ -225,24 +248,21 @@ export default function SovereignPackageInstall() {
 
   return (
     <div className="min-h-[100dvh] bg-background text-foreground font-sans pb-20 relative overflow-hidden">
-      {/* Background texture & gradient */}
-      <div className="absolute inset-0 pointer-events-none stage-radial opacity-60 mix-blend-screen" />
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/20 to-transparent" />
+      <div className="max-w-6xl mx-auto px-6 py-8 relative z-10">
 
-      <div className="max-w-6xl mx-auto px-6 py-10 relative z-10">
-
-        <header className="mb-10">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" style={{ boxShadow: '0 0 10px rgba(52,211,153,0.5)' }} />
-            <span className="text-xs font-sans font-semibold italic text-emerald-400 tracking-widest uppercase">
-              GP-NP-124 · Sovereign Hub
-            </span>
-          </div>
-          <h1 className="text-3xl font-display font-bold text-foreground mb-2 drop-shadow-sm">Sovereign Installer</h1>
-          <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
+        <header className="mb-8">
+          <h1 className="text-2xl font-bold text-foreground mb-2">Sovereign Installer</h1>
+          <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
             Select, review, and execute a governed deployment package on this authenticated hub. Every executed component is bound to the durable receipt.
           </p>
         </header>
+
+        <ExecutionStatusBar
+          platform={selectedPlatform}
+          arch={selectedArch}
+          dest=""
+          state={activeRunId ? "Running" : plan ? "Plan Generated (Queued)" : "Idle"}
+        />
 
         <SovereignInstallationOverlook
           manifest={manifest}
@@ -260,33 +280,30 @@ export default function SovereignPackageInstall() {
           <div className="lg:col-span-2 space-y-8">
 
             {/* Mode Selection */}
-            <section className="bg-card border border-border rounded-xl p-6 shadow-sm relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-                <Cloud className="w-32 h-32" />
-              </div>
-              <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4 relative z-10">Deployment Mode</h2>
-              <div className="grid grid-cols-2 gap-4 relative z-10">
+            <section className="bg-card border border-border rounded-lg p-6">
+              <h2 className="text-sm font-medium text-foreground mb-4">Deployment Mode</h2>
+              <div className="grid grid-cols-2 gap-4">
                 <button
                   onClick={() => { setMode("offline"); setPlan(null); }}
                   className={cn(
-                    "relative flex flex-col items-start p-4 rounded-lg border text-left transition-all hover-lift motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:hover:box-shadow-none",
+                    "relative flex flex-col items-start p-4 rounded-md border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                     mode === "offline"
-                      ? "border-emerald-500/50 bg-emerald-500/10 shadow-[0_0_15px_rgba(52,211,153,0.1)]"
-                      : "border-border bg-background hover:border-emerald-500/30"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-background hover:bg-muted"
                   )}
                 >
-                  <EyeOff className={cn("h-5 w-5 mb-3", mode === "offline" ? "text-emerald-400" : "text-muted-foreground")} />
-                  <span className={cn("font-medium text-sm mb-1", mode === "offline" ? "text-emerald-300" : "text-foreground")}>Offline / Air-Gapped</span>
+                  <EyeOff className={cn("h-5 w-5 mb-3", mode === "offline" ? "text-primary" : "text-muted-foreground")} />
+                  <span className={cn("font-medium text-sm mb-1", mode === "offline" ? "text-primary" : "text-foreground")}>Offline / Air-Gapped</span>
                   <span className="text-xs text-muted-foreground">Modelfile/context is default and true LoRA only on approved supported hardware/data.</span>
-                  {mode === "offline" && <CheckCircle2 className="absolute top-4 right-4 h-4 w-4 text-emerald-400" />}
+                  {mode === "offline" && <CheckCircle2 className="absolute top-4 right-4 h-4 w-4 text-primary" />}
                 </button>
                 <button
                   onClick={() => { setMode("online"); setPlan(null); }}
                   className={cn(
-                    "relative flex flex-col items-start p-4 rounded-lg border text-left transition-all hover-lift motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:hover:box-shadow-none",
+                    "relative flex flex-col items-start p-4 rounded-md border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                     mode === "online"
-                      ? "border-primary/50 bg-primary/10 shadow-[0_0_15px_rgba(0,229,255,0.1)]"
-                      : "border-border bg-background hover:border-primary/30"
+                      ? "border-primary bg-primary/5"
+                      : "border-border bg-background hover:bg-muted"
                   )}
                 >
                   <Cloud className={cn("h-5 w-5 mb-3", mode === "online" ? "text-primary" : "text-muted-foreground")} />
@@ -298,11 +315,11 @@ export default function SovereignPackageInstall() {
             </section>
 
             {/* Target Environment */}
-            <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-              <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4">Target Environment</h2>
+            <section className="bg-card border border-border rounded-lg p-6">
+              <h2 className="text-sm font-medium text-foreground mb-4">Target Environment</h2>
               <div className="grid grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-[13px] font-sans font-medium text-muted-foreground mb-2">Platform</label>
+                  <label className="block text-xs font-medium text-muted-foreground mb-2">Platform</label>
                   <div className="flex flex-wrap gap-2">
                     {manifest.platforms.map(p => (
                       <button
@@ -339,8 +356,8 @@ export default function SovereignPackageInstall() {
             </section>
 
             {/* Governed Networking */}
-            <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-              <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-2">Governed Networking</h2>
+            <section className="bg-card border border-border rounded-lg p-6">
+              <h2 className="text-sm font-medium text-foreground mb-2">Governed Networking</h2>
               <p className="text-xs text-muted-foreground mb-4">Networking is separately governed. Package installation does not establish pairing or service readiness.</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {[
@@ -355,35 +372,35 @@ export default function SovereignPackageInstall() {
                     aria-pressed={networkingMode === option.id}
                     onClick={() => setNetworkingMode(option.id)}
                     className={cn(
-                      "relative flex flex-col items-start p-3 rounded-lg border text-left transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                      networkingMode === option.id ? "border-primary/50 bg-primary/10" : "border-border bg-background hover:border-border/80",
+                      "relative flex flex-col items-start p-3 rounded-md border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                      networkingMode === option.id ? "border-primary bg-primary/5" : "border-border bg-background hover:bg-muted",
                     )}
                   >
                     <span className={cn("text-sm font-medium mb-1", networkingMode === option.id ? "text-primary" : "text-foreground")}>{option.title}</span>
-                    <span className="text-[11px] text-muted-foreground leading-relaxed">{option.detail}</span>
+                    <span className="text-xs text-muted-foreground leading-relaxed">{option.detail}</span>
                     {networkingMode === option.id && <CheckCircle2 className="absolute top-3 right-3 h-4 w-4 text-primary" />}
                   </button>
                 ))}
               </div>
               {networkingMode === "configure" && (
-                <div className="mt-4 space-y-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+                <div className="mt-4 space-y-3 rounded-md border border-amber-500/30 bg-amber-500/5 p-4">
                   <div>
-                    <label htmlFor="networking-target" className="block text-[13px] font-medium text-amber-500/80 mb-1.5">Specific configuration target</label>
+                    <label htmlFor="networking-target" className="block text-xs font-medium text-amber-600/90 mb-1.5">Specific configuration target</label>
                     <input
                       id="networking-target"
                       data-testid="input-networking-target"
                       value={networkingTarget}
                       onChange={event => setNetworkingTarget(event.target.value)}
                       placeholder="e.g. edge-gateway-07 / 10.40.8.12"
-                      className="w-full bg-background border border-amber-500/30 rounded-lg px-3 py-2 text-sm text-foreground placeholder-muted-foreground focus:outline-none focus:border-amber-500/60"
+                      className="w-full bg-background border border-amber-500/30 rounded px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/60"
                     />
                   </div>
                   <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
-                    <input data-testid="input-operator-approved" type="checkbox" checked={operatorApproved} onChange={event => setOperatorApproved(event.target.checked)} className="mt-0.5 accent-amber-500" />
+                    <input data-testid="input-operator-approved" type="checkbox" checked={operatorApproved} onChange={event => setOperatorApproved(event.target.checked)} className="mt-0.5" />
                     <span className="text-foreground">I am the authorized operator and approve this specific network configuration target.</span>
                   </label>
                   <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
-                    <input data-testid="input-rollback-acknowledged" type="checkbox" checked={rollbackAcknowledged} onChange={event => setRollbackAcknowledged(event.target.checked)} className="mt-0.5 accent-amber-500" />
+                    <input data-testid="input-rollback-acknowledged" type="checkbox" checked={rollbackAcknowledged} onChange={event => setRollbackAcknowledged(event.target.checked)} className="mt-0.5" />
                     <span className="text-foreground">I acknowledge the rollback procedure and accept responsibility for restoring the prior configuration.</span>
                   </label>
                 </div>
@@ -392,8 +409,8 @@ export default function SovereignPackageInstall() {
 
             {/* Dynamic Section based on Mode */}
             {mode === "online" ? (
-              <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-                <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+              <section className="bg-card border border-border rounded-lg p-6">
+                <h2 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
                   <Key className="h-4 w-4" /> Provider Configuration
                 </h2>
                 <div className="space-y-4">
@@ -403,8 +420,8 @@ export default function SovereignPackageInstall() {
                 </div>
               </section>
             ) : (
-              <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-                <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+              <section className="bg-card border border-border rounded-lg p-6">
+                <h2 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4" /> Regulation Packs
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">Select the compliance baselines to enforce on the offline deployment. The generated Modelfile will embed these constraints.</p>
@@ -414,15 +431,15 @@ export default function SovereignPackageInstall() {
                       key={rp.id}
                       onClick={() => { toggleRegPack(rp.id); setPlan(null); }}
                       className={cn(
-                        "w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-colors hover-lift motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                        selectedRegPacks.includes(rp.id) ? "bg-amber-500/10 border-amber-500/40" : "bg-background border-border hover:border-border/80"
+                        "w-full flex items-center gap-3 p-3 rounded-md border text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                        selectedRegPacks.includes(rp.id) ? "bg-amber-500/10 border-amber-500/40" : "bg-background border-border hover:bg-muted"
                       )}
                     >
-                      <div className={cn("h-4 w-4 rounded flex items-center justify-center border transition-colors motion-reduce:transition-none", selectedRegPacks.includes(rp.id) ? "bg-amber-500 border-amber-500 text-background" : "border-border text-transparent")}>
+                      <div className={cn("h-4 w-4 rounded flex items-center justify-center border", selectedRegPacks.includes(rp.id) ? "bg-amber-500 border-amber-500 text-background" : "border-border text-transparent")}>
                         <Check className="h-3 w-3" />
                       </div>
                       <div>
-                        <div className={cn("text-sm font-medium transition-colors motion-reduce:transition-none", selectedRegPacks.includes(rp.id) ? "text-amber-400" : "text-foreground")}>{rp.name}</div>
+                        <div className={cn("text-sm font-medium", selectedRegPacks.includes(rp.id) ? "text-amber-600" : "text-foreground")}>{rp.name}</div>
                         <div className="text-xs text-muted-foreground">{rp.description}</div>
                       </div>
                     </button>
@@ -432,8 +449,8 @@ export default function SovereignPackageInstall() {
             )}
 
             {/* Components Selection */}
-            <section className="bg-card border border-border rounded-xl p-6 shadow-sm">
-              <h2 className="text-xs font-sans font-semibold text-muted-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+            <section className="bg-card border border-border rounded-lg p-6">
+              <h2 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
                 <Boxes className="h-4 w-4" /> Subsystem Components
               </h2>
               <p className="mb-4 text-xs leading-relaxed text-muted-foreground">

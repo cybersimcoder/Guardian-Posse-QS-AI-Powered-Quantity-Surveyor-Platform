@@ -137,6 +137,58 @@ sep()   { echo -e "${BLD}──────────────────�
 # ── macOS guard ────────────────────────────────────────────────────────────────
 [ "$(uname -s)" = Darwin ] || die "This script is macOS only. For Linux, use scripts/offline/install.sh instead."
 
+# The Hub launchd agent runs as the invoking user's GUI service account. Keep
+# its document custody under that user's private Application Support tree; the
+# Pi relay is a separate node and must not provision this path.
+REAL_USER="${SUDO_USER:-$(whoami)}"
+REAL_UID=$(id -u "$REAL_USER")
+REAL_HOME=$(eval echo "~${REAL_USER}")
+HUB_SERVICE_GROUP="$(id -gn "$REAL_USER")"
+LOCAL_HUB_DIR="${REAL_HOME}/Library/Application Support/Guardian Posse/hub-documents"
+LOCAL_HUB_ID="${GP_LOCAL_HUB_ID:-$(hostname -s 2>/dev/null || hostname)-hub}"
+
+[[ "$LOCAL_HUB_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
+  die "GP_LOCAL_HUB_ID contains unsupported characters"
+
+provision_hub_document_store() {
+  step "Provisioning private Hub document store"
+  case "$LOCAL_HUB_DIR" in
+    /*) ;;
+    *) die "Hub document root must be absolute: $LOCAL_HUB_DIR" ;;
+  esac
+  if [ -L "$LOCAL_HUB_DIR" ]; then
+    die "Hub document root must not be a symlink: $LOCAL_HUB_DIR"
+  fi
+  if [ -e "$LOCAL_HUB_DIR" ] && [ ! -d "$LOCAL_HUB_DIR" ]; then
+    die "Hub document root is not a directory: $LOCAL_HUB_DIR"
+  fi
+  mkdir -p "$LOCAL_HUB_DIR"
+  if [ "$(id -u)" -eq 0 ]; then
+    chown "$REAL_USER:$HUB_SERVICE_GROUP" "$LOCAL_HUB_DIR"
+  elif [ "$(stat -f '%Su' "$LOCAL_HUB_DIR" 2>/dev/null)" != "$REAL_USER" ]; then
+    die "Hub document root is not owned by the current Hub service user: $LOCAL_HUB_DIR"
+  fi
+  chmod 0700 "$LOCAL_HUB_DIR"
+  ok "Private Hub document store provisioned → $LOCAL_HUB_DIR"
+}
+
+assert_hub_document_store() {
+  [ -d "$LOCAL_HUB_DIR" ] ||
+    die "Hub document root is missing: $LOCAL_HUB_DIR"
+  [ ! -L "$LOCAL_HUB_DIR" ] ||
+    die "Hub document root must not be a symlink: $LOCAL_HUB_DIR"
+  _hub_root_real="$(cd "$LOCAL_HUB_DIR" 2>/dev/null && pwd -P)" ||
+    die "Hub document root cannot be resolved: $LOCAL_HUB_DIR"
+  [ "$_hub_root_real" = "$LOCAL_HUB_DIR" ] ||
+    die "Hub document root resolves outside its configured path: $LOCAL_HUB_DIR"
+  [ "$(stat -f '%Su:%Sg' "$LOCAL_HUB_DIR" 2>/dev/null)" =
+    "$REAL_USER:$HUB_SERVICE_GROUP" ] ||
+    die "Hub document root has unexpected owner: $LOCAL_HUB_DIR"
+  [ "$(stat -f '%Lp' "$LOCAL_HUB_DIR" 2>/dev/null)" = "700" ] ||
+    die "Hub document root must be mode 0700: $LOCAL_HUB_DIR"
+  ok "Hub document root ownership and mode verified"
+}
+
 sep
 echo -e "${BLD}  Guardian Posse™ — Mac Hub Installer${RST}"
 echo   "  Role   : Pi Mesh Hub (edge device — Pi nodes connect to this Mac)"
@@ -304,6 +356,17 @@ fi
 
 # ── 5. Env file ────────────────────────────────────────────────────────────────
 step "5. Env file (.env.offline)"
+provision_hub_document_store
+
+# Preserve an existing Hub identity across re-runs; otherwise derive a stable,
+# path-safe identity from the Mac hostname.
+if [ -f "$ENV_FILE" ]; then
+  _stored_local_hub_id="$(grep '^GP_LOCAL_HUB_ID=' "$ENV_FILE" 2>/dev/null |
+    head -1 | sed 's/^GP_LOCAL_HUB_ID=//' | tr -d '"' || true)"
+  [ -z "$_stored_local_hub_id" ] || LOCAL_HUB_ID="$_stored_local_hub_id"
+fi
+[[ "$LOCAL_HUB_ID" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ||
+  die "Stored GP_LOCAL_HUB_ID contains unsupported characters"
 
 # Idempotent set_env_var — kept byte-for-byte identical to the env-set-fn region
 # in scripts/offline/install.sh.  A post-merge CI check (scripts/post-merge.sh)
@@ -356,6 +419,8 @@ PI_HUB_MODE=1
 # The certifier reads KOJIE_NODE_ID from this file rather than using its
 # date-based fallback, so the enrolled ID and the upload ID are always identical.
 KOJIE_NODE_ID=$(hostname 2>/dev/null || echo 'hub')-hub
+GP_LOCAL_HUB_DIR="${LOCAL_HUB_DIR}"
+GP_LOCAL_HUB_ID=${LOCAL_HUB_ID}
 #
 # ── Nucleus codec field servers ───────────────────────────────────────────────
 NUCLEUS_ENCODER_URL=http://localhost:7340
@@ -443,6 +508,8 @@ else
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
+  set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
   # SYNC-MARKER-END: hub-keys-update
   ok "Updated managed keys in existing $ENV_FILE"
 fi
@@ -524,14 +591,8 @@ fi
 # ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
 step "7. Hub autostart (launchd)"
 
-# Resolve the real (non-root) user so the plist lands in their LaunchAgents
-# and launchctl bootstrap targets the correct GUI session — avoids the macOS 13+
-# "Expecting LaunchDaemons path" warning that fires when `launchctl load` is called
-# as root with a LaunchAgents path.
-REAL_USER="${SUDO_USER:-$(whoami)}"
-REAL_UID=$(id -u "$REAL_USER")
-REAL_HOME=$(eval echo "~${REAL_USER}")
-
+# REAL_USER/REAL_UID/REAL_HOME were resolved before env provisioning so the
+# document store and launchd agent always use the same Hub service account.
 PLIST_DIR="${REAL_HOME}/Library/LaunchAgents"
 PLIST_FILE="$PLIST_DIR/com.guardianposse.hub.plist"
 LABEL="com.guardianposse.hub"
@@ -739,6 +800,8 @@ HUB_NETWORK_INTERFACE=${NETWORK_INTERFACE}
 HUB_NETWORK_SUBNET=${NETWORK_SUBNET}
 HUBENV
 ok "hub-info.env written → $HUB_INFO_FILE"
+
+assert_hub_document_store
 
 # ── Common installation readiness gate + receipt ──────────────────────────────
 # launchd only confirms that it accepted the plist.  Do not treat that as a

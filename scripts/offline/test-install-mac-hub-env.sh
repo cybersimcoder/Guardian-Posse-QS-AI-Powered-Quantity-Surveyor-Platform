@@ -89,6 +89,8 @@ assert_unique_key() {
 apply_hub_env_update() {
   local ENV_FILE="$1"
   local REPO_ROOT="${2:-$_TMPDIR}"
+  local LOCAL_HUB_DIR="${REPO_ROOT}/.guardian-posse/hub-documents"
+  local LOCAL_HUB_ID="test-hub"
 
   # SYNC-MARKER-BEGIN: hub-env-set-fn (source: install-mac-hub.sh — keep identical)
   set_env_var() {
@@ -119,11 +121,13 @@ apply_hub_env_update() {
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
+  set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
   # SYNC-MARKER-END: hub-keys-update
 }
 
 # ---------------------------------------------------------------------------
-# T1: Fresh file (no hub keys) — all 4 hub keys are appended
+# T1: Fresh file (no hub keys) — all managed Hub keys are appended
 # ---------------------------------------------------------------------------
 ENV="$_TMPDIR/env1"
 cat > "$ENV" <<EOF
@@ -138,6 +142,10 @@ assert_contains "$ENV" "HOST=0.0.0.0"   "T1: HOST=0.0.0.0 written to fresh file"
 assert_contains "$ENV" "NODE_ROLE=hub"  "T1: NODE_ROLE=hub written to fresh file"
 assert_contains "$ENV" "PI_HUB_MODE=1" "T1: PI_HUB_MODE=1 written to fresh file"
 assert_contains "$ENV" "NUCLEUS_HUB=1" "T1: NUCLEUS_HUB=1 written to fresh file"
+assert_contains "$ENV" "GP_LOCAL_HUB_DIR=\"$_TMPDIR/.guardian-posse/hub-documents\"" \
+  "T1: GP_LOCAL_HUB_DIR written to fresh file"
+assert_contains "$ENV" "GP_LOCAL_HUB_ID=test-hub" \
+  "T1: stable GP_LOCAL_HUB_ID written to fresh file"
 
 # ---------------------------------------------------------------------------
 # T2: Existing file already has correct hub keys — values unchanged after re-run

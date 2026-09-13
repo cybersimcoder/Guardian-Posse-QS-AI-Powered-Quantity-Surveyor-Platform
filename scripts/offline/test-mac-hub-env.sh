@@ -70,6 +70,8 @@ apply_hub_env_update() {
   local DATABASE_URL="$2"
   local PORT_OVERRIDE="${3:-}"
   local UPDATE_URL_ONLY="${4:-0}"
+  local LOCAL_HUB_DIR="${_TMPDIR}/.guardian-posse/hub-documents"
+  local LOCAL_HUB_ID="test-hub"
 
   # SYNC-MARKER-BEGIN: hub-env-set-fn (mirror of env-set-fn in install.sh; replicated in test-mac-hub-env.sh — keep identical)
   set_env_var() {
@@ -116,6 +118,8 @@ apply_hub_env_update() {
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
+  set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
 }
 
 DEFAULT_URL="postgresql://localhost:5432/guardian_posse_local"
@@ -138,6 +142,10 @@ assert_contains "$ENV" "HOST=0.0.0.0"      "T1-hub: HOST written by hub installe
 assert_contains "$ENV" "NODE_ROLE=hub"      "T1-hub: NODE_ROLE=hub written"
 assert_contains "$ENV" "PI_HUB_MODE=1"     "T1-hub: PI_HUB_MODE=1 written"
 assert_contains "$ENV" "NUCLEUS_HUB=1"     "T1-hub: NUCLEUS_HUB=1 written"
+assert_contains "$ENV" "GP_LOCAL_HUB_DIR=\"$_TMPDIR/.guardian-posse/hub-documents\"" \
+  "T1-hub: GP_LOCAL_HUB_DIR written"
+assert_contains "$ENV" "GP_LOCAL_HUB_ID=test-hub" \
+  "T1-hub: stable GP_LOCAL_HUB_ID written"
 
 # ---------------------------------------------------------------------------
 # T2-hub: Custom DATABASE_URL is preserved (hub path mirrors install.sh logic)
