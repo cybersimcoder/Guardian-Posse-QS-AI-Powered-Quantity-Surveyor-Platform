@@ -109,6 +109,10 @@ describe("GET /api/kojie/pi/script — token-path download (SovereignPi targets)
         expect(body).toContain("HAK5");
         expect(body).toContain("sha256");
       }
+      if (target === "fpe-harvest-pi") {
+        expect(body).toContain("sudo tee /etc/systemd/system/gp-fpe-harvest.service");
+        expect(body).not.toContain("cat > /etc/systemd/system/gp-fpe-harvest.service");
+      }
     });
   }
 });

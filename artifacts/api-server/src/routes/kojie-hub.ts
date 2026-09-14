@@ -4152,7 +4152,7 @@ console.log(\`[FPEH] FPE-HARVEST-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
 harvest(); setInterval(harvest, 30_000);
 AGENT
 NODE_BIN="\$(command -v node)"
-cat > /etc/systemd/system/gp-fpe-harvest.service <<SVC
+sudo tee /etc/systemd/system/gp-fpe-harvest.service >/dev/null <<SVC
 [Unit]
 Description=Guardian Posse FPE-HARVEST-Pi (FPEH-CR GP-#1847)
 After=network-online.target
