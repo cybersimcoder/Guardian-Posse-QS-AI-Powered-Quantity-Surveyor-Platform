@@ -18,3 +18,15 @@ host, reject loopback/link-local and placeholder peer addresses, and propagate
 Hub details through the generated connection file. Keep Ollama loopback-only.
 Do not convert the separate MINT crossover/enclave point-to-point link to DHCP;
 that security link intentionally remains static.
+
+The confirmed demonstration fleet uses a dedicated static `10.0.0.0/24`
+Ethernet segment: Hub `.1`, Edge `.2`, and Pis `.3+`, with gateway and DNS left
+blank so Wi-Fi retains the internet default route.
+
+**Why:** The user confirmed this layout is working and chose to retain it rather
+than migrate the fleet to `10.10.10.0/24`.
+
+**How to apply:** Preserve these addresses in fleet guidance and generated local
+connection settings. Treat loss of reachability as an interface, route, link,
+or firewall fault first; do not recommend renumbering unless an actual subnet
+overlap is demonstrated.
