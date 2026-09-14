@@ -11,7 +11,7 @@ import {
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface TelemetryNode {
   node_id: string;
-  role: "field" | "relay" | "hub";
+  role: "field" | "relay" | "hub" | "edge";
   label: string;
   status: "online" | "offline" | "unknown";
   last_seen: string | null;
@@ -58,6 +58,7 @@ function roleIcon(role: string) {
 function roleColor(role: string) {
   if (role === "field") return "text-emerald-400 bg-emerald-400/10 border-emerald-400/30";
   if (role === "relay") return "text-sky-400 bg-sky-400/10 border-sky-400/30";
+  if (role === "edge") return "text-violet-300 bg-violet-400/10 border-violet-400/30";
   return "text-primary bg-primary/10 border-primary/30";
 }
 
@@ -151,6 +152,10 @@ export default function PiTelemetry() {
             if (!data) continue;
             try {
               const msg = JSON.parse(data);
+              if (msg.type === "node-heartbeat") {
+                void fetchNodes();
+                continue;
+              }
               if (msg.type !== "packet") continue;
               const pkt: TelemetryPacket = {
                 id: msg.id,
@@ -182,6 +187,8 @@ export default function PiTelemetry() {
     if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") return;
     fetchNodes();
     fetchPackets();
+    const poll = window.setInterval(fetchNodes, 30_000);
+    return () => window.clearInterval(poll);
   }, [apiSessionStatus, fetchNodes, fetchPackets, isLoaded, isSignedIn]);
 
   // Auto-scroll stream
@@ -203,6 +210,7 @@ export default function PiTelemetry() {
 
   const fieldNodes = nodes.filter(n => n.role === "field");
   const relayNodes = nodes.filter(n => n.role === "relay");
+  const edgeNodes = nodes.filter(n => n.role === "edge");
   const hubNodes = nodes.filter(n => n.role === "hub");
   const onlineCount = nodes.filter(n => n.status === "online").length;
 
@@ -234,7 +242,7 @@ export default function PiTelemetry() {
               <h1 className="text-xl font-bold text-white tracking-tight">Pi Cubed™ Telemetry</h1>
               <span className="text-[10px] font-mono text-slate-500 border border-slate-700 rounded px-1.5 py-0.5">FAM-PCT</span>
             </div>
-            <p className="text-slate-400 text-xs">Sovereign live telemetry mesh · 2 Raspberry Pis + API Server · OT/IT environments</p>
+            <p className="text-slate-400 text-xs">Sovereign live telemetry mesh · Pi fleet + Mac Mini Edge AI Server + Operations Hub</p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -322,10 +330,37 @@ export default function PiTelemetry() {
 
                 {/* Arrow */}
                 <div className="flex flex-col items-center gap-1 px-4">
-                  <div className="h-px w-20 bg-gradient-to-r from-sky-400/60 to-primary/60 relative">
+                  <div className="h-px w-14 bg-gradient-to-r from-sky-400/60 to-violet-400/60 relative">
+                    <ChevronRight className="w-3 h-3 text-violet-300 absolute -right-1.5 -top-1.5" />
+                  </div>
+                  <div className="text-[9px] text-slate-600 font-mono">LAN relay</div>
+                </div>
+
+                {/* Mac Mini Edge */}
+                <div className="flex flex-col items-center gap-2 w-44">
+                  <div className={`w-16 h-16 rounded-2xl bg-violet-400/10 border flex items-center justify-center ${
+                    edgeNodes.some(node => node.status === "online") ? "border-emerald-400/50" : "border-violet-400/30"
+                  }`}>
+                    <Server className="w-8 h-8 text-violet-300" />
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xs font-bold text-violet-300">Mac Mini</div>
+                    <div className="text-[10px] text-slate-400">Edge AI Server</div>
+                    <div className="text-[10px] text-slate-500 mt-1">
+                      {edgeNodes.length === 0
+                        ? "Awaiting heartbeat"
+                        : edgeNodes.some(node => node.status === "online") ? "Heartbeat received" : "Heartbeat stale"}
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono">:8090</div>
+                </div>
+
+                {/* Arrow */}
+                <div className="flex flex-col items-center gap-1 px-4">
+                  <div className="h-px w-14 bg-gradient-to-r from-violet-400/60 to-primary/60 relative">
                     <ChevronRight className="w-3 h-3 text-primary absolute -right-1.5 -top-1.5" />
                   </div>
-                  <div className="text-[9px] text-slate-600 font-mono">CRTA verified</div>
+                  <div className="text-[9px] text-slate-600 font-mono">Hub uplink</div>
                 </div>
 
                 {/* Hub */}

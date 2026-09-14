@@ -168,6 +168,15 @@ function bearerToken(req: Request): string | null {
   return match?.[1]?.trim() || null;
 }
 
+function validEdgeApiKey(req: Request): boolean {
+  const supplied = req.header("x-api-key")?.trim() || bearerToken(req) || "";
+  const expected = process.env.KOJIE_API_KEY ?? "";
+  if (!supplied || !expected) return false;
+  const suppliedHash = crypto.createHash("sha256").update(supplied).digest();
+  const expectedHash = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(suppliedHash, expectedHash);
+}
+
 function signedReceiptFromBody(body: Record<string, unknown>): SignedTelemetryReceipt | null {
   const nodeId = body.nodeId;
   const epochSeq = typeof body.epochSeq === "number" ? body.epochSeq : null;
@@ -428,6 +437,69 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
   }
 });
 
+// ── POST /api/telemetry/edge-heartbeat ────────────────────────────────────────
+// Mac Mini Edge Server registration beacon. This is operational presence
+// evidence only; it does not claim that the codec or AI workload is healthy.
+router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => {
+  if (!validEdgeApiKey(req)) {
+    res.status(401).json({ error: "valid_edge_api_key_required" });
+    return;
+  }
+
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
+  const edgePort = typeof body.edgePort === "string" || typeof body.edgePort === "number"
+    ? Number(body.edgePort)
+    : NaN;
+  if (!/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || !Number.isInteger(edgePort) || edgePort < 1 || edgePort > 65535) {
+    res.status(400).json({ error: "valid_node_id_and_edge_port_required" });
+    return;
+  }
+
+  try {
+    await ensurePiTelemetryTables();
+    const now = new Date();
+    const label = `Edge AI Server — ${nodeId.slice(-12)}`;
+    const ipAddress = req.ip ?? null;
+    await pool.query(
+      `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address)
+       VALUES ($1, 'edge', $2, $3, 'online', $4)
+       ON CONFLICT (node_id) DO UPDATE SET
+         role = 'edge',
+         label = EXCLUDED.label,
+         last_seen = EXCLUDED.last_seen,
+         status = 'online',
+         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address)`,
+      [nodeId, label, now, ipAddress],
+    );
+    broadcast({
+      type: "node-heartbeat",
+      nodeId,
+      role: "edge",
+      label,
+      status: "online",
+      edgePort,
+      lastSeen: now.toISOString(),
+      ipAddress,
+    });
+    res.json({
+      ok: true,
+      node: {
+        nodeId,
+        role: "edge",
+        label,
+        status: "online",
+        edgePort,
+        lastSeen: now.toISOString(),
+        ipAddress,
+      },
+    });
+  } catch (error) {
+    logRouteError(req, error, "edge heartbeat failed");
+    res.status(500).json({ error: "edge_heartbeat_failed" });
+  }
+});
+
 // ── PI2 one-time enrollment — issues no reusable device credential ───────────
 router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const nodeId = typeof req.body?.nodeId === "string" ? req.body.nodeId.trim() : "";
@@ -598,10 +670,11 @@ router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, 
   try {
     await ensurePiTelemetryTables();
 
-    // Mark nodes offline if not seen in 60 s
+    // Edge beacons run every 60 s. Use a grace interval so scheduler or network
+    // jitter does not flap a healthy server offline at the exact boundary.
     await pool.query(
       `UPDATE pi_telemetry_nodes SET status = 'offline'
-       WHERE last_seen < NOW() - INTERVAL '60 seconds' AND status = 'online'`
+       WHERE last_seen < NOW() - INTERVAL '150 seconds' AND status = 'online'`
     );
 
     type NodeRow = { id: number; node_id: string; role: string; label: string; last_seen: string | null; status: string; ip_address: string | null; registered_at: string };

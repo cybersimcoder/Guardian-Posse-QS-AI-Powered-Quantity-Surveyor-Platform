@@ -126,3 +126,4 @@
 - [MINT VeriGate live evidence](mint-verigate-live-evidence.md) — use fresh Hub history; Nucleus version evidence is explicit, and deterministic Gate B is not AI Governor.
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.
 - [Nuclear report reading style](nuclear-report-reading-style.md) — use dense engineering layouts, offline-safe system fonts, tabular values, and clean print output.
+- [Mac Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — show Edge online only from fresh authenticated beacons; cable presence and API self-tests are insufficient.
