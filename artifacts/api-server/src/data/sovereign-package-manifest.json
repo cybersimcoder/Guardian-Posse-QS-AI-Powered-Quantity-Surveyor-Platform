@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "77b8e230ce2308edf123d9488628ee65cac766681be4d1430002cd039d9ec4b9",
+  "sharedRuntimeDeliveryIntegritySha256": "442262175d5f9de4a5e7fdfee09cf0e2bb2a0ab0ffc9013dbab8f371095ff5c7",
   "platforms": [
     {
       "id": "linux",
@@ -762,16 +762,6 @@
             "architecture": "x86_64",
             "path": "scripts/spiderclaw-service/windows/SpiderClawServiceHost.cs",
             "sha256": "78abbdcb032a0cfddaf96b6d883cb88d7d146476b8f9a61d31320c5cdb37f132",
-            "signature": {
-              "status": "unsigned"
-            }
-          },
-          {
-            "kind": "native-service-runtime",
-            "platform": "windows",
-            "architecture": "x86_64",
-            "path": "artifacts/api-server/dist/index.mjs",
-            "sha256": "d9df17585231c67b77b7cff778780344b8b6d3b7ca6aba478d277a1781282233",
             "signature": {
               "status": "unsigned"
             }

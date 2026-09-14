@@ -343,9 +343,10 @@ export function buildInstallPlan(request: PlanRequest) {
   }));
   const windowsSpiderRuntime = selectedComponents.some(component => component.id === "spiderclaw")
     ? manifest.components.find(component => component.id === "spiderclaw")?.deliveryIntegrity.artifacts.find(
-      artifact => artifact.kind === "native-service-runtime"
-        && (!("platform" in artifact) || artifact.platform === "windows")
-        && (!("architecture" in artifact) || artifact.architecture === request.target.architecture),
+      // The anchored shared delivery inventory is the sole authority for the
+      // cross-platform Node bootstrap. Do not duplicate its path/hash in the
+      // component manifest merely to construct the Windows installer command.
+      artifact => artifact.kind === "api-bootstrap",
     )?.path.replaceAll("/", "\\")
     : undefined;
   const commandBase = request.mode === "offline"

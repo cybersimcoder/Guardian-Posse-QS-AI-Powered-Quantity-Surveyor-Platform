@@ -7206,6 +7206,8 @@ function _buildPiBundle(): Promise<string> {
       // Use cleaned package.json (workspace:* stripped) so `npm install` works on the Pi
       { src: ".pi-bundle-package.json",                      dest: "api-server/package.json" },
       { src: "artifacts/api-server/src/data/training-packs", dest: "api-server/src/data/training-packs" },
+      { src: "artifacts/api-server/src/data/sovereign-package-manifest.json", dest: "api-server/src/data/sovereign-package-manifest.json" },
+      { src: "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json", dest: "api-server/src/data/sovereign-package-shared-runtime-integrity.json" },
       // A complete, local-only installer path.  These scripts are deliberately
       // copied as a directory: the launcher verifies every file using the
       // MANIFEST.sha256 written below before it starts either node role.
@@ -7351,16 +7353,17 @@ function _getPiBundle(): Promise<string> {
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);
         console.log(`[pi-bundle] cache stale (dist is ${staleSecs}s newer) — rebuilding`);
       } catch {
-        // dist/index.mjs not found (dev build absent); serve existing cache as-is
-        return Promise.resolve(_PI_BUNDLE_CACHE);
+        // Never serve a cache whose source runtime cannot be inspected.
+        console.log("[pi-bundle] API dist missing — refusing cached archive");
       }
     }
   } catch { /* cache not yet built */ }
 
   // Kick off a new build. Concurrent requests share this single Promise.
-  _piBundleBuild = _buildPiBundle().catch(err => {
-    _piBundleBuild = null; // reset so next request can retry
-    throw err;
+  _piBundleBuild = _buildPiBundle().finally(() => {
+    // Keep only in-flight work in memory. Every later request must re-evaluate
+    // the on-disk cache against the current production build.
+    _piBundleBuild = null;
   });
   return _piBundleBuild;
 }

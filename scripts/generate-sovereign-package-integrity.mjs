@@ -70,6 +70,19 @@ const artifacts = [
   })),
 ].sort((a, b) => a.path.localeCompare(b.path));
 
+for (const component of manifest.components) {
+  for (const artifact of component.deliveryIntegrity.artifacts) {
+    const absolute = path.resolve(root, artifact.path);
+    if (!absolute.startsWith(`${root}${path.sep}`) || !fs.existsSync(absolute)) {
+      throw new Error(`Manifest component ${component.id} declares a missing or unsafe artifact: ${artifact.path}`);
+    }
+    const actual = sha256(absolute);
+    if (actual !== artifact.sha256) {
+      throw new Error(`Manifest component ${component.id} has a stale artifact hash: ${artifact.path}`);
+    }
+  }
+}
+
 const integrity = {
   integrityScope: "delivered-artifact",
   componentIds: [
@@ -84,7 +97,19 @@ const integrity = {
   artifacts,
 };
 
-fs.writeFileSync(integrityPath, `${JSON.stringify(integrity, null, 2)}\n`);
-manifest.sharedRuntimeDeliveryIntegritySha256 = sha256(integrityPath);
-fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`Recorded ${artifacts.length} delivered files and updated the manifest trust root.`);
+const integrityBytes = `${JSON.stringify(integrity, null, 2)}\n`;
+const integrityHash = crypto.createHash("sha256").update(integrityBytes).digest("hex");
+if (process.argv.includes("--check")) {
+  if (!fs.existsSync(integrityPath) || fs.readFileSync(integrityPath, "utf8") !== integrityBytes) {
+    throw new Error("Sovereign shared-runtime integrity inventory is stale; run pnpm sovereign:integrity.");
+  }
+  if (manifest.sharedRuntimeDeliveryIntegritySha256 !== integrityHash) {
+    throw new Error("Sovereign manifest trust root is stale; run pnpm sovereign:integrity.");
+  }
+  console.log(`Verified ${artifacts.length} delivered files and the manifest trust root.`);
+} else {
+  fs.writeFileSync(integrityPath, integrityBytes);
+  manifest.sharedRuntimeDeliveryIntegritySha256 = integrityHash;
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`Recorded ${artifacts.length} delivered files and updated the manifest trust root.`);
+}

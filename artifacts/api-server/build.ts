@@ -1,9 +1,10 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { build as esbuild } from "esbuild";
-import { rm, readFile } from "fs/promises";
+import { rm, readFile, writeFile } from "fs/promises";
 import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
+import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -133,6 +134,10 @@ async function buildAll() {
     external: [...externals, ...alwaysExternal],
     logLevel: "info",
   });
+  const workspaceRoot = path.resolve(__dirname, "../..");
+  const inputDigest = computeApiBuildInputDigest(workspaceRoot);
+  await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
+  console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);
 }
 
 buildAll().catch((err) => {

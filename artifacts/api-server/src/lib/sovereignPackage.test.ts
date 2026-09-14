@@ -55,13 +55,9 @@ describe("Sovereign Package contract", () => {
       deliveryIntegrity: { artifacts: [expect.objectContaining({ kind: "forward-plan-engine-package" })] },
     });
     for (const component of sovereignPackageManifest.components) {
-      const usesShared = (shared.componentIds as readonly string[]).includes(component.id);
-      const componentOnly = ["spiderclaw", "quadradisic-governor"].includes(component.id)
-        ? component.deliveryIntegrity.artifacts.filter(artifact => ["package-archive", "checksum", "manifest", "dedicated-installer"].includes(artifact.kind))
-        : [];
-      const delivery = usesShared
-        ? { ...shared, artifacts: [...shared.artifacts, ...componentOnly] }
-        : component.deliveryIntegrity;
+      // Validate the exact effective delivery set produced by the production
+      // shared-integrity merge, including every component-specific artifact.
+      const delivery = component.deliveryIntegrity;
       expect(delivery.integrityScope).toBe("delivered-artifact");
       expect(delivery.artifacts.length).toBeGreaterThan(0);
       for (const artifact of delivery.artifacts) {
@@ -81,15 +77,10 @@ describe("Sovereign Package contract", () => {
 
   it("verifies real default Linux and Windows delivery declarations before installation", () => {
     const workspaceRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-    const rawManifest = JSON.parse(readFileSync(
+      const rawManifest = JSON.parse(readFileSync(
       resolve(workspaceRoot, "artifacts/api-server/src/data/sovereign-package-manifest.json"),
       "utf8",
     )) as typeof sovereignPackageManifest;
-    const shared = JSON.parse(readFileSync(
-      resolve(workspaceRoot, rawManifest.sharedRuntimeDeliveryIntegrityPath),
-      "utf8",
-    )) as { componentIds: string[]; artifacts: Array<{ path: string; sha256: string }> };
-
     for (const target of [
       { platform: "linux", architecture: "x86_64" },
       { platform: "windows", architecture: "x86_64" },
@@ -102,18 +93,13 @@ describe("Sovereign Package contract", () => {
         ...(matrix.separateDesktopComponentIds ?? []),
         ...(matrix.stagedComponentIds ?? []),
       ]);
-      const defaultComponents = rawManifest.components.filter(component =>
+        const defaultComponents = sovereignPackageManifest.components.filter(component =>
         !component.optional && selectedIds.has(component.id),
       );
       expect(defaultComponents.length).toBeGreaterThan(0);
 
       for (const component of defaultComponents) {
-        // The external shared-runtime record is authoritative for shared
-        // components; per-component copies in the raw manifest are not a
-        // second trust root and must not override the anchored record.
-        const declared = shared.componentIds.includes(component.id)
-          ? shared.artifacts
-          : component.deliveryIntegrity.artifacts;
+        const declared = component.deliveryIntegrity.artifacts;
         const targetArtifacts = declared.filter(artifact =>
           !("platform" in artifact) || !artifact.platform || artifact.platform === target.platform,
         );

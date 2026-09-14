@@ -16,6 +16,8 @@
     "bundle:census": "node scripts/bundle-census.mjs",
     "bundle:census:test": "node scripts/test-bundle-census.mjs",
     "sovereign:integrity": "node scripts/generate-sovereign-package-integrity.mjs",
+    "sovereign:integrity:check": "node scripts/generate-sovereign-package-integrity.mjs --check",
+    "build:sovereign-release": "pnpm --filter @guardian-posse/nucleus-sdk run build && pnpm --filter @workspace/ai-governance-evidence run build && pnpm --filter @workspace/api-server run build && pnpm run sovereign:integrity && pnpm run sovereign:integrity:check",
     "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
     "test:product-packages": "node scripts/product-packages/tests/run-tests.mjs",
     "test:verified-stack": "bash scripts/offline/test-verified-stack.sh",

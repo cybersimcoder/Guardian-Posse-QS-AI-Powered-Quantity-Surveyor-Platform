@@ -5,7 +5,7 @@
 #  installer reaches any field node.
 #
 #  Checks:
-#    1. dist/index.mjs exists and is NEWER than src/routes/kojie-hub.ts
+#    1. dist carries the exact fingerprint of the complete API production inputs
 #    2. The dist-bundle endpoint (authenticated) returns Content-Type:
 #       application/gzip and advertises a Content-Length ≥ 5 MB
 #
@@ -26,7 +26,6 @@
 set -euo pipefail
 
 DIST_FILE="artifacts/api-server/dist/index.mjs"
-SRC_FILE="artifacts/api-server/src/routes/kojie-hub.ts"
 MIN_BUNDLE_BYTES=5242880   # 5 MB floor — a real Pi bundle is ~20+ MB
 PROBE_PORT=18443           # private port, unlikely to collide with dev server
 PROBE_MAX_WAIT=90          # seconds to wait for the probe server to be ready
@@ -54,36 +53,17 @@ if [[ ! -f "$DIST_FILE" ]]; then
   exit 1
 fi
 
-# ── 2. mtime check ───────────────────────────────────────────────────────────
-# Use GNU stat -c on Linux; BSD stat -f on macOS.
-# For the SOURCE file, prefer git's author-time over filesystem mtime.
-# Git rebase replays old commits and updates the working-tree mtime to NOW,
-# which would always make the dist appear stale immediately after a merge.
-# Author-time is preserved through rebases and reflects when the code was
-# actually written, not when git last touched the file.
-DIST_MTIME=$(stat -c "%Y" "$DIST_FILE" 2>/dev/null || stat -f "%m" "$DIST_FILE")
-SRC_GIT_AT=$(git log --format="%at" -1 -- "$SRC_FILE" 2>/dev/null || true)
-if [[ -n "$SRC_GIT_AT" && "$SRC_GIT_AT" -gt 0 ]]; then
-  SRC_MTIME="$SRC_GIT_AT"
+# ── 2. complete production-input fingerprint ─────────────────────────────────
+if pnpm --silent --filter @workspace/api-server exec tsx scripts/api-build-input-digest.ts --check; then
+  pass "API dist matches the complete production input graph"
 else
-  # Not in git or git unavailable — fall back to filesystem mtime
-  SRC_MTIME=$(stat -c "%Y" "$SRC_FILE" 2>/dev/null || stat -f "%m" "$SRC_FILE")
+  fail "API dist is stale — run pnpm --filter @workspace/api-server run build first"
 fi
 
-DIST_TS=$(date -d "@${DIST_MTIME}" "+%Y-%m-%d %H:%M:%S" 2>/dev/null \
-         || date -r "${DIST_MTIME}" "+%Y-%m-%d %H:%M:%S")
-SRC_TS=$(date -d "@${SRC_MTIME}" "+%Y-%m-%d %H:%M:%S" 2>/dev/null \
-        || date -r "${SRC_MTIME}" "+%Y-%m-%d %H:%M:%S")
-
-echo "  dist/index.mjs : ${DIST_TS}"
-echo "  kojie-hub.ts   : ${SRC_TS}"
-
-if (( DIST_MTIME < SRC_MTIME )); then
-  fail "dist is stale — run pnpm --filter @workspace/api-server run build first"
-  fail "  dist mtime  : ${DIST_TS}"
-  fail "  source mtime: ${SRC_TS}"
+if node scripts/generate-sovereign-package-integrity.mjs --check; then
+  pass "Sovereign delivered-file inventory matches the current production builds"
 else
-  pass "dist/index.mjs is up-to-date (newer than kojie-hub.ts)"
+  fail "Sovereign delivery integrity is stale — run pnpm sovereign:integrity"
 fi
 
 # ── 3. bundle endpoint smoke test ────────────────────────────────────────────
