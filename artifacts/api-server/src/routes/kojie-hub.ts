@@ -3882,8 +3882,8 @@ command -v open >/dev/null 2>&1 && open "\$GUI_URL" 2>/dev/null \
 #    Pi fleet ──UDP:4446──▶ Mac Mini Edge ──HTTPS──▶ Cloud Hub
 #                                        ──HTTP:80──▶ Pi1 Hub
 #
-#  Usage (set HUB_URL to your Pi1 or cloud hub):
-#    HUB_URL=http://192.168.1.10:8080 \\
+#  Usage (defaults to the confirmed MacBook Hub at 10.0.0.1:8080):
+#    HUB_URL=http://10.0.0.1:8080 \\
 #      curl -fsSL "<hub>/api/kojie/pi/script?target=mac-mini-edge" | bash
 # ================================================================
 set -euo pipefail
@@ -3901,7 +3901,7 @@ ARCH=$(uname -m)
 EDGE_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "127.0.0.1")
 GP_BASE="${gpBase}"
 API_KEY="${apiKey}"
-HUB_URL="\${HUB_URL:-${gpBase}}"
+HUB_URL="\${HUB_URL:-http://10.0.0.1:8080}"
 INSTALL_DIR="\$HOME/.guardian-posse-edge"
 NODE_ID="GP-Edge-$(hostname -s 2>/dev/null | head -c 12 | tr -d '.-')-\$(date +%s | tail -c 5)"
 EDGE_PORT="8090"    # nginx relay port
@@ -3909,7 +3909,7 @@ CODEC_PORT="7340"   # nucleus encoder (if bundle includes it)
 
 case "\$HUB_URL" in
   http://HUB-IP:*|https://HUB-IP:*|*"<"*|*">"*)
-    die "HUB_URL still contains a placeholder. Re-run with HUB_URL=http://10.10.10.1:8080"
+    die "HUB_URL still contains a placeholder. Re-run with HUB_URL=http://10.0.0.1:8080"
     ;;
   http://*|https://*) ;;
   *) die "HUB_URL must be an absolute http:// or https:// address" ;;

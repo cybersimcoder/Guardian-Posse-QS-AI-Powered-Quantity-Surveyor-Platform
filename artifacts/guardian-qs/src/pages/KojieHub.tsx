@@ -586,9 +586,9 @@ function EdgeMacMiniFlow() {
           <GenerateInstallLinkButton
             target="mac-mini-edge"
             filename="gp-mac-mini-edge-install.sh"
-            curlPrefix="HUB_URL=http://HUB-IP:8080 "
+            curlPrefix="HUB_URL=http://10.0.0.1:8080 "
           />
-          <p className="text-slate-600 text-[10px] mt-1.5">Replace <code className="font-mono">HUB-IP</code> with your hub's LAN IP (shown in hub-info.env)</p>
+          <p className="text-slate-600 text-[10px] mt-1.5">Configured for the confirmed MacBook Hub at <code className="font-mono">10.0.0.1:8080</code>.</p>
         </Step>
         <Step n={2} title="Point your Pi fleet at the Mac Mini">
           <CmdBlock cmd="HUB_URL=http://MAC-MINI-IP:8090" label="on each Pi, in hub-info.env or as env var:" />
@@ -926,14 +926,14 @@ function MacMiniEdgeCard() {
         <div>③ All Pi /api/* calls proxied → hub &nbsp;④ 60 s heartbeat beacons</div>
         <div>⑤ LaunchAgent auto-start · port 8090</div>
         <div className="text-slate-500 pt-0.5">
-          Set <code className="bg-slate-800 px-1 rounded">HUB_URL=http://&lt;hub-ip&gt;:8080</code> before running
+          Hub: <code className="bg-slate-800 px-1 rounded">HUB_URL=http://10.0.0.1:8080</code>
         </div>
       </div>
 
       <GenerateInstallLinkButton
         target="mac-mini-edge"
         filename="gp-mac-mini-edge-install.sh"
-        curlPrefix="HUB_URL=http://HUB-IP:8080 "
+        curlPrefix="HUB_URL=http://10.0.0.1:8080 "
       />
 
       <div className="text-xs text-slate-500 text-center">

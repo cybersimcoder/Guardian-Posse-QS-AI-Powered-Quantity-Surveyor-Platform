@@ -27,6 +27,10 @@ const src = readFileSync(
   resolve(__dirname, "kojie-hub.ts"),
   "utf8",
 );
+const guardianHubSrc = readFileSync(
+  resolve(__dirname, "../../../guardian-qs/src/pages/KojieHub.tsx"),
+  "utf8",
+);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -240,7 +244,22 @@ describe("mac-mini-edge nginx config (Phase 4)", () => {
 
   it("refuses a placeholder Hub address before reporting readiness", () => {
     expect(src).toContain('HUB_URL still contains a placeholder');
-    expect(src).toContain('HUB_URL=http://10.10.10.1:8080');
+    expect(src).toContain('HUB_URL=http://10.0.0.1:8080');
+  });
+
+  it("defaults the Mac Mini Edge relay to the confirmed Hub address", () => {
+    expect(src).toContain('HUB_URL="\\${HUB_URL:-http://10.0.0.1:8080}"');
+  });
+
+  it("does not publish a HUB-IP placeholder in Mac Mini Edge install commands", () => {
+    const edgeCommands = guardianHubSrc.match(
+      /target="mac-mini-edge"[\s\S]{0,180}?curlPrefix="([^"]+)"/g,
+    ) ?? [];
+    expect(edgeCommands.length).toBe(2);
+    for (const command of edgeCommands) {
+      expect(command).toContain("HUB_URL=http://10.0.0.1:8080");
+      expect(command).not.toContain("HUB-IP");
+    }
   });
 
   it("requires the local relay health endpoint to answer before reporting readiness", () => {
