@@ -227,7 +227,7 @@ router.get("/kojie/pi/script/signed-url", requireAuth, requireSuperAdmin, (req: 
 // ── GET /api/kojie/pi/script ───────────────────────────────────────────────────
 // Auth: signed token (?token=…) for Pi bootstrap, OR Clerk-authenticated Kojie
 // session for portal direct download.  Scripts embed live API keys — keep gated.
-router.get("/kojie/pi/script", scriptAuthMiddleware, (req: Request, res: Response) => {
+router.get("/kojie/pi/script", scriptAuthMiddleware, async (req: Request, res: Response) => {
   const { token } = req.query;
   let target = String(req.query.target ?? "pi1").toLowerCase();
   if (token) {
@@ -5606,7 +5606,37 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
       // ── FAM-GHN GP Home Network Sovereign Pi — GP-#2100–#2109 ────────────────
       // GHNFB/GHNVPN/GHNDASH/GHNDNS/GHNDIAG/GHNLIC/GHNWUP/GHNIMG/GHNVLAN/GHNQR
       // GP-NP-121 — zero-npm dashboard-server; CRTA-chained posture every 5 min.
-      const ghnApiKey = process.env.KOJIE_API_KEY ?? "";
+      const ghnNodeId = `GHN-${crypto.randomBytes(6).toString("hex")}`;
+      const enrollmentTokenId = crypto.randomUUID();
+      const enrollmentSecret = crypto.randomBytes(32).toString("base64url");
+      const enrollmentToken = `${enrollmentTokenId}.${enrollmentSecret}`;
+      const enrollmentExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+      try {
+        await pool.query(`
+          CREATE TABLE IF NOT EXISTS pi_telemetry_bootstrap_tokens (
+            token_id TEXT PRIMARY KEY,
+            node_id TEXT NOT NULL,
+            token_hash TEXT NOT NULL,
+            expires_at TIMESTAMPTZ NOT NULL,
+            consumed_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `);
+        await pool.query(
+          `INSERT INTO pi_telemetry_bootstrap_tokens (token_id, node_id, token_hash, expires_at)
+           VALUES ($1, $2, $3, $4)`,
+          [
+            enrollmentTokenId,
+            ghnNodeId,
+            crypto.createHash("sha256").update(enrollmentSecret).digest("hex"),
+            enrollmentExpiresAt,
+          ],
+        );
+      } catch (error) {
+        console.error("[kojie-hub] GHN telemetry enrollment token issuance failed:", error);
+        res.status(503).json({ ok: false, error: "Unable to issue the one-time telemetry enrollment token." });
+        return;
+      }
       domainScript = `#!/usr/bin/env bash
 # ================================================================
 #  Guardian Posse(tm)  Home Network Sovereign Pi -- FAM-GHN
@@ -5642,9 +5672,9 @@ step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
 [ "\$(id -u)" -eq 0 ] || die "Must run as root -- prefix with: sudo bash"
 
 HUB_URL="\${HUB_URL:-${gpBase}}"
-KOJIE_API_KEY="${ghnApiKey}"
+ENROLLMENT_TOKEN="${enrollmentToken}"
 INSTALL_DIR="/opt/gp-home-network"
-NODE_ID="GHN-\$(hostname -s | head -c 12)-\$(openssl rand -hex 3)"
+NODE_ID="${ghnNodeId}"
 DASH_PORT="9090"
 DIAG_INTERVAL=300
 
@@ -5662,7 +5692,7 @@ echo ""
 step "Phase 1 -- System packages"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \\
-  ufw dnsmasq wireguard wireguard-tools curl jq openssl \\
+  ufw dnsmasq wireguard wireguard-tools curl jq openssl python3 \\
   qrencode iptables iproute2 ca-certificates
 
 NODE_OK=false
@@ -5902,19 +5932,48 @@ cat > "\$INSTALL_DIR/node-snapshot.json" <<SNAPEOF
 SNAPEOF
 ok "GHNIMG: snapshot -> \$INSTALL_DIR/node-snapshot.json"
 
-# ---- phase 9: GHNLIC + GHNWUP: CRTA receipt daemon --------------------------
-step "Phase 9 -- GHNLIC + GHNWUP: CRTA posture daemon"
+# ---- phase 9: GHNLIC + GHNWUP: signed receipt daemon ------------------------
+step "Phase 9 -- GHNLIC + GHNWUP: Ed25519 telemetry enrollment"
+KEY_DIR="/etc/gp-home-network"
+PRIVATE_KEY="\$KEY_DIR/ed25519-private.pem"
+PUBLIC_KEY="\$KEY_DIR/ed25519-public.pem"
+KEY_ID="\${NODE_ID}-ed25519"
+mkdir -p "\$KEY_DIR" /var/lib/gp-home-network
+chmod 700 "\$KEY_DIR" /var/lib/gp-home-network
+if [ ! -f "\$PRIVATE_KEY" ]; then
+  openssl genpkey -algorithm Ed25519 -out "\$PRIVATE_KEY"
+  openssl pkey -in "\$PRIVATE_KEY" -pubout -out "\$PUBLIC_KEY"
+  chmod 600 "\$PRIVATE_KEY"
+fi
+[ -f "\$PUBLIC_KEY" ] || openssl pkey -in "\$PRIVATE_KEY" -pubout -out "\$PUBLIC_KEY"
+ENROLL_BODY="\$(python3 - "\$NODE_ID" "\$KEY_ID" "\$PUBLIC_KEY" <<'PY'
+import json, pathlib, sys
+print(json.dumps({"nodeId": sys.argv[1], "keyId": sys.argv[2], "publicKeyPem": pathlib.Path(sys.argv[3]).read_text()}))
+PY
+)"
+curl --fail --silent --show-error --max-time 20 \\
+  -X POST "\${HUB_URL%/}/api/telemetry/pi2/enroll" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer \$ENROLLMENT_TOKEN" \\
+  --data "\$ENROLL_BODY" > /var/lib/gp-home-network/enrollment.json \\
+  || die "Telemetry key enrollment failed; no unsigned fallback was installed."
+chmod 600 /var/lib/gp-home-network/enrollment.json
+ok "GHN telemetry key enrolled: \$KEY_ID"
+
+step "Phase 9b -- GHNLIC + GHNWUP: signed posture daemon"
 cat > "\$INSTALL_DIR/ghn-agent.sh" <<'AGENTEOF'
 #!/usr/bin/env bash
 # Guardian Posse(tm) GHN Posture Agent -- GHNLIC-CR + GHNWUP-CR
+set -euo pipefail
 source /etc/gp-home-network/agent.env 2>/dev/null || true
 NODE_ID="\${NODE_ID:-GHN-node}"
 HUB_URL="\${HUB_URL:-}"
 INTERVAL="\${DIAG_INTERVAL:-300}"
-EPOCH_SEQ=0
-PREV_HASH="GENESIS"
-
-crta() { echo -n "\${NODE_ID}:\${1}:\${2}:\${3}" | openssl dgst -sha256 2>/dev/null | awk '{print $2}'; }
+STATE_DIR="/var/lib/gp-home-network"
+EPOCH_FILE="\$STATE_DIR/verified-epoch"
+HASH_FILE="\$STATE_DIR/verified-receipt-hash"
+EPOCH_SEQ="\$(cat "\$EPOCH_FILE" 2>/dev/null || echo 0)"
+PREV_HASH="\$(cat "\$HASH_FILE" 2>/dev/null || echo GENESIS)"
 
 collect() {
   local temp="$(awk '{printf "%.1f", $1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo N/A)"
@@ -5928,17 +5987,51 @@ collect() {
 echo "[$(date -u +%H:%M:%SZ)] GHN agent \${NODE_ID} started"
 
 while true; do
-  EPOCH_SEQ=$((EPOCH_SEQ + 1))
+  NEXT_SEQ=$((EPOCH_SEQ + 1))
   TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   DIAG="$(collect 2>/dev/null || echo '{}')"
-  SEAL="$(crta "$EPOCH_SEQ" "$DIAG" "$PREV_HASH")"
-  PKT="$(jq -nc --arg nid "$NODE_ID" --arg role "ghn"     --argjson seq "$EPOCH_SEQ" --argjson d "$DIAG"     --arg ts "$TS" --arg seal "$SEAL" --arg prev "$PREV_HASH"     '{"nodeId":$nid,"role":$role,"epochSeq":$seq,"payload":$d,"timestamp":$ts,"crtaHash":$seal,"prevCrtaHash":$prev}')"
+  CANONICAL="\$(python3 - "\$NODE_ID" "\$KEY_ID" "\$NEXT_SEQ" "\$TS" "\$DIAG" "\$PREV_HASH" <<'PY'
+import json, sys
+print(json.dumps({
+  "algorithm": "Ed25519",
+  "epochSeq": int(sys.argv[3]),
+  "formatVersion": 1,
+  "issuedAt": sys.argv[4],
+  "keyId": sys.argv[2],
+  "nodeId": sys.argv[1],
+  "payload": json.loads(sys.argv[5]),
+  "prevReceiptHash": sys.argv[6],
+}, sort_keys=True, separators=(",", ":")))
+PY
+)"
+  SIGNATURE="\$(printf '%s' "\$CANONICAL" | openssl pkeyutl -sign -rawin -inkey "\$PRIVATE_KEY" | base64 -w 0)"
+  PKT="\$(python3 - "\$CANONICAL" "\$SIGNATURE" <<'PY'
+import json, sys
+packet = json.loads(sys.argv[1])
+packet["signature"] = sys.argv[2]
+packet["role"] = "field"
+packet["label"] = "GP Home Network Sovereign Pi"
+print(json.dumps(packet, separators=(",", ":")))
+PY
+)"
   if [ -n "$HUB_URL" ]; then
-    curl -sf --connect-timeout 5 --max-time 15       -X POST "\${HUB_URL}/api/telemetry/ingest"       -H "Content-Type: application/json"       -H "x-api-key: \${KOJIE_API_KEY:-}"       -d "$PKT" >/dev/null 2>&1 &&       echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} seal=\${SEAL:0:12}... -> hub OK" ||       echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} hub unreachable"
+    if RESPONSE="\$(curl -sf --connect-timeout 5 --max-time 15 -X POST "\${HUB_URL%/}/api/telemetry/ingest" -H "Content-Type: application/json" -d "\$PKT")"; then
+      NEXT_HASH="\$(printf '%s' "\$RESPONSE" | jq -r '.receipt.crtaHash // empty')"
+      if [ -n "\$NEXT_HASH" ]; then
+        EPOCH_SEQ="\$NEXT_SEQ"
+        PREV_HASH="\$NEXT_HASH"
+        printf '%s\n' "\$EPOCH_SEQ" > "\$EPOCH_FILE"
+        printf '%s\n' "\$PREV_HASH" > "\$HASH_FILE"
+        echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} receipt=\${PREV_HASH:0:12}... Ed25519 verified"
+      else
+        echo "[$(date -u +%H:%M:%SZ)] hub response omitted verified receipt hash"
+      fi
+    else
+      echo "[$(date -u +%H:%M:%SZ)] epoch=\${NEXT_SEQ} hub unreachable or receipt rejected"
+    fi
   else
-    echo "[$(date -u +%H:%M:%SZ)] epoch=\${EPOCH_SEQ} seal=\${SEAL:0:12}... (local only)"
+    echo "[$(date -u +%H:%M:%SZ)] no Hub URL; signed telemetry not delivered"
   fi
-  PREV_HASH="$SEAL"
   sleep "$INTERVAL"
 done
 AGENTEOF
@@ -5953,7 +6046,8 @@ NODE_ID=\$NODE_ID
 HUB_URL=\$HUB_URL
 DASH_PORT=\$DASH_PORT
 DIAG_INTERVAL=\$DIAG_INTERVAL
-KOJIE_API_KEY=\$KOJIE_API_KEY
+KEY_ID=\$KEY_ID
+PRIVATE_KEY=\$PRIVATE_KEY
 ENVEOF
 chmod 600 /etc/gp-home-network/agent.env
 

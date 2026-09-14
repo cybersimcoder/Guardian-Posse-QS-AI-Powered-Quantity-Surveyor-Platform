@@ -25,6 +25,10 @@ interface TelemetryPacket {
   payload: Record<string, unknown>;
   crta_hash: string;
   verified: boolean;
+  crypto_status?: "verified" | "legacy" | "failed";
+  crypto_error?: string | null;
+  key_id?: string | null;
+  verified_at?: string | null;
   received_at: string;
 }
 
@@ -164,6 +168,10 @@ export default function PiTelemetry() {
                 payload: msg.payload ?? {},
                 crta_hash: msg.crtaHash ?? "",
                 verified: msg.verification?.status === "verified",
+                crypto_status: msg.verification?.status ?? "legacy",
+                crypto_error: msg.verification?.reason ?? null,
+                key_id: msg.verification?.keyId ?? null,
+                verified_at: msg.verification?.verifiedAt ?? null,
                 received_at: msg.receivedAt ?? new Date().toISOString(),
               };
               setLivePackets(prev => [pkt, ...prev].slice(0, 50));
@@ -459,9 +467,23 @@ export default function PiTelemetry() {
                           <td className="px-4 py-2 text-slate-400">{pkt.epoch_seq}</td>
                           <td className="px-4 py-2 text-primary">{shortHash(pkt.crta_hash)}</td>
                           <td className="px-4 py-2">
-                            {pkt.verified
-                              ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                              : <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />}
+                            {pkt.verified ? (
+                              <span
+                                title={`Ed25519 signature and receipt chain verified${pkt.key_id ? ` with ${pkt.key_id}` : ""}`}
+                                className="inline-flex items-center gap-1.5 text-emerald-400"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Verified</span>
+                              </span>
+                            ) : (
+                              <span
+                                title={pkt.crypto_error ?? "No independently verifiable device signature was supplied"}
+                                className="inline-flex items-center gap-1.5 text-amber-300"
+                              >
+                                <AlertTriangle className="w-3.5 h-3.5" />
+                                <span>{pkt.crypto_status === "failed" ? "Failed" : "Legacy — unsigned"}</span>
+                              </span>
+                            )}
                           </td>
                           <td className="px-4 py-2 text-slate-500">{elapsed(pkt.received_at)}</td>
                         </tr>
@@ -511,7 +533,23 @@ export default function PiTelemetry() {
                     <span className="text-slate-300 truncate max-w-[160px]">{pkt.node_id}</span>
                     <span className="text-slate-600">epoch={pkt.epoch_seq}</span>
                     <span className="ml-auto text-slate-600">{elapsed(pkt.received_at)}</span>
-                    {pkt.verified && <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />}
+                    {pkt.verified ? (
+                      <span
+                        title={`Ed25519 signature and receipt chain verified${pkt.key_id ? ` with ${pkt.key_id}` : ""}`}
+                        className="inline-flex items-center gap-1 text-emerald-400"
+                      >
+                        <CheckCircle2 className="w-3 h-3 shrink-0" />
+                        verified
+                      </span>
+                    ) : (
+                      <span
+                        title={pkt.crypto_error ?? "No independently verifiable device signature was supplied"}
+                        className="inline-flex items-center gap-1 text-amber-300"
+                      >
+                        <AlertTriangle className="w-3 h-3 shrink-0" />
+                        {pkt.crypto_status === "failed" ? "failed" : "legacy — unsigned"}
+                      </span>
+                    )}
                   </div>
                   <div className="text-slate-500 text-[10px] mb-1">
                     CRTA <span className="text-primary">{shortHash(pkt.crta_hash)}</span>
