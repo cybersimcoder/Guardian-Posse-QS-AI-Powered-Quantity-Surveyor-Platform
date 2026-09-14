@@ -65,6 +65,7 @@ export default function ScanPlanner() {
   const [showCoords, setShowCoords] = useState(true);
   const [showMeta, setShowMeta] = useState(false);
   const [meta, setMeta] = useState({
+    organization: "", reportTitle: "",
     facility: "", surveyUnit: "", instrument: "", preparedBy: "",
     reviewedBy: "", reportDate: new Date().toISOString().slice(0, 10),
     reportNo: "", projectNo: "", isotope: "",
@@ -127,6 +128,8 @@ export default function ScanPlanner() {
   }, [nLines, spacing_ft, W_ft, L_ft]);
 
   function generateScanReport() {
+    const esc = (s: string) => s ? String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
+    const safe = (s: string, fallback = "—") => esc(s) || fallback;
     if (!L_ft || !W_ft || instrWidth <= 0) return;
     const now = new Date();
     const instrLabel = instrIdx === INSTRUMENTS.length - 1
@@ -147,7 +150,7 @@ export default function ScanPlanner() {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>MARSSIM Scan Survey Plan${meta.surveyUnit ? " — " + meta.surveyUnit : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<title>${esc(meta.reportTitle) || "MARSSIM Scan Survey Plan"}${meta.surveyUnit ? " — " + esc(meta.surveyUnit) : ""}${meta.reportNo ? " — " + esc(meta.reportNo) : ""}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
@@ -193,19 +196,20 @@ export default function ScanPlanner() {
 
   <div class="header-box">
     <div class="header-top">
-      <h1>MARSSIM Final Status Survey — Scan Survey Procedure Sheet</h1>
+      <h1>${esc(meta.reportTitle) || "MARSSIM Final Status Survey — Scan Survey Procedure Sheet"}</h1>
+      ${meta.organization ? `<div style="margin-top:8px;font-weight:bold;color:#fff">${esc(meta.organization)}</div>` : ""}
       <div class="sub">Scan Grid Plan · NUREG-1575 Rev. 1, §9.4 · ${clsConfig.label}</div>
       <div class="sub" style="color:#7dd3fc;font-size:9pt;margin-top:4px">10 CFR 20.1402 · MARSSIM Scan Coverage Requirements</div>
     </div>
     <div class="header-meta">
-      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${meta.reportDate}</span></div>
-      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${meta.isotope || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${safe(meta.reportNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${safe(meta.reportDate)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${safe(meta.facility)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${safe(meta.projectNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${safe(meta.surveyUnit)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${safe(meta.isotope)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${safe(meta.preparedBy)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${safe(meta.reviewedBy)}</span></div>
     </div>
   </div>
 
@@ -233,7 +237,7 @@ export default function ScanPlanner() {
       </div>
       <div class="params-box">
         <h3>Scan Parameters</h3>
-        <div class="params-row"><span>Instrument / probe</span><span>${meta.instrument || instrLabel}</span></div>
+        <div class="params-row"><span>Instrument / probe</span><span>${safe(meta.instrument, instrLabel)}</span></div>
         <div class="params-row"><span>Probe effective width</span><span>${instrWidth} cm (${(instrWidth / 2.54).toFixed(1)} in)</span></div>
         <div class="params-row"><span>Grid spacing (max allowed)</span><span>${spacing_cm.toFixed(1)} cm · ${spacing_in.toFixed(1)}" · ${spacing_ft.toFixed(2)} ft</span></div>
         <div class="params-row"><span>Scan speed (target)</span><span>${speedCmS} cm/s (${(parseFloat(speedCmS) / 30.48 * 60).toFixed(1)} ft/min)</span></div>
@@ -299,13 +303,13 @@ export default function ScanPlanner() {
     <div class="sig-grid">
       <div class="sig-block">
         <div class="sig-label">Prepared By (Health Physicist / RSO)</div>
-        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.preparedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
-        <div class="sig-date">Date: ${meta.reportDate}</div>
+        <div class="sig-date">Date: ${safe(meta.reportDate)}</div>
       </div>
       <div class="sig-block">
         <div class="sig-label">Reviewed By (Senior HP / Consultant of Record)</div>
-        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.reviewedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
         <div class="sig-date">Date: ____________________</div>
       </div>
@@ -636,6 +640,8 @@ export default function ScanPlanner() {
               {showMeta && (
                 <div className="px-5 pb-5 border-t border-border grid grid-cols-2 gap-3 pt-4">
                   {([
+                    ["organization", "Organization Name"],
+                    ["reportTitle", "Approval Report Title"],
                     ["facility",    "Facility / Site Name"],
                     ["surveyUnit",  "Survey Unit ID"],
                     ["isotope",     "Radionuclide"],

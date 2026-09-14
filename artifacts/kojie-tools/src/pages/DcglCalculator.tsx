@@ -58,6 +58,7 @@ export default function DcglCalculator() {
   const [showDetails, setShowDetails] = useState(false);
   const [showMeta, setShowMeta] = useState(false);
   const [meta, setMeta] = useState({
+    organization: "", reportTitle: "",
     facility: "", surveyUnit: "", location: "", preparedBy: "",
     reviewedBy: "", reportDate: new Date().toISOString().slice(0, 10),
     reportNo: "", projectNo: "", sampleId: "",
@@ -101,6 +102,8 @@ export default function DcglCalculator() {
   }, [hasResult, isotopeId, dcglW]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function generateDcglReport() {
+    const esc = (s: string) => s ? String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
+    const safe = (s: string, fallback = "—") => esc(s) || fallback;
     if (!hasResult) return;
     const now = new Date();
     const verdictColor = pass ? "#16a34a" : "#dc2626";
@@ -114,7 +117,7 @@ export default function DcglCalculator() {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>DCGL Measurement Record${meta.sampleId ? " — " + meta.sampleId : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<title>${esc(meta.reportTitle) || "DCGL Measurement Record"}${meta.sampleId ? " — " + esc(meta.sampleId) : ""}${meta.reportNo ? " — " + esc(meta.reportNo) : ""}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
@@ -160,21 +163,22 @@ export default function DcglCalculator() {
 
   <div class="header-box">
     <div class="header-top">
-      <h1>MARSSIM Final Status Survey — Individual Measurement Record</h1>
+      <h1>${esc(meta.reportTitle) || "MARSSIM Final Status Survey — Individual Measurement Record"}</h1>
+      ${meta.organization ? `<div style="margin-top:8px;font-weight:bold;color:#fff">${esc(meta.organization)}</div>` : ""}
       <div class="sub">DCGL Comparison · 10 CFR 20.1402 Unrestricted Release Criterion</div>
       <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 (MARSSIM) · NUREG-1757 Vol. 2 Rev. 2 (July 2022)</div>
     </div>
     <div class="header-meta">
-      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${meta.reportDate}</span></div>
-      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Sample / Location ID</span><span class="meta-value">${meta.sampleId || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Location Description</span><span class="meta-value">${meta.location || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${safe(meta.reportNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${safe(meta.reportDate)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${safe(meta.facility)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${safe(meta.projectNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit ID</span><span class="meta-value">${safe(meta.surveyUnit)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Sample / Location ID</span><span class="meta-value">${safe(meta.sampleId)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Location Description</span><span class="meta-value">${safe(meta.location)}</span></div>
       <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${isotopeId}</span></div>
-      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${safe(meta.preparedBy)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${safe(meta.reviewedBy)}</span></div>
     </div>
   </div>
 
@@ -194,7 +198,7 @@ export default function DcglCalculator() {
         <tr><td>Measurement method</td><td>${methodLabel}</td></tr>
         <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm${area !== 100 ? ` (over ${area} cm² surface area)` : " / 100 cm²"}</td></tr>
         <tr><td>Survey area</td><td>${area.toLocaleString()} cm²</td></tr>
-        <tr><td>Measurement date</td><td>${meta.reportDate}</td></tr>
+        <tr><td>Measurement date</td><td>${safe(meta.reportDate)}</td></tr>
         <tr><td>Instrument / method reference</td><td>${methodLabel}</td></tr>
       </tbody>
     </table>
@@ -265,13 +269,13 @@ export default function DcglCalculator() {
     <div class="sig-grid">
       <div class="sig-block">
         <div class="sig-label">Measured By / Prepared By</div>
-        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.preparedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
-        <div class="sig-date">Date: ${meta.reportDate}</div>
+        <div class="sig-date">Date: ${safe(meta.reportDate)}</div>
       </div>
       <div class="sig-block">
         <div class="sig-label">Reviewed By (Health Physicist / RSO)</div>
-        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.reviewedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
         <div class="sig-date">Date: ____________________</div>
       </div>
@@ -740,6 +744,8 @@ export default function DcglCalculator() {
                 {showMeta && (
                   <div className="px-4 pb-4 border-t border-border grid grid-cols-2 gap-2.5 pt-3.5">
                     {([
+                      ["organization", "Organization Name"],
+                      ["reportTitle", "Approval Report Title"],
                       ["facility",    "Facility / Site Name"],
                       ["surveyUnit",  "Survey Unit ID"],
                       ["sampleId",    "Sample / Location ID"],

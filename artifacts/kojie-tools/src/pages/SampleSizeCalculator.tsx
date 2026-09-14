@@ -100,6 +100,7 @@ export default function SampleSizeCalculator() {
   const [scanMdcBridge] = useState(() => bridgeScanMdc.load());
   const [showMeta, setShowMeta] = useState(false);
   const [meta, setMeta] = useState({
+    organization: "", reportTitle: "",
     facility: "", surveyUnit: "", isotope: "", units: "dpm/100cm²",
     preparedBy: "", reviewedBy: "", reportDate: new Date().toISOString().slice(0, 10),
     reportNo: "", projectNo: "",
@@ -129,6 +130,8 @@ export default function SampleSizeCalculator() {
   }
 
   function generateSampleReport() {
+    const esc = (s: string) => s ? String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
+    const safe = (s: string, fallback = "—") => esc(s) || fallback;
     if (!result) return;
     const now = new Date();
     const dW = parseFloat(dcglW);
@@ -143,7 +146,7 @@ export default function SampleSizeCalculator() {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>MARSSIM Survey Design Report${meta.surveyUnit ? " — " + meta.surveyUnit : ""}${meta.reportNo ? " — " + meta.reportNo : ""}</title>
+<title>${esc(meta.reportTitle) || "MARSSIM Survey Design Report"}${meta.surveyUnit ? " — " + esc(meta.surveyUnit) : ""}${meta.reportNo ? " — " + esc(meta.reportNo) : ""}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #111; background: #fff; }
@@ -188,19 +191,20 @@ export default function SampleSizeCalculator() {
 
   <div class="header-box">
     <div class="header-top">
-      <h1>MARSSIM Final Status Survey — Survey Design / DQO Planning Record</h1>
+      <h1>${esc(meta.reportTitle) || "MARSSIM Final Status Survey — Survey Design / DQO Planning Record"}</h1>
+      ${meta.organization ? `<div style="margin-top:8px;font-weight:bold;color:#fff">${esc(meta.organization)}</div>` : ""}
       <div class="sub">Minimum Sample Size (N<sub>min</sub>) — NUREG-1575 Rev. 1, Appendix B</div>
       <div class="sub" style="color:#86efac;font-size:9pt;margin-top:4px">10 CFR 20.1402 · NUREG-1757 Vol. 2 · MARSSIM Wilcoxon Rank Sum Statistical Design</div>
     </div>
     <div class="header-meta">
-      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${meta.reportNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${meta.reportDate}</span></div>
-      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${meta.facility || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${meta.projectNo || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Survey Unit</span><span class="meta-value">${meta.surveyUnit || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${meta.isotope || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${meta.preparedBy || "—"}</span></div>
-      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${meta.reviewedBy || "—"}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${safe(meta.reportNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Report Date</span><span class="meta-value">${safe(meta.reportDate)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Facility / Site</span><span class="meta-value">${safe(meta.facility)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Project Number</span><span class="meta-value">${safe(meta.projectNo)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Survey Unit</span><span class="meta-value">${safe(meta.surveyUnit)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Radionuclide</span><span class="meta-value">${safe(meta.isotope)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Prepared By</span><span class="meta-value">${safe(meta.preparedBy)}</span></div>
+      <div class="meta-cell"><span class="meta-label">Reviewed By</span><span class="meta-value">${safe(meta.reviewedBy)}</span></div>
     </div>
   </div>
 
@@ -222,8 +226,8 @@ export default function SampleSizeCalculator() {
     <table>
       <thead><tr><th>Parameter</th><th>Symbol</th><th>Value</th><th>Source / Basis</th></tr></thead>
       <tbody>
-        <tr><td>Derived Concentration Guideline Level</td><td>DCGL<sub>W</sub></td><td>${dW.toLocaleString()} ${meta.units || "dpm/100cm²"}</td><td>Site-specific DCGL — NUREG-1757 Vol. 2</td></tr>
-        <tr><td>Background measurement std deviation</td><td>σ<sub>B</sub></td><td>${sB.toLocaleString()} ${meta.units || "dpm/100cm²"}</td><td>Reference area characterization data</td></tr>
+        <tr><td>Derived Concentration Guideline Level</td><td>DCGL<sub>W</sub></td><td>${dW.toLocaleString()} ${safe(meta.units, "dpm/100cm²")}</td><td>Site-specific DCGL — NUREG-1757 Vol. 2</td></tr>
+        <tr><td>Background measurement std deviation</td><td>σ<sub>B</sub></td><td>${sB.toLocaleString()} ${safe(meta.units, "dpm/100cm²")}</td><td>Reference area characterization data</td></tr>
         <tr><td>Relative shift ratio</td><td>σ<sub>r</sub></td><td>${sR}</td><td>Assumed ≈ 1.0 unless prior data shows otherwise</td></tr>
         <tr><td>Significance level (Type I error)</td><td>α</td><td>0.05 (5%)</td><td>MARSSIM default — NUREG-1575 §9.3</td></tr>
         <tr><td>Power level complement (Type II error)</td><td>β</td><td>${beta} (${betaPct}%)</td><td>Statistical power = ${power}%</td></tr>
@@ -289,13 +293,13 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
     <div class="sig-grid">
       <div class="sig-block">
         <div class="sig-label">Prepared By (Health Physicist / RSO)</div>
-        <div class="sig-name">${meta.preparedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.preparedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
-        <div class="sig-date">Date: ${meta.reportDate}</div>
+        <div class="sig-date">Date: ${safe(meta.reportDate)}</div>
       </div>
       <div class="sig-block">
         <div class="sig-label">Reviewed By (Senior HP / Consultant of Record)</div>
-        <div class="sig-name">${meta.reviewedBy || "&nbsp;"}</div>
+        <div class="sig-name">${safe(meta.reviewedBy, "&nbsp;")}</div>
         <div class="sig-date">Signature: ______________________________</div>
         <div class="sig-date">Date: ____________________</div>
       </div>
@@ -611,6 +615,8 @@ N<sub>min</sub> = ⌈ ${formulaNumerator} / ${formulaDenom} ⌉ = ⌈ ${(parseFl
               {showMeta && (
                 <div className="px-5 pb-5 border-t border-border grid grid-cols-2 gap-3 pt-4">
                   {([
+                    ["organization", "Organization Name"],
+                    ["reportTitle", "Approval Report Title"],
                     ["facility",   "Facility / Site Name"],
                     ["surveyUnit", "Survey Unit ID"],
                     ["isotope",    "Radionuclide"],

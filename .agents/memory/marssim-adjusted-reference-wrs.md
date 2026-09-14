@@ -20,3 +20,15 @@ Evidence displays must distinguish unknown, missing, invalid, and measured-zero 
 **Why:** A polished aggregate result can conceal data readiness gaps, turn a measured zero into an omitted value, or overstate what a calculator can approve. Exact Sign Test ties carry useful evidence but are excluded from the effective binomial sample size; a low effective sample must not be mislabeled PASS or FAIL.
 
 **How to apply:** Treat calculator evidence as advisory review material, never as a release authorization, dose determination, or mandatory corrective-action trigger. Surface non-spatial status prominently when coordinate evidence is absent. Coordinate imports must use an explicit, validated mapping contract: one unique row for every current measurement ID, `id,latitude,longitude` or `id,x,y`, finite values, and geographic bounds when latitude/longitude is used. Keep spatial coverage withheld for partial, duplicate, unknown, invalid, or out-of-range rows.
+
+When `W_s` is the sum of **survey** ranks in the adjusted-reference combined population, the favorable decision is the lower tail: use `Z_critical = -1.645`, `W_critical = μ_W + Z_criticalσ_W`, and pass only when `W_s ≤ W_critical`. Use the lower-tail p-value. A zero-variance/all-tie population is indeterminate and must not pass.
+
+**Why:** Applying the upper-tail boundary while summing survey ranks reverses the conservative decision direction and can make elevated survey data look favorable.
+
+**How to apply:** Test at least one clearly clean fixture, one elevated fixture, and one all-tied fixture whenever WRS math changes. Label each WRS result as radionuclide-specific.
+
+Approval-review readiness must remain separate from WRS statistics. It requires complete passing per-radionuclide WRS results, a complete mixture sum not greater than 1, no duplicate radionuclide identities, no unresolved EMC exceedance, and explicit confirmation that each effective isotope/DCGL pair is accepted under the approved site basis. Changing isotope identity, override mode, or effective DCGL invalidates that confirmation.
+
+**Why:** A confirmation checkbox detached from the value it approved can remain true after the governing isotope or DCGL changes, falsely presenting an unreviewed basis as accepted.
+
+**How to apply:** Bind or reset site-basis confirmation on every identity/value mutation. Persist all isotope rows and aggregate controls together; never reconstruct a multi-isotope assessment from primary-row-only evidence.

@@ -29,6 +29,7 @@ export interface MarssimWrsResult {
   n: number;
   m: number;
   N: number;
+  ranked: Array<{ value: number; type: "R" | "S"; rank: number }>;
 }
 
 export interface MultiNuclideWrsInput extends MarssimWrsInput {
@@ -95,8 +96,9 @@ export function calculateMarssimWrs(input: MarssimWrsInput): MarssimWrsResult | 
   const sigma2_W = n * m / 12 * (N + 1 - tieCorrection / (N * (N - 1)));
   const sigma_W = Math.sqrt(sigma2_W);
   const Z = sigma_W === 0 ? 0 : (W_s - mu_W) / sigma_W;
-  const Z_critical = 1.645;
+  const Z_critical = -1.645;
   const W_critical = mu_W + Z_critical * sigma_W;
+  const pValue = sigma_W === 0 ? 0.5 : normCdf(Z);
 
   return {
     reference,
@@ -108,11 +110,12 @@ export function calculateMarssimWrs(input: MarssimWrsInput): MarssimWrsResult | 
     Z_critical,
     mu_W,
     sigma_W,
-    pValue: 1 - normCdf(Z),
-    pass: W_s <= W_critical,
+    pValue,
+    pass: sigma_W > 0 && W_s <= W_critical,
     n,
     m,
     N,
+    ranked,
   };
 }
 
