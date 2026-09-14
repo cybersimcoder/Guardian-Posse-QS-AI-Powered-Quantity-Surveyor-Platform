@@ -3907,6 +3907,14 @@ NODE_ID="GP-Edge-$(hostname -s 2>/dev/null | head -c 12 | tr -d '.-')-\$(date +%
 EDGE_PORT="8090"    # nginx relay port
 CODEC_PORT="7340"   # nucleus encoder (if bundle includes it)
 
+case "\$HUB_URL" in
+  http://HUB-IP:*|https://HUB-IP:*|*"<"*|*">"*)
+    die "HUB_URL still contains a placeholder. Re-run with HUB_URL=http://10.10.10.1:8080"
+    ;;
+  http://*|https://*) ;;
+  *) die "HUB_URL must be an absolute http:// or https:// address" ;;
+esac
+
 echo ""
 echo "  ╔══════════════════════════════════════════════════════════╗"
 echo "  ║  Guardian Posse™ Mac Mini Edge Server v1               ║"
@@ -3988,8 +3996,18 @@ NGINXEOF
 NGINX_MAIN_CONF="\${BREW_PREFIX}/etc/nginx/nginx.conf"
 grep -q "include.*servers" "\$NGINX_MAIN_CONF" 2>/dev/null \
   || echo "    include servers/*.conf;" >> "\$NGINX_MAIN_CONF"
-"\${BREW_PREFIX}/bin/nginx" -t 2>/dev/null && ok "nginx config valid"
-brew services restart nginx 2>/dev/null || true
+"\${BREW_PREFIX}/bin/nginx" -t || die "nginx configuration is invalid"
+ok "nginx config valid"
+brew services restart nginx || die "nginx service failed to restart"
+EDGE_HEALTHY=0
+for _try in 1 2 3 4 5; do
+  if curl -fsS --max-time 2 "http://127.0.0.1:\${EDGE_PORT}/health" >/dev/null; then
+    EDGE_HEALTHY=1
+    break
+  fi
+  sleep 1
+done
+[[ "\$EDGE_HEALTHY" == "1" ]] || die "nginx did not open http://127.0.0.1:\${EDGE_PORT}/health"
 ok "nginx relay running → http://\$EDGE_IP:\$EDGE_PORT/"
 
 # ── Phase 5: .env.edge ────────────────────────────────────────────────────────
@@ -4019,20 +4037,27 @@ HEARTBEAT_JS="\${INSTALL_DIR}/heartbeat.js"
 cat > "\$HEARTBEAT_JS" <<'JSEOF'
 const https = require('https'); const http = require('http');
 const env = require('fs').readFileSync(process.env.HOME + '/.guardian-posse-edge/.env.edge', 'utf8')
-  .split('\n').reduce((a, l) => { const [k,v] = l.split('='); if (k) a[k.trim()] = v?.trim() ?? ''; return a; }, {});
+  .split('\\n').reduce((a, l) => {
+    const splitAt = l.indexOf('=');
+    if (splitAt <= 0) return a;
+    a[l.slice(0, splitAt).trim()] = l.slice(splitAt + 1).trim();
+    return a;
+  }, {});
 function beat() {
   const payload = JSON.stringify({ nodeId: env.NODE_ID, role: 'edge', edgePort: env.EDGE_PORT, ts: new Date().toISOString() });
   const url = new URL((env.UPSTREAM_HUB || 'http://localhost') + '/api/telemetry/edge-heartbeat');
   const lib = url.protocol === 'https:' ? https : http;
   const req = lib.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.KOJIE_API_KEY, 'Content-Length': Buffer.byteLength(payload) }}, r => {
-    process.stdout.write('[' + new Date().toISOString().slice(11,19) + '] beat ' + r.statusCode + '\n');
+    process.stdout.write('[' + new Date().toISOString().slice(11,19) + '] beat ' + r.statusCode + '\\n');
   });
-  req.on('error', e => process.stdout.write('[WARN] heartbeat: ' + e.message + '\n'));
+  req.on('error', e => process.stdout.write('[WARN] heartbeat: ' + e.message + '\\n'));
   req.write(payload); req.end();
 }
 beat();
 setInterval(beat, 60000);
 JSEOF
+"\$NODE_BIN" --check "\$HEARTBEAT_JS" || die "generated heartbeat.js failed syntax validation"
+ok "heartbeat.js syntax validated"
 
 PLIST_HB="\${LA_DIR}/com.guardianposse.edge-heartbeat.plist"
 cat > "\$PLIST_HB" <<PLIST

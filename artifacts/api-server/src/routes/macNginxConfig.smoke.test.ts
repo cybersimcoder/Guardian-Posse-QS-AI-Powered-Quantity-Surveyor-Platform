@@ -237,6 +237,28 @@ describe("mac-mini-edge nginx config (Phase 4)", () => {
   it("sets X-GP-Edge-Node header on proxied requests", () => {
     expect(conf).toMatch(/X-GP-Edge-Node/);
   });
+
+  it("refuses a placeholder Hub address before reporting readiness", () => {
+    expect(src).toContain('HUB_URL still contains a placeholder');
+    expect(src).toContain('HUB_URL=http://10.10.10.1:8080');
+  });
+
+  it("requires the local relay health endpoint to answer before reporting readiness", () => {
+    expect(src).toContain('curl -fsS --max-time 2 "http://127.0.0.1:\\${EDGE_PORT}/health"');
+    expect(src).toContain('nginx did not open http://127.0.0.1:\\${EDGE_PORT}/health');
+  });
+
+  it("emits valid newline escapes and syntax-checks heartbeat.js", () => {
+    expect(src).toContain(".split('\\\\n').reduce");
+    expect(src).toContain("r.statusCode + '\\\\n'");
+    expect(src).toContain("e.message + '\\\\n'");
+    expect(src).toContain('--check "\\$HEARTBEAT_JS"');
+  });
+
+  it("preserves equals signs in environment values such as padded API keys", () => {
+    expect(src).toContain("const splitAt = l.indexOf('=')");
+    expect(src).toContain("l.slice(splitAt + 1).trim()");
+  });
 });
 
 // ── Drift guard: allowed[] ↔ handlers ────────────────────────────────────────
