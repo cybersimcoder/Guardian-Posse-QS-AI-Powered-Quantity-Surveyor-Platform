@@ -272,7 +272,7 @@ export default function LocalActionGuard() {
   const highRiskPending = queue.filter(q => q.risk_score >= 70).length;
 
   return (
-    <div className="min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
+    <div className="command-readable min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
       <SiteMeta title="Local Action Guard — Guardian Posse" description="Review and control local agent actions." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}

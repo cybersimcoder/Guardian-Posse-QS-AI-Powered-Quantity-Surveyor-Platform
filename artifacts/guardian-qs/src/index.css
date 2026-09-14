@@ -360,3 +360,22 @@ label.text-muted-foreground {
   ) {
   color: hsl(190 100% 27%);
 }
+
+/* Command pages use an intentionally near-black operational surface. Keep the
+   muted hierarchy, but prevent legacy slate utilities from dropping below
+   readable contrast on labels, metadata, controls, and empty states. */
+.command-readable :where(.text-slate-500) {
+  color: #a1aab8;
+}
+
+.command-readable :where(.text-slate-600) {
+  color: #94a3b8;
+}
+
+.command-readable :where(.text-slate-700, .text-slate-800) {
+  color: #8492a6;
+}
+
+.command-readable .placeholder-slate-700::placeholder {
+  color: #8492a6;
+}

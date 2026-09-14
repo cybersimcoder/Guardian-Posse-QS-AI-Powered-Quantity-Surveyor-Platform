@@ -197,7 +197,7 @@ export default function SovereignGovernance() {
   const highCount = log.filter(e => e.severity === "HIGH" || e.severity === "CRITICAL").length;
 
   return (
-    <div className="min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
+    <div className="command-readable min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
       <SiteMeta title="Sovereign Governance Gateway — Guardian Posse" description="Manage sovereign governance controls and decisions." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}

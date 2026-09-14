@@ -215,7 +215,7 @@ export default function LocalChannelHub() {
   const CHANNELS = ["all", "ops", "alert", "status"];
 
   return (
-    <div className="min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
+    <div className="command-readable min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
       <SiteMeta title="Local Channel Hub — Guardian Posse" description="Manage local communication channels and agent connectivity." />
 
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}

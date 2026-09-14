@@ -237,7 +237,7 @@ export default function LanNetworkAnalyst() {
 
   async function runScan() {
     if (!runningOnMacHub && typeof window !== "undefined") {
-      window.location.assign("http://127.0.0.1:5173/lan-network-analyst?autorun=1");
+      window.location.assign("http://10.0.0.1:5173/lan-network-analyst?autorun=1");
       return;
     }
     setScanError("");

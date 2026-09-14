@@ -312,7 +312,7 @@ echo "[LAP] Certified: \$(echo \$RECEIPT | jq -r '.receipt.certification')"`;
   ];
 
   return (
-    <div className="min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
+    <div className="command-readable min-h-screen bg-[#080b0d] text-slate-200 flex flex-col">
       <SiteMeta title="Local Agent Protocol — Guardian Posse" description="Review the Local Agent Protocol specification and registered agents." />
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
