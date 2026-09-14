@@ -16,6 +16,9 @@ import {
   Radar,
   Cpu,
   Radio,
+  ShieldAlert,
+  Laptop,
+  Usb,
 } from 'lucide-react';
 import { formatIndex, formatDate, projectStatusLabel } from '@/lib/fpe-format';
 import { HEALTH_HSL } from '@/lib/fpe-format';
@@ -84,6 +87,12 @@ function SovereignPiStrip() {
               {onlineCount > 0 ? 'Manage Nodes' : 'Connect Pi'}
             </Button>
           </Link>
+          <a href="/kojie-tools/pentest-pi">
+            <Button variant="outline" size="sm" className="h-6 gap-1.5 border-red-800/60 bg-red-950/20 px-2 text-[10px] text-red-300 hover:bg-red-950/40">
+              <ShieldAlert className="h-3 w-3" />
+              Pen Testing Pi
+            </Button>
+          </a>
         </div>
 
         <div className="rounded-lg border border-card-border bg-card px-4 py-3">
@@ -118,6 +127,45 @@ function SovereignPiStrip() {
   );
 }
 
+function LiveDemoConnections() {
+  return (
+    <section className="rounded-lg border border-amber-700/35 bg-gradient-to-r from-amber-950/25 via-card to-red-950/20 p-4" data-testid="live-demo-connections">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <div className="mb-1 flex items-center gap-2">
+            <span className="inline-flex h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
+            <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-amber-300">Today&apos;s Live Demo Path</span>
+          </div>
+          <h2 className="text-base font-semibold text-foreground">Mac Hub → Pen Testing Pi + Hak5 → Sovereign Pi → Forward Plans</h2>
+          <p className="mt-1 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+            Use the MacBook Pro as the live Hub. Confirm the authorized engagement scope before active testing, retain Pi-local source files and hashes, then bring verified findings and project inputs into the Forward Plan Engine.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <a href="/kojie-tools/pentest-pi">
+            <Button className="gap-2 bg-red-700 text-white hover:bg-red-600" data-testid="button-open-pentest-pi">
+              <Usb className="h-4 w-4" />
+              Open Pen Testing Pi
+            </Button>
+          </a>
+          <Link href="/pi-connect">
+            <Button variant="outline" className="gap-2" data-testid="button-connect-sovereign-pi">
+              <Radio className="h-4 w-4" />
+              Connect Sovereign Pi
+            </Button>
+          </Link>
+          <Link href="/projects">
+            <Button variant="outline" className="gap-2" data-testid="button-open-forward-plans">
+              <Laptop className="h-4 w-4" />
+              Open Forward Plans
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const { data, isLoading, isError, refetch } = useGetFpeDashboard();
 
@@ -132,12 +180,20 @@ export default function Dashboard() {
         title="Forward Plan Engine"
         description="C-Tank Farm Closure & D&D — live Pi-harvested schedule, cost, and regulatory intelligence."
         actions={
-          <Link href="/projects">
-            <Button data-testid="button-view-projects">
-              <FolderKanban className="h-4 w-4" />
-              All Projects
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <a href="/kojie-tools/pentest-pi">
+              <Button variant="outline" className="border-red-800/60 bg-red-950/20 text-red-300 hover:bg-red-950/40" data-testid="button-header-pentest-pi">
+                <ShieldAlert className="h-4 w-4" />
+                Pen Testing Pi
+              </Button>
+            </a>
+            <Link href="/projects">
+              <Button data-testid="button-view-projects">
+                <FolderKanban className="h-4 w-4" />
+                All Projects
+              </Button>
+            </Link>
+          </div>
         }
       />
 
@@ -154,6 +210,8 @@ export default function Dashboard() {
 
         {!isError && !isLoading && data && (
           <>
+            <LiveDemoConnections />
+
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <MetricTile
                 label="Total Projects"

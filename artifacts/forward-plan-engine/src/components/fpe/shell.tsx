@@ -23,6 +23,7 @@ import {
   BrainCircuit,
   Radio,
   Database,
+  ShieldAlert,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -190,6 +191,17 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             <Cpu className="h-4 w-4" />
             <span>SovereignPi</span>
           </Link>
+          <a
+            href="/kojie-tools/pentest-pi"
+            className="flex items-center gap-2.5 rounded-md border border-red-700/40 bg-red-950/25 px-2.5 py-2 text-sm font-semibold text-red-300 hover:bg-red-950/45"
+            data-testid="link-nav-pentest-pi"
+          >
+            <ShieldAlert className="h-4 w-4" />
+            <span>Pen Testing Pi</span>
+            <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-red-500/20 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-red-300">
+              LIVE
+            </span>
+          </a>
           <Link
             href="/baseline-studio"
             className={cn(
@@ -215,7 +227,7 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             data-testid="link-nav-pi-connect"
           >
             <Radio className="h-4 w-4" />
-            <span>Pi Connect</span>
+            <span>Sovereign Pi Connect</span>
             <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-amber-500/20 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-amber-400">
               DEMO
             </span>

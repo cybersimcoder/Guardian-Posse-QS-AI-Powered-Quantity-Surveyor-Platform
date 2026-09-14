@@ -80,6 +80,16 @@ describe("Dashboard — data loaded", () => {
     expect(screen.getByTestId("button-view-projects")).toBeTruthy();
   });
 
+  it("keeps both live Pi demo paths prominent", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("live-demo-connections")).toBeTruthy();
+    expect(screen.getByTestId("button-open-pentest-pi").closest("a")?.getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+    expect(screen.getByTestId("button-connect-sovereign-pi").closest("a")?.getAttribute("href")).toBe("/pi-connect");
+  });
+
   it("shows the total projects metric", async () => {
     mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
     const Cmp = await getComponent();

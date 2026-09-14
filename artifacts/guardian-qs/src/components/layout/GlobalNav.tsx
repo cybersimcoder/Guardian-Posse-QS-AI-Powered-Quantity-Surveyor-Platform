@@ -417,7 +417,7 @@ const CYBERSEC_MENU: DropdownMenuDef = {
       label: "⑥ Field & Edge Security",
       items: [
         { name: "Pi Installer Enclave",       path: "/kojie-tools/pi-enclave",       icon: Cpu,         external: true },
-        { name: "Hak5 Hub Connection",        path: "/kojie-tools/pentest-pi",       icon: Usb,         external: true },
+        { name: "Pen Testing Pi — Hak5 Command Center", path: "/kojie-tools/pentest-pi", icon: Usb,       external: true },
         { name: "Bash Bunny Wizard",          path: "/hak5-bunny",                    icon: Usb },
         { name: "GP Home Network Pi",         path: "/gp-home-network",               icon: Home },
         { name: "ARC Certification",          path: "/arc-certification",             icon: FileCheck2 },
