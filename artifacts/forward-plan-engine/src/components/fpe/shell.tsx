@@ -24,6 +24,7 @@ import {
   Radio,
   Database,
   ShieldAlert,
+  Package,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useGetFpeProject } from '@/lib/api';
@@ -232,6 +233,22 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
               DEMO
             </span>
           </Link>
+          <a
+            href="/products"
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-sidebar-foreground hover-elevate"
+            data-testid="link-nav-products"
+          >
+            <Package className="h-4 w-4" />
+            <span>Products catalogue</span>
+          </a>
+          <a
+            href="/guardianposse-grid/spiderclaw-standalone"
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-sidebar-foreground hover-elevate"
+            data-testid="link-nav-spiderclaw-standalone"
+          >
+            <Bot className="h-4 w-4" />
+            <span>SpiderClaw Standalone</span>
+          </a>
 
           {inProject && (
             <>

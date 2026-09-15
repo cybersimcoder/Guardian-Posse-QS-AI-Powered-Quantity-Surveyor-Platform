@@ -152,6 +152,23 @@ export default function CompliancePage() {
                 </CardContent>
               </Card>
             </a>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-sm">
+              <a
+                href="/products"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-accent transition-colors"
+              >
+                Products catalogue
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="/guardianposse-grid/spiderclaw-standalone"
+                className="inline-flex items-center gap-1 text-muted-foreground hover:text-accent transition-colors"
+              >
+                SpiderClaw Standalone
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

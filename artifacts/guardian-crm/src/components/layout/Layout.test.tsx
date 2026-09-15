@@ -80,4 +80,14 @@ describe('Layout component responsive behavior', () => {
     expect(mainArea).toHaveClass('overflow-hidden');
     expect(mainArea).toHaveClass('h-[100dvh]');
   });
+
+  it('includes the Guardian Posse product destinations in the sidebar cluster', () => {
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Products catalogue' })).toHaveAttribute('href', '/products');
+    expect(screen.getByRole('link', { name: 'SpiderClaw Standalone' })).toHaveAttribute(
+      'href',
+      '/guardianposse-grid/spiderclaw-standalone',
+    );
+  });
 });

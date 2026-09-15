@@ -7,7 +7,7 @@ import BreadcrumbBar from '@/components/BreadcrumbBar';
 import { Menu, X, ChevronDown, ExternalLink } from 'lucide-react';
 
 // ─── Data types ───────────────────────────────────────────────────────────────
-type NavItem    = { label: string; href: string; desc: string };
+type NavItem    = { label: string; href: string; desc: string; external?: boolean };
 type NavSection = { heading: string; items: NavItem[] };
 type NavMenu = {
   id: string;
@@ -26,6 +26,46 @@ type NavMenu = {
 // Nav is clean. Every page is reachable but only actionable items surface here.
 // ──────────────────────────────────────────────────────────────────────────────
 const NAV_MENUS: NavMenu[] = [
+
+  // ── 0. PRODUCTS ────────────────────────────────────────────────────────────
+  // Keep the utility bar focused on one catalogue entry while the primary
+  // menu makes current commercial products discoverable.
+  {
+    id: 'products',
+    label: 'Products',
+    hint: 'Current Guardian Posse products — catalogue, platforms, and installable field equipment',
+    featured: {
+      label: 'Products Catalogue',
+      sub: 'Guardian QS, VeriGate, Kojie Nuclear Suite, GP-RTOS, Pen Testing Pi 2, and SpiderClaw Standalone',
+      href: '/products',
+      external: true,
+      color: '#00E5FF',
+    },
+    width: 780,
+    align: 'left',
+    columns: [
+      [
+        {
+          heading: 'Current Commercial Products',
+          items: [
+            { label: 'Guardian QS',                    href: '/',                                        desc: 'AI-governed project controls and nuclear compliance workspace', external: true },
+            { label: 'VeriGate',                       href: '/verigate',                                desc: 'Independent verification and CRTA receipt chain for governed decisions' },
+            { label: 'Kojie Nuclear Calculator Suite', href: '/kojie-tools/nuclear-suite',              desc: 'Verified nuclear calculations, reports, and offline delivery options', external: true },
+          ],
+        },
+      ],
+      [
+        {
+          heading: 'Platforms & Field Equipment',
+          items: [
+            { label: 'GP-RTOS',                       href: '/gp-rtos',                                  desc: 'Governed real-time OS intelligence layer' },
+            { label: 'Pen Testing Pi — Pi 2',         href: '/pen-testing-pi',                           desc: 'Scope-bound penetration-testing appliance for regulated OT and ICS environments' },
+            { label: 'SpiderClaw Standalone',         href: '/guardianposse-grid/spiderclaw-standalone', desc: 'Installable Linux evidence collector for customer-owned infrastructure', external: true },
+          ],
+        },
+      ],
+    ],
+  },
 
   // ── 1. REGULATIONS ──────────────────────────────────────────────────────────
   // What frameworks apply to you. Regulations drive compliance; compliance
@@ -373,7 +413,7 @@ export function Header() {
         <div className="relative z-[1] container mx-auto px-6 flex flex-col">
 
           {/* ── Utility bar ─────────────────────────────────────────────────── */}
-          <div className="hidden md:flex items-center justify-between py-1 border-b border-border/20">
+          <div className="hidden xl:flex items-center justify-between py-1 border-b border-border/20">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 text-[13px] font-mono text-muted-foreground/60 uppercase tracking-widest transition-colors duration-500">
                 <span className="h-1.5 w-1.5 rounded-full animate-pulse shrink-0" style={{ background: currentTick.dot }} />
@@ -393,10 +433,10 @@ export function Header() {
             <div className="flex items-center gap-1.5">
               <a href="/"    className="px-2.5 py-0.5 rounded border border-primary/30  text-[13px] font-mono font-bold text-primary  hover:bg-primary/10  transition-colors whitespace-nowrap">GUARDIAN QS ↗</a>
               <a href="/kojie-tools/vfd-sizer" className="px-2.5 py-0.5 rounded border border-sky-400/30   text-[13px] font-mono font-bold text-sky-400   hover:bg-sky-400/10   transition-colors whitespace-nowrap">AUTOSPEC ↗</a>
-              <a href="/kojie-tools/products"  className="px-2.5 py-0.5 rounded border border-primary/30    text-[13px] font-mono font-bold text-primary   hover:bg-primary/10   transition-colors whitespace-nowrap">PRODUCTS ↗</a>
+              <a href="/products"  className="px-2.5 py-0.5 rounded border border-primary/30    text-[13px] font-mono font-bold text-primary   hover:bg-primary/10   transition-colors whitespace-nowrap">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="px-2.5 py-0.5 rounded border border-amber-400/30 text-[13px] font-mono font-bold text-amber-400 hover:bg-amber-400/10 transition-colors whitespace-nowrap">TALENT SCOUT ↗</a>
               <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="px-2.5 py-0.5 rounded border border-emerald-400/40 text-[13px] font-mono font-bold text-emerald-400 hover:bg-emerald-400/10 transition-colors whitespace-nowrap">PROOFS ↗</a>
-              <a href="/guardianposse-grid/get-spiderclaw"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-colors whitespace-nowrap">DOWNLOAD ↗</a>
+              <a href="/guardianposse-grid/spiderclaw-standalone"  className="px-2.5 py-0.5 rounded border border-green-400/40  text-[13px] font-mono font-bold text-green-400  hover:bg-green-400/10  transition-colors whitespace-nowrap">DOWNLOAD ↗</a>
               <a href="/kojie-tools/"    className="ml-1 px-3 py-0.5 rounded bg-primary text-[13px] font-mono font-bold text-primary-foreground hover:bg-primary/90 transition-colors whitespace-nowrap">Try It →</a>
             </div>
           </div>
@@ -421,7 +461,7 @@ export function Header() {
             </a>
 
             {/* Desktop nav */}
-            <nav ref={navRef} className="hidden md:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
+            <nav ref={navRef} className="hidden xl:flex items-center gap-7 text-sm font-mono uppercase tracking-wider text-muted-foreground">
               {NAV_MENUS.map(menu => (
                 <div
                   key={menu.id}
@@ -472,7 +512,7 @@ export function Header() {
 
             {/* Mobile hamburger */}
             <button
-              className="md:hidden text-foreground hover:text-primary transition-colors p-2"
+              className="xl:hidden text-foreground hover:text-primary transition-colors p-2"
               onClick={() => setMobileOpen(true)}
             >
               <Menu className="w-6 h-6" />
@@ -492,6 +532,8 @@ export function Header() {
             const activeMenu = NAV_MENUS.find(m => m.id === openMenu);
             if (!activeMenu) return null;
             const pos = panelPos[activeMenu.id];
+            const featured = activeMenu.featured;
+            const FeaturedEl = featured?.external ? 'a' : Link;
             return (
               <motion.div
                 key={activeMenu.id}
@@ -515,25 +557,25 @@ export function Header() {
                 </div>
 
                 {/* Featured brand strip */}
-                {activeMenu.featured && (
-                  <Link
-                    href={activeMenu.featured.href}
+                {featured && (
+                  <FeaturedEl
+                    href={featured.href}
                     onClick={close}
                     className="flex items-center justify-between px-4 py-3 border-b border-border/40 hover:opacity-90 transition-opacity"
-                    style={{ background: `${activeMenu.featured.color}14` }}
+                    style={{ background: `${featured.color}14` }}
                   >
                     <div>
-                      <div className="text-[14px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: activeMenu.featured.color }}>
-                        {activeMenu.featured.label}
+                      <div className="text-[14px] font-black font-mono uppercase tracking-[0.18em] leading-none" style={{ color: featured.color }}>
+                        {featured.label}
                       </div>
                       <div className="text-[13px] text-muted-foreground/60 mt-1 font-sans normal-case tracking-normal leading-snug max-w-lg">
-                        {activeMenu.featured.sub}
+                        {featured.sub}
                       </div>
                     </div>
-                    <div className="ml-4 shrink-0 text-[13px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: activeMenu.featured.color, borderColor: `${activeMenu.featured.color}50` }}>
+                    <div className="ml-4 shrink-0 text-[13px] font-mono font-bold uppercase tracking-widest px-2.5 py-1 rounded border" style={{ color: featured.color, borderColor: `${featured.color}50` }}>
                       Overview →
                     </div>
-                  </Link>
+                  </FeaturedEl>
                 )}
 
                 {/* Column grid — always 3 columns */}
@@ -572,7 +614,7 @@ export function Header() {
                               <div className="space-y-0.5">
                                 {section.items.map(item => {
                                   const isGuardianQs = item.href.startsWith('/guardian-qs/');
-                                  const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                  const isCrossArtifact = item.external || isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai|guardianposse-grid)\//.test(item.href);
                                   const El = isCrossArtifact ? 'a' : Link;
                                   const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
                                   return (
@@ -634,10 +676,10 @@ export function Header() {
             <div className="border-b border-border/30 px-6 py-2 flex flex-wrap gap-2">
               <a href="/"    className="text-[13px] font-mono font-bold text-primary border border-primary/30 px-2.5 py-1 rounded hover:bg-primary/10 transition-colors">GUARDIAN QS ↗</a>
               <a href="/kojie-tools/vfd-sizer" className="text-[13px] font-mono font-bold text-sky-400 border border-sky-400/30 px-2.5 py-1 rounded hover:bg-sky-400/10 transition-colors">AUTOSPEC ↗</a>
-              <a href="/kojie-tools/products"  className="text-[13px] font-mono font-bold text-primary  border border-primary/30  px-2.5 py-1 rounded hover:bg-primary/10  transition-colors">PRODUCTS ↗</a>
+              <a href="/products"  className="text-[13px] font-mono font-bold text-primary  border border-primary/30  px-2.5 py-1 rounded hover:bg-primary/10  transition-colors">PRODUCTS ↗</a>
               <a href="/talent-scout/"   className="text-[13px] font-mono font-bold text-amber-400 border border-amber-400/30 px-2.5 py-1 rounded hover:bg-amber-400/10 transition-colors">TALENT SCOUT ↗</a>
               <a href="/guardianposse-grid/pcm-testbed" onClick={handleProofsClick} className="text-[13px] font-mono font-bold text-emerald-400 border border-emerald-400/40 px-2.5 py-1 rounded hover:bg-emerald-400/10 transition-colors">PROOFS ↗</a>
-              <a href="/guardianposse-grid/get-spiderclaw"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-colors">DOWNLOAD ↗</a>
+              <a href="/guardianposse-grid/spiderclaw-standalone"  className="text-[13px] font-mono font-bold text-green-400  border border-green-400/40  px-2.5 py-1 rounded hover:bg-green-400/10  transition-colors">DOWNLOAD ↗</a>
             </div>
 
             {/* Accordion nav */}
@@ -673,7 +715,7 @@ export function Header() {
                               <div className="space-y-1">
                                 {section.items.map(item => {
                                   const isGuardianQs = item.href.startsWith('/guardian-qs/');
-                                  const isCrossArtifact = isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai)\//.test(item.href);
+                                  const isCrossArtifact = item.external || isGuardianQs || /^\/(autospec|talent-scout|kojie-tools|verified-legal-ai|guardianposse-grid)\//.test(item.href);
                                   const El = isCrossArtifact ? 'a' : Link;
                                   const resolvedHref = isGuardianQs ? item.href.slice('/guardian-qs'.length) : item.href;
                                   return (

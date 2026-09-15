@@ -188,7 +188,7 @@ export function Ecosystem() {
               <Download className="w-4 h-4 text-green-400" />
             </div>
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-green-400 mb-1">Get SpiderClaw — local compliance agent</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-green-400 mb-1">SpiderClaw Standalone — installable Linux product</div>
               <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
                 <strong className="text-foreground">One install. Continuous compliance. No cloud.</strong>{' '}
                 SpiderClaw runs on your own hardware and auto-monitors CMMC L1 (12 of 17 practices) and SOC 2 (20 controls) —
@@ -198,13 +198,19 @@ export function Ecosystem() {
             </div>
           </div>
           <div className="shrink-0 flex flex-col sm:flex-row gap-2">
-            <Link
-              href="/get-spiderclaw"
+            <a
+              href="/guardianposse-grid/spiderclaw-standalone"
               className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-green-500/20 border border-green-500/40 text-green-400 font-bold rounded hover:bg-green-500/30 transition-all uppercase tracking-wide text-xs whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
-              Install SpiderClaw
-            </Link>
+              View SpiderClaw Standalone
+            </a>
+            <a
+              href="/products"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"
+            >
+              Browse Products <ArrowUpRight className="w-4 h-4" />
+            </a>
             <Link
               href="/cmmc-l1-readiness"
               className="inline-flex items-center justify-center gap-2 px-5 py-3 border border-border bg-card text-muted-foreground font-bold rounded hover:text-foreground transition-all uppercase tracking-wide text-xs whitespace-nowrap"

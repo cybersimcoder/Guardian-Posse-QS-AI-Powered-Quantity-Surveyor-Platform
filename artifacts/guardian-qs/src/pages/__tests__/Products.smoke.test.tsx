@@ -46,9 +46,20 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     const { PRODUCTS } = await import("../Products");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
+    const gpRtos = PRODUCTS.find((product) => product.id === "gp-rtos");
+    const spiderClaw = PRODUCTS.find((product) => product.id === "spiderclaw");
     expect(pi2?.specs).toContainEqual({
       label: "Pricing",
       value: "From $7,500 + $990/month or $9,900/year",
+    });
+    expect(gpRtos?.name).toBe("GP_RTOS POSIX Proof Runtime");
+    expect(gpRtos?.specs).toContainEqual({
+      label: "Not established",
+      value: "Native RTOS target execution · certification · field WCET",
+    });
+    expect(spiderClaw?.specs).toContainEqual({
+      label: "Pricing",
+      value: "$4,900/year supported node · evaluation media $0",
     });
   });
 });

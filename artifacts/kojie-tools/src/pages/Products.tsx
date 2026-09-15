@@ -1,4 +1,12 @@
 import SiteMeta from "@/components/SiteMeta";
+import { CATEGORIES } from "@/lib/navCategories";
+
+// Keep catalogue copy tied to the navigation inventory.  The inventory is the
+// source of truth for the number of calculator routes (and avoids another
+// stale hand-maintained total on this page).
+const CALCULATOR_COUNT = new Set(
+  CATEGORIES.flatMap((category) => category.tools.map((tool) => tool.path)),
+).size;
 
 // ── Platform catalogue ─────────────────────────────────────────────────────────
 // These are the Guardian Posse end-user platforms (web apps / portals).
@@ -8,14 +16,14 @@ export const GP_PLATFORMS = [
     id: "kojie-tools",
     name: "Kojie Tools",
     subtitle: "Engineering Calculators",
-    tag: "Open Platform · 267+ Tools",
-    desc: "267+ free engineering calculators across 22 disciplines — Nuclear D&D, Cybersecurity, Automation, Civil, Structural, Biomed and more. Every answer math-gated by 4-model consensus and SHA-256 receipted.",
+    tag: `Open Platform · ${CALCULATOR_COUNT}+ Tools`,
+    desc: `${CALCULATOR_COUNT}+ free engineering calculators across the published catalogue — Nuclear D&D, Cybersecurity, Automation, Civil, Structural, Biomed and more. Every answer math-gated by 4-model consensus and SHA-256 receipted.`,
     accent: "#d4a843",
     accentDim: "rgba(212,168,67,0.10)",
     accentBorder: "rgba(212,168,67,0.25)",
     icon: "⚡",
-    status: "live" as const,
-    stats: [{ label: "Calculators", value: "267+" }, { label: "Disciplines", value: "22" }, { label: "AI Agents", value: "4" }],
+    status: "free" as const,
+    stats: [{ label: "Calculators", value: `${CALCULATOR_COUNT}+` }, { label: "Catalog Categories", value: `${CATEGORIES.length}` }, { label: "AI Agents", value: "4" }],
     href: "/kojie-tools/",
     linkType: "internal" as const,
     badge: "FREE",
@@ -30,7 +38,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(0,200,160,0.10)",
     accentBorder: "rgba(0,200,160,0.25)",
     icon: "◆",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "PCM Inventions", value: "1245+" }, { label: "Reg Families", value: "40+" }, { label: "CMMC", value: "L1–L2" }],
     href: "/guardian-qs/",
     linkType: "internal" as const,
@@ -46,7 +54,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "Ω",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "GP Inventions", value: "GP-#1743+" }, { label: "PQC", value: "ML-KEM-768" }, { label: "Modules", value: "20+" }],
     href: "/guardian-crm/",
     linkType: "internal" as const,
@@ -62,7 +70,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(255,184,0,0.10)",
     accentBorder: "rgba(255,184,0,0.25)",
     icon: "◎",
-    status: "live" as const,
+    status: "commercial" as const,
     stats: [{ label: "Job Board", value: "Public" }, { label: "AI Match", value: "Live" }, { label: "Pipeline", value: "CRM-linked" }],
     href: "/talent-scout/",
     linkType: "internal" as const,
@@ -78,7 +86,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(167,139,250,0.10)",
     accentBorder: "rgba(167,139,250,0.25)",
     icon: "§",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Verifier", value: "Offline" }, { label: "ABA Bundle", value: "Every Run" }, { label: "Receipts", value: "SHA-256" }],
     href: "/verified-legal-ai/",
     linkType: "internal" as const,
@@ -94,7 +102,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(56,189,248,0.10)",
     accentBorder: "rgba(56,189,248,0.25)",
     icon: "∆",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Compression", value: "Nucleus" }, { label: "RTOS", value: "PCM-Bound" }, { label: "Patents", value: "Minted" }],
     href: "/guardianposse-grid/",
     linkType: "internal" as const,
@@ -110,7 +118,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(249,115,22,0.10)",
     accentBorder: "rgba(249,115,22,0.25)",
     icon: "⊛",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "NERC CIP", value: "Mapped" }, { label: "IEC 62443", value: "Mapped" }, { label: "Codec", value: "Nucleus" }],
     href: "https://otcomply.com",
     linkType: "external" as const,
@@ -126,7 +134,7 @@ export const GP_PLATFORMS = [
     accentDim: "rgba(129,140,248,0.10)",
     accentBorder: "rgba(129,140,248,0.25)",
     icon: "⬡",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Primitives", value: "4 · CRTA/MIA/IAR/ACL" }, { label: "Audit", value: "Re-derivable" }, { label: "Standards", value: "EU AI Act · NIST" }],
     href: "/ai-governance-evidence/",
     linkType: "internal" as const,
@@ -135,8 +143,8 @@ export const GP_PLATFORMS = [
 ] as const;
 
 // ── Technology Products & SDKs ─────────────────────────────────────────────────
-// The actual GP technology stack — shipped inside / alongside the platforms above.
-// Nucleus is Guardian Posse's compression engine.
+// GP technology stack and catalogue offers — shipped, installable, enterprise,
+// or proposed as marked below. Nucleus is Guardian Posse's compression engine.
 export const GP_TECH_PRODUCTS = [
   {
     id: "verigate",
@@ -148,7 +156,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(96,165,250,0.10)",
     accentBorder: "rgba(96,165,250,0.25)",
     icon: "🔒",
-    status: "live" as const,
+    status: "commercial" as const,
     stats: [{ label: "Seal", value: "SHA-256 Merkle" }, { label: "Video", value: "pHash chain" }, { label: "Verifier", value: "Offline" }],
     href: "/guardianposse-grid/verigate",
     linkType: "internal" as const,
@@ -156,35 +164,67 @@ export const GP_TECH_PRODUCTS = [
   },
   {
     id: "gp-rtos",
-    name: "GP^RTOS",
-    subtitle: "PCM^RTOS Governance SDK · FAM-GR",
-    tag: "Embedded · FreeRTOS · VxWorks · QNX · SafeRTOS",
-    desc: "Hardware-agnostic RTOS governance wrapper. Seals every task dispatch, interrupt boundary, and safety-critical event into the PCM^RTOS patent chain. Free tier on FreeRTOS MIT. Certified upgrade path to SafeRTOS and VxWorks. Arithmetic core formally verified by SMT (Z3). Deploys on Pi, x86, and ARM bare-metal.",
+    name: "GP-RTOS POSIX Proof Runtime",
+    subtitle: "Linux POSIX Proof Runtime · PCM^RTOS",
+    tag: "Linux · POSIX · Proof Runtime",
+    desc: "A Linux/POSIX proof runtime for exercising and inspecting GP governance behavior in a bounded host environment. It does not claim target-certified execution on FreeRTOS, VxWorks, QNX, SafeRTOS, or bare-metal hardware; target integrations require separate validation. The arithmetic core is formally checked by SMT (Z3).",
     accent: "#a78bfa",
     accentDim: "rgba(167,139,250,0.10)",
     accentBorder: "rgba(167,139,250,0.25)",
     icon: "⬡",
-    status: "live" as const,
-    stats: [{ label: "RTOS", value: "FreeRTOS · QNX · VxWorks" }, { label: "Proofs", value: "SMT (Z3) verified" }, { label: "Deploy", value: "Pi · x86 · ARM" }],
+    status: "commercial" as const,
+    stats: [{ label: "Runtime", value: "Linux POSIX" }, { label: "Scope", value: "Proof runtime" }, { label: "Targets", value: "Not certified" }],
     href: "/guardianposse-grid/gp-rtos",
     linkType: "internal" as const,
     badge: "EMBEDDED SDK",
   },
   {
     id: "spiderclaw",
-    name: "SpiderClaw™",
-    subtitle: "Offline CMMC Compliance Monitor",
-    tag: "Compliance · Air-Gap · CMMC L1 + L2",
-    desc: "Runs continuously inside your network — air-gap capable, no cloud dependency — mapping observed controls to CMMC L1 + L2, auto-generating POA&M artifacts, and signing every report via the VeriGate chain.",
+    name: "SpiderClaw Standalone",
+    subtitle: "Installable Linux Service · v1.0.0",
+    tag: "Evidence Collection · Linux Service",
+    desc: "Installable Linux v1.0.0 service package for governed evidence collection on customer-owned infrastructure. Production-ready only within the published Linux x86_64/aarch64 systemd package scope; observed metadata and mappings are evidence signals, not compliance determinations.",
     accent: "#34d399",
     accentDim: "rgba(52,211,153,0.10)",
     accentBorder: "rgba(52,211,153,0.25)",
     icon: "◈",
-    status: "live" as const,
-    stats: [{ label: "Coverage", value: "110 practices" }, { label: "Mode", value: "Offline · Air-Gap" }, { label: "Report", value: "Auto POA&M" }],
-    href: "/guardianposse-grid/spiderclaw",
+    status: "installable" as const,
+    stats: [{ label: "Pricing", value: "$4,900/year supported node · evaluation media $0" }, { label: "Version", value: "Linux v1.0.0" }, { label: "Targets", value: "x86_64 · aarch64" }, { label: "Service", value: "systemd" }],
+    href: "/guardianposse-grid/spiderclaw-standalone",
     linkType: "internal" as const,
-    badge: "INCLUDED",
+    badge: "INSTALLABLE · LINUX",
+  },
+  {
+    id: "pen-testing-pi",
+    name: "Pen Testing Pi — Pi 2",
+    subtitle: "Authorized Scope-Bound Testing Appliance",
+    tag: "Security · Hardware · Assessment Node",
+    desc: "A dedicated Pi 2 hardware appliance for scope-bound penetration testing in regulated OT and ICS environments. It is separate from Sovereign Pi monitoring and governance duties and does not claim automatic findings or compliance certification.",
+    accent: "#34d399",
+    accentDim: "rgba(52,211,153,0.10)",
+    accentBorder: "rgba(52,211,153,0.25)",
+    icon: "◉",
+    status: "commercial" as const,
+    stats: [{ label: "Pricing", value: "From $7,500 + $990/month or $9,900/year" }, { label: "Node", value: "Dedicated Pi 2" }, { label: "Enrollment", value: "Single-use HMAC" }],
+    href: "/guardianposse-grid/pen-testing-pi",
+    linkType: "internal" as const,
+    badge: "COMMERCIAL · PI 2",
+  },
+  {
+    id: "kojie-suite",
+    name: "Kojie Nuclear Calculator Suite",
+    subtitle: "Nuclear Engineering · SaaS",
+    tag: "Verified Calculations · Reports · Offline Delivery",
+    desc: "Commercial access to the Kojie calculation suite with verified reports, export, saved work, and offline delivery options for nuclear professionals. Public basic calculations remain available separately.",
+    accent: "#d4a843",
+    accentDim: "rgba(212,168,67,0.10)",
+    accentBorder: "rgba(212,168,67,0.25)",
+    icon: "Σ",
+    status: "commercial" as const,
+    stats: [{ label: "Pricing", value: "$49/month or $499/year" }, { label: "Reports", value: "Verified PDF" }, { label: "Delivery", value: "SaaS · Offline" }],
+    href: "/kojie-tools/",
+    linkType: "internal" as const,
+    badge: "COMMERCIAL",
   },
   {
     id: "nucleus-encoder",
@@ -196,7 +236,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "▲",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Port", value: "7340" }, { label: "Codewords", value: "4–12-bit" }, { label: "Seal", value: "CRTA per frame" }],
     href: "/guardianposse-grid/nucleus-codec",
     linkType: "internal" as const,
@@ -212,7 +252,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(45,212,191,0.10)",
     accentBorder: "rgba(45,212,191,0.25)",
     icon: "▼",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Port", value: "7341" }, { label: "Verify", value: "CRTA per frame" }, { label: "Deploy", value: "Air-Gap" }],
     href: "/guardianposse-grid/nucleus-native-codec",
     linkType: "internal" as const,
@@ -228,7 +268,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(129,140,248,0.10)",
     accentBorder: "rgba(129,140,248,0.25)",
     icon: "◇",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Output", value: ".nucleus/codebook.json" }, { label: "Seal", value: "NCLA-CR" }, { label: "Format", value: "Portable JSON" }],
     href: "/guardianposse-grid/nucleus-compression",
     linkType: "internal" as const,
@@ -244,7 +284,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(248,113,113,0.10)",
     accentBorder: "rgba(248,113,113,0.25)",
     icon: "Σ",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Receipts", value: "PCM-I → MMMCCXXXIV+" }, { label: "Families", value: "90+" }, { label: "Filed", value: "600+ inventions" }],
     href: "/guardian-qs/chain-builder",
     linkType: "internal" as const,
@@ -260,7 +300,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(45,212,191,0.10)",
     accentBorder: "rgba(45,212,191,0.25)",
     icon: "⊕",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Standards", value: "NERC CIP · IEC 62443 · CMMC" }, { label: "API", value: "REST + SSE" }, { label: "Sites", value: "Multi-site" }],
     href: "/guardian-qs/compliance-hub",
     linkType: "internal" as const,
@@ -276,7 +316,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(129,140,248,0.10)",
     accentBorder: "rgba(129,140,248,0.25)",
     icon: "⬡",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Encryption", value: "ML-KEM-768 + ML-DSA-65" }, { label: "Relay", value: "Zero-Knowledge" }, { label: "Standards", value: "NIST FIPS 203/204" }],
     href: "/guardian-qs/sovereign-messenger-service",
     linkType: "internal" as const,
@@ -292,7 +332,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(20,184,166,0.10)",
     accentBorder: "rgba(20,184,166,0.25)",
     icon: "⊙",
-    status: "live" as const,
+    status: "proposed" as const,
     stats: [{ label: "Install", value: "~15 min · Pi 4" }, { label: "Standards", value: "IEC 62443 · NERC CIP" }, { label: "Inventions", value: "8 · GP-#1219–#1226" }],
     href: "/guardian-qs/mint-networking",
     linkType: "internal" as const,
@@ -308,7 +348,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(34,211,238,0.10)",
     accentBorder: "rgba(34,211,238,0.25)",
     icon: "⬡",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Encryption", value: "ML-KEM-768" }, { label: "Standard", value: "FIPS 203" }, { label: "GP#", value: "GP-#1743–1745" }],
     href: "/guardian-crm/secure-comms",
     linkType: "internal" as const,
@@ -324,7 +364,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(56,189,248,0.10)",
     accentBorder: "rgba(56,189,248,0.25)",
     icon: "⊕",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Engines", value: "5 · INV-DI-001–005" }, { label: "CM Routes", value: "Auto-triage" }, { label: "GP#", value: "GP-#1746" }],
     href: "/guardian-crm/doc-intelligence",
     linkType: "internal" as const,
@@ -340,7 +380,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(167,139,250,0.10)",
     accentBorder: "rgba(167,139,250,0.25)",
     icon: "◈",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Doc ID", value: "GP-CM-PLAN-001" }, { label: "Baselines", value: "FBL/ABL/PBL/OBL" }, { label: "GP#", value: "GP-#1747" }],
     href: "/guardian-crm/cm-standards",
     linkType: "internal" as const,
@@ -356,7 +396,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "◉",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "Relay Endpoints", value: "5 live" }, { label: "Auth", value: "HMAC-SHA256" }, { label: "GP#", value: "GP-#1748" }],
     href: "/guardian-crm/platform-alignment",
     linkType: "internal" as const,
@@ -372,7 +412,7 @@ export const GP_TECH_PRODUCTS = [
     accentDim: "rgba(52,211,153,0.10)",
     accentBorder: "rgba(52,211,153,0.25)",
     icon: "∇",
-    status: "live" as const,
+    status: "enterprise" as const,
     stats: [{ label: "GP Inventions", value: "GP-#1749–1753" }, { label: "Architecture", value: "PQC Mesh Tunnel" }, { label: "Zapier Triggers", value: "6 built-in" }],
     href: "/guardian-crm/projects",
     linkType: "internal" as const,
@@ -506,6 +546,11 @@ const STATUS_COLORS: Record<string, string> = {
   live: "#00c8a0",
   beta: "#f59e0b",
   "coming-soon": "#6b7280",
+  installable: "#34d399",
+  commercial: "#60a5fa",
+  enterprise: "#a78bfa",
+  free: "#d4a843",
+  proposed: "#f59e0b",
 };
 
 export default function Products() {
@@ -534,7 +579,7 @@ export default function Products() {
     <>
       <SiteMeta
         title="Guardian Posse Products & Services — Verified AI, Compliance & Engineering Platforms"
-        description="9 platforms, 16 technology products, 7 professional services. Guardian Posse: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid, AI Governance Evidence. Tech: VeriGate, GP^RTOS, SpiderClaw, MINT Networking, Nucleus SDKs, Secure Comms Hub, Doc Intelligence Bridge, DARN Project Vault, Platform Alignment Bridge. Services: CMMC Gap Assessment, Pentest, White-Label, CM Consulting, Distributed Architecture, Managed Monitoring, Regulatory ATO."
+        description={`${GP_PLATFORMS.length} platforms, ${GP_TECH_PRODUCTS.length} technology products, ${GP_SERVICES.length} professional services. Guardian Posse: Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM^RTOS Grid, AI Governance Evidence. Tech: VeriGate, GP-RTOS POSIX Proof Runtime, SpiderClaw Standalone, Pen Testing Pi, Kojie Nuclear Calculator Suite, MINT Networking, Nucleus SDKs, Secure Comms Hub, Doc Intelligence Bridge, DARN Project Vault, Platform Alignment Bridge. Services: CMMC Gap Assessment, Pentest, White-Label, CM Consulting, Distributed Architecture, Managed Monitoring, Regulatory ATO.`}
         keywords="Guardian Posse products services, Kojie Tools, Guardian QS, Guardian CRM, Talent Scout, Verified Legal AI, PCM RTOS, OTComply, VeriGate, GP RTOS, SpiderClaw, MINT Networking, Nucleus Encoder, Nucleus Decoder, Secure Comms Hub, Doc Intelligence Bridge, DARN, WLPM, PQMT, CMII, CMMC gap assessment, pentest engagement, white label program, regulatory ATO support, managed compliance monitoring"
         path="/products"
       />
@@ -655,7 +700,7 @@ export default function Products() {
               Ready to deploy the full GP stack?
             </div>
             <p style={{ fontSize: 15, color: "rgba(255,255,255,0.65)", marginBottom: 22, lineHeight: 1.55, maxWidth: 600, margin: "0 auto 22px" }}>
-              Every GP platform, product, and service can be combined. Guardian QS ships SpiderClaw, VeriGate, and Nucleus Codec together. DARN project vaults bring distributed architecture, pentest receipts, white-label patch delivery, and Zapier orchestration to every client engagement. White Label deploys the full stack under your brand.
+              Guardian Posse products can be integrated under a scoped agreement without changing their individual licenses or acceptance boundaries. SpiderClaw Standalone remains separately licensed, VeriGate remains evidence infrastructure, and Nucleus components retain their own delivery terms. White Label deploys approved products under your brand only when each selected product is included in the agreement.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
               <a href="/guardian-qs/partners/whitelabel-program" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none" }}>

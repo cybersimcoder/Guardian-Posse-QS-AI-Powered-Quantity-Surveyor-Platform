@@ -52,6 +52,13 @@ const NAV_GROUPS = [
       { label: "Tax Intelligence",   href: "/tax-intelligence",  external: false },
     ],
   },
+  {
+    label: "Guardian Posse",
+    items: [
+      { label: "Products catalogue",    href: "/products",                           external: true },
+      { label: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone", external: true },
+    ],
+  },
 ];
 
 function MobileNav({ onClose }: { onClose: () => void }) {
@@ -116,19 +123,6 @@ export default function Header() {
           </a>
         </div>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <a href={`${basePath}/#thesis`}       className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-thesis">Thesis</a>
-          <a href={`${basePath}/#architecture`} className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-architecture">Architecture</a>
-          <a href={`${basePath}/#verification`} className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verification">Verification</a>
-          <Link href="/process"      className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-process">Process</Link>
-          <Link href="/certification"   className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-certification">Certification</Link>
-          <Link href="/verify"         className="text-primary hover:text-primary/80 transition-colors" data-testid="link-nav-verify">Verify</Link>
-          <Link href="/contract-review"   className="text-primary hover:text-primary/80 transition-colors" title="Upload a contract for AI intelligence review">Contract Review</Link>
-          <Link href="/mutation-analysis" className="text-primary hover:text-primary/80 transition-colors" title="Argument-Graph Mutation Firewall — fragility score your legal verdict">Mutation Engine</Link>
-          <Link href="/tax-intelligence"  className="text-primary hover:text-primary/80 transition-colors" title="Multi-model tax intelligence brief — QBI, OZ, HSA, AI deductions and more">Tax Intelligence</Link>
-        </nav>
-
         {/* Right-side controls */}
         <div className="flex items-center gap-3">
           <Show when="signed-in">
@@ -167,7 +161,7 @@ export default function Header() {
               <button
                 type="button"
                 aria-label="Open menu"
-                className="md:hidden flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
                 {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>

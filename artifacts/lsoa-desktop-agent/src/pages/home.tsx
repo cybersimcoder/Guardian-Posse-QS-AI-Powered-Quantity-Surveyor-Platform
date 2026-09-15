@@ -1170,8 +1170,12 @@ export default function Home() {
       {/* ── FOOTER ───────────────────────────────────────────────────────── */}
       <footer className="px-6 py-8 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p className="font-mono text-xs text-white/25">Guardian Posse © 2026 — Sovereign Desktop Agent · LSOA</p>
-        <div className="flex items-center gap-4 font-mono text-xs text-white/25">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-mono text-xs text-white/25">
           <a href={CANONICAL_PRODUCT_PATH} className="hover:text-white/50 transition-colors">Product architecture</a>
+          <span>•</span>
+          <a href="/products" className="hover:text-white/50 transition-colors">Products catalogue</a>
+          <span>•</span>
+          <a href="/guardianposse-grid/spiderclaw-standalone" className="hover:text-white/50 transition-colors">SpiderClaw Standalone</a>
           <span>•</span>
           <a href="mailto:kojie@guardianposse.com" className="hover:text-white/50 transition-colors">
             kojie@guardianposse.com

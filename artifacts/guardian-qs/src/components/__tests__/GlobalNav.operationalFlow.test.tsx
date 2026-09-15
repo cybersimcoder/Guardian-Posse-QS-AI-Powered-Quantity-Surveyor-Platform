@@ -64,4 +64,14 @@ describe("GlobalNav — operational flow curation", () => {
       '{ name: "Sovereign WL Composer",  path: "/sovereign-wl-composer/",     icon: Layers, external: true }',
     );
   });
+
+  it("exposes the commercial catalogue without replacing operational SpiderClaw tools", () => {
+    expect(navSource).toContain('label: "Products"');
+    expect(navSource).toContain('path: "/products"');
+    expect(navSource).toContain(
+      '{ name: "SpiderClaw Standalone",        path: "/guardianposse-grid/spiderclaw-standalone",     icon: Shield,      external: true }',
+    );
+    expect(navSource).toContain('path: "/spiderclaw-agent-hub"');
+    expect(navSource).not.toContain('path: "/guardianposse-grid/get-spiderclaw"');
+  });
 });

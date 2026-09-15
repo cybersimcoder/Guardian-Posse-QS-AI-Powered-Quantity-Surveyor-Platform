@@ -7,8 +7,11 @@ import { CATEGORIES } from "@/lib/navCategories";
 
 // Blog and MARSSIM Software intentionally moved to the footer (see App.tsx)
 // to declutter the top bar — they're discovery surfaces, not workspace tools.
+// Products is intentionally one catalogue entry; the catalogue exposes the
+// full commercial portfolio without crowding this utility bar with duplicates.
 const TOP_LINKS = [
   { label: "Products", path: "/products" },
+  { label: "SpiderClaw", path: "/guardianposse-grid/spiderclaw-standalone" },
   { label: "Team", path: "/team" },
 ];
 
@@ -75,7 +78,7 @@ export default function Nav() {
   }, [activeCategory]);
 
   const navigate = (path: string) => {
-    if (path.startsWith("/guardian-qs/")) {
+    if (path === "/products" || path.startsWith("/guardian-qs/") || path.startsWith("/guardianposse-grid/")) {
       window.location.assign(path);
       return;
     }

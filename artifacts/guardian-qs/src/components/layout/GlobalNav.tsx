@@ -49,6 +49,30 @@ interface DropdownMenuDef {
 
 // ── Menu definitions ─────────────────────────────────────────────────────────
 
+// Customer-facing commercial products.  Keep this separate from the
+// operational SpiderClaw menu below: those entries are tools for an installed
+// platform, while this menu is the product catalogue and install entry points.
+const PRODUCTS_MENU: DropdownMenuDef = {
+  key: "products",
+  label: "Products",
+  icon: Package,
+  twoCol: true,
+  groups: [
+    {
+      label: "Product Catalogue",
+      items: [
+        { name: "Full Products Catalogue",       path: "/products",                                    icon: Package },
+        { name: "Guardian QS",                  path: "/",                                            icon: LayoutDashboard },
+        { name: "VeriGate",                     path: "/guardianposse-grid/verigate",                icon: ShieldCheck, external: true },
+        { name: "Kojie Nuclear Calculator Suite", path: "/kojie-tools/nuclear-suite",                icon: Radiation,   external: true },
+        { name: "GP-RTOS",                      path: "/guardianposse-grid/gp-rtos",                  icon: Cpu,         external: true },
+        { name: "Pen Testing Pi — Pi 2",        path: "/guardianposse-grid/pen-testing-pi",           icon: Usb,         external: true },
+        { name: "SpiderClaw Standalone",        path: "/guardianposse-grid/spiderclaw-standalone",     icon: Shield,      external: true },
+      ],
+    },
+  ],
+};
+
 const SCHEDULES_MENU: DropdownMenuDef = {
   key: "schedules",
   label: "Project Management",
@@ -578,6 +602,7 @@ export function GlobalNav() {
     : ECOSYSTEM_MENU;
 
   const menus: DropdownMenuDef[] = [
+    PRODUCTS_MENU,
     SCHEDULES_MENU,
     NUCLEAR_MENU,
     DEPLOY_MENU,

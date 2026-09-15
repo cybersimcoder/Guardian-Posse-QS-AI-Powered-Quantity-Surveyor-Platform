@@ -58,7 +58,8 @@ const navigation = [
 ];
 
 const externalLinks = [
-  { name: "GP Products", href: "/kojie-tools/products", icon: Boxes },
+  { name: "Products catalogue", href: "/products", icon: Boxes },
+  { name: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone", icon: ShieldCheck },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {

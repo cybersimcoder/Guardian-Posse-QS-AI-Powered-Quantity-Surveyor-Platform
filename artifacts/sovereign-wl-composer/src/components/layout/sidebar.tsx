@@ -1,4 +1,4 @@
-import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck } from 'lucide-react';
+import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { useWorkspaceStore } from '@/lib/use-workspace';
@@ -57,6 +57,17 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </div>
       
+      <div className="px-6 py-4 border-t shrink-0 flex flex-col gap-1">
+        <a href="/products" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors" onClick={onNavigate}>
+          <Package size={15} />
+          Products catalogue
+        </a>
+        <a href="/guardianposse-grid/spiderclaw-standalone" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors" onClick={onNavigate}>
+          <Radio size={15} />
+          SpiderClaw Standalone
+        </a>
+      </div>
+
       <div className="p-6 border-t mt-auto shrink-0 hidden md:block">
         <div className="flex flex-col gap-1">
           <div className="text-xs text-muted-foreground font-mono">WORKSPACE</div>

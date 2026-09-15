@@ -145,11 +145,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             How it works
           </Link>
           <a
-            href="/kojie-tools/products"
+            href="/products"
             className="group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
           >
             <Package className="w-4 h-4 transition-transform group-hover:scale-110" />
-            GP Products
+            Products catalogue
+          </a>
+          <a
+            href="/guardianposse-grid/spiderclaw-standalone"
+            className="group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
+          >
+            <Bot className="w-4 h-4 transition-transform group-hover:scale-110" />
+            SpiderClaw Standalone
           </a>
           <button
             onClick={handleSignOut}
