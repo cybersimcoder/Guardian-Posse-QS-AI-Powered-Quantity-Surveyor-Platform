@@ -58,7 +58,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Platforms & Field Equipment',
           items: [
-            { label: 'GP-RTOS',                       href: '/gp-rtos',                                  desc: 'Governed real-time OS intelligence layer' },
+            { label: 'GP_RTOS POSIX Proof Runtime',   href: '/gp-rtos',                                  desc: 'Installable Linux POSIX host proof; native RTOS execution remains outside the current release' },
             { label: 'Pen Testing Pi — Pi 2',         href: '/pen-testing-pi',                           desc: 'Scope-bound penetration-testing appliance for regulated OT and ICS environments' },
             { label: 'SpiderClaw Standalone',         href: '/guardianposse-grid/spiderclaw-standalone', desc: 'Installable Linux evidence collector for customer-owned infrastructure', external: true },
           ],
@@ -317,7 +317,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'RTOS SDK',                href: '/nucleus-rtos-sdk',          desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
             { label: 'GCQ Technology',          href: '/nucleus-gcq',               desc: 'Guardian Posse compression algorithm — the codec powering the governance chain at RTOS speed' },
             { label: 'Cybersecurity Hub',       href: '/nucleus-cybersecurity',     desc: 'VPS³ · managed compliance · C2 chain governance — full cybersecurity offering in one view' },
-            { label: 'GP_RTOS Platform',         href: '/gp-rtos',                   desc: 'Sovereign compliance platform — Linux POSIX proof built; native appliance and certified-kernel targets disclosed as proposed' },
+            { label: 'GP_RTOS POSIX Proof Runtime', href: '/gp-rtos',                desc: 'Installable Linux x86_64/aarch64 host proof with exact receipts, manifest, SBOM, rollback, and explicit target-RTOS exclusions' },
           ],
         },
       ],

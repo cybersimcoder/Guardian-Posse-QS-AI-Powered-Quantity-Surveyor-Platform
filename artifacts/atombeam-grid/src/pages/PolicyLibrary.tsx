@@ -275,15 +275,15 @@ const POLICIES: Policy[] = [
     practices: ["SC.L2-3.13.2", "SC.L2-3.13.6", "SC.L2-3.13.15", "CA.L2-3.12.1", "RA.L2-3.11.2", "SI.L2-3.14.1"],
     gpChain: "GP-RTOS nuclear harness · PCM DSS boundary · BPAR OT boot receipt · SCWV-CR OT mode · GP-POL-001 egress guard",
     airGap: false,
-    statement: "Guardian Posse's OT and RTOS security posture is governed by this policy across three interlocking layers: (1) the PCM codec chain (Nucleus PCM integration) which operates under GP as the governance and audit relay; (2) the GP-RTOS harness which provides a portable safety-layer testbed for POSIX, FreeRTOS, SafeRTOS-subset, VxWorks, and QNX targets; and (3) the nuclear decommissioning RTOS chain which enforces ALARA dose limits and PCM safety-system boundary definitions. All OT/RTOS-adjacent operations are subject to: (a) zone-model segmentation per IEC 62443-3-3 SR 5.2; (b) cryptographic boot receipt (BPAR) sealing the capability matrix before any field operation; (c) default-deny communications enforced at the egress guard level (egressGuard.test.ts CI-gated); and (d) formal proof verification (proofs:check + proofs:smt) on any host running OT-adjacent compliance workloads. Security verification of RTOS functionality (IEC 62443 SR 3.3) is achieved through the GP-RTOS harness build test suite (5/5 PASS on Nix host).",
+    statement: "Guardian Posse's OT and RTOS security posture is governed across the PCM integration, the GP_RTOS Linux FreeRTOS GCC/POSIX host-proof harness, and proposed target-specific nuclear decommissioning integrations. The current harness validates five host-simulator round trips and receipt-chain behavior. It does not verify SafeRTOS, VxWorks, QNX, bare-metal execution, target WCET, or IEC 62443 conformance. OT/RTOS-adjacent work remains subject to zone-model review, boot-receipt evidence where implemented, default-deny egress controls, and the separately stated status of formal checks.",
     controls: [
       { id: "POL-011-C1", text: "All OT/ICS-adjacent deployments operate under a zone model consistent with IEC 62443-3-3 SR 5.2; zone boundaries are enforced at the egress guard layer." },
       { id: "POL-011-C2", text: "BPAR (Boot Parameter Attestation Receipt) is generated at every RTOS boot, sealing the capability matrix and device identity before any field operation begins." },
-      { id: "POL-011-C3", text: "The GP-RTOS harness build test suite (proofs:check) must pass 5/5 before any RTOS-adjacent software is promoted to a production deployment host." },
+      { id: "POL-011-C3", text: "The GP_RTOS Linux POSIX harness must pass all five host-proof round trips before its proof package is accepted; target-RTOS promotion requires separate hardware and kernel-specific evidence." },
       { id: "POL-011-C4", text: "PCM DSS (Digital Safety System) boundary definitions are maintained in lockstep with Nucleus PCM IP ownership boundaries; GP governs the audit and relay layer only." },
       { id: "POL-011-C5", text: "All OT security incidents are routed through the SCIR-CR pipeline and automatically feed SpiderClaw POAM for remediation tracking." },
     ],
-    verification: "Per-deployment: BPAR receipt generated and sealed; GP-RTOS harness build 5/5 PASS; egress guard CI gate green. Quarterly: IEC 62443 domain review against SCWV-CR drift log; zone model validation; POAM review for OT-specific items.",
+    verification: "Per Linux proof installation: archive hash, exact manifest, SPDX SBOM, static inventory, and all five host-proof round trips pass. Target deployment and IEC 62443 verification require separate, system-specific acceptance evidence.",
   },
   {
     id: "GP-POL-012",

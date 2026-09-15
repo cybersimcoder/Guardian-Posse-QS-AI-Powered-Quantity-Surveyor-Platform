@@ -54,8 +54,16 @@ describe("Products — static smoke", () => {
     });
     expect(gpRtos?.name).toBe("GP_RTOS POSIX Proof Runtime");
     expect(gpRtos?.specs).toContainEqual({
+      label: "Pricing",
+      value: "$0 evaluation · $24,900/host/year · $99,000/5 hosts/year",
+    });
+    expect(gpRtos?.specs).toContainEqual({
       label: "Not established",
       value: "Native RTOS target execution · certification · field WCET",
+    });
+    expect(gpRtos?.specs).toContainEqual({
+      label: "Formal materials",
+      value: "Source specifications included; not checked by this package",
     });
     expect(spiderClaw?.specs).toContainEqual({
       label: "Pricing",

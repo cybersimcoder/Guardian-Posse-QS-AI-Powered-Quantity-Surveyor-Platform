@@ -8,6 +8,11 @@ usage() {
   cat <<'EOF'
 Usage: install-gp-rtos-proof-package.sh --archive FILE [options]
   --sha256 HEX             Expected archive SHA-256 (otherwise FILE.sha256)
+  --signature FILE         Detached Ed25519 signature over the archive
+  --trust-key FILE         Independently pinned Ed25519 public key
+  --expected-key-id HEX    SHA-256 of the public key's DER encoding
+  --acknowledge-limitations
+                           Required for activation; records explicit acceptance
   --root DIR               Installation root (default: /opt/gp-rtos-proof)
   --version NAME           Release directory version (default: archive SHA-256)
   --dry-run                Validate local archive and print a non-ready plan
@@ -17,14 +22,22 @@ Usage: install-gp-rtos-proof-package.sh --archive FILE [options]
 EOF
 }
 
-ARCHIVE="" EXPECTED="" ROOT="${GP_RTOS_PREMIUM_ROOT:-/opt/gp-rtos-proof}" VERSION=""
-DRY_RUN=0 VERIFY_ONLY=0 ROLLBACK=0 UNINSTALL=0
+ARCHIVE="" EXPECTED="" SIGNATURE="" TRUST_KEY="" EXPECTED_KEY_ID=""
+ROOT="${GP_RTOS_PREMIUM_ROOT:-/opt/gp-rtos-proof}" VERSION=""
+DRY_RUN=0 VERIFY_ONLY=0 ROLLBACK=0 UNINSTALL=0 ACK_LIMITATIONS=0
 while (($#)); do
   case "$1" in
     --archive) ARCHIVE="${2:-}"; shift 2 ;;
     --archive=*) ARCHIVE="${1#*=}"; shift ;;
     --sha256) EXPECTED="${2:-}"; shift 2 ;;
     --sha256=*) EXPECTED="${1#*=}"; shift ;;
+    --signature) SIGNATURE="${2:-}"; shift 2 ;;
+    --signature=*) SIGNATURE="${1#*=}"; shift ;;
+    --trust-key) TRUST_KEY="${2:-}"; shift 2 ;;
+    --trust-key=*) TRUST_KEY="${1#*=}"; shift ;;
+    --expected-key-id) EXPECTED_KEY_ID="${2:-}"; shift 2 ;;
+    --expected-key-id=*) EXPECTED_KEY_ID="${1#*=}"; shift ;;
+    --acknowledge-limitations) ACK_LIMITATIONS=1; shift ;;
     --root) ROOT="${2:-}"; shift 2 ;;
     --root=*) ROOT="${1#*=}"; shift ;;
     --version) VERSION="${2:-}"; shift 2 ;;
@@ -42,21 +55,26 @@ command -v sha256sum >/dev/null || die "sha256sum is required"
 command -v tar >/dev/null || die "tar is required"
 command -v make >/dev/null || die "make is required"
 command -v node >/dev/null || die "node is required for receipt validation"
+command -v openssl >/dev/null || die "openssl is required for publisher signature validation"
 [[ "$(uname -s)" == Linux ]] || die "Linux is required"
 [[ "$(uname -m)" == x86_64 || "$(uname -m)" == aarch64 ]] || die "only Linux x86_64 and aarch64 are supported"
 
 emit() {
   node - "$@" <<'NODE'
-const [state, root, version, archive, hash, detail] = process.argv.slice(2);
+const [state, root, version, archive, hash, detail, signatureVerified, publisherKeyId, acknowledged] = process.argv.slice(2);
 console.log(JSON.stringify({
   schema:"gp-rtos-pcm-proof-readiness-v1", status:state,
   readiness:state==="passed"?"POSIX_PROOF_READY":"NOT_READY",
   targetRtosReady:false, certification:false,
-  signed:false, root, version, archive:archive||null, archiveSha256:hash||null,
+  archiveSignatureVerified:signatureVerified==="true",
+  signatureAlgorithm:signatureVerified==="true"?"Ed25519":null,
+  publisherKeyId:publisherKeyId||null,
+  limitationsAcknowledged:acknowledged==="true",
+  root, version, archive:archive||null, archiveSha256:hash||null,
   limitations:[
     "POSIX simulator proof on the Linux build host; not licensed vendor RTOS.",
     "Not on-target execution and does not establish WCET or footprint.",
-    "Not certified and not signed."
+    "Not certified; publisher signature authenticates release bytes but is not a certification."
   ], detail
 }, null, 2));
 NODE
@@ -100,8 +118,9 @@ const sbomPath=path.join(root,"package/sbom.spdx.json");
 if(!fs.existsSync(manifestPath)||!fs.existsSync(sbomPath)) throw Error("release manifest or SPDX SBOM is missing");
 const manifest=JSON.parse(fs.readFileSync(manifestPath,"utf8"));
 if(manifest.schema!=="gp.rtos-pcm.release-manifest.v1" ||
-   manifest.packageId!=="gp-rtos-pcm-premium" ||
-   manifest.algorithm!=="sha256" || manifest.signed!==false ||
+    manifest.packageId!=="gp-rtos-pcm-premium" ||
+    manifest.algorithm!=="sha256" ||
+    manifest.archiveSignatureProfile!=="external-detached-ed25519" ||
    (expectedVersion && manifest.version!==expectedVersion) ||
    !Array.isArray(manifest.files)) throw Error("release manifest contract is invalid");
 const sbom=JSON.parse(fs.readFileSync(sbomPath,"utf8"));
@@ -156,27 +175,35 @@ verify_installed() {
   verify_harness_receipt "$release/native/gp-rtos-harness/build/gp-rtos-run.json"
   node - "$release/readiness-receipt.json" <<'NODE'
 const fs=require("fs"), r=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
-if(r.readiness!=="POSIX_PROOF_READY" || r.targetRtosReady!==false ||
- r.certification!==false || r.signed!==false || r.status!=="passed") throw Error("installed readiness receipt violates proof honesty contract");
+ if(r.readiness!=="POSIX_PROOF_READY" || r.targetRtosReady!==false ||
+  r.certification!==false || r.archiveSignatureVerified!==true ||
+  r.signatureAlgorithm!=="Ed25519" || !/^[a-f0-9]{64}$/.test(r.publisherKeyId||"") ||
+  r.limitationsAcknowledged!==true ||
+  r.status!=="passed") throw Error("installed readiness receipt violates proof honesty contract");
 NODE
-  emit passed "$ROOT" "$(basename "$release")" "" "" "installed POSIX proof verified"
+  local publisher_key_id
+  publisher_key_id="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).publisherKeyId' "$release/readiness-receipt.json")"
+  emit passed "$ROOT" "$(basename "$release")" "" "" "installed POSIX proof verified" true "$publisher_key_id" true
 }
 
 if ((VERIFY_ONLY)); then
-  [[ -z "$ARCHIVE" && -z "$EXPECTED" && -z "$VERSION" ]] || die "--verify-install does not accept archive, hash, or version"
+  [[ -z "$ARCHIVE" && -z "$EXPECTED" && -z "$VERSION" && -z "$SIGNATURE" &&
+     -z "$TRUST_KEY" && -z "$EXPECTED_KEY_ID" && "$ACK_LIMITATIONS" -eq 0 ]] ||
+    die "--verify-install does not accept install-media options"
   verify_installed
   exit 0
 fi
 if ((ROLLBACK || UNINSTALL)); then
-  [[ -z "$ARCHIVE" && -z "$EXPECTED" && -z "$VERSION" ]] ||
-    die "lifecycle actions do not accept archive, hash, or version"
+  [[ -z "$ARCHIVE" && -z "$EXPECTED" && -z "$VERSION" && -z "$SIGNATURE" &&
+     -z "$TRUST_KEY" && -z "$EXPECTED_KEY_ID" && "$ACK_LIMITATIONS" -eq 0 ]] ||
+    die "lifecycle actions do not accept install-media options"
   mkdir -p "$ROOT"
   exec 9>"$ROOT/.install.lock"
   command -v flock >/dev/null || die "flock is required"
   flock -n 9 || die "another GP-RTOS proof installation is running"
   if ((UNINSTALL)); then
     rm -f "$ROOT/current"
-    emit uninstalled "$ROOT" "" "" "" "active package link removed; immutable release files retained"
+    emit uninstalled "$ROOT" "" "" "" "active package link removed; immutable release files retained" false "" false
     exit 0
   fi
   [[ -L "$ROOT/current" && -L "$ROOT/previous" ]] || die "current and previous releases are required for rollback"
@@ -194,16 +221,25 @@ if ((ROLLBACK || UNINSTALL)); then
   ln -s "releases/$OLD_CURRENT" "$NEW_PREVIOUS"
   mv -Tf "$NEW_PREVIOUS" "$ROOT/previous"
   verify_installed >/dev/null
-  emit passed "$ROOT" "$PREVIOUS_VERSION" "" "" "previous immutable release reactivated; no firmware or device state changed"
+  ROLLBACK_KEY_ID="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).publisherKeyId' "$ROOT/current/readiness-receipt.json")"
+  emit passed "$ROOT" "$PREVIOUS_VERSION" "" "" "previous immutable release reactivated; no firmware or device state changed" true "$ROLLBACK_KEY_ID" true
   exit 0
 fi
 [[ -n "$ARCHIVE" && -f "$ARCHIVE" ]] || die "--archive must name a local readable archive"
+[[ -n "$SIGNATURE" && -f "$SIGNATURE" ]] || die "--signature must name the detached release signature"
+[[ -n "$TRUST_KEY" && -f "$TRUST_KEY" ]] || die "--trust-key must name an independently pinned public key"
+EXPECTED_KEY_ID="${EXPECTED_KEY_ID,,}"
+[[ "$EXPECTED_KEY_ID" =~ ^[a-f0-9]{64}$ ]] || die "--expected-key-id must be an exact SHA-256 key ID"
 case "$ARCHIVE" in /*) ;; *) ARCHIVE="$(cd "$(dirname "$ARCHIVE")" && pwd)/$(basename "$ARCHIVE")";; esac
 ACTUAL="$(sha256sum "$ARCHIVE" | awk '{print tolower($1)}')"
 if [[ -z "$EXPECTED" && -f "$ARCHIVE.sha256" ]]; then EXPECTED="$(awk 'NR==1 {print $1}' "$ARCHIVE.sha256")"; fi
 EXPECTED="${EXPECTED,,}"
 [[ "$EXPECTED" =~ ^[a-f0-9]{64}$ ]] || die "provide an exact --sha256 or a valid $ARCHIVE.sha256 sidecar"
 [[ "$ACTUAL" == "$EXPECTED" ]] || die "archive SHA-256 mismatch"
+ACTUAL_KEY_ID="$(openssl pkey -pubin -in "$TRUST_KEY" -outform DER 2>/dev/null | sha256sum | awk '{print $1}')"
+[[ "$ACTUAL_KEY_ID" == "$EXPECTED_KEY_ID" ]] || die "publisher trust-key ID mismatch"
+openssl pkeyutl -verify -pubin -inkey "$TRUST_KEY" -rawin -in "$ARCHIVE" -sigfile "$SIGNATURE" >/dev/null 2>&1 ||
+  die "publisher Ed25519 signature verification failed"
 VERSION="${VERSION:-$ACTUAL}"
 [[ "$VERSION" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || die "unsafe release version"
 
@@ -227,9 +263,10 @@ if ((DRY_RUN)); then
   verify_static_bundle "$DRY_STAGE"
   rm -rf "$DRY_STAGE"
   trap - EXIT
-  emit dry-run "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "archive hash, exact payload manifest, SPDX SBOM, and static evidence bundle verified; nothing activated"
+  emit dry-run "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "publisher signature, archive hash, exact payload manifest, SPDX SBOM, and static evidence bundle verified; limitations not accepted and nothing activated" true "$EXPECTED_KEY_ID" false
   exit 0
 fi
+(( ACK_LIMITATIONS )) || die "--acknowledge-limitations is required before activation"
 
 mkdir -p "$ROOT/releases"
 exec 9>"$ROOT/.install.lock"
@@ -251,7 +288,7 @@ NODE
   NEW_LINK="$ROOT/.current.${VERSION}.$$"
   ln -s "releases/$VERSION" "$NEW_LINK"
   mv -Tf "$NEW_LINK" "$ROOT/current"
-  emit passed "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "exact release already installed; current link verified and activated idempotently"
+  emit passed "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "exact release already installed; current link verified and activated idempotently" true "$EXPECTED_KEY_ID" true
   exit 0
 fi
 STAGE="$(mktemp -d "$ROOT/releases/.${VERSION}.staging.XXXXXX")"
@@ -264,18 +301,20 @@ verify_release_manifest "$STAGE" "$VERSION"
 verify_static_bundle "$STAGE"
 ( cd "$STAGE/native/gp-rtos-harness" && make clean all run )
 verify_harness_receipt "$STAGE/native/gp-rtos-harness/build/gp-rtos-run.json"
-node - "$STAGE/readiness-receipt.json" "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" <<'NODE'
+node - "$STAGE/readiness-receipt.json" "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "$EXPECTED_KEY_ID" <<'NODE'
 const fs=require("fs");
-const [out,root,version,archive,hash]=process.argv.slice(2);
+const [out,root,version,archive,hash,publisherKeyId]=process.argv.slice(2);
 fs.writeFileSync(out,JSON.stringify({
  schema:"gp-rtos-pcm-proof-readiness-v1",status:"passed",readiness:"POSIX_PROOF_READY",
- targetRtosReady:false,certification:false,signed:false,root,version,archive,archiveSha256:hash,
+  targetRtosReady:false,certification:false,archiveSignatureVerified:true,
+  signatureAlgorithm:"Ed25519",publisherKeyId,limitationsAcknowledged:true,
+  root,version,archive,archiveSha256:hash,
  harnessReceipt:"native/gp-rtos-harness/build/gp-rtos-run.json",
   releaseManifest:"package/release-manifest.json",
   sbom:"package/sbom.spdx.json",
  governanceStaticArtifact:"artifacts/ai-governance-evidence/dist/public/index.html",
  governanceInventory:"native/gp-rtos-harness/ai-governance-static-inventory.json",
- limitations:["POSIX simulator proof on Linux build host; not licensed vendor RTOS.","Not on-target execution and does not establish WCET or footprint.","Not certified and not signed."]
+  limitations:["POSIX simulator proof on Linux build host; not licensed vendor RTOS.","Not on-target execution and does not establish WCET or footprint.","Not certified; publisher signature authenticates release bytes but is not a certification."]
 },null,2)+"\n");
 NODE
 chmod -R a-w "$STAGE"
@@ -293,4 +332,4 @@ fi
 NEW_LINK="$ROOT/.current.${VERSION}.$$"
 ln -s "releases/$VERSION" "$NEW_LINK"
 mv -Tf "$NEW_LINK" "$ROOT/current"
-emit passed "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "archive staged immutably and POSIX proof probes passed"
+emit passed "$ROOT" "$VERSION" "$ARCHIVE" "$ACTUAL" "archive staged immutably and POSIX proof probes passed" true "$EXPECTED_KEY_ID" true

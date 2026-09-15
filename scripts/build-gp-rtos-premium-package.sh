@@ -45,7 +45,7 @@ cat >"$STAGE/package/manifest.json" <<EOF
   "readiness": "POSIX_PROOF_READY",
   "targetRtosReady": false,
   "certification": false,
-  "signed": false,
+  "archiveSignatureProfile": "external-detached-ed25519",
   "components": [
     "GP-RTOS FreeRTOS GCC/POSIX host proof",
     "PCM^RTOS and Nucleus PCM TypeScript source",
@@ -194,7 +194,7 @@ fs.writeFileSync(path.join(root, "package/release-manifest.json"), `${JSON.strin
   packageId: "gp-rtos-pcm-premium",
   version,
   algorithm: "sha256",
-  signed: false,
+   archiveSignatureProfile: "external-detached-ed25519",
   files,
 }, null, 2)}\n`);
 NODE

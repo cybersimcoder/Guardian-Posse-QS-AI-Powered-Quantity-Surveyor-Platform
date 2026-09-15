@@ -69,6 +69,11 @@ describe("kojie-tools Products — smoke", () => {
     expect(gpRtos.name).toContain("POSIX Proof Runtime");
     expect(gpRtos.desc).toContain("does not claim target-certified execution");
     expect(gpRtos.desc).not.toContain("Certified upgrade path");
+    expect(gpRtos.status).toBe("installable");
+    expect(gpRtos.stats).toEqual(expect.arrayContaining([
+      expect.objectContaining({ value: "$0 evaluation · $24,900/host/year" }),
+      expect.objectContaining({ value: "$99,000/5 hosts/year" }),
+    ]));
 
     expect(GP_TECH_PRODUCTS.every((product) => product.status !== ("live" as string))).toBe(true);
   });

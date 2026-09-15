@@ -95,7 +95,7 @@ const CAPABILITIES = [
     color: "emerald",
     title: "Pi Cubed™ Field Agent",
     subtitle: "GP-#1264 PCTFA",
-    body: "A Raspberry Pi (or any ARM64 device) installs in minutes, joins the OT/IT network, and immediately begins signing telemetry with a per-epoch SHA-256 CRTA chain. Standard deployments run Linux. Submarine/mission-critical deployments swap to GP-RTOS — same receipts, hard real-time bounds.",
+    body: "A supported Raspberry Pi can run the documented Linux deployment and emit per-epoch SHA-256 CRTA receipts after installation and enrollment. A future GP-RTOS target integration is proposed; no current package establishes submarine deployment or hard real-time bounds.",
     bullets: ["Per-packet CRTA hash chain", "Linux or GP-RTOS substrate", "systemd / RTOS task — auto-restarts"],
   },
   {
@@ -103,8 +103,8 @@ const CAPABILITIES = [
     color: "indigo",
     title: "GP-RTOS Kernel Layer",
     subtitle: "PCM^RTOS · FAM-QPCM GP-#1141–#1150 · 4 gates <1ms",
-    body: "Submarines demand hard real-time guarantees Linux cannot provide. GP-RTOS runs SpiderClaw™ governance and PCM compression as bounded RTOS tasks. All four policy gates (TSOV / ISRI / MSOV / TPRF) execute under deterministic scheduling — receipts are issued within the epoch window or the task fails closed.",
-    bullets: ["FreeRTOS · SafeRTOS · VxWorks · QNX targets", "4 policy gates each <1ms", "Static allocation only — no heap in flight path"],
+    body: "A native mission-system RTOS integration would require target-specific scheduling, allocation, receipt, and failure-policy evidence. The current GP_RTOS product is a Linux FreeRTOS GCC/POSIX host proof only.",
+    bullets: ["FreeRTOS · SafeRTOS · VxWorks · QNX integrations proposed", "No field WCET or sub-1ms guarantee established", "Target allocation behavior requires hardware acceptance evidence"],
     rtos: true,
   },
   {
@@ -136,7 +136,7 @@ const CAPABILITIES = [
     color: "cyan",
     title: "Submarine & Sub-Sea Deployment",
     subtitle: "GP-#1270 Air-Gap Relay · GP-RTOS required",
-    body: "Submarine combat and sensor systems require RTOS. The Pi runs GP-RTOS for hard real-time scheduling, SpiderClaw™ governance tasks, and PCM compression. Signed packets cache during dive, flush on surface — chain intact from depth to shore with zero gaps.",
+    body: "A submarine combat or sensor integration would require a licensed target RTOS, hardware qualification, communications testing, and mission-owner acceptance. The current Linux POSIX proof does not establish underwater deployment, hard real-time scheduling, or a gap-free depth-to-shore chain.",
     bullets: ["GP-RTOS: deterministic scheduling depth to shore", "Air-gap cache — no cloud required", "CRTA + MINT chain integrity across disconnect"],
   },
   {
@@ -256,7 +256,7 @@ export function PiGovernanceModal({ open, onClose }: Props) {
                   a Raspberry Pi plugs into the OT/IT network. SpiderClaw™ activates as the local AI governance agent.{" "}
                   <span className="font-bold text-teal-400">MINT™ governs the L3 switch</span> it communicates through — 8 receipts per epoch, no agent on the switch hardware.{" "}
                   On submarines and mission-critical OT systems,{" "}
-                  <span className="font-bold text-indigo-400">GP-RTOS replaces Linux</span> — every governance receipt is issued within hard real-time task bounds with four policy gates each under 1ms. Air-gap relay carries the unified chain from any depth or enclave to Nucleus Hub.{" "}
+                  <span className="font-bold text-indigo-400">A native GP-RTOS target remains proposed</span> — the current Linux POSIX proof does not replace Linux or establish hard real-time, sub-1ms, depth-to-shore, or enclave-relay guarantees.{" "}
                   <span className="font-bold text-white">Small device. Super server power. DARPA-grade evidence chain.</span>
                 </p>
               </div>
@@ -387,7 +387,7 @@ export function PiGovernanceModal({ open, onClose }: Props) {
                   <div>
                     <div className="font-bold text-sm text-amber-400 mb-1">DARPA / DoD Edge AI Thesis</div>
                     <p className="text-xs text-foreground/80 leading-relaxed">
-                      The Nucleus Testbed answers a core DARPA challenge: server-grade AI governance in a 5W ARM device with hard real-time guarantees.
+                      The Nucleus Testbed evaluates governance behavior on bounded host and ARM environments; it does not establish hard real-time guarantees.
                       Each Pi runs SpiderClaw™ (Ollama + PCM compression) as RTOS tasks — TSOV/ISRI/MSOV/TPRF gates each under 1ms.
                       MINT governs the L3 switch with no switch-side agent.
                       On a submarine: GP-RTOS ensures deterministic scheduling during combat operations, packets cache during dive,
