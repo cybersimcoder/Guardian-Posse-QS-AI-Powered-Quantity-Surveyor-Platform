@@ -31,7 +31,7 @@ type CategoryGroup = "commercial" | "enterprise" | "free" | "proposed";
 
 interface Spec { label: string; value: string }
 
-interface Product {
+export interface Product {
   id: string;
   group: CategoryGroup;
   category: string;
@@ -49,7 +49,7 @@ interface Product {
   patents?: string;
 }
 
-const PRODUCTS: Product[] = [
+export const PRODUCTS: Product[] = [
   /* ── COMMERCIAL PRODUCTS ──────────────────────────────── */
   {
     id: "guardian-qs",
@@ -183,6 +183,7 @@ const PRODUCTS: Product[] = [
     tagline: "Authorized Scope-Bound Testing Appliance",
     oneLiner: "A dedicated hardware appliance designed for scope-bound penetration testing in regulated OT and ICS environments.",
     specs: [
+      { label: "Pricing", value: "From $7,500 + $990/month or $9,900/year" },
       { label: "Node", value: "Dedicated Pi 2 assessment appliance" },
       { label: "Enrollment", value: "Single-use HMAC ceremony · IP-bound session" },
       { label: "Bundle", value: "Authenticated transfer · SHA-256 verification" },
@@ -195,7 +196,7 @@ const PRODUCTS: Product[] = [
       "Rollback and final sealing preserve an auditable installation lifecycle",
       "Does not claim automatic findings, universal identity, or compliance certification",
     ],
-    badge: "Hardware",
+    badge: "Commercial · Field Node",
     ctaLabel: "View Appliance",
     ctaHref: "/guardianposse-grid/pen-testing-pi",
   },
@@ -356,7 +357,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "Pilot",
     ctaLabel: "Run Dual Gate Analysis",
-    ctaHref: "/guardianposse-grid/verigate-squared",
+    ctaHref: "/verigate-squared",
     patents: "FAM-VG2 · USPTO Pending",
   },
   {
@@ -432,7 +433,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "Proposed",
     ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardian-posse-grid/nucleus-pq-evidence",
+    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
@@ -457,7 +458,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "Proposed",
     ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardian-posse-grid/nucleus-pq-evidence",
+    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
@@ -482,7 +483,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "Proposed",
     ctaLabel: "View Nucleus Platform",
-    ctaHref: "/guardian-posse-grid/nucleus-pq-evidence",
+    ctaHref: "/guardianposse-grid/nucleus-pq-evidence",
     patents: "FAM-NCCS · GP-#1135–#1140",
   },
   {
@@ -532,7 +533,7 @@ const PRODUCTS: Product[] = [
     ],
     badge: "Proposed",
     ctaLabel: "View Compliance Hub",
-    ctaHref: "/compliance-hub",
+    ctaHref: "/guardianposse-grid/compliance-hub",
     patents: "FAM-C2X · GP-#1045–#1054",
   },
   {

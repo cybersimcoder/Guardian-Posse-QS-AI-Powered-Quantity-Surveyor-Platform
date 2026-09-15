@@ -43,5 +43,11 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Proposed or Pilot Offers")).toBeTruthy();
     expect(screen.getByText("Kojie Nuclear Calculator Suite")).toBeTruthy();
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
+    const { PRODUCTS } = await import("../Products");
+    const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
+    expect(pi2?.specs).toContainEqual({
+      label: "Pricing",
+      value: "From $7,500 + $990/month or $9,900/year",
+    });
   });
 });

@@ -1,0 +1,62 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PRODUCTS } from "../Products";
+
+function workspaceRoot() {
+  let current = process.cwd();
+  while (current !== dirname(current)) {
+    if (existsSync(join(current, "pnpm-workspace.yaml"))) return current;
+    current = dirname(current);
+  }
+  throw new Error("Could not locate workspace root");
+}
+
+const root = workspaceRoot();
+const guardianQsApp = readFileSync(join(root, "artifacts/guardian-qs/src/App.tsx"), "utf8");
+const guardianPlatformApp = readFileSync(join(root, "artifacts/atombeam-grid/src/App.tsx"), "utf8");
+const kojieToolsApp = readFileSync(join(root, "artifacts/kojie-tools/src/App.tsx"), "utf8");
+
+const artifactRoots = new Map([
+  ["/ai-governance-evidence/", "artifacts/ai-governance-evidence"],
+  ["/guardian-crm/", "artifacts/guardian-crm"],
+  ["/forward-plan-engine/", "artifacts/forward-plan-engine"],
+  ["/sovereign-wl-composer/", "artifacts/sovereign-wl-composer"],
+]);
+
+function expectRegisteredRoute(href: string) {
+  expect(href, "customer-facing links must be absolute paths").toMatch(/^\//);
+  expect(href.toLowerCase(), "retired or third-party artifact prefix").not.toContain("atombeam");
+  expect(href, "retired Guardian Posse artifact spelling").not.toContain("/guardian-posse-grid/");
+
+  if (href.startsWith("/guardianposse-grid/")) {
+    const route = href.slice("/guardianposse-grid".length);
+    expect(guardianPlatformApp, `missing Guardian Posse platform route ${route}`).toContain(`path="${route}"`);
+    return;
+  }
+
+  if (href.startsWith("/kojie-tools/")) {
+    const route = href.slice("/kojie-tools".length);
+    if (route === "/") return;
+    expect(kojieToolsApp, `missing Kojie Tools route ${route}`).toContain(`path="${route}"`);
+    return;
+  }
+
+  const artifactDir = artifactRoots.get(href);
+  if (artifactDir) {
+    const manifest = readFileSync(join(root, artifactDir, ".replit-artifact/artifact.toml"), "utf8");
+    expect(manifest, `artifact ${artifactDir} does not own ${href}`).toContain(`previewPath = "${href}"`);
+    return;
+  }
+
+  expect(guardianQsApp, `missing Guardian QS route ${href}`).toContain(`"${href}"`);
+}
+
+describe("Products catalog links", () => {
+  it.each(PRODUCTS.map((product) => [product.name, product.ctaHref]))(
+    "%s resolves to a registered product route",
+    (_name, href) => {
+      expectRegisteredRoute(href);
+    },
+  );
+});
