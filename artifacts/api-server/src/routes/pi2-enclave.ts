@@ -47,6 +47,8 @@ import { createHmac, randomBytes, createHash, timingSafeEqual } from "crypto";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import jwt from "jsonwebtoken";
+import { verifyToken } from "../middleware/security.js";
+import { isSuperAdminEmail } from "@workspace/admin-emails";
 
 const SESSION_SECRET = process.env.SESSION_SECRET;
 function getSecret(): string {
@@ -118,15 +120,24 @@ async function audit(sessionId: string, event: string, detail: object, ip: strin
   } catch { /* non-fatal */ }
 }
 
-// ── Admin auth — ADMIN_KEY header only ──────────────────────────────────────
-// Ceremony initiation and admin-only status/audit views require ADMIN_KEY.
+// ── Admin auth — verified super-admin session or host-side ADMIN_KEY ─────────
+// Browser operators authenticate through Clerk → /auth/clerk-exchange. The
+// host-side key remains available for non-browser maintenance clients.
 // Pi2 session routes use requirePi2Session instead.
 function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const adminKey = process.env.ADMIN_KEY;
-  const provided  = req.headers["x-admin-key"]
-    ?? req.headers["authorization"]?.replace(/^Bearer\s+/i, "");
-  if (adminKey && provided === adminKey) return next();
-  res.status(401).json({ error: "pi2-enclave: admin authorization required" });
+  const providedKey = req.headers["x-admin-key"];
+  if (adminKey && providedKey === adminKey) return next();
+
+  const authorization = req.headers.authorization ?? "";
+  if (authorization.startsWith("Bearer ")) {
+    const verified = verifyToken(authorization.slice(7));
+    if (verified && isSuperAdminEmail(verified.email)) {
+      (req as Request & { verifiedEmail?: string }).verifiedEmail = verified.email;
+      return next();
+    }
+  }
+  res.status(401).json({ error: "pi2-enclave: verified super-admin authorization required" });
 }
 
 // ── Pi2 session auth ─────────────────────────────────────────────────────────

@@ -16,7 +16,7 @@ import {
   Download, RefreshCw, Lock, Layers, Activity, ChevronRight,
   Cpu, Network, Key, Wifi, Bug,
 } from "lucide-react";
-import { useUser } from "@clerk/react";
+import { useAuth, useUser } from "@clerk/react";
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -456,6 +456,8 @@ function Pi1Panel() {
 // ── Pi2 Panel ─────────────────────────────────────────────────────────────────
 
 function Pi2Panel() {
+  const { getToken, isLoaded: authLoaded, isSignedIn } = useAuth();
+  const [apiJwt, setApiJwt] = useState("");
   const [token, setToken]       = useState("");
   const [sessionId, setSessionId] = useState("");
   const [nonce, setNonce]       = useState("");
@@ -469,14 +471,28 @@ function Pi2Panel() {
   const [piTier, setPiTier]     = useState("enterprise");
   const [withMsf, setWithMsf]   = useState(false);
   const [status, setStatus]     = useState<Record<string, unknown> | null>(null);
+  const [installerUrl, setInstallerUrl] = useState("");
   const esRef = useRef<EventSource | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
-  const authHeaders = useCallback((): Record<string, string> => ({
+  const sessionHeaders = useCallback((): Record<string, string> => ({
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    "x-admin-key": (import.meta.env.VITE_ADMIN_KEY as string) ?? "",
   }), [token]);
+
+  const ensureApiJwt = useCallback(async (): Promise<string> => {
+    if (apiJwt) return apiJwt;
+    const clerkToken = await getToken();
+    if (!clerkToken) throw new Error("Sign in with the super-admin account to continue.");
+    const response = await fetch(`${getApiBase()}/api/auth/clerk-exchange`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${clerkToken}` },
+    });
+    const data = await response.json().catch(() => ({})) as { token?: string; error?: string };
+    if (!response.ok || !data.token) throw new Error(data.error ?? "Could not verify the signed-in session.");
+    setApiJwt(data.token);
+    return data.token;
+  }, [apiJwt, getToken]);
 
   const addLog = (step: string, status: string, result?: string) =>
     setProgress(prev => [...prev.slice(-99), { step, status, result, ts: new Date().toISOString() }]);
@@ -485,14 +501,18 @@ function Pi2Panel() {
   useEffect(() => {
     const poll = async () => {
       try {
-        const res = await fetch(`${getApiBase()}/api/pi2-enclave/status`);
+        if (!authLoaded || !isSignedIn) return;
+        const operatorToken = await ensureApiJwt();
+        const res = await fetch(`${getApiBase()}/api/pi2-enclave/status`, {
+          headers: { Authorization: `Bearer ${operatorToken}` },
+        });
         if (res.ok) setStatus(await res.json());
       } catch { /* offline */ }
     };
     poll();
     const t = setInterval(poll, 20_000);
     return () => clearInterval(t);
-  }, []);
+  }, [authLoaded, isSignedIn, ensureApiJwt]);
 
   // SSE
   useEffect(() => {
@@ -518,11 +538,13 @@ function Pi2Panel() {
     setConnecting(true);
     try {
       addLog("key-ceremony", "started", `Contacting Hub at ${hubIp}:${hubPort}`);
+      const operatorToken = await ensureApiJwt();
       const hostname = `pi2-${Date.now()}`;
       const piSerial = "browser-initiated";
 
       const cer = await fetch(`${getApiBase()}/api/pi2-enclave/key-ceremony`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${operatorToken}` },
         body: JSON.stringify({ hostname, piSerial }),
       });
       if (!cer.ok) {
@@ -553,8 +575,10 @@ function Pi2Panel() {
       setToken(t);
       setSessionId(sid);
       addLog("announce", "complete", `PT2A-CR — session ${sid}`);
+    } catch (error) {
+      addLog("operator-auth", "error", error instanceof Error ? error.message : "Unable to verify operator");
     } finally { setConnecting(false); }
-  }, [hubIp, hubPort, piTier]);
+  }, [hubIp, hubPort, piTier, ensureApiJwt]);
 
   const runStep = useCallback(async (stepId: string) => {
     if (!token) return;
@@ -562,7 +586,7 @@ function Pi2Panel() {
     addLog(stepId, "started");
     try {
       const res = await fetch(`${getApiBase()}/api/pi2-enclave/run-step`, {
-        method: "POST", headers: authHeaders(),
+        method: "POST", headers: sessionHeaders(),
         body: JSON.stringify({ sessionId, stepId }),
       });
       if (!res.ok) { setStepStates(s => ({ ...s, [stepId]: "error" })); addLog(stepId, "error"); return; }
@@ -570,7 +594,7 @@ function Pi2Panel() {
       setStepStates(s => ({ ...s, [stepId]: "done" }));
       addLog(stepId, "complete", data.label);
     } catch { setStepStates(s => ({ ...s, [stepId]: "error" })); addLog(stepId, "error"); }
-  }, [token, sessionId, authHeaders]);
+  }, [token, sessionId, sessionHeaders]);
 
   const runAll = useCallback(async () => {
     for (const step of PI2_STEPS) {
@@ -584,12 +608,28 @@ function Pi2Panel() {
     setSealing(true);
     try {
       const res = await fetch(`${getApiBase()}/api/pi2-enclave/seal`, {
-        method: "POST", headers: authHeaders(),
+        method: "POST", headers: sessionHeaders(),
         body: JSON.stringify({ sessionId }),
       });
       if (res.ok) { setSealed(await res.json()); setToken(""); }
     } finally { setSealing(false); }
-  }, [token, sessionId, authHeaders]);
+  }, [token, sessionId, sessionHeaders]);
+
+  const issueInstaller = useCallback(async () => {
+    try {
+      const operatorToken = await ensureApiJwt();
+      const response = await fetch(`${getApiBase()}/api/kojie/pi/script/signed-url?target=pentest-pi`, {
+        headers: { Authorization: `Bearer ${operatorToken}` },
+      });
+      const data = await response.json().catch(() => ({})) as { scriptUrl?: string; error?: string };
+      if (!response.ok || !data.scriptUrl) throw new Error(data.error ?? "Installer issuance failed.");
+      setInstallerUrl(data.scriptUrl);
+      window.open(data.scriptUrl, "_blank", "noopener,noreferrer");
+      addLog("installer", "complete", "Separate Pen Testing Pi signed installer issued");
+    } catch (error) {
+      addLog("installer", "error", error instanceof Error ? error.message : "Installer issuance failed");
+    }
+  }, [ensureApiJwt]);
 
   const isConnected = !!token && !sealed;
   const activeSessions = (status as { activeSessions?: number })?.activeSessions ?? 0;
@@ -604,7 +644,7 @@ function Pi2Panel() {
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <h2 className="text-xl font-bold">Pi2 — Pen Testing &amp; Networking Pi</h2>
+               <h2 className="text-xl font-bold">Pi 2 — Pen Testing Pi</h2>
               <Badge color="orange">FAM-PTP</Badge>
               <Badge color="amber">GP-#1766–#1775</Badge>
             </div>
@@ -612,7 +652,8 @@ function Pi2Panel() {
               Pi2 uses the <strong>PIE-style ingest pattern</strong> — when Pi2 connects to the network,
               it performs a key ceremony with the Hub, receives a source-IP-bound JWT, and ingests everything
               it needs to build: pen test tools, HAK5 udev rules, PCAP watcher, offline C2, and GP API config.
-              Use the <strong className="text-orange-300">Download Installer Script</strong> card below to get the signed installer — run it on Pi2 over SSH or from a USB drive.
+               This is the separate Pen Testing Pi target. Sovereign Pi remains Pi 1. Use the
+               <strong className="text-orange-300"> signed installer</strong> below on the Pen Testing Pi over SSH or from a USB drive.
             </p>
             <div className="flex gap-2 mt-3 flex-wrap">
               <Badge color="orange">PTPI-CR Install Receipt</Badge>
@@ -627,6 +668,9 @@ function Pi2Panel() {
       {/* Status strip */}
       <Card className="py-3">
         <div className="flex items-center gap-4 flex-wrap">
+          <Badge color={isSignedIn ? "green" : "red"}>
+            {authLoaded ? (isSignedIn ? "Super-admin session available" : "Not signed in") : "Checking operator session…"}
+          </Badge>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${activeSessions > 0 ? "bg-orange-400 animate-pulse" : "bg-muted-foreground"}`} />
             <span className="text-xs text-muted-foreground">{activeSessions} active Pi2 session{activeSessions !== 1 ? "s" : ""}</span>
@@ -762,13 +806,11 @@ function Pi2Panel() {
           <div className="bg-muted/20 rounded-lg p-3 border border-border/40">
             <div className="text-xs font-semibold text-orange-400 mb-2">Method A — Hub Ingestion (PIE pattern, recommended)</div>
             <div className="bg-black/30 rounded p-2 font-mono text-[10px] space-y-0.5 mb-2">
-              <div className="text-muted-foreground"># On Pi2 — pulls bundle from Hub, verifies SHA-256, installs:</div>
-              <div>curl -fsSL \</div>
-              <div className="pl-4">"{getApiBase()}/api/pi2-enclave/install-script?hubIp={hubIp}&amp;hubPort={hubPort}&amp;tier={piTier}{withMsf ? "&withMsf=1" : ""}" \</div>
-              <div className="pl-4">| sudo bash</div>
+               <div className="text-muted-foreground"># Signed URL is bound to the Pen Testing Pi target and expires after 30 minutes:</div>
+               <div className="break-all">{installerUrl ? `curl -fsSL "${installerUrl}" | sudo bash` : "Issue the signed installer to generate the command."}</div>
             </div>
-            <Btn variant="secondary" size="sm" onClick={() => window.open(`${getApiBase()}/api/pi2-enclave/install-script?hubIp=${hubIp}&hubPort=${hubPort}&tier=${piTier}${withMsf ? "&withMsf=1" : ""}`, "_blank")}>
-              <Download className="w-3 h-3" /> Download pi2-bootstrap.sh
+             <Btn variant="secondary" size="sm" onClick={issueInstaller}>
+               <Download className="w-3 h-3" /> Issue Pen Testing Pi installer
             </Btn>
           </div>
 

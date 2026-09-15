@@ -129,3 +129,4 @@
 - [Mac Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — show Edge online only from fresh authenticated beacons; cable presence and API self-tests are insufficient.
 - [SovereignPi fleet presence boundary](sovereignpi-fleet-presence-boundary.md) — shared-bearer heartbeats prove recent operational presence, not node identity; command authority stays workspace-bound.
 - [Nuclear calculator commercial boundary](nuclear-calculator-commercial-boundary.md) — basic calculations stay public; verified subscriptions gate reports, while offline delivery stays local and explicitly bounded.
+- [KojieHub two-Pi identity](kojiehub-two-pi-identity.md) — Sovereign Pi remains Pi 1; the separate Pen Testing Pi is Pi 2 and uses the dedicated signed pentest installer.
