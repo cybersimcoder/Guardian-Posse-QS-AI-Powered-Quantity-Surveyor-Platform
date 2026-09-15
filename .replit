@@ -266,6 +266,7 @@ ALERT_PHONE_NUMBER = "+14793242884"
 GP_RELAY_BASE = "https://ai-comic-art.replit.app"
 OTCOMPLY_BASE_URL = "https://otcomply.com"
 OTCOMPLY_CLIENT_ID = "7"
+GP_RTOS_PRODUCTION_URL = "https://guardianposse.com"
 
 [userenv.development]
 

@@ -277,7 +277,7 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'RTOS SDK',                href: '/nucleus-rtos-sdk',          desc: 'Integrate Nucleus governance into your own RTOS — SDK docs, integration guide, and live API' },
             { label: 'GCQ Technology',          href: '/nucleus-gcq',               desc: 'Guardian Posse compression algorithm — the codec powering the governance chain at RTOS speed' },
             { label: 'Cybersecurity Hub',       href: '/nucleus-cybersecurity',     desc: 'VPS³ · managed compliance · C2 chain governance — full cybersecurity offering in one view' },
-            { label: 'GP-RTOS Core',            href: '/gp-rtos',                   desc: 'Free open RTOS with PCM governance baked in — SafeRTOS/VxWorks drop-in for certification' },
+            { label: 'GP_RTOS Platform',         href: '/gp-rtos',                   desc: 'Sovereign compliance platform — Linux POSIX proof built; native appliance and certified-kernel targets disclosed as proposed' },
           ],
         },
       ],

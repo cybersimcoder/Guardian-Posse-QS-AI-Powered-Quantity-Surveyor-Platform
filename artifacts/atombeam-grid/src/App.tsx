@@ -697,7 +697,7 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/doe-demo", "/installer-pi", "/loot-viewer",
+  "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];
