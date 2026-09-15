@@ -1499,6 +1499,12 @@ router.use("/log-agg", logAggRouter);
 import piNodeStatusRouter from "./pi-node-status.js";
 router.use("/pi-node", piNodeStatusRouter);
 
+// ── SovereignPi commissioning — durable canonical seven-role fleet ───────────
+// Every endpoint is behind the protectedRouter authentication wall and the
+// route's requireAdmin guard. It reads accepted pi_telemetry_packets only.
+import piCommissioningRouter from "./pi-commissioning.js";
+protectedRouter.use(piCommissioningRouter);
+
 import piMeshRouter from "./pi-mesh.js";
 router.use(piMeshRouter);
 

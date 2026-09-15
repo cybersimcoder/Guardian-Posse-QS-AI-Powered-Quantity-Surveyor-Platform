@@ -235,6 +235,7 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
     {
       label: "④ Post-Install Monitoring",
       items: [
+        { name: "Fleet Commissioning",     path: "/fleet-commissioning", icon: FileCheck2 },
         { name: "Fleet Live",              path: "/fleet-live",          icon: Activity },
         { name: "Live Pi Health",          path: "/pi-telemetry",        icon: Signal },
         { name: "Fleet Command Center",    path: "/fleet-ops-panel",     icon: Signal },

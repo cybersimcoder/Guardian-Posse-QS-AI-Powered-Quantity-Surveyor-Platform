@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { pool } from "@workspace/db";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { makePiInstallerToken, validatePiInstallerToken } from "../services/piInstallerToken.js";
 
 const __dirnameHub = path.dirname(fileURLToPath(import.meta.url));
 
@@ -125,43 +126,6 @@ router.get("/kojie/status", async (req: Request, res: Response) => {
 // Short-lived HMAC-signed tokens let a Pi curl the install script without a
 // browser session.  The Kojie portal generates them via the signed-url endpoint
 // and embeds the token in the displayed curl command / download link.
-const SCRIPT_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 minutes
-// Fail closed: return null when SESSION_SECRET is not configured so token signing
-// never degrades to a predictable shared secret.
-const SCRIPT_TOKEN_SECRET = (): string | null => process.env.SESSION_SECRET ?? null;
-
-function makeScriptToken(target: string): { token: string; expiresAt: string } | null {
-  const secret = SCRIPT_TOKEN_SECRET();
-  if (!secret) return null; // SESSION_SECRET not configured — refuse to sign
-  const exp = Date.now() + SCRIPT_TOKEN_TTL_MS;
-  const sig = crypto
-    .createHmac("sha256", secret)
-    .update(`${target}:${exp}`)
-    .digest("hex");
-  const token = Buffer.from(JSON.stringify({ target, exp, sig })).toString("base64url");
-  return { token, expiresAt: new Date(exp).toISOString() };
-}
-
-function validateScriptToken(tokenStr: string, target: string): true | { error: string; status: number } {
-  const secret = SCRIPT_TOKEN_SECRET();
-  if (!secret) return { error: "Script token signing is not configured on this server.", status: 503 };
-  try {
-    const parsed = JSON.parse(Buffer.from(tokenStr, "base64url").toString()) as {
-      target?: string; exp?: number; sig?: string;
-    };
-    if (!parsed.target || !parsed.exp || !parsed.sig) return { error: "Malformed install token.", status: 400 };
-    if (Date.now() > parsed.exp) return { error: "Install token expired. Generate a new link from the Kojie portal.", status: 401 };
-    const expected = crypto
-      .createHmac("sha256", secret)
-      .update(`${parsed.target}:${parsed.exp}`)
-      .digest("hex");
-    if (parsed.sig !== expected || parsed.target !== target) return { error: "Invalid or mismatched install token.", status: 403 };
-    return true;
-  } catch {
-    return { error: "Malformed install token.", status: 400 };
-  }
-}
-
 // Middleware: accept either a valid signed token (Pi bootstrap) or a Clerk session.
 function scriptAuthMiddleware(req: Request, res: Response, next: NextFunction) {
   if (req.query.token) {
@@ -193,7 +157,7 @@ router.get("/fpe/pi/script/signed-url", (req: Request, res: Response) => {
     res.status(401).json({ ok: false, error: `Invalid or missing ${requiredKeyName}.` });
     return;
   }
-  const tokenResult = makeScriptToken(target);
+  const tokenResult = makePiInstallerToken(target);
   if (!tokenResult) {
     res.status(503).json({ ok: false, error: "SESSION_SECRET not configured — script token signing unavailable." });
     return;
@@ -212,7 +176,7 @@ router.get("/kojie/pi/script/signed-url", requireAuth, requireSuperAdmin, (req: 
   const email = verifiedKojieEmail(req, res);
   if (!email) return;
   let target = String(req.query.target ?? "pi1").toLowerCase();
-  const tokenResult = makeScriptToken(target);
+  const tokenResult = makePiInstallerToken(target);
   if (!tokenResult) {
     res.status(503).json({ ok: false, error: "SERVER_MISCONFIGURED: SESSION_SECRET is not set. Script token signing is unavailable." });
     return;
@@ -232,7 +196,7 @@ router.get("/kojie/pi/script", scriptAuthMiddleware, async (req: Request, res: R
   let target = String(req.query.target ?? "pi1").toLowerCase();
   if (token) {
     // ── Token path: signed URL from /pi/script/signed-url — no Clerk session needed ──
-    const result = validateScriptToken(String(token), target);
+    const result = validatePiInstallerToken(String(token), target);
     if (result !== true) {
       res.status(result.status).json({ ok: false, error: result.error });
       return;
