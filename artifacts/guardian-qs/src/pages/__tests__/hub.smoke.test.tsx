@@ -184,4 +184,11 @@ describe("Hub homepage — smoke", () => {
     expect(allianceQueries.getByAltText("Brown Federal Services").getAttribute("src")).toMatch(/brown-federal-services-logo\.png$/);
     expect(allianceQueries.getByText("AI Governer™ Certified")).toBeTruthy();
   });
+
+  it("links the VeriGate product to its registered artifact route", () => {
+    render(<Hub />);
+
+    expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
+      .toBe("/atombeam-grid/");
+  });
 });
