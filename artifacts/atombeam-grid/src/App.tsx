@@ -305,6 +305,7 @@ const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodec
 const SovereignVideoEngine               = lazy(() => import("@/pages/SovereignVideoEngine"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
+const PenTestingPiProduct            = lazy(() => import("@/pages/PenTestingPiProduct"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
 const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
 const InstallerPiPage                    = lazy(() => import("@/pages/InstallerPiPage"));
@@ -644,6 +645,7 @@ function Router() {
             <Route path="/sovereign-video-engine" component={SovereignVideoEngine} />
             <Route path="/pi-upgrades" component={PiUpgrades} />
             <Route path="/home-network" component={HomeNetworkSovereignty} />
+            <Route path="/pen-testing-pi" component={PenTestingPiProduct} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
             <Route path="/doe-demo" component={DoeDemoPage} />
             <Route path="/loot-viewer" component={LootViewer} />
@@ -699,7 +701,7 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate",
+  "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];

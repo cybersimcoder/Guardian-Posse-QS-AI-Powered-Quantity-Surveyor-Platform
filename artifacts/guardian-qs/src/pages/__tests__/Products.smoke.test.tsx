@@ -3,7 +3,7 @@
  */
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 afterEach(cleanup);
 vi.mock("wouter", () => ({
@@ -33,5 +33,15 @@ describe("Products — static smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("shows the current commercial groups and named offers", async () => {
+    const C = await load();
+    render(<C />);
+    expect(screen.getByText("Commercial Products")).toBeTruthy();
+    expect(screen.getByText("Enterprise Platforms")).toBeTruthy();
+    expect(screen.getByText("Free Tools & Evaluations")).toBeTruthy();
+    expect(screen.getByText("Proposed or Pilot Offers")).toBeTruthy();
+    expect(screen.getByText("Kojie Nuclear Calculator Suite")).toBeTruthy();
+    expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
   });
 });
