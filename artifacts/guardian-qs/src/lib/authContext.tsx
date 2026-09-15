@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
 
@@ -46,13 +46,6 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   const basePath = (import.meta.env.BASE_URL ?? "/").replace(/\/$/, "");
   const [apiSessionStatus, setApiSessionStatus] = useState<"loading" | "ready" | "error">("loading");
 
-  useEffect(() => {
-    if (!isLoaded) return;
-    // Browser API access is verified by Clerk's signed session cookie on the
-    // API server. Never mint a bearer token from a client-provided user ID.
-    setApiSessionStatus(user?.id ? "ready" : "error");
-  }, [isLoaded, user?.id]);
-
   function signOut() {
     localStorage.removeItem("gp_token");
     setApiSessionStatus("error");
@@ -78,7 +71,7 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function getApiToken(): Promise<string | null> {
+  const getApiToken = useCallback(async (): Promise<string | null> => {
     try {
       const clerkToken = await getClerkToken();
       if (!clerkToken) return null;
@@ -88,11 +81,28 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
       });
       if (!response.ok) return null;
       const data = await response.json() as { token?: string };
-      return data.token ?? null;
+      const token = data.token ?? null;
+      if (token) localStorage.setItem("gp_token", token);
+      return token;
     } catch {
       return null;
     }
-  }
+  }, [getClerkToken]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!user?.id) {
+      localStorage.removeItem("gp_token");
+      setApiSessionStatus("error");
+      return;
+    }
+    let active = true;
+    setApiSessionStatus("loading");
+    getApiToken().then(token => {
+      if (active) setApiSessionStatus(token ? "ready" : "error");
+    });
+    return () => { active = false; };
+  }, [getApiToken, isLoaded, user?.id]);
 
   return (
       <AuthContext.Provider value={{ userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>

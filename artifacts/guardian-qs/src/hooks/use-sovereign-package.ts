@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
 
 const API = getApiBase();
 
@@ -166,6 +167,18 @@ async function parsedError(res: Response, fallback: string) {
   return new Error(typeof data.error === "string" ? data.error : fallback);
 }
 
+function useVerifiedHeaders() {
+  const { getApiToken } = useAuth();
+  return async (extra?: Record<string, string>) => {
+    const headers = apiHeaders(extra);
+    if (headers.Authorization) return headers;
+    const token = await getApiToken?.();
+    return token
+      ? { ...headers, Authorization: `Bearer ${token}` }
+      : headers;
+  };
+}
+
 export type ProviderConfig = {
   id: string;
   isConfigured: boolean;
@@ -261,12 +274,13 @@ export type ExecutionRun = {
 };
 
 export function useSovereignManifest() {
+  const verifiedHeaders = useVerifiedHeaders();
   return useQuery({
     queryKey: ["sovereign-package", "manifest"],
     queryFn: async () => {
-      const res = await fetch(`${API}/api/sovereign-package/manifest`, { headers: apiHeaders() });
+      const res = await fetch(`${API}/api/sovereign-package/manifest`, { headers: await verifiedHeaders() });
       if (!res.ok) {
-        throw new Error("Failed to fetch manifest");
+        throw await parsedError(res, "Failed to fetch manifest");
       }
       return res.json() as Promise<Manifest>;
     },
@@ -275,12 +289,13 @@ export function useSovereignManifest() {
 }
 
 export function useSovereignProviders() {
+  const verifiedHeaders = useVerifiedHeaders();
   return useQuery({
     queryKey: ["sovereign-package", "providers"],
     queryFn: async () => {
-      const res = await fetch(`${API}/api/sovereign-package/providers`, { headers: apiHeaders() });
+      const res = await fetch(`${API}/api/sovereign-package/providers`, { headers: await verifiedHeaders() });
       if (!res.ok) {
-        throw new Error("Failed to fetch providers");
+        throw await parsedError(res, "Failed to fetch providers");
       }
       const data = await res.json();
       return (data.providers || []) as ProviderConfig[];
