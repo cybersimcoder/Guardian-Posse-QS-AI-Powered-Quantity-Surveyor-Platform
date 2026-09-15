@@ -3,8 +3,12 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-ARCHIVE="$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz"
-SHA_FILE="$ARCHIVE.sha256"; ROOT="${SPIDERCLAW_PACKAGE_ROOT:-/opt/spiderclaw-package}"
+if [ -f "$SCRIPT_DIR/spiderclaw-1.0.0-linux.tar.gz" ]; then
+  ARCHIVE="$SCRIPT_DIR/spiderclaw-1.0.0-linux.tar.gz"
+else
+  ARCHIVE="$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz"
+fi
+SHA_FILE=""; ROOT="${SPIDERCLAW_PACKAGE_ROOT:-/opt/spiderclaw-package}"
 PORT=8080 MODEL="${AI_LOCAL_MODEL:-llama3.2:3b}" ENV_FILE="" SKIP_START=0 DRY_RUN=0 VERIFY=0 ROLLBACK=0 UNINSTALL=0
 usage(){ cat <<EOF
 Usage: $0 [--archive FILE] [--sha256-file FILE] [--root DIR] [--port PORT]
@@ -23,6 +27,7 @@ while (($#)); do case "$1" in
   --skip-start) SKIP_START=1; shift;; --dry-run) DRY_RUN=1; shift;;
   --verify-install) VERIFY=1; shift;; --rollback) ROLLBACK=1; shift;; --uninstall) UNINSTALL=1; shift;;
   -h|--help) usage; exit 0;; *) die "unknown option: $1";; esac; done
+[ -n "$SHA_FILE" ] || SHA_FILE="$ARCHIVE.sha256"
 [ "$(uname -s)" = Linux ] || die "standalone SpiderClaw package supports Linux only"
 case "$(uname -m)" in x86_64|aarch64) ;; *) die "SpiderClaw supports x86_64 or aarch64 only";; esac
 [[ "$PORT" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$PORT" -le 65535 ] || die "--port must be valid"

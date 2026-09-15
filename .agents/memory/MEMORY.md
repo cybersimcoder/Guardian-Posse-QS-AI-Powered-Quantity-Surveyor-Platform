@@ -131,3 +131,4 @@
 - [Nuclear calculator commercial boundary](nuclear-calculator-commercial-boundary.md) — basic calculations stay public; verified subscriptions gate reports, while offline delivery stays local and explicitly bounded.
 - [KojieHub two-Pi identity](kojiehub-two-pi-identity.md) — Sovereign Pi remains Pi 1; the separate Pen Testing Pi is Pi 2 and uses the dedicated signed pentest installer.
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
+- [Static archive delivery encoding](static-archive-delivery-encoding.md) — serve checksum-bound gzip archives under a neutral transport extension to preserve exact bytes through preview routing.

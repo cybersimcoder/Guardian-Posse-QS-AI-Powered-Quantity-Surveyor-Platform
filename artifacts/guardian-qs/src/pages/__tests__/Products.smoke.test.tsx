@@ -43,6 +43,7 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Proposed or Pilot Offers")).toBeTruthy();
     expect(screen.getByText("Kojie Nuclear Calculator Suite")).toBeTruthy();
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
+    expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     const { PRODUCTS } = await import("../Products");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
     expect(pi2?.specs).toContainEqual({

@@ -305,6 +305,7 @@ const VideoCodecAnnouncement             = lazy(() => import("@/pages/VideoCodec
 const SovereignVideoEngine               = lazy(() => import("@/pages/SovereignVideoEngine"));
 const PiUpgrades                         = lazy(() => import("@/pages/PiUpgrades"));
 const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetworkSovereignty"));
+const SpiderClawProduct                  = lazy(() => import("@/pages/SpiderClawProduct"));
 const PenTestingPiProduct            = lazy(() => import("@/pages/PenTestingPiProduct"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
 const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
@@ -604,6 +605,7 @@ function Router() {
             <Route path="/aigoverner-rtos-maritime" component={AiGovernerRtosMaritime} />
             <Route path="/aigoverner-rtos-fips" component={AiGovernerRtosFips} />
             <Route path="/nucleus-aigoverner-rtos" component={NucleusAiGovernerRtos} />
+            <Route path="/spiderclaw-standalone" component={SpiderClawProduct} />
             <Route path="/spiderclaw" component={SpiderClaw} />
             <Route path="/spiderclaw-autoreport" component={SpiderClawAutoReport} />
             <Route path="/continuous-ato" component={ContinuousAto} />
@@ -701,7 +703,7 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/contact", "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi",
+  "/contact", "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate", "/pen-testing-pi", "/spiderclaw-standalone",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];

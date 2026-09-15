@@ -22,6 +22,7 @@
     "test:product-packages": "node scripts/product-packages/tests/run-tests.mjs",
     "test:verified-stack": "bash scripts/offline/test-verified-stack.sh",
     "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-install-mac-hub-env.sh && bash scripts/offline/test-safe-extract.sh",
+    "test:spiderclaw-install-kit": "bash scripts/offline/test-install-spiderclaw.sh && bash scripts/offline/test-spiderclaw-install-kit.sh",
     "check:drawings-status": "bash scripts/check-drawings-status.sh",
     "validate:gp-meza": "python3 scripts/validate-gp-meza-portfolio.py --run-tooling-proof",
     "test:gp-meza": "python3 scripts/test-gp-meza-portfolio.py",
