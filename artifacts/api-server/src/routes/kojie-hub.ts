@@ -4114,6 +4114,10 @@ command -v open >/dev/null 2>&1 && open "http://\${EDGE_IP}:\${EDGE_PORT}/" 2>/d
 # ================================================================
 set -euo pipefail
 GP_BASE="${gpBase}"
+case "\$GP_BASE" in
+  *.replit.dev*|*.janeway.replit.dev*) GP_API_BASE="\${GP_BASE%/}/api-server" ;;
+  *) GP_API_BASE="\${GP_BASE%/}" ;;
+esac
 NODE_ID="FPEH-\$(hostname | tr -d '.-' | head -c 12)"
 INSTALL_DIR="/opt/gp-fpe-harvest"
 echo ""; echo "  ╔══════════════════════════════════════════════╗"
@@ -4128,10 +4132,13 @@ import crypto from "node:crypto";
 const GP_BASE = process.env.GP_BASE || "http://localhost:8080";
 const NODE_ID = process.env.NODE_ID || "FPEH-pi";
 const API_KEY  = process.env.KOJIE_API_KEY || "";
+const API_BASE = /(?:^|\\.)replit\\.dev$|(?:^|\\.)janeway\\.replit\\.dev$/.test(new URL(GP_BASE).hostname)
+  ? \`\${GP_BASE.replace(/\\/+$/, "")}/api-server\`
+  : GP_BASE.replace(/\\/+$/, "");
 let prevCrta   = "GENESIS"; let lamport = Date.now();
 function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
 async function post(path, body) {
-  try { const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { method:"POST",
+  try { const r = await fetch(\`\${API_BASE}\${path}\`, { method:"POST",
     headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
     body:JSON.stringify(body), signal:AbortSignal.timeout(10_000) });
   return r.json().catch(()=>({})); } catch { return null; }
@@ -4177,12 +4184,12 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_API_BASE}/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_API_BASE}/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
-      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "fpe-harvest-pi" --threshold 75 2>&1 | tail -6 || true
+      bash "$GP_ARC_TMP" --hub-url "\${GP_API_BASE}" --node-domain "fpe-harvest-pi" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
@@ -4192,7 +4199,7 @@ else
   else
     echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
-    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+    echo "     Manual: curl -fsSL '\${GP_API_BASE}/api/arc/certify-script' | bash -s -- --hub-url '\${GP_API_BASE}'"
   fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -4425,6 +4432,10 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 # ================================================================
 set -euo pipefail
 GP_BASE="${gpBase}"
+case "\$GP_BASE" in
+  *.replit.dev*|*.janeway.replit.dev*) GP_API_BASE="\${GP_BASE%/}/api-server" ;;
+  *) GP_API_BASE="\${GP_BASE%/}" ;;
+esac
 NODE_ID="PTEX-\$(hostname | tr -d '.-' | head -c 12)"
 INSTALL_DIR="\${PENTEST_PI_INSTALL_DIR:-/opt/spiderclaw}"
 echo ""; echo "  ╔══════════════════════════════════════════════╗"
@@ -4450,10 +4461,13 @@ import crypto from "node:crypto"; import { execSync } from "node:child_process";
 const GP_BASE = process.env.GP_BASE || "http://localhost:8080";
 const NODE_ID = process.env.NODE_ID || "PTEX-pi";
 const API_KEY  = process.env.PENTEST_API_KEY || "";
+const API_BASE = /(?:^|\\.)replit\\.dev$|(?:^|\\.)janeway\\.replit\\.dev$/.test(new URL(GP_BASE).hostname)
+  ? \`\${GP_BASE.replace(/\\/+$/, "")}/api-server\`
+  : GP_BASE.replace(/\\/+$/, "");
 let prevCrta   = "GENESIS";
 function crta(...p) { return crypto.createHash("sha256").update(p.join(":")).digest("hex"); }
 async function post(path, body) {
-  try { const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { method:"POST",
+  try { const r = await fetch(\`\${API_BASE}\${path}\`, { method:"POST",
     headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
     body:JSON.stringify(body), signal:AbortSignal.timeout(10_000) });
   return r.json().catch(()=>({})); } catch { return null; }
@@ -4496,12 +4510,12 @@ if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
   echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
 else
-  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_BASE}/api-server/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
+  _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_API_BASE}/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
     GP_ARC_TMP=$(mktemp /tmp/arcs-XXXXXX.sh)
-    if curl -fsSL --max-time 15 "\${GP_BASE}/api-server/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
+    if curl -fsSL --max-time 15 "\${GP_API_BASE}/api/arc/certify-script" -o "$GP_ARC_TMP" 2>/dev/null && [ -s "$GP_ARC_TMP" ] && head -1 "$GP_ARC_TMP" | grep -q '^#!'; then
       chmod +x "$GP_ARC_TMP"
-      bash "$GP_ARC_TMP" --hub-url "\${GP_BASE}/api-server" --node-domain "pentest-pi-elite" --threshold 75 2>&1 | tail -6 || true
+      bash "$GP_ARC_TMP" --hub-url "\${GP_API_BASE}" --node-domain "pentest-pi-elite" --threshold 75 2>&1 | tail -6 || true
       rm -f "$GP_ARC_TMP"
       echo "  ✓ ARCS™ receipt issued (ARCSD-CR · GP-#1502)"
     else
@@ -4511,7 +4525,7 @@ else
   else
     echo "  ⚠  Hub unreachable (HTTP: $_ARCS_HB) — ARCS certification skipped"
     echo "     Fix GP_BASE and re-run, or bypass with: bash <script> --skip-arcs"
-    echo "     Manual: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+    echo "     Manual: curl -fsSL '\${GP_API_BASE}/api/arc/certify-script' | bash -s -- --hub-url '\${GP_API_BASE}'"
   fi
 fi
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

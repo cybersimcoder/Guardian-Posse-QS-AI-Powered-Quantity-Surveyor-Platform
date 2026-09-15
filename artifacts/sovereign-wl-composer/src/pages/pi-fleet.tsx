@@ -63,6 +63,23 @@ type FleetSnapshot = {
   fleetScore: number;
 };
 
+type ObservedSovereignNode = {
+  receiptType: string;
+  label: string;
+  gpRef: string;
+  nodeId: string | null;
+  lastSeen: string | null;
+  stale: boolean;
+  neverSeen: boolean;
+};
+
+type ObservedSovereignFleet = {
+  ok: boolean;
+  fleet: ObservedSovereignNode[];
+  summary: { total: number; live: number; stale: number; unseen: number };
+  generatedAt: string;
+};
+
 class FleetApiError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -113,6 +130,7 @@ const commandLabels: Record<CommandType, string> = {
 export default function PiFleetPage() {
   const { config, isLoaded } = useWorkspaceStore();
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null);
+  const [observedFleet, setObservedFleet] = useState<ObservedSovereignFleet | null>(null);
   const [alerts, setAlerts] = useState<FleetAlert[]>([]);
   const [audit, setAudit] = useState<CommandReceipt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,14 +155,16 @@ export default function PiFleetPage() {
     if (!quiet) setLoading(true);
     try {
       const query = encodeURIComponent(wlId);
-      const [fleet, alertData, auditData] = await Promise.all([
+      const [fleet, alertData, auditData, observed] = await Promise.all([
         apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`),
         apiJson<{ alerts: FleetAlert[] }>(`/hcc/alerts?unacked=true&limit=50&wlId=${query}`),
         apiJson<{ audit: CommandReceipt[] }>(`/hcc/audit?limit=100&wlId=${query}`),
+        apiJson<ObservedSovereignFleet>('/pi-telemetry/sovereignpi-fleet').catch(() => null),
       ]);
       setSnapshot(fleet);
       setAlerts(alertData.alerts ?? []);
       setAudit(auditData.audit ?? []);
+      setObservedFleet(observed);
       setError(null);
       setLastRefresh(new Date());
     } catch (cause) {
@@ -308,6 +328,55 @@ export default function PiFleetPage() {
           </Card>
         ))}
       </div>
+
+      <Card className="mb-6 glass-panel">
+        <CardHeader className="pb-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle className="text-base flex items-center gap-2">
+                <Activity className="w-4 h-4 text-accent" />
+                Observed SovereignPi telemetry
+              </CardTitle>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Authenticated cloud heartbeat presence across the GP hardware fleet. Command access remains isolated
+                to nodes explicitly enrolled into workspace <span className="font-mono">{wlId}</span>.
+              </p>
+            </div>
+            <Badge variant={observedFleet?.summary.live ? 'success' : 'outline'}>
+              {observedFleet?.summary.live ?? 0}/{observedFleet?.summary.total ?? 7} live
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <div className="divide-y rounded-md border">
+            {(observedFleet?.fleet ?? []).map((node) => {
+              const live = !node.stale && !node.neverSeen;
+              return (
+                <div key={node.receiptType} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${live ? 'bg-emerald-400 shadow-[0_0_7px_#34d399]' : 'bg-muted-foreground/30'}`} />
+                    <span className="truncate text-sm font-medium">{node.label}</span>
+                    <span className="text-[10px] font-mono text-muted-foreground">{node.gpRef}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pl-4 text-[10px] font-mono text-muted-foreground sm:pl-0">
+                    {node.nodeId && <span>reported ID: {node.nodeId}</span>}
+                    <span>· {relativeTime(node.lastSeen)}</span>
+                    <Badge variant={live ? 'success' : 'outline'} className="text-[9px]">
+                      {live ? 'Live' : node.neverSeen ? 'Not observed' : 'Stale'}
+                    </Badge>
+                  </div>
+                </div>
+              );
+            })}
+            {observedFleet && observedFleet.fleet.length === 0 && (
+              <div className="px-3 py-4 text-sm text-muted-foreground">No SovereignPi telemetry has been observed.</div>
+            )}
+            {!observedFleet && (
+              <div className="px-3 py-4 text-sm text-muted-foreground">SovereignPi telemetry status is unavailable.</div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="flex gap-1 border-b mb-5">
         {(['fleet', 'audit', 'enroll'] as const).map((item) => (

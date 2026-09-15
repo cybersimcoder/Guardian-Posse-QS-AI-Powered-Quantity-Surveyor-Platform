@@ -71,6 +71,9 @@ export type PiFleetNode = {
   firmwareVersion: string | null;
   lastHeartbeatTs: string | null;
   online: boolean;
+  reportedNodeId?: string | null;
+  receiptType?: string | null;
+  source?: 'volatile' | 'sovereign-telemetry';
 };
 
 export type PiFleet = {

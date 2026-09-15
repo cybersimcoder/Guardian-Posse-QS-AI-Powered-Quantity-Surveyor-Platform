@@ -484,7 +484,7 @@ describe("E — POST /api/pi-node/heartbeat", () => {
     expect(mintNode!.online).toBe(true);
   });
 
-  it("registers an ad-hoc node id not in the seed list", async () => {
+  it("acknowledges an ad-hoc node without adding it to the canonical seven-row fleet", async () => {
     const res = await fetch(`${base}/api/pi-node/heartbeat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -498,7 +498,8 @@ describe("E — POST /api/pi-node/heartbeat", () => {
     // Verify it now appears in fleet
     const fleetRes = await fetch(`${base}/api/pi-node/fleet`);
     const fleet = await fleetRes.json() as { nodes: Array<{ id: string }> };
-    expect(fleet.nodes.some((n) => n.id === "site-b-harvest-pi")).toBe(true);
+    expect(fleet.nodes).toHaveLength(7);
+    expect(fleet.nodes.some((n) => n.id === "site-b-harvest-pi")).toBe(false);
   });
 });
 

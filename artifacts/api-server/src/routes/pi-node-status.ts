@@ -1,6 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import fs from "fs";
 import path from "path";
+import { pool } from "@workspace/db";
 
 const router = Router();
 
@@ -12,9 +13,31 @@ export interface PiFleetNode {
   firmwareVersion: string | null;
   lastHeartbeatTs: string | null;
   online: boolean;
+  reportedNodeId?: string | null;
+  receiptType?: string | null;
+  source?: "volatile" | "sovereign-telemetry";
 }
 
-const STALE_MS = 90_000; // 90 s without heartbeat → offline
+const STALE_MS = 150_000; // 150 s allows the 60 s PenTest heartbeat normal delivery jitter
+
+const SOVEREIGN_RECEIPT_FLEET_IDS: Record<string, string> = {
+  "FPEH-CR": "harvest-pi",
+  "GHUB-CR": "hub-pi",
+  "MNTX-CR": "mint-pi",
+  "PTEX-CR": "pentest-pi",
+  "PCMS-CR": "pcmsignal-pi",
+  "PQPI-CR": "postquantum-pi",
+  "CCPI-CR": "cmmc-pi",
+};
+const CANONICAL_FLEET_IDS = [
+  "harvest-pi",
+  "hub-pi",
+  "mint-pi",
+  "pentest-pi",
+  "pcmsignal-pi",
+  "postquantum-pi",
+  "cmmc-pi",
+] as const;
 
 const fleetRegistry = new Map<string, PiFleetNode>([
   ["hub-pi",        { id: "hub-pi",        name: "GP-HUB-Pi Pro",      tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
@@ -94,12 +117,57 @@ router.post("/heartbeat", (req: Request, res: Response) => {
 });
 
 // ─── GET /api/pi-node/fleet ───────────────────────────────────────────────────
-router.get("/fleet", (_req: Request, res: Response) => {
+router.get("/fleet", async (_req: Request, res: Response) => {
   refreshOnlineStatus();
+  const nodes = new Map(Array.from(fleetRegistry.entries()).map(([id, node]) => [id, { ...node }]));
+
+  try {
+    type DurableFleetRow = {
+      node_id: string;
+      receipt_type: string;
+      received_at: string;
+      payload: Record<string, unknown>;
+    };
+    const receiptTypes = Object.keys(SOVEREIGN_RECEIPT_FLEET_IDS);
+    const { rows } = await pool.query<DurableFleetRow>(
+      `SELECT DISTINCT ON (p.payload->>'receiptType')
+         p.node_id,
+         p.payload->>'receiptType' AS receipt_type,
+         p.received_at,
+         p.payload
+       FROM pi_telemetry_packets p
+       WHERE p.accepted = TRUE
+         AND p.payload->>'receiptType' = ANY($1::text[])
+       ORDER BY p.payload->>'receiptType', p.received_at DESC`,
+      [receiptTypes],
+    );
+    const now = Date.now();
+    for (const row of rows) {
+      const fleetId = SOVEREIGN_RECEIPT_FLEET_IDS[row.receipt_type];
+      const existing = nodes.get(fleetId);
+      if (!fleetId || !existing) continue;
+      const ageMs = now - new Date(row.received_at).getTime();
+      const firmware = row.payload.firmwareVersion ?? row.payload.version ?? row.payload.firmware_version;
+      nodes.set(fleetId, {
+        ...existing,
+        firmwareVersion: typeof firmware === "string" ? firmware : existing.firmwareVersion,
+        lastHeartbeatTs: row.received_at,
+        online: Number.isFinite(ageMs) && ageMs <= STALE_MS,
+        reportedNodeId: row.node_id,
+        receiptType: row.receipt_type,
+        source: "sovereign-telemetry",
+      });
+    }
+  } catch (error) {
+    // Keep the seeded/volatile view available during database bootstrap. It must
+    // never be promoted to online unless a heartbeat was actually observed.
+    console.warn("[pi-node-status] durable SovereignPi fleet query unavailable:", error);
+  }
+
   res.json({
     ok: true,
     generatedAt: new Date().toISOString(),
-    nodes: Array.from(fleetRegistry.values()),
+    nodes: CANONICAL_FLEET_IDS.map((id) => nodes.get(id)).filter((node): node is PiFleetNode => Boolean(node)),
   });
 });
 

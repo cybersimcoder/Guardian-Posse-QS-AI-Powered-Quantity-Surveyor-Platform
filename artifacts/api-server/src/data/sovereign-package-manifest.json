@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "616fd90ec8f5017e4d0182f522793b86cb67c10feb0239b2ecb0145535f43fb1",
+  "sharedRuntimeDeliveryIntegritySha256": "760884c07d7b61b8a37914a7583b435702287dc6f74c126c7353fa8c32ab5ad3",
   "platforms": [
     {
       "id": "linux",

@@ -433,17 +433,16 @@ hccRouter.post(
 
     const VALID_TYPES = ["ping", "status", "recertify", "update", "restart", "custom"];
     if (!nodeId) return res.status(400).json({ ok: false, error: "nodeId required" });
+    if (!wlId) return res.status(400).json({ ok: false, error: "wlId required" });
     if (!VALID_TYPES.includes(type)) {
       return res.status(400).json({ ok: false, error: `commandType must be one of: ${VALID_TYPES.join(", ")}` });
     }
-    if (wlId) {
-      const membership = await pool.query(
-        "SELECT 1 FROM wup_node_states WHERE node_id = $1 AND wl_id = $2",
-        [nodeId, wlId],
-      );
-      if (!membership.rows[0]) {
-        return res.status(404).json({ ok: false, error: "node_not_found_in_workspace" });
-      }
+    const membership = await pool.query(
+      "SELECT 1 FROM wup_node_states WHERE node_id = $1 AND wl_id = $2",
+      [nodeId, wlId],
+    );
+    if (!membership.rows[0]) {
+      return res.status(404).json({ ok: false, error: "node_not_found_in_workspace" });
     }
 
     const id   = uid();

@@ -1193,8 +1193,13 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
     // Insert packet
     type PacketRow = { id: number };
     const { rows } = await pool.query<PacketRow>(
-      `INSERT INTO pi_telemetry_packets (node_id, epoch_seq, payload, crta_hash, verified)
-       VALUES ($1, $2, $3, $4, TRUE) RETURNING id`,
+      `INSERT INTO pi_telemetry_packets (
+         node_id, epoch_seq, payload, crta_hash, verified, accepted, crypto_status, crypto_error
+       )
+       VALUES (
+         $1, $2, $3, $4, FALSE, TRUE, 'legacy', 'shared_bearer_authenticated_not_node_signature_verified'
+       )
+       RETURNING id`,
       [nodeId, epochSeq, payloadStr, crtaHash]
     );
 
@@ -1230,7 +1235,6 @@ router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Respons
       receipt_type: string;
       crta_hash: string;
       received_at: string;
-      ip_address: string | null;
     };
 
     const receiptTypeList = SOVEREIGN_PI_RECEIPT_TYPES.join("','");
@@ -1240,15 +1244,14 @@ router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Respons
         p.node_id,
         payload->>'receiptType' AS receipt_type,
         p.crta_hash,
-        p.received_at,
-        n.ip_address
+        p.received_at
       FROM pi_telemetry_packets p
-      LEFT JOIN pi_telemetry_nodes n ON n.node_id = p.node_id
-      WHERE payload->>'receiptType' IN ('${receiptTypeList}')
+      WHERE p.accepted = TRUE
+        AND payload->>'receiptType' IN ('${receiptTypeList}')
       ORDER BY payload->>'receiptType', p.received_at DESC
     `);
 
-    const STALE_MS = 5 * 60 * 1000; // 5 minutes
+    const STALE_MS = 150_000; // supports the 30/60 s agents plus normal delivery jitter
     const now = Date.now();
 
     // Build a map of found types for easy lookup
@@ -1269,7 +1272,6 @@ router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Respons
           nodeId: null,
           crtaHash: null,
           lastSeen: null,
-          ipAddress: null,
           stale: true,
           neverSeen: true,
         };
@@ -1282,7 +1284,6 @@ router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Respons
         nodeId: row.node_id,
         crtaHash: row.crta_hash,
         lastSeen: row.received_at,
-        ipAddress: row.ip_address,
         stale: ageMs > STALE_MS,
         neverSeen: false,
         ageMs,

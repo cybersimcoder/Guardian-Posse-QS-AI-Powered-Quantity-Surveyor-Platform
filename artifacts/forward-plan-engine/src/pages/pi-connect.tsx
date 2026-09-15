@@ -81,6 +81,12 @@ function NodeRow({ node, highlight }: { node: PiFleetNode; highlight?: boolean }
           <Clock className="h-2.5 w-2.5" />
           <span>{relativeTs(node.lastHeartbeatTs)}</span>
         </div>
+        {node.reportedNodeId && (
+          <div className="mt-1 flex items-center gap-2 text-[9px] text-muted-foreground/70 font-mono">
+            <span>reported ID: {node.reportedNodeId}</span>
+            {node.receiptType && <span>· {node.receiptType}</span>}
+          </div>
+        )}
       </div>
       <span
         className={cn(
