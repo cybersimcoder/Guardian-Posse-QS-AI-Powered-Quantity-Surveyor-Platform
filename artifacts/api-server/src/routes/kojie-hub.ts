@@ -4141,7 +4141,17 @@ async function post(path, body) {
   try { const r = await fetch(\`\${API_BASE}\${path}\`, { method:"POST",
     headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
     body:JSON.stringify(body), signal:AbortSignal.timeout(10_000) });
-  return r.json().catch(()=>({})); } catch { return null; }
+    const text = await r.text();
+    if (!r.ok) {
+      console.error(\`[FPEH] POST \${path} failed HTTP \${r.status}: \${text.slice(0,240)}\`);
+      return null;
+    }
+    console.log(\`[FPEH] POST \${path} accepted HTTP \${r.status}\`);
+    try { return JSON.parse(text); } catch { return {}; }
+  } catch (error) {
+    console.error(\`[FPEH] POST \${path} failed: \${error instanceof Error ? error.message : String(error)}\`);
+    return null;
+  }
 }
 async function harvest() {
   const ts = new Date().toISOString();
@@ -4152,8 +4162,8 @@ async function harvest() {
   const crtaHash = crta("FPEH", NODE_ID, String(projectCount), String(activeSimulations), prevCrta, ts);
   prevCrta = crtaHash;
   const receipt = { type:"FPEH-CR", gp:"GP-#1847", nodeId:NODE_ID, projectCount, activeSimulations, criticalActivities, crtaHash, ts };
-  await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"FPEH-CR", receipt });
-  console.log(\`[FPEH] \${ts} projects:\${projectCount} sims:\${activeSimulations} crta:\${crtaHash.slice(0,12)}…\`);
+  const accepted = await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"FPEH-CR", receipt });
+  console.log(\`[FPEH] \${ts} projects:\${projectCount} sims:\${activeSimulations} crta:\${crtaHash.slice(0,12)}… telemetry:\${accepted ? "accepted" : "failed"}\`);
 }
 console.log(\`[FPEH] FPE-HARVEST-Pi · \${NODE_ID} · Hub: \${GP_BASE}\`);
 harvest(); setInterval(harvest, 30_000);
@@ -4177,12 +4187,27 @@ RestartSec=15
 WantedBy=multi-user.target
 SVC
 sudo systemctl daemon-reload && sudo systemctl enable --now gp-fpe-harvest
+_TELEMETRY_OK=0
+for _attempt in $(seq 1 10); do
+  if sudo journalctl -u gp-fpe-harvest --since "1 minute ago" --no-pager 2>/dev/null | grep -q 'telemetry:accepted'; then
+    _TELEMETRY_OK=1
+    break
+  fi
+  sleep 2
+done
+if [ "$_TELEMETRY_OK" -ne 1 ]; then
+  echo "ERROR: FPE-HARVEST-Pi started but production telemetry was not accepted." >&2
+  echo "Check GP_BASE, network access, and service credentials:" >&2
+  sudo journalctl -u gp-fpe-harvest -n 20 --no-pager >&2 || true
+  exit 1
+fi
+echo "  ✓ Production telemetry accepted for \$NODE_ID"
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 _SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
 if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
-  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  echo "     Run manually: curl -fsSL '\${GP_API_BASE}/api/arc/certify-script' | bash -s -- --hub-url '\${GP_API_BASE}'"
 else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_API_BASE}/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then
@@ -4470,7 +4495,17 @@ async function post(path, body) {
   try { const r = await fetch(\`\${API_BASE}\${path}\`, { method:"POST",
     headers:{"Content-Type":"application/json",...(API_KEY?{Authorization:\`Bearer \${API_KEY}\`}:{})},
     body:JSON.stringify(body), signal:AbortSignal.timeout(10_000) });
-  return r.json().catch(()=>({})); } catch { return null; }
+    const text = await r.text();
+    if (!r.ok) {
+      console.error(\`[PTEX] POST \${path} failed HTTP \${r.status}: \${text.slice(0,240)}\`);
+      return null;
+    }
+    console.log(\`[PTEX] POST \${path} accepted HTTP \${r.status}\`);
+    try { return JSON.parse(text); } catch { return {}; }
+  } catch (error) {
+    console.error(\`[PTEX] POST \${path} failed: \${error instanceof Error ? error.message : String(error)}\`);
+    return null;
+  }
 }
 function checkTool(t) { try { execSync(\`which \${t}\`, {stdio:"ignore"}); return true; } catch { return false; } }
 async function eliteHeartbeat() {
@@ -4480,8 +4515,8 @@ async function eliteHeartbeat() {
   prevCrta = crtaHash;
   const receipt = { type:"PTEX-CR", gp:"GP-#1850", nodeId:NODE_ID, toolsInstalled:tools, toolCount:tools.length, crtaHash, ts };
   await post("/api/kojie/pentest/checkin", { nodeId:NODE_ID, receipt, platform:"pentest-pi-elite" });
-  await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"PTEX-CR", receipt });
-  console.log(\`[PTEX] \${ts} tools:\${tools.length} crta:\${crtaHash.slice(0,12)}…\`);
+  const accepted = await post("/api/pi-telemetry/heartbeat", { nodeId:NODE_ID, type:"PTEX-CR", receipt });
+  console.log(\`[PTEX] \${ts} tools:\${tools.length} crta:\${crtaHash.slice(0,12)}… telemetry:\${accepted ? "accepted" : "failed"}\`);
 }
 console.log(\`[PTEX] PenTest-Pi Elite · \${NODE_ID} · Hub: \${GP_BASE}\`);
 eliteHeartbeat(); setInterval(eliteHeartbeat, 60_000);
@@ -4503,12 +4538,27 @@ RestartSec=20
 WantedBy=multi-user.target
 SVC
 systemctl daemon-reload && systemctl enable --now gp-ptex-agent
+_TELEMETRY_OK=0
+for _attempt in $(seq 1 10); do
+  if journalctl -u gp-ptex-agent --since "1 minute ago" --no-pager 2>/dev/null | grep -q 'telemetry:accepted'; then
+    _TELEMETRY_OK=1
+    break
+  fi
+  sleep 2
+done
+if [ "$_TELEMETRY_OK" -ne 1 ]; then
+  echo "ERROR: PenTest-Pi Elite started but production telemetry was not accepted." >&2
+  echo "Check GP_BASE, network access, and service credentials:" >&2
+  journalctl -u gp-ptex-agent -n 20 --no-pager >&2 || true
+  exit 1
+fi
+echo "  ✓ Production telemetry accepted for \$NODE_ID"
 echo ""
 echo "  → ARCS™ self-certification (FAM-ARC GP-#1493–#1502)..."
 _SKIP_ARCS=0; for _arg in "$@"; do [ "$_arg" = "--skip-arcs" ] && _SKIP_ARCS=1; done
 if [ "$_SKIP_ARCS" -eq 1 ]; then
   echo "  ⚠  --skip-arcs set — skipping ARCS certification"
-  echo "     Run manually: curl -fsSL '\${GP_BASE}/api-server/api/arc/certify-script' | bash -s -- --hub-url '\${GP_BASE}/api-server'"
+  echo "     Run manually: curl -fsSL '\${GP_API_BASE}/api/arc/certify-script' | bash -s -- --hub-url '\${GP_API_BASE}'"
 else
   _ARCS_HB=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "\${GP_API_BASE}/api/pi-telemetry/heartbeat" 2>/dev/null || echo "000")
   if [ "$_ARCS_HB" = "200" ]; then

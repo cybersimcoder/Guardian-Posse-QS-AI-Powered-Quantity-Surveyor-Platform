@@ -17,6 +17,9 @@ describe("FPE and PenTest SovereignPi production API routing", () => {
       expect(installer).toContain('GP_BASE.replace(/\\\\/+$/, "")');
       expect(installer).toContain("fetch(\\`\\${API_BASE}\\${path}\\`");
       expect(installer).toContain('\\${GP_API_BASE}/api/pi-telemetry/heartbeat');
+      expect(installer).toContain("telemetry:\\${accepted ? \"accepted\" : \"failed\"}");
+      expect(installer).toContain("production telemetry was not accepted");
+      expect(installer).toContain("journalctl -u gp-");
     }
   });
 });
