@@ -21,6 +21,8 @@ import SignTestCalculator from "@/pages/SignTestCalculator";
 import WasteClassCalculator from "@/pages/WasteClassCalculator";
 import DecayStorageCalculator from "@/pages/DecayStorageCalculator";
 import SmearConverter from "@/pages/SmearConverter";
+import NuclearSuite from "@/pages/NuclearSuite";
+import { NUCLEAR_SUITE_TOOLS } from "@/lib/nuclearSuiteCatalog";
 import VolumeEstimator from "@/pages/VolumeEstimator";
 import ShieldingCalculator from "@/pages/ShieldingCalculator";
 import AlaraCalculator from "@/pages/AlaraCalculator";
@@ -405,6 +407,7 @@ function Router() {
       <main>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/nuclear-suite" component={NuclearSuite} />
           <Route path="/rp" component={RpKnowledge} />
           <Route path="/timecard-ai" component={TimecardAI} />
           <Route path="/expense-ai" component={ExpenseAI} />
@@ -436,6 +439,7 @@ function Router() {
           <Route path="/trust" component={Trust} />
           <Route path="/team" component={Team} />
           <Route path="/legal/prior-art" component={PriorArt} />
+
           <Route path="/hot-cell-decommissioning" component={HotCellDecommissioning} />
           <Route path="/lead-on-pipe-calculator" component={LeadOnPipeCalculator} />
           <Route path="/nda-report" component={NondestructiveAssayReport} />
@@ -882,7 +886,9 @@ const KT_API  = import.meta.env.PROD ? "/api/" : BASE_KT.replace("/kojie-tools",
 // Routes that bypass auth entirely (booth demos, public landing pages).
 // The home page is the public front door; calculators and platform surfaces
 // remain protected by the gate below.
-const PUBLIC_PATHS = ["/", "/demo-station"];
+// Nuclear calculations and basic results are public. Professional report/export
+// workflows remain entitlement-gated inside the calculator UI.
+const PUBLIC_PATHS = ["/", "/demo-station", "/nuclear-suite", ...NUCLEAR_SUITE_TOOLS.map((tool) => tool.path)];
 
 function SiteAuthGate({ children }: { children: React.ReactNode }) {
   const { isLoaded, isSignedIn, user } = useUser();

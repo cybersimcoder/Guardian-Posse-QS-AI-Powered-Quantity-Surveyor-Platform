@@ -25,6 +25,7 @@ import leadsRouter from "./leads";
 import leadsAdminRouter from "./leadsAdmin.js";
 import contactRouter from "./contact";
 import stripeRouter from "./stripe";
+import nuclearSuiteStripeRouter from "./nuclear-suite-stripe";
 import authRouter from "./auth";
 import platformAuthRouter from "./platform-auth";
 import worldsocialRouter from "./worldsocial";
@@ -255,6 +256,9 @@ router.use(leadsRouter);
 router.use(leadsAdminRouter);
 router.use(contactRouter);
 router.use(stripeRouter);
+// Fixed-product Nuclear Calculator Suite billing. This router is intentionally
+// separate from legacy Stripe routes so their caller contracts remain intact.
+router.use(nuclearSuiteStripeRouter);
 router.use(authRouter);
 router.use(platformAuthRouter);
 router.use(worldsocialRouter);

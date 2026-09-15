@@ -1,3 +1,24 @@
+@media screen {
+  .print-source-integrity {
+    display: none;
+  }
+}
+
+@media print {
+  .print-source-integrity {
+    display: block !important;
+    position: fixed;
+    left: 12mm;
+    right: 12mm;
+    bottom: 5mm;
+    padding-top: 2mm;
+    border-top: 0.25mm solid #777;
+    color: #333;
+    background: #fff;
+    font: 7pt/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+}
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Raleway:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 @import "tailwindcss";
 /* a11y.css must come AFTER tailwind so its baseline rules win over preflight */

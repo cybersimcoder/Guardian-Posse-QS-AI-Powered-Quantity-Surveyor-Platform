@@ -5279,8 +5279,8 @@
     {
       "id": "kojie-tools.route.pentest-pi",
       "route": "/pentest-pi",
-      "label": "🔧 Hak5 Hub Connection",
-      "description": "FAM-HTB GP-#2210–#2219 GP-NP-132 · Your 6-device field kit: WiFi Pineapple · Bash Bunny · O.M.G. Cable · Shark Jack v1 · Packet Squirrel v1 · LAN Turtle v1 · RTOS Telemetry tab: live PCM^RTOS interrupt attestation (HTBA-CR) · O.M.G. Cable HID behavioral firewall (HTBB-CR) · per-device WCET budgets · 3-second PCM-sealed governance windows (HTBI-CR) · fleet Merkle sovereignty capstone (HTBQ-CR)",
+      "label": "🔴 Pen Testing Pi — Hak5 Command Center",
+      "description": "Primary live field-demo path · Pen Testing Pi status, authorized engagement scope, passive capture, scoped scans, signed tasking, findings, and your Hak5 field kit: WiFi Pineapple · Bash Bunny · O.M.G. Cable · Shark Jack · Packet Squirrel · LAN Turtle",
       "categoryKey": "cybersecurity",
       "categoryLabel": "CYBERSECURITY",
       "categories": [
@@ -5297,8 +5297,8 @@
           {
             "categoryKey": "cybersecurity",
             "categoryLabel": "CYBERSECURITY",
-            "label": "🔧 Hak5 Hub Connection",
-            "description": "FAM-HTB GP-#2210–#2219 GP-NP-132 · Your 6-device field kit: WiFi Pineapple · Bash Bunny · O.M.G. Cable · Shark Jack v1 · Packet Squirrel v1 · LAN Turtle v1 · RTOS Telemetry tab: live PCM^RTOS interrupt attestation (HTBA-CR) · O.M.G. Cable HID behavioral firewall (HTBB-CR) · per-device WCET budgets · 3-second PCM-sealed governance windows (HTBI-CR) · fleet Merkle sovereignty capstone (HTBQ-CR)"
+            "label": "🔴 Pen Testing Pi — Hak5 Command Center",
+            "description": "Primary live field-demo path · Pen Testing Pi status, authorized engagement scope, passive capture, scoped scans, signed tasking, findings, and your Hak5 field kit: WiFi Pineapple · Bash Bunny · O.M.G. Cable · Shark Jack · Packet Squirrel · LAN Turtle"
           }
         ]
       }

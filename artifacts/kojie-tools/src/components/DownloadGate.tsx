@@ -2,6 +2,8 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { Download, Printer, FileText, Shield, Star, ArrowRight, X, Loader2, CheckCircle2, PlayCircle } from "lucide-react";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { KOJIE_TOOLS_UNIQUE_ROUTE_COUNT } from "@/lib/catalogInventory";
+import { NUCLEAR_SUITE_PATHS } from "@/lib/nuclearSuiteCatalog";
+import { useNuclearBilling } from "@/hooks/useNuclearBilling";
 
 const BASE        = import.meta.env.BASE_URL ?? "/kojie-tools/";
 const API_BASE    = import.meta.env.PROD ? "" : BASE.replace(/\/kojie-tools\/?$/, "/api-server");
@@ -63,14 +65,11 @@ interface DownloadGateProps {
 }
 
 export function DownloadGate({ onProceed, children, className, label, toolName }: DownloadGateProps) {
-  // Desktop / offline build: skip the subscription gate entirely.
-  // The installer itself is the entitlement; the field worker can print
-  // and download anything without an API round-trip.
-  if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") {
-    return <>{children}</>;
-  }
   const handleProceed = onProceed ?? (() => window.print());
   label = label ?? (toolName ? `Print / Export — ${toolName}` : "Print / Export PDF");
+  const nuclearBilling = useNuclearBilling();
+  const currentPath = window.location.pathname.replace(/^\/kojie-tools/, "");
+  const isNuclearTool = NUCLEAR_SUITE_PATHS.has(currentPath);
   const [status, setStatus]     = useState<Status>("idle");
   const [showModal, setShowModal] = useState(false);
   const [autoTriggered, setAutoTriggered] = useState(false);
@@ -80,6 +79,7 @@ export function DownloadGate({ onProceed, children, className, label, toolName }
   // On mount: check if the user just returned from Guardian QS signup
   // with a pending download intent that matches this page
   useEffect(() => {
+    if (isNuclearTool) return;
     const intent = loadIntent();
     if (!intent) return;
     if (intent.returnUrl !== window.location.href) return; // wrong page
@@ -101,9 +101,32 @@ export function DownloadGate({ onProceed, children, className, label, toolName }
         setAutoTriggered(false);
       }
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isNuclearTool]);
+
+  useEffect(() => {
+    if (isNuclearTool && nuclearBilling.isLoaded && status === "checking") {
+      setStatus("idle");
+    }
+  }, [isNuclearTool, nuclearBilling.isLoaded, status]);
 
   const checkAndProceed = useCallback(async () => {
+    if (isNuclearTool) {
+      if (!nuclearBilling.isLoaded) {
+        setStatus("checking");
+        return;
+      }
+      const active = nuclearBilling.entitlement.status === "active" ||
+        nuclearBilling.entitlement.status === "trialing";
+      if (nuclearBilling.isSignedIn && active) {
+        setStatus("allowed");
+        onProceedRef.current();
+      } else {
+        setStatus("blocked");
+        saveIntent(label);
+        setShowModal(true);
+      }
+      return;
+    }
     const email = (() => { try { return localStorage.getItem(SESSION_KEY) ?? ""; } catch { return ""; } })();
 
     if (!email) {
@@ -122,7 +145,13 @@ export function DownloadGate({ onProceed, children, className, label, toolName }
       saveIntent(label);
       setShowModal(true);
     }
-  }, [label]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isNuclearTool, label, nuclearBilling.entitlement.status, nuclearBilling.isLoaded, nuclearBilling.isSignedIn]);
+
+  // Desktop / offline build: skip the subscription gate entirely.
+  // The installed edition is the entitlement and never requires a network check.
+  if (import.meta.env.VITE_DESKTOP_OFFLINE === "true") {
+    return <>{children}</>;
+  }
 
   // Auto-trigger banner: brief "Resuming your download…" message
   if (autoTriggered && status === "checking") {
@@ -153,6 +182,7 @@ export function DownloadGate({ onProceed, children, className, label, toolName }
       {showModal && (
         <DownloadGateModal
           label={label}
+          nuclear={isNuclearTool}
           onClose={() => { setShowModal(false); setStatus("idle"); }}
         />
       )}
@@ -160,7 +190,7 @@ export function DownloadGate({ onProceed, children, className, label, toolName }
   );
 }
 
-function DownloadGateModal({ onClose, label }: { onClose: () => void; label: string }) {
+function DownloadGateModal({ onClose, label, nuclear }: { onClose: () => void; label: string; nuclear: boolean }) {
   const isReport = label.toLowerCase().includes("print") || label.toLowerCase().includes("report");
 
   // Build the GQS signup URL with returnTo so the user lands back here after signup
@@ -189,7 +219,7 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
           </div>
           <div>
             <span className="text-[13px] font-mono font-bold uppercase tracking-widest text-orange-400/70 bg-orange-500/10 border border-orange-500/20 rounded px-2 py-0.5">
-              Subscription Feature
+               {nuclear ? "Nuclear Suite Pro" : "Subscription Feature"}
             </span>
             <h2 className="text-base font-bold text-white mt-1">
               {isReport ? "Print & Export Requires a Subscription" : "Export Requires a Subscription"}
@@ -199,26 +229,25 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
 
         {/* Body */}
         <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
-          You can use all {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools. Downloading and printing requires a
-          subscription so every exported document has a verified owner and full data lineage —
-          a hard requirement for NRC and DOE submittals.
+          You can use all {KOJIE_TOOLS_UNIQUE_ROUTE_COUNT} catalog tools for calculations. Print and export
+          workflows are paid features. Generated reports are working records for qualified professional review;
+          they are not PE certifications or NRC/DOE approvals.
         </p>
 
         {/* Return hint */}
         <div className="bg-orange-500/5 border border-orange-500/15 rounded-xl px-4 py-3 mb-5 flex items-start gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0 mt-0.5" />
           <p className="text-xs text-orange-200/80 leading-relaxed">
-            <strong>Your progress is saved.</strong> After you sign up, we'll send you straight
-            back to this page and your download will start automatically.
+             Your calculator inputs remain on this device while you sign in or select a plan.
           </p>
         </div>
 
         {/* Feature bullets */}
         <ul className="space-y-2 mb-6">
           {[
-            { icon: FileText, text: "Print-ready PDF reports with PE stamp block" },
-            { icon: Shield,   text: "Crypto-signed audit trail on every exported file" },
-            { icon: Star,     text: "Full Guardian QS project suite — 14-day free trial" },
+             { icon: FileText, text: "Print / Save PDF working reports" },
+             { icon: Shield,   text: "Calculation version and reference-review status" },
+             { icon: Star,     text: nuclear ? "Nuclear Suite Pro billing at $49 monthly or $499 annually" : "Subscription access to professional export features" },
           ].map(({ text }) => (
             <li key={text} className="flex items-center gap-2.5 text-sm text-zinc-300">
               <CheckCircle2 className="w-4 h-4 text-orange-400 shrink-0" />
@@ -229,11 +258,11 @@ function DownloadGateModal({ onClose, label }: { onClose: () => void; label: str
 
         {/* Primary CTA — same tab so returnTo redirect works */}
         <div className="space-y-2.5">
-          <a
-            href={signupUrl}
+           <a
+             href={nuclear ? `${BASE}nuclear-suite` : signupUrl}
             className="flex items-center justify-center gap-2 w-full bg-orange-500 hover:bg-orange-400 text-black font-bold py-3 rounded-xl transition-colors text-sm"
           >
-            Start free trial — download automatically after
+             {nuclear ? "View Nuclear Suite plans" : "Sign in to continue"}
             <ArrowRight className="w-4 h-4" />
           </a>
           {/* Live demo bypass — drops the visitor straight into Guardian QS

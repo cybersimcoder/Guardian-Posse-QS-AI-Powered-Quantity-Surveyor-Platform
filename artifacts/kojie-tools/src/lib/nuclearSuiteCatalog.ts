@@ -1,0 +1,27 @@
+export const NUCLEAR_SUITE_TOOLS = [
+  { path: "/hot-cell-decommissioning", label: "Hot Cell Decommissioning", desc: "Pure-beta C-14/H-3, Class 1 FSS, activation in shielding", category: "D&D" },
+  { path: "/nda-report", label: "NDA Report Builder", desc: "Gamma spectroscopy workflow through activity, MDA, waste class, and transport", category: "Waste" },
+  { path: "/smear-rollup", label: "Smear / Swipe Rollup", desc: "Survey-unit rollup and MARSSIM coverage", category: "FSS" },
+  { path: "/alara-dose-budget", label: "ALARA Job Dose Budget", desc: "Collective person-mrem against goal and variance", category: "RadCon" },
+  { path: "/rwp-builder", label: "RWP Builder", desc: "Radiation Work Permit workflow based on DOE-STD-1098 elements", category: "RadCon" },
+  { path: "/dac-calculator", label: "DAC Calculator", desc: "Airborne concentration limit calculations", category: "Air" },
+  { path: "/sum-of-fractions", label: "Sum of Fractions", desc: "Multi-isotope release-fraction calculation", category: "FSS" },
+  { path: "/air-sample-calculator", label: "Air Sample Calculator", desc: "Flow, volume, count rate, activity, and DAC-hour calculations", category: "Air" },
+  { path: "/smear-analysis-calculator", label: "Smear Analysis", desc: "Swipe counts to removable activity and threshold comparison", category: "RadCon" },
+  { path: "/dose-rate-stay-time", label: "Dose Rate & Stay Time", desc: "Inverse-square, stay-time, and posting calculations", category: "RadCon" },
+  { path: "/nudat-lookup", label: "NuDat Reference Lookup", desc: "Nuclide half-life and emission reference lookup", category: "Physics" },
+  { path: "/dcgl-calculator", label: "DCGL Calculator", desc: "Measurement comparison against configured DCGL values", category: "FSS" },
+  { path: "/wrs-calculator", label: "WRS / Sign Test", desc: "MARSSIM nonparametric survey-unit evaluation", category: "FSS" },
+  { path: "/decom-cost-estimate", label: "Decommissioning Cost Estimate", desc: "Planning estimate organized around a decommissioning work breakdown", category: "D&D" },
+  { path: "/sample-size-calculator", label: "Sample Size Calculator", desc: "Survey-unit sample-size planning", category: "FSS" },
+  { path: "/waste-classification", label: "Waste Classification", desc: "Low-level waste concentration and class comparison", category: "Waste" },
+  { path: "/smear-converter", label: "Smear Unit Converter", desc: "Convert removable contamination measurements between common units", category: "Waste" },
+  { path: "/shielding-calculator", label: "Shielding Calculator", desc: "HVL and TVL attenuation estimates across common shielding materials", category: "Physics" },
+  { path: "/scan-planner", label: "Scan Grid Planner", desc: "Scan spacing and coverage planning", category: "FSS" },
+  { path: "/hotspot-evaluator", label: "Hot Spot Evaluator", desc: "Area-weighted elevated-measurement comparison", category: "FSS" },
+  { path: "/mda-calculator", label: "MDA / MDC Calculator", desc: "Minimum detectable activity calculation using configured counting inputs", category: "Physics" },
+  { path: "/specific-activity-calculator", label: "Specific Activity", desc: "Specific activity calculations for selected radionuclides", category: "Physics" },
+  { path: "/radioactive-decay-calculator", label: "Radioactive Decay", desc: "Activity over time using radionuclide half-life", category: "Physics" },
+] as const;
+
+export const NUCLEAR_SUITE_PATHS = new Set<string>(NUCLEAR_SUITE_TOOLS.map((tool) => tool.path));

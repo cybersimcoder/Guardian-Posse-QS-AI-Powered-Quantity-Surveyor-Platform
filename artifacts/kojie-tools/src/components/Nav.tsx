@@ -195,6 +195,13 @@ export default function Nav() {
             >
               TALENT SCOUT ↗
             </a>
+            <button
+              onClick={() => navigate("/nuclear-suite")}
+              className="hidden md:inline-flex px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-[#00E5FF]/35 text-[#00E5FF] hover:text-white hover:bg-[#00E5FF]/12 hover:border-[#00E5FF]/65 transition-colors whitespace-nowrap ml-1"
+              title="Kojie Nuclear Calculator Suite"
+            >
+              NUCLEAR SUITE
+            </button>
             <a
               href="/signin"
               className="ml-1 px-3 py-1.5 rounded-lg text-xs font-mono font-bold border border-primary/40 text-primary hover:bg-primary/10 hover:border-primary/70 transition-colors whitespace-nowrap"
@@ -436,6 +443,12 @@ export default function Nav() {
               className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-border text-white text-sm font-mono font-bold hover:bg-white/5 transition-colors"
             >
               AUTOSPEC — Automation Tools →
+            </button>
+            <button
+              onClick={() => navigate("/nuclear-suite")}
+              className="block w-full text-center mt-1 px-4 py-2.5 rounded-lg border border-[#00E5FF]/40 text-[#00E5FF] text-sm font-mono font-bold hover:bg-[#00E5FF]/10 transition-colors"
+            >
+              NUCLEAR SUITE →
             </button>
             <a
               href="/signin"

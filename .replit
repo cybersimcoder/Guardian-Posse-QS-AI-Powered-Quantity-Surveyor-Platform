@@ -269,5 +269,8 @@ OTCOMPLY_CLIENT_ID = "7"
 
 [userenv.development]
 
+[userenv.production]
+KOJIE_TOOLS_PRODUCTION_URL = "https://kojieai.com"
+
 [objectStorage]
 defaultBucketID = "replit-objstore-703c78e0-8ef7-48bc-90ef-d466ecfcb652"

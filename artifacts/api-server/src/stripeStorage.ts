@@ -52,6 +52,63 @@ export class StripeStorage {
     }
   }
 
+  /**
+   * Resolve entitlement from the synchronized Stripe schema rather than from
+   * request data. A user can have subscriptions for more than one product, so
+   * the generic subscription status above is intentionally not sufficient for
+   * product access decisions.
+   */
+  async getProductEntitlementStatus(
+    email: string,
+    productFamily: string,
+  ): Promise<{
+    active: boolean;
+    entitled: boolean;
+    plan: string | null;
+    currentPeriodEnd: string | null;
+  }> {
+    const inactive = { active: false, entitled: false, plan: null, currentPeriodEnd: null };
+    try {
+      const user = await this.getUser(email);
+      const customerId = user?.stripeCustomerId ?? await this.findCustomerByEmail(norm(email));
+      if (!customerId) return inactive;
+
+      const result = await db.execute(sql`
+        SELECT
+          s.status,
+          s.current_period_end,
+          pr.recurring ->> 'interval' AS interval
+        FROM stripe.subscriptions s
+        INNER JOIN stripe.subscription_items si ON si.subscription = s.id
+        INNER JOIN stripe.prices pr ON pr.id = si.price
+        INNER JOIN stripe.products p ON p.id = pr.product
+        WHERE s.customer = ${customerId}
+          AND s.status IN ('active', 'trialing')
+          AND pr.active IS TRUE
+          AND pr.type = 'recurring'
+          AND p.active IS TRUE
+          AND p.metadata ->> 'product_family' = ${productFamily}
+        ORDER BY s.current_period_end DESC NULLS LAST
+        LIMIT 1
+      `);
+      const row = result.rows[0] as { status?: string; current_period_end?: number | string; interval?: string } | undefined;
+      if (!row) return inactive;
+      const active = row.status === "active" || row.status === "trialing";
+      return {
+        active,
+        entitled: active,
+        plan: row.interval ?? null,
+        currentPeriodEnd: row.current_period_end
+          ? new Date(Number(row.current_period_end) * 1000).toISOString()
+          : null,
+      };
+    } catch {
+      // Stripe synchronization can briefly lag schema initialization. Treat
+      // that as no entitlement rather than granting access optimistically.
+      return inactive;
+    }
+  }
+
   async findCustomerByEmail(email: string): Promise<string | null> {
     try {
       const result = await db.execute(sql`
