@@ -236,7 +236,7 @@ const CORE_PRODUCTS: Product[] = [
     tagline: "Nucleus Codec · 900+ patents · Operational domain governance",
     description:
       "Nucleus governance layer — 900+ patent-pending inventions spanning AI governance, 12-agent hive mind, full chain audit, and four operational domains: Drone/UAS, Maritime, VR/Synthetic, and ISR Intelligence. Cross-domain sovereignty root (FAM-XD) aggregates all four. PCM-I–XII live SHA-384 governance chains.",
-    href: "/atombeam-grid/",
+    href: "/guardianposse-grid/verigate",
     icon: Radio,
     tone: "primary",
     badge: "Sibling",
@@ -457,7 +457,7 @@ const ECOSYSTEM_COVERAGE_STATIC = [
   { id: "guardian-qs",       name: "Guardian QS",       verticals: "Nuclear · Defense · Grid",      href: "/dashboard" },
   { id: "kojie-tools",       name: "Kojie Tools",       verticals: "Nuclear · Defense · Drone",     href: "/kojie-tools/" },
   { id: "verified-legal-ai", name: "Verified Legal AI", verticals: "Legal · Talent Scout",          href: "/verified-legal-ai/" },
-  { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/atombeam-grid/" },
+  { id: "verigate",          name: "VeriGate",          verticals: "Cross-domain sovereignty",      href: "/guardianposse-grid/verigate" },
   { id: "bartrbarn",         name: "BartrBarn",         verticals: "Consumer · Trade · Commerce",   href: "https://bartrbarn.com" },
 ];
 

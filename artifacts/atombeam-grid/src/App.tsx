@@ -25,6 +25,7 @@ const Drones                             = lazy(() => import("@/pages/Drones"));
 const TeamMatrix                         = lazy(() => import("@/pages/TeamMatrix"));
 const LivePipeline                       = lazy(() => import("@/pages/LivePipeline"));
 const VerigatePiTestbed                  = lazy(() => import("@/pages/VerigatePiTestbed"));
+const VerigateProduct                    = lazy(() => import("@/pages/VerigateProduct"));
 const VirtualSwitchTestbed               = lazy(() => import("@/pages/VirtualSwitchTestbed"));
 const VerigateSovereignBridge            = lazy(() => import("@/pages/VerigateSovereignBridge"));
 const SovereignPlatformNetwork           = lazy(() => import("@/pages/SovereignPlatformNetwork"));
@@ -349,6 +350,7 @@ function Router() {
           <Switch>
             <Route path="/exec-deck" component={ExecDeck} />
             <Route path="/" component={Home} />
+            <Route path="/verigate" component={VerigateProduct} />
             <Route path="/verigate-pi-testbed" component={VerigatePiTestbed} />
             <Route path="/virtual-switch-testbed" component={VirtualSwitchTestbed} />
             <Route path="/verigate-sovereign-bridge" component={VerigateSovereignBridge} />
@@ -697,7 +699,7 @@ function PostHogIdentifier() {
 // pages. Every authenticated access is logged to the audit trail.
 // Routes that are publicly accessible without sign-in (convention demos, etc.)
 const PUBLIC_PATHS = [
-  "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos",
+  "/doe-demo", "/installer-pi", "/loot-viewer", "/gp-rtos", "/verigate",
   // Platform-auth pages use their own JWT system (no Clerk required)
   "/platform-setup", "/platform-login", "/accept-invite", "/user-management",
 ];

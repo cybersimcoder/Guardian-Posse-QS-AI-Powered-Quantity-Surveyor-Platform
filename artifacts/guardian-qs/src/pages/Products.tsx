@@ -22,7 +22,7 @@ const FUCHSIA = "#d946ef";
 
 /* ── product catalogue ───────────────────────────────────────
    Rules:
-   • No "AtomBeam" — it's Guardian Posse
+   • Guardian Posse is the customer-facing product brand
    • Nucleus is the Guardian Posse compression engine
    • Nucleus Codec = Guardian Posse Nucleus Encoder / Decoder
 ──────────────────────────────────────────────────────────── */
@@ -123,8 +123,8 @@ const PRODUCTS: Product[] = [
       "Upgrade path: VeriGate² dual-gate live stream analysis available as add-on",
     ],
     badge: "GP-#282+ · 600+ Inventions Filed",
-    ctaLabel: "See Verification",
-    ctaHref: "/intelligence",
+    ctaLabel: "Explore VeriGate",
+    ctaHref: "/guardianposse-grid/verigate",
     patents: "VeriGate core chain · GP-#282–#464 · CRTA + Merkle family",
   },
 

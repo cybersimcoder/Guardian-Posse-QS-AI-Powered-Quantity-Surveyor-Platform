@@ -189,6 +189,6 @@ describe("Hub homepage — smoke", () => {
     render(<Hub />);
 
     expect(screen.getByTestId("hub-product-guardian-posse-verigate").getAttribute("href"))
-      .toBe("/atombeam-grid/");
+      .toBe("/guardianposse-grid/verigate");
   });
 });
