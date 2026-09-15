@@ -64,14 +64,15 @@ function CopyButton({ text }: { text: string }) {
 // 30-minute signed URL (via the signed-url endpoint) so curl commands and
 // download links work on a headless Pi without a browser session.
 
-async function fetchSignedInstallUrl(target: string): Promise<string> {
-  const headers = apiHeaders();
-  if (!headers["Authorization"]) {
-    throw new Error("Not signed in — open the Kojie portal and sign in first");
-  }
+async function fetchSignedInstallUrl(
+  target: string,
+  getApiToken: () => Promise<string | null>,
+): Promise<string> {
+  const token = await getApiToken();
+  if (!token) throw new Error("Could not verify the current signed-in session. Sign in again and retry.");
   const r = await fetch(
     `${API}/api/kojie/pi/script/signed-url?target=${encodeURIComponent(target)}`,
-    { headers },
+    { headers: { Authorization: `Bearer ${token}` } },
   );
   if (!r.ok) {
     const d = await r.json().catch(() => null) as { error?: string } | null;
@@ -94,6 +95,7 @@ function GenerateInstallLinkButton({
   curlSuffix?: string;
   className?: string;
 }) {
+  const { getApiToken } = useAuth();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -105,7 +107,7 @@ function GenerateInstallLinkButton({
     setGenerating(true);
     setErr(null);
     try {
-      const url = await fetchSignedInstallUrl(target);
+      const url = await fetchSignedInstallUrl(target, getApiToken ?? (async () => null));
       setSignedUrl(url);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Error");
@@ -710,6 +712,13 @@ function InstallationTab({
               filename="gp-pentest-pi-install.sh"
               curlPrefix="sudo "
             />
+            <a
+              href="/kojie-tools/pentest-pi"
+              className="mt-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-red-800/60 bg-red-950/30 text-red-200 hover:bg-red-900/40 text-xs font-semibold transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Open Pen Testing Pi + HAK5 Command Center
+            </a>
           </div>
         </div>
       </section>

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { useClerk, useUser } from "@clerk/react";
+import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
 
 // Offline Pi: no VITE_CLERK_PUBLISHABLE_KEY → skip all Clerk hooks entirely.
@@ -17,6 +17,8 @@ interface AuthContextValue {
   isSignedIn: boolean;
   /** state of the verified Clerk browser session used by protected requests */
   apiSessionStatus: "loading" | "ready" | "error";
+  /** Exchange the current verified Clerk session for the API bearer token. */
+  getApiToken?: () => Promise<string | null>;
 }
 
 // Exported so page components can guard bare Clerk hook calls without importing
@@ -31,11 +33,13 @@ export const AuthContext = createContext<AuthContextValue>({
   isLoaded: true,
   isSignedIn: false,
   apiSessionStatus: "ready",
+  getApiToken: async () => null,
 });
 
 // ── Online inner component — only ever rendered when ClerkProvider is present ─
 function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   const { signOut: clerkSignOut } = useClerk();
+  const { getToken: getClerkToken } = useClerkAuth();
   const { user, isLoaded } = useUser();
   const email = user?.primaryEmailAddress?.emailAddress ?? "";
   const isSignedIn = isLoaded && !!user;
@@ -74,8 +78,24 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  async function getApiToken(): Promise<string | null> {
+    try {
+      const clerkToken = await getClerkToken();
+      if (!clerkToken) return null;
+      const response = await fetch(`${getApiBase()}/api/auth/clerk-exchange`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${clerkToken}` },
+      });
+      if (!response.ok) return null;
+      const data = await response.json() as { token?: string };
+      return data.token ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   return (
-      <AuthContext.Provider value={{ userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus }}>
+      <AuthContext.Provider value={{ userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>
       {children}
     </AuthContext.Provider>
   );
@@ -86,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isOfflineMode) {
     // No ClerkProvider ancestor on the Pi — provide safe stub values.
     return (
-      <AuthContext.Provider value={{ userEmail: "", userId: undefined, signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready" }}>
+      <AuthContext.Provider value={{ userEmail: "", userId: undefined, signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready", getApiToken: async () => null }}>
         {children}
       </AuthContext.Provider>
     );
