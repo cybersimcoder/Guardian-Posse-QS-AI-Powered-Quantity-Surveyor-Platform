@@ -213,11 +213,7 @@ export default function NuclearSuite() {
               </div>
               <div className="flex items-start gap-2.5 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                <span className="text-zinc-300">MARSAME method and workflow training for equipment and material surveys</span>
-              </div>
-              <div className="flex items-start gap-2.5 text-sm">
-                <XCircle className="w-4 h-4 text-red-500/70 mt-0.5 shrink-0" />
-                <span className="text-zinc-500">MARSAME survey records, AI advisor, and release-decision service in this browser-only edition</span>
+                <span className="text-zinc-300">MARSAME equipment and material records with user-controlled criteria evaluation</span>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
                 <XCircle className="w-4 h-4 text-red-500/70 mt-0.5 shrink-0" />
@@ -234,7 +230,7 @@ export default function NuclearSuite() {
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-zinc-400 leading-snug">
                   <span className="text-zinc-300 font-bold block mb-1">Integrity Status</span>
-                  Calculations are decision support, and MARSAME content in this edition is training only. We do not claim PE, NRC, DOE, or regulator approval, nor provide cryptographic signatures.
+                  Calculations are decision support. A passing MARSAME result is not authorization to release material. We do not claim PE, NRC, DOE, or regulator approval, nor provide cryptographic signatures.
                 </div>
               </div>
             </div>

@@ -20,9 +20,11 @@ Bounded capability
   location-level T value, ranks adjusted-reference and survey values together,
   and reports the observed rank sum, critical boundary, method, and consistency
   checks.
-- MARSAME method and workflow training may be read offline. MARSAME survey
-  records, AI advice, and release-decision services require the governed
-  platform service and are not included in this browser-only archive.
+- MARSAME capability includes a fully offline workspace for equipment and material 
+  surveys, tracking measurements, fixed and removable net calculations, non-conformance 
+  reports, and deterministic evaluation against user-controlled project criteria.
+  A passing calculation is not authorization to release equipment or material.
+  AI advice requires the governed platform service and is not included.
 - Print / Save PDF uses the browser print workflow.
 - Supplied screening values are calculation inputs, not independently verified
   site DCGLs or release limits. Users remain responsible for approved criteria.

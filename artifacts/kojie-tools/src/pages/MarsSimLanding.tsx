@@ -175,14 +175,13 @@ export default function MarsSimLanding() {
               </p>
             </div>
             <div className="p-6 marssim-card rounded-2xl space-y-3">
-              <div className="text-xs font-mono uppercase tracking-widest text-amber-400">Training offline · service required for records</div>
+              <div className="text-xs font-mono uppercase tracking-widest text-primary">Available offline</div>
               <h3 className="font-bold text-foreground">MARSAME equipment and material surveys</h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Offline users can review the MARSAME method and workflow boundaries. Survey records, equipment and
-                material inventories, measurement release checks, NCR management, and AI advice currently require the governed platform service.
+                Offline users can manage local survey records, equipment inventories, measurements, NCRs, and comparisons against user-controlled project criteria.
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                No offline MARSAME calculator or release decision is claimed until its data, rules, and acceptance fixtures ship in the package.
+                A passing calculation is not release authorization. AI advice and cloud synchronization remain exclusive to the governed platform service.
               </p>
             </div>
           </div>

@@ -37,6 +37,6 @@ describe("kojie-tools MarsSimLanding — smoke", () => {
     expect(screen.getByRole("heading", { name: "Offline Capability Training" })).toBeTruthy();
     expect(screen.getByText("MARSSIM calculation package")).toBeTruthy();
     expect(screen.getByText("MARSAME equipment and material surveys")).toBeTruthy();
-    expect(screen.getByText(/No offline MARSAME calculator or release decision is claimed/)).toBeTruthy();
+    expect(screen.getByText(/A passing calculation is not release authorization/)).toBeTruthy();
   });
 });

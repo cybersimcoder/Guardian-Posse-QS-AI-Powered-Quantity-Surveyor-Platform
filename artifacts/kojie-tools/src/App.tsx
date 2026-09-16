@@ -344,6 +344,7 @@ import PiEnclave from "@/pages/PiEnclave";
 import PentestHub from "@/pages/PentestHub";
 import RmfHub from "@/pages/RmfHub";
 import PcapAnalyzer from "@/pages/PcapAnalyzer";
+import MarsameOffline from "@/pages/marsame-offline";
 
 // ── AutoSpec calculators (migrated from standalone artifact) ─────────────────
 import VfdSizer from "@/pages/vfd-sizer";
@@ -479,6 +480,7 @@ function Router() {
           <Route path="/pentest-hub" component={PentestHub} />
               <Route path="/rmf-hub" component={RmfHub} />
           <Route path="/pcap-analyzer" component={PcapAnalyzer} />
+          <Route path="/marsame-offline" component={MarsameOffline} />
           <Route path="/decom-cost-estimate" component={DecomCostEstimate} />
           <Route path="/cfr-5059-screener" component={CFR5059Screener} />
           <Route path="/nfpa72-detector-spacing" component={NFPA72DetectorSpacing} />
