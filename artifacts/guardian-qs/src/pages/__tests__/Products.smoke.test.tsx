@@ -46,6 +46,7 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     const { PRODUCTS } = await import("../Products");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
+    const verigate = PRODUCTS.find((product) => product.id === "verigate");
     const gpRtos = PRODUCTS.find((product) => product.id === "gp-rtos");
     const spiderClaw = PRODUCTS.find((product) => product.id === "spiderclaw");
     expect(pi2?.specs).toContainEqual({
@@ -68,6 +69,15 @@ describe("Products — static smoke", () => {
     expect(spiderClaw?.specs).toContainEqual({
       label: "Pricing",
       value: "$4,900/year supported node · evaluation media $0",
+    });
+    expect(verigate?.version).toBe("Edge Evaluation Runtime 0.1.0");
+    expect(verigate?.specs).toContainEqual({
+      label: "Evaluation pricing",
+      value: "$0 kit · $39,900/year one environment · $149,000/year five environments",
+    });
+    expect(verigate?.specs).toContainEqual({
+      label: "Not provided",
+      value: "Media sealing · production API/auth · real decoder · certification",
     });
   });
 });

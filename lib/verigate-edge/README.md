@@ -1,8 +1,8 @@
 # verigate
 
-An edge verification gate for NeurPac-decoded autonomy data — the Leap C
-prototype proposed in the DARPA DSO BAA abstract. It answers one question at the
-point of decode: **can this decoded payload be trusted enough to act on?**
+The source package behind **VeriGate Edge Evaluation Runtime 0.1.0**. The
+downloadable release is a synthetic R&D evaluation kit, not a production media
+sealing or authenticated evidence service.
 
 This is an honest R&D prototype. Read [Real vs. stubbed](#real-vs-stubbed)
 before quoting anything.
@@ -14,8 +14,8 @@ The split is deliberate and enforced by package boundaries.
 ### Edge tier — `@workspace/verigate-edge` (this package)
 
 The hot path. Deterministic, dependency-light (depends only on
-`@workspace/verigate-contract`), and runs anywhere — Node, browser, or an
-embedded runtime. For every decoded `PayloadEnvelope` it runs five ordered
+`@workspace/verigate-contract`). The released kit supports Node.js 20+ on Linux
+x86_64 and aarch64. For every synthetic `PayloadEnvelope` it runs five ordered
 checks and emits a **digest-stamped `AttestationReceipt`** (the digest is a
 non-keyed SHA-256 — tamper-evidence, **not** authentication):
 
@@ -28,9 +28,10 @@ non-keyed SHA-256 — tamper-evidence, **not** authentication):
 The verdict is one of `verified` / `caveated` / `rejected`, with a confidence
 score. Hard failures force `rejected`; soft failures cap at `caveated`.
 
-### Core tier — `verigate-core` (in `@workspace/api-server`)
+### Excluded research context — `verigate-core` (in `@workspace/api-server`)
 
-The deferred path. Runs **off the hot path** on receipts that the edge flagged,
+This prototype API is not part of the downloadable kit or commercial capability
+claim. In repository research builds it runs **off the hot path** on receipts that the edge flagged,
 rejected, or sampled. It re-examines them with independent agents
 (integrity auditor, drift auditor, injection adversary, provenance/confidence),
 a **deterministic reconciliation layer** that the agents cannot override, an
@@ -59,11 +60,12 @@ pnpm --filter @workspace/verigate-edge exec tsx ./src/cli.ts corrupted
 # Verify an envelope from stdin
 cat envelope.json | pnpm --filter @workspace/verigate-edge exec tsx ./src/cli.ts -
 
-# Latency benchmark (percentiles vs the <1 ms target)
+# Host-observed latency benchmark (not a field target or guarantee)
 pnpm --filter @workspace/verigate-edge run bench
 ```
 
-The core tier is exercised over HTTP once `api-server` is running:
+Repository developers can exercise the excluded prototype core over HTTP once
+`api-server` is running:
 
 ```bash
 curl -s localhost:8080/api/verigate/deep-check \
@@ -73,7 +75,7 @@ curl -s localhost:8080/api/verigate/deep-check \
 curl -s localhost:8080/api/verigate/runs?limit=10
 ```
 
-A clickable demo lives in the **Verified Legal AI** app at `/verigate`: it pushes
+An online synthetic demonstration, separate from the kit, pushes
 synthetic telemetry through the edge tier in the browser, shows the receipts and
 per-call latency, and uplinks flagged/rejected receipts to the core tier.
 
@@ -96,22 +98,20 @@ per-call latency, and uplinks flagged/rejected receipts to the core tier.
 - SHA-256 canonicalization, hashing, and receipt digest/verification
   (non-keyed integrity checksum — tamper-evidence, not authentication)
   (the sha256 implementation is verified against NIST test vectors).
-- The deterministic reconciliation layer in the core tier — including the rule
-  that any hard integrity or adversarial failure forces `rejected`, which the
-  agents cannot override.
-- Replay stability (the core re-runs and must reproduce the verdict).
+- Fixed synthetic scenario outcomes and deterministic replay of verdict,
+  confidence, and input hash in the signed release acceptance script.
 
 **Stubbed / synthetic — does NOT claim research results:**
 
-- **Telemetry is synthetic.** There is no real NeurPac decoder wired in; the
+- **Telemetry is synthetic.** There is no real decoder wired in; the
   envelopes are generated.
 - **The core "agents" are deterministic heuristics** over the receipt and
   payload, **not LLM-grounded**. Re-grounding consensus in real decoded-telemetry
   models is the Leap C research, not something this prototype has done.
 - **Calibration is an honest pass-through** (calibrated == reconciled). There is
   no fitted golden eval set yet; Platt scaling would slot in here.
-- **Latency is a measured target on the host**, not a fielded guarantee. The
-  benchmark reports the percentiles so the `<1 ms` budget can be checked locally.
+- **Latency is host-observed telemetry**, not a field target, WCET claim, or
+  guarantee.
 
 ## Gap analysis & proposed work (Guardian Posse, LLC)
 
@@ -153,7 +153,7 @@ shared key (true authentication, unlike today's non-keyed digest). It is a
   checksum is present. Require the encoder to always emit one, else cap
   confidence.
 - **Real decoder adapter.** Telemetry is synthetic; wire an adapter to a real
-  NeurPac decoder output.
+  real decoder output.
 - **Calibration golden set.** Confidence is an honest pass-through; fit Platt
   scaling on a labeled eval set for true probability.
 - **Key management / enclave.** MAC keys and codebook generation belong in

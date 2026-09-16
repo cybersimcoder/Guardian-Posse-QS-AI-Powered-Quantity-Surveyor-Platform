@@ -133,4 +133,5 @@
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Static archive delivery encoding](static-archive-delivery-encoding.md) — serve checksum-bound gzip archives under a neutral transport extension to preserve exact bytes through preview routing.
 - [GP_RTOS release signing boundary](gp-rtos-release-signing-boundary.md) — verify dedicated detached signatures with independently pinned keys before executing customer media.
+- [VeriGate immutable release publication](verigate-immutable-release-publication.md) — build off-public; verify every companion signature; atomically publish an immutable version directory.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; all artifacts link there, and secondary catalogues must preserve licenses, evidence bounds, and current metrics.

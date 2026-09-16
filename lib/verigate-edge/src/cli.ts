@@ -17,8 +17,12 @@ async function readStdin(): Promise<string> {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-function printReceipt(label: string, env: ReturnType<typeof makeTrack>) {
+function printReceipt(label: string, env: ReturnType<typeof makeTrack>, json = false) {
   const { receipt } = verifyPayload(env);
+  if (json) {
+    console.log(JSON.stringify(receipt));
+    return;
+  }
   const failed = receipt.checksRun.filter((c) => !c.passed);
   console.log(`\n── ${label} ─────────────────────────────`);
   console.log(`verdict      : ${receipt.verdict.toUpperCase()}`);
@@ -36,7 +40,8 @@ function printReceipt(label: string, env: ReturnType<typeof makeTrack>) {
 }
 
 async function main() {
-  const arg = process.argv[2];
+  const json = process.argv[2] === "--json";
+  const arg = process.argv[json ? 3 : 2];
 
   if (arg === "-") {
     const parsed = PayloadEnvelopeSchema.safeParse(JSON.parse(await readStdin()));
@@ -44,7 +49,7 @@ async function main() {
       console.error("invalid envelope:", parsed.error.issues);
       process.exit(1);
     }
-    printReceipt("stdin", parsed.data as ReturnType<typeof makeTrack>);
+    printReceipt("stdin", parsed.data as ReturnType<typeof makeTrack>, json);
     return;
   }
 
@@ -53,7 +58,7 @@ async function main() {
       ? [arg as ScenarioKind]
       : SCENARIOS;
 
-  for (const kind of kinds) printReceipt(kind, makeTrack(kind));
+  for (const kind of kinds) printReceipt(kind, makeTrack(kind), json);
 }
 
 main();

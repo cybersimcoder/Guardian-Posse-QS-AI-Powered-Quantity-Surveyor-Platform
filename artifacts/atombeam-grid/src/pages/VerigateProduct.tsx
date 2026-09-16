@@ -1,341 +1,446 @@
-import { 
-  ArrowRight, 
-  CheckCircle2, 
-  Download, 
-  FileCheck2, 
-  LockKeyhole, 
-  Network, 
-  ShieldCheck, 
-  TerminalSquare, 
-  Zap, 
-  FileCode2, 
-  Cpu 
-} from "lucide-react";
-import { Helmet } from "react-helmet-async";
-import { motion } from "framer-motion";
+import {
+  Shield, Activity, Server, Terminal, Building2,
+  Check, Radio, FileText, Download, Lock, CheckCircle2, LockKeyhole, Zap, FileCode2, Cpu, FileCheck2, Network, ShieldCheck
+} from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AIGovAmbient } from '@/components/AIGovAmbient';
 
-const capabilities = [
+function ClaimTag({ type }: { type: 'Built' | 'Measured' | 'Proposed' | 'Synthetic' | 'Disclosure' }) {
+  const styles = {
+    Built: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+    Measured: 'border-primary/30 bg-primary/10 text-primary',
+    Proposed: 'border-sky-400/30 bg-sky-400/10 text-sky-400',
+    Synthetic: 'border-amber-500/30 bg-amber-500/10 text-amber-500',
+    Disclosure: 'border-amber-500/30 bg-amber-500/10 text-amber-500',
+  };
+  return (
+    <span className={`inline-flex items-center px-1.5 py-0.5 border text-[9px] font-mono font-bold uppercase tracking-widest rounded-sm ${styles[type]}`}>
+      {type}
+    </span>
+  );
+}
+
+const CAPABILITIES = [
   {
-    icon: FileCheck2,
-    title: "Evidence sealing",
-    text: "Bind documents, images, video frames, and structured records to deterministic SHA-256 evidence receipts.",
+    id: 'VG-ES',
+    state: 'Built' as const,
+    title: 'Payload evidence binding',
+    subtitle: 'GP-#701 · VG-DXI · VG-ES',
+    color: 'text-emerald-400',
+    description: 'Bind synthetic structured payload envelopes to deterministic SHA-256 receipt digests. The non-keyed digest is tamper evidence, not authentication.',
+    claims: [
+      'SHA-256 binding for the evaluated payload envelope',
+      'Non-keyed tamper evidence, not identity authentication',
+    ]
   },
   {
-    icon: ShieldCheck,
-    title: "Independent verification",
-    text: "Re-derive receipt integrity from the retained evidence and exact hash preimage instead of trusting a status label.",
+    id: 'VG-IV',
+    state: 'Built' as const,
+    title: 'Independent verification',
+    subtitle: 'GP-#702 · VG-DXII · VG-IV',
+    color: 'text-emerald-400',
+    description: 'Re-derive receipt integrity from the retained evidence and exact hash preimage. Clean verified, drifted caveated, corrupted/injected rejected.',
+    claims: [
+      'Five deterministic checks required for full verification',
+      'Strict clean / drifted / rejected state mapping',
+    ]
   },
   {
-    icon: Download,
-    title: "Offline audit",
-    text: "Deliver self-contained verifier assets for disconnected review without requiring access to the originating platform.",
+    id: 'VG-OA',
+    state: 'Built' as const,
+    title: 'Standalone local evaluation',
+    subtitle: 'GP-#703 · VG-DXIII · VG-OA',
+    color: 'text-emerald-400',
+    description: 'Run the bundled Node.js command-line verifier and acceptance scenarios on a disconnected Linux host without an API or database.',
+    claims: [
+      'Standalone bundled Node.js CLI',
+      'Executes deterministic checks locally',
+    ]
   },
   {
-    icon: Network,
-    title: "System integration",
-    text: "Connect governed evidence flows through authenticated APIs while preserving source identity and chain continuity.",
+    id: 'VG-SI',
+    state: 'Proposed' as const,
+    title: 'System integration',
+    subtitle: 'GP-#704 · VG-DXIV · VG-SI',
+    color: 'text-sky-400',
+    description: 'Connect governed evidence flows through proposed authenticated APIs while preserving source identity and chain continuity.',
+    claims: [
+      'Proposed connected evidence flows',
+      'Source identity preservation remains a proposed capability',
+    ]
   },
 ];
-
-const evidenceClasses = [
-  ["Built", "CRTA chained receipts, SHA-256 evidence binding, offline verification assets, and governed API routes."],
-  ["Measured", "A verification result applies only to the exact bytes, receipt chain, keys, and policy inputs evaluated."],
-  ["Not claimed", "VeriGate does not certify regulatory compliance, prove facts absent from the evidence, or replace independent review."],
-];
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } }
-};
-
-const stagger = {
-  visible: { transition: { staggerChildren: 0.15 } }
-};
 
 export default function VerigateProduct() {
   return (
-    <>
+    <div className="min-h-screen bg-background text-foreground relative selection:bg-primary/30 selection:text-foreground verigate-page">
       <Helmet>
-        <title>VeriGate — Cryptographic Evidence Verification | Guardian Posse</title>
-        <meta
-          name="description"
-          content="VeriGate seals digital evidence into independently re-derivable cryptographic receipts for connected and offline audit."
-        />
-        <meta property="og:title" content="VeriGate — Cryptographic Evidence Verification" />
-        <meta
-          property="og:description"
-          content="Seal exact digital evidence into independently re-derivable cryptographic receipts for connected and offline audit."
-        />
+        <title>VeriGate Edge Evaluation Runtime — Guardian Posse</title>
+        <meta name="description" content="VeriGate Edge Evaluation Runtime runs five deterministic checks over synthetic governed payloads in a signed standalone Linux kit." />
+        <meta property="og:title" content="VeriGate Edge Evaluation Runtime — Guardian Posse" />
+        <meta property="og:description" content="Evaluate deterministic payload-verification behavior with a signed standalone Linux kit and exact acceptance scenarios." />
         <meta property="og:type" content="website" />
       </Helmet>
 
-      <main className="min-h-screen bg-background text-foreground verigate-page relative">
-        <div className="noise-overlay" />
+      <AIGovAmbient />
+      <div className="noise-overlay pointer-events-none fixed inset-0 z-0 opacity-20" />
 
-        {/* ── HERO SECTION ──────────────────────────────────────────────────────── */}
-        <section className="relative min-h-[90vh] flex flex-col justify-center border-b border-border/60 bg-grid pt-24 pb-16">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[500px] bg-primary/10 blur-[120px] pointer-events-none rounded-full" />
-          
-          <div className="mx-auto w-full max-w-7xl px-6 relative z-10 grid lg:grid-cols-[1.1fr_0.9fr] gap-16 items-center">
-            <motion.div variants={stagger} initial="hidden" animate="visible" className="max-w-3xl">
-              <motion.div variants={fadeUp} className="mb-8 flex flex-wrap items-center gap-3">
-                <span className="border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-mono uppercase tracking-[0.18em] text-primary">
-                  Guardian Posse product
-                </span>
-                <span className="border border-border bg-card/50 px-3 py-1 text-xs font-mono uppercase tracking-[0.18em] text-muted-foreground">
-                  Evidence verification
-                </span>
-              </motion.div>
+      <main className="relative z-10 max-w-4xl mx-auto py-24 px-6">
 
-              <motion.div variants={fadeUp}>
-                <p className="mb-4 font-mono text-sm uppercase tracking-[0.24em] text-primary">VeriGate™</p>
-                <h1 className="font-display text-5xl font-bold leading-[1.05] md:text-6xl lg:text-7xl tracking-tight text-foreground">
-                  Prove which evidence was verified<span className="text-primary">—</span>and how.
-                </h1>
-              </motion.div>
-
-              <motion.p variants={fadeUp} className="mt-8 max-w-2xl text-lg md:text-xl leading-relaxed text-muted-foreground font-sans">
-                VeriGate binds exact digital evidence to a chain-rooted tamper-evident receipt. Auditors can independently re-derive the integrity verdict online or offline without relying on a dashboard claim.
-              </motion.p>
-
-              <motion.div variants={fadeUp} className="mt-8 flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                <span className="border border-border/50 bg-background/50 px-2 py-1">SHA-256 Linked</span>
-                <span className="border border-border/50 bg-background/50 px-2 py-1">CRTA Receipts</span>
-                <span className="border border-border/50 bg-background/50 px-2 py-1">Air-Gap Ready</span>
-                <span className="border border-border/50 bg-background/50 px-2 py-1">Self-Contained Client</span>
-              </motion.div>
-
-              <motion.div variants={fadeUp} className="mt-12 flex flex-wrap items-center gap-4">
-                <a
-                  href="/guardianposse-grid/verigate-first-use-case"
-                  className="group inline-flex h-14 items-center gap-3 bg-primary px-8 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 shadow-[0_0_20px_rgba(0,229,255,0.15)] hover:shadow-[0_0_30px_rgba(0,229,255,0.3)]"
-                >
-                  Open verification demo 
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        {/* Masthead */}
+        <div className="border-2 border-border/50 bg-card/20 p-6 md:p-10 mb-16 relative overflow-hidden card-glow">
+          <div className="absolute top-0 right-0 p-8 opacity-[0.03] pointer-events-none text-foreground">
+            <LockKeyhole className="w-64 h-64 -mt-10 -mr-10" />
+          </div>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-border/30 pb-8 relative z-10">
+            <div className="max-w-2xl">
+              <h3 className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-3 font-bold">Guardian Posse, LLC · Verified AI Systems</h3>
+              <h1 className="font-serif text-3xl md:text-5xl lg:text-6xl font-medium tracking-tight text-foreground leading-[1.1]">
+                VeriGate Edge<br />Evaluation Runtime
+              </h1>
+              <p className="text-[13px] font-mono text-emerald-400 mt-4 uppercase tracking-widest font-bold">
+                Technical Specification & Disclosure of Capability
+              </p>
+              <p className="mt-6 max-w-xl text-base text-foreground/90 leading-relaxed">
+                Precise customer-verifiable R&D gate for synthetic governed payloads. Deterministic checks · Offline review · Exact acceptance evidence.
+              </p>
+              <p className="mt-3 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                 Inspect which synthetic payload passed, was caveated, or was rejected—and why.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a href="#schedule-a" className="inline-flex items-center justify-center rounded bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[0_0_30px_rgba(0,229,255,0.2)] hover:shadow-[0_0_45px_rgba(0,229,255,0.35)] transition-all" data-testid="link-schedule-a">
+                  View Commercial Terms
                 </a>
-                <a
-                  href="/guardianposse-grid/verigate-sovereign-bridge"
-                  className="group inline-flex h-14 items-center gap-3 border border-border bg-card/40 px-8 text-sm font-bold text-foreground transition-all hover:border-primary/50 hover:bg-card/80"
-                >
-                  Review sovereign bridge
+                <a href="#scope-and-disclosure" className="text-xs font-mono text-muted-foreground underline underline-offset-4 hover:text-primary transition-colors" data-testid="link-hardware-spec">
+                  Read Scope & Disclosure
                 </a>
-              </motion.div>
-            </motion.div>
+              </div>
+            </div>
+            <div className="text-left md:text-right shrink-0">
+              <div className="inline-block border border-amber-500/30 bg-amber-500/5 text-amber-500 text-[9px] font-mono px-2 py-1 uppercase tracking-widest font-bold">
+                 Unclassified // Synthetic Evidence
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 font-mono text-[10px] text-muted-foreground relative z-10">
+            <div>
+              <span className="block text-foreground/40 mb-1 font-bold">DOCUMENT NO.</span>
+              <span className="text-foreground font-bold">GP-SPEC-801</span>
+            </div>
+            <div>
+              <span className="block text-foreground/40 mb-1 font-bold">REVISION</span>
+              <span className="text-foreground font-bold">0.1.0</span>
+            </div>
+            <div>
+              <span className="block text-foreground/40 mb-1 font-bold">ISSUED</span>
+               <span className="text-foreground font-bold">2026-09-15</span>
+            </div>
+            <div>
+              <span className="block text-foreground/40 mb-1 font-bold">STATUS</span>
+               <span className="text-emerald-400 font-bold">EVALUATION RELEASE</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Recitals */}
+        <div className="mb-16 text-sm text-muted-foreground leading-relaxed font-serif text-lg border-l-2 border-primary/30 pl-6">
+          <p className="mb-4">
+            This instrument sets forth the operational evidence and current capability boundaries of the VeriGate Edge Evaluation Runtime. It is provided by Guardian Posse, LLC to designated technical evaluators.
+          </p>
+          <p>
+             <strong className="text-foreground font-semibold">Purpose:</strong> To establish repeatable evidence of deterministic payload-check behavior for synthetic governed envelopes. It is binding only as a statement of current capability, not of fielded performance for production data flows or media.
+          </p>
+        </div>
+
+        {/* Technical Articles */}
+        <div className="space-y-16">
+
+           <article id="scope-and-disclosure" className="pl-6 border-l-2 border-border/30 relative scroll-mt-28">
+            <div className="absolute -left-[17px] top-1 bg-background text-muted-foreground font-mono text-sm px-1 font-bold">§1</div>
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3 flex flex-wrap items-center gap-3">
+              Scope & Architecture
+              <ClaimTag type="Built" />
+            </h2>
+            <div className="text-sm text-muted-foreground leading-relaxed space-y-4">
+              <p>
+                 The VeriGate Edge Evaluation Runtime currently operates as a <strong>customer-verifiable R&D gate</strong>. It evaluates synthetic governed payload envelopes and emits digest-stamped evaluation receipts.
+              </p>
+              <p>
+                 This allows evaluators to inspect canonical input hashing, check outcomes, verdict derivation, and repeatability. The runtime executes <strong>five deterministic checks</strong>. A non-keyed SHA-256 receipt digest serves as tamper evidence, not identity authentication; sequence and replay protection are not provided.
+              </p>
+            </div>
+          </article>
+
+          <article className="pl-6 border-l-2 border-border/30 relative mt-16">
+            <div className="absolute -left-[17px] top-1 bg-background text-muted-foreground font-mono text-sm px-1 font-bold">§2</div>
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3 flex flex-wrap items-center gap-3">
+              Honest Disclosure & Limitations
+              <ClaimTag type="Disclosure" />
+            </h2>
+            <div className="text-sm text-muted-foreground leading-relaxed space-y-4">
+              <p className="font-bold text-foreground">
+                The current deliverable excludes real production integration and specific authentication forms.
+              </p>
+              <ul className="list-disc pl-5 space-y-2 text-muted-foreground/90">
+                <li><strong>Media Exclusion:</strong> Media, video, and image sealing implementations are explicitly excluded from this release.</li>
+                <li><strong>No Production API:</strong> A production API/auth service and real decoder telemetry are not provided.</li>
+                <li><strong>No Receipt Provenance:</strong> Ed25519 receipt provenance and fitted calibration are excluded.</li>
+                <li><strong>No Execution Guarantees:</strong> Does not provide latency/WCET guarantees, certifications, or automatic compliance.</li>
+                <li><strong>Signature Scope:</strong> The detached publisher signature authenticates the downloadable release archive only, not the runtime receipts themselves.</li>
+              </ul>
+              <div className="border border-amber-500/20 bg-amber-500/5 p-4 rounded mt-6">
+                <p className="text-amber-500 font-mono text-[11px] uppercase font-bold leading-relaxed">
+                  Notice: Tunable and pre-fielded elements described herein may or may not require updates or revision as operational data arrives.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article className="pl-6 border-l-2 border-border/30 relative mt-16">
+            <div className="absolute -left-[17px] top-1 bg-background text-muted-foreground font-mono text-sm px-1 font-bold">§3</div>
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3 flex flex-wrap items-center gap-3">
+               Exhibit: Standalone Evaluation Terminal
+              <ClaimTag type="Synthetic" />
+            </h2>
+            <div className="text-sm text-muted-foreground leading-relaxed mb-6">
+              <p>
+                 The signed kit bundles a standalone Node.js command-line runtime and fixed synthetic envelopes. It requires no API, database, or network connection after installation.
+              </p>
+            </div>
 
             <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="relative hidden lg:block"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="relative border border-border bg-black shadow-2xl"
             >
-              <div className="absolute -inset-1 bg-gradient-to-br from-primary/20 to-transparent blur-2xl" />
-              <div className="relative border border-primary/20 bg-card/60 p-10 backdrop-blur-xl card-glow">
-                <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent opacity-50" />
-                <LockKeyhole className="mb-8 h-10 w-10 text-primary" />
-                <h2 className="font-display text-3xl font-bold text-foreground mb-8">The Verification Contract</h2>
-                <ul className="space-y-6 text-sm text-muted-foreground font-mono">
-                  {[
-                    "Exact evidence bytes are hashed.",
-                    "Each receipt binds its predecessor.",
-                    "Verdicts are re-derived, not asserted.",
-                    "Missing evidence fails closed.",
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-4">
-                      <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-emerald-500/10 border border-emerald-500/20">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                      </div>
-                      <span className="leading-relaxed text-[13px] tracking-tight">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <div className="mt-10 pt-6 border-t border-border/50">
-                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground tracking-widest">
-                    <span>PROTOCOL STATUS</span>
-                    <span className="text-primary flex items-center gap-2">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                      </span>
-                      ENFORCED
-                    </span>
-                  </div>
+              <div className="flex items-center border-b border-border bg-card/50 px-4 py-3">
+                <div className="flex gap-2">
+                  <div className="h-3 w-3 rounded-full bg-border/50" />
+                  <div className="h-3 w-3 rounded-full bg-border/50" />
+                  <div className="h-3 w-3 rounded-full bg-border/50" />
                 </div>
+                <div className="ml-4 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
+                     verigate-edge acceptance
+                </div>
+              </div>
+              <div className="p-6 font-mono text-[13px] leading-relaxed text-muted-foreground/80 overflow-x-auto selection:bg-emerald-400/20 selection:text-emerald-300">
+                 <p><span className="text-emerald-400">$</span> ./acceptance.sh</p>
+                 <p className="mt-3 text-foreground">&gt; Running fixed synthetic envelopes...</p>
+                 <p>&gt; clean <span className="text-emerald-400">VERIFIED</span></p>
+                 <p>&gt; drifted <span className="text-amber-400">CAVEATED</span></p>
+                 <p>&gt; corrupted <span className="text-red-400">REJECTED</span></p>
+                 <p>&gt; injected <span className="text-red-400">REJECTED</span></p>
+                 <p className="mt-5 text-cyan-300">PASS: verdict, confidence, and input hash reproduced</p>
               </div>
             </motion.div>
-          </div>
-        </section>
 
-        {/* ── ARCHITECTURE / CAPABILITIES ───────────────────────────────────────── */}
-        <section className="py-24 relative bg-background overflow-hidden border-b border-border/60">
-          <div className="pcm-grid-bg opacity-30" />
-          <div className="mx-auto max-w-7xl px-6 relative z-10">
-            <div className="mb-16 max-w-3xl">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="h-[1px] w-8 bg-primary" />
-                <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary">Core Architecture</p>
-              </div>
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground leading-[1.1]">
-                One evidence boundary across connected and offline review.
-              </h2>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              {capabilities.map(({ icon: Icon, title, text }, i) => (
-                <motion.article 
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  key={title} 
-                  className="group relative border border-border bg-card/30 p-8 md:p-10 card-glow transition-all hover:bg-card/60 overflow-hidden"
-                >
-                  <div className="absolute top-0 left-0 w-1 h-0 bg-primary transition-all duration-300 group-hover:h-full" />
-                  <div className="absolute -right-12 -top-12 h-32 w-32 rounded-full bg-primary/5 blur-3xl transition-all group-hover:bg-primary/10 pointer-events-none" />
-                  
-                  <div className="relative z-10">
-                    <div className="mb-6 inline-flex h-12 w-12 items-center justify-center border border-primary/20 bg-primary/10 text-primary">
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="mb-4 text-xl font-bold text-foreground font-sans">{title}</h3>
-                    <p className="leading-relaxed text-muted-foreground text-sm font-sans">{text}</p>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── OFFLINE AUDIT TERMINAL ────────────────────────────────────────────── */}
-        <section className="py-24 relative bg-[#04080e]">
-          <div className="scanlines" />
-          <div className="mx-auto max-w-7xl px-6 relative z-10">
-            <div className="grid lg:grid-cols-[1fr_1.2fr] gap-16 items-center">
-              
-              <div>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="h-[1px] w-8 bg-emerald-400" />
-                  <p className="font-mono text-xs uppercase tracking-[0.22em] text-emerald-400">Air-Gap Ready</p>
-                </div>
-                <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground leading-[1.1] mb-6">
-                  Offline verification isn't an afterthought. It's the standard.
-                </h2>
-                <p className="text-muted-foreground text-lg leading-relaxed mb-10 font-sans">
-                  The dashboard is a convenience. The verifier is the authority. VeriGate compiles evidence and exact hash preimages into self-contained HTML verifiers that execute directly in a disconnected browser. 
-                </p>
-                
-                <ul className="space-y-5 font-mono text-[13px] text-muted-foreground">
-                  <li className="flex gap-4">
-                    <Zap className="h-5 w-5 text-emerald-400 shrink-0" />
-                    <span className="leading-relaxed">Zero external dependencies required for audit execution.</span>
-                  </li>
-                  <li className="flex gap-4">
-                    <FileCode2 className="h-5 w-5 text-emerald-400 shrink-0" />
-                    <span className="leading-relaxed">Evidence payloads embedded entirely within the offline verifier.</span>
-                  </li>
-                  <li className="flex gap-4">
-                    <Cpu className="h-5 w-5 text-emerald-400 shrink-0" />
-                    <span className="leading-relaxed">Executes cryptographic validation locally, entirely client-side.</span>
-                  </li>
-                </ul>
-              </div>
-
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.98 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5 }}
-                className="relative border border-border bg-black shadow-2xl"
-              >
-                <div className="flex items-center border-b border-border bg-card/50 px-4 py-3">
-                  <div className="flex gap-2">
-                    <div className="h-3 w-3 rounded-full bg-border/50" />
-                    <div className="h-3 w-3 rounded-full bg-border/50" />
-                    <div className="h-3 w-3 rounded-full bg-border/50" />
-                  </div>
-                  <div className="ml-4 font-mono text-[10px] text-muted-foreground uppercase tracking-widest">
-                    audit-session.sh
-                  </div>
-                </div>
-                <div className="p-6 font-mono text-[13px] leading-relaxed text-muted-foreground/80 overflow-x-auto selection:bg-emerald-400/20 selection:text-emerald-300">
-                  <p><span className="text-emerald-400">$</span> verigate export --session 8b29f --target ./offline-bundle</p>
-                  <p className="mt-3 text-foreground">&gt; Initiating offline audit export...</p>
-                  <p>&gt; Fetching chained receipts... <span className="text-emerald-400">[OK]</span></p>
-                  <p>&gt; Retrieving exact preimage data... <span className="text-emerald-400">[OK]</span></p>
-                  <p>&gt; Compiling self-contained verification client...</p>
-                  <p className="mt-5 text-cyan-300">SUCCESS: Offline verifier compiled to ./offline-bundle/verifier.html</p>
-                  
-                  <p className="mt-8"><span className="text-emerald-400">$</span> open ./offline-bundle/verifier.html</p>
-                  <p className="mt-3 text-foreground">&gt; Offline verifier launched.</p>
-                  <p>&gt; Validating chain sequence locally... <span className="text-emerald-400">[OK]</span></p>
-                  <p>&gt; Recomputing SHA-256 hashes... <span className="text-emerald-400">[OK]</span></p>
-                  <p className="mt-2">&gt; Cryptographic seal: <span className="text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 ml-1 border border-emerald-500/20">INTACT</span></p>
-                </div>
-              </motion.div>
-
-            </div>
-          </div>
-        </section>
-
-        {/* ── STRICT EVIDENCE POSTURE ───────────────────────────────────────────── */}
-        <section className="py-24 border-y border-border/60 bg-card/20 relative">
-          <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0),rgba(0,229,255,0.02))] pointer-events-none" />
-          <div className="mx-auto max-w-7xl px-6 relative z-10">
-            <div className="text-center max-w-3xl mx-auto mb-16">
-              <p className="font-mono text-xs uppercase tracking-[0.22em] text-primary mb-5">Strict Evidence Posture</p>
-              <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground">
-                Capability claims are bounded by retained evidence.
-              </h2>
-            </div>
-            
-            <div className="grid gap-6 lg:grid-cols-3">
-              {evidenceClasses.map(([label, text], i) => (
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1 }}
-                  key={label} 
-                  className="border border-border bg-background p-8 pt-10 relative group hover:border-primary/40 transition-colors"
-                >
-                  <div className="absolute -top-3 left-6 bg-background px-3 py-1 text-[11px] font-mono font-bold uppercase tracking-widest text-primary border border-border group-hover:border-primary/40 transition-colors">
-                    {label}
-                  </div>
-                  <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground font-sans">{text}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── FINAL CTA ─────────────────────────────────────────────────────────── */}
-        <section className="py-32 relative overflow-hidden">
-          <div className="absolute inset-0 hero-radial pointer-events-none" />
-          
-          <div className="mx-auto max-w-5xl px-6 relative z-10 text-center">
-            <div className="inline-flex h-16 w-16 items-center justify-center border border-primary/30 bg-primary/10 mb-8 card-glow">
-              <TerminalSquare className="h-7 w-7 text-primary" />
-            </div>
-            
-            <h2 className="font-display text-4xl md:text-6xl font-bold text-foreground mb-8">
-              Evaluate VeriGate against a real evidence workflow.
-            </h2>
-            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted-foreground mb-12 font-sans">
-              Start with the working verification demonstration, then define the evidence types, custody boundary, retention requirements, and deployment environment for a governed implementation.
-            </p>
-            
-            <div className="flex flex-wrap items-center justify-center gap-4">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 href="/guardianposse-grid/verigate-first-use-case"
-                className="group inline-flex h-14 items-center gap-3 bg-primary px-8 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 shadow-[0_0_20px_rgba(0,229,255,0.15)] hover:shadow-[0_0_30px_rgba(0,229,255,0.3)]"
+                className="text-xs font-mono text-muted-foreground border border-border px-4 py-2 hover:bg-card/80 transition-colors"
+                data-testid="link-demo-online"
               >
-                Start evaluation 
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                Launch Verification Demo
+              </a>
+              <a
+                href="/guardianposse-grid/verigate-sovereign-bridge"
+                className="text-xs font-mono text-muted-foreground border border-border px-4 py-2 hover:bg-card/80 transition-colors"
+                data-testid="link-demo-bridge"
+              >
+                Review Sovereign Bridge
               </a>
             </div>
+          </article>
+
+          <article className="pl-6 border-l-2 border-border/30 relative mt-16">
+            <div className="absolute -left-[17px] top-1 bg-background text-muted-foreground font-mono text-sm px-1 font-bold">§4</div>
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3 flex flex-wrap items-center gap-3">
+               Method: Governed Properties
+               <ClaimTag type="Disclosure" />
+            </h2>
+            <div className="text-sm text-muted-foreground leading-relaxed mb-6">
+              <p>
+                The following mechanisms are represented by the present VeriGate proof implementation. Any mathematical claim is limited to the property checked by its corresponding validation gate; empirical performance on production data has not been established.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {CAPABILITIES.map((inv) => (
+                <div key={inv.id} className="rounded-xl border border-border/50 bg-card/20 p-5 hover:bg-card/40 transition-colors">
+                  <div className={`font-mono text-[10px] font-bold uppercase tracking-widest mb-2 ${inv.color}`}>
+                     {inv.subtitle} <ClaimTag type={inv.state} />
+                  </div>
+                  <h3 className="font-semibold text-foreground mb-2">{inv.title}</h3>
+                  <p className="text-xs text-muted-foreground mb-4 leading-relaxed">{inv.description}</p>
+                  <ul className="space-y-1.5 mb-4">
+                    {inv.claims.slice(0, 2).map((claim, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-[11px] text-muted-foreground/80">
+                        <Check className={`w-3 h-3 mt-0.5 shrink-0 ${inv.color}`} />
+                        <span>{claim}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article id="schedule-a" className="pl-6 border-l-2 border-border/30 relative mt-16 scroll-mt-28">
+            <div className="absolute -left-[17px] top-1 bg-background text-muted-foreground font-mono text-sm px-1 font-bold">§5</div>
+            <h2 className="font-serif text-2xl font-medium text-foreground mb-3 flex flex-wrap items-center gap-3">
+              Schedule A: Commercial Terms & Download
+               <ClaimTag type="Built" />
+            </h2>
+            <div className="text-sm text-muted-foreground leading-relaxed mb-6 space-y-4">
+              <p>
+                  The following software distribution represents the <strong>VeriGate Edge Evaluation Runtime v0.1.0</strong>. Acceptance requires an independently pinned Ed25519 publisher key, verification of the exact archive hash, exact release manifest and SPDX 2.3 SBOM, four required scenario outcomes, deterministic verdict/confidence/input-hash replay, and explicit limitations acknowledgement.
+              </p>
+              <p>
+                Pricing is provisional pending competitive market validation and may be revised for future offers, without changing accepted orders. All claims are limited as acknowledged in §2.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6 mt-10">
+
+              {/* Free Eval */}
+              <div className="rounded-xl border border-border/50 bg-background p-6 flex flex-col">
+                <h3 className="font-serif text-xl font-medium text-foreground mb-1">Evaluation Kit</h3>
+                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-6 font-bold">Self-Managed Runtime</p>
+                <div className="text-3xl font-bold text-foreground mb-6">$0</div>
+                <ul className="space-y-3 text-[13px] text-muted-foreground flex-1 mb-8">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>Evaluation runtime archive</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>Ed25519 publisher signature check</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>Synthetic scenario templates</span>
+                  </li>
+                </ul>
+                <div className="space-y-2 mt-auto">
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux.kit" download="verigate-edge-evaluation-runtime-0.1.0-linux.kit" className="flex items-center justify-center gap-2 w-full py-2.5 rounded border border-border/50 text-foreground text-sm font-bold hover:bg-card/80 transition-colors" data-testid="link-download-kit">
+                    <Download className="w-4 h-4" /> Download Eval Kit
+                  </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux.kit.sha256" download="verigate-edge-evaluation-runtime-0.1.0-linux.kit.sha256" className="flex items-center justify-center gap-2 w-full py-2 rounded text-muted-foreground hover:text-foreground text-xs font-mono transition-colors" data-testid="link-download-sha">
+                    <Lock className="w-3 h-3" /> Get SHA-256 Sidecar
+                  </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux.kit.sig" download="verigate-edge-evaluation-runtime-0.1.0-linux.kit.sig" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground" data-testid="link-download-signature">
+                     Detached Ed25519 signature
+                   </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux.kit.key-id" download="verigate-edge-evaluation-runtime-0.1.0-linux.kit.key-id" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                     Expected publisher key ID
+                   </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux-install.sh" download="verigate-edge-evaluation-runtime-0.1.0-linux-install.sh" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground" data-testid="link-download-installer">
+                     Signed installer
+                   </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux-install.sh.sig" download="verigate-edge-evaluation-runtime-0.1.0-linux-install.sh.sig" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground">
+                     Installer signature
+                   </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux-install.sh.sha256" download="verigate-edge-evaluation-runtime-0.1.0-linux-install.sh.sha256" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground" data-testid="link-download-installer-sha">
+                     Installer checksum
+                   </a>
+                   <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-edge-evaluation-runtime-0.1.0-linux-INSTALL.md" download="verigate-edge-evaluation-runtime-0.1.0-linux-INSTALL.md" className="block text-center text-[10px] font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground" data-testid="link-download-runbook">
+                     Signed install runbook
+                   </a>
+                </div>
+              </div>
+
+              {/* Controlled Deployment */}
+              <div className="rounded-xl border border-primary/50 bg-primary/5 p-6 flex flex-col relative overflow-hidden">
+                <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[9px] font-mono font-bold px-2 py-1 uppercase tracking-widest">
+                  Standard
+                </div>
+                <h3 className="font-serif text-xl font-medium text-foreground mb-1">Controlled Deployment</h3>
+                 <p className="text-[10px] font-mono text-primary uppercase tracking-widest mb-6 font-bold">One Controlled Evaluation</p>
+                <div className="text-3xl font-bold text-foreground mb-1">$39,900</div>
+                <div className="text-xs text-muted-foreground mb-5">per year</div>
+                <ul className="space-y-3 text-[13px] text-muted-foreground flex-1 mb-8">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                     <span>One controlled evaluation environment; production use excluded unless separately accepted</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                     <span>Commercial evaluation license</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                     <span>Business-hours best-effort defect triage</span>
+                  </li>
+                </ul>
+                <div className="mt-auto">
+                  <a href="mailto:sales@guardianposse.com?subject=VeriGate Controlled Deployment" className="flex items-center justify-center w-full py-2.5 rounded bg-primary text-primary-foreground text-sm font-bold shadow-[0_0_20px_rgba(0,229,255,0.2)] hover:shadow-[0_0_30px_rgba(0,229,255,0.35)] transition-all" data-testid="link-buy-standard">
+                    Contact Sales
+                  </a>
+                </div>
+              </div>
+
+              {/* Multi Deployment */}
+              <div className="rounded-xl border border-border/50 bg-background p-6 flex flex-col">
+                <h3 className="font-serif text-xl font-medium text-foreground mb-1">Multi Deployment</h3>
+                 <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-6 font-bold">Up to 5 Evaluation Environments</p>
+                <div className="text-3xl font-bold text-foreground mb-1">$149,000</div>
+                <div className="text-xs text-muted-foreground mb-5">per year</div>
+                <ul className="space-y-3 text-[13px] text-muted-foreground flex-1 mb-8">
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                     <span>Up to five controlled evaluation environments</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                     <span>Program integration scope defined by order</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                     <span>Business-hours best-effort defect triage</span>
+                  </li>
+                </ul>
+                <div className="mt-auto">
+                  <a href="mailto:sales@guardianposse.com?subject=VeriGate Multi Deployment" className="flex items-center justify-center w-full py-2.5 rounded border border-border/50 text-foreground text-sm font-bold hover:bg-card/80 transition-colors" data-testid="link-buy-multi">
+                    Contact Sales
+                  </a>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="mt-6 flex justify-center">
+               <a href="/guardianposse-grid/downloads/verigate/0.1.0/verigate-release-signing-key.pub.pem" download="verigate-release-signing-key.pub.pem" className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded text-muted-foreground hover:text-foreground text-[11px] font-mono uppercase tracking-widest transition-colors" data-testid="link-download-trust-key">
+                 <Lock className="w-3 h-3" /> Convenience key — independently confirm before acceptance
+              </a>
+            </div>
+          </article>
+
+          {/* Attestation */}
+          <div className="mt-24 pt-8 border-t border-border/30 text-xs font-mono text-muted-foreground/60 max-w-3xl">
+            <p className="mb-4 uppercase tracking-widest text-emerald-500/50 font-bold">Execution & Attestation</p>
+            <p className="mb-4">
+              I attest that the capabilities described herein represent the exact bounds of the VeriGate Edge Evaluation Runtime as evaluated against synthetic evidence patterns. It is explicitly not a certification or production guarantee.
+            </p>
+            <p className="mb-6 text-amber-500/60 font-bold">
+              NOTICE: Tunable and pre-fielded elements described herein may or may not require updates or revision as operational data arrives.
+            </p>
+            <div className="flex gap-12">
+              <div>
+                <p className="mb-1">GUARDIAN POSSE, LLC</p>
+                <p>2026 // GP-SPEC-801</p>
+              </div>
+              <div>
+                <p className="mb-1">AUTHORIZED PUBLISHER</p>
+                 <p>Exact Ed25519 key ID supplied with each release</p>
+              </div>
+            </div>
           </div>
-        </section>
+
+        </div>
       </main>
-    </>
+    </div>
   );
 }

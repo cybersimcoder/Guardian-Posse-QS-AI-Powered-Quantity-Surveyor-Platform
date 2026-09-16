@@ -149,18 +149,18 @@ export const GP_TECH_PRODUCTS = [
   {
     id: "verigate",
     name: "VeriGate™",
-    subtitle: "Cryptographic Evidence Chain",
-    tag: "Evidence · Video · Image · Documents",
-    desc: "Seals video, image, and document evidence at capture time so any auditor can re-derive the proof without trusting your word. SHA-256 frame anchors, pHash chains, GOP Merkle trees, and CRTA receipts on every payload.",
+    subtitle: "Edge Evaluation Runtime 0.1.0",
+    tag: "Synthetic R&D · Deterministic Checks · Linux",
+    desc: "Signed standalone Linux evaluation runtime for five deterministic checks over synthetic governed payloads. It does not provide media sealing, a production API/auth service, real decoder telemetry, receipt provenance, certification, or automatic compliance.",
     accent: "#60a5fa",
     accentDim: "rgba(96,165,250,0.10)",
     accentBorder: "rgba(96,165,250,0.25)",
     icon: "🔒",
-    status: "commercial" as const,
-    stats: [{ label: "Seal", value: "SHA-256 Merkle" }, { label: "Video", value: "pHash chain" }, { label: "Verifier", value: "Offline" }],
+    status: "installable" as const,
+    stats: [{ label: "Pricing", value: "$0 kit · $39,900/year" }, { label: "Program", value: "$149,000/year · 5 environments" }, { label: "Outcomes", value: "Verified · Caveated · Rejected" }],
     href: "/guardianposse-grid/verigate",
     linkType: "internal" as const,
-    badge: "CORE TECH",
+    badge: "INSTALLABLE · SYNTHETIC R&D",
   },
   {
     id: "gp-rtos",
@@ -508,13 +508,13 @@ export const GP_SERVICES = [
     name: "Managed Compliance Monitoring",
     subtitle: "SpiderClaw + GP Relay · Continuous Posture",
     tag: "SpiderClaw · CMMC · NIST 800-171 · 24/7 Monitoring",
-    desc: "24/7 managed compliance monitoring powered by SpiderClaw (offline CMMC continuous monitor) and SpiderClaw V2 (cross-platform sovereignty layer). We run the monitor inside your network, feed drift alerts through the GP relay, route critical findings via Zapier to your team, and deliver monthly VeriGate-signed compliance posture reports. Covers CMMC L1/L2, NIST 800-171, NERC CIP, and IEC 62443.",
+    desc: "24/7 managed compliance monitoring powered by SpiderClaw (offline CMMC continuous monitor) and SpiderClaw V2 (cross-platform sovereignty layer). We run the monitor inside your network, feed drift alerts through the GP relay, route critical findings via Zapier to your team, and deliver monthly hash-inventoried compliance posture reports. Covers CMMC L1/L2, NIST 800-171, NERC CIP, and IEC 62443.",
     accent: "#34d399",
     accentDim: "rgba(52,211,153,0.10)",
     accentBorder: "rgba(52,211,153,0.25)",
     icon: "◑",
     status: "live" as const,
-    stats: [{ label: "Monitor", value: "SpiderClaw V1 + V2" }, { label: "Standards", value: "CMMC · NIST · NERC" }, { label: "Reports", value: "VeriGate-signed" }],
+    stats: [{ label: "Monitor", value: "SpiderClaw V1 + V2" }, { label: "Standards", value: "CMMC · NIST · NERC" }, { label: "Reports", value: "SHA-256 file inventory" }],
     href: "https://gpcybersecurity.com",
     linkType: "external" as const,
     badge: "MANAGED",
@@ -524,13 +524,13 @@ export const GP_SERVICES = [
     name: "Regulatory Approval Support",
     subtitle: "ATO · FedRAMP · NRC · CMMC C3PAO Prep",
     tag: "ATO · FedRAMP Moderate · NRC · CMMC Assessment Prep",
-    desc: "End-to-end regulatory approval support for defense, nuclear, and critical infrastructure contractors. We assemble the full ATO evidence package (OSCAL + VeriGate-signed artifacts), coordinate CMMC C3PAO preparation, support FedRAMP Moderate authorization, and navigate NRC 10 CFR 73.54 and DOE M 470.4-4A requirements. Every deliverable sealed in the GP proof chain so assessors can independently verify.",
+    desc: "End-to-end regulatory approval support for defense, nuclear, and critical infrastructure contractors. We assemble scoped ATO evidence packages with OSCAL and SHA-256 file inventories, coordinate CMMC C3PAO preparation, support FedRAMP Moderate authorization, and navigate NRC 10 CFR 73.54 and DOE M 470.4-4A requirements. Regulatory acceptance remains with the applicable authority.",
     accent: "#f59e0b",
     accentDim: "rgba(245,158,11,0.10)",
     accentBorder: "rgba(245,158,11,0.25)",
     icon: "Σ",
     status: "live" as const,
-    stats: [{ label: "Frameworks", value: "ATO · FedRAMP · NRC · CMMC" }, { label: "Evidence", value: "OSCAL + VeriGate" }, { label: "Verify", value: "Independent re-derive" }],
+    stats: [{ label: "Frameworks", value: "ATO · FedRAMP · NRC · CMMC" }, { label: "Evidence", value: "Scoped OSCAL packages" }, { label: "Integrity", value: "SHA-256 file inventory" }],
     href: "https://gpcybersecurity.com",
     linkType: "external" as const,
     badge: "SERVICE",
@@ -700,7 +700,7 @@ export default function Products() {
               Ready to deploy the full GP stack?
             </div>
             <p style={{ fontSize: 15, color: "rgba(255,255,255,0.65)", marginBottom: 22, lineHeight: 1.55, maxWidth: 600, margin: "0 auto 22px" }}>
-              Guardian Posse products can be integrated under a scoped agreement without changing their individual licenses or acceptance boundaries. SpiderClaw Standalone remains separately licensed, VeriGate remains evidence infrastructure, and Nucleus components retain their own delivery terms. White Label deploys approved products under your brand only when each selected product is included in the agreement.
+              Guardian Posse products can be integrated under a scoped agreement without changing their individual licenses or acceptance boundaries. SpiderClaw Standalone remains separately licensed, VeriGate remains a synthetic edge evaluation runtime, and Nucleus components retain their own delivery terms. White Label deploys approved products under your brand only when each selected product is included in the agreement.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
               <a href="/guardian-qs/partners/whitelabel-program" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none" }}>

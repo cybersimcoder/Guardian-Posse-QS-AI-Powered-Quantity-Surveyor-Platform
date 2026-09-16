@@ -49,7 +49,7 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Current Commercial Products',
           items: [
             { label: 'Guardian QS',                    href: '/',                                        desc: 'AI-governed project controls and nuclear compliance workspace', external: true },
-            { label: 'VeriGate',                       href: '/verigate',                                desc: 'Independent verification and CRTA receipt chain for governed decisions' },
+            { label: 'VeriGate Edge Evaluation',       href: '/verigate',                                desc: 'Signed synthetic payload-check runtime — production integration remains separately scoped' },
             { label: 'Kojie Nuclear Calculator Suite', href: '/kojie-tools/nuclear-suite',              desc: 'Verified nuclear calculations, reports, and offline delivery options', external: true },
           ],
         },

@@ -75,6 +75,15 @@ describe("kojie-tools Products — smoke", () => {
       expect.objectContaining({ value: "$99,000/5 hosts/year" }),
     ]));
 
+    const verigate = byId("verigate");
+    expect(verigate.status).toBe("installable");
+    expect(verigate.subtitle).toContain("0.1.0");
+    expect(verigate.desc).toContain("does not provide media sealing");
+    expect(verigate.stats).toEqual(expect.arrayContaining([
+      expect.objectContaining({ value: "$0 kit · $39,900/year" }),
+      expect.objectContaining({ value: "$149,000/year · 5 environments" }),
+    ]));
+
     expect(GP_TECH_PRODUCTS.every((product) => product.status !== ("live" as string))).toBe(true);
   });
 
