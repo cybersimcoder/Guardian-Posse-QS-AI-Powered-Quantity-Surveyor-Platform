@@ -14,6 +14,31 @@ export const WRS_ROCS = [
   { id: "tc99", label: "Tc-99" },
 ] as const;
 
+export const NRC_SURFACE_SOIL_SCREENING_DCGLS: Record<(typeof WRS_ROCS)[number]["id"], number> = {
+  th228: 4.7,
+  th230: 1.8,
+  th232: 1.1,
+  u233_234: 9.11,
+  u235_236: 8,
+  u238: 14,
+  am241: 2.1,
+  np237: 0.0918,
+  pu238: 2.5,
+  pu239_240: 2.3,
+  tc99: 19,
+};
+
+export const NRC_SCREENING_BASIS = {
+  label: "NRC unrestricted-release surface-soil screening basis",
+  units: "pCi/g",
+  source:
+    "NUREG-1757 Vol. 2 Rev. 2, Table H.2; NUREG/CR-5512 Vol. 3, Table 6.91 (Pcrit = 0.10) for U-233, U-236, Np-237, and Pu-240.",
+  qualification:
+    "Applicable only when the surface-soil screening scenario and its modeling assumptions fit the evaluated unit. These screening values are not evidence of site or regulator approval.",
+  combinedChannelRule:
+    "Combined assay channels use the more restrictive component value: U-233/234 uses U-233 = 9.11 pCi/g; U-235/236 uses U-235 = 8 pCi/g; Pu-239/240 uses 2.3 pCi/g.",
+} as const;
+
 const rows: Array<[string, ...number[]]> = [
   ["BKGDPT31-04-2",1.31,1,1.4,1.03,.048,1.32,0,0,0,0,0],
   ["BKGDPT31-04-4",1.68,2.81,1.37,2.03,.112,2.25,0,0,0,0,0],
@@ -48,12 +73,19 @@ function toLocations(source: Array<[string, ...number[]]>): MarssimLocation[] {
 export const UPLOADED_REFERENCE = toLocations(rows);
 
 export const REFERENCE_DATASETS = [
-  { id: "uploaded-background", label: "Uploaded workbook — Background", available: true, locations: UPLOADED_REFERENCE },
+  {
+    id: "uploaded-background",
+    label: "Uploaded workbook — Background",
+    available: true,
+    locations: UPLOADED_REFERENCE,
+    provenance: "WRS_data_only_1789567710823.xlsx, Background worksheet, 21 rows",
+  },
   ...Array.from({ length: 6 }, (_, index) => ({
     id: `pending-${index + 2}`,
     label: `Reference dataset ${index + 2} — not supplied`,
     available: false,
     locations: [] as MarssimLocation[],
+    provenance: "Source data not supplied",
   })),
 ];
 

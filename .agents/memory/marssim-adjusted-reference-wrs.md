@@ -32,3 +32,9 @@ Approval-review readiness must remain separate from WRS statistics. Every includ
 **Why:** Missing DCGLs or measurements make the unity-rule T values incomplete, while a statistical decision does not establish the remaining site, EMC, dose, or regulator acceptance controls.
 
 **How to apply:** Fail closed on missing or non-positive DCGLs and malformed rows. Keep fixed reference datasets immutable and require each user to supply the unique survey dataset for the evaluated unit.
+
+NUREG-1757 Volume 2 Revision 2 Table H.2 values may be offered as an explicitly qualified surface-soil screening basis, never silently labeled as governing site DCGLs. Its footnote permits NUREG/CR-5512 Volume 3 Table 6.91 (`Pcrit = 0.10`) for additional radionuclides when the screening assumptions are met. Combined assay channels require a disclosed allocation or conservative component rule.
+
+**Why:** DCGL applicability depends on the conceptual site model, medium, exposure scenario, decay-chain assumptions, and approved license basis. A technically sourced screening value can still be inapplicable to a specific survey unit.
+
+**How to apply:** Require explicit confirmation before calculating with the screening preset, identify every source and combined-channel rule in the audit report, and continue to accept user-entered approved DCGLs without describing the software as verifying their approval.

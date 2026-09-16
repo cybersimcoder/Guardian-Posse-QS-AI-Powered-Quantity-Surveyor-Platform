@@ -6,12 +6,23 @@ import WrsCalculator from "../pages/WrsCalculator";
 describe("MARSSIM multi-RoC WRS calculator", () => {
   afterEach(cleanup);
 
-  test("loads the uploaded fixed reference and survey sample without inventing DCGLs", () => {
+  test("loads the uploaded fixed reference and survey sample without silently applying DCGLs", () => {
     render(<WrsCalculator />);
     expect(screen.getByLabelText("Fixed reference dataset")).toHaveValue("uploaded-background");
     expect(screen.getByText(/21 immutable reference locations/i)).toBeInTheDocument();
     expect(screen.getByText(/11 survey rows parsed/i)).toBeInTheDocument();
     expect(screen.getByText(/Enter positive approved DCGL values for all 11 remaining radionuclides/i)).toBeInTheDocument();
+  });
+
+  test("loads the qualified NRC surface-soil screening basis only after explicit confirmation", () => {
+    render(<WrsCalculator />);
+    fireEvent.click(screen.getByRole("button", { name: /load nrc surface-soil screening basis/i }));
+    expect(screen.getByLabelText("Th-228 DCGL")).toHaveValue(4.7);
+    expect(screen.getByLabelText("Np-237 DCGL")).toHaveValue(0.0918);
+    expect(screen.getByText(/Confirm that the NRC surface-soil screening assumptions apply/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/confirm nrc screening assumptions/i));
+    expect(screen.getByText("W_r")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /print complete multi-roc audit report/i })).toBeInTheDocument();
   });
 
   test("keeps the other six fixed reference slots disabled until supplied", () => {
