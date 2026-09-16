@@ -199,17 +199,25 @@ export default function NuclearSuite() {
             </div>
             
             <p className="text-sm text-zinc-400 mb-5 leading-relaxed">
-              Designed for air-gapped field operations and secure networks. The offline build provides full access to calculation engines locally.
+              Designed for air-gapped field operations and secure networks. The offline build runs the curated calculation engines and their training guidance locally.
             </p>
 
             <div className="space-y-2.5 mb-6">
               <div className="flex items-start gap-2.5 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                <span className="text-zinc-300">Local calculations execution</span>
+                <span className="text-zinc-300">MARSSIM Multi-RoC WRS, Sign Test, DCGL, sample-size, scan, and elevated-measurement tools</span>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                <span className="text-zinc-300">Print / Save PDF reporting</span>
+                <span className="text-zinc-300">Editable site inputs plus Print / Save PDF calculation and audit reporting</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                <span className="text-zinc-300">MARSAME method and workflow training for equipment and material surveys</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm">
+                <XCircle className="w-4 h-4 text-red-500/70 mt-0.5 shrink-0" />
+                <span className="text-zinc-500">MARSAME survey records, AI advisor, and release-decision service in this browser-only edition</span>
               </div>
               <div className="flex items-start gap-2.5 text-sm">
                 <XCircle className="w-4 h-4 text-red-500/70 mt-0.5 shrink-0" />
@@ -226,7 +234,7 @@ export default function NuclearSuite() {
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-zinc-400 leading-snug">
                   <span className="text-zinc-300 font-bold block mb-1">Integrity Status</span>
-                  Calculation versions and reference review status only. We do not claim PE, NRC, or DOE approvals, nor provide cryptographic signatures.
+                  Calculations are decision support, and MARSAME content in this edition is training only. We do not claim PE, NRC, DOE, or regulator approval, nor provide cryptographic signatures.
                 </div>
               </div>
             </div>

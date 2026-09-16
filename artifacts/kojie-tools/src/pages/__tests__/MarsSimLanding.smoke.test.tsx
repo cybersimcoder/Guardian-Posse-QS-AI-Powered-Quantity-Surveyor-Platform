@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -29,5 +29,14 @@ describe("kojie-tools MarsSimLanding — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../MarsSimLanding");
     expect(() => render(React.createElement(C))).not.toThrow();
+  });
+
+  it("states the offline MARSSIM and bounded MARSAME capabilities", async () => {
+    const { default: C } = await import("../MarsSimLanding");
+    render(React.createElement(C));
+    expect(screen.getByRole("heading", { name: "Offline Capability Training" })).toBeTruthy();
+    expect(screen.getByText("MARSSIM calculation package")).toBeTruthy();
+    expect(screen.getByText("MARSAME equipment and material surveys")).toBeTruthy();
+    expect(screen.getByText(/No offline MARSAME calculator or release decision is claimed/)).toBeTruthy();
   });
 });

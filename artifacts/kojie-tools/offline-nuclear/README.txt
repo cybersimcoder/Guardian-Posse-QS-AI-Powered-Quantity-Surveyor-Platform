@@ -13,7 +13,19 @@ Start
 
 Bounded capability
 - Calculator execution occurs in the local browser.
+- MARSSIM capability includes the multi-radionuclide unity-rule WRS workflow,
+  Sign Test, editable DCGL inputs, survey planning tools, elevated-measurement
+  evaluation, and calculation/audit reporting.
+- The WRS workflow preserves zero and negative analytical results, computes one
+  location-level T value, ranks adjusted-reference and survey values together,
+  and reports the observed rank sum, critical boundary, method, and consistency
+  checks.
+- MARSAME method and workflow training may be read offline. MARSAME survey
+  records, AI advice, and release-decision services require the governed
+  platform service and are not included in this browser-only archive.
 - Print / Save PDF uses the browser print workflow.
+- Supplied screening values are calculation inputs, not independently verified
+  site DCGLs or release limits. Users remain responsible for approved criteria.
 - The package does not provide cloud saves, synchronization, online billing
   checks, server receipts, or regulatory approval.
 - Calculation output requires qualified professional review before operational

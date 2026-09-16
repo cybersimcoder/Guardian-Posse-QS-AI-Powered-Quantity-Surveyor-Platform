@@ -11,7 +11,7 @@ export const NUCLEAR_SUITE_TOOLS = [
   { path: "/dose-rate-stay-time", label: "Dose Rate & Stay Time", desc: "Inverse-square, stay-time, and posting calculations", category: "RadCon" },
   { path: "/nudat-lookup", label: "NuDat Reference Lookup", desc: "Nuclide half-life and emission reference lookup", category: "Physics" },
   { path: "/dcgl-calculator", label: "DCGL Calculator", desc: "Measurement comparison against configured DCGL values", category: "FSS" },
-  { path: "/wrs-calculator", label: "WRS / Sign Test", desc: "MARSSIM nonparametric survey-unit evaluation", category: "FSS" },
+  { path: "/wrs-calculator", label: "MARSSIM Multi-RoC WRS / Sign Test", desc: "Unity-rule location totals, adjusted-reference midranks, exact or large-sample critical values, and printable audit provenance", category: "FSS" },
   { path: "/decom-cost-estimate", label: "Decommissioning Cost Estimate", desc: "Planning estimate organized around a decommissioning work breakdown", category: "D&D" },
   { path: "/sample-size-calculator", label: "Sample Size Calculator", desc: "Survey-unit sample-size planning", category: "FSS" },
   { path: "/waste-classification", label: "Waste Classification", desc: "Low-level waste concentration and class comparison", category: "Waste" },

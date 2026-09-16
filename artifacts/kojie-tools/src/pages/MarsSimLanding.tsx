@@ -5,7 +5,7 @@ import { PLATFORM_URL } from "@/lib/platform";
 
 const features = [
   { icon: <Layers className="w-5 h-5" />, title: "Survey Unit Management", desc: "Track Class 1, 2, and 3 survey units across multiple floors and areas. Assign isotopes, methods, and measurement data to each unit with audit trail." },
-  { icon: <BarChart2 className="w-5 h-5" />, title: "Automated WRS Testing", desc: "Run Wilcoxon Rank Sum tests automatically as measurements are entered. Instant pass/fail against site-specific DCGL_W and background data." },
+  { icon: <BarChart2 className="w-5 h-5" />, title: "Multi-Radionuclide WRS", desc: "Apply the unity rule at each location, preserve zero and negative results, rank adjusted-reference and survey totals together, and retain the critical-value method and rank-sum audit." },
   { icon: <Calculator className="w-5 h-5" />, title: "DCGL Management", desc: "Store and manage DCGL_W and DCGL_EMC values for each isotope and survey unit class. C-14 (5,000 dpm/100cm²) and H-3 (15,000 dpm/100cm²) pre-configured." },
   { icon: <FileText className="w-5 h-5" />, title: "NRC-Ready Reporting", desc: "Generate Final Status Survey reports formatted for NRC and Agreement State submission. Includes statistical tables, survey unit maps, and ALARA demonstration." },
   { icon: <Zap className="w-5 h-5" />, title: "4-Agent AI Consensus", desc: "Every critical determination reviewed by SecuritySentinel (Grok), AiOracle (GPT-5), DataWizard (Gemini), and ComplianceChief (Claude). Four models must agree." },
@@ -150,6 +150,41 @@ export default function MarsSimLanding() {
                 <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="space-y-8" aria-labelledby="offline-capability-training">
+          <div className="text-center">
+            <h2 id="offline-capability-training" className="text-2xl font-display font-bold text-foreground">
+              Offline Capability Training
+            </h2>
+            <p className="text-muted-foreground mt-2">
+              Know which workflows execute in the browser-only package and which require the governed platform service.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-5">
+            <div className="p-6 marssim-card rounded-2xl space-y-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-primary">Available offline</div>
+              <h3 className="font-bold text-foreground">MARSSIM calculation package</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Multi-RoC unity-rule WRS, Sign Test, editable DCGL inputs, sample-size and scan planning,
+                elevated-measurement evaluation, and printable calculation/audit reports execute locally.
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Screening presets remain qualified inputs. The package does not determine whether a value is an approved site DCGL.
+              </p>
+            </div>
+            <div className="p-6 marssim-card rounded-2xl space-y-3">
+              <div className="text-xs font-mono uppercase tracking-widest text-amber-400">Training offline · service required for records</div>
+              <h3 className="font-bold text-foreground">MARSAME equipment and material surveys</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Offline users can review the MARSAME method and workflow boundaries. Survey records, equipment and
+                material inventories, measurement release checks, NCR management, and AI advice currently require the governed platform service.
+              </p>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                No offline MARSAME calculator or release decision is claimed until its data, rules, and acceptance fixtures ship in the package.
+              </p>
+            </div>
           </div>
         </section>
 
