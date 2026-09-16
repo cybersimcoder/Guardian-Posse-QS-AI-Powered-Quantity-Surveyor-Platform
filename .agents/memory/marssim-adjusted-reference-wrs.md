@@ -38,3 +38,9 @@ NUREG-1757 Volume 2 Revision 2 Table H.2 values may be offered as an explicitly 
 **Why:** DCGL applicability depends on the conceptual site model, medium, exposure scenario, decay-chain assumptions, and approved license basis. A technically sourced screening value can still be inapplicable to a specific survey unit.
 
 **How to apply:** Require explicit confirmation before calculating with the screening preset, identify every source and combined-channel rule in the audit report, and continue to accept user-entered approved DCGLs without describing the software as verifying their approval.
+
+A customer-supplied DCGL/screening table may be loaded as the initial calculation preset when its exact values and units are preserved, but missing regulatory provenance must remain visible. A combined workbook channel may inherit a supplied single-isotope value only when the transcription rule is disclosed.
+
+**Why:** A supplied operational limit can complete the calculation without proving that the limit is regulator-approved or valid for every site scenario.
+
+**How to apply:** Label it “user-supplied fixed screening levels,” retain editable manual fields and qualified NRC alternatives, and carry the provenance limitation into every printed report.

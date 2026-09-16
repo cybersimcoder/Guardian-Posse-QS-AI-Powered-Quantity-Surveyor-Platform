@@ -28,6 +28,30 @@ export const NRC_SURFACE_SOIL_SCREENING_DCGLS: Record<(typeof WRS_ROCS)[number][
   tc99: 19,
 };
 
+export const SUPPLIED_FIXED_SCREENING_DCGLS: Record<(typeof WRS_ROCS)[number]["id"], number> = {
+  th228: 3,
+  th230: 3,
+  th232: 3,
+  u233_234: 30,
+  u235_236: 30,
+  u238: 30,
+  am241: 3,
+  np237: 30,
+  pu238: 3,
+  pu239_240: 3,
+  tc99: 30,
+};
+
+export const SUPPLIED_SCREENING_BASIS = {
+  label: "User-supplied fixed screening levels",
+  units: "pCi/g",
+  source: "Kojie_1789581972504.docx, embedded DCGL VALUES table",
+  qualification:
+    "The supplied document provides screening levels but no regulatory citation, dose model, scenario, license basis, or approval record. The values are calculation inputs, not independently verified governing DCGLs.",
+  combinedChannelRule:
+    "The document lists U-235 = 30 pCi/g; the workbook reports U-235/236 as one channel, so 30 pCi/g is transcribed to that combined channel.",
+} as const;
+
 export const NRC_SCREENING_BASIS = {
   label: "NRC unrestricted-release surface-soil screening basis",
   units: "pCi/g",

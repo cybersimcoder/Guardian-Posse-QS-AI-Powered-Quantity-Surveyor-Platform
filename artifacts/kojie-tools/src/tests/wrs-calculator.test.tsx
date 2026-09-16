@@ -6,12 +6,16 @@ import WrsCalculator from "../pages/WrsCalculator";
 describe("MARSSIM multi-RoC WRS calculator", () => {
   afterEach(cleanup);
 
-  test("loads the uploaded fixed reference and survey sample without silently applying DCGLs", () => {
+  test("loads the uploaded fixed reference, survey sample, and supplied screening values", () => {
     render(<WrsCalculator />);
     expect(screen.getByLabelText("Fixed reference dataset")).toHaveValue("uploaded-background");
     expect(screen.getByText(/21 immutable reference locations/i)).toBeInTheDocument();
     expect(screen.getByText(/11 survey rows parsed/i)).toBeInTheDocument();
-    expect(screen.getByText(/Enter positive approved DCGL values for all 11 remaining radionuclides/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Th-228 DCGL")).toHaveValue(3);
+    expect(screen.getByLabelText("Np-237 DCGL")).toHaveValue(30);
+    expect(screen.getByLabelText("U-235/236 DCGL")).toHaveValue(30);
+    expect(screen.getByText(/Kojie_1789581972504.docx/i)).toBeInTheDocument();
+    expect(screen.getByText("W_r")).toBeInTheDocument();
   });
 
   test("loads the qualified NRC surface-soil screening basis only after explicit confirmation", () => {
@@ -42,9 +46,8 @@ describe("MARSSIM multi-RoC WRS calculator", () => {
 
   test("calculates T values and reports the W_r decision after all DCGLs are entered", () => {
     render(<WrsCalculator />);
-    for (const input of screen.getAllByPlaceholderText("Required")) {
-      fireEvent.change(input, { target: { value: "10" } });
-    }
+    fireEvent.change(screen.getByLabelText("Th-228 DCGL"), { target: { value: "10" } });
+    expect(screen.getByText(/User-entered approved site DCGLs/i)).toBeInTheDocument();
     expect(screen.getByText("W_r")).toBeInTheDocument();
     expect(screen.getByText("W_s")).toBeInTheDocument();
     expect(screen.getByText("W_crit")).toBeInTheDocument();

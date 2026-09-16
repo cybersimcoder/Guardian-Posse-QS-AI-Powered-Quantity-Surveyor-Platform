@@ -4,6 +4,8 @@ import {
   NRC_SCREENING_BASIS,
   NRC_SURFACE_SOIL_SCREENING_DCGLS,
   REFERENCE_DATASETS,
+  SUPPLIED_FIXED_SCREENING_DCGLS,
+  SUPPLIED_SCREENING_BASIS,
   UPLOADED_SURVEY_SAMPLE,
   WRS_ROCS,
   locationsToTsv,
@@ -41,8 +43,10 @@ const fmt = (value: number) => Number.isInteger(value) ? String(value) : value.t
 export default function MarssimMultiRocWrs() {
   const [datasetId, setDatasetId] = useState(REFERENCE_DATASETS[0].id);
   const [surveyRaw, setSurveyRaw] = useState(() => locationsToTsv(UPLOADED_SURVEY_SAMPLE));
-  const [dcgls, setDcgls] = useState<Record<string, string>>({});
-  const [dcglBasis, setDcglBasis] = useState("User-entered approved site DCGLs");
+  const [dcgls, setDcgls] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(SUPPLIED_FIXED_SCREENING_DCGLS).map(([id, value]) => [id, String(value)])),
+  );
+  const [dcglBasis, setDcglBasis] = useState<string>(SUPPLIED_SCREENING_BASIS.label);
   const [screeningConfirmation, setScreeningConfirmation] = useState(false);
   const [showRanks, setShowRanks] = useState(false);
   const [showReportMeta, setShowReportMeta] = useState(false);
@@ -74,6 +78,11 @@ export default function MarssimMultiRocWrs() {
     setDcglBasis(NRC_SCREENING_BASIS.label);
     setScreeningConfirmation(false);
   };
+  const loadSuppliedScreeningBasis = () => {
+    setDcgls(Object.fromEntries(Object.entries(SUPPLIED_FIXED_SCREENING_DCGLS).map(([id, value]) => [id, String(value)])));
+    setDcglBasis(SUPPLIED_SCREENING_BASIS.label);
+    setScreeningConfirmation(false);
+  };
   const changeDcgl = (id: string, value: string) => {
     setDcgls((current) => ({ ...current, [id]: value }));
     setDcglBasis("User-entered approved site DCGLs");
@@ -90,6 +99,8 @@ export default function MarssimMultiRocWrs() {
       dcglBasis,
       dcglQualification: dcglBasis === NRC_SCREENING_BASIS.label
         ? `${NRC_SCREENING_BASIS.qualification} ${NRC_SCREENING_BASIS.combinedChannelRule}`
+        : dcglBasis === SUPPLIED_SCREENING_BASIS.label
+          ? `${SUPPLIED_SCREENING_BASIS.qualification} ${SUPPLIED_SCREENING_BASIS.combinedChannelRule}`
         : "The user entered these values as approved site DCGLs. The calculator does not independently verify their approval status.",
       units: "pCi/g",
       radionuclides,
@@ -139,13 +150,22 @@ export default function MarssimMultiRocWrs() {
             <h3 className="font-bold">2. Approved DCGL values</h3>
             <p className="text-xs text-muted-foreground mt-1">Enter approved site values, or load NRC surface-soil screening values when their assumptions apply.</p>
           </div>
-          <button
-            type="button"
-            onClick={loadNrcScreeningBasis}
-            className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-xs font-bold text-primary"
-          >
-            Load NRC surface-soil screening basis
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={loadSuppliedScreeningBasis}
+              className="rounded-lg border border-primary/25 bg-primary/10 px-3 py-2 text-xs font-bold text-primary"
+            >
+              Restore supplied fixed values
+            </button>
+            <button
+              type="button"
+              onClick={loadNrcScreeningBasis}
+              className="rounded-lg border border-border bg-background px-3 py-2 text-xs font-bold text-foreground"
+            >
+              Load NRC surface-soil screening basis
+            </button>
+          </div>
           <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {WRS_ROCS.map((roc) => (
               <label key={roc.id} className="space-y-1">
@@ -164,6 +184,13 @@ export default function MarssimMultiRocWrs() {
             ))}
           </div>
           <p className="text-xs text-muted-foreground"><strong>Current basis:</strong> {dcglBasis}</p>
+          {dcglBasis === SUPPLIED_SCREENING_BASIS.label && (
+            <div className="rounded-lg border border-orange-500/25 bg-orange-500/5 p-3 text-xs text-muted-foreground space-y-1">
+              <p>{SUPPLIED_SCREENING_BASIS.source}</p>
+              <p>{SUPPLIED_SCREENING_BASIS.qualification}</p>
+              <p>{SUPPLIED_SCREENING_BASIS.combinedChannelRule}</p>
+            </div>
+          )}
           {dcglBasis === NRC_SCREENING_BASIS.label && (
             <div className="rounded-lg border border-orange-500/25 bg-orange-500/5 p-3 text-xs text-muted-foreground space-y-2">
               <p>{NRC_SCREENING_BASIS.source}</p>
