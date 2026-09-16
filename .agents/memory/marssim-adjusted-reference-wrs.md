@@ -3,17 +3,17 @@ name: MARSSIM adjusted-reference WRS guidance
 description: Regulatory-status and statistical-method guardrails for the MARSSIM/DCGL calculators.
 ---
 
-For MARSSIM WRS calculations, retain raw reference-background measurements and create the ranked comparison population by adding the applicable DCGL_W to **each** reference value: `R_adj,i = R_raw,i + DCGL_W`. Do not rank raw reference values against survey measurements, and do not pool rank populations across radionuclides with different DCGLs or measurement distributions. Run the adjusted-reference WRS per radionuclide and keep any mixture/sum-of-fractions decision separate under the approved site model.
+For one radionuclide, retain raw reference measurements and add its applicable DCGL_W to each reference result before ranking. For multiple unrelated radionuclides, first calculate a unity-rule value at every location, `T = Σ(C_i/DCGL_i)`, preserve negative and zero analytical results, add 1.0 to each reference T, then rank the adjusted-reference and survey T values together.
 
 **Why:** The calculator previously displayed DCGL as an optional EMC-only field, meaning it did not influence the WRS statistic. That makes the statistical comparison inconsistent with the adjusted-reference-background method and hides the transformation reviewers need to audit.
 
-**How to apply:** Preserve raw and adjusted reference values in UI exports and printed reports. Treat ProUCL/VSP support as a visible import mapping unless a tested vendor integration exists. Do not derive dose, label a single measurement as release clearance, or treat an EMC planning multiplier as an automatic corrective-action rule; those depend on the approved site FSS/LTP.
+**How to apply:** Preserve raw concentrations, per-RoC fractions, raw T values, adjusted-reference T values, and combined midranks. Never substitute generic catalog limits for approved site DCGLs. Do not derive dose or treat the statistical result as release authorization.
 
-Regulatory citations must not conflate the two manuals: NUREG-1757 Volume 2 Revision 2 is finalized NRC consolidated decommissioning guidance (July 2022), while NUREG-1575 / MARSSIM Revision 2 must be described as draft guidance unless and until an official final publication is verified.
+Regulatory citations must not conflate the two manuals: NUREG-1757 Volume 2 Revision 2 is NRC consolidated decommissioning guidance (July 2022). NUREG-1575 / MARSSIM Revision 2 was finalized in 2026; older “draft for public comment” labels are stale after verification against the 2026 Federal Register notice.
 
 **Why:** Treating an unfinalized manual revision as binding, or presenting generic DCGL constants as universally approved limits, would overstate the calculator's regulatory authority.
 
-**How to apply:** Recheck NRC primary sources when updating the library. Cite NUREG-1575 Revision 1 as the published MARSSIM statistical method and label any Rev. 2 material accurately.
+**How to apply:** Recheck NRC/EPA primary sources when updating citations and distinguish the final 2026 revision from the May 2020 draft PDF.
 
 Evidence displays must distinguish unknown, missing, invalid, and measured-zero values; they are not interchangeable readiness states. Keep a reviewable measurement-level trail for WRS ranks/tie groups, Sign Test ties, screening ratios, and radionuclide-specific mixtures. Sign Test ties are excluded from `n_eff`; require at least four non-tied values before presenting a statistical decision. Do not show spatial coverage unless source coordinates were actually imported, and do not pool results into a cross-radionuclide clearance verdict.
 
@@ -21,14 +21,14 @@ Evidence displays must distinguish unknown, missing, invalid, and measured-zero 
 
 **How to apply:** Treat calculator evidence as advisory review material, never as a release authorization, dose determination, or mandatory corrective-action trigger. Surface non-spatial status prominently when coordinate evidence is absent. Coordinate imports must use an explicit, validated mapping contract: one unique row for every current measurement ID, `id,latitude,longitude` or `id,x,y`, finite values, and geographic bounds when latitude/longitude is used. Keep spatial coverage withheld for partial, duplicate, unknown, invalid, or out-of-range rows.
 
-When `W_s` is the sum of **survey** ranks in the adjusted-reference combined population, the favorable decision is the lower tail: use `Z_critical = -1.645`, `W_critical = μ_W + Z_criticalσ_W`, and pass only when `W_s ≤ W_critical`. Use the lower-tail p-value. A zero-variance/all-tie population is indeterminate and must not pass.
+Report both rank sums. `W_r` is the observed sum of adjusted-reference ranks and `W_s` is the survey rank sum; verify `W_r + W_s = N(N+1)/2`. The favorable MARSSIM decision is to reject H0 only when `W_r > W_crit`. A zero-variance population is indeterminate.
 
-**Why:** Applying the upper-tail boundary while summing survey ranks reverses the conservative decision direction and can make elevated survey data look favorable.
+**Why:** MARSSIM’s worked multi-radionuclide example compares adjusted-reference ranks to the upper boundary. The large-sample equation display calls its calculated boundary `W_r`; using `W_crit` in software avoids confusing the boundary with the observed rank sum.
 
-**How to apply:** Test at least one clearly clean fixture, one elevated fixture, and one all-tied fixture whenever WRS math changes. Label each WRS result as radionuclide-specific.
+**How to apply:** Use Appendix critical values for sample sizes covered by the table. Beyond the table, use Equation I-2 without ties and Equation I-3 with tie correction. Test clean, elevated, tied, and multi-RoC fixtures.
 
-Approval-review readiness must remain separate from WRS statistics. It requires complete passing per-radionuclide WRS results, a complete mixture sum not greater than 1, no duplicate radionuclide identities, no unresolved EMC exceedance, and explicit confirmation that each effective isotope/DCGL pair is accepted under the approved site basis. Changing isotope identity, override mode, or effective DCGL invalidates that confirmation.
+Approval-review readiness must remain separate from WRS statistics. Every included radionuclide needs a positive approved DCGL and a value at every reference and survey location. The one location-level multi-RoC WRS outcome does not itself authorize release.
 
-**Why:** A confirmation checkbox detached from the value it approved can remain true after the governing isotope or DCGL changes, falsely presenting an unreviewed basis as accepted.
+**Why:** Missing DCGLs or measurements make the unity-rule T values incomplete, while a statistical decision does not establish the remaining site, EMC, dose, or regulator acceptance controls.
 
-**How to apply:** Bind or reset site-basis confirmation on every identity/value mutation. Persist all isotope rows and aggregate controls together; never reconstruct a multi-isotope assessment from primary-row-only evidence.
+**How to apply:** Fail closed on missing or non-positive DCGLs and malformed rows. Keep fixed reference datasets immutable and require each user to supply the unique survey dataset for the evaluated unit.

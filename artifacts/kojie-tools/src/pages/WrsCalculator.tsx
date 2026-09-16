@@ -14,6 +14,7 @@ import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { adjustedReferenceBackground, calculateMarssimWrs } from "@/lib/marssimWrs";
 import { SignEvidencePanel, WrsEvidencePanel } from "@/components/MarssimEvidence";
 import { MIN_EFFECTIVE_SIGN_SAMPLE_SIZE } from "@/lib/marssimEvidence";
+import MarssimMultiRocWrs from "@/components/MarssimMultiRocWrs";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -762,7 +763,7 @@ export default function WrsCalculator() {
     <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="MARSSIM WRS Test & Sign Test Calculator | Nuclear Decommissioning FSS | Kojie"
-        description="Free MARSSIM statistical test calculators: Wilcoxon Rank Sum (WRS) test for Class 1 survey units and Sign Test for Class 2 & 3 areas. Instant pass/fail per NUREG-1575 Rev.1 with proper tie correction. No account required."
+        description="MARSSIM Revision 2 statistical calculators: multi-radionuclide Wilcoxon Rank Sum (WRS) for Class 1 survey units and the Sign Test for Class 2 and 3 areas."
         keywords="Wilcoxon rank sum test calculator, MARSSIM WRS test, MARSSIM sign test calculator, nuclear decommissioning statistics, Class 1 survey unit clearance, Class 2 Class 3 sign test, NRC NUREG-1575, final status survey calculator, radiation survey statistics, DCGL sign test"
         canonical="https://kojie.works/kojie-tools/wrs-calculator"
         jsonLd={[
@@ -774,7 +775,7 @@ export default function WrsCalculator() {
             "applicationSubCategory": "Nuclear Engineering",
             "operatingSystem": "Web",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "description": "Free Wilcoxon Rank Sum (WRS) and Sign Test calculator for MARSSIM Final Status Survey clearance. Class 1 (WRS) and Class 2/3 (Sign Test) per NUREG-1575 Rev.1, with tie correction.",
+            "description": "Wilcoxon Rank Sum (WRS) and Sign Test calculator for MARSSIM Revision 2 Final Status Survey statistical evaluation, including multi-radionuclide unity-rule T values.",
             "url": "https://kojie.works/kojie-tools/wrs-calculator",
             "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
           },
@@ -814,14 +815,14 @@ export default function WrsCalculator() {
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">MARSSIM Statistical Test Calculators</h1>
           <p className="text-muted-foreground leading-relaxed max-w-2xl">
-            Run the <strong className="text-foreground">Wilcoxon Rank Sum (WRS) test</strong> for Class 1 survey units, or the <strong className="text-foreground">Sign Test</strong> for Class 2 and Class 3 areas — per NUREG-1575 (MARSSIM, Rev. 1) requirements.
+            Run the <strong className="text-foreground">multi-radionuclide Wilcoxon Rank Sum (WRS) test</strong> for Class 1 survey units, or the <strong className="text-foreground">Sign Test</strong> for Class 2 and Class 3 areas under NUREG-1575 (MARSSIM, Revision 2).
           </p>
         </div>
 
         <RegGuideCallout
           blogSlug="marssim-wilcoxon-rank-sum-test"
-          title="MARSSIM Wilcoxon Rank-Sum Test: Class 1 Survey Unit Clearance Under NUREG-1575"
-          citation="NUREG-1575 §9.3.3"
+          title="MARSSIM Wilcoxon Rank-Sum Test: Class 1 Survey Unit Statistical Evaluation"
+          citation="NUREG-1575 Rev. 2 §8.4.5"
         />
 
         {/* Test selector */}
@@ -858,7 +859,8 @@ export default function WrsCalculator() {
         </div>
 
         {/* ── WRS TEST ────────────────────────────────────────────────────────── */}
-        {activeTest === "wrs" && (
+        {activeTest === "wrs" && <MarssimMultiRocWrs />}
+        {Boolean(0) && activeTest === "wrs" && (
           <div className="space-y-6">
 
             {wrsDcglBridge && (
