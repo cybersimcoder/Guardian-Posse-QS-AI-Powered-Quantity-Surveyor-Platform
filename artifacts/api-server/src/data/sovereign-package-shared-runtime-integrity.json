@@ -12,8 +12,16 @@
   "artifacts": [
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-R5sAehFQ.js",
-      "sha256": "af6e934e65a9e8fb142b9cf79a28740a9baea13336bac137e4fc94d16d9f96ec",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/cmmc-scorecard-pdf-B26Yr1VC.js",
+      "sha256": "a1d0a688cea3fd87859d310c31471c7835629dcd5b7a01e67ce8873cda62a712",
+      "signature": {
+        "status": "unsigned"
+      }
+    },
+    {
+      "kind": "web-bundle",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-544QUBLe.js",
+      "sha256": "924c4812ce07d0bb52d44626ff6c60ae4271f85292d00bad343abfc2cc4725be",
       "signature": {
         "status": "unsigned"
       }
@@ -28,16 +36,8 @@
     },
     {
       "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/index-DJhAAyRY.js",
-      "sha256": "9d2910601efaa92cd956cec0cfa31d1231e58de26244b2e55dac306926e326e2",
-      "signature": {
-        "status": "unsigned"
-      }
-    },
-    {
-      "kind": "web-bundle",
-      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-BlRJ3jG_.js",
-      "sha256": "dcf578a4c46434f87b3e2abffe553c2da67add1a43ef15617876669462e2a34a",
+      "path": "artifacts/ai-governance-evidence/dist/public/assets/react-pdf.browser-CHeL-bC7.js",
+      "sha256": "a0870850455f935dfef29095c60aa656a98f9e26d260cd2daad4bbb19d85e621",
       "signature": {
         "status": "unsigned"
       }
@@ -53,7 +53,7 @@
     {
       "kind": "web-entrypoint",
       "path": "artifacts/ai-governance-evidence/dist/public/index.html",
-      "sha256": "26c4a5eb86fe395600bf17aeac2e5f1baa391b64220486c1d66388c12dec90e4",
+      "sha256": "4b93808a3af96bbdecab97a6bc185fa494d2a549f88b7a0e81410e9d261ab9e7",
       "signature": {
         "status": "unsigned"
       }
@@ -92,8 +92,8 @@
     },
     {
       "kind": "api-runtime",
-      "path": "artifacts/api-server/dist/app-H4SZPM4D.mjs",
-      "sha256": "aa0a9aa7dad8f0e46dc7ed72f3e284d05283192c8932787db0deabdf66ba65b2",
+      "path": "artifacts/api-server/dist/app-LXGPLCIV.mjs",
+      "sha256": "9126924f22cb8247de9daceaa3a886bf4ce6820b8e1176ab2f17fd3935a548b8",
       "signature": {
         "status": "unsigned"
       }
@@ -101,7 +101,7 @@
     {
       "kind": "api-runtime",
       "path": "artifacts/api-server/dist/build-inputs.sha256",
-      "sha256": "6d27b8193dfbfcc43288024c90fbf9d46807574059ac446092d4f8eb22fcca47",
+      "sha256": "1a4d86ebcda222a53fbf07a1e4aa8ef3985863b9af5912a52338993f1a6a3142",
       "signature": {
         "status": "unsigned"
       }
@@ -693,7 +693,7 @@
     {
       "kind": "api-bootstrap",
       "path": "artifacts/api-server/dist/index.mjs",
-      "sha256": "944ebd35e5fd27841a4c45a3cf4b47734e983a00136e50ca8fc313ca08ec2bf5",
+      "sha256": "00a10aaa959534552acf9307cc9a7aa793d58dd48e8a8d34d81e59aafa63e9b8",
       "signature": {
         "status": "unsigned"
       }

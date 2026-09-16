@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "16d0a42c9c25a345f0487fd17105598bd53056579085531446fdbd7c3a7c6adf",
+  "sharedRuntimeDeliveryIntegritySha256": "bdd11f19ecfd9df36104aee12351081b675815400544788bf3d2173a0bd126ae",
   "platforms": [
     {
       "id": "linux",
@@ -689,7 +689,7 @@
             "kind": "dedicated-installer",
             "platform": "linux",
             "path": "scripts/offline/install-spiderclaw.sh",
-            "sha256": "d13391c0f540f9cd212c84d1a0ac4bd2fd7147eb44f9b79858742ab7f8c536ac",
+            "sha256": "336b6e4eae5e3ae5402843916b3f50ec6de51ff7ecd78989076554ef4ebb1430",
             "signature": {
               "status": "unsigned"
             }
@@ -1304,7 +1304,7 @@
             "kind": "gp-rtos-pcm-premium-package",
             "platform": "linux",
             "path": "releases/sovereign-components/gp-rtos-pcm-premium-1.0.0-linux.tar.gz",
-            "sha256": "d22c9453f685dd51f2b524f7fca9dddb866cd5b4592a31020d328603c08651ad",
+            "sha256": "e80b8e338e90af7df48662820d7438f590cb871508417874520056ebe4550281",
             "signature": {
               "status": "unsigned"
             }
