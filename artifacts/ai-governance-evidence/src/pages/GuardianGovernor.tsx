@@ -1,0 +1,675 @@
+import { useState, useMemo, useEffect, useRef } from 'react';
+import {
+  ShieldCheck, Database, Key, CheckCircle2, AlertTriangle, Lock, Plus, Link as LinkIcon, RefreshCw, Eye, X, Activity, Play, Check, ShieldAlert, Download, FileJson, FileText, CheckSquare, Clock
+} from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+import {
+  useGuardianAgents,
+  useCreateGuardianAgent,
+  useRevokeGuardianAgent,
+  useGuardianTools,
+  useCreateGuardianTool,
+  useRevokeGuardianTool,
+  useGuardianPolicies,
+  useCreateGuardianPolicy,
+  useActivateGuardianPolicy,
+  useGuardianProposals,
+  useProposeAction,
+  useApproveAction,
+  useExecuteAction,
+  useExportGuardianEvidence,
+  GuardianProposal
+} from '@/hooks/use-guardian-governor';
+
+export default function GuardianGovernor() {
+  const [projectIdInput, setProjectIdInput] = useState<string>('');
+  const [projectId, setProjectId] = useState<number | null>(null);
+
+  const { data: agentsData, isLoading: agentsLoading } = useGuardianAgents(projectId!);
+  const { data: toolsData, isLoading: toolsLoading } = useGuardianTools(projectId!);
+  const { data: policiesData, isLoading: policiesLoading } = useGuardianPolicies(projectId!);
+  const { data: proposalsData, isLoading: proposalsLoading } = useGuardianProposals(projectId!);
+
+  const createAgent = useCreateGuardianAgent();
+  const revokeAgent = useRevokeGuardianAgent();
+  const createTool = useCreateGuardianTool();
+  const revokeTool = useRevokeGuardianTool();
+  const createPolicy = useCreateGuardianPolicy();
+  const activatePolicy = useActivateGuardianPolicy();
+
+  const proposeAction = useProposeAction();
+  const approveAction = useApproveAction();
+  const executeAction = useExecuteAction();
+  const exportEvidence = useExportGuardianEvidence();
+
+  const [newAgentId, setNewAgentId] = useState('');
+  const handleCreateAgent = async () => {
+    if (!newAgentId || !projectId) return;
+    try {
+      await createAgent.mutateAsync({ projectId, agentId: newAgentId, metadata: { registrationContext: "governor-console" } });
+      setNewAgentId('');
+    } catch (e: any) { alert(e.message); }
+  };
+  const handleRevokeAgent = async (agentId: string) => {
+    if (!projectId) return;
+    if (confirm(`Revoke agent ${agentId}?`)) {
+      try { await revokeAgent.mutateAsync({ projectId, agentId }); } catch (e: any) { alert(e.message); }
+    }
+  };
+
+  const [newToolId, setNewToolId] = useState<'echo.record' | 'hash.sha256' | ''>('');
+  const handleCreateTool = async () => {
+    if (!newToolId || !projectId) return;
+    const actionScopes = newToolId === 'echo.record' ? ['record'] : ['hash'];
+    try {
+      await createTool.mutateAsync({ projectId, toolId: newToolId, actionScopes });
+      setNewToolId('');
+    } catch (e: any) { alert(e.message); }
+  };
+  const handleRevokeTool = async (toolId: string) => {
+    if (!projectId) return;
+    if (confirm(`Revoke tool ${toolId}?`)) {
+      try { await revokeTool.mutateAsync({ projectId, toolId }); } catch (e: any) { alert(e.message); }
+    }
+  };
+
+  const handleCreatePolicy = async () => {
+    if (!projectId) return;
+    const agents = agentsData?.agents.filter(a => a.status === 'active').map(a => a.agentId) || [];
+    const tools = toolsData?.tools.filter(t => t.status === 'active').map(t => t.toolId) || [];
+    
+    const allowedToolActions: Record<string, string[]> = {};
+    const riskByAction: Record<string, 'low' | 'medium' | 'high' | 'critical'> = {};
+    const approvalRequired: Record<string, boolean> = {};
+
+    tools.forEach(t => {
+      if (t === 'echo.record') {
+        allowedToolActions[t] = ['record'];
+        riskByAction['record'] = 'medium';
+        approvalRequired['record'] = true;
+      }
+      if (t === 'hash.sha256') {
+        allowedToolActions[t] = ['hash'];
+        riskByAction['hash'] = 'low';
+        approvalRequired['hash'] = false;
+      }
+    });
+
+    const doc = {
+      allowedAgentIds: agents,
+      allowedToolActions,
+      riskByAction,
+      approvalRequired,
+      maxPayloadBytes: 1048576,
+      enabled: true
+    };
+
+    try {
+      await createPolicy.mutateAsync({ projectId, document: doc });
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const handleActivatePolicy = async (version: number) => {
+    if (!projectId) return;
+    try {
+      await activatePolicy.mutateAsync({ projectId, version });
+    } catch (e: any) { alert(e.message); }
+  };
+
+  // Execution flow state
+  const [proposalPayloadStr, setProposalPayloadStr] = useState('{"message": "Hello World"}');
+  const [selectedAgent, setSelectedAgent] = useState('');
+  const [selectedTool, setSelectedTool] = useState('');
+  
+  const [activeProposal, setActiveProposal] = useState<GuardianProposal | null>(null);
+  const [proposalApproved, setProposalApproved] = useState(false);
+  const [executionResult, setExecutionResult] = useState<any>(null);
+
+  useEffect(() => {
+    if (activeProposal && proposalsData?.proposals) {
+      const updated = proposalsData.proposals.find(p => p.proposalId === activeProposal.proposalId);
+      if (updated && updated.state !== activeProposal.state) {
+        setActiveProposal(prev => ({ ...prev!, ...updated }));
+      }
+    }
+  }, [proposalsData, activeProposal?.proposalId, activeProposal?.state]);
+
+  const parsedPayload = useMemo(() => {
+    try {
+      return JSON.parse(proposalPayloadStr);
+    } catch {
+      return proposalPayloadStr;
+    }
+  }, [proposalPayloadStr]);
+
+  const handlePropose = async () => {
+    if (!projectId || !selectedAgent || !selectedTool) return;
+    const action = selectedTool === 'echo.record' ? 'record' : 'hash';
+    const proposalId = `req-${Date.now()}`;
+    try {
+      const res = await proposeAction.mutateAsync({ projectId, proposalId, agentId: selectedAgent, toolId: selectedTool, action, payload: parsedPayload });
+      setActiveProposal(res.proposal);
+      setProposalApproved(false);
+      setExecutionResult(null);
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!activeProposal) return;
+    const interval = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(interval);
+  }, [activeProposal]);
+
+  const isLeaseExpired = activeProposal ? new Date(activeProposal.leaseExpiresAt).getTime() < now : false;
+
+  const handleApprove = async () => {
+    if (!projectId || !activeProposal || isLeaseExpired) return;
+    try {
+      const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId });
+      setProposalApproved(true);
+      const newExpiry = res.leaseExpiresAt || res.proposal?.leaseExpiresAt || res.approval?.leaseExpiresAt;
+      if (newExpiry) {
+        setActiveProposal(prev => prev ? { ...prev, leaseExpiresAt: newExpiry } : prev);
+      }
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const handleExecute = async () => {
+    if (!projectId || !activeProposal || isLeaseExpired) return;
+    try {
+      const res = await executeAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, leaseId: activeProposal.leaseId, payload: parsedPayload });
+      setExecutionResult(res);
+    } catch (e: any) { alert(e.message); }
+  };
+
+  const resetFlow = () => {
+    setActiveProposal(null);
+    setProposalApproved(false);
+    setExecutionResult(null);
+  };
+
+  if (!projectId) {
+    return (
+      <div className="min-h-screen bg-background pt-24 pb-16 flex items-center justify-center">
+        <div className="p-8 rounded-xl border border-border/60 bg-card/10 text-center space-y-4 max-w-sm">
+          <ShieldCheck className="w-8 h-8 text-primary mx-auto" />
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">AI Governor Console</h2>
+            <p className="text-sm text-muted-foreground mt-2">Enter a Project ID to access governance rules, limits, and runtime verification.</p>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const val = parseInt(projectIdInput, 10);
+              if (!isNaN(val) && val > 0) setProjectId(val);
+            }}
+            className="flex gap-2 pt-2"
+          >
+            <input
+              type="number"
+              placeholder="Project ID"
+              className="flex-1 px-3 py-2 text-sm rounded bg-background border border-border/50 outline-none"
+              value={projectIdInput}
+              onChange={e => setProjectIdInput(e.target.value)}
+              min="1"
+              required
+            />
+            <button type="submit" className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-colors">
+              Access
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pt-24 pb-16 text-foreground">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest">
+                Governance Guardrails
+              </span>
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight mb-2">Guardian Posse AI Governor</h1>
+            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+              Define deterministic tool scopes, mandate cryptographic exact-match execution, and issue constrained human approvals for autonomous AI systems.
+            </p>
+          </div>
+          
+          <button 
+            onClick={() => exportEvidence.mutate({ projectId })}
+            disabled={exportEvidence.isPending}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
+            aria-label="Download Evidence JSON"
+          >
+            <Download className="w-4 h-4" />
+            Download Evidence
+          </button>
+        </div>
+
+        {/* Evidence Verification Warning */}
+        <div className="p-4 rounded-xl border border-blue-500/20 bg-blue-500/5 flex items-start gap-4">
+          <FileJson className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-blue-400">Offline Verification Notice</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-4xl" aria-label="Offline Verification Status">
+              The project-scoped JSON evidence download provides operational accountability data, now including self-contained receipts and chainHead, formatted as a <code className="text-xs px-1 rounded bg-black/20 text-blue-300">guardian-governor-v1</code> export.
+              The included offline verifier can recompute the SHA-256 chain to verify payload exact-matches.
+              <br/><br/>
+              <strong className="text-blue-300/80">Constraint:</strong> This export is operational evidence. It is explicitly stated that there is no signature, nonrepudiation, certification, or external anchor for this module.
+            </p>
+          </div>
+        </div>
+
+        <Tabs defaultValue="runtime" className="w-full space-y-6">
+          <TabsList className="bg-card/40 border border-border/50 p-1">
+            <TabsTrigger value="runtime" className="text-sm px-6">Execution Runtime</TabsTrigger>
+            <TabsTrigger value="registry" className="text-sm px-6">Registry & Scopes</TabsTrigger>
+            <TabsTrigger value="policy" className="text-sm px-6">Policy Management</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="runtime" className="m-0 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              {/* Propose Action */}
+              <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative p-5">
+                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/20 to-transparent" />
+                 <h2 className="text-sm font-semibold mb-4 flex items-center gap-2"><Play className="w-4 h-4 text-primary"/> Compose Proposal</h2>
+                 
+                 {!(policiesData?.policies.some(p => p.enabled)) && (
+                   <div className="mb-4 p-3 border border-red-500/30 bg-red-500/10 rounded-lg text-red-400 text-xs flex items-center gap-2">
+                     <AlertTriangle className="w-4 h-4 shrink-0" />
+                     No active policy found. Proposals cannot be submitted until a policy is activated in Policy Management.
+                   </div>
+                 )}
+
+                 <div className="space-y-4">
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block">Select Authorized Agent</label>
+                      <select 
+                        value={selectedAgent} 
+                        onChange={e => setSelectedAgent(e.target.value)}
+                        disabled={!!activeProposal}
+                        className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
+                      >
+                        <option value="">-- Choose Agent --</option>
+                        {agentsData?.agents.filter(a => a.status === 'active').map(a => (
+                          <option key={a.agentId} value={a.agentId}>{a.agentId}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block">Select Tool Scope</label>
+                      <select 
+                        value={selectedTool} 
+                        onChange={e => setSelectedTool(e.target.value)}
+                        disabled={!!activeProposal}
+                        className="w-full px-3 py-2 rounded-lg bg-background border border-border outline-none text-sm disabled:opacity-50"
+                      >
+                        <option value="">-- Choose Tool --</option>
+                        {toolsData?.tools.filter(t => t.status === 'active').map(t => (
+                          <option key={t.toolId} value={t.toolId}>{t.toolId} (Action: {t.actionScopes.join(', ')})</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold mb-1 block flex justify-between">
+                        <span>Payload Data</span>
+                        {activeProposal && <span className="text-amber-400 font-mono flex items-center gap-1"><Lock className="w-3 h-3"/> Locked for execution</span>}
+                      </label>
+                      <textarea
+                        value={proposalPayloadStr}
+                        onChange={e => setProposalPayloadStr(e.target.value)}
+                        disabled={!!activeProposal}
+                        className="w-full h-32 px-3 py-2 rounded-lg bg-background border border-border outline-none font-mono text-sm resize-none disabled:opacity-50 disabled:bg-muted/10"
+                        placeholder="Enter JSON or text payload..."
+                      />
+                    </div>
+
+                    {!activeProposal ? (
+                      <button 
+                        onClick={handlePropose}
+                        disabled={proposeAction.isPending || !selectedAgent || !selectedTool || !proposalPayloadStr || !(policiesData?.policies.some(p => p.enabled))}
+                        className="w-full py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
+                      >
+                        Propose Execution
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={resetFlow}
+                        className="w-full py-2.5 bg-muted/40 text-foreground border border-border text-sm font-semibold rounded-lg hover:bg-muted/60 transition-colors"
+                      >
+                        Discard Proposal & Start Over
+                      </button>
+                    )}
+                 </div>
+              </div>
+
+              {/* Lifecycle */}
+              <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative p-5">
+                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500/20 to-transparent" />
+                 <h2 className="text-sm font-semibold mb-4 flex items-center gap-2"><Activity className="w-4 h-4 text-blue-400"/> Proposal Lifecycle</h2>
+                 
+                 {!activeProposal ? (
+                   <div className="h-48 flex items-center justify-center text-muted-foreground text-sm border border-dashed border-border/50 rounded-lg">
+                     Awaiting action proposal...
+                   </div>
+                 ) : (
+                   <div className="space-y-4">
+                     <div className="p-3 bg-background/50 border border-border/60 rounded-lg space-y-2">
+                       <div className="flex justify-between text-xs font-mono">
+                         <span className="text-muted-foreground">Lease ID:</span>
+                         <span className="text-foreground">{activeProposal.leaseId}</span>
+                       </div>
+                       <div className="flex justify-between text-xs font-mono">
+                         <span className="text-muted-foreground">Expiration:</span>
+                         <span className={new Date(activeProposal.leaseExpiresAt) < new Date() ? "text-red-400" : "text-emerald-400"}>
+                           {new Date(activeProposal.leaseExpiresAt).toLocaleTimeString()}
+                         </span>
+                       </div>
+                       <div className="flex justify-between text-xs font-mono">
+                         <span className="text-muted-foreground">Policy Digest:</span>
+                         <span className="text-blue-400 truncate max-w-[200px]" title={activeProposal.policyDigest}>{activeProposal.policyDigest}</span>
+                       </div>
+                       <div className="flex justify-between text-xs font-mono">
+                         <span className="text-muted-foreground">Payload Hash:</span>
+                         <span className="text-amber-400 truncate max-w-[200px]" title={activeProposal.payloadHash}>{activeProposal.payloadHash}</span>
+                       </div>
+                     </div>
+
+                     {activeProposal.approvalRequired && !proposalApproved && !executionResult && (
+                       <div className={`p-4 border rounded-lg space-y-3 ${isLeaseExpired ? 'border-red-500/30 bg-red-500/5' : 'border-amber-500/30 bg-amber-500/5'}`} data-testid="approval-step">
+                         <div className={`flex items-center gap-2 text-sm font-semibold ${isLeaseExpired ? 'text-red-400' : 'text-amber-400'}`}>
+                           {isLeaseExpired ? <AlertTriangle className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
+                           <span>{isLeaseExpired ? 'Lease Expired' : 'Human Approval Required'}</span>
+                         </div>
+                         <p className={`text-xs leading-relaxed ${isLeaseExpired ? 'text-red-400/80' : 'text-muted-foreground'}`}>
+                           {isLeaseExpired 
+                             ? 'The lease for this proposal has expired. You must compose a new proposal.'
+                             : <>Policy v{activeProposal.policyVersion} mandates explicit approval for the `<strong className="text-foreground">{activeProposal.action}</strong>` action. Verify the exact payload hash `<strong className="font-mono text-foreground">{activeProposal.payloadHash.substring(0, 16)}...</strong>` matches your intent.</>}
+                         </p>
+                         <button 
+                           onClick={handleApprove}
+                           disabled={approveAction.isPending || isLeaseExpired}
+                           className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
+                             isLeaseExpired 
+                               ? 'bg-red-500/50 cursor-not-allowed opacity-50' 
+                               : 'bg-amber-500 hover:bg-amber-600'
+                           }`}
+                         >
+                           {approveAction.isPending ? 'Authorizing...' : isLeaseExpired ? 'Expired' : 'Authorize Payload'}
+                         </button>
+                       </div>
+                     )}
+
+                     {(proposalApproved || !activeProposal.approvalRequired) && !executionResult && (
+                       <div className={`p-4 border rounded-lg space-y-3 ${isLeaseExpired ? 'border-red-500/30 bg-red-500/5' : 'border-emerald-500/30 bg-emerald-500/5'}`}>
+                         <div className={`flex items-center gap-2 text-sm font-semibold ${isLeaseExpired ? 'text-red-400' : 'text-emerald-400'}`}>
+                           {isLeaseExpired ? <AlertTriangle className="w-4 h-4" /> : <CheckSquare className="w-4 h-4" />}
+                           {isLeaseExpired ? 'Lease Expired' : 'Ready for Execution'}
+                         </div>
+                         <p className={`text-xs leading-relaxed ${isLeaseExpired ? 'text-red-400/80' : 'text-emerald-400/80'}`}>
+                           {isLeaseExpired 
+                             ? 'The lease for this proposal has expired. You must compose a new proposal.'
+                             : 'Proposal is authorized and lease is active. The system will reject any payload that does not exact-match the proposed hash.'}
+                         </p>
+                         <button 
+                           onClick={handleExecute}
+                           disabled={executeAction.isPending || isLeaseExpired}
+                           className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
+                             isLeaseExpired 
+                               ? 'bg-red-500/50 cursor-not-allowed opacity-50' 
+                               : 'bg-emerald-500 hover:bg-emerald-600'
+                           }`}
+                         >
+                           {executeAction.isPending ? 'Executing...' : isLeaseExpired ? 'Expired' : 'Execute Authorized Action'}
+                         </button>
+                       </div>
+                     )}
+
+                     {executionResult && (
+                       <div className="p-4 border border-blue-500/30 bg-blue-500/5 rounded-lg space-y-3">
+                         <div className="flex items-center gap-2 text-blue-400 text-sm font-semibold">
+                           <CheckCircle2 className="w-4 h-4" /> Execution Complete
+                         </div>
+                         {(executionResult.executionReceiptId || executionResult.executionReceiptHash) && (
+                           <div className="flex flex-col gap-1 text-[10px] font-mono text-blue-300/80 mb-2">
+                             {executionResult.executionReceiptId && <div>Receipt ID: {executionResult.executionReceiptId}</div>}
+                             {executionResult.executionReceiptHash && <div className="truncate" title={executionResult.executionReceiptHash}>Hash: {executionResult.executionReceiptHash}</div>}
+                           </div>
+                         )}
+                         <div className="p-3 bg-black/20 rounded-lg overflow-auto max-h-32 text-xs font-mono text-blue-300">
+                           {JSON.stringify(executionResult.result || executionResult, null, 2)}
+                         </div>
+                       </div>
+                     )}
+                   </div>
+                 )}
+              </div>
+
+            </div>
+
+            {/* Recent Actions History */}
+            <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative p-5">
+               <h2 className="text-sm font-semibold mb-4">Recent Proposals</h2>
+               {proposalsLoading ? <div className="text-sm text-muted-foreground">Loading...</div> : proposalsData?.proposals.length === 0 ? <div className="text-sm text-muted-foreground">No recent proposals.</div> : (
+                  <div className="divide-y divide-border/40 max-h-64 overflow-y-auto pr-2">
+                    {proposalsData?.proposals.map(prop => (
+                       <div key={prop.id} className="py-3 flex items-center justify-between text-sm">
+                         <div>
+                           <div className="font-mono text-xs">{prop.proposalId}</div>
+                           <div className="text-[10px] text-muted-foreground">{prop.agentId} • {prop.toolId} ({prop.action})</div>
+                         </div>
+                         <Badge variant="outline" className={`text-[10px] ${prop.state === 'executed' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : prop.state === 'executing' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : prop.state === 'pending' ? 'text-amber-400 border-amber-500/30 bg-amber-500/10' : prop.state === 'failed' || prop.state === 'invalidated' || prop.state === 'denied' ? 'text-red-400 border-red-500/30 bg-red-500/10' : 'text-muted-foreground bg-muted/30 border-border/50'}`}>
+                           {prop.state.toUpperCase()}
+                         </Badge>
+                       </div>
+                    ))}
+                  </div>
+               )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="registry" className="m-0 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              
+              {/* Agents */}
+              <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative">
+                 <div className="p-5 border-b border-border/40 bg-card/30 flex items-center justify-between">
+                   <h2 className="text-sm font-semibold tracking-wide">Registered Agents</h2>
+                   <Badge variant="outline" className="text-[10px] bg-background">{agentsData?.agents.length ?? 0} total</Badge>
+                 </div>
+                 
+                 <div className="p-5 border-b border-border/40 bg-card/10 flex gap-2">
+                   <input 
+                     value={newAgentId}
+                     onChange={e => setNewAgentId(e.target.value)}
+                     placeholder="e.g. support-bot-v2"
+                     className="flex-1 px-3 py-1.5 text-sm rounded bg-background border border-border outline-none"
+                   />
+                   <button 
+                     onClick={handleCreateAgent}
+                     disabled={createAgent.isPending || !newAgentId}
+                     className="px-3 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded hover:bg-primary/90 disabled:opacity-50 flex items-center gap-1.5"
+                   >
+                     <Plus className="w-4 h-4"/> Register
+                   </button>
+                 </div>
+
+                 <div className="p-0 divide-y divide-border/40 max-h-[300px] overflow-auto">
+                   {agentsLoading ? <div className="p-8 text-center text-sm text-muted-foreground">Loading agents...</div> : agentsData?.agents.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground">No agents registered.</div> : agentsData?.agents.map(a => (
+                     <div key={a.id} className="p-4 flex items-center justify-between hover:bg-card/40 transition-colors">
+                       <div>
+                         <div className="flex items-center gap-2 mb-1">
+                           <span className="font-mono text-sm font-bold text-foreground">{a.agentId}</span>
+                           <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded font-mono ${a.status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'}`}>{a.status}</Badge>
+                         </div>
+                         <div className="text-[10px] text-muted-foreground">Registered: {new Date(a.createdAt).toLocaleString()}</div>
+                       </div>
+                       {a.status === 'active' && (
+                         <button onClick={() => handleRevokeAgent(a.agentId)} disabled={revokeAgent.isPending} className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 rounded transition-colors" title="Revoke Agent">
+                           <X className="w-4 h-4"/>
+                         </button>
+                       )}
+                     </div>
+                   ))}
+                 </div>
+              </div>
+
+              {/* Tools */}
+              <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative">
+                 <div className="p-5 border-b border-border/40 bg-card/30 flex items-center justify-between">
+                   <h2 className="text-sm font-semibold tracking-wide">Deterministic Tools</h2>
+                   <Badge variant="outline" className="text-[10px] bg-background">{toolsData?.tools.length ?? 0} total</Badge>
+                 </div>
+                 
+                 <div className="p-5 border-b border-border/40 bg-card/10 flex gap-2">
+                   <select 
+                     value={newToolId}
+                     onChange={e => setNewToolId(e.target.value as any)}
+                     className="flex-1 px-3 py-1.5 text-sm rounded bg-background border border-border outline-none"
+                   >
+                     <option value="">-- Select v1 Tool --</option>
+                     <option value="echo.record">echo.record (Action: record)</option>
+                     <option value="hash.sha256">hash.sha256 (Action: hash)</option>
+                   </select>
+                   <button 
+                     onClick={handleCreateTool}
+                     disabled={createTool.isPending || !newToolId}
+                     className="px-3 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded hover:bg-primary/90 disabled:opacity-50 flex items-center gap-1.5"
+                   >
+                     <Plus className="w-4 h-4"/> Register
+                   </button>
+                 </div>
+
+                 <div className="p-0 divide-y divide-border/40 max-h-[300px] overflow-auto">
+                   {toolsLoading ? <div className="p-8 text-center text-sm text-muted-foreground">Loading tools...</div> : toolsData?.tools.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground">No tools registered.</div> : toolsData?.tools.map(t => (
+                     <div key={t.id} className="p-4 flex flex-col gap-2 hover:bg-card/40 transition-colors">
+                       <div className="flex items-center justify-between">
+                         <div className="flex items-center gap-2">
+                           <span className="font-mono text-sm font-bold text-foreground">{t.toolId}</span>
+                           <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded font-mono ${t.status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' : 'bg-red-500/10 text-red-400 border-red-500/30'}`}>{t.status}</Badge>
+                         </div>
+                         {t.status === 'active' && (
+                           <button onClick={() => handleRevokeTool(t.toolId)} disabled={revokeTool.isPending} className="p-1.5 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 rounded transition-colors" title="Revoke Tool">
+                             <X className="w-4 h-4"/>
+                           </button>
+                         )}
+                       </div>
+                       <div className="flex items-center gap-2 text-xs font-mono text-muted-foreground">
+                         <span>Scopes:</span>
+                         {t.actionScopes.map(s => <span key={s} className="px-1.5 py-0.5 bg-background border border-border/50 rounded">{s}</span>)}
+                       </div>
+                     </div>
+                   ))}
+                 </div>
+              </div>
+
+            </div>
+          </TabsContent>
+
+          <TabsContent value="policy" className="m-0 space-y-6">
+             
+             {/* Policy Actions */}
+             <div className="flex items-center justify-between p-4 rounded-xl border border-border/60 bg-card/30">
+               <div>
+                 <h3 className="text-sm font-semibold">Active Policy Framework</h3>
+                 <p className="text-xs text-muted-foreground mt-1">Policies govern which agents can use which tools, and whether human approval is required.</p>
+               </div>
+               <button 
+                 onClick={handleCreatePolicy}
+                 disabled={createPolicy.isPending}
+                 className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
+               >
+                 <Plus className="w-4 h-4"/> Snapshot New Policy
+               </button>
+             </div>
+
+             {/* Policy List */}
+             <div className="space-y-4">
+               {policiesLoading ? <div className="p-8 text-center text-sm text-muted-foreground">Loading policies...</div> : policiesData?.policies.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground border border-border/60 rounded-xl">No policies exist. Snapshot one based on current active agents and tools.</div> : (
+                 policiesData?.policies.map(p => (
+                   <div key={p.id} className="rounded-xl border border-border/60 bg-card/10 overflow-hidden">
+                     <div className="p-4 border-b border-border/40 bg-card/30 flex items-center justify-between">
+                       <div className="flex items-center gap-3">
+                         <Badge variant="outline" className="font-mono text-[10px] bg-background">v{p.version}</Badge>
+                         <span className="font-mono text-xs text-muted-foreground">{p.digest}</span>
+                       </div>
+                       {p.enabled ? (
+                         <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                           ACTIVE
+                         </Badge>
+                       ) : (
+                         <div className="flex items-center gap-2">
+                           <Badge variant="outline" className="text-[10px] px-2 py-0.5 rounded bg-muted/30 text-muted-foreground border-border/50">
+                             INACTIVE
+                           </Badge>
+                           <button 
+                             onClick={() => handleActivatePolicy(p.version)}
+                             disabled={activatePolicy.isPending}
+                             className="text-[10px] px-3 py-1 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 rounded border border-emerald-500/30 transition-colors disabled:opacity-50"
+                           >
+                             Activate
+                           </button>
+                         </div>
+                       )}
+                     </div>
+                     <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                       <div className="space-y-2">
+                         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Allowed Agents</div>
+                         <div className="flex flex-wrap gap-1">
+                           {p.document.allowedAgentIds.length === 0 ? <span className="text-xs text-muted-foreground italic">None</span> : p.document.allowedAgentIds.map(a => <Badge key={a} variant="outline" className="text-[10px] font-mono">{a}</Badge>)}
+                         </div>
+                       </div>
+                       <div className="space-y-2">
+                         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Risk Matrix</div>
+                         <div className="flex flex-col gap-1.5">
+                           {Object.entries(p.document.riskByAction).map(([action, risk]) => (
+                             <div key={action} className="flex justify-between text-xs font-mono bg-background/50 px-2 py-1 rounded border border-border/50">
+                               <span>{action}</span>
+                               <span className={risk === 'high' || risk === 'critical' ? 'text-red-400' : risk === 'medium' ? 'text-amber-400' : 'text-emerald-400'}>{risk}</span>
+                             </div>
+                           ))}
+                         </div>
+                       </div>
+                       <div className="space-y-2">
+                         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Approval Rules</div>
+                         <div className="flex flex-col gap-1.5">
+                           {Object.entries(p.document.approvalRequired).map(([action, req]) => (
+                             <div key={action} className="flex items-center gap-2 text-xs font-mono bg-background/50 px-2 py-1 rounded border border-border/50">
+                               {req ? <ShieldAlert className="w-3.5 h-3.5 text-amber-400"/> : <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400"/>}
+                               <span>{action}</span>
+                             </div>
+                           ))}
+                         </div>
+                       </div>
+                       <div className="space-y-2">
+                         <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Constraints</div>
+                         <div className="flex flex-col gap-1.5 text-xs font-mono">
+                           <div className="flex justify-between bg-background/50 px-2 py-1 rounded border border-border/50">
+                             <span className="text-muted-foreground">Max Payload</span>
+                             <span>{(p.document.maxPayloadBytes / 1024).toFixed(0)} KB</span>
+                           </div>
+                         </div>
+                       </div>
+                     </div>
+                   </div>
+                 ))
+               )}
+             </div>
+
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

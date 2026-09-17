@@ -17,6 +17,7 @@
     "seed:gp-rtos": "tsx ./scripts/seed-gp-rtos.ts",
     "verify:meza-offline": "node ./scripts/verify-meza-offline.mjs ./fixtures/gp-meza-26-30-lossless-fixed-v1.json",
     "verify:governance-offline": "node ./scripts/verify-governance-offline.mjs ./fixtures/governance-offline-fixed-v1.json",
+    "verify:guardian-governor-offline": "node ./scripts/verify-guardian-governor-offline.mjs ./fixtures/guardian-governor-valid-v1.json",
     "verify:compliance-evidence-offline": "node ./scripts/verify-compliance-evidence-offline.mjs ./fixtures/compliance-evidence-fixed-v1.json",
     "export:offline-training-data": "tsx ./scripts/export-offline-training-data.ts",
     "build": "tsx ./build.ts",

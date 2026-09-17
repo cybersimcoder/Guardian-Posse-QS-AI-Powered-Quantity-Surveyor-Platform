@@ -15,6 +15,7 @@ const EXPIRY_WARNING_SECONDS = 3 * 24 * 60 * 60; // 3 days
 /* ── Compliance Tools dropdown — internal links only ────────────────── */
 const COMPLIANCE_ITEMS = [
   { label: 'CUI Enclave',            href: '/cui-enclave',                    icon: Lock,        external: false },
+  { label: 'AI Governor Console',    href: '/ai-governor',                    icon: ShieldCheck, external: false },
   { label: 'Connection Fabric',      href: '/connection-fabric',              icon: Network,     external: false },
   { label: 'Live Evidence',          href: '/live-evidence',                  icon: Activity,    external: false },
   { label: 'Agent Activity Ledger',  href: '/agent-activity',                 icon: Database,    external: false },

@@ -1,0 +1,293 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getApiBase, apiHeaders } from '@/lib/api';
+
+const basePath = '/api/guardian-governor';
+
+export interface GuardianAgent {
+  id: number;
+  projectId: number;
+  agentId: string;
+  metadata: Record<string, any> | null;
+  status: 'active' | 'revoked';
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface GuardianTool {
+  id: number;
+  projectId: number;
+  toolId: string;
+  actionScopes: string[];
+  status: 'active' | 'revoked';
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface GuardianPolicy {
+  id: number;
+  projectId: number;
+  version: number;
+  digest: string;
+  document: {
+    allowedAgentIds: string[];
+    allowedToolActions: Record<string, string[]>;
+    riskByAction: Record<string, 'low' | 'medium' | 'high' | 'critical'>;
+    approvalRequired: Record<string, boolean>;
+    maxPayloadBytes: number;
+    enabled: boolean;
+  };
+  enabled: boolean;
+  createdAt: string;
+}
+
+export interface GuardianProposal {
+  id: number;
+  projectId: number;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payload: any;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  approvalRequired: boolean;
+  leaseId: string;
+  leaseExpiresAt: string;
+  state: 'pending' | 'executing' | 'executed' | 'denied' | 'expired' | 'invalidated' | 'failed';
+  createdAt: string;
+}
+
+export interface GuardianApproval {
+  id: number;
+  projectId: number;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  receiptId: number;
+  createdAt: string;
+}
+
+async function fetchApi(path: string, options?: RequestInit) {
+  const res = await fetch(`${getApiBase()}${basePath}${path}`, {
+    ...options,
+    headers: apiHeaders(options?.headers as Record<string, string>),
+  });
+  if (!res.ok) {
+    let err = 'An error occurred';
+    try {
+      const data = await res.json();
+      err = data.error || err;
+    } catch {}
+    throw new Error(err);
+  }
+  return res.json();
+}
+
+// Agents
+export function useGuardianAgents(projectId: number) {
+  return useQuery<{ ok: boolean; agents: GuardianAgent[] }>({
+    queryKey: ['guardian-governor', 'agents', projectId],
+    queryFn: () => fetchApi(`/agents?projectId=${projectId}`),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateGuardianAgent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; agentId: string; metadata?: Record<string, any> }) => {
+      return fetchApi(`/agents`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'agents', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useRevokeGuardianAgent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; agentId: string }) => {
+      return fetchApi(`/agents/${data.agentId}/revoke`, {
+        method: 'POST',
+        body: JSON.stringify({ projectId: data.projectId }),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'agents', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+// Tools
+export function useGuardianTools(projectId: number) {
+  return useQuery<{ ok: boolean; tools: GuardianTool[] }>({
+    queryKey: ['guardian-governor', 'tools', projectId],
+    queryFn: () => fetchApi(`/tools?projectId=${projectId}`),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateGuardianTool() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; toolId: string; actionScopes: string[] }) => {
+      return fetchApi(`/tools`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'tools', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useRevokeGuardianTool() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; toolId: string }) => {
+      return fetchApi(`/tools/${data.toolId}/revoke`, {
+        method: 'POST',
+        body: JSON.stringify({ projectId: data.projectId }),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'tools', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+// Policies
+export function useGuardianPolicies(projectId: number) {
+  return useQuery<{ ok: boolean; policies: GuardianPolicy[] }>({
+    queryKey: ['guardian-governor', 'policies', projectId],
+    queryFn: () => fetchApi(`/policies?projectId=${projectId}`),
+    enabled: !!projectId,
+  });
+}
+
+export function useCreateGuardianPolicy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; document: any }) => {
+      return fetchApi(`/policies`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'policies', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useActivateGuardianPolicy() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; version: number }) => {
+      return fetchApi(`/policies/${data.version}/activate`, {
+        method: 'POST',
+        body: JSON.stringify({ projectId: data.projectId }),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'policies', variables.projectId] });
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+// Propose & Execute
+export function useProposeAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; proposalId: string; agentId: string; toolId: string; action: string; payload: any }) => {
+      return fetchApi(`/proposals`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useApproveAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; proposalId: string }) => {
+      return fetchApi(`/approvals`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useExecuteAction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { projectId: number; proposalId: string; leaseId: string; payload: any }) => {
+      return fetchApi(`/execute`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['guardian-governor', 'proposals', variables.projectId] });
+    },
+  });
+}
+
+export function useExportGuardianEvidence() {
+  return useMutation({
+    mutationFn: async (data: { projectId: number }) => {
+      const res = await fetch(`${getApiBase()}${basePath}/evidence?projectId=${data.projectId}`, {
+        headers: apiHeaders(),
+      });
+      if (!res.ok) {
+        let err = 'Export failed';
+        try {
+          const body = await res.json();
+          err = body.error || err;
+        } catch {}
+        throw new Error(err);
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `guardian-governor-evidence-${data.projectId}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }
+  });
+}
+
+export function useGuardianProposals(projectId: number) {
+  return useQuery<{ ok: boolean; proposals: GuardianProposal[] }>({
+    queryKey: ['guardian-governor', 'proposals', projectId],
+    queryFn: () => fetchApi(`/proposals?projectId=${projectId}`),
+    enabled: !!projectId,
+  });
+}

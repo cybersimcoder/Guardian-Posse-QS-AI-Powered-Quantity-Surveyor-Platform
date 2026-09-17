@@ -686,6 +686,12 @@ async function runStartupTasks() {
     const { startRelay } = await import("./lib/guardianPosseRelay.js");
     startRelay().catch((err) => console.error("[Relay] Start failed (non-fatal):", err));
   });
+  await step("guardianGovernorRecovery", async () => {
+    const { recoverStaleExecuting } = await import("./lib/guardian-governor.js");
+    const run = () => recoverStaleExecuting().catch((err) => console.error("[Governor] recovery failed (non-fatal):", err));
+    run();
+    setInterval(run, 60_000).unref();
+  });
   await step("recruitingScheduler", async () => {
     const { startRecruitingScheduler } = await import("./lib/recruitingScheduler.js");
     const { heartbeat } = await import("./lib/agentRegistry.js");

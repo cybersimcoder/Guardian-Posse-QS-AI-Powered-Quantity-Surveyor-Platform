@@ -40,6 +40,7 @@ import SpiderclawComplianceRepo from '@/pages/SpiderclawComplianceRepo';
 import ComplianceEvidenceAuditPanel from '@/pages/ComplianceEvidenceAuditPanel';
 import ZeroClawCompliance from '@/pages/ZeroClawCompliance';
 import ComplianceAutomation from '@/pages/ComplianceAutomation';
+import GuardianGovernor from '@/pages/GuardianGovernor';
 // Hak5 evidence tools — login-required
 import Hak5BunnyWizard from '@/pages/Hak5BunnyWizard';
 import CuiEnclave from '@/pages/CuiEnclave';
@@ -141,6 +142,9 @@ function Router() {
         </Route>
         <Route path="/spiderclaw-compliance-repo">
           {() => <ProtectedRoute component={SpiderclawComplianceRepo} />}
+        </Route>
+        <Route path="/ai-governor">
+          {() => <ProtectedRoute component={GuardianGovernor} />}
         </Route>
         <Route path="/compliance-evidence-audit">
           {() => <ProtectedRoute component={ComplianceEvidenceAuditPanel} />}

@@ -1646,6 +1646,9 @@ router.use(hnsRouter);
 // ── Protected routes must be mounted BEFORE ClaraNotes — ClaraNotes has a
 // broad router.use() auth guard that intercepts all requests if mounted first,
 // producing "Unauthorized — sign in to access ClaraNotes" on unrelated routes.
+// Guardian Posse AI Governor: project-scoped admin control plane.
+import guardianGovernorRouter from "./guardian-governor.js";
+protectedRouter.use("/guardian-governor", guardianGovernorRouter);
 router.use(protectedRouter);
 
 // ── ClaraNotes — Clinical Documentation AI ────────────────────────────────────
@@ -1726,5 +1729,4 @@ router.use(hccRouter);
 // All routes carry requireAuth + requireAdmin. Pi offline watcher starts on import.
 import { hubAutomationsRouter } from "./hub-automations.js";
 router.use(hubAutomationsRouter);
-
 export default router;
