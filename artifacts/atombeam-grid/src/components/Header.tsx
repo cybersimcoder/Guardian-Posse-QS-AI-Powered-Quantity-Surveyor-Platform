@@ -22,7 +22,7 @@ type NavMenu = {
 };
 
 // ─── Menu data ────────────────────────────────────────────────────────────────
-// Philosophy: Regulations → Compliance → Action.
+// Philosophy: Products → Regulations → Tools → Deployment.
 // Nav is clean. Every page is reachable but only actionable items surface here.
 // ──────────────────────────────────────────────────────────────────────────────
 const NAV_MENUS: NavMenu[] = [
@@ -129,72 +129,7 @@ const NAV_MENUS: NavMenu[] = [
     ],
   },
 
-  // ── 2. COMPLIANCE ───────────────────────────────────────────────────────────
-  // Your live posture right now — what's covered, what's missing, what to do next.
-  {
-    id: 'compliance',
-    label: 'Compliance',
-    hint: 'Your live posture — covered, missing, and what to do next',
-    featured: {
-      label: 'Compliance Posture Hub',
-      sub: 'Framework coverage, evidence posture, and operational gaps',
-      href: '/compliance-hub',
-      color: '#8B5CF6',
-    },
-    width: 860,
-    align: 'left',
-    columns: [
-      [
-        {
-          heading: 'Live Posture',
-          items: [
-            { label: 'Compliance Posture Hub',  href: '/compliance-hub',            desc: '10-framework dashboard — SOC 2, CMMC, NIST CSF, ISO 27001, FedRAMP, NERC CIP, DOE C2M2, and more' },
-            { label: 'AI Risk Register',        href: '/risk-register',             desc: 'Every AI risk assigned, scored, and monitored — ISO 42001 · NIST AI RMF · EU AI Act Art. 9' },
-            { label: 'Security Briefing',       href: '/security-briefing',         desc: 'Executive-level governance brief — the chain explained for leadership and program offices' },
-          ],
-        },
-        {
-          heading: 'Evidence & Audit',
-          items: [
-            { label: 'Full Chain Audit',        href: '/full-chain-audit',          desc: 'End-to-end evidence across all domains — the governance root that ties every chain together, auditor-ready' },
-            { label: 'Chain Evidence Explorer', href: '/chain-evidence',            desc: 'Browse every CRTA receipt by domain — verdict breakdown and per-check drill-down in one view' },
-            { label: 'CMMC C3PAO Evidence',     href: '/cmmc-c3pao',                desc: 'Pre-packaged chain evidence for all 17 CMMC domains — C3PAO assessors verify 110 practices from chain root' },
-            { label: 'Accreditation Matrix',    href: '/accreditation',             desc: 'CMMC · FedRAMP · NERC CIP · sector-specific — full accreditation evidence in one place' },
-          ],
-        },
-      ],
-      [
-        {
-          heading: 'Automation',
-          items: [
-            { label: 'SpiderClaw™',              href: '/spiderclaw',                desc: 'Local compliance agent — crawls your site, laces governance threads, seals every RTOS node automatically' },
-            { label: 'AutoReport & POAM Engine', href: '/spiderclaw-autoreport',     desc: 'Calculators → receipts → reports → POAM — the full governance automation pipeline with live NIST CA-5 POAM generator' },
-          ],
-        },
-        {
-          heading: 'Vertical Compliance',
-          items: [
-            { label: 'Nuclear Ops Hub',          href: '/nuclear-ops',               desc: 'Command center — live telemetry, ALARA dose, RTOS posture, NRC regulatory coverage in one view' },
-            { label: 'OT Managed Compliance',    href: '/ot-managed-compliance',     desc: 'Fully managed OT compliance — we run the governance chain, you get the evidence records' },
-            { label: 'Maritime Compliance',      href: '/maritime-chain',            desc: 'MARPOL oil discharge governance and AIS track integrity — overboard events sealed and trackable' },
-          ],
-        },
-        {
-          heading: 'PQC Secure Comms',
-          items: [
-            { label: 'Secure Comms Hub',         href: '/secure-comms',                    desc: '111 post-quantum sovereign comms inventions across 12 families — ML-KEM-768 + ML-DSA-65, CRTA receipt chain on every session' },
-            { label: 'PQ Messenger',             href: '/pq-messenger',                    desc: 'ML-KEM-768 key encapsulation + ML-DSA-65 signing — every message and session governed with CRTA receipts' },
-            { label: 'PQC Video Stream',         href: '/pqc-video-stream',                desc: 'Native codec video segments sealed per-frame — GOP preamble, frame integrity, and adaptive bandwidth receipts' },
-            { label: 'Sovereign Messenger',      href: '/sovereign-messenger-service',     desc: 'Air-gap-capable store-and-forward relay — VeriGate thread seal, C2 link bridge, and identity continuity receipts' },
-            { label: 'SecureMeet Rooms',         href: '/secure-meet',                     desc: 'VeriGate-sealed meeting rooms — PQ key exchange at session start, CRTA receipt on every participant join and leave event' },
-            { label: 'PQC Manifest',             href: '/pqc-manifest',                    desc: 'Full inventory of post-quantum primitives deployed — ML-KEM-768, ML-DSA-65, CNSA 2.0 migration status per endpoint' },
-          ],
-        },
-      ],
-    ],
-  },
-
-  // ── 3. TOOLS ────────────────────────────────────────────────────────────────
+  // ── 2. TOOLS ────────────────────────────────────────────────────────────────
   // Calculators, ROI models, and live testbeds. Every calculator has a blog
   // post explaining which regulation drives it and how the math works.
   {
@@ -207,7 +142,7 @@ const NAV_MENUS: NavMenu[] = [
       href: '/ato-roi-calculator',
       color: '#00FFC8',
     },
-    width: 820,
+    width: 980,
     align: 'left',
     columns: [
       [
@@ -227,7 +162,6 @@ const NAV_MENUS: NavMenu[] = [
           heading: 'Live Testbeds',
           items: [
             { label: 'PCM Integration Testbed', href: '/pcm-testbed',               desc: '110 formal-property proofs — runnable in browser, auditor-ready, live right now' },
-            { label: 'Virtual Switch Proof',    href: '/virtual-switch-testbed',    desc: 'Pi-Monitor inline on virtual L3 switch — SHA-256 + CRTA chain across Clean, Tamper, and Replay scenarios' },
             { label: 'Visualizer',              href: '/visualizer',                desc: 'Live graph of governance chains across your infrastructure — see the whole picture at once' },
           ],
         },
@@ -240,10 +174,23 @@ const NAV_MENUS: NavMenu[] = [
           ],
         },
       ],
+      [
+        {
+          heading: 'PQC Secure Comms',
+          items: [
+            { label: 'Secure Comms Hub',         href: '/secure-comms',                    desc: '111 post-quantum sovereign comms inventions across 12 families — ML-KEM-768 + ML-DSA-65, CRTA receipt chain on every session' },
+            { label: 'PQ Messenger',             href: '/pq-messenger',                    desc: 'ML-KEM-768 key encapsulation + ML-DSA-65 signing — every message and session governed with CRTA receipts' },
+            { label: 'PQC Video Stream',         href: '/pqc-video-stream',                desc: 'Native codec video segments sealed per-frame — GOP preamble, frame integrity, and adaptive bandwidth receipts' },
+            { label: 'Sovereign Messenger',      href: '/sovereign-messenger-service',     desc: 'Air-gap-capable store-and-forward relay — VeriGate thread seal, C2 link bridge, and identity continuity receipts' },
+            { label: 'SecureMeet Rooms',         href: '/secure-meet',                     desc: 'VeriGate-sealed meeting rooms — PQ key exchange at session start, CRTA receipt on every participant join and leave event' },
+            { label: 'PQC Manifest',             href: '/pqc-manifest',                    desc: 'Full inventory of post-quantum primitives deployed — ML-KEM-768, ML-DSA-65, CNSA 2.0 migration status per endpoint' },
+          ],
+        },
+      ],
     ],
   },
 
-  // ── 4. PI FLEET ─────────────────────────────────────────────────────────────
+  // ── 3. PI FLEET ─────────────────────────────────────────────────────────────
   // Sovereign hardware. Plug in, connect, it just works.
   // Hub online + Pi's online = everything sealed automatically. No CLI needed.
   {
@@ -274,7 +221,6 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Advanced',
           items: [
-            { label: 'Sovereign Platform Mesh', href: '/sovereign-platform-network', desc: 'Fleet mesh discovery, 10-receipt enrollment, SPNHB-CR liveness across all GP platforms' },
             { label: 'SpiderClaw Compliance',   href: '/spiderclaw-compliance',     desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
           ],
         },
