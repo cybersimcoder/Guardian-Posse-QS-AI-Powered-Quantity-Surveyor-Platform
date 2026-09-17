@@ -43,6 +43,7 @@ export const ADMIN_EMAILS: readonly string[] = Object.freeze([
   "jason.brown@brownfederalservices.com",
   "casey.williams@brownfederalservices.com",
   "aimee.nichols@brownfederalservices.com",
+  "shane.price@brownfederalservices.com",
   "bwright@consiliumpm.com",
   "matt.teeple@ports.pppo.gov",
   "travisataylor36@gmail.com",
