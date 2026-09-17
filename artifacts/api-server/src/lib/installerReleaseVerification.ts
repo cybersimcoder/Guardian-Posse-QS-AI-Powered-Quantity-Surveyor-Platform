@@ -10,6 +10,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadSovereignArtifactTrustedKeys, verifyExternallyTrustedEd25519 } from "./sovereignPackage.js";
 
 export type InstallerPlatform = "windows" | "macos" | "linux" | "other";
@@ -31,6 +32,10 @@ export interface InstallerVerificationOptions { trustedKeysJson?: string }
 const hex = /^[a-f0-9]{64}$/i;
 const digest = (value: Buffer) => crypto.createHash("sha256").update(value).digest("hex");
 const readJson = (file: string): any => JSON.parse(fs.readFileSync(file, "utf8"));
+const repositoryReleaseRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../../../releases/component-packages",
+);
 const safePath = (root: string, relative: string) => {
   if (!relative || path.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) return null;
   const resolved = path.resolve(root, relative);
@@ -73,6 +78,26 @@ export function verifyInstallerRelease(root: string, input: {
   const releaseDir = safePath(root, input.releasePath);
   if (!releaseDir || !fs.existsSync(releaseDir)) {
     base.missingPrerequisites = ["Release directory is unavailable"];
+    return base;
+  }
+  if (fs.statSync(releaseDir).isFile()) {
+    const archiveBytes = fs.readFileSync(releaseDir);
+    base.archiveSha256 = digest(archiveBytes);
+    base.status = "unsigned-developer-build";
+    const checksumFile = `${releaseDir}.sha256`;
+    if (!fs.existsSync(checksumFile)) {
+      base.missingPrerequisites.push("archive SHA-256 sidecar is missing");
+    } else {
+      const expected = fs.readFileSync(checksumFile, "utf8").trim().split(/\s+/)[0]?.toLowerCase();
+      if (!expected || !hex.test(expected) || expected !== base.archiveSha256) {
+        base.missingPrerequisites.push("archive SHA-256 sidecar does not match the delivered bytes");
+      }
+    }
+    base.missingPrerequisites.push(
+      "signed outer release manifest with complete archive and file coverage is missing",
+      "pinned Ed25519 release manifest signature is missing",
+      ...platformChecks(input.platform, {}, base.archiveSha256, options),
+    );
     return base;
   }
   const manifestFile = path.join(releaseDir, "release-manifest.json");
@@ -118,7 +143,7 @@ export function verifyInstallerRelease(root: string, input: {
   return base;
 }
 
-export function inventoryInstallerReleases(root = process.env.GP_INSTALLER_RELEASE_ROOT ?? path.resolve(process.cwd(), "releases/component-packages"), options: InstallerVerificationOptions = {}) {
+export function inventoryInstallerReleases(root = process.env.GP_INSTALLER_RELEASE_ROOT ?? repositoryReleaseRoot, options: InstallerVerificationOptions = {}) {
   const targets = [
     ["windows", "x86_64", "zip"], ["macos", "aarch64", "tar.gz"],
   ] as const;
@@ -126,7 +151,13 @@ export function inventoryInstallerReleases(root = process.env.GP_INSTALLER_RELEA
   return ids.flatMap(componentId => targets.map(([platform, architecture, format]) => {
     const prefix = `${componentId}-`;
     let releasePath: string | undefined;
-    if (fs.existsSync(root)) releasePath = fs.readdirSync(root).find(name => name.startsWith(prefix) && name.endsWith(`-${platform}-${architecture}`));
+    if (fs.existsSync(root)) {
+      const suffix = `-${platform}-${architecture}.${format}`;
+      releasePath = fs.readdirSync(root)
+        .filter(name => name.startsWith(prefix) && name.endsWith(suffix))
+        .sort()
+        .at(-1);
+    }
     return verifyInstallerRelease(root, { componentId, platform, architecture, format, releasePath }, options);
   }));
 }

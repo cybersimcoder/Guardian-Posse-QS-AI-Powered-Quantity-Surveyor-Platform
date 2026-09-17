@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { verifyInstallerRelease } from "./installerReleaseVerification.js";
+import { inventoryInstallerReleases, verifyInstallerRelease } from "./installerReleaseVerification.js";
 
 const roots: string[] = [];
 afterEach(() => { roots.splice(0).forEach(root => fs.rmSync(root, { recursive: true, force: true })); });
@@ -52,5 +52,26 @@ describe("InstallerPi release verification", () => {
   });
   it("passes a fully verified signed fixture", () => {
     const f = fixture(); expect(verifyInstallerRelease(f.root, input(f.releasePath), { trustedKeysJson: f.trust })).toMatchObject({ customerReady: true, keyId: "fixture", signatureClass: "Ed25519 release manifest" });
+  });
+  it("discovers delivered archives and verifies checksum sidecars without calling them customer-ready", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "installer-inventory-")); roots.push(root);
+    const archive = "nucleus-sdk-1.0.0-windows-x86_64.zip";
+    const bytes = Buffer.from("delivered developer archive");
+    fs.writeFileSync(path.join(root, archive), bytes);
+    fs.writeFileSync(path.join(root, `${archive}.sha256`), `${crypto.createHash("sha256").update(bytes).digest("hex")}  ${archive}\n`);
+    const release = inventoryInstallerReleases(root).find(item => item.componentId === "nucleus-sdk" && item.platform === "windows");
+    expect(release).toMatchObject({
+      status: "unsigned-developer-build",
+      customerReady: false,
+      archiveSha256: crypto.createHash("sha256").update(bytes).digest("hex"),
+    });
+    expect(release?.missingPrerequisites.join(" ")).not.toMatch(/archive is not available/i);
+    expect(release?.missingPrerequisites.join(" ")).toMatch(/signature/i);
+  });
+  it("finds repository release archives independently of the process working directory", () => {
+    const release = inventoryInstallerReleases().find(item => item.componentId === "nucleus-sdk" && item.platform === "windows");
+    expect(release?.archiveSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(release?.status).toBe("unsigned-developer-build");
+    expect(release?.missingPrerequisites.join(" ")).not.toMatch(/archive is not available/i);
   });
 });
