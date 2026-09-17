@@ -8,9 +8,10 @@
  *  • Expert detail (CRTA receipt, pack IDs, first boot) is accessible but collapsed by default.
  */
 
-import { useState }                    from "react";
+import { useEffect, useState }          from "react";
 import { Link }                        from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth }                     from "@clerk/react";
 import { motion, AnimatePresence }     from "framer-motion";
 import {
   Server, Wifi, WifiOff, ShieldCheck, Activity, Lock,
@@ -23,14 +24,16 @@ import { cn } from "../lib/utils";
 
 interface FleetNode {
   id: string; label: string; online: boolean;
-  lastSeen: string; uptime: number; tier: string;
+  lastSeen: string | null; uptime: number; tier: string;
   crtaReceipt: string; installedPackIds: string[];
+  source: string;
 }
 
 interface DbNode {
   nodeId: string; tier: string; hostname?: string;
   crtaReceipt: string; installedPackIds: string[];
   firstBootAt: string; arcsId?: string;
+  lastSeenAt?: string | null;
 }
 
 // ── Node type catalogue ────────────────────────────────────────────────────────
@@ -56,22 +59,118 @@ function nodeTypeFor(id: string) {
 // ── API helpers ───────────────────────────────────────────────────────────────
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+type GetToken = () => Promise<string | null>;
 
-async function fetchFleet(): Promise<{ nodes: FleetNode[] }> {
-  const r = await fetch(`${BASE}/api/pi-node/fleet`);
-  if (!r.ok) throw new Error("Fleet unavailable");
-  return r.json() as Promise<{ nodes: FleetNode[] }>;
+export async function authHeaders(getToken: GetToken): Promise<Record<string, string>> {
+  const token = await getToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-async function fetchDbNodes(): Promise<{ nodes: DbNode[] }> {
-  const r = await fetch(`${BASE}/api/pi/nodes`);
+async function fetchDbNodes(getToken: GetToken): Promise<{ nodes: DbNode[] }> {
+  const r = await fetch(`${BASE}/api/pi/nodes`, { credentials: "include", headers: await authHeaders(getToken) });
   if (!r.ok) throw new Error("Registry unavailable");
   return r.json() as Promise<{ nodes: DbNode[] }>;
 }
 
-async function registerNode(body: { nodeId: string; hostname?: string; tier: string }) {
+interface SovereignFleetNode {
+  receiptType: string; label: string; gpRef: string; nodeId: string | null;
+  crtaHash?: string | null; lastSeen: string | null; stale: boolean; neverSeen: boolean;
+}
+interface SovereignFleetResponse {
+  ok: boolean; fleet: SovereignFleetNode[];
+}
+
+async function fetchSovereignFleet(getToken: GetToken): Promise<SovereignFleetResponse> {
+  const r = await fetch(`${BASE}/api/pi-telemetry/sovereignpi-fleet`, {
+    credentials: "include", headers: await authHeaders(getToken),
+  });
+  if (!r.ok) throw new Error("Authenticated telemetry unavailable");
+  return r.json() as Promise<SovereignFleetResponse>;
+}
+
+export interface BootstrapTokenResponse {
+  nodeId: string; enrollmentToken: string; expiresAt: string; oneTime: true;
+}
+
+export async function requestBootstrapToken(
+  nodeId: string,
+  getToken: GetToken,
+): Promise<BootstrapTokenResponse> {
+  const r = await fetch(`${BASE}/api/telemetry/pi2/bootstrap-tokens`, {
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json", ...(await authHeaders(getToken)) },
+    body: JSON.stringify({ nodeId }),
+  });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "Unable to create enrollment ticket");
+  if (body.nodeId !== nodeId || typeof body.enrollmentToken !== "string" || body.oneTime !== true) {
+    throw new Error("Invalid enrollment ticket response");
+  }
+  return body as BootstrapTokenResponse;
+}
+
+export async function downloadEnrollmentKit(getToken: GetToken): Promise<void> {
+  const r = await fetch(`${BASE}/api/telemetry/pi2/enrollment-kit`, {
+    credentials: "include", headers: await authHeaders(getToken),
+  });
+  if (!r.ok) throw new Error("Authenticated enrollment kit unavailable");
+  const blob = await r.blob();
+  const expected = r.headers.get("X-Content-SHA256")?.toLowerCase();
+  if (expected && globalThis.crypto?.subtle) {
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
+    const actual = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+    if (actual !== expected) throw new Error("Enrollment kit integrity check failed");
+  }
+  const href = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = href; anchor.download = "guardian-posse-pi-enrollment-kit.sh";
+  anchor.click(); URL.revokeObjectURL(href);
+}
+
+const FRESHNESS_MS = 150_000;
+const productLabel = (id: string, fallback: string) => {
+  const normalized = id.toLowerCase();
+  if (/pi[-_]?1\b/.test(normalized) || normalized.includes("sovereign")) return "Sovereign Pi";
+  if (/pi[-_]?2\b/.test(normalized) || normalized.includes("pentest")) return "Pentesting Pi";
+  return fallback;
+};
+
+/** Merge registry and authenticated telemetry by node identity, never by row/source. */
+export function mergeFleetNodes(
+  registry: DbNode[],
+  telemetry: SovereignFleetNode[],
+  now = Date.now(),
+): FleetNode[] {
+  const merged = new Map<string, FleetNode>();
+  for (const node of registry) {
+    const id = node.nodeId;
+    const lastSeen = node.lastSeenAt ?? null;
+    merged.set(id, {
+      id, label: productLabel(id, node.hostname ?? id), online: false,
+      lastSeen, uptime: 0, tier: node.tier, crtaReceipt: node.crtaReceipt,
+      installedPackIds: node.installedPackIds ?? [], source: "registry heartbeat",
+    });
+  }
+  for (const observed of telemetry) {
+    if (observed.neverSeen || !observed.nodeId) continue;
+    const id = observed.nodeId;
+    const existing = merged.get(id);
+    // Registry timestamps are registration metadata, not authenticated presence.
+    const lastSeen = observed.lastSeen ?? null;
+    merged.set(id, {
+      id, label: productLabel(id, existing?.label ?? observed.label), online: !!lastSeen && now - new Date(lastSeen).getTime() <= FRESHNESS_MS,
+      lastSeen, uptime: existing?.uptime ?? 0, tier: existing?.tier ?? "sovereign",
+      crtaReceipt: existing?.crtaReceipt ?? observed.crtaHash ?? "Authenticated telemetry",
+      installedPackIds: existing?.installedPackIds ?? [], source: existing ? "registry + authenticated telemetry" : "authenticated telemetry",
+    });
+  }
+  return [...merged.values()];
+}
+
+async function registerNode(body: { nodeId: string; hostname?: string; tier: string }, getToken: GetToken) {
   const r = await fetch(`${BASE}/api/pi/register`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", credentials: "include",
+    headers: { "Content-Type": "application/json", ...(await authHeaders(getToken)) }, body: JSON.stringify(body),
   });
   return r.json() as Promise<{ ok: boolean; receipt?: string; message?: string }>;
 }
@@ -169,8 +268,7 @@ function StatusDot({ online }: { online: boolean }) {
 function PiNodeCard({ node }: { node: FleetNode }) {
   const [expanded, setExpanded] = useState(false);
   const type = nodeTypeFor(node.id);
-  const lastSeen = new Date(node.lastSeen);
-  const minsAgo  = Math.round((Date.now() - lastSeen.getTime()) / 60_000);
+  const minsAgo  = node.lastSeen ? Math.round((Date.now() - new Date(node.lastSeen).getTime()) / 60_000) : null;
 
   return (
     <div className={cn(
@@ -199,7 +297,9 @@ function PiNodeCard({ node }: { node: FleetNode }) {
           <div className="mt-1 text-[11px] text-muted-foreground">
             {node.online
               ? <span className="text-emerald-400">Online · {Math.round(node.uptime / 60)} min uptime</span>
-              : <span>Last seen {minsAgo < 60 ? `${minsAgo}m ago` : `${Math.round(minsAgo / 60)}h ago`}</span>}
+              : <span>{!node.source.includes("authenticated") || minsAgo === null
+                ? "No authenticated heartbeat observed"
+                : `Last authenticated heartbeat ${minsAgo < 60 ? `${minsAgo}m ago` : `${Math.round(minsAgo / 60)}h ago`}`}</span>}
           </div>
         </div>
 
@@ -245,6 +345,7 @@ function PiNodeCard({ node }: { node: FleetNode }) {
                   </div>
                 </div>
               )}
+              <div className="text-[10px] text-muted-foreground">Source: {node.source}</div>
             </div>
           </motion.div>
         )}
@@ -299,46 +400,33 @@ function RegisteredNodeRow({ node }: { node: DbNode }) {
 // ── "Add a Pi" wizard ─────────────────────────────────────────────────────────
 
 const WIZARD_NODE_TYPES = [
-  { key: "sovereign-pi", label: "SovereignPi Node",  desc: "Standalone sovereign Pi — crossover cable to Hub at 10.0.0.2", cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode sovereign --hub-ip 10.0.0.2" },
-  { key: "hub-pi",       label: "Fleet Hub",          desc: "The brain — runs the relay and dashboard",                    cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash" },
-  { key: "macbook-hub",  label: "MacBook Hub",        desc: "MacBook Pro as Hub — configures crossover at 10.0.0.2",       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode hub --ip 10.0.0.2" },
-  { key: "mac-mini-edge",label: "Mac Mini Edge",      desc: "Mac Mini as edge compute — joins Pi fleet via LAN",           cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode edge" },
-  { key: "harvest-pi",   label: "Energy Harvest",     desc: "Monitors renewable energy and grid sensors",                  cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode harvest" },
-  { key: "mint-pi",      label: "Network Mesh",       desc: "Mesh networking and relay bridge node",                       cmd: "curl -fsSL install.gpcybersecurity.com/home-network | bash" },
-  { key: "pentest-pi",   label: "PenTest Node",       desc: "Penetration testing and vuln scanning",                       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pentest" },
-  { key: "pcm-signal-pi",label: "PCM Signal",         desc: "Codec-native governance at RTOS speed",                       cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pcm" },
-  { key: "pq-pi",        label: "Post-Quantum",       desc: "ML-KEM-768 encryption and key vault node",                    cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode pq" },
-  { key: "cmmc-pi",      label: "CMMC Evidence",      desc: "CMMC Level 2 evidence chain node",                            cmd: "curl -fsSL install.gpcybersecurity.com/gp | bash -s -- --mode cmmc" },
+  { key: "sovereign-pi", label: "Sovereign Pi", nodeId: "pi1-sovereign", role: "sovereign", desc: "Pi 1 — signed telemetry node" },
+  { key: "pentest-pi", label: "Pentesting Pi", nodeId: "pi2-pentesting", role: "pentest", desc: "Pi 2 — signed telemetry node" },
 ];
 
 function AddPiWizard({
   onClose,
-  onSuccess,
+  getToken,
 }: {
   onClose: () => void;
-  onSuccess: () => void;
+  getToken: GetToken;
 }) {
   const [step, setStep]       = useState<1 | 2 | 3>(1);
   const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[0] | null>(null);
-  const [watching, setWatching] = useState(false);
-  const [connected, setConnected] = useState(false);
-
-  // Poll fleet after command is shown — simulate waiting for Pi to appear
-  const { data: fleet } = useQuery({
-    queryKey: ["pi-fleet-wizard"],
-    queryFn: fetchFleet,
-    refetchInterval: watching ? 5_000 : false,
-    enabled: watching,
-  });
-
-  // When fleet grows, declare success
-  const prevCount = fleet?.nodes.length ?? 0;
-  if (watching && !connected && prevCount > 0) {
-    setConnected(true);
-    setWatching(false);
-    setTimeout(() => { onSuccess(); onClose(); }, 1800);
+  const [ticket, setTicket] = useState<BootstrapTokenResponse | null>(null);
+  const [hubUrl, setHubUrl] = useState("http://192.168.1.1:8080");
+  const [error, setError] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
+  const [kitDownloaded, setKitDownloaded] = useState(false);
+  async function createTicket(node: (typeof WIZARD_NODE_TYPES)[0]) {
+    setChosen(node); setError(null); setRequesting(true);
+    try { setTicket(await requestBootstrapToken(node.nodeId, getToken)); setStep(2); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to create ticket"); }
+    finally { setRequesting(false); }
   }
-
+  const installCommand = ticket
+    ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${chosen?.role} --node-id ${ticket.nodeId} --api-url ${hubUrl}`
+    : "";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
       <motion.div
@@ -376,7 +464,8 @@ function AddPiWizard({
                 {WIZARD_NODE_TYPES.map(nt => (
                   <button
                     key={nt.key}
-                    onClick={() => { setChosen(nt); setStep(2); }}
+                    onClick={() => { void createTicket(nt); }}
+                    disabled={requesting}
                     className="flex items-center gap-3 rounded-xl border border-border/30 px-4 py-3 text-left hover:border-primary/50 hover:bg-primary/5 transition-all"
                   >
                     <span className="text-xl">{NODE_TYPES[nt.key]?.emoji ?? "🟣"}</span>
@@ -391,77 +480,76 @@ function AddPiWizard({
             </div>
           )}
 
-          {/* Step 2 — run the command */}
-          {step === 2 && chosen && (
+          {/* Step 2 — use the local Hub enrollment flow */}
+          {step === 2 && chosen && ticket && (
             <div>
-              <h3 className="font-semibold text-sm mb-1">Run this on your Pi</h3>
+                <h3 className="font-semibold text-sm mb-1">Securely enroll {chosen.label}</h3>
               <p className="text-xs text-muted-foreground mb-4">
-                Open a terminal on your Raspberry Pi (or SSH into it), then paste this command.
-                It will install everything and register the Pi here automatically.
+                  The ticket expires in 30 minutes, is single-use, and must be pasted at the hidden prompt on the target Pi.
+                  Physically connecting the Pi does not enroll it or make it online.
               </p>
+               <label className="text-[10px] font-mono uppercase text-muted-foreground">Mac Hub / cloud API base URL</label>
+               <input value={hubUrl} onChange={e => setHubUrl(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+               <div className="rounded-xl border border-border/30 p-3 mb-3">
+                 <div className="flex items-center justify-between text-[10px] font-mono uppercase text-muted-foreground"><span>Authenticated enrollment kit</span><CopyBtn text={installCommand} /></div>
+                 <button onClick={() => { void downloadEnrollmentKit(getToken).then(() => setKitDownloaded(true)).catch(e => setError(e instanceof Error ? e.message : "Download failed")); }} className="mt-2 rounded-lg border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-300">
+                   {kitDownloaded ? "✓ Kit downloaded and verified" : "Download authenticated enrollment kit"}
+                 </button>
+                 <code className="mt-2 block break-all text-[10px] text-cyan-300">{installCommand}</code>
+               </div>
+               <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 mb-4">
+                 <div className="flex items-center justify-between text-[10px] font-mono uppercase text-amber-300"><span>One-time ticket · expires {new Date(ticket.expiresAt).toLocaleTimeString()}</span><CopyBtn text={ticket.enrollmentToken} /></div>
+                 <div className="mt-2 text-xs text-amber-200">Copy this separately. Never put the ticket in a command, URL, environment variable, or log.</div>
+               </div>
 
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 mb-4">
-                <div className="font-mono text-[10px] text-cyan-400 mb-2 uppercase tracking-wider">{chosen.label} install command</div>
-                <div className="flex items-start gap-2">
-                  <code className="font-mono text-sm text-cyan-300 break-all flex-1 leading-relaxed">{chosen.cmd}</code>
-                  <CopyBtn text={chosen.cmd} />
-                </div>
+                <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider">Local Hub enrollment</div>
+                <div className="mt-2 text-sm text-cyan-300">No command is generated here. Use the one-time command displayed by the authenticated Mac Hub.</div>
               </div>
 
               <div className="flex flex-col gap-2 mb-4 text-xs text-muted-foreground">
-                <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Works on Raspberry Pi 4 or 5 (64-bit OS)</div>
-                <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Also works on any Ubuntu 20.04+ / Debian 12 mini PC</div>
-                <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Detects hardware tier automatically, registers here on first boot</div>
+                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Keep the Pi and Hub on the same local link</div>
+                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Never paste an enrollment secret into a public website</div>
+                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Return here after the Pi sends an authenticated heartbeat</div>
               </div>
 
               <div className="flex gap-2">
                 <button onClick={() => setStep(1)} className="flex-1 rounded-xl border border-border/40 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 transition-colors">
                   ← Change type
                 </button>
-                <button
-                  onClick={() => { setStep(3); setWatching(true); }}
+                 <button
+                    onClick={() => setStep(3)}
                   className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  Command is running →
+                  I've started Hub enrollment →
                 </button>
               </div>
             </div>
           )}
+          {error && <div className="mt-3 text-xs text-red-400">{error}</div>}
 
           {/* Step 3 — waiting */}
           {step === 3 && (
             <div className="flex flex-col items-center gap-5 py-4 text-center">
-              {connected ? (
-                <>
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-500/30">
-                    <CheckCircle2 className="h-8 w-8 text-emerald-400" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-base text-emerald-400">Your Pi connected!</div>
-                    <div className="text-sm text-muted-foreground mt-1">It's appearing in your fleet now.</div>
-                  </div>
-                </>
-              ) : (
                 <>
                   <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 border border-primary/20">
                     <RefreshCw className="h-8 w-8 text-primary animate-spin" />
                   </div>
                   <div>
-                    <div className="font-semibold text-sm">Waiting for your Pi to connect…</div>
+                    <div className="font-semibold text-sm">Waiting for an authenticated heartbeat…</div>
                     <div className="text-xs text-muted-foreground mt-1 max-w-xs">
-                      Once the install command finishes, your Pi will show up here automatically.
-                      This usually takes 30–90 seconds.
+                       The Pi will appear only after the Hub enrollment flow completes and a
+                       signed/authenticated heartbeat is received. Cable presence is not a status signal.
                     </div>
                   </div>
                   <div className="flex gap-2 text-xs text-muted-foreground">
-                    <Circle className="h-3 w-3 animate-pulse" />
-                    Checking every 5 seconds
+                     <Circle className="h-3 w-3 animate-pulse" />
+                     Close and refresh this dashboard when enrollment completes
                   </div>
                   <button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">
                     Close and check later
                   </button>
                 </>
-              )}
             </div>
           )}
         </div>
@@ -472,14 +560,14 @@ function AddPiWizard({
 
 // ── Manual registration form ──────────────────────────────────────────────────
 
-function ManualRegisterForm({ onSuccess }: { onSuccess: () => void }) {
+function ManualRegisterForm({ onSuccess, getToken }: { onSuccess: () => void; getToken: GetToken }) {
   const [nodeId, setNodeId]     = useState("");
   const [hostname, setHostname] = useState("");
   const [tier, setTier]         = useState("home");
   const [result, setResult]     = useState<{ ok: boolean; receipt?: string; message?: string } | null>(null);
 
   const reg = useMutation({
-    mutationFn: () => registerNode({ nodeId: nodeId.trim(), hostname: hostname.trim() || undefined, tier }),
+    mutationFn: () => registerNode({ nodeId: nodeId.trim(), hostname: hostname.trim() || undefined, tier }, getToken),
     onSuccess: (data) => { setResult(data); if (data.ok) { onSuccess(); setNodeId(""); setHostname(""); } },
   });
 
@@ -526,27 +614,39 @@ function ManualRegisterForm({ onSuccess }: { onSuccess: () => void }) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function PiFleetDashboard() {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
   const qc = useQueryClient();
   const [showWizard,    setShowWizard]    = useState(false);
-  const [showManual,    setShowManual]    = useState(false);
 
-  const { data: fleet, isLoading: fleetLoading, refetch: refetchFleet } = useQuery({
-    queryKey: ["pi-fleet"], queryFn: fetchFleet, refetchInterval: 30_000,
-  });
   const { data: dbData, isLoading: dbLoading, refetch: refetchDb } = useQuery({
-    queryKey: ["pi-db-nodes"], queryFn: fetchDbNodes, refetchInterval: 30_000,
+    queryKey: ["pi-db-nodes"], queryFn: () => fetchDbNodes(getToken), refetchInterval: 30_000,
+    enabled: isLoaded && !!isSignedIn,
+  });
+  const { data: telemetryData, isLoading: telemetryLoading, refetch: refetchTelemetry } = useQuery({
+    queryKey: ["pi-authenticated-telemetry"], queryFn: () => fetchSovereignFleet(getToken), refetchInterval: 30_000,
+    retry: false,
+    enabled: isLoaded && !!isSignedIn,
   });
 
-  const fleetNodes  = fleet?.nodes ?? [];
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (!isSignedIn) {
+      qc.removeQueries({ queryKey: ["pi-db-nodes"] });
+      qc.removeQueries({ queryKey: ["pi-authenticated-telemetry"] });
+    } else {
+      void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] });
+      void qc.invalidateQueries({ queryKey: ["pi-authenticated-telemetry"] });
+    }
+  }, [isLoaded, isSignedIn, qc]);
+
   const dbNodes     = dbData?.nodes ?? [];
+  const fleetNodes  = mergeFleetNodes(dbNodes, telemetryData?.fleet ?? []);
   const onlineCount = fleetNodes.filter(n => n.online).length;
   const totalCount  = fleetNodes.length;
-  const hubOnline   = fleetNodes.some(n => n.id.includes("hub") && n.online);
+  const hubOnline   = fleetNodes.some(n => /hub|macbook/i.test(n.id) && n.online);
   const allHealthy  = onlineCount > 0 && onlineCount === totalCount;
 
-  function refresh() { void refetchFleet(); void refetchDb(); }
-  function onRegisterSuccess() { void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] }); setShowManual(false); }
-  function onWizardSuccess()   { void qc.invalidateQueries({ queryKey: ["pi-fleet"] }); void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] }); }
+  function refresh() { void refetchTelemetry(); void refetchDb(); }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -554,7 +654,7 @@ export default function PiFleetDashboard() {
       {/* ── Wizard overlay ── */}
       <AnimatePresence>
         {showWizard && (
-          <AddPiWizard onClose={() => setShowWizard(false)} onSuccess={onWizardSuccess} />
+            <AddPiWizard onClose={() => setShowWizard(false)} getToken={getToken} />
         )}
       </AnimatePresence>
 
@@ -621,7 +721,7 @@ export default function PiFleetDashboard() {
                   <Plus className="h-4 w-4" /> Add a Pi
                 </button>
                 <button onClick={refresh} className="flex items-center gap-2 rounded-xl border border-border/30 px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted/20 transition-colors">
-                  <RefreshCw className={cn("h-3.5 w-3.5", (fleetLoading || dbLoading) && "animate-spin")} />
+                  <RefreshCw className={cn("h-3.5 w-3.5", (telemetryLoading || dbLoading) && "animate-spin")} />
                 </button>
               </div>
             </div>
@@ -644,7 +744,7 @@ export default function PiFleetDashboard() {
             </div>
           </div>
 
-          {fleetLoading ? (
+          {(telemetryLoading || dbLoading) ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="h-24 animate-pulse rounded-2xl border border-border/20 bg-muted/10" />
@@ -674,31 +774,8 @@ export default function PiFleetDashboard() {
           )}
         </div>
 
-        {/* ── Registered nodes (DB) ── */}
-        {dbNodes.length > 0 && (
-          <div>
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h2 className="text-base font-bold">Registered</h2>
-                <p className="text-sm text-muted-foreground">{dbNodes.length} node{dbNodes.length !== 1 ? "s" : ""} with first-boot receipts.</p>
-              </div>
-              <button onClick={() => setShowManual(m => !m)}
-                className="flex items-center gap-1.5 rounded-lg border border-border/30 px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted/20 transition-colors">
-                <Plus className="h-3.5 w-3.5" /> Register manually
-              </button>
-            </div>
-            <AnimatePresence>
-              {showManual && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden mb-3">
-                  <ManualRegisterForm onSuccess={onRegisterSuccess} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <div className="flex flex-col gap-2">
-              {dbNodes.map(n => <RegisteredNodeRow key={n.nodeId} node={n} />)}
-            </div>
-          </div>
-        )}
+        {/* Registry records are merged into the fleet cards above; never render a
+            second registry row for the same stable node identity. */}
 
         {/* ── How it works ── */}
         <div>

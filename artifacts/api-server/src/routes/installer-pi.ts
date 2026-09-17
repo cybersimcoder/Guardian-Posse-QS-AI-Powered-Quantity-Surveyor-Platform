@@ -22,6 +22,7 @@ import {
   emitGovernedTrainingEvent,
   sha256,
 } from "../services/governedTrainingBridge.js";
+import { inventoryInstallerReleases } from "../lib/installerReleaseVerification.js";
 
 export const installerPiRouter = Router();
 
@@ -103,8 +104,8 @@ const activeSessions = new Map<string, InMemorySession>();
 
 function now() { return new Date().toISOString(); }
 function sha() { return crypto.randomBytes(16).toString("hex"); }
-function fake256() { return crypto.randomBytes(32).toString("hex"); }
-function fakeRoot() { return crypto.randomBytes(20).toString("hex"); }
+function simulatedDigest(label: string) { return `SIMULATED-${sha256(`installer-pi/simulation/${label}`).slice(0, 24)}`; }
+function simulatedRoot(label: string) { return `SIMULATED-CRTA-${sha256(`installer-pi/simulation/root/${label}`).slice(0, 20)}`; }
 function nucleusId() { return `NUC-${createId()}`; }
 
 const INSTALLER_RELEASE_VERSION = "installer-pi-catalogue-v1";
@@ -236,7 +237,7 @@ function phaseLogs(phase: Phase, nodes: string[]): LogLine[] {
     case "VERIFYING": return [
       ...PACKAGES.flatMap(p => p.files.map(f => ({
         ts: now(), level: "data" as const,
-        msg: `sha256(${f.name}) = ${sha()}… ✓`,
+         msg: `SIMULATED sha256(${f.name}) = ${simulatedDigest(f.name)} — delivery bytes unavailable`,
       }))),
       { ts: now(), level: "ok", msg: "17/17 hashes pass — no tampering detected" },
     ];
@@ -251,8 +252,8 @@ function phaseLogs(phase: Phase, nodes: string[]): LogLine[] {
     case "SIGNING": return [
       { ts: now(), level: "info", msg: "Loading GP signing key ring…" },
       { ts: now(), level: "info", msg: "Computing Merkle roots over encoded payloads…" },
-      ...PACKAGES.map(p => ({ ts: now(), level: "data" as const, msg: `CRTA anchor: pkg=${p.id} root=${fakeRoot()}` })),
-      { ts: now(), level: "ok", msg: "3 CRTA receipts signed — chain ready for deployment" },
+       ...PACKAGES.map(p => ({ ts: now(), level: "data" as const, msg: `SIMULATED CRTA anchor: pkg=${p.id} root=${simulatedRoot(p.id)}` })),
+       { ts: now(), level: "warn", msg: "Simulation only — no customer release signatures were produced" },
     ];
     case "DEPLOYING": return [
       ...nodes.flatMap(n => [
@@ -289,9 +290,9 @@ async function persistReceipts(sess: InMemorySession) {
       sessionId:    sess.id,
       packageId:    pkg.id,
       packageLabel: pkg.label,
-      sha256:       fake256(),
-      nucleusId:    nucleusId(),
-      crtaRoot:     fakeRoot(),
+       sha256:       simulatedDigest(pkg.id),
+       nucleusId:    `SIMULATED-NUC-${pkg.id}`,
+       crtaRoot:     simulatedRoot(pkg.id),
       sizeBytes:    sizePkg,
       fileCount:    pkg.files.length,
       deployedTo:   sess.nodes,
@@ -599,10 +600,27 @@ installerPiRouter.get("/sessions/:id/readiness", async (req, res) => {
 installerPiRouter.get("/packages", (_req, res) => {
   // The existing catalogue fields remain stable for the UI; delivery metadata
   // exposes only the real, unsigned source-payload package contract.
+  const verified = inventoryInstallerReleases();
   res.json(PACKAGES.map((pkg) => ({
     ...pkg,
-    delivery: componentPackageCatalogue.packages.find((item) => item.id === pkg.id) ?? null,
+    delivery: {
+      ...(componentPackageCatalogue.packages.find((item) => item.id === pkg.id) ?? {}),
+      targets: (componentPackageCatalogue.packages.find((item) => item.id === pkg.id)?.targets ?? []).map((target) => ({
+        ...target,
+        verification: verified.find(v => v.componentId === pkg.id && v.platform === target.platform && v.architecture === target.architecture),
+      })),
+    },
   })));
+});
+
+/** Fail-closed inventory consumed by Installer Pi. Checksums never imply signing. */
+installerPiRouter.get("/release-manifest", (_req, res) => {
+  const artifacts = inventoryInstallerReleases();
+  res.json({
+    schema: "gp.installer-release-verification.v1",
+    customerReady: artifacts.length > 0 && artifacts.every(artifact => artifact.customerReady),
+    artifacts,
+  });
 });
 
 export { PACKAGES as INSTALLER_PACKAGES };

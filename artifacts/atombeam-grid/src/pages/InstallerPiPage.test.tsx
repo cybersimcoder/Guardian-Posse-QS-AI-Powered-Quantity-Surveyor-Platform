@@ -19,6 +19,12 @@ vi.mock("@clerk/react", () => ({
   })
 }));
 
+const deliveryTarget: any = {
+  platform: "windows",
+  architecture: "x86_64",
+  format: "zip",
+  readinessLabel: "NOT_CUSTOMER_READY: requires signature."
+};
 const mockPackages = [
   {
     id: "nucleus-sdk",
@@ -28,12 +34,7 @@ const mockPackages = [
     patents: [],
     delivery: {
       targets: [
-        {
-          platform: "windows",
-          architecture: "x86_64",
-          format: "zip",
-          readinessLabel: "NOT_CUSTOMER_READY: requires signature."
-        }
+        deliveryTarget
       ]
     }
   }
@@ -71,6 +72,7 @@ global.fetch = vi.fn((url: string | URL | Request) => {
 describe("InstallerPiPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    delete (deliveryTarget as any).verification;
     clerkAuth.getToken.mockResolvedValue("fake-token");
   });
 
@@ -88,5 +90,29 @@ describe("InstallerPiPage", () => {
       expect(screen.getByText(/Strict offline terminology notice\./i)).toBeInTheDocument();
     });
     expect(screen.getAllByText(/Approved for future pipeline inclusion\. This does not train or alter a model\./i)[0]).toBeInTheDocument();
+  });
+
+  it("shows signed customer release key and signature class", async () => {
+    deliveryTarget.verification = {
+      status: "signed-customer-release",
+      customerReady: true,
+      keyId: "release-key-2026",
+      signatureClass: "Ed25519 release manifest",
+    };
+    render(<InstallerPiPage />);
+    await waitFor(() => expect(screen.getByText(/SIGNED CUSTOMER RELEASE/i)).toBeInTheDocument());
+    expect(screen.getByText(/release-key-2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ed25519 release manifest/i)).toBeInTheDocument();
+  });
+
+  it("shows actionable missing prerequisites for an unsigned release", async () => {
+    deliveryTarget.verification = {
+      status: "unsigned-developer-build",
+      customerReady: false,
+      missingPrerequisites: ["Windows Authenticode timestamp evidence is missing"],
+    };
+    render(<InstallerPiPage />);
+    await waitFor(() => expect(screen.getByText(/Windows Authenticode timestamp evidence is missing/i)).toBeInTheDocument());
+    expect(screen.getByText(/UNSIGNED DEVELOPER BUILD/i)).toBeInTheDocument();
   });
 });

@@ -3,6 +3,9 @@ import { getAuth } from "@clerk/express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import os from "os";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { registerDemoPiNode } from "./demo-live.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import {
@@ -12,6 +15,38 @@ import {
 } from "../services/pi-telemetry-evidence.js";
 
 const router = Router();
+
+/** Build the clean-Pi enrollment kit from repository-owned fixed sources only. */
+export function enrollmentKit(): Buffer {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const agentPath = path.resolve(here, "../../../../scripts/pi-telemetry/pi-fleet-agent.mjs");
+  const installerPath = path.resolve(here, "../../../../scripts/pi-telemetry/install-pi-fleet-agent.sh");
+  const agent = fs.readFileSync(agentPath, "utf8");
+  const installer = fs.readFileSync(installerPath, "utf8");
+  // The kit is deliberately not platform-signed release media. It is an
+  // authenticated, repository-derived enrollment convenience attachment.
+  const marker = "### EMBEDDED_PI_FLEET_AGENT_BEGIN";
+  const embedded = installer.replace(
+    /^install -o root -g root -m 755 "\$\(dirname "\$0"\)\/pi-fleet-agent\.mjs" \/usr\/local\/sbin\/pi-fleet-agent$/m,
+    `cat > /usr/local/sbin/pi-fleet-agent <<'${marker}'\n${agent}\n${marker}\nchmod 755 /usr/local/sbin/pi-fleet-agent`,
+  );
+  return Buffer.from(`#!/usr/bin/env bash\n${embedded.replace(/^#!\/usr\/bin\/env bash\n/, "")}`, "utf8");
+}
+
+router.get("/telemetry/pi2/enrollment-kit", requireAuth, requireAdmin, (req: Request, res: Response) => {
+  try {
+    const body = enrollmentKit();
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("Content-Disposition", 'attachment; filename="guardian-posse-pi-enrollment-kit.sh"');
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Enrollment-Kit-Label", "Authenticated enrollment kit (not platform-signed customer release)");
+    res.setHeader("X-Content-SHA256", crypto.createHash("sha256").update(body).digest("hex"));
+    res.send(body);
+  } catch (error) {
+    logRouteError(req, error, "Pi enrollment kit generation failed");
+    res.status(500).json({ error: "pi_enrollment_kit_unavailable" });
+  }
+});
 
 function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
   if (getAuth(req).userId) {
@@ -1225,7 +1260,7 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
 // ── GET /api/pi-telemetry/sovereignpi-fleet ────────────────────────────────────
 // Returns the latest receipt per SovereignPi node type with staleness flag.
 // A node is considered stale if its last heartbeat was >5 minutes ago.
-router.get("/pi-telemetry/sovereignpi-fleet", async (_req: Request, res: Response) => {
+router.get("/pi-telemetry/sovereignpi-fleet", requireTelemetryReadAccess, async (_req: Request, res: Response) => {
   try {
     await ensurePiTelemetryTables();
 

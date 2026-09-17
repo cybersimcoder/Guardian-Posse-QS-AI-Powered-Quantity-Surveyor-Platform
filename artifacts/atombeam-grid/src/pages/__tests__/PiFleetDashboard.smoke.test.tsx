@@ -15,6 +15,9 @@ vi.mock("wouter", () => ({
   useParams:   () => ({}),
   useRoute:    () => [false, {}],
 }));
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: true, getToken: vi.fn().mockResolvedValue("test-token") }),
+}));
 
 beforeAll(() => {
   if (!window.IntersectionObserver)

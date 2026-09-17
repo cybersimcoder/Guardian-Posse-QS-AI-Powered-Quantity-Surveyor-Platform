@@ -47,6 +47,13 @@ interface PackageDeliveryTarget {
   architecture: string;
   format: string;
   readinessLabel: string;
+  verification?: {
+    status: "signed-customer-release"|"unsigned-developer-build"|"source-preview"|"unavailable";
+    customerReady: boolean;
+    keyId?: string;
+    signatureClass?: string;
+    missingPrerequisites?: string[];
+  };
 }
 
 interface PackageDelivery {
@@ -348,12 +355,24 @@ function PkgCard({ pkg, phase, receipts }: {
                      <span>{t.platform} / {t.architecture}</span>
                      <span className="text-muted-foreground/50">{t.format}</span>
                    </div>
-                   <div className="text-amber-400/80 font-mono flex gap-1.5 items-start">
-                     <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
-                     <span className="leading-tight text-[9px]">
-                       UNSIGNED PAYLOAD — {t.readinessLabel}
-                     </span>
-                   </div>
+                    {t.verification?.customerReady ? (
+                      <div className="text-emerald-400/90 font-mono flex gap-1.5 items-start">
+                        <ShieldCheck className="w-3 h-3 shrink-0 mt-0.5" />
+                        <span className="leading-tight text-[9px]">
+                          SIGNED CUSTOMER RELEASE — {t.verification.signatureClass} · key {t.verification.keyId}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="text-amber-400/80 font-mono flex gap-1.5 items-start">
+                        <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                        <span className="leading-tight text-[9px]">
+                          {t.verification
+                            ? (t.verification.status === "source-preview" ? "SOURCE PREVIEW — NOT INSTALLABLE" : "UNSIGNED DEVELOPER BUILD — NOT_CUSTOMER_READY")
+                            : "UNSIGNED PAYLOAD"}
+                          {" — "}{t.verification?.missingPrerequisites?.join("; ") || t.readinessLabel}
+                        </span>
+                      </div>
+                    )}
                 </div>
              ))}
           </div>

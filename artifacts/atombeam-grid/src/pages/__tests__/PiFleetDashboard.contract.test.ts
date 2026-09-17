@@ -1,0 +1,77 @@
+import { describe, expect, it, vi } from "vitest";
+import { authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollmentKit } from "../PiFleetDashboard";
+import fs from "node:fs";
+import path from "node:path";
+
+describe("PiFleetDashboard fleet contract", () => {
+  it("deduplicates registry and telemetry by stable node identity", () => {
+    const nodes = mergeFleetNodes(
+      [{ nodeId: "pi-1-sovereign", tier: "home", hostname: "pi-one", crtaReceipt: "r", installedPackIds: [], firstBootAt: "2025-01-01", lastSeenAt: "2025-01-01" }],
+      [{ receiptType: "heartbeat", label: "Sovereign", gpRef: "GP-1", nodeId: "pi-1-sovereign", lastSeen: "2025-01-01T00:00:00.000Z", stale: false, neverSeen: false }],
+      Date.parse("2025-01-01T00:01:00.000Z"),
+    );
+    expect(nodes).toHaveLength(1);
+    expect(nodes[0].source).toContain("authenticated");
+  });
+
+  it("uses authenticated heartbeat freshness, not registry timestamps", () => {
+    const nodes = mergeFleetNodes(
+      [{ nodeId: "pi-2-pentest", tier: "home", crtaReceipt: "r", installedPackIds: [], firstBootAt: "2025-01-01", lastSeenAt: "2099-01-01" }],
+      [{ receiptType: "heartbeat", label: "Pentest", gpRef: "GP-2", nodeId: "pi-2-pentest", lastSeen: "2025-01-01T00:00:00.000Z", stale: true, neverSeen: false }],
+      Date.parse("2025-01-01T00:03:00.000Z"),
+    );
+    expect(nodes[0].online).toBe(false);
+  });
+
+  it("keeps product labels explicit for Pi 1 and Pi 2", () => {
+    const nodes = mergeFleetNodes([], [
+      { receiptType: "one", label: "generic", gpRef: "1", nodeId: "pi-1", lastSeen: new Date().toISOString(), stale: false, neverSeen: false },
+      { receiptType: "two", label: "generic", gpRef: "2", nodeId: "pi-2", lastSeen: new Date().toISOString(), stale: false, neverSeen: false },
+    ]);
+    expect(nodes.map((node) => node.label)).toEqual(["Sovereign Pi", "Pentesting Pi"]);
+  });
+
+  it("adds the current Clerk Bearer token to protected requests", async () => {
+    expect(await authHeaders(vi.fn().mockResolvedValue("clerk-token"))).toEqual({ Authorization: "Bearer clerk-token" });
+  });
+
+  it("requests a node-bound bootstrap ticket with Bearer auth and exact body", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({
+      nodeId: "pi2-pentesting", enrollmentToken: "ticket-fixture-never-real", expiresAt: "2099-01-01T00:30:00.000Z", oneTime: true,
+    }), { status: 201, headers: { "Content-Type": "application/json" } }));
+    await expect(requestBootstrapToken("pi2-pentesting", vi.fn().mockResolvedValue("clerk-admin"))).resolves.toMatchObject({
+      nodeId: "pi2-pentesting", oneTime: true,
+    });
+    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/pi2/bootstrap-tokens", expect.objectContaining({
+      method: "POST",
+      body: JSON.stringify({ nodeId: "pi2-pentesting" }),
+      headers: expect.objectContaining({ Authorization: "Bearer clerk-admin" }),
+    }));
+    fetchMock.mockRestore();
+  });
+
+  it("keeps the enrollment ticket out of commands and exposes separate configurable Hub copy", () => {
+    const source = fs.readFileSync(path.resolve("src/pages/PiFleetDashboard.tsx"), "utf8");
+    expect(source).toContain("const installCommand = ticket");
+    expect(source).toContain("CopyBtn text={installCommand}");
+    expect(source).toContain("CopyBtn text={ticket.enrollmentToken}");
+    expect(source).toContain("expires in 30 minutes");
+    expect(source).toContain("value={hubUrl}");
+    expect(source).toContain("pi1-sovereign");
+    expect(source).toContain("pi2-pentesting");
+    expect(source).toContain("guardian-posse-pi-enrollment-kit.sh");
+    expect(source).not.toContain("scripts/pi-telemetry/install-pi-fleet-agent.sh");
+    expect(source).not.toMatch(/installCommand[\s\S]{0,300}enrollmentToken/);
+  });
+
+  it("downloads the authenticated kit with Bearer auth and verifies its response hash", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("kit", {
+      status: 200, headers: { "X-Content-SHA256": "bad-hash" },
+    }));
+    await expect(downloadEnrollmentKit(vi.fn().mockResolvedValue("clerk-admin"))).rejects.toThrow("integrity");
+    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/pi2/enrollment-kit", expect.objectContaining({
+      credentials: "include", headers: { Authorization: "Bearer clerk-admin" },
+    }));
+    fetchMock.mockRestore();
+  });
+});
