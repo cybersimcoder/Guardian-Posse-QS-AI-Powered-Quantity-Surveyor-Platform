@@ -3,6 +3,8 @@ import { authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollment
 import fs from "node:fs";
 import path from "node:path";
 
+vi.mock("@/lib/api", () => ({ API_BASE: "/api/" }));
+
 describe("PiFleetDashboard fleet contract", () => {
   it("deduplicates registry and telemetry by stable node identity", () => {
     const nodes = mergeFleetNodes(
@@ -47,6 +49,16 @@ describe("PiFleetDashboard fleet contract", () => {
       body: JSON.stringify({ nodeId: "pi2-pentesting" }),
       headers: expect.objectContaining({ Authorization: "Bearer clerk-admin" }),
     }));
+    fetchMock.mockRestore();
+  });
+
+  it("rejects an HTML response from a misrouted enrollment endpoint", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("<!doctype html>", {
+      status: 200, headers: { "Content-Type": "text/html" },
+    }));
+    await expect(requestBootstrapToken("pi1-sovereign", vi.fn().mockResolvedValue("clerk-admin")))
+      .rejects.toThrow("Invalid enrollment ticket response");
+    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/pi2/bootstrap-tokens", expect.any(Object));
     fetchMock.mockRestore();
   });
 

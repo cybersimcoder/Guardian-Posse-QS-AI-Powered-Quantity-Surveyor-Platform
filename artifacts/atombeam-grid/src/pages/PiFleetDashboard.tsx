@@ -19,6 +19,7 @@ import {
   X, CheckCircle2, Circle, Home, Network,
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { API_BASE } from "../lib/api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -58,7 +59,6 @@ function nodeTypeFor(id: string) {
 
 // ── API helpers ───────────────────────────────────────────────────────────────
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 type GetToken = () => Promise<string | null>;
 
 export async function authHeaders(getToken: GetToken): Promise<Record<string, string>> {
@@ -67,7 +67,7 @@ export async function authHeaders(getToken: GetToken): Promise<Record<string, st
 }
 
 async function fetchDbNodes(getToken: GetToken): Promise<{ nodes: DbNode[] }> {
-  const r = await fetch(`${BASE}/api/pi/nodes`, { credentials: "include", headers: await authHeaders(getToken) });
+  const r = await fetch(`${API_BASE}pi/nodes`, { credentials: "include", headers: await authHeaders(getToken) });
   if (!r.ok) throw new Error("Registry unavailable");
   return r.json() as Promise<{ nodes: DbNode[] }>;
 }
@@ -81,7 +81,7 @@ interface SovereignFleetResponse {
 }
 
 async function fetchSovereignFleet(getToken: GetToken): Promise<SovereignFleetResponse> {
-  const r = await fetch(`${BASE}/api/pi-telemetry/sovereignpi-fleet`, {
+  const r = await fetch(`${API_BASE}pi-telemetry/sovereignpi-fleet`, {
     credentials: "include", headers: await authHeaders(getToken),
   });
   if (!r.ok) throw new Error("Authenticated telemetry unavailable");
@@ -96,7 +96,7 @@ export async function requestBootstrapToken(
   nodeId: string,
   getToken: GetToken,
 ): Promise<BootstrapTokenResponse> {
-  const r = await fetch(`${BASE}/api/telemetry/pi2/bootstrap-tokens`, {
+  const r = await fetch(`${API_BASE}telemetry/pi2/bootstrap-tokens`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json", ...(await authHeaders(getToken)) },
     body: JSON.stringify({ nodeId }),
@@ -110,7 +110,7 @@ export async function requestBootstrapToken(
 }
 
 export async function downloadEnrollmentKit(getToken: GetToken): Promise<void> {
-  const r = await fetch(`${BASE}/api/telemetry/pi2/enrollment-kit`, {
+  const r = await fetch(`${API_BASE}telemetry/pi2/enrollment-kit`, {
     credentials: "include", headers: await authHeaders(getToken),
   });
   if (!r.ok) throw new Error("Authenticated enrollment kit unavailable");
@@ -168,7 +168,7 @@ export function mergeFleetNodes(
 }
 
 async function registerNode(body: { nodeId: string; hostname?: string; tier: string }, getToken: GetToken) {
-  const r = await fetch(`${BASE}/api/pi/register`, {
+  const r = await fetch(`${API_BASE}pi/register`, {
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json", ...(await authHeaders(getToken)) }, body: JSON.stringify(body),
   });
@@ -187,7 +187,7 @@ function PhnPosturePanel() {
   const { data } = useQuery<{ ok: boolean; posture: PhnPosture | null }>({
     queryKey: ["phn-posture"],
     queryFn: async () => {
-      const r = await fetch(`${BASE}/api/phn/posture`);
+      const r = await fetch(`${API_BASE}phn/posture`);
       if (!r.ok) return { ok: false, posture: null };
       return r.json() as Promise<{ ok: boolean; posture: PhnPosture | null }>;
     },
