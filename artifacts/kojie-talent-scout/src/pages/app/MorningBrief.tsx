@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, RefreshCw, Sunrise } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, RefreshCw, Sunrise } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders } from "@/lib/recruitingApi";
 import { listMessages, type ScoutMessage } from "@/lib/api";
@@ -42,6 +42,21 @@ type BriefRow = PipelineRow & {
   dueAt: Date;
   priority: "due" | "soon" | "monitor";
   latestMessage?: ScoutMessage;
+};
+
+type SchedulerRun = {
+  runId: string;
+  trigger: string;
+  businessDate: string;
+  timeZone: string;
+  status: "running" | "completed" | "partial" | "failed";
+  jobs: number;
+  boardsOk: number;
+  boardsTotal: number;
+  rowErrors: number;
+  boardResults: Array<{ source: string; boardToken: string; status: "ok" | "failed"; jobs: number; rowErrors: number; error?: string }>;
+  startedAt: string;
+  completedAt?: string | null;
 };
 
 const DAY = 86_400_000;
@@ -94,6 +109,7 @@ function MorningBrief() {
   const [pipeline, setPipeline] = useState<PipelineRow[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [messages, setMessages] = useState<ScoutMessage[]>([]);
+  const [schedulerRuns, setSchedulerRuns] = useState<SchedulerRun[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
@@ -105,15 +121,17 @@ function MorningBrief() {
     setLoading(true);
     setError("");
     try {
-      const [pipelineRes, contactsRes, messageRes] = await Promise.all([
+      const [pipelineRes, contactsRes, runsRes, messageRes] = await Promise.all([
         fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: recruitingHeaders() }),
         fetch(`${API_BASE}/api/recruiting/contacts`, { headers: recruitingHeaders() }),
+        fetch(`${API_BASE}/api/recruiting/scheduler-runs`, { headers: recruitingHeaders() }),
         listMessages({}),
       ]);
-      if (!pipelineRes.ok || !contactsRes.ok) throw new Error("Recruiting data is temporarily unavailable.");
-      const [pipelineJson, contactsJson] = await Promise.all([pipelineRes.json(), contactsRes.json()]);
+      if (!pipelineRes.ok || !contactsRes.ok || !runsRes.ok) throw new Error("Recruiting data or scheduler evidence is temporarily unavailable.");
+      const [pipelineJson, contactsJson, runsJson] = await Promise.all([pipelineRes.json(), contactsRes.json(), runsRes.json()]);
       setPipeline(Array.isArray(pipelineJson) ? pipelineJson : []);
       setContacts(Array.isArray(contactsJson) ? contactsJson : []);
+      setSchedulerRuns(Array.isArray(runsJson?.runs) ? runsJson.runs : []);
       setMessages(Array.isArray(messageRes.messages) ? messageRes.messages : []);
       setRefreshedAt(new Date());
     } catch (e) {
@@ -176,6 +194,8 @@ function MorningBrief() {
   const due = rows.filter((row) => row.priority === "due" && !["hired", "rejected"].includes(row.stage)).length;
   const replies = rows.filter((row) => row.stage === "replied").length;
   const missingContact = rows.filter((row) => !row.contactEmail).length;
+  const latestRun = schedulerRuns[0];
+  const failedBoards = latestRun?.boardResults?.filter((board) => board.status === "failed") ?? [];
 
   return (
     <div style={{ background: bg, color: text, minHeight: "100%" }}>
@@ -198,6 +218,39 @@ function MorningBrief() {
             <div style={{ color: muted, fontSize: 11, marginTop: 3 }}>{label}</div>
           </div>
         ))}
+      </section>
+
+      <section
+        aria-label="Job board refresh status"
+        style={{
+          background: latestRun?.status === "completed" ? "#052f2a" : latestRun ? "#3b2508" : card,
+          border: `1px solid ${latestRun?.status === "completed" ? "#0f766e" : latestRun ? "#a16207" : border}`,
+          borderRadius: 10,
+          padding: 12,
+          marginBottom: 12,
+          display: "flex",
+          gap: 12,
+          alignItems: "flex-start",
+        }}
+      >
+        {latestRun?.status === "completed" ? <CheckCircle2 size={17} color={teal} /> : <AlertTriangle size={17} color={gold} />}
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 12, fontWeight: 700 }}>
+            {latestRun
+              ? `Job-board run ${latestRun.status}: ${latestRun.boardsOk}/${latestRun.boardsTotal} boards, ${latestRun.jobs} jobs`
+              : "No durable job-board run has been recorded yet"}
+          </div>
+          <div style={{ color: muted, fontSize: 10, marginTop: 3 }}>
+            {latestRun
+              ? `${new Date(latestRun.completedAt || latestRun.startedAt).toLocaleString()} · ${latestRun.trigger} · ${latestRun.timeZone}${latestRun.rowErrors ? ` · ${latestRun.rowErrors} row errors` : ""}`
+              : "The next scheduler run will create the first freshness record."}
+          </div>
+          {failedBoards.length > 0 && (
+            <div style={{ color: "#fca5a5", fontSize: 10, marginTop: 5 }}>
+              Failed: {failedBoards.map((board) => `${board.source}/${board.boardToken}${board.error ? ` — ${board.error}` : ""}`).join("; ")}
+            </div>
+          )}
+        </div>
       </section>
 
       <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 10, padding: 12, marginBottom: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>

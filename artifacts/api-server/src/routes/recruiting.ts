@@ -15,6 +15,7 @@ import {
   recruitingResumesTable,
   recruitingUserResumesTable,
   recruitingJobApplicationsTable,
+  recruitingSchedulerRunsTable,
   insertRecruitingJobSchema,
   insertRecruitingContactSchema,
   insertRecruitingCompanySchema,
@@ -443,6 +444,20 @@ router.get("/recruiting/jobs/aggregated", async (_req, res) => {
   }
 });
 
+// Protected operational evidence for the recruiter Morning Brief. Board results
+// contain source names, counts, and bounded errors only—never provider secrets.
+router.get("/recruiting/scheduler-runs", async (req, res) => {
+  if (!ownerOf(req)) return res.status(401).json({ error: "auth_required" });
+  try {
+    const rows = await db.select().from(recruitingSchedulerRunsTable)
+      .orderBy(desc(recruitingSchedulerRunsTable.startedAt))
+      .limit(14);
+    return res.json({ runs: rows });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "scheduler_run_list_failed") });
+  }
+});
+
 // Workday list endpoint returns relative posted-on strings like "Posted 3 Days Ago",
 // "Posted Today", "Posted Yesterday", or "Posted 30+ Days Ago". Parse defensively
 // — if we can't read it, return null rather than a bogus date.
@@ -469,7 +484,8 @@ router.post("/recruiting/jobs/aggregate", async (req, res) => {
   // Lever, Workable, USAJobs, Workday) on Kojie's IP — leaving it open to
   // any guest with a minted X-Recruiting-Session UUID means a bot can burn
   // partner quota and potentially get our IP throttled by upstreams. The
-  // recruiting-scheduler already refreshes the shared cache every 12h, so
+  // recruiting-scheduler already refreshes the shared cache before each
+  // recruiter workday, so
   // operator-triggered ad-hoc aggregation is the only legitimate caller.
   // Guests/visitors read aggregated jobs via GET /recruiting/jobs/aggregated
   // (the read endpoint, line ~299) which serves the cached rows.

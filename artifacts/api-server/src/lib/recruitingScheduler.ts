@@ -1,4 +1,10 @@
-import { db, recruitingAggregatedJobsTable } from "@workspace/db";
+import {
+  db,
+  recruitingAggregatedJobsTable,
+  recruitingSchedulerRunsTable,
+  type RecruitingBoardRunResult,
+} from "@workspace/db";
+import { eq } from "drizzle-orm";
 
 // Boards we have empirically confirmed return data. Add to this list when you
 // discover a new working board token via the /recruiting → Job Board UI.
@@ -143,23 +149,79 @@ async function refreshOne(source: string, boardToken: string): Promise<{ ok: boo
   }
 }
 
+type RefreshTrigger = "startup" | "schedule" | "manual";
+
 let refreshInFlight: Promise<void> | null = null;
 
-export async function refreshAll() {
+export async function refreshAll(trigger: RefreshTrigger = "manual") {
   if (refreshInFlight) return refreshInFlight;
-  refreshInFlight = runRefreshAll().finally(() => { refreshInFlight = null; });
+  refreshInFlight = runRefreshAll(trigger).finally(() => { refreshInFlight = null; });
   return refreshInFlight;
 }
 
-async function runRefreshAll() {
+async function persistRunStart(input: {
+  runId: string;
+  trigger: RefreshTrigger;
+  businessDate: string;
+  timeZone: string;
+  startedAt: Date;
+}) {
+  try {
+    await db.insert(recruitingSchedulerRunsTable).values({
+      ...input,
+      status: "running",
+      boardsTotal: WATCHED_BOARDS.length,
+      boardResults: [],
+    });
+  } catch (error) {
+    console.warn(JSON.stringify({
+      type: "RECRUITING_RUN_LEDGER_WRITE_FAILED",
+      runId: input.runId,
+      phase: "start",
+      error: error instanceof Error ? error.message : String(error),
+    }));
+  }
+}
+
+async function persistRunComplete(runId: string, values: {
+  status: "completed" | "partial" | "failed";
+  jobs: number;
+  boardsOk: number;
+  boardsTotal: number;
+  rowErrors: number;
+  boardResults: RecruitingBoardRunResult[];
+  error: string | null;
+  completedAt: Date;
+}) {
+  try {
+    await db.update(recruitingSchedulerRunsTable)
+      .set(values)
+      .where(eq(recruitingSchedulerRunsTable.runId, runId));
+  } catch (error) {
+    console.warn(JSON.stringify({
+      type: "RECRUITING_RUN_LEDGER_WRITE_FAILED",
+      runId,
+      phase: "complete",
+      error: error instanceof Error ? error.message : String(error),
+    }));
+  }
+}
+
+async function runRefreshAll(trigger: RefreshTrigger) {
   const start = Date.now();
-  const runId = `recruiting-${new Date(start).toISOString()}`;
+  const startedAt = new Date(start);
+  const timeZone = process.env.RECRUITING_MORNING_TIME_ZONE || DEFAULT_TIME_ZONE;
+  const businessDate = localDateTime(startedAt, timeZone).date;
+  const runId = `recruiting-${startedAt.toISOString()}`;
+  await persistRunStart({ runId, trigger, businessDate, timeZone, startedAt });
   const results = await Promise.allSettled(WATCHED_BOARDS.map(b => refreshOne(b.source, b.boardToken)));
   let total = 0, failed = 0, rowErrors = 0;
+  const boardResults: RecruitingBoardRunResult[] = [];
   results.forEach((r, i) => {
     const b = WATCHED_BOARDS[i];
     if (r.status === "fulfilled" && r.value.ok) {
       total += r.value.count;
+      boardResults.push({ source: b.source, boardToken: b.boardToken, status: "ok", jobs: r.value.count, rowErrors: 0 });
       console.log(JSON.stringify({ type: "RECRUITING_BOARD_REFRESH", runId, source: b.source, boardToken: b.boardToken, status: "ok", jobs: r.value.count }));
     } else {
       failed++;
@@ -168,10 +230,30 @@ async function runRefreshAll() {
         rowErrors += r.value.rowErrors;
       }
       const reason = r.status === "fulfilled" ? r.value.error : (r.reason as any)?.message;
+      boardResults.push({
+        source: b.source,
+        boardToken: b.boardToken,
+        status: "failed",
+        jobs: r.status === "fulfilled" ? r.value.count : 0,
+        rowErrors: r.status === "fulfilled" ? r.value.rowErrors : 0,
+        error: reason || "unknown",
+      });
       console.warn(JSON.stringify({ type: "RECRUITING_BOARD_REFRESH", runId, source: b.source, boardToken: b.boardToken, status: "failed", error: reason }));
     }
   });
-  console.log(JSON.stringify({ type: "RECRUITING_REFRESH_COMPLETE", runId, jobs: total, boardsOk: WATCHED_BOARDS.length - failed, boardsTotal: WATCHED_BOARDS.length, rowErrors, durationMs: Date.now() - start }));
+  const boardsOk = WATCHED_BOARDS.length - failed;
+  const status = failed === 0 ? "completed" : boardsOk > 0 ? "partial" : "failed";
+  await persistRunComplete(runId, {
+    status,
+    jobs: total,
+    boardsOk,
+    boardsTotal: WATCHED_BOARDS.length,
+    rowErrors,
+    boardResults,
+    error: failed ? `${failed} of ${WATCHED_BOARDS.length} boards failed` : null,
+    completedAt: new Date(),
+  });
+  console.log(JSON.stringify({ type: "RECRUITING_REFRESH_COMPLETE", runId, status, jobs: total, boardsOk, boardsTotal: WATCHED_BOARDS.length, rowErrors, durationMs: Date.now() - start }));
 }
 
 let started = false;
@@ -182,7 +264,7 @@ export function startRecruitingScheduler() {
   const localTime = isValidLocalTime(configuredTime) ? configuredTime : DEFAULT_LOCAL_TIME;
   const timeZone = process.env.RECRUITING_MORNING_TIME_ZONE || DEFAULT_TIME_ZONE;
   let lastBusinessDate = "";
-  const run = (reason: "startup" | "schedule") => refreshAll().catch(error =>
+  const run = (reason: "startup" | "schedule") => refreshAll(reason).catch(error =>
     console.error(JSON.stringify({ type: "RECRUITING_REFRESH_FAILED", reason, error: error instanceof Error ? error.message : String(error) }))
   );
   if (process.env.RECRUITING_REFRESH_ON_STARTUP !== "false") void run("startup");

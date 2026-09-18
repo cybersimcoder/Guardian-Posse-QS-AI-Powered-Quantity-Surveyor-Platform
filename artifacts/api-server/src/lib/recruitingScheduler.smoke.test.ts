@@ -24,4 +24,11 @@ describe("recruitingScheduler — module integrity", () => {
       time: "05:30",
     });
   });
+
+  it("accepts an explicit manual trigger for auditable runs", async () => {
+    const source = await import("node:fs/promises").then((fs) => fs.readFile(new URL("./recruitingScheduler.ts", import.meta.url), "utf8"));
+    expect(source).toContain('type RefreshTrigger = "startup" | "schedule" | "manual"');
+    expect(source).toContain("recruitingSchedulerRunsTable");
+    expect(source).toContain("boardResults");
+  });
 });

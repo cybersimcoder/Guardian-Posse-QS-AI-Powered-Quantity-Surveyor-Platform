@@ -19,4 +19,10 @@ describe("Morning Brief customer output contract", () => {
     expect(source).toContain("public/profile signal — unverified");
     expect(source).toContain('return "Unknown"');
   });
+
+  it("shows durable scheduler freshness and board failures", () => {
+    expect(source).toContain("/api/recruiting/scheduler-runs");
+    expect(source).toContain("Job-board run");
+    expect(source).toContain("failedBoards");
+  });
 });
