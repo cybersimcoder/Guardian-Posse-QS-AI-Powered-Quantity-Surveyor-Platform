@@ -1023,20 +1023,23 @@ router.get("/nucleus/c2/pentest/nodes", (_req: Request, res: Response) => {
  *
  * Body: { nodeId, engagementId, command, params?, dispatchedBy? }
  */
-router.post("/nucleus/c2/pentest/dispatch", requirePentestBridgeKey, (req: Request, res: Response) => {
-  const { nodeId, engagementId, command, params = {}, dispatchedBy = "spiderclaw-operator" } =
+router.post("/nucleus/c2/pentest/dispatch", requirePentestBridgeKey, async (req: Request, res: Response) => {
+  const { nodeId, engagementId, command, params = {}, dispatchedBy = "spiderclaw-operator",
+    campaignId, targetHostname } =
     req.body as Partial<BridgeDispatchRequest & { params?: Record<string, unknown> }>;
 
-  if (!nodeId || !engagementId || !command) {
-    return res.status(400).json({ ok: false, error: "nodeId, engagementId and command are required" });
+  if (!nodeId || !engagementId || !command || !campaignId || !targetHostname) {
+    return res.status(400).json({ ok: false, error: "nodeId, engagementId, command, campaignId and targetHostname are required" });
   }
 
-  const result = dispatchCommand({
+  const result = await dispatchCommand({
     nodeId,
     engagementId,
     command,
     params: params ?? {},
     dispatchedBy,
+    campaignId,
+    targetHostname,
   });
 
   if (!result.ok) {
