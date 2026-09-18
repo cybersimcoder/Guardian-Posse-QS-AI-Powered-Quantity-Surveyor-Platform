@@ -19,6 +19,6 @@ afterEach(cleanup);
 describe("kojie-talent-scout Vertical — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../Vertical");
-    expect(() => render(<C />)).not.toThrow();
+    expect(() => render(<C slug="nuclear" />)).not.toThrow();
   });
 });

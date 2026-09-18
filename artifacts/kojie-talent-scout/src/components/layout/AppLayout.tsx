@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap, ArrowLeftRight, ShieldAlert, Package } from "lucide-react";
+import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap, ArrowLeftRight, ShieldAlert, Package, Sunrise } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -25,6 +25,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "Start Here",
       items: [
+        { href: "/app/morning-brief",    label: "Morning Brief", icon: Sunrise },
         { href: "/app/scorecard",        label: "Scorecard",    icon: Gauge },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
         { href: "/app/inbox",            label: "Inbox",        icon: Inbox },

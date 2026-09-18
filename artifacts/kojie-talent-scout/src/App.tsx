@@ -40,12 +40,16 @@ import SpiderClawOps from "@/pages/app/SpiderClawOps";
 import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
+import MorningBrief from "@/pages/app/MorningBrief";
 
 const queryClient = new QueryClient();
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+// The managed proxy is a production path. In path-routed workspace preview it
+// resolves through the shared API and returns a protected JSON response instead
+// of Clerk JS, so development must load Clerk directly.
+const clerkProxyUrl = import.meta.env.PROD ? import.meta.env.VITE_CLERK_PROXY_URL : undefined;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -312,6 +316,7 @@ function Router() {
       <Route path="/app/pipeline">{() => <Protected><Pipeline /></Protected>}</Route>
       <Route path="/app/vault">{() => <Protected><ResumeVault /></Protected>}</Route>
       <Route path="/app/scorecard">{() => <Protected><Scorecard /></Protected>}</Route>
+      <Route path="/app/morning-brief">{() => <Protected><MorningBrief /></Protected>}</Route>
       <Route path="/app/calls">{() => <Protected><Calls /></Protected>}</Route>
       <Route path="/app/mood-boards">{() => <Protected><MoodBoards /></Protected>}</Route>
       <Route path="/app/mood-boards/:id">{(params) => <Protected><MoodBoard id={Number(params.id)} /></Protected>}</Route>

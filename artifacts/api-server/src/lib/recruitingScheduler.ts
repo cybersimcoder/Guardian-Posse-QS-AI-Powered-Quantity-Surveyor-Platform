@@ -2,7 +2,7 @@ import { db, recruitingAggregatedJobsTable } from "@workspace/db";
 
 // Boards we have empirically confirmed return data. Add to this list when you
 // discover a new working board token via the /recruiting → Job Board UI.
-// The scheduler re-pulls each one every REFRESH_HOURS to keep listings fresh.
+// The scheduler re-pulls each one before the recruiter workday.
 const WATCHED_BOARDS: { source: string; boardToken: string }[] = [
   { source: "greenhouse", boardToken: "kairospower" },
   { source: "greenhouse", boardToken: "oklo" },
@@ -12,7 +12,10 @@ const WATCHED_BOARDS: { source: string; boardToken: string }[] = [
   { source: "ashby", boardToken: "antares" },
 ];
 
-const REFRESH_HOURS = 12;
+const DEFAULT_LOCAL_TIME = "05:30";
+const DEFAULT_TIME_ZONE = "America/New_York";
+const DEFAULT_TIMEOUT_MS = 12_000;
+const DEFAULT_RETRIES = 2;
 
 type Normalized = {
   externalId: string;
@@ -27,6 +30,39 @@ type Normalized = {
   postedAt: Date | null;
 };
 
+function envInt(name: string, fallback: number, min: number, max: number): number {
+  const parsed = Number(process.env[name]);
+  return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : fallback;
+}
+
+export function localDateTime(now = new Date(), timeZone = DEFAULT_TIME_ZONE): { date: string; time: string } {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return { date: `${get("year")}-${get("month")}-${get("day")}`, time: `${get("hour")}:${get("minute")}` };
+}
+
+export function isValidLocalTime(value: string): boolean {
+  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+}
+
+async function fetchWithRetry(url: string, attempts: number, timeoutMs: number): Promise<Response> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (response.ok) return response;
+      if (response.status < 500 && response.status !== 429) throw new Error(`HTTP ${response.status}`);
+      lastError = new Error(`HTTP ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** (attempt - 1)));
+  }
+  throw lastError instanceof Error ? lastError : new Error("board fetch failed");
+}
+
 async function fetchBoard(source: string, boardToken: string): Promise<Normalized[]> {
   let url: string;
   if (source === "greenhouse") url = `https://boards-api.greenhouse.io/v1/boards/${boardToken}/jobs?content=true`;
@@ -36,8 +72,9 @@ async function fetchBoard(source: string, boardToken: string): Promise<Normalize
   else if (source === "ashby") url = `https://api.ashbyhq.com/posting-api/job-board/${boardToken}?includeCompensation=true`;
   else throw new Error(`unknown source ${source}`);
 
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const retries = envInt("RECRUITING_BOARD_FETCH_RETRIES", DEFAULT_RETRIES, 0, 5);
+  const timeoutMs = envInt("RECRUITING_BOARD_FETCH_TIMEOUT_MS", DEFAULT_TIMEOUT_MS, 1_000, 60_000);
+  const r = await fetchWithRetry(url, retries + 1, timeoutMs);
   const j: any = await r.json();
 
   if (source === "greenhouse") {
@@ -78,10 +115,10 @@ async function fetchBoard(source: string, boardToken: string): Promise<Normalize
   return [];
 }
 
-async function refreshOne(source: string, boardToken: string): Promise<{ ok: boolean; count: number; error?: string }> {
+async function refreshOne(source: string, boardToken: string): Promise<{ ok: boolean; count: number; rowErrors: number; error?: string }> {
   try {
     const jobs = await fetchBoard(source, boardToken);
-    let upserted = 0;
+    let upserted = 0, rowErrors = 0;
     for (const j of jobs) {
       try {
         await db.insert(recruitingAggregatedJobsTable).values({
@@ -98,39 +135,63 @@ async function refreshOne(source: string, boardToken: string): Promise<{ ok: boo
           },
         });
         upserted++;
-      } catch { /* per-job errors ignored — likely transient */ }
+      } catch { rowErrors++; }
     }
-    return { ok: true, count: upserted };
+    return { ok: rowErrors === 0, count: upserted, rowErrors, error: rowErrors ? `${rowErrors} row upserts failed` : undefined };
   } catch (e: any) {
-    return { ok: false, count: 0, error: e?.message || "unknown" };
+    return { ok: false, count: 0, rowErrors: 0, error: e?.message || "unknown" };
   }
 }
 
-async function refreshAll() {
+let refreshInFlight: Promise<void> | null = null;
+
+export async function refreshAll() {
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = runRefreshAll().finally(() => { refreshInFlight = null; });
+  return refreshInFlight;
+}
+
+async function runRefreshAll() {
   const start = Date.now();
+  const runId = `recruiting-${new Date(start).toISOString()}`;
   const results = await Promise.allSettled(WATCHED_BOARDS.map(b => refreshOne(b.source, b.boardToken)));
-  let total = 0, failed = 0;
+  let total = 0, failed = 0, rowErrors = 0;
   results.forEach((r, i) => {
     const b = WATCHED_BOARDS[i];
     if (r.status === "fulfilled" && r.value.ok) {
       total += r.value.count;
-      console.log(`[recruiting-scheduler] ✓ ${b.source}/${b.boardToken}: ${r.value.count} jobs`);
+      console.log(JSON.stringify({ type: "RECRUITING_BOARD_REFRESH", runId, source: b.source, boardToken: b.boardToken, status: "ok", jobs: r.value.count }));
     } else {
       failed++;
+      if (r.status === "fulfilled") {
+        total += r.value.count;
+        rowErrors += r.value.rowErrors;
+      }
       const reason = r.status === "fulfilled" ? r.value.error : (r.reason as any)?.message;
-      console.warn(`[recruiting-scheduler] ✗ ${b.source}/${b.boardToken}: ${reason}`);
+      console.warn(JSON.stringify({ type: "RECRUITING_BOARD_REFRESH", runId, source: b.source, boardToken: b.boardToken, status: "failed", error: reason }));
     }
   });
-  console.log(`[recruiting-scheduler] refresh complete: ${total} jobs from ${WATCHED_BOARDS.length - failed}/${WATCHED_BOARDS.length} boards in ${Date.now() - start}ms`);
+  console.log(JSON.stringify({ type: "RECRUITING_REFRESH_COMPLETE", runId, jobs: total, boardsOk: WATCHED_BOARDS.length - failed, boardsTotal: WATCHED_BOARDS.length, rowErrors, durationMs: Date.now() - start }));
 }
 
 let started = false;
 export function startRecruitingScheduler() {
   if (started) return;
   started = true;
-  // Skip the initial refresh — DB was just seeded. Run on the cadence going forward.
-  setInterval(() => {
-    refreshAll().catch(err => console.error("[recruiting-scheduler] refresh failed:", err));
-  }, REFRESH_HOURS * 60 * 60 * 1000);
-  console.log(`[recruiting-scheduler] started — refreshing ${WATCHED_BOARDS.length} boards every ${REFRESH_HOURS}h`);
+  const configuredTime = process.env.RECRUITING_MORNING_LOCAL_TIME || DEFAULT_LOCAL_TIME;
+  const localTime = isValidLocalTime(configuredTime) ? configuredTime : DEFAULT_LOCAL_TIME;
+  const timeZone = process.env.RECRUITING_MORNING_TIME_ZONE || DEFAULT_TIME_ZONE;
+  let lastBusinessDate = "";
+  const run = (reason: "startup" | "schedule") => refreshAll().catch(error =>
+    console.error(JSON.stringify({ type: "RECRUITING_REFRESH_FAILED", reason, error: error instanceof Error ? error.message : String(error) }))
+  );
+  if (process.env.RECRUITING_REFRESH_ON_STARTUP !== "false") void run("startup");
+  const timer = setInterval(() => {
+    const local = localDateTime(new Date(), timeZone);
+    if (local.time !== localTime || local.date === lastBusinessDate) return;
+    lastBusinessDate = local.date;
+    void run("schedule");
+  }, 30_000);
+  timer.unref();
+  console.log(`[recruiting-scheduler] started — ${WATCHED_BOARDS.length} boards at ${localTime} ${timeZone}; startup=${process.env.RECRUITING_REFRESH_ON_STARTUP !== "false"}`);
 }
