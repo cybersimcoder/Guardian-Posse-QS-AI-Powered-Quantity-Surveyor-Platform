@@ -4,6 +4,7 @@ import http from "node:http";
 
 vi.mock("@workspace/db", () => ({
   db: { execute: vi.fn().mockResolvedValue({ rows: [] }) },
+  pool: { query: vi.fn().mockResolvedValue({ rows: [] }) },
 }));
 
 let server: http.Server;
@@ -117,5 +118,57 @@ describe("pi2-enclave route — module integrity", () => {
 
     expect(assessment.state).toBe("stale");
     expect(assessment.identity).toBe("verified");
+  });
+
+  it("allows active action authority only inside a complete approved window", async () => {
+    const { assessCampaignAuthorization } = await import("./pi2-enclave.js");
+    const assessment = assessCampaignAuthorization({
+      campaign_id: "campaign-1",
+      campaign_name: "Approved production assessment",
+      allowed_hostnames: ["gpcybersecurity.com"],
+      mode: "active",
+      authorization_confirmed: true,
+      authorization_actor: "verified-operator",
+      exclusions: ["customer data"],
+      window_start: "2026-09-18T19:00:00.000Z",
+      window_end: "2026-09-18T21:00:00.000Z",
+      stop_conditions: ["unexpected service degradation"],
+      approved_techniques: ["tls-audit"],
+      status: "approved",
+      stopped_reason: null,
+      authorization_hash: "a".repeat(64),
+      operator_approved: true,
+      created_at: "2026-09-18T18:00:00.000Z",
+      updated_at: "2026-09-18T18:00:00.000Z",
+    }, Date.parse("2026-09-18T20:00:00.000Z"));
+
+    expect(assessment.state).toBe("execution_binding_unavailable");
+    expect(assessment.actionAllowed).toBe(false);
+  });
+
+  it("blocks active authority when any required limit is missing", async () => {
+    const { assessCampaignAuthorization } = await import("./pi2-enclave.js");
+    const assessment = assessCampaignAuthorization({
+      campaign_id: "campaign-2",
+      campaign_name: "Incomplete assessment",
+      allowed_hostnames: ["gpcybersecurity.com"],
+      mode: "active",
+      authorization_confirmed: true,
+      authorization_actor: "verified-operator",
+      exclusions: [],
+      window_start: "2026-09-18T19:00:00.000Z",
+      window_end: "2026-09-18T21:00:00.000Z",
+      stop_conditions: ["unexpected service degradation"],
+      approved_techniques: ["tls-audit"],
+      status: "approved",
+      stopped_reason: null,
+      authorization_hash: "b".repeat(64),
+      operator_approved: true,
+      created_at: "2026-09-18T18:00:00.000Z",
+      updated_at: "2026-09-18T18:00:00.000Z",
+    }, Date.parse("2026-09-18T20:00:00.000Z"));
+
+    expect(assessment.state).toBe("incomplete");
+    expect(assessment.actionAllowed).toBe(false);
   });
 });

@@ -19,6 +19,10 @@ describe("PiEnclave page — import smoke", () => {
   it("keeps Pi2 read-only and does not claim a session seal proves execution", async () => {
     const source = await readFile(path.resolve(process.cwd(), "src/components/Pi2ReadinessPanel.tsx"), "utf8");
     expect(source).toContain("/api/pi2-enclave/operational-readiness");
+    expect(source).toContain("/api/pi2-enclave/decision-room");
+    expect(source).toContain("/api/pi2-enclave/ask");
+    expect(source).toContain("AI-generated synthesis");
+    expect(source).toContain("They do not authorize operations");
     expect(source).toContain("session seals do not satisfy this requirement");
     expect(source).not.toContain("browser-initiated");
     expect(source).not.toContain("/api/pi2-enclave/key-ceremony");
