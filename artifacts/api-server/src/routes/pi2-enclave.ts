@@ -50,6 +50,7 @@ import { sql } from "drizzle-orm";
 import jwt from "jsonwebtoken";
 import { verifyToken } from "../middleware/security.js";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
+import { ensurePiTelemetryTables } from "./pi-telemetry.js";
 
 const SESSION_SECRET = process.env.SESSION_SECRET;
 function getSecret(): string {
@@ -164,6 +165,70 @@ interface Pi2Claims {
   hostname: string;
   iat?: number;
   exp?: number;
+}
+
+type OperationalNodeRow = {
+  node_id: string;
+  role: string;
+  label: string;
+  status: string;
+  ip_address: string | null;
+  last_seen: string | Date | null;
+  registered_at: string | Date;
+  last_verified_seq: string | number | null;
+  last_verified_receipt_hash: string | null;
+  last_verified_at: string | Date | null;
+  active_key_count: string | number;
+};
+
+export function classifyOperationalNode(
+  row: OperationalNodeRow,
+  nowMs = Date.now(),
+): {
+  state: "verified_online" | "reachable_unverified" | "stale" | "unknown";
+  identity: "verified" | "unverified";
+  heartbeatAgeSeconds: number | null;
+  reason: string;
+} {
+  const lastSeenMs = row.last_seen ? new Date(row.last_seen).getTime() : Number.NaN;
+  const heartbeatAgeSeconds = Number.isFinite(lastSeenMs)
+    ? Math.max(0, Math.floor((nowMs - lastSeenMs) / 1000))
+    : null;
+  const hasVerifiedIdentity = Number(row.active_key_count) > 0
+    && Boolean(row.last_verified_receipt_hash)
+    && Boolean(row.last_verified_at);
+  const freshHeartbeat = heartbeatAgeSeconds !== null && heartbeatAgeSeconds <= 150;
+
+  if (freshHeartbeat && hasVerifiedIdentity) {
+    return {
+      state: "verified_online",
+      identity: "verified",
+      heartbeatAgeSeconds,
+      reason: "Fresh heartbeat and an accepted Ed25519 receipt from an active enrolled key.",
+    };
+  }
+  if (freshHeartbeat) {
+    return {
+      state: "reachable_unverified",
+      identity: "unverified",
+      heartbeatAgeSeconds,
+      reason: "Recently observed, but no current independently verifiable device receipt is available.",
+    };
+  }
+  if (heartbeatAgeSeconds !== null) {
+    return {
+      state: "stale",
+      identity: hasVerifiedIdentity ? "verified" : "unverified",
+      heartbeatAgeSeconds,
+      reason: "The last observation is older than the 150-second online window.",
+    };
+  }
+  return {
+    state: "unknown",
+    identity: hasVerifiedIdentity ? "verified" : "unverified",
+    heartbeatAgeSeconds: null,
+    reason: "No heartbeat has been observed.",
+  };
 }
 
 async function requirePi2Session(req: Request, res: Response, next: NextFunction) {
@@ -623,6 +688,159 @@ router.get("/status", requireAdmin, async (_req: Request, res: Response) => {
     });
   } catch {
     res.status(500).json({ error: "DB unavailable" });
+  }
+});
+
+/**
+ * GET /api/pi2-enclave/operational-readiness   [admin]
+ *
+ * Read-only evidence aggregation for the Pi Enclave operator page. It
+ * deliberately distinguishes reachability, enrolled identity, receipt
+ * verification, declared package metadata, and host execution evidence.
+ */
+router.get("/operational-readiness", requireAdmin, async (_req: Request, res: Response) => {
+  await pi2TableReady;
+  try {
+    await ensurePiTelemetryTables();
+    const [nodesResult, packetsResult, sessionsResult, bundleResult, auditResult] = await Promise.all([
+      db.execute(sql`
+        SELECT n.node_id, n.role, n.label, n.status, n.ip_address, n.last_seen,
+               n.registered_at, n.last_verified_seq, n.last_verified_receipt_hash,
+               n.last_verified_at,
+               COUNT(k.key_id) FILTER (WHERE k.status = 'active') AS active_key_count
+        FROM pi_telemetry_nodes n
+        LEFT JOIN pi_telemetry_node_keys k ON k.node_id = n.node_id
+        GROUP BY n.id
+        ORDER BY n.registered_at ASC
+      `),
+      db.execute(sql`
+        SELECT
+          COUNT(*) FILTER (WHERE crypto_status = 'verified' AND accepted = TRUE) AS verified_count,
+          COUNT(*) FILTER (WHERE crypto_status = 'failed' OR accepted = FALSE) AS rejected_count,
+          COUNT(*) FILTER (WHERE crypto_status = 'legacy') AS legacy_count,
+          MAX(verified_at) FILTER (WHERE crypto_status = 'verified' AND accepted = TRUE) AS last_verified_at
+        FROM pi_telemetry_packets
+      `),
+      db.execute(sql`
+        SELECT session_id, source_ip, hostname, pi_serial, pi_tier, status, last_hb, created_at
+        FROM pi2_sessions ORDER BY created_at DESC LIMIT 10
+      `),
+      db.execute(sql`
+        SELECT session_id, snapshot, created_at
+        FROM pi2_checkpoints
+        WHERE step_label = 'push-bundle'
+        ORDER BY created_at DESC LIMIT 1
+      `),
+      db.execute(sql`
+        SELECT session_id, event, detail, ts
+        FROM pi2_audit ORDER BY ts DESC LIMIT 12
+      `),
+    ]);
+
+    const nowMs = Date.now();
+    const nodes = (nodesResult.rows ?? []).map(raw => {
+      const row = raw as unknown as OperationalNodeRow;
+      return {
+        nodeId: row.node_id,
+        role: row.role,
+        label: row.label,
+        reportedStatus: row.status,
+        ipAddress: row.ip_address,
+        lastSeen: row.last_seen,
+        registeredAt: row.registered_at,
+        lastVerifiedSequence: row.last_verified_seq == null ? null : Number(row.last_verified_seq),
+        lastVerifiedReceiptHash: row.last_verified_receipt_hash,
+        lastVerifiedAt: row.last_verified_at,
+        activeKeyCount: Number(row.active_key_count),
+        assessment: classifyOperationalNode(row, nowMs),
+      };
+    });
+    const packet = (packetsResult.rows?.[0] ?? {}) as Record<string, unknown>;
+    const sessions = (sessionsResult.rows ?? []).map(raw => {
+      const row = raw as Record<string, unknown>;
+      const lastHb = Number(row.last_hb);
+      const ageSeconds = Number.isFinite(lastHb) ? Math.max(0, Math.floor((nowMs - lastHb) / 1000)) : null;
+      return {
+        sessionId: row.session_id,
+        sourceIp: row.source_ip,
+        hostname: row.hostname,
+        piSerial: row.pi_serial,
+        piTier: row.pi_tier,
+        status: row.status,
+        lastHeartbeatAt: Number.isFinite(lastHb) ? new Date(lastHb).toISOString() : null,
+        heartbeatAgeSeconds: ageSeconds,
+        createdAt: new Date(Number(row.created_at)).toISOString(),
+      };
+    });
+
+    const bundleRow = bundleResult.rows?.[0] as Record<string, unknown> | undefined;
+    const snapshot = (bundleRow?.snapshot ?? {}) as Record<string, unknown>;
+    const bundlePath = process.env.PI2_BUNDLE_PATH ?? process.env.PI2_PENTEST_BUNDLE;
+    const configured = Boolean(bundlePath && existsSync(bundlePath) && statSync(bundlePath).isFile());
+    const actualSizeBytes = configured && bundlePath ? statSync(bundlePath).size : null;
+    const actualSha256 = configured && bundlePath ? await sha256File(bundlePath) : null;
+    const declaredSha256 = typeof snapshot.bundleHash === "string" ? snapshot.bundleHash.toLowerCase() : null;
+    const declaredSizeBytes = Number.isSafeInteger(Number(snapshot.bundleSizeBytes))
+      ? Number(snapshot.bundleSizeBytes)
+      : null;
+    const exactMatch = Boolean(
+      actualSha256
+      && declaredSha256
+      && actualSha256 === declaredSha256
+      && actualSizeBytes === declaredSizeBytes,
+    );
+
+    res.json({
+      schema: "pi2-operational-readiness-v1",
+      generatedAt: new Date(nowMs).toISOString(),
+      evidencePolicy: {
+        onlineWindowSeconds: 150,
+        identityRule: "active enrolled key plus accepted Ed25519 receipt",
+        executionRule: "install intent and session seals are not host execution proof",
+      },
+      summary: {
+        observedNodes: nodes.length,
+        verifiedOnlineNodes: nodes.filter(node => node.assessment.state === "verified_online").length,
+        reachableUnverifiedNodes: nodes.filter(node => node.assessment.state === "reachable_unverified").length,
+        activePi2Sessions: sessions.filter(session => session.status === "active" && (session.heartbeatAgeSeconds ?? Infinity) <= 150).length,
+        packageExactMatch: exactMatch,
+      },
+      nodes,
+      telemetryReceipts: {
+        verifiedCount: Number(packet.verified_count ?? 0),
+        rejectedCount: Number(packet.rejected_count ?? 0),
+        legacyCount: Number(packet.legacy_count ?? 0),
+        lastVerifiedAt: packet.last_verified_at ?? null,
+      },
+      pi2Sessions: sessions,
+      bundle: {
+        state: !configured ? "not_configured" : exactMatch ? "exact_match" : "not_session_matched",
+        configured,
+        sessionId: bundleRow?.session_id ?? null,
+        declaredAt: bundleRow?.created_at ? new Date(Number(bundleRow.created_at)).toISOString() : null,
+        declaredSha256,
+        declaredSizeBytes,
+        actualSha256,
+        actualSizeBytes,
+        exactMatch,
+        executionVerified: false,
+      },
+      recentAudit: (auditResult.rows ?? []).map(raw => {
+        const row = raw as Record<string, unknown>;
+        return {
+          sessionId: row.session_id,
+          event: row.event,
+          detail: row.detail,
+          recordedAt: new Date(Number(row.ts)).toISOString(),
+          evidenceClass: "hub_recorded_event",
+        };
+      }),
+    });
+  } catch {
+    res.status(503).json({
+      error: "operational_readiness_unavailable",
+      message: "Readiness evidence could not be assembled; no readiness conclusion was issued.",
+    });
   }
 });
 

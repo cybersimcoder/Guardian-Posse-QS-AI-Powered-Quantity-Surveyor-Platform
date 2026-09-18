@@ -71,4 +71,51 @@ describe("pi2-enclave route — module integrity", () => {
     expect(routeIndex).toContain('router.use("/pi2-enclave", pi2EnclaveRouter)');
     expect(routeIndex).not.toContain('router.use("/api/pi2-enclave", pi2EnclaveRouter)');
   });
+
+  it("requires enrolled receipt evidence before classifying a fresh node as verified online", async () => {
+    const { classifyOperationalNode } = await import("./pi2-enclave.js");
+    const now = Date.parse("2026-09-18T20:00:00.000Z");
+    const baseNode = {
+      node_id: "pi2-field-1",
+      role: "field",
+      label: "Pi 2",
+      status: "online",
+      ip_address: "10.0.0.3",
+      last_seen: "2026-09-18T19:59:30.000Z",
+      registered_at: "2026-09-18T19:00:00.000Z",
+      last_verified_seq: null,
+      last_verified_receipt_hash: null,
+      last_verified_at: null,
+      active_key_count: 0,
+    };
+
+    expect(classifyOperationalNode(baseNode, now).state).toBe("reachable_unverified");
+    expect(classifyOperationalNode({
+      ...baseNode,
+      last_verified_seq: 41,
+      last_verified_receipt_hash: "a".repeat(64),
+      last_verified_at: "2026-09-18T19:59:20.000Z",
+      active_key_count: 1,
+    }, now).state).toBe("verified_online");
+  });
+
+  it("never treats an enrolled identity with a stale heartbeat as online", async () => {
+    const { classifyOperationalNode } = await import("./pi2-enclave.js");
+    const assessment = classifyOperationalNode({
+      node_id: "pi2-field-1",
+      role: "field",
+      label: "Pi 2",
+      status: "online",
+      ip_address: "10.0.0.3",
+      last_seen: "2026-09-18T19:55:00.000Z",
+      registered_at: "2026-09-18T19:00:00.000Z",
+      last_verified_seq: 41,
+      last_verified_receipt_hash: "a".repeat(64),
+      last_verified_at: "2026-09-18T19:54:50.000Z",
+      active_key_count: 1,
+    }, Date.parse("2026-09-18T20:00:00.000Z"));
+
+    expect(assessment.state).toBe("stale");
+    expect(assessment.identity).toBe("verified");
+  });
 });
