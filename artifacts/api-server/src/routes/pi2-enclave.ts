@@ -44,6 +44,7 @@
 
 import { Router, Request, Response, NextFunction } from "express";
 import { createHmac, randomBytes, createHash, timingSafeEqual } from "crypto";
+import { existsSync, statSync, createReadStream } from "fs";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import jwt from "jsonwebtoken";
@@ -99,8 +100,8 @@ export const pi2TableReady = (async () => {
     `);
     tableReady = true;
   } catch {
-    // Tables may already exist — non-fatal
-    tableReady = true;
+    // Fail closed: session routes must not operate without their durable state.
+    tableReady = false;
   }
 })();
 
@@ -118,6 +119,16 @@ async function audit(sessionId: string, event: string, detail: object, ip: strin
       VALUES (${sessionId}, ${event}, ${JSON.stringify(detail)}::jsonb, ${ip}, ${Date.now()})
     `);
   } catch { /* non-fatal */ }
+}
+
+function sha256File(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("sha256");
+    const stream = createReadStream(path);
+    stream.on("data", chunk => hash.update(chunk));
+    stream.on("error", reject);
+    stream.on("end", () => resolve(hash.digest("hex")));
+  });
 }
 
 // ── Admin auth — verified super-admin session or host-side ADMIN_KEY ─────────
@@ -267,6 +278,7 @@ router.get("/install-script", (req: Request, res: Response) => {
   const hubPort = String(req.query.hubPort  ?? "8080").replace(/[^0-9]/g, "");
   const tier    = String(req.query.tier     ?? "enterprise").replace(/[^a-z]/g, "");
   const withMsf = req.query.withMsf === "1" ? "--with-msf" : "";
+  const requestedHubUrl = typeof req.query.hubUrl === "string" ? req.query.hubUrl.trim().replace(/\/+$/, "") : "";
 
   const IP_RE = /^(\d{1,3}\.){3}\d{1,3}$/;
   if (!IP_RE.test(hubIp)) {
@@ -275,6 +287,14 @@ router.get("/install-script", (req: Request, res: Response) => {
   if (!/^\d{1,5}$/.test(hubPort) || Number(hubPort) > 65535) {
     return res.status(400).json({ error: "Invalid hubPort" });
   }
+  // A cloud/reverse-proxy deployment may expose the API below /api-server/api,
+  // while a LAN Hub normally uses http://<ip>:8080/api. Keep the URL in a
+  // deliberately narrow grammar because it is embedded into shell below.
+  if (requestedHubUrl && !/^https?:\/\/[A-Za-z0-9._:-]+(?:\/[A-Za-z0-9._~:/?#[\]@!&()*+,;=%-]*)?$/.test(requestedHubUrl)) {
+    return res.status(400).json({ error: "Invalid hubUrl" });
+  }
+  const apiBase = requestedHubUrl || `http://${hubIp}:${hubPort}/api`;
+  const shellApiBase = `'${apiBase}'`;
 
   const script = `#!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════
@@ -282,6 +302,7 @@ router.get("/install-script", (req: Request, res: Response) => {
 #  Hub: ${hubIp}:${hubPort}
 #
 #  REQUIRED ARGUMENTS: --nonce=<value> --hmac-response=<value>
+#  REQUIRED LOCAL SECRET: --api-key-file=/root/path (root-readable, mode 0400/0600)
 #  (both obtained from the Hub admin who runs POST /key-ceremony)
 #
 #  FULL USAGE — 4 steps:
@@ -297,14 +318,14 @@ router.get("/install-script", (req: Request, res: Response) => {
 # ═══════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
-HUB_IP="${hubIp}"
-HUB_PORT="${hubPort}"
-HUB_API="http://\${HUB_IP}:\${HUB_PORT}/api/pi2-enclave"
+HUB_API_BASE=${shellApiBase}
+HUB_API="\${HUB_API_BASE}/pi2-enclave"
 TIER="${tier}"
 INSTALL_DIR="/opt/spiderclaw"
 RECEIPT_DIR="/var/gp/receipts"
 NONCE=""
 HMAC_RESPONSE=""
+API_KEY_FILE=""
 
 RED='\\033[0;31m'; GREEN='\\033[0;32m'; CYAN='\\033[0;36m'; BOLD='\\033[1m'; RESET='\\033[0m'
 step()  { echo -e "\\n\${CYAN}\${BOLD}▶ \$*\${RESET}"; }
@@ -318,11 +339,16 @@ for arg in "\$@"; do
   case "\$arg" in
     --nonce=*)         NONCE="\${arg#--nonce=}" ;;
     --hmac-response=*) HMAC_RESPONSE="\${arg#--hmac-response=}" ;;
+    --api-key-file=*)  API_KEY_FILE="\${arg#--api-key-file=}" ;;
     --tier=*)          TIER="\${arg#--tier=}" ;;
   esac
 done
 [ -n "\$NONCE" ]         || die "--nonce is required (admin: run POST /key-ceremony and provide the nonce)"
 [ -n "\$HMAC_RESPONSE" ] || die "--hmac-response is required (admin: compute HMAC-SHA256(nonce:hostname:piSerial, key=challenge))"
+[ -n "\$API_KEY_FILE" ]  || die "--api-key-file is required (place the Pi-side PENTEST_API_KEY in a root-readable 0400/0600 file)"
+[ -f "\$API_KEY_FILE" ] && [ ! -L "\$API_KEY_FILE" ] && [ -r "\$API_KEY_FILE" ] || die "API key file must be a readable, non-symlink regular file"
+API_KEY_MODE=\$(stat -c '%a' "\$API_KEY_FILE" 2>/dev/null || stat -f '%Lp' "\$API_KEY_FILE" 2>/dev/null || echo 000)
+case "\$API_KEY_MODE" in 400|600) ;; *) die "API key file must be mode 0400 or 0600" ;; esac
 
 step "Checking Hub reachability"
 curl -sf "\${HUB_API}/ping" > /dev/null 2>&1 \\
@@ -360,8 +386,7 @@ mkdir -p "\$INSTALL_DIR/pentest-bundle-stage"
 # The Hub serves the binary via its bundle server (separate from the API).
 # The bundle-download metadata provides the hash; the binary is served at
 # the hub's bundle-server path.  Adjust BUNDLE_SERVER if your deployment differs.
-BUNDLE_SERVER="http://\${HUB_IP}:\${HUB_PORT}/bundles/pentest-bundle.tar.gz"
-curl -sf -L "\$BUNDLE_SERVER" \\
+curl -sf -L "\${HUB_API}/bundle-download?sessionId=\${SESSION_ID}&download=1" \\
   -H "Authorization: Bearer \$SESSION_TOKEN" \\
   -o "\$INSTALL_DIR/pentest-bundle-stage/pentest-bundle.tar.gz" || die "Bundle binary download failed"
 
@@ -378,7 +403,7 @@ ok "Bundle extracted"
 step "Running Pi2 installer"
 INSTALLER="\$INSTALL_DIR/pentest-bundle-stage/install-pentest-pi.sh"
 [ -f "\$INSTALLER" ] || die "install-pentest-pi.sh not found in bundle"
-bash "\$INSTALLER" --from-hub="\${HUB_IP}" --pi-tier="\${TIER}" ${withMsf}
+bash "\$INSTALLER" --from-hub="\${HUB_API_BASE}" --api-key-file="\${API_KEY_FILE}" --pi-tier="\${TIER}" ${withMsf}
 
 step "Sealing session"
 curl -sf -X POST "\${HUB_API}/seal" \\
@@ -389,8 +414,11 @@ ok "Session sealed — PT2Q-CR issued"
 
 echo ""
 echo -e "\${GREEN}\${BOLD}Pi2 Pen Testing Pi provisioning complete.\${RESET}"
-echo "  API:      http://\$(hostname -I | awk '{print \$1}'):8080/api/pentest-pi/status"
-echo "  Offline C2: http://\$(hostname -I | awk '{print \$1}'):8090"
+echo "  Remote Hub API: \${HUB_API_BASE}"
+echo "  Telemetry:      \${HUB_API_BASE}/pentest-pi"
+echo "  PCAP watcher:   gp-pcap-watcher.service"
+echo "  Offline C2:     http://\$(hostname -I | awk '{print \$1}'):8090"
+echo "  Local Node API: not installed (remote-Hub mode)"
 `;
 
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -659,6 +687,33 @@ router.get("/bundle-download", requirePi2Session, async (req: Request, res: Resp
       });
     }
     const snapshot = snap.snapshot as { bundleHash?: string; bundleSizeBytes?: number; bundleLabel?: string };
+    if (req.query.download === "1") {
+      const bundlePath = process.env.PI2_BUNDLE_PATH ?? process.env.PI2_PENTEST_BUNDLE;
+      if (!bundlePath || !existsSync(bundlePath) || !statSync(bundlePath).isFile()) {
+        return res.status(503).json({ error: "Pi2 bundle is not configured on this Hub", hint: "Set PI2_BUNDLE_PATH to the verified pentest-bundle.tar.gz and restart the API." });
+      }
+      const declaredHash = String(snapshot.bundleHash ?? "").toLowerCase();
+      const declaredSize = Number(snapshot.bundleSizeBytes);
+      const actualSize = statSync(bundlePath).size;
+      if (!/^[a-f0-9]{64}$/.test(declaredHash) || !Number.isSafeInteger(declaredSize) || declaredSize !== actualSize) {
+        return res.status(409).json({ error: "Pi2 bundle metadata does not match the configured file", declaredSize, actualSize });
+      }
+      let actualHash: string;
+      try {
+        actualHash = await sha256File(bundlePath);
+      } catch {
+        return res.status(503).json({ error: "Unable to verify configured Pi2 bundle" });
+      }
+      if (actualHash !== declaredHash) {
+        return res.status(409).json({ error: "Pi2 bundle hash mismatch; refusing to stream" });
+      }
+      const safeLabel = String(snapshot.bundleLabel ?? "pentest-bundle")
+        .replace(/[^A-Za-z0-9._-]/g, "_")
+        .slice(0, 80) || "pentest-bundle";
+      res.type("application/gzip");
+      res.setHeader("Content-Disposition", `attachment; filename="${safeLabel}.tar.gz"`);
+      return createReadStream(bundlePath).pipe(res);
+    }
     res.json({
       schema: "PT2D-CR",
       sessionId,

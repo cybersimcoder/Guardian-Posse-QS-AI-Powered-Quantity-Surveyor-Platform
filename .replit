@@ -269,6 +269,7 @@ OTCOMPLY_CLIENT_ID = "7"
 GP_RTOS_PRODUCTION_URL = "https://guardianposse.com"
 
 [userenv.development]
+PI2_BUNDLE_PATH = "/home/runner/workspace/scripts/spiderclaw-pi/dist/pentest-bundle.tar.gz"
 
 [userenv.production]
 KOJIE_TOOLS_PRODUCTION_URL = "https://kojieai.com"

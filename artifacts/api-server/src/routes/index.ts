@@ -476,7 +476,7 @@ router.use(piEnclaveRouter);
 // GET  /api/pi2-enclave/audit           — audit log entries
 // GET  /api/pi2-enclave/bundle-hash     — declared bundle SHA-256 for verification
 import pi2EnclaveRouter from "./pi2-enclave.js";
-router.use("/api/pi2-enclave", pi2EnclaveRouter);
+router.use("/pi2-enclave", pi2EnclaveRouter);
 
 // ── Regulation Update Tracker — GP-#1992 ─────────────────────────────────────
 // Public read endpoints (frameworks, events, status) + admin-gated manual run.

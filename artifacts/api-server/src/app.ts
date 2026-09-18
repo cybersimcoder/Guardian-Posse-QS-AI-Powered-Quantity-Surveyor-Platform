@@ -616,6 +616,10 @@ const ARTB_PUBLIC_RE = /^\/(api|api-server\/api)\/artrails\/(status|intelligence
 const ARTB_WRITE_RE  = /^\/(api|api-server\/api)\/artrails\/(telemetry|vcg-gate|spiderclaw)(\/|$)?(\?.*)?$/;
 // InstallerPi — route handler enforces BFS contact gate; both Clerk passes skip.
 const INSTALLER_PI_RE = /^(\/(api|api-server\/api))?\/installer-pi(\/|$)/;
+// Pi2 enclave routes authenticate inside pi2-enclave.ts with either the
+// explicit public bootstrap contract, admin credentials, or an IP-bound
+// short-lived Pi2 session. Clerk must not intercept machine bootstrap traffic.
+const PI2_ENCLAVE_RE = /^\/(api|api-server\/api)\/pi2-enclave(\/|$)/;
 
 const LOOT_RE = /^\/(api|api-server\/api)\/loot(\/|$)/;
 const LOOT_PUBLIC_RE = /^\/(api|api-server\/api)\/loot\/(list|pcap\/list)(\/|$)?(\?.*)?$/;
@@ -707,6 +711,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  if (PI2_ENCLAVE_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Platform auth — local account system (offline / customer-owned Hub).
   // These routes issue and verify platform JWTs using SESSION_SECRET; they have
   // no dependency on Clerk and must bypass both Clerk middleware passes.
@@ -776,6 +783,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   }
   // InstallerPi Enclave — skip second Clerk decoration pass; route handler gates itself.
   if (INSTALLER_PI_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (PI2_ENCLAVE_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   // Platform auth — skip second Clerk decoration pass for both public + authenticated routes.
