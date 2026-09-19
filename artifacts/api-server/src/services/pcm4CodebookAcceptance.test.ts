@@ -58,7 +58,7 @@ function fixture() {
     actor: "builder@gpcybersecurity.com",
   });
   registry.approve(artifact.artifactDigest, "approver@gpcybersecurity.com");
-  return { artifact, acceptancePrivateKey: acceptanceKeys.privateKey };
+  return { artifact, acceptancePrivateKey: acceptanceKeys.privateKey, codebookRegistry: registry };
 }
 
 afterEach(() => {
@@ -79,7 +79,7 @@ afterEach(() => {
 
 describe("PCM4 Codebook workload acceptance", () => {
   it("records no workload bytes and accepts an independently signed exact run", () => {
-    const { artifact, acceptancePrivateKey } = fixture();
+    const { artifact, acceptancePrivateKey, codebookRegistry } = fixture();
     const registry = new Pcm4CodebookAcceptanceRegistry();
     const centroid = artifact.entries[0]!.centroid;
     const exactBytes = Buffer.from(Array.from({ length: 32 }, () => centroid).flat());
@@ -108,8 +108,8 @@ describe("PCM4 Codebook workload acceptance", () => {
     expect(registry.status(artifact.artifactDigest).promotionEligible).toBe(true);
   });
 
-  it("records representative byte drift and blocks attestation", () => {
-    const { artifact, acceptancePrivateKey } = fixture();
+  it("restores and independently attests representative telemetry byte-for-byte", () => {
+    const { artifact, acceptancePrivateKey, codebookRegistry } = fixture();
     const registry = new Pcm4CodebookAcceptanceRegistry();
     const run = registry.run({
       artifactDigest: artifact.artifactDigest,
@@ -126,14 +126,22 @@ describe("PCM4 Codebook workload acceptance", () => {
       acceptancePrivateKey,
     ).toString("base64");
 
-    expect(run.passed).toBe(false);
-    expect(run.cases[0]?.exact).toBe(false);
-    expect(() => registry.attest(
+    expect(run.passed).toBe(true);
+    expect(run.cases[0]?.exact).toBe(true);
+    const attested = registry.attest(
       run.acceptanceDigest,
       signature,
       "independent-reviewer@gpcybersecurity.com",
-    )).toThrow(/failed byte-exact acceptance/i);
-    expect(registry.status(artifact.artifactDigest).promotionEligible).toBe(false);
+    );
+    expect(attested.codecContract).toBe("nucleus-full-lossless-v2");
+    expect(registry.status(artifact.artifactDigest).promotionEligible).toBe(true);
+    codebookRegistry.activate(artifact.artifactDigest, "activation-authority@gpcybersecurity.com");
+    const production = codebookRegistry.promote(
+      artifact.artifactDigest,
+      "production-authority@gpcybersecurity.com",
+    );
+    expect(production.state).toBe("production");
+    expect(codebookRegistry.status().readiness.productionPromotionAllowed).toBe(true);
   });
 
   it("rejects self-attestation even with a valid reviewer signature", () => {

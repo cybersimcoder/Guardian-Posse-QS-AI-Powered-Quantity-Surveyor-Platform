@@ -71,7 +71,7 @@ describe("PCM4 Codebook registry", () => {
     expect(status.policy.codebooksAreEncryptionKeys).toBe(false);
   });
 
-  it("registers, approves, activates, and revokes only a correctly signed artifact", () => {
+  it("registers, approves, activates, promotes, and revokes only a correctly signed artifact", () => {
     const { artifact, signature } = fixture();
     const registry = new Pcm4CodebookRegistry();
 
@@ -89,6 +89,22 @@ describe("PCM4 Codebook registry", () => {
     expect(active.state).toBe("active_evaluation");
     expect(registry.activeEntries()?.artifactDigest).toBe(candidate.artifactDigest);
     expect(registry.status().readiness.productionPromotionAllowed).toBe(false);
+
+    const production = registry.promote(
+      candidate.artifactDigest,
+      "production-authority@gpcybersecurity.com",
+    );
+    expect(production.state).toBe("production");
+    expect(registry.activeEntries()?.state).toBe("production");
+    expect(registry.status().readiness.productionPromotionAllowed).toBe(true);
+    expect(registry.status().policy.codebookModeIsProductionCertified).toBe(true);
+    const suspended = registry.suspendProduction(
+      candidate.artifactDigest,
+      "evidence-revoker@gpcybersecurity.com",
+    );
+    expect(suspended.state).toBe("active_evaluation");
+    expect(registry.status().readiness.productionPromotionAllowed).toBe(false);
+    registry.promote(candidate.artifactDigest, "production-authority-2@gpcybersecurity.com");
 
     const revoked = registry.revoke(
       candidate.artifactDigest,

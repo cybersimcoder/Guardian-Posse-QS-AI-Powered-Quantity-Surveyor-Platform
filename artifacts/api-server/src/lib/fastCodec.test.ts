@@ -325,13 +325,44 @@ describe("encodeFull / decodeFull — Phase 4 + 5 pipeline", () => {
     expect(dec.length).toBe(data.length);
   });
 
-  it("GCQ round-trip is self-consistent (same codebook → same decoded bytes)", () => {
+  it("GCQ round-trip restores representative text byte-for-byte", () => {
     const cb   = makeCodebook();
     const data = Buffer.from("consistent reconstruction test payload");
     const res  = encodeFull(cb, data);
     const dec1 = decodeFull(cb, res.packed);
     const dec2 = decodeFull(cb, res.packed);
-    expect(dec1).toEqual(dec2);
+    expect(dec1).toEqual(data);
+    expect(dec2).toEqual(data);
+    expect(res.streamFormat).toBe("nucleus-full-lossless-v2");
+  });
+
+  it("restores binary, odd-length, and adversarial payloads byte-for-byte", () => {
+    const cb = makeCodebook();
+    const payloads = [
+      Buffer.from([0]),
+      Buffer.from([0, 255, 1]),
+      Buffer.from(Array.from({ length: 4097 }, (_, i) => (i * 131 + 17) & 0xff)),
+      Buffer.from('{"sensor":"RP-17","doseRate":0.0142,"unit":"mSv/h"}'),
+    ];
+    for (const data of payloads) {
+      const encoded = encodeFull(cb, data);
+      expect(decodeFull(cb, encoded.packed)).toEqual(data);
+    }
+  });
+
+  it("fails closed when a lossless correction payload is truncated", () => {
+    const cb = makeCodebook();
+    const encoded = encodeFull(cb, Buffer.from("representative telemetry payload"));
+    expect(() => decodeFull(cb, encoded.packed.subarray(0, encoded.packed.length - 2)))
+      .toThrow(/truncated|ended before/i);
+  });
+
+  it("detects byte tampering in a version 2 stream", () => {
+    const cb = makeCodebook();
+    const encoded = encodeFull(cb, Buffer.from("representative telemetry payload"));
+    const tampered = Uint8Array.from(encoded.packed);
+    tampered[tampered.length - 2] ^= 0x01;
+    expect(() => decodeFull(cb, tampered)).toThrow(/integrity|truncated|ended before/i);
   });
 
   it("RAW segments are reconstructed byte-for-byte", () => {

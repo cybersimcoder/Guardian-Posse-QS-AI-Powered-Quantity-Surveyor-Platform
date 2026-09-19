@@ -19,6 +19,7 @@
  * GP-#34 (GCQ) · GP-#36 (APWR) · GP-#01 (CRTA) — Nucleus codec IP
  */
 
+import { createHash } from "node:crypto";
 import { CodebookEntry, CODEBOOK_SIZE, BLOCK_BYTES } from "./codec.js";
 
 // ── Phase 1: O(1) Precomputed Lookup Table ────────────────────────────────────
@@ -420,7 +421,9 @@ const FULL_MINMATCH  = 4;       // min match to emit LZ token instead of GCQ
 const TOK_GCQ = 0x00;   // GCQ codeword segment  (Huffman-encoded)
 const TOK_LZ  = 0x01;   // LZ back-reference
 const TOK_RAW = 0x02;   // raw literal (incompressible chunk, Phase 4)
+const TOK_GCQ_LOSSLESS = 0x03; // GCQ segment + sparse exact-byte corrections
 const TOK_END = 0xff;   // end-of-stream sentinel
+const FULL_V2_MAGIC = [0x4e, 0x43, 0x46, 0x32] as const; // "NCF2"
 
 // ── encodeFull result ─────────────────────────────────────────────────────────
 
@@ -438,6 +441,8 @@ export interface FullStats {
   lzBytes:   number;
   /** Input bytes emitted as raw literals. */
   rawBytes:  number;
+  /** Exact-byte correction bytes carried by lossless GCQ tokens. */
+  correctionBytes: number;
 }
 
 export interface FullEncodeResult {
@@ -451,6 +456,8 @@ export interface FullEncodeResult {
   compressionRatio: number;
   encodeMs:         number;
   stats:            FullStats;
+  /** Versioned wire contract. Version 2 is intrinsically byte-exact. */
+  streamFormat:     "nucleus-full-lossless-v2";
   /** Reuse as lutCache on subsequent calls to skip Phase 1 rebuild. */
   lut:              Uint8Array;
 }
@@ -475,8 +482,12 @@ export interface FullEncodeResult {
  *   Novel low-entropy segments are encoded through the O(1) LUT and compressed
  *   with per-segment canonical Huffman.
  *
- * Token stream format (self-describing, no external metadata needed):
- *   TOK_GCQ (0x00): [count u16LE] [huffLen u16LE] [16 lengths u8] [huffBits]
+ * Version 2 token stream format (self-describing, no external metadata needed):
+ *   Header: "NCF2" magic + original byte count u32LE + SHA-256(original bytes)
+ *   TOK_GCQ_LOSSLESS (0x03):
+ *     [count u16LE] [byteCount u16LE] [huffLen u16LE] [16 lengths u8]
+ *     [huffBits] [correctionMask ceil(byteCount/8)] [corrected literal bytes]
+ *   TOK_GCQ (0x00): legacy decoder support only; new encodes use lossless GCQ.
  *   TOK_LZ  (0x01): [off_hi u8] [off_lo u8] [len u8]
  *   TOK_RAW (0x02): [len u8] [raw bytes: len]
  *   TOK_END (0xff): end sentinel
@@ -497,6 +508,7 @@ export function encodeFull(
   const stats: FullStats = {
     gcqTokens: 0, lzTokens: 0, rawTokens: 0,
     gcqBytes:  0, lzBytes:  0, rawBytes:  0,
+    correctionBytes: 0,
   };
 
   // LZ hash-chain state
@@ -505,6 +517,7 @@ export function encodeFull(
 
   // Accumulator for the current GCQ segment (flushed on LZ/RAW interrupts)
   let pendingCws:   number[] = [];
+  let pendingRaw:   number[] = [];
   let pendingBytes  = 0;
 
   /** Serialize the pending GCQ segment as a TOK_GCQ token and reset. */
@@ -516,18 +529,35 @@ export function encodeFull(
     const tree     = buildHuffman(freq);
     const huffBits = huffmanEncode(cws, tree);
     const count    = cws.length;
+    const correctionMask = new Uint8Array(Math.ceil(pendingBytes / 8));
+    const corrections: number[] = [];
+    for (let byteIndex = 0; byteIndex < pendingBytes; byteIndex++) {
+      const codeword = pendingCws[Math.floor(byteIndex / 2)]!;
+      const reconstructed = Math.round(codebook[codeword]!.centroid[byteIndex % 2]!);
+      const original = pendingRaw[byteIndex]!;
+      if (reconstructed !== original) {
+        correctionMask[byteIndex >> 3] |= 1 << (byteIndex & 7);
+        corrections.push(original);
+      }
+    }
 
-    // Token layout: type | count(2) | huffLen(2) | lengths(16) | huffBits
+    // Token layout: type | count(2) | byteCount(2) | huffLen(2) |
+    // lengths(16) | huffBits | sparse correction mask | corrected bytes.
     out.push(
-      TOK_GCQ,
+      TOK_GCQ_LOSSLESS,
       count      & 0xff, (count      >> 8) & 0xff,
+      pendingBytes & 0xff, (pendingBytes >> 8) & 0xff,
       huffBits.length & 0xff, (huffBits.length >> 8) & 0xff,
       ...Array.from(tree.lengths),     // exactly 16 bytes
       ...Array.from(huffBits),
+      ...Array.from(correctionMask),
+      ...corrections,
     );
     stats.gcqTokens++;
     stats.gcqBytes += pendingBytes;
+    stats.correctionBytes += correctionMask.length + corrections.length;
     pendingCws    = [];
+    pendingRaw    = [];
     pendingBytes  = 0;
   }
 
@@ -607,12 +637,14 @@ export function encodeFull(
     // ── Phases 1-3: GCQ encode (O(1) LUT + accumulate for Huffman) ──
     if (i + 1 < n) {
       pendingCws.push(lut[(data[i]! << 8) | data[i + 1]!]!);
+      pendingRaw.push(data[i]!, data[i + 1]!);
       pendingBytes += 2;
       updateChain(i);
       i += 2;
     } else {
       // Single trailing byte — pad high with 0
       pendingCws.push(lut[data[i]! << 8]!);
+      pendingRaw.push(data[i]!);
       pendingBytes += 1;
       i++;
     }
@@ -621,11 +653,12 @@ export function encodeFull(
   flushGcq();
   out.push(TOK_END);
 
-  // Prepend a 4-byte little-endian original byte count as the stream header.
-  // decodeFull uses this to trim GCQ padding (2-byte block alignment can add
-  // one extra centroid byte for odd-length inputs or 255-boundary splits).
+  // Prepend a versioned magic plus little-endian original byte count. decodeFull
+  // also retains support for the legacy unversioned four-byte length header.
   const packed = new Uint8Array([
+    ...FULL_V2_MAGIC,
     n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >> 24) & 0xff,
+    ...createHash("sha256").update(data).digest(),
     ...out,
   ]);
 
@@ -636,6 +669,7 @@ export function encodeFull(
     compressionRatio: parseFloat((n / Math.max(packed.length, 1)).toFixed(2)),
     encodeMs:         Date.now() - t0,
     stats,
+    streamFormat:     "nucleus-full-lossless-v2",
     lut,
   };
 }
@@ -654,12 +688,23 @@ export function encodeFull(
  * produces the same decoded bytes.
  */
 export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buffer {
-  // Read 4-byte little-endian original byte count from the stream header
+  const isV2 =
+    encoded[0] === FULL_V2_MAGIC[0]
+    && encoded[1] === FULL_V2_MAGIC[1]
+    && encoded[2] === FULL_V2_MAGIC[2]
+    && encoded[3] === FULL_V2_MAGIC[3];
+  const headerOffset = isV2 ? 4 : 0;
+  const minimumHeader = isV2 ? 40 : 4;
+  if (encoded.length < minimumHeader) throw new Error("Nucleus Full stream header is truncated");
   const originalBytes =
-    encoded[0]! | (encoded[1]! << 8) | (encoded[2]! << 16) | (encoded[3]! << 24);
+    encoded[headerOffset]! |
+    (encoded[headerOffset + 1]! << 8) |
+    (encoded[headerOffset + 2]! << 16) |
+    (encoded[headerOffset + 3]! << 24);
 
   const out: number[] = [];
-  let i = 4;   // skip header
+  const expectedDigest = isV2 ? encoded.subarray(8, 40) : null;
+  let i = isV2 ? 40 : 4;
 
   while (i < encoded.length) {
     const type = encoded[i++]!;
@@ -681,6 +726,38 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
         const e = codebook[codewords[k]!]!;
         out.push(Math.round(e.centroid[0]!), Math.round(e.centroid[1]!));
       }
+      continue;
+    }
+
+    // ── Version 2 byte-exact GCQ token ───────────────────────────────────────
+    if (type === TOK_GCQ_LOSSLESS) {
+      if (!isV2) throw new Error("Lossless GCQ token requires a version 2 stream header");
+      const count = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
+      const byteCount = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
+      const huffLen = encoded[i]! | (encoded[i + 1]! << 8); i += 2;
+      const lengths = Array.from(encoded.subarray(i, i + 16)); i += 16;
+      const huffBuf = encoded.subarray(i, i + huffLen); i += huffLen;
+      const maskLen = Math.ceil(byteCount / 8);
+      const mask = encoded.subarray(i, i + maskLen); i += maskLen;
+      if (lengths.length !== 16 || huffBuf.length !== huffLen || mask.length !== maskLen) {
+        throw new Error("Lossless GCQ token is truncated");
+      }
+      const tree = reconstructHuffman(lengths);
+      const codewords = huffmanDecode(huffBuf, tree, count);
+      const segment: number[] = [];
+      for (let k = 0; k < count; k++) {
+        const entry = codebook[codewords[k]!]!;
+        if (!entry) throw new Error("Lossless GCQ token references an invalid Codebook entry");
+        segment.push(Math.round(entry.centroid[0]!), Math.round(entry.centroid[1]!));
+      }
+      segment.length = byteCount;
+      for (let byteIndex = 0; byteIndex < byteCount; byteIndex++) {
+        if ((mask[byteIndex >> 3]! & (1 << (byteIndex & 7))) !== 0) {
+          if (i >= encoded.length) throw new Error("Lossless GCQ correction payload is truncated");
+          segment[byteIndex] = encoded[i++]!;
+        }
+      }
+      out.push(...segment);
       continue;
     }
 
@@ -706,5 +783,13 @@ export function decodeFull(codebook: CodebookEntry[], encoded: Uint8Array): Buff
 
   // Trim to original byte count — GCQ block alignment can add one extra centroid
   // byte when the last literal run ends on an odd boundary.
-  return Buffer.from(out).subarray(0, originalBytes);
+  if (out.length < originalBytes) throw new Error("Nucleus Full stream ended before the declared byte count");
+  const decoded = Buffer.from(out).subarray(0, originalBytes);
+  if (expectedDigest) {
+    const actualDigest = createHash("sha256").update(decoded).digest();
+    if (!actualDigest.equals(expectedDigest)) {
+      throw new Error("Nucleus Full stream integrity digest mismatch");
+    }
+  }
+  return decoded;
 }

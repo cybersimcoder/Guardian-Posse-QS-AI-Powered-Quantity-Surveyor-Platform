@@ -31,7 +31,11 @@ let _codebook: CodebookEntry[] | null = null;
 let _codebookDigest: string | null = null;
 let _cachedLut: Uint8Array | null = null;
 
-function getCodebook(): { entries: CodebookEntry[]; artifactDigest: string } | null {
+function getCodebook(): {
+  entries: CodebookEntry[];
+  artifactDigest: string;
+  state: "active_evaluation" | "production";
+} | null {
   const active = pcm4CodebookRegistry.activeEntries();
   if (!active) return null;
   if (!_codebook || _codebookDigest !== active.artifactDigest) {
@@ -39,7 +43,7 @@ function getCodebook(): { entries: CodebookEntry[]; artifactDigest: string } | n
     _codebookDigest = active.artifactDigest;
     _cachedLut = null;
   }
-  return { entries: _codebook, artifactDigest: _codebookDigest };
+  return { entries: _codebook, artifactDigest: _codebookDigest, state: active.state };
 }
 
 const router = Router();
@@ -131,9 +135,12 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
       compressionFactor: result.originalBytes / Math.max(result.packedBytes, 1),
       savingsPercent: Math.max(0, (1 - result.packedBytes / Math.max(result.originalBytes, 1)) * 100),
       mode:          "nucleus-full",
-      profile:       "nucleus-codebook-evaluation",
+      streamFormat:  result.streamFormat,
+      profile:       codebook.state === "production"
+        ? "nucleus-codebook-production"
+        : "nucleus-codebook-evaluation",
       codebookArtifactDigest: codebook.artifactDigest,
-      productionCertified: false,
+      productionCertified: codebook.state === "production",
       blockId:       crypto.randomBytes(8).toString("hex"),
       receiptId:     crypto.randomBytes(8).toString("hex"),
       seq:           embeddedCodec.blocksEncoded,
@@ -190,9 +197,12 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
         ok: true,
         data: decoded.toString("utf8"),
         mode: "nucleus-full",
-        profile: "nucleus-codebook-evaluation",
+        streamFormat: "nucleus-full-lossless-v2",
+        profile: codebook.state === "production"
+          ? "nucleus-codebook-production"
+          : "nucleus-codebook-evaluation",
         codebookArtifactDigest: codebook.artifactDigest,
-        productionCertified: false,
+        productionCertified: codebook.state === "production",
       });
       return;
     }
@@ -338,7 +348,32 @@ router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requi
       : req.params.acceptanceDigest;
     const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
     const record = pcm4CodebookAcceptanceRegistry.revoke(digest ?? "", actor, reason);
+    pcm4CodebookRegistry.suspendProduction(record.artifactDigest, actor);
     res.json({ ok: true, record });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/:digest/promote", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
+    const acceptance = pcm4CodebookAcceptanceRegistry.status(digest ?? "");
+    const qualifying = acceptance.records.filter(record =>
+      record.passed
+      && Boolean(record.attestedAt)
+      && !record.revokedAt
+      && record.attestationSignerFingerprint === acceptance.trustedReviewerFingerprint,
+    );
+    if (!acceptance.promotionEligible || qualifying.length === 0) {
+      throw new Error("Production promotion requires current independently attested byte-exact acceptance");
+    }
+    if (qualifying.some(record => record.attestedBy === actor)) {
+      throw new Error("Production promoter must be distinct from the acceptance reviewer");
+    }
+    const record = pcm4CodebookRegistry.promote(digest ?? "", actor);
+    res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }

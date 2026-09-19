@@ -19,7 +19,7 @@ export type Pcm4AcceptanceRecord = {
   artifactDigest: string;
   workloadId: string;
   workloadManifestDigest: string;
-  codecContract: "nucleus-full-evaluation-v1";
+  codecContract: "nucleus-full-lossless-v2";
   cases: Pcm4AcceptanceCase[];
   passed: boolean;
   runAt: string;
@@ -124,7 +124,7 @@ function acceptancePreimage(input: {
     artifactDigest: input.artifactDigest,
     workloadId: input.workloadId,
     workloadManifestDigest: input.workloadManifestDigest,
-    codecContract: "nucleus-full-evaluation-v1",
+    codecContract: "nucleus-full-lossless-v2",
     cases: input.cases,
     passed: input.cases.length > 0 && input.cases.every(entry => entry.exact),
     runAt: input.runAt,

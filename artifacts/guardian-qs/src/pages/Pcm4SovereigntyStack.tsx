@@ -17,6 +17,7 @@ import {
   useRevokeCandidate,
   useRunAcceptance,
   useAttestAcceptance,
+  usePromoteCodebook,
   CodebookRecord
 } from "@/hooks/use-nucleus-codebooks";
 import { useAuth } from "@/lib/authContext";
@@ -65,6 +66,7 @@ export default function NucleusEdgeSurface() {
   const revokeCandidate = useRevokeCandidate();
   const runAcceptance = useRunAcceptance();
   const attestAcceptance = useAttestAcceptance();
+  const promoteCodebook = usePromoteCodebook();
 
   const [artifactJson, setArtifactJson] = useState("");
   const [signature, setSignature] = useState("");
@@ -229,6 +231,27 @@ export default function NucleusEdgeSurface() {
                       label={status?.acceptance.promotionEligible ? "PROMOTION ELIGIBLE" : "PROMOTION BLOCKED"}
                     />
                   </div>
+
+                  {status?.acceptance.promotionEligible
+                    && status.activeCodebook?.state === "active_evaluation" && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-emerald-900/50 bg-emerald-950/20 rounded-lg p-3">
+                      <div>
+                        <div className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                          Independent acceptance complete
+                        </div>
+                        <div className="text-[9px] text-slate-500 mt-1">
+                          Production promotion is a separate named super-admin action.
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => promoteCodebook.mutate(status.activeCodebook!.artifactDigest)}
+                        disabled={promoteCodebook.isPending}
+                        className="px-4 py-2 rounded bg-emerald-800/50 border border-emerald-700 text-emerald-200 text-[9px] font-bold uppercase tracking-widest disabled:opacity-40"
+                      >
+                        {promoteCodebook.isPending ? "Promoting..." : "Promote to Production"}
+                      </button>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#03060d] border border-slate-800 rounded-lg p-4">
                     <div className="space-y-3">

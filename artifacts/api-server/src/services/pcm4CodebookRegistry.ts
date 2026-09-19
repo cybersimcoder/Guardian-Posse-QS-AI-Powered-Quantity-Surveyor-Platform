@@ -12,6 +12,7 @@ export type Pcm4CodebookState =
   | "candidate"
   | "approved_evaluation"
   | "active_evaluation"
+  | "production"
   | "retired"
   | "revoked";
 
@@ -43,6 +44,8 @@ export type Pcm4CodebookRecord = {
   approvedBy: string | null;
   activatedAt: string | null;
   activatedBy: string | null;
+  productionAt?: string | null;
+  productionBy?: string | null;
   retiredAt: string | null;
   revokedAt: string | null;
   revokedBy: string | null;
@@ -65,8 +68,8 @@ export type Pcm4CodebookStatus = {
   };
   readiness: {
     productionLossless: "available";
-    codebookMode: "not_configured" | "candidate" | "approved_evaluation" | "active_evaluation" | "revoked";
-    productionPromotionAllowed: false;
+    codebookMode: "not_configured" | "candidate" | "approved_evaluation" | "active_evaluation" | "production" | "revoked";
+    productionPromotionAllowed: boolean;
     reason: string;
   };
   trust: {
@@ -81,7 +84,7 @@ export type Pcm4CodebookStatus = {
     codebooksAreEncryptionKeys: false;
     aiCanAuthorizeLifecycleChanges: false;
     activationRequiresNamedSuperAdmin: true;
-    codebookModeIsProductionCertified: false;
+    codebookModeIsProductionCertified: boolean;
   };
 };
 
@@ -177,9 +180,14 @@ export class Pcm4CodebookRegistry {
   status(): Pcm4CodebookStatus {
     const state = readState();
     const trust = publicKey();
-    const active = state.records.find(record => record.state === "active_evaluation") ?? null;
+    const active = state.records.find(record =>
+      record.state === "active_evaluation" || record.state === "production",
+    ) ?? null;
+    const isProduction = active?.state === "production";
     const latest = active ?? state.records.at(-1) ?? null;
-    const codebookMode = active
+    const codebookMode = isProduction
+      ? "production"
+      : active
       ? "active_evaluation"
       : latest?.state === "approved_evaluation"
         ? "approved_evaluation"
@@ -188,8 +196,10 @@ export class Pcm4CodebookRegistry {
           : latest?.state === "revoked"
             ? "revoked"
             : "not_configured";
-    const reason = active
-      ? "A signed Codebook is active for evaluation. Production promotion remains blocked until workload-specific byte-exact acceptance is independently recorded."
+    const reason = isProduction
+      ? "The active Codebook passed representative byte-exact acceptance, independent attestation, and explicit named production promotion."
+      : active
+      ? "A signed Codebook is active for evaluation. Production promotion requires representative byte-exact acceptance, independent attestation, and a separate named promotion action."
       : trust
         ? "A trusted signer is configured, but no signed Codebook is active for evaluation."
         : "The lossless Nucleus profile is available. Codebook evaluation is blocked until an Ed25519 trust root is configured.";
@@ -203,7 +213,7 @@ export class Pcm4CodebookRegistry {
       readiness: {
         productionLossless: "available",
         codebookMode,
-        productionPromotionAllowed: false,
+        productionPromotionAllowed: isProduction,
         reason,
       },
       trust: {
@@ -218,7 +228,7 @@ export class Pcm4CodebookRegistry {
         codebooksAreEncryptionKeys: false,
         aiCanAuthorizeLifecycleChanges: false,
         activationRequiresNamedSuperAdmin: true,
-        codebookModeIsProductionCertified: false,
+        codebookModeIsProductionCertified: isProduction,
       },
     };
   }
@@ -260,6 +270,8 @@ export class Pcm4CodebookRegistry {
       approvedBy: null,
       activatedAt: null,
       activatedBy: null,
+      productionAt: null,
+      productionBy: null,
       retiredAt: null,
       revokedAt: null,
       revokedBy: null,
@@ -308,7 +320,7 @@ export class Pcm4CodebookRegistry {
     }
     const now = new Date().toISOString();
     for (const existing of state.records) {
-      if (existing.state === "active_evaluation") {
+      if (existing.state === "active_evaluation" || existing.state === "production") {
         existing.state = "retired";
         existing.retiredAt = now;
       }
@@ -317,6 +329,55 @@ export class Pcm4CodebookRegistry {
     record.activatedAt = now;
     record.activatedBy = actor;
     record.retiredAt = null;
+    writeState(state);
+    return record;
+  }
+
+  promote(digest: string, actorValue: string): Pcm4CodebookRecord {
+    const actor = requireActor(actorValue);
+    const state = readState();
+    const record = findRecord(state, digest);
+    if (record.state !== "active_evaluation") {
+      throw new Error("Only an active evaluation Codebook can be promoted to production");
+    }
+    const lifecycleActors = new Set([
+      record.createdBy,
+      record.approvedBy,
+      record.activatedBy,
+    ].filter((value): value is string => Boolean(value)));
+    if (lifecycleActors.has(actor)) {
+      throw new Error("Production promotion requires a named operator distinct from prior lifecycle actors");
+    }
+    const trust = publicKey();
+    if (!trust || trust.fingerprint !== record.signerFingerprint) {
+      throw new Error("The registered Codebook signer no longer matches the configured trust root");
+    }
+    const artifact = verifyCodebookArtifactV2(record.artifact, record.artifactDigest);
+    if (!crypto.verify(
+      null,
+      Buffer.from(`nucleus-codebook-v2:${artifact.artifactDigest}`, "utf8"),
+      trust.key,
+      signatureBytes(record.signature),
+    )) {
+      throw new Error("Codebook signature revalidation failed");
+    }
+    record.state = "production";
+    record.productionAt = new Date().toISOString();
+    record.productionBy = actor;
+    writeState(state);
+    return record;
+  }
+
+  suspendProduction(digest: string, actorValue: string): Pcm4CodebookRecord {
+    const actor = requireActor(actorValue);
+    const state = readState();
+    const record = findRecord(state, digest);
+    if (record.state !== "production") return record;
+    record.state = "active_evaluation";
+    record.productionAt = null;
+    record.productionBy = null;
+    record.activatedAt = new Date().toISOString();
+    record.activatedBy = actor;
     writeState(state);
     return record;
   }
@@ -338,12 +399,22 @@ export class Pcm4CodebookRegistry {
     return record;
   }
 
-  activeEntries(): { entries: CodebookEntry[]; artifactDigest: string } | null {
+  activeEntries(): {
+    entries: CodebookEntry[];
+    artifactDigest: string;
+    state: "active_evaluation" | "production";
+  } | null {
     const state = readState();
-    const active = state.records.find(record => record.state === "active_evaluation");
+    const active = state.records.find(record =>
+      record.state === "active_evaluation" || record.state === "production",
+    );
     if (!active) return null;
     const verified = verifyCodebookArtifactV2(active.artifact, active.artifactDigest);
-    return { entries: verified.entries, artifactDigest: verified.artifactDigest };
+    return {
+      entries: verified.entries,
+      artifactDigest: verified.artifactDigest,
+      state: active.state as "active_evaluation" | "production",
+    };
   }
 
   verifiedEntries(artifactDigest: string): {
