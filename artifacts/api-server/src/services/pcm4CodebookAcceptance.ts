@@ -1,0 +1,287 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { decodeFull, encodeFull } from "@guardian-posse/nucleus-sdk";
+import { pcm4CodebookRegistry } from "./pcm4CodebookRegistry.js";
+
+export type Pcm4AcceptanceCase = {
+  caseId: string;
+  inputDigest: string;
+  decodedDigest: string;
+  inputBytes: number;
+  packedBytes: number;
+  exact: boolean;
+};
+
+export type Pcm4AcceptanceRecord = {
+  schema: "pcm4-codebook-acceptance-v1";
+  acceptanceDigest: string;
+  artifactDigest: string;
+  workloadId: string;
+  workloadManifestDigest: string;
+  codecContract: "nucleus-full-evaluation-v1";
+  cases: Pcm4AcceptanceCase[];
+  passed: boolean;
+  runAt: string;
+  runBy: string;
+  attestedAt: string | null;
+  attestedBy: string | null;
+  attestationSignerFingerprint: string | null;
+  attestationSignature: string | null;
+  revokedAt: string | null;
+  revokedBy: string | null;
+  revocationReason: string | null;
+};
+
+type AcceptanceState = {
+  schema: "pcm4-codebook-acceptance-registry-v1";
+  updatedAt: string;
+  records: Pcm4AcceptanceRecord[];
+};
+
+const EMPTY_STATE: AcceptanceState = {
+  schema: "pcm4-codebook-acceptance-registry-v1",
+  updatedAt: new Date(0).toISOString(),
+  records: [],
+};
+
+function workspaceRoot(): string {
+  return path.resolve(process.cwd(), "../..");
+}
+
+function statePath(): string {
+  return path.resolve(
+    process.env.PCM4_CODEBOOK_ACCEPTANCE_PATH
+      ?? path.join(workspaceRoot(), ".nucleus", "pcm4-codebook-acceptance.json"),
+  );
+}
+
+function trustedPublicKeyPath(): string | null {
+  const configured = process.env.NUCLEUS_CODEBOOK_ACCEPTANCE_TRUSTED_PUBLIC_KEY_PATH?.trim();
+  return configured ? path.resolve(configured) : null;
+}
+
+function sha256(value: string | Buffer | Uint8Array): string {
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+function requireActor(value: string): string {
+  const actor = value.trim().toLowerCase();
+  if (!actor.includes("@")) throw new Error("A verified named operator is required");
+  return actor;
+}
+
+function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
+  const configuredPath = trustedPublicKeyPath();
+  if (!configuredPath || !fs.existsSync(configuredPath)) return null;
+  const key = crypto.createPublicKey(fs.readFileSync(configuredPath));
+  if (key.asymmetricKeyType !== "ed25519") {
+    throw new Error("The PCM4 acceptance attestation key must be Ed25519");
+  }
+  return {
+    key,
+    fingerprint: sha256(key.export({ type: "spki", format: "der" })),
+  };
+}
+
+function readState(): AcceptanceState {
+  const file = statePath();
+  if (!fs.existsSync(file)) return structuredClone(EMPTY_STATE);
+  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<AcceptanceState>;
+  if (parsed.schema !== "pcm4-codebook-acceptance-registry-v1" || !Array.isArray(parsed.records)) {
+    throw new Error("PCM4 acceptance registry has an invalid schema");
+  }
+  return parsed as AcceptanceState;
+}
+
+function writeState(state: AcceptanceState): void {
+  const file = statePath();
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  const next = { ...state, updatedAt: new Date().toISOString() };
+  const temporary = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
+  fs.writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
+  fs.renameSync(temporary, file);
+}
+
+function signatureBytes(value: string): Buffer {
+  const trimmed = value.trim();
+  if (/^[a-f0-9]{128}$/i.test(trimmed)) return Buffer.from(trimmed, "hex");
+  const decoded = Buffer.from(trimmed, "base64");
+  if (decoded.byteLength !== 64) throw new Error("Detached Ed25519 signature must be 64 bytes");
+  return decoded;
+}
+
+function acceptancePreimage(input: {
+  artifactDigest: string;
+  workloadId: string;
+  workloadManifestDigest: string;
+  cases: Pcm4AcceptanceCase[];
+  runAt: string;
+  runBy: string;
+}): string {
+  return JSON.stringify({
+    schema: "pcm4-codebook-acceptance-v1",
+    artifactDigest: input.artifactDigest,
+    workloadId: input.workloadId,
+    workloadManifestDigest: input.workloadManifestDigest,
+    codecContract: "nucleus-full-evaluation-v1",
+    cases: input.cases,
+    passed: input.cases.length > 0 && input.cases.every(entry => entry.exact),
+    runAt: input.runAt,
+    runBy: input.runBy,
+  });
+}
+
+function findRecord(state: AcceptanceState, digest: string): Pcm4AcceptanceRecord {
+  const record = state.records.find(entry => entry.acceptanceDigest === digest.trim().toLowerCase());
+  if (!record) throw new Error("Acceptance record was not found");
+  return record;
+}
+
+export class Pcm4CodebookAcceptanceRegistry {
+  run(input: {
+    artifactDigest: string;
+    workloadId: string;
+    cases: Array<{ caseId: string; bytes: Buffer }>;
+    actor: string;
+  }): Pcm4AcceptanceRecord {
+    const actor = requireActor(input.actor);
+    const workloadId = input.workloadId.trim();
+    if (!/^[A-Za-z0-9._:-]{3,120}$/.test(workloadId)) {
+      throw new Error("A stable workload ID is required");
+    }
+    if (input.cases.length < 1 || input.cases.length > 100) {
+      throw new Error("Acceptance requires between 1 and 100 workload cases");
+    }
+    const ids = new Set<string>();
+    for (const candidate of input.cases) {
+      if (!/^[A-Za-z0-9._:-]{1,120}$/.test(candidate.caseId) || ids.has(candidate.caseId)) {
+        throw new Error("Acceptance case IDs must be unique stable identifiers");
+      }
+      if (candidate.bytes.byteLength < 1 || candidate.bytes.byteLength > 10 * 1024 * 1024) {
+        throw new Error("Each acceptance case must contain between 1 byte and 10 MiB");
+      }
+      ids.add(candidate.caseId);
+    }
+
+    const { entries } = pcm4CodebookRegistry.verifiedEntries(input.artifactDigest);
+    const cases = input.cases.map(candidate => {
+      const encoded = encodeFull(entries, candidate.bytes);
+      const decoded = decodeFull(entries, encoded.packed);
+      return {
+        caseId: candidate.caseId,
+        inputDigest: sha256(candidate.bytes),
+        decodedDigest: sha256(decoded),
+        inputBytes: candidate.bytes.byteLength,
+        packedBytes: encoded.packed.byteLength,
+        exact: Buffer.from(decoded).equals(candidate.bytes),
+      };
+    });
+    const workloadManifestDigest = sha256(JSON.stringify(cases.map(entry => ({
+      caseId: entry.caseId,
+      inputDigest: entry.inputDigest,
+      inputBytes: entry.inputBytes,
+    }))));
+    const runAt = new Date().toISOString();
+    const preimage = acceptancePreimage({
+      artifactDigest: input.artifactDigest.toLowerCase(),
+      workloadId,
+      workloadManifestDigest,
+      cases,
+      runAt,
+      runBy: actor,
+    });
+    const acceptanceDigest = sha256(preimage);
+    const record: Pcm4AcceptanceRecord = {
+      ...JSON.parse(preimage) as Omit<Pcm4AcceptanceRecord,
+        "acceptanceDigest" | "attestedAt" | "attestedBy" | "attestationSignerFingerprint"
+        | "attestationSignature" | "revokedAt" | "revokedBy" | "revocationReason">,
+      acceptanceDigest,
+      attestedAt: null,
+      attestedBy: null,
+      attestationSignerFingerprint: null,
+      attestationSignature: null,
+      revokedAt: null,
+      revokedBy: null,
+      revocationReason: null,
+    };
+    const state = readState();
+    state.records.push(record);
+    writeState(state);
+    return record;
+  }
+
+  attest(acceptanceDigest: string, signature: string, actorValue: string): Pcm4AcceptanceRecord {
+    const actor = requireActor(actorValue);
+    const trust = publicKey();
+    if (!trust) throw new Error("PCM4 acceptance attestation trust root is not configured");
+    const state = readState();
+    const record = findRecord(state, acceptanceDigest);
+    if (!record.passed) throw new Error("A failed byte-exact acceptance run cannot be attested for promotion");
+    if (record.revokedAt) throw new Error("A revoked acceptance run cannot be attested");
+    if (record.attestedAt) throw new Error("Acceptance run is already attested");
+    const codebook = pcm4CodebookRegistry.verifiedEntries(record.artifactDigest).record;
+    const disallowed = new Set([
+      record.runBy,
+      codebook.createdBy,
+      codebook.approvedBy,
+      codebook.activatedBy,
+    ].filter((value): value is string => Boolean(value)));
+    if (disallowed.has(actor)) {
+      throw new Error("Acceptance attestation requires an independent reviewer");
+    }
+    const message = Buffer.from(`pcm4-codebook-acceptance-v1:${record.acceptanceDigest}`, "utf8");
+    if (!crypto.verify(null, message, trust.key, signatureBytes(signature))) {
+      throw new Error("Acceptance attestation signature is invalid");
+    }
+    record.attestedAt = new Date().toISOString();
+    record.attestedBy = actor;
+    record.attestationSignerFingerprint = trust.fingerprint;
+    record.attestationSignature = signature.trim();
+    writeState(state);
+    return record;
+  }
+
+  revoke(acceptanceDigest: string, actorValue: string, reasonValue: string): Pcm4AcceptanceRecord {
+    const actor = requireActor(actorValue);
+    const reason = reasonValue.trim();
+    if (reason.length < 8 || reason.length > 500) {
+      throw new Error("A revocation reason between 8 and 500 characters is required");
+    }
+    const state = readState();
+    const record = findRecord(state, acceptanceDigest);
+    if (record.revokedAt) throw new Error("Acceptance run is already revoked");
+    record.revokedAt = new Date().toISOString();
+    record.revokedBy = actor;
+    record.revocationReason = reason;
+    writeState(state);
+    return record;
+  }
+
+  status(artifactDigest?: string): {
+    trustedReviewerConfigured: boolean;
+    trustedReviewerFingerprint: string | null;
+    signedPayloadContract: "pcm4-codebook-acceptance-v1:<acceptanceDigest>";
+    promotionEligible: boolean;
+    records: Array<Omit<Pcm4AcceptanceRecord, "attestationSignature">>;
+  } {
+    const trust = publicKey();
+    const records = readState().records
+      .filter(record => !artifactDigest || record.artifactDigest === artifactDigest.toLowerCase());
+    const promotionEligible = records.some(record =>
+      record.passed
+      && Boolean(record.attestedAt)
+      && !record.revokedAt
+      && record.attestationSignerFingerprint === trust?.fingerprint,
+    );
+    return {
+      trustedReviewerConfigured: Boolean(trust),
+      trustedReviewerFingerprint: trust?.fingerprint ?? null,
+      signedPayloadContract: "pcm4-codebook-acceptance-v1:<acceptanceDigest>",
+      promotionEligible,
+      records: records.map(({ attestationSignature: _signature, ...record }) => record),
+    };
+  }
+}
+
+export const pcm4CodebookAcceptanceRegistry = new Pcm4CodebookAcceptanceRegistry();

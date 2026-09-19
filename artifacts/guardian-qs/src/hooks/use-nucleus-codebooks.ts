@@ -52,6 +52,39 @@ export interface NucleusStatus {
     activationRequiresNamedSuperAdmin: boolean;
     codebookModeIsProductionCertified: boolean;
   };
+  acceptance: {
+    trustedReviewerConfigured: boolean;
+    trustedReviewerFingerprint: string | null;
+    signedPayloadContract: string;
+    promotionEligible: boolean;
+    records: AcceptanceRecord[];
+  };
+}
+
+export interface AcceptanceRecord {
+  schema: "pcm4-codebook-acceptance-v1";
+  acceptanceDigest: string;
+  artifactDigest: string;
+  workloadId: string;
+  workloadManifestDigest: string;
+  codecContract: string;
+  cases: Array<{
+    caseId: string;
+    inputDigest: string;
+    decodedDigest: string;
+    inputBytes: number;
+    packedBytes: number;
+    exact: boolean;
+  }>;
+  passed: boolean;
+  runAt: string;
+  runBy: string;
+  attestedAt: string | null;
+  attestedBy: string | null;
+  attestationSignerFingerprint: string | null;
+  revokedAt: string | null;
+  revokedBy: string | null;
+  revocationReason: string | null;
 }
 
 const API_BASE = getApiBase();
@@ -138,5 +171,47 @@ export function useRevokeCandidate() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: QUERY_KEY });
     },
+  });
+}
+
+export function useRunAcceptance() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      artifactDigest: string;
+      workloadId: string;
+      cases: Array<{ caseId: string; data: string; encoding?: "utf8" | "base64" }>;
+    }) => {
+      const res = await fetch(
+        `${API_BASE}/api/nucleus/codebooks/${input.artifactDigest}/acceptance-runs`,
+        {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ workloadId: input.workloadId, cases: input.cases }),
+        },
+      );
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+  });
+}
+
+export function useAttestAcceptance() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { acceptanceDigest: string; signature: string }) => {
+      const res = await fetch(
+        `${API_BASE}/api/nucleus/codebooks/acceptance-runs/${input.acceptanceDigest}/attest`,
+        {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({ signature: input.signature }),
+        },
+      );
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
   });
 }

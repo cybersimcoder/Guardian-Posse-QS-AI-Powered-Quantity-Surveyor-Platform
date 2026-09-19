@@ -22,6 +22,7 @@ import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
+import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
@@ -273,12 +274,73 @@ router.get("/nucleus/status", async (_req: Request, res: Response) => {
 
 router.get("/nucleus/codebooks/status", (_req: Request, res: Response) => {
   try {
-    res.json(pcm4CodebookRegistry.status());
+    res.json({
+      ...pcm4CodebookRegistry.status(),
+      acceptance: pcm4CodebookAcceptanceRegistry.status(),
+    });
   } catch (error) {
     res.status(503).json({
       error: "pcm4_codebook_registry_unavailable",
       message: error instanceof Error ? error.message : String(error),
     });
+  }
+});
+
+router.post("/nucleus/codebooks/:digest/acceptance-runs", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
+    const workloadId = typeof req.body?.workloadId === "string" ? req.body.workloadId : "";
+    const cases = Array.isArray(req.body?.cases) ? req.body.cases.map((candidate: unknown) => {
+      const value = candidate as { caseId?: unknown; data?: unknown; encoding?: unknown };
+      if (typeof value.caseId !== "string" || typeof value.data !== "string") {
+        throw new Error("Each workload case requires caseId and data strings");
+      }
+      if (value.encoding !== undefined && value.encoding !== "utf8" && value.encoding !== "base64") {
+        throw new Error("Workload case encoding must be utf8 or base64");
+      }
+      return {
+        caseId: value.caseId,
+        bytes: Buffer.from(value.data, value.encoding === "base64" ? "base64" : "utf8"),
+      };
+    }) : [];
+    const record = pcm4CodebookAcceptanceRegistry.run({
+      artifactDigest: digest ?? "",
+      workloadId,
+      cases,
+      actor,
+    });
+    res.status(201).json({ ok: true, record });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/attest", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.acceptanceDigest)
+      ? req.params.acceptanceDigest[0]
+      : req.params.acceptanceDigest;
+    const signature = typeof req.body?.signature === "string" ? req.body.signature : "";
+    const record = pcm4CodebookAcceptanceRegistry.attest(digest ?? "", signature, actor);
+    res.json({ ok: true, record });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.acceptanceDigest)
+      ? req.params.acceptanceDigest[0]
+      : req.params.acceptanceDigest;
+    const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
+    const record = pcm4CodebookAcceptanceRegistry.revoke(digest ?? "", actor, reason);
+    res.json({ ok: true, record });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }
 });
 

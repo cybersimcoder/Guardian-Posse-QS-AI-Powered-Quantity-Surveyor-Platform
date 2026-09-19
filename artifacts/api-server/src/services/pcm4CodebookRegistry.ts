@@ -345,6 +345,17 @@ export class Pcm4CodebookRegistry {
     const verified = verifyCodebookArtifactV2(active.artifact, active.artifactDigest);
     return { entries: verified.entries, artifactDigest: verified.artifactDigest };
   }
+
+  verifiedEntries(artifactDigest: string): {
+    entries: CodebookEntry[];
+    record: Omit<Pcm4CodebookRecord, "artifact" | "signature">;
+  } {
+    const state = readState();
+    const record = findRecord(state, artifactDigest);
+    if (record.state === "revoked") throw new Error("Revoked Codebooks cannot be accepted");
+    const verified = verifyCodebookArtifactV2(record.artifact, record.artifactDigest);
+    return { entries: verified.entries, record: publicRecord(record) };
+  }
 }
 
 export const pcm4CodebookRegistry = new Pcm4CodebookRegistry();

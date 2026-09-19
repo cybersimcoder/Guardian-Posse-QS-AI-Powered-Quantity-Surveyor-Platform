@@ -15,6 +15,8 @@ import {
   useApproveCandidate,
   useActivateCandidate,
   useRevokeCandidate,
+  useRunAcceptance,
+  useAttestAcceptance,
   CodebookRecord
 } from "@/hooks/use-nucleus-codebooks";
 import { useAuth } from "@/lib/authContext";
@@ -61,11 +63,17 @@ export default function NucleusEdgeSurface() {
   const approveCandidate = useApproveCandidate();
   const activateCandidate = useActivateCandidate();
   const revokeCandidate = useRevokeCandidate();
+  const runAcceptance = useRunAcceptance();
+  const attestAcceptance = useAttestAcceptance();
 
   const [artifactJson, setArtifactJson] = useState("");
   const [signature, setSignature] = useState("");
   const [revokeReason, setRevokeReason] = useState("");
   const [revokingDigest, setRevokingDigest] = useState<string | null>(null);
+  const [acceptanceArtifactDigest, setAcceptanceArtifactDigest] = useState("");
+  const [workloadId, setWorkloadId] = useState("representative-telemetry-v1");
+  const [workloadPayload, setWorkloadPayload] = useState('{"sensor":"RP-17","doseRate":0.0142,"unit":"mSv/h"}');
+  const [attestationSignatures, setAttestationSignatures] = useState<Record<string, string>>({});
 
   const handleUpload = () => {
     try {
@@ -95,6 +103,20 @@ export default function NucleusEdgeSurface() {
         setRevokingDigest(null);
         setRevokeReason("");
       }
+    });
+  };
+
+  const selectedAcceptanceDigest = acceptanceArtifactDigest
+    || status?.activeCodebook?.artifactDigest
+    || status?.codebooks.find(record => record.state === "approved_evaluation")?.artifactDigest
+    || "";
+
+  const handleAcceptanceRun = () => {
+    if (!selectedAcceptanceDigest || !workloadPayload) return;
+    runAcceptance.mutate({
+      artifactDigest: selectedAcceptanceDigest,
+      workloadId,
+      cases: [{ caseId: "operator-supplied-payload", data: workloadPayload, encoding: "utf8" }],
     });
   };
 
@@ -190,6 +212,131 @@ export default function NucleusEdgeSurface() {
               <div className="bg-slate-900/40 border-b border-slate-800/80 px-5 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-200 uppercase tracking-widest">
                   <Database className="w-4 h-4 text-cyan-500" /> Signed Codebook Ledger
+                </div>
+
+                <div className="border-t border-slate-800/70 pt-5 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[11px] font-bold text-slate-200 uppercase tracking-wider">
+                        Byte-Exact Acceptance & Attestation
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-1">
+                        Workload bytes are executed in memory; only hashes, sizes, and verdicts are retained.
+                      </div>
+                    </div>
+                    <StatusBadge
+                      status={status?.acceptance.promotionEligible ? "available" : "not_configured"}
+                      label={status?.acceptance.promotionEligible ? "PROMOTION ELIGIBLE" : "PROMOTION BLOCKED"}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-[#03060d] border border-slate-800 rounded-lg p-4">
+                    <div className="space-y-3">
+                      <label className="block text-[9px] font-mono text-slate-500 uppercase tracking-widest">
+                        Codebook artifact
+                      </label>
+                      <select
+                        value={selectedAcceptanceDigest}
+                        onChange={event => setAcceptanceArtifactDigest(event.target.value)}
+                        className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-2 text-[10px] font-mono text-slate-300"
+                      >
+                        <option value="">Select an approved Codebook</option>
+                        {status?.codebooks
+                          .filter(record => record.state !== "revoked")
+                          .map(record => (
+                            <option key={record.artifactDigest} value={record.artifactDigest}>
+                              {record.artifactDigest.slice(0, 16)}… · {record.state}
+                            </option>
+                          ))}
+                      </select>
+                      <input
+                        value={workloadId}
+                        onChange={event => setWorkloadId(event.target.value)}
+                        className="w-full bg-slate-900 border border-slate-800 rounded px-2 py-2 text-[10px] font-mono text-slate-300"
+                        placeholder="Stable workload ID"
+                      />
+                    </div>
+                    <div className="space-y-3">
+                      <textarea
+                        value={workloadPayload}
+                        onChange={event => setWorkloadPayload(event.target.value)}
+                        className="w-full h-20 bg-slate-900 border border-slate-800 rounded p-2 text-[10px] font-mono text-slate-300 resize-none"
+                        placeholder="Representative workload payload"
+                      />
+                      <button
+                        onClick={handleAcceptanceRun}
+                        disabled={!selectedAcceptanceDigest || !workloadId.trim() || !workloadPayload || runAcceptance.isPending}
+                        className="w-full py-2 rounded bg-cyan-900/40 border border-cyan-800/60 text-cyan-400 text-[10px] font-bold uppercase tracking-widest disabled:opacity-40"
+                      >
+                        {runAcceptance.isPending ? "Executing..." : "Run Byte-Exact Acceptance"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {status?.acceptance.records.length ? (
+                    <div className="space-y-3">
+                      {status.acceptance.records.slice().reverse().map(record => (
+                        <div key={record.acceptanceDigest} className="bg-[#03060d] border border-slate-800 rounded-lg p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <div className="text-[10px] font-mono text-slate-300">
+                                {record.workloadId} · {record.acceptanceDigest.slice(0, 16)}…
+                              </div>
+                              <div className="text-[9px] text-slate-500 mt-1">
+                                Runner: {record.runBy} · {record.cases.length} case(s)
+                              </div>
+                            </div>
+                            <StatusBadge
+                              status={record.revokedAt ? "revoked" : record.passed ? "available" : "error"}
+                              label={record.revokedAt ? "REVOKED" : record.passed ? "BYTE-EXACT PASS" : "BYTE DRIFT"}
+                            />
+                          </div>
+                          <div className="mt-3 space-y-1">
+                            {record.cases.map(testCase => (
+                              <div key={testCase.caseId} className="flex justify-between gap-3 text-[9px] font-mono text-slate-500">
+                                <span>{testCase.caseId}</span>
+                                <span className={testCase.exact ? "text-emerald-500" : "text-rose-500"}>
+                                  {testCase.exact ? "exact" : "mismatch"} · {testCase.inputBytes}B → {testCase.packedBytes}B
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          {record.passed && !record.attestedAt && !record.revokedAt && (
+                            <div className="mt-3 pt-3 border-t border-slate-800 flex flex-col sm:flex-row gap-2">
+                              <input
+                                value={attestationSignatures[record.acceptanceDigest] ?? ""}
+                                onChange={event => setAttestationSignatures(current => ({
+                                  ...current,
+                                  [record.acceptanceDigest]: event.target.value,
+                                }))}
+                                className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1.5 text-[9px] font-mono text-slate-300"
+                                placeholder="Independent reviewer Ed25519 signature"
+                              />
+                              <button
+                                onClick={() => attestAcceptance.mutate({
+                                  acceptanceDigest: record.acceptanceDigest,
+                                  signature: attestationSignatures[record.acceptanceDigest] ?? "",
+                                })}
+                                disabled={!attestationSignatures[record.acceptanceDigest] || attestAcceptance.isPending}
+                                className="px-3 py-1.5 rounded bg-emerald-900/40 border border-emerald-800 text-emerald-400 text-[9px] font-bold uppercase tracking-wider disabled:opacity-40"
+                              >
+                                Attest
+                              </button>
+                            </div>
+                          )}
+                          {record.attestedBy && (
+                            <div className="mt-3 pt-3 border-t border-emerald-900/30 text-[9px] text-emerald-500">
+                              Independently attested by {record.attestedBy}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-[10px] text-slate-500 border border-dashed border-slate-800 rounded p-4 text-center">
+                      No workload acceptance evidence has been recorded.
+                    </div>
+                  )}
                 </div>
               </div>
 
