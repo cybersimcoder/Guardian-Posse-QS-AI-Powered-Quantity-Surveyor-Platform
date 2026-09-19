@@ -1,25 +1,11 @@
-/**
- * NucleusCodecPanel — Live animated NC2-LZ77 compression showcase
- *
- * GP-#1136 (NCLA — Nucleus Codec Live Animation)
- * GP-#1138 (NVAM — Nucleus Vertical Adaptability Manager)
- *
- * Renders an interactive compression demo with real-time animation:
- *   • Input textarea with sample nuclear telemetry payload
- *   • "Encode" → POST /api/nucleus/encode → animates compression ratio bar
- *   • Pulsing byte-flow animation between encoder and decoder nodes
- *   • CRTA receipt display + chain depth counter
- *   • "Decode" to verify round-trip integrity
- *   • Link to codebook builder (atombeam-grid /nucleus-codec)
- */
 import { useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { resolveHubUrl } from "@/lib/hubUrl";
 import {
   Cpu, ChevronRight, ArrowRight, RefreshCw, ExternalLink,
-  CheckCircle2, AlertTriangle, BookOpen, Zap,
+  CheckCircle2, AlertTriangle, BookOpen, Zap, ShieldAlert
 } from "lucide-react";
-import { getApiBase, apiHeaders } from "../lib/api";
+import { getApiBase, apiHeaders } from "@/lib/api";
 
 const API_BASE = getApiBase();
 
@@ -44,10 +30,13 @@ interface EncodeResult {
   originalBytes?:  number;
   compressedBytes?: number;
   ratio?:          number;
+  compressionFactor?: number;
+  savingsPercent?: number;
   blockId?:        string;
   receiptId?:      string;
   seq?:            number;
   mode?:           string;
+  codebookArtifactDigest?: string;
   error?:          string;
 }
 
@@ -130,9 +119,9 @@ export function NucleusCodecPanel() {
       });
       const data = await res.json() as EncodeResult;
       setEncResult(data);
-      if (data.ok && data.ratio !== undefined) {
+      if (data.ok && data.savingsPercent !== undefined) {
         setChainDepth((d) => d + 1);
-        const pct = Math.round((1 - data.ratio) * 100);
+        const pct = Math.round(data.savingsPercent);
         let w = 0;
         if (animRef.current) clearInterval(animRef.current);
         animRef.current = setInterval(() => {
@@ -158,7 +147,11 @@ export function NucleusCodecPanel() {
       const res = await fetch(`${API_BASE}/api/nucleus/decode`, {
         method:  "POST",
         headers: { ...apiHeaders(), "Content-Type": "application/json" },
-        body:    JSON.stringify({ compressed: encResult.compressed }),
+        body:    JSON.stringify({
+          compressed: encResult.compressed,
+          mode: encResult.mode,
+          codebookArtifactDigest: encResult.codebookArtifactDigest
+        }),
         signal:  AbortSignal.timeout(10_000),
       });
       const data = await res.json() as DecodeResult;
@@ -179,34 +172,38 @@ export function NucleusCodecPanel() {
     setBarWidth(0);
   };
 
-  const compressionPct = encResult?.ratio !== undefined
-    ? Math.max(0, Math.round((1 - encResult.ratio) * 100))
+  const compressionPct = encResult?.savingsPercent !== undefined
+    ? Math.max(0, Math.round(encResult.savingsPercent))
     : 0;
 
   return (
-    <div className="rounded-xl border border-cyan-900/50 bg-gradient-to-br from-slate-950 via-cyan-950/20 to-slate-950 p-4 space-y-4">
+    <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-5 shadow-lg shadow-black/30">
 
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-cyan-500/15 flex items-center justify-center">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-cyan-500/15 flex items-center justify-center border border-cyan-800/50">
             <Cpu className="w-4 h-4 text-cyan-400" />
           </div>
           <div>
-            <div className="text-sm font-bold text-cyan-300 tracking-wide">Nucleus Codec Live</div>
-            <div className="text-[10px] text-slate-500 font-mono">NC2-LZ77 · GP-#1136 NCLA · chain depth: {chainDepth}</div>
+            <div className="text-sm font-bold text-slate-200 tracking-wide">Nucleus Edge Codec</div>
+            <div className="text-[10px] text-cyan-500/80 font-mono tracking-widest uppercase">Appliance Evaluation</div>
           </div>
         </div>
-        <a
-          href={resolveHubUrl("/guardianposse-grid/nucleus-codec")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-1.5 text-[10px] font-mono text-violet-400 hover:text-violet-300 transition-colors border border-violet-800/40 rounded px-2 py-1"
-        >
-          <BookOpen className="w-3 h-3" />
-          Codebook Builder
-          <ExternalLink className="w-2.5 h-2.5" />
-        </a>
+      </div>
+
+      {/* Profiles Banner */}
+      <div className="bg-[#030810] border border-slate-800/80 rounded-lg p-3 flex flex-col gap-2.5 text-[10px] font-mono text-slate-400">
+         <div className="flex items-center gap-3">
+           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+           <span className="text-slate-300 font-bold uppercase tracking-wider">NC2 Profile:</span>
+           Production Lossless (Available)
+         </div>
+         <div className="flex items-center gap-3">
+           <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></span>
+           <span className="text-slate-300 font-bold uppercase tracking-wider">Codebook Profile:</span>
+           Evaluation Mode Only
+         </div>
       </div>
 
       {/* Sample selector */}
@@ -216,10 +213,10 @@ export function NucleusCodecPanel() {
             key={i}
             onClick={() => pickPayload(i)}
             className={
-              "text-[10px] font-mono px-2 py-1 rounded border transition-colors " +
+              "text-[10px] font-mono px-2.5 py-1.5 rounded border transition-colors " +
               (payloadIdx === i
                 ? "border-cyan-600/60 bg-cyan-900/30 text-cyan-300"
-                : "border-slate-700/60 text-slate-500 hover:text-slate-300")
+                : "border-slate-700/60 text-slate-500 hover:text-slate-300 bg-slate-900/50")
             }
           >
             {p.label}
@@ -237,38 +234,38 @@ export function NucleusCodecPanel() {
           setBarWidth(0);
         }}
         rows={3}
-        className="w-full rounded-lg bg-slate-900/80 border border-slate-700/60 text-[11px] font-mono text-slate-300 px-3 py-2 resize-none focus:outline-none focus:border-cyan-700/60 placeholder:text-slate-600"
+        className="w-full rounded-lg bg-[#030810] border border-slate-800/80 text-[11px] font-mono text-slate-300 px-3 py-2.5 resize-none focus:outline-none focus:border-cyan-700/60 placeholder:text-slate-700 transition-colors"
         placeholder="Paste payload to compress…"
         spellCheck={false}
       />
 
       {/* Pipeline visualizer */}
-      <div className="flex items-center justify-between gap-2 px-2 py-2 rounded-lg bg-slate-900/60 border border-slate-800/40">
+      <div className="flex items-center justify-between gap-3 px-3 py-3 rounded-xl bg-[#030810] border border-slate-800/80">
         {/* Encoder node */}
-        <div className="flex flex-col items-center gap-1 min-w-[64px]">
+        <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
             animate={flowActive ? { boxShadow: ["0 0 0px #06b6d4", "0 0 12px #06b6d4", "0 0 0px #06b6d4"] } : {}}
             transition={{ duration: 0.8, repeat: flowActive ? Infinity : 0 }}
-            className="w-10 h-10 rounded-xl bg-cyan-900/50 border border-cyan-700/50 flex items-center justify-center"
+            className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
           >
             <Zap className="w-5 h-5 text-cyan-400" />
           </motion.div>
-          <span className="text-[9px] text-slate-500 font-mono">ENCODER</span>
+          <span className="text-[9px] text-slate-500 font-mono tracking-widest">ENCODER</span>
           <AnimatedBytes active={flowActive} />
         </div>
 
         {/* Flow arrows */}
-        <div className="flex-1 flex flex-col items-center gap-1">
+        <div className="flex-1 flex flex-col items-center gap-2">
           <FlowArrow active={flowActive} />
           {encResult?.ok && encResult.ratio !== undefined && (
-            <div className="w-full">
-              <div className="flex justify-between text-[9px] font-mono text-slate-500 mb-0.5">
+            <div className="w-full px-2">
+              <div className="flex justify-between text-[10px] font-mono text-slate-500 mb-1.5">
                 <span>{encResult.originalBytes}B → {encResult.compressedBytes}B</span>
-                <span className="text-emerald-400">{compressionPct}% saved</span>
+                <span className="text-cyan-400 font-bold">{compressionPct}% saved</span>
               </div>
-              <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div className="h-1.5 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400"
+                  className="h-full rounded-full bg-cyan-500"
                   style={{ width: `${barWidth}%` }}
                 />
               </div>
@@ -277,42 +274,42 @@ export function NucleusCodecPanel() {
         </div>
 
         {/* Decoder node */}
-        <div className="flex flex-col items-center gap-1 min-w-[64px]">
+        <div className="flex flex-col items-center gap-2 min-w-[72px]">
           <motion.div
             animate={decoding ? { boxShadow: ["0 0 0px #34d399", "0 0 12px #34d399", "0 0 0px #34d399"] } : {}}
             transition={{ duration: 0.8, repeat: decoding ? Infinity : 0 }}
-            className="w-10 h-10 rounded-xl bg-emerald-900/50 border border-emerald-700/50 flex items-center justify-center"
+            className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center"
           >
             <RefreshCw className={`w-5 h-5 text-emerald-400 ${decoding ? "animate-spin" : ""}`} />
           </motion.div>
-          <span className="text-[9px] text-slate-500 font-mono">DECODER</span>
+          <span className="text-[9px] text-slate-500 font-mono tracking-widest">DECODER</span>
           <AnimatedBytes active={decoding} />
         </div>
       </div>
 
       {/* Action buttons */}
-      <div className="flex gap-2">
+      <div className="flex gap-3">
         <button
           onClick={runEncode}
           disabled={encoding || !input.trim()}
-          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[11px] uppercase tracking-wider font-bold bg-cyan-900/40 border border-cyan-700/50 hover:bg-cyan-900/70 hover:border-cyan-600 disabled:opacity-40 disabled:cursor-not-allowed text-cyan-400 transition-all"
         >
           {encoding ? (
             <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Encoding…</>
           ) : (
-            <><Zap className="w-3.5 h-3.5" /> Encode</>
+            <><Zap className="w-3.5 h-3.5" /> Encode Payload</>
           )}
         </button>
 
         <button
           onClick={runDecode}
           disabled={decoding || !encResult?.compressed}
-          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors"
+          className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-[11px] uppercase tracking-wider font-bold bg-emerald-900/30 border border-emerald-800/50 hover:bg-emerald-900/60 hover:border-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-400 transition-all"
         >
           {decoding ? (
             <><RefreshCw className="w-3.5 h-3.5 animate-spin" /> Decoding…</>
           ) : (
-            <><ArrowRight className="w-3.5 h-3.5" /> Verify Round-Trip</>
+            <><ArrowRight className="w-3.5 h-3.5" /> Verify Integrity</>
           )}
         </button>
       </div>
@@ -324,36 +321,41 @@ export function NucleusCodecPanel() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className={`rounded-lg border px-3 py-2 text-[10px] font-mono space-y-1 ${
+            className={`rounded-lg border px-4 py-3 text-[10px] font-mono space-y-1.5 ${
               encResult.ok
-                ? "border-emerald-800/50 bg-emerald-950/30"
-                : "border-red-800/50 bg-red-950/30"
+                ? "border-cyan-800/50 bg-cyan-950/20"
+                : "border-red-800/50 bg-red-950/20"
             }`}
           >
             {encResult.ok ? (
               <>
-                <div className="flex items-center gap-1.5 text-emerald-400 font-bold text-[11px]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <div className="flex items-center gap-2 text-cyan-400 font-bold text-[11px] mb-1">
+                  <CheckCircle2 className="w-4 h-4" />
                   Encode success · {compressionPct}% compression
                 </div>
                 <div className="text-slate-400">
-                  <span className="text-slate-500">Receipt:</span>{" "}
-                  <span className="text-cyan-400">{encResult.receiptId ?? encResult.blockId}</span>
+                  <span className="text-slate-500">Operation Mode:</span>{" "}
+                  <span className="text-cyan-300">{encResult.mode ?? "Lossless"}</span>
                 </div>
+                {encResult.codebookArtifactDigest && (
+                  <div className="text-slate-400">
+                    <span className="text-slate-500">Artifact Bound:</span>{" "}
+                    <span className="text-amber-400/80">{encResult.codebookArtifactDigest.slice(0, 16)}...</span>
+                  </div>
+                )}
                 <div className="text-slate-400">
-                  <span className="text-slate-500">Seq:</span> {encResult.seq} ·{" "}
-                  <span className="text-slate-500">Mode:</span>{" "}
-                  <span className="text-violet-400">{encResult.mode ?? "embedded"}</span>
+                  <span className="text-slate-500">Receipt Chain:</span>{" "}
+                  <span className="text-cyan-400/80">{encResult.receiptId ?? encResult.blockId ?? "Linked"}</span>
                 </div>
-                <div className="text-slate-500 truncate">
-                  Compressed: {encResult.compressed?.slice(0, 48)}…
+                <div className="text-slate-500 truncate mt-2 pt-2 border-t border-cyan-900/30">
+                  {encResult.compressed?.slice(0, 64)}…
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-1.5 text-red-400">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                {encResult.error?.includes("503") || encResult.error?.includes("503")
-                  ? "Codec offline — start the encoder first"
+              <div className="flex items-center gap-2 text-red-400 text-[11px]">
+                <AlertTriangle className="w-4 h-4" />
+                {encResult.error?.includes("503")
+                  ? "Codec unavailable in current network context."
                   : encResult.error}
               </div>
             )}
@@ -365,27 +367,30 @@ export function NucleusCodecPanel() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className={`rounded-lg border px-3 py-2 text-[10px] font-mono space-y-1 ${
+            className={`rounded-lg border px-4 py-3 text-[10px] font-mono space-y-1.5 ${
               decResult.ok
-                ? "border-cyan-800/50 bg-cyan-950/30"
-                : "border-red-800/50 bg-red-950/30"
+                ? "border-emerald-800/50 bg-emerald-950/20"
+                : "border-red-800/50 bg-red-950/20"
             }`}
           >
             {decResult.ok ? (
               <>
-                <div className="flex items-center gap-1.5 text-cyan-400 font-bold text-[11px]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Round-trip verified · receipt: {decResult.receiptId}
+                <div className="flex items-center gap-2 text-emerald-400 font-bold text-[11px] mb-1">
+                  <CheckCircle2 className="w-4 h-4" />
+                  Round-trip verified
                 </div>
                 {decResult.data === input ? (
-                  <div className="text-emerald-400">✓ Decoded output matches original input exactly</div>
+                  <div className="text-emerald-500/80">✓ Decoded output matches original input exactly</div>
                 ) : (
-                  <div className="text-amber-400">⚠ Output differs from original (external codec)</div>
+                  <div className="text-amber-400">⚠ Output differs from original (lossy boundary applied)</div>
                 )}
+                <div className="text-slate-400 mt-2">
+                  <span className="text-slate-500">Receipt Trace:</span> {decResult.receiptId ?? "Linked"}
+                </div>
               </>
             ) : (
-              <div className="flex items-center gap-1.5 text-red-400">
-                <AlertTriangle className="w-3.5 h-3.5" />
+              <div className="flex items-center gap-2 text-red-400 text-[11px]">
+                <AlertTriangle className="w-4 h-4" />
                 {decResult.error}
               </div>
             )}
@@ -394,22 +399,17 @@ export function NucleusCodecPanel() {
       </AnimatePresence>
 
       {/* Footer links */}
-      <div className="flex items-center justify-between pt-1 border-t border-slate-800/40">
-        <a
-          href={resolveHubUrl("/guardianposse-grid/nucleus-native-codec")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[10px] text-slate-500 hover:text-cyan-400 transition-colors flex items-center gap-1"
-        >
-          Native Codec Harness <ExternalLink className="w-2.5 h-2.5" />
-        </a>
+      <div className="flex items-center justify-between pt-3 border-t border-slate-800/60">
+        <span className="text-[9px] font-mono text-slate-500 flex items-center gap-1.5 uppercase tracking-wider">
+          <ShieldAlert className="w-3 h-3 text-slate-600" /> Evaluation bounds enforced
+        </span>
         <a
           href={resolveHubUrl("/guardianposse-grid/nucleus-codec")}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[10px] text-slate-500 hover:text-violet-400 transition-colors flex items-center gap-1"
+          className="text-[10px] font-mono font-medium text-cyan-500/70 hover:text-cyan-400 transition-colors flex items-center gap-1"
         >
-          Full Codec Lab <ExternalLink className="w-2.5 h-2.5" />
+          <BookOpen className="w-3 h-3" /> Codebook Lab
         </a>
       </div>
     </div>

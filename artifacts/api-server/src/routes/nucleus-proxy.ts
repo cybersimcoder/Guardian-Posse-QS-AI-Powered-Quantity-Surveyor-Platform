@@ -19,17 +19,26 @@
 import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
-import { encodeFull, decodeFull, createSession, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
+import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
+import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 
 // ── Module-level Nucleus Full codec cache ─────────────────────────────────────
 // Built once per process; shared across all encode/decode calls in embedded mode.
 // createSession() with no key uses deterministic initial centroids (codec.ts L63).
 let _codebook: CodebookEntry[] | null = null;
+let _codebookDigest: string | null = null;
 let _cachedLut: Uint8Array | null = null;
 
-function getCodebook(): CodebookEntry[] {
-  if (!_codebook) _codebook = createSession().codebook;
-  return _codebook;
+function getCodebook(): { entries: CodebookEntry[]; artifactDigest: string } | null {
+  const active = pcm4CodebookRegistry.activeEntries();
+  if (!active) return null;
+  if (!_codebook || _codebookDigest !== active.artifactDigest) {
+    _codebook = active.entries;
+    _codebookDigest = active.artifactDigest;
+    _cachedLut = null;
+  }
+  return { entries: _codebook, artifactDigest: _codebookDigest };
 }
 
 const router = Router();
@@ -93,11 +102,20 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
   // Embedded mode: five-phase Nucleus full pipeline (GP-#1137 NECB)
   // Phases 1–5: LZ pre-scan → entropy gate → GCQ LUT + Huffman
   if (embeddedCodec.active && embeddedCodec.encoderUp) {
+    const codebook = getCodebook();
+    if (!codebook) {
+      res.status(409).json({
+        ok: false,
+        error: "codebook_activation_required",
+        message: "PCM4 Codebook evaluation requires a signed, approved, active Codebook. The production lossless NC2 profile remains separate.",
+      });
+      return;
+    }
     const raw = (body as { data: string }).data;
     const str = typeof raw === "string" ? raw : JSON.stringify(raw);
     const buf = Buffer.from(str, "utf8");
 
-    const result = encodeFull(getCodebook(), buf, { lutCache: _cachedLut ?? undefined });
+    const result = encodeFull(codebook.entries, buf, { lutCache: _cachedLut ?? undefined });
     _cachedLut = result.lut;   // reuse across calls — skips the 5 ms LUT rebuild
 
     // Advance the embedded codec block counter (GCQ blocks only; LZ/raw excluded)
@@ -109,7 +127,12 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
       originalBytes: result.originalBytes,
       packedBytes:   result.packedBytes,
       ratio:         result.compressionRatio,
+      compressionFactor: result.originalBytes / Math.max(result.packedBytes, 1),
+      savingsPercent: Math.max(0, (1 - result.packedBytes / Math.max(result.originalBytes, 1)) * 100),
       mode:          "nucleus-full",
+      profile:       "nucleus-codebook-evaluation",
+      codebookArtifactDigest: codebook.artifactDigest,
+      productionCertified: false,
       blockId:       crypto.randomBytes(8).toString("hex"),
       receiptId:     crypto.randomBytes(8).toString("hex"),
       seq:           embeddedCodec.blocksEncoded,
@@ -139,17 +162,37 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
 
   // Embedded mode: dispatch on mode field for backward compatibility
   if (embeddedCodec.active && embeddedCodec.decoderUp) {
-    const { compressed, mode } = body as { compressed?: string; mode?: string };
+    const { compressed, mode, codebookArtifactDigest } = body as {
+      compressed?: string;
+      mode?: string;
+      codebookArtifactDigest?: string;
+    };
     if (!compressed) {
       res.status(400).json({ ok: false, error: '"compressed" field required' });
       return;
     }
 
     if (mode === "nucleus-full") {
+      const codebook = getCodebook();
+      if (!codebook || codebookArtifactDigest !== codebook.artifactDigest) {
+        res.status(409).json({
+          ok: false,
+          error: "codebook_identity_mismatch",
+          activeCodebookArtifactDigest: codebook?.artifactDigest ?? null,
+        });
+        return;
+      }
       // Five-phase decode: reads originalBytes header, dispatches GCQ/LZ/RAW tokens
       const encoded = new Uint8Array(Buffer.from(compressed, "base64"));
-      const decoded = decodeFull(getCodebook(), encoded);
-      res.json({ ok: true, data: decoded.toString("utf8"), mode: "nucleus-full" });
+      const decoded = decodeFull(codebook.entries, encoded);
+      res.json({
+        ok: true,
+        data: decoded.toString("utf8"),
+        mode: "nucleus-full",
+        profile: "nucleus-codebook-evaluation",
+        codebookArtifactDigest: codebook.artifactDigest,
+        productionCertified: false,
+      });
       return;
     }
 
@@ -192,6 +235,7 @@ router.get("/nucleus/status", async (_req: Request, res: Response) => {
       chainDepth: embeddedCodec.chainDepth,
       ts:         new Date().toISOString(),
       mode:       "embedded",
+      pcm4:        pcm4CodebookRegistry.status(),
     });
     return;
   }
@@ -223,7 +267,72 @@ router.get("/nucleus/status", async (_req: Request, res: Response) => {
     chainDepth: -1,
     ts:         new Date().toISOString(),
     mode:       "external",
+    pcm4:        pcm4CodebookRegistry.status(),
   });
+});
+
+router.get("/nucleus/codebooks/status", (_req: Request, res: Response) => {
+  try {
+    res.json(pcm4CodebookRegistry.status());
+  } catch (error) {
+    res.status(503).json({
+      error: "pcm4_codebook_registry_unavailable",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+});
+
+router.post("/nucleus/codebooks/candidates", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const body = req.body as { artifact?: unknown; signature?: unknown };
+    if (!body.artifact || typeof body.signature !== "string") {
+      res.status(400).json({ error: "artifact and detached Ed25519 signature are required" });
+      return;
+    }
+    const record = pcm4CodebookRegistry.registerCandidate({
+      artifact: body.artifact,
+      signature: body.signature,
+      actor,
+    });
+    res.status(201).json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/:digest/approve", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
+    const record = pcm4CodebookRegistry.approve(digest ?? "", actor);
+    res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/:digest/activate", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
+    const record = pcm4CodebookRegistry.activate(digest ?? "", actor);
+    res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
+router.post("/nucleus/codebooks/:digest/revoke", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
+    const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
+    const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
+    const record = pcm4CodebookRegistry.revoke(digest ?? "", actor, reason);
+    res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
+  } catch (error) {
+    res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
+  }
 });
 
 // ── POST /nucleus/compress-transfer ───────────────────────────────────────────

@@ -9,4 +9,17 @@ describe("nucleus-proxy route — module integrity", () => {
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");
   });
+
+  it("exposes governed Codebook lifecycle routes and never labels Codebooks as encryption keys", async () => {
+    const source = await import("node:fs/promises");
+    const routeSource = await source.readFile(new URL("./nucleus-proxy.ts", import.meta.url), "utf8");
+    const registrySource = await source.readFile(new URL("../services/pcm4CodebookRegistry.ts", import.meta.url), "utf8");
+
+    expect(routeSource).toContain('"/nucleus/codebooks/status"');
+    expect(routeSource).toContain('"/nucleus/codebooks/candidates"');
+    expect(routeSource).toContain("requireAuth, requireSuperAdmin");
+    expect(routeSource).toContain("codebook_identity_mismatch");
+    expect(registrySource).toContain("codebooksAreEncryptionKeys: false");
+    expect(registrySource).toContain("productionPromotionAllowed: false");
+  });
 });

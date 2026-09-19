@@ -4,6 +4,7 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 beforeAll(() => {
   if (typeof window !== "undefined" && !window.IntersectionObserver) {
@@ -27,19 +28,30 @@ async function load() {
   return Cmp;
 }
 
+function renderPage(Component: React.ComponentType) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <Component />
+    </QueryClientProvider>,
+  );
+}
+
 describe("Pcm4SovereigntyStack — static smoke", () => {
   it("renders without throwing", async () => {
     const C = await load();
-    expect(() => render(<C />)).not.toThrow();
+    expect(() => renderPage(C)).not.toThrow();
   });
   it("shows PCM4 or sovereignty content", async () => {
     const C = await load();
-    render(<C />);
-    expect(document.body.textContent).toMatch(/PCM|Sovereignty|Stack/i);
+    renderPage(C);
+    expect(document.body.textContent).toMatch(/PCM4|Nucleus Edge|Operator Surface/i);
   });
   it("does not render a runtime-error overlay", async () => {
     const C = await load();
-    render(<C />);
+    renderPage(C);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
   });
 });
