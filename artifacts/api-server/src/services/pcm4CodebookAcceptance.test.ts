@@ -94,6 +94,15 @@ describe("PCM4 Codebook workload acceptance", () => {
     expect(run.passed).toBe(true);
     expect(run.cases[0]?.exact).toBe(true);
     expect(JSON.stringify(run)).not.toContain(exactBytes.toString("base64"));
+    const exported = registry.exportRecord(run.acceptanceDigest);
+    expect(exported).toMatchObject({
+      acceptanceDigest: run.acceptanceDigest,
+      artifactDigest: artifact.artifactDigest,
+      passed: true,
+      codecContract: "nucleus-full-lossless-v2",
+    });
+    expect(exported).not.toHaveProperty("attestationSignature");
+    expect(exported).not.toHaveProperty("revokedAt");
     const signature = crypto.sign(
       null,
       Buffer.from(`pcm4-codebook-acceptance-v1:${run.acceptanceDigest}`),

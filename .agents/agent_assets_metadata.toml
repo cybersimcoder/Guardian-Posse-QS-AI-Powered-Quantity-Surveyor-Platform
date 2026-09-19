@@ -801,7 +801,7 @@ logical_id = "1fe0016b-c641-408c-be0c-13dec3949279"
 [[outputs]]
 id = "m6PUyU2DXt9uQqfX_-eTn"
 uri = "file://docs/customer-briefs/water-ot-allen-bradley-defense.html"
-type = "text"
+type = "html"
 title = "Water & Wastewater OT Defense Brief"
 description = "A print-friendly customer brief mapping the FBI's 2026 Allen-Bradley PLC alert to Guardian Posse Enterprise Networking, V3 OT/PLC assurance, and the Sovereign Package Installer."
 logical_id = "4aa764a5-00a8-4603-8951-86e6c5ae4ff9"
@@ -955,4 +955,18 @@ size = 14503888
 mtime_ms = 1789492598006
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/dd5ca8b2-e50d-4711-ad24-04c75493d684/29f0f45a-1879-4223-a5b4-66c1e68c0920"
 storage_version_token = "1789592760054169"
+content_type = "application/octet-stream"
+
+[[outputs]]
+id = "p0OmnlMfoTwarbzAqLKvW"
+uri = "file://release/pcm4-codebook-ceremony-kit.tar.gz"
+type = "unspecified"
+title = "PCM⁴ Offline Codebook Signing Ceremony Kit"
+description = "Self-contained Node.js/OpenSSL kit for encrypted offline Ed25519 authorities, approved-corpus Codebook generation, canonical detached signing, and independent acceptance attestation. SHA-256: 92f960322bc94395bd73eb86e0ecb38a53df48587bdb3af728369a3fb5fa5237"
+logical_id = "2df00b1f-6c91-41f4-8abc-f4213c206b20"
+content_hash = "sha256:92f960322bc94395bd73eb86e0ecb38a53df48587bdb3af728369a3fb5fa5237"
+size = 72383
+mtime_ms = 1789847773796
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2df00b1f-6c91-41f4-8abc-f4213c206b20/b105dfdd-888f-4e40-a25a-42ecde3fae8d"
+storage_version_token = "1789847817732234"
 content_type = "application/octet-stream"

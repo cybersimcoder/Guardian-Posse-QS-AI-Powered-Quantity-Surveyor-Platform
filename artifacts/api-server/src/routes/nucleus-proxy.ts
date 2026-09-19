@@ -340,6 +340,19 @@ router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/attest", requi
   }
 });
 
+router.get("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/export", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+  try {
+    const digest = Array.isArray(req.params.acceptanceDigest)
+      ? req.params.acceptanceDigest[0]
+      : req.params.acceptanceDigest;
+    const record = pcm4CodebookAcceptanceRegistry.exportRecord(digest ?? "");
+    res.setHeader("Content-Disposition", `attachment; filename="pcm4-acceptance-${record.acceptanceDigest}.json"`);
+    res.type("application/json").send(`${JSON.stringify(record, null, 2)}\n`);
+  } catch (error) {
+    res.status(404).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
+  }
+});
+
 router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";

@@ -12,3 +12,5 @@ Acceptance runs execute the actual Full codec in memory and retain only workload
 **Why:** Codec-level losslessness does not prove a specific Codebook is operationally suitable for an approved workload. Exact artifact identity, representative acceptance, independent authority, and revocation coupling prevent silent decoder drift and unsupported readiness claims.
 
 **How to apply:** Keep production promotion fail-closed. Preserve candidate, approved-evaluation, active-evaluation, production, retired, and revoked states. Treat acceptance signatures as a separate authority from artifact signatures. Never describe Codebooks as encryption keys or independently certified; production-ready means exact-artifact, representative, independently attested acceptance plus explicit promotion.
+
+Production private keys stay on separate offline authority machines and are encrypted at rest. The application receives only public trust roots and detached signatures; it must never generate, store, or request authority private keys or passphrases.

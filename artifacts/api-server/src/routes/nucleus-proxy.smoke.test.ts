@@ -21,6 +21,7 @@ describe("nucleus-proxy route — module integrity", () => {
     expect(routeSource).toContain("codebook_identity_mismatch");
     expect(routeSource).toContain('"/nucleus/codebooks/:digest/acceptance-runs"');
     expect(routeSource).toContain('"/nucleus/codebooks/acceptance-runs/:acceptanceDigest/attest"');
+    expect(routeSource).toContain('"/nucleus/codebooks/acceptance-runs/:acceptanceDigest/export"');
     expect(routeSource).toContain('"/nucleus/codebooks/:digest/promote"');
     expect(registrySource).toContain("codebooksAreEncryptionKeys: false");
     expect(registrySource).toContain("productionPromotionAllowed: isProduction");

@@ -258,6 +258,23 @@ export class Pcm4CodebookAcceptanceRegistry {
     return record;
   }
 
+  exportRecord(acceptanceDigest: string): Omit<Pcm4AcceptanceRecord,
+    "attestationSignature" | "attestedAt" | "attestedBy" | "attestationSignerFingerprint"
+    | "revokedAt" | "revokedBy" | "revocationReason"> {
+    const record = findRecord(readState(), acceptanceDigest);
+    const {
+      attestationSignature: _signature,
+      attestedAt: _attestedAt,
+      attestedBy: _attestedBy,
+      attestationSignerFingerprint: _fingerprint,
+      revokedAt: _revokedAt,
+      revokedBy: _revokedBy,
+      revocationReason: _reason,
+      ...exported
+    } = record;
+    return exported;
+  }
+
   status(artifactDigest?: string): {
     trustedReviewerConfigured: boolean;
     trustedReviewerFingerprint: string | null;
