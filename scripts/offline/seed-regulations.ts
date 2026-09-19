@@ -47,6 +47,22 @@ const PACKS = [
     version: "1.0.0",
     modelRecommended: "deepseek-r1:7b",
   },
+  {
+    packId: "nist-sp-800-160-v1-r1",
+    domain: "systems-security-engineering",
+    name: "NIST SP 800-160 Vol. 1 Rev. 1 — Systems Security Engineering",
+    description: "Systems security engineering guidance for building trustworthy, defensible systems. This is an alignment reference, not a set of NIST SP 800-53 controls or an automatic compliance determination. NIST publication: https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final (Revision 1, November 2022).",
+    version: "1.0.0",
+    modelRecommended: "llama3.1:8b",
+  },
+  {
+    packId: "nist-sp-800-160-v2-r1",
+    domain: "systems-security-engineering",
+    name: "NIST SP 800-160 Vol. 2 Rev. 1 — Cyber Resiliency",
+    description: "Cyber resiliency engineering guidance for anticipating, withstanding, recovering from, and adapting to adverse conditions. This is an alignment reference, not a set of NIST SP 800-53 controls or an automatic compliance determination. NIST publication: https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final (Revision 1, November 2021).",
+    version: "1.0.0",
+    modelRecommended: "llama3.1:8b",
+  },
 ];
 
 // ── Corpus entries ────────────────────────────────────────────────────────────
@@ -163,6 +179,44 @@ const CORPUS: {
     domain: "ot", title: "Risk Assessment — Identify and Assess Risk",
     keywords: ["CMMC", "RA", "risk assessment", "OT", "vulnerability", "risk register"],
     content: `CMMC Level 2 Practice RA.2.141 — Periodically Assess the Risk: Organizations must periodically assess the risk to organizational operations, assets, and individuals resulting from the operation of organizational systems. For OT project controls integration: (1) risk assessments must feed the project risk register and schedule risk analysis; (2) identified risks must be priced and included in EAC; (3) risk assessment schedule must appear in the project schedule (not an ad hoc activity); (4) risk assessment results must be formally documented and reviewed by project management; (5) cybersecurity risks that could affect project schedule (e.g., ransomware affecting OT systems) must be included in the project risk register with probability and impact scores. CMMC assessors verify that risk assessment is a recurring, scheduled activity — not a one-time exercise.`,
+  },
+  // ── NIST SP 800-160 Vol. 1 Rev. 1 — Systems Security Engineering ─────────
+  {
+    packId: "nist-sp-800-160-v1-r1", framework: "NIST SP 800-160 Vol. 1 Rev. 1", section: "Executive Summary",
+    domain: "systems-security-engineering", title: "Systems Security Engineering Alignment",
+    keywords: ["NIST", "800-160", "systems security engineering", "trustworthiness", "lifecycle"],
+    content: `Alignment note for NIST SP 800-160 Vol. 1 Rev. 1 (November 2022): Use systems security engineering as a lifecycle discipline that integrates security and trustworthiness considerations with stakeholder needs, architecture, design, implementation, operation, and disposal. The guidance supports tailoring engineering activities to mission and system context; it does not establish NIST SP 800-53 controls or determine compliance automatically. Source: https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final`,
+  },
+  {
+    packId: "nist-sp-800-160-v1-r1", framework: "NIST SP 800-160 Vol. 1 Rev. 1", section: "Section 3",
+    domain: "systems-security-engineering", title: "Security Needs and Traceability",
+    keywords: ["requirements", "traceability", "stakeholders", "architecture", "risk"],
+    content: `Alignment note for NIST SP 800-160 Vol. 1 Rev. 1: Record stakeholder protection needs and security expectations, translate them into system requirements and architecture decisions, and maintain traceability through verification and validation. A project alignment record should identify assumptions, constraints, trade-offs, and residual risk rather than treating a framework selection as proof of compliance. Source: https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final`,
+  },
+  {
+    packId: "nist-sp-800-160-v1-r1", framework: "NIST SP 800-160 Vol. 1 Rev. 1", section: "Section 4",
+    domain: "systems-security-engineering", title: "Engineering Evidence Across the Lifecycle",
+    keywords: ["lifecycle", "verification", "validation", "evidence", "assurance"],
+    content: `Alignment note for NIST SP 800-160 Vol. 1 Rev. 1: Preserve evidence that security-relevant engineering activities were planned, performed, reviewed, and updated as the system changes. Useful evidence can include decision records, interface assumptions, threat and risk analysis, test results, configuration history, and acceptance decisions. These are implementation and assurance practices, not automatically satisfied controls. Source: https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final`,
+  },
+  // ── NIST SP 800-160 Vol. 2 Rev. 1 — Cyber Resiliency ───────────────────────
+  {
+    packId: "nist-sp-800-160-v2-r1", framework: "NIST SP 800-160 Vol. 2 Rev. 1", section: "Executive Summary",
+    domain: "systems-security-engineering", title: "Cyber Resiliency Alignment",
+    keywords: ["NIST", "800-160", "cyber resiliency", "resilience", "mission"],
+    content: `Alignment note for NIST SP 800-160 Vol. 2 Rev. 1 (November 2021): Apply cyber resiliency engineering to prepare systems and missions to anticipate, withstand, recover from, and adapt to adverse conditions, including attacks and failures. The guidance is an engineering alignment aid; it is not a catalog of NIST SP 800-53 controls and does not produce an automatic compliance result. Source: https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final`,
+  },
+  {
+    packId: "nist-sp-800-160-v2-r1", framework: "NIST SP 800-160 Vol. 2 Rev. 1", section: "Section 3",
+    domain: "systems-security-engineering", title: "Resiliency Goals and Objectives",
+    keywords: ["resiliency", "goals", "objectives", "mission", "risk"],
+    content: `Alignment note for NIST SP 800-160 Vol. 2 Rev. 1: Define resiliency goals and objectives from mission functions, system context, threat assumptions, dependencies, and consequences of disruption. Record why selected objectives matter and how they will be evaluated; do not infer that listing a goal alone demonstrates implementation or compliance. Source: https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final`,
+  },
+  {
+    packId: "nist-sp-800-160-v2-r1", framework: "NIST SP 800-160 Vol. 2 Rev. 1", section: "Section 4",
+    domain: "systems-security-engineering", title: "Resiliency Techniques and Evidence",
+    keywords: ["resiliency techniques", "anticipate", "withstand", "recover", "adapt"],
+    content: `Alignment note for NIST SP 800-160 Vol. 2 Rev. 1: Map selected cyber resiliency techniques to documented mission and system objectives, then validate them with scenarios, exercises, monitoring, recovery demonstrations, and lessons learned. Keep dependencies, limitations, and residual risk visible so resilience claims remain bounded and reviewable. Source: https://csrc.nist.gov/pubs/sp/800/160/v2/r1/final`,
   },
 ];
 

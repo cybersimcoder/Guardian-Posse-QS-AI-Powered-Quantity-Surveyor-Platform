@@ -45,6 +45,7 @@ const PROJECT_TYPES = [
 
 const FRAMEWORKS = [
   "CMMC L1", "CMMC L2", "NIST 800-171", "NIST 800-53",
+  "NIST SP 800-160 Vol. 1 Rev. 1", "NIST SP 800-160 Vol. 2 Rev. 1",
   "SOC 2 Type II", "NERC CIP", "IEC 62443", "FedRAMP", "DOE M 470.4", "Custom",
 ];
 

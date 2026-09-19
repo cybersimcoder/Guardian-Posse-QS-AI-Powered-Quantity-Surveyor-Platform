@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "dcd04d1faba7b5e79608293a71a37f48289251b9ac34ef74064d272e7da6235b",
+  "sharedRuntimeDeliveryIntegritySha256": "dedb0ff5b500c142f263391cf416a0808b08fafd174562878c23cd1fdb3300c3",
   "platforms": [
     {
       "id": "linux",
@@ -195,6 +195,26 @@
       "source": "NIST",
       "metadataSha256": "c5bb1f2da44ba2bbd328cfb4b5fae5a062ee570a5025d917220d25e3ef10c31e",
       "supersession": "Check the current NIST publication before relying on a control."
+    },
+    {
+      "id": "nist-sp-800-160-v1-r1",
+      "name": "NIST SP 800-160 Vol. 1 Rev. 1",
+      "description": "Systems security engineering process alignment for trustworthy secure systems; engineering guidance, not an 800-53 control catalog.",
+      "version": "2022-11",
+      "status": "source-bound-engineering-guidance",
+      "source": "NIST",
+      "metadataSha256": "eced250e47e542698ddfd5e72bd7feae14268e72a1e9ea49af9984c0e01ff7b8",
+      "supersession": "Verify the current NIST publication and project-specific tailoring before relying on an alignment."
+    },
+    {
+      "id": "nist-sp-800-160-v2-r1",
+      "name": "NIST SP 800-160 Vol. 2 Rev. 1",
+      "description": "Cyber-resiliency goals, objectives, and techniques; engineering guidance, not an 800-53 control catalog.",
+      "version": "2021-12",
+      "status": "source-bound-engineering-guidance",
+      "source": "NIST",
+      "metadataSha256": "d3e9830faadfd1e7a43392194320c5203935c3d7f30f78896b55a8a53e0f0b15",
+      "supersession": "Verify the current NIST publication and system-specific resiliency analysis before relying on an alignment."
     },
     {
       "id": "cmmc-l2",
