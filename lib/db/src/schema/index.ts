@@ -26,3 +26,4 @@ export * from "./guardian-connection-fabric";
 export * from "./ai-activity-ledger";
 export * from "./c2-edge-bridge";
 export * from "./guardian-governor";
+export * from "./mint-layer3-evidence";

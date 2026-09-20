@@ -39,4 +39,21 @@ describe("MINT Layer 3 route auth", () => {
     });
     expect(response.status).toBe(401);
   });
+
+  it.each([
+    ["GET", "/mint-layer3/qualification-gates"],
+    ["POST", "/mint-layer3/qualification-evaluate"],
+    ["POST", "/mint-layer3/evidence"],
+    ["GET", "/mint-layer3/evidence"],
+    ["GET", "/mint-layer3/evidence/1"],
+    ["POST", "/mint-layer3/evidence/1/approve"],
+  ])("requires authentication for %s %s", async (method, path) => {
+    await serverReady;
+    const response = await fetch(`${baseUrl}${path}`, {
+      method,
+      headers: method === "POST" ? { "content-type": "application/json" } : undefined,
+      body: method === "POST" ? "{}" : undefined,
+    });
+    expect(response.status).toBe(401);
+  });
 });
