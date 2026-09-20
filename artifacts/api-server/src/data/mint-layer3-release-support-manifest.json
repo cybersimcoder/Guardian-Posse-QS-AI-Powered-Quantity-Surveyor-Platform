@@ -44,5 +44,24 @@
     "requiredIndependentQualification": true,
     "heartbeatAloneSufficient": false,
     "receiptAloneSufficient": false
-  }
+  },
+  "qualificationGates": [
+    {"id":"signed-versioned-release","requiredEvidenceTypes":["signed_release","digest","sbom"],"status":"blocked","freshnessRule":"release evidence must match the candidate version and digest"},
+    {"id":"supported-hardware-match","requiredEvidenceTypes":["hardware_attestation"],"status":"blocked","freshnessRule":"attestation must be current for the evaluated device"},
+    {"id":"recoverable-provisioning","requiredEvidenceTypes":["provisioning_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"configuration-backup","requiredEvidenceTypes":["backup_restore_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"failed-change-rollback","requiredEvidenceTypes":["rollback_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"power-loss-recovery","requiredEvidenceTypes":["power_loss_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"internet-dns-outage-behavior","requiredEvidenceTypes":["outage_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"hub-replacement","requiredEvidenceTypes":["replacement_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"router-replacement","requiredEvidenceTypes":["replacement_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"revoked-device-rejection","requiredEvidenceTypes":["revocation_test"],"status":"blocked","freshnessRule":"test result must be less than 30 days old"},
+    {"id":"update-rollback","requiredEvidenceTypes":["update_rollback_test"],"status":"blocked","freshnessRule":"test result must be less than 90 days old"},
+    {"id":"monitoring-alert-ownership","requiredEvidenceTypes":["monitoring_runbook","alert_test"],"status":"blocked","freshnessRule":"ownership review must be less than 90 days old"},
+    {"id":"support-incident-procedures","requiredEvidenceTypes":["support_runbook","incident_exercise"],"status":"blocked","freshnessRule":"procedure review must be less than 90 days old"},
+    {"id":"independent-security-review","requiredEvidenceTypes":["independent_security_review"],"status":"blocked","freshnessRule":"review must be less than 365 days old"},
+    {"id":"internal-30-day-pilot","requiredEvidenceTypes":["pilot_report"],"status":"blocked","freshnessRule":"pilot must document at least 30 days and be less than 180 days old"},
+    {"id":"limited-customer-90-day-pilot","requiredEvidenceTypes":["customer_pilot_report"],"status":"blocked","freshnessRule":"pilot must document at least 90 days and be less than 180 days old"},
+    {"id":"independent-final-approval","requiredEvidenceTypes":["independent_approval"],"status":"blocked","freshnessRule":"approval must be less than 90 days old"}
+  ]
 }

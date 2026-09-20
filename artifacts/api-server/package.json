@@ -19,6 +19,7 @@
     "verify:governance-offline": "node ./scripts/verify-governance-offline.mjs ./fixtures/governance-offline-fixed-v1.json",
     "verify:guardian-governor-offline": "node ./scripts/verify-guardian-governor-offline.mjs ./fixtures/guardian-governor-valid-v1.json",
     "verify:compliance-evidence-offline": "node ./scripts/verify-compliance-evidence-offline.mjs ./fixtures/compliance-evidence-fixed-v1.json",
+    "check:mint-layer3-qualification": "tsx ./scripts/check-mint-layer3-qualification.ts",
     "export:offline-training-data": "tsx ./scripts/export-offline-training-data.ts",
     "build": "tsx ./build.ts",
     "start": "node ./dist/index.mjs",

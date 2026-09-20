@@ -8,3 +8,5 @@ Guardian Posse Home Networking / MINT Layer 3 remains a pilot candidate, not cus
 **Why:** Existing MINT components, telemetry, receipts, and package artifacts prove bounded code paths and operational observations, not clean-hardware qualification or a recoverable production release.
 
 **How to apply:** Fail closed on unsupported hardware, platforms, network modes, unsigned or source-preview media, missing digests, and OT/industrial use. Heartbeats and receipts never promote release readiness or sellability.
+
+Qualification uses 17 independently evaluated gates. Evidence must be explicitly verified, SHA-256-bound, dated, issuer-identified, and reviewer-identified; independent gates reject same-party review, and pilots must prove 30/90-day duration.

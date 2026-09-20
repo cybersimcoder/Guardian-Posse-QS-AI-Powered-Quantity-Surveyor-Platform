@@ -25,3 +25,30 @@ The candidate remains reconciled with the Sovereign Package manifest:
 customer-ready package. The component catalogue currently describes an
 unsigned source payload archive and therefore cannot establish a saleable
 release.
+
+## Machine-enforced qualification gate
+
+Promotion is blocked unless every required gate in
+`mint-layer3-release-support-manifest.json` is satisfied with typed,
+independently verifiable evidence. The gates cover signed/versioned release
+media with digest and SBOM, hardware matching, recoverable provisioning,
+backup/restore, rollback and power-loss behavior, Internet/DNS outage
+behavior, Hub and router replacement, revoked-device rejection, update
+rollback, monitoring and alert ownership, support/incident procedures,
+independent security review, the internal 30-day pilot, the limited-customer
+90-day pilot, and independent final approval. Evidence is rejected when
+missing, invalid, or stale according to its gate freshness rule.
+
+The authenticated API endpoints
+`GET /mint-layer3/qualification-gates` and
+`POST /mint-layer3/qualification-evaluate` expose this fail-closed result.
+CI can run `pnpm check:mint-layer3-qualification [evidence.json]`; it exits
+nonzero while any gate is incomplete. A heartbeat, installation receipt, or
+self-asserted label is never qualification evidence and cannot promote this
+pilot. Even a future qualified gate result does not change the current
+pilot-only, not-sellable lifecycle without a separate product decision.
+
+Every evidence item must be explicitly verified, SHA-256-bound, dated, and
+identify both its issuer and reviewer. Independent review gates reject evidence
+when the issuer and reviewer are the same party. Pilot reports must prove their
+minimum 30-day or 90-day duration.
