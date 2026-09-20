@@ -1,0 +1,48 @@
+{
+  "schema": "guardian-posse.mint-layer3.release-support.v1",
+  "manifestVersion": "1.0.0",
+  "product": "Guardian Posse Home Networking / MINT Layer 3",
+  "truth": {
+    "lifecycle": "pilot",
+    "customerReady": false,
+    "sellable": false,
+    "qualificationStatus": "not-qualified",
+    "note": "Candidate support is not qualified support and does not authorize sale, deployment, or production use."
+  },
+  "candidate": {
+    "hardware": "raspberry-pi-5",
+    "minimumRamGb": 8,
+    "minimumStorageGb": 64,
+    "storageClass": "a2-microsd",
+    "powerProfile": "official-27w-usb-c",
+    "operatingSystem": "linux",
+    "architecture": "aarch64",
+    "networkMode": "ethernet-first",
+    "supportedUse": "home-networking-pilot",
+    "componentId": "mint-home-networking-appliance"
+  },
+  "boundaries": {
+    "rejectedPlatforms": ["windows", "macos"],
+    "rejectedArchitectures": ["x86_64"],
+    "rejectedHardware": ["raspberry-pi-4", "raspberry-pi-zero"],
+    "rejectedNetworkModes": ["wifi-only-production"],
+    "rejectedUses": ["ot-industrial", "industrial", "production"],
+    "rejectedReleaseStates": ["source-preview", "unsigned", "unsigned-developer-build", "missing-signature", "missing-digest"],
+    "readinessEvidence": ["heartbeat", "receipt"]
+  },
+  "reconciliation": {
+    "sovereignPackageManifest": "artifacts/api-server/src/data/sovereign-package-manifest.json",
+    "componentPackageCatalogue": "artifacts/api-server/src/data/component-package-catalogue.json",
+    "componentStatus": "staged",
+    "catalogueDelivery": "unsigned-source-payload-archive",
+    "note": "The sovereign manifest stages mint-home-networking-appliance on Linux aarch64; the catalogue is an unsigned source payload archive. Neither establishes customer readiness or sellability."
+  },
+  "releaseGate": {
+    "requiredState": "qualified",
+    "requiredSignature": "verified",
+    "requiredDigest": true,
+    "requiredIndependentQualification": true,
+    "heartbeatAloneSufficient": false,
+    "receiptAloneSufficient": false
+  }
+}

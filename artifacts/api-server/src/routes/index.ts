@@ -221,6 +221,7 @@ import { governanceReportWorkspacesRouter } from "./governance-report-workspaces
 import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter } from "./geospatial-governance.js";
 import guardianConnectionFabricRouter from "./guardian-connection-fabric.js";
 import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity-ledger.js";
+import mintLayer3SupportRouter from "./mint-layer3-support.js";
 
 const router: IRouter = Router();
 
@@ -242,6 +243,9 @@ router.use(guardianConnectionFabricRouter);
 // The signed ingestion boundary is intentionally public-key authenticated and
 // must precede the broad browser-auth wall; all other ledger routes self-gate.
 router.use(agentActivityPublicRouter);
+// MINT Layer 3 support policy and deterministic fail-closed decisions.
+// Mounted before the auth wall, but each endpoint enforces requireAuth itself.
+router.use(mintLayer3SupportRouter);
 
 // ── Public routes (no auth token required) ───────────────────────────────────
 router.use(healthRouter);
