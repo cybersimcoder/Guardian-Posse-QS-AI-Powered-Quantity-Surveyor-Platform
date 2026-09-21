@@ -195,7 +195,7 @@ export default function NucleusEdgeSurface() {
                       </div>
                       <div className="flex gap-2">
                         {!status.policy.codebookModeIsProductionCertified ? <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> : <XOctagon className="w-4 h-4 text-rose-500 flex-shrink-0" />}
-                        <span className="text-[11px] text-slate-400">Codebook mode remains evaluation-only</span>
+                        <span className="text-[11px] text-slate-400">Production promotion does not imply certification</span>
                       </div>
                       <div className="flex gap-2">
                         {!status.policy.aiCanAuthorizeLifecycleChanges ? <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> : <XOctagon className="w-4 h-4 text-rose-500 flex-shrink-0" />}

@@ -44,11 +44,13 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Kojie Nuclear Calculator Suite")).toBeTruthy();
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
+    expect(screen.getByText("PCM4 Nucleus Edge")).toBeTruthy();
     const { PRODUCTS } = await import("../Products");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
     const verigate = PRODUCTS.find((product) => product.id === "verigate");
     const gpRtos = PRODUCTS.find((product) => product.id === "gp-rtos");
     const spiderClaw = PRODUCTS.find((product) => product.id === "spiderclaw");
+    const pcm4 = PRODUCTS.find((product) => product.id === "pcm4-nucleus-edge");
     expect(pi2?.specs).toContainEqual({
       label: "Pricing",
       value: "From $7,500 + $990/month or $9,900/year",
@@ -78,6 +80,17 @@ describe("Products — static smoke", () => {
     expect(verigate?.specs).toContainEqual({
       label: "Not provided",
       value: "Media sealing · production API/auth · real decoder · certification",
+    });
+    expect(pcm4?.group).toBe("enterprise");
+    expect(pcm4?.badge).toBe("Enterprise Core · Controlled Promotion");
+    expect(pcm4?.ctaHref).toBe("/pcm4-stack");
+    expect(pcm4?.specs).toContainEqual({
+      label: "Production profile",
+      value: "NC2 lossless baseline",
+    });
+    expect(pcm4?.specs).toContainEqual({
+      label: "Boundary",
+      value: "Codebooks are not encryption keys, certification, or guaranteed compression savings",
     });
   });
 });
