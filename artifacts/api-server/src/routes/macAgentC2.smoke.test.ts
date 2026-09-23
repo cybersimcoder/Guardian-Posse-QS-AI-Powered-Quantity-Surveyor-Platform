@@ -26,10 +26,38 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import { randomUUID } from "node:crypto";
+import { pool } from "@workspace/db";
+import { createCampaign, ensurePentestCampaignTables } from "../services/pentestCampaignGovernance.js";
 
 // ── Ensure auth key is present before the router module is imported ────────────
 const TEST_KEY = "test-pentest-key-mac-smoke";
 process.env.PENTEST_API_KEY = TEST_KEY;
+const CAMPAIGN_ID = `mac-c2-smoke-${randomUUID()}`;
+const TARGET_HOSTNAME = "gpcybersecurity.com";
+const CAMPAIGN_FIELDS = { campaignId: CAMPAIGN_ID, targetHostname: TARGET_HOSTNAME };
+
+beforeAll(async () => {
+  await ensurePentestCampaignTables();
+  await createCampaign({
+    campaignId: CAMPAIGN_ID,
+    campaignName: "Mac C2 bounded smoke test",
+    allowedHostnames: [TARGET_HOSTNAME],
+    mode: "active",
+    authorizationConfirmed: true,
+    authorizationActor: "automated-test",
+    operatorApproved: true,
+    exclusions: ["denial-of-service", "data-exfiltration", "persistence"],
+    windowStart: new Date(Date.now() - 60_000).toISOString(),
+    windowEnd: new Date(Date.now() + 30 * 60_000).toISOString(),
+    stopConditions: ["stop on unexpected target or destructive behavior"],
+    approvedTechniques: ["hak5_status", "wifi_scan", "sharkjack_capture"],
+  });
+});
+
+afterAll(async () => {
+  await pool.query("DELETE FROM pentest_campaign_authorizations WHERE campaign_id = $1", [CAMPAIGN_ID]);
+});
 
 // ── Boot helper ───────────────────────────────────────────────────────────────
 
@@ -99,6 +127,7 @@ describe("A — Mac node C2 poll round-trip", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
+        ...CAMPAIGN_FIELDS,
         nodeId:       MAC_NODE_ID,
         engagementId: ENGAGEMENT,
         command:      "hak5_status",
@@ -188,6 +217,7 @@ describe("A — Mac node C2 poll round-trip", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
+        ...CAMPAIGN_FIELDS,
         nodeId:       MAC_NODE_ID,
         engagementId: ENGAGEMENT,
         command:      "wifi_scan",
@@ -200,6 +230,22 @@ describe("A — Mac node C2 poll round-trip", () => {
     expect(res.status).toBe(200);
     expect(body.ok).toBe(true);
     expect(body.command).toBe("wifi_scan");
+  });
+
+  it("A6b — an unapproved technique cannot be dispatched to the Mac node", async () => {
+    const res = await fetch(`${base}/api/pentest-pi/c2/dispatch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...AUTH },
+      body: JSON.stringify({
+        ...CAMPAIGN_FIELDS,
+        nodeId: MAC_NODE_ID,
+        engagementId: ENGAGEMENT,
+        command: "nmap_scan",
+        params: {},
+      }),
+    });
+    expect(res.status).toBe(403);
+    expect((await res.json() as { error: string }).error).toBe("technique_not_approved");
   });
 
   // ── Step 7: Checkin doubles as a poll — pendingCommands reflects queue ─────
@@ -548,6 +594,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
+        ...CAMPAIGN_FIELDS,
         nodeId:       MAC_NODE_ID,
         engagementId: ENGAGEMENT,
         command:      "sharkjack_capture",
@@ -640,6 +687,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
+        ...CAMPAIGN_FIELDS,
         nodeId:       MAC_NODE_ID,
         engagementId: ENGAGEMENT,
         command:      "sharkjack_capture",
@@ -649,13 +697,22 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
       }),
     });
     const dispBody = await dispRes.json() as Record<string, unknown>;
+    expect(dispRes.status, JSON.stringify(dispBody)).toBe(200);
     const failCmdId = dispBody.cmdId as string;
+
+    const pollRes = await fetch(
+      `${base}/api/pentest-pi/c2/poll?nodeId=${encodeURIComponent(MAC_NODE_ID)}`,
+      { headers: AUTH },
+    );
+    expect(pollRes.status).toBe(200);
+    const polled = await pollRes.json() as { commands: Array<{ cmdId: string }> };
+    expect(polled.commands.some(command => command.cmdId === failCmdId)).toBe(true);
 
     // Agent reports the empty-pcap failure message (what the Mac agent emits when sizeBytes=0)
     const failResult =
       "sharkjack_capture: FAILED — empty pcap (sizeBytes=0); " +
       "sudo tcpdump needs NOPASSWD sudoers entry or Homebrew tcpdump install";
-    await fetch(`${base}/api/pentest-pi/c2/result`, {
+    const resultRes = await fetch(`${base}/api/pentest-pi/c2/result`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...AUTH },
       body: JSON.stringify({
@@ -665,6 +722,7 @@ describe("D — sharkjack_capture C2 round-trip for Mac node", () => {
         result: failResult,
       }),
     });
+    expect(resultRes.status).toBe(200);
 
     // Verify the failure message is stored — operator can see it is not a silent empty success
     const qRes = await fetch(
