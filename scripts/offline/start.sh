@@ -561,7 +561,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     fi
 
     echo "Starting ${_app} on http://localhost:${_port}${_base} ..."
-    PORT=${_port} pnpm --filter "${_pkg}" run serve &
+    # Vite loads this config again for `preview`; a build-time BASE_PATH alone
+    # does not carry over to the serving process.
+    BASE_PATH="${_base}" PORT="${_port}" pnpm --filter "${_pkg}" run serve &
     SIBLING_PIDS+=($!)
   done
 else
