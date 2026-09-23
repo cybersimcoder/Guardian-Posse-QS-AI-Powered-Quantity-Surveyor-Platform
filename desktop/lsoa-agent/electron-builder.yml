@@ -61,7 +61,8 @@ dmg:
     width: 560
     height: 380
 
-publish:
-  - provider: github
-    releaseType: draft
-    publishAutoUpdate: false
+# Packaging never publishes from electron-builder. The tagged release workflow
+# verifies signatures and hashes, then uploads the accepted archives itself.
+# Explicit null also prevents auto-update metadata generation in source ZIPs
+# without .git metadata (app-builder-lib 26.15.3 otherwise receives null config).
+publish: null

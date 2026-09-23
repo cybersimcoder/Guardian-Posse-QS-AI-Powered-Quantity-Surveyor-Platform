@@ -43,6 +43,9 @@ test("macOS release is Apple Silicon-only and has a clean-Mac smoke command", ()
   assert.match(packageJson.scripts["dist:mac"], /--arm64/);
   assert.match(packageJson.scripts["smoke:macos"], /smoke-macos-release\.sh/);
   assert.match(builder, /arch: \[arm64\]/);
+  assert.match(builder, /^publish: null$/m);
+  assert.match(packageJson.scripts["dist:mac"], /--publish never/);
+  assert.match(workflow, /softprops\/action-gh-release@v2/);
   assert.match(smoke, /codesign --verify --deep --strict/);
   assert.match(smoke, /spctl --assess --type execute/);
   assert.match(smoke, /xcrun stapler validate/);
