@@ -59,7 +59,7 @@ static const uint8_t kDemoKey[] = {
  * ── Drone telemetry codebook (structural sample) ─────────────────────────────
  * MAVLink-shaped telemetry field-name patterns, matching the drones vertical
  * this VxWorks port targets. In a customer deployment this is replaced by
- * the provisioned NeurPac telemetry codebook.
+ * the provisioned reference telemetry codebook.
  */
 static const uint8_t P00[] = {'"', 's', 'y', 's', 'I', 'd', '"', ':'};
 static const uint8_t P01[] = {'"', 'l', 'a', 't', '"', ':'};

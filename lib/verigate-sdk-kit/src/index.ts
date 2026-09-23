@@ -56,7 +56,7 @@ import type { PayloadEnvelope, Verdict } from "@workspace/verigate-contract";
 /**
  * A customer's Codeword Round-Trip Attestation scheme.
  *
- * Implement this interface if your NeurPac deployment already has an
+ * Implement this interface if your codec deployment already has an
  * in-house CRTA: e.g. an HSM-backed HMAC, a PKI signature, or a
  * hardware-root-of-trust attestation.
  *

@@ -1,4 +1,4 @@
-# Makefile — FreeRTOS Neurpac telemetry demonstrator (GCC/POSIX simulator port).
+# Makefile — FreeRTOS reference-codec telemetry demonstrator (GCC/POSIX simulator port).
 #
 # Plain make + gcc/g++ + pthreads only. NO cmake, NO clang. This builds and runs the
 # REAL FreeRTOS scheduler on the BUILD HOST via the GCC/POSIX ("Linux simulator")
@@ -38,7 +38,7 @@ KERNEL_OBJ := $(patsubst %.c,$(BUILD)/%.o,$(KERNEL_SRC))
 # The codec/gate cores are the freestanding, UNMODIFIED boundary — compiled here only
 # to link the demonstrator (their freestanding gate lives in ../ `make gate`).
 CORE_SRC   := ../src/abcodec.cpp ../src/abgate.cpp
-BACKEND_SRC := src/neurpac_codec_ref.cpp
+BACKEND_SRC := src/reference_codec.cpp
 DEMO_SRC   := demo/telemetry_demo.cpp
 
 BIN := $(BUILD)/telemetry_demo

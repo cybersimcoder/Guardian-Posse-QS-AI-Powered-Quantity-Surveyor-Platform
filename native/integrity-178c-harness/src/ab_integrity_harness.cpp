@@ -57,7 +57,7 @@ static const uint8_t kDemoKey[] = {
 /*
  * ── Maritime AIS codebook (structural sample) ────────────────────────────────
  * AIS Class A position report JSON field-name patterns. In a customer
- * deployment this is replaced by the provisioned NeurPac maritime codebook.
+ * deployment this is replaced by the provisioned reference maritime codebook.
  * The codebook is initialised once at startup (no allocation) and shared
  * read-only across any Activities that access it.
  */

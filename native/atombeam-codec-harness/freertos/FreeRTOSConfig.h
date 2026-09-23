@@ -1,5 +1,5 @@
 /*
- * FreeRTOSConfig.h — configuration for the AtomBeam Neurpac telemetry testbed
+ * FreeRTOSConfig.h — configuration for the AtomBeam reference-codec telemetry testbed
  * running under the FreeRTOS GCC/POSIX ("Linux simulator") port.
  *
  * HONESTY / SCOPE: this configures the real FreeRTOS scheduler, but the POSIX port

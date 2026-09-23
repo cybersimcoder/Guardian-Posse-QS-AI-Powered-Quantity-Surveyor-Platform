@@ -1,4 +1,4 @@
-# FreeRTOS Neurpac telemetry demonstrator (D5)
+# FreeRTOS reference-codec telemetry demonstrator (D5)
 
 A **real, runnable** telemetry `encode → queue → decode` demonstrator that runs
 under the **actual FreeRTOS scheduler** via the FreeRTOS-Kernel **GCC/POSIX
@@ -9,7 +9,7 @@ pthreads.
 > scheduler, but **on the host via pthreads** — it is **NOT** execution on target
 > MCU hardware, **NOT** a WCET/footprint proof, and **NOT** certification. It is a
 > **portability + functional** proof only. The codec behind the seam is an in-repo
-> **reference** codec — it is **NOT** AtomBeam's proprietary Neurpac codec — and the
+> **reference** codec — it is a demonstration codec, not a delivered production codec — and the
 > CRTA tag uses a **non-FIPS demonstration key**. Latency figures are host
 > wall-clock under the simulator: an ordering/functional signal, never a timing
 > guarantee.
@@ -39,8 +39,8 @@ a skipped demonstrator never reads as a pass.
 | Piece | Role |
 |-------|------|
 | `demo/telemetry_demo.cpp` | The single use case. An **encoder FreeRTOS task** generates binary telemetry records, encodes each through the seam, and pushes frames onto a **FreeRTOS queue**. A **decoder FreeRTOS task** dequeues, runs the **edge gate** (CRTA + schema + consistency rules) and **decodes**, then checks round-trip identity and records a verdict + host latency. |
-| `include/neurpac_codec.h` | The **Neurpac SDK adapter seam** — one stable C ABI the demonstrator drives. |
-| `src/neurpac_codec_ref.cpp` | The **reference backend** behind the seam (wraps `abcodec`; holds the demo codebook + non-FIPS demo CRTA key). |
+| `include/reference_codec.h` | The **reference codec adapter seam** — one stable C ABI the demonstrator drives. |
+| `src/reference_codec.cpp` | The **reference backend** behind the seam (wraps `abcodec`; holds the demo codebook + non-FIPS demo CRTA key). |
 | `kernel/` | Vendored **FreeRTOS-Kernel V11.1.0** subset + its GCC/POSIX port (unmodified upstream; `CMakeLists.txt` removed — we build with plain `make`). |
 | `FreeRTOSConfig.h` | Minimal kernel configuration for the simulator port. |
 | `Makefile` | Plain `make` build. Vendored kernel is `-Wall` (upstream code we do not modify); our own layer is `-Wall -Wextra`. |
@@ -78,12 +78,12 @@ host latency   : sim wall-clock only (NOT WCET)
 RESULT         : PASS
 ```
 
-## Swapping in the real Neurpac SDK
+## Swapping in the delivered codec SDK
 
 The demonstrator, the FreeRTOS tasks, and the queue plumbing drive encode/decode
-**only** through `include/neurpac_codec.h`. When AtomBeam supplies the real SDK,
-add a second implementation of those same functions (e.g. `src/neurpac_codec_sdk.c`)
-and relink — **no rewrite** of the demonstrator or OS layer. `neurpac_backend_name()`
+**only** through `include/reference_codec.h`. When AtomBeam supplies the real SDK,
+add a second implementation of those same functions (e.g. `src/reference_codec_sdk.c`)
+and relink — **no rewrite** of the demonstrator or OS layer. `reference_codec_backend_name()`
 reports which backend is compiled in, so the run record can never misrepresent what
 actually ran. See `PORT_NOTES.md` for the boundary the codec core already holds and
 what a real target port must still add.

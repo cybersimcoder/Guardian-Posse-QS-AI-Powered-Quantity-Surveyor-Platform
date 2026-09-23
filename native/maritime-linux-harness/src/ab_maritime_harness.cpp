@@ -71,7 +71,7 @@ static const uint8_t kDemoKey[] = {
  * established in ../integrity-178c-harness/src/ab_integrity_harness.cpp
  * (that harness names it a "structural sample" for a DO-178C avionics
  * port; here it is the codebook the maritime port itself would ship). In a
- * customer deployment this is replaced by the provisioned NeurPac maritime
+ * customer deployment this is replaced by the provisioned reference maritime
  * codebook.
  */
 static const uint8_t P00[] = {'"', 't', 'r', 'a', 'c', 'k', 'I', 'd', '"', ':', '"'};

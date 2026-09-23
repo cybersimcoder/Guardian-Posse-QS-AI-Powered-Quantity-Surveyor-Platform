@@ -246,8 +246,8 @@ fi
 #     the GCC/POSIX ("Linux simulator") kernel port (pthreads) on THIS build host.
 #     This is a portability + FUNCTIONAL proof only, kept DISTINCT from the
 #     freestanding host gate above: it is NOT execution on target hardware, NOT a
-#     WCET/footprint proof, NOT certification. The reference codec is not AtomBeam's
-#     Neurpac codec and the CRTA tag uses a non-FIPS demo key. A build or run failure
+#     WCET/footprint proof, NOT certification. The reference codec is demonstration
+#     code and the CRTA tag uses a non-FIPS demo key. A build or run failure
 #     fails the gate (a skipped demonstrator must never read as pass).
 FREERTOS_JSON="freertos/build/freertos-run.json"
 FREERTOS_RC=1

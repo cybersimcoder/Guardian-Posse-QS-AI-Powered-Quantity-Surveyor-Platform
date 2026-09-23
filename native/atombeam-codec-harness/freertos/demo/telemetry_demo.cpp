@@ -3,9 +3,9 @@
 // WHAT THIS RUNS
 // --------------
 //   Encoder FreeRTOS task  --(FreeRTOS queue)-->  Decoder FreeRTOS task
-//     * encoder: builds telemetry samples, encodes each via the Neurpac SDK adapter
-//       seam (neurpac_encode), and posts the frame on a FreeRTOS queue.
-//     * decoder: receives each frame, decodes it (neurpac_decode), checks the
+//     * encoder: builds telemetry samples, encodes each via the reference codec
+//       seam (reference_codec_encode), and posts the frame on a FreeRTOS queue.
+//     * decoder: receives each frame, decodes it (reference_codec_decode), checks the
 //       round-trip is bit-identical, parses the telemetry fields, runs the freestanding
 //       VeriGate edge gate (abgate::verify) to produce a verdict + confidence, and
 //       records host-measured latency. On completion it prints a summary and emits a
@@ -16,7 +16,7 @@
 //     simulator") port on the BUILD HOST using pthreads. It is NOT execution on
 //     target hardware, NOT a WCET/footprint proof, and NOT certification.
 //   * The codec behind the seam is the in-repo REFERENCE codec, NOT AtomBeam's
-//     proprietary Neurpac codec. The CRTA / edge keys are non-FIPS DEMO keys.
+//     delivered production codec. The CRTA / edge keys are non-FIPS DEMO keys.
 //   * "Latency" is host wall-clock under the simulator — an ordering/functionality
 //     signal only, never a timing guarantee.
 //   * The codec core stays freestanding and unmodified; ALL OS interaction (tasks,
@@ -26,7 +26,7 @@
 #include "task.h"
 #include "queue.h"
 
-#include "neurpac_codec.h"
+#include "reference_codec.h"
 #include "abcodec/abcodec.hpp"
 #include "abgate/abgate.hpp"
 
@@ -43,7 +43,7 @@ namespace {
 // Layout (24 bytes): seq(u64) altM_milli(i32) speedMps_milli(i32)
 //                    battPct_milli(i32) hdgDeg_milli(i32)
 constexpr std::size_t kTeleLen = 24u;
-constexpr std::size_t kFrameCap = 160u;  // >= neurpac_frame_bound(kTeleLen) = 100
+constexpr std::size_t kFrameCap = 160u;  // >= reference_codec_frame_bound(kTeleLen) = 100
 
 enum SampleKind : std::uint32_t {
   KIND_CLEAN = 0,        // in-range + consistent  -> expect Verified
@@ -259,11 +259,11 @@ void encoderTask(void* arg) {
       std::size_t teleLen = 0;
       buildSample(msg.kind, seq, tele, &teleLen);
       std::size_t frameLen = 0;
-      const neurpac_status_t st =
-          neurpac_encode(tele, teleLen, msg.frame, kFrameCap, &frameLen);
-      if (st != NEURPAC_OK) {
+      const reference_codec_status_t st =
+          reference_codec_encode(tele, teleLen, msg.frame, kFrameCap, &frameLen);
+      if (st != REFERENCE_CODEC_OK) {
         std::fprintf(stderr, "[encoder] FATAL encode seq=%llu status=%s\n",
-                     (unsigned long long)seq, neurpac_status_name(st));
+                     (unsigned long long)seq, reference_codec_status_name(st));
         std::fflush(stderr);
         std::exit(3);
       }
@@ -297,11 +297,11 @@ void decoderTask(void* arg) {
     const std::uint64_t t0 = nowMicros();
     std::uint8_t decoded[kTeleLen + 8];
     std::size_t decodedLen = 0;
-    const neurpac_status_t dst =
-        neurpac_decode(msg.frame, msg.frameLen, decoded, sizeof decoded, &decodedLen);
+    const reference_codec_status_t dst =
+        reference_codec_decode(msg.frame, msg.frameLen, decoded, sizeof decoded, &decodedLen);
 
     if (msg.kind == KIND_TAMPER) {
-      if (dst != NEURPAC_OK) {
+      if (dst != REFERENCE_CODEC_OK) {
         gRun.tamperCaught++;  // negative control: corruption correctly rejected
       } else {
         gRun.expectationMismatch++;
@@ -311,10 +311,10 @@ void decoderTask(void* arg) {
       continue;
     }
 
-    if (dst != NEURPAC_OK) {
+    if (dst != REFERENCE_CODEC_OK) {
       gRun.expectationMismatch++;
       std::fprintf(stderr, "[decoder] MISMATCH seq=%llu decode=%s\n",
-                   (unsigned long long)msg.seq, neurpac_status_name(dst));
+                   (unsigned long long)msg.seq, reference_codec_status_name(dst));
       continue;
     }
     gRun.decodedOk++;
@@ -419,10 +419,10 @@ void emitReportAndExit() {
   std::printf("{\n");
   std::printf("  \"layer\": \"freertos-posix-sim\",\n");
   std::printf("  \"kernel\": \"FreeRTOS Kernel V11.1.0 (GCC/POSIX Linux-simulator port)\",\n");
-  std::printf("  \"backend\": \"%s\",\n", neurpac_backend_name());
+  std::printf("  \"backend\": \"%s\",\n", reference_codec_backend_name());
   std::printf("  \"scope\": \"Runs the real FreeRTOS scheduler on the BUILD HOST via the "
               "GCC/POSIX simulator port (pthreads). NOT on-target, NOT WCET/footprint, "
-              "NOT certification. Reference codec (not AtomBeam Neurpac); non-FIPS demo "
+              "NOT certification. Reference codec (demo only; non-FIPS demo "
               "keys.\",\n");
   std::printf("  \"frames\": %d,\n", gRun.received);
   std::printf("  \"gatedFrames\": %d,\n", gatedFrames);
@@ -466,7 +466,7 @@ void emitReportAndExit() {
                "  neg. controls  : tamper rejected %d/%d\n"
                "  host latency   : min=%lluus avg=%lluus max=%lluus (sim, not WCET)\n"
                "  RESULT         : %s\n",
-               neurpac_backend_name(), gRun.roundtripOk, gatedFrames, gRun.verified,
+               reference_codec_backend_name(), gRun.roundtripOk, gatedFrames, gRun.verified,
                gRun.caveated, gRun.rejected, gRun.tamperCaught, expectedTamper,
                (unsigned long long)latMin, (unsigned long long)latAvg,
                (unsigned long long)latMax, overall ? "PASS" : "FAIL");

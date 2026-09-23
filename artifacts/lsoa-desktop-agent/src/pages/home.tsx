@@ -870,8 +870,8 @@ export default function Home() {
 
               <div className="mt-4 p-4 border border-blue-500/20 bg-blue-500/8 rounded-lg">
                 <p className="text-sm text-blue-300 font-medium mb-1">Changing the default AI model</p>
-                <CodeLine>LSOA_DEFAULT_MODEL=llama3.1:8b</CodeLine>
-                <p className="text-xs text-white/30 mt-2 font-mono">Any Ollama model tag works. Customer can override in Settings.</p>
+                <CodeLine>LSOA_MODEL=llama3.2</CodeLine>
+                <p className="text-xs text-white/30 mt-2 font-mono">Set this in ~/.lsoa/config.env. Other installed Ollama model tags can be selected there; an approved trained model requires the separate signed approval gate.</p>
               </div>
             </div>
           </div>

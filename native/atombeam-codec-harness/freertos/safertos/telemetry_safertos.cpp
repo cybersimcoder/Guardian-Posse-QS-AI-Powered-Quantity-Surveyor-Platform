@@ -52,13 +52,13 @@
 //     real target port would not. That host plumbing is outside the integration and
 //     independent of the kernel's (disabled) dynamic-allocation support.
 //   * The codec behind the seam is the in-repo REFERENCE codec, not AtomBeam's
-//     proprietary Neurpac codec; edge keys are non-FIPS DEMO material.
+//     delivered production codec; edge keys are non-FIPS DEMO material.
 
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
 
-#include "neurpac_codec.h"
+#include "reference_codec.h"
 #include "abcodec/abcodec.hpp"
 #include "abgate/abgate.hpp"
 
@@ -74,7 +74,7 @@ namespace {
 
 // ---- Telemetry record (compact little-endian binary, no struct padding) ---------
 constexpr std::size_t kTeleLen = 24u;
-constexpr std::size_t kFrameCap = 160u;  // >= neurpac_frame_bound(kTeleLen)
+constexpr std::size_t kFrameCap = 160u;  // >= reference_codec_frame_bound(kTeleLen)
 
 enum SampleKind : std::uint32_t {
   KIND_CLEAN = 0,        // in-range + consistent  -> expect Verified
@@ -296,9 +296,9 @@ void encoderTask(void* arg) {
     std::size_t teleLen = 0;
     buildSample(msg.kind, seq, tele, &teleLen);
     std::size_t frameLen = 0;
-    const neurpac_status_t st =
-        neurpac_encode(tele, teleLen, msg.frame, kFrameCap, &frameLen);
-    configASSERT(st == NEURPAC_OK);
+    const reference_codec_status_t st =
+        reference_codec_encode(tele, teleLen, msg.frame, kFrameCap, &frameLen);
+    configASSERT(st == REFERENCE_CODEC_OK);
     msg.frameLen = static_cast<std::uint32_t>(frameLen);
     if (msg.kind == KIND_TAMPER) {
       // Corrupt one payload byte to exercise the decoder's integrity check.
@@ -330,11 +330,11 @@ void decoderTask(void* arg) {
     const std::uint64_t t0 = nowMicros();
     std::uint8_t decoded[kTeleLen + 8];
     std::size_t decodedLen = 0;
-    const neurpac_status_t dst =
-        neurpac_decode(msg.frame, msg.frameLen, decoded, sizeof decoded, &decodedLen);
+    const reference_codec_status_t dst =
+        reference_codec_decode(msg.frame, msg.frameLen, decoded, sizeof decoded, &decodedLen);
 
     if (msg.kind == KIND_TAMPER) {
-      if (dst != NEURPAC_OK) {
+      if (dst != REFERENCE_CODEC_OK) {
         gRun.tamperCaught++;  // negative control: corruption correctly rejected
       } else {
         gRun.expectationMismatch++;
@@ -342,7 +342,7 @@ void decoderTask(void* arg) {
       continue;
     }
 
-    if (dst != NEURPAC_OK) { gRun.expectationMismatch++; continue; }
+    if (dst != REFERENCE_CODEC_OK) { gRun.expectationMismatch++; continue; }
     gRun.decodedOk++;
 
     std::uint8_t expect[kTeleLen];
@@ -442,14 +442,14 @@ void emitReportAndExit() {
   std::printf("{\n");
   std::printf("  \"layer\": \"safertos-subset-static-posix-sim\",\n");
   std::printf("  \"kernel\": \"FreeRTOS Kernel V11.1.0 (GCC/POSIX simulator, STATIC allocation only; no kernel heap, no timers)\",\n");
-  std::printf("  \"backend\": \"%s\",\n", neurpac_backend_name());
+  std::printf("  \"backend\": \"%s\",\n", reference_codec_backend_name());
   std::printf("  \"scope\": \"Runs the SafeRTOS-SUBSET integration (static allocation only: "
               "xTaskCreateStatic/xQueueCreateStatic over caller-owned buffers, no kernel "
               "heap, no task deletion) under the REAL FreeRTOS scheduler via the GCC/POSIX "
               "simulator on the BUILD HOST. NOT SafeRTOS, NOT on-target, NOT WCET/footprint, "
               "NOT certification. The POSIX port's own thread plumbing uses host libc; the "
               "integration allocates nothing dynamically. Reference codec (not AtomBeam "
-              "Neurpac); non-FIPS demo keys.\",\n");
+              "demo codec); non-FIPS demo keys.\",\n");
   std::printf("  \"frames\": %d,\n", gRun.received);
   std::printf("  \"gatedFrames\": %d,\n", gatedFrames);
   std::printf("  \"roundtripOk\": %d,\n", gRun.roundtripOk);
@@ -498,7 +498,7 @@ void emitReportAndExit() {
                "  neg. controls  : tamper rejected %d/%d\n"
                "  host latency   : min=%lluus avg=%lluus max=%lluus (sim, not WCET)\n"
                "  RESULT         : %s\n",
-               neurpac_backend_name(), gRun.roundtripOk, gatedFrames, gRun.verified,
+               reference_codec_backend_name(), gRun.roundtripOk, gatedFrames, gRun.verified,
                gRun.caveated, gRun.rejected, gRun.tamperCaught, expTamper,
                (unsigned long long)latMin, (unsigned long long)latAvg,
                (unsigned long long)latMax, overall ? "PASS" : "FAIL");
