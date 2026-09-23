@@ -970,3 +970,17 @@ mtime_ms = 1789847773796
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2df00b1f-6c91-41f4-8abc-f4213c206b20/b105dfdd-888f-4e40-a25a-42ecde3fae8d"
 storage_version_token = "1789847817732234"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "hrPul_PHv2Cq1In__Sk7V"
+uri = "file://deliverables/lsoa-governance-qa-review.html"
+type = "html"
+title = "LSOA governance Q&A — draft for review"
+description = "13 source-cited proposed answers with approval fields. Not approved training data or a completed evaluation."
+logical_id = "848c8b58-a677-4485-9a10-01fd488c2f27"
+content_hash = "sha256:6b0bfa124258f84430129bc9049883830c06563d3454372b0a18023ab1c93b67"
+size = 11444
+mtime_ms = 1790190429275
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/848c8b58-a677-4485-9a10-01fd488c2f27/2af37ec9-262e-4c18-99e6-0d1c63c737c0"
+storage_version_token = "1790190463333777"
+content_type = "text/html"
