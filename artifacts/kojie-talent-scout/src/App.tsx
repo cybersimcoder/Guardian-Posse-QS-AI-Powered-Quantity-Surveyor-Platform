@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
 import { PaywallGate } from "./components/PaywallGate";
 import { shadcn } from "@clerk/themes";
 import { Switch, Route, Router as WouterRouter, Redirect, useLocation } from "wouter";
@@ -44,7 +45,10 @@ import MorningBrief from "@/pages/app/MorningBrief";
 
 const queryClient = new QueryClient();
 
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
 
 // The managed proxy is a production path. In path-routed workspace preview it
 // resolves through the shared API and returns a protected JSON response instead
@@ -221,41 +225,62 @@ function SignUpPage() {
   );
 }
 
-function ClerkSessionBridge() {
+type ApiSessionState = { userId: string | null; status: "idle" | "pending" | "ready" | "error" };
+const ApiSessionContext = createContext<{
+  state: ApiSessionState;
+  retry: () => void;
+}>({ state: { userId: null, status: "idle" }, retry: () => {} });
+
+function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
-  const { signOut: clerkSignOut } = useClerk();
-  const exchangedRef = useRef<string | null>(null);
+  const [state, setState] = useState<ApiSessionState>({ userId: null, status: "idle" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!isLoaded || !user?.id) return;
-    if (exchangedRef.current === user.id) return;
-    exchangedRef.current = user.id;
-    const email = user.primaryEmailAddress?.emailAddress ?? "";
+    if (!isLoaded) return;
+    clearSession();
+    if (!user?.id) {
+      setState({ userId: null, status: "idle" });
+      return;
+    }
+    let active = true;
+    const userId = user.id;
+    setState({ userId, status: "pending" });
     const apiBase = API_BASE.replace(/\/api\/?$/, "");
     fetch(`${apiBase}/api/auth/clerk-exchange`, {
       method: "POST",
+      credentials: "include",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clerkUserId: user.id }),
+      body: "{}",
     })
-      .then((r) => r.ok ? r.json() : null)
-      .then((data) => {
-        if (data?.token) setSession({ token: data.token, email: data.email ?? email, isAdmin: !!data.isAdmin });
+      .then((r) => {
+        if (!r.ok) throw new Error(`Session exchange failed (${r.status})`);
+        return r.json();
       })
-      .catch(() => {});
-  }, [isLoaded, user?.id]);
+      .then((data) => {
+        if (!active) return;
+        if (typeof data?.token !== "string" || typeof data?.email !== "string") {
+          throw new Error("Session exchange returned an invalid response");
+        }
+        setSession({ token: data.token, email: data.email, isAdmin: !!data.isAdmin });
+        setState({ userId, status: "ready" });
+      })
+      .catch(() => {
+        if (active) setState({ userId, status: "error" });
+      });
+    return () => { active = false; };
+  }, [isLoaded, user?.id, attempt]);
 
-  useEffect(() => {
-    if (isLoaded && !user) {
-      clearSession();
-      exchangedRef.current = null;
-    }
-  }, [isLoaded, user]);
-
-  return null;
+  return (
+    <ApiSessionContext.Provider value={{ state, retry: () => setAttempt(n => n + 1) }}>
+      {children}
+    </ApiSessionContext.Provider>
+  );
 }
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, isLoaded } = useUser();
+  const { state, retry } = useContext(ApiSessionContext);
 
   if (!isLoaded) return null;
 
@@ -264,6 +289,21 @@ function Protected({ children }: { children: React.ReactNode }) {
     const next = window.location.pathname.replace(base, "") + window.location.search;
     const dest = next && next !== "/sign-in" ? `/sign-in?next=${encodeURIComponent(next)}` : "/sign-in";
     return <Redirect to={dest} />;
+  }
+
+  if (state.userId !== user.id || state.status === "idle" || state.status === "pending") {
+    return <div role="status" className="p-8 text-center text-muted-foreground">Verifying your workspace session…</div>;
+  }
+  if (state.status === "error") {
+    return (
+      <div role="alert" className="mx-auto max-w-lg p-8 text-center">
+        <h1 className="text-xl font-semibold">Your sign-in could not be verified by the workspace</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Your account is signed in, but the API session is unavailable. Please retry.</p>
+        <button type="button" className="mt-5 rounded-md bg-primary px-4 py-2 text-primary-foreground" onClick={retry}>
+          Retry verification
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -363,9 +403,8 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <ClerkSessionBridge />
           <ClerkQueryClientCacheInvalidator />
-          <Router />
+          <ClerkSessionBridge><Router /></ClerkSessionBridge>
           <Toaster />
         </TooltipProvider>
       </QueryClientProvider>

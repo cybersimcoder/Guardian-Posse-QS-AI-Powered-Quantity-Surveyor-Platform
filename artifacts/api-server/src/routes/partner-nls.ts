@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  Next Logical Step (NLS) — featured partner (static).
+//  Next Logical Solutions (NLS) — featured partner (static).
 //
 //  NLS supplied two construction project-controls postings for the Guardian
 //  Posse™ partner network. Unlike Brown Federal Services (which an operator
@@ -27,14 +27,14 @@ function mailto(subject: string): string {
 const PARTNER = {
   source: "partner-nls",
   boardToken: "nextlogicalstep",
-  companyName: "Next Logical Step",
+  companyName: "Next Logical Solutions",
   website: "https://nls.solutions",
   // Full JDs live on the Guardian QS partner careers page. Root-relative so it
   // resolves to the same production origin (kojie.works/partners/nls).
   careersUrl: "/partners/nls",
   tagline: "Construction project controls — cost engineering on mission-critical builds.",
   description:
-    "Next Logical Step (NLS) is a featured partner in the Guardian Posse™ network, hiring " +
+    "Next Logical Solutions (NLS) is a featured partner in the Guardian Posse™ network, hiring " +
     "construction project-controls talent for data-center and mission-critical builds. NLS is " +
     "an independent company — applications go directly to NLS.",
 };

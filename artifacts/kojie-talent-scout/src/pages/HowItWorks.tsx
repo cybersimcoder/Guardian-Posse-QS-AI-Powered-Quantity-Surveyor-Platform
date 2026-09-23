@@ -254,7 +254,7 @@ const CANDIDATE_STEPS: Step[] = [
     n: "03",
     title: "Browse the job board",
     body:
-      "The board aggregates live roles from Greenhouse, Lever, Workable, SmartRecruiters and Ashby, plus featured partner employers like Brown Federal Services and Next Logical Step. Filter by vertical to focus on your field.",
+      "The board aggregates live roles from Greenhouse, Lever, Workable, SmartRecruiters and Ashby, plus featured partner employers like Brown Federal Services and Next Logical Solutions. Filter by vertical to focus on your field.",
     href: "/jobs",
     cta: "Open job board",
     tone: "primary",

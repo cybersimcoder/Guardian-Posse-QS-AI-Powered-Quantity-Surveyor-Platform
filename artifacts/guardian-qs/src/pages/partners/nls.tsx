@@ -24,7 +24,7 @@ type Role = {
 };
 
 /**
- * Postings supplied by Next Logical Step (NLS) for surfacing on the Guardian
+ * Postings supplied by Next Logical Solutions (NLS) for surfacing on the Guardian
  * Posse™ partner network. NLS is a separate company; applications go directly
  * to NLS at racollins@nls.solutions. Content paraphrases NLS's own job
  * descriptions — no compensation figures are invented.
@@ -113,7 +113,7 @@ function applyHref(subject: string) {
 export default function NLSPartner() {
   const reduce = useReducedMotion();
   useEffect(() => {
-    document.title = "Next Logical Step × Guardian Posse™ — Careers";
+    document.title = "Next Logical Solutions × Guardian Posse™ — Careers";
   }, []);
 
   const reveal = {
@@ -125,8 +125,8 @@ export default function NLSPartner() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background via-background to-background/95">
       <SiteMeta
-        title="Next Logical Step × Guardian Posse™ — Careers"
-        description="Next Logical Step (NLS) is a partner in the Guardian Posse™ network. Open construction project-controls roles: Cost Control Engineer and Cost Control Manager. Apply directly to NLS."
+        title="Next Logical Solutions × Guardian Posse™ — Careers"
+        description="Next Logical Solutions (NLS) is a partner in the Guardian Posse™ network. Open construction project-controls roles: Cost Control Engineer and Cost Control Manager. Apply directly to NLS."
         canonical="https://kojie.works/partners/nls"
       />
 
@@ -156,7 +156,7 @@ export default function NLSPartner() {
             Partner · Now Hiring
           </motion.div>
           <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
-            Next Logical Step <span className="text-border">×</span>{" "}
+            Next Logical Solutions <span className="text-border">×</span>{" "}
             <span className="whitespace-nowrap">Guardian Posse<span className="text-primary">™</span></span>
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-4 text-lg sm:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
@@ -329,7 +329,7 @@ export default function NLSPartner() {
             </a>
           </div>
           <p className="mt-8 text-xs text-muted-foreground">
-            Next Logical Step is an independent partner company. Roles and content are
+            Next Logical Solutions is an independent partner company. Roles and content are
             provided by NLS; Guardian Posse™ surfaces this posting and does not manage
             NLS hiring.
           </p>

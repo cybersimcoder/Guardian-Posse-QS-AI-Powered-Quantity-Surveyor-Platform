@@ -809,7 +809,7 @@ function FeaturedPartnerBFS({ isAdmin, onChange }: { isAdmin: boolean; onChange:
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  Featured-partner card — Next Logical Step (NLS).
+//  Featured-partner card — Next Logical Solutions (NLS).
 //
 //  NLS's two construction project-controls roles are static (served by
 //  /api/recruiting/partner-nls/featured), so this card is read-only — no

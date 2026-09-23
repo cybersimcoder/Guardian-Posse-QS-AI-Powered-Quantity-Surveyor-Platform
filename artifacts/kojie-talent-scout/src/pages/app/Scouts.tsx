@@ -1442,7 +1442,7 @@ function FeaturedClientBFS() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  Featured client — Next Logical Step (NLS).
+//  Featured client — Next Logical Solutions (NLS).
 //
 //  Static partner served by /api/recruiting/partner-nls/featured. Operator
 //  framing matches FeaturedClientBFS: copy a title to seed a scout brief, or
