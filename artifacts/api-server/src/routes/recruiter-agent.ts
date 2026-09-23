@@ -43,6 +43,7 @@ import {
 import { briefToApolloQuery, scoreApolloSignals, type ApolloStructuredQuery } from "../services/apolloQueryBuilder.js";
 import { auditLogsTable } from "@workspace/db";
 import { evaluateMustGate, computeDesiredPreview } from "../services/selectionScoring.js";
+import { claimLegacyMessage } from "../services/outreachReviewService.js";
 import { triageReply, INTENT_LABELS, type IntentLabel } from "../services/llmReplyTriage.js";
 import { recruiterQualificationsTable } from "@workspace/db";
 import {
@@ -2464,6 +2465,11 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
   };
 
+  const claimed = await claimLegacyMessage(id);
+  if (!claimed) {
+    res.status(409).json({ error: "Draft changed, has review history, or is already being sent." });
+    return;
+  }
   let providerMessageId: string | null = null;
   let provider: "gmail" | "resend" = useGmail ? "gmail" : "resend";
   try {

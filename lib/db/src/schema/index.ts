@@ -3,6 +3,7 @@ export * from "./marssim";
 export * from "./marsame";
 export * from "./recruiting";
 export * from "./recruiting-scheduler-runs";
+export * from "./recruiting-daily-brief";
 export * from "./rp";
 export * from "./legal-corpus";
 export * from "./verigate";

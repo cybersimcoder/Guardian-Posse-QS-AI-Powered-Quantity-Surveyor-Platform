@@ -45,6 +45,50 @@ async function jsonFetch(path: string, init: RequestInit = {}) {
   return body;
 }
 
+export interface OutreachReview {
+  id: number;
+  message_id: number;
+  requester_email: string;
+  reviewer_email: string;
+  status: "pending" | "approved" | "rejected";
+  subject: string;
+  bodyMd: string;
+  candidateName: string | null;
+  requested_at: string;
+  decided_at: string | null;
+  decision_note: string | null;
+}
+
+export interface OutreachDraft {
+  messageId: number;
+  subject: string;
+  bodyMd: string;
+  candidateName: string | null;
+  draftStatus: string;
+}
+
+export async function listOutreachReviews(): Promise<{ reviews: OutreachReview[], drafts: OutreachDraft[] }> {
+  return jsonFetch("recruiting/outreach-reviews");
+}
+
+export async function listOutreachReviewQueue(): Promise<{ reviews: OutreachReview[] }> {
+  return jsonFetch("recruiting/outreach-reviews/queue");
+}
+
+export async function requestOutreachReview(messageId: number, reviewerEmail: string): Promise<{ review: OutreachReview }> {
+  return jsonFetch("recruiting/outreach-reviews/request-review", {
+    method: "POST",
+    body: JSON.stringify({ messageId, reviewerEmail })
+  });
+}
+
+export async function decideOutreachReview(id: number, decision: "approve" | "reject", note?: string): Promise<{ review: OutreachReview }> {
+  return jsonFetch(`recruiting/outreach-reviews/${id}/decision`, {
+    method: "POST",
+    body: JSON.stringify({ decision, note })
+  });
+}
+
 // ── Resume intelligence ────────────────────────────────────────────────────
 export interface ParsedResume {
   fullName: string | null;

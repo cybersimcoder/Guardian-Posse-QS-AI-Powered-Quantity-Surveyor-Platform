@@ -143,3 +143,4 @@
 - [PCM4 Nucleus Edge boundary](pcm4-nucleus-edge-boundary.md) — NC2 is production lossless; signed Codebook Full mode is evaluation-only and exact-artifact-bound.
 - [NIST SP 800-160 alignment boundary](nist-800-160-alignment-boundary.md) — both volumes use native engineering elements and never masquerade as 800-53 controls.
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
+- [Recruiter review versus dispatch](recruiter-review-versus-dispatch.md) — approval records an exact-draft decision, not permission to bypass outreach compliance or automatically send.

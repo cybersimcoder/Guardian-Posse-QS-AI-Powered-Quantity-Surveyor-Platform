@@ -42,6 +42,7 @@ import SpiderClawPipeline from "@/pages/app/SpiderClawPipeline";
 import BrownAi from "@/pages/BrownAi";
 import AiRiskRegister from "@/pages/app/AiRiskRegister";
 import MorningBrief from "@/pages/app/MorningBrief";
+import OutreachReviews from "@/pages/app/OutreachReviews";
 
 const queryClient = new QueryClient();
 
@@ -350,6 +351,7 @@ function Router() {
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>
+      <Route path="/app/reviews">{() => <Protected><OutreachReviews /></Protected>}</Route>
       <Route path="/app/sources">{() => <Protected><Sources /></Protected>}</Route>
       <Route path="/app/feedback">{() => <Protected><Feedback /></Protected>}</Route>
       <Route path="/app/finder">{() => <Protected><Finder /></Protected>}</Route>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, RefreshCw, Sunrise } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders } from "@/lib/recruitingApi";
 import { getDailyActionBrief } from "@/lib/api";
+import { getBriefSchedule, saveBriefSchedule } from "@/lib/dailyBriefSchedule";
 import { useSession } from "@/lib/auth";
 import { bg, border, btnPrimary, btnSecondary, card, gold, inpStyle, muted, selStyle, teal, text } from "@/lib/jobsShared";
 
@@ -118,6 +119,29 @@ function MorningBrief() {
   const [stage, setStage] = useState("active");
   const [query, setQuery] = useState("");
   const session = useSession();
+  const queryClient = useQueryClient();
+  const [scheduleTime, setScheduleTime] = useState("08:00");
+  const [scheduleZone, setScheduleZone] = useState("America/New_York");
+  const [scheduleMessage, setScheduleMessage] = useState("");
+  const scheduleQ = useQuery({
+    queryKey: ["recruiting", "daily-brief-schedule"],
+    queryFn: getBriefSchedule,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  useEffect(() => {
+    if (!scheduleQ.data) return;
+    setScheduleTime(scheduleQ.data.schedule.local_time);
+    setScheduleZone(scheduleQ.data.schedule.time_zone);
+  }, [scheduleQ.data?.schedule.local_time, scheduleQ.data?.schedule.time_zone]);
+  const scheduleMutation = useMutation({
+    mutationFn: saveBriefSchedule,
+    onSuccess: () => {
+      setScheduleMessage("Schedule saved.");
+      void queryClient.invalidateQueries({ queryKey: ["recruiting", "daily-brief-schedule"] });
+    },
+    onError: () => setScheduleMessage("Could not save the schedule."),
+  });
   const dailyQ = useQuery({
     queryKey: ["recruiting", "daily-action-brief"],
     queryFn: getDailyActionBrief,
@@ -207,7 +231,7 @@ function MorningBrief() {
           <div style={{ color: muted, fontSize: 12 }}>Requisition-first priorities. One candidate, one owner, one dated next action.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={() => { void load(); void dailyQ.refetch(); }} disabled={loading} style={btnSecondary}><RefreshCw size={13} /> Refresh</button>
+          <button onClick={() => { void load(); void dailyQ.refetch(); void scheduleQ.refetch(); }} disabled={loading} style={btnSecondary}><RefreshCw size={13} /> Refresh</button>
           <button onClick={exportCsv} disabled={filtered.length === 0} style={btnPrimary}><Download size={13} /> Export visible CSV</button>
         </div>
       </header>
@@ -219,6 +243,63 @@ function MorningBrief() {
             <div style={{ color: muted, fontSize: 11, marginTop: 3 }}>{label}</div>
           </div>
         ))}
+      </section>
+
+      <section aria-label="Morning brief schedule" style={{ background: card, border: `1px solid ${border}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+        <h2 style={{ color: teal, fontSize: 16, margin: 0 }}>Prepare my brief each morning</h2>
+        <p style={{ color: muted, fontSize: 11, margin: "6px 0 12px" }}>
+          Opt in to a saved, read-only brief prepared by the server even while Talent Scout is closed. It will be waiting here when you return; this does not email you or send candidate outreach.
+        </p>
+        {scheduleQ.isPending ? <div role="status" style={{ color: muted, fontSize: 12 }}>Loading your schedule…</div>
+          : scheduleQ.error ? <div role="alert" style={{ color: "#fca5a5", fontSize: 12 }}>Could not load the schedule: {(scheduleQ.error as Error).message}</div>
+          : scheduleQ.data && (
+            <>
+              <div style={{ display: "flex", gap: 10, alignItems: "end", flexWrap: "wrap" }}>
+                <label style={{ color: muted, fontSize: 11 }}>Local time
+                  <input aria-label="Brief preparation time" type="time" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} style={{ ...inpStyle, display: "block", marginTop: 4, width: 130 }} />
+                </label>
+                <label style={{ color: muted, fontSize: 11 }}>Time zone
+                  <select aria-label="Brief time zone" value={scheduleZone} onChange={(e) => setScheduleZone(e.target.value)} style={{ ...selStyle, display: "block", marginTop: 4 }}>
+                    {Array.from(new Set([scheduleZone, "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "UTC", Intl.DateTimeFormat().resolvedOptions().timeZone])).map((zone) =>
+                      <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}
+                  </select>
+                </label>
+                <button disabled={scheduleMutation.isPending || !scheduleTime} onClick={() => {
+                  setScheduleMessage("");
+                  scheduleMutation.mutate({ enabled: !scheduleQ.data.schedule.enabled, localTime: scheduleTime, timeZone: scheduleZone });
+                }} style={scheduleQ.data.schedule.enabled ? btnSecondary : btnPrimary}>
+                  {scheduleQ.data.schedule.enabled ? "Turn off daily preparation" : "Enable daily preparation"}
+                </button>
+                {scheduleQ.data.schedule.enabled && <button disabled={scheduleMutation.isPending || !scheduleTime} onClick={() => {
+                  setScheduleMessage("");
+                  scheduleMutation.mutate({ enabled: true, localTime: scheduleTime, timeZone: scheduleZone });
+                }} style={btnSecondary}>Save time</button>}
+              </div>
+              {scheduleMessage && <div role="status" style={{ color: scheduleMutation.isError ? "#fca5a5" : teal, fontSize: 11, marginTop: 8 }}>{scheduleMessage}</div>}
+              <div style={{ color: muted, fontSize: 11, marginTop: 10 }}>
+                {scheduleQ.data.latest?.status === "completed"
+                  ? <>Last prepared brief: {String(scheduleQ.data.latest.business_date).slice(0, 10)} · {scheduleQ.data.latest.snapshot?.counts.tracked ?? 0} tracked candidates · prepared {scheduleQ.data.latest.generated_at ? new Date(scheduleQ.data.latest.generated_at).toLocaleString() : "date unavailable"}. This is a saved snapshot; the action plan below is live.</>
+                  : scheduleQ.data.latest?.status === "failed"
+                    ? <>The last preparation failed. The server retries a limited number of times; your live action plan remains available below.</>
+                    : scheduleQ.data.latest?.status === "running"
+                      ? <>Your morning brief is being prepared.</>
+                      : <>No scheduled brief has been prepared yet.</>}
+              </div>
+              {scheduleQ.data.latest?.status === "completed" && scheduleQ.data.latest.snapshot && (
+                <details style={{ marginTop: 10, fontSize: 12 }}>
+                  <summary style={{ color: teal, cursor: "pointer" }}>View saved brief ({scheduleQ.data.latest.snapshot.proposals.length} proposed actions)</summary>
+                  {scheduleQ.data.latest.snapshot.truncated && <p style={{ color: gold }}>The source list was limited to 500 candidates.</p>}
+                  {scheduleQ.data.latest.snapshot.proposals.length === 0
+                    ? <p style={{ color: muted }}>No actions were proposed when this brief was prepared.</p>
+                    : <ul style={{ display: "grid", gap: 6, marginTop: 10, paddingLeft: 20 }}>
+                      {scheduleQ.data.latest.snapshot.proposals.map((proposal) => (
+                        <li key={proposal.id}><strong>{proposal.candidateName}</strong> · {proposal.action} · due {new Date(proposal.dueAt).toLocaleDateString()}</li>
+                      ))}
+                    </ul>}
+                </details>
+              )}
+            </>
+          )}
       </section>
 
       <section aria-label="Daily action plan" style={{ background: card, border: `1px solid ${border}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
@@ -248,7 +329,7 @@ function MorningBrief() {
                       </div>
                       {proposal.kind === "draft" ? (
                         session?.isAdmin
-                          ? <Link href={`/app/inbox?scoutId=${proposal.scoutId}&messageId=${proposal.draftMessageId}`} style={{ color: teal, fontSize: 11 }}>Review draft in Inbox</Link>
+                          ? <Link href={`/app/reviews?draft=${proposal.draftMessageId}`} style={{ color: teal, fontSize: 11 }}>Request draft review</Link>
                           : <span style={{ color: gold, fontSize: 11 }}>Recruiter approval required</span>
                       ) : <Link href="/app/pipeline" style={{ color: teal, fontSize: 11 }}>Open pipeline</Link>}
                     </li>

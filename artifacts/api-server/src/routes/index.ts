@@ -97,6 +97,7 @@ import recruitingPublicRouter from "./recruiting-public";
 import recruiterAgentRouter from "./recruiter-agent";
 import recruiterSelectionRouter from "./recruiter-selection";
 import recruitingDailyBriefRouter from "./recruiting-daily-brief";
+import outreachReviewsRouter from "./outreach-reviews";
 import voiceRouter from "./voice";
 import voiceDialogRouter from "./voiceDialog";
 import regwatchRouter from "./regwatch";
@@ -346,6 +347,7 @@ router.use(optionalAuth, recruitingSavedRouter);
 // requireAdmin chained inside the router itself. Mounted at the top level
 // because the gate is enforced inside, not by mounting position.
 router.use(recruiterAgentRouter);
+router.use(outreachReviewsRouter);
 router.use(recruiterSelectionRouter);
 router.use(recruitingDailyBriefRouter);
 

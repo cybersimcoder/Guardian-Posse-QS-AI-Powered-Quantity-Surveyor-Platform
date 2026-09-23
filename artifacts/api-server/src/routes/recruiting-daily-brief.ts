@@ -2,8 +2,47 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/security.js";
+import {
+  DEFAULT_BRIEF_LOCAL_TIME, DEFAULT_BRIEF_TIME_ZONE, isValidLocalTime, isValidTimeZone,
+  latestSnapshot,
+} from "../services/recruitingDailyBrief.js";
+import { pool } from "@workspace/db";
 
 const router = Router();
+
+function ownerOf(req: any): string | null {
+  return typeof req.verifiedEmail === "string" ? req.verifiedEmail.trim().toLowerCase() : null;
+}
+
+router.post("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, res): Promise<void> => {
+  const owner = ownerOf(req);
+  if (!owner) { res.status(401).json({ error: "auth_required" }); return; }
+  const { enabled, localTime = DEFAULT_BRIEF_LOCAL_TIME, timeZone = DEFAULT_BRIEF_TIME_ZONE } = req.body ?? {};
+  if (typeof enabled !== "boolean" || !isValidLocalTime(localTime) || !isValidTimeZone(timeZone)) {
+    res.status(400).json({ error: "invalid_schedule", message: "enabled, localTime (HH:mm), and a valid IANA timeZone are required" }); return;
+  }
+  try {
+    const result = await pool.query(`INSERT INTO recruiting_daily_brief_schedules(owner_email,enabled,local_time,time_zone,updated_at)
+      VALUES($1,$2,$3,$4,now()) ON CONFLICT(owner_email) DO UPDATE SET enabled=$2,local_time=$3,time_zone=$4,updated_at=now()
+      RETURNING owner_email,enabled,local_time,time_zone,updated_at`, [owner, enabled, localTime, timeZone]);
+    res.json({ schedule: result.rows[0], latest: await latestSnapshot(owner) });
+  } catch (error) {
+    req.log?.error({ err: error }, "daily brief schedule save failed");
+    res.status(503).json({ error: "daily_brief_unavailable" });
+  }
+});
+
+router.get("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, res): Promise<void> => {
+  const owner = ownerOf(req);
+  if (!owner) { res.status(401).json({ error: "auth_required" }); return; }
+  try {
+    const result = await pool.query(`SELECT owner_email,enabled,local_time,time_zone,updated_at FROM recruiting_daily_brief_schedules WHERE owner_email=$1`, [owner]);
+    res.json({ schedule: result.rows[0] ?? { owner_email: owner, enabled: false, local_time: DEFAULT_BRIEF_LOCAL_TIME, time_zone: DEFAULT_BRIEF_TIME_ZONE }, latest: await latestSnapshot(owner) });
+  } catch (error) {
+    req.log?.error({ err: error }, "daily brief schedule read failed");
+    res.status(503).json({ error: "daily_brief_unavailable" });
+  }
+});
 
 type BriefKind = "draft" | "followup" | "screen" | "new" | "advance";
 
@@ -170,6 +209,7 @@ router.get("/recruiting/agent/daily-brief", requireAuth, async (req, res) => {
         !draftContactIds.has(row.contact_id) && row.stage !== "hired" && row.stage !== "rejected"
           && !proposals.some((proposal) => proposal.id === `pipeline-${row.id}`)),
       truncated: pipelineTruncated || draftsTruncated,
+      provenance: "live",
     });
   } catch (error) {
     req.log?.error({ err: error }, "daily brief query failed");

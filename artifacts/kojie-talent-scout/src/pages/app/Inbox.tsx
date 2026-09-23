@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import {
   Inbox as InboxIcon, Loader2, Send, AlertCircle, MessageSquare, CheckCircle2, RefreshCw, MailX, Sparkles,
-  Mail, Linkedin, MapPin, Building2, Target, Tag, FileText, ExternalLink,
+  Mail, Linkedin, MapPin, Building2, Target, Tag, FileText, ExternalLink, ClipboardCheck
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -176,6 +176,7 @@ function MessageCard({
   onReply?: (id: number, edits: { subject?: string; bodyMd?: string }) => void;
   isReplying?: boolean;
 }) {
+  const [, setLocation] = useLocation();
   const candidate = msg.contactFullName ?? "Unknown candidate";
   const company = msg.contactCompanyName ?? "—";
   const title = msg.contactTitle ?? "—";
@@ -440,6 +441,17 @@ function MessageCard({
                 </span>
               )}
             </div>
+            {msg.status === "draft" && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={(e) => { e.stopPropagation(); setLocation(`/app/reviews?draft=${msg.id}`); }}
+                className="gap-1.5"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                Request Review
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={(e) => { e.stopPropagation(); onApprove?.(); }}

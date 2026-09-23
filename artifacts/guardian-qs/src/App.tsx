@@ -125,6 +125,7 @@ import IntelligenceShowcase from "@/pages/intelligence";
 import FieldMode from "@/pages/FieldMode";
 import Downloads from "@/pages/Downloads";
 import AIConsole from "@/pages/AIConsole";
+import GovernedAIWorkspace from "@/pages/GovernedAIWorkspace";
 import SpiderclawRag from "@/pages/SpiderclawRag";
 import SpiderclawShootout from "@/pages/SpiderclawShootout";
 import SpiderclawJobs from "@/pages/SpiderclawJobs";
@@ -775,6 +776,7 @@ function GatedRouter() {
             <Route path="/intelligence" component={IntelligenceShowcase} />
             <Route path="/field-mode" component={FieldMode} />
             <Route path="/ai-console" component={AIConsole} />
+            <Route path="/ai-workspace" component={GovernedAIWorkspace} />
             <Route path="/roles" component={Roles} />
             <Route path="/roles/:slug" component={RoleLanding} />
             <Route path="/projects/:id" component={ProjectDetail} />

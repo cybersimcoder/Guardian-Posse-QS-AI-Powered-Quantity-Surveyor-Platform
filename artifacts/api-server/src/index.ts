@@ -698,6 +698,11 @@ async function runStartupTasks() {
     startRecruitingScheduler();
     heartbeat("recruiting-scheduler", { startedAt: new Date().toISOString() });
   });
+  await step("recruitingDailyBriefScheduler", async () => {
+    const { startRecruitingDailyBriefScheduler, ensureRecruitingDailyBriefTables } = await import("./services/recruitingDailyBrief.js");
+    await ensureRecruitingDailyBriefTables();
+    startRecruitingDailyBriefScheduler();
+  });
   // Recruiter Gmail inbox poller — turns replies into pipeline 'replied'
   // transitions. No-op when GMAIL_EMAIL / GMAIL_APP_PASSWORD aren't set.
   await step("recruiterMailScheduler", async () => {
