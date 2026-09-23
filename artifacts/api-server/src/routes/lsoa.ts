@@ -2083,7 +2083,15 @@ set -euo pipefail
 
 LSOA_VERSION="1.0.0-bootstrap"
 LSOA_DIR="\${LSOA_DIR:-$HOME/.lsoa}"
+GP_HUB_EXPLICIT="\${GP_HUB:-}"
 GP_HUB="\${GP_HUB:-${apiBase}}"
+HUB_AUTO_CONNECT=false
+if [ "\${GP_HUB_AUTO_CONNECT:-0}" = "1" ]; then
+  [ -n "\$GP_HUB_EXPLICIT" ] || { echo "GP_HUB_AUTO_CONNECT requires an explicit GP_HUB; refusing implicit enrollment" >&2; exit 1; }
+  HUB_AUTO_CONNECT=true
+fi
+HUB_NATIVE_URL="\${GP_HUB%/}"
+case "\$HUB_NATIVE_URL" in */api|*/api-server/api) ;; *) HUB_NATIVE_URL="\$HUB_NATIVE_URL/api" ;; esac
 
 # ── Colours ──────────────────────────────────────────────────────────────────
 C_RESET="\\033[0m"
@@ -2191,7 +2199,8 @@ else
 # Docs: https://guardianposse.com/lsoa
 
 LSOA_VERSION=\${LSOA_VERSION}
-GP_HUB_URL=\${GP_HUB}
+GP_HUB_URL=\${HUB_NATIVE_URL}
+GP_HUB_ENABLED=\${HUB_AUTO_CONNECT}
 LSOA_LOCAL_AI_URL=http://localhost:11434
 LSOA_LOCAL_AI_MODEL=\${OLLAMA_MODEL}
 LSOA_EVIDENCE_DIR=\${LSOA_DIR}/evidence
@@ -2246,7 +2255,7 @@ fi
 # ── Register with Guardian Hub (optional) ─────────────────────────────────────
 if [ -n "\${LSOA_KEY:-}" ]; then
   info "Registering with Guardian Hub…"
-  REG="\$(curl -sf --max-time 10 -X POST "\${GP_HUB}/api/lsoa/session" \\
+  REG="\$(curl -sf --max-time 10 -X POST "\${HUB_NATIVE_URL}/lsoa/session" \\
     -H "Content-Type: application/json" \\
     -H "Authorization: Bearer \${LSOA_KEY}" \\
     -d "{\\"agent\\":\\"lsoa-desktop\\",\\"os\\":\\"\${OS_LABEL}\\",\\"arch\\":\\"\${ARCH_RAW}\\",\\"version\\":\\"\${LSOA_VERSION}\\"}" \\
@@ -2317,6 +2326,13 @@ $ErrorActionPreference = "Stop"
 $LsoaVersion = "1.0.0-bootstrap"
 $LsoaDir     = if ($env:LSOA_DIR) { $env:LSOA_DIR } else { Join-Path $env:USERPROFILE ".lsoa" }
 $GpHub       = if ($env:GP_HUB)   { $env:GP_HUB   } else { "${apiBase}" }
+$HubAutoConnect = "false"
+if ($env:GP_HUB_AUTO_CONNECT -eq "1") {
+  if (-not $env:GP_HUB) { throw "GP_HUB_AUTO_CONNECT requires an explicit GP_HUB; refusing implicit enrollment" }
+  $HubAutoConnect = "true"
+}
+$HubNativeUrl = $GpHub.TrimEnd('/')
+if (-not ($HubNativeUrl.EndsWith('/api') -or $HubNativeUrl.EndsWith('/api-server/api'))) { $HubNativeUrl += "/api" }
 $OllamaModel = if ($env:LSOA_MODEL) { $env:LSOA_MODEL } else { "llama3.2" }
 
 function Write-Ok   { param($m) Write-Host "  [OK] $m" -ForegroundColor Green }
@@ -2408,7 +2424,8 @@ if (Test-Path $Config) {
 # Docs: https://guardianposse.com/lsoa
 
 LSOA_VERSION=$LsoaVersion
-GP_HUB_URL=$GpHub
+GP_HUB_URL=$HubNativeUrl
+GP_HUB_ENABLED=$HubAutoConnect
 LSOA_LOCAL_AI_URL=http://localhost:11434
 LSOA_LOCAL_AI_MODEL=$OllamaModel
 LSOA_EVIDENCE_DIR=$LsoaDir\\evidence
@@ -2467,7 +2484,7 @@ if ($null -ne $LsoaKey -and $LsoaKey.Length -gt 0) {
   try {
     $Body = @{ agent = "lsoa-desktop"; os = "windows"; arch = $Arch; version = $LsoaVersion } | ConvertTo-Json
     $Result = Invoke-RestMethod -Method Post \\
-      -Uri "$GpHub/api/lsoa/session" \\
+      -Uri "$HubNativeUrl/lsoa/session" \\
       -Headers @{ "Content-Type" = "application/json"; "Authorization" = "Bearer $LsoaKey" } \\
       -Body $Body -ErrorAction Stop
     if ($null -ne $Result.sessionId) {

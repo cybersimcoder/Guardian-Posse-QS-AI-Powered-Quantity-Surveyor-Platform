@@ -19,6 +19,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { verifyModelApproval, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -31,6 +32,7 @@ const GENESIS = "LSOA-LOCAL-GENESIS";
 type Config = {
   ollamaBaseUrl: string;
   model: string;
+  approvedModel?: ApprovedModel;
   hubUrl: string;
   hubEnabled: boolean;
   spiderClawNodeCredential?: string;
@@ -41,6 +43,7 @@ type AgentState = {
   hubConnected: boolean;
   hubUrl: string;
   hubLastError?: string;
+  hubLastConfirmedAt?: string;
 };
 
 type OllamaStatus = {
@@ -48,12 +51,13 @@ type OllamaStatus = {
   model: string;
   models: string[];
   modelAvailable: boolean;
+  modelDigest?: string;
   endpoint: string;
   error?: string;
 };
 
 type Receipt = {
-  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2";
+  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2" | "LSOA-LOCAL-RECEIPT-v3";
   actionId: string;
   sessionId: string;
   seq: number;
@@ -73,6 +77,13 @@ type Receipt = {
   regulationPackVersion?: string;
   regulationPackHash?: string;
   retrievedSources?: Array<{ sourceId: string; sourceHash: string; citation: string; title: string }>;
+  approvedModel?: {
+    approvalId: string;
+    preparationId: string;
+    ollamaDigest: string;
+    adapterOutputSha256: string;
+    evaluationMetadataSha256: string;
+  };
 };
 
 type RegulationSource = {
@@ -171,9 +182,33 @@ function parseEnv(content: string): Record<string, string> {
 async function readConfig(): Promise<Config> {
   await ensureLocalHome();
   const values = parseEnv(await fsp.readFile(paths().config, "utf8"));
+  const manifestPath = values.LSOA_APPROVED_MODEL_MANIFEST;
+  const trustKeyPath = values.LSOA_MODEL_TRUST_KEY_FILE;
+  const receiptPath = values.LSOA_PREPARATION_RECEIPT;
+  const evaluationPath = values.LSOA_EVALUATION_METADATA;
+  const targetKeyPath = values.LSOA_PREPARATION_TARGET_KEY_FILE;
+  if ([manifestPath, trustKeyPath, receiptPath, evaluationPath, targetKeyPath].some(Boolean)
+    && ![manifestPath, trustKeyPath, receiptPath, evaluationPath, targetKeyPath].every(Boolean)) {
+    throw new Error("Approved models require a signed approval, target receipt, evaluation and separately provisioned trust keys");
+  }
+  let approvedModel: ApprovedModel | undefined;
+  if (manifestPath && trustKeyPath) {
+    // A configured approval must never silently fall back to the ordinary base model.
+    approvedModel = verifyModelApproval(
+      JSON.parse(await fsp.readFile(manifestPath, "utf8")) as unknown,
+      await fsp.readFile(trustKeyPath, "utf8"),
+    );
+    verifyPreparationEvidence(
+      approvedModel,
+      await fsp.readFile(receiptPath!, undefined),
+      await fsp.readFile(evaluationPath!, undefined),
+      await fsp.readFile(targetKeyPath!, "utf8"),
+    );
+  }
   return {
     ollamaBaseUrl: normalizeOllamaUrl(values.OLLAMA_BASE_URL || DEFAULT_OLLAMA_URL),
-    model: values.LSOA_MODEL || values.OLLAMA_MODEL || DEFAULT_MODEL,
+    model: approvedModel?.modelName ?? values.LSOA_MODEL ?? values.OLLAMA_MODEL ?? DEFAULT_MODEL,
+    approvedModel,
     hubUrl: values.GP_HUB_URL || values.GUARDIAN_HUB_URL || DEFAULT_HUB_URL,
     hubEnabled: values.GP_HUB_ENABLED === "true",
     spiderClawNodeCredential: values.SPIDERCLAW_NODE_CREDENTIAL,
@@ -239,6 +274,7 @@ async function readState(): Promise<AgentState> {
         hubConnected: stored.hubConnected === true,
         hubUrl: typeof stored.hubUrl === "string" ? stored.hubUrl : "",
         hubLastError: typeof stored.hubLastError === "string" ? stored.hubLastError : undefined,
+        hubLastConfirmedAt: typeof stored.hubLastConfirmedAt === "string" ? stored.hubLastConfirmedAt : undefined,
       };
     }
   } catch {
@@ -308,18 +344,22 @@ async function getOllamaStatus(config?: Config): Promise<OllamaStatus> {
         error: `Ollama returned HTTP ${response.status}`,
       };
     }
-    const models = Array.isArray((data as { models?: unknown }).models)
-      ? ((data as { models: Array<{ name?: unknown }> }).models)
-          .map((model) => (typeof model.name === "string" ? model.name : ""))
-          .filter(Boolean)
+    const available = Array.isArray((data as { models?: unknown }).models)
+      ? ((data as { models: Array<{ name?: unknown; digest?: unknown }> }).models)
       : [];
+    const models = available.map(model => typeof model.name === "string" ? model.name : "").filter(Boolean);
+    const exact = available.find(model => model.name === resolvedConfig.model);
+    const approved = resolvedConfig.approvedModel;
+    const modelAvailable = approved
+      ? exact?.digest === approved.ollamaDigest
+      : models.some(name => name === resolvedConfig.model || name.startsWith(`${resolvedConfig.model}:`));
     return {
       reachable: true,
       model: resolvedConfig.model,
       models,
-      modelAvailable: models.some((name) => (
-        name === resolvedConfig.model || name.startsWith(`${resolvedConfig.model}:`)
-      )),
+      modelAvailable,
+      modelDigest: typeof exact?.digest === "string" ? exact.digest : undefined,
+      error: approved && !modelAvailable ? "The approved model's exact Ollama digest is missing or changed; chat is blocked" : undefined,
       endpoint,
     };
   } catch (error) {
@@ -432,7 +472,7 @@ async function runLocalChat(instruction: string, config: Config): Promise<{ resp
   if (!status.reachable) throw new Error(status.error || "Ollama is not reachable.");
   if (!status.modelAvailable) {
     throw new Error(
-      `The configured model ${config.model} is not available. Run "ollama pull ${config.model}" and try again.`,
+      status.error ?? `The configured model ${config.model} is not available. Run "ollama pull ${config.model}" and try again.`,
     );
   }
 
@@ -460,6 +500,16 @@ async function runLocalChat(instruction: string, config: Config): Promise<{ resp
   const content = (data as { message?: { content?: unknown } }).message?.content;
   if (typeof content !== "string" || !content.trim()) {
     throw new Error("Ollama returned an empty response.");
+  }
+  if (config.approvedModel) {
+    const after = await getOllamaStatus(config);
+    // Re-read signed evidence so an approval expiring or being revoked on disk
+    // during a long inference cannot be represented as an approved response.
+    const current = await readConfig();
+    if (!after.modelAvailable || current.approvedModel?.approvalId !== config.approvedModel.approvalId
+      || current.approvedModel?.ollamaDigest !== config.approvedModel.ollamaDigest) {
+      throw new Error("Approved model changed or expired during chat; response discarded");
+    }
   }
   return { response: content, pack, sources };
 }
@@ -533,13 +583,21 @@ async function createReceipt(
     citation: source.citation,
     title: source.sourceTitle,
   }));
+  const approvedModel = config.approvedModel && {
+    approvalId: config.approvedModel.approvalId,
+    preparationId: config.approvedModel.preparationId,
+    ollamaDigest: config.approvedModel.ollamaDigest,
+    adapterOutputSha256: config.approvedModel.adapterOutputSha256,
+    evaluationMetadataSha256: config.approvedModel.evaluationMetadataSha256,
+  };
   const preSealHash = hmac(key, [
     actionId, state.sessionId, "chat", instruction, timestamp,
     pack.packVersion, pack.packHash, retrievedSources.map((source) => [source.sourceId, source.sourceHash]),
+    approvedModel ?? null,
   ]);
   const chainHash = hmac(key, [preSealHash, prior?.chainHash ?? GENESIS]);
   const receipt: Receipt = {
-    version: "LSOA-LOCAL-RECEIPT-v2",
+    version: "LSOA-LOCAL-RECEIPT-v3",
     actionId,
     sessionId: state.sessionId,
     seq,
@@ -558,6 +616,7 @@ async function createReceipt(
     regulationPackVersion: pack.packVersion,
     regulationPackHash: pack.packHash,
     retrievedSources,
+    approvedModel,
   };
   await appendReceipt(receipt);
   return receipt;
@@ -578,7 +637,15 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
       record.instruction,
       record.timestamp,
     ];
-    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v2"
+    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v3"
+      ? hmac(key, [
+        ...legacyFields,
+        record.regulationPackVersion,
+        record.regulationPackHash,
+        (record.retrievedSources ?? []).map((source) => [source.sourceId, source.sourceHash]),
+        record.approvedModel ?? null,
+      ])
+      : record.version === "LSOA-LOCAL-RECEIPT-v2"
       ? hmac(key, [
         ...legacyFields,
         record.regulationPackVersion,
@@ -641,7 +708,7 @@ async function localChat(instruction: string) {
   const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources);
   let syncStatus: Receipt["syncStatus"] = "local-only";
   let syncError: string | undefined;
-  if (state.hubConnected) {
+  if (config.hubEnabled && hubFresh(state)) {
     try {
       await syncReceipt(receipt, config, state);
       syncStatus = "synced";
@@ -679,9 +746,12 @@ async function publicConfig() {
     evidencePath: p.evidence,
     ollamaBaseUrl: config.ollamaBaseUrl,
     model: config.model,
+    approvedModel: config.approvedModel
+      ? { approvalId: config.approvedModel.approvalId, preparationId: config.approvedModel.preparationId }
+      : null,
     hubUrl: config.hubUrl,
     hubEnabled: config.hubEnabled,
-    hubConnected: state.hubConnected,
+    hubConnected: config.hubEnabled && hubFresh(state),
     sessionIdHint: `${state.sessionId.slice(0, 8)}…`,
     platform: process.arch === "arm64" ? "macOS Apple Silicon" : process.platform,
     regulationPackVersion: pack.packVersion,
@@ -700,15 +770,18 @@ async function publicStatus() {
     ollama,
     evidenceCount: evidence.length,
     evidenceValid: verification.valid,
-    hubConnected: state.hubConnected,
+    hubConnected: config.hubEnabled && hubFresh(state),
     hubUrl: state.hubUrl,
-    localOnly: !state.hubConnected,
+    hubLastError: state.hubLastError,
+    hubLastConfirmedAt: state.hubLastConfirmedAt,
+    localOnly: !config.hubEnabled || !hubFresh(state),
     regulationPack: { version: pack.packVersion, hash: pack.packHash, sourceCount: pack.sources.length },
   };
 }
 
 async function connectHub() {
   const config = await readConfig();
+  if (!config.hubEnabled) throw new Error("Enable Hub connection explicitly before registering");
   const hubUrl = normalizeHubApiUrl(config.hubUrl);
   if (!hubUrl || !isAllowedHubUrl(hubUrl)) {
     throw new Error("Enter an HTTPS Guardian Hub URL before connecting.");
@@ -734,21 +807,34 @@ async function connectHub() {
       : `HTTP ${response.status}`;
     throw new Error(`Guardian Hub registration failed: ${detail}`);
   }
+  if ((data as { ok?: unknown; session?: { session_id?: unknown } }).ok !== true
+    || (data as { session?: { session_id?: unknown } }).session?.session_id !== state.sessionId) {
+    throw new Error("Guardian Hub did not confirm this agent's session");
+  }
+  const current = await readConfig();
+  if (!current.hubEnabled || normalizeHubApiUrl(current.hubUrl) !== hubUrl) {
+    throw new Error("Hub connection settings changed while registration was pending");
+  }
   const next: AgentState = {
     ...state,
     hubConnected: true,
     hubUrl,
     hubLastError: undefined,
+    hubLastConfirmedAt: new Date().toISOString(),
   };
   await writeState(next);
-  await writeConfigValue("GP_HUB_URL", hubUrl);
-  await writeConfigValue("GP_HUB_ENABLED", "true");
   return {
     ok: true,
     hubUrl,
     modelAvailable: status.modelAvailable,
     sessionIdHint: `${state.sessionId.slice(0, 8)}…`,
   };
+}
+
+function hubFresh(state: AgentState): boolean {
+  const confirmedAt = state.hubLastConfirmedAt ? Date.parse(state.hubLastConfirmedAt) : NaN;
+  return state.hubConnected && Number.isFinite(confirmedAt)
+    && Date.now() - confirmedAt >= 0 && Date.now() - confirmedAt < 90_000;
 }
 
 async function disconnectHub() {
@@ -763,9 +849,30 @@ async function disconnectHub() {
       // Disconnect is local-first; a failed informational check must not block it.
     }
   }
-  await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastError: undefined });
   await writeConfigValue("GP_HUB_ENABLED", "false");
+  await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastError: undefined, hubLastConfirmedAt: undefined });
   return { ok: true, hubConnected: false };
+}
+
+let hubRefreshRunning = false;
+async function refreshHubConnection(): Promise<void> {
+  if (hubRefreshRunning) return;
+  hubRefreshRunning = true;
+  try {
+    const config = await readConfig();
+    if (!config.hubEnabled) return;
+    await connectHub();
+  } catch (error) {
+    const state = await readState();
+    await writeState({
+      ...state,
+      hubConnected: false,
+      hubLastConfirmedAt: undefined,
+      hubLastError: error instanceof Error ? error.message : "Hub registration failed",
+    });
+  } finally {
+    hubRefreshRunning = false;
+  }
 }
 
 async function enrollSpiderClaw(payload: unknown) {
@@ -887,6 +994,8 @@ function installIpcHandlers(): void {
     }
     await writeConfigValue("GP_HUB_URL", hubUrl ? normalizeHubApiUrl(hubUrl) : "");
     await writeConfigValue("GP_HUB_ENABLED", enabled ? "true" : "false");
+    const state = await readState();
+    await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastConfirmedAt: undefined });
     return publicConfig();
   });
   ipcMain.handle("agent:hub:connect", () => connectHub());
@@ -946,9 +1055,15 @@ if (!gotLock) {
   });
   app.whenReady().then(async () => {
     await ensureLocalHome();
+    // A persisted flag is historical; it is not evidence of a live connection.
+    const state = await readState();
+    await writeState({ ...state, hubConnected: false, hubLastConfirmedAt: undefined });
     hardenRenderer();
     installIpcHandlers();
     await createWindow();
+    void refreshHubConnection();
+    const hubHeartbeat = setInterval(() => { void refreshHubConnection(); }, 60_000);
+    hubHeartbeat.unref();
     app.on("activate", async () => {
       if (BrowserWindow.getAllWindows().length === 0) await createWindow();
     });

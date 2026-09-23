@@ -20,6 +20,30 @@ time; it does not train Ollama or import future documents automatically.
 For the source approval, drift checks, and separately governed LoRA process,
 see `docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md` at the workspace root.
 
+## Optional Guardian Hub connection
+
+On an already installed Mac, open LSOA, enter the correct Hub API URL under
+Hub Connection, and choose Connect. After that explicit opt-in, the native
+agent re-registers its session at launch and every 60 seconds while running.
+It marks a connection unavailable when a refresh fails or is more than
+90 seconds old, and retries without cloud-model fallback. Disconnect disables
+reconnection. A successful session registration means the Hub endpoint
+responded; it does **not** independently attest the Mac's device identity or
+prove the GUI is currently open.
+
+For a new bootstrap install, the installer can preconfigure this *opt-in*
+for the subsequent signed native app:
+
+```sh
+GP_HUB=https://your-authorized-hub.example/api GP_HUB_AUTO_CONNECT=1 bash install.sh
+```
+
+The Hub URL must be an explicit operator choice. Without the opt-in flag,
+the agent stays local-only. The public bootstrap does not include or launch
+the native app; installing the native app and seeing a fresh Hub registration
+are separate acceptance checks. Existing `~/.lsoa/config.env` is preserved
+by the installer, so enable Hub sync inside the agent for an existing install.
+
 ## Build the Apple Silicon package
 
 ```bash

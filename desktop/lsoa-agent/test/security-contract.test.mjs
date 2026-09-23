@@ -59,7 +59,17 @@ test("Ollama-unavailable state is explicit and preserves local-only behavior", (
   assert.match(ollamaUrlGuard, /parsed\.protocol === "http:"/);
 
   const status = section(main, "async function publicStatus()", "async function connectHub()");
-  assert.match(status, /localOnly: !state\.hubConnected/);
+  assert.match(status, /localOnly: !config\.hubEnabled \|\| !hubFresh\(state\)/);
+});
+
+test("opted-in Hub session reconnects on launch and cannot reuse stale status", () => {
+  assert.match(main, /await writeState\(\{ \.\.\.state, hubConnected: false, hubLastConfirmedAt: undefined \}\)/);
+  assert.match(main, /void refreshHubConnection\(\)/);
+  assert.match(main, /setInterval\(\(\) => \{ void refreshHubConnection\(\); \}, 60_000\)/);
+  assert.match(main, /Date\.now\(\) - confirmedAt < 90_000/);
+  assert.match(main, /if \(!config\.hubEnabled\) return/);
+  assert.match(main, /Hub connection settings changed while registration was pending/);
+  assert.match(main, /Guardian Hub did not confirm this agent's session/);
 });
 
 test("Electron renderer hardening remains enabled", () => {

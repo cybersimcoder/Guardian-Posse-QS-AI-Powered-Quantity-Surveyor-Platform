@@ -66,22 +66,24 @@ async function refresh() {
     $("config-path").textContent = config.configPath;
     $("config-session").textContent = config.sessionIdHint;
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
-    $("model-chip").textContent = config.model;
-    $("hub-url").value = config.hubUrl || "";
+    $("model-chip").textContent = config.approvedModel ? `${config.model} · approved` : config.model;
+    if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     $("ollama-status").textContent = status.ollama.reachable
-      ? (status.ollama.modelAvailable ? `${config.model} ready` : "Model not downloaded")
+      ? (status.ollama.modelAvailable
+        ? `${config.model}${config.approvedModel ? " · approved" : ""} ready`
+        : (config.approvedModel ? "Approved model blocked" : "Model not downloaded"))
       : "Ollama offline";
     $("ollama-detail").textContent = status.ollama.reachable
-      ? `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`
+      ? (status.ollama.error || `${status.ollama.models.length} local model${status.ollama.models.length === 1 ? "" : "s"} detected · ${status.ollama.endpoint}`)
       : (status.ollama.error || "Start Ollama, then refresh.");
 
     setDot("hub-dot", status.hubConnected);
-    $("hub-status").textContent = status.hubConnected ? "Connected" : "Local-only";
+    $("hub-status").textContent = status.hubConnected ? "Hub session reachable" : "Local-only";
     $("hub-detail").textContent = status.hubConnected
-      ? `Receipts sync to ${status.hubUrl}`
-      : "Connection is optional and user initiated.";
+      ? `Last confirmed ${new Date(status.hubLastConfirmedAt).toLocaleTimeString()} · ${status.hubUrl} · device identity not attested`
+      : (status.hubLastError || (config.hubEnabled ? "Hub unavailable; will retry." : "Connection is optional and user initiated."));
 
     $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
     $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
@@ -195,3 +197,4 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 });
 
 refresh();
+setInterval(() => { if (!busy) void refresh(); }, 30_000);
