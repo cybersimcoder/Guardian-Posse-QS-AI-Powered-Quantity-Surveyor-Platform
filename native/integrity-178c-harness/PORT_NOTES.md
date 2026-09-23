@@ -24,7 +24,7 @@ marked ✓; running on a real INTEGRITY kernel proves items marked ▶.
   kernel API. The compiler accepts the code structure as correct.
 
 - ✓ **No dynamic allocation in the codec path** — static buffers sized via
-  `neurpac_frame_bound()` at init; no `malloc`/`new` after startup. This is a
+  `reference_codec_frame_bound()` at init; no `malloc`/`new` after startup. This is a
   necessary (not sufficient) condition for IEC 61508 and DO-178C compliance.
 
 - ✓ **Round-trip identity on synthetic AIS frames** — encode → gate → decode
