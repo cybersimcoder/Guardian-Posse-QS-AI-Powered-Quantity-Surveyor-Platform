@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { readPcm4State, writePcm4State } from "./pcm4CodebookStorage.js";
 import {
   verifyCodebookArtifactV2,
   type CodebookEntry,
@@ -126,28 +127,15 @@ function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
 }
 
 function readState(): RegistryState {
-  const file = statePath();
-  if (!fs.existsSync(file)) return structuredClone(EMPTY_STATE);
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    throw new Error("PCM4 Codebook registry is unreadable");
-  }
-  const candidate = parsed as Partial<RegistryState>;
-  if (candidate.schema !== "pcm4-codebook-registry-v1" || !Array.isArray(candidate.records)) {
-    throw new Error("PCM4 Codebook registry has an invalid schema");
-  }
-  return candidate as RegistryState;
+  return readPcm4State(
+    statePath(),
+    EMPTY_STATE,
+    "pcm4-codebook-registry-v1",
+  );
 }
 
 function writeState(state: RegistryState): void {
-  const file = statePath();
-  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  const next = { ...state, updatedAt: new Date().toISOString() };
-  const temporary = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
-  fs.writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
-  fs.renameSync(temporary, file);
+  writePcm4State(statePath(), state);
 }
 
 function publicRecord(record: Pcm4CodebookRecord): Omit<Pcm4CodebookRecord, "artifact" | "signature"> {

@@ -1,0 +1,6 @@
+{
+  "schema": "pcm4-release-signature-envelope-v1",
+  "signatureType": "RELEASE_MANIFEST_SIGNATURE",
+  "status": "BLOCKED_UNSIGNED",
+  "reason": "Production signing is an offline ceremony; import a detached envelope created by sign-release.mjs."
+}

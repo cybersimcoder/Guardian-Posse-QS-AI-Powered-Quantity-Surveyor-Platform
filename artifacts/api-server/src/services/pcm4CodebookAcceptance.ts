@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { decodeFull, encodeFull } from "@guardian-posse/nucleus-sdk";
 import { pcm4CodebookRegistry } from "./pcm4CodebookRegistry.js";
+import { readPcm4State, writePcm4State } from "./pcm4CodebookStorage.js";
 
 export type Pcm4AcceptanceCase = {
   caseId: string;
@@ -85,22 +86,15 @@ function publicKey(): { key: crypto.KeyObject; fingerprint: string } | null {
 }
 
 function readState(): AcceptanceState {
-  const file = statePath();
-  if (!fs.existsSync(file)) return structuredClone(EMPTY_STATE);
-  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<AcceptanceState>;
-  if (parsed.schema !== "pcm4-codebook-acceptance-registry-v1" || !Array.isArray(parsed.records)) {
-    throw new Error("PCM4 acceptance registry has an invalid schema");
-  }
-  return parsed as AcceptanceState;
+  return readPcm4State(
+    statePath(),
+    EMPTY_STATE,
+    "pcm4-codebook-acceptance-registry-v1",
+  );
 }
 
 function writeState(state: AcceptanceState): void {
-  const file = statePath();
-  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  const next = { ...state, updatedAt: new Date().toISOString() };
-  const temporary = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString("hex")}`;
-  fs.writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`, { mode: 0o600 });
-  fs.renameSync(temporary, file);
+  writePcm4State(statePath(), state);
 }
 
 function signatureBytes(value: string): Buffer {

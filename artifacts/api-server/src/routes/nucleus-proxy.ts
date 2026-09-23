@@ -20,7 +20,7 @@ import { Router, type Request, type Response } from "express";
 import * as crypto from "node:crypto";
 import { embeddedCodec, nc2Encode, nc2Decode } from "../lib/embeddedCodec.js";
 import { encodeFull, decodeFull, type CodebookEntry } from "@guardian-posse/nucleus-sdk";
-import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { optionalAuth, requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { pcm4CodebookRegistry } from "../services/pcm4CodebookRegistry.js";
 import { pcm4CodebookAcceptanceRegistry } from "../services/pcm4CodebookAcceptance.js";
 
@@ -31,12 +31,12 @@ let _codebook: CodebookEntry[] | null = null;
 let _codebookDigest: string | null = null;
 let _cachedLut: Uint8Array | null = null;
 
-function getCodebook(): {
+async function getCodebook(): Promise<{
   entries: CodebookEntry[];
   artifactDigest: string;
   state: "active_evaluation" | "production";
-} | null {
-  const active = pcm4CodebookRegistry.activeEntries();
+  } | null> {
+  const active = await pcm4CodebookRegistry.activeEntries();
   if (!active) return null;
   if (!_codebook || _codebookDigest !== active.artifactDigest) {
     _codebook = active.entries;
@@ -107,7 +107,7 @@ router.post("/nucleus/encode", async (req: Request, res: Response) => {
   // Embedded mode: five-phase Nucleus full pipeline (GP-#1137 NECB)
   // Phases 1–5: LZ pre-scan → entropy gate → GCQ LUT + Huffman
   if (embeddedCodec.active && embeddedCodec.encoderUp) {
-    const codebook = getCodebook();
+    const codebook = await getCodebook();
     if (!codebook) {
       res.status(409).json({
         ok: false,
@@ -181,7 +181,7 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
     }
 
     if (mode === "nucleus-full") {
-      const codebook = getCodebook();
+      const codebook = await getCodebook();
       if (!codebook || codebookArtifactDigest !== codebook.artifactDigest) {
         res.status(409).json({
           ok: false,
@@ -223,30 +223,34 @@ router.post("/nucleus/decode", async (req: Request, res: Response) => {
 
 // ── GET /nucleus/status ────────────────────────────────────────────────────────
 
-router.get("/nucleus/status", async (_req: Request, res: Response) => {
+router.get("/nucleus/status", optionalAuth, async (req: Request, res: Response) => {
+  const authenticated = typeof (req as Request & { verifiedEmail?: string }).verifiedEmail === "string";
   // When embedded mode is active, report its state directly without
   // attempting to reach the (offline) external VPS nodes.
   if (embeddedCodec.active) {
+    // Public health policy: expose availability and protocol mode only. Node
+    // identifiers, URLs, counters, chain depth, and PCM4 registry metadata
+    // are operational/governance data and must not be publicly enumerable.
     res.json({
       ok:      true,
       encoder: {
-        url:           ENCODER_URL,
+        ...(authenticated ? {
+          url: ENCODER_URL,
+          nodeId: embeddedCodec.nodeId,
+          blocksEncoded: embeddedCodec.blocksEncoded,
+          seq: embeddedCodec.blocksEncoded,
+        } : {}),
         up:            embeddedCodec.encoderUp,
         mode:          "embedded",
-        nodeId:        embeddedCodec.nodeId,
-        blocksEncoded: embeddedCodec.blocksEncoded,
-        seq:           embeddedCodec.blocksEncoded,
       },
       decoder: {
-        url:    DECODER_URL,
+        ...(authenticated ? { url: DECODER_URL, nodeId: embeddedCodec.nodeId } : {}),
         up:     embeddedCodec.decoderUp,
         mode:   "embedded",
-        nodeId: embeddedCodec.nodeId,
       },
-      chainDepth: embeddedCodec.chainDepth,
+      ...(authenticated ? { chainDepth: embeddedCodec.chainDepth, pcm4: await pcm4CodebookRegistry.status() } : {}),
       ts:         new Date().toISOString(),
       mode:       "embedded",
-      pcm4:        pcm4CodebookRegistry.status(),
     });
     return;
   }
@@ -261,32 +265,34 @@ router.get("/nucleus/status", async (_req: Request, res: Response) => {
   res.json({
     ok:      encHealth.up && decHealth.up,
     encoder: {
-      url:    ENCODER_URL,
+      ...(authenticated ? {
+        url: ENCODER_URL,
+        nodeId: encHealth.data.nodeId,
+        ...(encStatus.blocksEncoded !== undefined
+          ? { blocksEncoded: encStatus.blocksEncoded, seq: encStatus.seq }
+          : {}),
+      } : {}),
       up:     encHealth.up,
       mode:   encHealth.data.mode ?? "encoder",
-      nodeId: encHealth.data.nodeId,
-      ...(encStatus.blocksEncoded !== undefined
-        ? { blocksEncoded: encStatus.blocksEncoded, seq: encStatus.seq }
-        : {}),
     },
     decoder: {
-      url:    DECODER_URL,
+      ...(authenticated ? { url: DECODER_URL, nodeId: decHealth.data.nodeId } : {}),
       up:     decHealth.up,
       mode:   decHealth.data.mode ?? "decoder",
-      nodeId: decHealth.data.nodeId,
     },
-    chainDepth: -1,
     ts:         new Date().toISOString(),
     mode:       "external",
-    pcm4:        pcm4CodebookRegistry.status(),
+    ...(authenticated ? { chainDepth: -1, pcm4: await pcm4CodebookRegistry.status() } : {}),
   });
 });
 
-router.get("/nucleus/codebooks/status", (_req: Request, res: Response) => {
+// Codebook status includes governance state and signer fingerprints; it is an
+// operator-only endpoint rather than a public health probe.
+router.get("/nucleus/codebooks/status", requireAuth, requireSuperAdmin, async (_req: Request, res: Response) => {
   try {
     res.json({
-      ...pcm4CodebookRegistry.status(),
-      acceptance: pcm4CodebookAcceptanceRegistry.status(),
+       ...await pcm4CodebookRegistry.status(),
+       acceptance: await pcm4CodebookAcceptanceRegistry.status(),
     });
   } catch (error) {
     res.status(503).json({
@@ -296,7 +302,7 @@ router.get("/nucleus/codebooks/status", (_req: Request, res: Response) => {
   }
 });
 
-router.post("/nucleus/codebooks/:digest/acceptance-runs", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/:digest/acceptance-runs", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
@@ -314,7 +320,7 @@ router.post("/nucleus/codebooks/:digest/acceptance-runs", requireAuth, requireSu
         bytes: Buffer.from(value.data, value.encoding === "base64" ? "base64" : "utf8"),
       };
     }) : [];
-    const record = pcm4CodebookAcceptanceRegistry.run({
+    const record = await pcm4CodebookAcceptanceRegistry.run({
       artifactDigest: digest ?? "",
       workloadId,
       cases,
@@ -326,26 +332,26 @@ router.post("/nucleus/codebooks/:digest/acceptance-runs", requireAuth, requireSu
   }
 });
 
-router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/attest", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/attest", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.acceptanceDigest)
       ? req.params.acceptanceDigest[0]
       : req.params.acceptanceDigest;
     const signature = typeof req.body?.signature === "string" ? req.body.signature : "";
-    const record = pcm4CodebookAcceptanceRegistry.attest(digest ?? "", signature, actor);
+    const record = await pcm4CodebookAcceptanceRegistry.attest(digest ?? "", signature, actor);
     res.json({ ok: true, record });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }
 });
 
-router.get("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/export", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.get("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/export", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const digest = Array.isArray(req.params.acceptanceDigest)
       ? req.params.acceptanceDigest[0]
       : req.params.acceptanceDigest;
-    const record = pcm4CodebookAcceptanceRegistry.exportRecord(digest ?? "");
+    const record = await pcm4CodebookAcceptanceRegistry.exportRecord(digest ?? "");
     res.setHeader("Content-Disposition", `attachment; filename="pcm4-acceptance-${record.acceptanceDigest}.json"`);
     res.type("application/json").send(`${JSON.stringify(record, null, 2)}\n`);
   } catch (error) {
@@ -353,26 +359,26 @@ router.get("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/export", requir
   }
 });
 
-router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/acceptance-runs/:acceptanceDigest/revoke", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.acceptanceDigest)
       ? req.params.acceptanceDigest[0]
       : req.params.acceptanceDigest;
     const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
-    const record = pcm4CodebookAcceptanceRegistry.revoke(digest ?? "", actor, reason);
-    pcm4CodebookRegistry.suspendProduction(record.artifactDigest, actor);
+    const record = await pcm4CodebookAcceptanceRegistry.revoke(digest ?? "", actor, reason);
+    await pcm4CodebookRegistry.suspendProduction(record.artifactDigest, actor);
     res.json({ ok: true, record });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }
 });
 
-router.post("/nucleus/codebooks/:digest/promote", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/:digest/promote", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
-    const acceptance = pcm4CodebookAcceptanceRegistry.status(digest ?? "");
+    const acceptance = await pcm4CodebookAcceptanceRegistry.status(digest ?? "");
     const qualifying = acceptance.records.filter(record =>
       record.passed
       && Boolean(record.attestedAt)
@@ -385,14 +391,14 @@ router.post("/nucleus/codebooks/:digest/promote", requireAuth, requireSuperAdmin
     if (qualifying.some(record => record.attestedBy === actor)) {
       throw new Error("Production promoter must be distinct from the acceptance reviewer");
     }
-    const record = pcm4CodebookRegistry.promote(digest ?? "", actor);
+    const record = await pcm4CodebookRegistry.promote(digest ?? "", actor);
     res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {
     res.status(400).json({ ok: false, error: error instanceof Error ? error.message : String(error) });
   }
 });
 
-router.post("/nucleus/codebooks/candidates", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/candidates", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const body = req.body as { artifact?: unknown; signature?: unknown };
@@ -400,7 +406,7 @@ router.post("/nucleus/codebooks/candidates", requireAuth, requireSuperAdmin, (re
       res.status(400).json({ error: "artifact and detached Ed25519 signature are required" });
       return;
     }
-    const record = pcm4CodebookRegistry.registerCandidate({
+    const record = await pcm4CodebookRegistry.registerCandidate({
       artifact: body.artifact,
       signature: body.signature,
       actor,
@@ -411,34 +417,34 @@ router.post("/nucleus/codebooks/candidates", requireAuth, requireSuperAdmin, (re
   }
 });
 
-router.post("/nucleus/codebooks/:digest/approve", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/:digest/approve", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
-    const record = pcm4CodebookRegistry.approve(digest ?? "", actor);
+    const record = await pcm4CodebookRegistry.approve(digest ?? "", actor);
     res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {
     res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
   }
 });
 
-router.post("/nucleus/codebooks/:digest/activate", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/:digest/activate", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
-    const record = pcm4CodebookRegistry.activate(digest ?? "", actor);
+    const record = await pcm4CodebookRegistry.activate(digest ?? "", actor);
     res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {
     res.status(400).json({ error: error instanceof Error ? error.message : String(error) });
   }
 });
 
-router.post("/nucleus/codebooks/:digest/revoke", requireAuth, requireSuperAdmin, (req: Request, res: Response) => {
+router.post("/nucleus/codebooks/:digest/revoke", requireAuth, requireSuperAdmin, async (req: Request, res: Response) => {
   try {
     const actor = (req as Request & { verifiedEmail?: string }).verifiedEmail ?? "";
     const reason = typeof req.body?.reason === "string" ? req.body.reason : "";
     const digest = Array.isArray(req.params.digest) ? req.params.digest[0] : req.params.digest;
-    const record = pcm4CodebookRegistry.revoke(digest ?? "", actor, reason);
+    const record = await pcm4CodebookRegistry.revoke(digest ?? "", actor, reason);
     res.json({ ok: true, record: { ...record, artifact: undefined, signature: undefined } });
   } catch (error) {
     res.status(400).json({ error: error instanceof Error ? error.message : String(error) });

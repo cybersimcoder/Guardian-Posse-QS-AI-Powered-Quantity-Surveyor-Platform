@@ -1,0 +1,915 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "pcm4-codebook-ceremony-kit",
+  "dataLicense": "CC0-1.0",
+  "documentNamespace": "https://guardianposse.com/spdx/pcm4-ceremony-kit-1",
+  "creationInfo": {
+    "created": "2026-01-01T00:00:00Z",
+    "creators": [
+      "Tool: build-pcm4-ceremony-kit.mjs"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Package",
+      "name": "pcm4-codebook-ceremony-kit",
+      "versionInfo": "1",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": true,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "files": [
+    {
+      "SPDXID": "SPDXRef-File-0",
+      "fileName": "ceremony.mjs",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e32cec1b157c8922c90eba22eadb5c9e4e307cc5fa8440a4d9b007032129ece2"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-1",
+      "fileName": "README.md",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e471188f2b37c4aa8f28b813b4bdb66c0245d7b2b4629362d5ecadec9f5cbc25"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-2",
+      "fileName": "sdk/bin/build-codebook.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c3b38ea2a997b33bee674945016aa3798d5a4e6007454059d08bb3d11d609058"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-3",
+      "fileName": "sdk/bin/build-codebook.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7100a6e80daf4a6d40af7ef0858342d482b8e528374839e00e0a0774104215c1"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-4",
+      "fileName": "sdk/bin/build-codebook.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "af0eac3d76be74945a4e609ebabeb647f5717fd0f6a6623523a6f8995f8e1624"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-5",
+      "fileName": "sdk/bin/build-codebook.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1840443b06592d0354c2c22e406eeef80eb284d7deb04cb3f73425cb9cc72019"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-6",
+      "fileName": "sdk/bin/nucleus-field.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2d65765dbe4b90b21b3999d82805e74cc9a2ae6ea30bf7b641e78775f49a1070"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-7",
+      "fileName": "sdk/bin/nucleus-field.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f327c9f41618365183b81a571d05a2f70191bd1ce9b95ff31d393f5b89980022"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-8",
+      "fileName": "sdk/bin/nucleus-field.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5c1b6a22f34a3f7fd3dd3316acfaf12efad3c1b0c6a7b4b50f74ef81376ef14d"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-9",
+      "fileName": "sdk/bin/nucleus-field.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "795f3c5a4299eab4d2b479cc502fab2645980f11b87b3b427e202e63d1eda0a4"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-10",
+      "fileName": "sdk/codebookBuilder.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "14ccbc0fed2db0b36ec9daf01bf7ce18fb0ba1b3a4738a7a853570b4aa5753ba"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-11",
+      "fileName": "sdk/codebookBuilder.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3529b2781aafc74555ce04ec9566fa678246ec2093b23e074084d9727696fa94"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-12",
+      "fileName": "sdk/codebookBuilder.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ea18a9a3f3f15c0fab451f952b7212c959dd3cb6d3824e2a16db9e7d4ed540dc"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-13",
+      "fileName": "sdk/codebookBuilder.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6d499a5ce39f685e449450a9ecade14697cdcd0eed514b5b0b484f6d70904897"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-14",
+      "fileName": "sdk/codebookBuilder.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "636826bf70cf1385f7eaaf2032a66ecc651421fa5473ca0021b8b0ba4603b7d9"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-15",
+      "fileName": "sdk/codebookBuilder.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ffe14481d4f1d034e6c3717dde77fb01cc6a05971e358b59d3cb9472ba43f388"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-16",
+      "fileName": "sdk/codebookBuilder.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "83a0b560cd50d1624107f4d24f998644a20275a584c04632323a6cb6318a2726"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-17",
+      "fileName": "sdk/codebookBuilder.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "88565cd3f2dc41a4db3f93a27a34fd9e8833c7114eee98f965ead71d4f8f8648"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-18",
+      "fileName": "sdk/codec.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2f19b101b1d16fb4742d6bbcbba17cd27467657ae4d87707cfa9ab8d221e7182"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-19",
+      "fileName": "sdk/codec.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "14e4d8cebfc7a1b19c355a00bb1ecf0a36e706d70cff52c23458e8587a8628a4"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-20",
+      "fileName": "sdk/codec.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6f18ad25564978cb248757c0b47333c2b7a4795bef3bd456609cc39a1a2c0080"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-21",
+      "fileName": "sdk/codec.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f25b1f82d0d9a7c1b657f0e8d183fb938a82eaa181bf346515723c9fc4072df7"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-22",
+      "fileName": "sdk/credentials.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3f1f7a434175e553b9c4178d4fc1f288678b15b23acbb778ad6dfeb9b9c254f4"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-23",
+      "fileName": "sdk/credentials.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9d0bea83323abd0964fb2ce564dc981de2ff5b26aa1df198d2438c99dfc6e939"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-24",
+      "fileName": "sdk/credentials.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a309061c387a02ef550f2b6763c6f0b298174fe4eebdf67a2971b082e441c31c"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-25",
+      "fileName": "sdk/credentials.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f81736fcead3a0cd3f0f08776b7ccaf99e207190231e62ba48db7226ed16c993"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-26",
+      "fileName": "sdk/credentials.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d0aa16835f4cf83594c5877eb775307913a6b0927ff4c1720be47378323c96ee"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-27",
+      "fileName": "sdk/credentials.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2b663c021f86f15a18896106f96e7fd8821480919c935e926f4e3f72907adbc5"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-28",
+      "fileName": "sdk/credentials.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bb68424388f1c38cfb9e22917e4eab49aae8503520dab6d042247192ee706864"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-29",
+      "fileName": "sdk/credentials.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "efce877fa179d778d384caef7cb773c666c3bdaba9810a42a657d920cf8187d1"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-30",
+      "fileName": "sdk/fastCodec.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f9b0067e3b3ea29aa0f3b02a3a871b43a14aaf44965fca9b0a390ec10f131648"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-31",
+      "fileName": "sdk/fastCodec.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c818889a3464602a5ba693c8b0938b0503b22a79cf2500c836f93799ee236adf"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-32",
+      "fileName": "sdk/fastCodec.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "026058faaf277b306cbc4a13aea6b8abc3ae26b39c7fa4789b9d0fe096e89b34"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-33",
+      "fileName": "sdk/fastCodec.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c955be775203995cc04afda13f9c1947711f7abba441f3431f4543708725c91b"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-34",
+      "fileName": "sdk/index.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1f83d232df9cf3b76e7c8eab8706348a545c55030b190138056af3181e20f2f8"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-35",
+      "fileName": "sdk/index.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "014cab8f3a40de0535e4ee6bce3c7ae67af1ce9d117c19482c20e689f09a4619"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-36",
+      "fileName": "sdk/index.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ba18ca91a045adb07e26dd951134c3aff65b7163999412c346701eea91382521"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-37",
+      "fileName": "sdk/index.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c127606cdbd0377fa6720ce39f25a719fee35c431038c9e09f4702b81258bce6"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-38",
+      "fileName": "sdk/nucleusClient.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "26b6c7fb23c94d983d7bb6b56de410d7075e2fb37cec93151e3c87c10300a274"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-39",
+      "fileName": "sdk/nucleusClient.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "48b8cf14ba450f97c328717d93a199cd2c662b1c77c6b4d8907e7e1e217c9b8c"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-40",
+      "fileName": "sdk/nucleusClient.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "18ad41cb808789079039945d30bf271fb52a16cd0212b4a772bff6c94c5eefe8"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-41",
+      "fileName": "sdk/nucleusClient.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "143846989bd4965b232a9b164caec4cc1b9ff6ddc52530bf982bc878377aefa1"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-42",
+      "fileName": "sdk/nucleusClient.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ce095367720b8373b32509b6f128447dff28c1e3164632d1035a3d5792d5ac88"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-43",
+      "fileName": "sdk/nucleusClient.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a0d85e071829cc7d025c05217d980044d13dbb072133c61a6a4589b4b8dd89de"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-44",
+      "fileName": "sdk/nucleusClient.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "35a74aae376f224da7e249f8e1debec6fa2199b62a365ab85015746349126815"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-45",
+      "fileName": "sdk/nucleusClient.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "09e03ced3c61c43a1fd37d76bd54417b55d7b4b693fd5576380a0a4910a724b5"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-46",
+      "fileName": "sdk/offlineEventQueue.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "27fb2904abb272d3aec7faa0acd537ee5ea025320d6f380b18e1d22d6cb84499"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-47",
+      "fileName": "sdk/offlineEventQueue.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6d8f7ac91837d3f9cf6fdfbba367f6fb1e2ff6606515ddb5c8090823947ff785"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-48",
+      "fileName": "sdk/offlineEventQueue.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "05cfb03c06168e2417030ef4f7498ebbc822fcc01fbe2fa90c5057306575927b"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-49",
+      "fileName": "sdk/offlineEventQueue.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7a290f1cab68f1cb8134122cbd796debdb4abf3a3fde4e50bd54aab9c1a75b9d"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-50",
+      "fileName": "sdk/offlineEventQueue.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dc5937b2b64ceb6aa52a8d8da5db04468de8e0321ba8e2af2c27e3103767efb5"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-51",
+      "fileName": "sdk/offlineEventQueue.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "be104a1ffc780f4d858ddaa7875e700a6cb24fb120eab0c1a53c13020f7754b4"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-52",
+      "fileName": "sdk/offlineEventQueue.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b51ad21e279de18212cc769a922d801f1775de9ebdfb929e620c03fb7dc51f11"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-53",
+      "fileName": "sdk/offlineEventQueue.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3a724b7c21638e82d4e7dc4f9a61dfd88d0b4d1e36fa4328593f0bbc2b0a17f1"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-54",
+      "fileName": "sdk/package.json",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-55",
+      "fileName": "sdk/privateKeyStorage.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b98e768ded5a0eb022183f662219b72d042a93677935f4c400cbe92c55eb325b"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-56",
+      "fileName": "sdk/privateKeyStorage.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9bcff526eeb8121f640cb759db32a46d582e5ae944ed0bccd525fc7e58ba38c9"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-57",
+      "fileName": "sdk/privateKeyStorage.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e181b30c4dfabdf33febb96d4a323c28d7dba08dc04ee76232436d06562526fa"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-58",
+      "fileName": "sdk/privateKeyStorage.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "90ce9b7307e12b6fdc52ce18c1683154f2d57e41f86610b6a5d9eb01a7576a24"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-59",
+      "fileName": "sdk/privateKeyStorage.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "181e61587ee14832b7602bdddbca4cd9a1bbaccd6054af9f75ceb1c2a0d831ca"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-60",
+      "fileName": "sdk/privateKeyStorage.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f782c979555d451fe3506f9a7005532a43c6371654cb3323c94d01c8e5623387"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-61",
+      "fileName": "sdk/privateKeyStorage.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d059a7755aa6d1db26eef389a71eae635beaa29ef0a8e520d6c7af808aa54706"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-62",
+      "fileName": "sdk/privateKeyStorage.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f545d7f8b283761d445001d2339f97471673e1dbe6971b815e24b2640f2d20b5"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-63",
+      "fileName": "sdk/server.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bb8f38ff6e639f0aab9506d636923096c33f68309488b3e8287abac35366e062"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-64",
+      "fileName": "sdk/server.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "df78fadeb7fa09ab7670a41fdb6bd44a79e0713040d10e52bdf20439cd77e12e"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-65",
+      "fileName": "sdk/server.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "13f32facf77ff8b22e6fe52f57412cfd7413ebdfa54dc8e2a24424a7978b8219"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-66",
+      "fileName": "sdk/server.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "477d368ced137a567c3b3ef54130d14f4774d79645b15f1fa87580370aee50e7"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-67",
+      "fileName": "sdk/server.test.d.ts",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a0a9f08a77e50933ab01ab7204aefdc833ef7cc1dd1762752c5550fde3c6e854"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-68",
+      "fileName": "sdk/server.test.d.ts.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "71ab5a67df0b00678c3b3d958e67aac084af1cb7d00fcd7c46d9fb262b33ee7a"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-69",
+      "fileName": "sdk/server.test.js",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4adc0fce70a20ed983048aa47dc83fba618cc7f2a11115d44b729f765e22181a"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-70",
+      "fileName": "sdk/server.test.js.map",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fcd02ff9b7412b813a0b2b0557b1268f5301f44668293ceb0ced6c0a564b0909"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-71",
+      "fileName": "sign-release.mjs",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0e8aa800e8092076847ff1df2a09cb5d5ce1d1f2058df3a98de05c1e84376645"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-72",
+      "fileName": "tests/verify-release-tamper.mjs",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4adba8a1a7e8351bfc739b4229495f3954512a9263ce954ae2e3f6dffb40bb0e"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-File-73",
+      "fileName": "verify-release.mjs",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7349cb02f502fa38a50e1abdc53d7b7de9f6d43da2fee0014da082721509d3db"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    }
+  ]
+}

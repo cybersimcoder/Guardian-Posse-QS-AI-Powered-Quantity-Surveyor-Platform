@@ -1,0 +1,9 @@
+{
+  "schema": "pcm4-ceremony-kit-provenance-v1",
+  "subject": "pcm4-codebook-ceremony-kit",
+  "source": "scripts/pcm4-ceremony-kit plus lib/nucleus-sdk/dist",
+  "reproducibleArchive": true,
+  "supportedPlatforms": [
+    "Linux/macOS/Windows with Node.js 20+; OpenSSL 3 required for key operations"
+  ]
+}

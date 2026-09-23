@@ -1,5 +1,74 @@
 # PCM⁴ Nucleus Edge — Offline Production Signing Ceremony
 
+This directory is also the source of the independently verifiable PCM4
+ceremony-kit release media. It is deliberately separate from application
+services and from `nucleus-proxy.ts`.
+
+## Release media (offline verification)
+
+Build the kit after building `lib/nucleus-sdk`:
+
+```bash
+pnpm --filter @guardian-posse/nucleus-sdk run build
+node scripts/build-pcm4-ceremony-kit.mjs
+```
+
+The builder never reads or accepts a production private key. It writes the
+manifest, SHA256SUMS, SPDX SBOM,
+provenance, archive, and an explicit `BLOCKED_UNSIGNED` envelope, then exits
+with status 2. Do not distribute that archive as a release.
+
+The release signature signs the exact bytes of `release-manifest.json`. It is
+**not** either of the artifact signatures below:
+
+* `sign-codebook` signs the approved Codebook digest with the Codebook
+  authority.
+* `sign-acceptance` signs the byte-exact acceptance record with the Acceptance
+  authority.
+
+An offline signer can receive only the exact bytes of `release-manifest.json`,
+inspect them, and sign them with the release authority (Ed25519). On the
+offline authority machine run:
+
+```bash
+node sign-release.mjs /removable/release-manifest.json \
+  /absolute/offline/release-authority.private.pem pcm4-release-2026 \
+  /removable/release-signature.json
+```
+
+Transfer only the resulting envelope to the build host and replace its
+`BLOCKED_UNSIGNED` envelope. It uses schema
+`pcm4-release-signature-envelope-v1`, `signatureType:
+RELEASE_MANIFEST_SIGNATURE`, `algorithm: Ed25519`, and the approved `keyId`.
+Never send the private key to the build host.
+
+An independent verifier needs the release directory, the pinned trust registry
+(PEM or absolute public-key path plus optional SPKI SHA-256), and expected key
+ID:
+
+```bash
+node scripts/pcm4-ceremony-kit/verify-release.mjs \
+  ./release ./release-trust-registry.json pcm4-release-2026 \
+  ./release/pcm4-codebook-ceremony-kit.tar.gz
+```
+
+It checks every exact payload path, byte count, SHA-256, rejects duplicate,
+traversing, symlink, or extra payload files, and checks the release signature.
+With the optional archive argument it additionally verifies the archive hash
+and exact tar member set. Without it, it explicitly reports that the archive
+was not verified; extracted payload verification is not an archive claim. It
+rejects unsigned media and rejects artifact/attestation signature envelopes.
+The supported matrix is
+Linux, macOS, and Windows with Node.js 20+; OpenSSL 3 is required for
+authority key generation and ceremony signing. The archive itself is emitted
+by GNU `tar`; on Windows use the supplied archive or an equivalent extractor.
+
+Focused tamper checks (no production key is generated):
+
+```bash
+node scripts/pcm4-ceremony-kit/tests/verify-release-tamper.mjs
+```
+
 This kit keeps production private keys off the application host. Use two
 separate offline machines or removable media, controlled by different named
 people:
