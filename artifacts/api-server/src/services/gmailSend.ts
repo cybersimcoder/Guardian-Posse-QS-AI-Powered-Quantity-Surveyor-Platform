@@ -22,6 +22,17 @@ export function isGmailSendConfigured(): boolean {
   return !!(process.env.GMAIL_EMAIL && process.env.GMAIL_APP_PASSWORD);
 }
 
+// Candidate outreach must be sent by the mailbox that receives the replies.
+// Never substitute the generic Resend sender or another configured Gmail
+// account: doing so misrepresents the sender and breaks IMAP reply tracking.
+export const CANDIDATE_MAILBOX_EMAIL = "casey.williams@brownfederalservices.com";
+export function isCandidateMailboxReady(email: string | undefined, hasPassword: boolean): boolean {
+  return email?.trim().toLowerCase() === CANDIDATE_MAILBOX_EMAIL && hasPassword;
+}
+export function isCandidateGmailConfigured(): boolean {
+  return isCandidateMailboxReady(process.env.GMAIL_EMAIL, !!process.env.GMAIL_APP_PASSWORD);
+}
+
 let cachedTransporter: Transporter | null = null;
 let cachedCredsKey: string | null = null;
 

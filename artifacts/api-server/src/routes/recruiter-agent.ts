@@ -17,6 +17,7 @@ import {
   recruiterMessagesTable,
   recruiterFeedbackTable,
   recruitingContactsTable,
+  recruitingPipelineTable,
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
@@ -28,8 +29,7 @@ import {
   chargeCredits as chargeRevealCredits,
   QuotaExceededError as RevealQuotaExceededError,
 } from "../lib/hunterQuota.js";
-import { sendEmail, isEmailConfigured } from "../emailService.js";
-import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
+import { sendGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import { triggerFollowupRun } from "../services/followupSequencer.js";
 import {
@@ -213,6 +213,50 @@ function asWeightMap(v: unknown): Record<string, number> {
 }
 function asTagList(v: unknown): string[] {
   return Array.isArray(v) ? (v as string[]) : [];
+}
+
+// A scout run is also a candidate discovery event. Keep that event durable in
+// the owner's kanban without allowing a repeat run to create another card or
+// move a card backwards. This deliberately lives beside run materialization,
+// rather than in the UI, so refreshes and other sessions see the same state.
+export function shouldCreatePipelineCard(existingCount: number, existingStage?: string | null): boolean {
+  return existingCount === 0 && !existingStage;
+}
+
+async function materializeRunCandidate(contactId: number, owner: string): Promise<void> {
+  // The contact source/external_id upsert is global, so a conflict can resolve
+  // to another owner's contact. Keep the ownership check inside the same
+  // transaction as materialization. The advisory xact lock closes the
+  // SELECT→INSERT race between simultaneous scout runs; ON CONFLICT DO
+  // NOTHING remains an atomic last line of defense for any future unique
+  // pipeline constraint.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(
+      hashtextextended(${`${owner}:${contactId}`}, 0)
+    )`);
+    const [contact] = await tx.select({ ownerEmail: recruitingContactsTable.ownerEmail })
+      .from(recruitingContactsTable)
+      .where(eq(recruitingContactsTable.id, contactId))
+      .limit(1);
+    if (!contact || contact.ownerEmail !== owner) return;
+
+    const existing = await tx.select({
+      id: recruitingPipelineTable.id,
+      stage: recruitingPipelineTable.stage,
+    }).from(recruitingPipelineTable)
+      .where(and(
+        eq(recruitingPipelineTable.contactId, contactId),
+        eq(recruitingPipelineTable.ownerEmail, owner),
+      ))
+      .orderBy(desc(recruitingPipelineTable.lastActivityAt))
+      .limit(1);
+    if (!shouldCreatePipelineCard(existing.length, existing[0]?.stage)) return;
+    await tx.insert(recruitingPipelineTable).values({
+      contactId,
+      stage: "new",
+      ownerEmail: owner,
+    }).onConflictDoNothing();
+  });
 }
 
 // Cost guardrail — at most 1 Apollo SEARCH ATTEMPT per sequence per N seconds.
@@ -1440,6 +1484,12 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
       contactId = inserted!.id;
     }
 
+    // Materialize every discovered person, including email-gated candidates.
+    // The pipeline is an owner-scoped durable discovery ledger; it is not an
+    // outbound action and does not depend on draft approval.
+    if (contactId === null) continue;
+    await materializeRunCandidate(contactId, actor(req));
+
     // ── Gate 1: must have a syntactically/DNS-valid email ────────────────
     if (ev.status !== "valid") {
       droppedInvalidEmail += 1;
@@ -2388,19 +2438,12 @@ function parseApproveSend(body: unknown): { ok: true; data: { subject?: string; 
 router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) { res.status(400).json({ error: "Bad id" }); return; }
-  // Outbound preference: Gmail SMTP first (so the outbound Message-ID is
-  // owned by Gmail and the IMAP poller in recruiterMailScheduler.ts can
-  // match In-Reply-To on inbound replies → flip pipeline to 'replied').
-  // Resend is used only when Gmail isn't configured. Escape hatch:
-  // RECRUITER_FORCE_RESEND=1 forces Resend even when Gmail is available.
-  const resendOk = isEmailConfigured();
-  const gmailOk = isGmailSendConfigured();
-  const forceResend = process.env.RECRUITER_FORCE_RESEND === "1";
-  const useGmail = forceResend ? false : gmailOk;
-  if (!resendOk && !gmailOk) {
+  // Casey is the designated sender AND reply inbox. A different configured
+  // Gmail account or the generic Resend sender must not impersonate Casey.
+  if (!isCandidateGmailConfigured()) {
     res.status(503).json({
-      error: "Email not configured",
-      detail: "Set GMAIL_EMAIL + GMAIL_APP_PASSWORD (preferred so replies are auto-tracked), or RESEND_API_KEY as fallback.",
+      error: "Candidate sender mailbox not configured",
+      detail: `Candidate email requires GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox. No fallback sender is permitted.`,
     });
     return;
   }
@@ -2471,31 +2514,18 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
     return;
   }
   let providerMessageId: string | null = null;
-  let provider: "gmail" | "resend" = useGmail ? "gmail" : "resend";
+  const provider = "gmail";
   try {
-    if (useGmail) {
-      const r = await sendGmail({
-        to: contact.email,
-        subject,
-        html: wrappedHtml,
-        text: bodyMd,
-        replyTo: actor(req),
-        fromName: "Kojie Talent Scout",
-        headers: complianceHeaders,
-      });
-      providerMessageId = r.messageId;
-    } else {
-      const r = await sendEmail({
-        to: contact.email,
-        subject,
-        html: wrappedHtml,
-        text: bodyMd,
-        replyTo: actor(req),
-        fromName: "Kojie Talent Scout",
-        headers: complianceHeaders,
-      });
-      providerMessageId = r.id;
-    }
+    const r = await sendGmail({
+      to: contact.email,
+      subject,
+      html: wrappedHtml,
+      text: bodyMd,
+      replyTo: CANDIDATE_MAILBOX_EMAIL,
+      fromName: "Casey Williams | Brown Federal Services",
+      headers: complianceHeaders,
+    });
+    providerMessageId = r.messageId;
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     await db.update(recruiterMessagesTable).set({
@@ -2586,10 +2616,10 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
 
   // Replies must thread into the recruiter's Gmail conversation, so Gmail is
   // required here — Resend can't thread against the original Message-ID.
-  if (!isGmailSendConfigured()) {
+  if (!isCandidateGmailConfigured()) {
     res.status(503).json({
-      error: "Gmail not configured",
-      detail: "Replies thread into your Gmail conversation — set GMAIL_EMAIL + GMAIL_APP_PASSWORD to enable in-app replies.",
+      error: "Candidate sender mailbox not configured",
+      detail: `Replies require GMAIL_EMAIL to be ${CANDIDATE_MAILBOX_EMAIL} with a working GMAIL_APP_PASSWORD for that mailbox.`,
     });
     return;
   }
@@ -2682,8 +2712,8 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
       subject,
       html: wrappedHtml,
       text: bodyMd,
-      replyTo: replyActor,
-      fromName: "Kojie Talent Scout",
+      replyTo: CANDIDATE_MAILBOX_EMAIL,
+      fromName: "Casey Williams | Brown Federal Services",
       headers,
     });
     providerMessageId = r.messageId;

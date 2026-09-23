@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, Sparkles, UserRound, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { MoodBoardDialog } from "@/components/MoodBoardDialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
@@ -59,6 +59,8 @@ function Pipeline() {
   const [dragOverStage, setDragOverStage] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   const [moodBoard, setMoodBoard] = useState<{ contactId: number; contactName: string; scoutId: number | null } | null>(null);
+  const [detailContact, setDetailContact] = useState<any | null>(null);
+  const [detailError, setDetailError] = useState(false);
 
   const reload = () => {
     fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
@@ -309,6 +311,31 @@ function Pipeline() {
                           style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, color: gold, borderColor: gold }}
                           title="Mood board — fast AI synthesis (Apollo + optional web)"
                         ><Sparkles size={11} /></button>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const snapshot = contacts.find((c) => c.id === r.contactId) ?? {
+                              id: r.contactId, fullName: r.contactName, title: r.contactTitle,
+                              companyName: r.contactCompany, email: r.contactEmail, linkedinUrl: r.linkedinUrl,
+                            };
+                            // The contacts list is bounded and may not contain
+                            // this card. Always hydrate from the owner-scoped
+                            // live detail endpoint, retaining the row snapshot
+                            // only while the request is in flight.
+                            setDetailError(false);
+                            setDetailContact(snapshot);
+                            fetch(`${API_BASE}/api/recruiting/contacts/${r.contactId}`, { headers: apiHeaders() })
+                              .then((response) => response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
+                              .then((payload) => {
+                                if (payload?.contact) setDetailContact((current: any) =>
+                                  current?.id === r.contactId ? payload.contact : current);
+                              })
+                              .catch(() => setDetailError(true));
+                          }}
+                          aria-label={`Open details for ${r.contactName || "candidate"}`}
+                          style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11 }}
+                          title="Open candidate details"
+                        ><UserRound size={11} /></button>
                       </div>
                     </div>
                   );
@@ -325,6 +352,62 @@ function Pipeline() {
         contactName={moodBoard?.contactName ?? null}
         scoutId={moodBoard?.scoutId ?? null}
       />
+      {detailContact && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Candidate details for ${detailContact.fullName || "candidate"}`}
+          onClick={() => setDetailContact(null)}
+          style={{
+            position: "fixed", inset: 0, zIndex: 30, background: "#000b",
+            display: "grid", placeItems: "center", padding: 20,
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, width: "min(620px, 100%)", maxHeight: "85vh", overflow: "auto", padding: 18 }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "start" }}>
+              <div>
+                <div style={{ color: teal, fontSize: 11, letterSpacing: "0.14em" }}>CANDIDATE DETAILS</div>
+                <h2 style={{ margin: "5px 0 0", fontSize: 22 }}>{detailContact.fullName || "Unnamed candidate"}</h2>
+              </div>
+              <button onClick={() => setDetailContact(null)} aria-label="Close candidate details" style={{ ...btnSecondary, padding: 6 }}><X size={15} /></button>
+            </div>
+            {detailError && (
+              <p role="alert" style={{ color: "#fda4af", fontSize: 12 }}>
+                Could not refresh candidate details. Showing the pipeline card preview.
+              </p>
+            )}
+            <div style={{ display: "grid", gap: 9, marginTop: 18, fontSize: 13 }}>
+              {[
+                ["Title", detailContact.title],
+                ["Company", detailContact.companyName],
+                ["Email", detailContact.email],
+                ["Location", detailContact.location],
+                ["LinkedIn", detailContact.linkedinUrl],
+                ["Source", detailContact.source],
+                ["Email status", detailContact.emailStatus],
+              ].filter(([, value]) => value).map(([label, value]) => (
+                <div key={label} style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: 10 }}>
+                  <span style={{ color: muted }}>{label}</span>
+                  <span style={{ overflowWrap: "anywhere" }}>
+                    {label === "LinkedIn" ? <a href={String(value)} target="_blank" rel="noreferrer" style={{ color: teal }}>{String(value)}</a> : String(value)}
+                  </span>
+                </div>
+              ))}
+              {detailContact.enrichmentRaw && (
+                <details style={{ marginTop: 6 }}>
+                  <summary style={{ color: muted, cursor: "pointer" }}>Enrichment record</summary>
+                  <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontSize: 11, color: muted, marginTop: 8 }}>
+                    {JSON.stringify(detailContact.enrichmentRaw, null, 2)}
+                  </pre>
+                </details>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

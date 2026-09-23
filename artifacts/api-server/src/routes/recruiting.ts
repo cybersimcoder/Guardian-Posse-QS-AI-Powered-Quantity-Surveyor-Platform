@@ -1297,6 +1297,24 @@ router.get("/recruiting/contacts", async (req, res) => {
   }
 });
 
+// The bounded contacts list may not include an older pipeline card. Open its
+// live contact record by ID, but only for the signed-in owner.
+router.get("/recruiting/contacts/:id", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({ error: "invalid_id" });
+    const [contact] = await db.select().from(recruitingContactsTable)
+      .where(and(eq(recruitingContactsTable.id, id), eq(recruitingContactsTable.ownerEmail, owner)))
+      .limit(1);
+    if (!contact) return res.status(404).json({ error: "not_found" });
+    return res.json({ contact });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "detail_failed") });
+  }
+});
+
 router.post("/recruiting/contacts", async (req, res) => {
   try {
     const owner = ownerOf(req);
@@ -4060,16 +4078,19 @@ router.post("/recruiting/scouts/:scoutId/resumes/:resumeId/regenerate", async (r
 //  read-only (no LLM, no writes). Searches the text/JSON we already persist —
 //  no migration, no object storage; raw binaries are not retained today.
 // ─────────────────────────────────────────────────────────────────────────────
-function vaultParsedBits(parsed: any): { name: string | null; email: string | null; phone: string | null; skills: string[] } {
+function vaultParsedBits(parsed: any, skillKeyword = ""): { name: string | null; email: string | null; phone: string | null; skills: string[] } {
   const p = parsed && typeof parsed === "object" ? parsed : {};
   const skills = Array.isArray(p.skills)
-    ? p.skills.filter((s: any) => typeof s === "string" && s.trim()).slice(0, 12)
+    ? p.skills.filter((s: any) => typeof s === "string" && s.trim())
     : [];
+  if (skillKeyword) skills.sort((a: string, b: string) =>
+    Number(b.toLowerCase().includes(skillKeyword.toLowerCase()))
+    - Number(a.toLowerCase().includes(skillKeyword.toLowerCase())));
   return {
     name: typeof p.fullName === "string" ? p.fullName : null,
     email: typeof p.email === "string" ? p.email : null,
     phone: typeof p.phone === "string" ? p.phone : null,
-    skills,
+    skills: skills.slice(0, 12),
   };
 }
 
@@ -4092,16 +4113,29 @@ router.get("/recruiting/vault/search", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const q = String(req.query.q ?? "").trim().slice(0, 120);
     const has = q.length > 0;
+    const skillsOnly = has && String(req.query.skillsOnly ?? "").toLowerCase() === "true";
     // Escape LIKE wildcards so a literal % or _ in the query doesn't widen it.
     const pat = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    // Match only the persisted parsed.skills JSONB array. Applications do not
+    // have parsed skills and therefore are deliberately excluded in this mode.
+    const parsedSkillMatch = (parsed: any) => sql`EXISTS (
+      SELECT 1
+      FROM jsonb_array_elements_text(
+        CASE WHEN jsonb_typeof(${parsed}->'skills') = 'array'
+          THEN ${parsed}->'skills' ELSE '[]'::jsonb END
+      ) AS vault_skill(value)
+      WHERE value ILIKE ${pat}
+    )`;
 
     // 1. Per-scout candidate uploads — joined to the scout for a context label.
     const scoutWhere = has
-      ? and(eq(recruitingResumesTable.ownerKey, owner), or(
-          ilike(recruitingResumesTable.filename, pat),
-          ilike(recruitingResumesTable.extractedText, pat),
-          sql`${recruitingResumesTable.parsed}::text ILIKE ${pat}`,
-        ))
+      ? and(eq(recruitingResumesTable.ownerKey, owner), skillsOnly
+        ? parsedSkillMatch(recruitingResumesTable.parsed)
+        : or(
+            ilike(recruitingResumesTable.filename, pat),
+            ilike(recruitingResumesTable.extractedText, pat),
+            sql`${recruitingResumesTable.parsed}::text ILIKE ${pat}`,
+          ))
       : eq(recruitingResumesTable.ownerKey, owner);
     const scoutRowsP = db.select({
       id: recruitingResumesTable.id,
@@ -4121,15 +4155,17 @@ router.get("/recruiting/vault/search", async (req, res) => {
       .limit(50);
 
     // 2. Candidate job-board applications (no extracted text persisted here).
-    const appWhere = has
-      ? and(eq(recruitingJobApplicationsTable.ownerKey, owner), or(
-          ilike(recruitingJobApplicationsTable.candidateName, pat),
-          ilike(recruitingJobApplicationsTable.candidateEmail, pat),
-          ilike(recruitingJobApplicationsTable.resumeFilename, pat),
-          ilike(recruitingJobApplicationsTable.jobTitle, pat),
-          ilike(recruitingJobApplicationsTable.companyName, pat),
-        ))
-      : eq(recruitingJobApplicationsTable.ownerKey, owner);
+    const appWhere = skillsOnly
+      ? and(eq(recruitingJobApplicationsTable.ownerKey, owner), sql`false`)
+      : has
+        ? and(eq(recruitingJobApplicationsTable.ownerKey, owner), or(
+            ilike(recruitingJobApplicationsTable.candidateName, pat),
+            ilike(recruitingJobApplicationsTable.candidateEmail, pat),
+            ilike(recruitingJobApplicationsTable.resumeFilename, pat),
+            ilike(recruitingJobApplicationsTable.jobTitle, pat),
+            ilike(recruitingJobApplicationsTable.companyName, pat),
+          ))
+        : eq(recruitingJobApplicationsTable.ownerKey, owner);
     const appRowsP = db.select().from(recruitingJobApplicationsTable)
       .where(appWhere)
       .orderBy(desc(recruitingJobApplicationsTable.createdAt))
@@ -4137,11 +4173,13 @@ router.get("/recruiting/vault/search", async (req, res) => {
 
     // 3. Operator's own primary resume (one row per owner).
     const primWhere = has
-      ? and(eq(recruitingUserResumesTable.ownerKey, owner), or(
-          ilike(recruitingUserResumesTable.filename, pat),
-          ilike(recruitingUserResumesTable.extractedText, pat),
-          sql`${recruitingUserResumesTable.parsed}::text ILIKE ${pat}`,
-        ))
+      ? and(eq(recruitingUserResumesTable.ownerKey, owner), skillsOnly
+        ? parsedSkillMatch(recruitingUserResumesTable.parsed)
+        : or(
+            ilike(recruitingUserResumesTable.filename, pat),
+            ilike(recruitingUserResumesTable.extractedText, pat),
+            sql`${recruitingUserResumesTable.parsed}::text ILIKE ${pat}`,
+          ))
       : eq(recruitingUserResumesTable.ownerKey, owner);
     const primRowsP = db.select().from(recruitingUserResumesTable).where(primWhere).limit(1);
 
@@ -4150,7 +4188,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
 
     const results: any[] = [];
     for (const r of scoutRows) {
-      const bits = vaultParsedBits(r.parsed);
+      const bits = vaultParsedBits(r.parsed, skillsOnly ? q : "");
       results.push({
         key: `scout:${r.id}`,
         source: "scout",
@@ -4187,7 +4225,7 @@ router.get("/recruiting/vault/search", async (req, res) => {
       });
     }
     for (const u of primRows) {
-      const bits = vaultParsedBits(u.parsed);
+      const bits = vaultParsedBits(u.parsed, skillsOnly ? q : "");
       results.push({
         key: "primary:me",
         source: "primary",

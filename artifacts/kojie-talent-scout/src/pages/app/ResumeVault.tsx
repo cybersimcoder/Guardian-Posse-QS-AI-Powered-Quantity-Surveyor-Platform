@@ -52,6 +52,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 
 function ResumeVault() {
   const [query, setQuery] = useState("");
+  const [skillsOnly, setSkillsOnly] = useState(false);
   const [debounced, setDebounced] = useState("");
   const [results, setResults] = useState<VaultResult[]>([]);
   const [total, setTotal] = useState(0);
@@ -71,7 +72,7 @@ function ResumeVault() {
     const seq = ++reqSeq.current;
     setLoading(true);
     setError(null);
-    searchVault(debounced)
+    searchVault(debounced, skillsOnly)
       .then((r) => {
         if (seq !== reqSeq.current) return;
         setResults(r.results);
@@ -86,7 +87,7 @@ function ResumeVault() {
       .finally(() => {
         if (seq === reqSeq.current) setLoading(false);
       });
-  }, [debounced]);
+  }, [debounced, skillsOnly]);
 
   return (
     <div>
@@ -122,11 +123,21 @@ function ResumeVault() {
           </button>
         )}
       </div>
+      <label className="inline-flex items-center gap-2 mb-4 text-sm text-muted-foreground cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={skillsOnly}
+          onChange={(e) => setSkillsOnly(e.target.checked)}
+          className="accent-primary"
+        />
+        <span>Skills only</span>
+        <span className="text-xs text-muted-foreground/70">(search parsed resume skills, not general text)</span>
+      </label>
 
       <div className="flex items-center justify-between mb-3 text-xs text-muted-foreground">
         <span>
           {loading ? "Searching…" : `${total} ${total === 1 ? "resume" : "resumes"}`}
-          {!loading && debounced ? ` matching “${debounced}”` : !loading ? " on file (most recent first)" : ""}
+          {!loading && debounced ? ` matching ${skillsOnly ? "skill “" : "“"}${debounced}”` : !loading ? " on file (most recent first)" : ""}
         </span>
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
       </div>
@@ -141,14 +152,14 @@ function ResumeVault() {
         <div className="p-10 text-center text-muted-foreground border border-dashed border-border rounded-lg">
           <FileText className="w-8 h-8 mx-auto mb-3 opacity-50" />
           {debounced
-            ? <>No resumes match “{debounced}”. Try a different name, email, or skill.</>
+            ? <>{skillsOnly ? "No resumes list that parsed skill. Try another skill." : <>No resumes match “{debounced}”. Try a different name, email, or skill.</>}</>
             : <>No resumes on file yet. Uploads from scouts and applications will appear here.</>}
         </div>
       )}
 
       <div className="space-y-2">
         {results.map((r) => (
-          <ResultRow key={r.key} r={r} onOpen={() => setSelected(r)} />
+          <ResultRow key={r.key} r={r} skillsOnly={skillsOnly && !!debounced} onOpen={() => setSelected(r)} />
         ))}
       </div>
 
@@ -162,7 +173,7 @@ function ResumeVault() {
   );
 }
 
-function ResultRow({ r, onOpen }: { r: VaultResult; onOpen: () => void }) {
+function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: boolean; onOpen: () => void }) {
   const meta = SOURCE_META[r.source];
   return (
     <button
@@ -178,6 +189,11 @@ function ResultRow({ r, onOpen }: { r: VaultResult; onOpen: () => void }) {
             <span className={`text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border ${meta.cls}`}>
               {meta.label}
             </span>
+            {skillsOnly && (
+              <span className="text-[10px] font-mono uppercase tracking-wide px-1.5 py-0.5 rounded border bg-violet-500/15 text-violet-300 border-violet-500/30">
+                Skill match
+              </span>
+            )}
             {typeof r.fitScore === "number" && (
               <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-300">
                 <Star className="w-3 h-3" /> {r.fitScore}

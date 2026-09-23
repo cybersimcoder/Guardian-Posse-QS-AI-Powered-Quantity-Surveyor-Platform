@@ -340,7 +340,7 @@ function MessageCard({
                 />
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[11px] text-muted-foreground italic max-w-sm">
-                    Sends from your Gmail, threaded into this conversation. A CAN-SPAM footer is added automatically.
+                    Sends from Casey Williams’s configured mailbox, threaded into this conversation. Replies return to Casey’s inbox. A CAN-SPAM footer is added automatically.
                   </span>
                   <Button
                     size="sm"
@@ -969,6 +969,12 @@ function ProspectDetailDialog({
               )}
             </section>
 
+            {(data.message.status === "draft" || data.message.status === "inbound") && (
+              <p className="text-[11px] text-muted-foreground font-mono">
+                Candidate email sender and reply inbox: casey.williams@brownfederalservices.com.
+                Sending requires this mailbox to be configured and available.
+              </p>
+            )}
             {/* Footer CTA — always offer the structured interview launcher
                 (it's the ExPerT scoring path for ANY prospect, including
                 replied/sent ones); show approve-and-send only for live
@@ -1244,7 +1250,7 @@ export default function Inbox() {
         <div>
           <h1 className="text-3xl font-display font-bold">Inbox</h1>
           <p className="text-muted-foreground mt-1 max-w-2xl">
-            Drafts the agent wrote, outbound emails, and candidate replies. Approving a draft sends a real email via Gmail and advances the pipeline to <code className="text-xs font-mono">contacted</code>; replies advance it to <code className="text-xs font-mono">replied</code>.
+            Drafts the agent wrote, outbound emails, and candidate replies. Sending an unreviewed draft requires Casey’s configured Gmail mailbox and advances the pipeline to <code className="text-xs font-mono">contacted</code>; tracked replies advance it to <code className="text-xs font-mono">replied</code>. A draft with review history cannot use this send action.
           </p>
           {scoutIdFilter !== null && (
             <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs">

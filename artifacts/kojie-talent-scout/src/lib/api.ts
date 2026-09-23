@@ -422,8 +422,11 @@ export interface VaultResult {
   createdAt: string;
   snippet: string | null;
 }
-export async function searchVault(q: string): Promise<{ query: string; total: number; results: VaultResult[] }> {
-  const qs = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : "";
+export async function searchVault(q: string, skillsOnly = false): Promise<{ query: string; total: number; results: VaultResult[] }> {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (skillsOnly) params.set("skillsOnly", "true");
+  const qs = params.toString() ? `?${params.toString()}` : "";
   return jsonFetch(`recruiting/vault/search${qs}`);
 }
 
