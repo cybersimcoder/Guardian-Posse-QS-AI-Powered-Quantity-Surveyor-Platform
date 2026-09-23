@@ -670,12 +670,37 @@ export async function searchApolloForRun(runId: number): Promise<{ ok: boolean; 
   return jsonFetch(`recruiter/runs/${runId}/search-apollo`, { method: "POST", body: JSON.stringify({}) });
 }
 
-export async function listMessages(params: { sequenceId?: number; status?: string } = {}): Promise<{ messages: ScoutMessage[] }> {
+export async function listMessages(params: { sequenceId?: number; status?: string; offset?: number; beforeId?: number; limit?: number } = {}): Promise<{ messages: ScoutMessage[]; hasMore: boolean }> {
   const q = new URLSearchParams();
   if (params.sequenceId !== undefined) q.set("sequenceId", String(params.sequenceId));
   if (params.status) q.set("status", params.status);
+  if (params.offset !== undefined) q.set("offset", String(params.offset));
+  if (params.beforeId !== undefined) q.set("beforeId", String(params.beforeId));
+  if (params.limit !== undefined) q.set("limit", String(params.limit));
   const qs = q.toString();
   return jsonFetch(`recruiter/messages${qs ? `?${qs}` : ""}`);
+}
+
+// Walk the server's bounded pages for the scout-specific Found workspace.
+// Never silently present the newest 200 as the complete candidate history.
+export async function listAllMessages(sequenceId?: number): Promise<ScoutMessage[]> {
+  const all: ScoutMessage[] = [];
+  let beforeId: number | undefined;
+  for (let page = 0; page < 100; page++) {
+    const result = await listMessages({ sequenceId, beforeId, limit: 200 });
+    all.push(...result.messages);
+    if (!result.hasMore) return all;
+    const lastId = result.messages.at(-1)?.id;
+    if (!lastId || (beforeId !== undefined && lastId >= beforeId)) {
+      throw new Error("Candidate pagination failed to advance.");
+    }
+    beforeId = lastId;
+  }
+  throw new Error("More than 20,000 messages. Narrow the view or contact support.");
+}
+
+export function listAllScoutMessages(sequenceId: number): Promise<ScoutMessage[]> {
+  return listAllMessages(sequenceId);
 }
 
 export async function approveAndSend(messageId: number, edits?: { subject?: string; bodyMd?: string }): Promise<{ message: ScoutMessage }> {

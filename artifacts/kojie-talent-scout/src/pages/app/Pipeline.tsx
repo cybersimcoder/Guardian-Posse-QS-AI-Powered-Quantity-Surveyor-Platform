@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearch } from "wouter";
 import { Plus, Sparkles, UserRound, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { MoodBoardDialog } from "@/components/MoodBoardDialog";
@@ -51,6 +52,8 @@ export default function PipelinePage() {
 }
 
 function Pipeline() {
+  const search = useSearch();
+  const openedContact = useRef<number | null>(null);
   const [rows, setRows] = useState<any[]>([]);
   const [contacts, setContacts] = useState<any[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -78,6 +81,19 @@ function Pipeline() {
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
+  useEffect(() => {
+    const raw = new URLSearchParams(search).get("contactId");
+    if (!raw || !/^\d+$/.test(raw)) return;
+    const id = Number(raw);
+    if (!Number.isSafeInteger(id) || id <= 0 || openedContact.current === id) return;
+    openedContact.current = id;
+    setDetailContact({ id, fullName: "Loading candidate…" });
+    setDetailError(false);
+    fetch(`${API_BASE}/api/recruiting/contacts/${id}`, { headers: apiHeaders() })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
+      .then((payload) => setDetailContact((current: any) => current?.id === id ? payload.contact : current))
+      .catch(() => setDetailError(true));
+  }, [search]);
 
   const grouped: Record<string, any[]> = Object.fromEntries(STAGES.map((s) => [s, []]));
   rows.forEach((r) => { (grouped[r.stage] || (grouped[r.stage] = [])).push(r); });

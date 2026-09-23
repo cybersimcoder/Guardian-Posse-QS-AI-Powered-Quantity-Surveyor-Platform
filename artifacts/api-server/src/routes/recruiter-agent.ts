@@ -21,9 +21,9 @@ import {
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
-import { and, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { z as zod } from "zod";
-import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { getUserEmail, requireAuth, requireAdmin } from "../middleware/security.js";
 import {
   ensureCanCharge as ensureRevealCanCharge,
   chargeCredits as chargeRevealCredits,
@@ -1834,14 +1834,28 @@ router.post("/recruiter/runs/:id/search-apollo", handle(async (req: Request, res
 // ── Messages (drafts → approved → sent) ────────────────────────────────────
 
 router.get("/recruiter/messages", handle(async (req: Request, res: Response) => {
+  const owner = getUserEmail(req);
+  if (!owner || owner.startsWith("unverified:")) { res.status(401).json({ error: "Verified account required" }); return; }
   const sequenceId = req.query.sequenceId ? Number(req.query.sequenceId) : null;
   const status = typeof req.query.status === "string" ? req.query.status : null;
+  const offset = req.query.offset === undefined ? 0 : Number(req.query.offset);
+  const beforeId = req.query.beforeId === undefined ? null : Number(req.query.beforeId);
+  const limit = req.query.limit === undefined ? 200 : Number(req.query.limit);
+  if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 200 ||
+      (beforeId !== null && (!Number.isSafeInteger(beforeId) || beforeId <= 0 || offset !== 0))) {
+    res.status(400).json({ error: "Bad pagination" }); return;
+  }
   const conditions: ReturnType<typeof eq>[] = [];
   if (sequenceId !== null) {
     if (!Number.isInteger(sequenceId)) { res.status(400).json({ error: "Bad sequenceId" }); return; }
     conditions.push(eq(recruiterMessagesTable.sequenceId, sequenceId));
   }
   if (status) conditions.push(eq(recruiterMessagesTable.status, status));
+  if (beforeId !== null) conditions.push(lt(recruiterMessagesTable.id, beforeId));
+  // Both relationships must belong to this operator. A globally deduplicated
+  // Apollo ID must never expose a different owner's contact through a scout.
+  conditions.push(sql`lower(${recruiterSequencesTable.createdBy}) = ${owner}`);
+  conditions.push(sql`lower(${recruitingContactsTable.ownerEmail}) = ${owner}`);
   // Left-join contact + scout so the Inbox UI can render candidate name,
   // company and scout title without an N+1 client roundtrip.
   const rows = await db
@@ -1899,15 +1913,20 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     //   - Inbox card/dialog (Approve & Send disabled with explanatory tooltip + badges)
     // This gives defense-in-depth on the *action* while preserving
     // operator visibility on the *state*.
-    .orderBy(desc(recruiterMessagesTable.createdAt))
-    .limit(200);
+    // An ID cursor is stable during concurrent scout inserts and gives ties in
+    // createdAt a deterministic order. New rows land above the first page.
+    .orderBy(desc(recruiterMessagesTable.id))
+    .limit(limit + 1)
+    .offset(offset);
+  const hasMore = rows.length > limit;
+  const pageRows = rows.slice(0, limit);
 
   // ── Inline Desired-hit preview ──────────────────────────────────────────
   // Cheap per-row tag-overlap score so the Inbox can show "60% of Desired"
   // next to each card BEFORE the operator interviews. Batched fetch of all
   // qualifications for the sequences present in this response (one query)
   // so we don't N+1 the DB no matter how full the inbox is.
-  const seqIds = Array.from(new Set(rows.map((r) => r.sequenceId)));
+  const seqIds = Array.from(new Set(pageRows.map((r) => r.sequenceId)));
   const qualRows = seqIds.length
     ? await db.select({
         id: recruiterQualificationsTable.id,
@@ -1928,7 +1947,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
   // Batch suppression lookup: one query for all emails on the page, then
   // tag each row. Avoids N+1 against recruiting_suppressions.
   const emailsLower = Array.from(new Set(
-    rows.map((r) => (r.contactEmail ? r.contactEmail.trim().toLowerCase() : null))
+    pageRows.map((r) => (r.contactEmail ? r.contactEmail.trim().toLowerCase() : null))
         .filter((e): e is string => !!e)
   ));
   const suppressedSet = new Set<string>();
@@ -1949,7 +1968,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     for (const row of sup.rows as { email: string }[]) suppressedSet.add(row.email);
   }
 
-  const messages = rows.map((r) => {
+  const messages = pageRows.map((r) => {
     const enrich = (r.contactEnrichmentRaw ?? {}) as any;
     const cTags = profileToTags({
       title: enrich.title ?? r.contactTitle ?? null,
@@ -1971,7 +1990,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
     const contactSuppressed = !!(r.contactEmail && suppressedSet.has(r.contactEmail.trim().toLowerCase()));
     return { ...clean, previewDesired, contactSuppressed };
   });
-  res.json({ messages });
+  res.json({ messages, hasMore });
 }));
 
 // ── Reply triage (on-demand) ────────────────────────────────────────────────
@@ -2063,6 +2082,8 @@ export { INTENT_LABELS, type IntentLabel };
 router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Response) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id) || id <= 0) { res.status(400).json({ error: "Bad message id" }); return; }
+  const owner = getUserEmail(req);
+  if (!owner || owner.startsWith("unverified:")) { res.status(401).json({ error: "Verified account required" }); return; }
   const [row] = await db
     .select({
       msg: recruiterMessagesTable,
@@ -2072,7 +2093,11 @@ router.get("/recruiter/messages/:id/brief", handle(async (req: Request, res: Res
     .from(recruiterMessagesTable)
     .leftJoin(recruitingContactsTable, eq(recruitingContactsTable.id, recruiterMessagesTable.contactId))
     .leftJoin(recruiterSequencesTable, eq(recruiterSequencesTable.id, recruiterMessagesTable.sequenceId))
-    .where(eq(recruiterMessagesTable.id, id))
+    .where(and(
+      eq(recruiterMessagesTable.id, id),
+      sql`lower(${recruiterSequencesTable.createdBy}) = ${owner}`,
+      sql`lower(${recruitingContactsTable.ownerEmail}) = ${owner}`,
+    ))
     .limit(1);
   if (!row || !row.msg) { res.status(404).json({ error: "Not found" }); return; }
 

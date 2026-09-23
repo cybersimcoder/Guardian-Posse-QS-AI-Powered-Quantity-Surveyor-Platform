@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearch, useLocation } from "wouter";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Pencil, Save, X, Trash2 } from "lucide-react";
-import { listMessages, listScouts, approveAndSend, sendReply, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
+import { listAllMessages, listScouts, approveAndSend, sendReply, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 import { verticalLabel, compareVerticalGroups, UNCATEGORIZED_VERTICAL } from "@/lib/verticals";
 
@@ -526,6 +526,7 @@ function ProspectDetailDialog({
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["message-brief", messageId] });
       qc.invalidateQueries({ queryKey: ["inbox"] });
+      qc.invalidateQueries({ queryKey: ["scout-prospects"] });
       toast({ title: "Contact updated" });
       setEditContact(false);
     },
@@ -544,6 +545,7 @@ function ProspectDetailDialog({
     mutationFn: () => deleteContact(data!.contact!.id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["inbox"] });
+      qc.invalidateQueries({ queryKey: ["scout-prospects"] });
       qc.invalidateQueries({ queryKey: ["message-brief", messageId] });
       toast({ title: "Contact deleted" });
       onClose();
@@ -1082,16 +1084,29 @@ export default function Inbox() {
   const scoutIdFilter = scoutIdParam !== null && /^\d+$/.test(scoutIdParam)
     ? Number(scoutIdParam) : null;
   const highlightMessageId = params.get("messageId");
+  const openedHighlight = useRef<string | null>(null);
+  const [activeTab, setActiveTab] = useState("pending");
+  useEffect(() => {
+    setActiveTab(params.get("tab") === "found" || scoutIdFilter !== null ? "found" : "pending");
+  }, [scoutIdFilter, search]);
 
-  // Single query, all statuses. Auto-refresh every 30s so the Replies column
-  // surfaces inbound mail without a manual refresh (poller runs every 5min).
-  // When scoutId is supplied we still fetch all (200 cap is plenty) and
-  // filter client-side — keeps the auto-refresh cache shared across views.
+  // Walk all pages in both global and scout views; neither older nor gated
+  // candidates disappear behind a recent-messages window.
   const messagesQ = useQuery({
-    queryKey: ["inbox", "all"],
-    queryFn: () => listMessages().then((r) => r.messages),
+    queryKey: ["inbox", scoutIdFilter ?? "all"],
+    queryFn: () => listAllMessages(scoutIdFilter ?? undefined),
     refetchInterval: 30_000,
   });
+  const found = useMemo(() => {
+    const rows = messagesQ.data ?? [];
+    const byContact = new Map<number, ScoutMessage>();
+    for (const message of rows) {
+      if (!message.contactId) continue;
+      // The endpoint sorts newest first. Keep one current row per person.
+      if (!byContact.has(message.contactId)) byContact.set(message.contactId, message);
+    }
+    return [...byContact.values()];
+  }, [messagesQ.data]);
 
   // Scouts list — joined client-side to learn each message's vertical (the
   // message row carries scoutName but not the discipline). Shares the
@@ -1114,6 +1129,15 @@ export default function Inbox() {
     const el = document.querySelector(`[data-message-id="${highlightMessageId}"]`);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlightMessageId, messagesQ.data]);
+  useEffect(() => {
+    if (!highlightMessageId || !/^\d+$/.test(highlightMessageId)) return;
+    const highlightKey = `${scoutIdFilter ?? "all"}:${highlightMessageId}`;
+    if (openedHighlight.current === highlightKey) return;
+    if (messagesQ.data?.some((m) => m.id === Number(highlightMessageId))) {
+      openedHighlight.current = highlightKey;
+      setSelectedMessageId(Number(highlightMessageId));
+    }
+  }, [highlightMessageId, scoutIdFilter, messagesQ.data]);
 
   const { pending, sent, replies, scoutName, emaillessByScout } = useMemo(() => {
     const all = messagesQ.data ?? [];
@@ -1293,8 +1317,12 @@ export default function Inbox() {
           </div>
         </div>
       ) : (
-        <Tabs defaultValue="pending" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList>
+            <TabsTrigger value="found" className="gap-1.5">
+              Found
+              <span className="ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-muted">{found.length}</span>
+            </TabsTrigger>
             <TabsTrigger value="pending" className="gap-1.5">
               Pending Approval
               <span className="ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-muted">{pending.length}</span>
@@ -1308,6 +1336,46 @@ export default function Inbox() {
               <span className="ml-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-muted">{replies.length}</span>
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="found" className="space-y-3">
+            <>
+                <p className="text-xs text-muted-foreground">
+                  {found.length} distinct {found.length === 1 ? "candidate" : "candidates"}.
+                  Open a person for their record, or move them in the pipeline. Gated candidates remain visible but cannot bypass outreach checks.
+                </p>
+                {found.length === 0 ? (
+                  <EmptyState icon={InboxIcon} title="No candidates found yet" body="Run a scout to discover candidates. Gated results will appear here too." />
+                ) : found.map((m) => (
+                  <div key={m.contactId} className="rounded-xl border border-border bg-card p-4 flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <button type="button" className="font-medium text-left hover:text-primary focus-visible:outline-2 focus-visible:outline-primary" onClick={() => setSelectedMessageId(m.id)}>
+                          {m.contactFullName ?? "Unnamed candidate"}
+                        </button>
+                        <StatusPill status={m.status} />
+                        <span className="text-xs text-muted-foreground">{m.candidateScore == null ? "Not scored" : `${Math.round(m.candidateScore)}% fit`}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {m.contactTitle ?? "Title unknown"}{m.contactCompanyName ? ` · ${m.contactCompanyName}` : ""}
+                        {scoutIdFilter === null ? ` · ${m.scoutName ?? `Scout #${m.sequenceId}`}` : ""}
+                      </p>
+                      {m.status === "rejected" && (
+                        <p className="text-xs text-rose-300 mt-2">
+                          Needs review: {m.missingMustsJson?.length ? "Missing required qualifications" : m.failureReason?.replace(/_/g, " ") ?? "Not eligible for outreach"}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setSelectedMessageId(m.id)}>Open candidate</Button>
+                      {m.status === "inbound" && (
+                        <Button size="sm" variant="outline" onClick={() => setActiveTab("replies")}>Reply in Inbox</Button>
+                      )}
+                      <Button size="sm" variant="outline" onClick={() => navigate(`/app/pipeline?contactId=${m.contactId}`)}>Pipeline</Button>
+                    </div>
+                  </div>
+                ))}
+            </>
+          </TabsContent>
 
           <TabsContent value="pending" className="space-y-3">
             {/* Reveal banner: surfaces every scout that has emailless drafts so

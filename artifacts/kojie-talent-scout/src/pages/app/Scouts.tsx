@@ -15,7 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import {
   listScouts, createScout, seedSampleScout, getScout, getScoutWeights, getScoutBEM, listScoutRuns,
-  createScoutRun, searchApolloForRun, listMessages, draftJdWithAi, draftJdFromFile, updateScout,
+  createScoutRun, searchApolloForRun, listMessages, listAllScoutMessages, draftJdWithAi, draftJdFromFile, updateScout,
   uploadScoutResume,
   getMyResume, uploadMyResume, deleteMyResume, applyMyResumeToScout,
   type Scout, type BemCellCode, type JdWriterProposal, type UserResume,
@@ -631,10 +631,10 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
   // "Prospects found" roster shown right under Learned weights so the
   // recruiter can scan the people their scout has surfaced without
   // bouncing to the Inbox. Dedup by contactId; keep the highest-scoring
-  // message per contact as the deeplink target.
+  // latest message per contact as the deeplink target.
   const prospectsQ = useQuery({
     queryKey: ["scout-prospects", scoutId],
-    queryFn: () => listMessages({ sequenceId: scoutId }).then((r) => r.messages),
+    queryFn: () => listAllScoutMessages(scoutId),
   });
 
   // ── Editable brief ──────────────────────────────────────────────────────
@@ -852,33 +852,26 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
               a row to jump to that specific message in the Inbox. */}
           {(() => {
             const all = prospectsQ.data ?? [];
-            // Dedup by contactId — keep the highest-scoring message per contact.
+            // Dedup by contactId — the endpoint is newest first, so the
+            // first row is the candidate's current communication state.
             // Use m.id as fallback key when contactId is null (legacy/pre-fix rows)
             // so each message still appears rather than all collapsing to one slot.
             const byContact = new Map<number, typeof all[number]>();
             for (const m of all) {
               const key = m.contactId ?? -(m.id);
-              const prev = byContact.get(key);
-              const score = m.candidateScore ?? 0;
-              const prevScore = prev?.candidateScore ?? 0;
-              if (!prev || score > prevScore) byContact.set(key, m);
+              if (!byContact.has(key)) byContact.set(key, m);
             }
             const candidates = Array.from(byContact.values())
               .sort((a, b) => (b.candidateScore ?? 0) - (a.candidateScore ?? 0));
-            // The toast after a run reports `r.candidatesFound` — the raw
-            // Apollo result count for THAT run. To make this badge match
-            // the same accounting (cumulative across every run on this
-            // scout), sum candidatesFound across all runs. Falls back to
-            // the deduped roster size if no runs are loaded yet, so the
-            // badge is never falsely zero.
+            // Discovery rows across runs are not unique candidates. Show
+            // the distinct roster count as the primary number.
             const totalFound = runs.reduce((sum, r) => sum + (r.candidatesFound ?? 0), 0);
-            const badgeCount = totalFound > 0 ? totalFound : candidates.length;
             return (
               <div className="mt-4 pt-4 border-t border-border/60">
                 <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2 flex items-center gap-1.5">
                   <Users className="w-3 h-3" /> Candidates found
-                  {badgeCount > 0 && (
-                    <span className="text-[10px] font-mono text-muted-foreground/70">· {badgeCount}</span>
+                  {candidates.length > 0 && (
+                    <span className="text-[10px] font-mono text-muted-foreground/70">· {candidates.length} unique</span>
                   )}
                 </h4>
                 {prospectsQ.isLoading ? (
@@ -893,11 +886,16 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                   </p>
                 ) : (
                   <>
+                    {totalFound > 0 && totalFound !== candidates.length && (
+                      <p className="text-[11px] text-muted-foreground mb-2">
+                        {totalFound} discovery results across runs · {candidates.length} distinct people
+                      </p>
+                    )}
                     <ul className="text-sm divide-y divide-border/60 max-h-80 overflow-y-auto -mx-1 px-1">
                       {candidates.slice(0, 12).map((m) => (
                         <li key={m.id} className="py-1.5">
                           <Link
-                            to={`/app/inbox?scoutId=${scoutId}&messageId=${m.id}`}
+                            to={`/app/inbox?scoutId=${scoutId}&tab=found&messageId=${m.id}`}
                             className="block group"
                           >
                             <div className="flex items-baseline justify-between gap-2">
@@ -905,7 +903,7 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                                 {m.contactFullName ?? "Unknown candidate"}
                               </span>
                               <span className="text-[11px] font-mono text-muted-foreground shrink-0">
-                                {(m.candidateScore ?? 0)}%
+                                {m.candidateScore == null ? "Not scored" : `${m.candidateScore}%`}
                               </span>
                             </div>
                             <div className="text-[11px] text-muted-foreground truncate">
@@ -915,12 +913,12 @@ function ScoutDetail({ scoutId }: { scoutId: number }) {
                         </li>
                       ))}
                     </ul>
-                    {candidates.length > 12 && (
+                    {candidates.length > 0 && (
                       <Link
-                        to={`/app/inbox?scoutId=${scoutId}`}
+                        to={`/app/inbox?scoutId=${scoutId}&tab=found`}
                         className="text-[11px] font-mono uppercase tracking-wider text-primary hover:underline inline-flex items-center gap-1 mt-2"
                       >
-                        See all {candidates.length} in Inbox →
+                        Open all {candidates.length} candidates in Inbox →
                       </Link>
                     )}
                   </>
