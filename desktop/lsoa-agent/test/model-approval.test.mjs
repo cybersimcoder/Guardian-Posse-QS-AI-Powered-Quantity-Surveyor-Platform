@@ -8,7 +8,7 @@ import test from "node:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { canonicalJson, verifyModelApproval, verifyPreparationEvidence } = require("../dist/model-approval.js");
+const { canonicalJson, verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence } = require("../dist/model-approval.js");
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 const sign = (value, key) => crypto.sign(null, Buffer.from(canonicalJson(value)), key).toString("base64");
 
@@ -21,7 +21,7 @@ function fixture() {
   const approvedAt = new Date(date.getTime() - 60_000).toISOString();
   const expiresAt = new Date(date.getTime() + 3_600_000).toISOString();
   const approval = {
-    schema: "lsoa-approved-model-v1",
+    schema: "lsoa-approved-model-v2",
     approvalId: "app_approved_1234",
     preparationId: "smp_preparation_1234",
     modelId: "llama3.1-8b",
@@ -31,11 +31,27 @@ function fixture() {
     trainingCorpusSha256: "c".repeat(64),
     corpusMetadataSha256: "d".repeat(64),
     evaluationMetadataSha256: sha(evaluationBytes),
+    postTrainingEvaluationSha256: "",
     preparationReceiptSha256: "",
     evaluation: { passed: true, reviewedBy: "test reviewer", reviewedAt: approvedAt },
     rollbackTested: true,
     approvedAt, expiresAt,
   };
+  const postTrainingBytes = Buffer.from(JSON.stringify({
+    schema: "lsoa-post-training-evaluation-v1",
+    preparationId: approval.preparationId,
+    adapterOutputSha256: approval.adapterOutputSha256,
+    modelName: approval.modelName,
+    ollamaDigest: approval.ollamaDigest,
+    passed: true,
+    reviewedBy: approval.evaluation.reviewedBy,
+    reviewedAt: approvedAt,
+    cases: [
+      { id: "governance-grounded", category: "supported", passed: true },
+      { id: "unsupported-claim", category: "unsupported", passed: true },
+    ],
+  }));
+  approval.postTrainingEvaluationSha256 = sha(postTrainingBytes);
   const receipt = {
     schema: "gp.sovereign-model-preparation.receipt.v1",
     preparationId: approval.preparationId,
@@ -61,7 +77,7 @@ function fixture() {
   approval.preparationReceiptSha256 = sha(receiptBytes);
   const signed = { ...approval, signature: sign(approval, operator.privateKey) };
   const operatorPublicKey = operator.publicKey.export({ type: "spki", format: "pem" });
-  return { signed, operatorPublicKey, targetPublicKey, receiptBytes, evaluationBytes, operator };
+  return { signed, operatorPublicKey, targetPublicKey, receiptBytes, evaluationBytes, postTrainingBytes, operator };
 }
 
 test("approved trained model requires two independently signed and exact evidence bindings", () => {
@@ -69,9 +85,34 @@ test("approved trained model requires two independently signed and exact evidenc
   const approved = verifyModelApproval(f.signed, f.operatorPublicKey);
   assert.equal(approved.modelName, "gp-governance:approved");
   assert.doesNotThrow(() => verifyPreparationEvidence(approved, f.receiptBytes, f.evaluationBytes, f.targetPublicKey));
+  assert.doesNotThrow(() => verifyPostTrainingEvaluation(approved, f.postTrainingBytes));
   assert.throws(() => verifyPreparationEvidence(approved, f.receiptBytes, Buffer.from("{}"), f.targetPublicKey), /changed/);
   assert.throws(() => verifyPreparationEvidence(approved, f.receiptBytes, f.evaluationBytes,
     crypto.generateKeyPairSync("ed25519").publicKey.export({ type: "spki", format: "pem" })), /key mismatch/);
+});
+
+test("post-training evaluation must match the deployed model and include unsupported cases", () => {
+  const f = fixture();
+  const approved = verifyModelApproval(f.signed, f.operatorPublicKey);
+  assert.throws(() => verifyPostTrainingEvaluation(approved, Buffer.from("{}")), /changed/);
+  for (const change of [
+    { ollamaDigest: `sha256:${"f".repeat(64)}` },
+    { adapterOutputSha256: "f".repeat(64) },
+    { passed: false },
+    { cases: [{ id: "supported-only", category: "supported", passed: true }] },
+    { cases: [
+      { id: "duplicate", category: "supported", passed: true },
+      { id: "duplicate", category: "unsupported", passed: true },
+    ] },
+  ]) {
+    const altered = Buffer.from(JSON.stringify({ ...JSON.parse(f.postTrainingBytes.toString("utf8")), ...change }));
+    const { signature, ...payload } = f.signed;
+    payload.postTrainingEvaluationSha256 = sha(altered);
+    const resigned = { ...payload, signature: sign(payload, f.operator.privateKey) };
+    assert.throws(() => verifyPostTrainingEvaluation(
+      verifyModelApproval(resigned, f.operatorPublicKey), altered,
+    ), /not a passing reviewed result/);
+  }
 });
 
 test("forged, expired, failed-evaluation and unapproved-model records fail closed", () => {
@@ -107,21 +148,24 @@ test("operator handoff signs only verified evidence and does not overwrite an ap
     const put = (file, bytes) => { const out = path.join(dir, file); fs.writeFileSync(out, bytes); return out; };
     const receipt = put("receipt.json", f.receiptBytes);
     const evaluation = put("evaluation.json", f.evaluationBytes);
+    const postTraining = put("posttraining.json", f.postTrainingBytes);
     const target = put("target.pem", f.targetPublicKey);
     const operator = put("operator.pem", f.operator.privateKey.export({ type: "pkcs8", format: "pem" }));
     const rollback = put("rollback.json", JSON.stringify({ tested: true, passed: true, preparationId: f.signed.preparationId }));
     const output = path.join(dir, "approved.json");
     const args = [
       "scripts/approve-trained-model.mjs", "--receipt", receipt, "--evaluation", evaluation,
+      "--posttraining-evaluation", postTraining,
       "--target-public-key", target, "--operator-private-key", operator,
       "--model-name", "gp-governance:approved", "--ollama-digest", f.signed.ollamaDigest,
-      "--reviewed-by", "human reviewer", "--rollback-report", rollback,
+      "--reviewed-by", "test reviewer", "--rollback-report", rollback,
       "--expires-at", new Date(Date.now() + 3_600_000).toISOString(), "--output", output,
     ];
     const run = () => spawnSync(process.execPath, args, { cwd: new URL("..", import.meta.url).pathname, encoding: "utf8" });
     assert.equal(run().status, 0);
     const approved = verifyModelApproval(JSON.parse(fs.readFileSync(output, "utf8")), f.operatorPublicKey);
     verifyPreparationEvidence(approved, f.receiptBytes, f.evaluationBytes, f.targetPublicKey);
+    verifyPostTrainingEvaluation(approved, f.postTrainingBytes);
     assert.equal(run().status, 1, "a signed decision must not be overwritten");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

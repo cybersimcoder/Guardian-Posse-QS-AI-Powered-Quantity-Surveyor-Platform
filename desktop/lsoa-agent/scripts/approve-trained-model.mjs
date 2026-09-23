@@ -6,7 +6,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { canonicalJson, verifyModelApproval, verifyPreparationEvidence } = require("../dist/model-approval.js");
+const { canonicalJson, verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence } = require("../dist/model-approval.js");
 const sha = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
 
 function options(argv) {
@@ -20,7 +20,7 @@ function options(argv) {
     result[key] = argv[i + 1];
   }
   const keys = [
-    "receipt", "evaluation", "target-public-key", "operator-private-key",
+    "receipt", "evaluation", "posttraining-evaluation", "target-public-key", "operator-private-key",
     "model-name", "ollama-digest", "reviewed-by", "rollback-report",
     "expires-at", "output",
   ];
@@ -34,6 +34,7 @@ try {
   const args = options(process.argv.slice(2));
   const receiptBytes = fs.readFileSync(args.receipt);
   const evaluationBytes = fs.readFileSync(args.evaluation);
+  const postTrainingBytes = fs.readFileSync(args["posttraining-evaluation"]);
   const receipt = JSON.parse(receiptBytes.toString("utf8"));
   const rollbackReport = JSON.parse(fs.readFileSync(args["rollback-report"], "utf8"));
   if (rollbackReport.tested !== true || rollbackReport.passed !== true
@@ -42,7 +43,7 @@ try {
   }
   const now = new Date().toISOString();
   const payload = {
-    schema: "lsoa-approved-model-v1",
+    schema: "lsoa-approved-model-v2",
     approvalId: `app_${crypto.randomUUID().replaceAll("-", "")}`,
     preparationId: receipt.preparationId,
     modelId: receipt.modelId,
@@ -52,6 +53,7 @@ try {
     trainingCorpusSha256: receipt.trainingCorpusSha256,
     corpusMetadataSha256: receipt.corpusMetadataSha256,
     evaluationMetadataSha256: sha(evaluationBytes),
+    postTrainingEvaluationSha256: sha(postTrainingBytes),
     preparationReceiptSha256: sha(receiptBytes),
     evaluation: { passed: true, reviewedBy: args["reviewed-by"], reviewedAt: now },
     rollbackTested: true,
@@ -64,6 +66,7 @@ try {
   verifyPreparationEvidence(
     payload, receiptBytes, evaluationBytes, fs.readFileSync(args["target-public-key"], "utf8"),
   );
+  verifyPostTrainingEvaluation(payload, postTrainingBytes);
   const manifest = {
     ...payload,
     signature: crypto.sign(null, Buffer.from(canonicalJson(payload)), operatorKey).toString("base64"),

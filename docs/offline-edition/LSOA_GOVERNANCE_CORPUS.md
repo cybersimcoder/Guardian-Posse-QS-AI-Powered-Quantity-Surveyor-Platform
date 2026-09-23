@@ -44,12 +44,25 @@ the separate local training tooling.
 
 ## Approved trained-model handoff (when a real run is available)
 
-The governed MLX job outputs an adapter, not an Ollama model. After an
-independently reviewed evaluation, an operator must separately convert or
+The governed MLX job outputs an adapter, not an Ollama model. Its existing
+`evaluationMetadataSha256` is checked **before training** and must not be
+called an evaluation of the trained adapter. After training, an operator must
+separately convert or
 merge the adapter with its verified base model, import that output into local
 Ollama, and confirm the exact `/api/tags` SHA-256 digest. No automatic
 adapter-to-Ollama conversion is provided here; do not pretend that a receipt
 alone makes the adapter available to the native agent.
+
+Evaluate the imported Ollama model on held-out governance questions and at
+least one unsupported question. A human reviewer must inspect the actual
+answers and citations. Record the review as JSON in a separate file using
+schema `lsoa-post-training-evaluation-v1`, with exact `preparationId`,
+`adapterOutputSha256`, `modelName`, `ollamaDigest`, `passed: true`, `reviewedBy`,
+UTC `reviewedAt`, and `cases`: at least one object each with `category:
+"supported"` and `category: "unsupported"`; every case needs a distinct `id`
+and `passed: true`. Preserve the underlying test cases and output under the
+operator's custody. The approval hashes this file and refuses identity drift;
+it does not independently grade human answers.
 
 After testing rollback to the previous model, create a rollback report with
 `tested: true`, `passed: true`, and the exact `preparationId`. The authorized
@@ -61,6 +74,7 @@ pnpm run build:main
 node scripts/approve-trained-model.mjs \
   --receipt /approved/preparation-receipt.json \
   --evaluation /approved/evaluation.json \
+  --posttraining-evaluation /approved/post-training-evaluation.json \
   --target-public-key /trusted/target-public.pem \
   --operator-private-key /secure/operator-private.pem \
   --model-name gp-governance:approved \
@@ -72,13 +86,14 @@ node scripts/approve-trained-model.mjs \
 ```
 
 The signing command refuses a changed evaluation, invalid target signature,
-wrong corpus/adapter binding, unapproved base model, or untested rollback.
+wrong corpus/adapter/Ollama binding, absent or failed post-training review,
+unapproved base model, or untested rollback.
 It does not run training or evaluation; the operator must verify the claimed
 evaluation and rollback before signing. The operator public key and target
 public key are independently provisioned trust roots, **not** keys supplied
 by the approval JSON itself.
 
-To explicitly use the approved model, add all five paths to the installed
+To explicitly use the approved model, add all six paths to the installed
 agent's `~/.lsoa/config.env`:
 
 ```text
@@ -87,11 +102,12 @@ LSOA_MODEL_TRUST_KEY_FILE=/trusted/operator-public.pem
 LSOA_PREPARATION_RECEIPT=/approved/preparation-receipt.json
 LSOA_PREPARATION_TARGET_KEY_FILE=/trusted/target-public.pem
 LSOA_EVALUATION_METADATA=/approved/evaluation.json
+LSOA_POSTTRAIN_EVALUATION=/approved/post-training-evaluation.json
 ```
 
 Restart the native agent. It refuses chat if the approval expires, a signed
 receipt/evaluation changes, or the exact Ollama digest does not match.
-Chat receipts bind the approval, preparation, adapter and evaluation hashes.
-To roll back, explicitly remove these five lines and restore the prior
+Chat receipts bind the approval, preparation, adapter and both evaluation hashes.
+To roll back, explicitly remove these six lines and restore the prior
 approved Ollama model in `LSOA_MODEL`. The native agent does not install,
 train, or switch models merely because files appear on disk.

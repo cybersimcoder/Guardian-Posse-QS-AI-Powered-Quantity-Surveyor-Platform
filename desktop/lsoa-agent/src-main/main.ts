@@ -19,7 +19,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
-import { verifyModelApproval, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
+import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
+import { v4ChainHash } from "./receipt-chain";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -57,7 +58,7 @@ type OllamaStatus = {
 };
 
 type Receipt = {
-  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2" | "LSOA-LOCAL-RECEIPT-v3";
+  version: "LSOA-LOCAL-RECEIPT-v1" | "LSOA-LOCAL-RECEIPT-v2" | "LSOA-LOCAL-RECEIPT-v3" | "LSOA-LOCAL-RECEIPT-v4";
   actionId: string;
   sessionId: string;
   seq: number;
@@ -83,6 +84,7 @@ type Receipt = {
     ollamaDigest: string;
     adapterOutputSha256: string;
     evaluationMetadataSha256: string;
+    postTrainingEvaluationSha256: string;
   };
 };
 
@@ -186,10 +188,11 @@ async function readConfig(): Promise<Config> {
   const trustKeyPath = values.LSOA_MODEL_TRUST_KEY_FILE;
   const receiptPath = values.LSOA_PREPARATION_RECEIPT;
   const evaluationPath = values.LSOA_EVALUATION_METADATA;
+  const postTrainingPath = values.LSOA_POSTTRAIN_EVALUATION;
   const targetKeyPath = values.LSOA_PREPARATION_TARGET_KEY_FILE;
-  if ([manifestPath, trustKeyPath, receiptPath, evaluationPath, targetKeyPath].some(Boolean)
-    && ![manifestPath, trustKeyPath, receiptPath, evaluationPath, targetKeyPath].every(Boolean)) {
-    throw new Error("Approved models require a signed approval, target receipt, evaluation and separately provisioned trust keys");
+  if ([manifestPath, trustKeyPath, receiptPath, evaluationPath, postTrainingPath, targetKeyPath].some(Boolean)
+    && ![manifestPath, trustKeyPath, receiptPath, evaluationPath, postTrainingPath, targetKeyPath].every(Boolean)) {
+    throw new Error("Approved models require a signed approval, target receipt, pre- and post-training evaluations, and separately provisioned trust keys");
   }
   let approvedModel: ApprovedModel | undefined;
   if (manifestPath && trustKeyPath) {
@@ -204,6 +207,7 @@ async function readConfig(): Promise<Config> {
       await fsp.readFile(evaluationPath!, undefined),
       await fsp.readFile(targetKeyPath!, "utf8"),
     );
+    verifyPostTrainingEvaluation(approvedModel, await fsp.readFile(postTrainingPath!));
   }
   return {
     ollamaBaseUrl: normalizeOllamaUrl(values.OLLAMA_BASE_URL || DEFAULT_OLLAMA_URL),
@@ -589,15 +593,17 @@ async function createReceipt(
     ollamaDigest: config.approvedModel.ollamaDigest,
     adapterOutputSha256: config.approvedModel.adapterOutputSha256,
     evaluationMetadataSha256: config.approvedModel.evaluationMetadataSha256,
+    postTrainingEvaluationSha256: config.approvedModel.postTrainingEvaluationSha256,
   };
   const preSealHash = hmac(key, [
     actionId, state.sessionId, "chat", instruction, timestamp,
     pack.packVersion, pack.packHash, retrievedSources.map((source) => [source.sourceId, source.sourceHash]),
     approvedModel ?? null,
   ]);
-  const chainHash = hmac(key, [preSealHash, prior?.chainHash ?? GENESIS]);
+  const resultHash = digest(response);
+  const chainHash = v4ChainHash(key, preSealHash, resultHash, config.model, prior?.chainHash ?? GENESIS);
   const receipt: Receipt = {
-    version: "LSOA-LOCAL-RECEIPT-v3",
+    version: "LSOA-LOCAL-RECEIPT-v4",
     actionId,
     sessionId: state.sessionId,
     seq,
@@ -607,7 +613,7 @@ async function createReceipt(
     modelProvider: "ollama",
     modelName: config.model,
     response,
-    resultHash: digest(response),
+    resultHash,
     priorHash: prior?.chainHash ?? null,
     preSealHash,
     chainHash,
@@ -637,7 +643,7 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
       record.instruction,
       record.timestamp,
     ];
-    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v3"
+    const expectedPre = record.version === "LSOA-LOCAL-RECEIPT-v4" || record.version === "LSOA-LOCAL-RECEIPT-v3"
       ? hmac(key, [
         ...legacyFields,
         record.regulationPackVersion,
@@ -653,7 +659,9 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
         (record.retrievedSources ?? []).map((source) => [source.sourceId, source.sourceHash]),
       ])
       : hmac(key, legacyFields);
-    const expectedChain = hmac(key, [expectedPre, priorHash ?? GENESIS]);
+    const expectedChain = record.version === "LSOA-LOCAL-RECEIPT-v4"
+      ? v4ChainHash(key, expectedPre, record.resultHash, record.modelName, priorHash ?? GENESIS)
+      : hmac(key, [expectedPre, priorHash ?? GENESIS]);
     const reason = record.keyFingerprint !== fingerprint
       ? "seal key fingerprint mismatch"
       : record.seq !== expectedSeq

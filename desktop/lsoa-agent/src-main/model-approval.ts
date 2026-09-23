@@ -4,7 +4,7 @@ const SHA = /^[a-f0-9]{64}$/;
 const OLLAMA_DIGEST = /^sha256:[a-f0-9]{64}$/;
 
 export type ApprovedModel = {
-  schema: "lsoa-approved-model-v1";
+  schema: "lsoa-approved-model-v2";
   approvalId: string;
   preparationId: string;
   modelId: "llama3.1-8b" | "deepseek-r1-7b";
@@ -14,6 +14,7 @@ export type ApprovedModel = {
   trainingCorpusSha256: string;
   corpusMetadataSha256: string;
   evaluationMetadataSha256: string;
+  postTrainingEvaluationSha256: string;
   preparationReceiptSha256: string;
   evaluation: { passed: true; reviewedBy: string; reviewedAt: string };
   rollbackTested: true;
@@ -38,20 +39,20 @@ export function verifyModelApproval(input: unknown, publicKey: string, now = new
   const fields = [
     "schema", "approvalId", "preparationId", "modelId", "modelName", "ollamaDigest",
     "adapterOutputSha256", "trainingCorpusSha256", "corpusMetadataSha256",
-    "evaluationMetadataSha256", "preparationReceiptSha256", "evaluation",
+    "evaluationMetadataSha256", "postTrainingEvaluationSha256", "preparationReceiptSha256", "evaluation",
     "approvedAt", "expiresAt", "rollbackTested", "signature",
   ];
   if (Object.keys(record).sort().join("|") !== fields.sort().join("|")) {
     throw new Error("Model approval has missing or unexpected fields");
   }
-  if (record.schema !== "lsoa-approved-model-v1"
+  if (record.schema !== "lsoa-approved-model-v2"
     || !["llama3.1-8b", "deepseek-r1-7b"].includes(String(record.modelId))
     || typeof record.approvalId !== "string" || !/^app_[a-zA-Z0-9_-]{8,80}$/.test(record.approvalId)
     || typeof record.preparationId !== "string" || !/^smp_[a-zA-Z0-9_-]{8,80}$/.test(record.preparationId)
     || typeof record.modelName !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_./:-]{0,127}$/.test(record.modelName)
     || !OLLAMA_DIGEST.test(String(record.ollamaDigest))
     || !["adapterOutputSha256", "trainingCorpusSha256", "corpusMetadataSha256",
-      "evaluationMetadataSha256", "preparationReceiptSha256"].every(key => SHA.test(String(record[key])))
+      "evaluationMetadataSha256", "postTrainingEvaluationSha256", "preparationReceiptSha256"].every(key => SHA.test(String(record[key])))
   ) throw new Error("Model approval is incomplete or has an invalid model identity");
   const evaluation = record.evaluation as Record<string, unknown> | null;
   if (!evaluation || Object.keys(evaluation).sort().join("|") !== "passed|reviewedAt|reviewedBy"
@@ -80,6 +81,35 @@ export function verifyModelApproval(input: unknown, publicKey: string, now = new
   }
   if (!valid) throw new Error("Model approval signature is not trusted");
   return input as ApprovedModel;
+}
+
+export function verifyPostTrainingEvaluation(approval: ApprovedModel, bytes: Buffer): void {
+  const sha = crypto.createHash("sha256").update(bytes).digest("hex");
+  if (sha !== approval.postTrainingEvaluationSha256) throw new Error("Post-training evaluation file changed");
+  let evaluation: Record<string, unknown>;
+  try {
+    evaluation = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>;
+  } catch {
+    throw new Error("Post-training evaluation is not valid JSON");
+  }
+  const cases = evaluation.cases;
+  if (evaluation.schema !== "lsoa-post-training-evaluation-v1"
+    || evaluation.preparationId !== approval.preparationId
+    || evaluation.adapterOutputSha256 !== approval.adapterOutputSha256
+    || evaluation.modelName !== approval.modelName
+    || evaluation.ollamaDigest !== approval.ollamaDigest
+    || evaluation.passed !== true || evaluation.reviewedBy !== approval.evaluation.reviewedBy
+    || !validDate(evaluation.reviewedAt)
+    || Date.parse(String(evaluation.reviewedAt)) > Date.parse(approval.approvedAt)
+    || !Array.isArray(cases) || cases.length < 2
+    || !cases.every(item => item && typeof item === "object" && typeof item.id === "string"
+      && item.id.length > 0 && ["supported", "unsupported"].includes(item.category)
+      && item.passed === true)
+    || new Set(cases.map(item => item.id)).size !== cases.length
+    || !cases.some(item => item.category === "supported")
+    || !cases.some(item => item.category === "unsupported")) {
+    throw new Error("Post-training evaluation is not a passing reviewed result for the approved adapter and Ollama model");
+  }
 }
 
 export function verifyPreparationEvidence(

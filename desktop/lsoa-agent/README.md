@@ -31,6 +31,12 @@ reconnection. A successful session registration means the Hub endpoint
 responded; it does **not** independently attest the Mac's device identity or
 prove the GUI is currently open.
 
+To run only the current native LSOA during development from the workspace
+root, use `pnpm --filter @workspace/lsoa-agent run dev`. Do not use a recursive
+workspace-wide `dev` command to start unrelated SDKs or services. The current
+workspace package for GP's own encoder is `lib/nucleus-sdk`; a local checkout
+still launching a legacy third-party codec process is not this current source tree.
+
 For a new bootstrap install, the installer can preconfigure this *opt-in*
 for the subsequent signed native app:
 
