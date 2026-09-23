@@ -14,6 +14,11 @@ const lsoaAgent = {
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
+  selectTrainingInput: (kind: "plan" | "model" | "corpus" | "approval" | "evaluation" | "key") =>
+    ipcRenderer.invoke("training:select", kind),
+  getTrainingStatus: () => ipcRenderer.invoke("training:status"),
+  startTraining: () => ipcRenderer.invoke("training:start"),
+  cancelTraining: () => ipcRenderer.invoke("training:cancel"),
 };
 
 contextBridge.exposeInMainWorld("lsoaAgent", lsoaAgent);

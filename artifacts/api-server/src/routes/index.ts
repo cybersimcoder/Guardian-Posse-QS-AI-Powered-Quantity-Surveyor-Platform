@@ -224,10 +224,15 @@ import { geospatialGovernanceProtectedRouter, geospatialGovernancePublicRouter }
 import guardianConnectionFabricRouter from "./guardian-connection-fabric.js";
 import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity-ledger.js";
 import mintLayer3SupportRouter from "./mint-layer3-support.js";
+import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 
 const router: IRouter = Router();
 
 router.use(auditMiddleware);
+
+// Narrow public native-Mac verification read. Keep before the protected wall;
+// it authenticates only the HMAC plan ticket and has no mutation endpoints.
+router.use(lsoaModelPreparationVerifyRouter);
 
 // Authenticated tenant-scoped convergence must precede broad/public routers and
 // the protectedRouter wall so no catch-all middleware can shadow its exact path.

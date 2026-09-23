@@ -91,3 +91,38 @@ Guardian Hub, Replit, Apple, or admin credentials.
 The first release supports local Ollama chat, local hash-linked evidence, and
 an explicit optional Guardian Hub session/sync. It does not execute terminal
 commands, access Replit projects, or contain production credentials.
+
+## Local MLX adapter training (Mac arm64 only)
+
+The **Train an adapter on this Mac** section runs the fixed, bundled offline
+model-preparation worker. It is not a terminal or a general command runner.
+It requires a separately enrolled Ed25519 target signing key, a Guardian Hub
+offline LoRA preparation in `READY_TO_EXECUTE` state, an exact verified local
+base-model asset, `train.jsonl` and `valid.jsonl`, human-approved corpus
+metadata, passing pre-training evaluation metadata, and the exact hashes in
+the plan. The draft governance Q&A worksheet is **not** an approved corpus.
+Node, Python and MLX-LM must already be installed on the Mac; the app does
+not install runtimes or fetch model assets.
+
+In Guardian Hub, create the preparation with the correct model, corpus,
+metadata hashes and enrolled target; complete preflight, then click
+**Download Mac training plan**. Keep that JSON private because it includes
+a signed plan ticket. In the native app, select the plan, base model, corpus
+folder, approval/evaluation metadata files, and enrolled private key. Start
+training and keep the app open. The job stays on the Mac and can be stopped
+from the app; the output is a local **candidate** adapter and receipt under
+`~/.lsoa/training/`. The candidate adapter is copied into the selected
+corpus folder's `adapters/` directory by the bounded worker.
+
+The app must first connect to your explicitly configured HTTPS Guardian Hub
+to authenticate the HMAC plan ticket against the server's live
+`READY_TO_EXECUTE` record. This check occurs **before** the offline training
+run; an air-gapped Mac cannot currently start the job. The ticket is piped
+to the local worker, not put on a process command line. Guardian Hub must
+independently verify the signed receipt via **Verify and import receipt**
+before it is eligible for any later review. A passing *pre-training*
+evaluation is not a post-training evaluation. The local chat model is
+unchanged until the separate post-training review, exact Ollama import
+digest check, rollback test and operator approval have been completed.
+An actual MLX run and signed/notarized app release require an Apple Silicon
+Mac and cannot be certified by this Linux workspace.

@@ -21,6 +21,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash } from "./receipt-chain";
+import { cancelTraining, getTrainingStatus, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -710,13 +711,14 @@ async function syncReceipt(receipt: Receipt, config: Config, state: AgentState):
 }
 
 async function localChat(instruction: string) {
+  if (getTrainingStatus().phase === "running") throw new Error("Local chat is paused while the model-training job runs.");
   const config = await readConfig();
   const state = await readState();
   const chat = await runLocalChat(instruction, config);
   const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources);
   let syncStatus: Receipt["syncStatus"] = "local-only";
   let syncError: string | undefined;
-  if (config.hubEnabled && hubFresh(state)) {
+  if (getTrainingStatus().phase !== "running" && config.hubEnabled && hubFresh(state)) {
     try {
       await syncReceipt(receipt, config, state);
       syncStatus = "synced";
@@ -788,6 +790,7 @@ async function publicStatus() {
 }
 
 async function connectHub() {
+  if (getTrainingStatus().phase === "running") throw new Error("Hub session refresh is paused during model training.");
   const config = await readConfig();
   if (!config.hubEnabled) throw new Error("Enable Hub connection explicitly before registering");
   const hubUrl = normalizeHubApiUrl(config.hubUrl);
@@ -864,7 +867,7 @@ async function disconnectHub() {
 
 let hubRefreshRunning = false;
 async function refreshHubConnection(): Promise<void> {
-  if (hubRefreshRunning) return;
+  if (hubRefreshRunning || getTrainingStatus().phase === "running") return;
   hubRefreshRunning = true;
   try {
     const config = await readConfig();
@@ -884,6 +887,7 @@ async function refreshHubConnection(): Promise<void> {
 }
 
 async function enrollSpiderClaw(payload: unknown) {
+  if (getTrainingStatus().phase === "running") throw new Error("Hub enrollment is paused during model training.");
   const value = payload as { ticket?: unknown; nodeId?: unknown };
   const ticket = typeof value?.ticket === "string" ? value.ticket.trim() : "";
   const nodeId = typeof value?.nodeId === "string" ? value.nodeId.trim() : "";
@@ -957,6 +961,35 @@ async function enrollSpiderClaw(payload: unknown) {
 }
 
 function installIpcHandlers(): void {
+  ipcMain.handle("training:select", (_event, kind: unknown) => {
+    if (typeof kind !== "string") throw new Error("Training input kind is required");
+    return selectTraining(kind as TrainingKind);
+  });
+  ipcMain.handle("training:status", () => getTrainingStatus());
+  ipcMain.handle("training:start", () => startTraining(async (preparationId, planTicket) => {
+    if (hubRefreshRunning) throw new Error("Hub status refresh is in progress. Retry training in a moment.");
+    const config = await readConfig();
+    const hubUrl = normalizeHubApiUrl(config.hubUrl);
+    if (!config.hubEnabled || !hubUrl || !isAllowedHubUrl(hubUrl)) {
+      throw new Error("Connect to your HTTPS Guardian Hub to authenticate this training plan before starting.");
+    }
+    const response = await fetch(`${hubUrl}/lsoa/model-preparation/verify-ticket`, {
+      method: "POST",
+      redirect: "error",
+      signal: AbortSignal.timeout(15_000),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ preparationId, planTicket }),
+    });
+    const result = response.ok ? await response.json() as { verified?: boolean; preparationId?: string } : null;
+    if (!response.ok || result?.verified !== true || result.preparationId !== preparationId) {
+      throw new Error("Guardian Hub did not authenticate a READY_TO_EXECUTE offline LoRA plan. No training was started.");
+    }
+    const latest = await readConfig();
+    if (!latest.hubEnabled || normalizeHubApiUrl(latest.hubUrl) !== hubUrl) {
+      throw new Error("Guardian Hub settings changed during plan verification.");
+    }
+  }));
+  ipcMain.handle("training:cancel", () => cancelTraining());
   ipcMain.handle("app:info", () => ({
     name: "Guardian Posse LSOA",
     version: APP_VERSION,
@@ -1055,6 +1088,13 @@ const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
 } else {
+  let quittingAfterTraining = false;
+  app.on("before-quit", (event) => {
+    if (quittingAfterTraining || getTrainingStatus().phase !== "running") return;
+    event.preventDefault();
+    quittingAfterTraining = true;
+    void stopTrainingOnExit().finally(() => app.quit());
+  });
   app.on("second-instance", () => {
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();

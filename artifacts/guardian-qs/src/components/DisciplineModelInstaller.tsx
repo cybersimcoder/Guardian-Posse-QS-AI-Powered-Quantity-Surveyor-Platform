@@ -74,6 +74,20 @@ export default function DisciplineModelInstaller({ manifest, packageMode, target
   const model = models.find(item => item.id === modelId);
   const active = preparations.find(item => item.id === activeId) ?? preparations[0];
 
+  const downloadLocalTrainingPlan = () => {
+    if (!active || active.status !== "READY_TO_EXECUTE" || active.mode !== "offline" || active.trainingMode !== "lora") return;
+    // The signed plan ticket is needed by the Mac runner. Do not include a
+    // shell command or a private signing key in the exported JSON.
+    const { command: _command, ...request } = active.request;
+    const plan = { preparation: { ...active, request, command: null } };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(plan, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `lsoa-training-plan-${active.id}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
   useEffect(() => {
     if (!disciplineId && disciplines[0]) setDisciplineId(disciplines[0].id);
   }, [disciplineId, disciplines]);
@@ -327,7 +341,14 @@ export default function DisciplineModelInstaller({ manifest, packageMode, target
                     <div className="font-mono text-xs text-slate-500">{active.id}</div>
                     <div className="mt-1 text-sm text-white">{active.disciplineId} · {active.modelId}</div>
                   </div>
-                  <StatusBadge status={active.status} />
+                  <div className="flex items-center gap-2">
+                    {active.status === "READY_TO_EXECUTE" && active.mode === "offline" && active.trainingMode === "lora" && (
+                      <button type="button" onClick={downloadLocalTrainingPlan} className="flex items-center gap-1 rounded border border-cyan-500/30 px-2 py-1 text-[11px] text-cyan-300" title="Contains a signed plan ticket. Keep this file private.">
+                        <Download className="h-3.5 w-3.5" /> Download Mac training plan
+                      </button>
+                    )}
+                    <StatusBadge status={active.status} />
+                  </div>
                 </div>
                 <div className="mt-4 grid gap-2 sm:grid-cols-2">
                   <Gate checked={gates.hardware} onChange={value => setGates(current => ({ ...current, hardware: value }))} icon={Cpu} label="Hardware / architecture verified" />

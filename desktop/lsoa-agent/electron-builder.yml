@@ -20,6 +20,16 @@ files:
   - "!**/*.map"
   - "!**/*.ts"
 
+extraResources:
+  - from: "../../scripts/offline/prepare-discipline-model.sh"
+    to: "training/scripts/offline/prepare-discipline-model.sh"
+  - from: "../../scripts/offline/mlx-lora-finetune.sh"
+    to: "training/scripts/offline/mlx-lora-finetune.sh"
+  - from: "../../scripts/offline/seed-regulations.ts"
+    to: "training/scripts/offline/seed-regulations.ts"
+  - from: "../../artifacts/api-server/src/data/sovereign-package-manifest.json"
+    to: "training/artifacts/api-server/src/data/sovereign-package-manifest.json"
+
 mac:
   target:
     - target: dmg

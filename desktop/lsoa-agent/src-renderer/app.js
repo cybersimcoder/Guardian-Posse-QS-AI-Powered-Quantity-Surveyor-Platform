@@ -183,12 +183,75 @@ async function disconnectHub() {
   }
 }
 
+let trainingActionBusy = false;
+async function refreshTraining() {
+  try {
+    const status = await lsoaAgent.getTrainingStatus();
+    for (const kind of ["plan", "model", "corpus", "approval", "evaluation", "key"]) {
+      $(`training-${kind}`).textContent = status.selected?.[kind] || "Not selected";
+    }
+    const plan = status.plan;
+    $("training-plan-summary").textContent = plan
+      ? `Plan ${plan.preparationId} · ${plan.disciplineId} · ${plan.modelId} (${plan.modelRef}) · offline LoRA`
+      : "No plan selected. Draft Q&A data cannot be used as an approved corpus.";
+    $("training-phase").textContent = ({
+      idle: "Not started", ready: "Inputs selected", running: "Training on this Mac",
+      completed: "Candidate trained", failed: "Job failed", cancelled: "Job stopped",
+    })[status.phase] || status.phase;
+    const metrics = status.progress?.iteration !== undefined
+      ? ` · iteration ${status.progress.iteration}${status.progress.loss !== undefined ? ` · loss ${status.progress.loss}` : ""}`
+      : status.progress?.loss !== undefined ? ` · loss ${status.progress.loss}` : "";
+    $("training-message").textContent = `${status.message || ""}${metrics}`;
+    $("training-message").className = `form-message ${status.phase === "failed" ? "error" : status.phase === "completed" ? "success" : ""}`;
+    $("training-receipt").textContent = status.receiptPath
+      ? `Candidate receipt saved locally: ${status.receiptPath}. Import it into the matching Hub preparation for independent verification.`
+      : "";
+    $("training-start").disabled = trainingActionBusy || status.phase === "running" || !plan
+      || !["model", "corpus", "approval", "evaluation", "key"].every((kind) => status.selected?.[kind]);
+    $("training-cancel").disabled = trainingActionBusy || status.phase !== "running";
+    document.querySelectorAll("[data-training-select]").forEach((button) => {
+      button.disabled = trainingActionBusy || status.phase === "running";
+    });
+  } catch (error) {
+    $("training-message").textContent = error.message || "Could not read local training status.";
+    $("training-message").className = "form-message error";
+    $("training-start").disabled = true;
+  }
+}
+
+async function trainingAction(action) {
+  if (trainingActionBusy) return;
+  trainingActionBusy = true;
+  try {
+    if (action === "start") {
+      $("training-message").textContent = "Checking approved inputs before local training…";
+      await lsoaAgent.startTraining();
+    } else if (action === "cancel") {
+      await lsoaAgent.cancelTraining();
+    } else {
+      await lsoaAgent.selectTrainingInput(action);
+    }
+  } catch (error) {
+    $("training-message").textContent = error.message || "Training action was blocked.";
+    $("training-message").className = "form-message error";
+  } finally {
+    trainingActionBusy = false;
+    if (action !== "start") await refreshTraining();
+    else setTimeout(() => void refreshTraining(), 500);
+  }
+}
+
 $("chat-form").addEventListener("submit", send);
 $("refresh-btn").addEventListener("click", refresh);
 $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);
 $("hub-disconnect").addEventListener("click", disconnectHub);
+$("training-start").addEventListener("click", () => void trainingAction("start"));
+$("training-cancel").addEventListener("click", () => void trainingAction("cancel"));
+document.querySelectorAll("[data-training-select]").forEach((button) => {
+  button.addEventListener("click", () => void trainingAction(button.dataset.trainingSelect));
+});
 document.querySelectorAll("[data-prompt]").forEach((button) => {
   button.addEventListener("click", () => {
     $("instruction").value = button.dataset.prompt;
@@ -198,3 +261,5 @@ document.querySelectorAll("[data-prompt]").forEach((button) => {
 
 refresh();
 setInterval(() => { if (!busy) void refresh(); }, 30_000);
+setInterval(() => void refreshTraining(), 2_000);
+void refreshTraining();

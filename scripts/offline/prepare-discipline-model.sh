@@ -5,6 +5,7 @@
 # falls back to context customization.
 
 set -euo pipefail
+umask 077
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MANIFEST="${REPO_ROOT}/artifacts/api-server/src/data/sovereign-package-manifest.json"
@@ -19,6 +20,8 @@ MODEL_PATH=""
 MODEL_SHA256=""
 OUTPUT=""
 PLAN_TICKET=""
+PLAN_TICKET_FILE=""
+PLAN_TICKET_STDIN=false
 RECEIPT_SIGNING_KEY=""
 LORA_DATA=""
 CORPUS_METADATA=""
@@ -39,7 +42,7 @@ const fs=require("fs"),path=require("path"),crypto=require("crypto");
 const root=path.resolve(process.argv[2]);
 const hash=crypto.createHash("sha256");
 if(fs.lstatSync(root).isFile()){
-  hash.update(fs.readFileSync(root));
+  const fd=fs.openSync(root,"r"), b=Buffer.allocUnsafe(1024*1024); try { let n; while((n=fs.readSync(fd,b,0,b.length,null))>0) hash.update(b.subarray(0,n)); } finally { fs.closeSync(fd); }
   process.stdout.write(hash.digest("hex"));
   process.exit(0);
 }
@@ -52,7 +55,7 @@ const walk=(p)=>{
   }
   const rel=path.relative(root,p)||path.basename(p);
   hash.update(`${rel}\0${stat.size}\0`);
-  hash.update(fs.readFileSync(p));
+  const fd=fs.openSync(p,"r"), b=Buffer.allocUnsafe(1024*1024); try { let n; while((n=fs.readSync(fd,b,0,b.length,null))>0) hash.update(b.subarray(0,n)); } finally { fs.closeSync(fd); }
 };
 walk(root);
 process.stdout.write(hash.digest("hex"));
@@ -63,9 +66,10 @@ hash_training_corpus() {
 const fs=require("fs"),path=require("path"),crypto=require("crypto");
 const dir=process.argv[2], hash=crypto.createHash("sha256");
 for(const name of ["train.jsonl","valid.jsonl"]){
-  const file=path.join(dir,name), bytes=fs.readFileSync(file);
-  hash.update(`${name}\0${bytes.length}\0`);
-  hash.update(bytes);
+  const file=path.join(dir,name), size=fs.statSync(file).size;
+  hash.update(`${name}\0${size}\0`);
+  const fd=fs.openSync(file,"r"), b=Buffer.allocUnsafe(1024*1024);
+  try { let n; while((n=fs.readSync(fd,b,0,b.length,null))>0) hash.update(b.subarray(0,n)); } finally { fs.closeSync(fd); }
 }
 process.stdout.write(hash.digest("hex"));
 NODE
@@ -91,6 +95,8 @@ while [[ $# -gt 0 ]]; do
     --evaluation-metadata-sha256) EVALUATION_METADATA_SHA256="$2"; shift 2 ;;
     --output) OUTPUT="$2"; shift 2 ;;
     --plan-ticket) PLAN_TICKET="$2"; shift 2 ;;
+    --plan-ticket-file) PLAN_TICKET_FILE="$2"; shift 2 ;;
+    --plan-ticket-stdin) PLAN_TICKET_STDIN=true; shift ;;
     --receipt-signing-key) RECEIPT_SIGNING_KEY="$2"; shift 2 ;;
     -h|--help)
       cat <<'HELP'
@@ -102,12 +108,25 @@ Usage:
 Offline additionally requires --model-path FILE --model-sha256 HEX.
 LoRA additionally requires --lora-data DIR --approved-corpus-metadata FILE
 and --evaluation-metadata FILE.
+The signed ticket may be supplied by --plan-ticket TOKEN, a mode-0600
+--plan-ticket-file FILE, or --plan-ticket-stdin (one line via stdin).
 HELP
       exit 0
       ;;
     *) fail "Unknown argument: $1" ;;
   esac
 done
+
+if [[ "$PLAN_TICKET_STDIN" == true ]]; then
+  [[ -z "$PLAN_TICKET" && -z "$PLAN_TICKET_FILE" ]] || fail "choose only one plan ticket input"
+  IFS= read -r PLAN_TICKET || fail "plan ticket stdin is missing"
+elif [[ -n "$PLAN_TICKET_FILE" ]]; then
+  [[ -f "$PLAN_TICKET_FILE" && ! -L "$PLAN_TICKET_FILE" ]] || fail "plan ticket file is missing or is a symlink"
+  if [[ "$(uname -s)" == "Darwin" ]]; then TICKET_MODE="$(stat -f '%Lp' "$PLAN_TICKET_FILE")"
+  else TICKET_MODE="$(stat -c '%a' "$PLAN_TICKET_FILE")"; fi
+  [[ "$TICKET_MODE" == "600" ]] || fail "plan ticket file must be mode 0600"
+  PLAN_TICKET="$(cat "$PLAN_TICKET_FILE")"
+fi
 
 [[ -n "$PREPARATION_ID" && -n "$DISCIPLINE" && -n "$MODEL" && -n "$MODE" && -n "$TRAINING_MODE" && -n "$OUTPUT" && -n "$PLAN_TICKET" && -n "$RECEIPT_SIGNING_KEY" ]] ||
   fail "preparation-id, discipline, model, mode, training-mode, plan-ticket, receipt-signing-key, and output are required"
@@ -304,13 +323,13 @@ NODE
     --model "$BASE_MODEL" --data "$VERIFIED_LORA_DATA" --out "$GENERATED_DIR"
   [[ -d "$GENERATED_DIR" ]] || fail "MLX LoRA completed without an adapter directory"
   GENERATED_IDENTITY="$GENERATED_DIR/adapter-identity.json"
-  node - "$GENERATED_IDENTITY" "$BASE_MODEL" "$SOURCE_SCOPE_DIGEST" "$ACTUAL_CORPUS_SHA256" "$CORPUS_METADATA_SHA256" "$EVALUATION_METADATA_SHA256" <<'NODE'
+  node - "$GENERATED_IDENTITY" "$MODEL_PATH" "$MODEL_SHA_VALUE" "$SOURCE_SCOPE_DIGEST" "$ACTUAL_CORPUS_SHA256" "$CORPUS_METADATA_SHA256" "$EVALUATION_METADATA_SHA256" <<'NODE'
 const fs=require("fs");
-const [output,baseModel,sourceScopeDigest,trainingCorpusSha256,corpusMetadataSha256,evaluationMetadataSha256]=process.argv.slice(2);
+const [output,baseModel,baseModelSha256,sourceScopeDigest,trainingCorpusSha256,corpusMetadataSha256,evaluationMetadataSha256]=process.argv.slice(2);
 fs.writeFileSync(output,JSON.stringify({
   schema:"gp-lora-adapter-identity-v2",
-  baseModel,sourceScopeDigest,trainingCorpusSha256,corpusMetadataSha256,evaluationMetadataSha256,
-  rollback:{action:"remove adapter deployment and restore the verified base model",baseModel}
+  baseModel,baseModelSha256,sourceScopeDigest,trainingCorpusSha256,corpusMetadataSha256,evaluationMetadataSha256,
+  rollback:{action:"remove adapter deployment and restore the verified base model by digest",baseModel,baseModelSha256}
 },null,2)+"\n",{mode:0o600});
 NODE
   ADAPTER_OUTPUT_SHA256="$(hash_path "$GENERATED_DIR")"
