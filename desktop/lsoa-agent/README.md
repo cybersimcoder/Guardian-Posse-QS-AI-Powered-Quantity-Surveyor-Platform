@@ -14,6 +14,12 @@ The application reads the bootstrap configuration at `~/.lsoa/config.env`,
 connects to Ollama at `127.0.0.1:11434` by default, and expects the
 `llama3.2` model unless `LSOA_MODEL` is changed.
 
+Local chat uses a bounded, versioned excerpt pack for regulation and approved
+platform-governance references. The pack provides cited context at inference
+time; it does not train Ollama or import future documents automatically.
+For the source approval, drift checks, and separately governed LoRA process,
+see `docs/offline-edition/LSOA_GOVERNANCE_CORPUS.md` at the workspace root.
+
 ## Build the Apple Silicon package
 
 ```bash

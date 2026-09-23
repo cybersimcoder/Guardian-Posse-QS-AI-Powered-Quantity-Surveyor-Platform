@@ -14,7 +14,7 @@
     "copy:renderer": "node scripts/copy-renderer.mjs",
     "build": "pnpm run build:main && pnpm run copy:renderer",
     "dev": "pnpm run build && cross-env LSOA_DEV=1 electron dist/main.js",
-    "test": "node --test test/**/*.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "dist:mac": "pnpm run build && electron-builder --mac dmg zip --arm64 --publish never",
     "dist:mac:all": "pnpm run build && electron-builder --mac dmg zip --arm64 x64 --publish never",
     "dist:linux:x64": "pnpm run build && electron-builder --linux tar.gz --x64 --publish never",

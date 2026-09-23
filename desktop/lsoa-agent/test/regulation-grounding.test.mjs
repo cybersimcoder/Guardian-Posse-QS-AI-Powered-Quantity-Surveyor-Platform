@@ -27,6 +27,26 @@ test("curated local regulation pack has verifiable source and pack hashes", () =
   assert.equal(hash(unsignedPack), packHash);
 });
 
+test("approved platform excerpts remain bound to reviewed source documents", () => {
+  const pack = JSON.parse(fs.readFileSync(packPath, "utf8"));
+  const approvedPaths = new Set([
+    "docs/compliance/rmf-process.md",
+    "docs/offline-deployment/SOVEREIGN-PACKAGE.md",
+    "docs/offline-edition/FINE_TUNING.md",
+  ]);
+  const platformSources = pack.sources.filter(source => source.documentPath);
+  assert.equal(platformSources.length, approvedPaths.size);
+  for (const source of platformSources) {
+    assert.ok(approvedPaths.has(source.documentPath), `${source.sourceId} is not approved`);
+    approvedPaths.delete(source.documentPath);
+    const bytes = fs.readFileSync(path.resolve(root, "../..", source.documentPath));
+    assert.equal(crypto.createHash("sha256").update(bytes).digest("hex"), source.documentSha256, source.sourceId);
+    const readable = bytes.toString("utf8").replace(/[*`>]/g, "").replace(/\s+/g, " ");
+    assert.ok(readable.includes(source.contentExcerpt.replace(/\s+/g, " ")), `${source.sourceId} excerpt is not in the document`);
+  }
+  assert.equal(approvedPaths.size, 0);
+});
+
 test("local grounding retrieves deterministically and binds v2 receipts", () => {
   assert.match(main, /sort\(\(a, b\) => b\.score - a\.score \|\| a\.source\.sourceId\.localeCompare/);
   assert.match(main, /slice\(0, limit\)/);

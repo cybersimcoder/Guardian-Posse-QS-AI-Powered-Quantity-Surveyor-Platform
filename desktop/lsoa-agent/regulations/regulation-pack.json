@@ -1,8 +1,8 @@
 {
-  "packVersion": "2026.1.0",
-  "packHash": "c493c2278deb750050faee121d237a4b57add99ac6d8c9cd19b652aaa953aa0a",
-  "title": "LSOA Curated Local Regulation Excerpt Pack",
-  "status": "Curated reference excerpts; not complete source text and not legal, regulatory, or authoritative advice.",
+  "packVersion": "2026.2.0",
+  "packHash": "5349c67c2d7bf1c475b79308ec2a27c36338c54ade2f6900086aa98dd76c9a66",
+  "title": "LSOA Curated Local Regulation and Platform Governance Excerpt Pack",
+  "status": "Curated reference excerpts from regulations and approved platform documents; not complete source text, a compliance determination, or authoritative advice.",
   "sources": [
     {
       "sourceId": "ansi-eia-748-g06",
@@ -169,6 +169,42 @@
         "deployment evidence"
       ],
       "sourceHash": "751cf22514a963c795dac08d34221fe984da6ce0212e90d80e35cdbfe4bd8624"
+    },
+    {
+      "sourceId": "gp-rmf-process-boundary",
+      "sourceTitle": "Guardian Posse Verification Enclave RMF Process",
+      "citation": "RMF Process — scope and authorization boundary",
+      "scope": "Governance, RMF, evidence, ATO, authorization and responsibility split",
+      "versionOrStatus": "Approved platform document excerpt; process guidance, not authorization",
+      "documentPath": "docs/compliance/rmf-process.md",
+      "documentSha256": "02a793bbc0a851f6f1f972dc3781df3e4c621ed546148f783e3afb1f682a1db0",
+      "contentExcerpt": "An Authorization to Operate (ATO) is granted by your Authorizing Official.",
+      "keywords": ["platform", "governance", "rmf", "ato", "authorization", "compliance", "enclave", "evidence"],
+      "sourceHash": "779079ee30af9185d226f59ea3e563daec2ac645e78d851564304f8cbde41eaa"
+    },
+    {
+      "sourceId": "gp-sovereign-installer-boundary",
+      "sourceTitle": "Sovereign Package Installation Runbook",
+      "citation": "Guardian QS execution console — online and offline execution boundary",
+      "scope": "Platform governance, operator approval, installation and execution",
+      "versionOrStatus": "Approved platform document excerpt; check the current runbook before deployment",
+      "documentPath": "docs/offline-deployment/SOVEREIGN-PACKAGE.md",
+      "documentSha256": "054d8b905ac97554ad79a44395d7fde90b7863c82ecf4554be74ab47ed7989a4",
+      "contentExcerpt": "Online mode remains plan-only because this hub has no safe managed online executor. It never silently falls back to the offline installer.",
+      "keywords": ["platform", "governance", "sovereign", "installer", "online", "offline", "deployment", "hub"],
+      "sourceHash": "4f32a465dab85a1f5994b9b82cbc8f45dde0f6d052a66b06549c88668bce728b"
+    },
+    {
+      "sourceId": "gp-model-training-boundary",
+      "sourceTitle": "Fine-Tuning an Open Model on Your Own Mac",
+      "citation": "Grounding is not a trained adapter",
+      "scope": "LSOA model governance, corpus approval, evaluation and rollback",
+      "versionOrStatus": "Approved platform document excerpt; no automatic training",
+      "documentPath": "docs/offline-edition/FINE_TUNING.md",
+      "documentSha256": "1494eb155acfde74c08b2210eadd8925c85f3b1830f7b8f4dff60889f4913414",
+      "contentExcerpt": "Before deploying an actual LoRA adapter, use approved curated training data, document evaluation results, assign a signed adapter identity, register that identity in the deployment inventory, and retain a tested rollback path to the previous approved adapter/base model.",
+      "keywords": ["platform", "governance", "lsoa", "training", "lora", "corpus", "fine-tuning", "model", "approval"],
+      "sourceHash": "9953c027e7ddcc76d32a6db9ce56b2fbdc01c4b91e67d6df6e3742d108c44749"
     }
   ]
 }
