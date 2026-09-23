@@ -542,6 +542,29 @@ export async function listScouts(): Promise<{ sequences: Scout[] }> {
   return jsonFetch("recruiter/sequences");
 }
 
+export interface DailyActionBrief {
+  businessDate: string;
+  generatedAt: string;
+  counts: { tracked: number; overdue: number; replies: number; drafts: number };
+  proposals: Array<{
+    id: string;
+    kind: "draft" | "followup" | "screen" | "new" | "advance";
+    contactId: number;
+    candidateName: string;
+    roleTitle: string | null;
+    action: string;
+    dueAt: string;
+    draftMessageId?: number;
+    scoutId?: number;
+  }>;
+  proposalsLimited: boolean;
+  truncated: boolean;
+}
+
+export async function getDailyActionBrief(): Promise<DailyActionBrief> {
+  return jsonFetch("recruiting/agent/daily-brief");
+}
+
 export async function createScout(input: { name: string; roleTitle: string; brief: string; requirements?: string; vertical?: string }): Promise<{ sequence: Scout }> {
   return jsonFetch("recruiter/sequences", { method: "POST", body: JSON.stringify(input) });
 }

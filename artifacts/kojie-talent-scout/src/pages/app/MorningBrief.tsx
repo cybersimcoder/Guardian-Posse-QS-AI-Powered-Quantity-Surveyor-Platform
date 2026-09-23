@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, RefreshCw, Sunrise } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { API_BASE, recruitingHeaders } from "@/lib/recruitingApi";
-import { listMessages, type ScoutMessage } from "@/lib/api";
+import { getDailyActionBrief } from "@/lib/api";
+import { useSession } from "@/lib/auth";
 import { bg, border, btnPrimary, btnSecondary, card, gold, inpStyle, muted, selStyle, teal, text } from "@/lib/jobsShared";
 
 type PipelineRow = {
@@ -41,7 +44,6 @@ type BriefRow = PipelineRow & {
   nextAction: string;
   dueAt: Date;
   priority: "due" | "soon" | "monitor";
-  latestMessage?: ScoutMessage;
 };
 
 type SchedulerRun = {
@@ -108,7 +110,6 @@ export default function MorningBriefPage() {
 function MorningBrief() {
   const [pipeline, setPipeline] = useState<PipelineRow[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
-  const [messages, setMessages] = useState<ScoutMessage[]>([]);
   const [schedulerRuns, setSchedulerRuns] = useState<SchedulerRun[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -116,23 +117,28 @@ function MorningBrief() {
   const [view, setView] = useState<"today" | "overdue" | "all">("today");
   const [stage, setStage] = useState("active");
   const [query, setQuery] = useState("");
+  const session = useSession();
+  const dailyQ = useQuery({
+    queryKey: ["recruiting", "daily-action-brief"],
+    queryFn: getDailyActionBrief,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [pipelineRes, contactsRes, runsRes, messageRes] = await Promise.all([
+      const [pipelineRes, contactsRes, runsRes] = await Promise.all([
         fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: recruitingHeaders() }),
         fetch(`${API_BASE}/api/recruiting/contacts`, { headers: recruitingHeaders() }),
         fetch(`${API_BASE}/api/recruiting/scheduler-runs`, { headers: recruitingHeaders() }),
-        listMessages({}),
       ]);
       if (!pipelineRes.ok || !contactsRes.ok || !runsRes.ok) throw new Error("Recruiting data or scheduler evidence is temporarily unavailable.");
       const [pipelineJson, contactsJson, runsJson] = await Promise.all([pipelineRes.json(), contactsRes.json(), runsRes.json()]);
       setPipeline(Array.isArray(pipelineJson) ? pipelineJson : []);
       setContacts(Array.isArray(contactsJson) ? contactsJson : []);
       setSchedulerRuns(Array.isArray(runsJson?.runs) ? runsJson.runs : []);
-      setMessages(Array.isArray(messageRes.messages) ? messageRes.messages : []);
       setRefreshedAt(new Date());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Morning brief could not be loaded.");
@@ -145,20 +151,15 @@ function MorningBrief() {
 
   const rows = useMemo<BriefRow[]>(() => {
     const contactById = new Map(contacts.map((contact) => [Number(contact.id), contact]));
-    const messageByContact = new Map<number, ScoutMessage>();
-    for (const message of messages) {
-      if (!message.contactId || messageByContact.has(message.contactId)) continue;
-      messageByContact.set(message.contactId, message);
-    }
     const today = startOfToday();
     const tomorrow = new Date(today.getTime() + DAY);
     return pipeline.map((row) => {
       const contact = contactById.get(Number(row.contactId));
       const { action, dueAt } = deriveAction(row);
       const priority = dueAt < today ? "due" : dueAt < tomorrow ? "soon" : "monitor";
-      return { ...row, contact, clearance: deriveClearance(row, contact), nextAction: action, dueAt, priority, latestMessage: messageByContact.get(row.contactId) };
+      return { ...row, contact, clearance: deriveClearance(row, contact), nextAction: action, dueAt, priority };
     });
-  }, [contacts, messages, pipeline]);
+  }, [contacts, pipeline]);
 
   const filtered = useMemo(() => {
     const today = startOfToday();
@@ -179,7 +180,7 @@ function MorningBrief() {
       row.contactCompany, row.roleTitle || row.sequenceName, (row.topTags ?? []).join(" | "), row.contact?.source,
       formatDate(row.contact?.createdAt), formatDate(row.lastActivityAt || row.lastMsgSentAt), row.stage, row.ownerEmail,
       row.nextAction, formatDate(row.dueAt), row.bemScore, row.contact?.emailStatus,
-      row.latestMessage?.failureReason || (row.contactEmail ? "" : "Contact data not yet earned; do not invent."),
+      row.contactEmail ? "" : "Contact data not yet earned; do not invent.",
     ]);
     const csv = [headers, ...values].map((line) => line.map(csvValue).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
@@ -206,7 +207,7 @@ function MorningBrief() {
           <div style={{ color: muted, fontSize: 12 }}>Requisition-first priorities. One candidate, one owner, one dated next action.</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={load} disabled={loading} style={btnSecondary}><RefreshCw size={13} /> Refresh</button>
+          <button onClick={() => { void load(); void dailyQ.refetch(); }} disabled={loading} style={btnSecondary}><RefreshCw size={13} /> Refresh</button>
           <button onClick={exportCsv} disabled={filtered.length === 0} style={btnPrimary}><Download size={13} /> Export visible CSV</button>
         </div>
       </header>
@@ -218,6 +219,44 @@ function MorningBrief() {
             <div style={{ color: muted, fontSize: 11, marginTop: 3 }}>{label}</div>
           </div>
         ))}
+      </section>
+
+      <section aria-label="Daily action plan" style={{ background: card, border: `1px solid ${border}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+          <h2 style={{ color: teal, fontSize: 16, margin: 0 }}>Daily action plan</h2>
+          {dailyQ.data && <span style={{ color: muted, fontSize: 11 }}>{dailyQ.data.businessDate} · checked {new Date(dailyQ.data.generatedAt).toLocaleTimeString()}</span>}
+        </div>
+        <p style={{ color: muted, fontSize: 11, margin: "5px 0 12px" }}>
+          Live, rules-based suggestions from your own recruiting records. Nothing here sends outreach or changes a candidate. Updates every minute while this page is open.
+        </p>
+        {dailyQ.isPending ? <div role="status" style={{ color: muted }}>Checking your action queue…</div>
+          : dailyQ.error ? <div role="alert" style={{ color: "#fca5a5" }}>Could not check the action queue: {(dailyQ.error as Error).message}</div>
+          : dailyQ.data && (
+            <>
+              <div style={{ color: muted, fontSize: 12, marginBottom: 10 }}>
+                {dailyQ.data.counts.drafts} draft{dailyQ.data.counts.drafts === 1 ? "" : "s"} for review · {dailyQ.data.counts.overdue} overdue · {dailyQ.data.counts.replies} replies to screen
+                {dailyQ.data.truncated && <strong style={{ color: gold }}> · Showing a limited window; counts may be incomplete.</strong>}
+                {dailyQ.data.proposalsLimited && <strong style={{ color: gold }}> · Showing the first 20 proposed actions.</strong>}
+              </div>
+              {dailyQ.data.proposals.length === 0 ? <div style={{ color: muted, fontSize: 12 }}>No actions proposed from the current records.</div> : (
+                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 8 }}>
+                  {dailyQ.data.proposals.map((proposal) => (
+                    <li key={proposal.id} style={{ border: `1px solid ${border}`, borderRadius: 8, padding: "9px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                      <div>
+                        <div style={{ fontSize: 12, fontWeight: 600 }}>{proposal.candidateName} <span style={{ color: muted, fontWeight: 400 }}>· {proposal.roleTitle || "Role not specified"}</span></div>
+                        <div style={{ color: muted, fontSize: 11, marginTop: 3 }}>{proposal.action} · due {formatDate(proposal.dueAt)}</div>
+                      </div>
+                      {proposal.kind === "draft" ? (
+                        session?.isAdmin
+                          ? <Link href={`/app/inbox?scoutId=${proposal.scoutId}&messageId=${proposal.draftMessageId}`} style={{ color: teal, fontSize: 11 }}>Review draft in Inbox</Link>
+                          : <span style={{ color: gold, fontSize: 11 }}>Recruiter approval required</span>
+                      ) : <Link href="/app/pipeline" style={{ color: teal, fontSize: 11 }}>Open pipeline</Link>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
       </section>
 
       <section
