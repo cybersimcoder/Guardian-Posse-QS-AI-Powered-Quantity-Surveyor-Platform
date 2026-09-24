@@ -8,6 +8,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { registerDemoPiNode } from "./demo-live.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import {
   receiptSigningPayload,
   type SignedTelemetryReceipt,
@@ -135,6 +136,9 @@ export async function ensurePiTelemetryTables(): Promise<void> {
      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_receipt_hash
        ON pi_telemetry_packets(receipt_hash)
        WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified';
+      CREATE INDEX IF NOT EXISTS idx_ptp_verified_key_received
+        ON pi_telemetry_packets(node_id, key_id, received_at DESC)
+        WHERE accepted = TRUE AND crypto_status = 'verified';
   `);
 }
 
@@ -712,6 +716,124 @@ router.get("/telemetry/node-identities", requireTelemetryReadAccess, async (req:
   } catch (error) {
     logRouteError(req, error, "signed Pi identity query failed");
     res.status(500).json({ error: "signed_node_identities_unavailable" });
+  }
+});
+
+const SIGNED_FLEET_FRESHNESS_SECONDS = 150;
+const SIGNED_FLEET_PAYLOAD_FIELDS = [
+  "health",
+  "role",
+  "label",
+  "hostname",
+  "uptime",
+  "cpuTempC",
+  "temperatureC",
+  "memoryPercent",
+  "diskPercent",
+] as const;
+
+function boundedSignedFleetValue(value: unknown, field: string): string | number | boolean | undefined {
+  if (typeof value === "string") return value.trim().slice(0, 120);
+  if (typeof value === "boolean") return value;
+  if (typeof value !== "number" || !Number.isFinite(value) || Math.abs(value) > 1_000_000_000) return undefined;
+  if ((field === "memoryPercent" || field === "diskPercent") && (value < 0 || value > 100)) return undefined;
+  if ((field === "cpuTempC" || field === "temperatureC") && (value < -100 || value > 300)) return undefined;
+  return value;
+}
+
+/** Expose only bounded health facts from a signed receipt, never the raw payload. */
+export function signedFleetHealthFacts(payload: Record<string, unknown> | null): Record<string, unknown> {
+  const safePayload: Record<string, unknown> = {};
+  if (!payload) return safePayload;
+  for (const field of SIGNED_FLEET_PAYLOAD_FIELDS) {
+    const value = payload[field];
+    if (field === "health" && isRecord(value)) {
+      const health: Record<string, string | number | boolean> = {};
+      for (const healthField of SIGNED_FLEET_PAYLOAD_FIELDS) {
+        if (healthField === "health") continue;
+        const bounded = boundedSignedFleetValue(value[healthField], healthField);
+        if (bounded !== undefined) health[healthField] = bounded;
+      }
+      if (Object.keys(health).length > 0) safePayload.health = health;
+      continue;
+    }
+    const bounded = boundedSignedFleetValue(value, field);
+    if (bounded !== undefined) safePayload[field] = bounded;
+  }
+  return safePayload;
+}
+
+export function signedFleetStatus(
+  receivedAt: string | Date | null,
+  capturedAt: Date,
+): "online" | "stale" | "enrolled" {
+  if (receivedAt === null) return "enrolled";
+  const receivedAtMs = receivedAt instanceof Date ? receivedAt.getTime() : new Date(receivedAt).getTime();
+  const ageMs = capturedAt.getTime() - receivedAtMs;
+  return Number.isFinite(receivedAtMs) && ageMs >= 0 && ageMs <= SIGNED_FLEET_FRESHNESS_SECONDS * 1000
+    ? "online"
+    : "stale";
+}
+
+// This view intentionally derives membership and identity only from active
+// Ed25519 registry keys and their own accepted, verified signed receipts.
+router.get("/telemetry/signed-fleet", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  try {
+    await ensurePiTelemetryTables();
+    type FleetRow = {
+      node_id: string;
+      key_id: string;
+      verified_at: string | Date | null;
+      received_at: string | Date | null;
+      receipt_hash: string | null;
+      epoch_seq: string | null;
+      payload: Record<string, unknown> | null;
+    };
+    const { rows } = await pool.query<FleetRow>(`
+      SELECT DISTINCT ON (k.node_id)
+        k.node_id,
+        k.key_id,
+        p.verified_at,
+        p.received_at,
+        p.receipt_hash,
+        p.epoch_seq,
+        p.payload
+      FROM pi_telemetry_node_keys k
+      LEFT JOIN LATERAL (
+        SELECT verified_at, received_at, receipt_hash, epoch_seq, payload
+        FROM pi_telemetry_packets
+        WHERE node_id = k.node_id
+          AND key_id = k.key_id
+          AND accepted = TRUE
+          AND crypto_status = 'verified'
+        ORDER BY received_at DESC, id DESC
+        LIMIT 1
+      ) p ON TRUE
+      WHERE k.status = 'active' AND k.algorithm = 'Ed25519'
+      ORDER BY k.node_id, p.received_at DESC NULLS LAST, k.created_at DESC, k.key_id
+    `);
+    const capturedAt = new Date();
+    res.json({
+      nodes: rows.map((row) => {
+        const payload = signedFleetHealthFacts(row.payload);
+        return {
+          nodeId: row.node_id,
+          role: typeof payload.role === "string" ? payload.role : null,
+          keyId: row.key_id,
+          lastVerifiedAt: row.verified_at === null ? null : new Date(row.verified_at).toISOString(),
+          lastReceivedAt: row.received_at === null ? null : new Date(row.received_at).toISOString(),
+          receiptHash: row.receipt_hash,
+          epochSeq: row.epoch_seq === null ? null : Number(row.epoch_seq),
+          payload,
+          status: signedFleetStatus(row.received_at, capturedAt),
+        };
+      }),
+      freshnessSeconds: SIGNED_FLEET_FRESHNESS_SECONDS,
+      capturedAt: capturedAt.toISOString(),
+    });
+  } catch (error) {
+    logRouteError(req, error, "signed Pi fleet query failed");
+    res.status(500).json({ error: "signed_fleet_unavailable" });
   }
 });
 

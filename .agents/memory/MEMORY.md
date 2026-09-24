@@ -121,6 +121,7 @@
 - [Protected subrouter mounting](protected-subrouter-mounting.md) — root-mounted subrouters with unscoped auth middleware shadow every later public API; mount them only inside the protected router.
 - [Mac Hub LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI hands LAN discovery to the local Hub; only native macOS neighbor evidence may produce device records.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — Pi presence requires node-held Ed25519 identity and verified fresh receipts; physical LAN connectivity alone never creates cloud fleet records.
+- [Office Wi-Fi passive monitoring](office-wifi-passive-monitoring.md) — Sovereign Pi monitors the existing router/APs out of band; 50 users is a planning target, not measured capacity.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.
 - [SpiderClaw Agent Hub execution](spiderclaw-agent-hub-execution.md) — operational tabs execute on the Mac Hub; missing Ollama degrades to labeled deterministic local output.

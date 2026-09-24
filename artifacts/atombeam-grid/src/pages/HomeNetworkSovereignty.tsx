@@ -7,16 +7,18 @@
 import { useState, useEffect, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useAuth } from "@clerk/react";
 import {
   Home, Shield, ShieldCheck, ShieldAlert, Wifi, Lock, Mail,
   ChevronRight, ChevronLeft, Check, AlertTriangle, RefreshCw,
-  Smartphone, Laptop, Router, Globe, Eye, EyeOff, Copy,
+  Smartphone, Router, Globe, Eye, EyeOff, Copy,
   Bell, BellOff, Zap, Info,
   Download, Printer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
 import { createHomeNetworkReport, type HomeNetworkReport } from "./homeNetworkReport";
+import OfficeReadiness from "./OfficeReadiness";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -53,10 +55,11 @@ interface PostureResult {
 async function deployHome(body: {
   homeId: string; guardianEmail: string; grandmaDeviceMac: string;
   vsfSiteHash: string; mintTopologyHash: string; idmzConfig: Record<string, unknown>;
-}): Promise<DeployResult> {
+}, getToken: () => Promise<string | null>): Promise<DeployResult> {
+  const token = await getToken();
   const r = await fetch(`${API_BASE}hns/deploy`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     credentials: "include",
     body: JSON.stringify(body),
   });
@@ -65,20 +68,26 @@ async function deployHome(body: {
   return data;
 }
 
-async function triggerLockdown(homeId: string): Promise<{ ok: boolean; lockdownReceipt: string; posture: string }> {
+async function triggerLockdown(homeId: string, getToken: () => Promise<string | null>): Promise<{ ok: boolean; lockdownReceipt: string; posture: string }> {
+  const token = await getToken();
   const r = await fetch(`${API_BASE}hns/grandma-lockdown`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     credentials: "include",
     body: JSON.stringify({ homeId }),
   });
-  return r.json();
+  const data = await r.json();
+  if (!r.ok || !data.ok) throw new Error(data.error ?? `Lockdown request failed (${r.status})`);
+  return data;
 }
 
-async function fetchPosture(homeId: string): Promise<PostureResult> {
+async function fetchPosture(homeId: string, getToken: () => Promise<string | null>): Promise<PostureResult> {
+  const token = await getToken();
   const r = await fetch(`${API_BASE}hns/posture/${encodeURIComponent(homeId)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     credentials: "include",
   });
+  if (!r.ok) throw new Error(`Could not load configuration record (${r.status})`);
   return r.json();
 }
 
@@ -106,17 +115,17 @@ function ReceiptBadge({ label, value }: { label: string; value: string }) {
 function PosturePill({ posture, lockdown }: { posture: string; lockdown: boolean }) {
   if (lockdown || posture === "red") return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 font-mono text-[11px] font-bold text-red-400">
-      <ShieldAlert className="h-3.5 w-3.5" /> LOCKDOWN ACTIVE
+      <ShieldAlert className="h-3.5 w-3.5" /> LOCKDOWN RECORDED
     </span>
   );
   if (posture === "amber") return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 font-mono text-[11px] font-bold text-amber-400">
-      <AlertTriangle className="h-3.5 w-3.5" /> AMBER — REVIEW
+      <AlertTriangle className="h-3.5 w-3.5" /> AMBER RECORD — REVIEW
     </span>
   );
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] font-bold text-emerald-400">
-      <ShieldCheck className="h-3.5 w-3.5" /> PROTECTED — GREEN
+      <ShieldCheck className="h-3.5 w-3.5" /> GREEN CONFIGURATION RECORD
     </span>
   );
 }
@@ -126,13 +135,13 @@ function PosturePill({ posture, lockdown }: { posture: string; lockdown: boolean
 const VLANS = [
   { name: "Smart Devices", cidr: "192.168.100.0/24", color: "#F59E0B", icon: Wifi,
     devices: ["Smart TV", "Security cameras", "Thermostat", "Smart speakers"],
-    desc: "These devices stay on their own lane. If one gets hacked, it can't reach your bank or photos." },
+    desc: "Proposed lane for smart devices. This plan does not change your router." },
   { name: "Personal Devices", cidr: "192.168.1.0/24", color: "#6366F1", icon: Smartphone,
     devices: ["Your phone", "Kids' tablets", "Laptops"],
-    desc: "Day-to-day browsing, streaming, social media. Separated from smart devices and important files." },
+    desc: "Proposed lane for day-to-day devices, subject to hardware configuration." },
   { name: "Trusted Devices", cidr: "192.168.10.0/24", color: "#10B981", icon: Lock,
     devices: ["Home computer", "NAS / backup drive", "Work laptop"],
-    desc: "Your most important equipment. Only this lane can reach your backups and financial accounts." },
+    desc: "Proposed lane for important equipment; access rules are not applied by this page." },
 ];
 
 function VlanDiagram({ activeZone }: { activeZone: number | null }) {
@@ -149,8 +158,8 @@ function VlanDiagram({ activeZone }: { activeZone: number | null }) {
       <div className="mx-auto flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-4 py-2.5">
         <Router className="h-5 w-5 text-cyan-400 shrink-0" />
         <div>
-          <div className="font-mono text-[10px] font-bold text-cyan-400">Your Router + IDMZ Firewall</div>
-          <div className="font-mono text-[9px] text-muted-foreground">Industrial DMZ — three-way traffic guard</div>
+          <div className="font-mono text-[10px] font-bold text-cyan-400">Proposed router + IDMZ design</div>
+          <div className="font-mono text-[9px] text-muted-foreground">Illustration only · not an active traffic guard</div>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-3 mt-1">
@@ -231,6 +240,7 @@ function StepBar({ current }: { current: number }) {
 
 export default function HomeNetworkSovereignty() {
   const uid = useId();
+  const { getToken } = useAuth();
 
   // ── Wizard state
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -277,7 +287,7 @@ export default function HomeNetworkSovereignty() {
         grandmaMode: true,
         grandmaDevice,
       },
-    }),
+    }, getToken),
     onSuccess: (data) => {
       setDeployResult(data);
       setExistingHomeId(data.homeId);
@@ -286,7 +296,7 @@ export default function HomeNetworkSovereignty() {
 
   // ── Lockdown mutation
   const lockdown = useMutation({
-    mutationFn: () => triggerLockdown(deployResult?.homeId ?? existingHomeId),
+    mutationFn: () => triggerLockdown(deployResult?.homeId ?? existingHomeId, getToken),
     onSuccess: (data) => { if (data.ok) setLockdownDone(true); },
   });
 
@@ -294,7 +304,7 @@ export default function HomeNetworkSovereignty() {
   const postureId = deployResult?.homeId ?? existingHomeId;
   const { data: posture, refetch: refetchPosture } = useQuery({
     queryKey: ["hns-posture", postureId],
-    queryFn: () => fetchPosture(postureId),
+    queryFn: () => fetchPosture(postureId, getToken),
     enabled: !!postureId && !!deployResult?.ok,
     refetchInterval: 30000,
   });
@@ -373,18 +383,18 @@ export default function HomeNetworkSovereignty() {
             Home Network <span className="text-primary">Sovereignty</span>
           </h1>
           <p className="mx-auto max-w-2xl text-base text-muted-foreground">
-            Military-grade home network protection — set up in under five minutes.
-            Three separate lanes for your smart devices, personal gadgets, and important computers.
-            One big button keeps grandma safe if something looks wrong.
+            Record a network segmentation plan without changing your router.
+            For a small office, keep your existing Wi-Fi and plan a passive Sovereign Pi monitor below.
+            Configuration receipts are not proof of hardware enforcement.
           </p>
 
           {/* trust badges */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {[
-              { icon: Shield, label: "All 7 OSI Layers" },
-              { icon: Lock, label: "Industrial DMZ" },
-              { icon: ShieldCheck, label: "Sealed Receipts" },
-              { icon: Bell, label: "Guardian Alerts" },
+              { icon: Shield, label: "Configuration planning" },
+              { icon: Lock, label: "No router changes" },
+              { icon: ShieldCheck, label: "Recorded receipts" },
+              { icon: Bell, label: "Owner-scoped" },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-1.5 rounded-full border border-border/20 bg-muted/20 px-3 py-1">
                 <Icon className="h-3 w-3 text-primary" />
@@ -401,7 +411,7 @@ export default function HomeNetworkSovereignty() {
           <div className="mx-auto flex max-w-4xl items-center gap-3">
             <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
             <span className="font-mono text-[11px] text-emerald-400 font-bold">
-              {deployResult.homeId} — Active
+              {deployResult.homeId} — Configuration recorded
             </span>
             <PosturePill
               posture={lockdownDone ? "red" : (posture?.posture?.posture ?? "green")}
@@ -418,9 +428,11 @@ export default function HomeNetworkSovereignty() {
       )}
 
       <div className="mx-auto max-w-4xl px-4 py-10">
+        <OfficeReadiness initialHomeId={deployResult?.homeId ?? ""} />
+
         {/* ── Wizard (only shown pre-deploy) ───────────────────────────── */}
         {!deployResult?.ok && (
-          <div className="mx-auto max-w-2xl">
+          <div className="mx-auto mt-16 max-w-2xl">
             {/* Step bar */}
             <div className="mb-8 flex justify-center">
               <StepBar current={step} />
@@ -442,7 +454,7 @@ export default function HomeNetworkSovereignty() {
                     <div>
                       <h2 className="text-xl font-bold">Let's get to know your home</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Three quick questions, then we take care of everything else.
+                         Three quick questions to prepare a configuration record.
                       </p>
                     </div>
 
@@ -480,7 +492,7 @@ export default function HomeNetworkSovereignty() {
                         Who should we alert if something goes wrong?
                       </label>
                       <p className="text-xs text-muted-foreground">
-                        This is your <strong className="text-foreground">guardian</strong> — usually a family member or trusted friend. They'll get an email if the emergency lockdown button is pressed, or if something unusual happens.
+                         This contact is recorded with your plan. Do not rely on this form as an emergency notification service.
                       </p>
                       <div className="relative">
                         <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -501,7 +513,7 @@ export default function HomeNetworkSovereignty() {
                         Is there one person whose device needs extra protection? <span className="text-muted-foreground font-normal">(optional)</span>
                       </label>
                       <p className="text-xs text-muted-foreground">
-                        We call this "Grandma Mode." If you have a family member who needs their device watched closely — maybe an elderly parent or a young child — enter their device name here.
+                         You can label a device in the plan. This does not enable device monitoring on your router.
                       </p>
                       <div className="relative">
                         <Smartphone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -545,7 +557,7 @@ export default function HomeNetworkSovereignty() {
                       disabled={!step1Valid}
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed"
                     >
-                      Next: See Your Protection Plan
+                       Next: Review configuration plan
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>
@@ -557,7 +569,7 @@ export default function HomeNetworkSovereignty() {
                     <div>
                       <h2 className="text-xl font-bold">Here's what we're going to build</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Your home network gets split into three separate lanes — like roads with toll booths in between. Pick which ones you want.
+                         Select the lanes to record in your proposed design. Your existing network will not be split or reconfigured by this action.
                       </p>
                     </div>
 
@@ -619,9 +631,9 @@ export default function HomeNetworkSovereignty() {
                       <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4">
                         <Zap className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="font-semibold text-sm">Grandma Mode enabled for "{grandmaDevice}"</div>
+                           <div className="font-semibold text-sm">Device noted in plan: "{grandmaDevice}"</div>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            This device gets its own sealed receipt (HNSGM-CR). If anything unusual happens with it, {guardianEmail} gets an email instantly. A big red lockdown button will also appear on your dashboard.
+                             The record includes this device and guardian contact ({guardianEmail}). It does not detect unusual behavior or guarantee an email.
                           </p>
                         </div>
                       </div>
@@ -636,7 +648,7 @@ export default function HomeNetworkSovereignty() {
                         disabled={!step2Valid}
                         className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed"
                       >
-                        Looks good — Install My Protection
+                        Looks good — Review record
                         <ChevronRight className="h-4 w-4" />
                       </button>
                     </div>
@@ -647,7 +659,7 @@ export default function HomeNetworkSovereignty() {
                 {step === 3 && (
                   <div className="flex flex-col gap-6">
                     <div>
-                      <h2 className="text-xl font-bold">Ready to protect your home</h2>
+                      <h2 className="text-xl font-bold">Ready to record your plan</h2>
                       <p className="mt-1 text-sm text-muted-foreground">
                         Here's exactly what will happen when you click the button below.
                       </p>
@@ -656,10 +668,10 @@ export default function HomeNetworkSovereignty() {
                     {/* What happens summary */}
                     <div className="flex flex-col gap-2.5 rounded-xl border border-border/30 bg-muted/10 p-5">
                       {[
-                        { icon: Router, color: "#06B6D4", label: "Three VLANs configured", detail: "Smart Devices · Personal · Trusted" },
-                        { icon: Shield, color: "#8B5CF6", label: "Industrial DMZ firewall activated", detail: "Blocks cross-lane traffic" },
-                        { icon: Lock, color: "#10B981", label: "Sealed receipts issued", detail: "HNSVB-CR · HNSZN-CR · HNSGM-CR" },
-                        { icon: Mail, color: "#F59E0B", label: `Guardian notified`, detail: guardianEmail },
+                        { icon: Router, color: "#06B6D4", label: "Selected VLANs recorded", detail: "No hardware configuration applied" },
+                        { icon: Shield, color: "#8B5CF6", label: "IDMZ design recorded", detail: "Firewall enforcement not verified" },
+                        { icon: Lock, color: "#10B981", label: "Configuration receipts issued", detail: "HNSVB-CR · HNSZN-CR · HNSGM-CR" },
+                        { icon: Mail, color: "#F59E0B", label: "Guardian contact recorded", detail: guardianEmail },
                       ].map(({ icon: Icon, color, label, detail }) => (
                         <div key={label} className="flex items-center gap-3">
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border" style={{ borderColor: color + "40", backgroundColor: color + "15" }}>
@@ -677,7 +689,7 @@ export default function HomeNetworkSovereignty() {
                     <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
                       <div className="font-mono text-[10px] text-cyan-400 mb-1">YOUR HOME ID</div>
                       <div className="font-mono text-lg font-black text-foreground">{homeId}</div>
-                      <div className="mt-1 text-xs text-muted-foreground">Keep this — you'll use it to check your network's health and to release a lockdown.</div>
+                      <div className="mt-1 text-xs text-muted-foreground">Keep this ID to reload your owner-scoped office planning record.</div>
                     </div>
 
                     {deploy.error && (
@@ -697,9 +709,9 @@ export default function HomeNetworkSovereignty() {
                         className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-4 text-base font-black text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-60 shadow-lg"
                       >
                         {deploy.isPending ? (
-                          <><RefreshCw className="h-4 w-4 animate-spin" /> Installing…</>
+                          <><RefreshCw className="h-4 w-4 animate-spin" /> Recording…</>
                         ) : (
-                          <><ShieldCheck className="h-5 w-5" /> Protect My Home</>
+                          <><ShieldCheck className="h-5 w-5" /> Record Configuration</>
                         )}
                       </button>
                     </div>
@@ -725,10 +737,10 @@ export default function HomeNetworkSovereignty() {
                   <ShieldCheck className="h-8 w-8 text-emerald-400" />
                 </div>
               </div>
-              <h2 className="text-2xl font-black text-foreground">Your home is protected.</h2>
+              <h2 className="text-2xl font-black text-foreground">Configuration recorded.</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Three VLANs are active, the firewall is running, and {guardianEmail} has been notified.
-                Your home network now operates under Guardian Posse sovereignty.
+                Your selected design and guardian contact ({guardianEmail}) are stored.
+                This database record does not establish active VLANs, firewall rules, notifications, or Wi-Fi protection.
               </p>
               <div className="mt-4">
                 <PosturePill
@@ -747,29 +759,16 @@ export default function HomeNetworkSovereignty() {
               <ReceiptBadge label="HNSGF-CR — Governance Fusion (partial)" value={deployResult.hnsgfReceipt} />
             </div>
 
-            {/* Re-run install */}
+            {/* Sensor guidance */}
             <div className="rounded-xl border border-border/30 bg-muted/10 p-5">
               <div className="mb-3 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                Install on a Raspberry Pi or Mini PC
+                Passive sensor deployment
               </div>
               <p className="mb-3 text-xs text-muted-foreground">
-                To put the sensor on a Pi (or a mini PC like an Intel NUC or Byte Plus QB10), run this one command on that device:
+                Deploy a Sovereign Pi alongside your existing network only after following your signed Pi fleet enrollment instructions. HNS configuration records alone do not enroll a sensor.
               </p>
-              <div className="group relative">
-                <div className="overflow-x-auto rounded-lg border border-border/30 bg-card/60 p-3">
-                  <code className="font-mono text-[11px] text-cyan-300 whitespace-nowrap">
-                    curl -fsSL install.gpcybersecurity.com/home-network | bash
-                  </code>
-                </div>
-                <button
-                  onClick={() => navigator.clipboard.writeText("curl -fsSL install.gpcybersecurity.com/home-network | bash")}
-                  className="absolute right-2 top-2 flex items-center gap-1 rounded bg-muted/40 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:bg-muted/60 hover:text-foreground"
-                >
-                  <Copy className="h-3 w-3" /> Copy
-                </button>
-              </div>
               <p className="mt-2 text-[10px] text-muted-foreground font-mono">
-                Works on: Raspberry Pi 4/5 · Intel NUC · Byte Plus QB10 · Any Linux x86_64 mini PC
+                For signed Pi telemetry, visit Pi Fleet. Router/AP client measurements require a separate read-only integration.
               </p>
             </div>
 
@@ -876,7 +875,7 @@ export default function HomeNetworkSovereignty() {
               `}</style>
             )}
 
-            {/* Grandma lockdown button — always visible after deploy */}
+                    {/* Grandma lockdown request — database action, not a hardware command */}
             {!lockdownDone && (
               <div className="rounded-2xl border-2 border-red-500/40 bg-red-500/5 p-6">
                 <div className="mb-2 flex items-center gap-2">
@@ -884,7 +883,7 @@ export default function HomeNetworkSovereignty() {
                   <span className="font-bold text-foreground">Emergency Lockdown</span>
                 </div>
                 <p className="mb-4 text-sm text-muted-foreground">
-                  Something looks wrong? Press this button to immediately block all internet traffic on your home network. Your guardian ({guardianEmail}) will be notified right away.
+                  This sends a lockdown request to the HNS record. It does not block traffic on your router or verify guardian notification. For an actual emergency, use your router's controls or contact your administrator.
                 </p>
                 <button
                   onClick={() => lockdown.mutate()}
@@ -892,9 +891,9 @@ export default function HomeNetworkSovereignty() {
                   className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-red-500/40 bg-red-500/10 py-4 text-base font-black text-red-400 transition-all hover:bg-red-500/20 hover:border-red-500/60 disabled:opacity-60"
                 >
                   {lockdown.isPending ? (
-                    <><RefreshCw className="h-4 w-4 animate-spin" /> Locking down…</>
+                    <><RefreshCw className="h-4 w-4 animate-spin" /> Recording request…</>
                   ) : (
-                    <><BellOff className="h-5 w-5" /> Lock Down My Network Right Now</>
+                    <><BellOff className="h-5 w-5" /> Record Lockdown Request</>
                   )}
                 </button>
               </div>
@@ -903,10 +902,9 @@ export default function HomeNetworkSovereignty() {
             {lockdownDone && (
               <div className="rounded-2xl border-2 border-red-500/60 bg-red-500/10 p-6 text-center">
                 <ShieldAlert className="h-10 w-10 text-red-400 mx-auto mb-3" />
-                <div className="text-lg font-black text-red-400">Network Locked Down</div>
+                <div className="text-lg font-black text-red-400">Lockdown request recorded</div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  All traffic has been blocked. {guardianEmail} has been notified.
-                  To restore access, contact your internet provider or a trusted family member to release the lockdown from Guardian QS.
+                  This record does not verify that traffic was blocked or that {guardianEmail} received a notification. Check your network equipment directly.
                 </p>
               </div>
             )}
@@ -923,26 +921,26 @@ export default function HomeNetworkSovereignty() {
 
         {/* ── "What is this?" explainer ─────────────────────────────────── */}
         <div className="mx-auto mt-16 max-w-3xl">
-          <h2 className="mb-6 text-center text-lg font-bold">How does this actually protect me?</h2>
+          <h2 className="mb-6 text-center text-lg font-bold">What would hardware configuration require?</h2>
           <div className="grid gap-5 sm:grid-cols-3">
             {[
               {
                 icon: Wifi,
                 color: "#F59E0B",
-                title: "Smart devices can't spy on you",
-                body: "Your smart TV, security cameras, and Alexa all go on their own lane. Even if one of them gets hacked, it can't see your bank login or your photos."
+                title: "Segment smart devices",
+                body: "A VLAN-capable router and access points would need separately configured and tested rules before devices are isolated."
               },
               {
                 icon: Router,
                 color: "#06B6D4",
-                title: "The firewall watches the doors",
-                body: "An industrial-grade firewall sits between every lane. Traffic that doesn't belong gets blocked before it moves — not after."
+                title: "Verify traffic rules",
+                body: "A planned firewall policy is not an active rule. Test enforcement on the actual router before trusting it."
               },
               {
                 icon: ShieldCheck,
                 color: "#10B981",
-                title: "Every action leaves a receipt",
-                body: "Every time the firewall makes a decision, it creates a tamper-proof receipt. If something goes wrong, you have an exact record of what happened."
+                title: "Keep configuration evidence",
+                body: "HNS receipts document API actions and configuration records, not each firewall decision or proof of live network protection."
               },
             ].map(({ icon: Icon, color, title, body }) => (
               <div key={title} className="flex flex-col gap-3 rounded-xl border border-border/30 bg-muted/10 p-5">

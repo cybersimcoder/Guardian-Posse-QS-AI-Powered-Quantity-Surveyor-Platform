@@ -16,10 +16,12 @@ import { motion, AnimatePresence }     from "framer-motion";
 import {
   Server, Wifi, WifiOff, ShieldCheck, Activity, Lock,
   Plus, RefreshCw, AlertTriangle, ChevronDown, ChevronRight,
-  X, CheckCircle2, Circle, Home, Network,
+  X, CheckCircle2, Circle, Home, Network, Cpu,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { API_BASE } from "../lib/api";
+import { fetchSignedFleet } from "./signedFleet";
+import { SignedFleetView } from "./SignedFleetView";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -39,17 +41,17 @@ interface DbNode {
 
 // ── Node type catalogue ────────────────────────────────────────────────────────
 
-const NODE_TYPES: Record<string, { label: string; color: string; desc: string; emoji: string }> = {
-  "hub-pi":          { label: "GP-HUB-Pi",          color: "#6366F1", desc: "Command hub — runs the fleet coordinator and relay", emoji: "🟣" },
-  "harvest-pi":      { label: "Harvest Pi",          color: "#10B981", desc: "Energy harvesting and renewable monitoring", emoji: "🟢" },
-  "mint-pi":         { label: "MINT Networking Pi",  color: "#3B82F6", desc: "Mesh networking and relay bridge", emoji: "🔵" },
-  "pentest-pi":      { label: "PenTest Pi",          color: "#EF4444", desc: "Penetration testing and vulnerability scanning", emoji: "🔴" },
-  "pcm-signal-pi":   { label: "PCM-Signal Pi",       color: "#F59E0B", desc: "Codec-native governance and signal processing", emoji: "🟡" },
-  "pq-pi":           { label: "PostQuantum Pi",      color: "#8B5CF6", desc: "ML-KEM-768 post-quantum encryption node", emoji: "🟤" },
-  "cmmc-pi":         { label: "CMMC Pi",             color: "#00E5FF", desc: "CMMC Level 2 evidence chain node", emoji: "🩵" },
-  "sovereign-pi":    { label: "SovereignPi Node",    color: "#F97316", desc: "Standalone sovereign computing node — crossover cable, CRTA-sealed, air-gap capable", emoji: "🟠" },
-  "mac-mini-edge":   { label: "Mac Mini Edge",       color: "#94A3B8", desc: "Edge compute node — Mac Mini running GP OS stack at 10.0.0.3+", emoji: "⚪" },
-  "macbook-hub":     { label: "MacBook Hub",         color: "#38BDF8", desc: "Hub node — MacBook Pro running GP Hub at 10.0.0.2 crossover", emoji: "🔷" },
+const NODE_TYPES: Record<string, { label: string; color: string; desc: string }> = {
+  "hub-pi":          { label: "GP-HUB-Pi",          color: "#6366F1", desc: "Command hub — runs the fleet coordinator and relay" },
+  "harvest-pi":      { label: "Harvest Pi",          color: "#10B981", desc: "Energy harvesting and renewable monitoring" },
+  "mint-pi":         { label: "MINT Networking Pi",  color: "#3B82F6", desc: "Mesh networking and relay bridge" },
+  "pentest-pi":      { label: "PenTest Pi",          color: "#EF4444", desc: "Penetration testing and vulnerability scanning" },
+  "pcm-signal-pi":   { label: "PCM-Signal Pi",       color: "#F59E0B", desc: "Codec-native governance and signal processing" },
+  "pq-pi":           { label: "PostQuantum Pi",      color: "#8B5CF6", desc: "ML-KEM-768 post-quantum encryption node" },
+  "cmmc-pi":         { label: "CMMC Pi",             color: "#00E5FF", desc: "CMMC Level 2 evidence chain node" },
+  "sovereign-pi":    { label: "SovereignPi Node",    color: "#F97316", desc: "Standalone sovereign computing node" },
+  "mac-mini-edge":   { label: "Mac Mini Edge",       color: "#94A3B8", desc: "Edge compute node" },
+  "macbook-hub":     { label: "MacBook Hub",         color: "#38BDF8", desc: "Hub node" },
 };
 
 function nodeTypeFor(id: string) {
@@ -327,7 +329,7 @@ function PiNodeCard({ node }: { node: FleetNode }) {
           className="flex h-10 w-10 items-center justify-center rounded-xl border text-lg shrink-0"
           style={{ borderColor: type.color + "30", backgroundColor: type.color + "10" }}
         >
-          {type.emoji}
+           <Cpu className="h-5 w-5" />
         </div>
 
         {/* Name + status */}
@@ -572,7 +574,7 @@ export function AddPiWizard({
                     disabled={requesting}
                     className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 text-left hover:border-primary/50 hover:bg-primary/5 transition-all", chosen?.key === nt.key ? "border-primary/60 bg-primary/5" : "border-border/30")}
                   >
-                    <span className="text-xl">{NODE_TYPES[nt.key]?.emoji ?? "🟣"}</span>
+                     <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary"><Cpu className="h-4 w-4" /></span>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm">{nt.label}</div>
                       <div className="text-xs text-muted-foreground">{nt.desc}</div>
@@ -671,7 +673,7 @@ export function AddPiWizard({
               </div>
 
               <div className="flex flex-col gap-2 mb-4 text-xs text-muted-foreground">
-                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Keep the Pi and Hub on the same local link</div>
+                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Confirm the Pi can reach the issuing API</div>
                  <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Never paste an enrollment secret into a public website</div>
                  <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Return here after the Pi sends an authenticated heartbeat</div>
               </div>
@@ -870,8 +872,8 @@ export default function PiFleetDashboard() {
     queryKey: ["pi-db-nodes"], queryFn: () => fetchDbNodes(getToken), refetchInterval: 30_000,
     enabled: isLoaded && !!isSignedIn,
   });
-  const { data: telemetryData, isLoading: telemetryLoading, refetch: refetchTelemetry } = useQuery({
-    queryKey: ["pi-authenticated-telemetry"], queryFn: () => fetchSovereignFleet(getToken), refetchInterval: 30_000,
+  const { data: signedFleet, isLoading: telemetryLoading, error: signedFleetError, refetch: refetchTelemetry } = useQuery({
+    queryKey: ["pi-signed-fleet"], queryFn: () => fetchSignedFleet(getToken), refetchInterval: 30_000,
     retry: false,
     enabled: isLoaded && !!isSignedIn,
   });
@@ -890,21 +892,16 @@ export default function PiFleetDashboard() {
     if (!isLoaded) return;
     if (!isSignedIn) {
       qc.removeQueries({ queryKey: ["pi-db-nodes"] });
-      qc.removeQueries({ queryKey: ["pi-authenticated-telemetry"] });
+      qc.removeQueries({ queryKey: ["pi-signed-fleet"] });
       qc.removeQueries({ queryKey: ["pi-signed-node-identities"] });
     } else {
       void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] });
-      void qc.invalidateQueries({ queryKey: ["pi-authenticated-telemetry"] });
+      void qc.invalidateQueries({ queryKey: ["pi-signed-fleet"] });
       void qc.invalidateQueries({ queryKey: ["pi-signed-node-identities"] });
     }
   }, [isLoaded, isSignedIn, qc]);
 
-  const dbNodes     = dbData?.nodes ?? [];
-  const fleetNodes  = mergeFleetNodes(dbNodes, telemetryData?.fleet ?? []);
-  const onlineCount = fleetNodes.filter(n => n.online).length;
-  const totalCount  = fleetNodes.length;
-  const hubOnline   = fleetNodes.some(n => /hub|macbook/i.test(n.id) && n.online);
-  const allHealthy  = onlineCount > 0 && onlineCount === totalCount;
+  const dbNodes = dbData?.nodes ?? [];
 
   function refresh() { void refetchTelemetry(); void refetchDb(); }
 
@@ -938,55 +935,20 @@ export default function PiFleetDashboard() {
                 Pi Fleet <span className="text-primary">Status</span>
               </h1>
                 <p className="max-w-lg text-base text-muted-foreground">
-                  Registered nodes and authenticated telemetry are shown separately. A connected cable or manual entry does not establish signed identity.
+                  Verified receipts, enrolled keys, and manual records—clearly separated. No discovery scan, cable, or registry entry can stand in for signed presence.
                 </p>
             </div>
 
-            {/* Big status summary */}
             <div className="flex shrink-0 flex-col gap-2">
-              {/* Three status pills */}
-              <div className="grid grid-cols-3 gap-2">
-                <div className={cn(
-                  "flex flex-col items-center gap-1 rounded-xl border px-4 py-3 transition-colors",
-                  hubOnline ? "border-emerald-500/30 bg-emerald-500/8" : "border-border/20 bg-muted/10",
-                )}>
-                  <div className="flex items-center gap-1.5">
-                    {hubOnline ? <Wifi className="h-4 w-4 text-emerald-400" /> : <WifiOff className="h-4 w-4 text-muted-foreground" />}
-                  </div>
-                  <div className="font-bold text-xs">{hubOnline ? "Hub Online" : "Hub Offline"}</div>
-                </div>
-
-                <div className={cn(
-                  "flex flex-col items-center gap-1 rounded-xl border px-4 py-3 transition-colors",
-                  onlineCount > 0 ? "border-emerald-500/30 bg-emerald-500/8" : "border-border/20 bg-muted/10",
-                )}>
-                  <div className="font-black text-xl text-foreground">{onlineCount}</div>
-                  <div className="font-bold text-xs">{onlineCount === 1 ? "Pi Online" : "Pis Online"}</div>
-                </div>
-
-                <div className={cn(
-                  "flex flex-col items-center gap-1 rounded-xl border px-4 py-3 transition-colors",
-                  allHealthy ? "border-emerald-500/30 bg-emerald-500/8" : totalCount > 0 ? "border-amber-500/30 bg-amber-500/8" : "border-border/20 bg-muted/10",
-                )}>
-                  <div className="flex items-center gap-1.5">
-                    {allHealthy
-                      ? <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                      : totalCount > 0
-                        ? <AlertTriangle className="h-4 w-4 text-amber-400" />
-                        : <ShieldCheck className="h-4 w-4 text-muted-foreground" />}
-                  </div>
-                  <div className="font-bold text-xs">{allHealthy ? "All Healthy" : totalCount > 0 ? "Check Nodes" : "No Nodes"}</div>
-                </div>
-              </div>
-
               <div className="flex gap-2">
                 <button
+                  data-testid="button-add-pi"
                   onClick={() => setShowWizard(true)}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   <Plus className="h-4 w-4" /> Add a Pi
                 </button>
-                <button onClick={refresh} className="flex items-center gap-2 rounded-xl border border-border/30 px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted/20 transition-colors">
+                <button data-testid="button-refresh-fleet" aria-label="Refresh signed fleet and manual registry" onClick={refresh} className="flex items-center gap-2 rounded-xl border border-border/30 px-3 py-2.5 text-xs text-muted-foreground hover:bg-muted/20 transition-colors">
                   <RefreshCw className={cn("h-3.5 w-3.5", (telemetryLoading || dbLoading) && "animate-spin")} />
                 </button>
               </div>
@@ -997,51 +959,15 @@ export default function PiFleetDashboard() {
 
       <div className="mx-auto max-w-4xl px-4 py-10 flex flex-col gap-10">
 
-        {/* ── Fleet node status grid ── */}
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold">Your Nodes</h2>
-              <p className="text-sm text-muted-foreground">
-                {totalCount > 0
-                  ? `${onlineCount} of ${totalCount} online — all events sealed with CRTA receipts automatically.`
-                  : "No nodes online yet. Add your first Pi to get started."}
-              </p>
-            </div>
-          </div>
-
-          {(telemetryLoading || dbLoading) ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl border border-border/20 bg-muted/10" />
-              ))}
-            </div>
-          ) : fleetNodes.length > 0 ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {fleetNodes.map(n => <PiNodeCard key={n.id} node={n} />)}
-            </div>
-          ) : (
-            /* Empty state — big friendly CTA */
-            <div className="flex flex-col items-center gap-5 rounded-2xl border border-dashed border-border/40 py-16 text-center px-6">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-border/30 bg-muted/10 text-3xl">🟣</div>
-              <div>
-                <div className="font-bold text-base mb-1">No Pis in your fleet yet</div>
-                <div className="text-sm text-muted-foreground max-w-sm">
-                  Choose the Pi's role, confirm its actual node ID, and enroll its key with the issuing API. A reachable device will not appear online until its signed heartbeat is accepted.
-                </div>
-              </div>
-              <button
-                onClick={() => setShowWizard(true)}
-                className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
-              >
-                <Plus className="h-4 w-4" /> Add your first Pi
-              </button>
-            </div>
-          )}
-        </div>
+        <SignedFleetView fleet={signedFleet} loading={telemetryLoading || !isLoaded} error={signedFleetError instanceof Error ? signedFleetError : null} onRetry={() => { void refetchTelemetry(); }} />
 
         <section>
-          <h2 className="mb-3 text-base font-bold">Manual operational registry entry</h2>
+          <div className="mb-3"><h2 className="text-base font-bold">Manual operational registry</h2><p className="mt-1 text-xs text-muted-foreground">Unverified records only. A registration receipt is not evidence of an enrolled signing key or a live Pi.</p></div>
+          {dbLoading ? <div className="mb-4 h-20 animate-pulse rounded-xl bg-muted/20" /> : dbData ? (
+            <div className="mb-4 space-y-2">
+              {dbNodes.length ? dbNodes.map(node => <div key={node.nodeId} data-testid={`row-manual-registry-${node.nodeId}`} className="flex flex-wrap items-center gap-2 rounded-xl border border-border/25 bg-card/20 px-4 py-3"><Server className="h-4 w-4 text-muted-foreground" /><span className="break-all font-mono text-xs">{node.nodeId}</span><span className="ml-auto rounded-full border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] text-amber-300">Manual · unverified</span></div>) : <p className="rounded-xl border border-dashed border-border/30 p-4 text-sm text-muted-foreground">No manual registry entries.</p>}
+            </div>
+          ) : <p role="alert" className="mb-4 rounded-xl border border-amber-500/30 p-4 text-sm text-amber-300">Manual registry unavailable. Its records are unknown.</p>}
           <ManualRegisterForm
             onSuccess={refresh}
             getToken={getToken}
@@ -1051,8 +977,7 @@ export default function PiFleetDashboard() {
           />
         </section>
 
-        {/* Registry records are merged into the fleet cards above; never render a
-            second registry row for the same stable node identity. */}
+        {/* Manual records are deliberately separate from the verified roster. */}
 
         {/* ── How it works ── */}
         <div>
@@ -1085,9 +1010,6 @@ export default function PiFleetDashboard() {
             ))}
           </div>
         </div>
-
-        {/* ── PHN Network Posture Panel ── */}
-        <PhnPosturePanel />
 
         {/* ── Nav links ── */}
         <div className="flex flex-wrap gap-3">

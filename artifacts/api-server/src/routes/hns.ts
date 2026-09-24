@@ -4,63 +4,312 @@
 // the full OSI stack with an IDMZ for home network cybersecurity governance.
 //
 // Endpoints:
-//   POST /hns/deploy              — deploy home network config; issues HNSVB-CR + HNSZN-CR
+//   POST /hns/deploy              — record home network configuration; issues HNSVB-CR + HNSZN-CR
 //   GET  /hns/posture/:homeId     — current governance posture with all receipt hashes
 //   POST /hns/grandma-lockdown    — emergency lockdown; issues HNSGM-CR + notifies guardian
 //   GET  /hns/deployments         — super admin: list all home deployments
 
-import { Router, type Request, type Response } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { db } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { createHash } from "crypto";
+import { clerkClient, getAuth } from "@clerk/express";
 import { requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { sendMail } from "../lib/mailer.js";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 
 const router = Router();
 
-// ── Bootstrap: hns_deployments ───────────────────────────────────────────────
-db.execute(sql`
-  CREATE TABLE IF NOT EXISTS hns_deployments (
-    id                  SERIAL PRIMARY KEY,
-    home_id             TEXT NOT NULL UNIQUE,
-    owner_email         TEXT NOT NULL DEFAULT '',
-    guardian_email      TEXT NOT NULL DEFAULT '',
-    grandma_device_mac  TEXT NOT NULL DEFAULT '',
-    vsf_site_hash       TEXT NOT NULL DEFAULT '',
-    mnt_topology_hash   TEXT NOT NULL DEFAULT '',
-    idmz_config         JSONB NOT NULL DEFAULT '{}',
-    hnsvb_receipt       TEXT,
-    hnszn_receipt       TEXT,
-    hnsgm_receipt       TEXT,
-    hnsgf_receipt       TEXT,
-    posture             TEXT NOT NULL DEFAULT 'green',
-    lockdown_active     BOOLEAN NOT NULL DEFAULT false,
-    deployed_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
-  )
-`).then(() => db.execute(sql`
-  CREATE TABLE IF NOT EXISTS hns_events (
-    id          SERIAL PRIMARY KEY,
-    home_id     TEXT NOT NULL,
-    event_type  TEXT NOT NULL,
-    layer       TEXT,
-    receipt     TEXT,
-    detail      TEXT NOT NULL DEFAULT '',
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-  )
-`)).then(() => {
-  console.log("[DB] tables ready: hns_deployments, hns_events");
-}).catch((e: unknown) => {
+// ── Bootstrap: HNS base tables ───────────────────────────────────────────────
+let hnsTablesReady: Promise<void> | undefined;
+function ensureHnsTables(): Promise<void> {
+  hnsTablesReady ??= (async () => {
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS hns_deployments (
+        id                  SERIAL PRIMARY KEY,
+        home_id             TEXT NOT NULL UNIQUE,
+        owner_email         TEXT NOT NULL DEFAULT '',
+        guardian_email      TEXT NOT NULL DEFAULT '',
+        grandma_device_mac  TEXT NOT NULL DEFAULT '',
+        vsf_site_hash       TEXT NOT NULL DEFAULT '',
+        mnt_topology_hash   TEXT NOT NULL DEFAULT '',
+        idmz_config         JSONB NOT NULL DEFAULT '{}',
+        hnsvb_receipt       TEXT,
+        hnszn_receipt       TEXT,
+        hnsgm_receipt       TEXT,
+        hnsgf_receipt       TEXT,
+        posture             TEXT NOT NULL DEFAULT 'green',
+        lockdown_active     BOOLEAN NOT NULL DEFAULT false,
+        deployed_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS hns_events (
+        id          SERIAL PRIMARY KEY,
+        home_id     TEXT NOT NULL,
+        event_type  TEXT NOT NULL,
+        layer       TEXT,
+        receipt     TEXT,
+        detail      TEXT NOT NULL DEFAULT '',
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      )
+    `);
+    console.log("[DB] tables ready: hns_deployments, hns_events");
+  })().catch((e: unknown) => {
+    hnsTablesReady = undefined;
+    throw e;
+  });
+  return hnsTablesReady;
+}
+
+void ensureHnsTables().catch((e: unknown) => {
   console.error("[DB] hns setup failed:", e);
+});
+
+/**
+ * HNS identity bridge: trust only a Clerk session verified by clerkMiddleware
+ * and resolved against Clerk's user record, or the existing signed platform
+ * session accepted by requireAuth. In particular, never use email headers or
+ * unverified Clerk session claims as owner identity.
+ */
+async function requireHnsIdentity(req: Request, res: Response, next: NextFunction): Promise<void> {
+  let clerkUserId: string | null = null;
+  try {
+    const auth = getAuth(req);
+    const claimUserId = auth.sessionClaims?.userId;
+    clerkUserId = auth.userId || (typeof claimUserId === "string" ? claimUserId : null);
+  } catch {
+    // Requests without Clerk middleware/session may still have a platform JWT.
+  }
+
+  if (!clerkUserId) {
+    requireAuth(req, res, next);
+    return;
+  }
+
+  try {
+    const user = await clerkClient.users.getUser(clerkUserId);
+    const primary = user.emailAddresses.find((address) => address.id === user.primaryEmailAddressId);
+    const verifiedEmail = primary?.verification?.status === "verified"
+      ? primary.emailAddress.trim().toLowerCase()
+      : "";
+    if (!verifiedEmail) {
+      res.status(401).json({ error: "A verified primary email is required." });
+      return;
+    }
+    (req as any).verifiedEmail = verifiedEmail;
+    (req as any).clerkUserId = clerkUserId;
+    next();
+  } catch {
+    res.status(401).json({ error: "Unable to verify the signed-in account." });
+  }
+}
+
+const wifiSecurityValues = [
+  "unknown",
+  "wpa2-personal",
+  "wpa3-personal",
+  "wpa2-enterprise",
+  "wpa3-enterprise",
+] as const;
+const guestIsolationValues = ["unknown", "configured", "not-configured"] as const;
+
+type OfficePlanProfile = {
+  homeId: string;
+  targetUsers: number;
+  routerModel: string;
+  apModel: string;
+  accessPointCount: number | null;
+  estimatedClientsPerAp: number | null;
+  dhcpPoolSize: number | null;
+  wifiSecurity: (typeof wifiSecurityValues)[number];
+  guestIsolation: (typeof guestIsolationValues)[number];
+};
+
+type OfficePlanDbRow = {
+  home_id: string;
+  target_users: number;
+  router_model: string;
+  ap_model: string;
+  access_point_count: number | null;
+  estimated_clients_per_ap: number | null;
+  dhcp_pool_size: number | null;
+  wifi_security: OfficePlanProfile["wifiSecurity"];
+  guest_isolation: OfficePlanProfile["guestIsolation"];
+};
+
+let officePlanTableReady: Promise<void> | undefined;
+function ensureOfficePlanTable(): Promise<void> {
+  officePlanTableReady ??= ensureHnsTables().then(() => db.execute(sql`
+    CREATE TABLE IF NOT EXISTS hns_office_plan_profiles (
+      home_id                   TEXT PRIMARY KEY REFERENCES hns_deployments(home_id) ON DELETE CASCADE,
+      target_users              INTEGER NOT NULL DEFAULT 50 CHECK (target_users BETWEEN 1 AND 2147483647),
+      router_model              TEXT NOT NULL CHECK (char_length(router_model) <= 120),
+      ap_model                  TEXT NOT NULL CHECK (char_length(ap_model) <= 120),
+      access_point_count        INTEGER CHECK (access_point_count BETWEEN 0 AND 100),
+      estimated_clients_per_ap INTEGER CHECK (estimated_clients_per_ap BETWEEN 1 AND 500),
+      dhcp_pool_size            INTEGER CHECK (dhcp_pool_size BETWEEN 1 AND 10000),
+      wifi_security             TEXT NOT NULL CHECK (wifi_security IN ('unknown', 'wpa2-personal', 'wpa3-personal', 'wpa2-enterprise', 'wpa3-enterprise')),
+      guest_isolation           TEXT NOT NULL CHECK (guest_isolation IN ('unknown', 'configured', 'not-configured')),
+      updated_at                TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `)).then(() => undefined).catch((e: unknown) => {
+    officePlanTableReady = undefined;
+    throw e;
+  });
+  return officePlanTableReady;
+}
+
+function officePlanResponse(row: OfficePlanDbRow): OfficePlanProfile {
+  return {
+    homeId: row.home_id,
+    targetUsers: row.target_users,
+    routerModel: row.router_model,
+    apModel: row.ap_model,
+    accessPointCount: row.access_point_count,
+    estimatedClientsPerAp: row.estimated_clients_per_ap,
+    dhcpPoolSize: row.dhcp_pool_size,
+    wifiSecurity: row.wifi_security,
+    guestIsolation: row.guest_isolation,
+  };
+}
+
+function parseOfficePlanBody(body: unknown): Omit<OfficePlanProfile, "homeId"> | null {
+  if (body === null || typeof body !== "object" || Array.isArray(body)) return null;
+  const input = body as Record<string, unknown>;
+  const allowedKeys = new Set([
+    "targetUsers", "routerModel", "apModel", "accessPointCount",
+    "estimatedClientsPerAp", "dhcpPoolSize", "wifiSecurity", "guestIsolation",
+  ]);
+  if (Object.keys(input).some((key) => !allowedKeys.has(key))) return null;
+
+  const targetUsers = input.targetUsers === undefined ? 50 : input.targetUsers;
+  const isIntegerInRange = (value: unknown, min: number, max: number): value is number =>
+    typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+  const nullableIntegerInRange = (value: unknown, min: number, max: number): value is number | null =>
+    value === null || isIntegerInRange(value, min, max);
+
+  if (!isIntegerInRange(targetUsers, 1, 2147483647)) return null;
+  if (typeof input.routerModel !== "string" || input.routerModel.length > 120) return null;
+  if (typeof input.apModel !== "string" || input.apModel.length > 120) return null;
+  if (!Object.hasOwn(input, "accessPointCount") || !nullableIntegerInRange(input.accessPointCount, 0, 100)) return null;
+  if (!Object.hasOwn(input, "estimatedClientsPerAp") || !nullableIntegerInRange(input.estimatedClientsPerAp, 1, 500)) return null;
+  if (!Object.hasOwn(input, "dhcpPoolSize") || !nullableIntegerInRange(input.dhcpPoolSize, 1, 10000)) return null;
+  if (!wifiSecurityValues.includes(input.wifiSecurity as (typeof wifiSecurityValues)[number])) return null;
+  if (!guestIsolationValues.includes(input.guestIsolation as (typeof guestIsolationValues)[number])) return null;
+
+  return {
+    targetUsers,
+    routerModel: input.routerModel,
+    apModel: input.apModel,
+    accessPointCount: input.accessPointCount,
+    estimatedClientsPerAp: input.estimatedClientsPerAp,
+    dhcpPoolSize: input.dhcpPoolSize,
+    wifiSecurity: input.wifiSecurity as OfficePlanProfile["wifiSecurity"],
+    guestIsolation: input.guestIsolation as OfficePlanProfile["guestIsolation"],
+  };
+}
+
+async function getOfficePlanOwner(homeId: string, email: string): Promise<"missing" | "denied" | "owner"> {
+  const deployment = await db.execute(sql`
+    SELECT owner_email FROM hns_deployments WHERE home_id = ${homeId} LIMIT 1
+  `);
+  if (deployment.rows.length === 0) return "missing";
+  const ownerEmail = ((deployment.rows[0] as { owner_email?: string | null }).owner_email ?? "").toLowerCase().trim();
+  return email.length > 0 && ownerEmail === email ? "owner" : "denied";
+}
+
+// ── Small-office Wi-Fi PLAN profile ──────────────────────────────────────────
+// These are owner-entered planning records, not measured telemetry or enforced
+// router settings. The estimated client density is explicitly an operator estimate.
+router.get("/hns/office/:homeId", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    await ensureHnsTables();
+    const rawHomeId = req.params.homeId;
+    const homeId = Array.isArray(rawHomeId) ? rawHomeId[0] : rawHomeId;
+    const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+    const ownership = await getOfficePlanOwner(homeId, verifiedEmail);
+    if (ownership === "missing") {
+      res.status(404).json({ ok: false, error: "Home ID not found" });
+      return;
+    }
+    if (ownership !== "owner") {
+      res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
+      return;
+    }
+
+    await ensureOfficePlanTable();
+    const result = await db.execute(sql`
+      SELECT home_id, target_users, router_model, ap_model, access_point_count,
+             estimated_clients_per_ap, dhcp_pool_size, wifi_security, guest_isolation
+      FROM hns_office_plan_profiles WHERE home_id = ${homeId} LIMIT 1
+    `);
+    const row = result.rows[0] as OfficePlanDbRow | undefined;
+    res.json({ ok: true, office: row ? officePlanResponse(row) : null });
+  } catch (e) {
+    console.error("[hns] office profile read:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
+});
+
+router.put("/hns/office/:homeId", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    await ensureHnsTables();
+    const rawHomeId = req.params.homeId;
+    const homeId = Array.isArray(rawHomeId) ? rawHomeId[0] : rawHomeId;
+    const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+    const ownership = await getOfficePlanOwner(homeId, verifiedEmail);
+    if (ownership === "missing") {
+      res.status(404).json({ ok: false, error: "Home ID not found" });
+      return;
+    }
+    if (ownership !== "owner") {
+      res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
+      return;
+    }
+
+    const profile = parseOfficePlanBody(req.body);
+    if (!profile) {
+      res.status(400).json({ ok: false, error: "Invalid office PLAN profile" });
+      return;
+    }
+
+    await ensureOfficePlanTable();
+    const result = await db.execute(sql`
+      INSERT INTO hns_office_plan_profiles
+        (home_id, target_users, router_model, ap_model, access_point_count,
+         estimated_clients_per_ap, dhcp_pool_size, wifi_security, guest_isolation, updated_at)
+      VALUES (${homeId}, ${profile.targetUsers}, ${profile.routerModel}, ${profile.apModel},
+              ${profile.accessPointCount}, ${profile.estimatedClientsPerAp}, ${profile.dhcpPoolSize},
+              ${profile.wifiSecurity}, ${profile.guestIsolation}, now())
+      ON CONFLICT (home_id) DO UPDATE SET
+        target_users = EXCLUDED.target_users,
+        router_model = EXCLUDED.router_model,
+        ap_model = EXCLUDED.ap_model,
+        access_point_count = EXCLUDED.access_point_count,
+        estimated_clients_per_ap = EXCLUDED.estimated_clients_per_ap,
+        dhcp_pool_size = EXCLUDED.dhcp_pool_size,
+        wifi_security = EXCLUDED.wifi_security,
+        guest_isolation = EXCLUDED.guest_isolation,
+        updated_at = now()
+      RETURNING home_id, target_users, router_model, ap_model, access_point_count,
+                estimated_clients_per_ap, dhcp_pool_size, wifi_security, guest_isolation
+    `);
+    res.json({ ok: true, office: officePlanResponse(result.rows[0] as OfficePlanDbRow) });
+  } catch (e) {
+    console.error("[hns] office profile write:", e);
+    res.status(500).json({ ok: false, error: "Internal error" });
+  }
 });
 
 // ── POST /hns/deploy ─────────────────────────────────────────────────────────
 // Issue HNSVB-CR (VSF-MNT bridge) + HNSZN-CR (IDMZ zone) receipts.
-// No Clerk auth required — the homeId is the credential; anyone can register a
-// new homeId. Re-deploy of an EXISTING homeId is gated by owner_email check below.
-router.post("/hns/deploy", async (req: Request, res: Response) => {
+// Authenticated users may register a new homeId. Ownership is bound to the
+// verified identity at creation; existing ownerless records are never claimed.
+router.post("/hns/deploy", requireHnsIdentity, async (req: Request, res: Response) => {
   try {
+    await ensureHnsTables();
     const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const {
       homeId, guardianEmail, grandmaDeviceMac,
@@ -86,7 +335,7 @@ router.post("/hns/deploy", async (req: Request, res: Response) => {
       SELECT owner_email FROM hns_deployments WHERE home_id = ${hid} LIMIT 1
     `);
     if (existing.rows.length > 0) {
-      const owner = (existing.rows[0] as { owner_email: string }).owner_email;
+      const owner = ((existing.rows[0] as { owner_email?: string | null }).owner_email ?? "").toLowerCase().trim();
       if (owner !== email && !isSuperAdminEmail(email)) {
         res.status(403).json({ ok: false, error: "Access denied — not the home owner" });
         return;
@@ -149,7 +398,7 @@ router.post("/hns/deploy", async (req: Request, res: Response) => {
     await db.execute(sql`
       INSERT INTO hns_events (home_id, event_type, layer, receipt, detail)
       VALUES (${hid}, 'deployed', 'L1-L7+IDMZ', ${hnsvbReceipt},
-              ${"VSF-MNT bridge sealed; IDMZ configured; Grandma Mode activated"})
+              ${"Deployment record created; IDMZ configuration recorded; Grandma Mode receipt issued"})
     `);
 
     // Notify guardian
@@ -157,18 +406,18 @@ router.post("/hns/deploy", async (req: Request, res: Response) => {
     if (gEmail) {
       sendMail({
         to: gEmail,
-        subject: `[GP-HNS] Home Network Deployed — ${hid}`,
+        subject: `[GP-HNS] Home Network Plan Recorded — ${hid}`,
         text: [
-          `Guardian Posse Home Network Sovereignty has been activated for Home ID: ${hid}`,
+          `A Guardian Posse Home Network deployment record was created for Home ID: ${hid}`,
           ``,
           `HNSVB-CR Bridge:  ${hnsvbReceipt}`,
           `HNSZN-CR IDMZ:    ${hnsznReceipt}`,
           `HNSGM-CR Grandma: ${hnsgmReceipt}`,
           ``,
-          `Your home network is now protected across all 7 OSI layers with an Industrial DMZ.`,
-          `Three VLANs are active: IoT (192.168.100.0/24), Personal (192.168.1.0/24), Trusted (192.168.10.0/24).`,
+          `The receipt records supplied deployment and IDMZ configuration data; this API does not apply router, VLAN, or firewall settings.`,
+          `Any VLAN details in the recorded configuration are configuration records, not confirmation of active network segmentation.`,
           ``,
-          `You are the designated guardian for this home network. You will receive alerts when anomalies are detected.`,
+          `You are listed as the designated guardian for this home network record.`,
         ].join("\n"),
       }).catch(() => {});
     }
@@ -189,8 +438,9 @@ router.post("/hns/deploy", async (req: Request, res: Response) => {
 });
 
 // ── GET /hns/posture/:homeId ──────────────────────────────────────────────────
-router.get("/hns/posture/:homeId", requireAuth, async (req: Request, res: Response) => {
+router.get("/hns/posture/:homeId", requireHnsIdentity, async (req: Request, res: Response) => {
   try {
+    await ensureHnsTables();
     const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const { homeId } = req.params as { homeId: string };
     const row = await db.execute(sql`
@@ -222,10 +472,11 @@ router.get("/hns/posture/:homeId", requireAuth, async (req: Request, res: Respon
 });
 
 // ── POST /hns/grandma-lockdown ────────────────────────────────────────────────
-// Emergency lockdown — issues new HNSGM-CR, notifies guardian, blocks all VLANs.
+// Emergency lockdown — records a lockdown request and issues HNSGM-CR.
 // Only the home owner or a super admin may trigger lockdown.
-router.post("/hns/grandma-lockdown", requireAuth, async (req: Request, res: Response) => {
+router.post("/hns/grandma-lockdown", requireHnsIdentity, async (req: Request, res: Response) => {
   try {
+    await ensureHnsTables();
     const verifiedEmail = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
     const { homeId } = req.body as { homeId?: string };
     if (!homeId?.trim()) {
@@ -269,28 +520,28 @@ router.post("/hns/grandma-lockdown", requireAuth, async (req: Request, res: Resp
     await db.execute(sql`
       INSERT INTO hns_events (home_id, event_type, layer, receipt, detail)
       VALUES (${dep.home_id}, 'lockdown', 'ALL', ${lockdownReceipt},
-              ${"Emergency lockdown activated — all VLANs blocked; guardian notified"})
+              ${"Lockdown request recorded; guardian notification attempted; no router changes applied by this API"})
     `);
 
     // Notify guardian immediately
     if (dep.guardian_email) {
       sendMail({
         to: dep.guardian_email,
-        subject: `🔴 [GP-HNS] EMERGENCY LOCKDOWN — ${dep.home_id}`,
+        subject: `🔴 [GP-HNS] LOCKDOWN REQUEST RECORDED — ${dep.home_id}`,
         text: [
-          `EMERGENCY: Home network lockdown has been activated for Home ID: ${dep.home_id}`,
+          `A lockdown request was recorded for Home ID: ${dep.home_id}`,
           ``,
-          `All network traffic has been blocked. A family member pressed the emergency lockdown button.`,
+          `This API recorded the request but does not apply firewall or router changes. Check the router separately to confirm its state.`,
           ``,
           `HNSGM-CR Lockdown Receipt: ${lockdownReceipt}`,
           `Timestamp: ${new Date(ts).toISOString()}`,
           ``,
-          `To restore network access, log in to Guardian QS and release the lockdown.`,
+          `This record does not change router settings; use the router's own controls if network access needs to be changed.`,
         ].join("\n"),
         html: `<div style="background:#1a0000;padding:2em;border:2px solid #f43f5e;border-radius:8px">
-          <h2 style="color:#f43f5e">🔴 Emergency Lockdown Activated</h2>
+          <h2 style="color:#f43f5e">🔴 Lockdown Request Recorded</h2>
           <p style="color:#fca5a5">Home ID: <strong>${dep.home_id}</strong></p>
-          <p style="color:#fca5a5">All network traffic has been blocked. A family member pressed the emergency button.</p>
+          <p style="color:#fca5a5">The request was recorded by this API; no firewall or router changes were applied. Check the router separately to confirm its state.</p>
           <p style="color:#fca5a5;font-family:monospace;font-size:0.8em">HNSGM-CR: ${lockdownReceipt}</p>
         </div>`,
       }).catch(() => {});
