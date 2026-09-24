@@ -572,6 +572,16 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     "autospec:5184:/autospec/"
   )
 
+  # A cached Vite dist must not hide updated local Pi Fleet code after a Hub
+  # package update. Hash the build inputs, not only the base path/port.
+  _grid_source_fingerprint() {
+    local grid_root="$REPO_ROOT/artifacts/atombeam-grid"
+    find "$grid_root/src" "$grid_root/public" \
+      "$grid_root/index.html" "$grid_root/vite.config.ts" "$grid_root/package.json" \
+      -type f -exec shasum -a 256 {} + |
+      LC_ALL=C sort | shasum -a 256 | awk '{print $1}'
+  }
+
   for _entry in "${SIBLING_CONFIG[@]}"; do
     _app="${_entry%%:*}"
     _rest="${_entry#*:}"
@@ -582,7 +592,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
     _build_marker="$_base"
     if [ "$_app" = "atombeam-grid" ]; then
-      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}"
+      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_grid_source_fingerprint)"
     fi
 
     if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
@@ -598,6 +608,11 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
         PORT="${_port}" \
         VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
           pnpm --filter "${_pkg}" run build
+      fi
+      # Export generators can update tracked inputs during a build. Record the
+      # resulting fingerprint to avoid rebuilding unchanged sources on every boot.
+      if [ "$_app" = "atombeam-grid" ]; then
+        _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_grid_source_fingerprint)"
       fi
       printf '%s\n' "$_build_marker" > "$_base_marker"
       echo "  -> ${_app} build complete"

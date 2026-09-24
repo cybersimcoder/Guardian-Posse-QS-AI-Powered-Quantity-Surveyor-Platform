@@ -178,6 +178,69 @@ try {
 NODE
 }
 
+announce_pi_bonjour() {
+  local role="$1"
+  local services_dir="${PI_FLEET_AVAHI_SERVICES_DIR:-/etc/avahi/services}"
+  local avahi_daemon="${PI_FLEET_AVAHI_DAEMON:-avahi-daemon}"
+  local service_file="$services_dir/gp-pi.service"
+  local temporary=""
+
+  if [[ "$role" != "sovereign" && "$role" != "pentest" ]]; then
+    echo "WARNING: Bonjour advertisement skipped: invalid Pi role." >&2
+    return 0
+  fi
+  if [[ "$(uname -s 2>/dev/null || true)" != "Linux" ]]; then
+    return 0
+  fi
+  if ! command -v "$avahi_daemon" >/dev/null 2>&1; then
+    echo "WARNING: avahi-daemon is unavailable; Pi Bonjour advertisement was not installed." >&2
+    return 0
+  fi
+
+  if [[ -L "$services_dir" ]] ||
+     ! mkdir -p "$services_dir" ||
+     ! chmod 755 "$services_dir" ||
+     ! chown root:root "$services_dir"; then
+    echo "WARNING: could not prepare root-owned Avahi service directory; Pi Bonjour advertisement was skipped." >&2
+    return 0
+  fi
+  temporary="$(mktemp "$services_dir/.gp-pi.service.XXXXXX")" || {
+    echo "WARNING: could not create Avahi service file; Pi Bonjour advertisement was skipped." >&2
+    return 0
+  }
+  if ! cat >"$temporary" <<XML
+<?xml version="1.0" standalone="no"?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">Guardian Posse %h (${role}) Pi</name>
+  <service>
+    <type>_gp-pi._tcp</type>
+    <port>22</port>
+    <txt-record>version=1</txt-record>
+    <txt-record>role=${role}</txt-record>
+  </service>
+</service-group>
+XML
+  then
+    rm -f "$temporary" || true
+    echo "WARNING: could not write Avahi service file; Pi Bonjour advertisement was skipped." >&2
+    return 0
+  fi
+  if ! chmod 644 "$temporary" || ! chown root:root "$temporary" ||
+     ! mv -f "$temporary" "$service_file"; then
+    rm -f "$temporary" || true
+    echo "WARNING: could not install root-owned Avahi service file; Pi Bonjour advertisement was skipped." >&2
+    return 0
+  fi
+
+  if ! command -v systemctl >/dev/null 2>&1 ||
+     ! systemctl enable --now avahi-daemon.service; then
+    echo "WARNING: Bonjour service file is installed, but avahi-daemon could not be enabled and started (system may be offline or systemd unavailable)." >&2
+    return 0
+  fi
+  echo "Pi Bonjour discovery hint installed; it is spoofable and does not prove identity or SSH readiness."
+}
+
 install_main() {
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; return 1; }
 local API="" ROLE="" NODE_ID="" ROLE_SET=false NODE_ID_SET=false
@@ -222,6 +285,7 @@ install -d -o root -g root -m 700 /etc/pi-fleet /var/lib/pi-fleet /var/lib/pi-fl
 install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/sbin/pi-fleet-agent
 
   enroll_transaction "$config_file" "$agent_file" /var/lib/pi-fleet "$API" "$ROLE" "$NODE_ID"
+  announce_pi_bonjour "$ROLE"
 
   cat >/etc/systemd/system/pi-fleet-agent.service.tmp <<'UNIT'
 [Unit]

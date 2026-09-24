@@ -51,8 +51,10 @@ vi.mock("@workspace/db", () => ({
 
 const previousNodeEnv = process.env.NODE_ENV;
 const previousSessionSecret = process.env.SESSION_SECRET;
+const previousPlatformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
 process.env.NODE_ENV = "development";
 process.env.SESSION_SECRET = "pi-telemetry-clerk-auth-test-secret";
+Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
 
 const { default: router } = await import("./pi-telemetry.js");
 
@@ -85,6 +87,11 @@ describe("Pi operator routes multi-session admin authorization", () => {
       method: "GET",
       path: "/telemetry/pi2/enrollment-kit",
       successStatus: 200,
+    },
+    {
+      method: "GET",
+      path: "/telemetry/pi2/nearby",
+      successStatus: 409,
     },
     {
       method: "GET",
@@ -137,6 +144,8 @@ describe("Pi operator routes multi-session admin authorization", () => {
     else process.env.NODE_ENV = previousNodeEnv;
     if (previousSessionSecret === undefined) delete process.env.SESSION_SECRET;
     else process.env.SESSION_SECRET = previousSessionSecret;
+    if (previousPlatformDescriptor) Object.defineProperty(process, "platform", previousPlatformDescriptor);
+    else Reflect.deleteProperty(process, "platform");
   });
 
   async function request(
@@ -184,5 +193,13 @@ describe("Pi operator routes multi-session admin authorization", () => {
 
   it("continues to allow legacy administrator sessions", async () => {
     expect(await request(routeCases[0], undefined, `Bearer ${legacyAdminToken}`)).toBe(201);
+  });
+
+  it("returns the explicit Mac Hub requirement to an authorized non-Mac caller", async () => {
+    const response = await fetch(`${baseUrl}/api/telemetry/pi2/nearby`, {
+      headers: { "x-test-clerk-user": "clerk-admin" },
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "mac_hub_required" });
   });
 });

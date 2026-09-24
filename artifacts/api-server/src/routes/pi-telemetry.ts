@@ -9,6 +9,7 @@ import { registerDemoPiNode } from "./demo-live.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { requirePiOperatorAdmin } from "../middleware/piOperatorAdmin.js";
 import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
+import { discoverNearbyPiServices } from "../lib/piBonjourDiscovery.js";
 import {
   receiptSigningPayload,
   type SignedTelemetryReceipt,
@@ -36,6 +37,26 @@ router.get("/telemetry/pi2/enrollment-kit", requirePiOperatorAdmin, (req: Reques
   } catch (error) {
     logRouteError(req, error, "Pi enrollment kit generation failed");
     res.status(500).json({ error: "pi_enrollment_kit_unavailable" });
+  }
+});
+
+router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request, res: Response) => {
+  if (process.platform !== "darwin") {
+    res.status(409).json({ error: "mac_hub_required" });
+    return;
+  }
+  try {
+    const candidates = await discoverNearbyPiServices();
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      ok: true,
+      source: "macos-bonjour",
+      scannedAt: new Date().toISOString(),
+      candidates,
+    });
+  } catch {
+    logRouteError(req, new Error("bonjour_unavailable"), "Pi nearby Bonjour discovery unavailable");
+    res.status(503).json({ error: "bonjour_unavailable" });
   }
 });
 

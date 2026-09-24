@@ -18,6 +18,17 @@ assert_eq() {
   }
 }
 
+chown() {
+  [[ "$1" == "root:root" ]] || return 1
+  printf '%s\n' "$2" >>"$tmp/chown-calls"
+  [[ "${AVAHI_CHOWN_FAIL:-false}" != "true" ]]
+}
+
+systemctl() {
+  printf '%s\n' "$*" >>"$tmp/systemctl-calls"
+  [[ "${AVAHI_SYSTEMCTL_FAIL:-false}" != "true" ]]
+}
+
 result="$(resolve_identity "$config" false "" false "" https://hub.example)"
 assert_eq "$result" $'sovereign\npi1-sovereign'
 result="$(resolve_identity "$config" true pentest false "" https://hub.example)"
@@ -135,5 +146,73 @@ if resolve_identity "$config" false "" false "" https://hub.example >/dev/null 2
   echo "corrupt configuration was accepted" >&2
   exit 1
 fi
+
+# The optional Bonjour service is static, role-limited, and contains no identity
+# or enrollment material. Ownership and systemd actions are mocked for fixtures.
+fixture_bin="$tmp/bin"
+fixture_services="$tmp/avahi/services"
+mkdir -p "$fixture_bin"
+printf '#!/bin/sh\nexit 0\n' >"$fixture_bin/avahi-daemon"
+chmod +x "$fixture_bin/avahi-daemon"
+export PATH="$fixture_bin:$PATH"
+export PI_FLEET_AVAHI_SERVICES_DIR="$fixture_services"
+export PI_FLEET_AVAHI_DAEMON=avahi-daemon
+announce_output="$(announce_pi_bonjour pentest 2>&1)"
+service_xml="$(cat "$fixture_services/gp-pi.service")"
+[[ "$service_xml" == *"Guardian Posse %h (pentest) Pi"* &&
+   "$service_xml" == *"<type>_gp-pi._tcp</type>"* &&
+   "$service_xml" == *"<port>22</port>"* &&
+   "$service_xml" == *"<txt-record>version=1</txt-record>"* &&
+   "$service_xml" == *"<txt-record>role=pentest</txt-record>"* ]] || {
+  echo "Bonjour service XML did not contain the expected role-safe discovery hint" >&2
+  exit 1
+}
+[[ "$service_xml" != *"nodeId"* && "$service_xml" != *"Home"* &&
+   "$service_xml" != *"ticket"* && "$service_xml" != *"key"* &&
+   "$service_xml" != *"https://"* ]] || {
+  echo "Bonjour service XML exposed identity or enrollment data" >&2
+  exit 1
+}
+[[ "$announce_output" == *"spoofable"* && "$(cat "$tmp/systemctl-calls")" == "enable --now avahi-daemon.service" ]] || {
+  echo "Bonjour setup omitted its trust boundary or daemon activation" >&2
+  exit 1
+}
+[[ "$(wc -l <"$tmp/chown-calls")" -eq 2 ]] || {
+  echo "Bonjour service directory and XML were not both made root-owned" >&2
+  exit 1
+}
+
+if announce_pi_bonjour 'pentest</name><service>' >/dev/null 2>&1; then
+  # Invalid roles are deliberately non-fatal to installation, but must not
+  # alter the previously written service XML.
+  assert_eq "$(cat "$fixture_services/gp-pi.service")" "$service_xml"
+else
+  echo "invalid Bonjour role disrupted installation" >&2
+  exit 1
+fi
+
+missing_output="$(PI_FLEET_AVAHI_DAEMON=definitely-not-installed announce_pi_bonjour sovereign 2>&1)"
+[[ "$missing_output" == *"avahi-daemon is unavailable"* ]] || {
+  echo "missing Avahi daemon was not explicitly reported" >&2
+  exit 1
+}
+
+AVAHI_SYSTEMCTL_FAIL=true
+export AVAHI_SYSTEMCTL_FAIL
+offline_output="$(announce_pi_bonjour sovereign 2>&1)"
+unset AVAHI_SYSTEMCTL_FAIL
+[[ "$offline_output" == *"could not be enabled and started"* ]] || {
+  echo "Avahi activation failure was not explicitly reported" >&2
+  exit 1
+}
+
+AVAHI_CHOWN_FAIL=true
+export AVAHI_CHOWN_FAIL
+setup_output="$(announce_pi_bonjour sovereign 2>&1)"
+unset AVAHI_CHOWN_FAIL
+[[ "$setup_output" == *"could not prepare root-owned Avahi service directory"* ]] || {
+  echo "Avahi setup failure was not explicitly reported" >&2
+  exit 1
+}
 
 echo "install-pi-fleet-agent identity tests passed"
