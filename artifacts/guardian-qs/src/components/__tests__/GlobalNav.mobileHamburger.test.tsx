@@ -4,9 +4,9 @@
  * What is being tested
  * ────────────────────
  * At 375 px width (typical phone) the desktop nav is hidden and the
- * hamburger button is shown instead.  When an admin user opens the drawer,
- * every top-level menu section — including the four admin-only entries
- * (SpiderClaw, Cybersecurity, Sovereignty, Command) — must be present in
+  * hamburger button is shown instead. When an admin user opens the drawer,
+  * every retained top-level section, including Sovereignty and Command, is
+  * present in
  * the DOM.
  *
  * jsdom does not apply CSS, so `md:hidden` / `hidden md:flex` have no
@@ -129,7 +129,7 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     expect(drawerIsOpen()).toBe(true);
   });
 
-  it("mobile drawer shows all 10 menu section labels for an admin user", () => {
+  it("mobile drawer shows the retained menu section labels for an admin user", () => {
     render(<GlobalNav />);
 
     act(() => {
@@ -143,11 +143,8 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
       /^Project Management$/i,
       /^Cluster Control Center$/i,
       /^Nuclear$/i,
-      /^Robot Governance$/i,
       /^Secure Comms$/i,
       /^Apps$/i,
-      /^SpiderClaw$/i,
-      /^Cybersecurity$/i,
       /^Sovereignty$/i,
       /Command/i, // full label is "⌘ Command" — partial match
     ];
@@ -160,15 +157,16 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     }
   });
 
-  it("admin-only labels (SpiderClaw, Cybersecurity, Sovereignty, Command) are present after open", () => {
+  it("retains Sovereignty and Command but removes the retired top-level menus", () => {
     render(<GlobalNav />);
 
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /open menu/i }));
     });
 
-    expect(screen.getAllByText(/^SpiderClaw$/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/^Cybersecurity$/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^SpiderClaw$/i)).toBeNull();
+    expect(screen.queryByText(/^Cybersecurity$/i)).toBeNull();
+    expect(screen.queryByText(/^Robot Governance$/i)).toBeNull();
     expect(screen.getAllByText(/^Sovereignty$/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Command/i).length).toBeGreaterThan(0);
   });

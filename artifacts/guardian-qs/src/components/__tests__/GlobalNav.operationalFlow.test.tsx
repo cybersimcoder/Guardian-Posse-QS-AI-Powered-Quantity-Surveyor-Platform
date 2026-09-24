@@ -16,8 +16,8 @@ describe("GlobalNav — operational flow curation", () => {
       "② Assess Field Compliance",
       "③ Calculate & Plan Work",
       "④ Run Specialist Tools",
-      "① Configure Agent Operations",
-      "② Run Local AI Tools",
+      "① Prepare & Install — complete in order",
+      "④ Post-Install Monitoring",
       "① Run Local Operations",
       "② Govern Fleet & Sites",
       "③ Administer & Audit",
@@ -49,7 +49,7 @@ describe("GlobalNav — operational flow curation", () => {
       "Initial Hub Setup",
       "Configure Codebook",
       "Start Secure Video Call",
-      "Evidence Collection",
+      "Fleet Commissioning",
       "Sovereign Desktop Agent",
     ]) {
       expect(navSource).toContain(retainedEntry);
@@ -65,13 +65,20 @@ describe("GlobalNav — operational flow curation", () => {
     );
   });
 
-  it("exposes the commercial catalogue without replacing operational SpiderClaw tools", () => {
+  it("keeps the product catalogue entry without a separate SpiderClaw menu", () => {
     expect(navSource).toContain('label: "Products"');
     expect(navSource).toContain('path: "/products"');
     expect(navSource).toContain(
       '{ name: "SpiderClaw Standalone",        path: "/guardianposse-grid/spiderclaw-standalone",     icon: Shield,      external: true }',
     );
-    expect(navSource).toContain('path: "/spiderclaw-agent-hub"');
+    expect(navSource).not.toContain('key: "spiderclaw"');
     expect(navSource).not.toContain('path: "/guardianposse-grid/get-spiderclaw"');
+  });
+
+  it("merges robot governance into Cluster Control Center without the review section", () => {
+    expect(navSource).toContain("...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS");
+    expect(navSource).not.toContain('label: "Robot Governance"');
+    expect(navSource).not.toContain('label: "④ Review & Govern"');
+    expect(navSource).not.toContain('key: "cybersec"');
   });
 });

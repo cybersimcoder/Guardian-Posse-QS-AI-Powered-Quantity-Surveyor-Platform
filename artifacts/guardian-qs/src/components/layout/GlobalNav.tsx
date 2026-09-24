@@ -49,9 +49,7 @@ interface DropdownMenuDef {
 
 // ── Menu definitions ─────────────────────────────────────────────────────────
 
-// Customer-facing commercial products.  Keep this separate from the
-// operational SpiderClaw menu below: those entries are tools for an installed
-// platform, while this menu is the product catalogue and install entry points.
+// Customer-facing commercial products and install entry points.
 const PRODUCTS_MENU: DropdownMenuDef = {
   key: "products",
   label: "Products",
@@ -203,16 +201,6 @@ const DEPLOY_MENU: DropdownMenuDef = {
       ],
     },
     {
-      label: "④ Review & Govern",
-      items: [
-        { name: "Governance Operations", path: "/governance-operations",    icon: ShieldCheck },
-        { name: "Governance Council",   path: "/govrnd-council",            icon: Users },
-        { name: "Hive Mind",            path: "/govrnd-hive-mind",          icon: Brain },
-        { name: "Cross-Chain",          path: "/govrnd-cross-chain",        icon: GitMerge },
-        { name: "Zapier Evidence",      path: "/zapier-evidence",           icon: Zap },
-      ],
-    },
-    {
       label: "Pi Device Management",
       items: [
         { name: "Hub Automations",         path: "/hub-automations",           icon: Zap },
@@ -223,14 +211,8 @@ const DEPLOY_MENU: DropdownMenuDef = {
   ],
 };
 
-// ── Robot Governance — installation process + post-install operations ─────────
-// One path for a governed robot deployment: install → verify → evidence → monitor.
-const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
-  key: "robot-governance",
-  label: "Robot Governance",
-  icon: Bot,
-  twoCol: true,
-  groups: [
+// Robot deployment steps are grouped inside Cluster Control Center.
+const ROBOT_GOVERNANCE_GROUPS: NavGroup[] = [
     {
       label: "① Prepare & Install — complete in order",
       items: [
@@ -268,8 +250,7 @@ const ROBOT_GOVERNANCE_MENU: DropdownMenuDef = {
         { name: "Security Operations",     path: "/soc-dashboard",       icon: Monitor },
       ],
     },
-  ],
-};
+];
 
 // ── Secure Comms — configure crypto posture, then call, message, and verify ────
 const SECURE_COMMS_MENU: DropdownMenuDef = {
@@ -336,117 +317,6 @@ const ECOSYSTEM_MENU: DropdownMenuDef = {
         { name: "Governed AI Workspace",    path: "/ai-workspace",               icon: Brain },
         { name: "Nuclear Compliance",       path: "/nuclear-compliance",         icon: ShieldCheck },
         { name: "Connection Fabric",        path: "/connection-fabric",          icon: Network },
-      ],
-    },
-  ],
-};
-
-const SPIDERCLAW_MENU: DropdownMenuDef = {
-  key: "spiderclaw",
-  label: "SpiderClaw",
-  icon: Shield,
-  groups: [
-    {
-      label: "① Configure Agent Operations",
-      items: [
-        { name: "Agent Hub",              path: "/spiderclaw-agent-hub",         icon: Brain },
-        { name: "CMMC Coach",             path: "/spiderclaw-cmmc-coach",        icon: ShieldAlert },
-        { name: "CMMC L2 Hub",            path: "/spiderclaw-cmmc-l2",           icon: ShieldCheck },
-        { name: "Skill Packs",            path: "/spiderclaw-skill-packs",       icon: Package },
-      ],
-    },
-    {
-      label: "② Run Local AI Tools",
-      items: [
-        { name: "RAG Search",             path: "/spiderclaw-rag",               icon: Database },
-        { name: "AI Shootout",            path: "/spiderclaw-shootout",          icon: Swords },
-        { name: "Jobs Queue",             path: "/spiderclaw-jobs",              icon: ClipboardList },
-        { name: "Relay Chat",             path: "/spiderclaw-relay",             icon: ArrowRightLeft },
-        { name: "Context Meter",          path: "/spiderclaw-context-meter",     icon: Activity },
-      ],
-    },
-  ],
-};
-
-const CYBERSEC_MENU: DropdownMenuDef = {
-  key: "cybersec",
-  label: "Cybersecurity",
-  icon: ShieldCheck,
-  twoCol: true,
-  groups: [
-    {
-      label: "① Discover & Triage",
-      items: [
-        { name: "CISA KEV Catalog",          path: "/kev-catalog",                   icon: Radio },
-        { name: "PCAP Analyzer",             path: "/kojie-tools/pcap-analyzer",     icon: Network,       external: true },
-        { name: "IP Address Classifier",     path: "/calc/ip-classifier",             icon: Network },
-        { name: "Port Risk Reference",       path: "/calc/port-risk",                 icon: Radio },
-        { name: "CVSS v3.1 Calculator",      path: "/calc/cvss-calculator",           icon: ShieldAlert },
-        { name: "Pen Testing Hub",           path: "/kojie-tools/pentest-hub",        icon: Crosshair,     external: true },
-      ],
-    },
-    {
-      label: "② Assess & Scope",
-      items: [
-        { name: "NIST CSF 2.0 Assessor",      path: "/calc/nist-csf-assessment",      icon: ClipboardCheck },
-        { name: "NIST 800-171 Tracker",       path: "/calc/nist-800-171",             icon: ClipboardCheck },
-        { name: "IEC 62443 SL Assessor",      path: "/calc/iec62443-sl-assessor",      icon: Network },
-        { name: "NIST AI RMF Scorer",         path: "/calc/nist-ai-rmf",               icon: Brain },
-        { name: "Nuclear CDA Screener",       path: "/calc/nuclear-cyber-screener",   icon: Radiation },
-        { name: "NERC CIP BES Classifier",    path: "/calc/nerc-cip-classifier",      icon: BatteryCharging },
-        { name: "Security Risk Metrics",      path: "/srm-dashboard",                  icon: ShieldAlert },
-      ],
-    },
-    {
-      label: "③ Harden & Govern",
-      items: [
-        { name: "HTTP Security Headers",     path: "/calc/http-security-headers",   icon: Lock },
-        { name: "Password Entropy",          path: "/calc/password-entropy",        icon: Key },
-        { name: "Privileged Access Mgmt",    path: "/pam-dashboard",                 icon: Key },
-        { name: "Data Center Security",      path: "/dce-dashboard",                 icon: Database },
-        { name: "AI Risk Governance",        path: "/air-dashboard",                 icon: Brain },
-        { name: "Security Awareness Training",path: "/saw-dashboard",                icon: BookOpen },
-        { name: "G-Code Security Scanner",   path: "/calc/machinist-gcode-scanner", icon: ShieldCheck },
-      ],
-    },
-    {
-      label: "④ Prove & Audit",
-      items: [
-        { name: "Evidence Collection",        path: "/evidence-collection-center",           icon: ClipboardList },
-        { name: "Evidence Relay",             path: "/evidence-relay",                       icon: ArrowRightLeft },
-        { name: "CMMC L2 Evidence Hub",       path: "/cmmc-evidence",                        icon: ShieldCheck },
-        { name: "CMMC L1 Evidence",           path: "/demo-live/cmmc",                       icon: Shield },
-        { name: "CMMC Posture Monitor",       path: "/ai-governance-evidence/cmmc-monitor",  icon: Activity,     external: true },
-        { name: "Assessor Report Generator",  path: "/assessor-report-gen",                  icon: FileText },
-        { name: "Tamper-Proof Attestation",   path: "/tamper-proof-attestation",             icon: Lock },
-        { name: "SpiderClaw Platforms",       path: "/zeroclaw-platforms",                   icon: Layers },
-        { name: "PCM Evidence Connector",     path: "/kojie-tools/pcm-evidence-connector",   icon: GitMerge,     external: true },
-        { name: "Nucleus Audit Engine",       path: "/kojie-tools/nucleus-audit-engine",     icon: Layers,       external: true },
-        { name: "Hash Generator",             path: "/calc/hash-generator",                  icon: Hash },
-        { name: "JWT Decoder",                path: "/calc/jwt-decoder",                     icon: Key },
-      ],
-    },
-    {
-      label: "⑤ Monitor & Respond",
-      items: [
-        { name: "Cybersecurity Ops Center",    path: "/cyb-dashboard",                   icon: Monitor },
-        { name: "Threat Hunting Platform",     path: "/thr-dashboard",                   icon: Crosshair },
-        { name: "Network Security Monitor",    path: "/nsm-dashboard",                   icon: Network },
-        { name: "Forensics & Response Node",   path: "/frn-dashboard",                   icon: FlaskConical },
-        { name: "Watchdog Governance",         path: "/kojie-tools/watchdog-governance", icon: Activity,     external: true },
-        { name: "Operational Risk Mgmt 2.0",   path: "/orm2-dashboard",                  icon: ShieldAlert },
-        { name: "Business Continuity",         path: "/bcr-dashboard",                   icon: RefreshCw },
-        { name: "Supply Chain Risk",           path: "/sct-dashboard",                   icon: Package },
-      ],
-    },
-    {
-      label: "⑥ Field & Edge Security",
-      items: [
-        { name: "Pi Installer Enclave",       path: "/kojie-tools/pi-enclave",       icon: Cpu,         external: true },
-        { name: "Pen Testing Pi — Hak5 Command Center", path: "/kojie-tools/pentest-pi", icon: Usb,       external: true },
-        { name: "Bash Bunny Wizard",          path: "/hak5-bunny",                    icon: Usb },
-        { name: "GP Home Network Pi",         path: "/gp-home-network",               icon: Home },
-        { name: "ARC Certification",          path: "/arc-certification",             icon: FileCheck2 },
       ],
     },
   ],
@@ -606,11 +476,9 @@ export function GlobalNav() {
     PRODUCTS_MENU,
     SCHEDULES_MENU,
     NUCLEAR_MENU,
-    DEPLOY_MENU,
-    ROBOT_GOVERNANCE_MENU,
+    { ...DEPLOY_MENU, groups: [...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS] },
     SECURE_COMMS_MENU,
     appsMenu,
-    ...(isAdmin ? [SPIDERCLAW_MENU, CYBERSEC_MENU] : []),
     ...(canOperateSovereignty ? [SOVEREIGNTY_MENU] : []),
     ...(isAdmin ? [COMMAND_MENU] : []),
   ];

@@ -5,9 +5,9 @@
  * ────────────────────
  * At 1024 px width (minimum desktop breakpoint) the nav container uses
  * `overflow-x-auto` so every button is reachable by horizontal scroll.
- * This test confirms that all 11 nav buttons — "Projects" plus the 10
- * dropdown menus (Project Management, Cluster Control Center, Nuclear, Robot Governance,
- * Secure Comms, Apps, SpiderClaw, Cybersecurity, Sovereignty, Command) —
+  * This test confirms that all 9 nav entries — "Projects" plus the 8
+  * dropdown menus (Products, Project Management, Nuclear, Cluster Control Center,
+  * Secure Comms, Apps, Sovereignty, Command) —
  * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
  * triggers the open-state change when clicked.
@@ -86,7 +86,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     setViewportWidth(1024);
   });
 
-  it("renders all 11 desktop nav buttons (Projects + 10 dropdown menus)", () => {
+  it("renders the curated desktop nav buttons without the retired menus", () => {
     render(<GlobalNav />);
 
     // Direct link
@@ -94,14 +94,12 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
 
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
+      /^Products$/i,
       /Project Management/i,
       /Cluster Control Center/i,
       /Nuclear/i,
-      /Robot Governance/i,
       /Secure Comms/i,
       /Apps/i,
-      /SpiderClaw/i,
-      /Cybersecurity/i,
       /Sovereignty/i,
       /Command/i,
     ];
@@ -111,6 +109,9 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
         screen.getByRole("button", { name: label }),
         `Expected a button matching ${label}`
       ).toBeTruthy();
+    }
+    for (const removed of [/^Robot Governance$/i, /^SpiderClaw$/i, /^Cybersecurity$/i]) {
+      expect(screen.queryByRole("button", { name: removed })).toBeNull();
     }
   });
 
@@ -164,11 +165,11 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(navEl!.contains(commandBtn)).toBe(true);
   });
 
-  it("groups the robot deployment process from SDK install through monitoring", () => {
+  it("groups robot deployment under Cluster Control Center, without Review & Govern", () => {
     render(<GlobalNav />);
 
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /Robot Governance/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Cluster Control Center/i }));
     });
 
     expect(screen.getByText(/1 · Download Governance SDK/i)).toBeTruthy();
@@ -177,6 +178,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.queryByText(/VeriGate Pi Testbed/i)).toBeNull();
     expect(screen.getByText(/Gather Installation Logs/i)).toBeTruthy();
     expect(screen.getByText(/Post-Install Monitoring/i)).toBeTruthy();
+    expect(screen.queryByText(/Review & Govern/i)).toBeNull();
   });
 
   it("provides a direct secure video-call link", () => {
@@ -192,23 +194,4 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.getByText(/PQC Inventory Scanner/i)).toBeTruthy();
   });
 
-  it("groups cybersecurity work by the operator process", () => {
-    render(<GlobalNav />);
-
-    act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /^Cybersecurity/i }));
-    });
-
-    expect(screen.getByText(/Discover & Triage/i)).toBeTruthy();
-    expect(screen.getByText(/Assess & Scope/i)).toBeTruthy();
-    expect(screen.getByText(/Harden & Govern/i)).toBeTruthy();
-    expect(screen.getByText(/Prove & Audit/i)).toBeTruthy();
-    expect(screen.getByText(/Monitor & Respond/i)).toBeTruthy();
-    expect(screen.getByText(/Field & Edge Security/i)).toBeTruthy();
-    expect(screen.getByText(/^PCAP Analyzer$/i)).toBeTruthy();
-    expect(screen.getByText(/^NIST CSF 2.0 Assessor$/i)).toBeTruthy();
-    expect(screen.getByText(/^Evidence Collection$/i)).toBeTruthy();
-    expect(screen.getByText(/^Watchdog Governance$/i)).toBeTruthy();
-    expect(screen.getByText(/^Pi Installer Enclave$/i)).toBeTruthy();
-  });
 });

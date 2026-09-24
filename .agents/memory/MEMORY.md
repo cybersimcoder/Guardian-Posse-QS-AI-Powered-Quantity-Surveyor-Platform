@@ -6,7 +6,6 @@
 - [LSOA macOS release acceptance](lsoa-macos-release-acceptance.md) — tagged native releases must be signed/notarized; clean Apple Silicon checks run without any app or admin credentials.
 - [LSOA Linux release boundary](lsoa-linux-release-boundary.md) — Linux desktop support is x86_64-only and READY proves installed package/launcher integration, not a running GUI or model.
 - [Legacy macOS delivery gate](legacy-macos-delivery-gate.md) — legacy offline DMGs are manual-update, arm64-only releases; notarize and validate before, never after, publishing.
-- [Guardian QS security navigation](guardian-qs-security-navigation.md) — Guardian QS is the process hub; Kojie Tools remains the route-level calculator library.
 - [LSOA local-model boundary](lsoa-local-model-boundary.md) — local chat is strictly HTTP loopback Ollama; a remote model URL would violate the local-only product claim.
 - [LSOA governed compression boundary](lsoa-governed-compression-boundary.md) — local NC2 compression may run only after loopback, codec-fingerprint, and byte-for-byte checks; codebook Full mode stays fail-closed pending acceptance.
 - [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
