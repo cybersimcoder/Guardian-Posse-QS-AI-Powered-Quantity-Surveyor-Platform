@@ -2177,6 +2177,122 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /governance-report-workspaces/{workspaceId}/grok-draft:
+    post:
+      operationId: createGovernanceGrokDraft
+      tags: [Governance Report Workspaces]
+      summary: Request an owner-only, metadata-minimized draft from Perplexity Grok
+      description: Sends only an allowlisted report type/framework projection, aggregate counts, and an existing revision hash. The response is draft-only and makes no compliance or approval determination.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: "#/components/parameters/GovernanceReportWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmptyObjectInput"
+      responses:
+        "200":
+          description: Draft and the exact safe manual-copy packet; no actions or approvals are taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrokDraftResult"
+        "400":
+          description: Invalid workspace ID or non-empty request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "413":
+          description: Safe provider metadata exceeded its configured size limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Authentication is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Workspace not found or caller is not its owner
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Perplexity returned an error or malformed response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "504":
+          description: Perplexity request timed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
+  /pentest-pi/ai-review:
+    post:
+      operationId: createPentestPiAiReview
+      tags: [Pen Testing Pi]
+      summary: Request a draft-only review of server-scoped engagement aggregates
+      description: Available only in Pi mode behind the Pen Testing key. The engagement ID is used only for local finding filtering and is never sent to Perplexity. Findings titles, descriptions, targets, identities, and receipts are excluded.
+      security: [{ PentestBearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PentestPiAiReviewInput"
+      responses:
+        "200":
+          description: Draft and safe manual-copy packet only; no actions or approvals are taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GrokDraftResult"
+        "400":
+          description: Invalid engagement ID or request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "413":
+          description: Safe provider metadata exceeded its configured size limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Missing or invalid Pen Testing key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "502":
+          description: Perplexity returned an error or malformed response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "503":
+          description: Pen Testing key is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "504":
+          description: Perplexity request timed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+
   /geospatial-governance/contract:
     get:
       operationId: getGeospatialGovernanceContract
@@ -2598,6 +2714,10 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+    PentestBearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: PENTEST_API_KEY
     ServiceClientBearer:
       type: http
       scheme: bearer
@@ -3210,6 +3330,49 @@ components:
               type: string
               enum: [cmmc-l1-hub, nist-ai-rmf-hub, nist800171r3-hub, iec62443-3-3-hub]
             ingestedAt: { type: string, format: date-time }
+
+    EmptyObjectInput:
+      type: object
+      additionalProperties: false
+
+    PentestPiAiReviewInput:
+      type: object
+      additionalProperties: false
+      required: [engagementId]
+      properties:
+        engagementId: { type: string, minLength: 1, maxLength: 128, pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$" }
+
+    GrokDraftResult:
+      type: object
+      additionalProperties: false
+      required: [provider, model, draft, inputSha256, computerPacket]
+      properties:
+        provider: { type: string, const: perplexity }
+        model: { type: string, const: xai/grok-4.6 }
+        draft: { type: string, minLength: 1, maxLength: 12000 }
+        inputSha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        computerPacket:
+          type: object
+          additionalProperties: false
+          required: [label, status, model, instructions, projection, outputConstraints]
+          properties:
+            label: { type: string, const: NOT_SENT_TO_COMPUTER }
+            status: { type: string, const: DRAFT_ONLY }
+            model: { type: string, const: xai/grok-4.6 }
+            instructions: { type: string, maxLength: 2000 }
+            projection:
+              type: object
+              additionalProperties: true
+            outputConstraints:
+              type: object
+              additionalProperties: false
+              required: [maxCharacters, draftOnly, requireHumanReview, prohibitComplianceClaims, prohibitApprovalsAndActions]
+              properties:
+                maxCharacters: { type: integer, const: 12000 }
+                draftOnly: { type: boolean, const: true }
+                requireHumanReview: { type: boolean, const: true }
+                prohibitComplianceClaims: { type: boolean, const: true }
+                prohibitApprovalsAndActions: { type: boolean, const: true }
 
     GovernanceReportDocumentInput:
       type: object

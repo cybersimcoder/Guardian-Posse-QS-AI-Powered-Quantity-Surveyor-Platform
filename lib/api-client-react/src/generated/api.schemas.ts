@@ -577,6 +577,50 @@ export type FrameworkNativeEvidence = FrameworkNativeEvidenceInput & ({
   ingestedAt: string;
 });
 
+export interface EmptyObjectInput { [key: string]: unknown }
+
+export interface PentestPiAiReviewInput {
+  /**
+     * @minLength 1
+     * @maxLength 128
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._:-]*$
+     */
+  engagementId: string;
+}
+
+export type GrokDraftResultComputerPacketProjection = { [key: string]: unknown };
+
+export type GrokDraftResultComputerPacketOutputConstraints = {
+  maxCharacters: 12000;
+  draftOnly: true;
+  requireHumanReview: true;
+  prohibitComplianceClaims: true;
+  prohibitApprovalsAndActions: true;
+};
+
+export type GrokDraftResultComputerPacket = {
+  label: 'NOT_SENT_TO_COMPUTER';
+  status: 'DRAFT_ONLY';
+  model: 'xai/grok-4.6';
+  /** @maxLength 2000 */
+  instructions: string;
+  projection: GrokDraftResultComputerPacketProjection;
+  outputConstraints: GrokDraftResultComputerPacketOutputConstraints;
+};
+
+export interface GrokDraftResult {
+  provider: 'perplexity';
+  model: 'xai/grok-4.6';
+  /**
+     * @minLength 1
+     * @maxLength 12000
+     */
+  draft: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputSha256: string;
+  computerPacket: GrokDraftResultComputerPacket;
+}
+
 export interface GovernanceReportDocumentInput { [key: string]: unknown }
 
 export interface GovernanceReportFinding { [key: string]: unknown }

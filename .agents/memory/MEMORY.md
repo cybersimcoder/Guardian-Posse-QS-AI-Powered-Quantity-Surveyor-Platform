@@ -148,3 +148,4 @@
 - [Recruiter candidate ownership boundary](recruiter-candidate-ownership-boundary.md) — visibility requires both scout and contact ownership; global provider dedup can strand another owner's discovery.
 - [Recruiter admin email identity](recruiter-admin-email-identity.md) — verified secondary Clerk addresses may establish admin identity; unverified aliases never do.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.
+- [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.

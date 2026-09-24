@@ -16,6 +16,13 @@ import {
   GetGovernanceReportWorkspaceParams,
   UpdateGovernanceReportWorkspaceBody,
 } from "@workspace/api-zod";
+import {
+  GrokDraftError,
+  buildSafeComputerPacket,
+  canDraftGovernanceWorkspace,
+  governanceDraftProjection,
+  requestGrokDraft,
+} from "../services/perplexityGrokDraft.js";
 
 const REPORT_TYPES = new Set(["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"]);
 const SUPPORTED_POSTURE_FRAMEWORKS = new Set(["NIST CSF 2.0", "NIST SP 800-53", "ISO 27001:2022", "SOC 2 Type II", "CMMC L2", "FedRAMP", "PCI DSS v4", "HIPAA", "GDPR", "NERC CIP", "IEC 62443", "DISA STIG", "CMMC Level 1", "NIST AI RMF", "NIST SP 800-171 Rev 3", "IEC 62443-3-3"]);
@@ -132,6 +139,58 @@ governanceReportWorkspacesRouter.get("/governance-report-workspaces/:workspaceId
   const row = await workspaceForRead(req, parsed.data.workspaceId);
   if (!row) return res.status(404).json({ error: "not_found" });
   res.json(await responseWorkspaceDetail(row));
+});
+
+governanceReportWorkspacesRouter.post("/governance-report-workspaces/:workspaceId/grok-draft", async (req, res): Promise<void> => {
+  const params = GetGovernanceReportWorkspaceParams.safeParse(req.params);
+  if (!params.success) {
+    invalid(res, params.error);
+    return;
+  }
+  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body) || Object.keys(req.body).length !== 0) {
+    res.status(400).json({ error: "validation_error", details: "Request body must be an empty object" });
+    return;
+  }
+
+  // Unlike the ordinary read endpoint, this AI operation is strictly owner-only,
+  // including for admins. Do not retrieve or disclose any workspace content for
+  // a non-owner.
+  const workspace = (await db.select().from(governanceReportWorkspacesTable).where(and(
+    eq(governanceReportWorkspacesTable.id, params.data.workspaceId),
+    eq(governanceReportWorkspacesTable.ownerEmail, owner(req)),
+  )).limit(1))[0];
+  if (!workspace || !canDraftGovernanceWorkspace(workspace.ownerEmail, owner(req))) {
+    res.status(404).json({ error: "not_found" });
+    return;
+  }
+  const revision = workspace.latestRevision
+    ? (await db.select().from(governanceReportRevisionsTable).where(and(
+      eq(governanceReportRevisionsTable.workspaceId, workspace.id),
+      eq(governanceReportRevisionsTable.revisionNumber, workspace.latestRevision),
+    )).limit(1))[0] ?? null
+    : null;
+  const postureImports = await db.select().from(governanceReportPostureImportsTable)
+    .where(eq(governanceReportPostureImportsTable.workspaceId, workspace.id));
+  const projection = governanceDraftProjection({
+    reportType: workspace.reportType,
+    postureFrameworks: postureImports.map(row => row.framework),
+    allowedFrameworks: SUPPORTED_POSTURE_FRAMEWORKS,
+    findings: workspace.findings,
+    evidenceReferences: workspace.evidenceReferences,
+    revisionSha256: revision?.htmlSha256,
+  });
+  try {
+    res.json(await requestGrokDraft(projection));
+  } catch (error) {
+    if (error instanceof GrokDraftError) {
+      res.status(error.status).json({
+        error: error.code, details: error.message,
+        computerPacket: buildSafeComputerPacket(projection),
+      });
+      return;
+    }
+    res.status(502).json({ error: "provider_request_failed", details: "Perplexity draft request failed" });
+  }
 });
 
 governanceReportWorkspacesRouter.patch("/governance-report-workspaces/:workspaceId", async (req, res) => {

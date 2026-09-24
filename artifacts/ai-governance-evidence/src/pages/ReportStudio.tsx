@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ACTIVE_FRAMEWORKS, type ActiveFramework } from '@/lib/governanceEvidenceModel';
 import { buildPrintableComplianceReport, ReportValidationError, type ReportType, type ApprovalState, type ReportFinding, type PrintableReportInput } from '@/lib/printableComplianceReport';
-import { FileText, Plus, Trash2, Download, Eye, ShieldCheck, AlertCircle, FileSignature, Save, UploadCloud, History, MessageSquare, CheckCircle, Database } from 'lucide-react';
+import { FileText, Plus, Trash2, Download, Eye, ShieldCheck, AlertCircle, FileSignature, Save, UploadCloud, History, MessageSquare, CheckCircle, Database, Copy, WandSparkles } from 'lucide-react';
 import { apiHeaders, getApiBase, getStoredToken } from '@/lib/api';
 import {
   useListGovernanceReportWorkspaces,
@@ -20,6 +20,188 @@ import {
   getExportGovernanceReportWorkspaceQueryKey
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
+
+type GrokDraftResponse = {
+  provider: "perplexity";
+  model: "xai/grok-4.6";
+  draft: string;
+  inputSha256: string;
+  computerPacket: Record<string, unknown>;
+};
+
+export function GrokDraftAssistPanel({ workspaceId }: { workspaceId: string }) {
+  const [result, setResult] = useState<GrokDraftResponse | null>(null);
+  const [fallbackPacket, setFallbackPacket] = useState<Record<string, unknown> | null>(null);
+  const [draft, setDraft] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
+  const controllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    controllerRef.current?.abort();
+    setResult(null);
+    setFallbackPacket(null);
+    setDraft("");
+    setIsLoading(false);
+    setError(null);
+    setCopyMessage(null);
+    return () => controllerRef.current?.abort();
+  }, [workspaceId]);
+
+  const generateDraft = async () => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setResult(null);
+    setDraft("");
+    setIsLoading(true);
+    setError(null);
+    setFallbackPacket(null);
+    setCopyMessage(null);
+
+    try {
+      const response = await fetch(
+        `${getApiBase()}/api/governance-report-workspaces/${encodeURIComponent(workspaceId)}/grok-draft`,
+        {
+          method: "POST",
+          headers: apiHeaders(),
+          body: JSON.stringify({}),
+          signal: controller.signal
+        }
+      );
+      if (!response.ok) {
+        let message = `Draft generation failed (${response.status})`;
+        try {
+          const errorBody = await response.json();
+          if (!controller.signal.aborted && errorBody?.computerPacket?.label === "NOT_SENT_TO_COMPUTER") {
+            setFallbackPacket(errorBody.computerPacket);
+          }
+          if (typeof errorBody?.details === "string") message = errorBody.details;
+          else if (typeof errorBody?.message === "string") message = errorBody.message;
+          else if (typeof errorBody?.error === "string") message = errorBody.error;
+        } catch {
+          // Keep the explicit status message when the response has no JSON error.
+        }
+        throw new Error(message);
+      }
+
+      const payload = await response.json();
+      if (
+        payload?.provider !== "perplexity" ||
+        payload?.model !== "xai/grok-4.6" ||
+        typeof payload?.draft !== "string" ||
+        typeof payload?.inputSha256 !== "string" ||
+        !payload?.computerPacket ||
+        typeof payload.computerPacket !== "object" ||
+        Array.isArray(payload.computerPacket)
+      ) {
+        throw new Error("The draft service returned an invalid response.");
+      }
+      setResult(payload as GrokDraftResponse);
+      setDraft(payload.draft);
+    } catch (e: any) {
+      if (e?.name !== "AbortError") setError(e?.message || "Unable to generate a draft. Please retry.");
+    } finally {
+      if (!controller.signal.aborted) setIsLoading(false);
+    }
+  };
+
+  const copyToClipboard = async (value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyMessage(`${label} copied.`);
+    } catch {
+      setCopyMessage(`Could not copy ${label.toLowerCase()}. Check clipboard permissions and retry.`);
+    }
+  };
+
+  return (
+    <section className="p-4 space-y-3 border-b border-border/50" aria-label="Grok draft assist">
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <WandSparkles className="w-3.5 h-3.5" /> Grok Draft Assist
+        </h4>
+        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-500/30 bg-amber-500/10 text-amber-600">
+          Review required
+        </span>
+      </div>
+      <p className="text-[10px] text-muted-foreground leading-relaxed">
+        Generates a draft for your review. It is not evidence, proof, or approval. Nothing is saved or submitted; review and paste into the report yourself.
+      </p>
+      <button
+        type="button"
+        onClick={generateDraft}
+        disabled={isLoading}
+        data-testid="button-generate-grok-draft"
+        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-primary/40 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-semibold transition-colors disabled:opacity-50"
+      >
+        <WandSparkles className="w-3.5 h-3.5" /> {isLoading ? "Generating draft..." : result || error ? "Retry draft generation" : "Generate draft"}
+      </button>
+      {isLoading && <p role="status" data-testid="status-grok-draft-loading" className="text-[10px] text-muted-foreground">Requesting a workspace draft…</p>}
+      {error && (
+        <div role="alert" data-testid="status-grok-draft-error" className="rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-[10px] text-destructive">
+          {error}
+        </div>
+      )}
+      {fallbackPacket && (
+        <button type="button" onClick={() => copyToClipboard(JSON.stringify(fallbackPacket, null, 2), "Computer packet")}
+          className="w-full rounded border border-border px-3 py-2 text-xs font-semibold" data-testid="button-copy-computer-packet-fallback">
+          Copy redacted Computer packet instead (manual handoff; not connected)
+        </button>
+      )}
+      {result && (
+        <div className="space-y-2.5">
+          <div className="text-[9px] text-muted-foreground">
+            Provider: {result.provider} · Model: {result.model}
+          </div>
+          <label htmlFor="grok-draft-text" className="block text-[10px] font-bold uppercase tracking-wider text-amber-600">
+            Editable draft — REVIEW REQUIRED
+          </label>
+          <textarea
+            id="grok-draft-text"
+            data-testid="textarea-grok-draft"
+            value={draft}
+            onChange={e => setDraft(e.target.value)}
+            rows={6}
+            className="w-full bg-background border border-border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary/50 text-foreground resize-y"
+          />
+          <div className="text-[9px] text-muted-foreground">
+            Input SHA-256: <span data-testid="text-grok-input-sha256" className="font-mono break-all">{result.inputSha256}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => copyToClipboard(draft, "Draft")}
+              data-testid="button-copy-grok-draft"
+              className="flex items-center justify-center gap-1 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-[10px] font-semibold"
+            >
+              <Copy className="w-3 h-3" /> Copy draft
+            </button>
+            <button
+              type="button"
+              onClick={() => copyToClipboard(JSON.stringify(result.computerPacket, null, 2), "Computer packet")}
+              data-testid="button-copy-computer-packet"
+              className="flex items-center justify-center gap-1 px-2 py-1.5 rounded border border-border bg-muted/10 hover:bg-muted/30 text-[10px] font-semibold"
+            >
+              <Copy className="w-3 h-3" /> Copy Computer packet
+            </button>
+          </div>
+          <details className="text-[10px]">
+            <summary data-testid="button-view-computer-packet" className="cursor-pointer text-muted-foreground">View Computer packet</summary>
+            <pre data-testid="text-computer-packet" className="mt-2 max-h-40 overflow-auto rounded border border-border bg-background p-2 text-[9px] whitespace-pre-wrap break-words">
+              {JSON.stringify(result.computerPacket, null, 2)}
+            </pre>
+          </details>
+          <p className="text-[9px] text-muted-foreground leading-relaxed">
+            Copying the Computer packet is a manual handoff only. It has not been connected or sent anywhere.
+          </p>
+        </div>
+      )}
+      {copyMessage && <p role="status" data-testid="status-grok-draft-copy" className="text-[10px] text-muted-foreground">{copyMessage}</p>}
+    </section>
+  );
+}
 
 const REPORT_TYPES: ReportType[] = ["SSP", "SAP", "SAR", "POA&M", "cATO Package", "Insurance Package"];
 const APPROVAL_STATES: ApprovalState[] = ["DRAFT", "REVIEWED", "APPROVED"];
@@ -951,6 +1133,8 @@ export default function ReportStudio() {
                     >
                       <UploadCloud className="w-3.5 h-3.5" /> {isImporting ? 'Importing...' : 'Import Posture Data'}
                     </button>
+
+                      <GrokDraftAssistPanel key={activeWorkspaceId} workspaceId={activeWorkspaceId} />
 
                     {activeWorkspaceDetail?.currentExportSha256 && (
     <div className="mt-2 text-center">

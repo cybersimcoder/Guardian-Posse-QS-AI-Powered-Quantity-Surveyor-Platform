@@ -62,6 +62,7 @@ import type {
   CrmPipelineStage,
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
+  EmptyObjectInput,
   ErrorEnvelope,
   ForbiddenResponse,
   FpeActivity,
@@ -105,6 +106,7 @@ import type {
   GovernanceReportWorkspaceDetail,
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
+  GrokDraftResult,
   HealthStatus,
   ImportFpeFileBody,
   ListCnAuditParams,
@@ -119,6 +121,7 @@ import type {
   MarssimSurveyUnit,
   Measurement,
   NotFoundResponse,
+  PentestPiAiReviewInput,
   Photo,
   PhotoSet,
   ProgressClaim,
@@ -7443,6 +7446,165 @@ export function useExportGovernanceReportWorkspace<TData = Awaited<ReturnType<ty
 
 
 
+
+export const getCreateGovernanceGrokDraftUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/api/governance-report-workspaces/${workspaceId}/grok-draft`
+}
+
+/**
+ * Sends only an allowlisted report type/framework projection, aggregate counts, and an existing revision hash. The response is draft-only and makes no compliance or approval determination.
+ * @summary Request an owner-only, metadata-minimized draft from Perplexity Grok
+ */
+export const createGovernanceGrokDraft = async (workspaceId: string,
+    emptyObjectInput: EmptyObjectInput, options?: Parameters<typeof customFetch>[1]): Promise<GrokDraftResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GrokDraftResult>(getCreateGovernanceGrokDraftUrl(workspaceId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(emptyObjectInput)
+  }
+);}
+
+
+
+
+
+export const getCreateGovernanceGrokDraftMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGovernanceGrokDraft>>, TError,CreateGovernanceGrokDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGovernanceGrokDraft>>, TError,CreateGovernanceGrokDraftMutationVariables, TContext> => {
+
+const mutationKey = ['createGovernanceGrokDraft'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGovernanceGrokDraft>>, CreateGovernanceGrokDraftMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  createGovernanceGrokDraft(workspaceId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGovernanceGrokDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createGovernanceGrokDraft>>>
+    export type CreateGovernanceGrokDraftMutationBody = BodyType<EmptyObjectInput>
+    export type CreateGovernanceGrokDraftMutationError = ErrorType<ErrorEnvelope>
+    export type CreateGovernanceGrokDraftMutationVariables = {workspaceId: string;data: BodyType<EmptyObjectInput>}
+
+    /**
+ * @summary Request an owner-only, metadata-minimized draft from Perplexity Grok
+ */
+export const useCreateGovernanceGrokDraft = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGovernanceGrokDraft>>, TError,CreateGovernanceGrokDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGovernanceGrokDraft>>,
+        TError,
+        CreateGovernanceGrokDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateGovernanceGrokDraftMutationOptions(options));
+    }
+
+export const getCreatePentestPiAiReviewUrl = () => {
+
+
+
+
+  return `/api/pentest-pi/ai-review`
+}
+
+/**
+ * Available only in Pi mode behind the Pen Testing key. The engagement ID is used only for local finding filtering and is never sent to Perplexity. Findings titles, descriptions, targets, identities, and receipts are excluded.
+ * @summary Request a draft-only review of server-scoped engagement aggregates
+ */
+export const createPentestPiAiReview = async (pentestPiAiReviewInput: PentestPiAiReviewInput, options?: Parameters<typeof customFetch>[1]): Promise<GrokDraftResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GrokDraftResult>(getCreatePentestPiAiReviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pentestPiAiReviewInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePentestPiAiReviewMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPentestPiAiReview>>, TError,CreatePentestPiAiReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPentestPiAiReview>>, TError,CreatePentestPiAiReviewMutationVariables, TContext> => {
+
+const mutationKey = ['createPentestPiAiReview'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPentestPiAiReview>>, CreatePentestPiAiReviewMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPentestPiAiReview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePentestPiAiReviewMutationResult = NonNullable<Awaited<ReturnType<typeof createPentestPiAiReview>>>
+    export type CreatePentestPiAiReviewMutationBody = BodyType<PentestPiAiReviewInput>
+    export type CreatePentestPiAiReviewMutationError = ErrorType<ErrorEnvelope>
+    export type CreatePentestPiAiReviewMutationVariables = {data: BodyType<PentestPiAiReviewInput>}
+
+    /**
+ * @summary Request a draft-only review of server-scoped engagement aggregates
+ */
+export const useCreatePentestPiAiReview = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPentestPiAiReview>>, TError,CreatePentestPiAiReviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPentestPiAiReview>>,
+        TError,
+        CreatePentestPiAiReviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePentestPiAiReviewMutationOptions(options));
+    }
 
 export const getGetGeospatialGovernanceContractUrl = () => {
 

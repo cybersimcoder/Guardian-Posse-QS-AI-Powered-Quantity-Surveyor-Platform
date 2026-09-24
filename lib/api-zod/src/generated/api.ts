@@ -2619,6 +2619,90 @@ export const ExportGovernanceReportWorkspaceResponse = zod.unknown()
 
 
 /**
+ * Sends only an allowlisted report type/framework projection, aggregate counts, and an existing revision hash. The response is draft-only and makes no compliance or approval determination.
+ * @summary Request an owner-only, metadata-minimized draft from Perplexity Grok
+ */
+export const CreateGovernanceGrokDraftParams = zod.object({
+  "workspaceId": zod.coerce.string()
+})
+
+export const CreateGovernanceGrokDraftBody = zod.object({
+
+})
+
+export const createGovernanceGrokDraftResponseDraftMax = 12000;
+
+export const createGovernanceGrokDraftResponseInputSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createGovernanceGrokDraftResponseComputerPacketInstructionsMax = 2000;
+
+
+
+export const CreateGovernanceGrokDraftResponse = zod.object({
+  "provider": zod.literal("perplexity"),
+  "model": zod.literal("xai/grok-4.6"),
+  "draft": zod.string().min(1).max(createGovernanceGrokDraftResponseDraftMax),
+  "inputSha256": zod.string().regex(createGovernanceGrokDraftResponseInputSha256RegExp),
+  "computerPacket": zod.object({
+  "label": zod.literal("NOT_SENT_TO_COMPUTER"),
+  "status": zod.literal("DRAFT_ONLY"),
+  "model": zod.literal("xai/grok-4.6"),
+  "instructions": zod.string().max(createGovernanceGrokDraftResponseComputerPacketInstructionsMax),
+  "projection": zod.record(zod.string(), zod.unknown()),
+  "outputConstraints": zod.object({
+  "maxCharacters": zod.literal(12000),
+  "draftOnly": zod.literal(true),
+  "requireHumanReview": zod.literal(true),
+  "prohibitComplianceClaims": zod.literal(true),
+  "prohibitApprovalsAndActions": zod.literal(true)
+})
+})
+})
+
+
+/**
+ * Available only in Pi mode behind the Pen Testing key. The engagement ID is used only for local finding filtering and is never sent to Perplexity. Findings titles, descriptions, targets, identities, and receipts are excluded.
+ * @summary Request a draft-only review of server-scoped engagement aggregates
+ */
+export const createPentestPiAiReviewBodyEngagementIdMax = 128;
+
+
+export const createPentestPiAiReviewBodyEngagementIdRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._:-]*$');
+
+
+export const CreatePentestPiAiReviewBody = zod.object({
+  "engagementId": zod.string().min(1).max(createPentestPiAiReviewBodyEngagementIdMax).regex(createPentestPiAiReviewBodyEngagementIdRegExp)
+})
+
+export const createPentestPiAiReviewResponseDraftMax = 12000;
+
+export const createPentestPiAiReviewResponseInputSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const createPentestPiAiReviewResponseComputerPacketInstructionsMax = 2000;
+
+
+
+export const CreatePentestPiAiReviewResponse = zod.object({
+  "provider": zod.literal("perplexity"),
+  "model": zod.literal("xai/grok-4.6"),
+  "draft": zod.string().min(1).max(createPentestPiAiReviewResponseDraftMax),
+  "inputSha256": zod.string().regex(createPentestPiAiReviewResponseInputSha256RegExp),
+  "computerPacket": zod.object({
+  "label": zod.literal("NOT_SENT_TO_COMPUTER"),
+  "status": zod.literal("DRAFT_ONLY"),
+  "model": zod.literal("xai/grok-4.6"),
+  "instructions": zod.string().max(createPentestPiAiReviewResponseComputerPacketInstructionsMax),
+  "projection": zod.record(zod.string(), zod.unknown()),
+  "outputConstraints": zod.object({
+  "maxCharacters": zod.literal(12000),
+  "draftOnly": zod.literal(true),
+  "requireHumanReview": zod.literal(true),
+  "prohibitComplianceClaims": zod.literal(true),
+  "prohibitApprovalsAndActions": zod.literal(true)
+})
+})
+})
+
+
+/**
  * Describes supported event types, signing requirements, and the receipt semantics. It contains no tenant data or credentials.
  * @summary Get the public geospatial governance integration contract
  */
