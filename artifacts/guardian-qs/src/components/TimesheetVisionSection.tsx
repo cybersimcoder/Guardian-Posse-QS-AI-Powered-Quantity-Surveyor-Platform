@@ -13,7 +13,8 @@ import {
   FileText, Upload, Cpu, Send, Trash2, CheckCircle,
   XCircle, ChevronDown, ChevronUp, AlertTriangle,
 } from "lucide-react";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { apiHeaders } from "@/lib/api";
+import { HUB_AUTOMATIONS_BASE, hubAutomationFetch as apiFetch } from "@/lib/hubAutomationsApi";
 
 // ─── types ────────────────────────────────────────────────────────────────────
 
@@ -51,16 +52,6 @@ export interface TimesheetUpload {
 }
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
-
-const BASE = `${getApiBase()}/hub-automations`;
-
-async function apiFetch(path: string, opts: RequestInit = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...apiHeaders() },
-    ...opts,
-  });
-  return res.json();
-}
 
 function fmtDate(iso: string | null) {
   if (!iso) return "—";
@@ -229,6 +220,7 @@ export default function TimesheetVisionSection() {
 
   const [uploads,     setUploads]     = useState<TimesheetUpload[]>([]);
   const [loadingUpl,  setLoadingUpl]  = useState(true);
+  const [uploadsError, setUploadsError] = useState("");
   const [showHistory, setShowHistory] = useState(false);
 
   const [sending,     setSending]     = useState<Record<number, boolean>>({});
@@ -239,9 +231,11 @@ export default function TimesheetVisionSection() {
 
   const loadUploads = useCallback(async () => {
     setLoadingUpl(true);
+    setUploadsError("");
     try {
       const d = await apiFetch("/timesheet/uploads");
       if (d.ok) setUploads(d.uploads ?? []);
+      else setUploadsError(d.error ?? "Could not load recent timesheets.");
     } finally { setLoadingUpl(false); }
   }, []);
 
@@ -253,11 +247,16 @@ export default function TimesheetVisionSection() {
     try {
       const fd = new FormData();
       fd.append("file", file);
-      const res = await fetch(`${BASE}/timesheet/extract`, {
+      const uploadHeaders = apiHeaders();
+      delete uploadHeaders["Content-Type"]; // Let the browser set the multipart boundary.
+      const res = await fetch(`${HUB_AUTOMATIONS_BASE}/timesheet/extract`, {
         method: "POST",
-        headers: apiHeaders(),   // no Content-Type — browser sets multipart boundary
+        headers: uploadHeaders,
         body: fd,
       });
+      if (!res.headers.get("content-type")?.includes("application/json")) {
+        throw new Error(`Timesheet API returned a non-JSON response (HTTP ${res.status}).`);
+      }
       const d = await res.json();
       if (!d.ok) { setExtractErr(d.error ?? "Extraction failed"); return; }
       setCurrent({ upload: d.upload, data: d.extracted });
@@ -280,7 +279,8 @@ export default function TimesheetVisionSection() {
   async function deleteUpload(id: number) {
     setDeleting(d => ({ ...d, [id]: true }));
     try {
-      await apiFetch(`/timesheet/uploads/${id}`, { method: "DELETE" });
+      const d = await apiFetch(`/timesheet/uploads/${id}`, { method: "DELETE" });
+      if (!d.ok) { toast(`✗ ${d.error}`); return; }
       setUploads(u => u.filter(x => x.id !== id));
       if (current?.upload.id === id) setCurrent(null);
     } finally { setDeleting(d => ({ ...d, [id]: false })); }
@@ -288,6 +288,7 @@ export default function TimesheetVisionSection() {
 
   return (
     <section className="space-y-5">
+      {uploadsError && <p role="alert" className="text-sm text-red-400">{uploadsError}</p>}
       {/* section header */}
       <div className="flex items-center gap-3">
         <div className="p-1.5 bg-violet-600/20 rounded-lg border border-violet-700/30">

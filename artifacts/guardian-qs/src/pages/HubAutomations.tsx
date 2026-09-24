@@ -11,7 +11,7 @@ import {
   Zap, Plus, Trash2, Play, RefreshCw, CheckCircle,
   XCircle, Clock, Wifi, WifiOff, AlertTriangle, Info, FileText,
 } from "lucide-react";
-import { getApiBase, apiHeaders } from "@/lib/api";
+import { hubAutomationFetch as apiFetch } from "@/lib/hubAutomationsApi";
 import TimesheetVisionSection from "@/components/TimesheetVisionSection";
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -37,16 +37,6 @@ interface LogEntry {
   response_status: number | null;
   response_body:   string;
   fired_at:        string;
-}
-
-const BASE = `${getApiBase()}/hub-automations`;
-
-async function apiFetch(path: string, opts: RequestInit = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...apiHeaders() },
-    ...opts,
-  });
-  return res.json();
 }
 
 // ─── sub-components ───────────────────────────────────────────────────────────
@@ -190,6 +180,7 @@ export default function HubAutomations() {
   const [log,       setLog]       = useState<LogEntry[]>([]);
   const [logTotal,  setLogTotal]  = useState(0);
   const [loading,   setLoading]   = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [firing,    setFiring]    = useState<Record<number, boolean>>({});
   const [toggling,  setToggling]  = useState<Record<number, boolean>>({});
   const [deleting,  setDeleting]  = useState<Record<number, boolean>>({});
@@ -200,6 +191,7 @@ export default function HubAutomations() {
 
   const loadAll = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       const [hData, lData] = await Promise.all([
         apiFetch("/hooks"),
@@ -207,6 +199,7 @@ export default function HubAutomations() {
       ]);
       if (hData.ok) setHooks(hData.hooks);
       if (lData.ok) { setLog(lData.log); setLogTotal(lData.total); }
+      if (!hData.ok || !lData.ok) setLoadError(hData.error ?? lData.error ?? "Could not load Hub Automations.");
     } finally { setLoading(false); }
   }, []);
 
@@ -228,6 +221,7 @@ export default function HubAutomations() {
     try {
       const data = await apiFetch(`/hooks/${hook.id}/toggle`, { method: "PATCH" });
       if (data.ok) setHooks(hs => hs.map(h => h.id === hook.id ? data.hook : h));
+      else toast(`✗ ${data.error}`);
     } finally { setToggling(t => ({ ...t, [hook.id]: false })); }
   }
 
@@ -235,7 +229,8 @@ export default function HubAutomations() {
     if (!confirm(`Delete "${hook.name}"?`)) return;
     setDeleting(d => ({ ...d, [hook.id]: true }));
     try {
-      await apiFetch(`/hooks/${hook.id}`, { method: "DELETE" });
+      const data = await apiFetch(`/hooks/${hook.id}`, { method: "DELETE" });
+      if (!data.ok) { toast(`✗ ${data.error}`); return; }
       setHooks(hs => hs.filter(h => h.id !== hook.id));
       toast("Webhook deleted");
     } finally { setDeleting(d => ({ ...d, [hook.id]: false })); }
@@ -253,7 +248,8 @@ export default function HubAutomations() {
 
   async function clearLog() {
     if (!confirm("Clear trigger history?")) return;
-    await apiFetch("/log", { method: "DELETE" });
+    const data = await apiFetch("/log", { method: "DELETE" });
+    if (!data.ok) { toast(`✗ ${data.error}`); return; }
     setLog([]); setLogTotal(0);
     toast("Log cleared");
   }
@@ -266,6 +262,7 @@ export default function HubAutomations() {
       <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
 
         {/* Header */}
+        {loadError && <p role="alert" className="rounded-lg border border-red-800 bg-red-950/40 px-4 py-2 text-sm text-red-300">{loadError}</p>}
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="flex items-center gap-3 mb-1">
