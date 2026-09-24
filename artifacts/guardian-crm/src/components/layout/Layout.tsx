@@ -30,31 +30,70 @@ import {
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { useState, useEffect } from "react";
 
-const navigation = [
-  { name: "Dashboard",             href: "/",                      icon: LayoutDashboard },
-  { name: "Pre-Meeting Brief",     href: "/brief",                 icon: Zap },
-  { name: "Pipeline",              href: "/pipeline",              icon: Kanban },
-  { name: "Contacts",              href: "/contacts",              icon: Users },
-  { name: "Clients",               href: "/clients",               icon: Building2 },
-  { name: "Deals",                 href: "/deals",                 icon: Briefcase },
-  { name: "Lead Pipeline",         href: "/leads",                 icon: TrendingUp },
-  { name: "Sales AI",              href: "/sales-ai",              icon: Brain },
-  { name: "Work Orders",           href: "/work-orders",           icon: ClipboardList },
-  { name: "Meetings",              href: "/meetings",              icon: Video },
-  { name: "Secure Comms",          href: "/secure-comms",          icon: Lock },
-  { name: "Agent Comms",           href: "/agent-comms",           icon: MessageSquare },
-  { name: "Communications",        href: "/communications",        icon: Mail },
-  { name: "Doc Intelligence",      href: "/doc-intelligence",      icon: Search },
-  { name: "CM Standards",          href: "/cm-standards",          icon: GitBranch },
-  { name: "CM Process Guide",      href: "/cm-process",            icon: FileText },
-  { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
-  { name: "Activities",            href: "/activities",            icon: Activity },
-  { name: "Audit Trail",           href: "/audit",                 icon: ShieldCheck },
-  { name: "Projects",              href: "/projects",              icon: FolderOpen },
-  { name: "GP Platform Sync",      href: "/platform-alignment",    icon: Globe },
-  { name: "Pi Node Status",        href: "/pi-node-status",         icon: Cpu },
-  { name: "SovereignPi Fleet",     href: "/sovereign-pi",           icon: Cpu },
-  { name: "Convention Tracker",   href: "/convention",             icon: MapPin },
+const dashboard = { name: "Dashboard", href: "/", icon: LayoutDashboard };
+
+// Follow the operating sequence: define what we intend to do, then carry it
+// out, and finally inspect the record. AI tools stay beside the human step
+// they support rather than in a separate "AI" bucket.
+const navigationGroups = [
+  {
+    step: "01",
+    name: "Define the rules",
+    purpose: "Document standards and process",
+    items: [
+      { name: "CM Standards", href: "/cm-standards", icon: GitBranch },
+      { name: "CM Process Guide", href: "/cm-process", icon: FileText },
+    ],
+  },
+  {
+    step: "02",
+    name: "Discover & qualify",
+    purpose: "Find and understand opportunities",
+    items: [
+      { name: "Convention Tracker", href: "/convention", icon: MapPin },
+      { name: "Lead Pipeline", href: "/leads", icon: TrendingUp },
+      { name: "Contacts", href: "/contacts", icon: Users },
+      { name: "Clients", href: "/clients", icon: Building2 },
+    ],
+  },
+  {
+    step: "03",
+    name: "Plan & commit",
+    purpose: "Prepare, agree, and assign the work",
+    items: [
+      { name: "Pre-Meeting Brief", href: "/brief", icon: Zap, description: "AI-assisted meeting prep" },
+      { name: "Meetings", href: "/meetings", icon: Video },
+      { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
+      { name: "Deals", href: "/deals", icon: Briefcase },
+      { name: "Pipeline", href: "/pipeline", icon: Kanban },
+      { name: "Projects", href: "/projects", icon: FolderOpen },
+      { name: "Doc Intelligence", href: "/doc-intelligence", icon: Search, description: "Review and route one document" },
+      { name: "Work Orders", href: "/work-orders", icon: ClipboardList },
+    ],
+  },
+  {
+    step: "04",
+    name: "Execute & coordinate",
+    purpose: "Do the work and manage operations",
+    items: [
+      { name: "Communications", href: "/communications", icon: Mail },
+      { name: "Secure Comms", href: "/secure-comms", icon: Lock },
+      { name: "Agent Comms", href: "/agent-comms", icon: MessageSquare, description: "Coordinate agent messages" },
+      { name: "Recruiting Moderation", href: "/recruiting-moderation", icon: ListChecks },
+      { name: "GP Platform Sync", href: "/platform-alignment", icon: Globe },
+      { name: "Pi Node Status", href: "/pi-node-status", icon: Cpu },
+      { name: "SovereignPi Fleet", href: "/sovereign-pi", icon: Cpu },
+    ],
+  },
+  {
+    step: "05",
+    name: "Review the record",
+    purpose: "Compare activity with the plan",
+    items: [
+      { name: "Activities", href: "/activities", icon: Activity },
+      { name: "Audit Trail", href: "/audit", icon: ShieldCheck },
+    ],
+  },
 ];
 
 const externalLinks = [
@@ -84,25 +123,59 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto min-h-0">
-        {navigation.map((item) => {
-          const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
-          return (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border",
-                isActive
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent border-opacity-100"
-                  : "text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground border-transparent"
-              )}
-            >
-              <item.icon className="w-4 h-4 shrink-0" />
-              <span className="truncate">{item.name}</span>
-            </Link>
-          );
-        })}
+      <nav aria-label="CRM workflow" className="flex-1 px-4 py-4 overflow-y-auto min-h-0">
+        <p className="px-3 pb-3 text-[10px] font-mono uppercase tracking-wide text-muted-foreground">
+          Write the plan · Do the work · Review the record
+        </p>
+        <Link
+          href={dashboard.href}
+          aria-current={location === "/" ? "page" : undefined}
+          className={cn(
+            "flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border",
+            location === "/"
+              ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent"
+              : "text-sidebar-foreground hover:bg-sidebar-accent/50 border-transparent"
+          )}
+        >
+          <dashboard.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{dashboard.name}</span>
+        </Link>
+        {navigationGroups.map((group) => (
+          <section key={group.step} aria-label={`${group.step} ${group.name}`} className="mt-5">
+            <div className="px-3 mb-2">
+              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wide text-primary/90">
+                <span className="text-muted-foreground mr-2">{group.step}</span>{" "}{group.name}
+              </h2>
+              <p className="text-[10px] leading-4 text-muted-foreground">{group.purpose}</p>
+            </div>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const isActive = location === item.href || location.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "flex items-start gap-3 px-3 py-2 text-sm font-medium transition-colors border",
+                      isActive
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground border-sidebar-accent"
+                        : "text-sidebar-foreground hover:bg-sidebar-accent/50 border-transparent"
+                    )}
+                  >
+                    <item.icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block truncate">{item.name}</span>
+                      {"description" in item && (
+                        <span className="block text-[10px] leading-4 font-normal text-muted-foreground">{item.description}</span>
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </nav>
 
       <div className="px-4 pb-2 space-y-1 flex-shrink-0">

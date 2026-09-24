@@ -90,4 +90,30 @@ describe('Layout component responsive behavior', () => {
       '/guardianposse-grid/spiderclaw-standalone',
     );
   });
+
+  it('orders every CRM route by use from defining the work to reviewing its record', () => {
+    renderLayout();
+    const nav = screen.getByRole('navigation', { name: 'CRM workflow' });
+
+    expect(Array.from(nav.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
+      '/',
+      '/cm-standards', '/cm-process',
+      '/convention', '/leads', '/contacts', '/clients',
+      '/brief', '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
+      '/doc-intelligence', '/work-orders',
+      '/communications', '/secure-comms', '/agent-comms', '/recruiting-moderation',
+      '/platform-alignment', '/pi-node-status', '/sovereign-pi',
+      '/activities', '/audit',
+    ]);
+    expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
+      '01 Define the rules',
+      '02 Discover & qualify',
+      '03 Plan & commit',
+      '04 Execute & coordinate',
+      '05 Review the record',
+    ]);
+    expect(nav).toHaveTextContent('AI-assisted meeting prep');
+    expect(nav).toHaveTextContent('Governed sales-note intake');
+    expect(nav).toHaveTextContent('Review and route one document');
+  });
 });
