@@ -16,6 +16,7 @@ const configFile = process.env.PI_FLEET_CONFIG || "/etc/pi-fleet/agent.json";
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
+const HEARTBEAT_FRESHNESS_MS = 150_000;
 const mode = (file) => fs.statSync(file).mode & 0o777;
 const safeDir = (dir) => { fs.mkdirSync(dir, { recursive: true, mode: 0o700 }); fs.chownSync(dir, 0, 0); fs.chmodSync(dir, 0o700); };
 const atomic = (file, text) => {
@@ -83,7 +84,12 @@ export function setHomeId(homeId) {
 async function post(url, body, headers = {}) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(`HTTP ${r.status}: ${data.error || "request failed"}`);
+  if (!r.ok) {
+    const error = new Error(`HTTP ${r.status}: ${data.error || "request failed"}`);
+    error.name = "ApiResponseError";
+    error.status = r.status;
+    throw error;
+  }
   return data;
 }
 export async function enroll(ticket) {
@@ -94,6 +100,18 @@ export async function enroll(ticket) {
   }, { authorization: `Bearer ${ticket}` });
   if (result.key?.nodeId !== c.nodeId) throw new Error("enrollment identity mismatch");
   atomic(configFile, JSON.stringify({ ...c, keyId: `${c.nodeId}-ed25519`, enrolled: true }) + "\n");
+}
+export function isNetworkFailure(error) {
+  const codes = new Set(["ECONNREFUSED", "ECONNRESET", "ENETUNREACH", "EHOSTUNREACH",
+    "EAI_AGAIN", "ENOTFOUND", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT"]);
+  for (let current = error; current; current = current.cause) {
+    if (current.name === "ApiResponseError" && current.status >= 500) return true;
+    if (current.name === "AbortError" || current.name === "TimeoutError" ||
+        (typeof current.code === "string" && codes.has(current.code))) return true;
+  }
+  // Node fetch also uses TypeError("fetch failed") for TLS verification failures.
+  // Unknown causes must not be disguised as an offline network interruption.
+  return error instanceof TypeError && !error.cause && /fetch failed/i.test(error.message);
 }
 function makeReceipt(c, id, state, payload) {
   const r = { formatVersion: 1, nodeId: c.nodeId, keyId: c.keyId, algorithm: "Ed25519",
@@ -117,11 +135,53 @@ export async function sendOnce(payload) {
   if (!queued) atomic(file, JSON.stringify(receipt) + "\n");
   try {
     const result = await post(endpoint(c.apiBaseUrl, "/api/telemetry/ingest"), receipt);
-    if (!result.ok || !result.receipt?.verification?.status || result.receipt.verification.status !== "verified") throw new Error("server did not verify receipt");
-    const hash = result.receipt.verification.receiptHash || receiptHash(signingPayload(receipt));
-    atomic(stateFile, JSON.stringify({ epochSeq: receipt.epochSeq, receiptHash: hash }) + "\n");
+    const verification = result.receipt?.verification;
+    const verifiedAt = typeof verification?.verifiedAt === "string" ? Date.parse(verification.verifiedAt) : NaN;
+    const issuedAt = Date.parse(receipt.issuedAt);
+    if (!result.ok || result.receipt?.accepted !== true ||
+        result.receipt?.nodeId !== receipt.nodeId ||
+        verification?.status !== "verified" ||
+        verification?.method !== "Ed25519" ||
+        verification?.keyId !== receipt.keyId ||
+        verification?.receiptHash !== receiptHash(signingPayload(receipt)) ||
+        !Number.isFinite(issuedAt) || !Number.isFinite(verifiedAt)) {
+      throw new Error("server did not confirm this signed receipt");
+    }
+    const hash = verification.receiptHash;
+    atomic(stateFile, JSON.stringify({
+      epochSeq: receipt.epochSeq,
+      receiptHash: hash,
+      lastAcceptedHeartbeat: {
+        nodeId: receipt.nodeId,
+        keyId: receipt.keyId,
+        issuedAt: receipt.issuedAt,
+        verifiedAt: new Date(verifiedAt).toISOString(),
+        receiptHash: hash,
+      },
+    }) + "\n");
     fs.unlinkSync(file); return result;
   } catch (error) { throw error; }
+}
+export function heartbeatFreshness(ack, now = Date.now()) {
+  if (!ack || typeof ack.nodeId !== "string" || typeof ack.keyId !== "string" ||
+      typeof ack.issuedAt !== "string" || typeof ack.verifiedAt !== "string" ||
+      typeof ack.receiptHash !== "string") return { accepted: false, fresh: false };
+  const issuedAt = Date.parse(ack.issuedAt);
+  const verifiedAt = Date.parse(ack.verifiedAt);
+  const age = now - verifiedAt;
+  return {
+    accepted: Number.isFinite(issuedAt) && Number.isFinite(verifiedAt) &&
+      /^[a-f0-9]{64}$/i.test(ack.receiptHash),
+    fresh: Number.isFinite(issuedAt) && Number.isFinite(verifiedAt) &&
+      /^[a-f0-9]{64}$/i.test(ack.receiptHash) &&
+      issuedAt <= now && now - issuedAt <= HEARTBEAT_FRESHNESS_MS &&
+      verifiedAt <= now + 30_000 && age >= 0 && age <= HEARTBEAT_FRESHNESS_MS,
+  };
+}
+export function prepareIdentity() {
+  cfg();
+  identity();
+  return identityStatus();
 }
 /** Read-only operator view. Does not generate a key, enroll, or contact the API. */
 export function identityStatus() {
@@ -132,10 +192,22 @@ export function identityStatus() {
       crypto.createPublicKey(readProtected(keyFile)).export({ type: "spki", format: "der" }),
     ).digest("hex")
     : null;
+  let lastAcceptedHeartbeat = null;
+  if (fs.existsSync(stateFile)) {
+    const state = JSON.parse(readProtected(stateFile));
+    lastAcceptedHeartbeat = state.lastAcceptedHeartbeat ?? null;
+    if (lastAcceptedHeartbeat !== null &&
+        (lastAcceptedHeartbeat.nodeId !== c.nodeId || lastAcceptedHeartbeat.keyId !== c.keyId)) {
+      throw new Error("last accepted heartbeat does not match configured identity");
+    }
+  }
+  const heartbeat = heartbeatFreshness(lastAcceptedHeartbeat);
   return {
     nodeId: c.nodeId, role: c.role, label: c.label, homeId: c.homeId ?? null,
     keyId: c.keyId || null, publicKeyFingerprintSha256: fingerprint,
     privateKeyPresent, localEnrollmentConfigured: c.enrolled === true && !!c.keyId,
+    lastAcceptedHeartbeat,
+    freshSignedHeartbeatAccepted: heartbeat.fresh,
   };
 }
 async function main() {
@@ -143,13 +215,26 @@ async function main() {
   if (command === "identity-status") {
     process.stdout.write(`${JSON.stringify(identityStatus(), null, 2)}\n`); return;
   }
+  if (command === "prepare-identity") {
+    process.stdout.write(`${JSON.stringify(prepareIdentity(), null, 2)}\n`); return;
+  }
   if (command === "set-home-id") {
     if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent set-home-id <Home ID>");
     setHomeId(process.argv[3]); return;
   }
   if (command === "enroll") {
     if (process.argv[3] !== "--ticket-stdin") throw new Error("ticket must be supplied on protected stdin");
-    const ticket = fs.readFileSync(0, "utf8").trim(); await enroll(ticket); return;
+    const allowOffline = process.argv.includes("--allow-offline");
+    const ticket = fs.readFileSync(0, "utf8").trim();
+    try {
+      await enroll(ticket);
+    } catch (error) {
+      if (!allowOffline || !isNetworkFailure(error)) throw error;
+      prepareIdentity();
+      process.stdout.write(`${JSON.stringify({ enrollment: "pending", reason: "api_unreachable" })}\n`);
+      return;
+    }
+    return;
   }
   if (command === "run") {
     for (;;) {
@@ -161,6 +246,6 @@ async function main() {
       await new Promise(r => setTimeout(r, 30000));
     }
   }
-  throw new Error("usage: pi-fleet-agent identity-status | set-home-id <Home ID> | enroll --ticket-stdin | run");
+  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

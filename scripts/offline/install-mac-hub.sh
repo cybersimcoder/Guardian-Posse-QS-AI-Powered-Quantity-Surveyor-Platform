@@ -992,6 +992,11 @@ ok "All required Hub domains passed — receipt verified."
 info "Opening Guardian QS dashboard..."
 open "$DASHBOARD_URL" 2>/dev/null || true
 
+# Optional local fleet observation. Never turns a Hub readiness receipt into
+# Pi readiness; physically connected Pis may not be enrolled with this Hub.
+step "Local signed Pi fleet visibility"
+GP_PI_FLEET_DB_URL="$_db_url_6c" bash "$REPO_ROOT/scripts/offline/pi-fleet-local-report.sh"
+
 # ── 11. Menu-bar tray app (Electron) ──────────────────────────────────────────
 step "11. Menu-bar tray app"
 

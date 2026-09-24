@@ -17,11 +17,13 @@ within the dashboard window.
    mode 0600; the private key is never uploaded.
 4. At the installer's silent prompt, paste the ticket. Tickets are single-use
    and expire after 30 minutes. Never put one in a command, URL, environment
-   variable, file, or process arguments.
-5. The agent enrolls once at `/api/telemetry/pi2/enroll`, then sends signed
-   canonical v1 receipts to `/api/telemetry/ingest`. Sequence and prior receipt
-   hash are persisted atomically; a failed receipt stays in the immutable spool
-   and is retried byte-for-byte.
+   variable, file, or process arguments. Press Enter to finish an offline
+   installation without enrolling; the local Ed25519 identity is prepared and
+   enrollment remains pending until the installer is rerun with a valid ticket.
+5. After enrollment is accepted at `/api/telemetry/pi2/enroll`, the agent sends
+   signed canonical v1 receipts to `/api/telemetry/ingest`. Sequence and prior
+   receipt hash are persisted atomically; a failed receipt stays in the
+   immutable spool and is retried byte-for-byte.
 6. Keep the Pi, MacBook Hub, and Mac Mini Edge on their intended LAN/VLAN.
    The Edge does not replace enrollment: it may relay traffic, but only
    accepted signed heartbeats make either Pi online.
@@ -35,6 +37,15 @@ only the local protected agent configuration; it does not change Wi-Fi or the
 router. The next verified heartbeat signs the Home ID. It is the node's claim
 of association, not independent proof of its physical location or Mac Hub link.
 Never configure the Home ID on a different office's Pi.
+
+At completion, the installer reports the configured role/node ID and the
+locally derived public-key SHA-256 fingerprint. It separately reports whether
+its root-owned local state has a recent API acceptance for an Ed25519 heartbeat.
+Confirm current reporting independently on the Hub. An
+offline, unenrolled, or stale heartbeat is shown as pending/stale and does not
+fail installation. This local status does not discover the peer Pi or prove
+physical location. The read-only `pi-fleet-agent identity-status` command shows
+the same local identity and last accepted heartbeat evidence.
 
 If a ticket expires or enrollment fails, return to the signed-in dashboard and
 issue a new ticket. Never reuse a consumed ticket.

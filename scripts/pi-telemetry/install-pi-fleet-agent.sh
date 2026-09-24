@@ -68,7 +68,7 @@ NODE
 
 enroll_transaction() {
   local config_file="$1" agent_file="$2" data_root="$3" api="$4" role="$5" node_id="$6"
-  local staged_config backup="" ticket identity_status
+  local staged_config backup="" ticket identity_status enrollment_result
   if [[ -f "$config_file" ]] && node - "$config_file" "$node_id" <<'NODE'
 const fs = require("fs");
 try {
@@ -114,17 +114,68 @@ NODE
   chmod 600 "$staged_config"
   if [[ -f "$config_file" ]]; then backup="$(mktemp "${config_file}.backup.XXXXXX")"; cp -p "$config_file" "$backup"; fi
   mv -f "$staged_config" "$config_file"
-  echo "Paste the one-time ticket at the hidden prompt (expires in 30 minutes)."
-  read -r -s -p "Enrollment ticket: " ticket; echo
+  echo "Paste the one-time ticket at the hidden prompt (expires in 30 minutes), or press Enter to finish offline and enroll later."
+  read -r -s -p "Enrollment ticket: " ticket || true; echo
+  if [[ -z "$ticket" ]]; then
+    unset ticket
+    if ! PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" "$agent_file" prepare-identity >/dev/null; then
+      if [[ -n "$backup" ]]; then mv -f "$backup" "$config_file"; else rm -f "$config_file"; fi
+      echo "could not prepare local Pi identity; previous agent configuration was restored" >&2
+      return 1
+    fi
+    rm -f "$backup"
+    echo "Enrollment pending: local key prepared; no enrollment ticket was supplied."
+    return 0
+  fi
   # Invoke pi-fleet-agent enroll --ticket-stdin without placing the ticket in argv.
-  if ! printf '%s' "$ticket" | PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" "$agent_file" enroll --ticket-stdin; then
+  if ! enrollment_result="$(printf '%s' "$ticket" | PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" "$agent_file" enroll --ticket-stdin --allow-offline 2>/dev/null)"; then
     unset ticket
     if [[ -n "$backup" ]]; then mv -f "$backup" "$config_file"; else rm -f "$config_file"; fi
     echo "enrollment failed; previous agent configuration and service were preserved" >&2
     return 1
   fi
   unset ticket
+  if node - "$enrollment_result" <<'NODE'
+try {
+  const result = JSON.parse(process.argv[2]);
+  process.exit(result.enrollment === "pending" && result.reason === "api_unreachable" ? 0 : 1);
+} catch { process.exit(1); }
+NODE
+  then
+    rm -f "$backup"
+    echo "Enrollment pending: API could not be reached; local key and identity are preserved for retry."
+    return 0
+  fi
   rm -f "$backup"
+}
+
+read_agent_status() {
+  PI_FLEET_CONFIG=/etc/pi-fleet/agent.json PI_FLEET_ROOT=/var/lib/pi-fleet \
+    /usr/local/sbin/pi-fleet-agent identity-status 2>/dev/null
+}
+
+print_install_identity() {
+  local status="$1"
+  node - "$status" <<'NODE'
+try {
+  const s = JSON.parse(process.argv[2]);
+  const value = v => typeof v === "string" && v ? v : "not available";
+  process.stdout.write(`Pi identity: ${value(s.label)} (${value(s.role)} / ${value(s.nodeId)})\n`);
+  process.stdout.write(`Enrollment/key: ${s.localEnrollmentConfigured === true ? "enrolled" : "pending"}; SHA-256 fingerprint ${value(s.publicKeyFingerprintSha256)}\n`);
+  const ack = s.lastAcceptedHeartbeat;
+  if (ack && s.freshSignedHeartbeatAccepted === true) {
+    process.stdout.write(`Locally cached API heartbeat: accepted and verified; fresh as of ${value(ack.verifiedAt)}\n`);
+  } else if (ack) {
+    process.stdout.write(`API heartbeat: accepted and verified, but stale (${value(ack.verifiedAt)}); waiting for a fresh signed heartbeat\n`);
+  } else {
+    process.stdout.write("API heartbeat: no locally cached accepted heartbeat; check Hub for authoritative status\n");
+  }
+  process.stdout.write("This status does not detect the peer Pi or prove physical location.\n");
+} catch {
+  process.stderr.write("ERROR: could not read the local Pi fleet identity status\n");
+  process.exitCode = 1;
+}
+NODE
 }
 
 install_main() {
@@ -193,7 +244,43 @@ UNIT
 
   mv -f /etc/systemd/system/pi-fleet-agent.service.tmp /etc/systemd/system/pi-fleet-agent.service
 systemctl daemon-reload
-systemctl enable --now pi-fleet-agent.service
+_pi_status="$(read_agent_status)" || return 1
+_pi_enrolled="$(node - "$_pi_status" <<'NODE'
+try { process.stdout.write(JSON.parse(process.argv[2]).localEnrollmentConfigured === true ? "yes" : "no"); }
+catch { process.exit(1); }
+NODE
+)"
+if [[ "$_pi_enrolled" == "yes" ]]; then
+  _pi_service_already_running=false
+  if systemctl is-active --quiet pi-fleet-agent.service; then
+    _pi_service_already_running=true
+    # An in-flight signed receipt must not be killed between Hub acceptance
+    # and the Pi's chain-state commit: the immutable spool would then replay
+    # a receipt already accepted by the Hub.
+    systemctl enable pi-fleet-agent.service
+    echo "Pi fleet service was already running; not interrupting its signed receipt chain."
+    echo "The updated executable takes effect after a deliberate service restart."
+  else
+    systemctl enable --now pi-fleet-agent.service
+  fi
+  # The first heartbeat is attempted immediately by the service. Wait only a
+  # bounded interval so an offline API never blocks or fails installation.
+  if [[ "$_pi_service_already_running" == false ]]; then
+    for _attempt in $(seq 1 16); do
+      _pi_status="$(read_agent_status)" || break
+      _pi_fresh="$(node - "$_pi_status" <<'NODE'
+try { process.stdout.write(JSON.parse(process.argv[2]).freshSignedHeartbeatAccepted === true ? "yes" : "no"); }
+catch { process.exit(1); }
+NODE
+)"
+      [[ "$_pi_fresh" == "yes" ]] && break
+      sleep 1
+    done
+  fi
+else
+  echo "Pi fleet service is installed but not started: signed enrollment is pending."
+fi
+print_install_identity "$_pi_status"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

@@ -14,3 +14,9 @@ An active signing key or an old verified receipt can identify an enrolled Pi, bu
 **Why:** The home-network posture store and signed fleet registry are separate evidence sources; joining them by a guessed role or default node ID would manufacture home-specific liveness.
 
 **How to apply:** Use enrolled IDs for suggested input only, preserve existing on-device IDs during reinstall, require an explicit home-to-node association and freshness policy before including live Pi status in HNS reporting.
+
+An offline Mac Hub can be installation-ready while neither Pi is observed. For fleet reporting, the Hub's active-key and fresh verified-receipt record is authoritative; a Pi's locally cached acknowledgment is diagnostic, while a LAN address alone is not identity. Installing offline without a ticket leaves enrollment pending rather than silently assigning a Pi identity on the Hub.
+
+**Why:** Existing Pis may remain on the same network yet still report to another API, have no enrollment, or be unreachable from the Hub. Treating physical presence as fleet recognition would give the operator a false positive.
+
+**How to apply:** Preserve existing identities and endpoint bindings, display unknown/pending/stale separately, and require each Pi to enroll and report to the same local Hub before describing it as reporting. Do not interrupt an already-running signed agent during installer updates; an in-flight receipt may have reached the Hub before the local chain state is committed.

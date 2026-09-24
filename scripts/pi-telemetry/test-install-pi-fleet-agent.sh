@@ -52,6 +52,7 @@ case "$1" in
   identity-status)
     printf '%s\n' '{"nodeId":"pi2-custom","keyId":"pi2-custom-ed25519","localEnrollmentConfigured":true,"publicKeyFingerprintSha256":"fingerprint"}'
     ;;
+  prepare-identity) echo prepared >>"$PI_FLEET_ROOT/prepared" ;;
   enroll) echo called >>"$PI_FLEET_ROOT/enroll-calls"; exit 90 ;;
   *) exit 2 ;;
 esac
@@ -62,6 +63,51 @@ before="$(cat "$config")"
 enroll_transaction "$config" "$fake_agent" "$data_root" https://hub.example pentest pi2-custom </dev/null
 assert_eq "$(cat "$config")" "$before"
 [[ ! -e "$data_root/enroll-calls" ]] || { echo "enrolled reinstall redundantly enrolled" >&2; exit 1; }
+
+# Pressing Enter or reaching EOF permits an offline install without enrollment.
+cat >"$config" <<'JSON'
+{"apiBaseUrl":"https://hub.example","nodeId":"pi2-custom","role":"pentest","label":"Pentesting Pi"}
+JSON
+cat >"$fake_agent" <<'AGENT'
+#!/usr/bin/env bash
+set -eu
+case "$1" in
+  prepare-identity) echo prepared >>"$PI_FLEET_ROOT/prepared" ;;
+  *) exit 2 ;;
+esac
+AGENT
+chmod +x "$fake_agent"
+enroll_transaction "$config" "$fake_agent" "$data_root" https://hub.example pentest pi2-custom </dev/null
+[[ -e "$data_root/prepared" ]] || { echo "offline identity was not prepared" >&2; exit 1; }
+node - "$config" <<'NODE'
+const c = require("fs").readFileSync(process.argv[2], "utf8");
+if (JSON.parse(c).enrolled === true) throw new Error("offline install falsely claimed enrollment");
+NODE
+
+# A bounded network failure preserves the local config and reports enrollment pending.
+cat >"$fake_agent" <<'AGENT'
+#!/usr/bin/env bash
+set -eu
+case "$1" in
+  enroll) cat >/dev/null; printf '%s\n' '{"enrollment":"pending","reason":"api_unreachable"}' ;;
+  *) exit 2 ;;
+esac
+AGENT
+chmod +x "$fake_agent"
+pending_output="$(printf 'ticket-for-test\n' | enroll_transaction "$config" "$fake_agent" "$data_root" https://hub.example pentest pi2-custom 2>&1)"
+[[ "$pending_output" == *"Enrollment pending"* ]] || { echo "offline API status was not reported pending" >&2; exit 1; }
+node - "$config" <<'NODE'
+const c = JSON.parse(require("fs").readFileSync(process.argv[2], "utf8"));
+if (c.enrolled === true) throw new Error("offline API falsely claimed enrollment");
+NODE
+
+# Operator-facing status distinguishes local identity from an accepted fresh heartbeat.
+summary="$(print_install_identity '{"nodeId":"pi2-custom","role":"pentest","label":"Pentesting Pi","localEnrollmentConfigured":true,"publicKeyFingerprintSha256":"sha256-fingerprint","lastAcceptedHeartbeat":{"verifiedAt":"2026-04-20T10:00:00.000Z"},"freshSignedHeartbeatAccepted":true}')"
+[[ "$summary" == *"pi2-custom"* && "$summary" == *"sha256-fingerprint"* && "$summary" == *"accepted and verified; fresh"* ]] || {
+  echo "install status did not show actual identity and fresh API heartbeat" >&2
+  exit 1
+}
+[[ "$summary" == *"does not detect the peer Pi"* ]] || { echo "install status overclaimed peer discovery" >&2; exit 1; }
 
 # Failed enrollment of a changed/non-enrolled config must roll back exactly.
 cat >"$config" <<'JSON'
