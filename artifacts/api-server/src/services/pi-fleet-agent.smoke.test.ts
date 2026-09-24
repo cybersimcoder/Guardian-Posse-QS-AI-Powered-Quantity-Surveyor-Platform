@@ -54,6 +54,7 @@ describe("Pi fleet agent contract", () => {
     expect(() => assertApiUrl("http://192.168.1.1:8080")).not.toThrow();
     expect(() => assertApiUrl("http://127.0.0.1:8080")).not.toThrow();
     expect(() => assertApiUrl("http://cloud.example")).toThrow();
+    expect(() => assertApiUrl("http://10.evil.example")).toThrow();
     const installer = fs.readFileSync(path.resolve("../../scripts/pi-telemetry/install-pi-fleet-agent.sh"), "utf8");
     const agent = fs.readFileSync(path.resolve("../../scripts/pi-telemetry/pi-fleet-agent.mjs"), "utf8");
     expect(installer).toContain("mode:0o600");
@@ -62,6 +63,9 @@ describe("Pi fleet agent contract", () => {
     expect(installer).not.toMatch(/--ticket[= ]\$\{?ticket/);
     expect(installer).not.toContain("Environment=ENROLLMENT_TOKEN");
     expect(agent).toContain("const stateFile");
+    expect(agent).toContain('command === "identity-status"');
+    expect(agent).toContain("publicKeyFingerprintSha256");
+    expect(agent).toContain("pi-fleet-agent: heartbeat failed:");
     expect(agent).not.toContain("enrollmentToken");
     expect(agent).not.toContain("console.log(ticket");
     expect(agent).not.toContain("process.env.ENROLLMENT");

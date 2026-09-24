@@ -8,6 +8,13 @@
  */
 import { describe, it, expect, vi } from "vitest";
 import { createHmac } from "crypto";
+import {
+  guessVendor,
+  parseArpOutput,
+  parseDefaultRouteInterface,
+  parseNetworkInterfaces,
+  selectPrimaryInterface,
+} from "../pi-network.js";
 
 // ── Mock heavy dependencies before any import ────────────────────────────────
 vi.mock("@workspace/db", () => {
@@ -60,29 +67,7 @@ describe("pi-network — module integrity", () => {
   });
 });
 
-describe("pi-network — ARP output parsing (parseArpOutput logic)", () => {
-  /**
-   * We replicate the parseArpOutput logic here so we can test it in isolation
-   * without needing to export it from the route file.
-   */
-  function parseArpOutput(raw: string): { ip: string; mac?: string }[] {
-    const devices: { ip: string; mac?: string }[] = [];
-    const seen = new Set<string>();
-    for (const line of raw.split("\n")) {
-      const m = line.match(/^(\d{1,3}(?:\.\d{1,3}){3})\s+dev\s+\S+\s+lladdr\s+([0-9a-f:]{17})/i);
-      if (m && !seen.has(m[1])) {
-        seen.add(m[1]);
-        devices.push({ ip: m[1], mac: m[2].toLowerCase() });
-      }
-      const m2 = line.match(/^(\d{1,3}(?:\.\d{1,3}){3})\s+ether\s+([0-9a-f:]{17})/i);
-      if (m2 && !seen.has(m2[1])) {
-        seen.add(m2[1]);
-        devices.push({ ip: m2[1], mac: m2[2].toLowerCase() });
-      }
-    }
-    return devices;
-  }
-
+describe("pi-network — ARP output parsing", () => {
   it("parses ip neighbor output correctly", () => {
     const raw = [
       "192.168.1.1 dev eth0 lladdr aa:bb:cc:dd:ee:01 REACHABLE",
@@ -117,6 +102,48 @@ describe("pi-network — ARP output parsing (parseArpOutput logic)", () => {
   it("returns empty array for empty input", () => {
     expect(parseArpOutput("")).toHaveLength(0);
     expect(parseArpOutput("   \n  ")).toHaveLength(0);
+  });
+
+  it("parses native macOS arp -an output and ignores incomplete entries", () => {
+    const devices = parseArpOutput([
+      "? (192.168.1.1) at AA:BB:CC:DD:EE:01 on en0 ifscope [ethernet]",
+      "? (192.168.1.44) at (incomplete) on en0 ifscope [ethernet]",
+      "? (10.0.0.2) at 11:22:33:44:55:66 on en7",
+    ].join("\n"));
+    expect(devices).toEqual([
+      { ip: "192.168.1.1", mac: "aa:bb:cc:dd:ee:01" },
+      { ip: "10.0.0.2", mac: "11:22:33:44:55:66" },
+    ]);
+  });
+});
+
+describe("pi-network — multi-interface address selection", () => {
+  const interfaces = parseNetworkInterfaces({
+    lo: [{ address: "127.0.0.1", family: "IPv4", mac: "00:00:00:00:00:00", netmask: "255.0.0.0", cidr: "127.0.0.1/8" }],
+    en0: [{ address: "192.168.1.20", family: "IPv4", mac: "aa:aa:aa:aa:aa:aa", netmask: "255.255.255.0", cidr: "192.168.1.20/24" }],
+    en7: [{ address: "10.0.0.1", family: "IPv4", mac: "bb:bb:bb:bb:bb:bb", netmask: "255.255.255.0", cidr: "10.0.0.1/24" }],
+    enx001122334455: [{ address: "172.16.0.4", family: "IPv4", mac: "00:11:22:33:44:55", netmask: "255.255.0.0", cidr: "172.16.0.4/16" }],
+    eth0: [{ address: "10.10.0.8", family: "IPv4", mac: "cc:cc:cc:cc:cc:cc", netmask: "255.255.255.0", cidr: "10.10.0.8/24" }],
+  });
+
+  it("reports actual IPv4 addresses from Mac and Linux interface names, excluding loopback", () => {
+    expect(interfaces.map(({ iface, ip, mac }) => ({ iface, ip, mac }))).toEqual([
+      { iface: "en0", ip: "192.168.1.20", mac: "aa:aa:aa:aa:aa:aa" },
+      { iface: "en7", ip: "10.0.0.1", mac: "bb:bb:bb:bb:bb:bb" },
+      { iface: "enx001122334455", ip: "172.16.0.4", mac: "00:11:22:33:44:55" },
+      { iface: "eth0", ip: "10.10.0.8", mac: "cc:cc:cc:cc:cc:cc" },
+    ]);
+  });
+
+  it("prefers an explicit management selector, otherwise the default route, then sorted direct address", () => {
+    expect(parseDefaultRouteInterface("default via 192.168.1.1 dev eth0 proto dhcp")).toBe("eth0");
+    expect(parseDefaultRouteInterface("   interface: en7\n")).toBe("en7");
+    expect(selectPrimaryInterface(interfaces, {
+      managementInterface: "enx001122334455",
+      defaultRouteInterface: "eth0",
+    })?.ip).toBe("172.16.0.4");
+    expect(selectPrimaryInterface(interfaces, { defaultRouteInterface: "eth0" })?.ip).toBe("10.10.0.8");
+    expect(selectPrimaryInterface(interfaces)?.iface).toBe("en0");
   });
 });
 
@@ -157,22 +184,6 @@ describe("pi-network — firewall receipt derivation", () => {
 });
 
 describe("pi-network — vendor lookup coverage", () => {
-  /**
-   * Replicate guessVendor for isolated testing.
-   */
-  function guessVendor(mac?: string): string {
-    if (!mac) return "Unknown";
-    const prefix = mac.replace(/:/g, "").slice(0, 6).toUpperCase();
-    const known: Record<string, string> = {
-      "B827EB": "Raspberry Pi Foundation",
-      "DC4F22": "Raspberry Pi Ltd",
-      "E45F01": "Raspberry Pi Trading",
-      "000C29": "VMware",
-      "001C42": "Parallels",
-    };
-    return known[prefix] ?? "Unknown";
-  }
-
   it("identifies Raspberry Pi Foundation MAC prefix", () => {
     expect(guessVendor("b8:27:eb:11:22:33")).toBe("Raspberry Pi Foundation");
   });

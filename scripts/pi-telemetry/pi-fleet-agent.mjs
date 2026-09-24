@@ -44,8 +44,13 @@ const endpoint = (base, route) => `${base.replace(/\/$/, "")}${route}`;
 export function assertApiUrl(url) {
   let u; try { u = new URL(url); } catch { throw new Error("invalid API base URL"); }
   if (u.protocol === "https:") return url;
-  const privateIp = /^(127\.|10\.|192\.168\.|169\.254\.|localhost$)/.test(u.hostname) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(u.hostname);
+  const octets = u.hostname.split(".").map(Number);
+  const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+  const privateIp = u.hostname === "localhost" || (ipv4 &&
+    (octets[0] === 127 || octets[0] === 10 ||
+      (octets[0] === 192 && octets[1] === 168) ||
+      (octets[0] === 169 && octets[1] === 254) ||
+      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)));
   if (u.protocol === "http:" && privateIp) { process.stderr.write("WARNING: HTTP LAN transport is not secure; use HTTPS when available.\n"); return url; }
   throw new Error("HTTPS is required except for explicit RFC1918/loopback Hub URLs");
 }
@@ -106,13 +111,40 @@ export async function sendOnce(payload = { role: cfg().role, label: cfg().label,
     fs.unlinkSync(file); return result;
   } catch (error) { throw error; }
 }
+/** Read-only operator view. Does not generate a key, enroll, or contact the API. */
+export function identityStatus() {
+  const c = cfg();
+  const privateKeyPresent = fs.existsSync(keyFile);
+  const fingerprint = privateKeyPresent
+    ? crypto.createHash("sha256").update(
+      crypto.createPublicKey(readProtected(keyFile)).export({ type: "spki", format: "der" }),
+    ).digest("hex")
+    : null;
+  return {
+    nodeId: c.nodeId, role: c.role, label: c.label,
+    keyId: c.keyId || null, publicKeyFingerprintSha256: fingerprint,
+    privateKeyPresent, localEnrollmentConfigured: c.enrolled === true && !!c.keyId,
+  };
+}
 async function main() {
   const command = process.argv[2];
+  if (command === "identity-status") {
+    process.stdout.write(`${JSON.stringify(identityStatus(), null, 2)}\n`); return;
+  }
   if (command === "enroll") {
     if (process.argv[3] !== "--ticket-stdin") throw new Error("ticket must be supplied on protected stdin");
     const ticket = fs.readFileSync(0, "utf8").trim(); await enroll(ticket); return;
   }
-  if (command === "run") { for (;;) { try { await sendOnce(); } catch { /* spool remains immutable */ } await new Promise(r => setTimeout(r, 30000)); } }
-  throw new Error("usage: pi-fleet-agent enroll --ticket-stdin | run");
+  if (command === "run") {
+    for (;;) {
+      try { await sendOnce(); }
+      catch (error) {
+        // Log the failure for local diagnosis without logging a ticket, key, or receipt.
+        process.stderr.write(`pi-fleet-agent: heartbeat failed: ${error instanceof Error ? error.message : "unknown error"}\n`);
+      }
+      await new Promise(r => setTimeout(r, 30000));
+    }
+  }
+  throw new Error("usage: pi-fleet-agent identity-status | enroll --ticket-stdin | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

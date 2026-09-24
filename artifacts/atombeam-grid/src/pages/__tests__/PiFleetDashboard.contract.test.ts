@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollmentKit } from "../PiFleetDashboard";
+import { authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollmentKit, safeEnrollmentApiUrl } from "../PiFleetDashboard";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -31,6 +31,17 @@ describe("PiFleetDashboard fleet contract", () => {
       { receiptType: "two", label: "generic", gpRef: "2", nodeId: "pi-2", lastSeen: new Date().toISOString(), stale: false, neverSeen: false },
     ]);
     expect(nodes.map((node) => node.label)).toEqual(["Sovereign Pi", "Pentesting Pi"]);
+  });
+
+  it("accepts the issuing private-LAN or HTTPS API without shell-unsafe URL characters", () => {
+    expect(safeEnrollmentApiUrl("http://10.0.0.1:8080")).toBe("http://10.0.0.1:8080");
+    expect(safeEnrollmentApiUrl("http://172.16.32.1:8080/")).toBe("http://172.16.32.1:8080");
+    expect(safeEnrollmentApiUrl("https://example.replit.dev/api-server")).toBe("https://example.replit.dev/api-server");
+    expect(safeEnrollmentApiUrl("http://example.com")).toBeNull();
+    expect(safeEnrollmentApiUrl("http://10.evil.example")).toBeNull();
+    expect(safeEnrollmentApiUrl("http://10.0.0.1;touch /tmp/unsafe")).toBeNull();
+    expect(safeEnrollmentApiUrl("http://10.0.0.1@evil.example")).toBeNull();
+    expect(safeEnrollmentApiUrl("http://10.0.0.1:99999")).toBeNull();
   });
 
   it("adds the current Clerk Bearer token to protected requests", async () => {
@@ -71,6 +82,9 @@ describe("PiFleetDashboard fleet contract", () => {
     expect(source).toContain("value={hubUrl}");
     expect(source).toContain("pi1-sovereign");
     expect(source).toContain("pi2-pentesting");
+    expect(source).toContain("Node ID: {node.id}");
+    expect(source).toContain("ticket.nodeId");
+    expect(source).not.toContain('useState("http://192.168.1.1:8080")');
     expect(source).toContain("guardian-posse-pi-enrollment-kit.sh");
     expect(source).not.toContain("scripts/pi-telemetry/install-pi-fleet-agent.sh");
     expect(source).not.toMatch(/installCommand[\s\S]{0,300}enrollmentToken/);

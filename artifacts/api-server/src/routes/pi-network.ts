@@ -26,6 +26,7 @@ import { createHmac, createHash } from "crypto";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { exec } from "child_process";
 import { promisify } from "util";
+import os from "os";
 
 const execAsync = promisify(exec);
 const router = Router();
@@ -81,7 +82,7 @@ function getCallerIp(req: Request): string {
 }
 
 /** Parse `ip neighbor` / ARP cache output into device list. */
-function parseArpOutput(raw: string): { ip: string; mac?: string; hostname?: string }[] {
+export function parseArpOutput(raw: string): { ip: string; mac?: string; hostname?: string }[] {
   const devices: { ip: string; mac?: string; hostname?: string }[] = [];
   const seen = new Set<string>();
   for (const line of raw.split("\n")) {
@@ -97,12 +98,18 @@ function parseArpOutput(raw: string): { ip: string; mac?: string; hostname?: str
       seen.add(m2[1]);
       devices.push({ ip: m2[1], mac: m2[2].toLowerCase() });
     }
+    // macOS arp -an format: "? (192.168.1.1) at aa:bb:cc:dd:ee:ff on en0 ..."
+    const macOsEntry = line.match(/^\S+\s+\(((?:\d{1,3}\.){3}\d{1,3})\)\s+at\s+([0-9a-f:]{17})\s+on\s+\S+/i);
+    if (macOsEntry && !seen.has(macOsEntry[1])) {
+      seen.add(macOsEntry[1]);
+      devices.push({ ip: macOsEntry[1], mac: macOsEntry[2].toLowerCase() });
+    }
   }
   return devices;
 }
 
 /** Resolve vendor from the first 3 octets of a MAC (prefix lookup — offline-friendly stub). */
-function guessVendor(mac?: string): string {
+export function guessVendor(mac?: string): string {
   if (!mac) return "Unknown";
   const prefix = mac.replace(/:/g, "").slice(0, 6).toUpperCase();
   const known: Record<string, string> = {
@@ -126,27 +133,104 @@ function guessVendor(mac?: string): string {
   return known[prefix] ?? "Unknown";
 }
 
+export interface PiNetworkInterfaceAddress {
+  iface: string;
+  ip: string;
+  mac: string | null;
+}
+
+/** Return sorted, real IPv4 interface addresses, excluding loopback/unspecified addresses. */
+export function parseNetworkInterfaces(
+  interfaces: NodeJS.Dict<os.NetworkInterfaceInfo[]> = os.networkInterfaces(),
+): PiNetworkInterfaceAddress[] {
+  const addresses: PiNetworkInterfaceAddress[] = [];
+  for (const [iface, records] of Object.entries(interfaces)) {
+    if (!iface || !records) continue;
+    for (const record of records) {
+      const family = record.family;
+      if (family !== "IPv4") continue;
+      const octets = record.address.split(".").map(Number);
+      if (
+        octets.length !== 4 ||
+        octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255) ||
+        octets[0] === 127 ||
+        record.address === "0.0.0.0"
+      ) continue;
+      addresses.push({
+        iface,
+        ip: record.address,
+        mac: record.mac && record.mac !== "00:00:00:00:00:00" ? record.mac.toLowerCase() : null,
+      });
+    }
+  }
+  return addresses.sort((a, b) => a.iface.localeCompare(b.iface) || a.ip.localeCompare(b.ip));
+}
+
+/** Extract the interface selected for the default route from Linux or macOS output. */
+export function parseDefaultRouteInterface(raw: string): string | undefined {
+  for (const line of raw.split(/\r?\n/)) {
+    const linuxMatch = line.match(/^\s*default(?:\s|$).*?\bdev\s+(\S+)/);
+    if (linuxMatch) return linuxMatch[1];
+    const macMatch = line.match(/^\s*interface:\s*(\S+)/i);
+    if (macMatch) return macMatch[1];
+  }
+  return undefined;
+}
+
+export function selectPrimaryInterface(
+  interfaces: PiNetworkInterfaceAddress[],
+  options: { managementInterface?: string; managementIp?: string; defaultRouteInterface?: string } = {},
+): PiNetworkInterfaceAddress | undefined {
+  const sorted = [...interfaces].sort((a, b) => a.iface.localeCompare(b.iface) || a.ip.localeCompare(b.ip));
+  if (options.managementIp) {
+    const selected = sorted.find((entry) => entry.ip === options.managementIp);
+    if (selected) return selected;
+  }
+  if (options.managementInterface) {
+    const selected = sorted.find((entry) => entry.iface === options.managementInterface);
+    if (selected) return selected;
+  }
+  if (options.defaultRouteInterface) {
+    const selected = sorted.find((entry) => entry.iface === options.defaultRouteInterface);
+    if (selected) return selected;
+  }
+  return sorted[0];
+}
+
+async function getDefaultRouteInterface(): Promise<string | undefined> {
+  // Both commands are constant strings: no request or environment value is interpolated.
+  try {
+    const { stdout } = await execAsync("ip -4 route show default 2>/dev/null", { timeout: 3000 });
+    const iface = parseDefaultRouteInterface(stdout);
+    if (iface) return iface;
+  } catch { /* macOS does not provide iproute2 */ }
+  try {
+    const { stdout } = await execAsync("route -n get default 2>/dev/null", { timeout: 3000 });
+    return parseDefaultRouteInterface(stdout);
+  } catch { /* No default route could be determined. */ }
+  return undefined;
+}
+
 // ── GET /api/pi/network/info ─────────────────────────────────────────────────
 
 router.get("/pi/network/info", async (req: Request, res: Response) => {
   const nodeId = (req.query.nodeId as string) ?? "unknown";
   const ts = new Date().toISOString();
 
-  let ipAddr = "unknown";
+  const interfaces = parseNetworkInterfaces();
+  const defaultRouteInterface = await getDefaultRouteInterface();
+  const primary = selectPrimaryInterface(interfaces, {
+    managementInterface: process.env.PI_NETWORK_MANAGEMENT_INTERFACE,
+    managementIp: process.env.PI_NETWORK_MANAGEMENT_IP,
+    defaultRouteInterface,
+  });
+  const ipAddr = primary?.ip ?? "unknown";
   let hostname = nodeId;
-  let iface = "eth0";
+  const iface = primary?.iface ?? "unknown";
 
   try {
     const { stdout: hn } = await execAsync("hostname 2>/dev/null", { timeout: 3000 });
     hostname = hn.trim();
-  } catch { /* ignore */ }
-
-  try {
-    const { stdout: ip } = await execAsync(
-      "ip -4 addr show eth0 2>/dev/null | grep 'inet ' | awk '{print $2}' | cut -d/ -f1 | head -1",
-      { timeout: 3000 }
-    );
-    ipAddr = ip.trim() || "unknown";
   } catch { /* ignore */ }
 
   // Receipt
@@ -158,6 +242,8 @@ router.get("/pi/network/info", async (req: Request, res: Response) => {
     hostname,
     ipAddr,
     iface,
+    interfaces: interfaces.map((entry) => ({ ...entry, primary: entry === primary })),
+    primaryInterface: primary ?? null,
     ts,
     infoReceipt,
     regulatory: ["SC-7", "AC-17"],
@@ -172,12 +258,19 @@ router.get("/pi/network/scan", async (req: Request, res: Response) => {
   const nodeId = (req.query.nodeId as string) ?? "unknown";
   const ts = new Date().toISOString();
 
-  // Try ip neighbor first (always available on Pi), fall back to arp -n
+  // Try passive neighbor data first. macOS has arp -an but not ip neighbor.
   let rawArp = "";
   try {
     const { stdout } = await execAsync("ip neighbor show 2>/dev/null", { timeout: 10_000 });
     rawArp = stdout;
   } catch { /* ignore */ }
+
+  if (!rawArp.trim()) {
+    try {
+      const { stdout } = await execAsync("arp -an 2>/dev/null", { timeout: 10_000 });
+      rawArp = stdout;
+    } catch { /* ignore */ }
+  }
 
   if (!rawArp.trim()) {
     try {

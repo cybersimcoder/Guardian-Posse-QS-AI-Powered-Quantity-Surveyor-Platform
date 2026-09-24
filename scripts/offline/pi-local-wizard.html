@@ -137,14 +137,15 @@
       <div class="sc-avatar">🕷</div>
       <div class="sc-text">
         <strong>SpiderClaw here.</strong> Welcome to your SovereignPi setup.
-        I'll guide you through connecting your Pi to your home network, scanning for unknown
-        devices, and registering with your Guardian Hub — no technical knowledge required.
+        I'll guide you through scanning for network devices and sending an operational
+        registry label to your Guardian Hub.
         <br/><br/>
-        Your Pi is running. Let's make sure your network is safe.
+        This wizard does not establish a signed Pi identity or prove firewall protection.
       </div>
     </div>
     <h2>Step 1 — Pi Connected ✅</h2>
-    <p>You're talking to your Pi right now. Good sign! Your device: <strong id="node-id-display">—</strong></p>
+    <p>You're talking to your Pi right now. The node ID below is an <strong>operational registry label</strong>, not a verified physical or cryptographic identity. Signed Pi identity requires a separate enrollment process.</p>
+    <p style="margin-top:8px">For reference, <code>pi1-sovereign</code> and <code>pi2-pentesting</code> are known expected labels, not confirmed physical Pi IDs. An existing Pi may use another ID; verify the correct label with your operator before changing it. Current label: <strong id="node-id-display">—</strong></p>
     <div class="row">
       <button class="btn btn-secondary" onclick="toggleAdvanced()">Advanced options</button>
       <button class="btn btn-primary" onclick="goStep(1)">Start Network Scan →</button>
@@ -152,8 +153,9 @@
     <div id="advanced-panel" class="hidden" style="margin-top:16px">
       <label>Hub URL (if you have a Guardian Hub)</label>
       <input type="url" id="hub-url-input" placeholder="http://192.168.1.x:3000" />
-      <label>Node ID override</label>
+      <label>Operational registry label (node ID)</label>
       <input type="text" id="node-id-input" placeholder="my-pi" />
+      <p>Changing this label does not enroll this Pi or bind a signed identity. Registration requires a reachable Hub; this wizard has no persistent offline queue.</p>
     </div>
     <div class="advanced-toggle" onclick="toggleAdvanced()">⚙ Advanced options</div>
   </div>
@@ -163,7 +165,7 @@
     <div class="sc-bubble">
       <div class="sc-avatar">🕷</div>
       <div class="sc-text">
-        I'm scanning your local network for devices. This takes about 10–15 seconds.
+        I'm requesting a live scan from the configured Hub. This takes about 10–15 seconds.
         I'll flag any device I don't recognise — you can choose to <strong>allow</strong>
         it (trusted device like your phone) or <strong>block</strong> it (unknown device).
       </div>
@@ -184,9 +186,8 @@
     <div class="sc-bubble">
       <div class="sc-avatar">🕷</div>
       <div class="sc-text">
-        I've applied your device decisions to the Pi firewall.
-        Allowed devices can talk to your Pi; blocked devices are silently dropped.
-        You can always revisit this later from the Guardian Hub.
+        These are the results returned by the Hub for each firewall request. A failed request
+        is not applied or queued by this wizard.
       </div>
     </div>
     <h2>Step 3 — Firewall Rules Applied</h2>
@@ -202,9 +203,9 @@
     <div class="sc-bubble">
       <div class="sc-avatar">🕷</div>
       <div class="sc-text">
-        Last step — registering your Pi with the Guardian Hub so it can receive security
-        updates, compliance monitoring, and remote management. The Hub only stores your
-        node ID, IP, and firmware version. No personal data.
+        Send the operational node ID label to the Guardian Hub registry. A successful registry
+        POST does not enroll a signed Pi identity; signed identity requires separate enrollment.
+        Failed requests are not queued by this wizard.
       </div>
     </div>
     <h2>Step 4 — Register with Hub</h2>
@@ -221,12 +222,11 @@
     <div class="sc-bubble">
       <div class="sc-avatar">🕷</div>
       <div class="sc-text">
-        <strong>All done!</strong> Your SovereignPi is live, your network is protected,
-        and your Pi is registered with the Guardian Hub.
-        You can close this browser tab — SpiderClaw is running silently in the background.
+        The wizard reached its final step after a successful Hub registry response. This is
+        not proof of signed Pi enrollment, firewall protection, or a running background service.
       </div>
     </div>
-    <h2>✅ Setup Complete</h2>
+    <h2>✅ Hub Registry Accepted</h2>
     <div id="final-receipt" class="receipt-box"></div>
     <div class="row" style="margin-top:16px">
       <button class="btn btn-primary" onclick="location.reload()">Run Again</button>
@@ -260,6 +260,12 @@
     p.classList.toggle('hidden');
   }
 
+  function errorMessage(error) {
+    return error && typeof error.message === 'string' && error.message
+      ? error.message
+      : 'Unexpected request error';
+  }
+
   function goStep(n) {
     // Save advanced inputs if on step 0
     if (currentStep === 0) {
@@ -286,7 +292,9 @@
 
   // ── Step 1: Network Scan ─────────────────────────────────────────────────
   async function startScan() {
-    document.getElementById('scan-status').innerHTML = '<span class="spinner"></span> Scanning network…';
+    const status = document.getElementById('scan-status');
+    status.style.color = 'var(--gp-muted)';
+    status.innerHTML = '<span class="spinner"></span> Scanning network…';
     document.getElementById('device-list').innerHTML = '';
     document.getElementById('scan-done-row').classList.add('hidden');
     scannedDevices = [];
@@ -299,23 +307,24 @@
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      scannedDevices = data.devices ?? [];
+      if (!data || !Array.isArray(data.devices) ||
+          !data.devices.every((device) => device && typeof device === 'object' && typeof device.ip === 'string')) {
+        throw new Error('Hub response did not contain a valid devices list');
+      }
+      scannedDevices = data.devices;
     } catch (e) {
-      // Fallback: mock a few devices for demo / offline mode
-      scannedDevices = [
-        { ip: '192.168.1.1',   mac: 'aa:bb:cc:dd:ee:01', hostname: 'router',       vendor: 'Netgear',  known: true  },
-        { ip: '192.168.1.50',  mac: 'aa:bb:cc:dd:ee:02', hostname: 'my-phone',     vendor: 'Apple',    known: true  },
-        { ip: '192.168.1.99',  mac: 'aa:bb:cc:dd:ee:03', hostname: 'unknown-host', vendor: 'Unknown',  known: false },
-      ];
-      document.getElementById('scan-status').innerHTML =
-        '<span style="color:var(--gp-yellow)">⚠ Hub offline — showing cached scan. Decisions will be queued.</span>';
+      const status = document.getElementById('scan-status');
+      status.textContent = `Network scan failed: ${errorMessage(e)}. No devices are shown and no decisions were queued. Go back and check the Hub URL, then retry.`;
+      status.style.color = 'var(--gp-red)';
+      return;
     }
 
+    status.style.color = 'var(--gp-muted)';
     renderDeviceList();
     document.getElementById('scan-done-row').classList.remove('hidden');
-    if (scannedDevices.length > 0)
-      document.getElementById('scan-status').innerHTML =
-        `Found <strong>${scannedDevices.length}</strong> device(s). Review each one below.`;
+    status.textContent = scannedDevices.length
+      ? `Found ${scannedDevices.length} device(s). Review each one below.`
+      : 'The live Hub scan succeeded and returned no devices.';
   }
 
   function renderDeviceList() {
@@ -325,28 +334,48 @@
       const decision = deviceDecisions[d.ip] ?? (d.known ? 'allow' : null);
       const row = document.createElement('div');
       row.className = 'device-row';
-      row.innerHTML = `
-        <div>
-          <div class="device-name">${d.hostname || d.ip}</div>
-          <div class="device-ip">${d.ip} · ${d.mac ?? '—'} · ${d.vendor ?? 'Unknown'}</div>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          ${!d.known ? '<span class="badge badge-yellow">⚠ Unknown</span>' : '<span class="badge badge-blue">Known</span>'}
-          <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.8rem"
-            onclick="decide('${d.ip}','allow',this)"
-            ${decision === 'allow' ? 'style="border-color:var(--gp-green);color:var(--gp-green)"' : ''}>
-            ✓ Allow
-          </button>
-          <button class="btn btn-danger" style="padding:5px 12px;font-size:0.8rem"
-            onclick="decide('${d.ip}','block',this)">
-            ✕ Block
-          </button>
-        </div>`;
+      const details = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'device-name';
+      name.textContent = String(d.hostname || d.ip || 'Unknown device');
+      const metadata = document.createElement('div');
+      metadata.className = 'device-ip';
+      metadata.textContent = `${String(d.ip || '—')} · ${String(d.mac || '—')} · ${String(d.vendor || 'Unknown')}`;
+      details.append(name, metadata);
+
+      const controls = document.createElement('div');
+      controls.style.cssText = 'display:flex;gap:6px;align-items:center';
+      const badge = document.createElement('span');
+      badge.className = `badge ${d.known ? 'badge-blue' : 'badge-yellow'}`;
+      badge.textContent = d.known ? 'Known' : '⚠ Unknown';
+      controls.appendChild(badge);
+
+      const allowButton = document.createElement('button');
+      allowButton.type = 'button';
+      allowButton.className = 'btn btn-secondary';
+      allowButton.style.cssText = 'padding:5px 12px;font-size:0.8rem';
+      allowButton.textContent = '✓ Allow';
+      allowButton.addEventListener('click', () => decide(d.ip, 'allow'));
+      const blockButton = document.createElement('button');
+      blockButton.type = 'button';
+      blockButton.className = 'btn btn-danger';
+      blockButton.style.cssText = 'padding:5px 12px;font-size:0.8rem';
+      blockButton.textContent = '✕ Block';
+      blockButton.addEventListener('click', () => decide(d.ip, 'block'));
+      if (decision === 'allow') {
+        allowButton.style.borderColor = 'var(--gp-green)';
+        allowButton.style.color = 'var(--gp-green)';
+      }
+      if (decision === 'block') {
+        blockButton.style.outline = '2px solid var(--gp-red)';
+      }
+      controls.append(allowButton, blockButton);
+      row.append(details, controls);
       container.appendChild(row);
     });
   }
 
-  function decide(ip, action, btn) {
+  function decide(ip, action) {
     deviceDecisions[ip] = action;
     // Re-render to reflect state
     renderDeviceList();
@@ -374,9 +403,14 @@
           signal: AbortSignal.timeout(10000),
         });
         const ok = res.ok;
-        firewallResults.push({ ip, action, ok, msg: ok ? `${action} applied` : `failed (HTTP ${res.status})` });
-      } catch {
-        firewallResults.push({ ip, action, ok: false, msg: 'Queued (Hub offline)' });
+        firewallResults.push({
+          ip,
+          action,
+          ok,
+          msg: ok ? `${action} applied` : `failed (HTTP ${res.status}); not queued`,
+        });
+      } catch (e) {
+        firewallResults.push({ ip, action, ok: false, msg: `failed (request error: ${errorMessage(e)}); not queued` });
       }
     }
     renderFirewallResults();
@@ -384,12 +418,22 @@
 
   function renderFirewallResults() {
     const container = document.getElementById('firewall-results');
-    container.innerHTML = firewallResults.map(r =>
-      `<div style="margin:6px 0">
-         <span class="badge ${r.ok ? 'badge-green' : 'badge-yellow'}">${r.ok ? '✓' : '⚠'}</span>
-         ${r.ip ? `<strong>${r.ip}</strong> — ` : ''}${r.msg}
-       </div>`
-    ).join('');
+    container.replaceChildren();
+    firewallResults.forEach((result) => {
+      const line = document.createElement('div');
+      line.style.margin = '6px 0';
+      const badge = document.createElement('span');
+      badge.className = `badge ${result.ok ? 'badge-green' : 'badge-red'}`;
+      badge.textContent = result.ok ? '✓' : '⚠';
+      line.appendChild(badge);
+      if (result.ip) {
+        const ip = document.createElement('strong');
+        ip.textContent = String(result.ip);
+        line.append(ip, document.createTextNode(' — '));
+      }
+      line.appendChild(document.createTextNode(String(result.msg)));
+      container.appendChild(line);
+    });
   }
 
   // Override goStep to inject async firewall apply
@@ -422,15 +466,31 @@
         }),
         signal: AbortSignal.timeout(15000),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
-      registrationReceipt = data;
-      status.innerHTML = '<span class="badge badge-green">✓ Registered!</span>';
+      const responseText = await res.text();
+      let data = responseText;
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        // A successful HTTP response is sufficient; retain non-JSON body as receipt data.
+      }
+      if (!res.ok) {
+        const responseError = data && typeof data.error === 'string' ? data.error : `HTTP ${res.status}`;
+        throw new Error(responseError);
+      }
+      registrationReceipt = { accepted: true, status: res.status, response: data };
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-green';
+      badge.textContent = '✓ Hub accepted registry POST';
+      status.replaceChildren(badge, document.createTextNode(' This confirms only the operational registry label; it is not signed Pi enrollment.'));
       setTimeout(() => goStep(4), 800);
     } catch (e) {
-      status.innerHTML = `<span class="badge badge-yellow">⚠ ${e.message} — registration queued offline.</span>`;
-      registrationReceipt = { nodeId, queuedAt: new Date().toISOString(), offline: true };
-      setTimeout(() => goStep(4), 1200);
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-red';
+      badge.textContent = '⚠ Registration failed';
+      status.replaceChildren(
+        badge,
+        document.createTextNode(` ${errorMessage(e)}. Nothing was registered or queued; check the Hub URL and retry.`),
+      );
     }
     btn.disabled = false;
   }
@@ -442,6 +502,7 @@
       gpReceipt: 'PILW-CR',
       invention: 'GP-#1889',
       nodeId,
+      identityType: 'operational registry label; not signed Pi identity',
       hubUrl,
       completedAt: ts,
       firewallRules: deviceDecisions,

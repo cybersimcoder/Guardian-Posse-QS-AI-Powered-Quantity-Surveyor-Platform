@@ -172,7 +172,9 @@ async function registerNode(body: { nodeId: string; hostname?: string; tier: str
     method: "POST", credentials: "include",
     headers: { "Content-Type": "application/json", ...(await authHeaders(getToken)) }, body: JSON.stringify(body),
   });
-  return r.json() as Promise<{ ok: boolean; receipt?: string; message?: string }>;
+  const result = await r.json().catch(() => ({})) as { ok?: boolean; receipt?: string; message?: string };
+  if (!r.ok || !result.ok) throw new Error(result.message || `Registration failed (HTTP ${r.status})`);
+  return { ...result, ok: true };
 }
 
 // ── PHN Posture Panel ─────────────────────────────────────────────────────────
@@ -294,6 +296,7 @@ function PiNodeCard({ node }: { node: FleetNode }) {
             <span className="font-semibold text-sm truncate">{node.label}</span>
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground truncate">{type.label}</div>
+          <div className="mt-1 font-mono text-[10px] text-cyan-300 break-all">Node ID: {node.id}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">
             {node.online
               ? <span className="text-emerald-400">Online · {Math.round(node.uptime / 60)} min uptime</span>
@@ -328,6 +331,13 @@ function PiNodeCard({ node }: { node: FleetNode }) {
             className="overflow-hidden border-t border-border/20"
           >
             <div className="flex flex-col gap-3 p-4">
+              <div>
+                <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground mb-1">Registry / telemetry ID</div>
+                <div className="flex items-center gap-2">
+                  <code className="font-mono text-[10px] text-cyan-400 break-all">{node.id}</code>
+                  <CopyBtn text={node.id} />
+                </div>
+              </div>
               <div>
                 <div className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground mb-1">CRTA Receipt</div>
                 <div className="flex items-center gap-2">
@@ -404,6 +414,26 @@ const WIZARD_NODE_TYPES = [
   { key: "pentest-pi", label: "Pentesting Pi", nodeId: "pi2-pentesting", role: "pentest", desc: "Pi 2 — signed telemetry node" },
 ];
 
+// The ticket must be redeemed against the API that issued it, not an unrelated
+// interface on a Pi or a different Hub database.
+function enrollmentApiOrigin(): string {
+  return new URL(API_BASE.replace(/api\/?$/, ""), window.location.origin).toString().replace(/\/$/, "");
+}
+
+export function safeEnrollmentApiUrl(value: string): string | null {
+  const trimmed = value.trim().replace(/\/$/, "");
+  if (!/^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?(?:\/[a-z0-9/_-]*)?$/i.test(trimmed)) return null;
+  let url: URL;
+  try { url = new URL(trimmed); } catch { return null; }
+  const octets = url.hostname.split(".").map(Number);
+  const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+  const privateHost = url.hostname === "localhost" || (ipv4 &&
+    (octets[0] === 10 || octets[0] === 127 || (octets[0] === 192 && octets[1] === 168) ||
+      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)));
+  if (url.protocol !== "https:" && !privateHost) return null;
+  return url.toString().replace(/\/$/, "");
+}
+
 function AddPiWizard({
   onClose,
   getToken,
@@ -413,19 +443,26 @@ function AddPiWizard({
 }) {
   const [step, setStep]       = useState<1 | 2 | 3>(1);
   const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[0] | null>(null);
+  const [nodeId, setNodeId] = useState("");
   const [ticket, setTicket] = useState<BootstrapTokenResponse | null>(null);
-  const [hubUrl, setHubUrl] = useState("http://192.168.1.1:8080");
+  const [hubUrl, setHubUrl] = useState(enrollmentApiOrigin);
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [kitDownloaded, setKitDownloaded] = useState(false);
-  async function createTicket(node: (typeof WIZARD_NODE_TYPES)[0]) {
-    setChosen(node); setError(null); setRequesting(true);
-    try { setTicket(await requestBootstrapToken(node.nodeId, getToken)); setStep(2); }
+  async function createTicket() {
+    if (!chosen || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
+      setError("Enter the exact node ID configured on this Pi (2–128 letters, digits, dots, underscores, colons or hyphens).");
+      return;
+    }
+    setError(null); setRequesting(true);
+    try { setTicket(await requestBootstrapToken(nodeId, getToken)); setStep(2); }
     catch (e) { setError(e instanceof Error ? e.message : "Unable to create ticket"); }
     finally { setRequesting(false); }
   }
+  const validHubUrl = safeEnrollmentApiUrl(hubUrl);
   const installCommand = ticket
-    ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${chosen?.role} --node-id ${ticket.nodeId} --api-url ${hubUrl}`
+    && validHubUrl && chosen
+    ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${chosen.role} --node-id ${ticket.nodeId} --api-url ${validHubUrl}`
     : "";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
@@ -433,7 +470,7 @@ function AddPiWizard({
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
-        className="relative w-full max-w-lg rounded-2xl border border-border bg-background shadow-2xl"
+        className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/40 px-6 py-4">
@@ -459,14 +496,14 @@ function AddPiWizard({
           {step === 1 && (
             <div>
               <h3 className="font-semibold text-sm mb-1">What kind of Pi are you setting up?</h3>
-              <p className="text-xs text-muted-foreground mb-4">Pick the role this Pi will play in your network.</p>
+                  <p className="text-xs text-muted-foreground mb-4">Pick a role, then match its node ID to the identity configured on the physical Pi. An IP address or ping result is not a node ID.</p>
               <div className="grid gap-2">
                 {WIZARD_NODE_TYPES.map(nt => (
                   <button
                     key={nt.key}
-                    onClick={() => { void createTicket(nt); }}
+                    onClick={() => { setChosen(nt); setNodeId(nt.nodeId); setError(null); }}
                     disabled={requesting}
-                    className="flex items-center gap-3 rounded-xl border border-border/30 px-4 py-3 text-left hover:border-primary/50 hover:bg-primary/5 transition-all"
+                    className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 text-left hover:border-primary/50 hover:bg-primary/5 transition-all", chosen?.key === nt.key ? "border-primary/60 bg-primary/5" : "border-border/30")}
                   >
                     <span className="text-xl">{NODE_TYPES[nt.key]?.emoji ?? "🟣"}</span>
                     <div className="flex-1 min-w-0">
@@ -477,25 +514,42 @@ function AddPiWizard({
                   </button>
                 ))}
               </div>
+              {chosen && (
+                <div className="mt-4">
+                  <label htmlFor="pi-enrollment-node-id" className="text-[10px] font-mono uppercase text-muted-foreground">Actual Pi node ID</label>
+                  <input id="pi-enrollment-node-id" value={nodeId} onChange={e => setNodeId(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    {chosen.nodeId} is the default for a new {chosen.label} install, not an ID inferred from its network address.
+                    An existing Pi may have a different ID. Read its local agent configuration before issuing the ticket.
+                  </p>
+                  <button onClick={() => { void createTicket(); }} disabled={requesting || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)}
+                    className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40">
+                    {requesting ? "Issuing ticket…" : "Issue one-time ticket →"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {/* Step 2 — use the local Hub enrollment flow */}
           {step === 2 && chosen && ticket && (
             <div>
-                <h3 className="font-semibold text-sm mb-1">Securely enroll {chosen.label}</h3>
+                <h3 className="font-semibold text-sm mb-1">Enroll {chosen.label} · {ticket.nodeId}</h3>
               <p className="text-xs text-muted-foreground mb-4">
                   The ticket expires in 30 minutes, is single-use, and must be pasted at the hidden prompt on the target Pi.
                   Physically connecting the Pi does not enroll it or make it online.
               </p>
-               <label className="text-[10px] font-mono uppercase text-muted-foreground">Mac Hub / cloud API base URL</label>
+                <label className="text-[10px] font-mono uppercase text-muted-foreground">Enrollment API base URL (reachable from the Pi)</label>
                <input value={hubUrl} onChange={e => setHubUrl(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+                <p className="mb-3 text-xs text-muted-foreground">Use the API that issued this ticket. A separate 172.x Turtle or 192.168.x Pi interface is not the enrollment server. HTTP is allowed only for a private LAN host; use HTTPS for a public API.</p>
+                {!validHubUrl && <p role="alert" className="mb-3 text-xs text-red-400">Enter a valid HTTPS URL or private-LAN HTTP URL before copying the command.</p>}
                <div className="rounded-xl border border-border/30 p-3 mb-3">
-                 <div className="flex items-center justify-between text-[10px] font-mono uppercase text-muted-foreground"><span>Authenticated enrollment kit</span><CopyBtn text={installCommand} /></div>
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase text-muted-foreground"><span>Authenticated enrollment kit</span>{installCommand && <CopyBtn text={installCommand} />}</div>
                  <button onClick={() => { void downloadEnrollmentKit(getToken).then(() => setKitDownloaded(true)).catch(e => setError(e instanceof Error ? e.message : "Download failed")); }} className="mt-2 rounded-lg border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-300">
                    {kitDownloaded ? "✓ Kit downloaded and verified" : "Download authenticated enrollment kit"}
                  </button>
-                 <code className="mt-2 block break-all text-[10px] text-cyan-300">{installCommand}</code>
+                  {installCommand && <code className="mt-2 block break-all text-[10px] text-cyan-300">{installCommand}</code>}
                </div>
                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 mb-4">
                  <div className="flex items-center justify-between text-[10px] font-mono uppercase text-amber-300"><span>One-time ticket · expires {new Date(ticket.expiresAt).toLocaleTimeString()}</span><CopyBtn text={ticket.enrollmentToken} /></div>
@@ -504,7 +558,7 @@ function AddPiWizard({
 
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 mb-4">
                 <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider">Local Hub enrollment</div>
-                <div className="mt-2 text-sm text-cyan-300">No command is generated here. Use the one-time command displayed by the authenticated Mac Hub.</div>
+                 <div className="mt-2 text-sm text-cyan-300">Run the command above on the chosen Pi and paste the ticket separately at its hidden prompt. The Pi must reach the same enrollment API that issued the ticket.</div>
               </div>
 
               <div className="flex flex-col gap-2 mb-4 text-xs text-muted-foreground">
@@ -518,7 +572,8 @@ function AddPiWizard({
                   ← Change type
                 </button>
                  <button
-                    onClick={() => setStep(3)}
+                     onClick={() => setStep(3)}
+                     disabled={!installCommand}
                   className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   I've started Hub enrollment →
@@ -568,13 +623,15 @@ function ManualRegisterForm({ onSuccess, getToken }: { onSuccess: () => void; ge
 
   const reg = useMutation({
     mutationFn: () => registerNode({ nodeId: nodeId.trim(), hostname: hostname.trim() || undefined, tier }, getToken),
-    onSuccess: (data) => { setResult(data); if (data.ok) { onSuccess(); setNodeId(""); setHostname(""); } },
+    onSuccess: (data) => { setResult(data); onSuccess(); setNodeId(""); setHostname(""); },
+    onError: (error) => setResult({ ok: false, message: error instanceof Error ? error.message : "Registration failed" }),
   });
 
   return (
     <div className="rounded-xl border border-border/30 bg-card/30 p-4 text-sm">
       <p className="text-xs text-muted-foreground mb-3">
-        Most Pis register themselves on first boot. Use this only if the Pi can't reach the internet during initial setup.
+        This adds an operational registry record only. It does not enroll the Pi's signing key or make it online.
+        Use the exact node ID from the Pi's local agent configuration; new installs default to <code>pi1-sovereign</code> and <code>pi2-pentesting</code>, but existing nodes may differ.
       </p>
       <div className="grid gap-3 sm:grid-cols-3 mb-3">
         <div className="flex flex-col gap-1.5">
@@ -671,9 +728,9 @@ export default function PiFleetDashboard() {
               <h1 className="mb-2 text-3xl font-black tracking-tight sm:text-4xl">
                 Pi Fleet <span className="text-primary">Status</span>
               </h1>
-              <p className="max-w-lg text-base text-muted-foreground">
-                Hub online + Pis online = everything sealed automatically. Your governance chain is running.
-              </p>
+                <p className="max-w-lg text-base text-muted-foreground">
+                  Registered nodes and authenticated telemetry are shown separately. A connected cable or manual entry does not establish signed identity.
+                </p>
             </div>
 
             {/* Big status summary */}
@@ -761,7 +818,7 @@ export default function PiFleetDashboard() {
               <div>
                 <div className="font-bold text-base mb-1">No Pis in your fleet yet</div>
                 <div className="text-sm text-muted-foreground max-w-sm">
-                  Add your first Pi and it connects automatically. No configuration needed — just run one command and watch it appear here.
+                  Choose the Pi's role, confirm its actual node ID, and enroll its key with the issuing API. A reachable device will not appear online until its signed heartbeat is accepted.
                 </div>
               </div>
               <button
@@ -785,17 +842,17 @@ export default function PiFleetDashboard() {
               {
                 icon: Activity, color: "#10B981",
                 title: "Heartbeat every 30 seconds",
-                body: "Each Pi checks in automatically. Miss two heartbeats — amber. Miss five — offline, and you get an alert. Nothing to configure.",
+                body: "After key enrollment, the Pi agent sends signed receipts periodically. Online requires a recent verified heartbeat, not a successful ping or a manual registry record.",
               },
               {
                 icon: ShieldCheck, color: "#6366F1",
                 title: "Every event gets a receipt",
-                body: "Registration, heartbeat, config change — each creates a CRTA receipt sealed with HMAC-SHA256. You have an unbreakable record of everything that happened on each Pi.",
+                body: "Signed telemetry receipts can verify the enrolled key and event sequence. A manual registry entry or discovery scan is not signed device identity.",
               },
               {
                 icon: Lock, color: "#F59E0B",
                 title: "Works fully air-gapped",
-                body: "No internet needed after install. Pis sync with the hub over your local network. Receipts are sealed locally and uploaded in bulk when connectivity returns.",
+                body: "Use an API reachable from the Pi to enroll and send receipts. Private Hub links need the same enrollment and verification service; an offline or disconnected Pi cannot appear online here.",
               },
             ].map(({ icon: Icon, color, title, body }) => (
               <div key={title} className="flex flex-col gap-3 rounded-xl border border-border/30 bg-muted/10 p-5">
