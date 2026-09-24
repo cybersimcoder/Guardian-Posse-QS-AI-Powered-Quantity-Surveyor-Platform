@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AddPiWizard, ManualRegisterForm, type SignedNodeIdentity } from "../PiFleetDashboard";
 
-vi.mock("@/lib/api", () => ({ API_BASE: "/api/" }));
+vi.mock("@/lib/api", () => ({ API_BASE: "/api/", LOCAL_HUB_MODE: false }));
 
 afterEach(() => cleanup());
 

@@ -8,7 +8,7 @@
  *  • Expert detail (CRTA receipt, pack IDs, first boot) is accessible but collapsed by default.
  */
 
-import { useEffect, useRef, useState }  from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link }                        from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth }                     from "@clerk/react";
@@ -19,7 +19,7 @@ import {
   X, CheckCircle2, Circle, Home, Network, Cpu,
 } from "lucide-react";
 import { cn } from "../lib/utils";
-import { API_BASE } from "../lib/api";
+import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
 import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
 
@@ -520,6 +520,30 @@ export function safeEnrollmentApiUrl(value: string): string | null {
   return url.toString().replace(/\/$/, "");
 }
 
+export function validateLocalHubEnrollmentApiUrl(value: string, configuredPort?: string): string | null {
+  if (!configuredPort || !/^\d{1,5}$/.test(configuredPort)) return null;
+  const portNumber = Number(configuredPort);
+  if (!Number.isInteger(portNumber) || portNumber < 1 || portNumber > 65535) return null;
+  const trimmed = value.trim().replace(/\/+$/, "");
+  const match = /^http:\/\/(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3}):(\d{1,5})$/.exec(trimmed);
+  if (!match) return null;
+  const octets = match.slice(1, 5).map(Number);
+  const port = Number(match[5]);
+  if (octets.some(octet => octet > 255) || port !== portNumber) return null;
+  const [first, second] = octets;
+  const privateNonLoopback = first === 10
+    || (first === 172 && second >= 16 && second <= 31)
+    || (first === 192 && second === 168);
+  if (!privateNonLoopback) return null;
+  return `http://${octets.join(".")}:${port}`;
+}
+
+export function localHubEnrollmentApiUrlFromConfig(config: unknown, configuredPort?: string): string | null {
+  if (!config || typeof config !== "object" || !("apiUrl" in config)
+    || typeof (config as { apiUrl?: unknown }).apiUrl !== "string") return null;
+  return validateLocalHubEnrollmentApiUrl((config as { apiUrl: string }).apiUrl, configuredPort);
+}
+
 const shellQuote = (value: string) => `'${value.replace(/'/g, "'\\''")}'`;
 
 export function AddPiWizard({
@@ -539,7 +563,11 @@ export function AddPiWizard({
   const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[number] | null>(null);
   const [nodeId, setNodeId] = useState("");
   const [ticket, setTicket] = useState<BootstrapTokenResponse | null>(null);
-  const [hubUrl, setHubUrl] = useState(enrollmentApiOrigin);
+  const [hubUrl, setHubUrl] = useState(LOCAL_HUB_MODE ? "" : enrollmentApiOrigin);
+  const [hubConfigStatus, setHubConfigStatus] = useState<"loading" | "ready" | "unavailable">(
+    LOCAL_HUB_MODE ? "loading" : "ready",
+  );
+  const hubUrlManuallyEdited = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [kitDownloaded, setKitDownloaded] = useState(false);
@@ -548,6 +576,32 @@ export function AddPiWizard({
   const [clockNow, setClockNow] = useState(Date.now());
   const queryClient = useQueryClient();
   const invalidatedReceipt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!LOCAL_HUB_MODE) return;
+    let active = true;
+    fetch(`${import.meta.env.BASE_URL}hub-lan.json`, { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("LAN configuration unavailable");
+        return response.json();
+      })
+      .then(config => {
+        if (!active) return;
+        const apiUrl = localHubEnrollmentApiUrlFromConfig(config, LOCAL_HUB_API_PORT);
+        if (!apiUrl) {
+          if (!hubUrlManuallyEdited.current) setHubUrl("");
+          setHubConfigStatus("unavailable");
+          return;
+        }
+        if (!hubUrlManuallyEdited.current) setHubUrl(apiUrl);
+        setHubConfigStatus("ready");
+      })
+      .catch(() => {
+        if (!active) return;
+        if (!hubUrlManuallyEdited.current) setHubUrl("");
+        setHubConfigStatus("unavailable");
+      });
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     if (!ticket) return;
     const timer = window.setInterval(() => setClockNow(Date.now()), 1_000);
@@ -613,7 +667,9 @@ export function AddPiWizard({
     catch (e) { setError(e instanceof Error ? e.message : "Unable to create ticket"); }
     finally { setRequesting(false); }
   }
-  const validHubUrl = safeEnrollmentApiUrl(hubUrl);
+  const validHubUrl = LOCAL_HUB_MODE
+    ? validateLocalHubEnrollmentApiUrl(hubUrl, LOCAL_HUB_API_PORT)
+    : safeEnrollmentApiUrl(hubUrl);
   const installCommand = ticket
     && !ticketExpired && validHubUrl && chosen
     ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${shellQuote(chosen.role)} --node-id ${shellQuote(ticket.nodeId)} --api-url ${shellQuote(validHubUrl)}`
@@ -744,9 +800,26 @@ export function AddPiWizard({
               </p>
                 {ticketExpired && <p role="alert" className="mb-3 text-xs text-red-400">This ticket has expired. Return to step 1 and issue a new single-use ticket before running the kit.</p>}
                 <label htmlFor="pi-enrollment-api-url" className="text-[10px] font-mono uppercase text-muted-foreground">Enrollment API base URL (reachable from the Pi)</label>
-               <input id="pi-enrollment-api-url" value={hubUrl} onChange={e => setHubUrl(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
-                <p className="mb-3 text-xs text-muted-foreground">Use the API that issued this ticket. A separate 172.x Turtle or 192.168.x Pi interface is not the enrollment server. HTTP is allowed only for a private LAN host; use HTTPS for a public API.</p>
-                {!validHubUrl && <p role="alert" className="mb-3 text-xs text-red-400">Enter a valid HTTPS URL or private-LAN HTTP URL before copying the command.</p>}
+               <input id="pi-enrollment-api-url" value={hubUrl} onChange={e => {
+                 hubUrlManuallyEdited.current = true;
+                 setHubUrl(e.target.value);
+               }} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+                <p className="mb-3 text-xs text-muted-foreground">
+                  {LOCAL_HUB_MODE
+                    ? "Use the exact API that issued this ticket: the Mac Hub's private LAN IPv4 address and API port. A localhost address points back to the Pi itself, not the Mac."
+                    : "Use the API that issued this ticket. A separate 172.x Turtle or 192.168.x Pi interface is not the enrollment server. HTTP is allowed only for a private LAN host; use HTTPS for a public API."}
+                </p>
+                {LOCAL_HUB_MODE && hubConfigStatus === "loading" && (
+                  <p className="mb-3 text-xs text-cyan-300">Loading the Mac Hub LAN address…</p>
+                )}
+                {LOCAL_HUB_MODE && hubConfigStatus === "unavailable" && (
+                  <p role="alert" className="mb-3 text-xs text-amber-300">
+                    No valid Mac LAN API address is configured. Refresh the Hub's network selection and restart after updating hub-info.env, or enter the Mac's private LAN IPv4 address manually. Verify that the Pi can reach that address and API port before continuing.
+                  </p>
+                )}
+                {!validHubUrl && (LOCAL_HUB_MODE
+                  ? <p role="alert" className="mb-3 text-xs text-red-400">Enter the Mac's private, non-loopback IPv4 address and the configured Hub API port. Localhost and loopback URLs cannot be used for Pi enrollment.</p>
+                  : <p role="alert" className="mb-3 text-xs text-red-400">Enter a valid HTTPS URL or private-LAN HTTP URL before copying the command.</p>)}
                <div className="rounded-xl border border-border/30 p-3 mb-3">
                   <div className="flex items-center justify-between text-[10px] font-mono uppercase text-muted-foreground"><span>Authenticated enrollment kit</span>{installCommand && <CopyBtn text={installCommand} />}</div>
                   <button disabled={ticketExpired} onClick={() => { void downloadEnrollmentKit(getToken).then(integrity => { setKitIntegrity(integrity); setKitDownloaded(true); }).catch(e => setError(e instanceof Error ? e.message : "Download failed")); }} className="mt-2 rounded-lg border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-300 disabled:opacity-40">
@@ -982,8 +1055,15 @@ export function ManualRegisterForm({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-export default function PiFleetDashboard() {
-  const { getToken, isLoaded, isSignedIn } = useAuth();
+function FleetDashboardContent({
+  getToken,
+  isLoaded,
+  isSignedIn,
+}: {
+  getToken: GetToken;
+  isLoaded: boolean;
+  isSignedIn: boolean;
+}) {
   const qc = useQueryClient();
   const [showWizard,    setShowWizard]    = useState(false);
 
@@ -1149,4 +1229,70 @@ export default function PiFleetDashboard() {
       </div>
     </div>
   );
+}
+
+function ClerkPiFleetDashboard() {
+  const { getToken, isLoaded, isSignedIn } = useAuth();
+  return <FleetDashboardContent getToken={getToken} isLoaded={isLoaded} isSignedIn={!!isSignedIn} />;
+}
+
+export function hasLocalPlatformAdminCapability(user: unknown): boolean {
+  if (!user || typeof user !== "object") return false;
+  const role = (user as { role?: unknown }).role;
+  return role === "admin" || role === "superAdmin";
+}
+
+function LocalPiFleetDashboard() {
+  const [session, setSession] = useState<"checking" | "admin" | "unauthenticated" | "forbidden">("checking");
+  const getToken = useCallback(async () => localStorage.getItem("platform_token"), []);
+
+  useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem("platform_token");
+    if (!token) {
+      setSession("unauthenticated");
+      return () => { active = false; };
+    }
+    fetch(`${API_BASE}platform/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async response => response.ok ? response.json() : null)
+      .then(body => {
+        if (!active) return;
+        if (!body?.user || typeof body.user !== "object") setSession("unauthenticated");
+        else setSession(hasLocalPlatformAdminCapability(body.user) ? "admin" : "forbidden");
+      })
+      .catch(() => { if (active) setSession("unauthenticated"); });
+    return () => { active = false; };
+  }, []);
+
+  if (session === "checking") {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-muted-foreground">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <p className="text-sm">Verifying local Hub administrator access…</p>
+      </div>
+    );
+  }
+  if (session !== "admin") {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center gap-4 px-6 text-center">
+        <Lock className="h-8 w-8 text-amber-400" />
+        <h1 className="text-xl font-bold">
+          {session === "forbidden" ? "Hub administrator role required" : "Local Hub sign-in required"}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {session === "forbidden"
+            ? "Your verified local session does not have the administrator capability required for Pi Fleet. Contact a Hub administrator or switch to an administrator account."
+            : "A valid local Hub session with the administrator role is required. Sign in to continue."}
+        </p>
+        {session === "forbidden"
+          ? <Link href="/user-management" className="rounded-xl border border-border px-5 py-3 text-sm font-bold">Manage local account</Link>
+          : <Link href="/platform-login" className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Sign in to the local Hub</Link>}
+      </div>
+    );
+  }
+  return <FleetDashboardContent getToken={getToken} isLoaded isSignedIn />;
+}
+
+export default function PiFleetDashboard() {
+  return LOCAL_HUB_MODE ? <LocalPiFleetDashboard /> : <ClerkPiFleetDashboard />;
 }

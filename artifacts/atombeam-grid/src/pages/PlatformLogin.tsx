@@ -10,6 +10,14 @@ import { API_BASE } from "@/lib/api";
 
 function getStoredToken() { return localStorage.getItem("platform_token"); }
 
+function postLoginPath() {
+  const requested = sessionStorage.getItem("local-hub-return-path");
+  sessionStorage.removeItem("local-hub-return-path");
+  return requested?.startsWith("/") && !requested.startsWith("//")
+    ? requested
+    : "/user-management";
+}
+
 export default function PlatformLogin() {
   const [, navigate] = useLocation();
   const [deploymentName, setDeploymentName] = useState("Guardian Posse Hub");
@@ -35,7 +43,7 @@ export default function PlatformLogin() {
       }
       if (status?.deploymentName) setDeploymentName(status.deploymentName);
       if (me?.user) {
-        navigate("/user-management");
+         navigate(postLoginPath());
         return;
       }
       setChecking(false);
@@ -63,7 +71,7 @@ export default function PlatformLogin() {
       }
       localStorage.setItem("platform_token", body.token);
       localStorage.setItem("platform_user", JSON.stringify(body.user));
-      navigate("/user-management");
+       navigate(postLoginPath());
     } catch {
       setError("Network error — check your connection and try again.");
     } finally {

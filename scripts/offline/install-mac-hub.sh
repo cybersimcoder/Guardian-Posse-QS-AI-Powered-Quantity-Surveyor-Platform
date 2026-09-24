@@ -969,6 +969,13 @@ HUB_NETWORK_SUBNET=${NETWORK_SUBNET}
 HUBENV
 ok "hub-info.env written → $HUB_INFO_FILE"
 
+# Publish the LAN API address into the grid's static bundle immediately. The
+# launchd-managed start.sh may have started before hub-info.env existed; it
+# also runs this same helper after the grid build completes.
+if ! bash "$REPO_ROOT/scripts/offline/publish-hub-lan-config.sh" "$REPO_ROOT" "$HUB_PORT"; then
+  info "Pi Fleet LAN URL will remain unavailable until valid Hub network info is written"
+fi
+
 assert_hub_document_store
 
 # ── Common installation readiness gate + receipt ──────────────────────────────

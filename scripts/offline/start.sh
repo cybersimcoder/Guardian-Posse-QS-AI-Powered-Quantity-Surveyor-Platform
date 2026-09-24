@@ -580,15 +580,33 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _pkg="@workspace/${_app}"
     _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
+    _build_marker="$_base"
+    if [ "$_app" = "atombeam-grid" ]; then
+      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}"
+    fi
 
-    if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_base" ]; then
+    if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
       echo "Building ${_app} for hub (first run — this may take ~30 s)..."
-      BASE_PATH="${_base}" \
-      PORT="${_port}" \
-      VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
-        pnpm --filter "${_pkg}" run build
-      printf '%s\n' "$_base" > "$_base_marker"
+      if [ "$_app" = "atombeam-grid" ]; then
+        BASE_PATH="${_base}" \
+        PORT="${_port}" \
+        VITE_LOCAL_HUB_API_PORT="${PORT:-8080}" \
+        VITE_CLERK_PUBLISHABLE_KEY="" \
+          pnpm --filter "${_pkg}" run build
+      else
+        BASE_PATH="${_base}" \
+        PORT="${_port}" \
+        VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
+          pnpm --filter "${_pkg}" run build
+      fi
+      printf '%s\n' "$_build_marker" > "$_base_marker"
       echo "  -> ${_app} build complete"
+    fi
+
+    if [ "$_app" = "atombeam-grid" ]; then
+      if ! bash "$REPO_ROOT/scripts/offline/publish-hub-lan-config.sh" "$REPO_ROOT" "${PORT:-8080}"; then
+        echo "  !! atombeam-grid LAN enrollment URL unavailable; verify hub-info.env and the active API port"
+      fi
     fi
 
     echo "Starting ${_app} on http://localhost:${_port}${_base} ..."

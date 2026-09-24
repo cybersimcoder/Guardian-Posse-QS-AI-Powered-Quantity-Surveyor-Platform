@@ -48,5 +48,11 @@ All four are in PUBLIC_PATHS so Clerk gate never blocks them.
 
 **How to apply:** Any new auth-required route that must work for offline/platform users needs to use `requirePlatformAuth` instead of (or in addition to) `requireAuth`. The two systems are independent.
 
+Offline Hub operator pages must validate platform sessions independently of the hosted Clerk session. A shared signing secret does not make a platform JWT a legacy admin JWT; admin actions must select the token's verified source and enforce the corresponding role, while hosted Clerk admins retain their own allowlist check.
+
+**Why:** A signed-in hosted browser was rejected by legacy-only Pi ticket endpoints, while an offline platform token could pass a generic signature check but not the correct admin check. Treating these as interchangeable either blocks the legitimate operator or risks weakening authorization.
+
+**How to apply:** For cross-mode operator routes, distinguish verified platform tokens from Clerk and legacy tokens before authorizing. On the installed Mac Hub, a web page served on a separate port must reach the local API and use the locally validated platform session; never depend on internet access or Clerk for offline operation.
+
 ## Customer delivery
 See `docs/customer-delivery.md` for full handoff runbook including pre-delivery checklist, first-boot instructions, Pi provisioning with per-deployment KOJIE_API_KEY, and key rotation procedure.

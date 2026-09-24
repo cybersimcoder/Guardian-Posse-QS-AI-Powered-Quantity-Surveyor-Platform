@@ -7,7 +7,7 @@ import fs from "fs";
 import path from "path";
 import { registerDemoPiNode } from "./demo-live.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
-import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
+import { requirePiOperatorAdmin } from "../middleware/piOperatorAdmin.js";
 import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
 import {
   receiptSigningPayload,
@@ -24,7 +24,7 @@ export function enrollmentKit(): Buffer {
   return readEnrollmentKit(import.meta.url);
 }
 
-router.get("/telemetry/pi2/enrollment-kit", requireAuth, requireAdmin, (req: Request, res: Response) => {
+router.get("/telemetry/pi2/enrollment-kit", requirePiOperatorAdmin, (req: Request, res: Response) => {
   try {
     const body = enrollmentKit();
     res.setHeader("Content-Type", "application/octet-stream");
@@ -569,7 +569,7 @@ router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => 
 });
 
 // ── PI2 one-time enrollment — issues no reusable device credential ───────────
-router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/telemetry/pi2/bootstrap-tokens", requirePiOperatorAdmin, async (req: Request, res: Response) => {
   const nodeId = typeof req.body?.nodeId === "string" ? req.body.nodeId.trim() : "";
   if (!/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
     res.status(400).json({ error: "invalid_node_id" });
@@ -603,8 +603,7 @@ router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async 
 
 router.get(
   "/telemetry/pi2/bootstrap-tokens/:ticketId/status",
-  requireAuth,
-  requireAdmin,
+  requirePiOperatorAdmin,
   async (req: Request, res: Response) => {
     const ticketId = Array.isArray(req.params.ticketId) ? req.params.ticketId[0] : req.params.ticketId;
     if (!ticketId || ticketId.length > 128) {
@@ -844,7 +843,7 @@ router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, asy
 // latest independently verified receipt signed by that same key. This is
 // used for safe operator prefill; registry labels and legacy heartbeats are
 // deliberately not treated as signed identity.
-router.get("/telemetry/node-identities", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+router.get("/telemetry/node-identities", requirePiOperatorAdmin, async (req: Request, res: Response) => {
   try {
     await ensurePiTelemetryTables();
     const { rows } = await pool.query<{
@@ -939,7 +938,7 @@ export function signedFleetStatus(
 
 // This view intentionally derives membership and identity only from active
 // Ed25519 registry keys and their own accepted, verified signed receipts.
-router.get("/telemetry/signed-fleet", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response): Promise<void> => {
+router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
   try {
     await ensurePiTelemetryTables();
     type FleetRow = {

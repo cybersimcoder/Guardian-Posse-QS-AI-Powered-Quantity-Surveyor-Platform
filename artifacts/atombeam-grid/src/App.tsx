@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { motion, useReducedMotion } from "framer-motion";
@@ -10,7 +10,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ShieldCheck, Lock, LogIn, UserPlus } from "lucide-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, LOCAL_HUB_MODE } from "@/lib/api";
 
 // ── Lazy page imports — each loads only when its route is visited ─────────────
 const NotFound                           = lazy(() => import("@/pages/not-found"));
@@ -817,6 +817,94 @@ function SiteAuthGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+export function LocalHubAuthGate({ children }: { children: React.ReactNode }) {
+  const [location, navigate] = useLocation();
+  const [status, setStatus] = useState<"checking" | "signed-in" | "signed-out">("checking");
+  const [verifiedLocation, setVerifiedLocation] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isPublicPath()) return;
+    setVerifiedLocation(null);
+
+    const token = localStorage.getItem("platform_token");
+    if (!token) {
+      const desired = `${location}${window.location.search}`;
+      if (location !== "/platform-login" && location !== "/platform-setup") {
+        sessionStorage.setItem("local-hub-return-path", desired);
+      }
+      setStatus("signed-out");
+      return;
+    }
+
+    let active = true;
+    setStatus("checking");
+    fetch(`${API_BASE}platform/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async response => response.ok ? response.json() : null)
+      .then(body => {
+        if (!active) return;
+        if (!body?.user || typeof body.user !== "object") {
+          if (location !== "/platform-login" && location !== "/platform-setup"
+            && !sessionStorage.getItem("local-hub-return-path")) {
+            sessionStorage.setItem("local-hub-return-path", `${location}${window.location.search}`);
+          }
+          localStorage.removeItem("platform_token");
+          localStorage.removeItem("platform_user");
+          setStatus("signed-out");
+          return;
+        }
+        setStatus("signed-in");
+        setVerifiedLocation(location);
+        if (location === "/user-management") {
+          const returnPath = sessionStorage.getItem("local-hub-return-path");
+          if (returnPath && returnPath.startsWith("/") && !returnPath.startsWith("//")) {
+            sessionStorage.removeItem("local-hub-return-path");
+            navigate(returnPath);
+          }
+        }
+      })
+      .catch(() => {
+        if (active) {
+          if (location !== "/platform-login" && location !== "/platform-setup"
+            && !sessionStorage.getItem("local-hub-return-path")) {
+            sessionStorage.setItem("local-hub-return-path", `${location}${window.location.search}`);
+          }
+          setStatus("signed-out");
+        }
+      });
+    return () => { active = false; };
+  }, [location, navigate]);
+
+  if (isPublicPath()) return <>{children}</>;
+  if (status === "checking" || (status === "signed-in" && verifiedLocation !== location)) {
+    return (
+      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center gap-4 text-cyan-200">
+        <div className="w-6 h-6 rounded-full border-2 border-cyan-400/40 border-t-cyan-400 animate-spin" />
+        <p className="font-mono text-xs">Verifying local Hub session…</p>
+      </div>
+    );
+  }
+  if (status !== "signed-in") {
+    const loginPath = `${import.meta.env.BASE_URL}platform-login`;
+    const setupPath = `${import.meta.env.BASE_URL}platform-setup`;
+    return (
+      <div className="fixed inset-0 bg-[#060b14] flex flex-col items-center justify-center gap-5 p-6 text-center">
+        <Lock className="h-8 w-8 text-cyan-400" />
+        <div>
+          <h1 className="text-xl font-bold text-white">Local Hub sign-in required</h1>
+          <p className="mt-2 max-w-md text-sm text-slate-400">
+            Sign in with a Hub account to access this protected page. After sign-in, you’ll be returned here.
+          </p>
+        </div>
+        <a href={loginPath} className="rounded-xl bg-cyan-400 px-5 py-3 text-sm font-bold text-slate-950">
+          Sign in to the local Hub
+        </a>
+        <a href={setupPath} className="text-xs text-slate-400 underline">Set up this Hub</a>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
 // ── Global ambient background — floating orbs in GP brand colors ────────────
 function GlobalAmbientBg() {
   const reduce = useReducedMotion();
@@ -857,7 +945,9 @@ function AppInner() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <GlobalAmbientBg />
           <div className="pcm-grid-bg" aria-hidden="true" />
-          <Router />
+          {LOCAL_HUB_MODE
+            ? <LocalHubAuthGate><Router /></LocalHubAuthGate>
+            : <Router />}
           <footer className="border-t border-border bg-background pt-8 pb-6 px-6">
             <div className="container mx-auto max-w-5xl space-y-6">
               <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">

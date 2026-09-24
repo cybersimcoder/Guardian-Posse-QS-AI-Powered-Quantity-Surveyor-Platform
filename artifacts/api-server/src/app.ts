@@ -14,7 +14,7 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { WebhookHandlers } from "./webhookHandlers";
-import { requireApiKey } from "./middleware/security.js";
+import { requireApiKey, verifyPlatformToken } from "./middleware/security.js";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -636,8 +636,21 @@ const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|i
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
 // Audit log export — uses X-Admin-Key or platform JWT, never Clerk.
 const AUDIT_EXPORT_RE = /^\/(api|api-server\/api)\/audit\/export(\/|$)?(\?.*)?$/;
+// These operator-only Pi routes authenticate locally and support offline Hub
+// platform JWTs. Skip Clerk decoration only for a verified platform token;
+// Clerk requests still pass through to getAuth for allowlisted-admin checks.
+const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(pi2\/(enrollment-kit|bootstrap-tokens(?:\/[^/]+\/status)?)|signed-fleet|node-identities)$/;
+
+function isPlatformPiOperatorRequest(req: Request): boolean {
+  if (!PI_OPERATOR_ADMIN_RE.test(req.originalUrl.split("?")[0])) return false;
+  const authorization = req.headers.authorization;
+  const token = (Array.isArray(authorization) ? authorization[0] : authorization)
+    ?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  return !!token && verifyPlatformToken(token) !== null;
+}
 
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (isPlatformPiOperatorRequest(req)) return next();
   // Desktop agents are machine clients with no Clerk session. The four exact
   // POST routes authenticate inside desktop-agent.ts using either a one-time
   // enrollment ticket or the enrolled node credential.
@@ -749,6 +762,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
+  if (isPlatformPiOperatorRequest(req)) return next();
   if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }

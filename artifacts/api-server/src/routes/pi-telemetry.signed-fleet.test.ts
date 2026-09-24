@@ -8,7 +8,7 @@ describe("signed Pi fleet contract", () => {
     const source = fs.readFileSync(path.resolve("src/routes/pi-telemetry.ts"), "utf8");
     const route = source.match(/router\.get\("\/telemetry\/signed-fleet"[\s\S]*?\n\}\);/);
     expect(route).not.toBeNull();
-    expect(route?.[0]).toContain("requireClerkAdminOrLegacyAuth, requireAdmin");
+    expect(route?.[0]).toContain("requirePiOperatorAdmin");
     expect(route?.[0]).toContain("DISTINCT ON (k.node_id)");
     expect(route?.[0]).toContain("k.status = 'active' AND k.algorithm = 'Ed25519'");
     expect(route?.[0]).toContain("node_id = k.node_id");
@@ -26,7 +26,7 @@ describe("signed Pi fleet contract", () => {
   it("requires the admin gate and returns only bounded allowlisted health facts", () => {
     const source = fs.readFileSync(path.resolve("src/routes/pi-telemetry.ts"), "utf8");
     const route = source.match(/router\.get\("\/telemetry\/signed-fleet"[\s\S]*?\n\}\);/);
-    expect(route?.[0]).toContain("requireClerkAdminOrLegacyAuth, requireAdmin");
+    expect(route?.[0]).toContain("requirePiOperatorAdmin");
     expect(signedFleetHealthFacts({
       health: { temperatureC: 45, secret: "not allowed", hostname: "node-a" },
       role: "sovereign",

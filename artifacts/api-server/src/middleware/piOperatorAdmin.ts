@@ -1,0 +1,34 @@
+import type { NextFunction, Request, Response } from "express";
+import { requireClerkAdminOrLegacyAuth } from "./clerkOrLegacyAdmin.js";
+import {
+  requireAdmin,
+  requirePlatformAdmin,
+  requirePlatformAuth,
+  verifyPlatformToken,
+} from "./security.js";
+
+function bearerToken(req: Request): string | null {
+  const authorization = req.headers.authorization;
+  const match = (Array.isArray(authorization) ? authorization[0] : authorization)
+    ?.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
+}
+
+/**
+ * Operator access for Pi fleet controls. Platform JWTs are selected explicitly
+ * by their verified source claim; all other requests use the established
+ * allowlisted-Clerk-or-legacy-session admin chain.
+ */
+export function requirePiOperatorAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const token = bearerToken(req);
+  if (token && verifyPlatformToken(token)) {
+    requirePlatformAuth(req, res, () => requirePlatformAdmin(req, res, next));
+    return;
+  }
+
+  void requireClerkAdminOrLegacyAuth(req, res, () => requireAdmin(req, res, next));
+}

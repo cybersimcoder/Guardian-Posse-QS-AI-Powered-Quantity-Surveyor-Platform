@@ -26,3 +26,9 @@ An offline Mac Hub can be installation-ready while neither Pi is observed. For f
 **Why:** Existing Pis may remain on the same network yet still report to another API, have no enrollment, or be unreachable from the Hub. Treating physical presence as fleet recognition would give the operator a false positive.
 
 **How to apply:** Preserve existing identities and endpoint bindings, display unknown/pending/stale separately, and require each Pi to enroll and report to the same local Hub before describing it as reporting. Do not interrupt an already-running signed agent during installer updates; an in-flight receipt may have reached the Hub before the local chain state is committed.
+
+An enrollment command issued on a Mac must use that Mac Hub's LAN-reachable API address, not the browser's loopback address. Keep the LAN hint separate from identity and reject a loopback default in Pi-facing instructions.
+
+**Why:** `localhost` in a Mac browser refers to the Mac, but the same text in a command executed on a Pi refers to the Pi. A ticket issued correctly on the Hub can therefore fail enrollment even though both machines are healthy.
+
+**How to apply:** Publish the installer-selected LAN endpoint for the local wizard, verify it belongs to the issuing Hub, and allow an operator correction if DHCP changes. Continue to require the one-time ticket, node key, and fresh signed receipt; never promote the address itself to a verified identity.

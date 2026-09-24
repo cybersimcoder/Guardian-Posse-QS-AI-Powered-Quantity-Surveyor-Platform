@@ -2,9 +2,14 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AddPiWizard, enrollmentApiOrigin } from "../PiFleetDashboard";
+import {
+  AddPiWizard,
+  enrollmentApiOrigin,
+  localHubEnrollmentApiUrlFromConfig,
+  validateLocalHubEnrollmentApiUrl,
+} from "../PiFleetDashboard";
 
-vi.mock("@/lib/api", () => ({ API_BASE: "/api/" }));
+vi.mock("@/lib/api", () => ({ API_BASE: "/api/", LOCAL_HUB_MODE: false }));
 
 afterEach(() => {
   cleanup();
@@ -217,5 +222,33 @@ describe("Pi agent API base", () => {
   it("removes the API segment that the agent appends, preserving preview routing", () => {
     expect(enrollmentApiOrigin("/api/", "https://example.com")).toBe("https://example.com");
     expect(enrollmentApiOrigin("/api-server/api/", "https://preview.example")).toBe("https://preview.example/api-server");
+  });
+});
+
+describe("local Hub LAN enrollment URL", () => {
+  it("accepts only a private non-loopback IPv4 URL on the configured API port", () => {
+    expect(localHubEnrollmentApiUrlFromConfig(
+      { apiUrl: "http://192.168.1.24:8080" },
+      "8080",
+    )).toBe("http://192.168.1.24:8080");
+    expect(validateLocalHubEnrollmentApiUrl("http://10.0.0.14:8080/", "8080"))
+      .toBe("http://10.0.0.14:8080");
+    expect(validateLocalHubEnrollmentApiUrl("http://192.168.1.24:8081", "8080")).toBeNull();
+  });
+
+  it.each([
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+    "http://172.32.0.1:8080",
+    "http://192.168.1.999:8080",
+    "https://192.168.1.24:8080",
+  ])("rejects unsafe or malformed local URL %s", value => {
+    expect(validateLocalHubEnrollmentApiUrl(value, "8080")).toBeNull();
+  });
+
+  it("rejects missing, malformed, or mismatched LAN configuration", () => {
+    expect(localHubEnrollmentApiUrlFromConfig(null, "8080")).toBeNull();
+    expect(localHubEnrollmentApiUrlFromConfig({ apiUrl: "http://localhost:8080" }, "8080")).toBeNull();
+    expect(localHubEnrollmentApiUrlFromConfig({ apiUrl: "http://192.168.1.24:5176" }, "8080")).toBeNull();
   });
 });
