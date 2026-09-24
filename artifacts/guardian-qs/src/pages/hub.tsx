@@ -59,7 +59,7 @@ function ScrollCue() {
   return (
     <a
       href="#next-section"
-      className={`hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+      className={`hidden md:flex fixed bottom-6 right-6 z-40 flex-col items-center gap-1 rounded-full border border-border bg-background/90 backdrop-blur-sm px-4 py-2 shadow-lg text-muted-foreground hover:text-primary hover:border-primary/50 transition-opacity duration-300 ${visible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
     >
       <span className="text-[10px] font-mono uppercase tracking-widest">Scroll for platforms</span>
       <ChevronDown className="w-4 h-4 animate-bounce motion-reduce:animate-none" />
@@ -1911,33 +1911,52 @@ export default function Hub() {
               Talent Scout
             </a>
 
-            {/* Nuclear QS — PRIMARY CTA */}
+            {/* Nuclear Calculators — PRIMARY CTA */}
             <a
               href="/kojie-tools/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 text-background font-bold text-sm hover:bg-cyan-400 transition-colors shadow-[0_4px_24px_-4px_rgba(0,229,255,0.55)]"
             >
               <Atom className="w-4 h-4" />
-              Nuclear QS
+              Nuclear Calculators
             </a>
 
-            {/* GP Grid */}
+            {/* GP Governance */}
             <a
               href="/guardianposse-grid/"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 font-semibold text-sm hover:bg-cyan-500/18 hover:border-cyan-400/60 transition-colors"
             >
               <Network className="w-4 h-4" />
-              GP Grid
+              GP Governance
             </a>
 
-            {/* Cluster Control Center */}
+            {/* Edge Control Center */}
             <a
               href="/sovereign-hub"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold text-sm hover:bg-emerald-500/20 hover:border-emerald-400/60 transition-colors"
             >
               <Layers className="w-4 h-4" />
-              Cluster Control Center
+              Edge Control Center
             </a>
           </motion.div>
+
+          <nav aria-label="More Guardian Posse platforms" className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            {[
+              { label: "AI Governance Evidence", href: "/ai-governance-evidence/", Icon: ShieldCheck },
+              { label: "GP CRM", href: "/guardian-crm/", Icon: Briefcase },
+              { label: "GP White Label", href: "/sovereign-wl-composer/", Icon: Layers },
+              { label: "Desktop Agent", href: "/lsoa-desktop-agent/", Icon: HardDrive },
+              { label: "Forward Plans", href: "/forward-plan-engine/", Icon: CalendarDays },
+            ].map(({ label, href, Icon }) => (
+              <a
+                key={href}
+                href={href}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-border/40 bg-background/30 text-muted-foreground text-xs font-medium hover:border-cyan-500/50 hover:bg-cyan-500/5 hover:text-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 transition-colors"
+              >
+                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                {label}
+              </a>
+            ))}
+          </nav>
 
           {/* ── "See the full story" micro-link ── */}
           <motion.div

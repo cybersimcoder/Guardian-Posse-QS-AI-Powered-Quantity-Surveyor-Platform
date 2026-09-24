@@ -171,7 +171,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
 // Hub Setup → Sovereign Chain (5 layers in order) → Pi Fleet
 const DEPLOY_MENU: DropdownMenuDef = {
   key: "deploy",
-  label: "Cluster Control Center",
+  label: "Edge Control Center",
   icon: Package,
   twoCol: true,
   groups: [
@@ -203,7 +203,7 @@ const DEPLOY_MENU: DropdownMenuDef = {
     {
       label: "Pi Device Management",
       items: [
-        { name: "Hub Automations",         path: "/hub-automations",           icon: Zap },
+        { name: "BFS Automations",         path: "/hub-automations",           icon: Zap },
         { name: "Add a New Pi",           path: "/pi-crossover-provision",    icon: Network },
         { name: "Offline / Air-Gap Ops",  path: "/spiderclaw-offline-ops",    icon: EyeOff },
       ],

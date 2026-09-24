@@ -308,8 +308,8 @@ export default function MutationAnalysis() {
       // Phase 1: verification
       const verif = await runVerification(question.trim(), jurisdiction.trim() || "General U.S. law");
 
-      if (!verif.ok || !verif.answer) {
-        throw new Error("Verification failed — no answer returned.");
+      if (verif.verdict === "abstained" || !verif.verifiedAnswer?.trim()) {
+        throw new Error("Verification abstained or returned no answer; mutation analysis requires an answer to examine.");
       }
 
       // Phase 2: mutation probes
@@ -322,13 +322,16 @@ export default function MutationAnalysis() {
         body: JSON.stringify({
           question: question.trim(),
           jurisdiction: jurisdiction.trim() || "General U.S. law",
-          answer: verif.answer,
+          answer: verif.verifiedAnswer,
           verdict: verif.verdict,
           confidence: verif.confidence,
           citations: verif.citations ?? [],
         }),
       });
 
+      if (!mutRes.headers.get("content-type")?.includes("application/json")) {
+        throw new Error("Mutation analysis returned an unexpected response. Please try again.");
+      }
       const mutData = await mutRes.json();
       if (!mutRes.ok || !mutData.ok) {
         throw new Error(mutData.error ?? "Mutation analysis failed.");
@@ -336,7 +339,7 @@ export default function MutationAnalysis() {
 
       setResult({
         ...mutData,
-        verifiedAnswer: verif.answer,
+        verifiedAnswer: verif.verifiedAnswer,
         verdict: verif.verdict,
         confidence: verif.confidence,
         question: question.trim(),

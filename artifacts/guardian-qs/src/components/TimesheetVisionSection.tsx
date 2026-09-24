@@ -476,7 +476,7 @@ export default function TimesheetVisionSection() {
             ["GP-#2971", "HTVG", "Operator drop-zone with drag-and-drop and file-browse"],
             ["GP-#2972", "HTVH", "Structured entry table with regular/OT hour breakout"],
             ["GP-#2973", "HTVI", "Extraction history with view/send/delete controls"],
-            ["GP-#2974", "HTVJ", "Hub Timesheet Vision section embedded in Hub Automations"],
+            ["GP-#2974", "HTVJ", "Hub Timesheet Vision section embedded in BFS Automations"],
           ].map(([gp, code, desc]) => (
             <div key={gp} className="flex items-start gap-2">
               <span className="font-mono text-violet-500 shrink-0">{code}</span>

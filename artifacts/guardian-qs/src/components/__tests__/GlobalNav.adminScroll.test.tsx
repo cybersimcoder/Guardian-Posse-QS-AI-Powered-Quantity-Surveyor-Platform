@@ -96,7 +96,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     const buttonLabels = [
       /^Products$/i,
       /Project Management/i,
-      /Cluster Control Center/i,
+      /Edge Control Center/i,
       /Nuclear/i,
       /Secure Comms/i,
       /Apps/i,
@@ -169,7 +169,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     render(<GlobalNav />);
 
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /Cluster Control Center/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Edge Control Center/i }));
     });
 
     expect(screen.getByText(/1 · Download Governance SDK/i)).toBeTruthy();

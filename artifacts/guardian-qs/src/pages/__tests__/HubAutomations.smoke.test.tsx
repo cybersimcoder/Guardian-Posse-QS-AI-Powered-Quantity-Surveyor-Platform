@@ -40,9 +40,9 @@ describe("HubAutomations — smoke", () => {
     expect(() => render(<C />)).not.toThrow();
   });
 
-  it("shows the Hub Automations heading", async () => {
+  it("shows the BFS Automations heading", async () => {
     await mount();
-    expect(screen.getAllByText(/Hub Automations/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/BFS Automations/i).length).toBeGreaterThan(0);
   });
 
   it("shows the Zapier setup guide section", async () => {

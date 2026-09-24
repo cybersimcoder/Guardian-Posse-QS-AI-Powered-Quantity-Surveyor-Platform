@@ -167,11 +167,27 @@ describe("Hub homepage — smoke", () => {
     25_000,
   );
 
-  it("takes the Nuclear QS CTA to the full Kojie Tools calculator library", () => {
+  it("takes the Nuclear Calculators CTA to the full Kojie Tools calculator library", () => {
     render(<Hub />);
 
-    expect(screen.getByRole("link", { name: "Nuclear QS" }).getAttribute("href"))
+    expect(screen.getByRole("link", { name: "Nuclear Calculators" }).getAttribute("href"))
       .toBe("/kojie-tools/");
+  });
+
+  it("links the renamed platform buttons and the five additional destinations", () => {
+    render(<Hub />);
+    const destinations = {
+      "GP Governance": "/guardianposse-grid/",
+      "Edge Control Center": "/sovereign-hub",
+      "AI Governance Evidence": "/ai-governance-evidence/",
+      "GP CRM": "/guardian-crm/",
+      "GP White Label": "/sovereign-wl-composer/",
+      "Desktop Agent": "/lsoa-desktop-agent/",
+      "Forward Plans": "/forward-plan-engine/",
+    };
+    for (const [label, href] of Object.entries(destinations)) {
+      expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
+    }
   });
 
   it("shows both partnership marks flanking the AI Governer shield", () => {

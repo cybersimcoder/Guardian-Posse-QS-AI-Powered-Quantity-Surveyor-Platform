@@ -199,7 +199,7 @@ export default function HubAutomations() {
       ]);
       if (hData.ok) setHooks(hData.hooks);
       if (lData.ok) { setLog(lData.log); setLogTotal(lData.total); }
-      if (!hData.ok || !lData.ok) setLoadError(hData.error ?? lData.error ?? "Could not load Hub Automations.");
+      if (!hData.ok || !lData.ok) setLoadError(hData.error ?? lData.error ?? "Could not load BFS Automations.");
     } finally { setLoading(false); }
   }, []);
 
@@ -269,7 +269,7 @@ export default function HubAutomations() {
               <div className="p-2 bg-emerald-600/20 rounded-lg border border-emerald-700/30">
                 <Zap className="w-5 h-5 text-emerald-400" />
               </div>
-              <h1 className="text-2xl font-bold text-white">Hub Automations</h1>
+              <h1 className="text-2xl font-bold text-white">BFS Automations</h1>
             </div>
             <p className="text-gray-400 text-sm">
               Outbound Zapier triggers fired by Hub events — route to Slack, Teams, email, Google Sheets, or any app.
@@ -507,7 +507,7 @@ export default function HubAutomations() {
                   ["GP-#2961", "HAZG", "Webhook toggle (enable/disable without deletion)"],
                   ["GP-#2962", "HAZH", "Zapier setup guide embedded in Hub UI"],
                   ["GP-#2963", "HAZI", "Log clear + pagination API"],
-                  ["GP-#2964", "HAZJ", "Hub Automations page with manual fire and history table"],
+                  ["GP-#2964", "HAZJ", "BFS Automations page with manual fire and history table"],
                 ].map(([gp, code, desc]) => (
                   <div key={gp} className="flex items-start gap-2">
                     <span className="font-mono text-emerald-600 shrink-0">{code}</span>

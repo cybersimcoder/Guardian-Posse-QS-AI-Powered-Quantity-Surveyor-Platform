@@ -45,11 +45,10 @@ import {
   type RegulatoryEvidenceItem,
   type EvidenceStatus,
   type VerifiableBundle,
-  type DisclosureProof,
   type AssuranceCase,
   type AssuranceNode,
 } from "@/lib/api";
-import { verifyDisclosure } from "@/lib/bundleVerify";
+import { verifyBundle } from "@/lib/bundleVerify";
 import {
   verifyAssuranceCase,
   exportGSN,
@@ -784,20 +783,20 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
         </div>
       )}
 
-      {(result.regulatoryEvidence && result.regulatoryEvidence.length > 0) && (
-        <RegulatoryEvidence items={result.regulatoryEvidence} />
+      {(result.audit?.regulatoryEvidence && result.audit.regulatoryEvidence.length > 0) && (
+        <RegulatoryEvidence items={result.audit.regulatoryEvidence} />
       )}
 
       {result.audit && (
         <AuditPanel audit={result.audit} />
       )}
 
-      {result.verifiableBundle && (
-        <BundlePanel bundle={result.verifiableBundle} />
+      {result.audit?.bundle && (
+        <BundlePanel bundle={result.audit.bundle} />
       )}
 
-      {result.assuranceCase && (
-        <AssuranceCasePanel ac={result.assuranceCase} />
+      {result.audit?.assuranceCase && (
+        <AssuranceCasePanel ac={result.audit.assuranceCase} />
       )}
     </div>
   );
@@ -805,9 +804,10 @@ function VerifiedAnswer({ result }: { result: VerificationResult }) {
 
 function RegulatoryEvidence({ items }: { items: RegulatoryEvidenceItem[] }) {
   const statusConfig: Record<EvidenceStatus, { label: string; cls: string }> = {
-    mapped: { label: "Mapped", cls: "text-emerald-400 bg-emerald-500/10" },
+    evidenced: { label: "Run evidence", cls: "text-emerald-400 bg-emerald-500/10" },
     partial: { label: "Partial", cls: "text-amber-400 bg-amber-500/10" },
-    gap: { label: "Gap", cls: "text-red-400 bg-red-500/10" },
+    "requires-human": { label: "Human review", cls: "text-amber-400 bg-amber-500/10" },
+    "not-applicable": { label: "Not applicable", cls: "text-muted-foreground bg-muted/40" },
   };
   return (
     <details className="group">
@@ -816,18 +816,17 @@ function RegulatoryEvidence({ items }: { items: RegulatoryEvidenceItem[] }) {
       </summary>
       <div className="mt-2 rounded-lg border border-border bg-background p-3 space-y-2">
         <p className="text-[11px] text-muted-foreground leading-relaxed">
-          This run is automatically mapped to the applicable compliance frameworks.
-          The evidence is machine-readable and can be exported into a System Security Plan or audit package.
+          Per-run evidence annotations for relevant frameworks. These annotations do not establish compliance without human review.
         </p>
         <div className="space-y-1.5">
           {items.map((item, i) => {
             const s = statusConfig[item.status] ?? statusConfig.partial;
             return (
               <div key={i} className="flex flex-wrap items-start gap-x-2 gap-y-1 rounded-md border border-border bg-card px-3 py-2 text-[11px]">
-                <span className="font-mono font-bold text-primary shrink-0">{item.control}</span>
-                <span className="text-foreground flex-1">{item.description}</span>
+                <span className="font-mono font-bold text-primary shrink-0">{item.framework} · {item.ruleId}</span>
+                <span className="text-foreground flex-1">{item.requirement}</span>
                 <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-medium ${s.cls}`}>{s.label}</span>
-                {item.notes && <span className="w-full text-muted-foreground/70 mt-0.5 pl-0">{item.notes}</span>}
+                <span className="w-full text-muted-foreground/70 mt-0.5">{item.evidence} · {item.runArtifact}</span>
               </div>
             );
           })}
@@ -841,29 +840,21 @@ function AuditPanel({ audit }: { audit: NonNullable<VerificationResult["audit"]>
   return (
     <details className="group">
       <summary className="cursor-pointer text-xs font-mono uppercase tracking-wide text-muted-foreground hover:text-foreground flex items-center gap-1.5">
-        <Shield className="w-3.5 h-3.5" /> Sealed audit record
+        <Shield className="w-3.5 h-3.5" /> Run audit details
       </summary>
       <div className="mt-2 rounded-lg border border-violet-500/30 bg-violet-500/[0.05] p-3">
         <p className="text-[11px] text-muted-foreground mb-3 leading-relaxed">
-          This record was sealed the moment the run completed.
-          It cannot be altered without breaking the cryptographic chain — the same integrity model used in financial audit trails and healthcare records.
+          Run fingerprints and verification metadata. Persistence and bundle status are shown below;
+          displaying this information alone does not prove an immutable audit chain.
         </p>
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[11px]">
           {audit.runId && <AuditRow label="Run ID" value={audit.runId} mono />}
           {audit.inputHash && <AuditRow label="Question fingerprint" value={`${audit.inputHash.slice(0, 20)}…`} mono />}
           {audit.outputHash && <AuditRow label="Answer fingerprint" value={`${audit.outputHash.slice(0, 20)}…`} mono />}
-          {audit.configHash && <AuditRow label="Model config fingerprint" value={`${audit.configHash.slice(0, 20)}…`} mono />}
-          {audit.timestamp && <AuditRow label="Sealed at" value={new Date(audit.timestamp).toLocaleString()} />}
-          {audit.chainRoot && <AuditRow label="Chain root" value={`${audit.chainRoot.slice(0, 20)}…`} mono />}
+          <AuditRow label="Record persisted" value={audit.persisted ? "yes" : "no"} />
+          <AuditRow label="Calibration" value={audit.calibrationApplied} />
+          {audit.groundingHash && <AuditRow label="Grounding fingerprint" value={`${audit.groundingHash.slice(0, 20)}…`} mono />}
         </dl>
-        {audit.humanOversightRequired !== undefined && (
-          <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono">
-            <span className="text-muted-foreground/70">Attorney review required:</span>
-            <span className={audit.humanOversightRequired ? "text-amber-400" : "text-emerald-400"}>
-              {audit.humanOversightRequired ? "yes" : "no"}
-            </span>
-          </div>
-        )}
       </div>
     </details>
   );
@@ -872,10 +863,7 @@ function AuditPanel({ audit }: { audit: NonNullable<VerificationResult["audit"]>
 function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
   const [verified, setVerified] = useState<boolean | null>(null);
   function handleVerify() {
-    const proof = bundle.disclosureProof as DisclosureProof;
-    if (!proof) return;
-    const ok = verifyDisclosure(proof, bundle.runId, bundle.inputHash, bundle.outputHash);
-    setVerified(ok);
+    setVerified(verifyBundle(bundle).ok);
   }
   return (
     <details className="group">
@@ -895,15 +883,13 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
           >
             <Download className="w-3 h-3" /> Download bundle
           </button>
-          {bundle.disclosureProof && (
-            <button
-              type="button"
-              onClick={handleVerify}
-              className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <ShieldCheck className="w-3 h-3" /> Verify in-browser
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleVerify}
+            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ShieldCheck className="w-3 h-3" /> Verify in-browser
+          </button>
         </div>
         {verified !== null && (
           <p className={`text-[11px] font-medium ${verified ? "text-emerald-400" : "text-red-400"}`}>
@@ -916,7 +902,7 @@ function BundlePanel({ bundle }: { bundle: VerifiableBundle }) {
 }
 
 function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
-  const [verified, setVerified] = useState<{ ok: boolean; errors: string[] } | null>(null);
+  const [verified, setVerified] = useState<ReturnType<typeof verifyAssuranceCase> | null>(null);
   function handleVerify() {
     setVerified(verifyAssuranceCase(ac));
   }
@@ -930,7 +916,7 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
       </summary>
       <div className="mt-2 rounded-lg border border-primary/20 bg-primary/[0.04] p-3 space-y-3">
         <div>
-          <p className="text-xs font-semibold text-foreground mb-0.5">{ac.claim}</p>
+          <p className="text-xs font-semibold text-foreground mb-0.5">{ac.nodes.find(node => node.gsnType === "goal")?.statement ?? "Run assurance case"}</p>
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             A structured argument showing exactly why this answer should be trusted —
             each claim is backed by explicit evidence from the agents that reviewed it.
@@ -943,14 +929,14 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
               <div key={i} className="rounded-md border border-primary/15 bg-background px-3 py-2 text-[11px]">
                 <div className="flex items-center gap-2 mb-0.5">
                   <span className={`inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
-                    node.type === "goal" ? "bg-primary/15 text-primary" :
-                    node.type === "strategy" ? "bg-violet-500/15 text-violet-400" :
-                    node.type === "evidence" ? "bg-emerald-500/15 text-emerald-400" :
+                    node.gsnType === "goal" ? "bg-primary/15 text-primary" :
+                    node.gsnType === "strategy" ? "bg-violet-500/15 text-violet-400" :
+                    node.gsnType === "solution" ? "bg-emerald-500/15 text-emerald-400" :
                     "bg-muted text-muted-foreground"
-                  }`}>{node.type}</span>
+                  }`}>{node.gsnType}</span>
                   <span className="font-mono text-[9px] text-muted-foreground/60">{node.id}</span>
                 </div>
-                <p className="text-foreground leading-relaxed">{node.content}</p>
+                <p className="text-foreground leading-relaxed">{node.statement}</p>
               </div>
             ))}
             {ac.nodes.length > 6 && (
@@ -983,7 +969,7 @@ function AssuranceCasePanel({ ac }: { ac: AssuranceCase }) {
         </div>
         {verified !== null && (
           <div className={`text-[11px] font-medium ${verified.ok ? "text-emerald-400" : "text-red-400"}`}>
-            {verified.ok ? "✓ Assurance case structure verified." : `✗ Issues: ${verified.errors.join("; ")}`}
+            {verified.ok ? "✓ Assurance case structure verified." : `✗ ${verified.badNodeId ? `Node ${verified.badNodeId} has changed.` : "Case root does not match."}`}
           </div>
         )}
       </div>

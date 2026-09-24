@@ -141,7 +141,7 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     // to be present somewhere in the DOM after opening the drawer.
     const expectedLabels: RegExp[] = [
       /^Project Management$/i,
-      /^Cluster Control Center$/i,
+      /^Edge Control Center$/i,
       /^Nuclear$/i,
       /^Secure Comms$/i,
       /^Apps$/i,
