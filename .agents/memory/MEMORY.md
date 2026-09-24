@@ -49,7 +49,7 @@
 - [Deploy bootstrap + listen-first + IPv4 bind](deploy-bootstrap-port-bind.md) — bind 0.0.0.0 node:http before heavy init; fast-path health.startup.path above middleware; esbuild splitting:true+outdir defeats eager hoisting.
 - [Deploy: postBuild prune + stale checkpoint](deploy-postbuild-prune-breaks-prod-deps.md) — pnpm prune --prod strips symlinks → 503s; fix = pnpm install --prod; stale checkpoint = task-agent merge + verify boot marker.
 - [Import-time native loads + CORS prod domains](deploy-import-time-native-load.md) — port opens but 503s = app THREW at import; pdf-parse v2 lazy-load; ALLOWED_ORIGINS must list every live deployment domain.
-- [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — sibling artifacts: root-relative plain `<a>`; /verigate is spec; Clerk gate on /demo, /corpus, /replay.
+- [Cross-artifact linking + edge verification gate](cross-artifact-linking.md) — root-mounted Guardian QS links omit `/guardian-qs`; outer path normalization does not fix gated routes.
 - [OTP durable store atomicity + Sprint DB migration](otp-durable-store-atomicity.md) — SELECT…FOR UPDATE; drizzle-kit push is interactive; use raw SQL via tsx temp file.
 - [KAIROS authorship + brand boundary + AtomBeam rebrand](kairos-attribution.md) — KAIROS=Chris Grauel/Ark-Tos; gpcyber=Kojie Collins; GP™ lead brand; Energration removed front-facing; abcodec identifiers kept.
 - [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.

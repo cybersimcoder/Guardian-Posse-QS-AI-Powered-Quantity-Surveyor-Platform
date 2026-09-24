@@ -78,7 +78,7 @@ export default function Nav() {
   }, [activeCategory]);
 
   const navigate = (path: string) => {
-    if (path === "/products" || path.startsWith("/guardian-qs/") || path.startsWith("/guardianposse-grid/")) {
+    if (path === "/products" || path === "/sovereign-pi-demo" || path.startsWith("/guardian-qs/") || path.startsWith("/guardianposse-grid/")) {
       window.location.assign(path);
       return;
     }

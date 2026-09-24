@@ -30,6 +30,23 @@ full external URLs (e.g. `https://energration.com`), but for a specific sibling
 artifact use the root-relative path. Public destinations must be un-gated routes
 (e.g. verified-legal-ai's `/process` is public, no Clerk gate).
 
+# Root-mounted Guardian QS is not a prefixed sibling
+
+Guardian QS is mounted at `/`, not `/guardian-qs/`. From another artifact, use
+the canonical root route for its pages. A legacy `/guardian-qs/...` link may
+appear to enter the correct app but can fall through to its 404 after sign-in:
+normalizing a path in the outer router does not normalize the location used by
+the inner Wouter route table.
+
+**Why:** the SovereignPi demo menu pointed to a legacy prefixed alias while the
+page route was registered at the root; the outer app selected its gated router
+but the inner router still matched the prefixed path.
+
+**How to apply:** navigate cross-artifact with a full browser navigation to the
+canonical root path, and keep old prefixed URLs redirected before gated route
+matching. Do not treat a sign-in screen on a deep link as proof that its
+post-auth route matches.
+
 # Screenshotting min-h-screen hero pages
 
 The atombeam-grid Home hero is vertically centered in a `min-h-screen`

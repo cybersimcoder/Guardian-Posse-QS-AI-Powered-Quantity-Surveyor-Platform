@@ -1073,6 +1073,13 @@ function Router() {
     ? _raw.slice("/guardian-qs".length) || "/"
     : _raw;
 
+  // The QS artifact is mounted at /. Old cross-artifact links included a
+  // /guardian-qs prefix; the outer router can read them, but GatedRouter's
+  // Wouter routes cannot. Canonicalize before entering the gated route table.
+  if (_raw !== normalized && basePath !== "/guardian-qs") {
+    return <Redirect to={`${normalized}${window.location.search}${window.location.hash}`} />;
+  }
+
   // aigoverner.com brand domain — send visitors to the AI Governer hub
   if (
     typeof window !== "undefined" &&

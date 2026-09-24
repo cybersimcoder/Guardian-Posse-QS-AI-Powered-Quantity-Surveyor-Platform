@@ -46,4 +46,13 @@ describe("Kojie Tools catalog inventory", () => {
     const manifestPath = resolve(import.meta.dirname, "../../../public/kojie-tools-calculator-inventory.json");
     expect(JSON.parse(readFileSync(manifestPath, "utf8"))).toEqual(inventory);
   });
+
+  it("opens the SovereignPi demo at the Guardian QS root route", () => {
+    const demo = CATEGORIES.flatMap((category) => category.tools)
+      .find((tool) => tool.label === "SovereignPi Standalone Demo");
+    expect(demo?.path).toBe("/guardian-qs/sovereign-pi-demo"); // legacy links still resolve
+    expect(demo?.href).toBe("/sovereign-pi-demo");
+    const nav = readFileSync(resolve(import.meta.dirname, "../../components/Nav.tsx"), "utf8");
+    expect(nav).toContain('path === "/sovereign-pi-demo"');
+  });
 });
