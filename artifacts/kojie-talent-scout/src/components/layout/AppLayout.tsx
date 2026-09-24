@@ -221,8 +221,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               style={{ border: "1px solid rgba(0,229,255,0.30)", background: "rgba(0,229,255,0.07)" }}>
               <ShieldCheck className="w-4 h-4 text-[#00E5FF] shrink-0" />
               <div className="leading-tight text-left">
-                <div className="text-[11px] font-bold tracking-wider text-white">VOSB</div>
-                <div className="text-[9px] font-mono uppercase tracking-wide text-white/55">Veteran-Owned Small Business</div>
+                <div className="text-[11px] font-bold tracking-wider text-white">SDVOSB</div>
+                <div className="text-[9px] font-mono uppercase tracking-wide text-white/55">Service-Disabled Veteran-Owned Small Business</div>
               </div>
             </div>
             <p className="text-[10px] font-mono uppercase tracking-widest text-white/40">Guardian Posse, LLC · Verified AI Systems</p>
