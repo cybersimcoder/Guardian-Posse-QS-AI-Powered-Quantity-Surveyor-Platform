@@ -5,10 +5,10 @@ import crypto from "crypto";
 import os from "os";
 import fs from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 import { registerDemoPiNode } from "./demo-live.js";
 import { requireAdmin, requireAuth } from "../middleware/security.js";
 import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
+import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
 import {
   receiptSigningPayload,
   type SignedTelemetryReceipt,
@@ -19,19 +19,9 @@ const router = Router();
 
 /** Build the clean-Pi enrollment kit from repository-owned fixed sources only. */
 export function enrollmentKit(): Buffer {
-  const here = path.dirname(fileURLToPath(import.meta.url));
-  const agentPath = path.resolve(here, "../../../../scripts/pi-telemetry/pi-fleet-agent.mjs");
-  const installerPath = path.resolve(here, "../../../../scripts/pi-telemetry/install-pi-fleet-agent.sh");
-  const agent = fs.readFileSync(agentPath, "utf8");
-  const installer = fs.readFileSync(installerPath, "utf8");
-  // The kit is deliberately not platform-signed release media. It is an
-  // authenticated, repository-derived enrollment convenience attachment.
-  const marker = "### EMBEDDED_PI_FLEET_AGENT_BEGIN";
-  const embedded = installer.replace(
-    /^install -o root -g root -m 755 "\$\(dirname "\$0"\)\/pi-fleet-agent\.mjs" \/usr\/local\/sbin\/pi-fleet-agent$/m,
-    `cat > /usr/local/sbin/pi-fleet-agent <<'${marker}'\n${agent}\n${marker}\nchmod 755 /usr/local/sbin/pi-fleet-agent`,
-  );
-  return Buffer.from(`#!/usr/bin/env bash\n${embedded.replace(/^#!\/usr\/bin\/env bash\n/, "")}`, "utf8");
+  // Assets are copied into dist by build.ts and resolved beside bundled chunks,
+  // independent of cwd; only the explicit tsx development path reads sources.
+  return readEnrollmentKit(import.meta.url);
 }
 
 router.get("/telemetry/pi2/enrollment-kit", requireAuth, requireAdmin, (req: Request, res: Response) => {
@@ -105,8 +95,11 @@ export async function ensurePiTelemetryTables(): Promise<void> {
        token_hash      TEXT NOT NULL,
        expires_at      TIMESTAMPTZ NOT NULL,
        consumed_at     TIMESTAMPTZ,
+        enrolled_key_id TEXT,
        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
      );
+      ALTER TABLE pi_telemetry_bootstrap_tokens
+        ADD COLUMN IF NOT EXISTS enrolled_key_id TEXT;
      ALTER TABLE pi_telemetry_nodes
        ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
        ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
@@ -315,14 +308,50 @@ async function registerVerifiedTelemetryReceipt(
       : Number(chain.last_verified_seq);
     const expectedPreviousHash = chain?.last_verified_receipt_hash ?? "GENESIS";
 
-    if (previousSequence === null) {
-      if (receipt.prevReceiptHash !== "GENESIS") {
+    const chainConflict = previousSequence === null
+      ? receipt.prevReceiptHash !== "GENESIS"
+      : receipt.epochSeq !== previousSequence + 1 || receipt.prevReceiptHash !== expectedPreviousHash;
+    if (chainConflict) {
+      // The Hub may have committed this exact receipt while the Pi lost the
+      // response. Reconcile only a byte-for-byte-equivalent signed receipt;
+      // key status, signature, and timestamp policy were checked above.
+      // Only the current chain head can be reconciled: accepting a historical
+      // receipt would regress the Pi's local sequence after another writer.
+      if (previousSequence !== receipt.epochSeq ||
+          expectedPreviousHash !== verification.receiptHash) {
+        throw new ReceiptConflictError("receipt_sequence_or_chain_reference_conflict");
+      }
+      type ExistingReceiptRow = { id: number; verified_at: Date | string };
+      const existingResult = await client.query<ExistingReceiptRow>(
+        `SELECT id, verified_at
+         FROM pi_telemetry_packets
+         WHERE node_id = $1 AND epoch_seq = $2 AND receipt_hash = $3
+           AND key_id = $4 AND issued_at = $5 AND prev_receipt_hash = $6
+           AND signature = $7 AND receipt_version = $8
+           AND accepted = TRUE AND crypto_status = 'verified'`,
+        [
+          receipt.nodeId,
+          receipt.epochSeq,
+          verification.receiptHash,
+          receipt.keyId,
+          receipt.issuedAt,
+          receipt.prevReceiptHash,
+          receipt.signature,
+          receipt.formatVersion,
+        ],
+      );
+      const existing = existingResult.rows[0];
+      if (existing) {
+        await client.query("COMMIT");
+        return {
+          id: existing.id,
+          receiptHash: verification.receiptHash,
+          verifiedAt: new Date(existing.verified_at).toISOString(),
+        };
+      }
+      if (previousSequence === null) {
         throw new ReceiptConflictError("initial_receipt_must_reference_genesis");
       }
-    } else if (
-      receipt.epochSeq !== previousSequence + 1 ||
-      receipt.prevReceiptHash !== expectedPreviousHash
-    ) {
       throw new ReceiptConflictError("receipt_sequence_or_chain_reference_conflict");
     }
 
@@ -551,14 +580,18 @@ router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async 
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
   try {
     await ensurePiTelemetryTables();
-    await pool.query(
+    const inserted = await pool.query<{ created_at: Date | string }>(
       `INSERT INTO pi_telemetry_bootstrap_tokens (token_id, node_id, token_hash, expires_at)
-       VALUES ($1, $2, $3, $4)`,
+       VALUES ($1, $2, $3, $4)
+       RETURNING created_at`,
       [tokenId, nodeId, crypto.createHash("sha256").update(secret).digest("hex"), expiresAt],
     );
+    const issuedAt = new Date(inserted.rows[0].created_at).toISOString();
     res.status(201).json({
+      ticketId: tokenId,
       nodeId,
       enrollmentToken: `${tokenId}.${secret}`,
+      issuedAt,
       expiresAt: expiresAt.toISOString(),
       oneTime: true,
     });
@@ -568,8 +601,60 @@ router.post("/telemetry/pi2/bootstrap-tokens", requireAuth, requireAdmin, async 
   }
 });
 
+router.get(
+  "/telemetry/pi2/bootstrap-tokens/:ticketId/status",
+  requireAuth,
+  requireAdmin,
+  async (req: Request, res: Response) => {
+    const ticketId = Array.isArray(req.params.ticketId) ? req.params.ticketId[0] : req.params.ticketId;
+    if (!ticketId || ticketId.length > 128) {
+      res.status(400).json({ error: "invalid_pi2_bootstrap_ticket_id" });
+      return;
+    }
+    try {
+      await ensurePiTelemetryTables();
+      const result = await pool.query<{
+        created_at: Date | string;
+        node_id: string;
+        expires_at: Date | string;
+        consumed_at: Date | string | null;
+        enrolled_key_id: string | null;
+      }>(
+        `SELECT created_at, node_id, expires_at, consumed_at, enrolled_key_id
+         FROM pi_telemetry_bootstrap_tokens WHERE token_id = $1`,
+        [ticketId],
+      );
+      const row = result.rows[0];
+      if (!row) {
+        res.status(404).json({ error: "pi2_bootstrap_ticket_not_found" });
+        return;
+      }
+      res.json({
+        ticketId,
+        issuedAt: new Date(row.created_at).toISOString(),
+        nodeId: row.node_id,
+        expiresAt: new Date(row.expires_at).toISOString(),
+        consumedAt: row.consumed_at ? new Date(row.consumed_at).toISOString() : null,
+        enrolledKeyId: row.enrolled_key_id ?? null,
+      });
+    } catch (error) {
+      logRouteError(req, error, "PI2 bootstrap ticket status lookup failed");
+      res.status(500).json({ error: "pi2_bootstrap_ticket_status_failed" });
+    }
+  },
+);
+
 router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
-  const registration = parseNodeKeyRegistration(isRecord(req.body) ? req.body : {});
+  const body = isRecord(req.body) ? req.body : {};
+  const parsedRegistration = parseNodeKeyRegistration(body);
+  const registration = parsedRegistration &&
+    typeof body.nodeId === "string" &&
+    body.nodeId === parsedRegistration.nodeId &&
+    typeof body.keyId === "string" &&
+    body.keyId === parsedRegistration.keyId &&
+    typeof body.publicKeyPem === "string"
+    ? { ...parsedRegistration, publicKeyPem: body.publicKeyPem }
+    : null;
   const token = bearerToken(req);
   const [tokenId, secret, extra] = token?.split(".") ?? [];
   if (!registration || !tokenId || !secret || extra) {
@@ -582,9 +667,13 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
     await ensurePiTelemetryTables();
     await client.query("BEGIN");
     const tokenResult = await client.query<{
-      node_id: string; token_hash: string; expires_at: Date; consumed_at: Date | null;
+      node_id: string;
+      token_hash: string;
+      expires_at: Date | string;
+      consumed_at: Date | string | null;
+      enrolled_key_id: string | null;
     }>(
-      `SELECT node_id, token_hash, expires_at, consumed_at
+      `SELECT node_id, token_hash, expires_at, consumed_at, enrolled_key_id
        FROM pi_telemetry_bootstrap_tokens WHERE token_id = $1 FOR UPDATE`,
       [tokenId],
     );
@@ -592,19 +681,92 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
     const hashMatches = row
       && row.token_hash.length === tokenHash.length
       && crypto.timingSafeEqual(Buffer.from(row.token_hash), Buffer.from(tokenHash));
-    if (!row || !hashMatches || row.node_id !== registration.nodeId || row.consumed_at || row.expires_at.getTime() <= Date.now()) {
+    if (!row || !hashMatches || row.node_id !== registration.nodeId) {
       await client.query("ROLLBACK");
       res.status(403).json({ error: "invalid_or_expired_pi2_enrollment_token" });
       return;
     }
+
+    // A consumed ticket may only recover a lost response for the exact same
+    // active key. It cannot authorize key replacement or key rotation.
+    if (row.consumed_at) {
+      const existingResult = row.enrolled_key_id
+        ? await client.query<{
+          key_id: string; node_id: string; public_key_pem: string; status: string;
+        }>(
+          `SELECT key_id, node_id, public_key_pem, status
+           FROM pi_telemetry_node_keys WHERE key_id = $1 FOR UPDATE`,
+          [row.enrolled_key_id],
+        )
+        : { rows: [] };
+      const existing = existingResult.rows[0];
+      if (
+        !existing ||
+        existing.status !== "active" ||
+        existing.key_id !== registration.keyId ||
+        existing.node_id !== registration.nodeId ||
+        existing.public_key_pem !== registration.publicKeyPem
+      ) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "pi2_enrollment_retry_key_mismatch" });
+        return;
+      }
+      await client.query("COMMIT");
+      res.status(200).json({
+        key: { keyId: existing.key_id, nodeId: existing.node_id, algorithm: "Ed25519", status: "active" },
+      });
+      return;
+    }
+
+    if (new Date(row.expires_at).getTime() <= Date.now()) {
+      await client.query("ROLLBACK");
+      res.status(403).json({ error: "invalid_or_expired_pi2_enrollment_token" });
+      return;
+    }
+
+    // A replacement ticket can recover a lost response only when the existing
+    // active key is byte-for-byte the same identity/key tuple.
+    const existingResult = await client.query<{
+      key_id: string; node_id: string; public_key_pem: string; status: string;
+    }>(
+      `SELECT key_id, node_id, public_key_pem, status
+       FROM pi_telemetry_node_keys WHERE key_id = $1 FOR UPDATE`,
+      [registration.keyId],
+    );
+    const existing = existingResult.rows[0];
+    if (existing) {
+      if (
+        existing.status !== "active" ||
+        existing.node_id !== registration.nodeId ||
+        existing.public_key_pem !== registration.publicKeyPem
+      ) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "pi2_enrollment_retry_key_mismatch" });
+        return;
+      }
+      await client.query(
+        `UPDATE pi_telemetry_bootstrap_tokens
+         SET consumed_at = NOW(), enrolled_key_id = $2
+         WHERE token_id = $1 AND consumed_at IS NULL`,
+        [tokenId, existing.key_id],
+      );
+      await client.query("COMMIT");
+      res.status(200).json({
+        key: { keyId: existing.key_id, nodeId: existing.node_id, algorithm: "Ed25519", status: "active" },
+      });
+      return;
+    }
+
     await client.query(
       `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
        VALUES ($1, $2, $3, 'Ed25519', 'active')`,
       [registration.keyId, registration.nodeId, registration.publicKeyPem],
     );
     await client.query(
-      `UPDATE pi_telemetry_bootstrap_tokens SET consumed_at = NOW() WHERE token_id = $1`,
-      [tokenId],
+      `UPDATE pi_telemetry_bootstrap_tokens
+       SET consumed_at = NOW(), enrolled_key_id = $2
+       WHERE token_id = $1 AND consumed_at IS NULL`,
+      [tokenId, registration.keyId],
     );
     await client.query("COMMIT");
     res.status(201).json({ key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" } });

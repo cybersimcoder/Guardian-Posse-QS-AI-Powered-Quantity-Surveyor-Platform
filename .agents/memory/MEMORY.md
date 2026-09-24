@@ -112,6 +112,7 @@
 - [Secure API generator upgrades](secure-api-generator-upgrades.md) — prefer a mature patched Orval release; preserve Zod 3 output and generated-file normalization explicitly.
 - [Dogfooding promotion trust boundary](dogfooding-promotion-trust-boundary.md) — customer-ready releases require externally anchored signatures, seven distinct approvers, and live drift revalidation.
 - [Cross-platform release signing](cross-platform-release-signing.md) — Windows, macOS, payload, and customer-evidence signatures are separate trust authorities and cannot substitute for one another.
+- [First core offline release scope](first-core-offline-release-scope.md) — Apple Silicon Mac Hub plus two ARM64 Pi roles stay native; optional containers come later, not as a Hub substitute.
 - [Large-savings pricing posture](large-savings-pricing-posture.md) — default to 5% verified net savings, declining marginal rates, license credit, and procurement-specific acceptance controls.
 - [Excel leading-equals text](excel-leading-equals-text.md) — OpenPyXL treats explanatory text beginning with `=` as a formula; force string type or Excel may repair the workbook.
 - [Governed training promotion boundary](governed-training-promotion-boundary.md) — platform usage becomes hash-only review candidates; only a separate executed run plus TCR may be called training.
@@ -120,7 +121,7 @@
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
 - [Protected subrouter mounting](protected-subrouter-mounting.md) — root-mounted subrouters with unscoped auth middleware shadow every later public API; mount them only inside the protected router.
 - [Mac Hub LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI hands LAN discovery to the local Hub; only native macOS neighbor evidence may produce device records.
-- [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — Pi presence requires node-held Ed25519 identity and verified fresh receipts; physical LAN connectivity alone never creates cloud fleet records.
+- [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
 - [Office Wi-Fi passive monitoring](office-wifi-passive-monitoring.md) — Sovereign Pi monitors the existing router/APs out of band; 50 users is a planning target, not measured capacity.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.

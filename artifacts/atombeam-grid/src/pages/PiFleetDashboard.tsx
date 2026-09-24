@@ -8,7 +8,7 @@
  *  • Expert detail (CRTA receipt, pack IDs, first boot) is accessible but collapsed by default.
  */
 
-import { useEffect, useState }          from "react";
+import { useEffect, useRef, useState }  from "react";
 import { Link }                        from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth }                     from "@clerk/react";
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { API_BASE } from "../lib/api";
-import { fetchSignedFleet } from "./signedFleet";
+import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -132,7 +132,35 @@ export function signedNodeIdentityForRole(
 }
 
 export interface BootstrapTokenResponse {
-  nodeId: string; enrollmentToken: string; expiresAt: string; oneTime: true;
+  ticketId: string; nodeId: string; enrollmentToken: string; issuedAt: string; expiresAt: string; oneTime: true;
+}
+
+export interface BootstrapTokenStatus {
+  ticketId: string;
+  nodeId: string;
+  issuedAt: string;
+  expiresAt: string;
+  consumedAt: string | null;
+  enrolledKeyId: string | null;
+}
+
+export async function fetchBootstrapTokenStatus(
+  ticketId: string,
+  getToken: GetToken,
+): Promise<BootstrapTokenStatus> {
+  const r = await fetch(`${API_BASE}telemetry/pi2/bootstrap-tokens/${encodeURIComponent(ticketId)}/status`, {
+    credentials: "include", headers: await authHeaders(getToken),
+  });
+  if (!r.ok) throw new Error(`Enrollment ticket status unavailable (HTTP ${r.status})`);
+  const body = await r.json() as Record<string, unknown>;
+  if (body.ticketId !== ticketId || typeof body.nodeId !== "string"
+    || typeof body.issuedAt !== "string" || !Number.isFinite(Date.parse(body.issuedAt))
+    || typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))
+    || (body.consumedAt !== null && (typeof body.consumedAt !== "string" || !Number.isFinite(Date.parse(body.consumedAt))))
+    || (body.enrolledKeyId !== null && typeof body.enrolledKeyId !== "string")) {
+    throw new Error("Invalid enrollment ticket status response");
+  }
+  return body as unknown as BootstrapTokenStatus;
 }
 
 export async function requestBootstrapToken(
@@ -146,28 +174,34 @@ export async function requestBootstrapToken(
   });
   const body = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(typeof body.error === "string" ? body.error : "Unable to create enrollment ticket");
-  if (body.nodeId !== nodeId || typeof body.enrollmentToken !== "string" || body.oneTime !== true) {
+  if (typeof body.ticketId !== "string" || !body.ticketId
+    || body.nodeId !== nodeId || typeof body.enrollmentToken !== "string" || !body.enrollmentToken
+    || body.oneTime !== true || typeof body.issuedAt !== "string" || !Number.isFinite(Date.parse(body.issuedAt))
+    || typeof body.expiresAt !== "string" || !Number.isFinite(Date.parse(body.expiresAt))) {
     throw new Error("Invalid enrollment ticket response");
   }
   return body as BootstrapTokenResponse;
 }
 
-export async function downloadEnrollmentKit(getToken: GetToken): Promise<void> {
+export async function downloadEnrollmentKit(getToken: GetToken): Promise<"verified" | "unverified"> {
   const r = await fetch(`${API_BASE}telemetry/pi2/enrollment-kit`, {
     credentials: "include", headers: await authHeaders(getToken),
   });
   if (!r.ok) throw new Error("Authenticated enrollment kit unavailable");
   const blob = await r.blob();
   const expected = r.headers.get("X-Content-SHA256")?.toLowerCase();
+  let integrity: "verified" | "unverified" = "unverified";
   if (expected && globalThis.crypto?.subtle) {
     const digest = await globalThis.crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
     const actual = Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
     if (actual !== expected) throw new Error("Enrollment kit integrity check failed");
+    integrity = "verified";
   }
   const href = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = href; anchor.download = "guardian-posse-pi-enrollment-kit.sh";
   anchor.click(); URL.revokeObjectURL(href);
+  return integrity;
 }
 
 const FRESHNESS_MS = 150_000;
@@ -459,15 +493,24 @@ const WIZARD_NODE_TYPES = [
 
 // The ticket must be redeemed against the API that issued it, not an unrelated
 // interface on a Pi or a different Hub database.
-function enrollmentApiOrigin(): string {
-  return new URL(API_BASE.replace(/api\/?$/, ""), window.location.origin).toString().replace(/\/$/, "");
+export function enrollmentApiOrigin(apiBase = API_BASE, origin = window.location.origin): string {
+  // The Pi agent appends /api/telemetry/... itself. Strip ONLY the final /api
+  // segment: preview /api-server/api/ -> /api-server, production /api/ -> origin.
+  const apiPath = new URL(apiBase, origin);
+  if (!apiPath.pathname.endsWith("/api/") && !apiPath.pathname.endsWith("/api")) {
+    throw new Error("Unexpected enrollment API mount path");
+  }
+  apiPath.pathname = apiPath.pathname.replace(/\/api\/?$/, "") || "/";
+  return apiPath.toString().replace(/\/$/, "");
 }
 
 export function safeEnrollmentApiUrl(value: string): string | null {
-  const trimmed = value.trim().replace(/\/$/, "");
+  const trimmed = value.trim().replace(/\/+$/, "");
   if (!/^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?(?:\/[a-z0-9/_-]*)?$/i.test(trimmed)) return null;
   let url: URL;
   try { url = new URL(trimmed); } catch { return null; }
+  if (url.username || url.password || url.search || url.hash || (url.port && Number(url.port) > 65535)) return null;
+  if (!url.hostname || url.hostname.startsWith(".") || url.hostname.endsWith(".") || url.hostname.includes("..")) return null;
   const octets = url.hostname.split(".").map(Number);
   const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
   const privateHost = url.hostname === "localhost" || (ipv4 &&
@@ -476,6 +519,8 @@ export function safeEnrollmentApiUrl(value: string): string | null {
   if (url.protocol !== "https:" && !privateHost) return null;
   return url.toString().replace(/\/$/, "");
 }
+
+const shellQuote = (value: string) => `'${value.replace(/'/g, "'\\''")}'`;
 
 export function AddPiWizard({
   onClose,
@@ -498,7 +543,53 @@ export function AddPiWizard({
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [kitDownloaded, setKitDownloaded] = useState(false);
+  const [kitIntegrity, setKitIntegrity] = useState<"verified" | "unverified" | null>(null);
   const [customIdentity, setCustomIdentity] = useState(false);
+  const [clockNow, setClockNow] = useState(Date.now());
+  const queryClient = useQueryClient();
+  const invalidatedReceipt = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ticket) return;
+    const timer = window.setInterval(() => setClockNow(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, [ticket]);
+  const ticketExpired = !!ticket && clockNow >= Date.parse(ticket.expiresAt);
+  const { data: signedFleet, isFetching: fleetPolling, error: fleetPollError, refetch: retryFleet } = useQuery({
+    queryKey: ["pi-enrollment-confirmation", ticket?.ticketId, chosen?.role],
+    queryFn: () => fetchSignedFleet(getToken),
+    enabled: step === 3 && !!ticket && !!chosen,
+    refetchInterval: step === 3 ? 5_000 : false,
+    retry: false,
+  });
+  const { data: ticketStatus, isFetching: statusPolling, error: ticketStatusError, refetch: retryTicketStatus } = useQuery({
+    queryKey: ["pi-enrollment-ticket-status", ticket?.ticketId],
+    queryFn: () => fetchBootstrapTokenStatus(ticket!.ticketId, getToken),
+    enabled: step === 3 && !!ticket,
+    refetchInterval: step === 3 ? 5_000 : false,
+    retry: false,
+  });
+  const verifiedReceipt = signedFleet?.nodes.find(node =>
+    node.nodeId === ticket?.nodeId
+    && node.role === chosen?.role
+    && !!node.lastVerifiedAt
+    && !!node.receiptHash?.trim()
+    && ticketStatus?.ticketId === ticket.ticketId
+    && ticketStatus.nodeId === ticket.nodeId
+    && !!ticketStatus.consumedAt
+    && !!ticketStatus.enrolledKeyId
+    && node.keyId === ticketStatus.enrolledKeyId
+    && Date.parse(node.lastVerifiedAt) >= Date.parse(ticketStatus.consumedAt)
+    && hasSignedEvidence(node)
+    && effectiveSignedStatus(node, signedFleet.freshnessSeconds, Date.now(), signedFleet.capturedAt) === "online",
+  );
+  useEffect(() => {
+    if (!verifiedReceipt) return;
+    const evidenceId = `${verifiedReceipt.nodeId}:${verifiedReceipt.receiptHash}`;
+    if (invalidatedReceipt.current === evidenceId) return;
+    invalidatedReceipt.current = evidenceId;
+    void queryClient.invalidateQueries({ queryKey: ["pi-signed-fleet"] });
+    void queryClient.invalidateQueries({ queryKey: ["pi-signed-node-identities"] });
+  }, [verifiedReceipt?.nodeId, verifiedReceipt?.receiptHash, queryClient]);
   const matchedIdentities = chosen ? signedNodeIdentitiesForRole(signedIdentities, chosen.role) : [];
   const matchedIdentity = matchedIdentities.length === 1 ? matchedIdentities[0] : undefined;
   const selectedIdentity = matchedIdentities.find(identity => identity.nodeId === nodeId);
@@ -524,8 +615,8 @@ export function AddPiWizard({
   }
   const validHubUrl = safeEnrollmentApiUrl(hubUrl);
   const installCommand = ticket
-    && validHubUrl && chosen
-    ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${chosen.role} --node-id ${ticket.nodeId} --api-url ${validHubUrl}`
+    && !ticketExpired && validHubUrl && chosen
+    ? `sudo bash ./guardian-posse-pi-enrollment-kit.sh --role ${shellQuote(chosen.role)} --node-id ${shellQuote(ticket.nodeId)} --api-url ${shellQuote(validHubUrl)}`
     : "";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
@@ -648,74 +739,102 @@ export function AddPiWizard({
             <div>
                 <h3 className="font-semibold text-sm mb-1">Enroll {chosen.label} · {ticket.nodeId}</h3>
               <p className="text-xs text-muted-foreground mb-4">
-                  The ticket expires in 30 minutes, is single-use, and must be pasted at the hidden prompt on the target Pi.
+                  This single-use ticket expires {Number.isFinite(Date.parse(ticket.expiresAt)) ? new Date(ticket.expiresAt).toLocaleString() : "at the server-defined time"} and must be pasted at the hidden prompt on the target Pi.
                   Physically connecting the Pi does not enroll it or make it online.
               </p>
-                <label className="text-[10px] font-mono uppercase text-muted-foreground">Enrollment API base URL (reachable from the Pi)</label>
-               <input value={hubUrl} onChange={e => setHubUrl(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+                {ticketExpired && <p role="alert" className="mb-3 text-xs text-red-400">This ticket has expired. Return to step 1 and issue a new single-use ticket before running the kit.</p>}
+                <label htmlFor="pi-enrollment-api-url" className="text-[10px] font-mono uppercase text-muted-foreground">Enrollment API base URL (reachable from the Pi)</label>
+               <input id="pi-enrollment-api-url" value={hubUrl} onChange={e => setHubUrl(e.target.value)} className="mt-1 mb-3 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
                 <p className="mb-3 text-xs text-muted-foreground">Use the API that issued this ticket. A separate 172.x Turtle or 192.168.x Pi interface is not the enrollment server. HTTP is allowed only for a private LAN host; use HTTPS for a public API.</p>
                 {!validHubUrl && <p role="alert" className="mb-3 text-xs text-red-400">Enter a valid HTTPS URL or private-LAN HTTP URL before copying the command.</p>}
                <div className="rounded-xl border border-border/30 p-3 mb-3">
                   <div className="flex items-center justify-between text-[10px] font-mono uppercase text-muted-foreground"><span>Authenticated enrollment kit</span>{installCommand && <CopyBtn text={installCommand} />}</div>
-                 <button onClick={() => { void downloadEnrollmentKit(getToken).then(() => setKitDownloaded(true)).catch(e => setError(e instanceof Error ? e.message : "Download failed")); }} className="mt-2 rounded-lg border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-300">
-                   {kitDownloaded ? "✓ Kit downloaded and verified" : "Download authenticated enrollment kit"}
+                  <button disabled={ticketExpired} onClick={() => { void downloadEnrollmentKit(getToken).then(integrity => { setKitIntegrity(integrity); setKitDownloaded(true); }).catch(e => setError(e instanceof Error ? e.message : "Download failed")); }} className="mt-2 rounded-lg border border-cyan-500/30 px-3 py-1.5 text-xs text-cyan-300 disabled:opacity-40">
+                    {kitDownloaded ? (kitIntegrity === "verified" ? "Kit downloaded · SHA-256 verified" : "Kit downloaded · integrity not independently verified") : "Download authenticated enrollment kit"}
                  </button>
+                  <p className="mt-2 text-[10px] text-muted-foreground">Downloaded over the authenticated session. A SHA-256 header is checked when supplied; if the server omits it, the download is not independently integrity-verified.</p>
                   {installCommand && <code className="mt-2 block break-all text-[10px] text-cyan-300">{installCommand}</code>}
                </div>
-               <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 mb-4">
-                 <div className="flex items-center justify-between text-[10px] font-mono uppercase text-amber-300"><span>One-time ticket · expires {new Date(ticket.expiresAt).toLocaleTimeString()}</span><CopyBtn text={ticket.enrollmentToken} /></div>
-                 <div className="mt-2 text-xs text-amber-200">Copy this separately. Never put the ticket in a command, URL, environment variable, or log.</div>
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 mb-4">
+                  <div className="flex items-center justify-between text-[10px] font-mono uppercase text-amber-300"><span>One-time ticket · expires {new Date(ticket.expiresAt).toLocaleTimeString()}</span>{!ticketExpired && <CopyBtn text={ticket.enrollmentToken} />}</div>
+                  <div className="mt-2 text-xs text-amber-200">Copy this separately. Never put the ticket in a command, URL, environment variable, or log. Paste it only into the enrollment kit’s hidden prompt on the intended Pi.</div>
                </div>
 
               <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4 mb-4">
                 <div className="font-mono text-[10px] text-cyan-400 uppercase tracking-wider">Local Hub enrollment</div>
-                 <div className="mt-2 text-sm text-cyan-300">Run the command above on the chosen Pi and paste the ticket separately at its hidden prompt. The Pi must reach the same enrollment API that issued the ticket.</div>
+                  <div className="mt-2 text-sm text-cyan-300">1. Download the kit here. 2. Securely transfer it (for example, with scp) into the intended Pi user's home directory. 3. On that Pi, run <code>cd ~</code>, then run the quoted command above. 4. Paste the ticket separately at the kit's hidden prompt; never add it to the command. The Pi must reach this exact API base. 5. Return here and wait for a fresh signed receipt.</div>
               </div>
 
               <div className="flex flex-col gap-2 mb-4 text-xs text-muted-foreground">
                  <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Confirm the Pi can reach the issuing API</div>
                  <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Never paste an enrollment secret into a public website</div>
-                 <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Return here after the Pi sends an authenticated heartbeat</div>
+                  <div className="flex items-center gap-2"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />Return here after the Pi sends a fresh verified signed receipt</div>
               </div>
 
               <div className="flex gap-2">
-                <button onClick={() => setStep(1)} className="flex-1 rounded-xl border border-border/40 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 transition-colors">
-                  ← Change type
+                <button onClick={() => { setTicket(null); setStep(1); }} className="flex-1 rounded-xl border border-border/40 py-2.5 text-sm text-muted-foreground hover:bg-muted/20 transition-colors">
+                  {ticketExpired ? "← Back to issue new ticket" : "← Change type"}
                 </button>
                  <button
                      onClick={() => setStep(3)}
-                     disabled={!installCommand}
+                       disabled={!validHubUrl}
                   className="flex-1 rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
-                  I've started Hub enrollment →
+                   {ticketExpired ? "Check ticket redemption status →" : "I've started Hub enrollment →"}
                 </button>
               </div>
             </div>
           )}
           {error && <div className="mt-3 text-xs text-red-400">{error}</div>}
 
-          {/* Step 3 — waiting */}
+          {/* Step 3 — verify actual signed fleet receipt */}
           {step === 3 && (
             <div className="flex flex-col items-center gap-5 py-4 text-center">
+                {verifiedReceipt ? (
+                  <>
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 border border-emerald-500/20"><CheckCircle2 className="h-8 w-8 text-emerald-400" /></div>
+                    <div>
+                      <div className="font-semibold text-sm">Fresh signed receipt verified</div>
+                       <div className="mt-1 text-xs text-muted-foreground">Ticket {ticket?.ticketId} was redeemed for the exact node ID and role, and its enrolled signing key matches the fresh signed fleet receipt: {ticket?.nodeId} · {chosen?.role}.</div>
+                    </div>
+                    <div className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 text-left text-xs">
+                      <div>Verified at: <time>{verifiedReceipt.lastVerifiedAt}</time></div>
+                      <div className="mt-1 break-all">Receipt hash: <code>{verifiedReceipt.receiptHash}</code></div>
+                      {verifiedReceipt.keyId && <div className="mt-1 break-all">Signing key: <code>{verifiedReceipt.keyId}</code></div>}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground">This confirms signed telemetry evidence; it does not assert physical hardware connectivity.</p>
+                    <button onClick={onClose} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Done</button>
+                  </>
+                ) : ticketExpired && ticketStatus && !ticketStatus.consumedAt ? (
+                  <>
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10 border border-amber-500/20"><AlertTriangle className="h-8 w-8 text-amber-400" /></div>
+                    <div><div className="font-semibold text-sm">Enrollment ticket expired</div><div className="mt-1 text-xs text-muted-foreground">No matching fresh signed receipt was found before expiry. Issue a new single-use ticket and try again.</div></div>
+                    <button onClick={() => { setTicket(null); setStep(1); setError(null); }} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Back and issue a new ticket</button>
+                  </>
+                ) : (
                 <>
                   <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 border border-primary/20">
                     <RefreshCw className="h-8 w-8 text-primary animate-spin" />
                   </div>
                   <div>
-                    <div className="font-semibold text-sm">Waiting for an authenticated heartbeat…</div>
+                    <div className="font-semibold text-sm">Checking signed fleet for {ticket?.nodeId} · {chosen?.role}…</div>
                     <div className="text-xs text-muted-foreground mt-1 max-w-xs">
-                       The Pi will appear only after the Hub enrollment flow completes and a
-                       signed/authenticated heartbeat is received. Cable presence is not a status signal.
+                       Success requires this exact ticket to be redeemed for this node, with a matching enrolled signing key and a fresh verified receipt at or after server-recorded consumption. Existing live activity, network reachability, registry entries, and other fleet nodes do not count.
                     </div>
                   </div>
                   <div className="flex gap-2 text-xs text-muted-foreground">
-                     <Circle className="h-3 w-3 animate-pulse" />
-                     Close and refresh this dashboard when enrollment completes
+                      <Circle className={cn("h-3 w-3", fleetPolling && "animate-pulse")} />
+                      {fleetPolling || statusPolling ? "Refreshing ticket status and signed fleet…" : "Polling ticket status and signed fleet every 5 seconds"}
                   </div>
-                  <button onClick={onClose} className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2">
-                    Close and check later
-                  </button>
+                  {fleetPollError && <div role="alert" className="text-xs text-red-400">Could not check signed fleet: {fleetPollError instanceof Error ? fleetPollError.message : "Unknown error"}. Enrollment may still be running.</div>}
+                  {ticketStatusError && <div role="alert" className="text-xs text-red-400">Could not verify enrollment ticket redemption: {ticketStatusError instanceof Error ? ticketStatusError.message : "Unknown error"}. Completion is blocked until ticket status is available; retry the check.</div>}
+                  <div className="flex gap-2">
+                    <button onClick={() => { void retryTicketStatus(); void retryFleet(); }} className="rounded-xl border border-border/40 px-4 py-2 text-xs">Retry check</button>
+                    <button onClick={() => setStep(2)} className="rounded-xl border border-border/40 px-4 py-2 text-xs">Back to instructions</button>
+                    <button onClick={onClose} className="rounded-xl border border-border/40 px-4 py-2 text-xs">Close</button>
+                  </div>
                 </>
+                )}
             </div>
           )}
         </div>

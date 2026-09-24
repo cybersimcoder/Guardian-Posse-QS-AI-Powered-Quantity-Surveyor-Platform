@@ -9,6 +9,12 @@ Pi 1 Sovereign and Pi 2 Pentesting use stable node identities with node-generate
 
 **How to apply:** Keep private keys on each Pi, preserve receipt sequence/predecessor state, and retry exact spooled receipt bytes. Never place enrollment tickets in commands, URLs, environment files, service units, logs, or diagnostics. Treat authenticated kit delivery separately from platform-signed customer release media.
 
+Wizard completion requires server-confirmed redemption of the specific ticket, the key bound to that redemption, and a fresh verified receipt from that same key after redemption. A browser-clock timestamp or an already-online Pi does not prove a newly issued ticket was used. A lost enrollment response may be acknowledged again only for the exact active node/key/public-key tuple.
+
+**Why:** An existing Pi can send an unrelated heartbeat after a new ticket is issued, and a lost HTTP reply can leave the Pi pending even though the Hub already consumed its ticket.
+
+**How to apply:** Keep the ticket's server-issued timestamps and key binding together; idempotent retries must never rotate or replace a key. The Pi agent appends `/api/telemetry/...` itself: give it the issuing API's upstream base (production origin, or preview origin plus `/api-server`), not a URL already ending in `/api`.
+
 An active signing key or an old verified receipt can identify an enrolled Pi, but neither proves it is running now or assigned to a particular home. Home-network reports may hash API-returned receipt text locally, but must not label those hashes as server signatures or show a Pi as online until a fresh signed heartbeat is explicitly bound to that home.
 
 **Why:** The home-network posture store and signed fleet registry are separate evidence sources; joining them by a guessed role or default node ID would manufacture home-specific liveness.

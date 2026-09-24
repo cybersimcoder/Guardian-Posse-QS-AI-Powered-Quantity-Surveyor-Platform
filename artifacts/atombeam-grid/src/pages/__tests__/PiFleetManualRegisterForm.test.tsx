@@ -73,22 +73,26 @@ describe("Pi Fleet manual registration identity prefill", () => {
 
   it("requires explicit identity selection in the Add Pi wizard when a role has multiple signed nodes", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({
+      ticketId: "ticket-manual-fixture",
       nodeId: "sovereign-a",
       enrollmentToken: "ticket-fixture-never-real",
+      issuedAt: "2099-01-01T00:00:00.000Z",
       expiresAt: "2099-01-01T00:30:00.000Z",
       oneTime: true,
     }), { status: 201, headers: { "Content-Type": "application/json" } }));
     render(
-      <AddPiWizard
-        onClose={vi.fn()}
-        getToken={vi.fn().mockResolvedValue("operator-token")}
-        signedIdentities={[
-          { nodeId: "sovereign-a", role: "sovereign", lastVerifiedAt: "2025-02-01T00:00:00Z" },
-          { nodeId: "sovereign-b", role: "sovereign", lastVerifiedAt: "2025-03-01T00:00:00Z" },
-        ]}
-        signedIdentitiesLoading={false}
-        signedIdentityError={null}
-      />,
+      <QueryClientProvider client={new QueryClient()}>
+        <AddPiWizard
+          onClose={vi.fn()}
+          getToken={vi.fn().mockResolvedValue("operator-token")}
+          signedIdentities={[
+            { nodeId: "sovereign-a", role: "sovereign", lastVerifiedAt: "2025-02-01T00:00:00Z" },
+            { nodeId: "sovereign-b", role: "sovereign", lastVerifiedAt: "2025-03-01T00:00:00Z" },
+          ]}
+          signedIdentitiesLoading={false}
+          signedIdentityError={null}
+        />
+      </QueryClientProvider>,
     );
     fireEvent.click(screen.getByText("Sovereign Pi"));
 

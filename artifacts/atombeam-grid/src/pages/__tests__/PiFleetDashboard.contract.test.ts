@@ -80,10 +80,11 @@ describe("PiFleetDashboard fleet contract", () => {
 
   it("requests a node-bound bootstrap ticket with Bearer auth and exact body", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({
-      nodeId: "pi2-pentesting", enrollmentToken: "ticket-fixture-never-real", expiresAt: "2099-01-01T00:30:00.000Z", oneTime: true,
+      ticketId: "ticket-contract", nodeId: "pi2-pentesting", enrollmentToken: "ticket-fixture-never-real",
+      issuedAt: "2099-01-01T00:00:00.000Z", expiresAt: "2099-01-01T00:30:00.000Z", oneTime: true,
     }), { status: 201, headers: { "Content-Type": "application/json" } }));
     await expect(requestBootstrapToken("pi2-pentesting", vi.fn().mockResolvedValue("clerk-admin"))).resolves.toMatchObject({
-      nodeId: "pi2-pentesting", oneTime: true,
+      ticketId: "ticket-contract", nodeId: "pi2-pentesting", oneTime: true,
     });
     expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/pi2/bootstrap-tokens", expect.objectContaining({
       method: "POST",
@@ -108,7 +109,7 @@ describe("PiFleetDashboard fleet contract", () => {
     expect(source).toContain("const installCommand = ticket");
     expect(source).toContain("CopyBtn text={installCommand}");
     expect(source).toContain("CopyBtn text={ticket.enrollmentToken}");
-    expect(source).toContain("expires in 30 minutes");
+    expect(source).toContain("This single-use ticket expires");
     expect(source).toContain("value={hubUrl}");
     expect(source).toContain("pi1-sovereign");
     expect(source).toContain("pi2-pentesting");

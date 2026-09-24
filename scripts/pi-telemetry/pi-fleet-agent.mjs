@@ -140,6 +140,7 @@ export async function sendOnce(payload) {
     const issuedAt = Date.parse(receipt.issuedAt);
     if (!result.ok || result.receipt?.accepted !== true ||
         result.receipt?.nodeId !== receipt.nodeId ||
+        result.receipt?.epochSeq !== receipt.epochSeq ||
         verification?.status !== "verified" ||
         verification?.method !== "Ed25519" ||
         verification?.keyId !== receipt.keyId ||

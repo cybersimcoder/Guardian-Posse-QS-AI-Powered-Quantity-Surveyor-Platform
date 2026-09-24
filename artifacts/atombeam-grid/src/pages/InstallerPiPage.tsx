@@ -1,16 +1,14 @@
 /**
- * InstallerPi Enclave — sovereign bootstrapper page
+ * InstallerPi simulation page.
  *
- * A Raspberry Pi provisioned as an InstallerPi pulls the entire GP stack
- * (Nucleus SDK + Platform Hub + GP OS Pi Stack), verifies every package,
- * Nucleus-encodes the payload, attaches a CRTA receipt chain, and streams
- * the signed bundle to each node in the target fleet.
- *
- * The installer runs fully server-side; this page polls for live state.
+ * This page demonstrates an illustrative installer flow only. It does not
+ * produce installation media, perform signing, enroll devices, or modify
+ * hardware. Real signed Pi enrollment is available from the Pi Fleet wizard.
  */
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "wouter";
 import {
   Cpu, HardDrive, Server, Shield, CheckCircle2, Circle, Loader2,
   Terminal, ChevronRight, Lock, Zap, Package, Network, Radio,
@@ -128,12 +126,12 @@ const PHASES: Phase[] = ["IDLE","FETCHING","VERIFYING","ENCODING","SIGNING","DEP
 
 const PHASE_META: Record<Phase, { label: string; sub: string; color: string }> = {
   IDLE:      { label: "Ready",     sub: "Enclave standing by",                     color: "#6B7280" },
-  FETCHING:  { label: "Fetching",  sub: "Pulling package manifests from store",    color: "#60A5FA" },
-  VERIFYING: { label: "Verifying", sub: "SHA-256 checking all 17 files",          color: "#FBBF24" },
-  ENCODING:  { label: "Encoding",  sub: "Nucleus-compressing payloads (28× ratio)",color: "#00E5FF" },
-  SIGNING:   { label: "Signing",   sub: "Attaching CRTA chain signatures",         color: "#10B981" },
-  DEPLOYING: { label: "Deploying", sub: "Streaming to Pi fleet nodes",             color: "#A78BFA" },
-  COMPLETE:  { label: "Complete",  sub: "All nodes provisioned — chain sealed",    color: "#34D399" },
+  FETCHING:  { label: "Demo fetch",  sub: "Illustrative phase — no media is downloaded", color: "#60A5FA" },
+  VERIFYING: { label: "Demo verify", sub: "Illustrative phase — no files are verified", color: "#FBBF24" },
+  ENCODING:  { label: "Demo encode", sub: "Illustrative phase — no payload is encoded", color: "#00E5FF" },
+  SIGNING:   { label: "Demo signing", sub: "Illustrative phase — no signatures are produced", color: "#10B981" },
+  DEPLOYING: { label: "Demo deploy", sub: "Illustrative phase — no Pi is contacted", color: "#A78BFA" },
+  COMPLETE:  { label: "Simulation complete", sub: "No media written or devices changed", color: "#34D399" },
 };
 
 const LOG_COLORS: Record<string, string> = {
@@ -150,6 +148,13 @@ function fmtSize(bytes: number) {
 function fmtMs(ms: number) {
   if (ms >= 60_000) return `${(ms/60_000).toFixed(1)}m`;
   return `${(ms/1000).toFixed(1)}s`;
+}
+function apiErrorMessage(body: unknown, fallback: string) {
+  if (typeof body !== "object" || body === null) return fallback;
+  const response = body as { error?: unknown; message?: unknown };
+  if (typeof response.error === "string" && response.error) return response.error;
+  if (typeof response.message === "string" && response.message) return response.message;
+  return fallback;
 }
 
 // ── Phase Ring SVG ────────────────────────────────────────────────────────────
@@ -228,11 +233,11 @@ function NodeCard({ node, phase }: { node: string; phase: Phase }) {
         <span className={`text-xs font-mono font-bold ${done ? "text-emerald-300" : active ? "text-violet-300" : "text-muted-foreground/40"}`}>{node}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        {done    && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+        {done    && <Circle className="w-3 h-3 text-amber-300" />}
         {active  && <Loader2 className="w-3 h-3 text-violet-400 animate-spin" />}
         {waiting && <Circle className="w-3 h-3 text-muted-foreground/20" />}
         <span className={`text-[10px] font-mono ${done ? "text-emerald-400" : active ? "text-violet-300" : "text-muted-foreground/25"}`}>
-          {done ? "VERIFIED" : active ? "DEPLOYING" : "PENDING"}
+          {done ? "SIMULATED" : active ? "SIMULATING" : "PENDING"}
         </span>
       </div>
     </div>
@@ -254,7 +259,7 @@ function ReceiptCard({ r, idx }: { r: Receipt; idx: number }) {
           {pkg && <pkg.Icon className="w-4 h-4" style={{ color: pkg.color }} />}
           <span className="text-xs font-bold" style={{ color: pkg?.color ?? "#94A3B8" }}>{r.packageLabel}</span>
         </div>
-        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+         <span className="text-[9px] font-mono text-amber-300">SIMULATED</span>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-1">
         {[
@@ -420,10 +425,14 @@ function ContactGate({
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Request failed."); return; }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { setError(apiErrorMessage(data, "Contact request failed. Please try again.")); return; }
+      if (typeof data.token !== "string" || !data.token) {
+        setError("Contact request did not return a simulation access token. No simulation was started.");
+        return;
+      }
       onApproved(data.token, form);
-    } catch { setError("Network error — please try again."); }
+    } catch { setError("Could not reach the contact API. Check your connection and try again."); }
     finally { setSubmitting(false); }
   };
 
@@ -453,8 +462,8 @@ function ContactGate({
               <Lock className="w-5 h-5 text-cyan-400" />
             </div>
             <div>
-              <div className="font-bold text-base text-foreground">Access Request</div>
-              <div className="text-[11px] font-mono text-muted-foreground/50 mt-0.5">InstallerPi Enclave · BFS contact required</div>
+              <div className="font-bold text-base text-foreground">Simulation access request</div>
+              <div className="text-[11px] font-mono text-muted-foreground/50 mt-0.5">InstallerPi demo · contact API required</div>
             </div>
           </div>
           <button onClick={onClose} className="text-muted-foreground/40 hover:text-muted-foreground transition-colors mt-0.5">
@@ -466,8 +475,9 @@ function ContactGate({
         <div className="mx-6 mt-4 flex items-start gap-2.5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3">
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <p className="text-[11px] font-mono text-muted-foreground/70 leading-relaxed">
-            This software deploys sovereign infrastructure to your Pi fleet. Before the installer runs,
-            Guardian Posse logs your contact details and intended use so our team can follow up.
+            This request starts an illustrative installer simulation only. It does not download or verify
+            installation media, sign a release, enroll a Pi, or change any device. Contact details are
+            submitted to the contact API.
           </p>
         </div>
 
@@ -492,7 +502,7 @@ function ContactGate({
           ))}
 
           {error && (
-            <div className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5">
+            <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2.5">
               <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
               <span className="text-xs font-mono text-red-400">{error}</span>
             </div>
@@ -506,7 +516,7 @@ function ContactGate({
             <button type="submit" disabled={submitting}
               className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-500 text-black text-sm font-bold hover:bg-cyan-400 disabled:opacity-60 transition-all">
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-              {submitting ? "Submitting…" : "Launch Installer"}
+              {submitting ? "Submitting…" : "Start Simulation"}
             </button>
           </div>
 
@@ -626,6 +636,7 @@ export default function InstallerPiPage() {
   const [showGate, setShowGate] = useState(false);
   const [customNodes, setCustomNodes] = useState("");
   const [showNodeInput, setShowNodeInput] = useState(false);
+  const [pageError, setPageError] = useState("");
 
   const termRef = useRef<HTMLDivElement>(null);
   const [packages, setPackages] = useState<PackageWithDelivery[]>(PACKAGES as unknown as PackageWithDelivery[]);
@@ -664,18 +675,25 @@ export default function InstallerPiPage() {
   const poll = useCallback(async (id: string) => {
     try {
       const r = await fetch(`${API_BASE}installer-pi/sessions/${id}`);
-      if (!r.ok) return;
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        throw new Error(apiErrorMessage(body, `Simulation status request failed (${r.status}).`));
+      }
       const data: SessionState = await r.json();
       setSession(data);
       if (data.status !== "running") {
         if (pollRef.current) clearInterval(pollRef.current);
       }
-    } catch { /* ignore */ }
+    } catch (err) {
+      if (pollRef.current) clearInterval(pollRef.current);
+      setPageError(err instanceof Error ? err.message : "Could not load simulation status.");
+    }
   }, []);
 
   // Core launch — called after contact gate clears (token) or directly if signed in
   const launchWithToken = useCallback(async (contactToken?: string) => {
     setLaunching(true);
+    setPageError("");
     try {
       const targetNodes = customNodes.trim()
         ? customNodes.split(",").map(s => s.trim()).filter(Boolean)
@@ -685,31 +703,35 @@ export default function InstallerPiPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contactToken, targetNodes }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        // Shouldn't happen after gate, but surface clearly
-        console.error("[installer-pi] session create failed", data);
+        setPageError(apiErrorMessage(data, `Could not start the simulation (${res.status}).`));
         return;
       }
       const { sessionId } = data;
+      if (typeof sessionId !== "string" || !sessionId) {
+        setPageError("The simulation API returned no session ID. No simulation was started.");
+        return;
+      }
       setSession({
         sessionId, status: "running", phase: "IDLE", phaseIndex: 0,
         nodes: targetNodes ?? ["GPOS-HUB-01","GPOS-FIELD-01","GPOS-FIELD-02","GPOS-CERTIFIER-01"],
         log: [], receipts: [], elapsedMs: 0,
       });
       pollRef.current = setInterval(() => poll(sessionId), 1500);
+    } catch (err) {
+      setPageError(err instanceof Error ? err.message : "Could not reach the simulation API.");
     } finally {
       setLaunching(false);
     }
   }, [customNodes, poll]);
 
-  // "Launch" button handler:
-  //   Signed-in users → auto-submit contact silently (CRM still gets a record),
-  //   then launch immediately — no modal shown.
-  //   Anonymous users → show the BFS contact gate form.
+  // Signed-in users submit contact information before starting the demo.
+  // Anonymous users can submit the same request through the visible form.
   const handleLaunch = async () => {
     if (isSignedIn && user) {
       setLaunching(true);
+      setPageError("");
       try {
         const email = user.primaryEmailAddress?.emailAddress ?? "signed-in@gp";
         const name  = user.fullName ?? user.username ?? email.split("@")[0];
@@ -717,9 +739,21 @@ export default function InstallerPiPage() {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name, org: "Guardian Posse (signed-in)", email, role: "Admin", useCase: "Admin launch — no gate" }),
         });
-        const data = await res.json();
-        if (data.token) { launchWithToken(data.token); return; }
-      } catch { /* fall through to gate */ } finally { setLaunching(false); }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setPageError(apiErrorMessage(data, `Contact request failed (${res.status}).`));
+          return;
+        }
+        if (typeof data.token !== "string" || !data.token) {
+          setPageError("Contact request did not return a simulation access token. No simulation was started.");
+          return;
+        }
+        await launchWithToken(data.token);
+        return;
+      } catch (err) {
+        setPageError(err instanceof Error ? err.message : "Could not reach the contact API.");
+        return;
+      } finally { setLaunching(false); }
     }
     setShowGate(true);
   };
@@ -733,6 +767,7 @@ export default function InstallerPiPage() {
   const reset = () => {
     if (pollRef.current) clearInterval(pollRef.current);
     setSession(null);
+    setPageError("");
   };
 
   const phase = session?.phase ?? "IDLE";
@@ -768,28 +803,33 @@ export default function InstallerPiPage() {
             <div className="flex-1 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/5">
                 <HardDrive className="w-3 h-3 text-cyan-400" />
-                <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Sovereign Pi Installer Enclave</span>
+                <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">InstallerPi Simulation</span>
               </div>
 
               <h1 className="text-4xl lg:text-5xl font-bold leading-tight">
                 InstallerPi<br />
-                <span className="text-cyan-300">Enclave</span>
+                <span className="text-cyan-300">Simulation</span>
               </h1>
 
               <p className="text-muted-foreground text-base max-w-xl leading-relaxed">
-                One Pi to rule them all. Provision an InstallerPi on your network and it
-                fetches, verifies, Nucleus-encodes, and deploys the complete GP sovereign
-                stack — SDK, Hub, and OS — to every node in your fleet. Every package is
-                CRTA-anchored before it leaves the enclave.
+                Explore an illustrative installer flow. This simulation uses no install media,
+                does not produce or validate release signatures, and does not enroll or modify
+                hardware. For an actual signed Pi enrollment, use the fleet wizard.
               </p>
+
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-100" role="note">
+                <strong>Simulation only — not a production installer.</strong> Any phases, nodes,
+                logs, or receipt-shaped output below are illustrative; no hardware is contacted
+                or accepted, and no installation or signing occurs.
+              </div>
 
               {/* Feature pills */}
               <div className="flex flex-wrap gap-2">
                 {[
-                  { icon: Lock,    label: "Nucleus-encoded transport",  color: "#00E5FF" },
-                  { icon: Hash,    label: "SHA-256 per file",           color: "#FBBF24" },
-                  { icon: ShieldCheck, label: "CRTA receipt chain",     color: "#10B981" },
-                  { icon: Zap,     label: "ML-KEM-768 channel",         color: "#A78BFA" },
+                  { icon: Lock,    label: "Encoding phase (illustrative)",  color: "#00E5FF" },
+                  { icon: Hash,    label: "Verification phase (illustrative)", color: "#FBBF24" },
+                  { icon: ShieldCheck, label: "Receipt phase (illustrative)", color: "#10B981" },
+                  { icon: Zap,     label: "Secure-channel phase (illustrative)", color: "#A78BFA" },
                 ].map(({ icon: Icon, label, color }) => (
                   <div key={label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border/25 bg-white/2 text-xs font-mono text-muted-foreground/60">
                     <Icon className="w-3 h-3 shrink-0" style={{ color }} />
@@ -808,7 +848,7 @@ export default function InstallerPiPage() {
                       className="flex items-center gap-2 px-6 py-3 rounded-xl bg-cyan-500 text-black font-bold text-sm hover:bg-cyan-400 transition-all disabled:opacity-50"
                     >
                       {launching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                      {launching ? "Initialising…" : "Launch Installer"}
+                      {launching ? "Starting…" : "Run Simulation"}
                     </button>
                     <button
                       onClick={() => setShowNodeInput(v => !v)}
@@ -828,6 +868,16 @@ export default function InstallerPiPage() {
                   </button>
                 )}
               </div>
+
+              <Link href="/pi-fleet" className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-5 py-3 text-sm font-bold text-cyan-200 hover:bg-cyan-500/20 transition-all">
+                Open Pi Fleet → Add a Pi (signed enrollment wizard)
+              </Link>
+
+              {pageError && (
+                <div role="alert" className="max-w-xl rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                  {pageError}
+                </div>
+              )}
 
               {/* Custom node input */}
               <AnimatePresence>
@@ -866,7 +916,7 @@ export default function InstallerPiPage() {
                   </div>
                   <div>
                     <div className="text-[9px] font-mono text-muted-foreground/40 uppercase">Receipts</div>
-                    <div className="text-sm font-mono text-emerald-300">{session.receipts.length}/3</div>
+                    <div className="text-sm font-mono text-amber-300">{session.receipts.length}/3 simulated</div>
                   </div>
                 </div>
               )}
@@ -913,7 +963,7 @@ export default function InstallerPiPage() {
           <div className="xl:col-span-2 space-y-6">
             <div className="flex items-center gap-2 mb-2">
               <Package className="w-4 h-4 text-muted-foreground/40" />
-              <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Package Manifest</h2>
+              <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Illustrative Package Manifest</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -932,7 +982,7 @@ export default function InstallerPiPage() {
               <div className="space-y-3 mt-8">
                 <div className="flex items-center gap-2">
                   <Radio className="w-4 h-4 text-muted-foreground/40" />
-                  <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Target Fleet</h2>
+                  <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Simulated Target Nodes</h2>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {session.nodes.map(n => (
@@ -947,7 +997,7 @@ export default function InstallerPiPage() {
               <div className="space-y-3 mt-8">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-emerald-400/50" />
-                  <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">CRTA Receipt Chain</h2>
+                  <h2 className="text-sm font-mono uppercase tracking-widest text-muted-foreground/40">Illustrative Receipt Output — Not Signed</h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {session.receipts.map((r, i) => (
@@ -961,7 +1011,7 @@ export default function InstallerPiPage() {
             {!session && (
               <div className="mt-8 rounded-2xl border border-dashed border-border/25 bg-black/10 p-16 text-center space-y-4">
                 <HardDrive className="w-10 h-10 text-muted-foreground/15 mx-auto" />
-                <div className="text-muted-foreground/30 text-sm font-mono">Enclave standing by. Launch the installer to begin.</div>
+                <div className="text-muted-foreground/30 text-sm font-mono">Simulation standing by. Run the demo to view illustrative phases.</div>
                 <div className="text-muted-foreground/20 text-xs font-mono">
                   3 packages · 17 files · 54.7 MB · 4 nodes (default)
                 </div>
@@ -985,7 +1035,7 @@ export default function InstallerPiPage() {
                 <div className="w-2.5 h-2.5 rounded-full bg-red-500/60" />
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/60" />
                 <div className="w-2.5 h-2.5 rounded-full bg-green-500/60" />
-                <span className="ml-3 text-[10px] font-mono text-muted-foreground/30">installer-pi — enclave shell</span>
+                <span className="ml-3 text-[10px] font-mono text-muted-foreground/30">installer-pi — simulation output (not a device log)</span>
               </div>
 
               {/* Log output */}
@@ -995,7 +1045,7 @@ export default function InstallerPiPage() {
               >
                 {!session && (
                   <div className="text-muted-foreground/20">
-                    <span className="text-cyan-500/40">installer@pi:~$</span> _
+                    <span className="text-cyan-500/40">simulation@demo:~$</span> _
                   </div>
                 )}
                 {session?.log.map((line, i) => (
@@ -1051,9 +1101,9 @@ export default function InstallerPiPage() {
               })}
             </div>
 
-            {/* Enclave spec card */}
+            {/* Illustrative demo reference card */}
             <div className="rounded-xl border border-border/20 bg-card/10 p-4 space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/30 mb-2">Enclave Spec</div>
+              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/30 mb-2">Illustrative Reference Values — Not Verified</div>
               {[
                 { l: "Target Pi",      v: "Raspberry Pi 5 (4 GB)"  },
                 { l: "Nucleus ports",  v: "7340 (enc) · 7341 (dec)" },

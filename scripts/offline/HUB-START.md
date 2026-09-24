@@ -13,6 +13,23 @@ launcher or credential fixes made to the workspace automatically.
 - Mac fleet Hub install: run `bash scripts/offline/install-mac-hub.sh` from your
   logged-in Mac account. This configures a user `launchd` service that runs
   `start.sh` on login. Don't run another copy of `start.sh` at the same time.
+- For a no-network installation, run
+  `bash scripts/offline/install-mac-hub.sh --strict-offline`. This mode requires
+  PostgreSQL and Ollama to already be running locally, the selected Ollama model
+  to already exist, and pnpm to already be installed. Before creating Hub files
+  or the local database, it tests a frozen install in a temporary workspace
+  containing the repository package manifests, using the local pnpm store. It
+  also requires Electron tray dependencies to already be present. Actual
+  workspace dependencies are then installed with
+  `pnpm install --offline --frozen-lockfile --ignore-scripts`; it will not use
+  Homebrew to install packages, pull Ollama models, or provision pnpm.
+  It also skips the optional Isabelle installer (which can download JDK and
+  Isabelle) and refuses to run npm provisioning. Preload the complete pnpm
+  store, prebuilt native binaries, tray dependencies, and model from approved
+  media first. The equivalent environment switch is `GP_STRICT_OFFLINE=1`.
+  This disables dependency lifecycle hooks, but is not an OS-level network
+  sandbox for every program started after installation. Use host egress
+  controls when hard isolation is required.
 - Day-to-day manual launch (when the service is not already running):
   `bash scripts/offline/start.sh`. Keep that terminal open; Ctrl-C stops the
   services. `bash scripts/offline/start.sh --no-open` leaves the browser closed.

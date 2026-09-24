@@ -24,7 +24,7 @@
     "validate:iconset": "bash scripts/offline/macos-app/validate-iconset.sh",
     "test:product-packages": "node scripts/product-packages/tests/run-tests.mjs",
     "test:verified-stack": "bash scripts/offline/test-verified-stack.sh",
-    "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-install-mac-hub-env.sh && bash scripts/offline/test-safe-extract.sh",
+    "test:offline-installer": "bash scripts/offline/test-postgres-version.sh && bash scripts/offline/test-install-env.sh && bash scripts/offline/test-install-args.sh && bash scripts/offline/test-install-idempotent.sh && bash scripts/offline/test-peer-auth-warning.sh && bash scripts/offline/test-install-mac-hub-env.sh && bash scripts/offline/test-mac-hub-strict-offline.sh && bash scripts/offline/test-pi-image-release-block.sh && node --test scripts/offline/core-release/tests/core-release.test.mjs && bash scripts/pi-telemetry/test-install-pi-fleet-agent.sh && node scripts/pi-telemetry/test-pi-fleet-home-id.mjs && bash scripts/offline/test-safe-extract.sh",
     "test:spiderclaw-install-kit": "bash scripts/offline/test-install-spiderclaw.sh && bash scripts/offline/test-spiderclaw-install-kit.sh",
     "check:drawings-status": "bash scripts/check-drawings-status.sh",
     "validate:gp-meza": "python3 scripts/validate-gp-meza-portfolio.py --run-tooling-proof",

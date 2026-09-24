@@ -1,10 +1,11 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { build as esbuild } from "esbuild";
-import { rm, readFile, writeFile } from "fs/promises";
+import { rm, readFile, writeFile, mkdir } from "fs/promises";
 import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
 import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
+import { createEnrollmentKit } from "./src/routes/pi-enrollment-kit-assets.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,6 +50,7 @@ const alwaysExternal = [];
 
 async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
+  const workspaceRoot = path.resolve(__dirname, "../..");
   await rm(distDir, { recursive: true, force: true });
 
   // Prestep: refresh the embedded offline-verifier copies from their source of
@@ -77,6 +79,13 @@ async function buildAll() {
       ? `  verifier-hashes signature refreshed (key id ${sig.keyId?.slice(0, 16)}…)`
       : `  verifier-hashes signature left as-is (${sig.reason})`,
   );
+
+  // Validate and stage the fixed Pi enrollment sources before bundling. Runtime
+  // only reads these dist assets; it never falls back to the repository tree.
+  const piSourceDir = path.join(workspaceRoot, "scripts", "pi-telemetry");
+  const piAgent = await readFile(path.join(piSourceDir, "pi-fleet-agent.mjs"), "utf-8");
+  const piInstaller = await readFile(path.join(piSourceDir, "install-pi-fleet-agent.sh"), "utf-8");
+  createEnrollmentKit(piAgent, piInstaller);
 
   console.log("building server...");
   const pkgPath = path.resolve(__dirname, "package.json");
@@ -116,6 +125,8 @@ async function buildAll() {
     format: "esm",
     splitting: true,
     outdir: distDir,
+    // Keep entry points and split chunks at dist root beside the fixed assets.
+    chunkNames: "chunk-[hash]",
     outExtension: { ".js": ".mjs" },
     banner: {
       js: [
@@ -134,7 +145,10 @@ async function buildAll() {
     external: [...externals, ...alwaysExternal],
     logLevel: "info",
   });
-  const workspaceRoot = path.resolve(__dirname, "../..");
+  const piAssetDir = path.join(distDir, "pi-telemetry-kit");
+  await mkdir(piAssetDir, { recursive: true });
+  await writeFile(path.join(piAssetDir, "pi-fleet-agent.mjs"), piAgent);
+  await writeFile(path.join(piAssetDir, "install-pi-fleet-agent.sh"), piInstaller);
   const inputDigest = computeApiBuildInputDigest(workspaceRoot);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);

@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  build-pi-image.sh — Create a pre-flashed Raspberry Pi OS image with
-#                      Guardian Posse pre-installed
+#  build-pi-image.sh — Development-only pre-flashed Raspberry Pi OS image.
+#  NOT customer release media: the base download is not authenticated, and
+#  first boot can fetch dependencies. Use a signed, offline-tested fleet agent
+#  kit for existing Pis instead. This script refuses to run by default.
 #
 #  The output image can be flashed to an SD card with:
 #    sudo dd if=guardian-posse-pi.img of=/dev/sdX bs=4M status=progress
@@ -20,7 +22,7 @@
 #    - ~8 GB free disk space
 #
 #  Usage:
-#    sudo bash scripts/offline/build-pi-image.sh [--version <1.0.0>]
+#    sudo bash scripts/offline/build-pi-image.sh --development-only [--version <1.0.0>]
 #
 #  Output:
 #    ./dist/guardian-posse-pi-<version>.img.gz
@@ -28,21 +30,28 @@
 
 set -euo pipefail
 
-if [ "$(id -u)" != "0" ]; then
-  echo "ERROR: This script must be run as root (requires loop mount access)" >&2
-  echo "  sudo bash scripts/offline/build-pi-image.sh" >&2
-  exit 1
-fi
-
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VERSION="1.0.0"
-
-for arg in "$@"; do
-  case "$arg" in
-    --version=*) VERSION="${arg#--version=}" ;;
-    --version)   shift; VERSION="$1" ;;
+DEVELOPMENT_ONLY=0
+while (($#)); do
+  case "$1" in
+    --version=*) VERSION="${1#*=}"; shift ;;
+    --version)   [[ $# -ge 2 ]] || { echo "ERROR: --version needs a value" >&2; exit 2; }
+                 VERSION="$2"; shift 2 ;;
+    --development-only) DEVELOPMENT_ONLY=1; shift ;;
+    *) echo "ERROR: unknown option: $1" >&2; exit 2 ;;
   esac
 done
+[[ "$VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || { echo "ERROR: invalid version" >&2; exit 2; }
+if [[ "$DEVELOPMENT_ONLY" != 1 ]]; then
+  echo "RELEASE BLOCKED: this legacy Pi image downloads an unverified base and can fetch dependencies on first boot." >&2
+  echo "It is development-only; do not distribute it as an offline installation. Use --development-only for non-customer experiments." >&2
+  exit 1
+fi
+if [ "$(id -u)" != "0" ]; then
+  echo "ERROR: This script must be run as root (requires loop mount access)" >&2
+  exit 1
+fi
 
 DIST_DIR="${REPO_ROOT}/dist"
 WORK_DIR="/tmp/gp-pi-image-build"

@@ -25,6 +25,8 @@
 #    --network-subnet <cidr>     Advertise the local address in this subnet
 #    --advertise-host <name>     Stable LAN hostname Pis should use (mDNS/DNS)
 #    --skip-model        Skip model pull (if already pulled outside this script)
+#    --strict-offline    Require local prerequisites and install dependencies
+#                        from the local pnpm store without network access
 #    --with-isabelle     Run full Isabelle formal-proof verification after setup
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
@@ -57,6 +59,7 @@ SKIP_MODEL=0
 WITH_ISABELLE=0
 UPDATE_URL_ONLY=0
 REMOVE_AUTOSTART=0
+STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -79,6 +82,7 @@ while [[ $# -gt 0 ]]; do
                   ADVERTISE_HOST="$2"; shift 2 ;;
     --advertise-host=*) ADVERTISE_HOST="${1#*=}"; shift ;;
     --skip-model)        SKIP_MODEL=1; shift ;;
+    --strict-offline)    STRICT_OFFLINE=1; shift ;;
     --with-isabelle)     WITH_ISABELLE=1; shift ;;
     --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
     --remove-autostart)  REMOVE_AUTOSTART=1; shift ;;
@@ -91,6 +95,15 @@ while [[ $# -gt 0 ]]; do
       exit 1 ;;
   esac
 done
+
+if [ "$STRICT_OFFLINE" = 1 ]; then
+  # Homebrew service commands are retained for native host integration, but
+  # Homebrew must not auto-update/report analytics, and Corepack must not
+  # download a missing pnpm release behind a shim.
+  export HOMEBREW_NO_AUTO_UPDATE=1
+  export HOMEBREW_NO_ANALYTICS=1
+  export COREPACK_ENABLE_NETWORK=0
+fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -252,6 +265,8 @@ NODE_MAJOR="$(node -e 'console.log(process.versions.node.split(".")[0])')"
 ok "Node $(node -v)"
 
 if ! command -v pnpm >/dev/null 2>&1; then
+  [ "$STRICT_OFFLINE" != 1 ] ||
+    die "Strict offline mode requires pnpm to be installed already; corepack/npm provisioning is disabled."
   info "pnpm not found — installing via corepack"
   corepack enable >/dev/null 2>&1 || true
   corepack prepare pnpm@latest --activate || npm install -g pnpm
@@ -271,9 +286,127 @@ _pg_brew_svc() {
 
 _pg_isready() { pg_isready >/dev/null 2>&1; }
 
+# SYNC-MARKER-BEGIN: strict-offline-preflight
+# Read-only preflight: strict mode proves all required local inputs are
+# available before creating the database, env file, document store, or launchd
+# state. A scratch workspace containing the repo's package manifests exercises
+# the frozen lockfile against the local pnpm store without touching the repo.
+strict_offline_preflight() {
+  [ "$STRICT_OFFLINE" = 1 ] || return 0
+  step "Strict offline preflight"
+
+  # Never let libpq environment or a preserved .env URL silently turn the
+  # strict-mode database checks/schema push into remote network operations.
+  [ -z "${PGSERVICE:-}" ] ||
+    die "Strict offline mode does not accept PGSERVICE; use a direct loopback DATABASE_URL."
+  case "${PGHOSTADDR:-}" in
+    ""|127.0.0.1|::1) ;;
+    *) die "Strict offline mode requires PGHOSTADDR to be a loopback address." ;;
+  esac
+  case "${PGHOST:-}" in
+    ""|localhost|127.0.0.1|::1|/*) ;;
+    *) die "Strict offline mode requires PGHOST to be a loopback address or local socket path." ;;
+  esac
+  local _strict_db_url _strict_db_authority _strict_db_host _strict_db_query_host
+  _strict_db_url="$(grep '^DATABASE_URL=' "$ENV_FILE" 2>/dev/null | head -1 |
+    sed 's/^DATABASE_URL=//' | tr -d '"' || true)"
+  if [ -n "$_strict_db_url" ]; then
+    _strict_db_authority="${_strict_db_url#*://}"
+    _strict_db_authority="${_strict_db_authority%%/*}"
+    _strict_db_authority="${_strict_db_authority%%\?*}"
+    _strict_db_authority="${_strict_db_authority##*@}"
+    if [[ "$_strict_db_authority" == \[* ]]; then
+      _strict_db_host="${_strict_db_authority%%]*}"
+      _strict_db_host="${_strict_db_host#\[}"
+    else
+      _strict_db_host="${_strict_db_authority%%:*}"
+    fi
+    case "$_strict_db_host" in
+      ""|localhost|127.0.0.1|::1) ;;
+      *) die "Strict offline mode requires DATABASE_URL to target local PostgreSQL; remote database URLs are not allowed." ;;
+    esac
+    _strict_db_query_host="$(printf '%s\n' "${_strict_db_url#*\?}" | tr '&' '\n' |
+      sed -n 's/^host=//p' | head -1)"
+    case "$_strict_db_query_host" in
+      ""|localhost|127.0.0.1|::1|/*) ;;
+      *) die "Strict offline mode requires the DATABASE_URL host query parameter to be local." ;;
+    esac
+  fi
+
+  command -v psql >/dev/null 2>&1 ||
+    die "Strict offline mode requires the local PostgreSQL client (psql); install it from approved local media."
+  command -v pg_isready >/dev/null 2>&1 ||
+    die "Strict offline mode requires pg_isready to verify local PostgreSQL."
+  command -v createdb >/dev/null 2>&1 ||
+    die "Strict offline mode requires createdb for the local Hub database."
+  if [ -n "$_strict_db_url" ]; then
+    pg_isready -d "$_strict_db_url" >/dev/null 2>&1 ||
+      die "Strict offline mode requires the PostgreSQL server in DATABASE_URL to be running locally."
+    if [ "$_strict_db_url" = "postgresql://localhost:5432/$DB_NAME" ]; then
+      psql -lqt >/dev/null 2>&1 ||
+        die "Strict offline mode cannot query the local PostgreSQL server."
+      if psql -lqt 2>/dev/null | cut -d'|' -f1 | grep -qw "$DB_NAME"; then
+        psql "$_strict_db_url" -c 'SELECT 1' >/dev/null 2>&1 ||
+          die "Strict offline mode cannot connect to the configured local Hub database."
+      fi
+    else
+      psql "$_strict_db_url" -c 'SELECT 1' >/dev/null 2>&1 ||
+        die "Strict offline mode cannot connect to the configured local DATABASE_URL."
+    fi
+  else
+    _pg_isready ||
+      die "Strict offline mode requires PostgreSQL to be running locally before installation; start the existing service and re-run."
+    psql -lqt >/dev/null 2>&1 ||
+      die "Strict offline mode cannot query the local PostgreSQL server."
+  fi
+
+  if [ "$UPDATE_URL_ONLY" != 1 ]; then
+    command -v ollama >/dev/null 2>&1 ||
+      die "Strict offline mode requires an existing local Ollama installation; no Homebrew install will be attempted."
+    curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 ||
+      die "Strict offline mode requires the local Ollama service to be running before installation."
+    ollama list 2>/dev/null |
+      awk -v model="$OLLAMA_MODEL" '$1 == model || $1 == model ":latest" { found=1 }
+        END { exit !found }' ||
+      die "Strict offline mode requires model '$OLLAMA_MODEL' to be present locally; no model pull will be attempted."
+
+    [ -f "$REPO_ROOT/pnpm-lock.yaml" ] &&
+      [ -f "$REPO_ROOT/pnpm-workspace.yaml" ] &&
+      [ -f "$REPO_ROOT/package.json" ] ||
+      die "Strict offline mode requires package.json, pnpm-lock.yaml, and pnpm-workspace.yaml."
+    [ -f "$REPO_ROOT/scripts/offline/macos-app/node_modules/.bin/electron" ] ||
+      die "Strict offline mode requires the Electron tray dependencies to be installed locally; npm provisioning is disabled."
+    local _probe_dir
+    _probe_dir="$(mktemp -d "${TMPDIR:-/tmp}/gp-mac-hub-offline-probe.XXXXXX")" ||
+      die "Could not create a temporary directory for the strict offline dependency check."
+    local _probe_root="$_probe_dir/workspace"
+    mkdir -p "$_probe_root"
+    cp "$REPO_ROOT/pnpm-lock.yaml" "$REPO_ROOT/pnpm-workspace.yaml" \
+      "$REPO_ROOT/package.json" "$_probe_root/"
+    [ ! -f "$REPO_ROOT/.npmrc" ] || cp "$REPO_ROOT/.npmrc" "$_probe_root/"
+    while IFS= read -r _manifest; do
+      local _relative="${_manifest#"$REPO_ROOT"/}"
+      mkdir -p "$_probe_root/$(dirname "$_relative")"
+      cp "$_manifest" "$_probe_root/$_relative"
+    done < <(find "$REPO_ROOT" -type d \( -name node_modules -o -name .git \) -prune \
+      -o -type f -name package.json -print)
+    if ! (cd "$_probe_root" &&
+      pnpm install --offline --frozen-lockfile --ignore-scripts); then
+      rm -rf "$_probe_dir"
+      die "Strict offline dependency preflight failed: required packages are not available in the local pnpm store or the lockfile is inconsistent."
+    fi
+    rm -rf "$_probe_dir"
+  fi
+  ok "Strict offline prerequisites are available locally"
+}
+# SYNC-MARKER-END: strict-offline-preflight
+
 # ── 3. PostgreSQL ─────────────────────────────────────────────────────────────
+strict_offline_preflight
 step "3. PostgreSQL"
 if ! command -v psql >/dev/null 2>&1; then
+  [ "$STRICT_OFFLINE" != 1 ] ||
+    die "Strict offline mode will not install PostgreSQL; provision it locally and re-run."
   info "Installing postgresql@15 via Homebrew..."
   brew install postgresql@15
   brew services start postgresql@15
@@ -323,6 +456,8 @@ else
   echo
 
   if ! command -v ollama >/dev/null 2>&1; then
+    [ "$STRICT_OFFLINE" != 1 ] ||
+      die "Strict offline mode will not install Ollama; provision it locally and re-run."
     info "Installing Ollama via Homebrew..."
     brew install ollama
     brew services start ollama
@@ -343,6 +478,8 @@ else
   elif ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OLLAMA_MODEL}"; then
     ok "Model '$OLLAMA_MODEL' already pulled"
   else
+    [ "$STRICT_OFFLINE" != 1 ] ||
+      die "Strict offline mode will not pull model '$OLLAMA_MODEL'; make it available locally and re-run."
     info "Pulling $OLLAMA_MODEL — this may take a few minutes on first run..."
     if [ "$OLLAMA_MODEL" = "llama3.1:70b" ]; then
       warn "llama3.1:70b is ~42 GB — ensure you have 48 GB+ unified memory and ~50 GB disk."
@@ -441,7 +578,7 @@ NUCLEUS_HUB=1
 # It is distinct from SESSION_SECRET so a Pi cannot mint platform/admin JWT tokens.
 NODE_ARC_SECRET=$(openssl rand -hex 32 2>/dev/null \
   || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null \
-  || echo "REPLACE_WITH_$(date +%s)")
+  || die "A cryptographically secure random generator is required for Hub enrollment.")
 #
 # ── Clerk (Guardian QS browser UI) ───────────────────────────────────────────
 # Copy from https://dashboard.clerk.com → API Keys (pk_test_… for local dev).
@@ -483,7 +620,7 @@ else
   if ! grep -q '^NODE_ARC_SECRET=' "$ENV_FILE" 2>/dev/null; then
     _new_arc_secret=$(openssl rand -hex 32 2>/dev/null \
       || python3 -c "import secrets; print(secrets.token_hex(32))" 2>/dev/null \
-      || echo "REPLACE_WITH_$(date +%s)")
+      || die "A cryptographically secure random generator is required for Hub enrollment.")
     set_env_var "NODE_ARC_SECRET" "${_new_arc_secret}"
     ok "NODE_ARC_SECRET generated and saved to $ENV_FILE"
   fi
@@ -527,7 +664,14 @@ fi
 # ── 6. Dependencies + schema ──────────────────────────────────────────────────
 step "6. Installing workspace dependencies"
 cd "$REPO_ROOT"
-pnpm install
+if [ "$STRICT_OFFLINE" = 1 ]; then
+  # --offline prevents registry fetches; --ignore-scripts also prevents
+  # dependency lifecycle hooks from making their own outbound requests.
+  # Native binaries must be staged and accepted as part of release media.
+  pnpm install --offline --frozen-lockfile --ignore-scripts
+else
+  pnpm install
+fi
 if pnpm approve-builds --yes 2>/dev/null; then
   ok "Native build scripts approved"
 else
@@ -569,30 +713,43 @@ _hub_node_id_6c="$(grep '^KOJIE_NODE_ID=' "$ENV_FILE" 2>/dev/null | head -1 \
 if [[ -z "$_hub_node_id_6c" ]]; then
   _hub_node_id_6c="$(hostname 2>/dev/null || echo 'hub')-hub"
 fi
+if [ "$STRICT_OFFLINE" = 1 ]; then
+  [[ "$_arc_secret_6c" =~ ^[0-9a-f]{64}$ ]] ||
+    die "Strict offline Hub enrollment requires a valid 32-byte NODE_ARC_SECRET."
+  [[ "$_hub_node_id_6c" =~ ^[A-Za-z0-9._:-]{2,128}$ ]] ||
+    die "Strict offline Hub enrollment requires a safe KOJIE_NODE_ID."
+fi
 
 if [[ -z "$_arc_secret_6c" ]]; then
+  [ "$STRICT_OFFLINE" != 1 ] || die "Hub fleet enrollment failed: NODE_ARC_SECRET missing."
   warn "NODE_ARC_SECRET not found in $ENV_FILE — skipping DB enrollment"
   info "Re-run install-mac-hub.sh to generate and register the secret"
 elif [[ -z "$_db_url_6c" ]]; then
+  [ "$STRICT_OFFLINE" != 1 ] || die "Hub fleet enrollment failed: DATABASE_URL missing."
   warn "DATABASE_URL not set — cannot register NODE_ARC_SECRET in DB"
   info "Set DATABASE_URL in $ENV_FILE and re-run install-mac-hub.sh"
 elif command -v psql >/dev/null 2>&1; then
-  if psql "$_db_url_6c" -c "
+  if psql -X -v ON_ERROR_STOP=1 -v node_id="$_hub_node_id_6c" \
+    -v arc_secret="$_arc_secret_6c" -d "$_db_url_6c" >/dev/null 2>&1 <<'SQL'
     INSERT INTO wup_node_states
       (node_id, arc_hmac_secret, last_check_at, wl_id, current_version)
-    VALUES ('${_hub_node_id_6c}', '${_arc_secret_6c}', NOW(), 'hub', 'hub')
+    VALUES (:'node_id', :'arc_secret', NOW(), 'hub', 'hub')
     ON CONFLICT (node_id) DO UPDATE SET
       arc_hmac_secret = EXCLUDED.arc_hmac_secret,
       last_check_at   = EXCLUDED.last_check_at
-  " 2>/dev/null; then
+SQL
+  then
     ok "Hub node '${_hub_node_id_6c}' enrolled — NODE_ARC_SECRET matches fleet DB"
     ok "Pi cert uploads signed with NODE_ARC_SECRET will be verified by this Hub"
   else
+    [ "$STRICT_OFFLINE" != 1 ] ||
+      die "Hub fleet enrollment failed: local PostgreSQL rejected NODE_ARC_SECRET registration."
     warn "psql enrollment failed — is Postgres running and DATABASE_URL correct?"
     info "Fix DATABASE_URL and re-run install-mac-hub.sh to complete enrollment"
     info "Without enrollment, POST /api/arc/node-cert will reject cert uploads (401)"
   fi
 else
+  [ "$STRICT_OFFLINE" != 1 ] || die "Hub fleet enrollment failed: psql unavailable."
   warn "psql not found — install PostgreSQL client tools to enable automatic enrollment"
   info "After psql is available, re-run install-mac-hub.sh to complete enrollment"
 fi
@@ -730,7 +887,9 @@ info "Tray logs: /tmp/guardianposse-tray.log"
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
 if [ -f "$HARNESS" ]; then
   step "8. Formal verification (Isabelle)"
-  if [ "$WITH_ISABELLE" = 1 ]; then
+  if [ "$STRICT_OFFLINE" = 1 ]; then
+    info "Skipping optional Isabelle harness in strict offline mode; it may provision JDK/Isabelle from the network."
+  elif [ "$WITH_ISABELLE" = 1 ]; then
     info "Running full Isabelle install + all 6 proof gates..."
     bash "$HARNESS" || warn "Isabelle harness reported failures — see /tmp/isabelle-*.log"
   else
@@ -1004,9 +1163,13 @@ MACOS_APP_DIR="$REPO_ROOT/scripts/offline/macos-app"
 ELECTRON_BIN="$MACOS_APP_DIR/node_modules/.bin/electron"
 
 if [ ! -f "$ELECTRON_BIN" ]; then
-  info "Installing Electron app dependencies (first run)..."
-  npm install --prefix "$MACOS_APP_DIR" --prefer-offline \
-    || warn "npm install for tray app failed — run manually: cd $MACOS_APP_DIR && npm install"
+  if [ "$STRICT_OFFLINE" = 1 ]; then
+    die "Strict offline mode will not install Electron dependencies; install them from approved local media and re-run."
+  else
+    info "Installing Electron app dependencies (first run)..."
+    npm install --prefix "$MACOS_APP_DIR" --prefer-offline \
+      || warn "npm install for tray app failed — run manually: cd $MACOS_APP_DIR && npm install"
+  fi
 fi
 
 if [ -f "$ELECTRON_BIN" ]; then
