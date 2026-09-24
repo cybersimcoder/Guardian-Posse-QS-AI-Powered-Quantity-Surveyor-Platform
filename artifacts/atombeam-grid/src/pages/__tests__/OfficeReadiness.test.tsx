@@ -3,7 +3,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import OfficeReadiness, { defaultOfficeProfile, officeCapacity } from "../OfficeReadiness";
 
 vi.mock("@clerk/react", () => ({
-  useAuth: () => ({ getToken: async () => "test-clerk-token" }),
+  useAuth: (() => {
+    const getToken = async () => "test-clerk-token";
+    return () => ({ getToken });
+  })(),
 }));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

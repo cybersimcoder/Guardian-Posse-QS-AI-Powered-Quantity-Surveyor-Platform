@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useAuth } from "@clerk/react";
 import { ArrowUpRight, Building2, Database, Info, Save, Search, Wifi } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import OfficePiLink from "./OfficePiLink";
 
 export type OfficeProfile = {
   targetUsers: number;
@@ -165,6 +166,7 @@ export default function OfficeReadiness({ initialHomeId = "" }: { initialHomeId?
         {notice && <p role="status" data-testid="status-office-notice" className="text-xs text-cyan-200">{notice}</p>}
 
         {loadedId && phase !== "loading" && <>
+          <OfficePiLink key={loadedId} homeId={loadedId} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/30 pb-4">
             <div><div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Planning record</div><div data-testid="text-office-loaded-id" className="font-mono text-sm text-foreground">{loadedId}</div></div>
             <span className="rounded-full border border-border/40 px-3 py-1 font-mono text-[10px] text-muted-foreground">{savedProfile ? "Saved estimate" : "Not saved yet"}</span>

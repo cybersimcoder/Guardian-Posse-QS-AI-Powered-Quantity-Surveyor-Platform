@@ -161,6 +161,21 @@ function ensureOfficePlanTable(): Promise<void> {
   return officePlanTableReady;
 }
 
+let officePiTableReady: Promise<void> | undefined;
+function ensureOfficePiTable(): Promise<void> {
+  officePiTableReady ??= ensureHnsTables().then(() => db.execute(sql`
+    CREATE TABLE IF NOT EXISTS hns_office_pi_links (
+      home_id TEXT PRIMARY KEY REFERENCES hns_deployments(home_id) ON DELETE CASCADE,
+      node_id TEXT NOT NULL CHECK (char_length(node_id) BETWEEN 2 AND 128),
+      linked_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )
+  `)).then(() => undefined).catch((e: unknown) => {
+    officePiTableReady = undefined;
+    throw e;
+  });
+  return officePiTableReady;
+}
+
 function officePlanResponse(row: OfficePlanDbRow): OfficePlanProfile {
   return {
     homeId: row.home_id,
@@ -219,6 +234,106 @@ async function getOfficePlanOwner(homeId: string, email: string): Promise<"missi
   const ownerEmail = ((deployment.rows[0] as { owner_email?: string | null }).owner_email ?? "").toLowerCase().trim();
   return email.length > 0 && ownerEmail === email ? "owner" : "denied";
 }
+
+async function officePiOwner(req: Request, res: Response): Promise<string | null> {
+  await ensureHnsTables();
+  const raw = req.params.homeId;
+  const homeId = Array.isArray(raw) ? raw[0] : raw;
+  const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+  const ownership = await getOfficePlanOwner(homeId, email);
+  if (ownership !== "owner") {
+    res.status(ownership === "missing" ? 404 : 403).json({
+      ok: false, error: ownership === "missing" ? "Home ID not found" : "Access denied — not the home owner",
+    });
+    return null;
+  }
+  return homeId;
+}
+
+// An operator link alone is not location evidence. Only a receipt signed by an
+// active sovereign key AND carrying this exact Home ID confirms office reporting.
+async function officePiStatus(homeId: string) {
+  await ensureOfficePiTable();
+  const linked = await db.execute(sql`SELECT node_id FROM hns_office_pi_links WHERE home_id = ${homeId} LIMIT 1`);
+  const nodeId = (linked.rows[0] as { node_id: string } | undefined)?.node_id;
+  if (!nodeId) return null;
+  const evidence = await db.execute(sql`
+    SELECT p.received_at, p.verified_at, p.receipt_hash
+    FROM pi_telemetry_node_keys k
+    JOIN LATERAL (
+      SELECT received_at, verified_at, receipt_hash
+      FROM pi_telemetry_packets
+      WHERE node_id = k.node_id AND key_id = k.key_id
+        AND accepted = TRUE AND crypto_status = 'verified'
+        AND payload->>'role' = 'sovereign' AND payload->>'homeId' = ${homeId}
+      ORDER BY received_at DESC, id DESC LIMIT 1
+    ) p ON TRUE
+    WHERE k.node_id = ${nodeId} AND k.status = 'active' AND k.algorithm = 'Ed25519'
+    ORDER BY p.received_at DESC LIMIT 1
+  `);
+  const receipt = evidence.rows[0] as { received_at: string | Date; verified_at: string | Date; receipt_hash: string } | undefined;
+  const now = new Date();
+  const receivedAt = receipt ? new Date(receipt.received_at).getTime() : NaN;
+  const verifiedAt = receipt ? new Date(receipt.verified_at).getTime() : NaN;
+  const reporting = Number.isFinite(receivedAt) && Number.isFinite(verifiedAt)
+    && receivedAt <= now.getTime() && verifiedAt <= now.getTime()
+    && now.getTime() - Math.min(receivedAt, verifiedAt) <= 150_000;
+  return {
+    nodeId,
+    status: !receipt ? "unconfirmed" : reporting ? "reporting" : "stale",
+    lastVerifiedAt: receipt ? new Date(receipt.verified_at).toISOString() : null,
+    receiptHash: receipt?.receipt_hash ?? null,
+    capturedAt: now.toISOString(),
+    freshnessSeconds: 150,
+  };
+}
+
+router.get("/hns/office/:homeId/pi", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const homeId = await officePiOwner(req, res);
+    if (!homeId) return;
+    res.json({ ok: true, pi: await officePiStatus(homeId) });
+  } catch (e) {
+    req.log?.error({ err: e }, "office Pi status failed");
+    res.status(500).json({ ok: false, error: "Office Pi status unavailable" });
+  }
+});
+
+router.put("/hns/office/:homeId/pi", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const homeId = await officePiOwner(req, res);
+    if (!homeId) return;
+    const nodeId = req.body?.nodeId;
+    if (!req.body || Object.keys(req.body).length !== 1 || typeof nodeId !== "string"
+      || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
+      res.status(400).json({ ok: false, error: "A valid signed node ID is required" });
+      return;
+    }
+    await ensureOfficePiTable();
+    await db.execute(sql`
+      INSERT INTO hns_office_pi_links (home_id, node_id, linked_at)
+      VALUES (${homeId}, ${nodeId}, now())
+      ON CONFLICT (home_id) DO UPDATE SET node_id = EXCLUDED.node_id, linked_at = now()
+    `);
+    res.json({ ok: true, pi: await officePiStatus(homeId) });
+  } catch (e) {
+    req.log?.error({ err: e }, "office Pi link failed");
+    res.status(500).json({ ok: false, error: "Office Pi link unavailable" });
+  }
+});
+
+router.delete("/hns/office/:homeId/pi", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const homeId = await officePiOwner(req, res);
+    if (!homeId) return;
+    await ensureOfficePiTable();
+    await db.execute(sql`DELETE FROM hns_office_pi_links WHERE home_id = ${homeId}`);
+    res.json({ ok: true, pi: null });
+  } catch (e) {
+    req.log?.error({ err: e }, "office Pi unlink failed");
+    res.status(500).json({ ok: false, error: "Office Pi unlink unavailable" });
+  }
+});
 
 // ── Small-office Wi-Fi PLAN profile ──────────────────────────────────────────
 // These are owner-entered planning records, not measured telemetry or enforced

@@ -3,12 +3,31 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const fixture = vi.hoisted(() => {
   const deployments = new Map<string, string>([["owned-home", "owner@example.com"], ["unowned-home", ""]]);
   const profiles = new Map<string, Record<string, unknown>>();
+  const piLinks = new Map<string, string>();
+  const receipts = new Map<string, { homeId: string; nodeId: string; role: string; receivedAt: Date; verifiedAt: Date; receiptHash: string; active: boolean; accepted: boolean }>();
   const execute = vi.fn(async (query: { strings: string[]; values: unknown[] }) => {
     const text = query.strings.join(" ");
     const [homeId] = query.values as [string];
     if (text.includes("SELECT owner_email FROM hns_deployments")) {
       const owner = deployments.get(homeId);
       return { rows: owner === undefined ? [] : [{ owner_email: owner }] };
+    }
+    if (text.includes("INSERT INTO hns_office_pi_links")) {
+      piLinks.set(homeId, String(query.values[1]));
+      return { rows: [] };
+    }
+    if (text.includes("DELETE FROM hns_office_pi_links")) {
+      piLinks.delete(homeId);
+      return { rows: [] };
+    }
+    if (text.includes("SELECT node_id FROM hns_office_pi_links")) {
+      return { rows: piLinks.has(homeId) ? [{ node_id: piLinks.get(homeId) }] : [] };
+    }
+    if (text.includes("FROM pi_telemetry_node_keys k")) {
+      const receipt = receipts.get(String(query.values[1]));
+      return { rows: receipt && receipt.nodeId === query.values[1] && receipt.homeId === query.values[0]
+        && receipt.role === "sovereign" && receipt.active && receipt.accepted
+        ? [{ received_at: receipt.receivedAt, verified_at: receipt.verifiedAt, receipt_hash: receipt.receiptHash }] : [] };
     }
     if (text.includes("SELECT home_id, target_users")) {
       const profile = profiles.get(homeId);
@@ -38,6 +57,8 @@ const fixture = vi.hoisted(() => {
   return {
     deployments,
     profiles,
+    piLinks,
+    receipts,
     execute,
     clerkUsers: new Map<string, unknown>(),
     clerkGetUser: vi.fn(async (userId: string) => {
@@ -117,7 +138,7 @@ async function invoke(method: "get" | "put", homeId: string, email: string, body
 }
 
 async function invokeAuthenticated(
-  method: "get" | "put" | "post",
+  method: "get" | "put" | "post" | "delete",
   path: string,
   req: Record<string, any>,
 ) {
@@ -154,6 +175,8 @@ const validProfile = {
 describe("HNS owner-scoped office PLAN profile API", () => {
   beforeEach(() => {
     fixture.profiles.clear();
+    fixture.piLinks.clear();
+    fixture.receipts.clear();
     fixture.clerkUsers.clear();
     fixture.clerkGetUser.mockClear();
   });
@@ -240,6 +263,39 @@ describe("HNS owner-scoped office PLAN profile API", () => {
     const serialized = JSON.stringify(result.body);
     expect(serialized).toContain('"estimatedClientsPerAp":18');
     expect(serialized).not.toMatch(/observed|live|active|protected|devices|clientCount/i);
+  });
+
+  it("links by owner only and reports only fresh accepted signed receipts bound to the same home", async () => {
+    const req = (homeId = "owned-home", email = "owner@example.com", body?: unknown) => ({
+      params: { homeId }, headers: { authorization: `Bearer platform:${email}` }, body,
+    });
+    const route = "/hns/office/:homeId/pi";
+    expect((await invokeAuthenticated("get", route, req("owned-home", "other@example.com"))).statusCode).toBe(403);
+    expect((await invokeAuthenticated("put", route, req("owned-home", "other@example.com", { nodeId: "pi-office" }))).statusCode).toBe(403);
+    expect((await invokeAuthenticated("put", route, req("owned-home", "owner@example.com", { nodeId: "192.168.1.1", token: "bad" }))).statusCode).toBe(400);
+    const linked = await invokeAuthenticated("put", route, req("owned-home", "owner@example.com", { nodeId: "pi-office" }));
+    expect((linked.body as any).pi).toMatchObject({ nodeId: "pi-office", status: "unconfirmed", receiptHash: null });
+    const receipt = {
+      nodeId: "pi-office", homeId: "other-home", role: "sovereign",
+      receivedAt: new Date(), verifiedAt: new Date(), receiptHash: "receipt-1", active: true, accepted: true,
+    };
+    fixture.receipts.set("pi-office", receipt);
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "unconfirmed" } });
+    receipt.homeId = "owned-home";
+    receipt.role = "pentest";
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "unconfirmed" } });
+    receipt.role = "sovereign";
+    receipt.accepted = false;
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "unconfirmed" } });
+    receipt.accepted = true;
+    receipt.active = false;
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "unconfirmed" } });
+    receipt.active = true;
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "reporting", receiptHash: "receipt-1" } });
+    receipt.receivedAt = new Date(Date.now() - 180_000);
+    expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "stale" } });
+    expect((await invokeAuthenticated("delete", route, req())).body).toEqual({ ok: true, pi: null });
+    expect((await invokeAuthenticated("get", route, req())).body).toEqual({ ok: true, pi: null });
   });
 
   it("binds Clerk deployment ownership and permits the same owner via platform JWT", async () => {
