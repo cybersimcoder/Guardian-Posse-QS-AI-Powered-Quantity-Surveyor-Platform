@@ -22,11 +22,13 @@ require_supported_pi_host() {
 
 HUB_URL=""
 ENROLLMENT_TOKEN=""
+NODE_ID_OVERRIDE=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --hub-url) HUB_URL="${2:-}"; shift 2 ;;
     --enrollment-token) ENROLLMENT_TOKEN="${2:-}"; shift 2 ;;
-    *) echo "Usage: sudo bash pi2-field-agent.sh --hub-url http://PI1-LAN-IP:8080 --enrollment-token TOKEN" >&2; exit 2 ;;
+    --node-id) NODE_ID_OVERRIDE="${2:-}"; shift 2 ;;
+    *) echo "Usage: sudo bash pi2-field-agent.sh --hub-url http://PI1-LAN-IP:8080 --enrollment-token TOKEN [--node-id ID]" >&2; exit 2 ;;
   esac
 done
 
@@ -36,38 +38,106 @@ case "$HUB_URL" in
   http://*|https://*) ;;
   *) echo "--hub-url must start with http:// or https://." >&2; exit 2 ;;
 esac
-[ -n "$ENROLLMENT_TOKEN" ] || { echo "PI2 requires an operator-issued --enrollment-token." >&2; exit 2; }
-
 INSTALL_DIR="/opt/sovereignpi-pi2"
 install -d -m 0755 "$INSTALL_DIR"
-NODE_ID="pi2-$(cat /etc/machine-id 2>/dev/null | cut -c1-12 || hostname)"
+CONFIG_FILE="/etc/sovereignpi-pi2.env"
+EXISTING_NODE_ID=""
+EXISTING_HUB_URL=""
+if [ -f "$CONFIG_FILE" ]; then
+  [ -z "$EXISTING_NODE_ID" ] && \
+  EXISTING_NODE_ID="$(sed -n 's/^NODE_ID=//p' "$CONFIG_FILE" | head -n 1)"
+  EXISTING_HUB_URL="$(sed -n 's/^HUB_URL=//p' "$CONFIG_FILE" | head -n 1)"
+fi
+if [ -n "$NODE_ID_OVERRIDE" ] && [ -n "$EXISTING_NODE_ID" ] && [ "$NODE_ID_OVERRIDE" != "$EXISTING_NODE_ID" ]; then
+  fail "configured node ID '$EXISTING_NODE_ID' does not match requested '$NODE_ID_OVERRIDE'; refusing to rename this Pi."
+fi
+NODE_ID="${EXISTING_NODE_ID:-${NODE_ID_OVERRIDE:-pi2-pentesting}}"
+[[ "$NODE_ID" =~ ^[A-Za-z0-9._:-]{2,128}$ ]] || fail "invalid node ID; refusing to replace the configured Pi identity."
+if [ -n "$EXISTING_HUB_URL" ] && [ "${EXISTING_HUB_URL%/}" != "${HUB_URL%/}" ]; then
+  fail "configured Hub URL '$EXISTING_HUB_URL' does not match requested '$HUB_URL'; refusing an implicit migration."
+fi
 KEY_DIR="/etc/sovereignpi-pi2"
 PRIVATE_KEY="$KEY_DIR/ed25519-private.pem"
 PUBLIC_KEY="$KEY_DIR/ed25519-public.pem"
 KEY_ID="${NODE_ID}-ed25519"
 install -d -m 0700 "$KEY_DIR" /var/lib/sovereignpi-pi2
 if [ ! -f "$PRIVATE_KEY" ]; then
+  [ ! -e "$PUBLIC_KEY" ] || fail "public key exists without its private key; refusing to replace enrollment identity."
   openssl genpkey -algorithm Ed25519 -out "$PRIVATE_KEY"
   openssl pkey -in "$PRIVATE_KEY" -pubout -out "$PUBLIC_KEY"
   chmod 0600 "$PRIVATE_KEY"
 fi
 [ -f "$PUBLIC_KEY" ] || openssl pkey -in "$PRIVATE_KEY" -pubout -out "$PUBLIC_KEY"
 
+DERIVED_PUBLIC_KEY="$(mktemp)"
+trap 'rm -f "$DERIVED_PUBLIC_KEY"' EXIT
+openssl pkey -in "$PRIVATE_KEY" -pubout -out "$DERIVED_PUBLIC_KEY" || fail "private key is invalid."
+cmp -s "$DERIVED_PUBLIC_KEY" "$PUBLIC_KEY" || fail "private and public key do not match; refusing to change enrollment identity."
+rm -f "$DERIVED_PUBLIC_KEY"
+trap - EXIT
+PUBLIC_KEY_FINGERPRINT="$(openssl pkey -pubin -in "$PUBLIC_KEY" -outform DER | sha256sum | awk '{print $1}')"
+[ -n "$PUBLIC_KEY_FINGERPRINT" ] || fail "could not fingerprint the existing signing key."
+
+ALREADY_ENROLLED=false
+if [ -f /var/lib/sovereignpi-pi2/enrollment.json ]; then
+  if python3 - "$NODE_ID" "$KEY_ID" "$PUBLIC_KEY_FINGERPRINT" /var/lib/sovereignpi-pi2/enrollment.json <<'PY'
+import json, pathlib, sys
+try:
+    response = json.loads(pathlib.Path(sys.argv[4]).read_text())
+    key = response["key"]
+    fingerprint_matches = ("publicKeyFingerprintSha256" not in response
+                           or response["publicKeyFingerprintSha256"] == sys.argv[3])
+    valid = (key.get("nodeId") == sys.argv[1] and key.get("keyId") == sys.argv[2]
+             and key.get("algorithm") == "Ed25519" and key.get("status") == "active")
+    raise SystemExit(0 if valid and fingerprint_matches else 1)
+except Exception:
+    raise SystemExit(1)
+PY
+  then
+    ALREADY_ENROLLED=true
+  else
+    fail "saved enrollment record does not match this node and signing key; refusing re-enrollment."
+  fi
+fi
+
+if [ "$ALREADY_ENROLLED" != true ]; then
+  [ -n "$ENROLLMENT_TOKEN" ] || { echo "PI2 requires an operator-issued --enrollment-token for first enrollment." >&2; exit 2; }
+fi
+
 ENROLL_BODY="$(python3 - "$NODE_ID" "$KEY_ID" "$PUBLIC_KEY" <<'PY'
 import json, pathlib, sys
 print(json.dumps({"nodeId": sys.argv[1], "keyId": sys.argv[2], "publicKeyPem": pathlib.Path(sys.argv[3]).read_text()}))
 PY
 )"
-ENROLL_RESPONSE="$(curl --fail --silent --show-error --max-time 20 \
-  -X POST "${HUB_URL%/}/api/telemetry/pi2/enroll" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $ENROLLMENT_TOKEN" \
-  --data "$ENROLL_BODY")" || {
-  echo "PI2 enrollment failed; no telemetry service was installed." >&2
-  exit 1
-}
-printf '%s\n' "$ENROLL_RESPONSE" > /var/lib/sovereignpi-pi2/enrollment.json
-chmod 0600 /var/lib/sovereignpi-pi2/enrollment.json
+if [ "$ALREADY_ENROLLED" != true ]; then
+  ENROLL_RESPONSE="$(curl --fail --silent --show-error --max-time 20 \
+    -X POST "${HUB_URL%/}/api/telemetry/pi2/enroll" \
+    -H "Content-Type: application/json" \
+    -H "Authorization: Bearer $ENROLLMENT_TOKEN" \
+    --data "$ENROLL_BODY")" || {
+    echo "PI2 enrollment failed; no telemetry service was installed." >&2
+    exit 1
+  }
+  if ! printf '%s' "$ENROLL_RESPONSE" | python3 -c '
+import json, sys
+try:
+  key = json.load(sys.stdin)["key"]
+  assert key["nodeId"] == sys.argv[1] and key["keyId"] == sys.argv[2]
+  assert key["algorithm"] == "Ed25519" and key["status"] == "active"
+except Exception:
+  raise SystemExit(1)
+' "$NODE_ID" "$KEY_ID"; then
+    echo "PI2 enrollment returned a mismatched identity; refusing to install the service." >&2
+    exit 1
+  fi
+  printf '%s' "$ENROLL_RESPONSE" | python3 -c '
+import json, sys
+response = json.load(sys.stdin)
+response["publicKeyFingerprintSha256"] = sys.argv[1]
+print(json.dumps(response, separators=(",", ":")))
+' "$PUBLIC_KEY_FINGERPRINT" > /var/lib/sovereignpi-pi2/enrollment.json
+  chmod 0600 /var/lib/sovereignpi-pi2/enrollment.json
+fi
 
 cat > "$INSTALL_DIR/telemetry-agent.sh" <<'AGENT'
 #!/usr/bin/env bash
@@ -150,14 +220,14 @@ done
 AGENT
 chmod 0755 "$INSTALL_DIR/telemetry-agent.sh"
 
-cat > /etc/sovereignpi-pi2.env <<EOF
+cat > "$CONFIG_FILE" <<EOF
 HUB_URL=$HUB_URL
 NODE_ID=$NODE_ID
 KEY_ID=$KEY_ID
 PRIVATE_KEY=$PRIVATE_KEY
 SOVEREIGNPI_INTERVAL_SECONDS=30
 EOF
-chmod 0600 /etc/sovereignpi-pi2.env
+chmod 0600 "$CONFIG_FILE"
 
 cat > /etc/systemd/system/sovereignpi-pi2.service <<EOF
 [Unit]

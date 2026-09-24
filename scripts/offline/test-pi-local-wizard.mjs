@@ -3,9 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('./pi-local-wizard.html', import.meta.url), 'utf8');
+const pi2Installer = await readFile(new URL('../spiderclaw-pi/pi2-field-agent.sh', import.meta.url), 'utf8');
 
 assert.match(html, /id="hub-url-input"/, 'editable Hub URL input remains available');
 assert.match(html, /id="node-id-input"/, 'editable operational node ID input remains available');
+assert.match(html, /const NODE_ID\s*=\s*'__NODE_ID__'/, 'the local wizard consumes the configured node ID injected by its launcher');
+assert.match(html, /let nodeId = NODE_ID/, 'the injected node ID remains the initial wizard identity');
+assert.match(html, /document\.getElementById\('node-id-input'\)\.value = nodeId/,
+  'the configured node ID is displayed in the editable field rather than replaced with a product default');
 for (const route of [
   '/api/pi/network/scan',
   '/api/pi/network/firewall/allow',
@@ -42,5 +47,14 @@ assert.doesNotMatch(failureBranch, /setTimeout|goStep\(4\)/,
   'registration failure must not advance to the success screen');
 assert.match(registrationCatch[0], /if \(!res\.ok\)/,
   'non-successful registration POST responses are rejected');
+
+assert.match(pi2Installer, /--node-id\) NODE_ID_OVERRIDE=/, 'legacy installer accepts an explicit operator-selected ID');
+assert.match(pi2Installer, /EXISTING_NODE_ID="\$\{NODE_ID:-\}"/, 'legacy installer preserves an injected existing ID');
+assert.match(pi2Installer, /sed -n 's\/\^NODE_ID=\/\/p' "\$CONFIG_FILE"/,
+  'legacy installer reads the previously configured ID without sourcing configuration');
+assert.match(pi2Installer, /NODE_ID="\$\{EXISTING_NODE_ID:-\$\{NODE_ID_OVERRIDE:-pi2-pentesting\}\}"/,
+  'canonical pi2-pentesting is used only when no explicit or saved ID exists');
+assert.match(pi2Installer, /refusing to rename this Pi/,
+  'legacy installer rejects an explicit identity change when an ID is already configured');
 
 console.log('pi-local-wizard static smoke tests passed');

@@ -12,9 +12,11 @@ import {
   ChevronRight, ChevronLeft, Check, AlertTriangle, RefreshCw,
   Smartphone, Laptop, Router, Globe, Eye, EyeOff, Copy,
   Bell, BellOff, Zap, Info,
+  Download, Printer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
+import { createHomeNetworkReport, type HomeNetworkReport } from "./homeNetworkReport";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -250,6 +252,9 @@ export default function HomeNetworkSovereignty() {
   const [deployResult, setDeployResult] = useState<DeployResult | null>(null);
   const [existingHomeId, setExistingHomeId] = useState("");
   const [lockdownDone, setLockdownDone] = useState(false);
+  const [evidenceReport, setEvidenceReport] = useState<HomeNetworkReport | null>(null);
+  const [reportError, setReportError] = useState("");
+  const [reportBusy, setReportBusy] = useState(false);
 
   // Auto-generate a home ID from the name
   const homeId = homeName.trim()
@@ -293,6 +298,50 @@ export default function HomeNetworkSovereignty() {
     enabled: !!postureId && !!deployResult?.ok,
     refetchInterval: 30000,
   });
+
+  // A report is a snapshot of one API response, not a live status display.
+  // Never leave a downloadable snapshot on screen after the source refreshes.
+  useEffect(() => {
+    setEvidenceReport(null);
+    setReportError("");
+  }, [posture, postureId]);
+
+  async function generateEvidenceReport() {
+    if (!posture?.ok || !posture.posture || !postureId) {
+      setReportError("Current persisted posture and events are not available yet. Refresh posture and try again.");
+      return;
+    }
+    setReportBusy(true);
+    setReportError("");
+    try {
+      setEvidenceReport(await createHomeNetworkReport(postureId, posture.posture, posture.events ?? []));
+    } catch {
+      setReportError("This browser could not compute SHA-256. Use a supported browser and try again.");
+    } finally {
+      setReportBusy(false);
+    }
+  }
+
+  function downloadEvidenceReport() {
+    if (!evidenceReport) return;
+    const blob = new Blob([JSON.stringify(evidenceReport, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `home-network-${evidenceReport.homeId.replace(/[^a-zA-Z0-9_-]/g, "-")}-evidence-report.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  function printEvidenceReport() {
+    if (!evidenceReport) return;
+    document.body.classList.add("hns-report-printing");
+    const clearPrintMode = () => {
+      document.body.classList.remove("hns-report-printing");
+    };
+    window.addEventListener("afterprint", clearPrintMode, { once: true });
+    window.print();
+  }
 
   // step 1 validation
   const step1Valid = homeName.trim().length >= 2 && /^[^@]+@[^@]+\.[^@]+$/.test(guardianEmail);
@@ -749,6 +798,82 @@ export default function HomeNetworkSovereignty() {
                   ))}
                 </div>
               </div>
+            )}
+
+            {/* Receipt hashes are client-generated; API receipt text remains the evidence source. */}
+            <section className="flex flex-col gap-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4" aria-labelledby="hns-evidence-report-heading">
+              <div>
+                <h3 id="hns-evidence-report-heading" className="font-mono text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+                  Receipt Integrity Report
+                </h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Uses persisted receipts returned by the authenticated posture/events query for <code className="font-mono">{postureId}</code>.
+                  SHA-256 values are browser-computed integrity hashes—not signed or verified evidence.
+                </p>
+              </div>
+              {!evidenceReport && (
+                <button
+                  type="button"
+                  data-testid="button-generate-home-network-report"
+                  onClick={generateEvidenceReport}
+                  disabled={reportBusy || !posture?.ok}
+                  className="flex items-center justify-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {reportBusy ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : <ShieldCheck className="h-3.5 w-3.5" />}
+                  {reportBusy ? "Computing report…" : posture?.ok ? "Generate report and hashes" : "Waiting for persisted posture"}
+                </button>
+              )}
+              {reportError && <p role="alert" data-testid="status-home-network-report-error" className="text-xs text-amber-300">{reportError}</p>}
+              {evidenceReport && (
+                <div id="hns-receipt-report" className="flex flex-col gap-3 rounded-lg border border-border/30 bg-background/80 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h4 className="font-bold text-sm">Home network receipt report</h4>
+                      <p className="font-mono text-[10px] text-muted-foreground">{evidenceReport.homeId} · {evidenceReport.generatedAt}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" data-testid="button-download-home-network-report" onClick={downloadEvidenceReport} className="inline-flex items-center gap-1 rounded border border-border/40 px-2 py-1 text-[10px] hover:bg-muted/30">
+                        <Download className="h-3 w-3" /> JSON
+                      </button>
+                      <button type="button" data-testid="button-print-home-network-report" onClick={printEvidenceReport} className="inline-flex items-center gap-1 rounded border border-border/40 px-2 py-1 text-[10px] hover:bg-muted/30">
+                        <Printer className="h-3 w-3" /> Print
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {evidenceReport.receiptRecords.map((record, index) => (
+                      <div key={`${record.source}-${index}`} data-testid={`row-home-network-receipt-${index}`} className="rounded border border-border/20 p-2">
+                        <div className="font-mono text-[9px] uppercase text-cyan-300">{record.source}{record.eventType ? ` · ${record.eventType} · ${record.layer ?? ""}` : ""}</div>
+                        <code className="my-1 block break-all text-[10px] text-foreground/80">{record.receiptText}</code>
+                        <div className="font-mono text-[9px] text-muted-foreground">Browser SHA-256: <code className="break-all">{record.sha256}</code></div>
+                      </div>
+                    ))}
+                    {evidenceReport.receiptRecords.length === 0 && (
+                      <p data-testid="text-home-network-no-receipts" className="text-xs text-muted-foreground">The API response contains no receipt text to hash.</p>
+                    )}
+                  </div>
+                  <div className="rounded border border-cyan-500/20 bg-cyan-500/5 p-2">
+                    <div className="font-mono text-[9px] uppercase text-cyan-300">Deterministic browser-generated report digest · SHA-256</div>
+                    <code data-testid="text-home-network-report-digest" className="mt-1 block break-all font-mono text-[10px]">{evidenceReport.reportDigest.value}</code>
+                    <p className="mt-1 text-[10px] text-muted-foreground">Digest covers canonical report contents except generation time and the digest itself. It is not a server signature or a signature verification result.</p>
+                  </div>
+                  <p data-testid="text-home-network-pi-liveness" className="text-[10px] text-amber-300">
+                    Pi liveness: {evidenceReport.piLiveness}
+                  </p>
+                </div>
+              )}
+            </section>
+
+            {evidenceReport && (
+              <style>{`
+                @media print {
+                  body.hns-report-printing * { visibility: hidden !important; }
+                  body.hns-report-printing #hns-receipt-report,
+                  body.hns-report-printing #hns-receipt-report * { visibility: visible !important; }
+                  body.hns-report-printing #hns-receipt-report { position: fixed; inset: 0; overflow: auto; background: white; color: black; padding: 24px; }
+                  body.hns-report-printing #hns-receipt-report button { display: none !important; }
+                }
+              `}</style>
             )}
 
             {/* Grandma lockdown button — always visible after deploy */}

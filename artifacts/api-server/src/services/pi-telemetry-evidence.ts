@@ -82,7 +82,7 @@ export function verifySignedTelemetryReceipt(
   if (!Number.isSafeInteger(receipt.epochSeq) || receipt.epochSeq < 1) {
     return { ok: false, reason: "invalid_epoch_sequence" };
   }
-  if (!/^[A-Za-z0-9._-]{4,128}$/.test(receipt.keyId)) {
+  if (!/^[A-Za-z0-9._:-]{4,136}$/.test(receipt.keyId)) {
     return { ok: false, reason: "invalid_key_id" };
   }
   if (receipt.prevReceiptHash !== "GENESIS" && !/^[a-f0-9]{64}$/i.test(receipt.prevReceiptHash)) {

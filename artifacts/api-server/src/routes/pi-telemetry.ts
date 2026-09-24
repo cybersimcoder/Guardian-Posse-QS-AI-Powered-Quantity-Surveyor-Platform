@@ -175,7 +175,7 @@ function hasSignedReceiptFields(body: Record<string, unknown>): boolean {
     .some((field) => body[field] !== undefined);
 }
 
-function parseNodeKeyRegistration(body: Record<string, unknown>): {
+export function parseNodeKeyRegistration(body: Record<string, unknown>): {
   nodeId: string;
   keyId: string;
   publicKeyPem: string;
@@ -186,7 +186,7 @@ function parseNodeKeyRegistration(body: Record<string, unknown>): {
   if (
     !nodeId ||
     !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) ||
-    !/^[A-Za-z0-9._-]{4,128}$/.test(keyId) ||
+    !/^[A-Za-z0-9._:-]{4,136}$/.test(keyId) ||
     !publicKeyPem
   ) return null;
   try {
@@ -650,7 +650,7 @@ router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Reque
 
 router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   const keyId = Array.isArray(req.params.keyId) ? req.params.keyId[0] : req.params.keyId;
-  if (!keyId || !/^[A-Za-z0-9._-]{4,128}$/.test(keyId)) {
+  if (!keyId || !/^[A-Za-z0-9._:-]{4,136}$/.test(keyId)) {
     res.status(400).json({ error: "invalid_key_id" });
     return;
   }
@@ -671,6 +671,47 @@ router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, asy
   } catch (error) {
     logRouteError(req, error, "telemetry node-key revocation failed");
     res.status(500).json({ error: "node_key_revocation_failed" });
+  }
+});
+
+// Expose only active Ed25519 node IDs, with role hints sourced from the
+// latest independently verified receipt signed by that same key. This is
+// used for safe operator prefill; registry labels and legacy heartbeats are
+// deliberately not treated as signed identity.
+router.get("/telemetry/node-identities", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+  try {
+    await ensurePiTelemetryTables();
+    const { rows } = await pool.query<{
+      node_id: string;
+      role: string | null;
+      last_verified_at: string | null;
+    }>(`
+      SELECT DISTINCT ON (k.node_id)
+        k.node_id,
+        CASE WHEN p.payload->>'role' IN ('sovereign', 'pentest')
+          THEN p.payload->>'role' ELSE NULL END AS role,
+        p.verified_at AS last_verified_at
+      FROM pi_telemetry_node_keys k
+      LEFT JOIN LATERAL (
+        SELECT payload, verified_at
+        FROM pi_telemetry_packets
+        WHERE node_id = k.node_id AND key_id = k.key_id AND crypto_status = 'verified'
+        ORDER BY received_at DESC
+        LIMIT 1
+      ) p ON TRUE
+      WHERE k.status = 'active' AND k.algorithm = 'Ed25519'
+      ORDER BY k.node_id, p.verified_at DESC NULLS LAST, k.created_at DESC
+    `);
+    res.json({
+      identities: rows.map(row => ({
+        nodeId: row.node_id,
+        role: row.role,
+        lastVerifiedAt: row.last_verified_at,
+      })),
+    });
+  } catch (error) {
+    logRouteError(req, error, "signed Pi identity query failed");
+    res.status(500).json({ error: "signed_node_identities_unavailable" });
   }
 });
 

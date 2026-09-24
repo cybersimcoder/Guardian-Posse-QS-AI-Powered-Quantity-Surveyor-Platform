@@ -47,6 +47,21 @@ describe("Pi fleet agent contract", () => {
     expect(verifySignedTelemetryReceipt({ ...receipt, signature: `${signature.slice(0, -2)}xx` }, pub).ok).toBe(false);
   });
 
+  it("verifies receipts with the longest colon-containing derived key ID", () => {
+    const pair = crypto.generateKeyPairSync("ed25519");
+    const nodeId = `edge:${"a".repeat(123)}`;
+    const receipt = {
+      formatVersion: 1, nodeId, keyId: `${nodeId}-ed25519`,
+      algorithm: "Ed25519", epochSeq: 1, issuedAt: new Date().toISOString(),
+      payload: { health: "ok" }, prevReceiptHash: "GENESIS",
+    };
+    const signature = crypto.sign(null, Buffer.from(signingPayload(receipt)), pair.privateKey).toString("base64");
+    expect(verifySignedTelemetryReceipt(
+      { ...receipt, signature },
+      pair.publicKey.export({ type: "spki", format: "pem" }).toString(),
+    ).ok).toBe(true);
+  });
+
   it("enforces stable identities, URL policy, and installer secret custody", () => {
     expect(canonicalJson({ role: "sovereign", nodeId: "pi1-sovereign", label: "Sovereign Pi" })).toContain("pi1-sovereign");
     expect(canonicalJson({ role: "pentest", nodeId: "pi2-pentesting", label: "Pentesting Pi" })).toContain("pi2-pentesting");

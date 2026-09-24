@@ -10,9 +10,10 @@ import {
   Activity, AlertTriangle, CheckCircle2, XCircle, Layers,
   RefreshCw, Send, BadgeCheck, Fingerprint, Hash, Eye,
   Smartphone, Tv, Thermometer, HardDrive, PhoneCall,
-  ChevronDown, ChevronUp, Home, Zap, Shield,
+  ChevronDown, ChevronUp, Home, Zap, Shield, Download, Printer, FileText,
 } from "lucide-react";
 import { getApiBase } from "@/lib/api";
+import { createHnsReport, type HnsReport } from "@/lib/hns-report";
 
 // ── Palette ──────────────────────────────────────────────────────────────────
 const TEAL   = "#14b8a6";
@@ -105,6 +106,10 @@ export default function HomeNetworkSovereignty() {
   const [deployOpen,    setDeployOpen]      = useState(false);
   const [lockdownMode,  setLockdownMode]    = useState<"idle" | "confirming" | "locked">("idle");
   const [postureLight,  setPostureLight]    = useState<"green" | "amber" | "red">("green");
+  const [reportHomeId, setReportHomeId] = useState("");
+  const [report, setReport] = useState<HnsReport | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
 
   // Deploy form state
   const [deployForm, setDeployForm] = useState({
@@ -145,6 +150,43 @@ export default function HomeNetworkSovereignty() {
       setDeploying(false);
     }
   }, [deployForm]);
+
+  const handleLoadReport = useCallback(async () => {
+    const homeId = reportHomeId.trim();
+    if (!homeId) return;
+    setReportLoading(true);
+    setReportError(null);
+    setReport(null);
+    try {
+      const token = localStorage.getItem("gp_token");
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${getApiBase()}/api/hns/posture/${encodeURIComponent(homeId)}`, {
+        headers,
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (!res.ok || data.ok !== true) {
+        throw new Error(typeof data.error === "string" ? data.error : `Could not load HNS receipts (HTTP ${res.status}).`);
+      }
+      setReport(await createHnsReport(data));
+    } catch (e: unknown) {
+      setReportError(e instanceof Error ? e.message : "Unable to create the report.");
+    } finally {
+      setReportLoading(false);
+    }
+  }, [reportHomeId]);
+
+  const handleDownloadReport = useCallback(() => {
+    if (!report) return;
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `hns-report-${report.homeId.replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }, [report]);
 
   const handleLockdown = useCallback(async () => {
     if (lockdownMode === "idle") { setLockdownMode("confirming"); return; }
@@ -708,6 +750,133 @@ export default function HomeNetworkSovereignty() {
             </span>
           </div>
         </motion.div>
+      </section>
+
+      {/* ── Downloadable / printable evidence report ────────────────────────── */}
+      <section className="mx-auto max-w-5xl px-4 pb-14">
+        <motion.div {...reveal}>
+          <div className="rounded-2xl border p-6" style={{ background: CARD, borderColor: `${CYAN}35` }}>
+            <div className="flex items-center gap-2 mb-2" style={{ color: CYAN }}>
+              <FileText className="w-4 h-4" />
+              <h2 className="text-xl font-display font-bold">Home Network Evidence Report</h2>
+            </div>
+            <p className="text-sm text-slate-400 mb-5">
+              Load persisted HNS receipts and event receipts from the authenticated posture API. This report does not invent receipts or attest to hardware liveness.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <label className="flex-1">
+                <span className="text-xs text-slate-400 mb-1 block">Home ID</span>
+                <input
+                  data-testid="input-hns-report-home-id"
+                  className="w-full rounded-lg border px-3 py-2 text-sm bg-transparent text-slate-200 focus:outline-none"
+                  style={{ borderColor: BORDER }}
+                  placeholder="Enter the deployed Home ID"
+                  value={reportHomeId}
+                  onChange={e => { setReportHomeId(e.target.value); setReport(null); setReportError(null); }}
+                />
+              </label>
+              <button
+                data-testid="button-load-hns-report"
+                onClick={handleLoadReport}
+                disabled={reportLoading || !reportHomeId.trim()}
+                className="self-end px-5 py-2.5 rounded-lg font-semibold text-sm disabled:opacity-50"
+                style={{ background: `${CYAN}18`, border: `1px solid ${CYAN}50`, color: CYAN }}
+              >
+                {reportLoading ? <><RefreshCw className="w-4 h-4 inline mr-2 animate-spin" />Loading receipts…</> : "Load report"}
+              </button>
+            </div>
+            {reportError && (
+              <div data-testid="status-hns-report-error" role="alert" className="rounded-lg border px-4 py-3 mt-4 text-sm"
+                   style={{ borderColor: `${ROSE}40`, background: `${ROSE}10`, color: ROSE }}>
+                {reportError}
+              </div>
+            )}
+          </div>
+        </motion.div>
+
+        {report && (
+          <>
+            <style>{`
+              @media print {
+                body * { visibility: hidden !important; }
+                #hns-report-document, #hns-report-document * { visibility: visible !important; }
+                #hns-report-document { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; color: #111 !important; background: #fff !important; border: 0 !important; }
+                #hns-report-document * { color: #111 !important; background: transparent !important; border-color: #bbb !important; box-shadow: none !important; }
+                .hns-report-controls { display: none !important; }
+              }
+            `}</style>
+            <div id="hns-report-document" className="rounded-2xl border p-6 mt-5" style={{ background: CARD, borderColor: BORDER }}>
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+                <div>
+                  <div className="text-xs uppercase tracking-widest font-mono" style={{ color: CYAN }}>Guardian QS · FAM-HNS evidence snapshot</div>
+                  <h3 data-testid="text-hns-report-home-id" className="text-2xl font-bold mt-1">Home {report.homeId}</h3>
+                  <div data-testid="text-hns-report-captured-at" className="text-xs font-mono text-slate-400 mt-1">Captured from API: {report.capturedAt}</div>
+                </div>
+                <div className="hns-report-controls flex gap-2">
+                  <button data-testid="button-download-hns-report" onClick={handleDownloadReport}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+                    style={{ color: CYAN, border: `1px solid ${CYAN}50`, background: `${CYAN}10` }}>
+                    <Download className="w-4 h-4" /> Download JSON
+                  </button>
+                  <button data-testid="button-print-hns-report" onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"
+                    style={{ color: TEAL, border: `1px solid ${TEAL}50`, background: `${TEAL}10` }}>
+                    <Printer className="w-4 h-4" /> Print
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 mb-5">
+                <div className="rounded-xl border p-4" style={{ borderColor: BORDER }}>
+                  <div className="text-[10px] uppercase tracking-widest font-mono text-slate-500 mb-2">API posture snapshot</div>
+                  <div data-testid="text-hns-report-posture" className="text-sm">Posture: {report.posture.value ?? "not supplied"}</div>
+                  <div className="text-sm">Lockdown active: {report.posture.lockdownActive === null ? "not supplied" : report.posture.lockdownActive ? "yes" : "no"}</div>
+                  <div className="text-xs text-slate-500 mt-2">Deployment updated: {report.posture.updatedAt ?? "not supplied"}</div>
+                  <div className="text-xs text-slate-500">Deployed: {report.posture.deployedAt ?? "not supplied"}</div>
+                </div>
+                <div data-testid="status-sovereign-pi-heartbeat" className="rounded-xl border p-4" style={{ borderColor: `${AMBER}45`, background: `${AMBER}07` }}>
+                  <div className="text-[10px] uppercase tracking-widest font-mono mb-2" style={{ color: AMBER }}>Sovereign Pi / service heartbeat: UNAVAILABLE</div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{report.sovereignPiHeartbeat.explanation}</p>
+                  <p className="text-xs text-slate-400 leading-relaxed mt-2"><strong>Setup guidance:</strong> {report.sovereignPiHeartbeat.setupGuidance}</p>
+                </div>
+              </div>
+
+              <div className="text-xs uppercase tracking-widest font-mono text-slate-400 mb-2">API-recorded receipt values</div>
+              <p className="text-xs text-amber-300/80 mb-3">
+                These values were returned by the authenticated HNS posture API. The API does not expose receipt-signature verification; listed values are not represented as independently verified signatures.
+              </p>
+              {report.receipts.length ? (
+                <div className="space-y-3">
+                  {report.receipts.map((receipt, index) => (
+                    <div key={`${receipt.source}-${receipt.code}-${index}`} data-testid={`card-hns-receipt-${index}`}
+                      className="rounded-xl border p-4" style={{ borderColor: BORDER }}>
+                      <div className="flex flex-wrap justify-between gap-2 mb-2">
+                        <span className="font-mono text-xs font-bold" style={{ color: receipt.source === "event" ? VIOLET : TEAL }}>
+                          {receipt.code} · {receipt.source === "event" ? "event log" : "deployment record"}
+                        </span>
+                        <span className="text-[10px] text-slate-500">{receipt.eventType ? `${receipt.eventType} · ` : ""}{receipt.recordedAt ?? "record time not supplied"}</span>
+                      </div>
+                      <div data-testid={`text-hns-receipt-value-${index}`} className="font-mono text-[11px] break-all text-slate-200">{receipt.value}</div>
+                      <div className="text-[10px] uppercase tracking-wider text-slate-500 mt-3">Locally calculated SHA-256 of exact receipt text</div>
+                      <div data-testid={`text-hns-receipt-hash-${index}`} className="font-mono text-[11px] break-all" style={{ color: CYAN }}>{receipt.sha256OfReceiptText}</div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p data-testid="text-hns-no-receipts" className="rounded-xl border p-4 text-sm text-slate-400" style={{ borderColor: BORDER }}>
+                  The API returned no deployment or event receipt values for this home.
+                </p>
+              )}
+
+              <div className="rounded-xl border p-4 mt-5" style={{ borderColor: `${GREEN}45`, background: `${GREEN}06` }}>
+                <div className="text-[10px] uppercase tracking-widest font-mono mb-2" style={{ color: GREEN }}>Locally calculated report digest · SHA-256</div>
+                <div data-testid="text-hns-report-digest" className="font-mono text-xs break-all text-slate-200">{report.reportDigestSha256}</div>
+                <p data-testid="text-hns-report-digest-scope" className="text-xs text-slate-400 mt-2">{report.reportDigestScope}</p>
+              </div>
+              <p className="text-[10px] font-mono text-slate-500 mt-4">Source: {report.source}. Report capture time is local to the browser. The report digest does not make the source receipts independently verified.</p>
+            </div>
+          </>
+        )}
       </section>
 
       {/* ── Deploy Modal ─────────────────────────────────────────────────────── */}

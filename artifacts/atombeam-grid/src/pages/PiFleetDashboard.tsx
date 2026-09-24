@@ -88,6 +88,47 @@ async function fetchSovereignFleet(getToken: GetToken): Promise<SovereignFleetRe
   return r.json() as Promise<SovereignFleetResponse>;
 }
 
+export interface SignedNodeIdentity {
+  nodeId: string;
+  role: "sovereign" | "pentest" | null;
+  lastVerifiedAt: string | null;
+}
+
+export async function fetchSignedNodeIdentities(getToken: GetToken): Promise<SignedNodeIdentity[]> {
+  const r = await fetch(`${API_BASE}telemetry/node-identities`, {
+    credentials: "include", headers: await authHeaders(getToken),
+  });
+  if (!r.ok) throw new Error("Signed node identity registry unavailable");
+  const body = await r.json() as { identities?: unknown };
+  if (!Array.isArray(body.identities) || !body.identities.every(identity =>
+    typeof identity === "object" && identity !== null
+      && typeof (identity as SignedNodeIdentity).nodeId === "string"
+      && /^[A-Za-z0-9._:-]{2,128}$/.test((identity as SignedNodeIdentity).nodeId)
+      && ["sovereign", "pentest", null].includes((identity as SignedNodeIdentity).role)
+      && ((identity as SignedNodeIdentity).lastVerifiedAt === null
+        || (typeof (identity as SignedNodeIdentity).lastVerifiedAt === "string"
+          && Number.isFinite(Date.parse((identity as SignedNodeIdentity).lastVerifiedAt as string))))
+  )) throw new Error("Invalid signed node identity response");
+  return body.identities as SignedNodeIdentity[];
+}
+
+export function signedNodeIdentitiesForRole(
+  identities: SignedNodeIdentity[],
+  role: "sovereign" | "pentest",
+): SignedNodeIdentity[] {
+  return identities
+    .filter(identity => identity.role === role && /^[A-Za-z0-9._:-]{2,128}$/.test(identity.nodeId))
+    .sort((a, b) => (b.lastVerifiedAt ?? "").localeCompare(a.lastVerifiedAt ?? ""));
+}
+
+export function signedNodeIdentityForRole(
+  identities: SignedNodeIdentity[],
+  role: "sovereign" | "pentest",
+): SignedNodeIdentity | undefined {
+  const matches = signedNodeIdentitiesForRole(identities, role);
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export interface BootstrapTokenResponse {
   nodeId: string; enrollmentToken: string; expiresAt: string; oneTime: true;
 }
@@ -412,7 +453,7 @@ function RegisteredNodeRow({ node }: { node: DbNode }) {
 const WIZARD_NODE_TYPES = [
   { key: "sovereign-pi", label: "Sovereign Pi", nodeId: "pi1-sovereign", role: "sovereign", desc: "Pi 1 — signed telemetry node" },
   { key: "pentest-pi", label: "Pentesting Pi", nodeId: "pi2-pentesting", role: "pentest", desc: "Pi 2 — signed telemetry node" },
-];
+] as const;
 
 // The ticket must be redeemed against the API that issued it, not an unrelated
 // interface on a Pi or a different Hub database.
@@ -434,22 +475,42 @@ export function safeEnrollmentApiUrl(value: string): string | null {
   return url.toString().replace(/\/$/, "");
 }
 
-function AddPiWizard({
+export function AddPiWizard({
   onClose,
   getToken,
+  signedIdentities,
+  signedIdentitiesLoading,
+  signedIdentityError,
 }: {
   onClose: () => void;
   getToken: GetToken;
+  signedIdentities: SignedNodeIdentity[];
+  signedIdentitiesLoading: boolean;
+  signedIdentityError: string | null;
 }) {
   const [step, setStep]       = useState<1 | 2 | 3>(1);
-  const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[0] | null>(null);
+  const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[number] | null>(null);
   const [nodeId, setNodeId] = useState("");
   const [ticket, setTicket] = useState<BootstrapTokenResponse | null>(null);
   const [hubUrl, setHubUrl] = useState(enrollmentApiOrigin);
   const [error, setError] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
   const [kitDownloaded, setKitDownloaded] = useState(false);
+  const [customIdentity, setCustomIdentity] = useState(false);
+  const matchedIdentities = chosen ? signedNodeIdentitiesForRole(signedIdentities, chosen.role) : [];
+  const matchedIdentity = matchedIdentities.length === 1 ? matchedIdentities[0] : undefined;
+  const selectedIdentity = matchedIdentities.find(identity => identity.nodeId === nodeId);
+  useEffect(() => {
+    if (chosen && !nodeId && !signedIdentitiesLoading) {
+      const identity = signedNodeIdentityForRole(signedIdentities, chosen.role);
+      if (identity) setNodeId(identity.nodeId);
+    }
+  }, [chosen, nodeId, signedIdentities, signedIdentitiesLoading]);
   async function createTicket() {
+    if (chosen && matchedIdentities.length > 1 && !selectedIdentity && !customIdentity) {
+      setError("Select the registered signed identity to use, or choose to enter a different configured ID.");
+      return;
+    }
     if (!chosen || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
       setError("Enter the exact node ID configured on this Pi (2–128 letters, digits, dots, underscores, colons or hyphens).");
       return;
@@ -501,7 +562,13 @@ function AddPiWizard({
                 {WIZARD_NODE_TYPES.map(nt => (
                   <button
                     key={nt.key}
-                    onClick={() => { setChosen(nt); setNodeId(nt.nodeId); setError(null); }}
+                    onClick={() => {
+                      setChosen(nt);
+                      const identitiesForRole = signedNodeIdentitiesForRole(signedIdentities, nt.role);
+                      setNodeId(identitiesForRole.length === 1 ? identitiesForRole[0].nodeId : "");
+                      setCustomIdentity(false);
+                      setError(null);
+                    }}
                     disabled={requesting}
                     className={cn("flex items-center gap-3 rounded-xl border px-4 py-3 text-left hover:border-primary/50 hover:bg-primary/5 transition-all", chosen?.key === nt.key ? "border-primary/60 bg-primary/5" : "border-border/30")}
                   >
@@ -516,14 +583,56 @@ function AddPiWizard({
               </div>
               {chosen && (
                 <div className="mt-4">
+                  {matchedIdentities.length > 1 && (
+                    <div className="mb-3">
+                      <label htmlFor="pi-enrollment-signed-identity" className="text-[10px] font-mono uppercase text-muted-foreground">Select registered signed identity</label>
+                      <select
+                        id="pi-enrollment-signed-identity"
+                        value={customIdentity ? "__custom__" : selectedIdentity?.nodeId ?? ""}
+                        onChange={e => {
+                          if (e.target.value === "__custom__") {
+                            setCustomIdentity(true);
+                            setNodeId("");
+                          } else {
+                            setCustomIdentity(false);
+                            setNodeId(e.target.value);
+                          }
+                        }}
+                        className="mt-1 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs"
+                      >
+                        <option value="">Choose a registered identity</option>
+                        {matchedIdentities.map(identity => <option key={identity.nodeId} value={identity.nodeId}>{identity.nodeId}</option>)}
+                        <option value="__custom__">Enter a different configured ID</option>
+                      </select>
+                    </div>
+                  )}
                   <label htmlFor="pi-enrollment-node-id" className="text-[10px] font-mono uppercase text-muted-foreground">Actual Pi node ID</label>
-                  <input id="pi-enrollment-node-id" value={nodeId} onChange={e => setNodeId(e.target.value)}
+                  <input id="pi-enrollment-node-id" list="pi-signed-node-identities" value={nodeId}
+                    onChange={e => { setNodeId(e.target.value); if (matchedIdentities.length > 1) setCustomIdentity(true); }}
+                    readOnly={matchedIdentities.length > 1 && !customIdentity}
                     className="mt-1 w-full rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-xs" />
+                  <datalist id="pi-signed-node-identities">
+                    {signedIdentities.map(identity => <option key={identity.nodeId} value={identity.nodeId} />)}
+                  </datalist>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    {chosen.nodeId} is the default for a new {chosen.label} install, not an ID inferred from its network address.
-                    An existing Pi may have a different ID. Read its local agent configuration before issuing the ticket.
+                    {selectedIdentity
+                      ? <>Auto-filled from the active signing-key registry and its latest verified {chosen.role} receipt. This is the signed node identity; it is not inferred from the network address.</>
+                      : matchedIdentities.length > 1
+                        ? <>Several registered signed identities match this role. Select the intended Pi above; no identity is chosen automatically. You can instead enter an ID from the local agent configuration.</>
+                        : <>For an existing Pi, select an active signed identity above or read its local agent configuration. The default for a new {chosen.label} install is <code>{chosen.nodeId}</code>.</>}
                   </p>
-                  <button onClick={() => { void createTicket(); }} disabled={requesting || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)}
+                  {signedIdentityError && (
+                    <p role="alert" className="mt-2 text-xs text-amber-300">
+                      Could not load the signed identity registry: {signedIdentityError}. For an existing Pi, verify its local agent configuration before issuing a ticket.
+                    </p>
+                  )}
+                  {!matchedIdentity && matchedIdentities.length === 0 && !signedIdentitiesLoading && !signedIdentityError && (
+                    <button type="button" onClick={() => setNodeId(chosen.nodeId)}
+                      className="mt-2 rounded-lg border border-border/40 px-3 py-1.5 font-mono text-[10px] text-muted-foreground hover:bg-muted/20">
+                      Use new-install default · {chosen.nodeId}
+                    </button>
+                  )}
+                  <button onClick={() => { void createTicket(); }} disabled={requesting || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || (matchedIdentities.length > 1 && !selectedIdentity && !customIdentity)}
                     className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-40">
                     {requesting ? "Issuing ticket…" : "Issue one-time ticket →"}
                   </button>
@@ -615,11 +724,47 @@ function AddPiWizard({
 
 // ── Manual registration form ──────────────────────────────────────────────────
 
-function ManualRegisterForm({ onSuccess, getToken }: { onSuccess: () => void; getToken: GetToken }) {
+export function ManualRegisterForm({
+  onSuccess,
+  getToken,
+  signedIdentities,
+  signedIdentitiesLoading,
+  signedIdentityError,
+}: {
+  onSuccess: () => void;
+  getToken: GetToken;
+  signedIdentities: SignedNodeIdentity[];
+  signedIdentitiesLoading: boolean;
+  signedIdentityError: string | null;
+}) {
+  const [role, setRole] = useState<"sovereign" | "pentest" | "other" | "">("");
   const [nodeId, setNodeId]     = useState("");
+  const [customIdentity, setCustomIdentity] = useState(false);
   const [hostname, setHostname] = useState("");
   const [tier, setTier]         = useState("home");
   const [result, setResult]     = useState<{ ok: boolean; receipt?: string; message?: string } | null>(null);
+  const roleIdentities = role === "sovereign" || role === "pentest"
+    ? signedNodeIdentitiesForRole(signedIdentities, role)
+    : [];
+  const selectedIdentity = roleIdentities.find(identity => identity.nodeId === nodeId);
+
+  useEffect(() => {
+    if ((role === "sovereign" || role === "pentest") && !nodeId && !signedIdentitiesLoading && roleIdentities.length === 1) {
+      setNodeId(roleIdentities[0].nodeId);
+    }
+  }, [nodeId, role, roleIdentities, signedIdentitiesLoading]);
+
+  function changeRole(nextRole: "sovereign" | "pentest" | "other" | "") {
+    setRole(nextRole);
+    setCustomIdentity(false);
+    setResult(null);
+    if (nextRole === "sovereign" || nextRole === "pentest") {
+      const identities = signedNodeIdentitiesForRole(signedIdentities, nextRole);
+      setNodeId(identities.length === 1 ? identities[0].nodeId : "");
+    } else {
+      setNodeId("");
+    }
+  }
 
   const reg = useMutation({
     mutationFn: () => registerNode({ nodeId: nodeId.trim(), hostname: hostname.trim() || undefined, tier }, getToken),
@@ -631,13 +776,51 @@ function ManualRegisterForm({ onSuccess, getToken }: { onSuccess: () => void; ge
     <div className="rounded-xl border border-border/30 bg-card/30 p-4 text-sm">
       <p className="text-xs text-muted-foreground mb-3">
         This adds an operational registry record only. It does not enroll the Pi's signing key or make it online.
-        Use the exact node ID from the Pi's local agent configuration; new installs default to <code>pi1-sovereign</code> and <code>pi2-pentesting</code>, but existing nodes may differ.
+        Select the Pi role to prefill a unique registered signed identity, or enter the exact ID from local configuration.
       </p>
-      <div className="grid gap-3 sm:grid-cols-3 mb-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-3">
         <div className="flex flex-col gap-1.5">
-          <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Node ID *</label>
-          <input value={nodeId} onChange={e => setNodeId(e.target.value)} placeholder="e.g. hub-pi-home"
+          <label htmlFor="manual-register-role" className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Pi role</label>
+          <select value={role} onChange={e => changeRole(e.target.value as typeof role)}
+            id="manual-register-role"
+            className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-sm outline-none focus:border-primary/60 transition-all">
+            <option value="">Choose a Pi role…</option>
+            <option value="sovereign">Sovereign Pi</option>
+            <option value="pentest">Pentesting Pi</option>
+            <option value="other">Other / manual node</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="manual-register-node-id" className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Node ID *</label>
+          {roleIdentities.length > 1 && !customIdentity && (
+            <select
+              aria-label="Select registered signed identity"
+              value={selectedIdentity?.nodeId ?? ""}
+              onChange={e => {
+                if (e.target.value === "__manual__") {
+                  setCustomIdentity(true);
+                  setNodeId("");
+                } else {
+                  setNodeId(e.target.value);
+                }
+              }}
+              className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-sm outline-none focus:border-primary/60 transition-all"
+            >
+              <option value="">Select the registered signed identity…</option>
+              {roleIdentities.map(identity => <option key={identity.nodeId} value={identity.nodeId}>{identity.nodeId}</option>)}
+              <option value="__manual__">Enter a different configured ID</option>
+            </select>
+          )}
+          <input id="manual-register-node-id" value={nodeId} onChange={e => setNodeId(e.target.value)} placeholder="e.g. hub-pi-home"
+            readOnly={roleIdentities.length > 1 && !customIdentity}
             className="rounded-lg border border-border/40 bg-muted/20 px-3 py-2 font-mono text-sm outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/30 transition-all placeholder:text-muted-foreground/40" />
+          {(role === "sovereign" || role === "pentest") && roleIdentities.length === 0 && !signedIdentitiesLoading && !signedIdentityError && (
+            <button type="button"
+              onClick={() => setNodeId(role === "sovereign" ? "pi1-sovereign" : "pi2-pentesting")}
+              className="self-start rounded-lg border border-border/40 px-2 py-1 font-mono text-[10px] text-muted-foreground hover:bg-muted/20">
+              Use new-install default · {role === "sovereign" ? "pi1-sovereign" : "pi2-pentesting"}
+            </button>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <label className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Hostname</label>
@@ -652,6 +835,14 @@ function ManualRegisterForm({ onSuccess, getToken }: { onSuccess: () => void; ge
           </select>
         </div>
       </div>
+      {signedIdentityError && (
+        <p role="alert" className="mb-3 text-xs text-amber-300">
+          Could not load registered signed identities: {signedIdentityError}. Verify the Pi's local configuration before choosing an ID.
+        </p>
+      )}
+      {roleIdentities.length > 1 && !customIdentity && !selectedIdentity && (
+        <p className="mb-3 text-xs text-amber-300">Several signed identities match this role. Select the correct one before registering.</p>
+      )}
       <div className="flex items-center gap-3">
         <button onClick={() => reg.mutate()} disabled={!nodeId.trim() || reg.isPending}
           className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-40">
@@ -684,15 +875,27 @@ export default function PiFleetDashboard() {
     retry: false,
     enabled: isLoaded && !!isSignedIn,
   });
+  const {
+    data: signedIdentities = [],
+    error: signedIdentityQueryError,
+    isLoading: signedIdentitiesLoading,
+  } = useQuery({
+    queryKey: ["pi-signed-node-identities"],
+    queryFn: () => fetchSignedNodeIdentities(getToken),
+    retry: false,
+    enabled: isLoaded && !!isSignedIn,
+  });
 
   useEffect(() => {
     if (!isLoaded) return;
     if (!isSignedIn) {
       qc.removeQueries({ queryKey: ["pi-db-nodes"] });
       qc.removeQueries({ queryKey: ["pi-authenticated-telemetry"] });
+      qc.removeQueries({ queryKey: ["pi-signed-node-identities"] });
     } else {
       void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] });
       void qc.invalidateQueries({ queryKey: ["pi-authenticated-telemetry"] });
+      void qc.invalidateQueries({ queryKey: ["pi-signed-node-identities"] });
     }
   }, [isLoaded, isSignedIn, qc]);
 
@@ -711,7 +914,13 @@ export default function PiFleetDashboard() {
       {/* ── Wizard overlay ── */}
       <AnimatePresence>
         {showWizard && (
-            <AddPiWizard onClose={() => setShowWizard(false)} getToken={getToken} />
+            <AddPiWizard
+              onClose={() => setShowWizard(false)}
+              getToken={getToken}
+              signedIdentities={signedIdentities}
+              signedIdentitiesLoading={signedIdentitiesLoading}
+              signedIdentityError={signedIdentityQueryError instanceof Error ? signedIdentityQueryError.message : null}
+            />
         )}
       </AnimatePresence>
 
@@ -830,6 +1039,17 @@ export default function PiFleetDashboard() {
             </div>
           )}
         </div>
+
+        <section>
+          <h2 className="mb-3 text-base font-bold">Manual operational registry entry</h2>
+          <ManualRegisterForm
+            onSuccess={refresh}
+            getToken={getToken}
+            signedIdentities={signedIdentities}
+            signedIdentitiesLoading={signedIdentitiesLoading}
+            signedIdentityError={signedIdentityQueryError instanceof Error ? signedIdentityQueryError.message : null}
+          />
+        </section>
 
         {/* Registry records are merged into the fleet cards above; never render a
             second registry row for the same stable node identity. */}

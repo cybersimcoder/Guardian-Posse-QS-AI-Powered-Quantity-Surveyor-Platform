@@ -1,23 +1,178 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 1; }
-API="" ROLE="sovereign" NODE_ID=""
-while (($#)); do case "$1" in
-  --api-url) API="$2"; shift 2 ;; --role) ROLE="$2"; shift 2 ;;
-  --node-id) NODE_ID="$2"; shift 2 ;; *) echo "unknown option: $1" >&2; exit 2 ;; esac; done
-[[ "$ROLE" == sovereign || "$ROLE" == pentest ]] || { echo "role must be sovereign or pentest" >&2; exit 2; }
-[[ -n "$API" ]] || { echo "--api-url is required" >&2; exit 2; }
-[[ -n "$NODE_ID" ]] || { [[ "$ROLE" == sovereign ]] && NODE_ID=pi1-sovereign || NODE_ID=pi2-pentesting; }
-[[ "$NODE_ID" =~ ^[A-Za-z0-9._:-]{2,128}$ ]] || { echo "invalid node id" >&2; exit 2; }
+
+# Resolve existing identity before the installer creates or changes anything.
+# This function is also intentionally sourceable for the non-root focused test.
+resolve_identity() {
+  local config_file="$1" role_was_set="$2" requested_role="$3"
+  local node_id_was_set="$4" requested_node_id="$5" requested_api="$6"
+  node - "$config_file" "$role_was_set" "$requested_role" \
+    "$node_id_was_set" "$requested_node_id" "$requested_api" <<'NODE'
+const fs = require("fs");
+const [configFile, roleWasSet, requestedRole, nodeIdWasSet, requestedNodeId, requestedApi] =
+  process.argv.slice(2);
+const canonical = {
+  sovereign: { nodeId: "pi1-sovereign", role: "sovereign" },
+  pentest: { nodeId: "pi2-pentesting", role: "pentest" },
+};
+const validNodeId = value => typeof value === "string" &&
+  /^[A-Za-z0-9._:-]{2,128}$/.test(value);
+let current;
+try {
+  const stat = fs.lstatSync(configFile);
+  if (!stat.isFile() || stat.isSymbolicLink()) {
+    throw new Error("agent configuration is not a regular file");
+  }
+  current = JSON.parse(fs.readFileSync(configFile, "utf8"));
+  if (!current || Array.isArray(current) || typeof current !== "object" ||
+      typeof current.apiBaseUrl !== "string" || !current.apiBaseUrl ||
+      !validNodeId(current.nodeId) ||
+      !["sovereign", "pentest"].includes(current.role) ||
+      typeof current.label !== "string" || !current.label) {
+    throw new Error("invalid agent configuration");
+  }
+} catch (error) {
+  if (error.code !== "ENOENT") {
+    process.stderr.write(`invalid existing agent configuration: ${error.message}\n`);
+    process.exit(1);
+  }
+}
+
+if (current && roleWasSet === "true" && requestedRole !== current.role) {
+  process.stderr.write("requested role conflicts with configured identity\n");
+  process.exit(1);
+}
+if (current && requestedApi !== current.apiBaseUrl) {
+  process.stderr.write("requested API URL conflicts with configured identity; migrate explicitly outside this installer\n");
+  process.exit(1);
+}
+if (current && nodeIdWasSet === "true" && requestedNodeId !== current.nodeId) {
+  process.stderr.write("requested node id conflicts with configured identity\n");
+  process.exit(1);
+}
+const role = current ? current.role :
+  (roleWasSet === "true" ? requestedRole : "sovereign");
+const nodeId = current ? current.nodeId :
+  (nodeIdWasSet === "true" ? requestedNodeId : canonical[role]?.nodeId);
+if (!canonical[role]) {
+  process.stderr.write("role must be sovereign or pentest\n");
+  process.exit(2);
+}
+if (!validNodeId(nodeId)) {
+  process.stderr.write("invalid node id\n");
+  process.exit(2);
+}
+process.stdout.write(`${role}\n${nodeId}\n`);
+NODE
+}
+
+enroll_transaction() {
+  local config_file="$1" agent_file="$2" data_root="$3" api="$4" role="$5" node_id="$6"
+  local staged_config backup="" ticket identity_status
+  if [[ -f "$config_file" ]] && node - "$config_file" "$node_id" <<'NODE'
+const fs = require("fs");
+try {
+  const c = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+  process.exit(c.nodeId === process.argv[3] && c.enrolled === true &&
+    c.keyId === `${c.nodeId}-ed25519` ? 0 : 1);
+} catch { process.exit(1); }
+NODE
+  then
+    identity_status="$(PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" "$agent_file" identity-status 2>/dev/null)" || {
+      echo "existing enrollment is marked active but local key material cannot be verified; refusing changes" >&2
+      return 1
+    }
+    if ! node - "$identity_status" "$node_id" <<'NODE'
+const data = JSON.parse(process.argv[2]);
+process.exit(data.nodeId === process.argv[3] &&
+  data.keyId === `${data.nodeId}-ed25519` &&
+  data.localEnrollmentConfigured === true &&
+  typeof data.publicKeyFingerprintSha256 === "string" ? 0 : 1);
+NODE
+    then
+      echo "existing enrollment key does not match configured identity; refusing changes" >&2
+      return 1
+    fi
+    return 0
+  fi
+
+  staged_config="$(mktemp "${config_file}.XXXXXX")" || return 1
+  if [[ -f "$config_file" ]]; then
+    node - "$config_file" "$staged_config" "$api" "$role" "$node_id" <<'NODE' || { rm -f "$staged_config"; return 1; }
+const fs = require("fs");
+const [source, target, apiUrl, role, nodeId] = process.argv.slice(2);
+const current = JSON.parse(fs.readFileSync(source, "utf8"));
+fs.writeFileSync(target, JSON.stringify({ ...current, apiBaseUrl: apiUrl, nodeId, role }) + "\n", { mode: 0o600 });
+NODE
+  else
+    node - "$staged_config" "$api" "$role" "$node_id" <<'NODE' || { rm -f "$staged_config"; return 1; }
+const fs=require("fs"); const [target,apiUrl,role,nodeId]=process.argv.slice(2);
+const label=role==="sovereign"?"Sovereign Pi":"Pentesting Pi";
+fs.writeFileSync(target,JSON.stringify({apiBaseUrl:apiUrl,nodeId,role,label})+"\n",{mode:0o600});
+NODE
+  fi
+  chmod 600 "$staged_config"
+  if [[ -f "$config_file" ]]; then backup="$(mktemp "${config_file}.backup.XXXXXX")"; cp -p "$config_file" "$backup"; fi
+  mv -f "$staged_config" "$config_file"
+  echo "Paste the one-time ticket at the hidden prompt (expires in 30 minutes)."
+  read -r -s -p "Enrollment ticket: " ticket; echo
+  # Invoke pi-fleet-agent enroll --ticket-stdin without placing the ticket in argv.
+  if ! printf '%s' "$ticket" | PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" "$agent_file" enroll --ticket-stdin; then
+    unset ticket
+    if [[ -n "$backup" ]]; then mv -f "$backup" "$config_file"; else rm -f "$config_file"; fi
+    echo "enrollment failed; previous agent configuration and service were preserved" >&2
+    return 1
+  fi
+  unset ticket
+  rm -f "$backup"
+}
+
+install_main() {
+[[ $EUID -eq 0 ]] || { echo "run as root" >&2; return 1; }
+local API="" ROLE="" NODE_ID="" ROLE_SET=false NODE_ID_SET=false
+while (($#)); do
+  case "$1" in
+    --api-url)
+      (($# >= 2)) || { echo "--api-url requires a value" >&2; return 2; }
+      API="$2"; shift 2 ;;
+    --role)
+      (($# >= 2)) || { echo "--role requires a value" >&2; return 2; }
+      ROLE="$2"; ROLE_SET=true; shift 2 ;;
+    --node-id)
+      (($# >= 2)) || { echo "--node-id requires a value" >&2; return 2; }
+      NODE_ID="$2"; NODE_ID_SET=true; shift 2 ;;
+    *) echo "unknown option: $1" >&2; return 2 ;;
+  esac
+done
+[[ -n "$API" ]] || { echo "--api-url is required" >&2; return 2; }
+  local config_file=/etc/pi-fleet/agent.json resolved
+  local agent_file=/usr/local/sbin/pi-fleet-agent
+  node - "$API" <<'NODE' || return 2
+try {
+  const url = new URL(process.argv[2]);
+  const octets = url.hostname.split(".").map(Number);
+  const ipv4 = octets.length === 4 && octets.every(n => Number.isInteger(n) && n >= 0 && n <= 255);
+  const local = url.hostname === "localhost" || (ipv4 &&
+    (octets[0] === 127 || octets[0] === 10 ||
+      (octets[0] === 192 && octets[1] === 168) ||
+      (octets[0] === 169 && octets[1] === 254) ||
+      (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31)));
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) throw new Error();
+} catch {
+  process.stderr.write("invalid API URL: HTTPS is required except for explicit private/loopback Hub URLs\n");
+  process.exit(1);
+}
+NODE
+  resolved="$(resolve_identity "$config_file" "$ROLE_SET" "$ROLE" "$NODE_ID_SET" "$NODE_ID" "$API")" || return $?
+ROLE="${resolved%%$'\n'*}"
+NODE_ID="${resolved#*$'\n'}"
+
 install -d -o root -g root -m 700 /etc/pi-fleet /var/lib/pi-fleet /var/lib/pi-fleet/spool
 install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/sbin/pi-fleet-agent
-node - "$API" "$ROLE" "$NODE_ID" <<'NODE'
-const fs=require("fs"); const [apiUrl,role,nodeId]=process.argv.slice(2);
-const label=role==="sovereign"?"Sovereign Pi":"Pentesting Pi";
-fs.writeFileSync("/etc/pi-fleet/agent.json",JSON.stringify({apiBaseUrl:apiUrl,nodeId,role,label})+"\n",{mode:0o600});
-NODE
-chmod 600 /etc/pi-fleet/agent.json
-cat >/etc/systemd/system/pi-fleet-agent.service <<'UNIT'
+
+  enroll_transaction "$config_file" "$agent_file" /var/lib/pi-fleet "$API" "$ROLE" "$NODE_ID"
+
+  cat >/etc/systemd/system/pi-fleet-agent.service.tmp <<'UNIT'
 [Unit]
 Description=Guardian Posse signed Pi fleet telemetry
 After=network-online.target
@@ -34,10 +189,13 @@ ReadWritePaths=/var/lib/pi-fleet /etc/pi-fleet
 [Install]
 WantedBy=multi-user.target
 UNIT
-chmod 644 /etc/systemd/system/pi-fleet-agent.service
-echo "Paste the one-time ticket at the hidden prompt (expires in 30 minutes)."
-read -r -s -p "Enrollment ticket: " ticket; echo
-printf '%s' "$ticket" | /usr/local/sbin/pi-fleet-agent enroll --ticket-stdin
-unset ticket
+  chmod 644 /etc/systemd/system/pi-fleet-agent.service.tmp
+
+  mv -f /etc/systemd/system/pi-fleet-agent.service.tmp /etc/systemd/system/pi-fleet-agent.service
 systemctl daemon-reload
 systemctl enable --now pi-fleet-agent.service
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  install_main "$@"
+fi

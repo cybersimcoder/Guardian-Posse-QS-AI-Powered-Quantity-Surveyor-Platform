@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollmentKit, safeEnrollmentApiUrl } from "../PiFleetDashboard";
+import {
+  authHeaders, mergeFleetNodes, requestBootstrapToken, downloadEnrollmentKit,
+  safeEnrollmentApiUrl, fetchSignedNodeIdentities, signedNodeIdentityForRole, signedNodeIdentitiesForRole,
+} from "../PiFleetDashboard";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -31,6 +34,33 @@ describe("PiFleetDashboard fleet contract", () => {
       { receiptType: "two", label: "generic", gpRef: "2", nodeId: "pi-2", lastSeen: new Date().toISOString(), stale: false, neverSeen: false },
     ]);
     expect(nodes.map((node) => node.label)).toEqual(["Sovereign Pi", "Pentesting Pi"]);
+  });
+
+  it("does not silently choose among multiple signed identities for the same role", () => {
+    const identities = [
+      { nodeId: "custom-sovereign-a", role: "sovereign" as const, lastVerifiedAt: "2025-02-01T00:00:00Z" },
+      { nodeId: "custom-sovereign-b", role: "sovereign" as const, lastVerifiedAt: "2025-03-01T00:00:00Z" },
+      { nodeId: "pi2-pentesting", role: "pentest" as const, lastVerifiedAt: "2025-02-15T00:00:00Z" },
+      { nodeId: "unclassified-key", role: null, lastVerifiedAt: null },
+      { nodeId: "bad/id", role: "sovereign" as const, lastVerifiedAt: "2025-04-01T00:00:00Z" },
+    ];
+    expect(signedNodeIdentitiesForRole(identities, "sovereign").map(identity => identity.nodeId))
+      .toEqual(["custom-sovereign-b", "custom-sovereign-a"]);
+    expect(signedNodeIdentityForRole(identities, "sovereign")).toBeUndefined();
+    expect(signedNodeIdentityForRole(identities, "pentest")?.nodeId).toBe("pi2-pentesting");
+  });
+
+  it("loads registered signing identities with the authenticated read request", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify({
+      identities: [{ nodeId: "custom-pi", role: "pentest", lastVerifiedAt: null }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    await expect(fetchSignedNodeIdentities(vi.fn().mockResolvedValue("clerk-admin")))
+      .resolves.toEqual([{ nodeId: "custom-pi", role: "pentest", lastVerifiedAt: null }]);
+    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/node-identities", expect.objectContaining({
+      credentials: "include",
+      headers: { Authorization: "Bearer clerk-admin" },
+    }));
+    fetchMock.mockRestore();
   });
 
   it("accepts the issuing private-LAN or HTTPS API without shell-unsafe URL characters", () => {
@@ -82,6 +112,9 @@ describe("PiFleetDashboard fleet contract", () => {
     expect(source).toContain("value={hubUrl}");
     expect(source).toContain("pi1-sovereign");
     expect(source).toContain("pi2-pentesting");
+    expect(source).toContain("Use new-install default");
+    expect(source).toContain("active signing-key registry");
+    expect(source).toContain("list=\"pi-signed-node-identities\"");
     expect(source).toContain("Node ID: {node.id}");
     expect(source).toContain("ticket.nodeId");
     expect(source).not.toContain('useState("http://192.168.1.1:8080")');
