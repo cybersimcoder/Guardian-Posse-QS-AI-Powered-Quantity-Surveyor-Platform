@@ -75,6 +75,11 @@ if [ -z "${DATABASE_URL:-}" ]; then
 fi
 
 OS="$(uname -s)"
+if [ "$OS" = Darwin ]; then
+  # Create missing per-role identities in the logged-in user's Keychain.
+  # Existing identities are verified, never rotated by startup.
+  node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+fi
 
 # ---------------------------------------------------------------------------
 # Parse DATABASE_URL so we can run a targeted pg_isready check after Postgres
@@ -450,6 +455,24 @@ done
 _NUCLEUS_CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$REPO_ROOT/.nucleus/codebook.json}"
 _API_BASE="http://localhost:${PORT:-8080}/api"
 
+# The two field processes must never share an identity or sequence state.
+# Only the macOS installation path provisions Keychain credentials here;
+# without operator enrollment, a created key is not an attested node.
+_nucleus_role_env() {
+  local role="$1" dir="$REPO_ROOT/.nucleus/credentials/$1"
+  if [ "$OS" != Darwin ]; then return 0; fi
+  export NUCLEUS_NODE_ID="hub-${role}"
+  export NUCLEUS_NODE_LABEL="Guardian Hub ${role}"
+  export NUCLEUS_CREDENTIAL_BACKEND=keychain
+  export NUCLEUS_ALLOW_FILE_KEY_FALLBACK=false
+  export NUCLEUS_ED25519_PRIVATE_KEY_FILE="$dir/private-key.blob"
+  export NUCLEUS_CREDENTIAL_STATE_FILE="$dir/credential-state.json"
+  export NUCLEUS_OFFLINE_QUEUE_FILE="$dir/offline-queue.enc"
+  export NUCLEUS_OFFLINE_QUEUE_KEY_FILE="$dir/offline-queue.key"
+  export NUCLEUS_CREDENTIAL_ID
+  NUCLEUS_CREDENTIAL_ID="$(node -e 'const s=require(process.argv[1]);if(!s.credentialId)process.exit(1);process.stdout.write(s.credentialId)' "$dir/credential-state.json")"
+}
+
 if [ -f "$_NUCLEUS_CODEBOOK" ]; then
   echo "Starting Nucleus Encoder on http://localhost:${NUCLEUS_ENCODER_PORT} (pre-built codebook loaded) ..."
 else
@@ -457,17 +480,23 @@ else
   echo "  !! TIP: run 'bash scripts/offline/build-codebook.sh' to generate an optimised codebook"
 fi
 
-PORT=$NUCLEUS_ENCODER_PORT NUCLEUS_MODE=encoder \
-  NUCLEUS_API_URL="$_API_BASE" \
-  NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/nucleus-sdk run dev >> /tmp/nucleus-encoder.log 2>&1 &
+(
+  _nucleus_role_env encoder
+  PORT=$NUCLEUS_ENCODER_PORT NUCLEUS_MODE=encoder \
+    NUCLEUS_API_URL="$_API_BASE" \
+    NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+    pnpm --filter @guardian-posse/nucleus-sdk run dev
+) >> /tmp/nucleus-encoder.log 2>&1 &
 ENCODER_PID=$!
 
 echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
-PORT=$NUCLEUS_DECODER_PORT NUCLEUS_MODE=decoder \
-  NUCLEUS_API_URL="$_API_BASE" \
-  NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
-  pnpm --filter @guardian-posse/nucleus-sdk run dev >> /tmp/nucleus-decoder.log 2>&1 &
+(
+  _nucleus_role_env decoder
+  PORT=$NUCLEUS_DECODER_PORT NUCLEUS_MODE=decoder \
+    NUCLEUS_API_URL="$_API_BASE" \
+    NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+    pnpm --filter @guardian-posse/nucleus-sdk run dev
+) >> /tmp/nucleus-decoder.log 2>&1 &
 DECODER_PID=$!
 
 # Wait for both field servers (up to 15 s each)
@@ -484,16 +513,18 @@ echo "  -> Nucleus field servers ready"
 # silent connection failure if the user hasn't disabled that feature.  Use
 # 5173 (Vite's own default) which is safe on macOS and Linux.
 GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
+GUARDIAN_BASE_MARKER="$REPO_ROOT/artifacts/guardian-qs/dist/public/.hub-base-path"
 
 # Build the production bundle if it doesn't exist yet.  The build only needs
 # to run once after install (or after a code update via the GP update checker).
 # It is skipped on subsequent starts so the hub comes up in ~1 second instead
 # of waiting 30–60 s for Vite to JIT-compile everything.
-if [ ! -f "$GUARDIAN_DIST" ]; then
+if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" != "/" ]; then
   echo "Building Guardian QS (first run — this takes ~30 s)..."
   BASE_PATH="/" \
   VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
     pnpm --filter @workspace/guardian-qs run build
+  printf '/\n' > "$GUARDIAN_BASE_MARKER"
   echo "  -> Guardian QS build complete"
 fi
 
@@ -503,15 +534,6 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # no Vite development-server artefacts in the browser console.
 PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run serve &
 WEB_PID=$!
-
-if [ "$NO_OPEN" != "1" ]; then
-  sleep 3
-  if command -v open >/dev/null 2>&1; then
-    open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
-  elif command -v xdg-open >/dev/null 2>&1; then
-    xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
-  fi
-fi
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
 # Each artifact is built once (cached after first run) and served via
@@ -526,6 +548,9 @@ fi
 #  5179   ai-governance-evidence    /ai-governance-evidence/
 #  5180   kojie-tools               /kojie-tools/
 #  5181   kojie-talent-scout        /talent-scout/
+#  5182   sovereign-wl-composer     /sovereign-wl-composer/
+#  5183   lsoa-desktop-agent        /lsoa-desktop-agent/
+#  5184   autospec                  /autospec/
 #
 # Set CORE_ONLY=1 to skip these (e.g. on a resource-constrained Pi):
 #   CORE_ONLY=1 bash scripts/offline/start.sh
@@ -542,6 +567,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     "ai-governance-evidence:5179:/ai-governance-evidence/"
     "kojie-tools:5180:/kojie-tools/"
     "kojie-talent-scout:5181:/talent-scout/"
+    "sovereign-wl-composer:5182:/sovereign-wl-composer/"
+    "lsoa-desktop-agent:5183:/lsoa-desktop-agent/"
+    "autospec:5184:/autospec/"
   )
 
   for _entry in "${SIBLING_CONFIG[@]}"; do
@@ -551,12 +579,15 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _base="${_rest#*:}"
     _pkg="@workspace/${_app}"
     _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
+    _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
 
-    if [ ! -f "$_dist" ]; then
+    if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_base" ]; then
       echo "Building ${_app} for hub (first run — this may take ~30 s)..."
       BASE_PATH="${_base}" \
+      PORT="${_port}" \
       VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
         pnpm --filter "${_pkg}" run build
+      printf '%s\n' "$_base" > "$_base_marker"
       echo "  -> ${_app} build complete"
     fi
 
@@ -691,9 +722,17 @@ if [ "$_api_ready" != true ] || [ "$_postgres_ready" != true ] ||
    [ "$_gov_ready" != true ] || [ "$_audit_ready" != true ] ||
    [ "$_web_ready" != true ]; then
   echo "ERROR: installation is NOT_READY; see $_receipt_path" >&2
+  node -e 'const r=require(process.argv[1]);for(const [name,c] of Object.entries(r.readiness||{}))if(c.required&&!c.ready)console.error("  FAILED:",name,c.detail||"");for(const d of r.dependencies||[])if(d.required&&!d.present)console.error("  MISSING:",d.name)' "$_receipt_path"
   exit 20
 fi
 echo "  -> READY receipt verified: $_receipt_path"
+if [ "$NO_OPEN" != "1" ]; then
+  if command -v open >/dev/null 2>&1; then
+    open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
+  fi
+fi
 
 # ── GP White Label Update Checker (FAM-WUP) ──────────────────────────────────
 # Runs silently in the background. Polls the hub every 15 min (configurable via
@@ -725,6 +764,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  AI Governance Evidence: http://localhost:5179/ai-governance-evidence/"
   echo "  Kojie Nuclear Tools:    http://localhost:5180/kojie-tools/"
   echo "  Kojie Talent Scout:     http://localhost:5181/talent-scout/"
+  echo "  Sovereign WL Composer:  http://localhost:5182/sovereign-wl-composer/"
+  echo "  LSOA Product Page:      http://localhost:5183/lsoa-desktop-agent/"
+  echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
 echo "  Update Checker:         background (see update-checker.log)"
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then

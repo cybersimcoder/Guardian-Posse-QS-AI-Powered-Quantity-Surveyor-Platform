@@ -513,6 +513,8 @@ else
   # SYNC-MARKER-END: hub-keys-update
   ok "Updated managed keys in existing $ENV_FILE"
 fi
+chmod 600 "$ENV_FILE"
+ok "Local Hub configuration is owner-only at $ENV_FILE; start.sh loads it for pnpm services"
 
 # Early exit for --update-url mode
 if [ "$UPDATE_URL_ONLY" = 1 ]; then
@@ -530,6 +532,13 @@ if pnpm approve-builds --yes 2>/dev/null; then
   ok "Native build scripts approved"
 else
   warn "pnpm approve-builds not available (pnpm < 10) — skipping"
+fi
+if [ "$(id -un)" = "$REAL_USER" ]; then
+  node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+else
+  # A root-owned Keychain entry would be unusable by the user's launch agent.
+  sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
 fi
 
 step "6b. Applying database schema"
@@ -891,6 +900,9 @@ WEB_SURFACES=(
   "http://localhost:5179/ai-governance-evidence/"
   "http://localhost:5180/kojie-tools/"
   "http://localhost:5181/talent-scout/"
+  "http://localhost:5182/sovereign-wl-composer/"
+  "http://localhost:5183/lsoa-desktop-agent/"
+  "http://localhost:5184/autospec/"
 )
 for _web_surface in "${WEB_SURFACES[@]}"; do
   if ! _poll_url "$_web_surface" 30; then

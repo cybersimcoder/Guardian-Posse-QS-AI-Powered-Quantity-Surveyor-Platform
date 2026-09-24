@@ -549,6 +549,7 @@ _effective_db_url="${DB_URL_OVERRIDE:-$DATABASE_URL}"
 
 if [ ! -f "$ENV_FILE" ]; then
   # First run: write the full skeleton including the SESSION_SECRET reminder.
+  umask 077
   cat > "$ENV_FILE" <<ENVEOF
 # Created by scripts/offline/install.sh on $(date -u +"%Y-%m-%dT%H:%M:%SZ").
 # Loaded automatically by scripts/offline/start.sh / start.command.
@@ -670,6 +671,8 @@ else
   # has switched to LM Studio / MLX keeps their custom endpoint.
   info "Updated managed keys in existing $ENV_FILE (user keys preserved)"
 fi
+chmod 600 "$ENV_FILE"
+info "Created/updated $ENV_FILE (owner-only); start.sh loads it before launching pnpm services."
 echo
 
 # Early exit for --update-url / --repair mode: all other steps are irrelevant.
@@ -707,6 +710,13 @@ else
   else
     warn "pnpm approve-builds not available (pnpm < 10) — skipping"
   fi
+fi
+
+# The native Mac field nodes have separate Keychain identities. The public
+# enrollment requests still require an operator; installation never claims
+# that key creation is enrollment or live telemetry acceptance.
+if [ "$PLATFORM" = mac ]; then
+  node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
 fi
 echo
 

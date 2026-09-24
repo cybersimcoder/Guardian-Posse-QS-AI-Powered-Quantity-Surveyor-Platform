@@ -9,6 +9,8 @@ Node-signature verification and Hub-chain verification are distinct claims. The 
 
 Only a stored receipt re-verified against its historical credential, fingerprint, predecessor, and Hub tag may be labeled Hub-verified. Administrator-uploaded JSON remains explicitly unverified and must never be silently promoted.
 
-**Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse.
+For a Mac Hub, encoder and decoder identities must be distinct and non-rotating. Private PEM belongs in the logged-in user's Keychain; public PEM/enrollment requests and owner-only sequence state can be provisioned automatically, but enrollment still requires a separate operator decision. Incomplete identity bundles must fail closed rather than silently creating replacements.
 
-**How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed.
+**Why:** Credential rotation must not invalidate historical evidence, and a crash after Hub acceptance but before local state persistence must not permanently strand a node. Exact idempotent replay closes that gap without allowing altered reuse. Automatic replacement of a partially provisioned key would also break the node's identity continuity.
+
+**How to apply:** Preserve credential history, serialize and persist each stream independently, retain an accepted-but-uncommitted signed payload for exact retry, reject future-dated events, and keep every CMMC mapping suggested, non-certifying, and independently reviewed. Verify existing Mac key bundles on reinstall without rotating or treating local key creation as Hub acceptance.
