@@ -194,7 +194,7 @@ function SignInPage() {
           routing="path"
           path={`${basePath}/sign-in`}
           signUpUrl={`${basePath}/sign-up`}
-          forceRedirectUrl={`${basePath}/app/scouts`}
+          forceRedirectUrl={`${basePath}/app/morning-brief`}
         />
       </div>
     </AuthShell>
@@ -219,7 +219,7 @@ function SignUpPage() {
           routing="path"
           path={`${basePath}/sign-up`}
           signInUrl={`${basePath}/sign-in`}
-          forceRedirectUrl={`${basePath}/app/scouts`}
+          forceRedirectUrl={`${basePath}/app/morning-brief`}
         />
       </div>
     </AuthShell>
@@ -260,10 +260,10 @@ function ClerkSessionBridge({ children }: { children: React.ReactNode }) {
       })
       .then((data) => {
         if (!active) return;
-        if (typeof data?.token !== "string" || typeof data?.email !== "string") {
+        if (typeof data?.token !== "string" || typeof data?.email !== "string" || typeof data?.isAdmin !== "boolean") {
           throw new Error("Session exchange returned an invalid response");
         }
-        setSession({ token: data.token, email: data.email, isAdmin: !!data.isAdmin });
+        setSession({ token: data.token, email: data.email, isAdmin: data.isAdmin });
         setState({ userId, status: "ready" });
       })
       .catch(() => {
@@ -347,7 +347,7 @@ function Router() {
       <Route path="/brown-ai" component={BrownAi} />
       <Route path="/sign-in/*?" component={SignInPage} />
       <Route path="/sign-up/*?" component={SignUpPage} />
-      <Route path="/app">{() => <Protected><Scouts /></Protected>}</Route>
+      <Route path="/app">{() => <Redirect to="/app/morning-brief" />}</Route>
       <Route path="/app/scouts">{() => <Protected><Scouts /></Protected>}</Route>
       <Route path="/app/scouts/:id">{(params) => <Protected><ScoutDetail id={Number(params.id)} /></Protected>}</Route>
       <Route path="/app/inbox">{() => <Protected><Inbox /></Protected>}</Route>

@@ -7,7 +7,7 @@ import { RecruitingNav } from "@/components/RecruitingNav";
 import { useSession, clearSession } from "@/lib/auth";
 import { useAppTheme } from "@/lib/theme";
 
-type NavItem = { href: string; label: string; icon: React.ElementType };
+type NavItem = { href: string; label: string; icon: React.ElementType; external?: boolean };
 type NavSection = { section: string; items: NavItem[] };
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -23,28 +23,44 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navSections: NavSection[] = [
     {
-      section: "Start Here",
+      section: "Today",
       items: [
         { href: "/app/morning-brief",    label: "Morning Brief", icon: Sunrise },
         { href: "/app/scorecard",        label: "Scorecard",    icon: Gauge },
-        { href: "/app/scouts",           label: "Scouts",       icon: Users },
-        { href: "/app/inbox",            label: "Inbox",        icon: Inbox },
-        { href: "/app/reviews",          label: "Draft Reviews",icon: ClipboardCheck },
-        { href: "/app/feedback",         label: "Learning",     icon: Brain },
-        { href: "/app/finder",           label: "Lead Finder",  icon: Search },
-        { href: "/app/mood-boards",       label: "Mood Boards",  icon: Sparkles },
-        { href: "/app/candidate-packs",  label: "Pres. Packs",  icon: Package },
-        { href: "/app/pipeline",         label: "Pipeline",     icon: GitBranch },
-        { href: "/app/vault",            label: "Resume Vault", icon: Archive },
-        { href: "/app/calls",            label: "Calls",        icon: Phone },
-        { href: "/app/compliance-brief", label: "Compliance",   icon: ShieldCheck },
-        { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
       ],
     },
     {
-      section: "Chains",
+      section: "Find & Prepare",
       items: [
-        { href: "/app/risk-register",      label: "AI Risk Register", icon: ShieldAlert },
+        { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
+        { href: "/app/sources",          label: "Sources",      icon: Search },
+        { href: "/app/scouts",           label: "Scouts",       icon: Users },
+        { href: "/app/finder",           label: "Lead Finder",  icon: Search },
+        { href: "/app/vault",            label: "Resume Vault", icon: Archive },
+      ],
+    },
+    {
+      section: "Engage & Advance",
+      items: [
+        { href: "/app/mood-boards",       label: "Mood Boards",  icon: Sparkles },
+        { href: "/app/candidate-packs",  label: "Pres. Packs",  icon: Package },
+        { href: "/app/inbox",            label: "Inbox",        icon: Inbox },
+        { href: "/app/reviews",          label: "Draft Reviews",icon: ClipboardCheck },
+        { href: "/app/calls",            label: "Calls",        icon: Phone },
+        { href: "/app/pipeline",         label: "Pipeline",     icon: GitBranch },
+        { href: "/app/feedback",         label: "Learning",     icon: Brain },
+      ],
+    },
+    {
+      section: "Governance",
+      items: [
+        { href: "/app/compliance-brief", label: "Compliance",   icon: ShieldCheck },
+        { href: "/app/risk-register",    label: "AI Risk Register", icon: ShieldAlert },
+      ],
+    },
+    {
+      section: "SpiderClaw Operations",
+      items: [
         { href: "/app/spiderclaw",         label: "SpiderClaw AI",    icon: Bot },
         { href: "/app/spiderclaw-deploy",  label: "Pi Deployment",    icon: Server },
         { href: "/app/spiderclaw-posture", label: "Posture Report",   icon: Shield },
@@ -52,6 +68,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/app/spiderclaw-pipeline",label: "Data Pipeline",    icon: ArrowLeftRight },
       ],
     },
+    ...(session?.isAdmin ? [{
+      section: "Admin",
+      items: [{ href: "/guardian-qs/recruiting-moderation", label: "Job Moderation", icon: ShieldCheck, external: true }],
+    }] : []),
   ];
 
   function handleSignOut() {
@@ -91,18 +111,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="space-y-0.5">
                 {sec.items.map((item) => {
-                  const isActive = location.startsWith(item.href);
+                  const isActive = !item.external && (location === item.href || location.startsWith(`${item.href}/`));
                   const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
+                  const className = `group relative flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium ${
                         isActive
                           ? "text-[#00E5FF]"
                           : "text-white/50 hover:text-white/90 hover:bg-white/[0.04]"
-                      }`}
-                    >
+                      }`;
+                  const content = (
+                    <>
                       {isActive && (
                         <motion.span
                           layoutId="nav-active-pill"
@@ -119,8 +136,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         className={`relative z-10 w-4 h-4 shrink-0 ${isActive ? "drop-shadow-[0_0_6px_rgba(0,229,255,0.8)]" : "transition-transform group-hover:scale-110"}`}
                       />
                       <span className="relative z-10">{item.label}</span>
-                    </Link>
+                    </>
                   );
+                  return item.external
+                    ? <a key={item.href} href={item.href} className={className}>{content}</a>
+                    : <Link key={item.href} href={item.href} className={className}>{content}</Link>;
                 })}
               </div>
             </div>

@@ -70,6 +70,8 @@ interface Props {
 export function PaywallGate({ productKey, children, incrementOnMount = false }: Props) {
   const { session, isLoaded } = useSession();
   const [access, setAccess] = useState<AccessStatus | null>(null);
+  const [accessError, setAccessError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
@@ -82,6 +84,9 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   useEffect(() => {
     if (!isLoaded || !session) return;
     let alive = true;
+    setLoading(true);
+    setAccessError(false);
+    setAccess(null);
 
     (async () => {
       try {
@@ -91,7 +96,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
 
         if (checkoutConfigId && checkoutConfigId !== "1") {
           setActivating(true);
-          await fetch(`${API_BASE}whop/activate`, {
+          const activation = await fetch(`${API_BASE}whop/activate`, {
             method: "POST",
             credentials: "include",
             headers: {
@@ -100,6 +105,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
             },
             body: JSON.stringify({ checkoutConfigId, productKey }),
           });
+          if (!activation.ok) throw new Error(`activation failed: ${activation.status}`);
           window.history.replaceState({}, "", window.location.pathname);
           setActivating(false);
         }
@@ -107,21 +113,21 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
         let status = await fetchAccess(productKey, token);
 
         if (incrementOnMount && !incrementedRef.current && !status.isSubscribed && (status.trialUsesRemaining ?? 0) > 0) {
-          incrementedRef.current = true;
           status = await incrementTrial(productKey, token);
+          incrementedRef.current = true;
         }
 
         if (alive) setAccess(status);
       } catch (err) {
         console.error("[PaywallGate]", err);
-        if (alive) setAccess({ hasAccess: true, isSubscribed: false, trialUsesRemaining: null, plans: [] });
+        if (alive) setAccessError(true);
       } finally {
-        if (alive) setLoading(false);
+        if (alive) { setActivating(false); setLoading(false); }
       }
     })();
 
     return () => { alive = false; };
-  }, [isLoaded, session, productKey, incrementOnMount, getToken]);
+  }, [isLoaded, session, productKey, incrementOnMount, getToken, retryKey]);
 
   const handleCheckout = async (plan: PlanInfo) => {
     setCheckoutLoading(plan.planId);
@@ -139,6 +145,17 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (accessError) {
+    return (
+      <div role="alert" className="mx-auto max-w-md p-8 text-center">
+        <h1 className="text-xl font-semibold">Could not verify workspace access</h1>
+        <p className="mt-2 text-sm text-muted-foreground">The access check is unavailable. Your trial balance will be checked again when you retry.</p>
+        <button type="button" className="mt-5 rounded-md bg-primary px-4 py-2 text-primary-foreground"
+          onClick={() => setRetryKey(value => value + 1)}>Retry access check</button>
       </div>
     );
   }

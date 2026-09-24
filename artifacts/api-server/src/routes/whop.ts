@@ -17,6 +17,7 @@ import crypto from "node:crypto";
 import { pool } from "@workspace/db";
 import { whopFetch } from "../services/whopClient.js";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { resolveClerkEmailIdentity } from "../services/clerkEmailIdentity.js";
 
 const router = Router();
 
@@ -82,7 +83,7 @@ function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never 
  * Resolve whether the current request belongs to a platform admin.
  * Handles both auth paths:
  *   - OTP custom JWT: verifiedIsAdmin is set by the requireAuth/optionalAuth middleware.
- *   - Clerk JWT: we fetch the primary email from Clerk and check isAdminEmail().
+ *   - Clerk session: we check verified admin email addresses on the account.
  */
 async function resolveIsAdmin(req: any, userKey: string | null): Promise<boolean> {
   // OTP path — middleware already decoded the token and set verifiedIsAdmin.
@@ -96,10 +97,7 @@ async function resolveIsAdmin(req: any, userKey: string | null): Promise<boolean
   if (userKey && userKey.startsWith("user_")) {
     try {
       const user = await clerkClient.users.getUser(userKey);
-      const email = user.emailAddresses.find(
-        (e: any) => e.id === user.primaryEmailAddressId
-      )?.emailAddress;
-      return isAdminEmail(email);
+      return resolveClerkEmailIdentity(user).isAdmin;
     } catch {
       return false;
     }

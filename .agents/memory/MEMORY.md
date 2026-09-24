@@ -146,4 +146,5 @@
 - [Recruiter review versus dispatch](recruiter-review-versus-dispatch.md) — approval records an exact-draft decision, not permission to bypass outreach compliance or automatically send.
 - [Recruiter sender identity boundary](recruiter-sender-identity-boundary.md) — candidate mail must originate from the designated reply inbox; never use a different sender or silently fall back.
 - [Recruiter candidate ownership boundary](recruiter-candidate-ownership-boundary.md) — visibility requires both scout and contact ownership; global provider dedup can strand another owner's discovery.
+- [Recruiter admin email identity](recruiter-admin-email-identity.md) — verified secondary Clerk addresses may establish admin identity; unverified aliases never do.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.

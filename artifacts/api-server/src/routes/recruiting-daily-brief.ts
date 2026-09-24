@@ -10,12 +10,9 @@ import { pool } from "@workspace/db";
 
 const router = Router();
 
-function ownerOf(req: any): string | null {
-  return typeof req.verifiedEmail === "string" ? req.verifiedEmail.trim().toLowerCase() : null;
-}
-
 router.post("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, res): Promise<void> => {
-  const owner = ownerOf(req);
+  const owner = typeof (req as any).verifiedEmail === "string"
+    ? (req as any).verifiedEmail.trim().toLowerCase() : null;
   if (!owner) { res.status(401).json({ error: "auth_required" }); return; }
   const { enabled, localTime = DEFAULT_BRIEF_LOCAL_TIME, timeZone = DEFAULT_BRIEF_TIME_ZONE } = req.body ?? {};
   if (typeof enabled !== "boolean" || !isValidLocalTime(localTime) || !isValidTimeZone(timeZone)) {
@@ -33,7 +30,8 @@ router.post("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, r
 });
 
 router.get("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, res): Promise<void> => {
-  const owner = ownerOf(req);
+  const owner = typeof (req as any).verifiedEmail === "string"
+    ? (req as any).verifiedEmail.trim().toLowerCase() : null;
   if (!owner) { res.status(401).json({ error: "auth_required" }); return; }
   try {
     const result = await pool.query(`SELECT owner_email,enabled,local_time,time_zone,updated_at FROM recruiting_daily_brief_schedules WHERE owner_email=$1`, [owner]);
