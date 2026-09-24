@@ -53,12 +53,29 @@ async function officeRequest(homeId: string, getToken: () => Promise<string | nu
   return result.office ? clientOfficeProfile(result.office) : null;
 }
 
+async function fetchOwnedHomeIds(getToken: () => Promise<string | null>): Promise<string[]> {
+  const token = await getToken();
+  const response = await fetch(`${API_BASE}hns/office-homes`, {
+    credentials: "include",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.ok !== true) throw new Error(data?.error || "Home IDs unavailable");
+  if (!Array.isArray(data.homeIds) || !data.homeIds.every((id: unknown) => typeof id === "string")) {
+    throw new Error("Invalid Home ID list");
+  }
+  return data.homeIds;
+}
+
 const fieldStyle = "mt-1.5 w-full rounded-lg border border-border/50 bg-background/70 px-3 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-cyan-400/70";
 const labelStyle = "block text-xs font-medium text-foreground/80";
 
 export default function OfficeReadiness({ initialHomeId = "" }: { initialHomeId?: string }) {
   const { getToken } = useAuth();
   const [inputId, setInputId] = useState(initialHomeId);
+  const [ownedHomeIds, setOwnedHomeIds] = useState<string[]>([]);
+  const [homesError, setHomesError] = useState("");
+  const [homesLoading, setHomesLoading] = useState(true);
   const [loadedId, setLoadedId] = useState("");
   const [profile, setProfile] = useState<OfficeProfile>(defaultOfficeProfile);
   const [savedProfile, setSavedProfile] = useState<OfficeProfile | null>(null);
@@ -66,6 +83,17 @@ export default function OfficeReadiness({ initialHomeId = "" }: { initialHomeId?
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const requestSequence = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    setHomesLoading(true);
+    void fetchOwnedHomeIds(getToken).then(ids => {
+      if (active) { setOwnedHomeIds(ids); setHomesError(""); }
+    }).catch(e => {
+      if (active) { setOwnedHomeIds([]); setHomesError(e instanceof Error ? e.message : "Home IDs unavailable"); }
+    }).finally(() => { if (active) setHomesLoading(false); });
+    return () => { active = false; };
+  }, [getToken]);
 
   async function load(id: string) {
     const cleanId = id.trim();
@@ -159,6 +187,12 @@ export default function OfficeReadiness({ initialHomeId = "" }: { initialHomeId?
             </button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Use the Home ID from your HNS configuration record. Sign in as its owner; an unknown or unauthorized ID returns an API error.</p>
+          {homesLoading ? <p className="mt-2 text-xs text-muted-foreground">Finding your saved Home IDs…</p>
+            : homesError ? <p role="status" className="mt-2 text-xs text-amber-300">Could not list your Home IDs: {homesError}</p>
+              : ownedHomeIds.length > 0 ? <div data-testid="list-owned-home-ids" className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-muted-foreground">Your saved Home IDs:</span>
+                {ownedHomeIds.map(id => <button key={id} type="button" onClick={() => { setInputId(id); void load(id); }} className="rounded-lg border border-cyan-500/40 px-2 py-1 font-mono text-cyan-200 hover:bg-cyan-500/10">{id}</button>)}
+              </div> : <p className="mt-2 text-xs text-muted-foreground">No owner-scoped Home IDs yet. Record a Home Network configuration first; existing ownerless records are not automatically claimed.</p>}
         </div>
 
         {phase === "loading" && <div role="status" data-testid="status-office-loading" className="animate-pulse space-y-2"><div className="h-5 w-40 rounded bg-muted/60" /><div className="h-24 rounded bg-muted/40" /></div>}

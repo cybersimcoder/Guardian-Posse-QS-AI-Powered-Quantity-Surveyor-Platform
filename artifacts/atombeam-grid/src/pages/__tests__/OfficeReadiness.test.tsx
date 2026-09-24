@@ -23,11 +23,14 @@ describe("office readiness", () => {
   it("strips the server homeId across load, edit, save, edit, and save", async () => {
     let stored = { ...defaultOfficeProfile, routerModel: "Existing Edge Router" };
     const fetcher = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (_url.endsWith("hns/office-homes")) return { ok: true, json: async () => ({ ok: true, homeIds: ["HOME-OFFICE-7"] }) };
+      if (_url.endsWith("/pi")) return { ok: true, json: async () => ({ ok: true, pi: null, candidates: [] }) };
       if (init?.method === "PUT") stored = JSON.parse(init.body as string);
       return { ok: true, json: async () => ({ ok: true, office: { ...stored, homeId: "HOME-OFFICE-7" } }) };
     });
     vi.stubGlobal("fetch", fetcher);
     const view = render(<OfficeReadiness />);
+    expect(await screen.findByTestId("list-owned-home-ids")).toHaveProperty("textContent", expect.stringContaining("HOME-OFFICE-7"));
     fireEvent.change(screen.getByTestId("input-office-home-id"), { target: { value: "HOME-OFFICE-7" } });
     fireEvent.click(screen.getByTestId("button-load-office"));
     await screen.findByDisplayValue("Existing Edge Router");

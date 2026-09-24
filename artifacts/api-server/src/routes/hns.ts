@@ -288,14 +288,48 @@ async function officePiStatus(homeId: string) {
   };
 }
 
+async function officePiCandidates(homeId: string): Promise<string[]> {
+  const result = await db.execute(sql`
+    SELECT DISTINCT k.node_id
+    FROM pi_telemetry_node_keys k
+    JOIN pi_telemetry_packets p ON p.node_id = k.node_id AND p.key_id = k.key_id
+    WHERE k.status = 'active' AND k.algorithm = 'Ed25519'
+      AND p.accepted = TRUE AND p.crypto_status = 'verified'
+      AND p.payload->>'role' = 'sovereign' AND p.payload->>'homeId' = ${homeId}
+    ORDER BY k.node_id LIMIT 50
+  `);
+  return result.rows.map(row => (row as { node_id: string }).node_id);
+}
+
 router.get("/hns/office/:homeId/pi", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
   try {
     const homeId = await officePiOwner(req, res);
     if (!homeId) return;
-    res.json({ ok: true, pi: await officePiStatus(homeId) });
+    const [pi, candidates] = await Promise.all([officePiStatus(homeId), officePiCandidates(homeId)]);
+    res.json({ ok: true, pi, candidates });
   } catch (e) {
     req.log?.error({ err: e }, "office Pi status failed");
     res.status(500).json({ ok: false, error: "Office Pi status unavailable" });
+  }
+});
+
+router.get("/hns/office-homes", requireHnsIdentity, async (req: Request, res: Response): Promise<void> => {
+  try {
+    await ensureHnsTables();
+    const email = ((req as any).verifiedEmail as string | undefined ?? "").toLowerCase().trim();
+    if (!email) {
+      res.status(401).json({ ok: false, error: "Verified account required" });
+      return;
+    }
+    const result = await db.execute(sql`
+      SELECT home_id FROM hns_deployments
+      WHERE lower(owner_email) = ${email}
+      ORDER BY updated_at DESC LIMIT 100
+    `);
+    res.json({ ok: true, homeIds: result.rows.map(row => (row as { home_id: string }).home_id) });
+  } catch (e) {
+    req.log?.error({ err: e }, "office Home ID list failed");
+    res.status(500).json({ ok: false, error: "Home ID list unavailable" });
   }
 });
 

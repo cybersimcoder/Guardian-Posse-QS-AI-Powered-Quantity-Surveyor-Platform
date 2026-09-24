@@ -12,6 +12,16 @@ const fixture = vi.hoisted(() => {
       const owner = deployments.get(homeId);
       return { rows: owner === undefined ? [] : [{ owner_email: owner }] };
     }
+    if (text.includes("SELECT home_id FROM hns_deployments")) {
+      const email = String(query.values[0]);
+      return { rows: [...deployments.entries()].filter(([, owner]) => owner === email).map(([id]) => ({ home_id: id })) };
+    }
+    if (text.includes("SELECT DISTINCT k.node_id")) {
+      const home = String(query.values[0]);
+      return { rows: [...receipts.values()].filter(receipt =>
+        receipt.homeId === home && receipt.role === "sovereign" && receipt.active && receipt.accepted,
+      ).map(receipt => ({ node_id: receipt.nodeId })) };
+    }
     if (text.includes("INSERT INTO hns_office_pi_links")) {
       piLinks.set(homeId, String(query.values[1]));
       return { rows: [] };
@@ -295,7 +305,28 @@ describe("HNS owner-scoped office PLAN profile API", () => {
     receipt.receivedAt = new Date(Date.now() - 180_000);
     expect((await invokeAuthenticated("get", route, req())).body).toMatchObject({ pi: { status: "stale" } });
     expect((await invokeAuthenticated("delete", route, req())).body).toEqual({ ok: true, pi: null });
-    expect((await invokeAuthenticated("get", route, req())).body).toEqual({ ok: true, pi: null });
+    expect((await invokeAuthenticated("get", route, req())).body).toEqual({ ok: true, pi: null, candidates: ["pi-office"] });
+  });
+
+  it("shows only the verified owner's Home IDs and only matching signed Pi candidates", async () => {
+    const req = (email?: string) => ({
+      headers: email ? { authorization: `Bearer platform:${email}` } : {},
+    });
+    expect((await invokeAuthenticated("get", "/hns/office-homes", req())).statusCode).toBe(401);
+    expect((await invokeAuthenticated("get", "/hns/office-homes", req("owner@example.com"))).body)
+      .toEqual({ ok: true, homeIds: ["owned-home"] });
+    expect((await invokeAuthenticated("get", "/hns/office-homes", req("other@example.com"))).body)
+      .toEqual({ ok: true, homeIds: [] });
+    fixture.receipts.set("pi-office", {
+      nodeId: "pi-office", homeId: "owned-home", role: "sovereign",
+      receivedAt: new Date(), verifiedAt: new Date(), receiptHash: "receipt-1", active: true, accepted: true,
+    });
+    const ownerReq = { ...req("owner@example.com"), params: { homeId: "owned-home" } };
+    expect((await invokeAuthenticated("get", "/hns/office/:homeId/pi", ownerReq)).body)
+      .toMatchObject({ candidates: ["pi-office"] });
+    expect((await invokeAuthenticated("get", "/hns/office/:homeId/pi", {
+      ...req("other@example.com"), params: { homeId: "owned-home" },
+    })).statusCode).toBe(403);
   });
 
   it("binds Clerk deployment ownership and permits the same owner via platform JWT", async () => {

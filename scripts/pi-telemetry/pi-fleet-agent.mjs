@@ -67,7 +67,18 @@ function identity() {
 function cfg() {
   const c = JSON.parse(readProtected(configFile));
   if (!c.apiBaseUrl || !c.nodeId || !c.role || !c.label) throw new Error("invalid agent configuration");
+  if (c.homeId !== undefined && (c.role !== "sovereign" || !validHomeId(c.homeId))) throw new Error("invalid office Home ID in agent configuration");
   assertApiUrl(c.apiBaseUrl); return c;
+}
+export const validHomeId = (value) => typeof value === "string" && /^[A-Za-z0-9._:-]{2,128}$/.test(value);
+export function withHomeId(config, homeId) {
+  if (config.role !== "sovereign" || !validHomeId(homeId)) throw new Error("a valid Home ID can only be set on a Sovereign Pi");
+  return { ...config, homeId };
+}
+export function setHomeId(homeId) {
+  if (process.getuid?.() !== 0) throw new Error("set-home-id must be run as root on the physical Pi");
+  const c = cfg();
+  atomic(configFile, JSON.stringify(withHomeId(c, homeId)) + "\n");
 }
 async function post(url, body, headers = {}) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) });
@@ -91,8 +102,9 @@ function makeReceipt(c, id, state, payload) {
   r.signature = crypto.sign(null, Buffer.from(signingPayload(r)), id.pem).toString("base64");
   return r;
 }
-export async function sendOnce(payload = { role: cfg().role, label: cfg().label, health: "ok" }) {
+export async function sendOnce(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
+  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}) };
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
   // A queued receipt is immutable: retries must submit its original signature,
@@ -121,7 +133,7 @@ export function identityStatus() {
     ).digest("hex")
     : null;
   return {
-    nodeId: c.nodeId, role: c.role, label: c.label,
+    nodeId: c.nodeId, role: c.role, label: c.label, homeId: c.homeId ?? null,
     keyId: c.keyId || null, publicKeyFingerprintSha256: fingerprint,
     privateKeyPresent, localEnrollmentConfigured: c.enrolled === true && !!c.keyId,
   };
@@ -130,6 +142,10 @@ async function main() {
   const command = process.argv[2];
   if (command === "identity-status") {
     process.stdout.write(`${JSON.stringify(identityStatus(), null, 2)}\n`); return;
+  }
+  if (command === "set-home-id") {
+    if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent set-home-id <Home ID>");
+    setHomeId(process.argv[3]); return;
   }
   if (command === "enroll") {
     if (process.argv[3] !== "--ticket-stdin") throw new Error("ticket must be supplied on protected stdin");
@@ -145,6 +161,6 @@ async function main() {
       await new Promise(r => setTimeout(r, 30000));
     }
   }
-  throw new Error("usage: pi-fleet-agent identity-status | enroll --ticket-stdin | run");
+  throw new Error("usage: pi-fleet-agent identity-status | set-home-id <Home ID> | enroll --ticket-stdin | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

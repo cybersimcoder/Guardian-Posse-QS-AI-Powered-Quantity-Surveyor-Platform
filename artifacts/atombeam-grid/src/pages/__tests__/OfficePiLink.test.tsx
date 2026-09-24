@@ -18,7 +18,7 @@ describe("office Pi reporting", () => {
     const fetcher = vi.fn(async (_url: string, options?: RequestInit) => {
       if (options?.method === "PUT") linked = JSON.parse(options.body as string).nodeId;
       if (options?.method === "DELETE") linked = null;
-      return { ok: true, json: async () => ({ ok: true, pi: linked ? {
+      return { ok: true, json: async () => ({ ok: true, candidates: confirmed ? ["pi-sovereign-1"] : [], pi: linked ? {
         nodeId: linked, status: confirmed ? "reporting" : "unconfirmed",
         capturedAt: new Date().toISOString(), freshnessSeconds: 150,
         lastVerifiedAt: confirmed ? new Date().toISOString() : null,
@@ -38,6 +38,7 @@ describe("office Pi reporting", () => {
     confirmed = true;
     view.rerender(<OfficePiLink homeId="HOME-8" />);
     expect(await screen.findByText(/Signed Pi reports Home ID HOME-8/)).toBeTruthy();
+    expect(await screen.findByText("pi-sovereign-1", { selector: "button" })).toBeTruthy();
     fireEvent.click(screen.getByTestId("button-unlink-office-pi"));
     await screen.findByText("No Pi linked to this office.");
   });

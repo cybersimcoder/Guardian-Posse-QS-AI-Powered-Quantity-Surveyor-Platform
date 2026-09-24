@@ -26,5 +26,15 @@ within the dashboard window.
    The Edge does not replace enrollment: it may relay traffic, but only
    accepted signed heartbeats make either Pi online.
 
+To associate the Sovereign Pi with an owner-created Home ID, copy the ID shown
+under **Home Networking → Small office**. On the *physical Sovereign Pi*, with
+the signed fleet agent installed, run `sudo pi-fleet-agent set-home-id HOME-ID`
+and then `sudo systemctl restart pi-fleet-agent.service`. Check
+`sudo pi-fleet-agent identity-status` to confirm the ID was saved. This changes
+only the local protected agent configuration; it does not change Wi-Fi or the
+router. The next verified heartbeat signs the Home ID. It is the node's claim
+of association, not independent proof of its physical location or Mac Hub link.
+Never configure the Home ID on a different office's Pi.
+
 If a ticket expires or enrollment fails, return to the signed-in dashboard and
 issue a new ticket. Never reuse a consumed ticket.

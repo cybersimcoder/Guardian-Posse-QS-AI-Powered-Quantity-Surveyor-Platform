@@ -11,7 +11,7 @@ type OfficePi = {
   freshnessSeconds: number;
 };
 
-async function requestPi(homeId: string, getToken: () => Promise<string | null>, method = "GET", nodeId?: string): Promise<OfficePi | null> {
+async function requestPi(homeId: string, getToken: () => Promise<string | null>, method = "GET", nodeId?: string): Promise<{ pi: OfficePi | null; candidates: string[] }> {
   const token = await getToken();
   const response = await fetch(`${API_BASE}hns/office/${encodeURIComponent(homeId)}/pi`, {
     method,
@@ -21,17 +21,21 @@ async function requestPi(homeId: string, getToken: () => Promise<string | null>,
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || data?.ok !== true) throw new Error(data?.error || `Office Pi request failed (${response.status})`);
-  if (data.pi === null) return null;
-  if (!data.pi || typeof data.pi.nodeId !== "string" || !["unconfirmed", "stale", "reporting"].includes(data.pi.status)
-    || typeof data.pi.capturedAt !== "string" || typeof data.pi.freshnessSeconds !== "number") {
+  const candidates = data.candidates === undefined ? [] : data.candidates;
+  if (!Array.isArray(candidates) || !candidates.every((candidate: unknown) => typeof candidate === "string" && /^[A-Za-z0-9._:-]{2,128}$/.test(candidate))) {
+    throw new Error("Invalid office Pi candidates");
+  }
+  if (data.pi !== null && (!data.pi || typeof data.pi.nodeId !== "string" || !["unconfirmed", "stale", "reporting"].includes(data.pi.status)
+    || typeof data.pi.capturedAt !== "string" || typeof data.pi.freshnessSeconds !== "number")) {
     throw new Error("Invalid office Pi response");
   }
-  return data.pi as OfficePi;
+  return { pi: data.pi as OfficePi | null, candidates };
 }
 
 export default function OfficePiLink({ homeId }: { homeId: string }) {
   const { getToken } = useAuth();
   const [pi, setPi] = useState<OfficePi | null>(null);
+  const [candidates, setCandidates] = useState<string[]>([]);
   const [nodeId, setNodeId] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -40,13 +44,17 @@ export default function OfficePiLink({ homeId }: { homeId: string }) {
 
   useEffect(() => {
     let active = true;
-    setPi(null); setNodeId(""); setError(""); setLoading(true);
+    setPi(null); setCandidates([]); setNodeId(""); setError(""); setLoading(true);
     const poll = async () => {
       try {
         const result = await requestPi(homeId, getToken);
-        if (active) { setPi(result); setNodeId(result?.nodeId ?? ""); setError(""); }
+        if (active) {
+          setPi(result.pi); setCandidates(result.candidates);
+          setNodeId(current => current || result.pi?.nodeId || "");
+          setError("");
+        }
       } catch (e) {
-        if (active) { setPi(null); setError(e instanceof Error ? e.message : "Office Pi status unavailable"); }
+        if (active) { setPi(null); setCandidates([]); setError(e instanceof Error ? e.message : "Office Pi status unavailable"); }
       } finally { if (active) setLoading(false); }
     };
     void poll();
@@ -60,8 +68,9 @@ export default function OfficePiLink({ homeId }: { homeId: string }) {
     setBusy(true); setError("");
     try {
       const result = await requestPi(homeId, getToken, method, method === "PUT" ? nodeId.trim() : undefined);
-      setPi(result);
-      setNodeId(result?.nodeId ?? "");
+      setPi(result.pi);
+      setCandidates(result.candidates);
+      setNodeId(result.pi?.nodeId ?? "");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not update office Pi link");
     } finally { setBusy(false); }
@@ -80,6 +89,16 @@ export default function OfficePiLink({ homeId }: { homeId: string }) {
         onClick={() => void update("PUT")} className="rounded-lg bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 disabled:opacity-40">Save link</button>
       {pi && <button data-testid="button-unlink-office-pi" type="button" disabled={busy} onClick={() => void update("DELETE")} className="rounded-lg border border-border/50 px-4 py-2 text-xs disabled:opacity-40">Remove link</button>}
     </div>
+    {!loading && !error && candidates.length > 0 && <div className="mt-3 text-xs">
+      <span className="text-muted-foreground">Signed Sovereign Pi IDs claiming this Home ID: </span>
+      {candidates.map(candidate => <button key={candidate} type="button" onClick={() => setNodeId(candidate)} className="mr-2 mt-1 rounded border border-cyan-500/40 px-2 py-1 font-mono text-cyan-200 hover:bg-cyan-500/10">{candidate}</button>)}
+    </div>}
+    {!loading && !error && candidates.length === 0 && <p className="mt-2 text-xs text-muted-foreground">No signed Sovereign Pi ID claims this Home ID yet. Check Pi Fleet for an enrolled ID; the Pi must include this Home ID in its signed receipt before office reporting can be confirmed.</p>}
+    { /^[A-Za-z0-9._:-]{2,128}$/.test(homeId) &&
+      <p className="mt-3 text-xs text-muted-foreground">On the physical Sovereign Pi, after installing the signed fleet agent, set its office claim locally and restart it (no router settings change):
+        <code className="mt-1 block break-all rounded bg-background/70 p-2 text-cyan-200">sudo pi-fleet-agent set-home-id {homeId} &amp;&amp; sudo systemctl restart pi-fleet-agent.service</code>
+        Check the saved ID with <code>sudo pi-fleet-agent identity-status</code>. This does not automatically install the updated agent on your Pi.
+      </p>}
     {loading && <p role="status" className="mt-3 text-xs">Checking signed office evidence…</p>}
     {error && <p role="alert" className="mt-3 text-xs text-amber-300">{error}. Reporting status is unknown.</p>}
     {!loading && !error && <div data-testid="status-office-pi" className="mt-3 text-xs">
