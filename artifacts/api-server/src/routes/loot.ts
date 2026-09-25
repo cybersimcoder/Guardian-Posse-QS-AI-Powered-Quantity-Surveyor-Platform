@@ -329,6 +329,15 @@ lootRouter.get("/pcap/list", requireGpSuperAdmin, (_req: Request, res: Response)
 
 // ── POST /pcap/upload — Packet Squirrel / Pi posts raw PCAP binary ───────────
 lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => {
+  const hostedRuntime = process.env.REPLIT_DEPLOYMENT === "1" ||
+    (process.env.NODE_ENV === "production" && process.env.REPLIT_DEPLOYMENT !== "0");
+  if (hostedRuntime) {
+    return res.status(410).json({
+      error: "Unscoped shared-key PCAP upload is disabled on hosted runtimes. Use owner-bound Pi2 capture ingestion.",
+      durableStorage: false,
+    });
+  }
+
   const queryFilename = req.query["filename"];
   const headerFilename = req.headers["x-pcap-filename"];
   if ((queryFilename !== undefined && typeof queryFilename !== "string") ||

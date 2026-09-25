@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════════
 #  Guardian Posse™ — Hak5 Loot Sync
-#  Pulls loot from a Bash Bunny or Packet Squirrel USB mount and posts it to
-#  the GP Hub's loot ingest API, generating a LOOT-CR compliance receipt.
+#  Pulls loot from a mounted Hak5 device and posts it to a configured local/offline Hub.
+#  Packet Squirrel synchronization is explicitly operator-invoked after mount.
+#  The shared-key PCAP route is offline-only; hosted Hub uploads require the
+#  signed Pi2 helper, enrollment, and an owner-bound passive campaign.
 #
 #  Usage:
 #    bash scripts/offline/loot-sync.sh [OPTIONS]
@@ -16,13 +18,11 @@
 #    --pcap-dir DIR         Local Hub PCAP dir (default: /var/gp/pcap)
 #    --mount-base DIR       USB mount base dir (default: /media/pi or /run/media)
 #    --dry-run              Print what would be synced without doing it
+#    --offline-only         Explicitly permit legacy PCAP upload to private Hub IPs only
 #    --quiet                Suppress progress output
 #
-#  Automatic udev trigger (add to /etc/udev/rules.d/99-gp-loot-sync.rules):
-#    SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="BASHBUNNY",
-#      RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device bashbunny"
-#    SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="squirrel",
-#      RUN+="/bin/bash /opt/gp-pentest-pi/loot-sync.sh --device squirrel"
+#  Pi2 install: /opt/spiderclaw/loot-sync.sh (offline-only; operator invoked using the
+#  gp-loot-sync.service oneshot after verifying the device has mounted).
 #
 #  Receipts: LOOT-CR (Hub API) · HKAT-CR (auto from pentest agent)
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -37,9 +37,10 @@ LOOT_DIR="/var/gp/loot"
 PCAP_DIR="${PCAP_DIR:-/var/gp/pcap}"
 DRY_RUN=0
 QUIET=0
+OFFLINE_ONLY=0
 
 # Common mount bases — try in order
-MOUNT_BASES=("/media/pi" "/media/$USER" "/run/media/$USER" "/mnt" "/Volumes")
+MOUNT_BASES=("/media/pi" "/media/$USER" "/run/media/$USER" "/media" "/run/media" "/mnt" "/Volumes")
 
 # Device label → mount subdirectory name
 BASHBUNNY_LABELS=("BASHBUNNY" "BashBunny" "bashbunny")
@@ -58,6 +59,7 @@ while [[ $# -gt 0 ]]; do
     --pcap-dir)     PCAP_DIR="$2"; shift 2 ;;
     --mount-base)   MOUNT_BASES=("$2"); shift 2 ;;
     --dry-run)      DRY_RUN=1; shift ;;
+    --offline-only) OFFLINE_ONLY=1; shift ;;
     --quiet)        QUIET=1; shift ;;
     *) printf 'Unknown option: %s\n' "$1" >&2; exit 1 ;;
   esac
@@ -83,6 +85,43 @@ file_size() {
   else
     stat -f '%z' "$1"
   fi
+}
+
+is_offline_hub_target() {
+  python3 - "$HUB_URL" <<'PY'
+import ipaddress
+import sys
+from urllib.parse import urlsplit
+
+try:
+    url = urlsplit(sys.argv[1])
+    if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password:
+        raise ValueError("invalid URL")
+    host = url.hostname.lower().rstrip(".")
+    if host == "localhost":
+        raise SystemExit(0)
+    address = ipaddress.ip_address(host)
+    if isinstance(address, ipaddress.IPv4Address):
+        allowed = any(address in ipaddress.ip_network(net) for net in (
+            "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+            "127.0.0.0/8", "169.254.0.0/16",
+        ))
+    else:
+        allowed = any(address in ipaddress.ip_network(net) for net in (
+            "::1/128", "fc00::/7", "fe80::/10",
+        ))
+        if address.ipv4_mapped:
+            mapped = address.ipv4_mapped
+            allowed = any(mapped in ipaddress.ip_network(net) for net in (
+                "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16",
+                "127.0.0.0/8", "169.254.0.0/16",
+            ))
+    if not allowed:
+        raise ValueError("target is not loopback or a private LAN address")
+except Exception as exc:
+    print(f"legacy PCAP upload is offline-only; refusing Hub target: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
 }
 
 flush_dir() {
@@ -170,7 +209,19 @@ store_pcap_noclobber() {
 }
 
 # ── Load Hub URL from .env.offline if not provided ────────────────────────────
-ENV_FILE="${OFFLINE_ENV_FILE:-$HOME/.env.offline}"
+ENV_FILE="${GP_LOOT_SYNC_ENV_FILE:-/etc/spiderclaw/loot-sync.env}"
+if [[ ! -r "$ENV_FILE" ]]; then
+  ENV_FILE="${OFFLINE_ENV_FILE:-$HOME/.env.offline}"
+fi
+if [[ "$ENV_FILE" == /etc/spiderclaw/loot-sync.env && ( -e "$ENV_FILE" || -L "$ENV_FILE" ) ]]; then
+  if [[ -L "$ENV_FILE" || ! -f "$ENV_FILE" ]] ||
+     [[ "$(stat -c '%U' "$ENV_FILE" 2>/dev/null || echo unknown)" != root ]] ||
+     [[ "$(stat -c '%a' "$ENV_FILE" 2>/dev/null || echo 000)" != 600 &&
+        "$(stat -c '%a' "$ENV_FILE" 2>/dev/null || echo 000)" != 400 ]]; then
+    warn "Unsafe Pi2 loot-sync config; require a root-owned regular file with mode 0400 or 0600: $ENV_FILE"
+    exit 1
+  fi
+fi
 if [[ -z "$HUB_URL" ]]; then
   if [[ -f "$ENV_FILE" ]]; then
     _stored_url="$(grep '^HUB_URL=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^HUB_URL=//' | tr -d '"' || true)"
@@ -181,6 +232,7 @@ if [[ -z "$HUB_URL" ]]; then
     [[ -n "$_stored_url" ]] && HUB_URL="$_stored_url"
   fi
 fi
+HUB_URL="${HUB_URL:-${GP_API_BASE:-}}"
 HUB_URL="${HUB_URL:-http://localhost:8080}"
 
 normalize_hub_api_base() {
@@ -212,14 +264,16 @@ find_mount() {
   local labels=("$@")
   for base in "${MOUNT_BASES[@]}"; do
     for label in "${labels[@]}"; do
-      local path="$base/$label"
-      if [[ -d "$path" ]] && mountpoint -q "$path" 2>/dev/null; then
-        echo "$path"; return 0
-      fi
-      # Also check without requiring mountpoint (some systems)
-      if [[ -d "$path/loot" ]]; then
-        echo "$path"; return 0
-      fi
+      local path="$base/$label" candidate
+      for candidate in "$path" "$base"/*/"$label"; do
+        if [[ -d "$candidate" ]] && mountpoint -q "$candidate" 2>/dev/null; then
+          echo "$candidate"; return 0
+        fi
+        # Also check without requiring mountpoint (some systems).
+        if [[ -d "$candidate/loot" ]]; then
+          echo "$candidate"; return 0
+        fi
+      done
     done
   done
   return 1
@@ -351,6 +405,18 @@ sync_squirrel() {
     < <(find "$pcap_src" -type f \( -iname "*.pcap" -o -iname "*.pcapng" \) -print0)
   if [[ "$count" -eq 0 ]]; then
     warn "No regular PCAP/PCAPNG files found on Packet Squirrel."
+    return 1
+  fi
+  if [[ $DRY_RUN -eq 0 ]]; then
+    if [[ "$OFFLINE_ONLY" -ne 1 ]]; then
+      warn "Legacy shared-key PCAP transfer requires explicit --offline-only; use the signed Pi2 helper for hosted Hub uploads."
+      return 1
+    fi
+    is_offline_hub_target || return 1
+  fi
+  if [[ $DRY_RUN -eq 0 && -z "$KOJIE_API_KEY" ]]; then
+    warn "KOJIE_API_KEY is not configured. Packet Squirrel uploads require a Hub loot API key."
+    warn "Set it in /etc/spiderclaw/loot-sync.env (root-owned mode 0600); PENTEST_API_KEY is a separate credential."
     return 1
   fi
   raw_preview="PacketSquirrel PCAPs: $count files. Sizes: $(du -sh "$pcap_src" 2>/dev/null | cut -f1)"

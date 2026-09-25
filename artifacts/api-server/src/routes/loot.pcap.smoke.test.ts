@@ -207,6 +207,23 @@ describe("PCAP chain — upload (Bearer) → list → download (Bearer)", () => 
   });
 });
 
+describe("hosted legacy PCAP upload boundary", () => {
+  it("does not acknowledge the unscoped shared-key route on a hosted runtime", async () => {
+    const priorDeployment = process.env.REPLIT_DEPLOYMENT;
+    process.env.REPLIT_DEPLOYMENT = "1";
+    const filename = "hosted-legacy-must-not-save.pcap";
+    try {
+      const response = await uploadPcap(filename, FAKE_CONTENT, BEARER_AUTH);
+      expect(response.status).toBe(410);
+      expect((response.body as { durableStorage: boolean }).durableStorage).toBe(false);
+      expect(fs.existsSync(join(tmpPcapDir, filename))).toBe(false);
+    } finally {
+      if (priorDeployment === undefined) delete process.env.REPLIT_DEPLOYMENT;
+      else process.env.REPLIT_DEPLOYMENT = priorDeployment;
+    }
+  });
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Suite 2: Machine API key may upload, but does not authorize PCAP reads.
 // ─────────────────────────────────────────────────────────────────────────────

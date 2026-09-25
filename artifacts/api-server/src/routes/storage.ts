@@ -10,11 +10,32 @@ import { ObjectPermission } from "../lib/objectAcl";
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
-/** Dedicated custody/evidence prefixes must never fall through to this generic
- * route, regardless of whether the caller is unauthenticated or authenticated. */
+/** Dedicated capture/custody prefixes must never fall through to generic
+ * storage routes, regardless of whether the caller is authenticated. */
 export function isProtectedPrivateObjectPath(rawPath: string): boolean {
-  const path = rawPath.replace(/^\/+/, "");
-  return ["evidence", "cbs-corpus", "compliance-sources"].some(prefix => path === prefix || path.startsWith(`${prefix}/`));
+  let decodedPath = rawPath;
+  // Express decodes wildcard parameters once. Decode repeatedly here as well so
+  // doubly-encoded separators or prefix characters cannot hide a reserved path.
+  for (let i = 0; i < 8; i++) {
+    if (!/%[0-9a-f]{2}/i.test(decodedPath)) break;
+    try {
+      const next = decodeURIComponent(decodedPath);
+      if (next === decodedPath) break;
+      decodedPath = next;
+    } catch {
+      // Malformed escapes are never sent to object storage.
+      return true;
+    }
+  }
+  if (decodedPath.includes("%")) return true;
+
+  const normalizedPath = decodedPath.replace(/\\/g, "/").replace(/^\/+/, "");
+  const segments = normalizedPath.split("/").filter(segment => segment && segment !== ".");
+  // Pi2 captures are private owner-bound records. Block the segment anywhere,
+  // including paths which normalize through dot segments or alternate slashes.
+  if (segments.some(segment => segment.toLowerCase() === "pi2-captures")) return true;
+  return ["evidence", "cbs-corpus", "compliance-sources"]
+    .some(prefix => segments[0] === prefix);
 }
 
 /**
@@ -36,6 +57,10 @@ router.post("/storage/uploads/request-url", async (req: Request, res: Response) 
 
     const uploadURL = await objectStorageService.getObjectEntityUploadURL();
     const objectPath = objectStorageService.normalizeObjectEntityPath(uploadURL);
+    if (!objectPath.startsWith("/objects/uploads/") ||
+        isProtectedPrivateObjectPath(objectPath.slice("/objects/".length))) {
+      throw new Error("Generic storage uploads must remain in the uploads prefix");
+    }
 
     res.json(
       RequestUploadUrlResponse.parse({
@@ -61,6 +86,10 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
   try {
     const raw = req.params.filePath;
     const filePath = Array.isArray(raw) ? raw.join("/") : raw;
+    if (isProtectedPrivateObjectPath(filePath)) {
+      res.status(403).json({ error: "Protected capture, evidence, corpus, and compliance source objects cannot use a generic object route" });
+      return;
+    }
     const file = await objectStorageService.searchPublicObject(filePath);
     if (!file) {
       res.status(404).json({ error: "File not found" });
@@ -91,19 +120,17 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
  * These are served from a separate path from /public-objects and can optionally
  * be protected with authentication or ACL checks based on the use case.
  *
- * SECURITY: the `evidence/` prefix is reserved for CMMC evidence artifacts and
- * MUST NOT be served through this public-ish route. Evidence downloads are
- * gated by the authenticated /cmmc-hub/evidence/artifacts/:id/download endpoint
- * which enforces owner/admin isolation and emits Cache-Control: no-store.
+ * SECURITY: owner-bound Pi2 captures and dedicated evidence, corpus, and
+ * compliance source objects MUST NOT be served through this generic route.
  */
 router.get("/storage/objects/*path", async (req: Request, res: Response) => {
   try {
     const raw = req.params.path;
     const wildcardPath = Array.isArray(raw) ? raw.join("/") : raw;
 
-    // Block the evidence/ prefix — must use the authorized evidence endpoint.
+    // Dedicated private prefixes must use their authorized service endpoints.
     if (isProtectedPrivateObjectPath(wildcardPath)) {
-      res.status(403).json({ error: "Protected evidence, corpus, and compliance source objects cannot use the generic download route" });
+      res.status(403).json({ error: "Protected capture, evidence, corpus, and compliance source objects cannot use a generic object route" });
       return;
     }
 

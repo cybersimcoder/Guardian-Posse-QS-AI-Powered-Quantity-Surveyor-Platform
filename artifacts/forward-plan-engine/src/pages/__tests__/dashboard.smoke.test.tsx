@@ -21,17 +21,27 @@ afterEach(() => {
 const mockGetFpeDashboard = vi.fn();
 const mockGetPiNodeFleet = vi.fn();
 const mockGetSignedPiFleet = vi.fn();
+const mockGetSignedPi2Evidence = vi.fn();
 
 vi.mock("@/lib/api", () => ({
   useGetFpeDashboard: () => mockGetFpeDashboard(),
   useGetPiNodeFleet: () => mockGetPiNodeFleet(),
   useGetSignedPiFleet: () => mockGetSignedPiFleet(),
+  useGetSignedPi2Evidence: () => mockGetSignedPi2Evidence(),
 }));
 
 // Default fleet stub — SovereignPiStrip renders safely with an empty node list.
 beforeEach(() => {
   mockGetPiNodeFleet.mockReturnValue({ data: { nodes: [] }, isLoading: false });
   mockGetSignedPiFleet.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isFetching: true,
+    isFetchedAfterMount: false,
+    isError: false,
+    refetch: vi.fn(),
+  });
+  mockGetSignedPi2Evidence.mockReturnValue({
     data: undefined,
     isLoading: true,
     isFetching: true,
@@ -82,6 +92,118 @@ describe("Dashboard — data loaded", () => {
         dataDate: "2026-08-01", hasSimulation: false, subprojects: [] },
     ],
   };
+
+  it("shows accepted signed handoff counts without claiming physical capture proof or project attribution", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: {
+        ok: true,
+        evidence: [
+          { id: "pcap-1", type: "pcap", nodeId: "pi2-field-01", campaignId: "campaign-a", sha256: "a".repeat(64),
+            receiptHash: "b".repeat(64), metadata: null, acceptedAt: "2026-09-24T16:00:00.000Z",
+            physicalCaptureOriginVerified: false, analysis: "not_performed" },
+          { id: "finding-1", type: "finding", nodeId: "pi2-field-01", campaignId: "campaign-a", sha256: "c".repeat(64),
+            receiptHash: "d".repeat(64), metadata: { kind: "operator-observation" }, acceptedAt: "2026-09-24T17:00:00.000Z",
+            physicalCaptureOriginVerified: false, analysis: "not_performed" },
+        ],
+      },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("pi2-evidence-counts").textContent).toMatch(/1 signed PCAP transfer/);
+    expect(screen.getByTestId("pi2-evidence-counts").textContent).toMatch(/1 signed operator observation/);
+    expect(screen.getByTestId("pi2-evidence-latest").textContent).toMatch(/Latest accepted handoff/);
+    expect(screen.getByTestId("pi2-evidence-summary").textContent).toMatch(/does not verify physical Packet Squirrel origin/i);
+    expect(screen.getByTestId("pi2-evidence-summary").textContent).toMatch(/or project association/i);
+    expect(screen.getByTestId("link-pi2-evidence-command-center").getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+  });
+
+  it("reports zero only for a verified, valid empty owner-scoped response", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: { ok: true, evidence: [] },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-evidence-counts").textContent).toMatch(/0 signed PCAP transfers/);
+    expect(screen.getByTestId("pi2-evidence-counts").textContent).toMatch(/0 signed operator observations/);
+    expect(screen.getByTestId("pi2-evidence-empty").textContent).toMatch(/No signed Pi2 evidence handoffs/);
+  });
+
+  it.each([401, 403])("shows HTTP %s as restricted rather than zero evidence", async (status) => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isError: true,
+      error: new Error(`API /telemetry/pi2/evidence/mine → ${status}: restricted`),
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-evidence-state").textContent).toMatch(/restricted, not zero/i);
+    expect(screen.queryByTestId("pi2-evidence-counts")).toBeNull();
+  });
+
+  it("shows network and malformed evidence as unknown, never as an empty result", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isError: true,
+      error: new Error("network error"),
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    const first = render(<Cmp />);
+    expect(screen.getByTestId("pi2-evidence-state").textContent).toMatch(/unknown/i);
+    expect(screen.queryByTestId("pi2-evidence-counts")).toBeNull();
+    first.unmount();
+
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isError: true,
+      error: new Error("Invalid signed Pi2 evidence record"),
+      refetch: vi.fn(),
+    });
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-evidence-state").textContent).toMatch(/unknown/i);
+    expect(screen.queryByTestId("pi2-evidence-empty")).toBeNull();
+  });
+
+  it("does not reuse cached evidence before a fresh owner-scoped response arrives", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPi2Evidence.mockReturnValue({
+      data: { ok: true, evidence: [{ id: "old", type: "pcap", nodeId: "old-node", campaignId: "old-campaign",
+        sha256: "a".repeat(64), receiptHash: "b".repeat(64), metadata: null, acceptedAt: "2026-09-24T16:00:00.000Z",
+        physicalCaptureOriginVerified: false, analysis: "not_performed" }] },
+      isLoading: false,
+      isFetching: true,
+      isFetchedAfterMount: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-evidence-state").textContent).toMatch(/Checking account-scoped/);
+    expect(screen.queryByText("old-node")).toBeNull();
+    expect(screen.queryByTestId("pi2-evidence-counts")).toBeNull();
+  });
 
   it("renders the View All Projects button", async () => {
     mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });

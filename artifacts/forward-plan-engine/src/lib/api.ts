@@ -97,6 +97,45 @@ export type SignedFleet = {
   capturedAt: string;
 };
 
+export type SignedPi2EvidenceRecord = {
+  id: string;
+  type: 'pcap' | 'finding';
+  nodeId: string;
+  campaignId: string;
+  sha256: string;
+  receiptHash: string;
+  metadata: Record<string, unknown> | null;
+  acceptedAt: string;
+  physicalCaptureOriginVerified: false;
+  analysis: 'not_performed';
+};
+
+export type SignedPi2Evidence = { ok: true; evidence: SignedPi2EvidenceRecord[] };
+
+function parseSignedPi2Evidence(value: unknown): SignedPi2Evidence {
+  if (!value || typeof value !== 'object') throw new Error('Invalid signed Pi2 evidence response');
+  const body = value as Record<string, unknown>;
+  if (body.ok !== true || !Array.isArray(body.evidence)) {
+    throw new Error('Invalid signed Pi2 evidence response');
+  }
+  const valid = body.evidence.every((item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
+    const record = item as Record<string, unknown>;
+    return typeof record.id === 'string' && record.id.length > 0
+      && (record.type === 'pcap' || record.type === 'finding')
+      && typeof record.nodeId === 'string' && record.nodeId.length > 0
+      && typeof record.campaignId === 'string' && record.campaignId.length > 0
+      && typeof record.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(record.sha256)
+      && typeof record.receiptHash === 'string' && /^[a-f0-9]{64}$/i.test(record.receiptHash)
+      && (record.metadata === null || (!!record.metadata && typeof record.metadata === 'object' && !Array.isArray(record.metadata)))
+      && typeof record.acceptedAt === 'string' && Number.isFinite(Date.parse(record.acceptedAt))
+      && record.physicalCaptureOriginVerified === false
+      && record.analysis === 'not_performed';
+  });
+  if (!valid) throw new Error('Invalid signed Pi2 evidence record');
+  return body as unknown as SignedPi2Evidence;
+}
+
 function isTimestamp(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value));
 }
@@ -137,6 +176,24 @@ export function useGetSignedPiFleet() {
     staleTime: 0,
     gcTime: 0,
     retry: 1,
+  });
+}
+
+export const getSignedPi2EvidenceQueryKey = () => ['signedPi2Evidence'];
+
+/** Account-scoped evidence; never render cached records while revalidating auth. */
+export function useGetSignedPi2Evidence() {
+  return useQuery<SignedPi2Evidence>({
+    queryKey: getSignedPi2EvidenceQueryKey(),
+    queryFn: async () => parseSignedPi2Evidence(
+      await apiFetch<unknown>('/telemetry/pi2/evidence/mine', { cache: 'no-store' }),
+    ),
+    refetchInterval: 60_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: 0,
   });
 }
 

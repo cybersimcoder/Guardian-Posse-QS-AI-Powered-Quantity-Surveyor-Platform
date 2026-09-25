@@ -43,7 +43,189 @@ tags:
     description: Signed, tenant-scoped geospatial governance event receipts
   - name: framework-native-sources
     description: Native framework source connectivity and operator evidence status
+  - name: telemetry
+    description: Pi2 signed evidence, owner scoping, and passive campaign binding
 paths:
+  /telemetry/pi2/evidence/upload:
+    post:
+      operationId: uploadPi2SignedEvidence
+      tags: [telemetry]
+      summary: Accept a key-signed passive Pi2 PCAP handoff
+      description: >
+        Verifies the active registered Ed25519 key, campaign-to-owner binding,
+        canonical GP-PI2-EVIDENCE-v1 receipt, and exact uploaded bytes. This
+        proves a signed handoff only, not physical capture origin or analysis.
+        The signature covers UTF-8 bytes of "GP-PI2-EVIDENCE-v1" followed by a
+        NUL byte and compact, recursively key-sorted JSON of every receipt
+        field except signature. All fields, including null filename/metadata
+        values when unused, remain part of the signed object.
+      parameters:
+        - name: X-GP-Pi2-Evidence
+          in: header
+          required: true
+          description: Base64url-encoded Pi2EvidenceReceipt JSON.
+          schema: { type: string, maxLength: 12000 }
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+      responses:
+        "201":
+          description: New evidence persisted; notification status is truthful and optional.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pi2EvidenceAccepted" }
+        "200":
+          description: Exact idempotent retry.
+        "403":
+          description: Registered owner key or approved owner-bound passive campaign required.
+        "409":
+          description: Nonce replay conflict.
+        "422":
+          description: Signature, digest, size, or issue-time validation failed.
+  /telemetry/pi2/evidence/finding:
+    post:
+      operationId: submitPi2SignedObservation
+      tags: [telemetry]
+      summary: Accept a Pi-key-signed operator observation
+      description: Signed metadata only. The server does not generate analysis or assert physical-origin verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Pi2EvidenceReceipt" }
+      responses:
+        "201":
+          description: New signed observation accepted.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pi2EvidenceAccepted" }
+        "200":
+          description: Exact idempotent retry.
+        "403":
+          description: Registered owner key or approved owner-bound passive campaign required.
+        "409":
+          description: Nonce replay conflict.
+        "422":
+          description: Signature, digest, or issue-time validation failed.
+  /telemetry/pi2/evidence/mine:
+    get:
+      operationId: listMyPi2Evidence
+      tags: [telemetry]
+      summary: List the signed evidence for the authenticated owner
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Owner-scoped signed evidence metadata.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pi2EvidenceList" }
+        "401":
+          description: Stable authenticated owner identity required.
+  /telemetry/pi2/evidence/global:
+    get:
+      operationId: listGlobalPi2Evidence
+      tags: [telemetry]
+      summary: List evidence across owners for a global superadmin
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Global-superadmin-only evidence metadata.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Pi2EvidenceList" }
+        "403":
+          description: Global superadmin access required.
+  /telemetry/pi2/evidence/{id}/download:
+    get:
+      operationId: downloadMyPi2Capture
+      tags: [telemetry]
+      summary: Download a privately stored capture by opaque ID
+      description: The capture is available only to its owner; filenames are never lookup keys.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Verified private PCAP bytes.
+          content:
+            application/vnd.tcpdump.pcap:
+              schema: { type: string, format: binary }
+        "404":
+          description: Capture does not exist for the authenticated owner.
+  /telemetry/pi2/campaign-bindings:
+    get:
+      operationId: listPi2CampaignOwnerBindings
+      tags: [telemetry]
+      summary: List explicit passive campaign owner bindings
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Global-superadmin-only binding audit list.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, bindings]
+                properties:
+                  ok: { type: boolean, const: true }
+                  bindings: { type: array, items: { type: object } }
+        "403":
+          description: Global superadmin access required.
+    post:
+      operationId: bindPi2CampaignOwner
+      tags: [telemetry]
+      summary: Bind an approved passive campaign to one registered owner
+      description: Global-superadmin-only and immutable. Owner IDs are accepted here only for administration, never from evidence upload clients.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [campaignId, ownerId]
+              properties:
+                campaignId: { type: string }
+                ownerId: { type: string }
+      responses:
+        "201":
+          description: Campaign owner binding created or confirmed.
+        "403":
+          description: Global superadmin access required.
+        "409":
+          description: Approved passive campaign or active owner key missing; or campaign is already bound.
+  /telemetry/pi2/campaign-bindings/owners:
+    get:
+      operationId: listPi2EvidenceOwnerCandidates
+      tags: [telemetry]
+      summary: List registered owner IDs available for campaign binding
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200":
+          description: Global-superadmin-only list of owner IDs and active node counts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, owners]
+                properties:
+                  ok: { type: boolean, const: true }
+                  owners:
+                    type: array
+                    items:
+                      type: object
+                      required: [ownerId, activeNodes]
+                      properties:
+                        ownerId: { type: string }
+                        activeNodes: { type: integer }
+        "403":
+          description: Global superadmin access required.
   /white-label-workspaces/{slug}/telemetry:
     get:
       operationId: getWhiteLabelWorkspaceTelemetry
@@ -6026,3 +6208,80 @@ components:
         avgCpi:
           type: ["number", "null"]
       required: [totalProjects, activeProjects, totalActivities, projectsWithSimulation, portfolioHealthSummary, recentProjects]
+    Pi2EvidenceReceipt:
+      type: object
+      additionalProperties: false
+      properties:
+        version: { type: integer, const: 1 }
+        algorithm: { type: string, const: Ed25519 }
+        nodeId: { type: string, minLength: 2, maxLength: 128 }
+        keyId: { type: string, minLength: 4, maxLength: 136 }
+        campaignId: { type: string, minLength: 2, maxLength: 128 }
+        type: { type: string, enum: [pcap, finding] }
+        filename: { type: [string, "null"], maxLength: 184 }
+        sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        sizeBytes: { type: integer, minimum: 0, maximum: 104857600 }
+        issuedAt: { type: string, format: date-time }
+        nonce: { type: string, pattern: "^[A-Fa-f0-9-]{16,80}$" }
+        metadata:
+          oneOf:
+            - $ref: "#/components/schemas/Pi2FindingMetadata"
+            - type: "null"
+        signature: { type: string, minLength: 1, maxLength: 2048 }
+      required: [version, algorithm, nodeId, keyId, campaignId, type, filename, sha256, sizeBytes, issuedAt, nonce, metadata, signature]
+    Pi2FindingMetadata:
+      type: object
+      additionalProperties: false
+      properties:
+        kind: { type: string, const: operator-observation }
+        severity: { type: string, enum: [info, low, medium, high, critical] }
+        summary: { type: string, minLength: 1, maxLength: 180 }
+        details: { type: string, minLength: 1, maxLength: 4000 }
+        observedAt: { type: string, format: date-time }
+        evidenceSha256: { type: [string, "null"], pattern: "^[a-f0-9]{64}$" }
+      required: [kind, severity, summary, details, observedAt, evidenceSha256]
+    Pi2EvidenceItem:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [pcap, finding] }
+        nodeId: { type: string }
+        campaignId: { type: string }
+        filename: { type: [string, "null"] }
+        sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        sizeBytes: { type: integer, minimum: 0 }
+        receiptHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        metadata:
+          oneOf:
+            - $ref: "#/components/schemas/Pi2FindingMetadata"
+            - type: "null"
+        issuedAt: { type: string, format: date-time }
+        acceptedAt: { type: string, format: date-time }
+        origin: { type: string, const: pi2-key-signed-handoff }
+        authorization: { type: string, const: passive-campaign }
+        physicalCaptureOriginVerified: { type: boolean, const: false }
+        analysis: { type: string, const: not_performed }
+        storageMode:
+          type: string
+          enum: [app-storage, hub-local-filesystem]
+          readOnly: true
+          description: Present only for verified PCAP captures; never a public object URL.
+      required: [id, type, nodeId, campaignId, filename, sha256, sizeBytes, receiptHash, metadata, issuedAt, acceptedAt, origin, authorization, physicalCaptureOriginVerified, analysis]
+    Pi2EvidenceAccepted:
+      type: object
+      properties:
+        ok: { type: boolean, const: true }
+        duplicate: { type: boolean }
+        evidence: { $ref: "#/components/schemas/Pi2EvidenceItem" }
+        zapierNotice:
+          type: object
+          description: Actual post-acceptance notice status; skipped until an owner configures a private destination.
+      required: [ok, duplicate, evidence, zapierNotice]
+    Pi2EvidenceList:
+      type: object
+      properties:
+        ok: { type: boolean, const: true }
+        evidence:
+          type: array
+          items: { $ref: "#/components/schemas/Pi2EvidenceItem" }
+      required: [ok, evidence]

@@ -349,6 +349,9 @@ app.use("/api-server/upload", express.raw({ type: "*/*", limit: "50mb" }));
 // captures the body first as a Buffer, which the route handler uses directly.
 app.use("/api/loot/pcap/upload",        express.raw({ type: "*/*", limit: "100mb" }));
 app.use("/api-server/api/loot/pcap/upload", express.raw({ type: "*/*", limit: "100mb" }));
+// Preserve exact Pi2 capture bytes for the signed size/SHA-256 check.
+app.use("/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/octet-stream", limit: "100mb" }));
+app.use("/api-server/api/telemetry/pi2/evidence/upload", express.raw({ type: "application/octet-stream", limit: "100mb" }));
 // Schedule/XER uploads (Primavera P6 exports for large nuclear D&D programs
 // regularly run 20–40 MB). Keep this aligned with /api/upload (50 MB).
 app.use(express.text({ type: ["text/plain", "application/octet-stream", "application/xer"], limit: "50mb" }));
@@ -636,10 +639,12 @@ const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|i
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
 // Audit log export — uses X-Admin-Key or platform JWT, never Clerk.
 const AUDIT_EXPORT_RE = /^\/(api|api-server\/api)\/audit\/export(\/|$)?(\?.*)?$/;
+// Pi2 evidence machine writes authenticate their Ed25519 receipt in the route.
+const PI2_EVIDENCE_MACHINE_POST_RE = /^\/(api|api-server\/api)\/telemetry\/pi2\/evidence\/(?:upload|finding)$/;
 // These operator-only Pi routes authenticate locally and support offline Hub
 // platform JWTs. Skip Clerk decoration only for a verified platform token;
 // Clerk requests still pass through to getAuth for allowlisted-admin checks.
-const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
+const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?|evidence\/(?:mine|global|[0-9a-f-]{36}\/download)|campaign-bindings(?:\/owners)?)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
 
 function isPlatformPiOperatorRequest(req: Request): boolean {
   if (!PI_OPERATOR_ADMIN_RE.test(req.originalUrl.split("?")[0])) return false;
@@ -655,6 +660,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   // POST routes authenticate inside desktop-agent.ts using either a one-time
   // enrollment ticket or the enrolled node credential.
   if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "POST" && PI2_EVIDENCE_MACHINE_POST_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if ((req.method === "GET" || req.method === "POST") &&
@@ -764,6 +772,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (isPlatformPiOperatorRequest(req)) return next();
   if (req.method === "POST" && DESKTOP_AGENT_M2M_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "POST" && PI2_EVIDENCE_MACHINE_POST_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {

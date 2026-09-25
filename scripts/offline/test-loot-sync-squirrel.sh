@@ -9,7 +9,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 MOUNTS="$TMP/mounts"
-SQUIRREL="$MOUNTS/squirrel"
+SQUIRREL="$MOUNTS/pi/squirrel"
 STUB="$TMP/bin"
 LOOT="$TMP/loot"
 PCAP="$TMP/hub-pcap"
@@ -85,15 +85,30 @@ chmod +x "$STUB/curl"
 
 run_sync() {
   local mode="${1:-good}"
-  local hub_url="${2:-http://fixture-hub}"
+  local hub_url="${2:-http://127.0.0.1}"
   CURL_MODE="$mode" TEST_CALLS="$CALLS" PATH="$STUB:$PATH" \
     HOME="$TMP/home" USER="fixture" KOJIE_API_KEY="fixture-only-key" \
+    GP_LOOT_SYNC_ENV_FILE="$TMP/home/no-loot-sync.env" \
     bash "$SCRIPT" \
       --device squirrel \
       --mount-base "$MOUNTS" \
       --loot-dir "$LOOT" \
       --pcap-dir "$PCAP" \
-      --hub-url "$hub_url" 2>&1
+      --hub-url "$hub_url" \
+      --offline-only 2>&1
+}
+
+run_sync_without_loot_key() {
+  env -u KOJIE_API_KEY CURL_MODE=good TEST_CALLS="$CALLS" PATH="$STUB:$PATH" \
+    HOME="$TMP/home" USER="fixture" \
+    GP_LOOT_SYNC_ENV_FILE="$TMP/home/no-loot-sync.env" \
+    bash "$SCRIPT" \
+      --device squirrel \
+      --mount-base "$MOUNTS" \
+      --loot-dir "$TMP/no-key-loot" \
+      --pcap-dir "$TMP/no-key-pcap" \
+      --hub-url "http://127.0.0.1" \
+      --offline-only 2>&1
 }
 
 failures=0
@@ -107,6 +122,7 @@ assert() {
 if output="$(run_sync good)"; then rc=0; else rc=$?; fi
 [[ "$rc" -eq 0 ]] || printf '%s\n' "$output" >&2
 assert '[[ "$rc" -eq 0 ]]' "Packet Squirrel v1 fixture stages and uploads successfully"
+assert 'grep -Fq "Mount point : $SQUIRREL" <<< "$output"' "finds the normal nested /media/<operator>/squirrel mount while running as root"
 assert '[[ "$(grep -c "^upload " "$CALLS")" -eq 2 ]]' "two fixture PCAP files upload"
 assert '[[ "$(grep -c "^receipt$" "$CALLS")" -eq 2 ]]' "each successful exact Hub acknowledgement gates one metadata receipt"
 assert '[[ "$(find "$PCAP" -maxdepth 1 -type f -name "*.pcap" | wc -l | tr -d " ")" -eq 2 ]]' "Hub-local directory receives both regular PCAP files"
@@ -122,10 +138,27 @@ assert_hub_prefix() {
   assert 'grep -Fq "url '"$expected_api"'/loot/pcap/upload?filename=" "$CALLS"' "normalizes $input for PCAP upload"
   assert 'grep -Fxq "url '"$expected_api"'/loot/ingest" "$CALLS"' "normalizes $input for metadata receipt"
 }
-assert_hub_prefix "http://fixture-hub" "http://fixture-hub/api"
-assert_hub_prefix "http://fixture-hub/api-server" "http://fixture-hub/api-server/api"
-assert_hub_prefix "http://fixture-hub/api-server/api" "http://fixture-hub/api-server/api"
-assert_hub_prefix "http://fixture-hub/api" "http://fixture-hub/api"
+assert_hub_prefix "http://127.0.0.1" "http://127.0.0.1/api"
+assert_hub_prefix "http://127.0.0.1/api-server" "http://127.0.0.1/api-server/api"
+assert_hub_prefix "http://127.0.0.1/api-server/api" "http://127.0.0.1/api-server/api"
+assert_hub_prefix "http://127.0.0.1/api" "http://127.0.0.1/api"
+
+: > "$CALLS"
+if output="$(run_sync good "https://hosted.example")"; then rc=0; else rc=$?; fi
+assert '[[ "$rc" -ne 0 ]]' "legacy shared-key upload rejects hosted/public Hub URLs"
+assert '[[ ! -s "$CALLS" ]]' "hosted target rejection occurs before any shared-key request"
+
+: > "$CALLS"
+if env TEST_CALLS="$CALLS" PATH="$STUB:$PATH" HOME="$TMP/home" USER="fixture" \
+  KOJIE_API_KEY="fixture-only-key" GP_LOOT_SYNC_ENV_FILE="$TMP/home/no-loot-sync.env" \
+  bash "$SCRIPT" --device squirrel --mount-base "$MOUNTS" --loot-dir "$TMP/no-offline-loot" \
+    --pcap-dir "$TMP/no-offline-pcap" --hub-url "http://127.0.0.1" >"$TMP/no-offline.out" 2>&1; then
+  rc=0
+else
+  rc=$?
+fi
+assert '[[ "$rc" -ne 0 ]]' "legacy shared-key transfer requires explicit offline-only mode"
+assert '[[ ! -s "$CALLS" ]]' "legacy transfer without offline-only mode makes no API request"
 
 : > "$CALLS"
 if output="$(run_sync interrupted)"; then rc=0; else rc=$?; fi
@@ -139,12 +172,19 @@ assert '[[ "$rc" -ne 0 ]]' "mismatched Hub digest acknowledgement reports failur
 assert '[[ "$(grep -c "^receipt$" "$CALLS" || true)" -eq 0 ]]' "mismatched digest never issues a success metadata receipt"
 
 : > "$CALLS"
+if output="$(run_sync_without_loot_key)"; then rc=0; else rc=$?; fi
+assert '[[ "$rc" -ne 0 ]]' "missing Hub loot key is an explicit failure"
+assert 'grep -Fq "PENTEST_API_KEY is a separate credential" <<< "$output"' "missing-key error explains credentials are not interchangeable"
+assert '[[ ! -s "$CALLS" ]]' "missing Hub loot key performs no upload or receipt request"
+assert '[[ ! -d "$TMP/no-key-pcap" ]]' "missing key does not stage an unacknowledgeable Hub copy"
+
+: > "$CALLS"
 mkdir -p "$TMP/real-pcap"
 ln -s "$TMP/real-pcap" "$TMP/pcap-symlink"
 if CURL_MODE=good TEST_CALLS="$CALLS" PATH="$STUB:$PATH" HOME="$TMP/home" USER="fixture" \
-  KOJIE_API_KEY="fixture-only-key" bash "$SCRIPT" \
+  KOJIE_API_KEY="fixture-only-key" GP_LOOT_SYNC_ENV_FILE="$TMP/home/no-loot-sync.env" bash "$SCRIPT" \
     --device squirrel --mount-base "$MOUNTS" --loot-dir "$TMP/symlink-test-loot" \
-    --pcap-dir "$TMP/pcap-symlink" --hub-url "http://fixture-hub" >/dev/null 2>&1; then
+    --pcap-dir "$TMP/pcap-symlink" --hub-url "http://127.0.0.1" --offline-only >/dev/null 2>&1; then
   rc=0
 else
   rc=$?

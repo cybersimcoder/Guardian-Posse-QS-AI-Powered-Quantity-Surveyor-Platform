@@ -1,7 +1,7 @@
 import { Link } from 'wouter';
 import { useEffect, useState } from 'react';
-import { useGetFpeDashboard, useGetPiNodeFleet, useGetSignedPiFleet } from '@/lib/api';
-import type { PiFleetNode, SignedFleet } from '@/lib/api';
+import { useGetFpeDashboard, useGetPiNodeFleet, useGetSignedPiFleet, useGetSignedPi2Evidence } from '@/lib/api';
+import type { PiFleetNode, SignedFleet, SignedPi2Evidence } from '@/lib/api';
 import { PageHeader } from '@/components/fpe/shell';
 import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
 import { CardGridSkeleton, FpeEmptyState, FpeErrorState } from '@/components/fpe/states';
@@ -159,6 +159,67 @@ function Pi2SignedPresence() {
         >
           Open command center
         </a>
+      </div>
+    </section>
+  );
+}
+
+function Pi2EvidenceSummary() {
+  const { data, isLoading, isError, error, isFetchedAfterMount, isFetching, refetch } = useGetSignedPi2Evidence();
+  const showResult = Boolean(isFetchedAfterMount && !isFetching && !isError && data?.ok);
+  const httpStatus = signedFleetHttpStatus(error);
+  const restricted = isError && (httpStatus === 401 || httpStatus === 403);
+  const evidence: SignedPi2Evidence['evidence'] = showResult ? data!.evidence : [];
+  const pcapCount = evidence.filter((item) => item.type === 'pcap').length;
+  const findingCount = evidence.filter((item) => item.type === 'finding').length;
+  const latest = evidence.reduce<string | null>((current, item) =>
+    !current || Date.parse(item.acceptedAt) > Date.parse(current) ? item.acceptedAt : current, null);
+
+  return (
+    <section className="rounded-lg border border-border bg-card/60 px-4 py-3" data-testid="pi2-evidence-summary" aria-live="polite">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-xs font-semibold text-foreground">Signed Pi2 evidence handoff</h2>
+          {!showResult ? (
+            <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground" data-testid="pi2-evidence-state">
+              {restricted
+                ? httpStatus === 401
+                  ? 'Sign in to view evidence for your fleet. Evidence state is restricted, not zero.'
+                  : 'Your account cannot view this fleet evidence. Evidence state is restricted, not zero.'
+                : isError
+                  ? `Evidence unavailable${httpStatus ? ` (HTTP ${httpStatus})` : ''}; current evidence state is unknown.`
+                  : (isLoading || isFetching)
+                    ? 'Checking account-scoped signed evidence…'
+                    : 'Evidence state unknown until the current account scope is verified.'}
+            </p>
+          ) : (
+            <>
+              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px]" data-testid="pi2-evidence-counts">
+                <span><strong>{pcapCount}</strong> signed PCAP transfer{pcapCount === 1 ? '' : 's'}</span>
+                <span><strong>{findingCount}</strong> signed operator observation{findingCount === 1 ? '' : 's'}</span>
+              </div>
+              {latest && (
+                <p className="mt-1 text-[10px] text-muted-foreground" data-testid="pi2-evidence-latest">
+                  Latest accepted handoff: {new Date(latest).toLocaleString()}
+                </p>
+              )}
+              {evidence.length === 0 && (
+                <p className="mt-1 text-[10px] text-muted-foreground" data-testid="pi2-evidence-empty">
+                  No signed Pi2 evidence handoffs have been accepted for this account.
+                </p>
+              )}
+            </>
+          )}
+          <p className="mt-1 text-[10px] leading-relaxed text-muted-foreground">
+            Signed by an enrolled Pi2 key; this confirms a key-authenticated handoff only. It does not verify physical Packet Squirrel origin, campaign approval for active testing, analysis, compliance, or project association.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" className="rounded-md border border-border px-2 py-1 text-[10px] text-muted-foreground hover:text-foreground"
+            onClick={() => { void refetch(); }} data-testid="button-refresh-pi2-evidence">Refresh</button>
+          <a href="/kojie-tools/pentest-pi" className="rounded-md border border-red-800/60 bg-red-950/20 px-2 py-1 text-[10px] text-red-300 hover:bg-red-950/40"
+            data-testid="link-pi2-evidence-command-center">Command center</a>
+        </div>
       </div>
     </section>
   );
@@ -368,8 +429,9 @@ export default function Dashboard() {
         }
       />
 
-      <div className="px-4 pt-4 md:px-8" data-testid="pi2-presence-on-load">
+      <div className="space-y-2 px-4 pt-4 md:px-8" data-testid="pi2-presence-on-load">
         <Pi2SignedPresence />
+        <Pi2EvidenceSummary />
       </div>
 
       <div className="space-y-8 px-4 py-6 md:px-8">
