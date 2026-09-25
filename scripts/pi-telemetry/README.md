@@ -49,6 +49,66 @@ router. The next verified heartbeat signs the Home ID. It is the node's claim
 of association, not independent proof of its physical location or Mac Hub link.
 Never configure the Home ID on a different office's Pi.
 
+## Optional passive Home Networking add-on (source/pilot only)
+
+This is an opt-in local diagnostic add-on for an already-enrolled Sovereign
+Pi1. It is not the separate `gp-home-network` appliance image and must not be
+used to flash, re-image, or replace that appliance or the enrolled Pi's
+operating system. Do not run its `build-image.sh`, `update-agent.sh`, or other
+appliance provisioning scripts as an in-place upgrade.
+
+From this checked-out source tree, on the physical Sovereign Pi, an operator
+may explicitly install it with:
+
+```sh
+sudo bash scripts/pi-telemetry/install-pi-home-passive.sh install
+```
+
+The installer creates a separate versioned collector under
+`/usr/local/libexec/pi-home-passive`, a private local data directory at
+`/var/lib/pi-fleet/home-network-passive`, and its own systemd oneshot service
+and five-minute persistent timer (`pi-home-passive-sample.*`). It is
+idempotent; `update` stages a new content-addressed version and retains the
+prior version; `rollback` switches only this add-on back to its prior version.
+The installer fails rather than replacing conflicting/unmanaged add-on unit
+files or paths. The collector is read-only except for atomically writing its
+0600 local report. It does not modify the fleet agent, enrolled node key,
+agent configuration, fleet-agent systemd unit, other services, router, or
+network configuration.
+
+Before touching installation paths, the installer requires Linux aarch64,
+Raspberry Pi 5 model identification, a conservative reported-RAM floor for the
+nominal 8 GB model (allowing reserved firmware memory), and a directly
+verifiable root backing block device of at least 64,000,000,000 bytes. It fails
+closed when the model or storage layout cannot be checked. A nominal 64 GB
+card can expose fewer than 64 billion addressable bytes; the floor is 60
+billion bytes and cannot verify the required A2 rating. This software gate
+cannot verify an SD card's A2 rating, the official power supply, or
+Ethernet-first physical connectivity; those remain operator/hardware checks.
+Only the test suite's explicit `PI_HOME_PASSIVE_TESTING=1` mode accepts fixture
+hardware values.
+
+Measurements are limited to actual local host uptime, load, total/free memory, root
+filesystem capacity/use, available interface names/state, and thermal-zone-0
+temperature when that kernel sensor exists and returns a validated value. If
+`ip -j neigh show` is available, it records at most 32 valid kernel neighbour
+cache IP/interface/state entries without MAC addresses. This is a bounded
+observation of the host's existing cache—not an active scan, a complete client
+list, or proof of reachability. Missing or invalid sources are explicitly
+reported unavailable; no values are synthesized. Traffic volumes, switched
+traffic, AP/router clients, Wi-Fi/RF signal, coverage, router metrics, VLAN
+enforcement, and internet reachability are **not measured**.
+
+The report is local only. Although the existing API can verify arbitrary
+payload data when signed by an enrolled Ed25519 key, this add-on does not inject
+measurements into signed fleet receipts: doing so requires a separately
+reviewed and distributed fleet-agent update and server/UI provenance review.
+The installer intentionally does not replace or restart the enrolled agent.
+No signed/versioned release media, device install, reboot, physical rollback, or
+end-to-end signed measurement has been qualified. This source implementation
+and its fixture tests are not a production release, qualification evidence, or
+customer support approval; the MINT Layer 3 policy remains pilot-only.
+
 At completion, the installer reports the configured role/node ID and the
 locally derived public-key SHA-256 fingerprint. It separately reports whether
 its root-owned local state has a recent API acceptance for an Ed25519 heartbeat.

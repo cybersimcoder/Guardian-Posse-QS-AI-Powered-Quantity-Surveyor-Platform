@@ -10,7 +10,7 @@ const fleet = {
   nodes: [{
     nodeId: "pi-sovereign", role: "sovereign", keyId: "key-17", lastVerifiedAt: capturedAt,
     lastReceivedAt: capturedAt, receiptHash: "verified-hash", epochSeq: 7,
-    payload: { health: "nominal", cpuTempC: 47.2 }, status: "online" as const,
+    payload: { health: "nominal", cpuTempC: 47.2, homeId: "HOME-1" }, status: "online" as const,
   }],
 };
 
@@ -22,6 +22,8 @@ describe("signed fleet display", () => {
     expect(screen.getByTestId("status-node-pi-sovereign").textContent).toBe("online");
     expect(screen.getByTestId("text-role-pi-sovereign").textContent).toContain("sovereign");
     expect(screen.getByText("47.2")).toBeTruthy();
+    expect(screen.getByText("HOME-1")).toBeTruthy();
+    expect(screen.getByText(/Pi-reported, signature-bound claims/)).toBeTruthy();
     expect(screen.getByTestId("row-receipt-pi-sovereign").textContent).toContain("verified-hash");
     act(() => { vi.advanceTimersByTime(151_000); });
     expect(screen.getByTestId("status-node-pi-sovereign").textContent).toBe("stale");

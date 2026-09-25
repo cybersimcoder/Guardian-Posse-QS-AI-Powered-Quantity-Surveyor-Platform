@@ -32,6 +32,16 @@ interface TelemetryPacket {
   received_at: string;
 }
 
+const NODE_HEARTBEAT_STALE_MS = 150_000;
+
+function effectiveNodeStatus(node: TelemetryNode, now: number, snapshotFailed: boolean): TelemetryNode["status"] {
+  if (snapshotFailed || !node.last_seen) return "unknown";
+  const heartbeatAt = Date.parse(node.last_seen);
+  if (!Number.isFinite(heartbeatAt) || heartbeatAt > now) return "unknown";
+  if (now - heartbeatAt > NODE_HEARTBEAT_STALE_MS) return "offline";
+  return node.status === "online" || node.status === "offline" ? node.status : "unknown";
+}
+
 type TelemetryTab = "topology" | "stream" | "install" | "patents";
 
 function initialTelemetryTab(): TelemetryTab {
@@ -75,6 +85,7 @@ function statusDot(status: string) {
 function elapsed(ts: string | null): string {
   if (!ts) return "never";
   const diff = Date.now() - new Date(ts).getTime();
+  if (!Number.isFinite(diff) || diff < 0) return "unknown";
   if (diff < 5000) return "just now";
   if (diff < 60000) return `${Math.floor(diff / 1000)}s ago`;
   if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
@@ -83,6 +94,18 @@ function elapsed(ts: string | null): string {
 
 function shortHash(h: string) { return h ? `${h.slice(0, 8)}…${h.slice(-4)}` : "—"; }
 
+function requestError(resource: string, error: unknown) {
+  if (error instanceof Error && /^Telemetry .* HTTP \d+/.test(error.message)) {
+    const status = Number(error.message.match(/HTTP (\d+)/)?.[1]);
+    const reason = status === 401 ? "Authentication required (401)"
+      : status === 403 ? "Access forbidden (403)"
+        : status >= 500 ? `Telemetry service error (${status})`
+          : `Request failed (${status})`;
+    return `${resource}: ${reason}.`;
+  }
+  return `${resource}: network or response error${error instanceof Error ? ` — ${error.message}` : ""}.`;
+}
+
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
   const [nodes, setNodes] = useState<TelemetryNode[]>([]);
@@ -90,6 +113,13 @@ export default function PiTelemetry() {
   const [livePackets, setLivePackets] = useState<TelemetryPacket[]>([]);
   const [sseStatus, setSseStatus] = useState<"connecting" | "connected" | "disconnected">("connecting");
   const [loadingNodes, setLoadingNodes] = useState(true);
+  const [nodesError, setNodesError] = useState<string | null>(null);
+  const [packetsError, setPacketsError] = useState<string | null>(null);
+  const [sseError, setSseError] = useState<string | null>(null);
+  const [nodesLastSuccess, setNodesLastSuccess] = useState<string | null>(null);
+  const [packetsLastSuccess, setPacketsLastSuccess] = useState<string | null>(null);
+  const [streamLastConnected, setStreamLastConnected] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [hubUrl, setHubUrl] = useState("");
   const [relayUrl, setRelayUrl] = useState("http://pi-relay-ip:8421");
   const [activeTab, setActiveTab] = useState<TelemetryTab>(initialTelemetryTab);
@@ -98,14 +128,24 @@ export default function PiTelemetry() {
 
   const api = getApiBase();
 
+  useEffect(() => {
+    const freshnessClock = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(freshnessClock);
+  }, []);
+
   const fetchNodes = useCallback(async () => {
     if (apiSessionStatus !== "ready") return;
     try {
       const r = await fetch(`${api}/api/telemetry/nodes`, { credentials: "include" });
       if (!r.ok) throw new Error(`Telemetry nodes HTTP ${r.status}`);
       const d = await r.json();
-      setNodes(d.nodes ?? []);
-    } catch { /* ignore */ }
+      if (!Array.isArray(d.nodes)) throw new Error("Telemetry nodes response did not contain a nodes array");
+      setNodes(d.nodes);
+      setNodesLastSuccess(new Date().toISOString());
+      setNodesError(null);
+    } catch (error) {
+      setNodesError(requestError("Node status", error));
+    }
     finally { setLoadingNodes(false); }
   }, [api, apiSessionStatus]);
 
@@ -115,8 +155,13 @@ export default function PiTelemetry() {
       const r = await fetch(`${api}/api/telemetry/packets?limit=30`, { credentials: "include" });
       if (!r.ok) throw new Error(`Telemetry packets HTTP ${r.status}`);
       const d = await r.json();
-      setPackets(d.packets ?? []);
-    } catch { /* ignore */ }
+      if (!Array.isArray(d.packets)) throw new Error("Telemetry packets response did not contain a packets array");
+      setPackets(d.packets);
+      setPacketsLastSuccess(new Date().toISOString());
+      setPacketsError(null);
+    } catch (error) {
+      setPacketsError(requestError("Packet history", error));
+    }
   }, [api, apiSessionStatus]);
 
   // Authenticated SSE stream. The browser sends the signed Clerk session cookie;
@@ -128,15 +173,19 @@ export default function PiTelemetry() {
     }
 
     const controller = new AbortController();
+    let reconnectTimer: number | undefined;
     const consume = async () => {
       setSseStatus("connecting");
+      setSseError(null);
       try {
         const response = await fetch(`${api}/api/telemetry/stream`, {
           credentials: "include",
           signal: controller.signal,
         });
-        if (!response.ok || !response.body) throw new Error(`Telemetry stream HTTP ${response.status}`);
+        if (!response.ok) throw new Error(`Telemetry stream HTTP ${response.status}`);
+        if (!response.body) throw new Error("Telemetry stream response has no event body");
         setSseStatus("connected");
+        setStreamLastConnected(new Date().toISOString());
 
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
@@ -179,14 +228,20 @@ export default function PiTelemetry() {
             } catch { /* ignore malformed event */ }
           }
         }
-      } catch {
-        if (!controller.signal.aborted) setSseStatus("disconnected");
+        if (!controller.signal.aborted) throw new Error("Telemetry stream ended unexpectedly");
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setSseStatus("disconnected");
+          setSseError(requestError("Live connection", error));
+          reconnectTimer = window.setTimeout(() => { if (!controller.signal.aborted) void consume(); }, 5000);
+        }
       }
     };
 
     void consume();
     return () => {
       controller.abort();
+      if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
       setSseStatus("disconnected");
     };
   }, [api, apiSessionStatus, fetchNodes, isLoaded, isSignedIn]);
@@ -220,7 +275,8 @@ export default function PiTelemetry() {
   const relayNodes = nodes.filter(n => n.role === "relay");
   const edgeNodes = nodes.filter(n => n.role === "edge");
   const hubNodes = nodes.filter(n => n.role === "hub");
-  const onlineCount = nodes.filter(n => n.status === "online").length;
+  const nodeStatusKnown = nodesLastSuccess !== null && nodesError === null;
+  const onlineCount = nodes.filter(n => effectiveNodeStatus(n, now, !nodeStatusKnown) === "online").length;
 
   const allStream = [...livePackets, ...packets.filter(p => !livePackets.some(l => l.id === p.id))].slice(0, 50);
 
@@ -262,8 +318,10 @@ export default function PiTelemetry() {
                   : <><WifiOff className="w-3.5 h-3.5 text-red-400" /><span className="text-red-400">Disconnected</span></>
               }
             </div>
-            <div className="text-xs text-slate-400">
-              <span className="text-white font-bold">{onlineCount}</span>/{nodes.length} nodes online
+            <div className="text-xs text-slate-400" data-testid="telemetry-node-count">
+              {nodeStatusKnown
+                ? <><span className="text-white font-bold">{onlineCount}</span>/{nodes.length} nodes online</>
+                : <span className="text-amber-300">Node status unknown</span>}
             </div>
             <button onClick={() => { fetchNodes(); fetchPackets(); }}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/10 hover:border-primary/40 text-xs text-slate-400 hover:text-white transition-all">
@@ -293,6 +351,23 @@ export default function PiTelemetry() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+        <section className="rounded-xl border border-white/10 bg-[#0D1627]/60 px-4 py-3 text-[11px] text-slate-400 space-y-1" data-testid="telemetry-freshness">
+          <div><span className="text-slate-300">Source:</span> authenticated Guardian QS telemetry API (node and packet endpoints); live connection uses authenticated telemetry SSE.</div>
+          <div>
+            <span className="text-slate-300">Node status last successful:</span> {nodesLastSuccess ? `${new Date(nodesLastSuccess).toLocaleString()} (${elapsed(nodesLastSuccess)})` : "Never — node freshness unknown"}.
+            {nodesError && <span className="ml-2 text-amber-300">Latest snapshot failed; cached online states are suppressed as unknown.</span>}
+            {nodesError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-nodes-error">{nodesError}</span>}
+          </div>
+          <div>
+            <span className="text-slate-300">Packet history last successful:</span> {packetsLastSuccess ? `${new Date(packetsLastSuccess).toLocaleString()} (${elapsed(packetsLastSuccess)})` : "Never"}.
+            {packetsError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-packets-error">{packetsError}</span>}
+          </div>
+          <div>
+            <span className="text-slate-300">Live connection:</span> {sseStatus}; last connected {streamLastConnected ? `${new Date(streamLastConnected).toLocaleString()} (${elapsed(streamLastConnected)})` : "never"}.
+            {sseError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-stream-error">{sseError}</span>}
+          </div>
+        </section>
 
         {/* ── TOPOLOGY TAB ── */}
         {activeTab === "topology" && (
@@ -347,7 +422,7 @@ export default function PiTelemetry() {
                 {/* Mac Mini Edge */}
                 <div className="flex flex-col items-center gap-2 w-44">
                   <div className={`w-16 h-16 rounded-2xl bg-violet-400/10 border flex items-center justify-center ${
-                    edgeNodes.some(node => node.status === "online") ? "border-emerald-400/50" : "border-violet-400/30"
+                      edgeNodes.some(node => effectiveNodeStatus(node, now, !nodeStatusKnown) === "online") ? "border-emerald-400/50" : "border-violet-400/30"
                   }`}>
                     <Server className="w-8 h-8 text-violet-300" />
                   </div>
@@ -357,7 +432,7 @@ export default function PiTelemetry() {
                     <div className="text-[10px] text-slate-500 mt-1">
                       {edgeNodes.length === 0
                         ? "Awaiting heartbeat"
-                        : edgeNodes.some(node => node.status === "online") ? "Heartbeat received" : "Heartbeat stale"}
+                        : edgeNodes.some(node => effectiveNodeStatus(node, now, !nodeStatusKnown) === "online") ? "Heartbeat received" : "Heartbeat stale"}
                     </div>
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono">:8090</div>
@@ -408,6 +483,16 @@ export default function PiTelemetry() {
                 <div className="text-xs text-slate-500 flex items-center gap-2">
                   <RefreshCw className="w-3 h-3 animate-spin" /> Loading nodes…
                 </div>
+              ) : !nodeStatusKnown ? (
+                <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-8 text-center" data-testid="telemetry-nodes-unknown">
+                  <AlertTriangle className="w-8 h-8 text-amber-400 mx-auto mb-3" />
+                  <p className="text-sm text-slate-300">Node status is unknown.</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {nodesLastSuccess
+                      ? "The latest snapshot failed; previously cached node data is retained but suppressed as online/offline truth."
+                      : "No successful node response is available; an empty list is not evidence that the fleet is empty or online."}
+                  </p>
+                </div>
               ) : nodes.length === 0 ? (
                 <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-8 text-center">
                   <Circle className="w-8 h-8 text-slate-600 mx-auto mb-3" />
@@ -416,31 +501,36 @@ export default function PiTelemetry() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {nodes.map(node => (
-                    <div key={node.node_id}
-                      className={`bg-[#0D1627]/60 border rounded-xl p-4 ${
-                        node.status === "online" ? "border-emerald-400/20" : "border-white/5"
-                      }`}>
-                      <div className="flex items-start justify-between mb-3">
-                        <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border ${roleColor(node.role)}`}>
-                          {roleIcon(node.role)}
-                          <span className="text-xs font-bold capitalize">{node.role}</span>
+                  {nodes.map(node => {
+                    const nodeStatus = effectiveNodeStatus(node, now, !nodeStatusKnown);
+                    return (
+                      <div key={node.node_id}
+                        className={`bg-[#0D1627]/60 border rounded-xl p-4 ${
+                          nodeStatus === "online" ? "border-emerald-400/20" : "border-white/5"
+                        }`}>
+                        <div className="flex items-start justify-between mb-3">
+                          <div className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border ${roleColor(node.role)}`}>
+                            {roleIcon(node.role)}
+                            <span className="text-xs font-bold capitalize">{node.role}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {statusDot(nodeStatus)}
+                            <span data-testid={`telemetry-node-status-${node.node_id}`} className={`text-xs ${nodeStatus === "online" ? "text-emerald-400" : "text-slate-500"}`}>
+                              {nodeStatus}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          {statusDot(node.status)}
-                          <span className={`text-xs ${node.status === "online" ? "text-emerald-400" : "text-slate-500"}`}>
-                            {node.status}
-                          </span>
+                        <div className="font-semibold text-sm text-white mb-1 truncate">{node.label}</div>
+                        <div className="text-[10px] font-mono text-slate-500 mb-2 truncate">{node.node_id}</div>
+                        <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-slate-500">
+                          <div>Last seen</div><div className="text-slate-400">{elapsed(node.last_seen)}</div>
+                          <div>Heartbeat age</div><div className="text-slate-400">{node.last_seen ? elapsed(node.last_seen) : "unknown"}</div>
+                          <div>Source</div><div className="text-slate-400">Telemetry API heartbeat</div>
+                          {node.ip_address && (<><div>Address</div><div className="text-slate-400 truncate">{node.ip_address}</div></>)}
                         </div>
                       </div>
-                      <div className="font-semibold text-sm text-white mb-1 truncate">{node.label}</div>
-                      <div className="text-[10px] font-mono text-slate-500 mb-2 truncate">{node.node_id}</div>
-                      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-slate-500">
-                        <div>Last seen</div><div className="text-slate-400">{elapsed(node.last_seen)}</div>
-                        {node.ip_address && (<><div>Address</div><div className="text-slate-400 truncate">{node.ip_address}</div></>)}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

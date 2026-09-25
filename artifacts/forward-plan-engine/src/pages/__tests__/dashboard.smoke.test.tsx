@@ -107,12 +107,105 @@ describe("Dashboard — data loaded", () => {
     const projectLink = screen.getByTestId("link-project-1");
     expect(projectLink).toBeTruthy();
   });
+
+  it("labels volatile Pi statuses as non-verified and shows heartbeat age", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetPiNodeFleet.mockReturnValue({
+      data: {
+        generatedAt: "2026-02-01T12:00:00.000Z",
+        nodes: [{
+          id: "volatile-node",
+          name: "Guardian Posse Demo-Pi",
+          tier: "standard",
+          firmwareVersion: null,
+          lastHeartbeatTs: new Date().toISOString(),
+          online: true,
+        }],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("pi-node-volatile-node").textContent).toMatch(/Non-verified demo/);
+    expect(screen.getByTestId("pi-node-volatile-node").textContent).toMatch(/s ago/);
+    expect(screen.getByTestId("pi-fleet-freshness").textContent).toMatch(/last successful server snapshot/i);
+  });
+
+  it("keeps missing heartbeats unknown rather than presenting them as offline", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetPiNodeFleet.mockReturnValue({
+      data: {
+        generatedAt: "2026-02-01T12:00:00.000Z",
+        nodes: [{
+          id: "no-heartbeat",
+          name: "Unreported Pi",
+          tier: "standard",
+          firmwareVersion: null,
+          lastHeartbeatTs: null,
+          online: false,
+        }],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("pi-node-no-heartbeat").textContent).toMatch(/Non-verified demo · unknown/);
+    expect(screen.getByTestId("pi-node-no-heartbeat").textContent).not.toMatch(/Offline/);
+  });
+
+  it("does not render a stale server-online heartbeat as green", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetPiNodeFleet.mockReturnValue({
+      data: {
+        generatedAt: "2026-02-01T12:00:00.000Z",
+        nodes: [{
+          id: "stale-receipt-node",
+          name: "Stale Receipt Pi",
+          tier: "standard",
+          firmwareVersion: null,
+          lastHeartbeatTs: "2020-01-01T00:00:00.000Z",
+          online: true,
+          source: "sovereign-telemetry",
+        }],
+      },
+      isLoading: false,
+      isError: false,
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    const chip = screen.getByTestId("pi-node-stale-receipt-node");
+    expect(chip.textContent).toMatch(/Receipt-backed/);
+    expect(chip.title).toMatch(/Heartbeat stale/);
+    expect(chip.className).not.toMatch(/border-emerald/);
+  });
+
+  it("renders explicit fleet API errors instead of an empty or online fleet", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetPiNodeFleet.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      error: new Error("HTTP 503"),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("pi-fleet-error").textContent).toMatch(/state is unknown/i);
+    expect(screen.getByTestId("pi-fleet-error").textContent).toMatch(/503/);
+  });
 });
 
 describe("Dashboard — error state", () => {
   it("renders without throwing when the API fails", async () => {
-    mockGetFpeDashboard.mockReturnValue({ data: undefined, isLoading: false, isError: true, refetch: vi.fn() });
+    mockGetFpeDashboard.mockReturnValue({ data: undefined, isLoading: false, isError: true, error: new Error("API /fpe/dashboard → 401:"), refetch: vi.fn() });
     const Cmp = await getComponent();
-    expect(() => render(<Cmp />)).not.toThrow();
+    render(<Cmp />);
+    expect(screen.getByTestId("error-dashboard").textContent).toMatch(/authentication required \(401\)/i);
+    expect(screen.getByTestId("error-dashboard").textContent).toMatch(/state is unknown/i);
   });
 });

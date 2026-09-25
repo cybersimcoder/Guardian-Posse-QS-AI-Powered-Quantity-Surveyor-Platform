@@ -40,13 +40,13 @@ const CANONICAL_FLEET_IDS = [
 ] as const;
 
 const fleetRegistry = new Map<string, PiFleetNode>([
-  ["hub-pi",        { id: "hub-pi",        name: "GP-HUB-Pi Pro",      tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["harvest-pi",    { id: "harvest-pi",    name: "FPE-HARVEST-Pi",     tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["mint-pi",       { id: "mint-pi",       name: "MINT-Pi Industrial", tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["pentest-pi",    { id: "pentest-pi",    name: "PenTest-Pi Elite",   tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["pcmsignal-pi",  { id: "pcmsignal-pi",  name: "PCM-SIGNAL-Pi",      tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["postquantum-pi",{ id: "postquantum-pi",name: "PostQuantum-Pi",     tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false }],
-  ["cmmc-pi",       { id: "cmmc-pi",       name: "CMMC-Pi",            tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false }],
+  ["hub-pi",        { id: "hub-pi",        name: "GP-HUB-Pi Pro",      tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["harvest-pi",    { id: "harvest-pi",    name: "FPE-HARVEST-Pi",     tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["mint-pi",       { id: "mint-pi",       name: "MINT-Pi Industrial", tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["pentest-pi",    { id: "pentest-pi",    name: "PenTest-Pi Elite",   tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["pcmsignal-pi",  { id: "pcmsignal-pi",  name: "PCM-SIGNAL-Pi",      tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["postquantum-pi",{ id: "postquantum-pi",name: "PostQuantum-Pi",     tier: "turbo",    firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
+  ["cmmc-pi",       { id: "cmmc-pi",       name: "CMMC-Pi",            tier: "standard", firmwareVersion: null, lastHeartbeatTs: null, online: false, source: "volatile" }],
 ]);
 
 export interface PiFleetHeartbeat {
@@ -135,8 +135,15 @@ router.get("/fleet", async (_req: Request, res: Response) => {
          p.payload->>'receiptType' AS receipt_type,
          p.received_at,
          p.payload
-       FROM pi_telemetry_packets p
-       WHERE p.accepted = TRUE
+        FROM pi_telemetry_packets p
+        JOIN pi_telemetry_node_keys k
+          ON k.key_id = p.key_id
+         AND k.node_id = p.node_id
+         AND k.status = 'active'
+         AND k.algorithm = 'Ed25519'
+        WHERE p.accepted = TRUE
+          AND p.crypto_status = 'verified'
+          AND p.verified = TRUE
          AND p.payload->>'receiptType' = ANY($1::text[])
        ORDER BY p.payload->>'receiptType', p.received_at DESC`,
       [receiptTypes],
@@ -152,7 +159,7 @@ router.get("/fleet", async (_req: Request, res: Response) => {
         ...existing,
         firmwareVersion: typeof firmware === "string" ? firmware : existing.firmwareVersion,
         lastHeartbeatTs: row.received_at,
-        online: Number.isFinite(ageMs) && ageMs <= STALE_MS,
+        online: Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= STALE_MS,
         reportedNodeId: row.node_id,
         receiptType: row.receipt_type,
         source: "sovereign-telemetry",

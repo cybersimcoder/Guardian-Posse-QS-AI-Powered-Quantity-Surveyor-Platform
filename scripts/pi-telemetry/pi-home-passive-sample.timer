@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic read-only Home Networking diagnostics
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=300s
+Persistent=true
+Unit=pi-home-passive-sample.service
+
+[Install]
+WantedBy=timers.target

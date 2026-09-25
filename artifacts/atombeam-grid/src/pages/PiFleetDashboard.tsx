@@ -24,6 +24,7 @@ import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./si
 import { SignedFleetView } from "./SignedFleetView";
 import { NearbyPisPanel } from "./NearbyPisPanel";
 import { HubEdgePresence } from "./HubEdgePresence";
+import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -1164,6 +1165,8 @@ function FleetDashboardContent({
         {LOCAL_HUB_MODE && <NearbyPisPanel getToken={getToken} onBeginEnrollment={() => setShowWizard(true)} />}
 
         <HubEdgePresence getToken={getToken} enabled={isLoaded && !!isSignedIn} />
+
+        <OfficeFleetTelemetry getToken={getToken} enabled={isLoaded && !!isSignedIn} />
 
         <SignedFleetView fleet={signedFleet} loading={telemetryLoading || !isLoaded} error={signedFleetError instanceof Error ? signedFleetError : null} onRetry={() => { void refetchTelemetry(); }} />
 

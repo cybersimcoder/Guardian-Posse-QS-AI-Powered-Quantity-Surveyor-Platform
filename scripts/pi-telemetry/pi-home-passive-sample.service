@@ -1,0 +1,18 @@
+[Unit]
+Description=Read-only local Home Networking diagnostics for Sovereign Pi
+After=local-fs.target
+ConditionPathExists=@COLLECTOR@
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=@COLLECTOR@ --once
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/pi-fleet/home-network-passive
+CapabilityBoundingSet=
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true

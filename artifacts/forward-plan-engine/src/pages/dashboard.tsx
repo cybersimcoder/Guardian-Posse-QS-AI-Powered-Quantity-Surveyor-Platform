@@ -24,6 +24,28 @@ import { formatIndex, formatDate, projectStatusLabel } from '@/lib/fpe-format';
 import { HEALTH_HSL } from '@/lib/fpe-format';
 import { cn } from '@/lib/utils';
 
+const PI_HEARTBEAT_STALE_MS = 150_000;
+
+function hasRecentPiHeartbeat(node: PiFleetNode) {
+  if (!node.lastHeartbeatTs) return false;
+  const heartbeatAt = Date.parse(node.lastHeartbeatTs);
+  const ageMs = Date.now() - heartbeatAt;
+  return Number.isFinite(ageMs) && ageMs >= 0 && ageMs <= PI_HEARTBEAT_STALE_MS;
+}
+
+function explainApiError(error: unknown, resource: string) {
+  const message = error instanceof Error ? error.message : '';
+  const status = Number(message.match(/(?:HTTP|→)\s*(\d{3})/)?.[1]);
+  if (status === 401) return `${resource}: authentication required (401). ${message}`;
+  if (status === 403) return `${resource}: access forbidden (403). ${message}`;
+  if (status >= 500) return `${resource}: server error (${status}). ${message}`;
+  if (status >= 400) return `${resource}: request failed (${status}). ${message}`;
+  if (error instanceof TypeError || /network|fetch/i.test(message)) {
+    return `${resource}: network error; the API could not be reached. ${message}`;
+  }
+  return `${resource}: request failed; state is unknown. ${message || 'No error details were returned.'}`;
+}
+
 // ── SovereignPi Mini Strip ────────────────────────────────────────────────────
 
 function PiLed({ online }: { online: boolean }) {
@@ -47,28 +69,45 @@ function PiLed({ online }: { online: boolean }) {
 }
 
 function PiNodeChip({ node }: { node: PiFleetNode }) {
+  const hasHeartbeat = Boolean(node.lastHeartbeatTs);
+  const heartbeatFresh = hasRecentPiHeartbeat(node);
+  const isOnline = Boolean(node.online && heartbeatFresh);
+  const sourceIsVerified = node.source === 'sovereign-telemetry';
+  const heartbeatAge = node.lastHeartbeatTs
+    ? `${Math.max(0, Math.floor((Date.now() - Date.parse(node.lastHeartbeatTs)) / 1000))}s ago`
+    : 'unknown';
+  const statusLabel = !hasHeartbeat ? 'Unknown'
+    : isOnline ? 'Heartbeat received' : 'Heartbeat stale';
   return (
     <div
       className={cn(
-        'flex items-center gap-1.5 rounded-md border px-2 py-1 transition-all',
-        node.online
+        'flex flex-col items-start gap-0.5 rounded-md border px-2 py-1 transition-all',
+        isOnline
           ? 'border-emerald-800/60 bg-emerald-950/30'
           : 'border-border bg-card/50',
       )}
-      title={node.online ? `Online · ${node.tier}` : node.lastHeartbeatTs ? 'Offline' : 'Undeployed'}
+      title={`${statusLabel} · heartbeat ${heartbeatAge} · ${sourceIsVerified ? 'sovereign telemetry' : 'volatile/non-verified status'} · ${node.tier}`}
+      data-testid={`pi-node-${node.id}`}
     >
-      <PiLed online={node.online} />
-      <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[100px]">
-        {node.name.replace('Guardian Posse ', '').replace('-Pi', '')}
+      <div className="flex items-center gap-1.5">
+        <PiLed online={isOnline} />
+        <span className="font-mono text-[10px] text-muted-foreground truncate max-w-[100px]">
+          {node.name.replace('Guardian Posse ', '').replace('-Pi', '')}
+        </span>
+      </div>
+      <span className={cn('text-[8px] leading-tight', sourceIsVerified ? 'text-emerald-500' : 'text-amber-400')}>
+        {sourceIsVerified ? 'Receipt-backed' : 'Non-verified demo'} · {heartbeatAge}
       </span>
+      <span className="sr-only">{statusLabel}; heartbeat age {heartbeatAge}; source {sourceIsVerified ? 'verified sovereign telemetry' : 'volatile non-verified demo status'}</span>
     </div>
   );
 }
 
 function SovereignPiStrip() {
-  const { data, isLoading } = useGetPiNodeFleet();
-  const nodes = data?.nodes ?? [];
-  const onlineCount = nodes.filter((n) => n.online).length;
+  const { data, isLoading, isError, error } = useGetPiNodeFleet();
+  const nodes = data?.nodes;
+  const onlineCount = nodes?.filter((n) => n.online && hasRecentPiHeartbeat(n)).length ?? 0;
+  const fleetError = explainApiError(error, 'Pi fleet status');
 
   return (
     <>
@@ -76,9 +115,9 @@ function SovereignPiStrip() {
       <div>
         <div className="mb-2 flex items-center gap-2">
           <SectionLabel>SovereignPi Intelligence Feed</SectionLabel>
-          {!isLoading && nodes.length > 0 && (
+          {!isLoading && nodes && (
             <span className="font-mono text-[9px] text-muted-foreground/50">
-              {onlineCount}/{nodes.length} online
+              {onlineCount}/{nodes.length} with recent heartbeat
             </span>
           )}
           <Link href="/pi-connect" className="ml-auto">
@@ -104,7 +143,14 @@ function SovereignPiStrip() {
             </div>
           )}
 
-          {!isLoading && nodes.length === 0 && (
+          {isError && (
+            <div className="space-y-1 text-xs text-destructive" role="alert" data-testid="pi-fleet-error">
+              <div>Pi fleet status unavailable; node state is unknown.</div>
+              <div className="break-all text-[10px] text-muted-foreground">{fleetError}</div>
+            </div>
+          )}
+
+          {!isLoading && !isError && nodes?.length === 0 && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Cpu className="h-3.5 w-3.5 shrink-0" />
               No Pi nodes registered — run an installer to enroll your first node.
@@ -114,11 +160,17 @@ function SovereignPiStrip() {
             </div>
           )}
 
-          {!isLoading && nodes.length > 0 && (
+          {!isLoading && !isError && nodes && nodes.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {nodes.map((node) => (
                 <PiNodeChip key={node.id} node={node} />
               ))}
+            </div>
+          )}
+          {!isLoading && data && (
+            <div className="mt-2 text-[10px] text-muted-foreground" data-testid="pi-fleet-freshness">
+              Source: authenticated Pi fleet API · last successful server snapshot {new Date(data.generatedAt).toLocaleString()}{isError ? ' (latest refresh failed; showing last successful snapshot)' : ''}.
+              Status source: nodes with sovereign-telemetry receipts are receipt-backed; volatile/in-memory statuses are non-verified demo state.
             </div>
           )}
         </div>
@@ -167,7 +219,8 @@ function LiveDemoConnections() {
 }
 
 export default function Dashboard() {
-  const { data, isLoading, isError, refetch } = useGetFpeDashboard();
+  const { data, isLoading, isError, refetch, error, dataUpdatedAt } = useGetFpeDashboard();
+  const dashboardError = explainApiError(error, 'Portfolio telemetry');
 
   const total = data
     ? data.portfolioHealthSummary.green + data.portfolioHealthSummary.yellow + data.portfolioHealthSummary.red
@@ -202,7 +255,7 @@ export default function Dashboard() {
           <FpeErrorState
             testId="error-dashboard"
             onRetry={() => refetch()}
-            description="Unable to retrieve portfolio telemetry. The controls feed may be offline."
+            description={`Unable to retrieve portfolio telemetry; current portfolio state is unknown. ${dashboardError}${data && dataUpdatedAt ? ` Last successful response: ${new Date(dataUpdatedAt).toLocaleString()}.` : ''}`}
           />
         )}
 
@@ -210,6 +263,9 @@ export default function Dashboard() {
 
         {!isError && !isLoading && data && (
           <>
+            <div className="text-[10px] text-muted-foreground" data-testid="dashboard-freshness">
+              Source: Forward Plan Engine API · last successful response {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleString() : 'unknown'}.
+            </div>
             <LiveDemoConnections />
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

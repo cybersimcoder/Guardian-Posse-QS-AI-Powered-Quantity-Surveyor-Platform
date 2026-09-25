@@ -51,6 +51,7 @@ function ReceiptNode({ node, fleet, now }: { node: SignedFleetNode; fleet: Signe
       {facts.length > 0 && (
         <div className="mt-4">
           <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground"><Activity className="h-3 w-3" /> Signed payload</div>
+          <p className="mb-2 text-[11px] text-muted-foreground">These are Pi-reported, signature-bound claims—not independent router, AP, or network traffic measurements.</p>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {facts.map(fact => <div key={fact.label} className="min-w-0 rounded-lg bg-muted/15 px-3 py-2"><dt className="text-[10px] capitalize text-muted-foreground">{fact.label}</dt><dd className="mt-0.5 break-words font-mono text-xs">{fact.value}</dd></div>)}
           </dl>

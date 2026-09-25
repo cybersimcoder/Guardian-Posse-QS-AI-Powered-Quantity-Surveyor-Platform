@@ -1,5 +1,5 @@
 /**
- * Nuclear Decommissioning — VeriGate Live Telemetry
+ * Nuclear Decommissioning — Synthetic Telemetry Demo + Real API Chain
  *
  * Bridges MARSSIM survey data, ALARA dose events, and contamination
  * mapper readings to the VeriGate audit chain. Every survey result
@@ -303,10 +303,10 @@ function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => v
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:2.4, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-primary" />
           <span className="uppercase tracking-widest text-xs text-muted-foreground">
-            Survey Reading Ingestion · 5 tools → VeriGate
+            Synthetic survey readings · browser generator · not instrument data
           </span>
         </div>
-        <span className="text-xs text-primary/80">~1 reading / 2.8 s</span>
+        <span className="text-xs text-primary/80">demo cadence · ~1 / 2.8 s</span>
       </div>
 
       <div className="grid grid-cols-[auto_auto_1fr_auto] gap-x-3 px-4 py-1.5 text-xs uppercase tracking-widest text-muted-foreground/70 border-b border-border/20">
@@ -334,7 +334,7 @@ function SurveyIngestionFeed({ onReading }: { onReading: (r: SurveyReading) => v
                   {r.label}
                 </span>
                 <span className={`text-xs font-bold px-1.5 py-0.5 rounded border shrink-0 ${verdictStyle[r.verdict]}`}>
-                  {r.verdict}
+                  DEMO · {r.verdict}
                 </span>
               </div>
               <div className="mt-1 text-xs text-muted-foreground/68 leading-tight">
@@ -404,7 +404,7 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:1.8, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-emerald-400" />
           <span className="uppercase tracking-widest text-xs text-muted-foreground">
-            VeriGate · CRTA Chain — Session S-{String(sessionIdx).padStart(3,"0")}
+            Simulated local hash chain — Session S-{String(sessionIdx).padStart(3,"0")}
           </span>
         </div>
         <span className="text-xs text-emerald-400/50">{frameIdx} frames</span>
@@ -455,7 +455,7 @@ function VeriGateChainPanel({ latestReading }: { latestReading: SurveyReading | 
 
       <div className="px-4 py-2 border-t border-border/20 bg-muted/5 text-xs text-muted-foreground/72 font-mono space-y-0.5">
         <div>frameHash = sha256(prevHash ‖ readingHash ‖ sessionIdx ‖ frameIdx)</div>
-        <div className="text-emerald-400/35">Every survey result tamper-evident · gap-free across reboots (Gap A)</div>
+        <div className="text-emerald-400/60">Demo chain only · does not attest real survey results or prove gap-free operation across reboots</div>
       </div>
     </div>
   );
@@ -523,7 +523,7 @@ function MarssimBundleTicker() {
           <motion.div animate={{ opacity:[1,0.3,1] }} transition={{ duration:3.1, repeat:Infinity }}
             className="w-2 h-2 rounded-full bg-rose-400" />
           <span className="uppercase tracking-widest text-xs text-muted-foreground">
-            Gap B · MARSSIM Co-location Bundle · 3-sensor grid point
+            Synthetic Gap B example · generated 3-sensor values · not field measurements
           </span>
         </div>
         <span className="text-xs text-rose-400/40">δ={DELTA_MS}ms · ~1 bundle / 7.5s</span>
@@ -564,7 +564,7 @@ function MarssimBundleTicker() {
                         ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
                         : "text-red-400 border-red-500/30 bg-red-500/10"
                     }`}>
-                      DCGL {b.passedDCGL ? "PASS" : "FAIL"}
+                      DEMO DCGL · {b.passedDCGL ? "PASS" : "FAIL"}
                     </span>
                     <span className="text-xs text-muted-foreground/72">
                       spread {b.spread.toFixed(1)}ms
@@ -826,7 +826,8 @@ export default function NuclearTelemetry() {
   // ── Real API chain state ──────────────────────────────────────────────────
   const [realChain, setRealChain]     = useState<Record<string, unknown> | null>(null);
   const [realAnchors, setRealAnchors] = useState<any[]>([]);
-  const [realError, setRealError]     = useState<string | null>(null);
+  const [realChainError, setRealChainError] = useState<string | null>(null);
+  const [realAnchorsError, setRealAnchorsError] = useState<string | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -835,11 +836,33 @@ export default function NuclearTelemetry() {
           fetch(`${API_BASE}verigate/nuclear/chain`),
           fetch(`${API_BASE}verigate/nuclear/anchors?limit=6`),
         ]);
-        if (chainRes.ok)   setRealChain(await chainRes.json());
-        if (anchorsRes.ok) setRealAnchors((await anchorsRes.json()).anchors ?? []);
-        setRealError(null);
-      } catch (e: any) {
-        setRealError(e.message ?? "API unreachable");
+        if (chainRes.ok) {
+          const chain = await chainRes.json();
+          setRealChain(chain && typeof chain === "object" ? chain : null);
+          setRealChainError(chain && typeof chain === "object" ? null : "Chain API returned an invalid response.");
+        } else {
+          setRealChain(null);
+          setRealChainError(`Chain API returned ${chainRes.status}${chainRes.statusText ? ` ${chainRes.statusText}` : ""}.`);
+        }
+        if (anchorsRes.ok) {
+          const payload = await anchorsRes.json();
+          if (Array.isArray(payload?.anchors)) {
+            setRealAnchors(payload.anchors);
+            setRealAnchorsError(null);
+          } else {
+            setRealAnchors([]);
+            setRealAnchorsError("Anchors API returned an invalid response.");
+          }
+        } else {
+          setRealAnchors([]);
+          setRealAnchorsError(`Anchors API returned ${anchorsRes.status}${anchorsRes.statusText ? ` ${anchorsRes.statusText}` : ""}.`);
+        }
+      } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : "Network request failed.";
+        setRealChain(null);
+        setRealAnchors([]);
+        setRealChainError(`Chain API unavailable: ${message}`);
+        setRealAnchorsError(`Anchors API unavailable: ${message}`);
       }
     };
     load();
@@ -865,7 +888,7 @@ export default function NuclearTelemetry() {
                   { label: "Guardian Posse™",         color: "text-teal-400 border-teal-500/40" },
                   { label: "NRC · DOE/EM · 10 CFR 835", color: "text-emerald-400/80 border-emerald-500/30" },
                   { label: "MARSSIM NUREG-1575",       color: "text-yellow-400/70 border-yellow-500/30" },
-                  { label: "Gap A + Gap B live",       color: "text-rose-400/60 border-rose-500/30" },
+                  { label: "Synthetic demo · no live instruments", color: "text-rose-400/80 border-rose-500/40" },
                   { label: "Colorado River Chain ↗",  color: "text-blue-400/60 border-blue-500/25" },
                 ].map(b => (
                   <motion.span key={b.label}
@@ -972,23 +995,23 @@ export default function NuclearTelemetry() {
           <NuclearWaterSection />
           <WatershedsSection />
 
-          {/* ── §1 Live ingestion + chain ───────────────────────────────── */}
+          {/* ── §1 Synthetic ingestion + local demo chain ──────────────── */}
           <section className="mb-16">
             <SectionHead
-              label="§1 — Live data flow"
-              title="Survey readings → CRTA chain in real time"
-              sub="Five nuclear tools feed readings into VeriGate simultaneously. Each reading is hash-anchored (SHA-256 by default, hash-agile to CNSA 2.0 SHA-384/512) and added to the current session's CRTA chain within the same tick."
+              label="§1 — Synthetic browser demonstration"
+              title="Generated survey examples → local demo hash chain"
+              sub="The ticker generates example values in this browser; they are not readings from nuclear tools or instruments. The displayed hashes and local chain are demonstration computations, not a production survey or attestation."
             />
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">
-                  Ingestion feed — 5 tools
+                  Synthetic example feed — 5 tool-shaped sources
                 </p>
                 <SurveyIngestionFeed onReading={setLatestReading} />
               </div>
               <div>
                 <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground/75 mb-3">
-                  VeriGate chain — CRTA frames
+                  Local synthetic chain — demo frames
                 </p>
                 <VeriGateChainPanel latestReading={latestReading} />
               </div>
@@ -1140,34 +1163,37 @@ export default function NuclearTelemetry() {
             </div>
           </section>
 
-          {/* ── §4.5 Real API — Live Chain State ────────────────────────── */}
+          {/* ── §4.5 Real API — server-reported chain state ─────────────── */}
           <section className="mb-12">
             <SectionHead
-              label="GP-PCM-TEL-001 · Live"
-              title="Real VeriGate Anchor Chain"
-              sub="Polling GET /api/verigate/nuclear/chain + /anchors every 15 s — real data, not simulated"
+              label="GP-PCM-TEL-001 · Real API source"
+              title="VeriGate Anchor Chain API"
+              sub="Independent API data: GET /api/verigate/nuclear/chain and /anchors, polled every 15 seconds. This source is separate from the synthetic browser demo above."
             />
 
-            {realError ? (
-              <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-xs font-mono text-yellow-400 flex items-start gap-3">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold mb-1">API unreachable from this browser context</p>
-                  <p className="text-yellow-300/60">{realError}</p>
-                  <p className="text-yellow-300/50 mt-1 text-xs">
-                    This is expected in the Replit screenshot proxy — the chain API is live on the API server.
-                    Open Guardian QS → MARSSIM project → VeriGate Chain tab to write real anchors.
-                  </p>
-                </div>
+            <div className="mb-3 rounded-lg border border-primary/25 bg-primary/5 px-4 py-3 text-xs font-mono text-primary/90">
+              Source: API response only. HTTP errors (including 403) and unavailable responses are shown as errors; no synthetic values are substituted.
+            </div>
+            {realChainError && (
+              <div role="alert" className="mb-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-xs font-mono text-yellow-400">
+                <AlertTriangle className="w-4 h-4 inline-block mr-2 align-text-bottom" />
+                {realChainError}
               </div>
-            ) : (
+            )}
+            {realAnchorsError && (
+              <div role="alert" className="mb-3 rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-5 py-4 text-xs font-mono text-yellow-400">
+                <AlertTriangle className="w-4 h-4 inline-block mr-2 align-text-bottom" />
+                {realAnchorsError}
+              </div>
+            )}
+            {!realChainError && (
               <div className="space-y-4">
                 {/* Chain state bar */}
                 <div className="rounded-xl border border-primary/25 bg-primary/5 px-5 py-4 space-y-3 font-mono">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Shield className="w-4 h-4 text-primary" />
                     <span className="text-xs font-bold text-primary uppercase tracking-widest">
-                      Chain State — Live
+                      Chain State — API-reported
                     </span>
                     <span className="text-xs text-muted-foreground/75 ml-auto">15 s refresh</span>
                   </div>
@@ -1175,8 +1201,8 @@ export default function NuclearTelemetry() {
                   {realChain ? (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       {[
-                        { label: "Session Idx",      value: String(realChain.sessionIdx ?? 0) },
-                        { label: "Frame Idx",         value: String(realChain.frameIdx ?? 0) },
+                        { label: "Session Idx",      value: String(realChain.sessionIdx ?? "—") },
+                        { label: "Frame Idx",         value: String(realChain.frameIdx ?? "—") },
                         { label: "Last Boundary",     value: String(realChain.lastBoundaryFrame ?? "—") },
                         { label: "Updated",           value: realChain.updatedAt ? new Date(realChain.updatedAt as string).toLocaleTimeString() : "—" },
                       ].map(s => (
@@ -1187,8 +1213,8 @@ export default function NuclearTelemetry() {
                       ))}
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground/75 animate-pulse">
-                      <Cpu className="w-3.5 h-3.5" /> Awaiting chain response…
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground/75">
+                      <Cpu className="w-3.5 h-3.5" /> Awaiting first chain API response…
                     </div>
                   )}
 
@@ -1201,7 +1227,7 @@ export default function NuclearTelemetry() {
                 </div>
 
                 {/* Recent real anchors */}
-                {realAnchors.length > 0 && (
+                {!realAnchorsError && realAnchors.length > 0 && (
                   <div className="rounded-xl border border-border overflow-hidden">
                     <div className="bg-muted/10 border-b border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-muted-foreground/80">
                       Recent Real Anchors
@@ -1233,7 +1259,7 @@ export default function NuclearTelemetry() {
                   </div>
                 )}
 
-                {realChain && realAnchors.length === 0 && (
+                {!realAnchorsError && realChain && realAnchors.length === 0 && (
                   <div className="text-xs font-mono text-muted-foreground/75 text-center py-3">
                     No anchors yet — open Guardian QS → MARSSIM project → VeriGate Chain tab to write the first anchor.
                   </div>
@@ -1245,7 +1271,7 @@ export default function NuclearTelemetry() {
                   className="flex items-center gap-3 px-4 py-3 rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors text-xs font-mono font-bold text-primary"
                 >
                   <GitBranch className="w-4 h-4" />
-                  Open Guardian QS → MARSSIM → VeriGate Chain tab to anchor real survey readings
+                  Open Guardian QS → MARSSIM → VeriGate Chain tab to submit survey readings to the real API
                   <ExternalLink className="w-3 h-3 ml-auto" />
                 </a>
               </div>

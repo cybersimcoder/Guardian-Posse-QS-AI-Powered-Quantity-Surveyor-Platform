@@ -1,11 +1,10 @@
 /**
  * Nucleus Telemetry Monitor — Guardian Posse × VeriGate
  *
- * Real Nucleus-profile telemetry: compaction codec, CRTA chain tagging, and
- * live VeriGate gate per frame. Five mission profiles (Link 16, UAS ISR, C2,
+ * Browser-generated Nucleus-profile examples: compaction codec, CRTA chain
+ * tagging, and VeriGate gate per synthetic frame. Five mission profiles (Link 16, UAS ISR, C2,
  * Sensor Fusion, Groundwater Well) running against the registered schemas.
- * FreeRTOS → SafeRTOS upgrade assessment panel shows where the telemetry
- * currently stands.
+ * The RTOS panel is conceptual only, not hardware-readiness evidence.
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "wouter";
@@ -112,15 +111,15 @@ interface PCMSnapshot {
 const INNOVATION_BADGES = [
   { id: "PCM-I",   label: "Wear Oracle",         color: "text-amber-300",  border: "border-amber-500/30", bg: "bg-amber-500/10" },
   { id: "PCM-II",  label: "Phase Coherence",     color: "text-primary",    border: "border-primary/30",   bg: "bg-primary/10" },
-  { id: "PCM-III", label: "Dual-Port Isolation", color: "text-emerald-400",border: "border-emerald-500/30",bg: "bg-emerald-500/10" },
-  { id: "PCM-IV",  label: "PUF Key",             color: "text-violet-400", border: "border-violet-500/30",bg: "bg-violet-500/10" },
+  { id: "PCM-III", label: "Port Isolation Concept", color: "text-emerald-400",border: "border-emerald-500/30",bg: "bg-emerald-500/10" },
+  { id: "PCM-IV",  label: "PUF Key Demo",        color: "text-violet-400", border: "border-violet-500/30",bg: "bg-violet-500/10" },
   { id: "PCM-V",   label: "Evolution Engine",    color: "text-rose-400",   border: "border-rose-500/30",  bg: "bg-rose-500/10" },
   { id: "PCM-VI",  label: "Norm Binding",        color: "text-primary",    border: "border-primary/40",   bg: "bg-primary/10" },
   { id: "PCM-VII", label: "Analog Codec",        color: "text-sky-400",    border: "border-sky-500/30",   bg: "bg-sky-500/10" },
   { id: "PCM-VIII",label: "Geodesic Tiles",      color: "text-fuchsia-400",border: "border-fuchsia-500/30",bg: "bg-fuchsia-500/10" },
   { id: "PCM-IX",  label: "Wear Gate",           color: "text-orange-400", border: "border-orange-500/30",bg: "bg-orange-500/10" },
   { id: "PCM-X",   label: "Temporal Norm",       color: "text-teal-400",   border: "border-teal-500/30",  bg: "bg-teal-500/10" },
-  { id: "PCM-XI",  label: "PUF-Keyed Evo",       color: "text-cyan-400",   border: "border-cyan-500/30",  bg: "bg-cyan-500/10" },
+  { id: "PCM-XI",  label: "PUF-Inspired Evo",    color: "text-cyan-400",   border: "border-cyan-500/30",  bg: "bg-cyan-500/10" },
   { id: "PCM-XII", label: "Wear Phase Gate",      color: "text-lime-400",   border: "border-lime-500/30",  bg: "bg-lime-500/10" },
 ];
 
@@ -179,7 +178,7 @@ function ComplianceEvidenceCard({ snap }: { snap: PCMSnapshot }) {
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-4 flex-wrap">
         <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          PCM-XXXII · Compliance Evidence Binding (PCEB) — Invention #55
+          PCM-XXXII · Compliance Evidence Binding (PCEB) — Invention #55 · Synthetic Browser Demo
         </span>
         <span className="text-xs font-mono text-muted-foreground/70">
           patent application in preparation
@@ -188,10 +187,9 @@ function ComplianceEvidenceCard({ snap }: { snap: PCMSnapshot }) {
       <div className="p-4 space-y-2">
         <p className="text-xs text-muted-foreground/85 leading-relaxed">
           Every row below is a real <code className="bg-muted/40 px-1 rounded">classifyClaim()</code> call
-          against a compliance claim shaped exactly like the ones in this site's
-          hand-authored control catalog. An <span className="text-foreground/90">"evidenced"</span> claim
-          only emits a signed chain receipt when a real artifact hash is attached — the current PCM-VI
-          norm-binding CRTA tag, live from the panel below. A claim that overclaims (evidenced, no hash)
+          against an example compliance claim. The attached PCM-VI tag is generated from synthetic browser
+          frames; it is not an external compliance artifact or evidence of a control. An <span className="text-foreground/90">"evidenced"</span> example
+          only emits a chain receipt when a hash is attached. A claim that overclaims (evidenced, no hash)
           or drifts (not evidenced, but hash attached) is rejected before any tag is computed.
         </p>
         <div className="divide-y divide-border/40">
@@ -257,7 +255,7 @@ function PCMGeometricPanel({
       {/* ── Header ── */}
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between gap-4 flex-wrap">
         <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          PCM Geometric Math Card — Innovation Testbed
+          PCM Geometric Math Card — Synthetic Browser Demo
         </span>
         <div className="flex items-center gap-2 text-xs font-mono">
           <span className="text-muted-foreground/85">Device</span>
@@ -318,22 +316,22 @@ function PCMGeometricPanel({
             </div>
           </div>
 
-          {/* PCM-IV PUF key fingerprint */}
+          {/* PCM-IV PUF-inspired software demo key */}
           <div className="border border-border/40 rounded px-3 py-2 bg-muted/10 space-y-1">
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-              PCM-IV · PUF Derived Key (fingerprint)
+              PCM-IV · PUF-Inspired Demo Key Fingerprint
             </div>
             <div className="flex items-center gap-2">
               <code className="text-xs font-mono text-violet-400 tracking-wide">
                 {snap.pufKeyFingerprint}…
               </code>
               <span className="text-xs text-muted-foreground/85">
-                fabrication-variance CRTA seed
+                synthetic software key · not physical PUF output
               </span>
             </div>
             <div className="text-xs text-muted-foreground/85">
-              HMAC-chain: HMAC(deviceId, helperData). Re-derived each session.
-              Non-extractable from interface — silicon custody in hardware.
+              Deterministically derived in this browser from a synthetic device ID to demonstrate an HMAC-chain pattern.
+              It does not reflect fabrication variance or provide hardware key custody.
             </div>
           </div>
 
@@ -348,7 +346,7 @@ function PCMGeometricPanel({
                 : "—"}
             </code>
             <div className="text-xs text-muted-foreground/85">
-              HMAC(PUF-key, &#123;codebookId, bits, seq, ‖B‖_H, prevTag&#125;) — Closes cross-block replay gap.
+              Illustrative HMAC(demo key, &#123;codebookId, bits, seq, ‖B‖_H, prevTag&#125;) — software demonstration only; not hardware-rooted attestation.
             </div>
           </div>
         </div>
@@ -381,9 +379,9 @@ function PCMGeometricPanel({
           </ResponsiveContainer>
 
           <div className="text-xs text-muted-foreground/85">
-            Each frame's Hamming weight is embedded in the CRTA material — a
-            tampered or replayed sourceblock with a different bit density cannot
-            reproduce the tag without the PUF key.
+            Each synthetic frame's Hamming weight is included in this demo's CRTA material.
+            This browser calculation illustrates the binding pattern; it does not establish
+            physical PUF custody or attest a deployed sensor.
           </div>
 
           {/* PCM-V Evolution Events */}
@@ -485,9 +483,9 @@ function PCMGeometricPanel({
       {/* ── Footer: PCM-III, VII, VIII, IX, X, XI, XII notes ── */}
       <div className="border-t border-border px-4 py-2.5 bg-muted/10 grid md:grid-cols-3 gap-3">
         <div className="text-xs font-mono text-muted-foreground/88">
-          <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation —
-          Read/write ports physically isolated at silicon. Enforced by hardware,
-          no API surface (attestation implicit in card presence).
+          <span className="text-emerald-400 font-bold">PCM-III</span> Dual-Port Isolation — Hypothetical hardware design concept:
+          separate read/write paths would require implementation on a target device.
+          This browser demo neither implements nor attests physical port isolation.
         </div>
         <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-sky-400 font-bold">PCM-VII</span> Analog Codec —
@@ -510,9 +508,9 @@ function PCMGeometricPanel({
           stricter norm budget. Proved: pcm_x_threshold_antitone (Isabelle).
         </div>
         <div className="text-xs font-mono text-muted-foreground/88">
-          <span className="text-cyan-400 font-bold">PCM-XI</span> PUF-Keyed Evolution (IV×V) —
-          evo_tag = HMAC(k_PUF, patIdx‖H(Φ)‖seq‖prevEvo). Device-local key:
-          non-repudiable codebook changes. Proved: pcm_xi_evo_chain_sequential.
+          <span className="text-cyan-400 font-bold">PCM-XI</span> PUF-Keyed Evolution (IV×V) — Hypothetical design:
+          evo_tag = HMAC(k_PUF, patIdx‖H(Φ)‖seq‖prevEvo). This demo uses a synthetic software key;
+          it does not establish device-local custody or non-repudiation. Abstract property: pcm_xi_evo_chain_sequential.
         </div>
         <div className="text-xs font-mono text-muted-foreground/88">
           <span className="text-lime-400 font-bold">PCM-XII</span> Wear-Coherent Phase (I×II) —
@@ -859,28 +857,28 @@ function FreeRtosPanel({
 
   const TIERS = [
     {
-      label: "IEC 61508 SIL 3 Certified",
-      sub: "On-target WCET · formal type certification",
+      label: "IEC 61508 SIL 3 Certification — Not Held",
+      sub: "Would require target WCET analysis and independent certification",
       state: "future" as const,
       note: "Requires certified toolchain, MCU target, WCET analysis",
     },
     {
-      label: "SafeRTOS Licensed",
-      sub: "MISRA C:2012 · IEC 61508 · DO-178C ready",
+      label: "SafeRTOS Licensing — Not Assessed",
+      sub: "MISRA C:2012 · IEC 61508 · DO-178C are not assessed here",
       state: "next" as const,
-      note: "Purchase + port · our SafeRTOS-subset gate validates the boundary",
+      note: "Would require licensed port and qualification; this demo does not assess it",
     },
     {
-      label: "SafeRTOS Subset Validated",
-      sub: "Static alloc · no heap · no task deletion",
-      state: "proven" as const,
-      note: "RTOS SDK gate passes this boundary today",
+      label: "SafeRTOS Subset — Not Assessed",
+      sub: "Static allocation/no-heap target · not verified here",
+      state: "next" as const,
+      note: "This browser demo does not validate a target RTOS",
     },
     {
       label: "FreeRTOS (open source)",
-      sub: "Running now · no safety cert",
-      state: "current" as const,
-      note: "Telemetry pipeline operating at this tier",
+      sub: "Conceptual target · no safety certification",
+      state: "future" as const,
+      note: "Synthetic frames only; no FreeRTOS target is running here",
     },
   ];
 
@@ -888,17 +886,13 @@ function FreeRtosPanel({
     future:
       "border-border/40 bg-muted/10 text-muted-foreground/80",
     next: "border-primary/30 bg-primary/5 text-primary/92",
-    proven:
-      "border-primary/60 bg-primary/10 text-primary",
-    current:
-      "border-amber-500/50 bg-amber-500/10 text-amber-300",
   };
 
   return (
     <div className="border border-border rounded-lg overflow-hidden">
       <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
         <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-          FreeRTOS → SafeRTOS Upgrade Assessment
+          FreeRTOS → SafeRTOS Conceptual Assessment · Synthetic Inputs
         </span>
         <span className="text-xs font-mono text-amber-300/80">
           {profile.subtitle}
@@ -916,19 +910,15 @@ function FreeRtosPanel({
               <div className="flex flex-col items-center gap-0.5 shrink-0 mt-0.5">
                 <div
                   className={`w-2.5 h-2.5 rounded-full border-2 ${
-                    tier.state === "current"
-                      ? "border-amber-400 bg-amber-400"
-                      : tier.state === "proven"
-                        ? "border-primary bg-primary/40"
-                        : tier.state === "next"
-                          ? "border-primary/50 bg-transparent"
-                          : "border-border bg-transparent"
+                    tier.state === "next"
+                      ? "border-primary/50 bg-transparent"
+                      : "border-border bg-transparent"
                   }`}
                 />
                 {i < TIERS.length - 1 && (
                   <div
                     className={`w-px h-4 ${
-                      tier.state === "current" || tier.state === "proven"
+                      tier.state === "next"
                         ? "bg-primary/30"
                         : "bg-border/40"
                     }`}
@@ -943,10 +933,10 @@ function FreeRtosPanel({
           ))}
         </div>
 
-        {/* Right: live telemetry metrics mapped to readiness */}
+        {/* Right: synthetic metrics, not readiness evidence */}
         <div className="p-4 space-y-3">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-            Live Telemetry Readiness Signal
+            Synthetic Demo Metrics · Not Production Readiness
           </div>
 
           {[
@@ -1366,19 +1356,16 @@ export default function NucleusTelemetry() {
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
             <div className="text-xs font-mono uppercase tracking-[0.3em] text-primary mb-1">
-              Guardian Posse × VeriGate · Hardware-Enforced Telemetry Testbed
+              Guardian Posse × VeriGate · Browser-Generated Telemetry Demonstration
             </div>
             <h1 className="text-2xl font-bold tracking-tight">
               Nucleus Telemetry Compression & Non-Repudiable Verification
             </h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-              A real codec and a real gate run on every synthetic frame — not a
-              slide. Each frame is bound into a CRTA chain tag keyed off a
-              PUF-derived key and gated through a KWW phase-coherence forget
-              function before it is admitted; a broken chain link or an
-              out-of-tolerance gate value fails the frame, it does not just log
-              a warning. FreeRTOS encoder nodes, VeriGate edge gate at the
-              decode boundary, five mission profiles below.
+              Synthetic mission frames are generated in this browser and run through demonstration
+              codec, chain, gate, and PCM calculations. These computed examples are not live instrument
+              telemetry, hardware measurements, production readiness evidence, or a deployment claim.
+              Five selectable synthetic profiles are shown below.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1462,6 +1449,10 @@ export default function NucleusTelemetry() {
           </div>
         </div>
 
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 px-4 py-3 text-xs font-mono text-amber-200/90" data-testid="synthetic-telemetry-provenance">
+          SOURCE: SYNTHETIC · Generated locally in this browser · No live sensors, instrument readings, hardware target, or production readiness determination.
+        </div>
+
         {/* ── mission profile selector ─────────────────────────────────────── */}
         <div>
           <div className="text-xs text-muted-foreground/80 mb-2">
@@ -1516,7 +1507,7 @@ export default function NucleusTelemetry() {
         {/* ── stats strip ─────────────────────────────────────────────────── */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {[
-            { label: "Compression Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "live reduction", accent: true },
+            { label: "Compression Ratio", val: avgRatio > 0 ? `${avgRatio.toFixed(2)}×` : "—", sub: "synthetic frame demo", accent: true },
             { label: "Bandwidth Saved", val: `${savedPct}%`, sub: "vs raw stream", accent: true },
             { label: "Avg Confidence", val: avgConf > 0 ? `${avgConf}%` : "—", sub: "VTS score", accent: avgConf >= 80 },
             { label: "Avg Latency", val: avgLat > 0 ? `${avgLat}µs` : "—", sub: "gate hot path", accent: avgLat <= 1000 && avgLat > 0 },
@@ -1551,7 +1542,7 @@ export default function NucleusTelemetry() {
           {/* Signal waveform */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              Live Signal — {profile.sig1.label} + {profile.sig2.label}
+              Synthetic Signal — {profile.sig1.label} + {profile.sig2.label}
             </div>
             <div style={{ height: 120 }}>
               <SignalWaveform
@@ -1570,7 +1561,7 @@ export default function NucleusTelemetry() {
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="flex items-center justify-between mb-3">
               <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                Compression — Raw vs Nucleus Compressed
+                Synthetic Compression — Raw vs Illustrative Codec
               </div>
               <div className="flex items-center gap-3 text-xs font-mono">
                 <span className="flex items-center gap-1">
@@ -1617,7 +1608,7 @@ export default function NucleusTelemetry() {
           {/* Confidence chart */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              VeriGate Trust Score (VTS) — Per Frame
+              Demo Gate Score — Synthetic Frames
             </div>
             <ResponsiveContainer width="100%" height={110}>
               <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
@@ -1654,7 +1645,7 @@ export default function NucleusTelemetry() {
           {/* Latency chart */}
           <div className="border border-border rounded-lg p-4 bg-card/30">
             <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
-              Gate Hot-Path Latency (µs) — Per Frame
+              Browser Demo Gate Timing (µs) — Not Hardware WCET
             </div>
             <ResponsiveContainer width="100%" height={110}>
               <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
@@ -1684,7 +1675,7 @@ export default function NucleusTelemetry() {
             <div className="text-xs font-mono text-muted-foreground mt-1">
               <span className="text-amber-400">── 1000µs rebuild budget</span>
               <span className="ml-4 text-muted-foreground/85">
-                Deterministic synchronous gate — no I/O, no allocation
+                In-browser timing only — not target-hardware WCET evidence
               </span>
             </div>
           </div>
@@ -1702,10 +1693,7 @@ export default function NucleusTelemetry() {
         {/* ── Portfolio strip — tasteful pointer to the full filing record ── */}
         <div className="border border-border rounded-lg px-4 py-3 flex items-center justify-between gap-4 flex-wrap bg-card/30">
           <div className="text-xs font-mono text-muted-foreground/85">
-            The two panels above run <span className="text-foreground/90 font-bold">12</span> of a{" "}
-            <span className="text-foreground/90 font-bold">208-invention</span> filed and in-preparation
-            portfolio (#01–#28, #34–#336) — every gate, chain, and classifier shown here is backed by a
-            production implementation and a machine-checked formal proof.
+            Synthetic browser demonstrations only — no production readiness, hardware deployment, or certification is established here. Demonstration values are not live sensor measurements.
           </div>
           <Link
             href="/#ip-portfolio"

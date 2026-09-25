@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { API_BASE } from "@/lib/api";
-import { createHomeNetworkReport, type HomeNetworkReport } from "./homeNetworkReport";
+import { createHomeNetworkReport, requestHomeNetworkPiSnapshot, type HomeNetworkReport } from "./homeNetworkReport";
 import OfficeReadiness from "./OfficeReadiness";
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -324,9 +324,12 @@ export default function HomeNetworkSovereignty() {
     setReportBusy(true);
     setReportError("");
     try {
-      setEvidenceReport(await createHomeNetworkReport(postureId, posture.posture, posture.events ?? []));
-    } catch {
-      setReportError("This browser could not compute SHA-256. Use a supported browser and try again.");
+      const piSnapshot = await requestHomeNetworkPiSnapshot(postureId, getToken);
+      setEvidenceReport(await createHomeNetworkReport(postureId, posture.posture, posture.events ?? [], piSnapshot));
+    } catch (error) {
+      setReportError(error instanceof Error
+        ? error.message
+        : "Could not retrieve owner-gated Pi liveness or compute the report. Try again.");
     } finally {
       setReportBusy(false);
     }
@@ -856,9 +859,21 @@ export default function HomeNetworkSovereignty() {
                     <code data-testid="text-home-network-report-digest" className="mt-1 block break-all font-mono text-[10px]">{evidenceReport.reportDigest.value}</code>
                     <p className="mt-1 text-[10px] text-muted-foreground">Digest covers canonical report contents except generation time and the digest itself. It is not a server signature or a signature verification result.</p>
                   </div>
-                  <p data-testid="text-home-network-pi-liveness" className="text-[10px] text-amber-300">
-                    Pi liveness: {evidenceReport.piLiveness}
-                  </p>
+                  <div data-testid="text-home-network-pi-liveness" className="rounded border border-border/30 p-2 text-[10px]">
+                    <div className="font-mono uppercase text-cyan-300">Pi liveness · {evidenceReport.piLiveness.status}</div>
+                    <p className="mt-1 text-muted-foreground">
+                      {evidenceReport.piLiveness.source.assertion} No router/AP measurements are included or inferred.
+                    </p>
+                    <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 font-mono text-muted-foreground">
+                      <dt>Source</dt><dd className="break-all">{evidenceReport.piLiveness.source.endpoint}</dd>
+                      <dt>Access</dt><dd>{evidenceReport.piLiveness.source.access}</dd>
+                      <dt>Node ID</dt><dd className="break-all">{evidenceReport.piLiveness.nodeId ?? "—"}</dd>
+                      <dt>Receipt hash</dt><dd className="break-all">{evidenceReport.piLiveness.receiptHash ?? "—"}</dd>
+                      <dt>Captured at</dt><dd>{evidenceReport.piLiveness.capturedAt ?? "—"}</dd>
+                      <dt>Last verified</dt><dd>{evidenceReport.piLiveness.lastVerifiedAt ?? "—"}</dd>
+                      <dt>Freshness (seconds)</dt><dd>{evidenceReport.piLiveness.freshnessSeconds ?? "—"}</dd>
+                    </dl>
+                  </div>
                 </div>
               )}
             </section>

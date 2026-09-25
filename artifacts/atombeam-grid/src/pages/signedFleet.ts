@@ -75,7 +75,7 @@ export function effectiveSignedStatus(
 export function signedPayloadFacts(payload: Record<string, unknown> | null): { label: string; value: string }[] {
   if (!payload) return [];
   const facts: { label: string; value: string }[] = [];
-  for (const key of ["health", "role", "hostname", "uptime", "uptimeSeconds", "cpuTempC", "temperatureC", "memoryPercent", "diskPercent"]) {
+  for (const key of ["health", "role", "homeId", "hostname", "uptime", "uptimeSeconds", "cpuTempC", "temperatureC", "memoryPercent", "diskPercent"]) {
     const value = payload[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       facts.push({ label: key.replace(/([A-Z])/g, " $1"), value: String(value).slice(0, 100) });

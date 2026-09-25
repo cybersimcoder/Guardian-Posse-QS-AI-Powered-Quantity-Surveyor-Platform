@@ -9,7 +9,8 @@ describe("signed Pi identity lookup contract", () => {
     const source = fs.readFileSync(path.resolve("src/routes/pi-telemetry.ts"), "utf8");
     const route = source.match(/router\.get\("\/telemetry\/node-identities"[\s\S]*?\n\}\);/);
     expect(route).not.toBeNull();
-    expect(route?.[0]).toContain("requireTelemetryReadAccess");
+    // Wizard prefill is now admin-only; don't weaken it to the broader read policy.
+    expect(route?.[0]).toContain("requirePiOperatorAdmin");
     expect(route?.[0]).toContain("k.status = 'active' AND k.algorithm = 'Ed25519'");
     expect(route?.[0]).toContain("node_id = k.node_id AND key_id = k.key_id AND crypto_status = 'verified'");
     expect(route?.[0]).toContain("p.payload->>'role' IN ('sovereign', 'pentest')");
