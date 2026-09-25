@@ -72,8 +72,20 @@ function interfaces() {
     return { available: false, unavailableReason: "interface_inventory_unavailable" };
   }
   const names = allNames.slice(0, 32);
+  function byteCounter(name, kind) {
+    const file = path.join(SYS_CLASS_NET, name, "statistics", kind);
+    try {
+      const value = fs.readFileSync(file, "utf8").trim();
+      if (!/^\d{1,16}$/.test(value)) return null;
+      const parsed = Number(value);
+      return Number.isSafeInteger(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
   return {
     available: true,
+    trafficSource: "local_kernel_interface_counters_since_boot",
     names: names.map((name) => {
       let operstate = null;
       try {
@@ -82,9 +94,15 @@ function interfaces() {
           operstate = value;
         }
       } catch { /* interface state is unavailable; do not infer it */ }
+      const rxBytes = byteCounter(name, "rx_bytes");
+      const txBytes = byteCounter(name, "tx_bytes");
       return {
         name,
         operstate,
+        rxBytes,
+        txBytes,
+        ...(rxBytes === null || txBytes === null
+          ? { trafficUnavailableReason: "interface_counter_unavailable" } : {}),
         ...(operstate === null ? { unavailableReason: "interface_operstate_unavailable" } : {}),
       };
     }),
@@ -161,6 +179,7 @@ export function collect() {
     neighbourObservation: neighbours(),
     scope: {
       traffic: "not_measured",
+      hostInterfaceTraffic: "cumulative_host_only_since_boot_not_router_or_lan_traffic",
       accessPointClients: "not_measured",
       radioSignal: "not_measured",
       routerMetrics: "not_measured",

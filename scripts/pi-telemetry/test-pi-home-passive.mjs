@@ -17,6 +17,11 @@ fs.mkdirSync(path.join(sysNet, "eth0"), { recursive: true });
 fs.mkdirSync(path.join(sysNet, "wlan0"), { recursive: true });
 fs.writeFileSync(path.join(sysNet, "eth0", "operstate"), "up\n");
 fs.writeFileSync(path.join(sysNet, "wlan0", "operstate"), "down\n");
+fs.mkdirSync(path.join(sysNet, "eth0", "statistics"));
+fs.mkdirSync(path.join(sysNet, "wlan0", "statistics"));
+fs.writeFileSync(path.join(sysNet, "eth0", "statistics", "rx_bytes"), "1024\n");
+fs.writeFileSync(path.join(sysNet, "eth0", "statistics", "tx_bytes"), "2048\n");
+fs.writeFileSync(path.join(sysNet, "wlan0", "statistics", "rx_bytes"), "invalid\n");
 fs.writeFileSync(thermalFile, "51234\n");
 const fixtureRows = Array.from({ length: 40 }, (_, index) => ({
   dst: `192.0.2.${index + 1}`,
@@ -47,15 +52,18 @@ test("reports bounded actual host counters with validated units", () => {
   assert.ok(report.host.rootFilesystem.usedPercent >= 0 && report.host.rootFilesystem.usedPercent <= 100);
   assert.equal(report.host.thermalZone0.valueC, 51.2);
   assert.deepEqual(report.host.interfaces.names, [
-    { name: "eth0", operstate: "up" },
-    { name: "wlan0", operstate: "down" },
+    { name: "eth0", operstate: "up", rxBytes: 1024, txBytes: 2048 },
+    { name: "wlan0", operstate: "down", rxBytes: null, txBytes: null,
+      trafficUnavailableReason: "interface_counter_unavailable" },
   ]);
+  assert.equal(report.host.interfaces.trafficSource, "local_kernel_interface_counters_since_boot");
   assert.equal(report.neighbourObservation.entries.length, 32);
   assert.equal(report.neighbourObservation.truncated, true);
   assert.ok(report.neighbourObservation.entries.every((entry) =>
     entry.address && entry.interface === "eth0" && entry.state === "REACHABLE"));
   assert.equal(JSON.stringify(report).includes("lladdr"), false);
   assert.equal(report.scope.traffic, "not_measured");
+  assert.equal(report.scope.hostInterfaceTraffic, "cumulative_host_only_since_boot_not_router_or_lan_traffic");
   assert.equal(report.scope.accessPointClients, "not_measured");
   assert.equal(report.scope.radioSignal, "not_measured");
   assert.equal(report.scope.routerMetrics, "not_measured");

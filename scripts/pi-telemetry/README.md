@@ -79,7 +79,7 @@ network configuration.
 Before touching installation paths, the installer requires Linux aarch64,
 Raspberry Pi 5 model identification, a conservative reported-RAM floor for the
 nominal 8 GB model (allowing reserved firmware memory), and a directly
-verifiable root backing block device of at least 64,000,000,000 bytes. It fails
+verifiable root backing block device of at least 60,000,000,000 bytes. It fails
 closed when the model or storage layout cannot be checked. A nominal 64 GB
 card can expose fewer than 64 billion addressable bytes; the floor is 60
 billion bytes and cannot verify the required A2 rating. This software gate
@@ -89,13 +89,14 @@ Only the test suite's explicit `PI_HOME_PASSIVE_TESTING=1` mode accepts fixture
 hardware values.
 
 Measurements are limited to actual local host uptime, load, total/free memory, root
-filesystem capacity/use, available interface names/state, and thermal-zone-0
+filesystem capacity/use, available interface names/state, cumulative RX/TX bytes
+on the Pi's own interfaces since host boot, and thermal-zone-0
 temperature when that kernel sensor exists and returns a validated value. If
 `ip -j neigh show` is available, it records at most 32 valid kernel neighbour
 cache IP/interface/state entries without MAC addresses. This is a bounded
 observation of the host's existing cache—not an active scan, a complete client
 list, or proof of reachability. Missing or invalid sources are explicitly
-reported unavailable; no values are synthesized. Traffic volumes, switched
+reported unavailable; no values are synthesized. Whole-network traffic volumes, switched
 traffic, AP/router clients, Wi-Fi/RF signal, coverage, router metrics, VLAN
 enforcement, and internet reachability are **not measured**.
 
