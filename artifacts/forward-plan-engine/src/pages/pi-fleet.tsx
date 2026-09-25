@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'wouter';
 import { ArrowUpRight, Clock3, Laptop2, RefreshCw, ShieldCheck, RadioTower, Crosshair } from 'lucide-react';
 import { PageHeader } from '@/components/fpe/shell';
-import { useGetSignedPiFleet, useGetHubLocalFleet } from '@/lib/api';
+import { useGetSignedPiFleet, useGetHubLocalFleet, useGetPi2CampaignPosture } from '@/lib/api';
 import type { SignedFleetNode } from '@/lib/api';
-import { fleetNodeState, roleObservation, stateMessage } from '@/lib/fleet-evidence';
+import { fleetNodeState, httpStatus, roleObservation, stateMessage } from '@/lib/fleet-evidence';
 import type { PiRole, RoleObservation } from '@/lib/fleet-evidence';
 
 function time(value: string | null | undefined) {
@@ -46,20 +46,49 @@ function RoleCard({ role, observation }: { role: PiRole; observation: RoleObserv
 export default function PiFleet() {
   const signed = useGetSignedPiFleet();
   const hub = useGetHubLocalFleet();
+  const campaign = useGetPi2CampaignPosture();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 5000); return () => clearInterval(timer); }, []);
   const signedReady = signed.isFetchedAfterMount && !signed.isFetching && !signed.isError && !!signed.data;
   const hubReady = hub.isFetchedAfterMount && !hub.isFetching && !hub.isError && !!hub.data;
+  const campaignReady = campaign.isFetchedAfterMount && !campaign.isFetching && !campaign.isError && !!campaign.data
+    && now >= Date.parse(campaign.data.capturedAt) && now - Date.parse(campaign.data.capturedAt) <= 60_000;
   const nodes = signedReady ? signed.data!.nodes : [];
   const online = nodes.filter(node => fleetNodeState(node, signed.data!, now) === 'online').length;
   return <main className="fleet-surface flex-1 overflow-y-auto pb-16">
-    <PageHeader eyebrow="SovereignPi / offense + defense" title="Pi Fleet" description="Two distinct Pi roles. Signed presence, Mac Hub observation and permission to test are separate facts." actions={<button type="button" className="fleet-action" disabled={signed.isFetching || hub.isFetching} onClick={() => { void signed.refetch(); void hub.refetch(); }} data-testid="button-refresh-fleet"><RefreshCw className="h-3.5 w-3.5" /> Refresh both</button>} />
+    <PageHeader eyebrow="SovereignPi / offense + defense" title="Pi Fleet" description="Two distinct Pi roles. Signed presence, Mac Hub observation and permission to test are separate facts." actions={<button type="button" className="fleet-action" disabled={signed.isFetching || hub.isFetching || campaign.isFetching} onClick={() => { void signed.refetch(); void hub.refetch(); void campaign.refetch(); }} data-testid="button-refresh-fleet"><RefreshCw className="h-3.5 w-3.5" /> Refresh evidence</button>} />
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 md:px-8">
       <section aria-label="Offense and defense roles" className="space-y-4">
         <div className="fleet-kicker">The two-Pi operating model / evidence-first</div>
         <div className="grid gap-4 lg:grid-cols-2">
           <RoleCard role="sovereign" observation={roleObservation(signedReady ? signed.data! : null, 'sovereign', now)} />
           <RoleCard role="pentest" observation={roleObservation(signedReady ? signed.data! : null, 'pentest', now)} />
+        </div>
+        <div className="fleet-panel p-5 md:p-6" aria-label="Pi 2 campaign authority" data-testid="panel-pi2-campaign">
+          <div className="fleet-kicker !text-[#e9b46b]">Pi 2 / authorization boundary</div>
+          <h2 className="mt-2 text-lg font-semibold">Is an offensive test cleared?</h2>
+          <p className="mt-2 text-sm text-amber-200" data-testid="status-active-authority">{campaignReady && campaign.data!.activeBindings.some(binding => binding.state === 'bound') ? 'Active campaign + operator-selected Pi 2 key bound. Command execution NOT cleared by this view.' : 'Active execution not established for a specific Pi 2 key. Do not run a test based on this view.'}</p>
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">A binding matches an owner, public key and fresh self-reported signed pentest role; it is not physical device attestation or signed command authorization. Existing shared-key command endpoints do not check this binding. Passive evidence bindings below cannot authorize a scan or C2 action.</p>
+          {campaign.scopeUnavailable && <p className="fleet-row mt-4 pt-4 text-xs text-amber-200" role="status" data-testid="status-campaign-scope">Sign in to see your owner-bound passive campaign context.</p>}
+          {!campaign.scopeUnavailable && campaign.isError && <p className="fleet-row mt-4 pt-4 text-xs text-amber-200" role="status" data-testid="status-campaign-error">{[401, 403].includes(httpStatus(campaign.error)) ? 'Campaign context restricted for this session; not an empty campaign list.' : 'Campaign context could not be verified; state unknown.'}</p>}
+          {!campaign.scopeUnavailable && !campaign.isError && !campaignReady && <p className="fleet-row mt-4 pt-4 text-xs text-muted-foreground" role="status" data-testid="status-campaign-unknown">Campaign context pending, unavailable, or stale; state unknown.</p>}
+          {campaignReady && <div className="fleet-row mt-4 space-y-3 pt-4 text-xs" data-testid="status-campaign-context">
+            <p className="font-mono text-amber-200">Active key bindings · {campaign.data!.activeBindings.length ? `${campaign.data!.activeBindings.length} owner-scoped record(s)` : 'none for this owner'}</p>
+            {campaign.data!.activeBindings.map(item => <div key={item.campaignId} className="border-l-2 border-amber-600/60 pl-3" data-testid={`binding-${item.campaignId}`}>
+              <p className="break-all font-mono text-foreground">{item.campaignId} · {item.state} · execution not cleared</p>
+              <p className="mt-1 break-all text-muted-foreground">Node {item.nodeId} · key {item.keyId}</p>
+              <p className="mt-1 text-muted-foreground">Target {item.targetHostnames.join(', ') || 'Unavailable'} · approved techniques {item.approvedTechniques.join(', ') || 'Unavailable'}</p>
+              <p className="mt-1 text-muted-foreground">Window {time(item.windowStart)} to {time(item.windowEnd)} · policy {item.authorizationHash}</p>
+            </div>)}
+            <p className="font-mono text-muted-foreground">Owner-scoped passive bindings · server snapshot {time(campaign.data!.capturedAt)}</p>
+            {campaign.data!.passiveCampaigns.length === 0
+              ? <p>No owner-bound passive campaigns were returned. Unscoped campaigns are not shown.</p>
+              : campaign.data!.passiveCampaigns.map(item => <div key={item.campaignId} className="border-l-2 border-amber-700/40 pl-3">
+                <p className="break-all font-mono text-foreground">{item.campaignId} · {item.state.replaceAll('_', ' ')}</p>
+                <p className="mt-1 text-muted-foreground">Target: {item.targetHostnames.join(', ') || 'Not available'} · window: {time(item.windowStart)} to {time(item.windowEnd)}</p>
+                <p className="mt-1 text-muted-foreground">Authorization record: {item.authorizationHash ?? 'Unavailable'} · passive evidence only</p>
+              </div>)}
+          </div>}
         </div>
         <p className="text-xs leading-5 text-muted-foreground">Role labels come only from owner-scoped signed fleet receipts. Unknown is not offline. A fresh Pi 2 receipt never authorizes an offensive action; the separate governed campaign must do that.</p>
       </section>

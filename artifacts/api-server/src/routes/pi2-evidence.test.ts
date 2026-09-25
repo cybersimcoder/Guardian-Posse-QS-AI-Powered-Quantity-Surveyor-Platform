@@ -10,6 +10,8 @@ const mocks = vi.hoisted(() => ({
   listCaptures: vi.fn(),
   queueNotice: vi.fn(),
   getCampaign: vi.fn(),
+  listActive: vi.fn(),
+  bindActive: vi.fn(),
   clerkUserId: "customer-a",
 }));
 
@@ -26,6 +28,10 @@ vi.mock("../services/pi2ZapierNotice.js", () => ({
 vi.mock("../services/pentestCampaignGovernance.js", () => ({
   ensurePentestCampaignTables: vi.fn(),
   getCampaign: mocks.getCampaign,
+}));
+vi.mock("../services/pi2ActiveCampaignBinding.js", () => ({
+  listPi2ActiveCampaignBindings: mocks.listActive,
+  bindPi2ActiveCampaign: mocks.bindActive,
 }));
 vi.mock("../middleware/piOperatorAdmin.js", () => ({
   requirePiGlobalOperatorAdmin: (_req: unknown, _res: unknown, next: () => void) => next(),
@@ -128,6 +134,14 @@ describe("Pi2 signed evidence intake", () => {
     }];
     mocks.query.mockReset().mockImplementation(async (sql: string, values: unknown[] = []) => {
       if (/CREATE TABLE IF NOT EXISTS/.test(sql)) return { rows: [], rowCount: 0 };
+      if (/FROM pi2_campaign_owner_bindings b/.test(sql)) {
+        return { rows: values[0] === "clerk:customer-a" ? [{
+          campaign_id: "campaign-a", mode: "passive", status: "approved",
+          authorization_confirmed: true, operator_approved: true,
+          allowed_hostnames: ["gpcybersecurity.com"], window_start: null, window_end: null,
+          authorization_hash: "a".repeat(64),
+        }] : [], rowCount: 1 };
+      }
       if (/FROM pi_telemetry_node_keys/.test(sql)) {
         const active = nodeKeys.filter(key =>
           key.status === "active" && key.algorithm === "Ed25519" && key.owner_id != null,
@@ -214,6 +228,11 @@ describe("Pi2 signed evidence intake", () => {
         createdAt: new Date().toISOString(),
       }] : []);
     mocks.queueNotice.mockResolvedValue({ status: "skipped", reason: "destination_not_configured" });
+    mocks.listActive.mockReset().mockResolvedValue([]);
+    mocks.bindActive.mockReset().mockResolvedValue({
+      ok: true, state: "recorded", campaignId: "active-a", ownerId: "clerk:customer-a",
+      nodeId: "node-a", keyId: "key-a",
+    });
     mocks.getCampaign.mockResolvedValue({
       authorization_confirmed: true,
       operator_approved: true,
@@ -238,6 +257,38 @@ describe("Pi2 signed evidence intake", () => {
   afterEach(async () => {
     delete process.env[ownerZapierEnvKey];
     await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  });
+
+  it("scopes campaign posture to the verified owner and never grants execution", async () => {
+    const response = await fetch(`${baseUrl}/telemetry/pi2/campaign-posture/mine`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    const body = await response.json() as Record<string, unknown>;
+    expect((body.passiveCampaigns as Array<Record<string, unknown>>)[0].campaignId).toBe("campaign-a");
+    expect((body.activeExecution as Record<string, unknown>).actionAllowed).toBe(false);
+    expect(mocks.query).toHaveBeenCalledWith(expect.stringContaining("WHERE b.owner_id=$1"), ["clerk:customer-a"]);
+    expect(mocks.listActive).toHaveBeenCalledWith("clerk:customer-a");
+    mocks.clerkUserId = "customer-b";
+    const other = await (await fetch(`${baseUrl}/telemetry/pi2/campaign-posture/mine`)).json() as Record<string, unknown>;
+    expect(other.passiveCampaigns).toEqual([]);
+    expect(mocks.listActive).toHaveBeenCalledWith("clerk:customer-b");
+    mocks.clerkUserId = "";
+    const denied = await fetch(`${baseUrl}/telemetry/pi2/campaign-posture/mine`);
+    expect(denied.status).toBe(401);
+  });
+
+  it("validates the exact active binding request and never returns action authority", async () => {
+    const invalid = await fetch(`${baseUrl}/telemetry/pi2/active-campaign-bindings`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ campaignId: "active-a", ownerId: "clerk:customer-a", nodeId: "node-a" }),
+    });
+    expect(invalid.status).toBe(400);
+    const response = await fetch(`${baseUrl}/telemetry/pi2/active-campaign-bindings`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ campaignId: "active-a", ownerId: "clerk:customer-a", nodeId: "node-a", keyId: "key-a" }),
+    });
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ ok: true, actionAllowed: false });
   });
 
   it("persists signed bytes, then treats an exact retry as idempotent", async () => {

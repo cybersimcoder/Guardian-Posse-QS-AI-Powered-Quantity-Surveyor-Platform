@@ -18,6 +18,7 @@ import {
   type Pi2ZapierNoticeResult,
 } from "../services/pi2ZapierNotice.js";
 import { ensurePentestCampaignTables, getCampaign } from "../services/pentestCampaignGovernance.js";
+import { bindPi2ActiveCampaign, listPi2ActiveCampaignBindings } from "../services/pi2ActiveCampaignBinding.js";
 
 export const pi2EvidenceRouter = Router();
 
@@ -588,6 +589,86 @@ pi2EvidenceRouter.post("/telemetry/pi2/evidence/finding", async (req, res) => {
   try {
     const verified = await verifyReceipt(req, receipt);
     await persistAndNotify(verified, null, res);
+  } catch (error) { reportError(req, res, error); }
+});
+
+/**
+ * Owner-scoped passive evidence context. Existing bindings do not identify an
+ * active campaign's exact executor/key, so this route never grants test authority.
+ */
+pi2EvidenceRouter.get("/telemetry/pi2/campaign-posture/mine", requireEvidenceOwner, async (req, res) => {
+  const ownerId = (req as Request & { pi2EvidenceOwnerId: string }).pi2EvidenceOwnerId;
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    await ensureEvidenceTables();
+    await ensurePentestCampaignTables();
+    const { rows } = await pool.query<{
+      campaign_id: string;
+      mode: string | null;
+      status: string | null;
+      authorization_confirmed: boolean | null;
+      operator_approved: boolean | null;
+      allowed_hostnames: string[] | null;
+      window_start: Date | string | null;
+      window_end: Date | string | null;
+      authorization_hash: string | null;
+    }>(
+      `SELECT b.campaign_id,c.mode,c.status,c.authorization_confirmed,c.operator_approved,
+              c.allowed_hostnames,c.window_start,c.window_end,c.authorization_hash
+       FROM pi2_campaign_owner_bindings b
+       LEFT JOIN pentest_campaign_authorizations c ON c.campaign_id=b.campaign_id
+       WHERE b.owner_id=$1 ORDER BY b.created_at DESC LIMIT 50`,
+      [ownerId],
+    );
+    const [activeBindings] = await Promise.all([listPi2ActiveCampaignBindings(ownerId)]);
+    const capturedAt = new Date();
+    res.json({
+      ok: true,
+      capturedAt: capturedAt.toISOString(),
+      activeExecution: {
+        state: activeBindings.some(binding => binding.state === "bound") ? "key_bound" : "not_established",
+        actionAllowed: false,
+        reason: "An operator-selected key and campaign may be bound, but existing shared-key command endpoints do not verify that key. This view does not authorize execution.",
+      },
+      activeBindings,
+      passiveCampaigns: rows.map(row => {
+        const start = row.window_start ? new Date(row.window_start).getTime() : null;
+        const end = row.window_end ? new Date(row.window_end).getTime() : null;
+        const state = row.mode !== "passive" ? "binding_invalid"
+          : row.status !== "approved" ? "stopped"
+          : !row.authorization_confirmed || !row.operator_approved ? "approval_incomplete"
+          : (start !== null && (!Number.isFinite(start) || start > capturedAt.getTime()))
+            || (end !== null && (!Number.isFinite(end) || end < capturedAt.getTime())) ? "outside_window"
+          : "approved_for_passive_evidence";
+        return {
+          campaignId: row.campaign_id,
+          state,
+          targetHostnames: Array.isArray(row.allowed_hostnames) ? row.allowed_hostnames : [],
+          windowStart: row.window_start ? new Date(row.window_start).toISOString() : null,
+          windowEnd: row.window_end ? new Date(row.window_end).toISOString() : null,
+          authorizationHash: row.authorization_hash,
+        };
+      }),
+    });
+  } catch (error) { reportError(req, res, error); }
+});
+
+pi2EvidenceRouter.post("/telemetry/pi2/active-campaign-bindings", requirePiGlobalOperatorAdmin, async (req, res) => {
+  const body = req.body as Record<string, unknown> | undefined;
+  const campaignId = typeof body?.campaignId === "string" ? body.campaignId.trim() : "";
+  const ownerId = typeof body?.ownerId === "string" ? body.ownerId.trim() : "";
+  const nodeId = typeof body?.nodeId === "string" ? body.nodeId.trim() : "";
+  const keyId = typeof body?.keyId === "string" ? body.keyId.trim() : "";
+  if (!OPAQUE_ID.test(campaignId) || !OPAQUE_ID.test(nodeId) || !OPAQUE_ID.test(keyId) ||
+      !ownerId || ownerId.length > 256 || /[\u0000-\u001f]/.test(ownerId)) {
+    res.status(400).json({ error: "valid_campaign_owner_node_and_key_required" });
+    return;
+  }
+  try {
+    const result = await bindPi2ActiveCampaign({ campaignId, ownerId, nodeId, keyId, boundBy: resolveAdminActor(req) });
+    if (!result.ok) { res.status(409).json({ error: result.reason }); return; }
+    res.setHeader("Cache-Control", "no-store");
+    res.status(201).json({ ...result, actionAllowed: false });
   } catch (error) { reportError(req, res, error); }
 });
 

@@ -254,6 +254,78 @@ export function useGetHubLocalFleet() {
   return { ...result, scopeUnavailable: scope === 'unavailable' };
 }
 
+export type Pi2CampaignPosture = {
+  ok: true;
+  capturedAt: string;
+  activeExecution: { state: 'not_established' | 'key_bound'; actionAllowed: false; reason: string };
+  activeBindings: Array<{
+    campaignId: string; nodeId: string; keyId: string; state: 'bound' | 'stale' | 'blocked';
+    targetHostnames: string[]; approvedTechniques: string[];
+    windowStart: string | null; windowEnd: string | null;
+    authorizationHash: string; actionAllowed: false;
+  }>;
+  passiveCampaigns: Array<{
+    campaignId: string;
+    state: 'approved_for_passive_evidence' | 'stopped' | 'approval_incomplete' | 'outside_window' | 'binding_invalid';
+    targetHostnames: string[];
+    windowStart: string | null;
+    windowEnd: string | null;
+    authorizationHash: string | null;
+  }>;
+};
+
+export function parsePi2CampaignPosture(value: unknown): Pi2CampaignPosture {
+  if (!value || typeof value !== 'object') throw new Error('Invalid Pi 2 campaign posture');
+  const body = value as Record<string, unknown>;
+  const execution = body.activeExecution as Record<string, unknown> | undefined;
+  if (body.ok !== true || !isTimestamp(body.capturedAt)
+    || !['not_established', 'key_bound'].includes(String(execution?.state))
+    || execution?.actionAllowed !== false || typeof execution.reason !== 'string'
+    || !Array.isArray(body.activeBindings)
+    || !body.activeBindings.every((entry: unknown) => {
+      if (!entry || typeof entry !== 'object') return false;
+      const binding = entry as Record<string, unknown>;
+      return typeof binding.campaignId === 'string' && binding.campaignId.length > 0
+        && typeof binding.nodeId === 'string' && binding.nodeId.length > 0
+        && typeof binding.keyId === 'string' && binding.keyId.length > 0
+        && ['bound', 'stale', 'blocked'].includes(String(binding.state))
+        && Array.isArray(binding.targetHostnames) && binding.targetHostnames.every((host: unknown) => typeof host === 'string')
+        && Array.isArray(binding.approvedTechniques) && binding.approvedTechniques.every((tech: unknown) => typeof tech === 'string')
+        && (binding.windowStart === null || isTimestamp(binding.windowStart))
+        && (binding.windowEnd === null || isTimestamp(binding.windowEnd))
+        && typeof binding.authorizationHash === 'string' && /^[a-f0-9]{64}$/i.test(binding.authorizationHash)
+        && binding.actionAllowed === false;
+    })
+    || !(body.passiveCampaigns as unknown[]).every((entry: unknown) => {
+      if (!entry || typeof entry !== 'object') return false;
+      const campaign = entry as Record<string, unknown>;
+      return typeof campaign.campaignId === 'string' && campaign.campaignId.length > 0
+        && ['approved_for_passive_evidence', 'stopped', 'approval_incomplete', 'outside_window', 'binding_invalid'].includes(String(campaign.state))
+        && Array.isArray(campaign.targetHostnames) && campaign.targetHostnames.every((host: unknown) => typeof host === 'string')
+        && (campaign.windowStart === null || isTimestamp(campaign.windowStart))
+        && (campaign.windowEnd === null || isTimestamp(campaign.windowEnd))
+        && (campaign.authorizationHash === null || (typeof campaign.authorizationHash === 'string' && /^[a-f0-9]{64}$/i.test(campaign.authorizationHash)));
+    })) throw new Error('Invalid Pi 2 campaign posture');
+  return body as Pi2CampaignPosture;
+}
+
+/** Owner-only campaign context; a key binding is not a signed command or execution grant. */
+export function useGetPi2CampaignPosture() {
+  const scope = useOwnerSessionScope();
+  const result = useQuery<Pi2CampaignPosture>({
+    queryKey: ['pi2CampaignPosture', scope],
+    queryFn: async () => parsePi2CampaignPosture(await scopedFetch<unknown>(scope, '/telemetry/pi2/campaign-posture/mine')),
+    enabled: scope !== 'unavailable',
+    refetchInterval: 30_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: 0,
+  });
+  return { ...result, scopeUnavailable: scope === 'unavailable' };
+}
+
 export function useGetEscapeGates() {
   return useQuery<{ scenario: string; gates: EscapeGate[] }>({
     queryKey: ['escapeGateCatalogue'],
