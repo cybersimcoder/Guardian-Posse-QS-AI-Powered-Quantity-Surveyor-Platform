@@ -55,6 +55,149 @@ describe("authenticated Pi enrollment kit", () => {
     }
   });
 
+  it("installs an embedded clean kit through staged files and rolls back staged and systemd failures", () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-enrollment-generated-install-"));
+    const realNode = process.execPath;
+    const realMv = execFileSync("which", ["mv"], { encoding: "utf8" }).trim();
+    const kitPath = path.join(tempDir, "kit.sh");
+    const binDir = path.join(tempDir, "bin");
+    fs.mkdirSync(binDir);
+    fs.writeFileSync(kitPath, createEnrollmentKit(agent, installer), { mode: 0o700 });
+
+    fs.writeFileSync(path.join(binDir, "install"), `#!/usr/bin/env bash
+set -eu
+mode=""
+if [[ "$1" == "-d" ]]; then
+  shift
+  dirs=()
+  while (($#)); do
+    case "$1" in
+      -o|-g|-m) [[ "$1" == "-m" ]] && mode="$2"; shift 2 ;;
+      *) dirs+=("$1"); shift ;;
+    esac
+  done
+  mkdir -p "\${dirs[@]}"
+  [[ -z "$mode" ]] || chmod "$mode" "\${dirs[@]}"
+  exit 0
+fi
+mode=""
+args=()
+while (($#)); do
+  case "$1" in
+    -o|-g|-m) [[ "$1" == "-m" ]] && mode="$2"; shift 2 ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+source="\${args[0]}"
+target="\${args[1]}"
+cp "$source" "$target"
+[[ -z "$mode" ]] || chmod "$mode" "$target"
+`);
+    fs.writeFileSync(path.join(binDir, "node"), `#!/usr/bin/env bash
+set -eu
+if [[ "$#" -ge 2 && "$1" != "-" && "$1" == *pi-fleet-agent* ]]; then
+  case "$2" in
+    prepare-identity) exit 0 ;;
+    identity-status)
+      printf '%s\\n' '{"nodeId":"pi1-sovereign","role":"sovereign","label":"Sovereign Pi","localEnrollmentConfigured":false,"publicKeyFingerprintSha256":"fixture-fingerprint","freshSignedHeartbeatAccepted":false}'
+      exit 0
+      ;;
+    *) exit 2 ;;
+  esac
+fi
+exec ${JSON.stringify(realNode)} "$@"
+`);
+    fs.writeFileSync(path.join(binDir, "mv"), `#!/usr/bin/env bash
+set -eu
+if [[ "\${PI_TEST_FAIL_MV_TARGET:-}" == "\${3:-}" && "\${2:-}" == *".stage."* ]]; then exit 81; fi
+exec ${JSON.stringify(realMv)} "$@"
+`);
+    fs.writeFileSync(path.join(binDir, "systemctl"), `#!/usr/bin/env bash
+set -eu
+printf '%s\\n' "$*" >>"$PI_TEST_SYSTEMCTL_LOG"
+if [[ "\${PI_TEST_FAIL_SYSTEMCTL:-}" == "$*" ]]; then exit 82; fi
+case "$*" in
+  "is-active --quiet pi-fleet-agent.service"|"is-enabled --quiet pi-fleet-agent.service") exit 1 ;;
+  *) exit 0 ;;
+esac
+`);
+    fs.writeFileSync(path.join(binDir, "chown"), "#!/usr/bin/env bash\nexit 0\n");
+    fs.writeFileSync(path.join(binDir, "avahi-daemon"), "#!/usr/bin/env bash\nexit 0\n");
+    for (const name of ["install", "node", "mv", "systemctl", "chown", "avahi-daemon"]) {
+      fs.chmodSync(path.join(binDir, name), 0o755);
+    }
+
+    const fixture = (name: string) => {
+      const root = path.join(tempDir, name);
+      const config = path.join(root, "etc", "pi-fleet", "agent.json");
+      const agentPath = path.join(root, "usr", "local", "sbin", "pi-fleet-agent");
+      const unit = path.join(root, "etc", "systemd", "system", "pi-fleet-agent.service");
+      const data = path.join(root, "var", "lib", "pi-fleet");
+      const log = path.join(root, "systemctl.log");
+      const env = {
+        ...process.env,
+        PATH: `${binDir}:${process.env.PATH ?? ""}`,
+        PI_FLEET_CONFIG_PATH: config,
+        PI_FLEET_AGENT_PATH: agentPath,
+        PI_FLEET_UNIT_PATH: unit,
+        PI_FLEET_DATA_ROOT: data,
+        PI_FLEET_AVAHI_DAEMON: "avahi-daemon",
+        PI_FLEET_AVAHI_SERVICES_DIR: path.join(root, "avahi", "services"),
+        PI_TEST_SYSTEMCTL_LOG: log,
+      };
+      return { root, config, agentPath, unit, data, log, env };
+    };
+    const run = (caseFixture: ReturnType<typeof fixture>, sourceKit = kitPath) => execFileSync(
+      "bash",
+      ["-c", 'source "$1"; install_main_impl --api-url https://hub.example </dev/null', "bash", sourceKit],
+      { cwd: caseFixture.root, env: caseFixture.env, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+
+    try {
+      const clean = fixture("clean");
+      fs.mkdirSync(clean.root, { recursive: true });
+      expect(run(clean)).toContain("Enrollment/key: pending");
+      expect(fs.readFileSync(clean.agentPath, "utf8")).toBe(agent);
+      expect(fs.readFileSync(clean.unit, "utf8")).toContain(`ExecStart=${clean.agentPath} run`);
+      expect(fs.existsSync(clean.config)).toBe(true);
+      expect(fs.readdirSync(path.dirname(clean.agentPath)).filter(name => name.includes(".stage."))).toEqual([]);
+
+      const adjacentKitDir = path.join(tempDir, "adjacent-kit");
+      fs.mkdirSync(adjacentKitDir);
+      const adjacentKit = path.join(adjacentKitDir, "kit.sh");
+      fs.writeFileSync(adjacentKit, createEnrollmentKit(agent, installer), { mode: 0o700 });
+      fs.writeFileSync(path.join(adjacentKitDir, "pi-fleet-agent.mjs"), agent, { mode: 0o600 });
+      const adjacent = fixture("adjacent");
+      fs.mkdirSync(adjacent.root, { recursive: true });
+      expect(run(adjacent, adjacentKit)).toContain("Enrollment/key: pending");
+      expect(fs.readFileSync(adjacent.agentPath, "utf8")).toBe(agent);
+
+      for (const failure of ["staged-file", "systemd"]) {
+        const fixtureCase = fixture(failure);
+        fs.mkdirSync(path.dirname(fixtureCase.config), { recursive: true });
+        fs.mkdirSync(path.dirname(fixtureCase.agentPath), { recursive: true });
+        fs.mkdirSync(path.dirname(fixtureCase.unit), { recursive: true });
+        const oldAgent = "#!/bin/sh\necho previous-agent\n";
+        const oldConfig = '{"apiBaseUrl":"https://hub.example","nodeId":"pi1-sovereign","role":"sovereign","label":"Sovereign Pi","legacy":"keep"}\n';
+        const oldUnit = "[Unit]\nDescription=previous\n";
+        fs.writeFileSync(fixtureCase.agentPath, oldAgent, { mode: 0o755 });
+        fs.writeFileSync(fixtureCase.config, oldConfig, { mode: 0o600 });
+        fs.writeFileSync(fixtureCase.unit, oldUnit, { mode: 0o644 });
+        if (failure === "staged-file") fixtureCase.env.PI_TEST_FAIL_MV_TARGET = fixtureCase.agentPath;
+        else fixtureCase.env.PI_TEST_FAIL_SYSTEMCTL = "daemon-reload";
+        let failureResult: unknown;
+        try { run(fixtureCase); } catch (error) { failureResult = error; }
+        expect(failureResult, `${failure} fixture should fail`).toBeDefined();
+        expect((failureResult as NodeJS.ErrnoException & { status?: number }).status).toBe(1);
+        expect(fs.readFileSync(fixtureCase.agentPath, "utf8")).toBe(oldAgent);
+        expect(fs.readFileSync(fixtureCase.config, "utf8")).toBe(oldConfig);
+        expect(fs.readFileSync(fixtureCase.unit, "utf8")).toBe(oldUnit);
+      }
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
   it("loads only the deterministic dist asset path, independent of cwd", () => {
     const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-enrollment-kit-"));
     try {

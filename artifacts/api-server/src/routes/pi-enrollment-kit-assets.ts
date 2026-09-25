@@ -53,7 +53,7 @@ export function createEnrollmentKit(agent: string, installer: string): Buffer {
 
   const embedded = installer.replace(
     INSTALL_AGENT_LINE,
-    `  cat > /usr/local/sbin/pi-fleet-agent <<'${EMBED_MARKER}'\n${agent.replace(/\n$/, "")}\n${EMBED_MARKER}\n  chmod 755 /usr/local/sbin/pi-fleet-agent`,
+    `  cat > "$staged_agent" <<'${EMBED_MARKER}'\n${agent.replace(/\n$/, "")}\n${EMBED_MARKER}\n  chmod 755 "$staged_agent"`,
   );
   return Buffer.from(embedded, "utf8");
 }

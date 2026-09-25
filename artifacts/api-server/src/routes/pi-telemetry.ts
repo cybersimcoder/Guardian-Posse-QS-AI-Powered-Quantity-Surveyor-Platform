@@ -258,8 +258,13 @@ function deriveCrta(nodeId: string, epochSeq: number, payloadStr: string, prevHa
     .digest("hex");
 }
 
-const MAX_SIGNED_RECEIPT_AGE_MS = 24 * 60 * 60 * 1000;
 const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1000;
+const SIGNED_FLEET_FRESHNESS_MS = 150 * 1000;
+
+function isFreshSignedIssueTime(issuedAtMs: number, capturedAtMs: number): boolean {
+  const ageMs = capturedAtMs - issuedAtMs;
+  return Number.isFinite(issuedAtMs) && ageMs >= 0 && ageMs <= SIGNED_FLEET_FRESHNESS_MS;
+}
 
 class ReceiptConflictError extends Error {
   constructor(message: string) {
@@ -417,12 +422,9 @@ async function registerVerifiedTelemetryReceipt(
     throw error;
   }
 
-  const issuedAtMs = new Date(receipt.issuedAt).getTime();
   const now = new Date();
-  if (
-    issuedAtMs < now.getTime() - MAX_SIGNED_RECEIPT_AGE_MS ||
-    issuedAtMs > now.getTime() + MAX_FUTURE_CLOCK_SKEW_MS
-  ) {
+  const issuedAtMs = new Date(receipt.issuedAt).getTime();
+  if (issuedAtMs > now.getTime() + MAX_FUTURE_CLOCK_SKEW_MS) {
     const error = new Error("receipt_timestamp_out_of_policy");
     (error as Error & { status?: number }).status = 422;
     throw error;
@@ -434,14 +436,13 @@ async function registerVerifiedTelemetryReceipt(
     const nodeLabel = label ?? `${role === "relay" ? "Relay" : "Field"} Node — ${receipt.nodeId.slice(-6)}`;
     await client.query(
       `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address, owner_id, deployment_id)
-       VALUES ($1, $2, $3, $4, 'online', $5, $6, $7)
+       VALUES ($1, $2, $3, NULL, 'stale', $4, $5, $6)
        ON CONFLICT (node_id) DO UPDATE SET
-         last_seen = EXCLUDED.last_seen,
-         status = 'online',
-          ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address),
-          owner_id = EXCLUDED.owner_id,
-          deployment_id = EXCLUDED.deployment_id`,
-      [nodeStorageId, role, nodeLabel, now, ipAddress ?? req.ip, ownerId, deploymentId],
+         label = COALESCE(EXCLUDED.label, pi_telemetry_nodes.label),
+         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address),
+         owner_id = EXCLUDED.owner_id,
+         deployment_id = EXCLUDED.deployment_id`,
+      [nodeStorageId, role, nodeLabel, ipAddress ?? req.ip, ownerId, deploymentId],
     );
 
     type ChainState = { last_verified_seq: string | null; last_verified_receipt_hash: string | null };
@@ -533,9 +534,21 @@ async function registerVerifiedTelemetryReceipt(
     );
     await client.query(
       `UPDATE pi_telemetry_nodes
-       SET last_verified_seq = $2, last_verified_receipt_hash = $3, last_verified_at = $4
+       SET last_seen = $4,
+           status = $5,
+           ip_address = COALESCE($6, ip_address),
+           last_verified_seq = $2,
+           last_verified_receipt_hash = $3,
+           last_verified_at = $4
        WHERE node_id = $1`,
-      [nodeStorageId, receipt.epochSeq, verification.receiptHash, now],
+      [
+        nodeStorageId,
+        receipt.epochSeq,
+        verification.receiptHash,
+        now,
+        isFreshSignedIssueTime(issuedAtMs, now.getTime()) ? "online" : "stale",
+        ipAddress ?? req.ip ?? null,
+      ],
     );
     await client.query("COMMIT");
 
@@ -1174,7 +1187,7 @@ router.get("/telemetry/node-identities", requirePiGlobalOperatorAdmin, async (re
   await sendNodeIdentities(req, res, null);
 });
 
-const SIGNED_FLEET_FRESHNESS_SECONDS = 150;
+const SIGNED_FLEET_FRESHNESS_SECONDS = SIGNED_FLEET_FRESHNESS_MS / 1000;
 const SIGNED_FLEET_PAYLOAD_FIELDS = [
   "health",
   "role",
@@ -1221,19 +1234,47 @@ export function signedFleetHealthFacts(payload: Record<string, unknown> | null):
 export function signedFleetStatus(
   receivedAt: string | Date | null,
   capturedAt: Date,
+  issuedAt: string | Date | null = receivedAt,
 ): "online" | "stale" | "enrolled" {
   if (receivedAt === null) return "enrolled";
   const receivedAtMs = receivedAt instanceof Date ? receivedAt.getTime() : new Date(receivedAt).getTime();
-  const ageMs = capturedAt.getTime() - receivedAtMs;
-  return Number.isFinite(receivedAtMs) && ageMs >= 0 && ageMs <= SIGNED_FLEET_FRESHNESS_SECONDS * 1000
+  const issuedAtMs = issuedAt === null
+    ? Number.NaN
+    : issuedAt instanceof Date
+      ? issuedAt.getTime()
+      : new Date(issuedAt).getTime();
+  return isFreshSignedIssueTime(receivedAtMs, capturedAt.getTime()) &&
+    isFreshSignedIssueTime(issuedAtMs, capturedAt.getTime())
     ? "online"
     : "stale";
+}
+
+function isLocalHubDatabaseConfigured(): boolean {
+  const isLocalHost = (host: string): boolean => {
+    const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+    if (normalized === "localhost" || normalized === "::1" || normalized.startsWith("/")) return true;
+    const ipv4 = normalized.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    return Boolean(ipv4 && Number(ipv4[1]) === 127 && ipv4.slice(1).every((octet) => Number(octet) <= 255));
+  };
+  const connectionString = process.env.DATABASE_URL?.trim();
+  if (connectionString) {
+    try {
+      const url = new URL(connectionString);
+      const host = url.searchParams.get("host") ?? url.hostname;
+      return isLocalHost(host);
+    } catch {
+      return false;
+    }
+  }
+  const pgHost = process.env.PGHOST?.trim();
+  return Boolean(pgHost && isLocalHost(pgHost));
 }
 
 async function sendSignedFleet(
   req: Request,
   res: Response,
   ownerId: string | null,
+  hubId?: string,
 ): Promise<void> {
   res.setHeader("Cache-Control", "private, no-store");
   try {
@@ -1244,6 +1285,7 @@ async function sendSignedFleet(
       owner_id: string | null;
       verified_at: string | Date | null;
       received_at: string | Date | null;
+      issued_at: string | Date | null;
       receipt_hash: string | null;
       epoch_seq: string | null;
       payload: Record<string, unknown> | null;
@@ -1255,12 +1297,13 @@ async function sendSignedFleet(
         k.owner_id,
         p.verified_at,
         p.received_at,
+        p.issued_at,
         p.receipt_hash,
         p.epoch_seq,
         p.payload
       FROM pi_telemetry_node_keys k
       LEFT JOIN LATERAL (
-        SELECT verified_at, received_at, receipt_hash, epoch_seq, payload
+        SELECT verified_at, received_at, issued_at, receipt_hash, epoch_seq, payload
         FROM pi_telemetry_packets
         WHERE node_id = k.node_id
           AND key_id = k.key_id
@@ -1286,10 +1329,11 @@ async function sendSignedFleet(
           keyId: row.key_id,
           lastVerifiedAt: row.verified_at === null ? null : new Date(row.verified_at).toISOString(),
           lastReceivedAt: row.received_at === null ? null : new Date(row.received_at).toISOString(),
+          lastIssuedAt: row.issued_at === null ? null : new Date(row.issued_at).toISOString(),
           receiptHash: row.receipt_hash,
           epochSeq: row.epoch_seq === null ? null : Number(row.epoch_seq),
           payload,
-          status: signedFleetStatus(row.received_at, capturedAt),
+          status: signedFleetStatus(row.received_at, capturedAt, row.issued_at),
           ...(ownerId === null
             ? {
               ownerId: row.owner_id,
@@ -1300,6 +1344,18 @@ async function sendSignedFleet(
       }),
       freshnessSeconds: SIGNED_FLEET_FRESHNESS_SECONDS,
       capturedAt: capturedAt.toISOString(),
+      ...(hubId
+        ? {
+          hub: {
+            hubId,
+            observedAt: capturedAt.toISOString(),
+            source: "local_hub_verified_receipt_database",
+          },
+          evidenceClass: "hub_accepted_signed_telemetry",
+          lanAdjacencyVerified: false,
+          physicalLocationVerified: false,
+        }
+        : {}),
     });
   } catch (error) {
     logRouteError(req, error, "signed Pi fleet query failed");
@@ -1312,6 +1368,27 @@ async function sendSignedFleet(
 router.get("/telemetry/signed-fleet/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
   await sendSignedFleet(req, res, (req as any).piTelemetryOwnerId as string);
 });
+
+router.get(
+  "/telemetry/hub-local/signed-fleet/mine",
+  requirePiTelemetryOwner,
+  async (req: Request, res: Response): Promise<void> => {
+    if (process.platform !== "darwin") {
+      res.status(409).json({ error: "mac_hub_required" });
+      return;
+    }
+    if (!isLocalHubDatabaseConfigured()) {
+      res.status(503).json({ error: "local_hub_database_required" });
+      return;
+    }
+    const hubId = process.env.GP_LOCAL_HUB_ID?.trim();
+    if (!hubId || !/^[A-Za-z0-9._:-]{2,128}$/.test(hubId)) {
+      res.status(503).json({ error: "local_hub_identity_unavailable" });
+      return;
+    }
+    await sendSignedFleet(req, res, (req as any).piTelemetryOwnerId as string, hubId);
+  },
+);
 
 router.get("/telemetry/signed-fleet/global", requirePiGlobalOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
   await sendSignedFleet(req, res, null);

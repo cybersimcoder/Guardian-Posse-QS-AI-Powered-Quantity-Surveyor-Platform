@@ -27,6 +27,12 @@ An offline Mac Hub can be installation-ready while neither Pi is observed. For f
 
 **How to apply:** Preserve existing identities and endpoint bindings, display unknown/pending/stale separately, and require each Pi to enroll and report to the same local Hub before describing it as reporting. Do not interrupt an already-running signed agent during installer updates; an in-flight receipt may have reached the Hub before the local chain state is committed.
 
+Delayed signed receipts may be accepted after a long outage only when the active enrolled key and chain continuity still verify. Their late arrival is recovery evidence, not a fresh online heartbeat; current presence requires a recent signed issue time as well as a recent server receipt.
+
+**Why:** A durable Pi spool can legitimately outlive a fixed receipt-age limit. Rejecting its first queued receipt forever prevents reconnect, while using only server receive time would briefly make an old queued heartbeat look live.
+
+**How to apply:** Preserve exact queued bytes across reboots, reconcile duplicate acknowledgments, and distinguish accepted historical replay from newly issued presence. Never infer Mac Hub observation from a cloud receipt: the Hub must have its own owner-scoped, verified local record, and that record still does not prove LAN adjacency.
+
 An enrollment command issued on a Mac must use that Mac Hub's LAN-reachable API address, not the browser's loopback address. Keep the LAN hint separate from identity and reject a loopback default in Pi-facing instructions.
 
 **Why:** `localhost` in a Mac browser refers to the Mac, but the same text in a command executed on a Pi refers to the Pi. A ticket issued correctly on the Hub can therefore fail enrollment even though both machines are healthy.

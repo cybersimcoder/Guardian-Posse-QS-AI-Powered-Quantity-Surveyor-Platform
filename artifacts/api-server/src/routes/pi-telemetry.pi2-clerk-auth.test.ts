@@ -56,6 +56,7 @@ const previousNodeEnv = process.env.NODE_ENV;
 const previousSessionSecret = process.env.SESSION_SECRET;
 const previousScopeMode = process.env.PI_TELEMETRY_SCOPE_MODE;
 const previousDeploymentId = process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+const previousHubId = process.env.GP_LOCAL_HUB_ID;
 const previousPlatformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
 process.env.NODE_ENV = "development";
 process.env.SESSION_SECRET = "pi-telemetry-clerk-auth-test-secret";
@@ -143,6 +144,8 @@ describe("Pi operator routes multi-session admin authorization", () => {
     else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
     if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
     else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
+    if (previousHubId === undefined) delete process.env.GP_LOCAL_HUB_ID;
+    else process.env.GP_LOCAL_HUB_ID = previousHubId;
     if (previousPlatformDescriptor) Object.defineProperty(process, "platform", previousPlatformDescriptor);
     else Reflect.deleteProperty(process, "platform");
   });
@@ -257,6 +260,73 @@ describe("Pi operator routes multi-session admin authorization", () => {
     });
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ error: "mac_hub_required" });
+  });
+
+  it("keeps the Hub-local fleet route owner-authenticated and rejects Linux before querying fleet data", async () => {
+    poolQuery.mockClear();
+    const response = await fetch(`${baseUrl}/api/telemetry/hub-local/signed-fleet/mine`, {
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "mac_hub_required" });
+    expect(poolQuery.mock.calls.some(([sql]) =>
+      sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+    )).toBe(false);
+
+    const anonymous = await fetch(`${baseUrl}/api/telemetry/hub-local/signed-fleet/mine`);
+    expect(anonymous.status).toBe(401);
+  });
+
+  it("serves the Mac Hub fleet from the owner-scoped local pool with explicit evidence limits", async () => {
+    Object.defineProperty(process, "platform", { configurable: true, value: "darwin" });
+    process.env.GP_LOCAL_HUB_ID = "mac-hub-contract-test";
+    const previousDatabaseUrl = process.env.DATABASE_URL;
+    const previousPgHost = process.env.PGHOST;
+    poolQuery.mockClear();
+    try {
+      process.env.DATABASE_URL = "postgresql://user:pass@cloud.example/fleet";
+      delete process.env.PGHOST;
+      const cloudResponse = await fetch(`${baseUrl}/api/telemetry/hub-local/signed-fleet/mine`, {
+        headers: { "x-test-clerk-user": "clerk-user" },
+      });
+      expect(cloudResponse.status).toBe(503);
+      expect(await cloudResponse.json()).toEqual({ error: "local_hub_database_required" });
+      expect(poolQuery.mock.calls.some(([sql]) =>
+        sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+      )).toBe(false);
+
+      process.env.DATABASE_URL = "postgresql://user:pass@localhost/local_hub";
+      const response = await fetch(`${baseUrl}/api/telemetry/hub-local/signed-fleet/mine`, {
+        headers: { "x-test-clerk-user": "clerk-user" },
+      });
+      expect(response.status).toBe(200);
+      const body = await response.json() as Record<string, any>;
+      expect(body).toMatchObject({
+        hub: {
+          hubId: "mac-hub-contract-test",
+          observedAt: expect.any(String),
+          source: "local_hub_verified_receipt_database",
+        },
+        evidenceClass: "hub_accepted_signed_telemetry",
+        lanAdjacencyVerified: false,
+        physicalLocationVerified: false,
+        nodes: [],
+      });
+      expect(body.hub.observedAt).toBe(body.capturedAt);
+      expect(body).not.toHaveProperty("hubId");
+      expect(body).not.toHaveProperty("source");
+      const query = poolQuery.mock.calls.find(([sql]) =>
+        sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+      );
+      expect(query?.[1]).toEqual(["clerk:clerk-user"]);
+      expect(query?.[0]).toContain("k.owner_id = $1");
+    } finally {
+      if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabaseUrl;
+      if (previousPgHost === undefined) delete process.env.PGHOST;
+      else process.env.PGHOST = previousPgHost;
+      Object.defineProperty(process, "platform", { configurable: true, value: "linux" });
+    }
   });
 
   it("reserves global fleet and identity views for super-admins", async () => {

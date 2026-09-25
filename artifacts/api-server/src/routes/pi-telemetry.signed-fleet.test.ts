@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { signedFleetHealthFacts, signedFleetStatus } from "./pi-telemetry.js";
+
+const routeDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(routeDir, "../../../../");
 
 describe("signed Pi fleet contract", () => {
   it("derives the latest node entry from active Ed25519 keys and same-key accepted verified receipts", () => {
-    const source = fs.readFileSync(path.resolve("src/routes/pi-telemetry.ts"), "utf8");
+    const source = fs.readFileSync(path.join(routeDir, "pi-telemetry.ts"), "utf8");
     const query = source.match(/async function sendSignedFleet[\s\S]*?\n\}/);
     expect(query).not.toBeNull();
     expect(query?.[0]).toContain('res.setHeader("Cache-Control", "private, no-store")');
@@ -25,7 +29,7 @@ describe("signed Pi fleet contract", () => {
   });
 
   it("requires the admin gate and returns only bounded allowlisted health facts", () => {
-    const source = fs.readFileSync(path.resolve("src/routes/pi-telemetry.ts"), "utf8");
+    const source = fs.readFileSync(path.join(routeDir, "pi-telemetry.ts"), "utf8");
     const route = source.match(/router\.get\("\/telemetry\/signed-fleet"[\s\S]*?\n\}\);/);
     expect(route?.[0]).toContain("requirePiGlobalOperatorAdmin");
     expect(source).toContain('router.get("/telemetry/signed-fleet/mine", requirePiTelemetryOwner');
@@ -50,12 +54,34 @@ describe("signed Pi fleet contract", () => {
     expect(signedFleetHealthFacts({ temperatureC: Number.POSITIVE_INFINITY })).toEqual({});
   });
 
-  it("classifies freshness from server receipt time, excluding old, invalid, and future timestamps", () => {
+  it("requires both recent server receipt and recent signed issue times for online status", () => {
     const capturedAt = new Date("2025-01-01T00:10:00.000Z");
     expect(signedFleetStatus("2025-01-01T00:07:30.000Z", capturedAt)).toBe("online");
     expect(signedFleetStatus("2025-01-01T00:07:29.999Z", capturedAt)).toBe("stale");
     expect(signedFleetStatus("2025-01-01T00:10:00.001Z", capturedAt)).toBe("stale");
+    expect(signedFleetStatus(
+      "2025-01-01T00:09:59.000Z",
+      capturedAt,
+      "2024-12-31T23:00:00.000Z",
+    )).toBe("stale");
+    expect(signedFleetStatus(
+      "2025-01-01T00:09:59.000Z",
+      capturedAt,
+      "2025-01-01T00:07:29.999Z",
+    )).toBe("stale");
     expect(signedFleetStatus("not-a-time", capturedAt)).toBe("stale");
     expect(signedFleetStatus(null, capturedAt)).toBe("enrolled");
+  });
+
+  it("uses signed issue time when reporting local signed-fleet status", () => {
+    const source = fs.readFileSync(path.join(repoRoot, "scripts/offline/pi-fleet-local-report.sh"), "utf8");
+    expect(source).toContain("p.issued_at");
+    expect(source).toContain("p.issued_at >= NOW() - INTERVAL '150 seconds'");
+    const route = fs.readFileSync(path.join(routeDir, "pi-telemetry.ts"), "utf8");
+    expect(route).toContain('"/telemetry/hub-local/signed-fleet/mine"');
+    expect(route).toContain("process.platform !== \"darwin\"");
+    expect(route).toContain("local_hub_database_required");
+    expect(route).toContain("GP_LOCAL_HUB_ID");
+    expect(route).toContain("k.owner_id = $1");
   });
 });

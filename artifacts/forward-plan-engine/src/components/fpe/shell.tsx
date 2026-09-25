@@ -233,6 +233,9 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
               DEMO
             </span>
           </Link>
+          <Link href="/pi-fleet" className={cn('flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium hover-elevate', location.startsWith('/pi-fleet') ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-sidebar-foreground')} data-testid="link-nav-pi-fleet">
+            <ShieldCheck className="h-4 w-4" /><span>Signed Pi Fleet</span>
+          </Link>
           <a
             href="/products"
             className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium text-sidebar-foreground hover-elevate"

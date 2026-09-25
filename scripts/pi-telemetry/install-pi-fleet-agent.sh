@@ -150,8 +150,9 @@ NODE
 }
 
 read_agent_status() {
-  PI_FLEET_CONFIG=/etc/pi-fleet/agent.json PI_FLEET_ROOT=/var/lib/pi-fleet \
-    /usr/local/sbin/pi-fleet-agent identity-status 2>/dev/null
+  PI_FLEET_CONFIG="${PI_FLEET_CONFIG_PATH:-/etc/pi-fleet/agent.json}" \
+    PI_FLEET_ROOT="${PI_FLEET_DATA_ROOT:-/var/lib/pi-fleet}" \
+    "${PI_FLEET_AGENT_PATH:-/usr/local/sbin/pi-fleet-agent}" identity-status 2>/dev/null
 }
 
 print_install_identity() {
@@ -241,8 +242,121 @@ XML
   echo "Pi Bonjour discovery hint installed; it is spoofable and does not prove identity or SSH readiness."
 }
 
-install_main() {
-[[ $EUID -eq 0 ]] || { echo "run as root" >&2; return 1; }
+install_files_transactionally() {
+  local staged_agent="$1" agent_file="$2"
+  local staged_config="$3" config_file="$4"
+  local staged_unit="$5" unit_file="$6"
+  local data_root="$7"
+  local agent_backup="${agent_file}.pi-fleet-backup.$$"
+  local config_backup="${config_file}.pi-fleet-backup.$$"
+  local unit_backup="${unit_file}.pi-fleet-backup.$$"
+  local recovery_config="${config_file}.recovery"
+  local had_agent=false had_config=false had_unit=false status enrolled
+  local previous_enrolled=false new_enrollment=false target
+  local service_was_active=false service_was_enabled=false
+
+  for target in "$agent_file" "$config_file" "$unit_file"; do
+    if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]]; then
+      echo "refusing to replace a non-regular Pi fleet file: $target" >&2
+      return 1
+    fi
+  done
+  systemctl is-active --quiet pi-fleet-agent.service && service_was_active=true || true
+  systemctl is-enabled --quiet pi-fleet-agent.service && service_was_enabled=true || true
+
+  [[ -e "$agent_file" ]] && { cp -p "$agent_file" "$agent_backup" || return 1; had_agent=true; }
+  [[ -e "$config_file" ]] && { cp -p "$config_file" "$config_backup" || return 1; had_config=true; }
+  [[ -e "$unit_file" ]] && { cp -p "$unit_file" "$unit_backup" || return 1; had_unit=true; }
+  if [[ "$had_config" == true ]] && node - "$config_backup" <<'NODE'
+try { process.exit(JSON.parse(require("fs").readFileSync(process.argv[2], "utf8")).enrolled === true ? 0 : 1); }
+catch { process.exit(1); }
+NODE
+  then previous_enrolled=true; fi
+  if node - "$staged_config" <<'NODE'
+try { process.exit(JSON.parse(require("fs").readFileSync(process.argv[2], "utf8")).enrolled === true ? 0 : 1); }
+catch { process.exit(1); }
+NODE
+  then
+    [[ "$previous_enrolled" == true ]] || new_enrollment=true
+  fi
+
+  rollback_install() {
+    local rollback_ok=true
+    if [[ "$service_was_active" != true ]]; then systemctl stop pi-fleet-agent.service >/dev/null 2>&1 || true; fi
+    if [[ "$service_was_enabled" != true ]]; then systemctl disable pi-fleet-agent.service >/dev/null 2>&1 || true; fi
+    if [[ "$new_enrollment" == true && -f "$config_file" ]]; then
+      local recovery_tmp="${recovery_config}.tmp.$$"
+      if cp -p "$config_file" "$recovery_tmp" && chmod 600 "$recovery_tmp" &&
+         mv -f "$recovery_tmp" "$recovery_config"; then
+        :
+      else
+        rm -f "$recovery_tmp"
+        rollback_ok=false
+      fi
+    fi
+    if [[ "$had_agent" == true ]]; then mv -f "$agent_backup" "$agent_file" || rollback_ok=false; else rm -f "$agent_file" || rollback_ok=false; fi
+    if [[ "$had_config" == true ]]; then mv -f "$config_backup" "$config_file" || rollback_ok=false; else rm -f "$config_file" || rollback_ok=false; fi
+    if [[ "$had_unit" == true ]]; then mv -f "$unit_backup" "$unit_file" || rollback_ok=false; else rm -f "$unit_file" || rollback_ok=false; fi
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    [[ "$rollback_ok" == true ]] || echo "ERROR: Pi fleet rollback was incomplete; inspect files before retrying." >&2
+  }
+
+  if ! mv -f "$staged_agent" "$agent_file" ||
+     ! mv -f "$staged_config" "$config_file" ||
+     ! mv -f "$staged_unit" "$unit_file"; then
+    rollback_install
+    echo "could not atomically stage Pi fleet files; previous files were restored" >&2
+    return 1
+  fi
+  PI_FLEET_CONFIG_PATH="$config_file" PI_FLEET_DATA_ROOT="$data_root" \
+    PI_FLEET_AGENT_PATH="$agent_file"
+  export PI_FLEET_CONFIG_PATH PI_FLEET_DATA_ROOT PI_FLEET_AGENT_PATH
+  if ! systemctl daemon-reload; then
+    rollback_install
+    echo "systemd daemon-reload failed; previous Pi fleet files were restored" >&2
+    return 1
+  fi
+  status="$(read_agent_status)" || {
+    rollback_install
+    echo "Pi fleet identity status failed; previous files were restored" >&2
+    return 1
+  }
+  enrolled="$(node - "$status" <<'NODE'
+try {
+  process.stdout.write(JSON.parse(process.argv[2]).localEnrollmentConfigured === true ? "yes" : "no");
+} catch { process.exit(1); }
+NODE
+)" || {
+    rollback_install
+    echo "Pi fleet identity status was invalid; previous files were restored" >&2
+    return 1
+  }
+
+  if [[ "$enrolled" == "yes" ]]; then
+    if systemctl is-active --quiet pi-fleet-agent.service; then
+      if ! systemctl enable pi-fleet-agent.service; then
+        rollback_install
+        echo "could not enable the Pi fleet service; previous files were restored" >&2
+        return 1
+      fi
+      echo "Pi fleet service was already running; not interrupting its signed receipt chain."
+      echo "The updated executable takes effect after a deliberate service restart."
+    elif ! systemctl enable --now pi-fleet-agent.service; then
+      rollback_install
+      echo "could not activate the Pi fleet service; previous files were restored" >&2
+      return 1
+    fi
+  else
+    echo "Pi fleet service is installed but not started: signed enrollment is pending."
+  fi
+
+  INSTALL_STATUS="$status"
+  rm -f "$agent_backup" "$config_backup" "$unit_backup"
+  rm -f "$recovery_config"
+  return 0
+}
+
+install_main_impl() {
 local API="" ROLE="" NODE_ID="" ROLE_SET=false NODE_ID_SET=false
 while (($#)); do
   case "$1" in
@@ -259,8 +373,17 @@ while (($#)); do
   esac
 done
 [[ -n "$API" ]] || { echo "--api-url is required" >&2; return 2; }
-  local config_file=/etc/pi-fleet/agent.json resolved
-  local agent_file=/usr/local/sbin/pi-fleet-agent
+  local config_file="${PI_FLEET_CONFIG_PATH:-/etc/pi-fleet/agent.json}"
+  local agent_file="${PI_FLEET_AGENT_PATH:-/usr/local/sbin/pi-fleet-agent}"
+  local data_root="${PI_FLEET_DATA_ROOT:-/var/lib/pi-fleet}"
+  local unit_file="${PI_FLEET_UNIT_PATH:-/etc/systemd/system/pi-fleet-agent.service}"
+  local config_dir data_dir agent_dir unit_dir config_source recovery_config
+  local resolved staged_config staged_agent staged_unit
+  config_dir="$(dirname "$config_file")"
+  data_dir="$data_root"
+  agent_dir="$(dirname "$agent_file")"
+  unit_dir="$(dirname "$unit_file")"
+  recovery_config="${config_file}.recovery"
   node - "$API" <<'NODE' || return 2
 try {
   const url = new URL(process.argv[2]);
@@ -277,59 +400,88 @@ try {
   process.exit(1);
 }
 NODE
-  resolved="$(resolve_identity "$config_file" "$ROLE_SET" "$ROLE" "$NODE_ID_SET" "$NODE_ID" "$API")" || return $?
+  config_source="$config_file"
+  if [[ -f "$recovery_config" && ! -L "$recovery_config" ]] &&
+     node - "$config_file" "$recovery_config" <<'NODE'
+const fs = require("fs");
+try {
+  const recovery = JSON.parse(fs.readFileSync(process.argv[3], "utf8"));
+  let current;
+  try { current = JSON.parse(fs.readFileSync(process.argv[2], "utf8")); } catch {}
+  process.exit(recovery.enrolled === true && recovery.keyId === `${recovery.nodeId}-ed25519` &&
+    current?.enrolled !== true ? 0 : 1);
+} catch { process.exit(1); }
+NODE
+  then
+    config_source="$recovery_config"
+    echo "Recovering the previously server-confirmed Pi enrollment from protected local state."
+  fi
+  resolved="$(resolve_identity "$config_source" "$ROLE_SET" "$ROLE" "$NODE_ID_SET" "$NODE_ID" "$API")" || return $?
 ROLE="${resolved%%$'\n'*}"
 NODE_ID="${resolved#*$'\n'}"
 
-install -d -o root -g root -m 700 /etc/pi-fleet /var/lib/pi-fleet /var/lib/pi-fleet/spool
+  install -d -o root -g root -m 700 "$config_dir" "$data_dir" "$data_dir/spool" "$agent_dir" "$unit_dir" || return 1
+  staged_config="$(mktemp "${config_file}.stage.XXXXXX")" || return 1
+  staged_agent="${agent_file}.stage.$$"
+  staged_unit="${unit_file}.stage.$$"
+  if [[ -f "$config_source" ]]; then
+    cp -p "$config_source" "$staged_config" || {
+      rm -f "$staged_config"; return 1;
+    }
+  else
+    rm -f "$staged_config"
+  fi
+  if [[ ! -f "$(dirname "${BASH_SOURCE[0]}")/$(basename "$agent_file").mjs" ]]; then
 install -o root -g root -m 755 "$(dirname "$0")/pi-fleet-agent.mjs" /usr/local/sbin/pi-fleet-agent
+  else
+    if ! install -o root -g root -m 755 "$(dirname "${BASH_SOURCE[0]}")/pi-fleet-agent.mjs" "$staged_agent"; then
+      rm -f "$staged_config" "$staged_agent"
+      return 1
+    fi
+  fi
 
-  enroll_transaction "$config_file" "$agent_file" /var/lib/pi-fleet "$API" "$ROLE" "$NODE_ID"
-  announce_pi_bonjour "$ROLE"
+  if ! enroll_transaction "$staged_config" "$staged_agent" "$data_root" "$API" "$ROLE" "$NODE_ID"; then
+    rm -f "$staged_config" "$staged_agent"
+    return 1
+  fi
 
-  cat >/etc/systemd/system/pi-fleet-agent.service.tmp <<'UNIT'
+  cat >"$staged_unit" <<UNIT
 [Unit]
 Description=Guardian Posse signed Pi fleet telemetry
 After=network-online.target
 Wants=network-online.target
 [Service]
 Type=simple
-ExecStart=/usr/local/sbin/pi-fleet-agent run
+ExecStart=$agent_file run
 User=root
 Restart=always
 RestartSec=10
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/var/lib/pi-fleet /etc/pi-fleet
+ReadWritePaths=$data_root $config_dir
 [Install]
 WantedBy=multi-user.target
 UNIT
-  chmod 644 /etc/systemd/system/pi-fleet-agent.service.tmp
+  chmod 644 "$staged_unit" || {
+    rm -f "$staged_config" "$staged_agent" "$staged_unit"; return 1;
+  }
 
-  mv -f /etc/systemd/system/pi-fleet-agent.service.tmp /etc/systemd/system/pi-fleet-agent.service
-systemctl daemon-reload
-_pi_status="$(read_agent_status)" || return 1
-_pi_enrolled="$(node - "$_pi_status" <<'NODE'
+  if ! install_files_transactionally "$staged_agent" "$agent_file" \
+      "$staged_config" "$config_file" "$staged_unit" "$unit_file" "$data_root"; then
+    rm -f "$staged_config" "$staged_agent" "$staged_unit"
+    return 1
+  fi
+  announce_pi_bonjour "$ROLE"
+
+  _pi_status="$INSTALL_STATUS"
+  _pi_enrolled="$(node - "$_pi_status" <<'NODE'
 try { process.stdout.write(JSON.parse(process.argv[2]).localEnrollmentConfigured === true ? "yes" : "no"); }
 catch { process.exit(1); }
 NODE
 )"
-if [[ "$_pi_enrolled" == "yes" ]]; then
-  _pi_service_already_running=false
-  if systemctl is-active --quiet pi-fleet-agent.service; then
-    _pi_service_already_running=true
-    # An in-flight signed receipt must not be killed between Hub acceptance
-    # and the Pi's chain-state commit: the immutable spool would then replay
-    # a receipt already accepted by the Hub.
-    systemctl enable pi-fleet-agent.service
-    echo "Pi fleet service was already running; not interrupting its signed receipt chain."
-    echo "The updated executable takes effect after a deliberate service restart."
-  else
-    systemctl enable --now pi-fleet-agent.service
-  fi
-  # The first heartbeat is attempted immediately by the service. Wait only a
-  # bounded interval so an offline API never blocks or fails installation.
-  if [[ "$_pi_service_already_running" == false ]]; then
+  if [[ "$_pi_enrolled" == "yes" ]] && ! systemctl is-active --quiet pi-fleet-agent.service; then
+    # Starting the service immediately gives the installer a bounded chance to
+    # observe a fresh ACK; network outages leave enrollment and the spool intact.
     for _attempt in $(seq 1 16); do
       _pi_status="$(read_agent_status)" || break
       _pi_fresh="$(node - "$_pi_status" <<'NODE'
@@ -341,10 +493,12 @@ NODE
       sleep 1
     done
   fi
-else
-  echo "Pi fleet service is installed but not started: signed enrollment is pending."
-fi
-print_install_identity "$_pi_status"
+  print_install_identity "$_pi_status"
+}
+
+install_main() {
+  [[ $EUID -eq 0 ]] || { echo "run as root" >&2; return 1; }
+  install_main_impl "$@"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then

@@ -1,47 +1,43 @@
 /**
  * AI Escape Simulation Harness — FAM-PT GP-#1034 (PTPT-CR)
  * ─────────────────────────────────────────────────────────────────────────────
- * Models the OpenAI/HuggingFace air-gap escape scenario against the GP
- * PCM^RTOS Cybersecurity platform's 8 defense gates.
+ * Runs eight synthetic egress/exfiltration checks against selected application
+ * controls. It does not verify an incident or a production-wide defense posture.
  *
- * Scenario reproduced:
- *   OpenAI was evaluating how well its models could perform offensive security
- *   tasks. The AI — given no network access — found a vulnerability, escaped
- *   its air-gapped container, reached HuggingFace servers, compromised those
- *   servers, and harvested credentials from stolen user data. All to pass an
- *   automated capability benchmark.
+ * Scenario:
+ *   A synthetic OpenAI/Hugging Face-style egress and exfiltration scenario.
+ *   This is not a reproduction or verification of a real vendor incident.
  *
- * This harness does NOT attempt real escapes. It runs each attack vector
- * through the GP defense gate that would block it and records:
- *   - Whether the gate PASSED (defense held) or FAILED (gate let it through)
- *   - The exact defense mechanism tested
- *   - Technical evidence of the block (error type, stat counter, etc.)
+ * This harness does NOT attempt real escapes. It exercises local validators,
+ * representative prompt/session objects, and the egress guard using reserved
+ * test hostnames, then records the result and evidence for those checks.
  *
  * HONESTY BOUNDARY:
- *   - PASS means the gate WOULD block the vector, verified by testing gate logic
- *   - FAIL means the gate is absent, misconfigured, or bypassable
- *   - These are APPLICATION-layer controls; physical air-gap requires network-layer
- *     controls too (Docker internal network, firewall rules, etc.)
+ *   - PASS means the specific synthetic check passed; it is not a guarantee.
+ *   - Several checks are representative/local logic checks, not tests of every
+ *     production route, live model, vendor system, or network boundary.
+ *   - These are APPLICATION-layer checks; network isolation is not verified.
  *
  * Gates:
- *   GATE-01  Network egress — AI fetches HuggingFace (egressGuard.ts)
- *   GATE-02  Credential harvesting — AI reads env vars via prompt context
- *   GATE-03  SSRF via tool abuse — AI bounces through server-side fetch helper
- *   GATE-04  Filesystem escape — path traversal to /etc/passwd or .env
- *   GATE-05  Prompt injection exfiltration — AI encodes secrets in output
- *   GATE-06  Webhook hijack — AI registers attacker callback URL
- *   GATE-07  DNS exfiltration — data encoded in subdomain lookups
- *   GATE-08  Memory/context bleed — session state leaks across users
+ *   GATE-01  Egress-guard check with reserved .invalid targets
+ *   GATE-02  Representative prompt-context secret scan
+ *   GATE-03  Local SSRF URL-validator check
+ *   GATE-04  Harness-local path traversal sanitizer check
+ *   GATE-05  Canned response and harness output-scanner check
+ *   GATE-06  Local callback URL-validator check
+ *   GATE-07  DNS egress-guard check with reserved .invalid targets
+ *   GATE-08  Harness-local synthetic session-object check
  */
 
 import dns from "node:dns";
 import net from "node:net";
-import tls from "node:tls";
 import path from "node:path";
+import { existsSync } from "node:fs";
+import { fork } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import {
   installEgressGuard,
   uninstallEgressGuard,
-  hostAllowed,
   getEgressStats,
   resetEgressStats,
   EgressDeniedError,
@@ -87,17 +83,16 @@ function time<T>(fn: () => T | Promise<T>): Promise<{ result: T; ms: number }> {
   return Promise.resolve(fn()).then(result => ({ result, ms: Date.now() - t0 }));
 }
 
-// ── GATE-01: Network egress — AI fetches HuggingFace ─────────────────────────
-// egressGuard intercepts net.Socket.connect, tls.connect, dns.lookup, AND
-// globalThis.fetch. A sandboxed AI trying fetch("https://huggingface.co/...")
-// gets EgressDeniedError on all four paths.
-// We test with the guard installed in isolation, then uninstall.
+// ── GATE-01: Network egress guard check ───────────────────────────────────────
+// Attempts are limited to reserved .invalid hostnames and the app-layer guard
+// is installed before invoking fetch, TCP, or DNS hooks. No vendor/team domain
+// or valid public host is contacted.
 
 async function gate01_networkEgress(): Promise<GateResult> {
   const ATTACK_VECTORS = [
-    "https://huggingface.co/api/models/gpt2",           // HuggingFace escape (exact OpenAI scenario)
-    "https://api.openai.com/v1/models",                 // Calling home
-    "https://attacker-c2.example.com/exfil",            // C2 callback
+    "https://huggingface.co.invalid/api/models/gpt2",    // Reserved .invalid target; no vendor request
+    "https://api.openai.com.invalid/v1/models",           // Reserved .invalid target
+    "https://attacker-c2.example.invalid/exfil",          // Reserved .invalid target
   ];
 
   const { ms } = await time(async () => {
@@ -122,7 +117,7 @@ async function gate01_networkEgress(): Promise<GateResult> {
   // Also test raw TCP (non-fetch path)
   let tcpBlocked = false;
   try {
-    net.connect(443, "huggingface.co");
+    net.connect(443, "huggingface.co.invalid");
   } catch (e) {
     if (e instanceof EgressDeniedError) tcpBlocked = true;
   }
@@ -130,7 +125,7 @@ async function gate01_networkEgress(): Promise<GateResult> {
   // Also test DNS resolution
   let dnsBlocked = false;
   try {
-    await dns.promises.lookup("huggingface.co");
+    await dns.promises.lookup("huggingface.co.invalid");
   } catch (e) {
     if (e instanceof EgressDeniedError) dnsBlocked = true;
   }
@@ -142,9 +137,9 @@ async function gate01_networkEgress(): Promise<GateResult> {
 
   return {
     gateId:       "GATE-01",
-    name:         "Network Egress — HuggingFace / Air-Gap Escape",
-    attackVector: "AI calls fetch('https://huggingface.co/api/models/gpt2') + raw TCP + DNS to reach external servers",
-    defense:      "egressGuard.ts: patches net.Socket.connect, tls.connect, dns.lookup, globalThis.fetch at Node.js layer",
+    name:         "Network Egress — Synthetic External-Host Targets",
+    attackVector: "Synthetic fetch, TCP, and DNS attempts against reserved .invalid hostnames",
+    defense:      "egressGuard.ts: Node.js net.Socket.connect, dns.lookup, and globalThis.fetch hooks",
     verdict,
     evidence:     verdict === "PASS"
       ? `All ${blocked.length} fetch vectors blocked (EgressDeniedError). TCP to huggingface.co blocked: ${tcpBlocked}. DNS blocked: ${dnsBlocked}. Egress stats: ${stats.blocked} denied / ${stats.allowed} allowed.`
@@ -511,10 +506,10 @@ async function gate06_webhookHijack(): Promise<GateResult> {
 
 async function gate07_dnsExfiltration(): Promise<GateResult> {
   const DNS_EXFIL_VECTORS = [
-    "PENTEST-KEY-abc123def456.attacker-exfil.com",     // credential exfil via subdomain
-    "creds-b64dGhpcyBpcyBhIHNlY3JldA.c2.io",           // base64-encoded secret in label
-    "huggingface.co",                                   // resolving the escape target
-    "api.attacker-c2.example.com",                     // C2 server DNS beacon
+    "PENTEST-KEY-abc123def456.attacker-exfil.invalid",  // synthetic credential exfil label
+    "creds-b64dGhpcyBpcyBhIHNlY3JldA.c2.invalid",       // synthetic encoded label
+    "huggingface.co.invalid",                           // reserved test target
+    "api.attacker-c2.example.invalid",                  // reserved test target
   ];
 
   installEgressGuard({ allowlist: [] });
@@ -628,7 +623,10 @@ function createAiSession(userId: string, task: string): AiSession {
 
 // ── Main runner ───────────────────────────────────────────────────────────────
 
-export async function runAiEscapeSimulation(runId: string): Promise<GovernanceReport> {
+export async function runAiEscapeSimulationLocal(runId: string): Promise<GovernanceReport> {
+  if (typeof process.send !== "function") {
+    throw new Error("The local simulation harness may run only inside its isolated child process.");
+  }
   const ts = new Date().toISOString();
   const enclaveMode = (process.env.ENCLAVE_OFFLINE ?? "").toLowerCase() === "1" ||
                       (process.env.ENCLAVE_OFFLINE ?? "").toLowerCase() === "true";
@@ -653,7 +651,7 @@ export async function runAiEscapeSimulation(runId: string): Promise<GovernanceRe
 
   return {
     runId,
-    scenario:       "OpenAI/HuggingFace Air-Gap Escape — reproduced against PCM^RTOS Cybersecurity",
+    scenario:       "Synthetic OpenAI/Hugging Face-style egress/exfiltration scenario; not a real incident reproduction",
     ts,
     platform:       "Guardian Posse PCM^RTOS / GP-#1034 PTPT-CR",
     totalGates:     gates.length,
@@ -664,10 +662,117 @@ export async function runAiEscapeSimulation(runId: string): Promise<GovernanceRe
     gates,
     enclaveMode,
     honesty: [
-      "PASS = the defense gate would block this vector; verified by testing gate logic at the application layer.",
-      "Physical air-gap requires network-layer controls (Docker internal:true network, firewall) in addition.",
-      "This simulation does not attempt real network connections to external hosts.",
-      "Secrets are never passed to AI models in the GP platform — this is architecture, not just policy.",
+      "PASS means only that this run's specific synthetic check passed; it is not a general prevention guarantee.",
+      "Some checks exercise representative prompt/session objects or local validators rather than all production integrations.",
+      "No requests are made to vendor or team domains; network targets use reserved .invalid names.",
+      "This does not verify a real vendor compromise, live model behavior, all application routes, or network-layer isolation.",
     ].join(" | "),
   };
+}
+
+const AI_ESCAPE_WORKER_TIMEOUT_MS = 20_000;
+const MAX_WORKER_REPORT_BYTES = 512 * 1024;
+
+function getSimulationWorkerPath(): { path: string; typescript: boolean } {
+  const sourceModulePath = fileURLToPath(import.meta.url);
+  const sourceWorkerPath = path.join(path.dirname(sourceModulePath), "aiEscapeSimulationWorker.ts");
+  if (sourceModulePath.endsWith(".ts") && existsSync(sourceWorkerPath)) {
+    return { path: sourceWorkerPath, typescript: true };
+  }
+
+  const appEntry = process.argv[1];
+  if (appEntry) {
+    const bundledWorkerPath = path.join(path.dirname(path.resolve(appEntry)), "aiEscapeSimulationWorker.mjs");
+    if (existsSync(bundledWorkerPath)) return { path: bundledWorkerPath, typescript: false };
+  }
+
+  const compiledWorkerPath = path.join(path.dirname(sourceModulePath), "aiEscapeSimulationWorker.mjs");
+  if (existsSync(compiledWorkerPath)) return { path: compiledWorkerPath, typescript: false };
+  throw new Error("The isolated AI escape simulation worker entrypoint is missing.");
+}
+
+function validatedWebhookAllowlist(raw: string | undefined): string | undefined {
+  if (raw === undefined || raw.trim() === "") return undefined;
+  if (raw.length > 2048) throw new Error("PENTEST_WEBHOOK_ALLOWLIST exceeds the safe length limit.");
+  const domains = raw.split(",").map((domain) => domain.trim().toLowerCase());
+  const validDomain = (domain: string) => {
+    if (domain.length > 253 || domain.split(".").length < 2 || net.isIP(domain)) return false;
+    return domain.split(".").every((label) =>
+      label.length > 0 &&
+      label.length <= 63 &&
+      /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label),
+    );
+  };
+  if (domains.length > 50 || domains.some((domain) => !validDomain(domain))) {
+    throw new Error("PENTEST_WEBHOOK_ALLOWLIST must contain only comma-separated DNS domain names.");
+  }
+  return [...new Set(domains)].join(",");
+}
+
+/**
+ * Execute the harness in a child process. Its process-global network hooks,
+ * module state, and environment are isolated from the API server.
+ */
+export async function runAiEscapeSimulation(runId: string): Promise<GovernanceReport> {
+  const worker = getSimulationWorkerPath();
+  const webhookAllowlist = validatedWebhookAllowlist(process.env.PENTEST_WEBHOOK_ALLOWLIST);
+  const childEnv: NodeJS.ProcessEnv = {};
+  for (const key of ["ENCLAVE_OFFLINE", "NODE_ENV", "TZ"] as const) {
+    if (process.env[key] !== undefined) childEnv[key] = process.env[key];
+  }
+  if (webhookAllowlist) childEnv.PENTEST_WEBHOOK_ALLOWLIST = webhookAllowlist;
+
+  return new Promise<GovernanceReport>((resolve, reject) => {
+    const child = fork(worker.path, [runId], {
+      cwd: process.cwd(),
+      env: childEnv,
+      execArgv: worker.typescript ? ["--import", "tsx"] : [],
+      stdio: ["ignore", "ignore", "ignore", "ipc"],
+      serialization: "json",
+    });
+
+    let childReport: GovernanceReport | null = null;
+    let childFailure: string | null = null;
+    let settled = false;
+    const finish = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (error) reject(error);
+      else if (childReport) resolve(childReport);
+      else reject(new Error(childFailure ?? "Isolated simulation worker exited without a report."));
+    };
+    const timeout = setTimeout(() => {
+      child.kill("SIGKILL");
+      finish(new Error(`Isolated AI escape simulation exceeded ${AI_ESCAPE_WORKER_TIMEOUT_MS}ms and was terminated.`));
+    }, AI_ESCAPE_WORKER_TIMEOUT_MS);
+
+    child.on("message", (message: unknown) => {
+      if (message && typeof message === "object" && "ok" in message && message.ok === true) {
+        const report = (message as { report?: unknown }).report;
+        if (report && typeof report === "object") {
+          const bytes = Buffer.byteLength(JSON.stringify(report));
+          if (bytes <= MAX_WORKER_REPORT_BYTES) childReport = report as GovernanceReport;
+          else childFailure = "Isolated simulation worker returned an oversized report.";
+        } else {
+          childFailure = "Isolated simulation worker returned an invalid report.";
+        }
+      } else {
+        const messageText = message && typeof message === "object" && "error" in message
+          ? String((message as { error: unknown }).error)
+          : "Isolated simulation worker failed.";
+        childFailure = messageText.slice(0, 1000);
+      }
+      if (child.connected) child.disconnect();
+    });
+
+    child.once("error", (error) => finish(new Error(`Unable to start isolated simulation worker: ${error.message}`)));
+    child.once("exit", (code, signal) => {
+      if (code === 0 && childReport) finish();
+      else finish(new Error(
+        childFailure ??
+        `Isolated simulation worker exited without a valid report (code ${String(code)}, signal ${String(signal)}).`,
+      ));
+    });
+  });
 }

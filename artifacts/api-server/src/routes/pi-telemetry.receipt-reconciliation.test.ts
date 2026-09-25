@@ -57,6 +57,15 @@ describe("signed Pi receipt retry reconciliation", () => {
     return { status: response.status, body: await response.json() as Record<string, any> };
   }
 
+  async function startServer() {
+    await new Promise<void>((resolve) => {
+      server = app.listen(0, "127.0.0.1", resolve);
+    });
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("test server did not bind a TCP port");
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  }
+
   beforeAll(async () => {
     await ensurePiTelemetryTables();
     await pool.query("DELETE FROM pi_telemetry_packets WHERE node_id = $1", [NODE_ID]);
@@ -73,12 +82,7 @@ describe("signed Pi receipt retry reconciliation", () => {
         otherKeyPair.publicKey.export({ type: "spki", format: "pem" }).toString(),
       ],
     );
-    await new Promise<void>((resolve) => {
-      server = app.listen(0, "127.0.0.1", resolve);
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") throw new Error("test server did not bind a TCP port");
-    baseUrl = `http://127.0.0.1:${address.port}`;
+    await startServer();
   });
 
   afterAll(async () => {
@@ -90,8 +94,10 @@ describe("signed Pi receipt retry reconciliation", () => {
     });
   });
 
-  it("replays only the exact previously accepted receipt, preserving its original acknowledgment", async () => {
-    const receipt = makeReceipt();
+  it("recovers delayed contiguous receipts across a server restart without making them appear online", async () => {
+    const receipt = makeReceipt({
+      issuedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+    });
     const accepted = await ingest(receipt);
     expect(accepted.status).toBe(200);
     expect(accepted.body.receipt).toMatchObject({
@@ -100,8 +106,17 @@ describe("signed Pi receipt retry reconciliation", () => {
       epochSeq: 1,
       verification: { status: "verified", method: "Ed25519", keyId: KEY_ID },
     });
+    const staleNode = await pool.query(
+      "SELECT status FROM pi_telemetry_nodes WHERE node_id = $1",
+      [NODE_ID],
+    );
+    expect(staleNode.rows[0].status).toBe("stale");
 
     // Simulates Hub commit followed by a lost response/local state commit.
+    await new Promise<void>((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
+    await startServer();
     const retry = await ingest(receipt);
     expect(retry.status).toBe(200);
     expect(retry.body.receipt.id).toBe(accepted.body.receipt.id);
@@ -122,12 +137,17 @@ describe("signed Pi receipt retry reconciliation", () => {
       prevReceiptHash: accepted.body.receipt.verification.receiptHash,
     });
     expect((await ingest(next)).status).toBe(200);
+    const freshNode = await pool.query(
+      "SELECT status FROM pi_telemetry_nodes WHERE node_id = $1",
+      [NODE_ID],
+    );
+    expect(freshNode.rows[0].status).toBe("online");
     expect((await ingest(receipt)).status).toBe(409);
 
     const invalidSignature = { ...receipt, signature: `${receipt.signature.slice(0, -4)}AAAA` };
-    expect((await ingest(invalidSignature)).status).toBe(422);
+    expect((await ingest(invalidSignature)).status).toBe(403);
     expect((await ingest(makeReceipt({
-      issuedAt: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString(),
+      issuedAt: new Date(Date.now() + 6 * 60 * 1000).toISOString(),
     }))).status).toBe(422);
 
     await pool.query("UPDATE pi_telemetry_node_keys SET status = 'revoked', revoked_at = NOW() WHERE key_id = $1", [KEY_ID]);

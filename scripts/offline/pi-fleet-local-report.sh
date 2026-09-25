@@ -4,9 +4,17 @@
 set -euo pipefail
 
 db_url="${GP_PI_FLEET_DB_URL:-}"
+hub_id="${GP_LOCAL_HUB_ID:-}"
+if [[ -n "$hub_id" && ! "$hub_id" =~ ^[A-Za-z0-9._:-]{2,128}$ ]]; then
+  echo "  Pi fleet: NOT CHECKED — configured local Hub identity is invalid."
+  exit 0
+fi
 if [[ -z "$db_url" ]]; then
   echo "  Pi fleet: NOT CHECKED — offline Hub database URL unavailable."
   exit 0
+fi
+if [[ -n "$hub_id" ]]; then
+  echo "  Mac Hub $hub_id — local signed Pi fleet:"
 fi
 if ! command -v psql >/dev/null 2>&1; then
   echo "  Pi fleet: NOT CHECKED — PostgreSQL client unavailable."
@@ -21,14 +29,18 @@ SELECT DISTINCT ON (k.node_id)
        COALESCE(p.payload->>'role', 'unverified'),
        k.node_id,
        CASE WHEN p.received_at IS NULL THEN 'enrolled_no_receipt'
-            WHEN p.received_at BETWEEN NOW() - INTERVAL '150 seconds' AND NOW()
+            WHEN p.received_at >= NOW() - INTERVAL '150 seconds'
+             AND p.received_at <= NOW()
+             AND p.issued_at >= NOW() - INTERVAL '150 seconds'
+             AND p.issued_at <= NOW()
               THEN 'reporting'
             ELSE 'stale' END
 FROM pi_telemetry_node_keys k
 LEFT JOIN LATERAL (
-  SELECT payload, received_at
+  SELECT payload, received_at, issued_at
   FROM pi_telemetry_packets
   WHERE node_id = k.node_id AND key_id = k.key_id
+    AND owner_id IS NOT DISTINCT FROM k.owner_id
     AND accepted = TRUE AND crypto_status = 'verified'
   ORDER BY received_at DESC, id DESC
   LIMIT 1

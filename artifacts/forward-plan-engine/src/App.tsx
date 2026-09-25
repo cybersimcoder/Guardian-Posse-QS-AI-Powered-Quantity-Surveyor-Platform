@@ -25,6 +25,8 @@ import HarvestDemo from '@/pages/harvest-demo';
 import ProjectIntelligence from '@/pages/project-intelligence';
 import PiConnect from '@/pages/pi-connect';
 import BaselineStudio from '@/pages/baseline-studio';
+import PiFleet from '@/pages/pi-fleet';
+import PiFleetDefense from '@/pages/pi-fleet-defense';
 
 const queryClient = new QueryClient();
 
@@ -48,6 +50,8 @@ function Router() {
         <Route path="/intelligence" component={ProjectIntelligence} />
         <Route path="/upgrades" component={Upgrades} />
         <Route path="/pi-connect" component={PiConnect} />
+        <Route path="/pi-fleet/defense-case" component={PiFleetDefense} />
+        <Route path="/pi-fleet" component={PiFleet} />
         <Route path="/baseline-studio" component={BaselineStudio} />
         <Route path="/agentic" component={AgenticIntelligence} />
         <Route path="/revenue" component={ProductRevenue} />

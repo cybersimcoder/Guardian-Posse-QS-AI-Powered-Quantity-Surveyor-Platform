@@ -3,6 +3,21 @@
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
+/* Fleet evidence surfaces inherit the FPE mission-control palette. */
+.fleet-surface { --fleet-cyan: #6ccbd2; --fleet-amber: #e9b46b; --fleet-ink: #0c1623; }
+.fleet-panel { background: linear-gradient(145deg, #111e2c, #0d1723); border: 1px solid #2a3d4d; border-radius: 12px; }
+.fleet-kicker { font: 600 10px 'IBM Plex Mono', monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--fleet-cyan); }
+.fleet-heading { font-family: 'IBM Plex Sans', sans-serif; letter-spacing: -.045em; }
+.fleet-rule { border-color: #2a3d4d; }
+.fleet-action { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 36px; border: 1px solid #456274; border-radius: 6px; padding: .5rem .8rem; font: 600 11px 'IBM Plex Mono', monospace; color: #a9e0e3; transition: background .2s, transform .2s; }
+.fleet-action:hover { background: #193347; transform: translateY(-1px); }
+.fleet-action:focus-visible { outline: 2px solid #a9e0e3; outline-offset: 3px; }
+.fleet-action:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.fleet-row { border-top: 1px solid #253746; }
+.fleet-fade { animation: fleetReveal .5s ease both; }
+@keyframes fleetReveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .fleet-fade { animation: none; } .fleet-action { transition: none; } }
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

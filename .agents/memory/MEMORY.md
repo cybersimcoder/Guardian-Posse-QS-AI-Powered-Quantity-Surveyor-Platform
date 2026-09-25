@@ -141,6 +141,7 @@
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; all artifacts link there, and secondary catalogues must preserve licenses, evidence bounds, and current metrics.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
 - [Governed Pi 2 pentest campaigns](governed-pi2-pentest-campaigns.md) — passive telemetry may continue; active commands require a durable scoped, timed, technique-specific authorization.
+- [AI escape testbed evidence boundary](ai-escape-testbed-boundary.md) — synthetic checks run in isolation; recorded results cannot prove a vendor breach was prevented.
 - [Pi 2 remote enclave installation](pi2-remote-enclave-installation.md) — mount once under `/api`; bypass Clerk narrowly; stream only session-declared exact bundles; credentials stay Pi-side.
 - [PCM4 Nucleus Edge boundary](pcm4-nucleus-edge-boundary.md) — NC2 is production lossless; signed Codebook Full mode is evaluation-only and exact-artifact-bound.
 - [NIST SP 800-160 alignment boundary](nist-800-160-alignment-boundary.md) — both volumes use native engineering elements and never masquerade as 800-53 controls.

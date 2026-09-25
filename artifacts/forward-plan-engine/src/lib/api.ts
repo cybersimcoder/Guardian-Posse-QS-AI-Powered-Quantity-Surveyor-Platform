@@ -1,4 +1,5 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
+import { ownerSessionSnapshot, useOwnerSessionScope } from './owner-session';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Base fetch helper
@@ -85,6 +86,9 @@ export type PiFleet = {
 export type SignedFleetNode = {
   nodeId: string;
   role: string | null;
+  keyId?: string;
+  epochSeq?: number | null;
+  payload?: Record<string, unknown> | null;
   lastVerifiedAt: string | null;
   lastReceivedAt: string | null;
   receiptHash: string | null;
@@ -163,13 +167,25 @@ function parseSignedFleet(value: unknown): SignedFleet {
 
 export const getSignedPiFleetQueryKey = () => ['signedPiFleet'];
 
+/** A session discriminator prevents a previously signed-in owner's response from being displayed
+ * after a token switch. Never place the bearer token itself in React Query devtools. */
+async function scopedFetch<T>(scope: string, path: string): Promise<T> {
+  // A stale gp_token must not override a newer Clerk user in server owner resolution.
+  const result = await apiFetch<T>(path, {
+    cache: 'no-store',
+    ...(scope.startsWith('clerk') ? { headers: { Authorization: '' } } : {}),
+  });
+  if (ownerSessionSnapshot() !== scope) throw new Error('Owner session changed during request');
+  return result;
+}
+
 /** Admin-gated signed evidence, separate from the volatile/demo Pi fleet feed. */
 export function useGetSignedPiFleet() {
-  return useQuery<SignedFleet>({
-    queryKey: getSignedPiFleetQueryKey(),
-    queryFn: async () => parseSignedFleet(await apiFetch<unknown>('/telemetry/signed-fleet/mine', {
-      cache: 'no-store',
-    })),
+  const scope = useOwnerSessionScope();
+  const result = useQuery<SignedFleet>({
+    queryKey: [...getSignedPiFleetQueryKey(), scope],
+    queryFn: async () => parseSignedFleet(await scopedFetch<unknown>(scope, '/telemetry/signed-fleet/mine')),
+    enabled: scope !== 'unavailable',
     refetchInterval: 30_000,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
@@ -177,17 +193,98 @@ export function useGetSignedPiFleet() {
     gcTime: 0,
     retry: 1,
   });
+  return { ...result, scopeUnavailable: scope === 'unavailable' };
+}
+
+export type HubLocalFleet = {
+  hub: { hubId: string; observedAt: string; source: string };
+  nodes: SignedFleetNode[];
+};
+export type EscapeGate = { id: string; name: string; attackVector: string; defense: string; cweId?: string };
+export type EscapeGateResult = { gateId: string; name: string; attackVector: string; defense: string; verdict: 'PASS' | 'FAIL' | 'WARN'; evidence: string; durationMs: number; recommendation?: string };
+export type EscapeReport = { runId: string; ts: string; scenario: string; platform: string; totalGates: number; passed: number; failed: number; warned: number; overallVerdict: 'PASS' | 'FAIL' | 'WARN'; gates: EscapeGateResult[]; enclaveMode: boolean; honesty: string };
+export type EscapeSealReceipt = { merkleRoot: string; aigpTag: string; issuedAt: string };
+export type EscapeStatus = {
+  ran: boolean; persisted?: boolean; lastReport?: EscapeReport | null; message?: string;
+  lastRun?: { runId: string; submittedBy: string; startedAt: string; completedAt: string; reportSha256: string; sealStatus: 'sealed' | 'failed'; sealFailure: string | null; sealReceipt: EscapeSealReceipt | null };
+};
+
+export function parseEscapeStatus(value: unknown): EscapeStatus {
+  if (!value || typeof value !== 'object') throw new Error('Invalid test status response');
+  const status = value as Record<string, unknown>;
+  if (typeof status.ran !== 'boolean') throw new Error('Invalid test status response');
+  if (!status.ran) return status as EscapeStatus;
+  const run = status.lastRun as Record<string, unknown> | undefined;
+  const receipt = run?.sealReceipt as Record<string, unknown> | null | undefined;
+  if (status.persisted !== true || !run || typeof run.runId !== 'string'
+    || typeof run.reportSha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(run.reportSha256)
+    || (run.sealStatus !== 'sealed' && run.sealStatus !== 'failed')
+    || (receipt != null && (typeof receipt.merkleRoot !== 'string'
+      || typeof receipt.aigpTag !== 'string' || !isTimestamp(receipt.issuedAt)))) {
+    throw new Error('Invalid persisted test status response');
+  }
+  return status as EscapeStatus;
+}
+
+export function parseHubLocal(value: unknown): HubLocalFleet {
+  if (!value || typeof value !== 'object') throw new Error('Invalid Mac Hub observation');
+  const body = value as Record<string, unknown>;
+  const hub = body.hub as Record<string, unknown> | undefined;
+  if (!hub || typeof hub.hubId !== 'string' || !hub.hubId
+    || !isTimestamp(hub.observedAt) || typeof hub.source !== 'string'
+    || !Array.isArray(body.nodes) || !body.nodes.every((entry: unknown) => {
+      if (!entry || typeof entry !== 'object') return false;
+      const node = entry as Record<string, unknown>;
+      return typeof node.nodeId === 'string' && node.nodeId.length > 0
+        && ['online', 'stale', 'enrolled'].includes(String(node.status))
+        && (node.lastReceivedAt == null || isTimestamp(node.lastReceivedAt));
+    })) throw new Error('Invalid Mac Hub observation');
+  return body as HubLocalFleet;
+}
+
+export function useGetHubLocalFleet() {
+  const scope = useOwnerSessionScope();
+  const result = useQuery<HubLocalFleet>({
+    queryKey: ['hubLocalSignedFleet', scope],
+    queryFn: async () => parseHubLocal(await scopedFetch<unknown>(scope, '/telemetry/hub-local/signed-fleet/mine')),
+    enabled: scope !== 'unavailable',
+    refetchInterval: 30_000, refetchOnMount: 'always', refetchOnWindowFocus: true,
+    staleTime: 0, gcTime: 0, retry: 0,
+  });
+  return { ...result, scopeUnavailable: scope === 'unavailable' };
+}
+
+export function useGetEscapeGates() {
+  return useQuery<{ scenario: string; gates: EscapeGate[] }>({
+    queryKey: ['escapeGateCatalogue'],
+    queryFn: () => apiFetch('/ai-escape-pentest/gates', { cache: 'no-store' }),
+    refetchOnMount: 'always', retry: 0,
+  });
+}
+
+export function useGetEscapeStatus() {
+  const scope = useOwnerSessionScope();
+  const result = useQuery<EscapeStatus>({
+    queryKey: ['escapeStatus', scope],
+    queryFn: async () => parseEscapeStatus(await scopedFetch<unknown>(scope, '/ai-escape-pentest/status')),
+    enabled: scope !== 'unavailable',
+    refetchOnMount: 'always', refetchOnWindowFocus: true,
+    refetchInterval: 60_000, staleTime: 0, gcTime: 0, retry: 0,
+  });
+  return { ...result, scopeUnavailable: scope === 'unavailable' };
 }
 
 export const getSignedPi2EvidenceQueryKey = () => ['signedPi2Evidence'];
 
 /** Account-scoped evidence; never render cached records while revalidating auth. */
 export function useGetSignedPi2Evidence() {
+  const scope = useOwnerSessionScope();
   return useQuery<SignedPi2Evidence>({
-    queryKey: getSignedPi2EvidenceQueryKey(),
+    queryKey: [...getSignedPi2EvidenceQueryKey(), scope],
     queryFn: async () => parseSignedPi2Evidence(
-      await apiFetch<unknown>('/telemetry/pi2/evidence/mine', { cache: 'no-store' }),
+      await scopedFetch<unknown>(scope, '/telemetry/pi2/evidence/mine'),
     ),
+    enabled: scope !== 'unavailable',
     refetchInterval: 60_000,
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,

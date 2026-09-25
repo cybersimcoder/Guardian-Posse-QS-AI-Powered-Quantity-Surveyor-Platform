@@ -1121,9 +1121,9 @@ if (process.env.PENTEST_PI_MODE === "1" || process.env.PENTEST_API_KEY) {
   router.use("/pentest-pi", pentestPiRouter);
 }
 
-// AI Escape Pen Test — FAM-PT GP-#1034 (PTPT-CR)
-// Simulates the OpenAI/HuggingFace air-gap escape scenario against PCM^RTOS.
-// Runs 8 defense gate checks and auto-seals PTFN-CR receipts for any FAIL.
+// Synthetic AI-style egress/exfiltration checks. This router is mounted before
+// the legacy protectedRouter wall; /status and /run therefore carry explicit
+// Clerk/platform/legacy admin middleware, while /gates is intentionally public.
 router.use("/ai-escape-pentest", aiEscapePentestRouter);
 
 // Cross-Platform SDK — K8s admission webhook + platform manifest + receipt verifier.

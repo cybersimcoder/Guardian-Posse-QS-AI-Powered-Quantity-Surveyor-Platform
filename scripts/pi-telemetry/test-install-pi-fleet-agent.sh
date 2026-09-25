@@ -26,6 +26,11 @@ chown() {
 
 systemctl() {
   printf '%s\n' "$*" >>"$tmp/systemctl-calls"
+  if [[ "${PI_TEST_SYSTEMCTL_FAILURE:-}" == "$*" ]]; then return 1; fi
+  if [[ "$*" == "is-active --quiet pi-fleet-agent.service" ]]; then
+    [[ "${PI_TEST_SERVICE_ACTIVE:-false}" == "true" ]]
+    return
+  fi
   [[ "${AVAHI_SYSTEMCTL_FAIL:-false}" != "true" ]]
 }
 
@@ -141,6 +146,93 @@ if printf 'one-time-ticket\n' | enroll_transaction "$config" "$fake_agent" "$dat
 fi
 assert_eq "$(cat "$config")" "$before"
 
+# The installed binary, configuration, and unit are one local transaction.
+# Failures after promotion restore each previous file byte-for-byte.
+transaction="$tmp/transaction"
+mkdir -p "$transaction/bin" "$transaction/etc" "$transaction/systemd"
+tx_agent="$transaction/bin/pi-fleet-agent"
+tx_config="$transaction/etc/agent.json"
+tx_unit="$transaction/systemd/pi-fleet-agent.service"
+tx_data="$transaction/data"
+tx_staged_agent="$transaction/bin/pi-fleet-agent.stage"
+tx_staged_config="$transaction/etc/agent.json.stage"
+tx_staged_unit="$transaction/systemd/pi-fleet-agent.service.stage"
+cat >"$tx_agent" <<'AGENT'
+#!/usr/bin/env bash
+echo previous-agent
+AGENT
+chmod 755 "$tx_agent"
+printf '%s\n' '{"nodeId":"old-pi","enrolled":false,"legacy":"preserve"}' >"$tx_config"
+printf '%s\n' 'previous-unit' >"$tx_unit"
+cat >"$tx_staged_agent" <<'AGENT'
+#!/usr/bin/env bash
+printf '%s\n' '{"nodeId":"new-pi","keyId":"new-pi-ed25519","localEnrollmentConfigured":true,"publicKeyFingerprintSha256":"fingerprint"}'
+AGENT
+chmod 755 "$tx_staged_agent"
+printf '%s\n' '{"nodeId":"new-pi","enrolled":true,"keyId":"new-pi-ed25519"}' >"$tx_staged_config"
+printf '%s\n' 'new-unit' >"$tx_staged_unit"
+old_agent="$(cat "$tx_agent")"
+old_config="$(cat "$tx_config")"
+old_unit="$(cat "$tx_unit")"
+PI_TEST_SYSTEMCTL_FAILURE='daemon-reload'
+export PI_TEST_SYSTEMCTL_FAILURE
+if install_files_transactionally "$tx_staged_agent" "$tx_agent" "$tx_staged_config" "$tx_config" \
+  "$tx_staged_unit" "$tx_unit" "$tx_data" >/dev/null 2>&1; then
+  echo "daemon-reload failure did not abort installer transaction" >&2
+  exit 1
+fi
+unset PI_TEST_SYSTEMCTL_FAILURE
+assert_eq "$(cat "$tx_agent")" "$old_agent"
+assert_eq "$(cat "$tx_config")" "$old_config"
+assert_eq "$(cat "$tx_unit")" "$old_unit"
+
+# Status failure also rolls back and retains server-confirmed enrollment data
+# in a separate protected recovery file so a retry cannot consume another key.
+cat >"$tx_staged_agent" <<'AGENT'
+#!/usr/bin/env bash
+exit 1
+AGENT
+chmod 755 "$tx_staged_agent"
+printf '%s\n' '{"nodeId":"new-pi","enrolled":true,"keyId":"new-pi-ed25519"}' >"$tx_staged_config"
+printf '%s\n' 'new-unit' >"$tx_staged_unit"
+if install_files_transactionally "$tx_staged_agent" "$tx_agent" "$tx_staged_config" "$tx_config" \
+  "$tx_staged_unit" "$tx_unit" "$tx_data" >/dev/null 2>&1; then
+  echo "agent status failure did not abort installer transaction" >&2
+  exit 1
+fi
+assert_eq "$(cat "$tx_agent")" "$old_agent"
+assert_eq "$(cat "$tx_config")" "$old_config"
+assert_eq "$(cat "$tx_unit")" "$old_unit"
+node - "$tx_config.recovery" <<'NODE'
+const fs = require("fs");
+const recovery = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+if (recovery.enrolled !== true || recovery.keyId !== "new-pi-ed25519") {
+  throw new Error("confirmed enrollment was not retained for a safe installer retry");
+}
+NODE
+rm -f "$tx_config.recovery"
+
+# Service activation failure has the same rollback guarantee.
+cat >"$tx_staged_agent" <<'AGENT'
+#!/usr/bin/env bash
+printf '%s\n' '{"nodeId":"new-pi","keyId":"new-pi-ed25519","localEnrollmentConfigured":true,"publicKeyFingerprintSha256":"fingerprint"}'
+AGENT
+chmod 755 "$tx_staged_agent"
+printf '%s\n' '{"nodeId":"new-pi","enrolled":true,"keyId":"new-pi-ed25519"}' >"$tx_staged_config"
+printf '%s\n' 'new-unit' >"$tx_staged_unit"
+PI_TEST_SYSTEMCTL_FAILURE='enable --now pi-fleet-agent.service'
+PI_TEST_SERVICE_ACTIVE=false
+export PI_TEST_SYSTEMCTL_FAILURE PI_TEST_SERVICE_ACTIVE
+if install_files_transactionally "$tx_staged_agent" "$tx_agent" "$tx_staged_config" "$tx_config" \
+  "$tx_staged_unit" "$tx_unit" "$tx_data" >/dev/null 2>&1; then
+  echo "service activation failure did not abort installer transaction" >&2
+  exit 1
+fi
+unset PI_TEST_SYSTEMCTL_FAILURE PI_TEST_SERVICE_ACTIVE
+assert_eq "$(cat "$tx_agent")" "$old_agent"
+assert_eq "$(cat "$tx_config")" "$old_config"
+assert_eq "$(cat "$tx_unit")" "$old_unit"
+
 printf '{broken json\n' >"$config"
 if resolve_identity "$config" false "" false "" https://hub.example >/dev/null 2>&1; then
   echo "corrupt configuration was accepted" >&2
@@ -173,7 +265,8 @@ service_xml="$(cat "$fixture_services/gp-pi.service")"
   echo "Bonjour service XML exposed identity or enrollment data" >&2
   exit 1
 }
-[[ "$announce_output" == *"spoofable"* && "$(cat "$tmp/systemctl-calls")" == "enable --now avahi-daemon.service" ]] || {
+[[ "$announce_output" == *"spoofable"* ]] &&
+  grep -Fxq "enable --now avahi-daemon.service" "$tmp/systemctl-calls" || {
   echo "Bonjour setup omitted its trust boundary or daemon activation" >&2
   exit 1
 }

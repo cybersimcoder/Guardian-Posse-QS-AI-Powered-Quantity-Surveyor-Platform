@@ -119,7 +119,10 @@ async function buildAll() {
   // lazy chunks that load only when the dynamic `import()` runs — i.e. AFTER the
   // port is already open. The run command (`node dist/index.mjs`) is unchanged.
   await esbuild({
-    entryPoints: [path.resolve(__dirname, "src/index.ts")],
+    entryPoints: {
+      index: path.resolve(__dirname, "src/index.ts"),
+      aiEscapeSimulationWorker: path.resolve(__dirname, "src/services/aiEscapeSimulationWorker.ts"),
+    },
     platform: "node",
     bundle: true,
     format: "esm",
