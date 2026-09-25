@@ -150,7 +150,7 @@ export function FpeShell({ children }: { children: React.ReactNode }) {
             <Bot className="h-4 w-4" />
             <span>Agentic Intel</span>
             <span className="ml-auto inline-flex h-4 items-center rounded-sm bg-primary/15 px-1 font-mono text-[8px] font-bold uppercase tracking-wider text-primary">
-              LIVE
+              OFFENSE
             </span>
           </Link>
           <Link

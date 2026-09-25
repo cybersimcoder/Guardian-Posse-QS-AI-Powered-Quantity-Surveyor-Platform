@@ -11,6 +11,22 @@ export function fleetNodeState(node: SignedFleetNode, fleet: SignedFleet, now = 
   return node.status === 'online' && ages.every(age => Number.isFinite(age) && age >= 0 && age <= limit) ? 'online' : 'stale';
 }
 
+export type PiRole = 'sovereign' | 'pentest';
+export type RoleObservation = {
+  state: 'unknown' | 'missing' | 'ambiguous' | 'enrolled' | 'stale' | 'online';
+  nodeId?: string;
+  count: number;
+};
+
+/** Exact signed roles only: names, volatile demo nodes and other roles cannot stand in for either Pi. */
+export function roleObservation(fleet: SignedFleet | null, role: PiRole, now = Date.now()): RoleObservation {
+  if (!fleet) return { state: 'unknown', count: 0 };
+  const matches = fleet.nodes.filter(node => node.role === role);
+  if (matches.length === 0) return { state: 'missing', count: 0 };
+  if (matches.length > 1) return { state: 'ambiguous', count: matches.length };
+  return { state: fleetNodeState(matches[0], fleet, now), nodeId: matches[0].nodeId, count: 1 };
+}
+
 export function verifiedReport(status?: EscapeStatus, fresh = false) {
   const report = fresh && status?.ran && status.persisted && status.lastReport;
   const run = status?.lastRun;

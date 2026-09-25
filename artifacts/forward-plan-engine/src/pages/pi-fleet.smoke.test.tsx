@@ -20,6 +20,9 @@ vi.mock('@/components/fpe/shell', () => ({ PageHeader: ({ title, actions }: { ti
 describe('fleet pages', () => {
   it('renders account-scoped empty and Hub 409 separately; manually refetches both', () => {
     render(<PiFleet />);
+    expect(screen.getByTestId('status-role-sovereign').textContent).toBe('No owner-bound role receipt');
+    expect(screen.getByTestId('status-role-pentest').textContent).toBe('No owner-bound role receipt');
+    expect(screen.getByTestId('card-role-pentest').textContent).toMatch(/approved, active campaign/);
     expect(screen.getByTestId('status-signed-empty').textContent).toMatch(/excludes legacy unscoped keys/);
     expect(screen.getByTestId('status-hub-error').textContent).toMatch(/not mean the Hub is offline/);
     fireEvent.click(screen.getByTestId('button-refresh-fleet'));
@@ -39,6 +42,7 @@ describe('fleet pages', () => {
     cleanup();
     signed.isFetching = true;
     const view = render(<PiFleet />);
+    expect(screen.getByTestId('status-role-sovereign').textContent).toBe('Evidence unavailable');
     expect(screen.queryByTestId('status-signed-empty')).toBeNull();
     expect(screen.getByLabelText('Loading signed fleet')).toBeTruthy();
     signed.isFetching = false;

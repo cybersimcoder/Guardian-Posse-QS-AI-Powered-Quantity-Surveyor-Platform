@@ -1,9 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { fleetNodeState, httpStatus, stateMessage, verifiedReport } from './fleet-evidence';
+import { fleetNodeState, httpStatus, roleObservation, stateMessage, verifiedReport } from './fleet-evidence';
 import { parseEscapeStatus, parseHubLocal } from './api';
 import type { SignedFleet, EscapeStatus } from './api';
 
 const at = Date.parse('2026-04-01T10:00:00Z');
+
+describe('two-Pi role evidence', () => {
+  const receipt = { nodeId: 'pi-1', role: 'sovereign', status: 'online' as const, lastReceivedAt: '2026-04-01T09:59:30Z', lastVerifiedAt: '2026-04-01T09:59:30Z', receiptHash: 'a'.repeat(64) };
+  const fleet: SignedFleet = { nodes: [receipt], freshnessSeconds: 150, capturedAt: '2026-04-01T10:00:00Z' };
+  it('uses exact signed roles rather than a node name, count or demo heartbeat', () => {
+    expect(roleObservation(fleet, 'sovereign', at)).toMatchObject({ state: 'online', nodeId: 'pi-1' });
+    expect(roleObservation(fleet, 'pentest', at).state).toBe('missing');
+    expect(roleObservation({ ...fleet, nodes: [{ ...receipt, nodeId: 'pentest-demo', role: null }] }, 'pentest', at).state).toBe('missing');
+    expect(roleObservation(null, 'pentest', at).state).toBe('unknown');
+  });
+  it('does not promote an expired, unenrolled or ambiguous role to fresh presence', () => {
+    expect(roleObservation(fleet, 'sovereign', at + 151_000).state).toBe('stale');
+    expect(roleObservation({ ...fleet, nodes: [{ ...receipt, status: 'enrolled' }] }, 'sovereign', at).state).toBe('enrolled');
+    expect(roleObservation({ ...fleet, nodes: [receipt, { ...receipt, nodeId: 'pi-1-other' }] }, 'sovereign', at).state).toBe('ambiguous');
+  });
+});
 const fleet: SignedFleet = {
   capturedAt: '2026-04-01T10:00:00Z', freshnessSeconds: 150,
   nodes: [{ nodeId: 'pi2', role: 'pentest', keyId: 'key-1', lastReceivedAt: '2026-04-01T09:59:50Z', lastVerifiedAt: '2026-04-01T09:59:50Z', receiptHash: 'abc', status: 'online' }],
