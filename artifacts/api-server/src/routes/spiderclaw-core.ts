@@ -16,6 +16,7 @@ import { Router, type Request, type Response } from "express";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as crypto from "node:crypto";
+import * as path from "node:path";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 import {
@@ -31,6 +32,243 @@ const STATE_DIR = process.env.SPIDERCLAW_STATE_DIR ?? "/var/lib/spiderclaw";
 const LOCAL_BASE = (process.env.AI_LOCAL_BASE_URL ?? "http://localhost:11434/v1").replace(/\/$/, "");
 const GP_BASE    = "https://gpcybersecurity.com";
 const RELAY_EVIDENCE_PATH = "/local-agent/api/relay/evidence";
+const JOURNAL_LABEL = "hash-linked; not externally anchored" as const;
+const JOURNAL_FILE = "events.jsonl";
+const JOURNAL_LOCK_FILE = "events.lock";
+
+export type SpiderClawJournalEvent = {
+  sequence: number;
+  timestamp: string;
+  eventId: string;
+  event: string;
+  previousHash: string | null;
+  metadata: Record<string, string | number | boolean | null>;
+  hash: string;
+};
+
+function journalPath(stateDir: string): string {
+  return path.join(stateDir, "governance-journal", JOURNAL_FILE);
+}
+
+function journalDirectory(stateDir: string): string {
+  return path.join(stateDir, "governance-journal");
+}
+
+function journalDigest(event: Omit<SpiderClawJournalEvent, "hash">): string {
+  return crypto.createHash("sha256").update(JSON.stringify(event)).digest("hex");
+}
+
+function ensureJournalDirectory(stateDir: string): string {
+  const dir = journalDirectory(stateDir);
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const stat = fs.lstatSync(dir);
+  if (!stat.isDirectory() || stat.isSymbolicLink() ||
+    (typeof process.getuid === "function" && stat.uid !== process.getuid())) {
+    throw new Error("Journal directory is not owned by the runtime user");
+  }
+  fs.chmodSync(dir, 0o700);
+  return dir;
+}
+
+function syncDirectory(dir: string): void {
+  const fd = fs.openSync(dir, fs.constants.O_RDONLY);
+  try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+}
+
+function withJournalLock<T>(stateDir: string, action: () => T): T {
+  const dir = ensureJournalDirectory(stateDir);
+  const lockPath = path.join(dir, JOURNAL_LOCK_FILE);
+  let lockFd: number;
+  try {
+    lockFd = fs.openSync(
+      lockPath,
+      fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW ?? 0),
+      0o600,
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new Error("Journal lock exists; operation stopped. Inspect the lock and journal, then perform explicit manual recovery; stale locks are never removed automatically.");
+    }
+    throw error;
+  }
+  try {
+    fs.fchmodSync(lockFd, 0o600);
+    const lockMetadata = Buffer.from(JSON.stringify({ pid: process.pid, createdAt: new Date().toISOString() }) + "\n");
+    fs.writeSync(lockFd, lockMetadata, 0, lockMetadata.length, null);
+    fs.fsyncSync(lockFd);
+    syncDirectory(dir);
+    return action();
+  } finally {
+    try {
+      const lockStat = fs.lstatSync(lockPath);
+      const openedStat = fs.fstatSync(lockFd);
+      if (lockStat.dev !== openedStat.dev || lockStat.ino !== openedStat.ino) {
+        throw new Error("Journal lock changed ownership; explicit manual recovery is required.");
+      }
+      fs.unlinkSync(lockPath);
+      syncDirectory(dir);
+    } finally {
+      fs.closeSync(lockFd);
+    }
+  }
+}
+
+function readJournalEvents(file: string): SpiderClawJournalEvent[] {
+  if (!fs.existsSync(file)) return [];
+  const dirStat = fs.lstatSync(path.dirname(file));
+  const fileStat = fs.lstatSync(file);
+  const uid = typeof process.getuid === "function" ? process.getuid() : null;
+  if (!dirStat.isDirectory() || dirStat.isSymbolicLink() || (dirStat.mode & 0o077) !== 0 ||
+    (uid !== null && dirStat.uid !== uid) ||
+    !fileStat.isFile() || fileStat.isSymbolicLink() || (fileStat.mode & 0o077) !== 0 ||
+    (uid !== null && fileStat.uid !== uid)) {
+    throw new Error("Journal is not owner-only");
+  }
+  const content = fs.readFileSync(file, "utf8");
+  if (!content) return [];
+  if (!content.endsWith("\n")) throw new Error("Journal has an incomplete final record");
+  return content.trimEnd().split("\n").map((line) => JSON.parse(line) as SpiderClawJournalEvent);
+}
+
+function verifyJournalUnlocked(stateDir: string) {
+  const file = journalPath(stateDir);
+  try {
+    const events = readJournalEvents(file);
+    let previousHash: string | null = null;
+    for (let index = 0; index < events.length; index++) {
+      const { hash, ...body } = events[index];
+      if (events[index].sequence !== index + 1 || events[index].previousHash !== previousHash ||
+        events[index].hash !== journalDigest(body)) {
+        return {
+          valid: false, eventCount: events.length, headHash: events.at(-1)?.hash ?? null,
+          externallyAnchored: false as const, label: JOURNAL_LABEL,
+          error: `Journal integrity mismatch at sequence ${index + 1}`,
+        };
+      }
+      previousHash = events[index].hash;
+    }
+    return {
+      valid: true, eventCount: events.length, headHash: events.at(-1)?.hash ?? null,
+      externallyAnchored: false as const, label: JOURNAL_LABEL,
+    };
+  } catch {
+    return {
+      valid: false, eventCount: 0, headHash: null,
+      externallyAnchored: false as const, label: JOURNAL_LABEL,
+      error: "Journal is unreadable or malformed",
+    };
+  }
+}
+
+export function verifySpiderClawJournal(stateDir: string) {
+  try {
+    return withJournalLock(stateDir, () => verifyJournalUnlocked(stateDir));
+  } catch (error) {
+    return {
+      valid: false,
+      eventCount: 0,
+      headHash: null,
+      externallyAnchored: false as const,
+      label: JOURNAL_LABEL,
+      error: error instanceof Error ? error.message : "Journal lock or verification failed",
+    };
+  }
+}
+
+export function appendSpiderClawJournalEvent(
+  stateDir: string,
+  event: string,
+  metadata: Record<string, string | number | boolean | null> = {},
+): SpiderClawJournalEvent {
+  if (!/^[a-z][a-z0-9_.-]{0,79}$/.test(event)) throw new Error("Invalid journal event name");
+  const safeMetadata: Record<string, string | number | boolean | null> = {};
+  const hashFields = new Set(["requestHash", "workflowHash", "taskHash", "contextHash", "outputHash", "eventHash", "topologyHash", "configHash"]);
+  const stringFields = new Set(["target", "outcome"]);
+  const numericFields = new Set(["recordCount", "httpStatus"]);
+  for (const [key, value] of Object.entries(metadata)) {
+    const isHash = hashFields.has(key) && typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+    const isString = stringFields.has(key) && typeof value === "string" &&
+      (key === "target"
+        ? ["local-ollama", "gpcybersecurity.com", "otcomply.com", "gpcybersecurity", "otcomply"].includes(value)
+        : ["started", "completed", "executed", "failed", "http_accepted", "rejected", "unreachable", "timed_out", "reachable", "offline", "retrying", "model_error"].includes(value));
+    const isNumber = numericFields.has(key) && typeof value === "number" && Number.isFinite(value);
+    if (!(isHash || isString || isNumber)) {
+      throw new Error("Invalid journal metadata");
+    }
+    safeMetadata[key] = value;
+  }
+  return withJournalLock(stateDir, () => {
+    const dir = journalDirectory(stateDir);
+    const file = journalPath(stateDir);
+    const verification = verifyJournalUnlocked(stateDir);
+    if (!verification.valid) throw new Error(verification.error ?? "Journal verification failed");
+    const fd = fs.openSync(file,
+      fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_APPEND | (fs.constants.O_NOFOLLOW ?? 0), 0o600);
+    try {
+      fs.fchmodSync(fd, 0o600);
+      const body: Omit<SpiderClawJournalEvent, "hash"> = {
+        sequence: verification.eventCount + 1,
+        timestamp: new Date().toISOString(),
+        eventId: crypto.randomUUID(),
+        event,
+        previousHash: verification.headHash,
+        metadata: safeMetadata,
+      };
+      const complete = { ...body, hash: journalDigest(body) };
+      const line = Buffer.from(`${JSON.stringify(complete)}\n`, "utf8");
+      let offset = 0;
+      while (offset < line.length) {
+        const written = fs.writeSync(fd, line, offset, line.length - offset, null);
+        if (written <= 0) throw new Error("Journal append made no progress");
+        offset += written;
+      }
+      fs.fsyncSync(fd);
+      syncDirectory(dir);
+      syncDirectory(stateDir);
+      return complete;
+    } finally {
+      fs.closeSync(fd);
+    }
+  });
+}
+
+export function exportSpiderClawJournal(stateDir: string) {
+  return withJournalLock(stateDir, () => {
+    const verification = verifyJournalUnlocked(stateDir);
+    if (!verification.valid) throw new Error(verification.error ?? "Journal verification failed");
+    return {
+      label: JOURNAL_LABEL,
+      externallyAnchored: false as const,
+      verification,
+      events: readJournalEvents(journalPath(stateDir)),
+    };
+  });
+}
+
+function recordLocalEvent(res: Response, event: string, metadata: Record<string, string | number | boolean | null> = {}): boolean {
+  try {
+    appendSpiderClawJournalEvent(STATE_DIR, event, metadata);
+    return true;
+  } catch {
+    res.status(503).json({
+      ok: false,
+      error: "governance_journal_unavailable",
+      message: "The operation was not started because the local governance journal could not be verified and fsynced.",
+    });
+    return false;
+  }
+}
+
+function isLoopbackRequest(req: Request): boolean {
+  const address = req.socket.remoteAddress ?? "";
+  return address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
+}
+
+function requireLoopback(req: Request, res: Response): boolean {
+  if (isLoopbackRequest(req)) return true;
+  res.status(403).json({ ok: false, error: "local_access_only", message: "The local governance journal is available only over loopback." });
+  return false;
+}
 
 // ── File helpers ─────────────────────────────────────────────────────────────
 
@@ -318,6 +556,10 @@ router.post("/posture/push", async (_req: Request, res: Response) => {
     });
     return;
   }
+  if (!recordLocalEvent(res, "posture.push.started", {
+    target: "gpcybersecurity.com",
+    requestHash: hashGovernanceValue({ node: posture.node, overall: posture.overall, flags: posture.flags, ts: posture.ts }),
+  })) return;
 
   const bundle = {
     type:    "spiderclaw-posture",
@@ -343,14 +585,17 @@ router.post("/posture/push", async (_req: Request, res: Response) => {
     );
 
     if (r.ok) {
-      res.json({ ok: true, message: "Posture bundle pushed to gpcybersecurity.com", ts: posture.ts });
+      if (!recordLocalEvent(res, "posture.push.http_accepted", { outcome: "http_accepted", target: "gpcybersecurity.com" })) return;
+      res.json({ ok: true, message: "Relay returned HTTP success for the posture bundle; no identity-bound delivery receipt was verified.", ts: posture.ts });
     } else {
+      if (!recordLocalEvent(res, "posture.push.failed", { outcome: "rejected", target: "gpcybersecurity.com", httpStatus: r.status })) return;
       res.status(r.status).json({
         ok: false, error: "relay_rejected", httpStatus: r.status,
         message: "gpcybersecurity.com relay rejected the posture bundle",
       });
     }
   } catch (e: any) {
+    if (!recordLocalEvent(res, "posture.push.failed", { outcome: "unreachable", target: "gpcybersecurity.com" })) return;
     res.status(503).json({
       ok: false, error: "relay_unreachable",
       message: `Could not reach gpcybersecurity.com: ${e.message}`,
@@ -361,6 +606,7 @@ router.post("/posture/push", async (_req: Request, res: Response) => {
 // ── POST /lace — SCSL site lace ───────────────────────────────────────────────
 
 router.post("/lace", (_req: Request, res: Response) => {
+  if (!recordLocalEvent(res, "lace.started")) return;
   const interfaces = os.networkInterfaces();
   const topology = {
     hostname:   os.hostname(),
@@ -390,6 +636,7 @@ router.post("/lace", (_req: Request, res: Response) => {
   };
 
   writeJson(`${STATE_DIR}/lace.json`, laceRecord);
+  if (!recordLocalEvent(res, "lace.completed", { outcome: "completed", topologyHash })) return;
 
   res.json({
     ok:             true,
@@ -413,6 +660,7 @@ router.post("/anchor", (_req: Request, res: Response) => {
     });
     return;
   }
+  if (!recordLocalEvent(res, "anchor.started", { topologyHash: lace.topologyHash })) return;
 
   let pubKeyFingerprint = "no-key-provisioned";
   const pubKeyPath = `${KEYS_DIR}/spiderclaw.pub.pem`;
@@ -441,6 +689,7 @@ router.post("/anchor", (_req: Request, res: Response) => {
   };
 
   writeJson(`${STATE_DIR}/anchor.json`, anchorRecord);
+  if (!recordLocalEvent(res, "anchor.completed", { outcome: "completed", topologyHash: lace.topologyHash })) return;
 
   res.json({
     ok:               true,
@@ -521,6 +770,23 @@ router.get("/verify", (_req: Request, res: Response) => {
   });
 });
 
+// Read-only local journal inspection/export. The journal is hash-linked only;
+// this local chain has no external anchor.
+router.get("/governance/journal/verify", (req: Request, res: Response) => {
+  if (!requireLoopback(req, res)) return;
+  const verification = verifySpiderClawJournal(STATE_DIR);
+  res.status(verification.valid ? 200 : 409).json(verification);
+});
+
+router.get("/governance/journal/export", (req: Request, res: Response) => {
+  if (!requireLoopback(req, res)) return;
+  try {
+    res.json(exportSpiderClawJournal(STATE_DIR));
+  } catch {
+    res.status(409).json({ ok: false, error: "journal_integrity_failure", message: "The local journal could not be exported because verification failed." });
+  }
+});
+
 // ── POST /workflow/run — agentic task via local LLM ──────────────────────────
 
 router.post("/workflow/run", async (req: Request, res: Response) => {
@@ -565,6 +831,12 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
       });
       return;
     }
+    if (!recordLocalEvent(res, "workflow.started", {
+      workflowHash: suppliedKey,
+      taskHash: hashGovernanceValue(task),
+      contextHash: hashGovernanceValue(context ?? null),
+      target: "local-ollama",
+    })) return;
     const receipt = await appendGovernanceAction({
       actionId,
       requestId,
@@ -694,6 +966,7 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
         payloadHashes: { task: hashGovernanceValue(task), modelError: hashGovernanceValue(`HTTP ${r.status}`) },
         receiptIds: [actionId],
       });
+      if (!recordLocalEvent(res, "workflow.failed", { workflowHash: suppliedKey, outcome: "model_error" })) return;
       res.status(503).json({
         ok: false,
         error: failureReceipt.rowId ? "model_error" : "governance_record_unavailable",
@@ -732,6 +1005,9 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
       res.status(503).json({ ok: false, error: "governance_record_unavailable", message: "Workflow result could not be committed to the governance chain." });
       return;
     }
+    if (!recordLocalEvent(res, "workflow.completed", {
+      workflowHash: suppliedKey, outcome: "executed", outputHash: hashGovernanceValue(output),
+    })) return;
 
     res.json({
       ok:       true,
@@ -762,6 +1038,9 @@ router.post("/workflow/run", async (req: Request, res: Response) => {
       payloadHashes: { task: hashGovernanceValue(task), error: hashGovernanceValue(e.message ?? "unknown") },
       receiptIds: [actionId],
     });
+    if (!recordLocalEvent(res, "workflow.failed", {
+      workflowHash: suppliedKey, outcome: isTimeout ? "timed_out" : "failed",
+    })) return;
     res.status(failureReceipt.rowId ? isTimeout ? 504 : 503 : 503).json({
       ok: false,
       error: failureReceipt.rowId ? isTimeout ? "model_timeout" : "model_unavailable" : "governance_record_unavailable",
@@ -868,6 +1147,7 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
 
   const id  = crypto.randomUUID();
   const ts  = new Date().toISOString();
+  if (!recordLocalEvent(res, "pipeline.pull.started", { eventHash: hashGovernanceValue(id), target: "otcomply.com" })) return;
 
   try {
     const url = `${OTC_BASE}${OTC_INTAKE_PATH}${relayId ? `?relay_id=${encodeURIComponent(relayId)}` : ""}`;
@@ -911,6 +1191,9 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
     };
     entry.receiptHmac = pipelineReceiptHmac(entry);
     appendPipelineLog(entry);
+    if (!recordLocalEvent(res, r.ok ? "pipeline.pull.completed" : "pipeline.pull.failed", {
+      eventHash: hashGovernanceValue(id), outcome: r.ok ? "completed" : "rejected", recordCount: records,
+    })) return;
 
     res.status(r.ok ? 200 : 502).json({
       ok: r.ok, id, ts,
@@ -928,6 +1211,7 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
     };
     entry.receiptHmac = pipelineReceiptHmac(entry);
     appendPipelineLog(entry);
+    if (!recordLocalEvent(res, "pipeline.pull.failed", { eventHash: hashGovernanceValue(id), outcome: "unreachable" })) return;
 
     res.status(503).json({ ok: false, id, ts, records: 0, detail, receiptHmac: entry.receiptHmac });
   }
@@ -945,6 +1229,9 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
   const queue   = readJson<{ records?: unknown[]; count?: number; ts?: string }>(`${STATE_DIR}/intake-queue.json`);
 
   const records = queue?.records?.length ?? queue?.count ?? 0;
+  if (!recordLocalEvent(res, "pipeline.push.started", {
+    eventHash: hashGovernanceValue(id), target: "gpcybersecurity.com", recordCount: records,
+  })) return;
 
   // Build sealed bundle
   const sealInput = JSON.stringify({
@@ -989,7 +1276,7 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
     );
 
     const detail = r.ok
-      ? `${records} sealed record(s) delivered to gpcybersecurity.com (seal HMAC: ${sealHmac.slice(0, 16)}…)`
+      ? `${records} sealed record(s) HTTP-accepted by gpcybersecurity.com (seal HMAC: ${sealHmac.slice(0, 16)}…)`
       : `gpcybersecurity.com rejected bundle — HTTP ${r.status}`;
 
     const entry: PipelineLogEntry = {
@@ -1000,6 +1287,9 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
     };
     entry.receiptHmac = pipelineReceiptHmac(entry);
     appendPipelineLog(entry);
+    if (!recordLocalEvent(res, r.ok ? "pipeline.push.http_accepted" : "pipeline.push.failed", {
+      eventHash: hashGovernanceValue(id), outcome: r.ok ? "http_accepted" : "rejected", recordCount: records,
+    })) return;
 
     res.status(r.ok ? 200 : 502).json({
       ok: r.ok, id, ts, records, sealHmac, detail,
@@ -1016,6 +1306,7 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
     };
     entry.receiptHmac = pipelineReceiptHmac(entry);
     appendPipelineLog(entry);
+    if (!recordLocalEvent(res, "pipeline.push.failed", { eventHash: hashGovernanceValue(id), outcome: "unreachable" })) return;
 
     res.status(503).json({ ok: false, id, ts, records: 0, sealHmac, detail, receiptHmac: entry.receiptHmac });
   }
@@ -1134,6 +1425,7 @@ router.post("/pipeline/test-connection", async (req: Request, res: Response) => 
     res.status(400).json({ ok: false, error: "invalid_target", message: 'target must be "otcomply" or "gpcybersecurity"' });
     return;
   }
+  if (!recordLocalEvent(res, "pipeline.connection_test.started", { target })) return;
 
   const relayId  = process.env.GP_RELAY_ID  ?? null;
   const relayKey = process.env.GP_RELAY_API_KEY ?? null;
@@ -1181,6 +1473,11 @@ router.post("/pipeline/test-connection", async (req: Request, res: Response) => 
   const conns = readConnections();
   (conns as unknown as Record<string, ConnectionState>)[target] = state;
   writeJson(CONNECTIONS_PATH, conns);
+  if (!recordLocalEvent(res, "pipeline.connection_test.completed", {
+    target,
+    outcome: reachable ? "reachable" : "unreachable",
+    ...(httpStatus === null ? {} : { httpStatus }),
+  })) return;
 
   res.json({ ok: reachable, target, ts, latencyMs, httpStatus, reachable, error, testUrl });
 });
@@ -1201,6 +1498,7 @@ router.put("/pipeline/config", (req: Request, res: Response) => {
     retryDelayMs:  clamp(u.retryDelayMs  ?? cur.retryDelayMs,  500,   10_000),
     batchSize:     clamp(u.batchSize     ?? cur.batchSize,     1,     500),
   };
+  if (!recordLocalEvent(res, "pipeline.config.updated", { configHash: hashGovernanceValue(merged) })) return;
   writeJson(PIPELINE_CONFIG_PATH, merged);
   res.json({ ok: true, config: merged });
 });
@@ -1216,6 +1514,9 @@ router.post("/pipeline/retry-push", async (_req: Request, res: Response) => {
   const anchor = readJson<{ anchorHmac: string; topologyHash: string }>(`${STATE_DIR}/anchor.json`);
   const queue  = readJson<{ records?: unknown[]; count?: number; ts?: string }>(`${STATE_DIR}/intake-queue.json`);
   const records = queue?.records?.length ?? queue?.count ?? 0;
+  if (!recordLocalEvent(res, "pipeline.retry.started", {
+    eventHash: hashGovernanceValue(id), target: "gpcybersecurity.com", recordCount: records,
+  })) return;
 
   const sealInput = JSON.stringify({ id, ts, relay_id: relayId, node: os.hostname(),
     anchorHmac: anchor?.anchorHmac ?? "no-anchor", records, payload: queue?.records ?? [] });
@@ -1246,11 +1547,14 @@ router.post("/pipeline/retry-push", async (_req: Request, res: Response) => {
         const entry: PipelineLogEntry = {
           id, ts, direction: "push", source: os.hostname(), dest: "gpcybersecurity.com",
           records, status: "ok",
-          detail: `Retry succeeded after ${attempt} attempt(s) — ${records} records delivered`,
+          detail: `Retry HTTP-accepted after ${attempt} attempt(s) — ${records} records`,
           receiptHmac: "",
         };
         entry.receiptHmac = pipelineReceiptHmac(entry);
         appendPipelineLog(entry);
+        if (!recordLocalEvent(res, "pipeline.retry.http_accepted", {
+          eventHash: hashGovernanceValue(id), outcome: "http_accepted", recordCount: records,
+        })) return;
         res.json({ ok: true, id, ts, records, sealHmac, attempts: attempt + 1,
           detail: entry.detail, receiptHmac: entry.receiptHmac });
         return;
@@ -1271,6 +1575,9 @@ router.post("/pipeline/retry-push", async (_req: Request, res: Response) => {
   };
   entry.receiptHmac = pipelineReceiptHmac(entry);
   appendPipelineLog(entry);
+  if (!recordLocalEvent(res, "pipeline.retry.failed", {
+    eventHash: hashGovernanceValue(id), outcome: "unreachable",
+  })) return;
   res.status(503).json({ ok: false, id, ts, records: 0, attempts: attempt,
     detail: entry.detail, receiptHmac: entry.receiptHmac });
 });

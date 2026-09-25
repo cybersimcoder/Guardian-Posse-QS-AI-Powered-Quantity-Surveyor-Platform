@@ -16,6 +16,7 @@
  *   POST /api/lsoa/session             — create or refresh an agent session
  *   GET  /api/lsoa/session/:id         — get session info
  *   POST /api/lsoa/chat                — chat with audit seal (local response passthrough or cloud proxy)
+ *   POST /api/lsoa/receipt-intake      — idempotent metadata-only desktop receipt custody
  *   POST /api/lsoa/action/seal         — create pre-execution seal record (call BEFORE executing)
  *   POST /api/lsoa/action/complete     — record result + apply control mappings (call AFTER executing)
  *   GET  /api/lsoa/audit-chain         — full chain for session (newest first)
@@ -172,6 +173,12 @@ const lsoaTableReady: Promise<void> = (async () => {
         last_active           TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
+      CREATE TABLE IF NOT EXISTS lsoa_session_relay_credentials (
+        session_id      TEXT PRIMARY KEY REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
+        credential_hash TEXT NOT NULL,
+        issued_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+
       CREATE TABLE IF NOT EXISTS lsoa_audit_chain (
         id              SERIAL PRIMARY KEY,
         chain_seq       BIGINT NOT NULL,      -- monotonically increasing per session
@@ -201,6 +208,19 @@ const lsoaTableReady: Promise<void> = (async () => {
         tenant_id       TEXT,
         created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         executed_at     TIMESTAMPTZ
+      );
+
+      CREATE TABLE IF NOT EXISTS lsoa_receipt_intake (
+        id              BIGSERIAL PRIMARY KEY,
+        session_id      TEXT NOT NULL REFERENCES lsoa_sessions(session_id) ON DELETE CASCADE,
+        action_id       TEXT NOT NULL,
+        chain_seq       BIGINT NOT NULL,
+        prior_hash      TEXT,
+        chain_hash      TEXT NOT NULL,
+        payload_hash    TEXT NOT NULL,
+        receipt         JSONB NOT NULL,
+        received_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (session_id, action_id)
       );
 
       CREATE INDEX IF NOT EXISTS lsoa_audit_chain_session_idx
@@ -248,6 +268,18 @@ const lsoaTableReady: Promise<void> = (async () => {
         ADD COLUMN IF NOT EXISTS completion_claim_id TEXT,
         ADD COLUMN IF NOT EXISTS completion_payload_hash TEXT,
         ADD COLUMN IF NOT EXISTS completion_claimed_at TIMESTAMPTZ;
+    `);
+    await pool.query(`
+      ALTER TABLE lsoa_receipt_intake
+        ADD COLUMN IF NOT EXISTS chain_seq BIGINT,
+        ADD COLUMN IF NOT EXISTS prior_hash TEXT;
+      UPDATE lsoa_receipt_intake
+         SET chain_seq = NULLIF(receipt->>'seq', '')::BIGINT,
+             prior_hash = NULLIF(receipt->>'priorHash', '')
+       WHERE chain_seq IS NULL;
+      ALTER TABLE lsoa_receipt_intake ALTER COLUMN chain_seq SET NOT NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS lsoa_receipt_intake_session_seq_idx
+        ON lsoa_receipt_intake(session_id, chain_seq);
     `);
     console.log("[LSOA] tables ready");
   } catch (err) {
@@ -464,7 +496,22 @@ router.post(
         `SELECT * FROM lsoa_sessions WHERE session_id = $1`, [sid],
       );
 
-      res.json({ ok: true, session: r.rows[0] });
+      // The bearer is returned only to the request that wins first insertion.
+      // Later session refreshes can authenticate with the already-held value,
+      // but never retrieve or rotate it implicitly.
+      const relayCredential = crypto.randomBytes(32).toString("base64url");
+      const credentialInsert = await pool.query(
+        `INSERT INTO lsoa_session_relay_credentials (session_id, credential_hash)
+         VALUES ($1,$2)
+         ON CONFLICT (session_id) DO NOTHING
+         RETURNING session_id`,
+        [sid, sha256(relayCredential)],
+      );
+      res.json({
+        ok: true,
+        session: r.rows[0],
+        ...(credentialInsert.rows[0] ? { relayCredential } : {}),
+      });
     } catch (err) {
       console.error("[LSOA] session error:", err);
       res.status(500).json({ error: "session creation failed" });
@@ -930,6 +977,143 @@ router.get(
     }
   },
 );
+
+// ── POST /api/lsoa/receipt-intake ────────────────────────────────────────────
+// Durable, idempotent custody intake for the desktop's already-created local
+// chat receipt. The bearer authenticates possession of this session only; the
+// accepted metadata is not an independently device-signed proof. Receipt body
+// never accepts prompts, response text, model output, or credentials.
+router.post("/lsoa/receipt-intake", async (req: Request, res: Response) => {
+  await lsoaTableReady;
+  const sessionId = requireSession(req, res);
+  if (!sessionId) return;
+  const body = req.body as Record<string, unknown> | null;
+  const allowed = [
+    "schema", "actionId", "sessionId", "seq", "actionType", "timestamp",
+    "modelProvider", "modelName", "resultHash", "priorHash", "preSealHash",
+    "chainHash", "keyFingerprint", "regulationPackVersion", "regulationPackHash",
+  ];
+  if (!body || typeof body !== "object" || Array.isArray(body)
+    || Object.keys(body).length !== allowed.length
+    || Object.keys(body).some((key) => !allowed.includes(key))) {
+    res.status(400).json({ error: "receipt-only metadata envelope required" });
+    return;
+  }
+  const hash = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
+  const boundedText = (value: unknown, max = 200) => typeof value === "string" && value.length > 0 && value.length <= max;
+  if (body.schema !== "lsoa-governance-receipt-v1"
+    || body.sessionId !== sessionId
+    || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(body.actionId ?? ""))
+    || !Number.isSafeInteger(body.seq) || Number(body.seq) < 1
+    || body.actionType !== "chat" || !boundedText(body.timestamp, 40)
+    || !Number.isFinite(Date.parse(body.timestamp as string))
+    || body.modelProvider !== "ollama" || !boundedText(body.modelName)
+    || !hash(body.resultHash) || !(body.priorHash === null || hash(body.priorHash))
+    || !hash(body.preSealHash) || !hash(body.chainHash) || !hash(body.keyFingerprint)
+    || !(body.regulationPackVersion === null || boundedText(body.regulationPackVersion))
+    || !(body.regulationPackHash === null || hash(body.regulationPackHash))) {
+    res.status(400).json({ error: "invalid receipt-only metadata" });
+    return;
+  }
+  const relayCredential = bearerCredential(req);
+  if (!relayCredential) {
+    res.status(401).json({ error: "session receipt relay credential required" });
+    return;
+  }
+  let client: Awaited<ReturnType<typeof pool.connect>> | undefined;
+  let transactionOpen = false;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+    transactionOpen = true;
+    const authorized = await client.query(
+      `SELECT 1 FROM lsoa_session_relay_credentials
+       WHERE session_id=$1 AND credential_hash=$2`,
+      [sessionId, sha256(relayCredential)],
+    );
+    if (!authorized.rows[0]) {
+      await client.query("ROLLBACK");
+      transactionOpen = false;
+      res.status(401).json({ error: "invalid session receipt relay credential" });
+      return;
+    }
+    // Serialize all receipt sequence decisions per session.
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [sessionId]);
+    // Canonical property order is fixed for stable idempotency hashing.
+    const receipt = Object.fromEntries(allowed.map((key) => [key, body[key]]));
+    const payloadHash = sha256(JSON.stringify(receipt));
+    const duplicateOrConflict = await client.query(
+      `SELECT action_id, chain_seq, payload_hash
+         FROM lsoa_receipt_intake
+        WHERE session_id=$1 AND (action_id=$2 OR chain_seq=$3)
+        LIMIT 2`,
+      [sessionId, body.actionId, body.seq],
+    );
+    if (duplicateOrConflict.rows.length > 0) {
+      const existing = duplicateOrConflict.rows[0];
+      const isExactDuplicate = duplicateOrConflict.rows.length === 1
+        && existing.action_id === body.actionId
+        && Number(existing.chain_seq) === body.seq
+        && existing.payload_hash === payloadHash;
+      await client.query(isExactDuplicate ? "COMMIT" : "ROLLBACK");
+      transactionOpen = false;
+      if (!isExactDuplicate) {
+        res.status(409).json({ error: "receipt replay or conflicting action/sequence" });
+        return;
+      }
+      res.status(200).json({
+        accepted: true,
+        duplicate: true,
+        actionId: body.actionId,
+        sessionId,
+        chainHash: body.chainHash,
+        receiptOnly: true,
+      });
+      return;
+    }
+
+    const prior = await client.query(
+      `SELECT chain_seq, chain_hash FROM lsoa_receipt_intake
+        WHERE session_id=$1 ORDER BY chain_seq DESC LIMIT 1`,
+      [sessionId],
+    );
+    const previous = prior.rows[0];
+    const expectedSeq = previous ? Number(previous.chain_seq) + 1 : 1;
+    const expectedPriorHash = previous ? previous.chain_hash : null;
+    if (body.seq !== expectedSeq || body.priorHash !== expectedPriorHash) {
+      await client.query("ROLLBACK");
+      transactionOpen = false;
+      res.status(409).json({
+        error: "receipt chain discontinuity",
+        expectedSeq,
+        expectedPriorHash,
+      });
+      return;
+    }
+    await client.query(
+      `INSERT INTO lsoa_receipt_intake
+         (session_id, action_id, chain_seq, prior_hash, chain_hash, payload_hash, receipt)
+       VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb)`,
+      [sessionId, body.actionId, body.seq, body.priorHash, body.chainHash, payloadHash, JSON.stringify(receipt)],
+    );
+    await client.query("UPDATE lsoa_sessions SET last_active=NOW() WHERE session_id=$1", [sessionId]);
+    await client.query("COMMIT");
+    transactionOpen = false;
+    res.status(201).json({
+      accepted: true,
+      duplicate: false,
+      actionId: body.actionId,
+      sessionId,
+      chainHash: body.chainHash,
+      receiptOnly: true,
+    });
+  } catch {
+    if (client && transactionOpen) await client.query("ROLLBACK").catch(() => {});
+    res.status(503).json({ error: "receipt intake storage unavailable; receipt remains queued" });
+  } finally {
+    client?.release();
+  }
+});
 
 // ── POST /api/lsoa/chat ──────────────────────────────────────────────────────
 // Seal a chat interaction.

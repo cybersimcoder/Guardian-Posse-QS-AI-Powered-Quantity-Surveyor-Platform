@@ -45,7 +45,7 @@ function renderEvidence(records) {
   }
   list.innerHTML = records.slice().reverse().map((record) => `
     <div class="evidence-row">
-      <span class="evidence-seq">#${escapeHtml(record.seq)} · ${escapeHtml(record.syncStatus)}</span>
+      <span class="evidence-seq">#${escapeHtml(record.seq)} · local proof · relay ${escapeHtml(record.relayStatus || (record.syncStatus === "synced" ? "delivered" : record.syncStatus === "sync-failed" ? "queued" : "not-queued"))}</span>
       <span class="evidence-instruction" title="${escapeHtml(record.instruction)}">${escapeHtml(record.instruction)}</span>
       <span class="evidence-meta" title="${escapeHtml((record.retrievedSources || []).map((source) => `${source.sourceId}: ${source.citation}`).join("\n"))}">${escapeHtml(record.regulationPackVersion || "legacy")} · ${escapeHtml((record.retrievedSources || []).length)} source${(record.retrievedSources || []).length === 1 ? "" : "s"} · ${escapeHtml(record.chainHash.slice(0, 12))}…</span>
     </div>
@@ -106,11 +106,11 @@ async function send(event) {
   try {
     const result = await lsoaAgent.chat(instruction);
     addMessage("agent", result.response, "LSOA · local grounded response", result.retrievedSources, result.regulationPack);
-    $("composer-note").textContent = result.syncStatus === "synced"
-      ? "Local response recorded · Hub receipt synced"
-      : result.syncStatus === "sync-failed"
-        ? `Local response recorded · ${result.syncError}`
-        : "Local response recorded · no Hub sync";
+    $("composer-note").textContent = result.relayStatus === "delivered"
+      ? "Local receipt recorded · Hub acknowledged receipt metadata"
+      : result.relayStatus === "queued"
+        ? "Local receipt recorded · Hub relay queued"
+        : "Local receipt recorded · relay not queued";
     await refresh();
   } catch (error) {
     addMessage("error", error.message || "The local agent could not complete that request.", "LSOA · action blocked");

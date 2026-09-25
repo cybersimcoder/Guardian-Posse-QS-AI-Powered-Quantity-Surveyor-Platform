@@ -5,8 +5,8 @@
  *   renderer -> contextBridge -> IPC -> local Ollama / local files
  *
  * No terminal executor, Replit credential, or admin key belongs in this
- * application. Guardian Hub calls are only made after an explicit connection
- * action and use the existing unprivileged LSOA session/chat contract.
+ * application. Guardian Hub calls follow explicit opt-in and use the existing
+ * unprivileged LSOA session; chat receipts sync through metadata-only intake.
  */
 
 import {
@@ -21,6 +21,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvidence, type ApprovedModel } from "./model-approval";
 import { v4ChainHash } from "./receipt-chain";
+import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
 import { cancelTraining, getTrainingStatus, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
 
 const APP_VERSION = "0.1.0";
@@ -46,6 +47,7 @@ type AgentState = {
   hubUrl: string;
   hubLastError?: string;
   hubLastConfirmedAt?: string;
+  relayCredential?: string;
 };
 
 type OllamaStatus = {
@@ -74,8 +76,12 @@ type Receipt = {
   preSealHash: string;
   chainHash: string;
   keyFingerprint: string;
-  syncStatus: "local-only" | "synced" | "sync-failed";
-  syncError?: string;
+  // syncStatus remains readable for legacy receipt files. New receipts report
+  // local proof and remote relay custody as separate facts.
+  syncStatus?: "local-only" | "synced" | "sync-failed";
+  relayStatus?: "not-queued" | "queued" | "delivered";
+  relayEnvelope?: ReceiptRelayEnvelope;
+  relayError?: string;
   regulationPackVersion?: string;
   regulationPackHash?: string;
   retrievedSources?: Array<{ sourceId: string; sourceHash: string; citation: string; title: string }>;
@@ -122,6 +128,7 @@ type ReceiptVerification = {
 
 let mainWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
+const receiptChainQueue = new SerialReceiptQueue();
 
 function paths() {
   const home = app.getPath("home");
@@ -280,6 +287,8 @@ async function readState(): Promise<AgentState> {
         hubUrl: typeof stored.hubUrl === "string" ? stored.hubUrl : "",
         hubLastError: typeof stored.hubLastError === "string" ? stored.hubLastError : undefined,
         hubLastConfirmedAt: typeof stored.hubLastConfirmedAt === "string" ? stored.hubLastConfirmedAt : undefined,
+        relayCredential: typeof stored.relayCredential === "string"
+          && /^[A-Za-z0-9_-]{43}$/.test(stored.relayCredential) ? stored.relayCredential : undefined,
       };
     }
   } catch {
@@ -296,6 +305,11 @@ async function readState(): Promise<AgentState> {
 
 async function writeState(state: AgentState): Promise<void> {
   await fsp.writeFile(paths().state, `${JSON.stringify(state, null, 2)}\n`, { mode: 0o600 });
+  try {
+    await fsp.chmod(paths().state, 0o600);
+  } catch {
+    // Windows may not support POSIX permissions; state remains in the user home.
+  }
 }
 
 async function fetchJson(
@@ -561,7 +575,7 @@ async function readReceipts(): Promise<Receipt[]> {
 }
 
 async function appendReceipt(receipt: Receipt): Promise<void> {
-  receiptWriteQueue = receiptWriteQueue.then(async () => {
+  receiptWriteQueue = receiptWriteQueue.catch(() => {}).then(async () => {
     await ensureLocalHome();
     await fsp.appendFile(paths().receipts, `${JSON.stringify(receipt)}\n`, { mode: 0o600 });
   });
@@ -576,6 +590,7 @@ async function createReceipt(
   pack: RegulationPack,
   sources: RetrievedSource[],
 ): Promise<Receipt> {
+  return receiptChainQueue.run(async () => {
   const key = await getSealKey();
   const existing = await readReceipts();
   const prior = existing.at(-1);
@@ -619,17 +634,20 @@ async function createReceipt(
     preSealHash,
     chainHash,
     keyFingerprint: digest(key),
-    syncStatus: "local-only",
+    relayStatus: config.hubEnabled ? "queued" : "not-queued",
     regulationPackVersion: pack.packVersion,
     regulationPackHash: pack.packHash,
     retrievedSources,
     approvedModel,
   };
+  if (config.hubEnabled) receipt.relayEnvelope = makeReceiptRelayEnvelope(receipt);
   await appendReceipt(receipt);
   return receipt;
+  });
 }
 
 async function verifyReceipts(): Promise<ReceiptVerification> {
+  return receiptChainQueue.run(async () => {
   const records = await readReceipts();
   const key = await getSealKey();
   const fingerprint = digest(key);
@@ -681,32 +699,75 @@ async function verifyReceipts(): Promise<ReceiptVerification> {
     expectedSeq += 1;
   }
   return { valid: broken.length === 0, totalRecords: records.length, broken };
+  });
 }
 
-async function syncReceipt(receipt: Receipt, config: Config, state: AgentState): Promise<void> {
-  if (!state.hubConnected || !state.hubUrl) return;
-  const { response, data } = await fetchJson(
-    `${state.hubUrl}/lsoa/chat`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-lsoa-session-id": state.sessionId,
-      },
-      body: JSON.stringify({
-        instruction: receipt.instruction,
-        localResponse: receipt.response,
-        modelName: receipt.modelName,
-        modelProvider: receipt.modelProvider,
-      }),
-    },
-    CHAT_TIMEOUT_MS,
-  );
-  if (!response.ok) {
-    const detail = typeof (data as { error?: unknown }).error === "string"
-      ? (data as { error: string }).error
-      : `HTTP ${response.status}`;
-    throw new Error(`Hub sync failed: ${detail}`);
+async function persistReceipts(records: Receipt[]): Promise<void> {
+  receiptWriteQueue = receiptWriteQueue.catch(() => {}).then(async () => {
+    await ensureLocalHome();
+    const file = paths().receipts;
+    // Merge relay metadata into the latest durable file instead of replacing
+    // it with a stale snapshot that could omit receipts appended concurrently.
+    const latest = await readReceipts();
+    const updates = new Map(records.map((record) => [record.actionId, record]));
+    const merged = latest.map((record) => {
+      const update = updates.get(record.actionId);
+      if (!update) return record;
+      return {
+        ...record,
+        relayStatus: update.relayStatus,
+        relayEnvelope: record.relayEnvelope ?? update.relayEnvelope,
+        relayError: update.relayError,
+      };
+    });
+    const temporary = `${file}.tmp`;
+    await fsp.writeFile(
+      temporary,
+      merged.map((record) => JSON.stringify(record)).join("\n") + (merged.length ? "\n" : ""),
+      { mode: 0o600 },
+    );
+    await fsp.rename(temporary, file);
+  });
+  await receiptWriteQueue;
+}
+
+let receiptRelayRunning = false;
+async function retryQueuedReceipts(): Promise<void> {
+  if (receiptRelayRunning || getTrainingStatus().phase === "running") return;
+  const config = await readConfig();
+  const state = await readState();
+  if (!config.hubEnabled || !hubFresh(state) || !state.hubUrl || !state.relayCredential) return;
+  receiptRelayRunning = true;
+  try {
+    const verification = await verifyReceipts();
+    if (!verification.valid) throw new Error("Local receipt chain verification failed; relay stopped.");
+    const records = await readReceipts();
+    if (queueLocalReceipts(records)) await persistReceipts(records);
+    await relayQueuedReceipts(records, async (envelope) => {
+      const { response, data } = await fetchJson(
+        `${state.hubUrl}/lsoa/receipt-intake`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-lsoa-session-id": envelope.sessionId,
+            Authorization: `Bearer ${state.relayCredential}`,
+          },
+          body: JSON.stringify(envelope),
+        },
+        REQUEST_TIMEOUT_MS,
+      );
+      if (!response.ok) throw new Error(`Hub receipt intake denied (${response.status})`);
+      const ack = data as { accepted?: unknown; actionId?: unknown; sessionId?: unknown; chainHash?: unknown };
+      return {
+        accepted: ack.accepted === true,
+        actionId: typeof ack.actionId === "string" ? ack.actionId : "",
+        sessionId: typeof ack.sessionId === "string" ? ack.sessionId : "",
+        chainHash: typeof ack.chainHash === "string" ? ack.chainHash : "",
+      };
+    }, persistReceipts);
+  } finally {
+    receiptRelayRunning = false;
   }
 }
 
@@ -716,31 +777,12 @@ async function localChat(instruction: string) {
   const state = await readState();
   const chat = await runLocalChat(instruction, config);
   const receipt = await createReceipt(instruction.trim(), chat.response, config, state, chat.pack, chat.sources);
-  let syncStatus: Receipt["syncStatus"] = "local-only";
-  let syncError: string | undefined;
-  if (getTrainingStatus().phase !== "running" && config.hubEnabled && hubFresh(state)) {
-    try {
-      await syncReceipt(receipt, config, state);
-      syncStatus = "synced";
-    } catch (error) {
-      syncStatus = "sync-failed";
-      syncError = error instanceof Error ? error.message : "Hub sync failed";
-    }
-    receipt.syncStatus = syncStatus;
-    receipt.syncError = syncError;
-    const records = await readReceipts();
-    records[records.length - 1] = receipt;
-    await fsp.writeFile(
-      paths().receipts,
-      records.map((record) => JSON.stringify(record)).join("\n") + (records.length ? "\n" : ""),
-      { mode: 0o600 },
-    );
-  }
+  if (config.hubEnabled && getTrainingStatus().phase !== "running") void retryQueuedReceipts().catch(() => {});
   return {
     response: chat.response,
     receipt,
-    syncStatus,
-    syncError,
+    relayStatus: receipt.relayStatus ?? "not-queued",
+    relayError: receipt.relayError,
     regulationPack: { version: chat.pack.packVersion, hash: chat.pack.packHash, status: chat.pack.status },
     retrievedSources: chat.sources,
   };
@@ -818,9 +860,31 @@ async function connectHub() {
       : `HTTP ${response.status}`;
     throw new Error(`Guardian Hub registration failed: ${detail}`);
   }
-  if ((data as { ok?: unknown; session?: { session_id?: unknown } }).ok !== true
-    || (data as { session?: { session_id?: unknown } }).session?.session_id !== state.sessionId) {
+  const sessionReply = data as {
+    ok?: unknown;
+    session?: { session_id?: unknown };
+    relayCredential?: unknown;
+  };
+  if (sessionReply.ok !== true || sessionReply.session?.session_id !== state.sessionId) {
     throw new Error("Guardian Hub did not confirm this agent's session");
+  }
+  let relayCredential = state.relayCredential;
+  if (sessionReply.relayCredential !== undefined) {
+    if (typeof sessionReply.relayCredential !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(sessionReply.relayCredential)) {
+      throw new Error("Guardian Hub returned an invalid receipt relay credential");
+    }
+    if (relayCredential && relayCredential !== sessionReply.relayCredential) {
+      throw new Error("Guardian Hub receipt credential does not match the locally stored credential");
+    }
+    relayCredential = sessionReply.relayCredential;
+  }
+  if (!relayCredential) {
+    throw new Error("No stored receipt relay credential is available; Hub receipt relay is fail-closed");
+  }
+  if (sessionReply.relayCredential !== undefined) {
+    // Save a first-issued token immediately so a settings change racing the
+    // connection cannot consume the one-time response without persisting it.
+    await writeState({ ...state, relayCredential });
   }
   const current = await readConfig();
   if (!current.hubEnabled || normalizeHubApiUrl(current.hubUrl) !== hubUrl) {
@@ -832,8 +896,10 @@ async function connectHub() {
     hubUrl,
     hubLastError: undefined,
     hubLastConfirmedAt: new Date().toISOString(),
+    relayCredential,
   };
   await writeState(next);
+  void retryQueuedReceipts().catch(() => {});
   return {
     ok: true,
     hubUrl,
