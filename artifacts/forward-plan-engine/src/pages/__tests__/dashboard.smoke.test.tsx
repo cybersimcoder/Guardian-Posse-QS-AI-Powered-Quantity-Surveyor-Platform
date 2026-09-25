@@ -20,15 +20,25 @@ afterEach(() => {
 
 const mockGetFpeDashboard = vi.fn();
 const mockGetPiNodeFleet = vi.fn();
+const mockGetSignedPiFleet = vi.fn();
 
 vi.mock("@/lib/api", () => ({
   useGetFpeDashboard: () => mockGetFpeDashboard(),
   useGetPiNodeFleet: () => mockGetPiNodeFleet(),
+  useGetSignedPiFleet: () => mockGetSignedPiFleet(),
 }));
 
 // Default fleet stub — SovereignPiStrip renders safely with an empty node list.
 beforeEach(() => {
   mockGetPiNodeFleet.mockReturnValue({ data: { nodes: [] }, isLoading: false });
+  mockGetSignedPiFleet.mockReturnValue({
+    data: undefined,
+    isLoading: true,
+    isFetching: true,
+    isFetchedAfterMount: false,
+    isError: false,
+    refetch: vi.fn(),
+  });
 });
 
 vi.mock("wouter", () => ({
@@ -197,6 +207,173 @@ describe("Dashboard — data loaded", () => {
 
     expect(screen.getByTestId("pi-fleet-error").textContent).toMatch(/state is unknown/i);
     expect(screen.getByTestId("pi-fleet-error").textContent).toMatch(/503/);
+  });
+
+  it("shows only a fresh deployment-wide Pi2 cloud receipt, not local device/tool status", async () => {
+    const now = Date.now();
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPiFleet.mockReturnValue({
+      data: {
+        capturedAt: new Date(now).toISOString(),
+        freshnessSeconds: 150,
+        nodes: [{
+          nodeId: "pi2-pentesting",
+          role: "pentest",
+          lastVerifiedAt: new Date(now - 10_000).toISOString(),
+          lastReceivedAt: new Date(now - 45_000).toISOString(),
+          receiptHash: "verified-receipt-hash",
+          status: "online",
+        }],
+      },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Cloud heartbeat fresh · deployment-wide Pi2 identity/);
+    expect(screen.getByTestId("pi2-signed-presence-age").textContent).toMatch(/45s ago/);
+    expect(screen.getByTestId("link-pi2-command-center").getAttribute("href")).toBe("/kojie-tools/pentest-pi");
+    expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/not a customer\/project-owned device/i);
+    expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/does not establish local Hub connectivity, tool installation, PCAP capture, or testing authorization/i);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/\bconnected\b/i);
+  });
+
+  it("shows stale, future-dated, and unenrolled Pi2 receipts as not connected", async () => {
+    const now = Date.now();
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPiFleet.mockReturnValue({
+      data: {
+        capturedAt: new Date(now).toISOString(),
+        freshnessSeconds: 150,
+        nodes: [{
+          nodeId: "pi2-pentesting",
+          role: "pentest",
+          lastVerifiedAt: new Date(now - 200_000).toISOString(),
+          lastReceivedAt: new Date(now - 151_000).toISOString(),
+          receiptHash: "old-receipt",
+          status: "online",
+        }],
+      },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    const stale = render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/No fresh verified cloud heartbeat/i);
+    expect(screen.getByTestId("pi2-signed-presence").className).not.toMatch(/border-emerald/);
+    stale.unmount();
+
+    mockGetSignedPiFleet.mockReturnValue({
+      data: {
+        capturedAt: new Date(now).toISOString(),
+        freshnessSeconds: 150,
+        nodes: [{
+          nodeId: "pi2-pentesting",
+          role: "pentest",
+          lastVerifiedAt: new Date(now + 10_000).toISOString(),
+          lastReceivedAt: new Date(now + 10_000).toISOString(),
+          receiptHash: "future-receipt",
+          status: "online",
+        }],
+      },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/No fresh verified cloud heartbeat/i);
+    expect(screen.getByTestId("pi2-signed-presence-age").textContent).toMatch(/timestamp is in the future/i);
+
+    cleanup();
+    mockGetSignedPiFleet.mockReturnValue({
+      data: {
+        capturedAt: new Date(now).toISOString(),
+        freshnessSeconds: 150,
+        nodes: [{
+          nodeId: "pi2-pentesting",
+          role: "pentest",
+          lastVerifiedAt: null,
+          lastReceivedAt: null,
+          receiptHash: null,
+          status: "enrolled",
+        }],
+      },
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Enrolled · no verified cloud heartbeat yet/i);
+  });
+
+  it("does not reuse cached admin status and distinguishes authorization from device presence", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPiFleet.mockReturnValue({
+      data: {
+        capturedAt: new Date().toISOString(),
+        freshnessSeconds: 150,
+        nodes: [{
+          nodeId: "pi2-pentesting",
+          role: "pentest",
+          lastVerifiedAt: new Date().toISOString(),
+          lastReceivedAt: new Date().toISOString(),
+          receiptHash: "cached-privileged-receipt",
+          status: "online",
+        }],
+      },
+      isLoading: false,
+      isFetching: true,
+      isFetchedAfterMount: false,
+      isError: false,
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    const first = render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/Cloud heartbeat fresh/);
+    first.unmount();
+
+    mockGetSignedPiFleet.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: true,
+      error: new Error("API /telemetry/signed-fleet → 403: Forbidden"),
+      refetch: vi.fn(),
+    });
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/operator access required/i);
+    expect(screen.getByTestId("pi2-signed-presence-error").textContent).toMatch(/deployment-wide.*unknown, not offline/i);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/connected|offline/i);
+    expect(screen.getByTestId("pi2-signed-presence").className).not.toMatch(/border-emerald/);
+  });
+
+  it("keeps signed-fleet service failures unknown rather than offline", async () => {
+    mockGetFpeDashboard.mockReturnValue({ data: mockData, isLoading: false, isError: false, refetch: vi.fn() });
+    mockGetSignedPiFleet.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isFetching: false,
+      isFetchedAfterMount: true,
+      isError: true,
+      error: new Error("API /telemetry/signed-fleet → 503: unavailable"),
+      refetch: vi.fn(),
+    });
+    const Cmp = await getComponent();
+    render(<Cmp />);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Presence unavailable/);
+    expect(screen.getByTestId("pi2-signed-presence-error").textContent).toMatch(/503.*unknown/i);
   });
 });
 

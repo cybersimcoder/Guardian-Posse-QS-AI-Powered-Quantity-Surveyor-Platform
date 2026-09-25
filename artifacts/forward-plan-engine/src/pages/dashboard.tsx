@@ -1,6 +1,7 @@
 import { Link } from 'wouter';
-import { useGetFpeDashboard, useGetPiNodeFleet } from '@/lib/api';
-import type { PiFleetNode } from '@/lib/api';
+import { useEffect, useState } from 'react';
+import { useGetFpeDashboard, useGetPiNodeFleet, useGetSignedPiFleet } from '@/lib/api';
+import type { PiFleetNode, SignedFleet } from '@/lib/api';
 import { PageHeader } from '@/components/fpe/shell';
 import { MetricTile, SectionLabel } from '@/components/fpe/metric-tile';
 import { CardGridSkeleton, FpeEmptyState, FpeErrorState } from '@/components/fpe/states';
@@ -19,6 +20,9 @@ import {
   ShieldAlert,
   Laptop,
   Usb,
+  ShieldCheck,
+  CircleAlert,
+  Clock3,
 } from 'lucide-react';
 import { formatIndex, formatDate, projectStatusLabel } from '@/lib/fpe-format';
 import { HEALTH_HSL } from '@/lib/fpe-format';
@@ -44,6 +48,120 @@ function explainApiError(error: unknown, resource: string) {
     return `${resource}: network error; the API could not be reached. ${message}`;
   }
   return `${resource}: request failed; state is unknown. ${message || 'No error details were returned.'}`;
+}
+
+const PENTEST_NODE_ID = 'pi2-pentesting';
+const SIGNED_FLEET_MAX_FRESHNESS_SECONDS = 150;
+
+function signedPi2Status(fleet: SignedFleet | undefined, now: number) {
+  if (!fleet) return 'unknown' as const;
+  const node = fleet.nodes.find((entry) => entry.nodeId === PENTEST_NODE_ID);
+  if (!node) return 'not-enrolled' as const;
+  if (node.role !== 'pentest') return 'role-mismatch' as const;
+  if (!node.lastVerifiedAt || !node.lastReceivedAt || !node.receiptHash || node.status === 'enrolled') {
+    return 'enrolled' as const;
+  }
+  const receivedAt = Date.parse(node.lastReceivedAt);
+  const verifiedAt = Date.parse(node.lastVerifiedAt);
+  const snapshotAt = Date.parse(fleet.capturedAt);
+  const freshnessMs = Math.min(fleet.freshnessSeconds, SIGNED_FLEET_MAX_FRESHNESS_SECONDS) * 1000;
+  const ages = [now - receivedAt, now - verifiedAt, now - snapshotAt];
+  return node.status === 'online'
+    && ages.every((age) => Number.isFinite(age) && age >= 0 && age <= freshnessMs)
+    ? 'online' as const : 'stale' as const;
+}
+
+function signedFleetHttpStatus(error: unknown) {
+  const message = error instanceof Error ? error.message : '';
+  return Number(message.match(/(?:HTTP|→)\s*(\d{3})/)?.[1]) || 0;
+}
+
+function Pi2SignedPresence() {
+  const { data, isLoading, isError, error, isFetchedAfterMount, isFetching, refetch } = useGetSignedPiFleet();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 5_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const showResult = Boolean(isFetchedAfterMount && !isFetching && !isError && data);
+  const status = showResult ? signedPi2Status(data, now) : 'unknown';
+  const authStatus = isError ? signedFleetHttpStatus(error) : 0;
+  const title = isError
+    ? authStatus === 401 || authStatus === 403 ? 'Authorized operator access required' : 'Presence unavailable'
+    : !showResult ? (isLoading || isFetching ? 'Checking verified presence…' : 'Presence unknown')
+      : status === 'online' ? 'Cloud heartbeat fresh · deployment-wide Pi2 identity'
+        : status === 'stale' ? 'No fresh verified cloud heartbeat'
+          : status === 'enrolled' ? 'Enrolled · no verified cloud heartbeat yet'
+            : status === 'role-mismatch' ? 'Node identity role mismatch'
+              : 'No deployment-wide signed Pi2 enrollment found';
+  const receivedAt = showResult
+    ? data?.nodes.find((entry) => entry.nodeId === PENTEST_NODE_ID)?.lastReceivedAt
+    : null;
+  const ageSeconds = receivedAt ? Math.floor(Math.max(0, now - Date.parse(receivedAt)) / 1000) : null;
+  const receivedAtMs = receivedAt ? Date.parse(receivedAt) : NaN;
+  const connected = status === 'online';
+  const inaccessible = authStatus === 401 || authStatus === 403;
+
+  return (
+    <section
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+        connected ? 'border-emerald-800/60 bg-emerald-950/20' : 'border-border bg-card/60',
+      )}
+      data-testid="pi2-signed-presence"
+      aria-live="polite"
+    >
+      <div className="flex min-w-0 items-start gap-3">
+        {connected
+          ? <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />}
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-foreground" data-testid="pi2-signed-presence-status">{title}</div>
+          <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
+            Pi2 ({PENTEST_NODE_ID}) · deployment-wide operator fleet identity, not a customer/project-owned device.
+            This admin-protected, server-verified feed confirms only a recent cloud heartbeat (max {showResult ? `${Math.min(data?.freshnessSeconds ?? SIGNED_FLEET_MAX_FRESHNESS_SECONDS, SIGNED_FLEET_MAX_FRESHNESS_SECONDS)}s` : '150s'}).
+            It does not establish local Hub connectivity, tool installation, PCAP capture, or testing authorization.
+          </p>
+          {receivedAt && showResult && (
+            <div className="mt-1 flex items-center gap-1 text-[10px] text-muted-foreground" data-testid="pi2-signed-presence-age">
+              <Clock3 className="h-3 w-3" />
+              {receivedAtMs > now
+                ? 'Server receipt timestamp is in the future'
+                : Number.isFinite(ageSeconds) && `Last server receipt ${ageSeconds}s ago`}
+              {receivedAtMs <= now && ` · ${new Date(receivedAt).toLocaleString()}`}
+            </div>
+          )}
+          {isError && (
+            <p className="mt-1 text-[10px] text-muted-foreground" role="status" data-testid="pi2-signed-presence-error">
+              {inaccessible
+                ? authStatus === 401
+                  ? 'This deployment-wide feed requires a Pi operator administrator account. Presence is unknown, not offline.'
+                  : 'Your account cannot access the deployment-wide operator fleet feed. Presence is unknown, not offline.'
+                : `Signed presence could not be verified${authStatus ? ` (HTTP ${authStatus})` : ''}. Device state is unknown.`}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        <button
+          type="button"
+          className="rounded-md border border-border px-2 py-1 text-[10px] text-muted-foreground hover:text-foreground"
+          onClick={() => { void refetch(); }}
+          data-testid="button-refresh-signed-pi2"
+        >
+          Refresh
+        </button>
+        <a
+          href="/kojie-tools/pentest-pi"
+          className="rounded-md border border-red-800/60 bg-red-950/20 px-2 py-1 text-[10px] text-red-300 hover:bg-red-950/40"
+          data-testid="link-pi2-command-center"
+        >
+          Open command center
+        </a>
+      </div>
+    </section>
+  );
 }
 
 // ── SovereignPi Mini Strip ────────────────────────────────────────────────────
@@ -249,6 +367,10 @@ export default function Dashboard() {
           </div>
         }
       />
+
+      <div className="px-4 pt-4 md:px-8" data-testid="pi2-presence-on-load">
+        <Pi2SignedPresence />
+      </div>
 
       <div className="space-y-8 px-4 py-6 md:px-8">
         {isError && (

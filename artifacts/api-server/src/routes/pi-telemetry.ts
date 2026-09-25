@@ -960,6 +960,9 @@ export function signedFleetStatus(
 // This view intentionally derives membership and identity only from active
 // Ed25519 registry keys and their own accepted, verified signed receipts.
 router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
+  // This response includes operator-visible fleet identifiers and receipt
+  // metadata. Never let a shared cache retain a previous operator's snapshot.
+  res.setHeader("Cache-Control", "private, no-store");
   try {
     await ensurePiTelemetryTables();
     type FleetRow = {

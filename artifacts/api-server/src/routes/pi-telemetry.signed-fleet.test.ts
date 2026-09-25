@@ -9,6 +9,7 @@ describe("signed Pi fleet contract", () => {
     const route = source.match(/router\.get\("\/telemetry\/signed-fleet"[\s\S]*?\n\}\);/);
     expect(route).not.toBeNull();
     expect(route?.[0]).toContain("requirePiOperatorAdmin");
+    expect(route?.[0]).toContain('res.setHeader("Cache-Control", "private, no-store")');
     expect(route?.[0]).toContain("DISTINCT ON (k.node_id)");
     expect(route?.[0]).toContain("k.status = 'active' AND k.algorithm = 'Ed25519'");
     expect(route?.[0]).toContain("node_id = k.node_id");

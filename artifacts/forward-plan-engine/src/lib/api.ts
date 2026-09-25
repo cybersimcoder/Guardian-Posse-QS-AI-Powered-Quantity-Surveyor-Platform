@@ -82,6 +82,64 @@ export type PiFleet = {
   nodes: PiFleetNode[];
 };
 
+export type SignedFleetNode = {
+  nodeId: string;
+  role: string | null;
+  lastVerifiedAt: string | null;
+  lastReceivedAt: string | null;
+  receiptHash: string | null;
+  status: 'online' | 'stale' | 'enrolled';
+};
+
+export type SignedFleet = {
+  nodes: SignedFleetNode[];
+  freshnessSeconds: number;
+  capturedAt: string;
+};
+
+function isTimestamp(value: unknown): value is string {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value));
+}
+
+function parseSignedFleet(value: unknown): SignedFleet {
+  if (!value || typeof value !== 'object') throw new Error('Invalid signed Pi fleet response');
+  const fleet = value as Record<string, unknown>;
+  if (!Array.isArray(fleet.nodes) || !isTimestamp(fleet.capturedAt)
+    || typeof fleet.freshnessSeconds !== 'number'
+    || !Number.isFinite(fleet.freshnessSeconds) || fleet.freshnessSeconds <= 0
+    || !fleet.nodes.every((item: unknown) => {
+      if (!item || typeof item !== 'object') return false;
+      const node = item as Record<string, unknown>;
+      return typeof node.nodeId === 'string'
+        && (node.role == null || typeof node.role === 'string')
+        && (node.lastVerifiedAt == null || isTimestamp(node.lastVerifiedAt))
+        && (node.lastReceivedAt == null || isTimestamp(node.lastReceivedAt))
+        && (node.receiptHash == null || typeof node.receiptHash === 'string')
+        && ['online', 'stale', 'enrolled'].includes(String(node.status));
+    })) {
+    throw new Error('Invalid signed Pi fleet response');
+  }
+  return fleet as unknown as SignedFleet;
+}
+
+export const getSignedPiFleetQueryKey = () => ['signedPiFleet'];
+
+/** Admin-gated signed evidence, separate from the volatile/demo Pi fleet feed. */
+export function useGetSignedPiFleet() {
+  return useQuery<SignedFleet>({
+    queryKey: getSignedPiFleetQueryKey(),
+    queryFn: async () => parseSignedFleet(await apiFetch<unknown>('/telemetry/signed-fleet', {
+      cache: 'no-store',
+    })),
+    refetchInterval: 30_000,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+    gcTime: 0,
+    retry: 1,
+  });
+}
+
 export type FpeDashboard = {
   totalProjects: number;
   activeProjects: number;
