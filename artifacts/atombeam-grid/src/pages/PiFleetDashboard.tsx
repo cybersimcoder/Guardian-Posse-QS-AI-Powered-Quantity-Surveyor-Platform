@@ -100,7 +100,7 @@ export interface SignedNodeIdentity {
 }
 
 export async function fetchSignedNodeIdentities(getToken: GetToken): Promise<SignedNodeIdentity[]> {
-  const r = await fetch(`${API_BASE}telemetry/node-identities`, {
+  const r = await fetch(`${API_BASE}telemetry/node-identities/mine`, {
     credentials: "include", headers: await authHeaders(getToken),
   });
   if (!r.ok) throw new Error("Signed node identity registry unavailable");

@@ -97,7 +97,7 @@ describe("Add a Pi signed enrollment flow", () => {
       const url = String(input);
       if (url.endsWith("/bootstrap-tokens")) return ticketResponse();
       if (url.includes("/bootstrap-tokens/") && url.endsWith("/status")) return statusResponse();
-      if (url.endsWith("/telemetry/signed-fleet")) {
+      if (url.endsWith("/telemetry/signed-fleet/mine")) {
         fleetReads++;
         return response(fleetReads === 1 ? wrongIdentity : signedFleet([{}]));
       }
@@ -138,7 +138,7 @@ describe("Add a Pi signed enrollment flow", () => {
       const url = String(input);
       if (url.endsWith("/bootstrap-tokens")) return ticketResponse();
       if (url.endsWith("/status")) return statusResponse(statusOverrides as Record<string, unknown>);
-      if (url.endsWith("/telemetry/signed-fleet")) return response(signedFleet([{}]));
+      if (url.endsWith("/telemetry/signed-fleet/mine")) return response(signedFleet([{}]));
       throw new Error(`Unexpected request: ${url}`);
     });
     await beginWizard(fetchMock);
@@ -163,7 +163,7 @@ describe("Add a Pi signed enrollment flow", () => {
         }, 201);
       }
       if (url.endsWith("/status")) return statusResponse({}, serverNow);
-      if (url.endsWith("/telemetry/signed-fleet")) return response(signedFleet([{
+      if (url.endsWith("/telemetry/signed-fleet/mine")) return response(signedFleet([{
         lastVerifiedAt: new Date(serverNow - 1_000).toISOString(),
         lastReceivedAt: new Date(serverNow - 1_000).toISOString(),
       }], serverNow));
@@ -192,7 +192,7 @@ describe("Add a Pi signed enrollment flow", () => {
         if (statusReads === 1) return response({ error: "unavailable" }, 503);
         return statusResponse();
       }
-      if (url.endsWith("/telemetry/signed-fleet")) return response(signedFleet([{}]));
+      if (url.endsWith("/telemetry/signed-fleet/mine")) return response(signedFleet([{}]));
       throw new Error(`Unexpected request: ${url}`);
     });
     await beginWizard(fetchMock);

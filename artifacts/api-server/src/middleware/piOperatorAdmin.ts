@@ -4,6 +4,8 @@ import {
   requireAdmin,
   requirePlatformAdmin,
   requirePlatformAuth,
+  requirePlatformSuperAdmin,
+  requireSuperAdmin,
   verifyPlatformToken,
 } from "./security.js";
 
@@ -31,4 +33,19 @@ export function requirePiOperatorAdmin(
   }
 
   void requireClerkAdminOrLegacyAuth(req, res, () => requireAdmin(req, res, next));
+}
+
+/** Cross-owner Pi fleet access is reserved for explicit global super-admins. */
+export function requirePiGlobalOperatorAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const token = bearerToken(req);
+  if (token && verifyPlatformToken(token)) {
+    requirePlatformAuth(req, res, () => requirePlatformSuperAdmin(req, res, next));
+    return;
+  }
+
+  void requireClerkAdminOrLegacyAuth(req, res, () => requireSuperAdmin(req, res, next));
 }

@@ -11,12 +11,13 @@
 //
 // If the LOOT_RE exemption is missing from the bypass, the stub would send 403
 // for every request and all tests below would fail — exactly what would happen
-// in production when a Pi2 node (no Clerk session) calls the loot endpoints.
+// in production when a Pi2 node (no browser session) uploads PCAP bytes.
 //
 // env-var bootstrapping: same pattern as loot.pcap.smoke.test.ts — set env
 // vars before the dynamic import so loot.ts + security.ts pick up test values.
 
 import { tmpdir } from "node:os";
+import crypto from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it, expect, afterAll } from "vitest";
@@ -28,11 +29,18 @@ import express, { type Request, type Response, type NextFunction } from "express
 
 const tmpPcapDir = mkdtempSync(join(tmpdir(), "gp-pcap-integ-"));
 const TEST_API_KEY = "pcap-integ-test-key-bearer-xyz";
+const TEST_SESSION_SECRET = "pcap-integration-session-secret-with-sufficient-entropy";
 
 process.env["PCAP_DIR"]       = tmpPcapDir;
 process.env["KOJIE_API_KEY"]  = TEST_API_KEY;
+process.env["SESSION_SECRET"] = TEST_SESSION_SECRET;
 
 const { lootRouter } = await import("./loot.js");
+const { generatePlatformToken } = await import("../middleware/security.js");
+const PLATFORM_SUPERADMIN =
+  `Bearer ${generatePlatformToken("pcap-integ-superadmin", "ops@example.test", "Integration Admin", "superAdmin")}`;
+const PLATFORM_ADMIN =
+  `Bearer ${generatePlatformToken("pcap-integ-admin", "admin@example.test", "Integration Admin", "admin")}`;
 
 // ── 2. LOOT_RE — mirrors the pattern defined in app.ts ─────────────────────────
 // This is the same regex added to app.ts. If the production regex changes,
@@ -41,11 +49,8 @@ const { lootRouter } = await import("./loot.js");
 const LOOT_RE = /^\/(api|api-server\/api)\/loot(\/|$)/;
 
 // ── 3. Stub Clerk middleware — simulates the production Clerk gate ─────────────
-// In production, any request that reaches clerkMiddleware() without a browser
-// session (e.g. a Pi field node with only an API Bearer key) would be rejected
-// by Clerk in dev-mode or require a valid Clerk JWT. The stub makes this
-// rejection explicit and deterministic: any path NOT in the LOOT_RE bypass
-// gets a 403, while LOOT_RE paths call next() — just like the real bypass.
+// The global PCAP read routes enforce a GP platform-superadmin token after
+// the production Clerk bypass. Machine API keys are deliberately not readers.
 function stubClerkGate(req: Request, res: Response, next: NextFunction): void {
   if (LOOT_RE.test(req.originalUrl.split("?")[0])) {
     return next(); // loot routes bypass Clerk — both passes in app.ts
@@ -80,6 +85,7 @@ const serverReady = new Promise<void>((resolve, reject) => {
 
   // Mount lootRouter at the production path prefix
   app.use("/api-server/api/loot", lootRouter);
+  app.use("/api/loot", lootRouter);
 
   const s = http.createServer(app);
   s.listen(0, "127.0.0.1", () => {
@@ -117,15 +123,20 @@ async function integrUpload(
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 
-async function integrList(): Promise<{ status: number; body: unknown }> {
+async function integrList(
+  auth: string | null = PLATFORM_SUPERADMIN,
+  base = PCAP_BASE,
+): Promise<{ status: number; body: unknown }> {
   await serverReady;
-  const res = await fetch(`${baseUrl}${PCAP_BASE}/pcap/list`);
+  const res = await fetch(`${baseUrl}${base}/pcap/list`, {
+    headers: auth ? { Authorization: auth } : {},
+  });
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 
 async function integrDownload(
   filename: string,
-  auth?: string,
+  auth: string | null = PLATFORM_SUPERADMIN,
 ): Promise<{ status: number; bytes: Uint8Array; headers: Headers }> {
   await serverReady;
   const headers: Record<string, string> = {};
@@ -153,28 +164,36 @@ const BEARER = `Bearer ${TEST_API_KEY}`;
 const INTEG_FILENAME = "squirrel-integ-1752010000.pcap";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Suite 1: LOOT_RE bypass — loot routes must not be blocked by the Clerk stub
+// Suite 1: LOOT_RE bypass and superadmin access to global PCAP records
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("Integration — Clerk bypass: loot routes are exempt", () => {
   it("POST /pcap/upload with Bearer key is NOT blocked by Clerk stub → 200", async () => {
     const { status, body } = await integrUpload(INTEG_FILENAME, FAKE_PCAP, BEARER);
-    const b = body as { ok: boolean; filename: string; sizeBytes: number };
+    const b = body as { ok: boolean; filename: string; sizeBytes: number; sha256: string; duplicate: boolean };
     expect(status).toBe(200);
     expect(b.ok).toBe(true);
     expect(b.sizeBytes).toBe(FAKE_PCAP.length);
+    expect(b.sha256).toBe(crypto.createHash("sha256").update(FAKE_PCAP).digest("hex"));
+    expect(b.duplicate).toBe(false);
   });
 
-  it("GET /pcap/list (public) is NOT blocked by Clerk stub → 200", async () => {
+  it("GET /pcap/list with GP superadmin token → 200", async () => {
     const { status, body } = await integrList();
     expect(status).toBe(200);
     expect((body as { ok: boolean }).ok).toBe(true);
   });
 
-  it("GET /pcap/download/:filename with Bearer is NOT blocked by Clerk stub → 200", async () => {
-    const { status, headers } = await integrDownload(INTEG_FILENAME, BEARER);
+  it("GET /pcap/download/:filename with GP superadmin token → 200", async () => {
+    const { status, headers } = await integrDownload(INTEG_FILENAME, PLATFORM_SUPERADMIN);
     expect(status).toBe(200);
     expect(headers.get("content-type")).toContain("application/vnd.tcpdump.pcap");
+  });
+
+  it("GET /api/loot/pcap/list works through the production API prefix", async () => {
+    const { status, body } = await integrList(PLATFORM_SUPERADMIN, "/api/loot");
+    expect(status).toBe(200);
+    expect((body as { ok: boolean }).ok).toBe(true);
   });
 
   it("a non-loot path IS blocked by the Clerk stub → 403", async () => {
@@ -194,26 +213,25 @@ describe("Integration — upload → list → download chain (production middlew
 
   it("upload with Bearer key lands in PCAP_DIR (bytes not consumed by express.text)", async () => {
     const { status, body } = await integrUpload(filename, FAKE_PCAP, BEARER);
-    const b = body as { ok: boolean; sizeBytes: number; sha256Partial: string };
+    const b = body as { ok: boolean; sizeBytes: number; sha256: string };
     // If express.text() consumed the body first, sizeBytes would be 0 (empty file)
     expect(status).toBe(200);
     expect(b.sizeBytes).toBe(FAKE_PCAP.length); // body was NOT consumed by text parser
-    expect(b.sha256Partial).toMatch(/^[0-9a-f]{64}$/);
+    expect(b.sha256).toBe(crypto.createHash("sha256").update(FAKE_PCAP).digest("hex"));
   });
 
-  it("uploaded file appears in public /pcap/list", async () => {
+  it("uploaded file appears in GP-superadmin /pcap/list", async () => {
     const { body } = await integrList();
-    const b = body as { pcaps: { filename: string; sizeBytes: number; sha256Partial: string }[] };
+    const b = body as { pcaps: { filename: string; sizeBytes: number; sha256: string }[] };
     const entry = b.pcaps.find(p => p.filename === filename);
     expect(entry, `${filename} must appear in pcap list`).toBeDefined();
     expect(entry!.sizeBytes).toBe(FAKE_PCAP.length);
-    expect(entry!.sha256Partial).toMatch(/^[0-9a-f]{64}$/);
-    // sha256 (full-file claim) must NOT be present — only sha256Partial
-    expect("sha256" in entry!).toBe(false);
+    expect(entry!.sha256).toBe(crypto.createHash("sha256").update(FAKE_PCAP).digest("hex"));
+    expect("sha256Partial" in entry!).toBe(false);
   });
 
   it("downloaded bytes match the original PCAP exactly", async () => {
-    const { status, bytes } = await integrDownload(filename, BEARER);
+    const { status, bytes } = await integrDownload(filename);
     expect(status).toBe(200);
     expect(Buffer.from(bytes)).toEqual(FAKE_PCAP);
   });
@@ -229,13 +247,38 @@ describe("Integration — auth gates through production middleware", () => {
     expect([401, 503]).toContain(status);
   });
 
-  it("GET /pcap/download/:filename with no auth → 401 or 503", async () => {
-    const { status } = await integrDownload(INTEG_FILENAME);
-    expect([401, 503]).toContain(status);
+  it("GET /pcap/list with no auth → 401", async () => {
+    const { status } = await integrList(null);
+    expect(status).toBe(401);
   });
 
-  it("GET /pcap/download/:filename with wrong Bearer → 401 or 503", async () => {
+  it("GET /pcap/list rejects the shared machine key → 401", async () => {
+    const { status } = await integrList(BEARER);
+    expect(status).toBe(401);
+  });
+
+  it("GET /pcap/list rejects a non-superadmin platform role → 403", async () => {
+    const { status } = await integrList(PLATFORM_ADMIN);
+    expect(status).toBe(403);
+  });
+
+  it("GET /pcap/download/:filename with no auth → 401", async () => {
+    const { status } = await integrDownload(INTEG_FILENAME, null);
+    expect(status).toBe(401);
+  });
+
+  it("GET /pcap/download/:filename rejects the shared machine key → 401", async () => {
+    const { status } = await integrDownload(INTEG_FILENAME, BEARER);
+    expect(status).toBe(401);
+  });
+
+  it("GET /pcap/download/:filename with non-superadmin platform role → 403", async () => {
+    const { status } = await integrDownload(INTEG_FILENAME, PLATFORM_ADMIN);
+    expect(status).toBe(403);
+  });
+
+  it("GET /pcap/download/:filename with invalid Bearer → 401", async () => {
     const { status } = await integrDownload(INTEG_FILENAME, "Bearer wrong-key-xyz");
-    expect([401, 503]).toContain(status);
+    expect(status).toBe(401);
   });
 });

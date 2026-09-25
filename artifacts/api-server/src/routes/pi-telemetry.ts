@@ -6,8 +6,15 @@ import os from "os";
 import fs from "fs";
 import path from "path";
 import { registerDemoPiNode } from "./demo-live.js";
-import { requireAdmin, requireAuth } from "../middleware/security.js";
-import { requirePiOperatorAdmin } from "../middleware/piOperatorAdmin.js";
+import {
+  requirePlatformAuth,
+  verifyPlatformToken,
+  verifyToken,
+} from "../middleware/security.js";
+import {
+  requirePiGlobalOperatorAdmin,
+  requirePiOperatorAdmin,
+} from "../middleware/piOperatorAdmin.js";
 import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
 import { discoverNearbyPiServices } from "../lib/piBonjourDiscovery.js";
 import {
@@ -17,6 +24,69 @@ import {
 } from "../services/pi-telemetry-evidence.js";
 
 const router = Router();
+
+function deploymentScopeId(): string | null {
+  if (process.env.PI_TELEMETRY_SCOPE_MODE !== "single-tenant") return null;
+  const id = process.env.PI_TELEMETRY_DEPLOYMENT_ID?.trim();
+  return id && /^[A-Za-z0-9._:-]{2,128}$/.test(id) ? id : null;
+}
+
+function piTelemetryOwnerId(req: Request): string | null {
+  const token = bearerToken(req);
+  const platformUser = token ? verifyPlatformToken(token) : null;
+  const singleTenantDeploymentId = deploymentScopeId();
+  if (platformUser) {
+    return singleTenantDeploymentId
+      ? `deployment:${singleTenantDeploymentId}`
+      : `platform:${platformUser.userId}`;
+  }
+
+  let clerkUserId = (req as any).clerkUserId as string | undefined;
+  if (!clerkUserId) {
+    try {
+      clerkUserId = getAuth(req).userId ?? undefined;
+    } catch {
+      clerkUserId = undefined;
+    }
+  }
+  if (clerkUserId) return `clerk:${clerkUserId}`;
+
+  // Legacy email-only sessions have no immutable account subject. They may
+  // share one explicitly configured offline Hub identity, never a guessed
+  // per-customer owner or a hosted email-derived identity.
+  if (token && verifyToken(token) && singleTenantDeploymentId) {
+    return `deployment:${singleTenantDeploymentId}`;
+  }
+  return null;
+}
+
+function scopedNodeId(ownerId: string, publicNodeId: string): string {
+  const digest = crypto.createHash("sha256").update(`${ownerId}\0${publicNodeId}`).digest("hex");
+  return `scoped-pi:${digest}`;
+}
+
+function requirePiTelemetryOwner(req: Request, res: Response, next: () => void): void {
+  const token = bearerToken(req);
+  let hasClerkSession = false;
+  try {
+    hasClerkSession = Boolean((req as any).clerkUserId || getAuth(req).userId);
+  } catch {
+    hasClerkSession = Boolean((req as any).clerkUserId);
+  }
+  const isPlatformSession = Boolean(token && verifyPlatformToken(token));
+  const isLegacySession = Boolean(token && verifyToken(token));
+  if (!hasClerkSession && !isPlatformSession && !isLegacySession) {
+    res.status(401).json({ error: "pi_fleet_sign_in_required" });
+    return;
+  }
+  const ownerId = piTelemetryOwnerId(req);
+  if (!ownerId) {
+    res.status(403).json({ error: "stable_pi_fleet_owner_identity_required" });
+    return;
+  }
+  (req as any).piTelemetryOwnerId = ownerId;
+  next();
+}
 
 /** Build the clean-Pi enrollment kit from repository-owned fixed sources only. */
 export function enrollmentKit(): Buffer {
@@ -61,20 +131,17 @@ router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request,
 });
 
 function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
-  if (getAuth(req).userId) {
-    next();
-    return;
-  }
-  requireAuth(req, res, next);
+  requirePiTelemetryOwner(req, res, next);
 }
 
 // ── In-memory SSE subscriber list ────────────────────────────────────────────
-type SseClient = { id: string; res: Response };
+type SseClient = { id: string; res: Response; ownerId: string | null };
 const sseClients: SseClient[] = [];
 
-function broadcast(data: object) {
+function broadcast(data: object, ownerId: string | null = null) {
   const payload = `data: ${JSON.stringify(data)}\n\n`;
   for (const client of sseClients) {
+    if (client.ownerId !== ownerId) continue;
     try { client.res.write(payload); } catch { /* client disconnected */ }
   }
 }
@@ -108,7 +175,11 @@ export async function ensurePiTelemetryTables(): Promise<void> {
        algorithm       TEXT NOT NULL DEFAULT 'Ed25519',
        status          TEXT NOT NULL DEFAULT 'active',
        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-       revoked_at      TIMESTAMPTZ
+       revoked_at      TIMESTAMPTZ,
+       public_node_id  TEXT,
+       public_key_id   TEXT,
+       owner_id        TEXT,
+       deployment_id   TEXT
      );
      CREATE TABLE IF NOT EXISTS pi_telemetry_bootstrap_tokens (
        token_id        TEXT PRIMARY KEY,
@@ -120,7 +191,20 @@ export async function ensurePiTelemetryTables(): Promise<void> {
        created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
      );
       ALTER TABLE pi_telemetry_bootstrap_tokens
-        ADD COLUMN IF NOT EXISTS enrolled_key_id TEXT;
+        ADD COLUMN IF NOT EXISTS enrolled_key_id TEXT,
+        ADD COLUMN IF NOT EXISTS owner_id TEXT,
+        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
+      ALTER TABLE pi_telemetry_node_keys
+        ADD COLUMN IF NOT EXISTS public_node_id TEXT,
+        ADD COLUMN IF NOT EXISTS public_key_id TEXT,
+        ADD COLUMN IF NOT EXISTS owner_id TEXT,
+        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
+      ALTER TABLE pi_telemetry_nodes
+        ADD COLUMN IF NOT EXISTS owner_id TEXT,
+        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
+      ALTER TABLE pi_telemetry_packets
+        ADD COLUMN IF NOT EXISTS owner_id TEXT,
+        ADD COLUMN IF NOT EXISTS deployment_id TEXT;
      ALTER TABLE pi_telemetry_nodes
        ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
        ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
@@ -147,12 +231,22 @@ export async function ensurePiTelemetryTables(): Promise<void> {
      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_node_sequence
        ON pi_telemetry_packets(node_id, epoch_seq)
        WHERE crypto_status = 'verified';
-     CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_receipt_hash
+      DROP INDEX IF EXISTS uq_ptp_verified_receipt_hash;
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_unscoped_receipt_hash
        ON pi_telemetry_packets(receipt_hash)
-       WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified';
+        WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified' AND owner_id IS NULL;
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptp_verified_scoped_receipt_hash
+        ON pi_telemetry_packets(owner_id, receipt_hash)
+        WHERE receipt_hash IS NOT NULL AND crypto_status = 'verified' AND owner_id IS NOT NULL;
       CREATE INDEX IF NOT EXISTS idx_ptp_verified_key_received
         ON pi_telemetry_packets(node_id, key_id, received_at DESC)
         WHERE accepted = TRUE AND crypto_status = 'verified';
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_ptnk_scoped_wire_identity
+        ON pi_telemetry_node_keys(owner_id, public_node_id, public_key_id)
+        WHERE owner_id IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_ptnk_owner_active
+        ON pi_telemetry_node_keys(owner_id, status, created_at DESC)
+        WHERE owner_id IS NOT NULL;
   `);
 }
 
@@ -215,6 +309,11 @@ export function parseNodeKeyRegistration(body: Record<string, unknown>): {
   return { nodeId, keyId, publicKeyPem };
 }
 
+function signingKeyFingerprint(publicKeyPem: string): string {
+  const der = crypto.createPublicKey(publicKeyPem).export({ type: "spki", format: "der" });
+  return crypto.createHash("sha256").update(der).digest("hex");
+}
+
 function bearerToken(req: Request): string | null {
   const header = req.header("authorization");
   const match = header?.match(/^Bearer\s+(.+)$/i);
@@ -271,19 +370,45 @@ async function registerVerifiedTelemetryReceipt(
   role: string,
   label: string | undefined,
   ipAddress: string | undefined,
-): Promise<{ id: number; receiptHash: string; verifiedAt: string }> {
-  type NodeKeyRow = { node_id: string; public_key_pem: string; algorithm: string; status: string };
+): Promise<{ id: number; receiptHash: string; verifiedAt: string; ownerId: string | null }> {
+  type NodeKeyRow = {
+    key_id: string;
+    node_id: string;
+    public_node_id: string | null;
+    public_key_id: string | null;
+    owner_id: string | null;
+    deployment_id: string | null;
+    public_key_pem: string;
+    algorithm: string;
+    status: string;
+  };
   const keyResult = await pool.query<NodeKeyRow>(
-    `SELECT node_id, public_key_pem, algorithm, status
-     FROM pi_telemetry_node_keys WHERE key_id = $1`,
-    [receipt.keyId],
+    `SELECT key_id, node_id, public_node_id, public_key_id, owner_id, deployment_id,
+            public_key_pem, algorithm, status
+     FROM pi_telemetry_node_keys
+     WHERE status = 'active' AND algorithm = 'Ed25519'
+       AND (
+         (public_node_id = $1 AND public_key_id = $2)
+         OR (public_node_id IS NULL AND public_key_id IS NULL AND node_id = $1 AND key_id = $2)
+       )`,
+    [receipt.nodeId, receipt.keyId],
   );
-  const key = keyResult.rows[0];
-  if (!key || key.status !== "active" || key.algorithm !== "Ed25519" || key.node_id !== receipt.nodeId) {
+  const verifiedKeys = keyResult.rows.filter((candidate) => {
+    const expectedNodeId = candidate.public_node_id ?? candidate.node_id;
+    const expectedKeyId = candidate.public_key_id ?? candidate.key_id;
+    return expectedNodeId === receipt.nodeId &&
+      expectedKeyId === receipt.keyId &&
+      verifySignedTelemetryReceipt(receipt, candidate.public_key_pem).ok;
+  });
+  if (verifiedKeys.length !== 1) {
     const error = new Error("untrusted_node_key");
     (error as Error & { status?: number }).status = 403;
     throw error;
   }
+  const key = verifiedKeys[0]!;
+  const nodeStorageId = key.node_id;
+  const ownerId = key.owner_id;
+  const deploymentId = key.deployment_id;
 
   const verification = verifySignedTelemetryReceipt(receipt, key.public_key_pem);
   if (!verification.ok || !verification.receiptHash) {
@@ -308,20 +433,22 @@ async function registerVerifiedTelemetryReceipt(
     await client.query("BEGIN");
     const nodeLabel = label ?? `${role === "relay" ? "Relay" : "Field"} Node — ${receipt.nodeId.slice(-6)}`;
     await client.query(
-      `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address)
-       VALUES ($1, $2, $3, $4, 'online', $5)
+      `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address, owner_id, deployment_id)
+       VALUES ($1, $2, $3, $4, 'online', $5, $6, $7)
        ON CONFLICT (node_id) DO UPDATE SET
          last_seen = EXCLUDED.last_seen,
          status = 'online',
-         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address)`,
-      [receipt.nodeId, role, nodeLabel, now, ipAddress ?? req.ip],
+          ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address),
+          owner_id = EXCLUDED.owner_id,
+          deployment_id = EXCLUDED.deployment_id`,
+      [nodeStorageId, role, nodeLabel, now, ipAddress ?? req.ip, ownerId, deploymentId],
     );
 
     type ChainState = { last_verified_seq: string | null; last_verified_receipt_hash: string | null };
     const chainResult = await client.query<ChainState>(
       `SELECT last_verified_seq, last_verified_receipt_hash
        FROM pi_telemetry_nodes WHERE node_id = $1 FOR UPDATE`,
-      [receipt.nodeId],
+      [nodeStorageId],
     );
     const chain = chainResult.rows[0];
     const previousSequence = chain?.last_verified_seq === null || chain?.last_verified_seq === undefined
@@ -349,16 +476,18 @@ async function registerVerifiedTelemetryReceipt(
          WHERE node_id = $1 AND epoch_seq = $2 AND receipt_hash = $3
            AND key_id = $4 AND issued_at = $5 AND prev_receipt_hash = $6
            AND signature = $7 AND receipt_version = $8
-           AND accepted = TRUE AND crypto_status = 'verified'`,
+           AND accepted = TRUE AND crypto_status = 'verified'
+           AND owner_id IS NOT DISTINCT FROM $9`,
         [
-          receipt.nodeId,
+          nodeStorageId,
           receipt.epochSeq,
           verification.receiptHash,
-          receipt.keyId,
+          key.key_id,
           receipt.issuedAt,
           receipt.prevReceiptHash,
           receipt.signature,
           receipt.formatVersion,
+          ownerId,
         ],
       );
       const existing = existingResult.rows[0];
@@ -368,6 +497,7 @@ async function registerVerifiedTelemetryReceipt(
           id: existing.id,
           receiptHash: verification.receiptHash,
           verifiedAt: new Date(existing.verified_at).toISOString(),
+          ownerId,
         };
       }
       if (previousSequence === null) {
@@ -381,33 +511,40 @@ async function registerVerifiedTelemetryReceipt(
       `INSERT INTO pi_telemetry_packets (
          node_id, epoch_seq, payload, crta_hash, verified, accepted, receipt_version,
          key_id, issued_at, prev_receipt_hash, signature, receipt_hash, crypto_status,
-         verified_at
+         verified_at, owner_id, deployment_id
        )
-       VALUES ($1, $2, $3, $4, TRUE, TRUE, $5, $6, $7, $8, $9, $10, 'verified', $11)
+       VALUES ($1, $2, $3, $4, TRUE, TRUE, $5, $6, $7, $8, $9, $10, 'verified', $11, $12, $13)
        RETURNING id`,
       [
-        receipt.nodeId,
+        nodeStorageId,
         receipt.epochSeq,
         JSON.stringify(receipt.payload),
         verification.receiptHash,
         receipt.formatVersion,
-        receipt.keyId,
+        key.key_id,
         receipt.issuedAt,
         receipt.prevReceiptHash,
         receipt.signature,
         verification.receiptHash,
         now,
+        ownerId,
+        deploymentId,
       ],
     );
     await client.query(
       `UPDATE pi_telemetry_nodes
        SET last_verified_seq = $2, last_verified_receipt_hash = $3, last_verified_at = $4
        WHERE node_id = $1`,
-      [receipt.nodeId, receipt.epochSeq, verification.receiptHash, now],
+      [nodeStorageId, receipt.epochSeq, verification.receiptHash, now],
     );
     await client.query("COMMIT");
 
-    return { id: packetResult.rows[0].id, receiptHash: verification.receiptHash, verifiedAt: now.toISOString() };
+    return {
+      id: packetResult.rows[0].id,
+      receiptHash: verification.receiptHash,
+      verifiedAt: now.toISOString(),
+      ownerId,
+    };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
@@ -460,7 +597,7 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
           verifiedAt: verified.verifiedAt,
         },
       };
-      broadcast({ type: "packet", ...receipt });
+      broadcast({ type: "packet", ...receipt }, verified.ownerId);
       res.json({ ok: true, receipt });
       return;
     }
@@ -596,16 +733,27 @@ router.post("/telemetry/pi2/bootstrap-tokens", requirePiOperatorAdmin, async (re
     res.status(400).json({ error: "invalid_node_id" });
     return;
   }
+  const ownerId = piTelemetryOwnerId(req);
+  if (!ownerId) {
+    res.status(403).json({ error: "stable_pi_fleet_owner_identity_required" });
+    return;
+  }
+  const deploymentId = process.env.PI_TELEMETRY_DEPLOYMENT_ID?.trim() || null;
+  if (deploymentId && !/^[A-Za-z0-9._:-]{2,128}$/.test(deploymentId)) {
+    res.status(503).json({ error: "pi_telemetry_deployment_identity_invalid" });
+    return;
+  }
   const tokenId = crypto.randomUUID();
   const secret = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
   try {
     await ensurePiTelemetryTables();
     const inserted = await pool.query<{ created_at: Date | string }>(
-      `INSERT INTO pi_telemetry_bootstrap_tokens (token_id, node_id, token_hash, expires_at)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO pi_telemetry_bootstrap_tokens
+         (token_id, node_id, token_hash, expires_at, owner_id, deployment_id)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING created_at`,
-      [tokenId, nodeId, crypto.createHash("sha256").update(secret).digest("hex"), expiresAt],
+      [tokenId, nodeId, crypto.createHash("sha256").update(secret).digest("hex"), expiresAt, ownerId, deploymentId],
     );
     const issuedAt = new Date(inserted.rows[0].created_at).toISOString();
     res.status(201).json({
@@ -626,6 +774,11 @@ router.get(
   "/telemetry/pi2/bootstrap-tokens/:ticketId/status",
   requirePiOperatorAdmin,
   async (req: Request, res: Response) => {
+    const ownerId = piTelemetryOwnerId(req);
+    if (!ownerId) {
+      res.status(403).json({ error: "stable_pi_fleet_owner_identity_required" });
+      return;
+    }
     const ticketId = Array.isArray(req.params.ticketId) ? req.params.ticketId[0] : req.params.ticketId;
     if (!ticketId || ticketId.length > 128) {
       res.status(400).json({ error: "invalid_pi2_bootstrap_ticket_id" });
@@ -639,10 +792,14 @@ router.get(
         expires_at: Date | string;
         consumed_at: Date | string | null;
         enrolled_key_id: string | null;
+        enrolled_public_key_id: string | null;
       }>(
-        `SELECT created_at, node_id, expires_at, consumed_at, enrolled_key_id
-         FROM pi_telemetry_bootstrap_tokens WHERE token_id = $1`,
-        [ticketId],
+        `SELECT t.created_at, t.node_id, t.expires_at, t.consumed_at, t.enrolled_key_id,
+                k.public_key_id AS enrolled_public_key_id
+         FROM pi_telemetry_bootstrap_tokens t
+         LEFT JOIN pi_telemetry_node_keys k ON k.key_id = t.enrolled_key_id
+         WHERE t.token_id = $1 AND t.owner_id = $2`,
+        [ticketId, ownerId],
       );
       const row = result.rows[0];
       if (!row) {
@@ -655,7 +812,7 @@ router.get(
         nodeId: row.node_id,
         expiresAt: new Date(row.expires_at).toISOString(),
         consumedAt: row.consumed_at ? new Date(row.consumed_at).toISOString() : null,
-        enrolledKeyId: row.enrolled_key_id ?? null,
+        enrolledKeyId: row.enrolled_public_key_id ?? row.enrolled_key_id ?? null,
       });
     } catch (error) {
       logRouteError(req, error, "PI2 bootstrap ticket status lookup failed");
@@ -688,12 +845,14 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
     await client.query("BEGIN");
     const tokenResult = await client.query<{
       node_id: string;
+      owner_id: string | null;
+      deployment_id: string | null;
       token_hash: string;
       expires_at: Date | string;
       consumed_at: Date | string | null;
       enrolled_key_id: string | null;
     }>(
-      `SELECT node_id, token_hash, expires_at, consumed_at, enrolled_key_id
+      `SELECT node_id, owner_id, deployment_id, token_hash, expires_at, consumed_at, enrolled_key_id
        FROM pi_telemetry_bootstrap_tokens WHERE token_id = $1 FOR UPDATE`,
       [tokenId],
     );
@@ -706,15 +865,22 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
       res.status(403).json({ error: "invalid_or_expired_pi2_enrollment_token" });
       return;
     }
+    if (!row.owner_id) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "legacy_unscoped_ticket_requires_reissue" });
+      return;
+    }
+    const storageNodeId = scopedNodeId(row.owner_id, row.node_id);
 
     // A consumed ticket may only recover a lost response for the exact same
     // active key. It cannot authorize key replacement or key rotation.
     if (row.consumed_at) {
       const existingResult = row.enrolled_key_id
         ? await client.query<{
-          key_id: string; node_id: string; public_key_pem: string; status: string;
+          key_id: string; node_id: string; public_node_id: string | null;
+          public_key_id: string | null; public_key_pem: string; owner_id: string | null; status: string;
         }>(
-          `SELECT key_id, node_id, public_key_pem, status
+          `SELECT key_id, node_id, public_node_id, public_key_id, public_key_pem, owner_id, status
            FROM pi_telemetry_node_keys WHERE key_id = $1 FOR UPDATE`,
           [row.enrolled_key_id],
         )
@@ -723,8 +889,10 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
       if (
         !existing ||
         existing.status !== "active" ||
-        existing.key_id !== registration.keyId ||
-        existing.node_id !== registration.nodeId ||
+        existing.owner_id !== row.owner_id ||
+        existing.public_key_id !== registration.keyId ||
+        existing.public_node_id !== registration.nodeId ||
+        existing.node_id !== storageNodeId ||
         existing.public_key_pem !== registration.publicKeyPem
       ) {
         await client.query("ROLLBACK");
@@ -733,7 +901,7 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
       }
       await client.query("COMMIT");
       res.status(200).json({
-        key: { keyId: existing.key_id, nodeId: existing.node_id, algorithm: "Ed25519", status: "active" },
+        key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" },
       });
       return;
     }
@@ -744,20 +912,23 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
       return;
     }
 
-    // A replacement ticket can recover a lost response only when the existing
-    // active key is byte-for-byte the same identity/key tuple.
+    // A replacement ticket can recover a lost response only for the same
+    // owner-bound identity and byte-for-byte identical public key.
     const existingResult = await client.query<{
-      key_id: string; node_id: string; public_key_pem: string; status: string;
+      key_id: string; node_id: string; public_node_id: string | null;
+      public_key_id: string | null; public_key_pem: string; owner_id: string | null; status: string;
     }>(
-      `SELECT key_id, node_id, public_key_pem, status
-       FROM pi_telemetry_node_keys WHERE key_id = $1 FOR UPDATE`,
-      [registration.keyId],
+      `SELECT key_id, node_id, public_node_id, public_key_id, public_key_pem, owner_id, status
+       FROM pi_telemetry_node_keys
+       WHERE owner_id = $1 AND public_node_id = $2 AND public_key_id = $3
+       FOR UPDATE`,
+      [row.owner_id, registration.nodeId, registration.keyId],
     );
     const existing = existingResult.rows[0];
     if (existing) {
       if (
         existing.status !== "active" ||
-        existing.node_id !== registration.nodeId ||
+        existing.node_id !== storageNodeId ||
         existing.public_key_pem !== registration.publicKeyPem
       ) {
         await client.query("ROLLBACK");
@@ -772,21 +943,49 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
       );
       await client.query("COMMIT");
       res.status(200).json({
-        key: { keyId: existing.key_id, nodeId: existing.node_id, algorithm: "Ed25519", status: "active" },
+        key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" },
       });
       return;
     }
 
+    const fingerprint = signingKeyFingerprint(registration.publicKeyPem);
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [fingerprint]);
+    const boundKeys = await client.query<{ owner_id: string | null; public_key_pem: string }>(
+      `SELECT owner_id, public_key_pem FROM pi_telemetry_node_keys FOR UPDATE`,
+    );
+    if (boundKeys.rows.some((candidate) => {
+      try {
+        return candidate.owner_id !== row.owner_id &&
+          signingKeyFingerprint(candidate.public_key_pem) === fingerprint;
+      } catch {
+        return false;
+      }
+    })) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "pi2_signing_key_already_bound_to_another_scope" });
+      return;
+    }
+
+    const storedKeyId = `scoped-key:${crypto.randomUUID()}`;
     await client.query(
-      `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
-       VALUES ($1, $2, $3, 'Ed25519', 'active')`,
-      [registration.keyId, registration.nodeId, registration.publicKeyPem],
+      `INSERT INTO pi_telemetry_node_keys
+         (key_id, node_id, public_key_pem, algorithm, status, public_node_id, public_key_id, owner_id, deployment_id)
+       VALUES ($1, $2, $3, 'Ed25519', 'active', $4, $5, $6, $7)`,
+      [
+        storedKeyId,
+        storageNodeId,
+        registration.publicKeyPem,
+        registration.nodeId,
+        registration.keyId,
+        row.owner_id,
+        row.deployment_id,
+      ],
     );
     await client.query(
       `UPDATE pi_telemetry_bootstrap_tokens
        SET consumed_at = NOW(), enrolled_key_id = $2
        WHERE token_id = $1 AND consumed_at IS NULL`,
-      [tokenId, registration.keyId],
+      [tokenId, storedKeyId],
     );
     await client.query("COMMIT");
     res.status(201).json({ key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" } });
@@ -806,7 +1005,7 @@ router.post("/telemetry/pi2/enroll", async (req: Request, res: Response) => {
 // ── Node signing-key registry (operator-administered only) ───────────────────
 // A node can never attach or replace its own key during ingest. Operators enroll
 // a public Ed25519 key first, then the node proves possession on every v1 receipt.
-router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/telemetry/node-keys", requirePiGlobalOperatorAdmin, async (req: Request, res: Response) => {
   const body = isRecord(req.body) ? req.body : {};
   const registration = parseNodeKeyRegistration(body);
   if (!registration) {
@@ -814,27 +1013,49 @@ router.post("/telemetry/node-keys", requireAuth, requireAdmin, async (req: Reque
     return;
   }
 
+  const client = await pool.connect();
   try {
     await ensurePiTelemetryTables();
-    await pool.query(
+    await client.query("BEGIN");
+    const fingerprint = signingKeyFingerprint(registration.publicKeyPem);
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [fingerprint]);
+    const boundKeys = await client.query<{ public_key_pem: string }>(
+      `SELECT public_key_pem FROM pi_telemetry_node_keys FOR UPDATE`,
+    );
+    if (boundKeys.rows.some((candidate) => {
+      try {
+        return signingKeyFingerprint(candidate.public_key_pem) === fingerprint;
+      } catch {
+        return false;
+      }
+    })) {
+      await client.query("ROLLBACK");
+      res.status(409).json({ error: "signing_key_already_registered" });
+      return;
+    }
+    await client.query(
       `INSERT INTO pi_telemetry_node_keys (key_id, node_id, public_key_pem, algorithm, status)
        VALUES ($1, $2, $3, 'Ed25519', 'active')`,
       [registration.keyId, registration.nodeId, registration.publicKeyPem],
     );
+    await client.query("COMMIT");
     res.status(201).json({
       key: { keyId: registration.keyId, nodeId: registration.nodeId, algorithm: "Ed25519", status: "active" },
     });
   } catch (error) {
+    await client.query("ROLLBACK");
     if ((error as Error & { code?: string }).code === "23505") {
       res.status(409).json({ error: "node_key_id_already_registered" });
       return;
     }
     logRouteError(req, error, "telemetry node-key registration failed");
     res.status(500).json({ error: "node_key_registration_failed" });
+  } finally {
+    client.release();
   }
 });
 
-router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, async (req: Request, res: Response) => {
+router.post("/telemetry/node-keys/:keyId/revoke", requirePiGlobalOperatorAdmin, async (req: Request, res: Response) => {
   const keyId = Array.isArray(req.params.keyId) ? req.params.keyId[0] : req.params.keyId;
   if (!keyId || !/^[A-Za-z0-9._:-]{4,136}$/.test(keyId)) {
     res.status(400).json({ error: "invalid_key_id" });
@@ -846,10 +1067,10 @@ router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, asy
     const result = await pool.query(
       `UPDATE pi_telemetry_node_keys
        SET status = 'revoked', revoked_at = NOW()
-       WHERE key_id = $1 AND status = 'active'`,
+       WHERE (key_id = $1 OR public_key_id = $1) AND status = 'active'`,
       [keyId],
     );
-    if (result.rowCount !== 1) {
+    if (!result.rowCount) {
       res.status(404).json({ error: "active_node_key_not_found" });
       return;
     }
@@ -860,20 +1081,54 @@ router.post("/telemetry/node-keys/:keyId/revoke", requireAuth, requireAdmin, asy
   }
 });
 
+router.post("/telemetry/my-node-keys/:nodeId/:keyId/revoke", requirePiTelemetryOwner, async (req: Request, res: Response) => {
+  const nodeId = Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId;
+  const keyId = Array.isArray(req.params.keyId) ? req.params.keyId[0] : req.params.keyId;
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  if (!nodeId || !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) ||
+      !keyId || !/^[A-Za-z0-9._:-]{4,136}$/.test(keyId)) {
+    res.status(400).json({ error: "invalid_node_or_key_id" });
+    return;
+  }
+
+  try {
+    await ensurePiTelemetryTables();
+    const result = await pool.query(
+      `UPDATE pi_telemetry_node_keys
+       SET status = 'revoked', revoked_at = NOW()
+       WHERE owner_id = $1 AND public_node_id = $2 AND public_key_id = $3 AND status = 'active'`,
+      [ownerId, nodeId, keyId],
+    );
+    if (!result.rowCount) {
+      res.status(404).json({ error: "active_owned_node_key_not_found" });
+      return;
+    }
+    res.json({ key: { nodeId, keyId, status: "revoked" } });
+  } catch (error) {
+    logRouteError(req, error, "owned telemetry node-key revocation failed");
+    res.status(500).json({ error: "owned_node_key_revocation_failed" });
+  }
+});
+
 // Expose only active Ed25519 node IDs, with role hints sourced from the
 // latest independently verified receipt signed by that same key. This is
 // used for safe operator prefill; registry labels and legacy heartbeats are
 // deliberately not treated as signed identity.
-router.get("/telemetry/node-identities", requirePiOperatorAdmin, async (req: Request, res: Response) => {
+async function sendNodeIdentities(
+  req: Request,
+  res: Response,
+  ownerId: string | null,
+): Promise<void> {
   try {
     await ensurePiTelemetryTables();
     const { rows } = await pool.query<{
       node_id: string;
       role: string | null;
       last_verified_at: string | null;
-    }>(`
+    }>(
+      `
       SELECT DISTINCT ON (k.node_id)
-        k.node_id,
+        COALESCE(k.public_node_id, k.node_id) AS node_id,
         CASE WHEN p.payload->>'role' IN ('sovereign', 'pentest')
           THEN p.payload->>'role' ELSE NULL END AS role,
         p.verified_at AS last_verified_at
@@ -881,13 +1136,19 @@ router.get("/telemetry/node-identities", requirePiOperatorAdmin, async (req: Req
       LEFT JOIN LATERAL (
         SELECT payload, verified_at
         FROM pi_telemetry_packets
-        WHERE node_id = k.node_id AND key_id = k.key_id AND crypto_status = 'verified'
+        WHERE node_id = k.node_id AND key_id = k.key_id
+          AND owner_id IS NOT DISTINCT FROM k.owner_id
+          AND crypto_status = 'verified'
         ORDER BY received_at DESC
         LIMIT 1
       ) p ON TRUE
       WHERE k.status = 'active' AND k.algorithm = 'Ed25519'
+        AND ($1::text IS NULL OR k.owner_id = $1)
       ORDER BY k.node_id, p.verified_at DESC NULLS LAST, k.created_at DESC
-    `);
+      `,
+      [ownerId],
+    );
+    res.setHeader("Cache-Control", "private, no-store");
     res.json({
       identities: rows.map(row => ({
         nodeId: row.node_id,
@@ -899,6 +1160,18 @@ router.get("/telemetry/node-identities", requirePiOperatorAdmin, async (req: Req
     logRouteError(req, error, "signed Pi identity query failed");
     res.status(500).json({ error: "signed_node_identities_unavailable" });
   }
+}
+
+router.get("/telemetry/node-identities/mine", requirePiTelemetryOwner, async (req: Request, res: Response) => {
+  await sendNodeIdentities(req, res, (req as any).piTelemetryOwnerId as string);
+});
+
+router.get("/telemetry/node-identities/global", requirePiGlobalOperatorAdmin, async (req: Request, res: Response) => {
+  await sendNodeIdentities(req, res, null);
+});
+
+router.get("/telemetry/node-identities", requirePiGlobalOperatorAdmin, async (req: Request, res: Response) => {
+  await sendNodeIdentities(req, res, null);
 });
 
 const SIGNED_FLEET_FRESHNESS_SECONDS = 150;
@@ -957,27 +1230,29 @@ export function signedFleetStatus(
     : "stale";
 }
 
-// This view intentionally derives membership and identity only from active
-// Ed25519 registry keys and their own accepted, verified signed receipts.
-router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
-  // This response includes operator-visible fleet identifiers and receipt
-  // metadata. Never let a shared cache retain a previous operator's snapshot.
+async function sendSignedFleet(
+  req: Request,
+  res: Response,
+  ownerId: string | null,
+): Promise<void> {
   res.setHeader("Cache-Control", "private, no-store");
   try {
     await ensurePiTelemetryTables();
     type FleetRow = {
       node_id: string;
       key_id: string;
+      owner_id: string | null;
       verified_at: string | Date | null;
       received_at: string | Date | null;
       receipt_hash: string | null;
       epoch_seq: string | null;
       payload: Record<string, unknown> | null;
     };
-    const { rows } = await pool.query<FleetRow>(`
-      SELECT DISTINCT ON (k.node_id)
-        k.node_id,
-        k.key_id,
+    const { rows } = await pool.query<FleetRow>(
+      `SELECT DISTINCT ON (k.node_id)
+        COALESCE(k.public_node_id, k.node_id) AS node_id,
+        COALESCE(k.public_key_id, k.key_id) AS key_id,
+        k.owner_id,
         p.verified_at,
         p.received_at,
         p.receipt_hash,
@@ -989,14 +1264,18 @@ router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Reques
         FROM pi_telemetry_packets
         WHERE node_id = k.node_id
           AND key_id = k.key_id
+          AND owner_id IS NOT DISTINCT FROM k.owner_id
           AND accepted = TRUE
           AND crypto_status = 'verified'
         ORDER BY received_at DESC, id DESC
         LIMIT 1
       ) p ON TRUE
       WHERE k.status = 'active' AND k.algorithm = 'Ed25519'
+        AND ($1::text IS NULL OR k.owner_id = $1)
       ORDER BY k.node_id, p.received_at DESC NULLS LAST, k.created_at DESC, k.key_id
-    `);
+    `,
+      [ownerId],
+    );
     const capturedAt = new Date();
     res.json({
       nodes: rows.map((row) => {
@@ -1011,6 +1290,12 @@ router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Reques
           epochSeq: row.epoch_seq === null ? null : Number(row.epoch_seq),
           payload,
           status: signedFleetStatus(row.received_at, capturedAt),
+          ...(ownerId === null
+            ? {
+              ownerId: row.owner_id,
+              ownership: row.owner_id === null ? "legacy-unscoped" : "scoped",
+            }
+            : {}),
         };
       }),
       freshnessSeconds: SIGNED_FLEET_FRESHNESS_SECONDS,
@@ -1020,10 +1305,24 @@ router.get("/telemetry/signed-fleet", requirePiOperatorAdmin, async (req: Reques
     logRouteError(req, error, "signed Pi fleet query failed");
     res.status(500).json({ error: "signed_fleet_unavailable" });
   }
+}
+
+// User access always passes a stable owner scope and excludes null-owner
+// legacy records. The root route is reserved for a super-admin global view.
+router.get("/telemetry/signed-fleet/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
+  await sendSignedFleet(req, res, (req as any).piTelemetryOwnerId as string);
+});
+
+router.get("/telemetry/signed-fleet/global", requirePiGlobalOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
+  await sendSignedFleet(req, res, null);
+});
+
+router.get("/telemetry/signed-fleet", requirePiGlobalOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
+  await sendSignedFleet(req, res, null);
 });
 
 // ── GET /api/telemetry/stream (SSE) ──────────────────────────────────────────
-router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: Response) => {
+function openTelemetryStream(req: Request, res: Response, ownerId: string | null): void {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -1031,7 +1330,7 @@ router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: 
   res.flushHeaders();
 
   const clientId = crypto.randomUUID();
-  sseClients.push({ id: clientId, res });
+  sseClients.push({ id: clientId, res, ownerId });
 
   // Send heartbeat every 15 s
   const hb = setInterval(() => {
@@ -1046,6 +1345,14 @@ router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: 
     const idx = sseClients.findIndex(c => c.id === clientId);
     if (idx !== -1) sseClients.splice(idx, 1);
   });
+}
+
+router.get("/telemetry/stream", requireTelemetryReadAccess, (req: Request, res: Response) => {
+  openTelemetryStream(req, res, (req as any).piTelemetryOwnerId as string);
+});
+
+router.get("/telemetry/stream/global", requirePiGlobalOperatorAdmin, (req: Request, res: Response) => {
+  openTelemetryStream(req, res, null);
 });
 
 // ── GET /api/telemetry/nodes ──────────────────────────────────────────────────
@@ -1055,15 +1362,25 @@ router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, 
 
     // Edge beacons run every 60 s. Use a grace interval so scheduler or network
     // jitter does not flap a healthy server offline at the exact boundary.
+    const ownerId = (req as any).piTelemetryOwnerId as string;
     await pool.query(
       `UPDATE pi_telemetry_nodes SET status = 'offline'
-       WHERE last_seen < NOW() - INTERVAL '150 seconds' AND status = 'online'`
+       WHERE owner_id = $1 AND last_seen < NOW() - INTERVAL '150 seconds' AND status = 'online'`,
+      [ownerId],
     );
 
     type NodeRow = { id: number; node_id: string; role: string; label: string; last_seen: string | null; status: string; ip_address: string | null; registered_at: string };
     const { rows } = await pool.query<NodeRow>(
-      `SELECT id, node_id, role, label, last_seen, status, ip_address, registered_at
-       FROM pi_telemetry_nodes ORDER BY registered_at ASC`
+      `SELECT n.id, COALESCE(k.public_node_id, n.node_id) AS node_id,
+              n.role, n.label, n.last_seen, n.status, n.ip_address, n.registered_at
+       FROM pi_telemetry_nodes n
+       LEFT JOIN LATERAL (
+         SELECT public_node_id FROM pi_telemetry_node_keys
+         WHERE node_id = n.node_id AND owner_id = n.owner_id AND status = 'active'
+         ORDER BY created_at DESC LIMIT 1
+       ) k ON TRUE
+       WHERE n.owner_id = $1 ORDER BY n.registered_at ASC`,
+      [ownerId],
     );
 
     // Always include the hub (API server itself)
@@ -1088,6 +1405,7 @@ router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, 
 router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request, res: Response) => {
   const limit = Math.min(Number(req.query.limit ?? 50), 200);
   const nodeId = req.query.nodeId as string | undefined;
+  const ownerId = (req as any).piTelemetryOwnerId as string;
 
   try {
     await ensurePiTelemetryTables();
@@ -1109,12 +1427,15 @@ router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request
       received_at: string;
     };
     const { rows } = await pool.query<PacketRow>(
-      `SELECT id, node_id, epoch_seq, payload, crta_hash, verified, accepted, receipt_version,
-              key_id, receipt_hash, crypto_status, crypto_error, verified_at, received_at
-       FROM pi_telemetry_packets
-       ${nodeId ? "WHERE node_id = $2" : ""}
-       ORDER BY received_at DESC LIMIT $1`,
-      nodeId ? [limit, nodeId] : [limit]
+      `SELECT p.id, COALESCE(k.public_node_id, p.node_id) AS node_id, p.epoch_seq,
+              p.payload, p.crta_hash, p.verified, p.accepted, p.receipt_version,
+              COALESCE(k.public_key_id, p.key_id) AS key_id, p.receipt_hash,
+              p.crypto_status, p.crypto_error, p.verified_at, p.received_at
+       FROM pi_telemetry_packets p
+       LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id AND k.owner_id = p.owner_id
+       WHERE p.owner_id = $1 AND ($2::text IS NULL OR COALESCE(k.public_node_id, p.node_id) = $2)
+       ORDER BY p.received_at DESC LIMIT $3`,
+      [ownerId, nodeId ?? null, limit],
     );
     res.json({ packets: rows });
   } catch (err) {
@@ -1126,6 +1447,7 @@ router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request
 // An authenticated workspace can export the signed payload and public key to
 // reproduce the Ed25519 check and receipt hash with an independent verifier.
 router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+  const ownerId = (req as any).piTelemetryOwnerId as string;
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id < 1) {
@@ -1151,13 +1473,14 @@ router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (r
       public_key_pem: string | null;
     };
     const result = await pool.query<ProofRow>(
-      `SELECT p.id, p.node_id, p.epoch_seq, p.payload, p.receipt_version, p.key_id, p.issued_at,
+      `SELECT p.id, COALESCE(k.public_node_id, p.node_id) AS node_id, p.epoch_seq,
+              p.payload, p.receipt_version, COALESCE(k.public_key_id, p.key_id) AS key_id, p.issued_at,
               p.prev_receipt_hash, p.signature, p.receipt_hash, p.crypto_status, p.verified_at,
               k.public_key_pem
        FROM pi_telemetry_packets p
-       LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id
-       WHERE p.id = $1`,
-      [id],
+       LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id AND k.owner_id = p.owner_id
+       WHERE p.id = $1 AND p.owner_id = $2`,
+      [id, ownerId],
     );
     const row = result.rows[0];
     if (!row) {
@@ -1204,19 +1527,20 @@ router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (r
 
 // ── GET /api/telemetry/status ─────────────────────────────────────────────────
 router.get("/telemetry/status", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+  const ownerId = (req as any).piTelemetryOwnerId as string;
   try {
     await ensurePiTelemetryTables();
 
     type CountRow = { total: string };
     const [nodesRes, packetsRes] = await Promise.all([
-      pool.query<CountRow>(`SELECT COUNT(*) AS total FROM pi_telemetry_nodes`),
-      pool.query<CountRow>(`SELECT COUNT(*) AS total FROM pi_telemetry_packets`),
+      pool.query<CountRow>(`SELECT COUNT(*) AS total FROM pi_telemetry_nodes WHERE owner_id = $1`, [ownerId]),
+      pool.query<CountRow>(`SELECT COUNT(*) AS total FROM pi_telemetry_packets WHERE owner_id = $1`, [ownerId]),
     ]);
 
     res.json({
       nodes: Number(nodesRes.rows[0].total),
       packets: Number(packetsRes.rows[0].total),
-      sseSubscribers: sseClients.length,
+      sseSubscribers: sseClients.filter((client) => client.ownerId === ownerId).length,
       serverTime: new Date().toISOString(),
     });
   } catch (error) {
@@ -1608,7 +1932,8 @@ router.post("/pi-telemetry/heartbeat", async (req: Request, res: Response) => {
 // ── GET /api/pi-telemetry/sovereignpi-fleet ────────────────────────────────────
 // Returns the latest receipt per SovereignPi node type with staleness flag.
 // A node is considered stale if its last heartbeat was >5 minutes ago.
-router.get("/pi-telemetry/sovereignpi-fleet", requireTelemetryReadAccess, async (_req: Request, res: Response) => {
+router.get("/pi-telemetry/sovereignpi-fleet", requireTelemetryReadAccess, async (req: Request, res: Response) => {
+  const ownerId = (req as any).piTelemetryOwnerId as string;
   try {
     await ensurePiTelemetryTables();
 
@@ -1630,9 +1955,10 @@ router.get("/pi-telemetry/sovereignpi-fleet", requireTelemetryReadAccess, async 
         p.received_at
       FROM pi_telemetry_packets p
       WHERE p.accepted = TRUE
+        AND p.owner_id = $1
         AND payload->>'receiptType' IN ('${receiptTypeList}')
       ORDER BY payload->>'receiptType', p.received_at DESC
-    `);
+    `, [ownerId]);
 
     const STALE_MS = 150_000; // supports the 30/60 s agents plus normal delivery jitter
     const now = Date.now();

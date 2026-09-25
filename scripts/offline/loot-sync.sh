@@ -13,6 +13,7 @@
 #    --hub-url URL          Hub URL (default: reads HUB_URL from .env.offline)
 #    --node-id ID           Pi node ID (default: hostname)
 #    --loot-dir DIR         Local loot staging dir (default: /var/gp/loot)
+#    --pcap-dir DIR         Local Hub PCAP dir (default: /var/gp/pcap)
 #    --mount-base DIR       USB mount base dir (default: /media/pi or /run/media)
 #    --dry-run              Print what would be synced without doing it
 #    --quiet                Suppress progress output
@@ -33,6 +34,7 @@ DEVICE="auto"
 HUB_URL=""
 NODE_ID="$(hostname | tr -d '.-' | head -c 16)"
 LOOT_DIR="/var/gp/loot"
+PCAP_DIR="${PCAP_DIR:-/var/gp/pcap}"
 DRY_RUN=0
 QUIET=0
 
@@ -53,6 +55,7 @@ while [[ $# -gt 0 ]]; do
     --hub-url)      HUB_URL="$2"; shift 2 ;;
     --node-id)      NODE_ID="$2"; shift 2 ;;
     --loot-dir)     LOOT_DIR="$2"; shift 2 ;;
+    --pcap-dir)     PCAP_DIR="$2"; shift 2 ;;
     --mount-base)   MOUNT_BASES=("$2"); shift 2 ;;
     --dry-run)      DRY_RUN=1; shift ;;
     --quiet)        QUIET=1; shift ;;
@@ -65,6 +68,106 @@ log() { [[ $QUIET -eq 1 ]] && return; printf '  %s\n' "$*"; }
 step() { [[ $QUIET -eq 1 ]] && return; printf '\n  ── %s\n' "$*"; }
 ok()   { printf '  ✓ %s\n' "$*"; }
 warn() { printf '  ⚠ %s\n' "$*" >&2; }
+
+file_sha256() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
+
+file_size() {
+  if stat -c '%s' "$1" >/dev/null 2>&1; then
+    stat -c '%s' "$1"
+  else
+    stat -f '%z' "$1"
+  fi
+}
+
+flush_dir() {
+  python3 - "$1" <<'PY'
+import os
+import sys
+fd = os.open(sys.argv[1], os.O_RDONLY)
+try:
+    os.fsync(fd)
+finally:
+    os.close(fd)
+PY
+}
+
+flush_file() {
+  python3 - "$1" <<'PY'
+import os
+import sys
+fd = os.open(sys.argv[1], os.O_RDONLY)
+try:
+    os.fsync(fd)
+finally:
+    os.close(fd)
+PY
+}
+
+# Verified temporary copy plus atomic hard-link create-if-absent. An identical
+# retry is safe; different bytes never overwrite the existing capture.
+store_pcap_noclobber() {
+  local source="$1" destination="$2" expected_sha="$3" expected_size="$4"
+  local parent temp actual_sha actual_size
+  parent="$(dirname "$destination")"
+  if [[ -L "$parent" || ! -d "$parent" || -L "$destination" ]]; then
+    warn "Unsafe PCAP storage path: $destination"
+    return 1
+  fi
+  if [[ -e "$destination" ]]; then
+    if [[ -f "$destination" ]] &&
+       actual_size="$(file_size "$destination")" &&
+       actual_sha="$(file_sha256 "$destination")" &&
+       [[ "$actual_size" == "$expected_size" && "$actual_sha" == "$expected_sha" ]]; then
+      return 0
+    fi
+    warn "PCAP filename collision with different bytes: $destination"
+    return 1
+  fi
+
+  temp="$(mktemp "$parent/.gp-pcap-copy.XXXXXX")" || {
+    warn "Cannot create temporary PCAP in $parent"
+    return 1
+  }
+  if ! cp -pP "$source" "$temp" || [[ -L "$temp" || ! -f "$temp" ]]; then
+    rm -f "$temp"
+    warn "Could not safely copy PCAP: $source"
+    return 1
+  fi
+  chmod 0600 "$temp" || { rm -f "$temp"; return 1; }
+  actual_size="$(file_size "$temp")" || { rm -f "$temp"; return 1; }
+  actual_sha="$(file_sha256 "$temp")" || { rm -f "$temp"; return 1; }
+  if [[ "$actual_size" != "$expected_size" || "$actual_sha" != "$expected_sha" ]]; then
+    rm -f "$temp"
+    warn "PCAP copy size/hash verification failed: $source"
+    return 1
+  fi
+  flush_file "$temp" || {
+    rm -f "$temp"
+    warn "Could not sync verified PCAP bytes before staging: $source"
+    return 1
+  }
+  if ! ln "$temp" "$destination" 2>/dev/null; then
+    rm -f "$temp"
+    if [[ -f "$destination" && ! -L "$destination" ]] &&
+       [[ "$(file_size "$destination")" == "$expected_size" ]] &&
+       [[ "$(file_sha256 "$destination")" == "$expected_sha" ]]; then
+      return 0
+    fi
+    warn "Could not create PCAP without overwriting an existing file: $destination"
+    return 1
+  fi
+  rm -f "$temp"
+  flush_dir "$parent" || {
+    warn "PCAP was staged but its containing directory could not be synced: $parent"
+    return 1
+  }
+}
 
 # ── Load Hub URL from .env.offline if not provided ────────────────────────────
 ENV_FILE="${OFFLINE_ENV_FILE:-$HOME/.env.offline}"
@@ -80,10 +183,25 @@ if [[ -z "$HUB_URL" ]]; then
 fi
 HUB_URL="${HUB_URL:-http://localhost:8080}"
 
+normalize_hub_api_base() {
+  local base="${1%/}"
+  while [[ "$base" == */ ]]; do base="${base%/}"; done
+  case "$base" in
+    */api-server/api|*/api) printf '%s' "$base" ;;
+    */api-server)          printf '%s/api' "$base" ;;
+    # A standalone Mac/Pi Hub and published site mount their API at /api.
+    # A Replit path-routed preview needs the caller to pass /api-server
+    # explicitly; guessing that prefix breaks the default localhost Hub.
+    *)                     printf '%s/api' "$base" ;;
+  esac
+}
+HUB_API_BASE="$(normalize_hub_api_base "$HUB_URL")"
+
 KOJIE_API_KEY="${KOJIE_API_KEY:-$(grep '^KOJIE_API_KEY=' "$ENV_FILE" 2>/dev/null | head -1 | sed 's/^KOJIE_API_KEY=//' | tr -d '"' || true)}"
 
 step "Guardian Posse™ Loot Sync"
 log "Hub        : $HUB_URL"
+log "Hub API    : $HUB_API_BASE"
 log "Node ID    : $NODE_ID"
 log "Loot dir   : $LOOT_DIR"
 log "Device     : $DEVICE"
@@ -114,7 +232,7 @@ post_loot() {
   ts="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 
   if [[ $DRY_RUN -eq 1 ]]; then
-    log "DRYRUN: POST $HUB_URL/api-server/api/loot/ingest"
+    log "DRYRUN: POST $HUB_API_BASE/loot/ingest"
     log "DRYRUN:   device=$device count=$count"
     return 0
   fi
@@ -136,7 +254,7 @@ print(json.dumps({
   local http_code
   http_code="$(curl -s -o /tmp/gp-loot-resp.json -w "%{http_code}" \
     --max-time 15 \
-    -X POST "$HUB_URL/api-server/api/loot/ingest" \
+    -X POST "$HUB_API_BASE/loot/ingest" \
     -H "Content-Type: application/json" \
     -H "x-api-key: $KOJIE_API_KEY" \
     -d "$payload" 2>/dev/null || echo "000")"
@@ -213,73 +331,141 @@ sync_squirrel() {
     return 1
   fi
   log "Mount point : $mount"
+  if [[ -L "$mount" || ! -d "$mount" ]]; then
+    warn "Packet Squirrel mount must be a real directory (not a symlink)."
+    return 1
+  fi
 
   local pcap_src="$mount/loot"
-  [[ -d "$mount/captures" ]] && pcap_src="$mount/captures"
-  [[ -d "$mount/pcap" ]]     && pcap_src="$mount/pcap"
+  [[ -d "$mount/captures" && ! -L "$mount/captures" ]] && pcap_src="$mount/captures"
+  [[ -d "$mount/pcap" && ! -L "$mount/pcap" ]] && pcap_src="$mount/pcap"
 
-  if [[ ! -d "$pcap_src" ]]; then
+  if [[ ! -d "$pcap_src" || -L "$pcap_src" ]]; then
     warn "No capture folder found on Packet Squirrel mount at $mount"
     log  "Tried: loot/, captures/, pcap/"
     return 1
   fi
 
-  local count pcap_files raw_preview
-  count="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \) | wc -l | tr -d ' ')"
-  pcap_files="$(find "$pcap_src" \( -name "*.pcap" -o -name "*.pcapng" \))"
+  local count=0 src_file raw_preview
+  while IFS= read -r -d '' src_file; do count=$((count+1)); done \
+    < <(find "$pcap_src" -type f \( -iname "*.pcap" -o -iname "*.pcapng" \) -print0)
+  if [[ "$count" -eq 0 ]]; then
+    warn "No regular PCAP/PCAPNG files found on Packet Squirrel."
+    return 1
+  fi
   raw_preview="PacketSquirrel PCAPs: $count files. Sizes: $(du -sh "$pcap_src" 2>/dev/null | cut -f1)"
 
   log "PCAPs found : $count"
   log "Source dir  : $pcap_src"
 
-  local pcap_dest="$LOOT_DIR/packet-squirrel-$(date +%s)"
-  local gp_pcap_dir="/var/gp/pcap"
+  local run_id="$(date +%s)-$$"
+  local pcap_dest="$LOOT_DIR/packet-squirrel-$run_id"
+  local gp_pcap_dir="$PCAP_DIR"
 
   if [[ $DRY_RUN -eq 0 ]]; then
-    mkdir -p "$pcap_dest" "$gp_pcap_dir"
-    # Security: enumerate only regular files (find -type f excludes symlinks).
-    # Symlinks from untrusted USB devices are skipped to prevent traversal attacks.
-    while IFS= read -r src_file; do
-      cp "$src_file" "$pcap_dest/" 2>/dev/null || true
-    done < <(find "$pcap_src" -type f \( -name "*.pcap" -o -name "*.pcapng" \))
-    # Also copy regular-file PCAPs to the GP pcap directory
-    find "$pcap_dest" -type f \( -name "*.pcap" -o -name "*.pcapng" \) -exec cp {} "$gp_pcap_dir/" \; 2>/dev/null || true
-    ok "PCAPs staged to $pcap_dest"
-    ok "PCAPs also copied to $gp_pcap_dir"
+    if [[ -L "$LOOT_DIR" || -L "$gp_pcap_dir" ]]; then
+      warn "Configured Packet Squirrel storage directories may not be symlinks."
+      return 1
+    fi
+    mkdir -p -m 0700 "$LOOT_DIR" "$gp_pcap_dir"
+    if [[ -L "$LOOT_DIR" || -L "$gp_pcap_dir" || -e "$pcap_dest" ]]; then
+      warn "Unsafe or colliding Packet Squirrel staging path."
+      return 1
+    fi
+    mkdir -m 0700 "$pcap_dest"
 
-    # Upload each PCAP to the Hub so it appears in /api/loot/pcap/list even
-    # when the Pi and Hub are separate machines. Falls back gracefully if the
-    # Hub is unreachable (local copy in $gp_pcap_dir is still the source of
-    # truth on a collocated single-machine deployment).
-    while IFS= read -r pcap; do
-      [[ -z "$pcap" ]] && continue
-      local sha size fname enc_fname http_code
-      sha="$(sha256sum "$pcap" | cut -d' ' -f1 2>/dev/null || echo "unknown")"
-      size="$(stat -c%s "$pcap" 2>/dev/null || stat -f%z "$pcap" 2>/dev/null || echo "0")"
-      fname="$(basename "$pcap")"
-      enc_fname="$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$fname" 2>/dev/null || printf '%s' "$fname")"
-
-      # Upload binary to Hub PCAP store
-      http_code="$(curl -s -o /tmp/gp-pcap-upload-resp.json -w "%{http_code}" \
-        --max-time 60 \
-        -X POST "$HUB_URL/api-server/api/loot/pcap/upload?filename=${enc_fname}" \
-        -H "Authorization: Bearer $KOJIE_API_KEY" \
-        -H "Content-Type: application/octet-stream" \
-        --data-binary "@$pcap" 2>/dev/null || echo "000")"
-
-      if [[ "$http_code" == "200" ]]; then
-        ok "PCAP uploaded to Hub: $fname (sha256=${sha:0:12}… size=${size}B)"
-      else
-        warn "Hub PCAP upload returned HTTP $http_code for $fname — local copy still at $gp_pcap_dir/$fname"
+    local index=0 base ext stem safe_stem fname staged sha size expected_response response_file http_code
+    local upload_failed=0
+    while IFS= read -r -d '' src_file; do
+      [[ -f "$src_file" && ! -L "$src_file" ]] || {
+        warn "Skipping source that is no longer a regular non-symlink file."
+        upload_failed=1
+        continue
+      }
+      base="$(basename "$src_file")"
+      ext="${base##*.}"
+      ext="$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')"
+      case "$ext" in pcap|pcapng) ;; *) continue ;; esac
+      stem="${base%.*}"
+      safe_stem="$(printf '%s' "$stem" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '_' | cut -c1-80)"
+      [[ -n "$safe_stem" ]] || safe_stem="capture"
+      index=$((index+1))
+      fname="squirrel-${run_id}-$(printf '%04d' "$index")-${safe_stem}.${ext}"
+      staged="$pcap_dest/$fname"
+      if [[ -L "$src_file" ]] || ! sha="$(file_sha256 "$src_file")" ||
+         ! size="$(file_size "$src_file")" || [[ "$size" -le 0 ]]; then
+        warn "Unable to read a non-empty Packet Squirrel PCAP safely: $base"
+        upload_failed=1
+        continue
       fi
 
-      # Post metadata receipt (compliance artifact) regardless of upload result
-      post_loot "PacketSquirrel" "1" "[]" "PCAP: $fname sha256=$sha size=${size}B"
-    done < <(find "$pcap_dest" \( -name "*.pcap" -o -name "*.pcapng" \))
+      if ! store_pcap_noclobber "$src_file" "$staged" "$sha" "$size"; then
+        upload_failed=1
+        continue
+      fi
+      if ! store_pcap_noclobber "$staged" "$gp_pcap_dir/$fname" "$sha" "$size"; then
+        upload_failed=1
+        continue
+      fi
+      ok "PCAP saved locally: $gp_pcap_dir/$fname (sha256=$sha size=${size}B)"
+
+      response_file="$(mktemp "${TMPDIR:-/tmp}/gp-pcap-upload.XXXXXX")" || {
+        warn "Cannot create a temporary Hub response file."
+        upload_failed=1
+        continue
+      }
+      http_code="$(curl -sS -o "$response_file" -w "%{http_code}" \
+        --max-time 60 \
+        -X POST "$HUB_API_BASE/loot/pcap/upload?filename=${fname}" \
+        -H "Authorization: Bearer $KOJIE_API_KEY" \
+        -H "Content-Type: application/octet-stream" \
+        -H "X-PCAP-SHA256: $sha" \
+        -H "X-PCAP-Size: $size" \
+        --data-binary "@$staged" 2>/dev/null || echo "000")"
+
+      expected_response="$(python3 - "$response_file" "$fname" "$sha" "$size" <<'PY'
+import json
+import sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+    ok = (
+        data.get("ok") is True
+        and data.get("filename") == sys.argv[2]
+        and data.get("sha256") == sys.argv[3]
+        and str(data.get("sizeBytes")) == sys.argv[4]
+    )
+    print("yes" if ok else "no")
+except Exception:
+    print("no")
+PY
+)"
+      rm -f "$response_file"
+      if [[ "$http_code" != "200" || "$expected_response" != "yes" ]]; then
+        warn "Hub did not confirm the exact PCAP bytes (HTTP $http_code; $fname). Local verified copies are retained for retry."
+        upload_failed=1
+        continue
+      fi
+
+      ok "Hub verified PCAP: $fname (sha256=$sha size=${size}B)"
+      if ! post_loot "PacketSquirrel" "1" "[]" "PCAP: $fname sha256=$sha size=${size}B"; then
+        warn "PCAP is safely stored, but its LOOT-CR metadata receipt was not acknowledged."
+        upload_failed=1
+      fi
+    done < <(find "$pcap_src" -type f \( -iname "*.pcap" -o -iname "*.pcapng" \) -print0)
+
+    if [[ "$upload_failed" -ne 0 ]]; then
+      warn "One or more Packet Squirrel files failed staging or Hub verification; no success is reported for those files."
+      return 1
+    fi
+    flush_dir "$pcap_dest" && flush_dir "$gp_pcap_dir" || {
+      warn "PCAP bytes were copied, but local directory metadata could not be synced."
+      return 1
+    }
+    log "Retention boundary: local copies remain on this Hub's configured filesystem; backup/retention are host-managed. Cloud autoscale storage is not claimed durable."
   else
     log "DRYRUN: would copy $pcap_src → $pcap_dest and $gp_pcap_dir"
-    log "DRYRUN: would POST each PCAP binary to $HUB_URL/api-server/api/loot/pcap/upload"
-    log "DRYRUN: would post $count PCAP artifacts to Hub"
+    log "DRYRUN: would verify each staged size and SHA-256 before Hub upload"
+    log "DRYRUN: would issue a metadata receipt only after an exact Hub size/hash acknowledgement"
   fi
 }
 

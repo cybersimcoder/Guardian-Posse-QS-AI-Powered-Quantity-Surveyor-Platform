@@ -234,10 +234,10 @@ describe("Dashboard — data loaded", () => {
     const Cmp = await getComponent();
     render(<Cmp />);
 
-    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Cloud heartbeat fresh · deployment-wide Pi2 identity/);
+    expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/Cloud heartbeat fresh · scoped Pi2 identity/);
     expect(screen.getByTestId("pi2-signed-presence-age").textContent).toMatch(/45s ago/);
     expect(screen.getByTestId("link-pi2-command-center").getAttribute("href")).toBe("/kojie-tools/pentest-pi");
-    expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/not a customer\/project-owned device/i);
+    expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/owner-scoped fleet identity/i);
     expect(screen.getByTestId("pi2-signed-presence").textContent).toMatch(/does not establish local Hub connectivity, tool installation, PCAP capture, or testing authorization/i);
     expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/\bconnected\b/i);
   });
@@ -354,7 +354,7 @@ describe("Dashboard — data loaded", () => {
     });
     render(<Cmp />);
     expect(screen.getByTestId("pi2-signed-presence-status").textContent).toMatch(/operator access required/i);
-    expect(screen.getByTestId("pi2-signed-presence-error").textContent).toMatch(/deployment-wide.*unknown, not offline/i);
+    expect(screen.getByTestId("pi2-signed-presence-error").textContent).toMatch(/scoped.*unknown, not offline/i);
     expect(screen.getByTestId("pi2-signed-presence-status").textContent).not.toMatch(/connected|offline/i);
     expect(screen.getByTestId("pi2-signed-presence").className).not.toMatch(/border-emerald/);
   });

@@ -128,7 +128,7 @@ export const getSignedPiFleetQueryKey = () => ['signedPiFleet'];
 export function useGetSignedPiFleet() {
   return useQuery<SignedFleet>({
     queryKey: getSignedPiFleetQueryKey(),
-    queryFn: async () => parseSignedFleet(await apiFetch<unknown>('/telemetry/signed-fleet', {
+    queryFn: async () => parseSignedFleet(await apiFetch<unknown>('/telemetry/signed-fleet/mine', {
       cache: 'no-store',
     })),
     refetchInterval: 30_000,

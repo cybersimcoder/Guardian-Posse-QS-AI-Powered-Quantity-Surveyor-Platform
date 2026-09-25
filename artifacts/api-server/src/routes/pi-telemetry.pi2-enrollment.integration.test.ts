@@ -9,6 +9,8 @@ import router, { ensurePiTelemetryTables } from "./pi-telemetry.js";
 const NODE_ID = "pi2-enrollment-retry-contract-test";
 const KEY_ID = `${NODE_ID}-ed25519`;
 const ADMIN_TOKEN = generateToken("pi2-enrollment-test@example.test", true);
+const previousScopeMode = process.env.PI_TELEMETRY_SCOPE_MODE;
+const previousDeploymentId = process.env.PI_TELEMETRY_DEPLOYMENT_ID;
 
 describe("PI2 enrollment retry recovery and ticket status", () => {
   const app = express().use(express.json()).use("/api", router);
@@ -73,9 +75,14 @@ describe("PI2 enrollment retry recovery and ticket status", () => {
   }
 
   beforeAll(async () => {
+    process.env.PI_TELEMETRY_SCOPE_MODE = "single-tenant";
+    process.env.PI_TELEMETRY_DEPLOYMENT_ID = "pi2-enrollment-integration";
     await ensurePiTelemetryTables();
     await pool.query("DELETE FROM pi_telemetry_bootstrap_tokens WHERE node_id = $1", [NODE_ID]);
-    await pool.query("DELETE FROM pi_telemetry_node_keys WHERE node_id = $1", [NODE_ID]);
+    await pool.query(
+      "DELETE FROM pi_telemetry_node_keys WHERE node_id = $1 OR public_node_id = $1",
+      [NODE_ID],
+    );
     await new Promise<void>((resolve) => {
       server = app.listen(0, "127.0.0.1", resolve);
     });
@@ -86,10 +93,17 @@ describe("PI2 enrollment retry recovery and ticket status", () => {
 
   afterAll(async () => {
     await pool.query("DELETE FROM pi_telemetry_bootstrap_tokens WHERE node_id = $1", [NODE_ID]);
-    await pool.query("DELETE FROM pi_telemetry_node_keys WHERE node_id = $1", [NODE_ID]);
+    await pool.query(
+      "DELETE FROM pi_telemetry_node_keys WHERE node_id = $1 OR public_node_id = $1",
+      [NODE_ID],
+    );
     await new Promise<void>((resolve, reject) => {
       server.close((error) => error ? reject(error) : resolve());
     });
+    if (previousScopeMode === undefined) delete process.env.PI_TELEMETRY_SCOPE_MODE;
+    else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
+    if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+    else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
   });
 
   it("recovers only the exact active key and reports ticket-bound status without the secret", async () => {

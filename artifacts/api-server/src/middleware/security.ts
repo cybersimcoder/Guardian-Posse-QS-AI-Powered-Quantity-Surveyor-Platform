@@ -26,8 +26,22 @@ export function generateActionToken(email: string, action: string): string {
 export function verifyToken(token: string): { email: string; isAdmin: boolean } | null {
   if (!JWT_SECRET) return null;
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { email: string; isAdmin: boolean };
-    return { email: payload.email, isAdmin: !!payload.isAdmin };
+    const payload = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
+    // Session tokens are the narrow `{ email, isAdmin }` legacy shape.
+    // In particular, action/OTP tokens carry a `purpose` and `sub` but are
+    // signed by the same secret; never treat their truthy verification as a
+    // user session or offline deployment identity.
+    if (
+      typeof payload.email !== "string" ||
+      !payload.email.trim() ||
+      typeof payload.isAdmin !== "boolean" ||
+      payload.purpose !== undefined ||
+      payload.action !== undefined ||
+      payload.sub !== undefined
+    ) {
+      return null;
+    }
+    return { email: payload.email, isAdmin: payload.isAdmin };
   } catch {
     return null;
   }

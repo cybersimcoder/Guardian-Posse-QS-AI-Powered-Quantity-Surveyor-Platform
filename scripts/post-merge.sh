@@ -551,6 +551,9 @@ echo "sync-check: mint-pi dry-run installer verified — OK"
 bash scripts/offline/test-loot-sync-auto-detect.sh
 echo "sync-check: loot sync auto-detect (dry-run) verified — OK"
 
+bash scripts/offline/test-loot-sync-squirrel.sh
+echo "sync-check: Packet Squirrel PCAP staging/ack fixture verified — OK"
+
 bash scripts/offline/test-pi-preflight-check.sh
 echo "sync-check: Pi preflight checks verified — OK"
 

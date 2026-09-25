@@ -3,14 +3,13 @@
  * Shows loot artifacts ingested from SharkJack, Bash Bunny, and Packet Squirrel.
  * Each artifact carries an AI-generated CMMC/NIST compliance mapping and CRTA tag.
  *
- * Auth: uses Clerk session token (useAuth().getToken()) — the shared KOJIE_API_KEY
- * is never stored or sent from the browser.
+ * Access: global loot and PCAP records require a GP platform superadmin token.
+ * The shared machine API key and ordinary Clerk/customer sessions grant no read access.
  *
  * Route: /loot-viewer
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { useAuth } from "@clerk/react";
 import { API_BASE } from "@/lib/api";
 import {
   Download, Radio, RefreshCw, ShieldAlert,
@@ -36,8 +35,8 @@ interface LootArtifact {
 interface PcapFile {
   filename: string;
   sizeBytes: number;
-  /** SHA-256 of the first 64 KiB only — a fast fingerprint for display. */
-  sha256Partial: string;
+  /** SHA-256 of all stored file bytes. */
+  sha256: string;
   capturedAt: string;
   nodeId?: string;
 }
@@ -126,9 +125,17 @@ function ArtifactCard({ artifact }: { artifact: LootArtifact }) {
 }
 
 // ── PCAP File Row ────────────────────────────────────────────────────────────
-// Downloads use the Clerk session token (Authorization: Bearer) since
-// pcap/download accepts requireClerkAuth in the browser context.
-function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<string | null> }) {
+// Downloads use the GP platform superadmin token; Clerk sessions and the
+// machine API key are intentionally not read credentials for global PCAPs.
+function PcapRow({
+  pcap,
+  getToken,
+  onAccessDenied,
+}: {
+  pcap: PcapFile;
+  getToken: () => Promise<string | null>;
+  onAccessDenied: (status: 401 | 403) => void;
+}) {
   const [downloading, setDownloading] = useState(false);
 
   const download = async () => {
@@ -138,6 +145,10 @@ function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<s
       const r = await fetch(`${API_BASE}loot/pcap/download/${encodeURIComponent(pcap.filename)}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
+      if (r.status === 401 || r.status === 403) {
+        onAccessDenied(r.status);
+        return;
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const blob = await r.blob();
       const url = URL.createObjectURL(blob);
@@ -163,7 +174,7 @@ function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<s
         <div className="text-[10px] font-mono text-zinc-500 flex gap-3 mt-0.5">
           <span>{fmt(pcap.sizeBytes)}</span>
           {pcap.nodeId && <span>node: {pcap.nodeId}</span>}
-          <span className="truncate" title="SHA-256 of first 64 KiB (partial fingerprint)">fp: {pcap.sha256Partial.slice(0, 12)}…</span>
+          <span className="truncate" title={`Full-file SHA-256: ${pcap.sha256}`}>sha256: {pcap.sha256.slice(0, 12)}…</span>
         </div>
       </div>
       <span className="text-[10px] font-mono text-zinc-600 shrink-0">
@@ -183,15 +194,54 @@ function PcapRow({ pcap, getToken }: { pcap: PcapFile; getToken: () => Promise<s
 
 // ── Main Page ────────────────────────────────────────────────────────────────
 export default function LootViewer() {
-  const { getToken, isSignedIn, isLoaded } = useAuth();
+  const [access, setAccess] = useState<"checking" | "superadmin" | "unauthenticated" | "forbidden" | "unavailable">("checking");
   const [artifacts,  setArtifacts]  = useState<LootArtifact[]>([]);
   const [pcaps,      setPcaps]      = useState<PcapFile[]>([]);
   const [loading,    setLoading]    = useState(false);
   const [lastUpdate, setLastUpdate] = useState<string | null>(null);
   const [filter,     setFilter]     = useState<string>("all");
+  const getToken = useCallback(async () => localStorage.getItem("platform_token"), []);
+  const onAccessDenied = useCallback((status: 401 | 403) => {
+    if (status === 401) {
+      localStorage.removeItem("platform_token");
+      setAccess("unauthenticated");
+    } else {
+      setAccess("forbidden");
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const token = localStorage.getItem("platform_token");
+    if (!token) {
+      setAccess("unauthenticated");
+      return () => { active = false; };
+    }
+    fetch(`${API_BASE}platform/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(async response => {
+        if (!active) return;
+        if (response.status === 401) {
+          localStorage.removeItem("platform_token");
+          setAccess("unauthenticated");
+          return;
+        }
+        if (response.status === 403) {
+          setAccess("forbidden");
+          return;
+        }
+        if (!response.ok) {
+          setAccess("unavailable");
+          return;
+        }
+        const body = await response.json() as { user?: { role?: string } };
+        setAccess(body.user?.role === "superAdmin" ? "superadmin" : "forbidden");
+      })
+      .catch(() => { if (active) setAccess("unavailable"); });
+    return () => { active = false; };
+  }, []);
 
   const fetchAll = useCallback(async () => {
-    if (!isSignedIn) return;
+    if (access !== "superadmin") return;
     setLoading(true);
     try {
       const token = await getToken();
@@ -203,6 +253,15 @@ export default function LootViewer() {
         fetch(`${API_BASE}loot/list`, { headers }),
         fetch(`${API_BASE}loot/pcap/list`, { headers }),
       ]);
+      if ([lootRes.status, pcapRes.status].includes(401)) {
+        localStorage.removeItem("platform_token");
+        setAccess("unauthenticated");
+        return;
+      }
+      if ([lootRes.status, pcapRes.status].includes(403)) {
+        setAccess("forbidden");
+        return;
+      }
 
       if (lootRes.ok) {
         const d = await lootRes.json() as { artifacts?: LootArtifact[] };
@@ -215,23 +274,51 @@ export default function LootViewer() {
       setLastUpdate(new Date().toLocaleTimeString());
     } catch { /* network not reachable */ }
     finally { setLoading(false); }
-  }, [isSignedIn, getToken]);
+  }, [access, getToken]);
 
   useEffect(() => { void fetchAll(); }, [fetchAll]);
 
   const devices: string[] = ["all", ...Array.from(new Set(artifacts.map((a: LootArtifact) => a.device)))];
   const visible: LootArtifact[] = filter === "all" ? artifacts : artifacts.filter((a: LootArtifact) => a.device === filter);
 
-  // ── Sign-in gate ─────────────────────────────────────────────────────────
-  if (isLoaded && !isSignedIn) {
+  // ── Global GP superadmin gate ─────────────────────────────────────────────
+  if (access === "checking") {
+    return <div className="min-h-screen bg-zinc-950 text-zinc-400 flex items-center justify-center">Checking GP superadmin access…</div>;
+  }
+  if (access === "unauthenticated") {
     return (
       <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
         <div className="text-center max-w-sm">
           <Lock className="w-10 h-10 text-rose-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold mb-2">Sign in required</h2>
+          <h2 className="text-xl font-bold mb-2">GP superadmin sign-in required</h2>
           <p className="text-zinc-400 text-sm">
-            The Hak5 Loot Viewer requires a Guardian Posse account. Sign in from the navigation bar to access captured loot artifacts and PCAP files.
+            Global loot metadata and PCAP bytes are restricted to GP superadmins. Customer/tenant sessions and the shared machine key do not grant access.
           </p>
+          <a href="/platform-login" className="inline-block mt-4 text-rose-300 underline">Sign in to the local Hub</a>
+        </div>
+      </div>
+    );
+  }
+  if (access === "forbidden") {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
+        <div className="text-center max-w-sm">
+          <Lock className="w-10 h-10 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-xl font-bold mb-2">GP superadmin access required</h2>
+          <p className="text-zinc-400 text-sm">
+            This global evidence view is not customer-owned or tenant-scoped. Only the GP platform superadmin role can access it.
+          </p>
+        </div>
+      </div>
+    );
+  }
+  if (access === "unavailable") {
+    return (
+      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
+        <div className="text-center max-w-sm">
+          <Lock className="w-10 h-10 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-xl font-bold mb-2">Unable to verify GP superadmin access</h2>
+          <p className="text-zinc-400 text-sm">The Hub authorization service is unavailable. No global loot or PCAP data was loaded.</p>
         </div>
       </div>
     );
@@ -337,6 +424,9 @@ export default function LootViewer() {
             <span className="text-zinc-500">— captured by Pi2 field agent</span>
             <span className="ml-auto">{pcaps.length} files</span>
           </div>
+          <p className="text-[10px] text-zinc-600 mb-3">
+            Hub-local filesystem only; retention and backups are host-managed. Autoscale instance disk is not durable cloud storage.
+          </p>
           {pcaps.length === 0 ? (
             <div className="rounded-xl border border-zinc-800/50 bg-zinc-900/20 py-10 text-center">
               <HardDrive className="w-7 h-7 text-zinc-700 mx-auto mb-2" />
@@ -347,7 +437,9 @@ export default function LootViewer() {
             </div>
           ) : (
             <div className="space-y-2">
-              {pcaps.map((p: PcapFile) => <PcapRow key={p.filename} pcap={p} getToken={getToken} />)}
+              {pcaps.map((p: PcapFile) => (
+                <PcapRow key={p.filename} pcap={p} getToken={getToken} onAccessDenied={onAccessDenied} />
+              ))}
             </div>
           )}
         </section>

@@ -56,7 +56,7 @@ describe("PiFleetDashboard fleet contract", () => {
     }), { status: 200, headers: { "Content-Type": "application/json" } }));
     await expect(fetchSignedNodeIdentities(vi.fn().mockResolvedValue("clerk-admin")))
       .resolves.toEqual([{ nodeId: "custom-pi", role: "pentest", lastVerifiedAt: null }]);
-    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/node-identities", expect.objectContaining({
+    expect(fetchMock).toHaveBeenCalledWith("/api/telemetry/node-identities/mine", expect.objectContaining({
       credentials: "include",
       headers: { Authorization: "Bearer clerk-admin" },
     }));

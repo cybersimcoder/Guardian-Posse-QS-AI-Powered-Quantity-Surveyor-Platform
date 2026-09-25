@@ -46,7 +46,7 @@ export function parseSignedFleet(value: unknown): SignedFleet {
 
 export async function fetchSignedFleet(getToken: () => Promise<string | null>): Promise<SignedFleet> {
   const token = await getToken();
-  const response = await fetch(`${API_BASE}telemetry/signed-fleet`, {
+  const response = await fetch(`${API_BASE}telemetry/signed-fleet/mine`, {
     credentials: "include",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });

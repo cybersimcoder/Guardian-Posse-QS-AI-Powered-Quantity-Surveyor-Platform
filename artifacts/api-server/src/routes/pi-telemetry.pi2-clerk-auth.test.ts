@@ -2,16 +2,35 @@ import express from "express";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-const { getUser } = vi.hoisted(() => ({
-  getUser: vi.fn(async (userId: string) => ({
+const { getUser, poolQuery } = vi.hoisted(() => {
+  const getUser = vi.fn(async (userId: string) => ({
     primaryEmailAddressId: "primary",
     emailAddresses: [{
       id: "primary",
       emailAddress: userId === "clerk-admin" ? "pi-admin@example.test" : "pi-user@example.test",
       verification: { status: "verified" },
     }],
-  })),
-}));
+  }));
+  const poolQuery = vi.fn(async (sql: string, _params?: unknown[]) => {
+    if (sql.includes("INSERT INTO pi_telemetry_bootstrap_tokens")) {
+      return { rows: [{ created_at: new Date("2025-01-01T00:00:00.000Z") }] };
+    }
+    if (sql.includes("SELECT t.created_at, t.node_id, t.expires_at, t.consumed_at, t.enrolled_key_id")) {
+      return {
+        rows: [{
+          created_at: new Date("2025-01-01T00:00:00.000Z"),
+          node_id: "pi2-clerk-auth-test",
+          expires_at: new Date("2025-01-01T00:30:00.000Z"),
+          consumed_at: null,
+          enrolled_key_id: null,
+          enrolled_public_key_id: null,
+        }],
+      };
+    }
+    return { rows: [] };
+  });
+  return { getUser, poolQuery };
+});
 
 vi.mock("@clerk/express", () => ({
   getAuth: (req: { headers: Record<string, string | undefined> }) => ({
@@ -29,28 +48,14 @@ vi.mock("@workspace/db", () => ({
   db: { insert: vi.fn(() => ({ values: vi.fn().mockResolvedValue(undefined) })) },
   auditLogsTable: {},
   pool: {
-    query: vi.fn(async (sql: string) => {
-      if (sql.includes("INSERT INTO pi_telemetry_bootstrap_tokens")) {
-        return { rows: [{ created_at: new Date("2025-01-01T00:00:00.000Z") }] };
-      }
-      if (sql.includes("SELECT created_at, node_id, expires_at, consumed_at, enrolled_key_id")) {
-        return {
-          rows: [{
-            created_at: new Date("2025-01-01T00:00:00.000Z"),
-            node_id: "pi2-clerk-auth-test",
-            expires_at: new Date("2025-01-01T00:30:00.000Z"),
-            consumed_at: null,
-            enrolled_key_id: null,
-          }],
-        };
-      }
-      return { rows: [] };
-    }),
+    query: poolQuery,
   },
 }));
 
 const previousNodeEnv = process.env.NODE_ENV;
 const previousSessionSecret = process.env.SESSION_SECRET;
+const previousScopeMode = process.env.PI_TELEMETRY_SCOPE_MODE;
+const previousDeploymentId = process.env.PI_TELEMETRY_DEPLOYMENT_ID;
 const previousPlatformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
 process.env.NODE_ENV = "development";
 process.env.SESSION_SECRET = "pi-telemetry-clerk-auth-test-secret";
@@ -93,16 +98,6 @@ describe("Pi operator routes multi-session admin authorization", () => {
       path: "/telemetry/pi2/nearby",
       successStatus: 409,
     },
-    {
-      method: "GET",
-      path: "/telemetry/signed-fleet",
-      successStatus: 200,
-    },
-    {
-      method: "GET",
-      path: "/telemetry/node-identities",
-      successStatus: 200,
-    },
   ];
 
   beforeAll(async () => {
@@ -144,6 +139,10 @@ describe("Pi operator routes multi-session admin authorization", () => {
     else process.env.NODE_ENV = previousNodeEnv;
     if (previousSessionSecret === undefined) delete process.env.SESSION_SECRET;
     else process.env.SESSION_SECRET = previousSessionSecret;
+    if (previousScopeMode === undefined) delete process.env.PI_TELEMETRY_SCOPE_MODE;
+    else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
+    if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+    else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
     if (previousPlatformDescriptor) Object.defineProperty(process, "platform", previousPlatformDescriptor);
     else Reflect.deleteProperty(process, "platform");
   });
@@ -191,8 +190,65 @@ describe("Pi operator routes multi-session admin authorization", () => {
     expect(await request(route, "clerk-admin", `Bearer ${platformUserToken}`)).toBe(403);
   });
 
-  it("continues to allow legacy administrator sessions", async () => {
+  it("fails closed for legacy sessions without an explicit offline deployment identity", async () => {
+    delete process.env.PI_TELEMETRY_SCOPE_MODE;
+    delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+    expect(await request(routeCases[0], undefined, `Bearer ${legacyAdminToken}`)).toBe(403);
+  });
+
+  it("allows legacy administrator sessions in explicitly scoped offline mode", async () => {
+    process.env.PI_TELEMETRY_SCOPE_MODE = "single-tenant";
+    process.env.PI_TELEMETRY_DEPLOYMENT_ID = "pi2-clerk-auth-offline";
     expect(await request(routeCases[0], undefined, `Bearer ${legacyAdminToken}`)).toBe(201);
+    if (previousScopeMode === undefined) delete process.env.PI_TELEMETRY_SCOPE_MODE;
+    else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
+    if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+    else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
+  });
+
+  it("uses one configured deployment owner for all platform users in single-tenant mode", async () => {
+    process.env.PI_TELEMETRY_SCOPE_MODE = "single-tenant";
+    process.env.PI_TELEMETRY_DEPLOYMENT_ID = "shared-offline-pi";
+    try {
+      const readOwnerFor = async (token: string) => {
+        poolQuery.mockClear();
+        const response = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+          headers: { authorization: `Bearer ${token}` },
+        });
+        expect(response.status).toBe(200);
+        const query = poolQuery.mock.calls.find(([sql]) =>
+          sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+        );
+        return query?.[1]?.[0];
+      };
+
+      expect(await readOwnerFor(platformUserToken)).toBe("deployment:shared-offline-pi");
+      expect(await readOwnerFor(platformAdminToken)).toBe("deployment:shared-offline-pi");
+    } finally {
+      if (previousScopeMode === undefined) delete process.env.PI_TELEMETRY_SCOPE_MODE;
+      else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
+      if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+      else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
+    }
+  });
+
+  it("does not accept action-token JWTs as offline legacy sessions", async () => {
+    process.env.PI_TELEMETRY_SCOPE_MODE = "single-tenant";
+    process.env.PI_TELEMETRY_DEPLOYMENT_ID = "shared-offline-pi";
+    try {
+      const { generateActionToken, verifyToken } = await import("../middleware/security.js");
+      const actionToken = generateActionToken("legacy-pi-admin@example.test", "update_ai_timeout");
+      expect(verifyToken(actionToken)).toBeNull();
+      const response = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+        headers: { authorization: `Bearer ${actionToken}` },
+      });
+      expect(response.status).toBe(401);
+    } finally {
+      if (previousScopeMode === undefined) delete process.env.PI_TELEMETRY_SCOPE_MODE;
+      else process.env.PI_TELEMETRY_SCOPE_MODE = previousScopeMode;
+      if (previousDeploymentId === undefined) delete process.env.PI_TELEMETRY_DEPLOYMENT_ID;
+      else process.env.PI_TELEMETRY_DEPLOYMENT_ID = previousDeploymentId;
+    }
   });
 
   it("returns the explicit Mac Hub requirement to an authorized non-Mac caller", async () => {
@@ -201,5 +257,94 @@ describe("Pi operator routes multi-session admin authorization", () => {
     });
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ error: "mac_hub_required" });
+  });
+
+  it("reserves global fleet and identity views for super-admins", async () => {
+    const fleetResponse = await fetch(`${baseUrl}/api/telemetry/signed-fleet`, {
+      headers: { "x-test-clerk-user": "clerk-admin" },
+    });
+    expect(fleetResponse.status).toBe(403);
+    const identitiesResponse = await fetch(`${baseUrl}/api/telemetry/node-identities`, {
+      headers: { "x-test-clerk-user": "clerk-admin" },
+    });
+    expect(identitiesResponse.status).toBe(403);
+    const platformAdminResponse = await fetch(`${baseUrl}/api/telemetry/signed-fleet/global`, {
+      headers: { authorization: `Bearer ${platformAdminToken}` },
+    });
+    expect(platformAdminResponse.status).toBe(403);
+    const superAdminResponse = await fetch(`${baseUrl}/api/telemetry/signed-fleet/global`, {
+      headers: { authorization: `Bearer ${platformSuperAdminToken}` },
+    });
+    expect(superAdminResponse.status).toBe(200);
+  });
+
+  it("binds enrollment tickets and fleet queries to verified account IDs", async () => {
+    poolQuery.mockClear();
+    const issued = await fetch(`${baseUrl}/api/telemetry/pi2/bootstrap-tokens`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-test-clerk-user": "clerk-admin",
+      },
+      body: JSON.stringify({ nodeId: "pi2-clerk-auth-test", ownerId: "attacker-selected-owner" }),
+    });
+    expect(issued.status).toBe(201);
+    const insert = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("INSERT INTO pi_telemetry_bootstrap_tokens"),
+    );
+    expect(insert?.[1]).toEqual(expect.arrayContaining(["clerk:clerk-admin"]));
+
+    poolQuery.mockClear();
+    const fleet = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(fleet.status).toBe(200);
+    const scopedQuery = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+    );
+    expect(scopedQuery?.[1]).toEqual(["clerk:clerk-user"]);
+
+    poolQuery.mockClear();
+    const platformFleet = await fetch(`${baseUrl}/api/telemetry/signed-fleet/mine`, {
+      headers: { authorization: `Bearer ${platformUserToken}` },
+    });
+    expect(platformFleet.status).toBe(200);
+    const platformFleetQuery = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+    );
+    expect(platformFleetQuery?.[1]).toEqual(["platform:offline-pi-user"]);
+
+    poolQuery.mockClear();
+    const identities = await fetch(`${baseUrl}/api/telemetry/node-identities/mine`, {
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(identities.status).toBe(200);
+    const identityQuery = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("COALESCE(k.public_node_id, k.node_id) AS node_id"),
+    );
+    expect(identityQuery?.[1]).toEqual(["clerk:clerk-user"]);
+
+    poolQuery.mockClear();
+    const packets = await fetch(`${baseUrl}/api/telemetry/packets`, {
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(packets.status).toBe(200);
+    const packetQuery = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("FROM pi_telemetry_packets p"),
+    );
+    expect(packetQuery?.[0]).toContain("WHERE p.owner_id = $1");
+    expect(packetQuery?.[1]).toEqual(["clerk:clerk-user", null, 50]);
+
+    poolQuery.mockClear();
+    const revokeResponse = await fetch(`${baseUrl}/api/telemetry/my-node-keys/pi2-clerk-auth-test/pi2-key-1234/revoke`, {
+      method: "POST",
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(revokeResponse.status).toBe(404);
+    const revokeQuery = poolQuery.mock.calls.find(([sql]) =>
+      sql.includes("UPDATE pi_telemetry_node_keys"),
+    );
+    expect(revokeQuery?.[0]).toContain("WHERE owner_id = $1 AND public_node_id = $2 AND public_key_id = $3");
+    expect(revokeQuery?.[1]).toEqual(["clerk:clerk-user", "pi2-clerk-auth-test", "pi2-key-1234"]);
   });
 });

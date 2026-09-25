@@ -90,11 +90,11 @@ function Pi2SignedPresence() {
   const title = isError
     ? authStatus === 401 || authStatus === 403 ? 'Authorized operator access required' : 'Presence unavailable'
     : !showResult ? (isLoading || isFetching ? 'Checking verified presence…' : 'Presence unknown')
-      : status === 'online' ? 'Cloud heartbeat fresh · deployment-wide Pi2 identity'
+      : status === 'online' ? 'Cloud heartbeat fresh · scoped Pi2 identity'
         : status === 'stale' ? 'No fresh verified cloud heartbeat'
           : status === 'enrolled' ? 'Enrolled · no verified cloud heartbeat yet'
             : status === 'role-mismatch' ? 'Node identity role mismatch'
-              : 'No deployment-wide signed Pi2 enrollment found';
+              : 'No signed Pi2 enrollment found for this account';
   const receivedAt = showResult
     ? data?.nodes.find((entry) => entry.nodeId === PENTEST_NODE_ID)?.lastReceivedAt
     : null;
@@ -119,8 +119,8 @@ function Pi2SignedPresence() {
         <div className="min-w-0">
           <div className="text-xs font-semibold text-foreground" data-testid="pi2-signed-presence-status">{title}</div>
           <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
-            Pi2 ({PENTEST_NODE_ID}) · deployment-wide operator fleet identity, not a customer/project-owned device.
-            This admin-protected, server-verified feed confirms only a recent cloud heartbeat (max {showResult ? `${Math.min(data?.freshnessSeconds ?? SIGNED_FLEET_MAX_FRESHNESS_SECONDS, SIGNED_FLEET_MAX_FRESHNESS_SECONDS)}s` : '150s'}).
+            Pi2 ({PENTEST_NODE_ID}) · owner-scoped fleet identity; older unscoped nodes are not attributed to this account.
+            This account-scoped, server-verified feed confirms only a recent cloud heartbeat (max {showResult ? `${Math.min(data?.freshnessSeconds ?? SIGNED_FLEET_MAX_FRESHNESS_SECONDS, SIGNED_FLEET_MAX_FRESHNESS_SECONDS)}s` : '150s'}).
             It does not establish local Hub connectivity, tool installation, PCAP capture, or testing authorization.
           </p>
           {receivedAt && showResult && (
@@ -136,8 +136,8 @@ function Pi2SignedPresence() {
             <p className="mt-1 text-[10px] text-muted-foreground" role="status" data-testid="pi2-signed-presence-error">
               {inaccessible
                 ? authStatus === 401
-                  ? 'This deployment-wide feed requires a Pi operator administrator account. Presence is unknown, not offline.'
-                  : 'Your account cannot access the deployment-wide operator fleet feed. Presence is unknown, not offline.'
+                  ? 'Sign in to your fleet account to view scoped presence. Presence is unknown, not offline.'
+                  : 'Your account cannot access its scoped fleet feed. Presence is unknown, not offline.'
                 : `Signed presence could not be verified${authStatus ? ` (HTTP ${authStatus})` : ''}. Device state is unknown.`}
             </p>
           )}

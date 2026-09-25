@@ -1,0 +1,78 @@
+import type { Server } from "node:http";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const previousNodeEnv = process.env.NODE_ENV;
+const previousSessionSecret = process.env.SESSION_SECRET;
+const previousClerkSecret = process.env.CLERK_SECRET_KEY;
+const previousClerkPublishableKey = process.env.CLERK_PUBLISHABLE_KEY;
+
+describe("full app offline platform Pi authentication", () => {
+  let server: Server;
+  let baseUrl: string;
+  let ownerToken: string;
+  let superAdminToken: string;
+  let platformAdminToken: string;
+
+  beforeAll(async () => {
+    process.env.NODE_ENV = "development";
+    process.env.SESSION_SECRET = "full-app-platform-pi-auth-smoke-secret";
+    delete process.env.CLERK_SECRET_KEY;
+    delete process.env.CLERK_PUBLISHABLE_KEY;
+
+    const [{ default: app }, { generatePlatformToken }] = await Promise.all([
+      import("./app.js"),
+      import("./middleware/security.js"),
+    ]);
+    ownerToken = generatePlatformToken("offline-owner-a", "owner-a@example.test", "Owner A", "operator");
+    superAdminToken = generatePlatformToken(
+      "offline-global-superadmin",
+      "superadmin@example.test",
+      "Offline Super Admin",
+      "superAdmin",
+    );
+    platformAdminToken = generatePlatformToken(
+      "offline-admin-a",
+      "admin-a@example.test",
+      "Offline Admin",
+      "admin",
+    );
+
+    await new Promise<void>((resolve, reject) => {
+      server = app.listen(0, "127.0.0.1", () => resolve());
+      server.on("error", reject);
+    });
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("test app did not bind a TCP port");
+    baseUrl = `http://127.0.0.1:${address.port}`;
+  }, 60_000);
+
+  afterAll(async () => {
+    if (server) {
+      await new Promise<void>((resolve, reject) => {
+        server.close((error) => error ? reject(error) : resolve());
+      });
+    }
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousSessionSecret === undefined) delete process.env.SESSION_SECRET;
+    else process.env.SESSION_SECRET = previousSessionSecret;
+    if (previousClerkSecret === undefined) delete process.env.CLERK_SECRET_KEY;
+    else process.env.CLERK_SECRET_KEY = previousClerkSecret;
+    if (previousClerkPublishableKey === undefined) delete process.env.CLERK_PUBLISHABLE_KEY;
+    else process.env.CLERK_PUBLISHABLE_KEY = previousClerkPublishableKey;
+  });
+
+  async function get(path: string, token: string): Promise<Response> {
+    return fetch(`${baseUrl}/api${path}`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+  }
+
+  it("lets platform-only offline accounts reach exact owner and global fleet routes", async () => {
+    expect((await get("/telemetry/signed-fleet/mine", ownerToken)).status).toBe(200);
+    expect((await get("/telemetry/node-identities/mine", ownerToken)).status).toBe(200);
+    expect((await get("/telemetry/signed-fleet/global", superAdminToken)).status).toBe(200);
+    expect((await get("/telemetry/node-identities/global", superAdminToken)).status).toBe(200);
+    expect((await get("/telemetry/signed-fleet/global", platformAdminToken)).status).toBe(403);
+  });
+});

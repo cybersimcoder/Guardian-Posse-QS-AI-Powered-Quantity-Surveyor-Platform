@@ -5,8 +5,8 @@
 //   Pi field node (Packet Squirrel / SharkJack)
 //     └─ POST /pcap/upload  (Authorization: Bearer <key>, raw binary body)
 //           ↓  Hub saves file to PCAP_DIR
-//     └─ GET  /pcap/list    (public — dashboard poll)
-//           ↓  file appears with filename, sizeBytes, sha256Partial
+//     └─ GET  /pcap/list    (GP platform superadmin only)
+//           ↓  file appears with filename, sizeBytes, full-file sha256
 //     └─ GET  /pcap/download/:filename  (Authorization: Bearer <key>)
 //           ↓  exact bytes streamed back, Content-Type: application/vnd.tcpdump.pcap
 //
@@ -28,9 +28,11 @@
 //   always evaluates loot.ts fresh within this file.
 
 import { tmpdir } from "node:os";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, symlinkSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -39,13 +41,24 @@ import express from "express";
 
 const tmpPcapDir = mkdtempSync(join(tmpdir(), "gp-pcap-test-"));
 const TEST_API_KEY = "pcap-smoke-test-key-e2e-abc123";
+const TEST_SESSION_SECRET = "pcap-smoke-session-secret-with-sufficient-entropy";
 
 process.env["PCAP_DIR"] = tmpPcapDir;
 process.env["KOJIE_API_KEY"] = TEST_API_KEY;
+process.env["SESSION_SECRET"] = TEST_SESSION_SECRET;
 
 // ── 2. Dynamic import so the module sees the env vars above ───────────────────
 
 const { lootRouter } = await import("./loot.js");
+const { generatePlatformToken } = await import("../middleware/security.js");
+const SUPERADMIN_AUTH = {
+  kind: "bearer" as const,
+  key: generatePlatformToken("pcap-superadmin", "ops@example.test", "PCAP Test Admin", "superAdmin"),
+};
+const PLATFORM_ADMIN_AUTH = {
+  kind: "bearer" as const,
+  key: generatePlatformToken("pcap-admin", "admin@example.test", "PCAP Test Admin", "admin"),
+};
 
 // ── 3. Minimal Express server (mirrors the production middleware chain for
 //       loot routes: express.json + express.raw for binary upload + lootRouter)
@@ -88,7 +101,7 @@ afterAll(async () => {
 
 async function apiGet(
   path: string,
-  auth?: { kind: "bearer" | "xApiKey"; key: string },
+  auth: { kind: "bearer" | "xApiKey"; key: string } | null = SUPERADMIN_AUTH,
 ): Promise<{ status: number; body: unknown; headers: Headers }> {
   await serverReady;
   const headers: Record<string, string> = {};
@@ -103,11 +116,14 @@ async function uploadPcap(
   filename: string,
   body: Buffer,
   auth?: { kind: "bearer" | "xApiKey"; key: string },
+  expected?: { sha256?: string; sizeBytes?: number },
 ): Promise<{ status: number; body: unknown }> {
   await serverReady;
   const headers: Record<string, string> = { "Content-Type": "application/octet-stream" };
   if (auth?.kind === "bearer")  headers["Authorization"] = `Bearer ${auth.key}`;
   if (auth?.kind === "xApiKey") headers["x-api-key"] = auth.key;
+  if (expected?.sha256) headers["X-PCAP-SHA256"] = expected.sha256;
+  if (expected?.sizeBytes !== undefined) headers["X-PCAP-Size"] = String(expected.sizeBytes);
   const encoded = encodeURIComponent(filename);
   const res = await fetch(`${baseUrl}/pcap/upload?filename=${encoded}`, {
     method: "POST",
@@ -120,7 +136,7 @@ async function uploadPcap(
 
 async function downloadPcap(
   filename: string,
-  auth?: { kind: "bearer" | "xApiKey"; key: string },
+  auth: { kind: "bearer" | "xApiKey"; key: string } | null = SUPERADMIN_AUTH,
 ): Promise<{ status: number; bytes: Uint8Array; headers: Headers }> {
   await serverReady;
   const reqHeaders: Record<string, string> = {};
@@ -158,30 +174,32 @@ const XAPIKEY_AUTH = { kind: "xApiKey" as const, key: TEST_API_KEY };
 describe("PCAP chain — upload (Bearer) → list → download (Bearer)", () => {
   const filename = "squirrel-1752001000.pcap";
 
-  it("POST /pcap/upload with Authorization: Bearer accepts the binary and returns metadata", async () => {
+  it("POST /pcap/upload with Authorization: Bearer accepts the binary and returns its full digest", async () => {
     const { status, body } = await uploadPcap(filename, FAKE_CONTENT, BEARER_AUTH);
-    const b = body as { ok: boolean; filename: string; sizeBytes: number; sha256Partial: string };
+    const b = body as { ok: boolean; filename: string; sizeBytes: number; sha256: string; duplicate: boolean };
     expect(status).toBe(200);
     expect(b.ok).toBe(true);
     expect(b.filename).toBe(filename);
     expect(b.sizeBytes).toBe(FAKE_CONTENT.length);
-    expect(b.sha256Partial).toMatch(/^[0-9a-f]{64}$/);
+    expect(b.sha256).toBe(crypto.createHash("sha256").update(FAKE_CONTENT).digest("hex"));
+    expect(b.duplicate).toBe(false);
+    expect((body as { retentionNotice: string }).retentionNotice).toMatch(/Autoscale instance disk is not durable/);
   });
 
-  it("GET /pcap/list (public) shows the uploaded file", async () => {
+  it("GET /pcap/list (GP superadmin) shows the uploaded file", async () => {
     const { status, body } = await apiGet("/pcap/list");
     expect(status).toBe(200);
-    const b = body as { ok: boolean; pcaps: { filename: string; sizeBytes: number; sha256Partial: string; capturedAt: string }[] };
+    const b = body as { ok: boolean; pcaps: { filename: string; sizeBytes: number; sha256: string; capturedAt: string }[] };
     expect(b.ok).toBe(true);
     const entry = b.pcaps.find(p => p.filename === filename);
     expect(entry, `${filename} should appear in pcap list after upload`).toBeDefined();
     expect(entry!.sizeBytes).toBe(FAKE_CONTENT.length);
-    expect(entry!.sha256Partial).toMatch(/^[0-9a-f]{64}$/);
+    expect(entry!.sha256).toBe(crypto.createHash("sha256").update(FAKE_CONTENT).digest("hex"));
     expect(entry!.capturedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it("GET /pcap/download/:filename with Authorization: Bearer streams exact bytes", async () => {
-    const { status, bytes, headers } = await downloadPcap(filename, BEARER_AUTH);
+    const { status, bytes, headers } = await downloadPcap(filename);
     expect(status).toBe(200);
     expect(headers.get("content-type")).toContain("application/vnd.tcpdump.pcap");
     expect(headers.get("content-disposition")).toContain("attachment");
@@ -190,10 +208,10 @@ describe("PCAP chain — upload (Bearer) → list → download (Bearer)", () => 
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Suite 2: Upload with x-api-key, download with x-api-key (direct API callers)
+// Suite 2: Machine API key may upload, but does not authorize PCAP reads.
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe("PCAP chain — upload (x-api-key) → download (x-api-key)", () => {
+describe("PCAP access — machine upload key is not a read credential", () => {
   const filename = "sharkjack-1752002000.pcap";
 
   it("POST /pcap/upload with x-api-key header is accepted", async () => {
@@ -202,27 +220,112 @@ describe("PCAP chain — upload (x-api-key) → download (x-api-key)", () => {
     expect((body as { ok: boolean }).ok).toBe(true);
   });
 
-  it("GET /pcap/download/:filename with x-api-key streams exact bytes", async () => {
-    const { status, bytes } = await downloadPcap(filename, XAPIKEY_AUTH);
-    expect(status).toBe(200);
-    expect(Buffer.from(bytes)).toEqual(FAKE_CONTENT);
+  it("GET /pcap/download/:filename rejects x-api-key and streams bytes only for GP superadmin", async () => {
+    const denied = await downloadPcap(filename, XAPIKEY_AUTH);
+    expect(denied.status).toBe(401);
+    const allowed = await downloadPcap(filename);
+    expect(allowed.status).toBe(200);
+    expect(Buffer.from(allowed.bytes)).toEqual(FAKE_CONTENT);
+  });
+});
+
+describe("PCAP upload — immutable, verified, idempotent persistence", () => {
+  const filename = "squirrel-v1-fixture-1752002999.pcap";
+  const originalHash = crypto.createHash("sha256").update(FAKE_CONTENT).digest("hex");
+
+  it("accepts an identical retry and acknowledges exact size plus full SHA-256", async () => {
+    const first = await uploadPcap(filename, FAKE_CONTENT, BEARER_AUTH, {
+      sha256: originalHash,
+      sizeBytes: FAKE_CONTENT.length,
+    });
+    const retry = await uploadPcap(filename, FAKE_CONTENT, BEARER_AUTH, {
+      sha256: originalHash,
+      sizeBytes: FAKE_CONTENT.length,
+    });
+    expect(first.status).toBe(200);
+    expect(retry.status).toBe(200);
+    expect(retry.body).toMatchObject({
+      ok: true,
+      filename,
+      sizeBytes: FAKE_CONTENT.length,
+      sha256: originalHash,
+      duplicate: true,
+    });
+  });
+
+  it("rejects a different capture under the same filename without changing the original", async () => {
+    const replacement = Buffer.concat([FAKE_CONTENT, Buffer.from("different capture")]);
+    const response = await uploadPcap(filename, replacement, BEARER_AUTH, {
+      sha256: crypto.createHash("sha256").update(replacement).digest("hex"),
+      sizeBytes: replacement.length,
+    });
+    expect(response.status).toBe(409);
+    const saved = await downloadPcap(filename);
+    expect(saved.status).toBe(200);
+    expect(Buffer.from(saved.bytes)).toEqual(FAKE_CONTENT);
+  });
+
+  it("rejects size/hash mismatch before creating a file", async () => {
+    const wrongSize = await uploadPcap("squirrel-v1-wrong-size.pcap", FAKE_CONTENT, BEARER_AUTH, {
+      sha256: originalHash,
+      sizeBytes: FAKE_CONTENT.length + 1,
+    });
+    const wrongHash = await uploadPcap("squirrel-v1-wrong-hash.pcap", FAKE_CONTENT, BEARER_AUTH, {
+      sha256: "0".repeat(64),
+      sizeBytes: FAKE_CONTENT.length,
+    });
+    expect(wrongSize.status).toBe(422);
+    expect(wrongHash.status).toBe(422);
+    expect((await downloadPcap("squirrel-v1-wrong-size.pcap")).status).toBe(404);
+    expect((await downloadPcap("squirrel-v1-wrong-hash.pcap")).status).toBe(404);
+  });
+
+  it("rejects an empty PCAP instead of acknowledging an empty file", async () => {
+    expect((await uploadPcap("squirrel-v1-empty.pcap", Buffer.alloc(0), BEARER_AUTH)).status).toBe(400);
+  });
+
+  it("does not acknowledge an identical retry until the parent directory fsync succeeds", async () => {
+    const retryName = "squirrel-v1-fsync-retry.pcap";
+    const originalFsync = fs.fsyncSync.bind(fs);
+    let directorySyncs = 0;
+    const fsyncSpy = vi.spyOn(fs, "fsyncSync").mockImplementation((fd: number) => {
+      if (fs.fstatSync(fd).isDirectory()) {
+        directorySyncs += 1;
+        if (directorySyncs === 1) throw new Error("fixture directory fsync failure");
+      }
+      return originalFsync(fd);
+    });
+    try {
+      const first = await uploadPcap(retryName, FAKE_CONTENT, BEARER_AUTH, {
+        sha256: originalHash,
+        sizeBytes: FAKE_CONTENT.length,
+      });
+      expect(first.status).toBe(500);
+
+      const retry = await uploadPcap(retryName, FAKE_CONTENT, BEARER_AUTH, {
+        sha256: originalHash,
+        sizeBytes: FAKE_CONTENT.length,
+      });
+      expect(retry.status).toBe(200);
+      expect(retry.body).toMatchObject({ ok: true, duplicate: true, sha256: originalHash });
+      expect(directorySyncs).toBe(2);
+    } finally {
+      fsyncSpy.mockRestore();
+    }
   });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Suite 3: sha256Partial is a hex digest (not full-file claim)
+// Suite 3: full SHA-256 metadata is accurate for the complete PCAP file.
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe("PCAP list — sha256Partial field is a 64-char hex partial fingerprint", () => {
-  it("pcap/list entry uses sha256Partial (not sha256) and is valid hex", async () => {
+describe("PCAP list — sha256 is the full-file digest", () => {
+  it("pcap/list entry uses a full sha256 digest and does not label it partial", async () => {
     const { body } = await apiGet("/pcap/list");
     const b = body as { pcaps: Record<string, unknown>[] };
-    const entry = b.pcaps[0]!;
-    // Field must be named sha256Partial, not sha256 (sha256 would mislead consumers
-    // into treating a 64-KiB-head digest as a full-file hash)
-    expect("sha256" in entry).toBe(false);
-    expect("sha256Partial" in entry).toBe(true);
-    expect(entry["sha256Partial"]).toMatch(/^[0-9a-f]{64}$/);
+    const entry = b.pcaps.find((row) => row["filename"] === "squirrel-1752001000.pcap")!;
+    expect("sha256Partial" in entry).toBe(false);
+    expect(entry["sha256"]).toBe(crypto.createHash("sha256").update(FAKE_CONTENT).digest("hex"));
   });
 });
 
@@ -257,18 +360,42 @@ describe("PCAP download — auth gates", () => {
   const filename = "squirrel-1752001000.pcap"; // uploaded in Suite 1
 
   it("GET /pcap/download/:filename with no auth → 401 or 503", async () => {
-    const { status } = await downloadPcap(filename);
-    expect([401, 503]).toContain(status);
+    const { status } = await downloadPcap(filename, null);
+    expect(status).toBe(401);
   });
 
-  it("GET /pcap/download/:filename with wrong Bearer key → 401 or 503", async () => {
-    const { status } = await downloadPcap(filename, { kind: "bearer", key: "bad-key" });
-    expect([401, 503]).toContain(status);
+  it("GET /pcap/download/:filename rejects the shared API key", async () => {
+    const { status } = await downloadPcap(filename, BEARER_AUTH);
+    expect(status).toBe(401);
   });
 
-  it("GET /pcap/download/:filename with wrong x-api-key → 401 or 503", async () => {
+  it("GET /pcap/download/:filename with wrong x-api-key → 401", async () => {
     const { status } = await downloadPcap(filename, { kind: "xApiKey", key: "bad-key" });
-    expect([401, 503]).toContain(status);
+    expect(status).toBe(401);
+  });
+
+  it("GET /pcap/download/:filename rejects a platform admin who is not superadmin", async () => {
+    const { status } = await downloadPcap(filename, PLATFORM_ADMIN_AUTH);
+    expect(status).toBe(403);
+  });
+});
+
+describe("Global loot metadata — GP superadmin only", () => {
+  it("rejects public requests, shared machine keys, and Clerk-style bearer tokens", async () => {
+    expect((await apiGet("/pcap/list", null)).status).toBe(401);
+    expect((await apiGet("/pcap/list", BEARER_AUTH)).status).toBe(401);
+    expect((await apiGet("/pcap/list", XAPIKEY_AUTH)).status).toBe(401);
+    expect((await apiGet("/pcap/list", { kind: "bearer", key: "clerk-user-token" })).status).toBe(401);
+    expect((await apiGet("/list", null)).status).toBe(401);
+    expect((await apiGet("/list", BEARER_AUTH)).status).toBe(401);
+  });
+
+  it("rejects a platform admin who is not a GP superadmin", async () => {
+    expect((await apiGet("/pcap/list", PLATFORM_ADMIN_AUTH)).status).toBe(403);
+  });
+
+  it("allows GP superadmin requests", async () => {
+    expect((await apiGet("/pcap/list", SUPERADMIN_AUTH)).status).toBe(200);
   });
 });
 
@@ -277,11 +404,10 @@ describe("PCAP download — auth gates", () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("PCAP upload — filename validation (path-traversal guard)", () => {
-  // Note: path.basename() on "../../shadow.pcap" yields "shadow.pcap" which
-  // IS a valid filename — the traversal is neutralised, not rejected.
-  // These cases are ones where the filename itself is invalid after basename.
+  // Traversal input is rejected, not silently normalised to a different name.
   const badFilenames: [string, string][] = [
     ["../etc/passwd",           "traversal — no .pcap extension"],
+    ["../../shadow.pcap",       "traversal with valid PCAP extension"],
     ["capture.txt",             "wrong extension .txt"],
     ["capture.sh",              "wrong extension .sh"],
     ["capture",                 "no extension"],
@@ -296,6 +422,18 @@ describe("PCAP upload — filename validation (path-traversal guard)", () => {
   }
 });
 
+describe("PCAP upload — existing symlink collision", () => {
+  it("never follows or replaces a symlink at the final filename", async () => {
+    const protectedPath = join(tmpPcapDir, "protected-target.pcap");
+    const symlinkPath = join(tmpPcapDir, "squirrel-symlink-collision.pcap");
+    writeFileSync(protectedPath, Buffer.from("original bytes"));
+    symlinkSync(protectedPath, symlinkPath);
+    const response = await uploadPcap("squirrel-symlink-collision.pcap", FAKE_CONTENT, BEARER_AUTH);
+    expect(response.status).toBe(409);
+    expect(readFileSync(protectedPath)).toEqual(Buffer.from("original bytes"));
+  });
+});
+
 describe("PCAP download — path-traversal guard", () => {
   const badFilenames: [string, string][] = [
     ["../etc/passwd",     "traversal with .."],
@@ -306,7 +444,7 @@ describe("PCAP download — path-traversal guard", () => {
 
   for (const [name, label] of badFilenames) {
     it(`rejects download of "${name}" — ${label}`, async () => {
-      const { status } = await downloadPcap(name, BEARER_AUTH);
+      const { status } = await downloadPcap(name);
       expect([400, 404]).toContain(status);
     });
   }
@@ -335,7 +473,7 @@ describe("PCAP edge cases", () => {
   });
 
   it("GET /pcap/download of a non-existent file → 404", async () => {
-    const { status } = await downloadPcap("ghost-99999999.pcap", BEARER_AUTH);
+    const { status } = await downloadPcap("ghost-99999999.pcap");
     expect(status).toBe(404);
   });
 

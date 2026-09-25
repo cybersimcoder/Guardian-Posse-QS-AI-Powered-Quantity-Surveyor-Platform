@@ -6,23 +6,25 @@
  * Routes:
  *   POST /api/loot/ingest              — Pi2 loot-sync.sh posts here (requireApiKey)
  *   POST /api/loot/pcap/upload         — Pi2 posts raw PCAP binary here (requireApiKey)
- *   GET  /api/loot/list                — list captured artifacts (requireClerkAuth)
- *   GET  /api/loot/:id                 — fetch a specific artifact (requireClerkAuth)
- *   GET  /api/loot/pcap/list           — list PCAP files on Hub disk (public — dashboard poll)
- *   GET  /api/loot/pcap/download/:filename — stream a PCAP file (requireApiKey)
+ *   GET  /api/loot/list                — list global artifacts (GP superadmin)
+ *   GET  /api/loot/:id                 — fetch a global artifact (GP superadmin)
+ *   GET  /api/loot/pcap/list           — list global PCAP metadata (GP superadmin)
+ *   GET  /api/loot/pcap/download/:filename — stream a PCAP file (GP superadmin)
  *
  * Auth split:
  *   Machine-to-machine (Pi nodes, loot-sync.sh): requireApiKey via x-api-key OR Bearer header
- *   Browser dashboard (LootViewer): sends API key as Bearer — same requireApiKey gate
- *   /pcap/list is intentionally public for hub dashboard polling (read-only metadata only)
+ *   Global loot metadata and bytes are restricted to the GP platform superadmin.
+ *   They are not tenant/customer-owned records. Upload remains machine-key-only.
+ *   Local disk durability depends on the Hub host; autoscale instance storage is
+ *   not a durable cloud archive.
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { Router, type Request, type Response, type NextFunction } from "express";
-import { getAuth } from "@clerk/express";
 import { requireApiKey } from "../middleware/security.js";
+import { requirePiGlobalOperatorAdmin } from "../middleware/piOperatorAdmin.js";
 import { chat } from "../lib/aiClient.js";
 import { db } from "@workspace/db";
 import { lootArtifactsTable } from "@workspace/db/schema";
@@ -31,52 +33,66 @@ import { desc, eq } from "drizzle-orm";
 export const lootRouter = Router();
 
 const PCAP_DIR = process.env.PCAP_DIR ?? "/var/gp/pcap";
+const MAX_PCAP_BYTES = 100 * 1024 * 1024;
+const PCAP_RETENTION_NOTICE =
+  "Saved to this Hub's configured local filesystem only; retention and backups depend on the host. Autoscale instance disk is not durable cloud storage.";
 
-// ── Local Clerk auth gate ─────────────────────────────────────────────────────
-// Mirrors the pattern in legal-verify.ts — signed-in user only, no admin gate.
-// Defensive: if Clerk middleware is absent (e.g. integration test env) getAuth
-// may throw; we catch and return 401 so the route stays fail-closed.
-function requireClerkAuth(req: Request, res: Response, next: NextFunction): void {
+function isSafePcapFilename(filename: string): boolean {
+  return /^[A-Za-z0-9][A-Za-z0-9_.-]{0,179}\.(?:pcap|pcapng)$/i.test(filename) &&
+    !filename.includes("..");
+}
+
+function sha256Buffer(buffer: Buffer): string {
+  return crypto.createHash("sha256").update(buffer).digest("hex");
+}
+
+function sha256Fd(fd: number, size: number): string {
+  const hash = crypto.createHash("sha256");
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  let offset = 0;
+  while (offset < size) {
+    const bytesRead = fs.readSync(fd, buffer, 0, Math.min(buffer.length, size - offset), offset);
+    if (bytesRead === 0) throw new Error("PCAP file ended before its recorded size");
+    hash.update(buffer.subarray(0, bytesRead));
+    offset += bytesRead;
+  }
+  return hash.digest("hex");
+}
+
+function inspectExistingPcap(filename: string): { sizeBytes: number; sha256: string } | null {
+  let fd: number;
   try {
-    const auth = getAuth(req);
-    const userId = auth?.userId ?? null;
-    if (!userId) {
-      res.status(401).json({ error: "Authentication required. Please sign in." });
-      return;
-    }
-    (req as any).clerkUserId = userId;
-    next();
+    fd = fs.openSync(
+      path.join(PCAP_DIR, filename),
+      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW,
+    );
   } catch {
-    res.status(401).json({ error: "Authentication required." });
+    return null;
+  }
+  try {
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile() || stat.size <= 0) return null;
+    const sha256 = sha256Fd(fd, stat.size);
+    fs.fsyncSync(fd);
+    return { sizeBytes: stat.size, sha256 };
+  } finally {
+    fs.closeSync(fd);
   }
 }
 
-// ── Dual auth gate: API key OR Clerk session ──────────────────────────────────
-// Used on PCAP download so both Pi field nodes (API key) and browser LootViewer
-// (Clerk session JWT via Bearer) can stream PCAP files.
-// Priority: API key first (fast path for M2M), then Clerk (browser session).
-function requireApiKeyOrClerk(req: Request, res: Response, next: NextFunction): void {
-  const apiKey = process.env["KOJIE_API_KEY"];
-  if (apiKey) {
-    const authHeader = req.headers["authorization"] ?? "";
-    const xApiKey    = req.headers["x-api-key"] ?? "";
-    const bearerKey  = typeof authHeader === "string" && authHeader.startsWith("Bearer ")
-      ? authHeader.slice(7)
-      : null;
-    if (bearerKey === apiKey || xApiKey === apiKey) {
-      return next();
-    }
-  }
-  // Fall through to Clerk session check
+function fsyncPcapDirectory(): void {
+  const dirFd = fs.openSync(PCAP_DIR, fs.constants.O_RDONLY);
   try {
-    const auth = getAuth(req);
-    const userId = auth?.userId ?? null;
-    if (userId) {
-      (req as any).clerkUserId = userId;
-      return next();
-    }
-  } catch { /* Clerk unavailable — fall through to 401 */ }
-  res.status(401).json({ error: "Authentication required." });
+    fs.fsyncSync(dirFd);
+  } finally {
+    fs.closeSync(dirFd);
+  }
+}
+
+// Global PCAP and loot records are unscoped; require the GP-wide superadmin
+// session. Reuse the fleet gate so Clerk and platform operators agree.
+function requireGpSuperAdmin(req: Request, res: Response, next: NextFunction): void {
+  requirePiGlobalOperatorAdmin(req, res, next);
 }
 
 interface LootIngestBody {
@@ -211,8 +227,8 @@ Only include flags and controls that are genuinely relevant.`,
   });
 });
 
-// ── GET /list — browser dashboard (Clerk session required) ───────────────────
-lootRouter.get("/list", requireClerkAuth, async (_req: Request, res: Response) => {
+// ── GET /list — global artifact metadata (GP superadmin required) ────────────
+lootRouter.get("/list", requireGpSuperAdmin, async (_req: Request, res: Response) => {
   try {
     const rows = await db
       .select()
@@ -227,24 +243,33 @@ lootRouter.get("/list", requireClerkAuth, async (_req: Request, res: Response) =
   }
 });
 
-// ── GET /pcap/list — list PCAP files on Hub disk (public — dashboard poll) ────
-// Returns metadata only (filename, size, sha256Partial, capturedAt) — no file
-// contents are exposed. O_NOFOLLOW on each open prevents TOCTOU symlink attacks.
-lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
+// ── GET /pcap/list — list Hub-local PCAP metadata (GP superadmin required) ───
+// Returns full-file SHA-256 and size. O_NOFOLLOW prevents symlink traversal.
+lootRouter.get("/pcap/list", requireGpSuperAdmin, (_req: Request, res: Response) => {
   if (!fs.existsSync(PCAP_DIR)) {
-    return res.json({ ok: true, pcaps: [], pcapDir: PCAP_DIR, note: "PCAP directory not yet created — run pcap_start from SpiderClaw C2" });
+    return res.json({
+      ok: true,
+      pcaps: [],
+      storageMode: "hub-local-filesystem",
+      retentionNotice: PCAP_RETENTION_NOTICE,
+      note: "PCAP directory has not been created on this Hub.",
+    });
   }
 
   let pcaps: {
     filename: string;
     sizeBytes: number;
-    sha256Partial: string;
+    sha256: string;
     capturedAt: string;
     nodeId?: string;
   }[] = [];
 
   try {
-    const files = fs.readdirSync(PCAP_DIR).filter(f => f.endsWith(".pcap") || f.endsWith(".pcapng"));
+    const dirStat = fs.lstatSync(PCAP_DIR);
+    if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+      return res.status(500).json({ error: "PCAP directory must be a real local directory." });
+    }
+    const files = fs.readdirSync(PCAP_DIR).filter(isSafePcapFilename);
     pcaps = files.flatMap(filename => {
       const fullPath = path.join(PCAP_DIR, filename);
 
@@ -264,13 +289,18 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
         return [];
       }
 
-      let sha256Partial = "computing";
+      let sha256: string;
       try {
-        const buf = Buffer.alloc(Math.min(65536, fdStat.size));
-        const bytesRead = fs.readSync(fd, buf, 0, buf.length, 0);
+        if (fdStat.size <= 0) {
+          fs.closeSync(fd);
+          return [];
+        }
+        sha256 = sha256Fd(fd, fdStat.size);
         fs.closeSync(fd);
-        sha256Partial = crypto.createHash("sha256").update(buf.subarray(0, bytesRead)).digest("hex");
-      } catch { /* skip hash on read error */ }
+      } catch {
+        try { fs.closeSync(fd); } catch { /* ignore */ }
+        return [];
+      }
 
       const nodeMatch = filename.match(/^([a-z-]+)-\d+/);
       const nodeId = nodeMatch ? nodeMatch[1] : undefined;
@@ -278,7 +308,7 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
       return [{
         filename,
         sizeBytes: fdStat.size,
-        sha256Partial,
+        sha256,
         capturedAt: fdStat.mtime.toISOString(),
         nodeId,
       }];
@@ -288,66 +318,187 @@ lootRouter.get("/pcap/list", (_req: Request, res: Response) => {
     return res.status(500).json({ error: "Failed to read PCAP directory" });
   }
 
-  return res.json({ ok: true, count: pcaps.length, pcaps, pcapDir: PCAP_DIR });
+  return res.json({
+    ok: true,
+    count: pcaps.length,
+    pcaps,
+    storageMode: "hub-local-filesystem",
+    retentionNotice: PCAP_RETENTION_NOTICE,
+  });
 });
 
-// ── POST /pcap/upload — Pi2 loot-sync.sh posts raw PCAP binary here ──────────
+// ── POST /pcap/upload — Packet Squirrel / Pi posts raw PCAP binary ───────────
 lootRouter.post("/pcap/upload", requireApiKey, (req: Request, res: Response) => {
-  const rawFilename =
-    (req.query["filename"] as string | undefined) ||
-    (req.headers["x-pcap-filename"] as string | undefined) ||
-    "";
+  const queryFilename = req.query["filename"];
+  const headerFilename = req.headers["x-pcap-filename"];
+  if ((queryFilename !== undefined && typeof queryFilename !== "string") ||
+      (headerFilename !== undefined && typeof headerFilename !== "string")) {
+    return res.status(400).json({ error: "Invalid filename" });
+  }
+  const rawFilename = queryFilename || headerFilename || "";
   const filename = rawFilename;
   const safe = path.basename(filename);
-  if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
+  if (safe !== filename || !isSafePcapFilename(safe)) {
     return res.status(400).json({ error: "Invalid filename" });
   }
 
-  if (!fs.existsSync(PCAP_DIR)) {
-    try { fs.mkdirSync(PCAP_DIR, { recursive: true }); } catch { /* ignore */ }
+  try {
+    fs.mkdirSync(PCAP_DIR, { recursive: true, mode: 0o700 });
+    const dirStat = fs.lstatSync(PCAP_DIR);
+    if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+      return res.status(500).json({ error: "PCAP directory must be a real local directory." });
+    }
+  } catch {
+    return res.status(500).json({ error: "Could not create or inspect the Hub PCAP directory." });
   }
 
-  const fullPath = path.join(PCAP_DIR, safe);
-  const bodyBuf: Buffer | undefined = req.body instanceof Buffer ? req.body : undefined;
-
-  const writeBody = (buf: Buffer): void => {
+  const persistBody = (buf: Buffer): void => {
+    if (buf.length === 0) {
+      res.status(400).json({ error: "PCAP upload is empty." });
+      return;
+    }
+    if (buf.length > MAX_PCAP_BYTES) {
+      res.status(413).json({ error: "PCAP exceeds the 100 MiB upload limit." });
+      return;
+    }
     try {
-      fs.writeFileSync(fullPath, buf);
       const sizeBytes = buf.length;
-      let sha256Partial = "unknown";
+      const sha256 = sha256Buffer(buf);
+      const expectedSize = req.headers["x-pcap-size"];
+      const expectedSha256 = req.headers["x-pcap-sha256"];
+      if (expectedSize !== undefined &&
+          (typeof expectedSize !== "string" || !/^\d+$/.test(expectedSize) || Number(expectedSize) !== sizeBytes)) {
+        res.status(422).json({ error: "Declared PCAP size does not match the uploaded bytes." });
+        return;
+      }
+      if (expectedSha256 !== undefined &&
+          (typeof expectedSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(expectedSha256) || expectedSha256.toLowerCase() !== sha256)) {
+        res.status(422).json({ error: "Declared PCAP SHA-256 does not match the uploaded bytes." });
+        return;
+      }
+
+      const existing = inspectExistingPcap(safe);
+      if (existing) {
+        if (existing.sizeBytes === sizeBytes && existing.sha256 === sha256) {
+          fsyncPcapDirectory();
+          res.json({
+            ok: true,
+            filename: safe,
+            sizeBytes,
+            sha256,
+            duplicate: true,
+            storageMode: "hub-local-filesystem",
+            retentionNotice: PCAP_RETENTION_NOTICE,
+          });
+        } else {
+          res.status(409).json({ error: "A different PCAP already exists with this filename; original file was preserved." });
+        }
+        return;
+      }
+
+      const tempPath = path.join(PCAP_DIR, `.pcap-upload-${crypto.randomUUID()}.tmp`);
+      let tempFd: number | null = null;
       try {
-        const slice = buf.subarray(0, Math.min(65536, sizeBytes));
-        sha256Partial = crypto.createHash("sha256").update(slice).digest("hex");
-      } catch { /* skip hash on error */ }
-      console.log(`[loot] pcap/upload received ${safe} (${sizeBytes} bytes)`);
-      res.json({ ok: true, filename: safe, sizeBytes, sha256Partial });
+        tempFd = fs.openSync(
+          tempPath,
+          fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_NOFOLLOW,
+          0o600,
+        );
+        fs.writeFileSync(tempFd, buf);
+        fs.fsyncSync(tempFd);
+        fs.closeSync(tempFd);
+        tempFd = null;
+
+        // linkSync is an atomic create-if-absent operation on the same filesystem;
+        // unlike renameSync it cannot silently replace an existing capture.
+        try {
+          fs.linkSync(tempPath, path.join(PCAP_DIR, safe));
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === "EEXIST") {
+            const racedExisting = inspectExistingPcap(safe);
+            if (racedExisting?.sizeBytes === sizeBytes && racedExisting.sha256 === sha256) {
+              fsyncPcapDirectory();
+              res.json({
+                ok: true,
+                filename: safe,
+                sizeBytes,
+                sha256,
+                duplicate: true,
+                storageMode: "hub-local-filesystem",
+                retentionNotice: PCAP_RETENTION_NOTICE,
+              });
+            } else {
+              res.status(409).json({ error: "A different PCAP already exists with this filename; original file was preserved." });
+            }
+            return;
+          }
+          throw error;
+        }
+
+        fs.unlinkSync(tempPath);
+        fsyncPcapDirectory();
+        res.json({
+          ok: true,
+          filename: safe,
+          sizeBytes,
+          sha256,
+          duplicate: false,
+          storageMode: "hub-local-filesystem",
+          retentionNotice: PCAP_RETENTION_NOTICE,
+        });
+      } finally {
+        if (tempFd !== null) {
+          try { fs.closeSync(tempFd); } catch { /* preserve original error */ }
+        }
+        try { fs.unlinkSync(tempPath); } catch { /* removed after successful commit or absent */ }
+        // A failed directory sync may occur after the immutable file was linked.
+        // Never remove the final entry: identical retries are safe and idempotent.
+      }
     } catch (err) {
       console.error("[loot] pcap/upload write error:", err);
       if (!res.headersSent) res.status(500).json({ error: "Failed to write PCAP file" });
     }
   };
 
-  if (bodyBuf) { writeBody(bodyBuf); return; }
+  if (req.body instanceof Buffer) { persistBody(req.body); return; }
 
   const chunks: Buffer[] = [];
-  req.on("data", (chunk: Buffer) => chunks.push(chunk));
-  req.on("end", () => writeBody(Buffer.concat(chunks)));
+  let receivedBytes = 0;
+  let oversized = false;
+  req.on("data", (chunk: Buffer) => {
+    receivedBytes += chunk.length;
+    if (receivedBytes > MAX_PCAP_BYTES) {
+      oversized = true;
+      chunks.length = 0;
+      return;
+    }
+    if (!oversized) chunks.push(chunk);
+  });
+  req.on("end", () => {
+    if (oversized) {
+      res.status(413).json({ error: "PCAP exceeds the 100 MiB upload limit." });
+      return;
+    }
+    persistBody(Buffer.concat(chunks));
+  });
   req.on("error", (err: Error) => {
     console.error("[loot] pcap/upload req error:", err);
     if (!res.headersSent) res.status(500).json({ error: "Upload interrupted" });
   });
+  req.on("aborted", () => {
+    if (!res.headersSent) res.status(400).json({ error: "Upload interrupted before all PCAP bytes arrived." });
+  });
 });
 
-// ── GET /pcap/download/:filename — stream a PCAP file (API key or Clerk) ─────
-// Accepts both KOJIE_API_KEY Bearer/x-api-key (Pi nodes, tests, loot-sync.sh)
-// and a Clerk session JWT (browser LootViewer). O_NOFOLLOW closes the TOCTOU
-// race between validation and the read.
-lootRouter.get("/pcap/download/:filename", requireApiKeyOrClerk, (req: Request, res: Response) => {
+// ── GET /pcap/download/:filename — stream a PCAP file (GP superadmin) ────────
+// Machine keys do not grant access to global PCAP bytes. O_NOFOLLOW closes the
+// TOCTOU race between validation and the read.
+lootRouter.get("/pcap/download/:filename", requireGpSuperAdmin, (req: Request, res: Response) => {
   const raw = req.params["filename"];
   const filename = Array.isArray(raw) ? raw[0]! : raw;
 
   const safe = path.basename(filename);
-  if (safe !== filename || !safe.match(/^[\w\-.]+\.(pcap|pcapng)$/)) {
+  if (safe !== filename || !isSafePcapFilename(safe)) {
     return res.status(400).json({ error: "Invalid filename" });
   }
 
@@ -387,8 +538,8 @@ lootRouter.get("/pcap/download/:filename", requireApiKeyOrClerk, (req: Request, 
   });
 });
 
-// ── GET /:id — browser dashboard (Clerk session required) ────────────────────
-lootRouter.get("/:id", requireClerkAuth, async (req: Request, res: Response) => {
+// ── GET /:id — global artifact detail (GP superadmin required) ───────────────
+lootRouter.get("/:id", requireGpSuperAdmin, async (req: Request, res: Response) => {
   try {
     const rawId = req.params["id"];
     const lootId: string = Array.isArray(rawId) ? (rawId[0] ?? "") : (rawId ?? "");
