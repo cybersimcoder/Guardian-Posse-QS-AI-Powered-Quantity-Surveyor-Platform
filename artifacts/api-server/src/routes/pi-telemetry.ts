@@ -66,6 +66,7 @@ function scopedNodeId(ownerId: string, publicNodeId: string): string {
 }
 
 export function requirePiTelemetryOwner(req: Request, res: Response, next: () => void): void {
+  res.setHeader("Cache-Control", "private, no-store");
   const token = bearerToken(req);
   let hasClerkSession = false;
   try {
@@ -100,7 +101,7 @@ router.get("/telemetry/pi2/enrollment-kit", requirePiOperatorAdmin, (req: Reques
     const body = enrollmentKit();
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", 'attachment; filename="guardian-posse-pi-enrollment-kit.sh"');
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "private, no-store");
     res.setHeader("X-Enrollment-Kit-Label", "Authenticated enrollment kit (not platform-signed customer release)");
     res.setHeader("X-Content-SHA256", crypto.createHash("sha256").update(body).digest("hex"));
     res.send(body);
@@ -117,7 +118,7 @@ router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request,
   }
   try {
     const candidates = await discoverNearbyPiServices();
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "private, no-store");
     res.json({
       ok: true,
       source: "macos-bonjour",
@@ -285,6 +286,16 @@ function logRouteError(req: Request, error: unknown, message: string): void {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isProductionRequest(req: Request): boolean {
+  return process.env.NODE_ENV === "production" || req.app.get("env") === "production";
+}
+
+function parseBoundedPositiveInteger(value: unknown, maximum: number): number | null {
+  if (typeof value !== "string" || !/^\d+$/.test(value)) return null;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed >= 1 && parsed <= maximum ? parsed : null;
 }
 
 function hasSignedReceiptFields(body: Record<string, unknown>): boolean {
@@ -569,6 +580,11 @@ async function registerVerifiedTelemetryReceipt(
 // ── POST /api/telemetry/ingest ────────────────────────────────────────────────
 router.post("/telemetry/ingest", async (req: Request, res: Response) => {
   const body = isRecord(req.body) ? req.body : {};
+  const hasSignedFields = hasSignedReceiptFields(body);
+  if (isProductionRequest(req) && !hasSignedFields) {
+    res.status(403).json({ error: "signed_enrollment_required" });
+    return;
+  }
   const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
   const role = typeof body.role === "string" ? body.role : "field";
   const label = typeof body.label === "string" ? body.label : undefined;
@@ -583,15 +599,14 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
   }
 
   try {
-    await ensurePiTelemetryTables();
-
-    if (hasSignedReceiptFields(body)) {
+    if (hasSignedFields) {
       const signedReceipt = signedReceiptFromBody(body);
       if (!signedReceipt) {
         res.status(400).json({ error: "invalid_signed_receipt_shape" });
         return;
       }
 
+      await ensurePiTelemetryTables();
       const verified = await registerVerifiedTelemetryReceipt(req, signedReceipt, role, label, ipAddress);
       const receipt = {
         id: verified.id,
@@ -615,6 +630,7 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
       return;
     }
 
+    await ensurePiTelemetryTables();
     const payloadStr = JSON.stringify(payload);
     const crtaHash = deriveCrta(nodeId, epochSeq, payloadStr, prevCrtaHash ?? "GENESIS");
     const now = new Date();
@@ -657,8 +673,9 @@ router.post("/telemetry/ingest", async (req: Request, res: Response) => {
       },
     };
 
-    // Broadcast to SSE subscribers
-    broadcast({ type: "packet", ...receipt });
+    // Legacy receipts are ownerless, so never fan them out to customer SSE
+    // subscribers. Signed receipts are broadcast only to their verified owner.
+    res.setHeader("X-Telemetry-Compatibility", "legacy-unsigned-development-only");
 
     res.json({ ok: true, receipt });
   } catch (err) {
@@ -787,6 +804,7 @@ router.get(
   "/telemetry/pi2/bootstrap-tokens/:ticketId/status",
   requirePiOperatorAdmin,
   async (req: Request, res: Response) => {
+    res.setHeader("Cache-Control", "private, no-store");
     const ownerId = piTelemetryOwnerId(req);
     if (!ownerId) {
       res.status(403).json({ error: "stable_pi_fleet_owner_identity_required" });
@@ -1401,7 +1419,7 @@ router.get("/telemetry/signed-fleet", requirePiGlobalOperatorAdmin, async (req: 
 // ── GET /api/telemetry/stream (SSE) ──────────────────────────────────────────
 function openTelemetryStream(req: Request, res: Response, ownerId: string | null): void {
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders();
@@ -1480,8 +1498,20 @@ router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, 
 
 // ── GET /api/telemetry/packets ────────────────────────────────────────────────
 router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request, res: Response) => {
-  const limit = Math.min(Number(req.query.limit ?? 50), 200);
-  const nodeId = req.query.nodeId as string | undefined;
+  const rawLimit = req.query.limit;
+  const limit = rawLimit === undefined ? 50 : parseBoundedPositiveInteger(rawLimit, 200);
+  if (limit === null) {
+    res.status(400).json({ error: "invalid_packets_limit", detail: "limit must be an integer from 1 to 200" });
+    return;
+  }
+  const rawCursor = req.query.cursor;
+  const cursor = rawCursor === undefined ? null : parseBoundedPositiveInteger(rawCursor, Number.MAX_SAFE_INTEGER);
+  if (rawCursor !== undefined && cursor === null) {
+    res.status(400).json({ error: "invalid_packets_cursor", detail: "cursor must be a positive integer" });
+    return;
+  }
+  const rawNodeId = req.query.nodeId;
+  const nodeId = typeof rawNodeId === "string" ? rawNodeId : undefined;
   const ownerId = (req as any).piTelemetryOwnerId as string;
 
   try {
@@ -1511,10 +1541,14 @@ router.get("/telemetry/packets", requireTelemetryReadAccess, async (req: Request
        FROM pi_telemetry_packets p
        LEFT JOIN pi_telemetry_node_keys k ON k.key_id = p.key_id AND k.owner_id = p.owner_id
        WHERE p.owner_id = $1 AND ($2::text IS NULL OR COALESCE(k.public_node_id, p.node_id) = $2)
-       ORDER BY p.received_at DESC LIMIT $3`,
-      [ownerId, nodeId ?? null, limit],
+         AND ($3::bigint IS NULL OR p.id < $3)
+       ORDER BY p.id DESC LIMIT $4`,
+      [ownerId, nodeId ?? null, cursor, limit],
     );
-    res.json({ packets: rows });
+    res.json({
+      packets: rows,
+      nextCursor: rows.length === limit ? String(rows[rows.length - 1]!.id) : null,
+    });
   } catch (err) {
     logRouteError(req, err, "pi telemetry packets query failed");
     res.status(500).json({ error: "packets_query_failed" });
@@ -1628,6 +1662,15 @@ router.get("/telemetry/status", requireTelemetryReadAccess, async (req: Request,
 
 // ── GET /api/telemetry/install-script ─────────────────────────────────────────
 router.get("/telemetry/install-script", (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (isProductionRequest(req)) {
+    res.status(410).json({
+      error: "signed_enrollment_required",
+      message: "Legacy install scripts are development-only; use signed enrollment.",
+    });
+    return;
+  }
+  res.setHeader("X-Installer-Compatibility", "development-only-legacy");
   const role = (req.query.role as string) ?? "field";
   const hubUrl = (req.query.hubUrl as string) ?? "https://your-hub-server.com";
   const relayUrl = (req.query.relayUrl as string) ?? "http://pi-relay-ip:8421";

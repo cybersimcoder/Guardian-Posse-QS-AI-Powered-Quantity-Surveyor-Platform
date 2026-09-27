@@ -160,7 +160,8 @@ export default function PiTelemetry() {
   const [packetsLastSuccess, setPacketsLastSuccess] = useState<string | null>(null);
   const [streamLastConnected, setStreamLastConnected] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [hubUrl, setHubUrl] = useState("");
+  const [kitState, setKitState] = useState<"idle" | "downloading" | "downloaded">("idle");
+  const [kitError, setKitError] = useState<string | null>(null);
   const [campaignInput, setCampaignInput] = useState("");
   const [selectedCampaign, setSelectedCampaign] = useState("");
   const [pi2ReadRevision, setPi2ReadRevision] = useState(0);
@@ -168,7 +169,6 @@ export default function PiTelemetry() {
   const [pi2Loading, setPi2Loading] = useState(false);
   const [pi2Error, setPi2Error] = useState<string | null>(null);
   const [pi2LastRead, setPi2LastRead] = useState<string | null>(null);
-  const [relayUrl, setRelayUrl] = useState("http://pi-relay-ip:8421");
   const [activeTab, setActiveTab] = useState<TelemetryTab>(initialTelemetryTab);
   const streamRef = useRef<HTMLDivElement>(null);
   const { isLoaded, isSignedIn, apiSessionStatus } = useAuth();
@@ -348,16 +348,30 @@ export default function PiTelemetry() {
     if (streamRef.current) streamRef.current.scrollTop = 0;
   }, [livePackets]);
 
-  // Set hub URL from window
-  useEffect(() => {
-    setHubUrl(window.location.origin);
-  }, []);
-
-  const downloadScript = (role: "field" | "relay") => {
-    const url = `${api}/api/telemetry/install-script?role=${role}&hubUrl=${encodeURIComponent(role === "relay" ? hubUrl : relayUrl)}&relayUrl=${encodeURIComponent(relayUrl)}`;
-    const a = document.createElement("a");
-    a.href = url; a.download = `install-${role}-agent.sh`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  const downloadEnrollmentKit = async () => {
+    if (apiSessionStatus !== "ready" || kitState === "downloading") return;
+    setKitError(null);
+    setKitState("downloading");
+    try {
+      const response = await fetch(`${api}/api/telemetry/pi2/enrollment-kit`, { credentials: "include", cache: "no-store" });
+      if (!response.ok) throw new Error(response.status === 403
+        ? "Operator admin access required (403)."
+        : response.status === 401 ? "Authentication required (401)." : `Kit unavailable (HTTP ${response.status}).`);
+      const blob = await response.blob();
+      if (!blob.size) throw new Error("Kit response was empty.");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "guardian-posse-pi-enrollment-kit.sh";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setKitState("downloaded");
+    } catch (error) {
+      setKitState("idle");
+      setKitError(error instanceof Error ? error.message : "Kit download failed.");
+    }
   };
 
   const fieldNodes = nodes.filter(n => n.role === "field");
@@ -389,7 +403,7 @@ export default function PiTelemetry() {
             { label: "Live Packets", value: (livePackets ?? []).length },
             { label: "SSE Status", value: sseStatus ?? "—" },
             { label: "Active Tab", value: activeTab },
-            { label: "Hub URL", value: hubUrl || "not connected" },
+            { label: "Enrollment", value: "operator kit; signed receipt required" },
           ]},
         ]}
       />
@@ -441,7 +455,7 @@ export default function PiTelemetry() {
               }`}>
               {tab === "topology" ? "Network Topology"
                 : tab === "stream" ? `Live Stream ${livePackets.length > 0 ? `(${livePackets.length})` : ""}`
-                : tab === "install" ? "Install Agents"
+                : tab === "install" ? "Pi Enrollment"
                 : "FAM-PCT Patents"}
             </button>
           ))}
@@ -824,117 +838,44 @@ export default function PiTelemetry() {
         {/* ── INSTALL TAB ── */}
         {activeTab === "install" && (
           <div className="space-y-6">
-            <div className="bg-amber-400/10 border border-amber-400/30 rounded-xl p-4 text-xs text-amber-300">
-              <strong>Requirements:</strong> Raspberry Pi OS 64-bit (Bookworm) · Pi 4/5 or compatible ARM64 host · sudo access · Internet for initial setup only. Hub and relay addresses below are operator-supplied; this installer does not discover devices on the LAN.
+            <div className="rounded-xl border border-amber-400/35 bg-amber-400/[0.07] p-5" data-testid="pi-enrollment-warning">
+              <div className="flex items-center gap-2 text-amber-200 text-xs uppercase tracking-[0.16em]"><Shield className="w-4 h-4" /> Production enrollment boundary</div>
+              <h2 className="mt-3 text-lg font-semibold text-slate-100">Enroll first. Trust only signed receipts.</h2>
+              <p className="mt-2 max-w-3xl text-xs leading-6 text-slate-300">The unsigned legacy install-script and one-line shell setup are deprecated as a production path. This page does not provision a Pi, discover hardware, or confirm physical connectivity. A downloaded kit alone is not enrollment or proof of operation.</p>
             </div>
 
-            {/* Hub URL config */}
-            <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-5 space-y-4">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400">Configuration</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Hub URL (this server)</label>
-                  <input value={hubUrl} onChange={e => setHubUrl(e.target.value)}
-                    className="w-full bg-[#060B14] border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-primary/50"
-                    placeholder="https://your-hub-server.com" />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1.5">Relay URL (Pi #2 IP)</label>
-                  <input value={relayUrl} onChange={e => setRelayUrl(e.target.value)}
-                    className="w-full bg-[#060B14] border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-primary/50"
-                    placeholder="http://192.168.1.x:8421" />
-                </div>
-              </div>
-            </div>
-
-            {/* Install cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Pi #1 — Field Agent */}
-              <div className="bg-[#0D1627]/60 border border-emerald-400/20 rounded-xl p-5 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-400/10 border border-emerald-400/30 flex items-center justify-center">
-                    <Cpu className="w-5 h-5 text-emerald-400" />
-                  </div>
+            <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-4">
+              <section className="rounded-xl border border-sky-400/25 bg-[#0D1627] p-5 sm:p-6" data-testid="pi-enrollment-kit">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-lg border border-sky-400/30 bg-sky-400/10 p-2.5"><Download className="h-5 w-5 text-sky-300" /></div>
                   <div>
-                    <div className="font-bold text-sm text-white">Pi #1 — Field Agent</div>
-                    <div className="text-[10px] text-slate-500">GP-#1264 · PCTFA</div>
+                    <div className="text-[10px] uppercase tracking-[0.16em] text-sky-300">01 / Operator-admin resource</div>
+                    <h3 className="mt-1 text-base font-semibold text-slate-100">Authenticated Pi enrollment kit</h3>
+                    <p className="mt-2 text-xs leading-6 text-slate-400">Download the repository-owned kit from the authenticated Hub endpoint. Access requires Pi operator-admin authorization. Review and verify the artifact before any controlled deployment; the Hub-provided SHA-256 is an integrity hint, not a publisher signature. This is <strong className="text-amber-200 font-medium">not a platform-signed customer release</strong>.</p>
                   </div>
                 </div>
-
-                <div className="space-y-2 text-xs text-slate-400">
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Reads CPU temp, memory, disk, load sensors</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Signs each packet with CRTA hash chain</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Sends to Pi #2 relay every 10 s (configurable)</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Retries on relay unreachable — no data loss</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> Systemd service · auto-restarts · journal logs</div>
-                </div>
-
-                <div className="bg-[#060B14] rounded-lg p-3 text-[10px] font-mono text-slate-400 border border-white/5">
-                  <div className="text-slate-600 mb-1"># One-line install on Pi #1:</div>
-                  <div className="text-emerald-400 break-all">
-                    curl -fsSL "{api}/api/telemetry/install-script?role=field&relayUrl={encodeURIComponent(relayUrl)}" | bash
-                  </div>
-                </div>
-
-                <button onClick={() => downloadScript("field")}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 text-emerald-300 text-xs font-bold transition-all">
-                  <Download className="w-3.5 h-3.5" />
-                  Download install-field-agent.sh
+                <button type="button" data-testid="button-download-pi-enrollment-kit" disabled={apiSessionStatus !== "ready" || kitState === "downloading"}
+                  onClick={() => void downloadEnrollmentKit()}
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg border border-sky-400/40 bg-sky-400/15 px-4 py-2.5 text-xs font-semibold text-sky-100 hover:bg-sky-400/25 disabled:opacity-40">
+                  <Download className="h-4 w-4" /> {kitState === "downloading" ? "Requesting kit…" : "Download admin enrollment kit"}
                 </button>
-              </div>
+                {kitState === "downloaded" && !kitError && <p role="status" className="mt-3 text-xs text-sky-200">Kit downloaded for review. No enrollment or signature verification has been confirmed.</p>}
+                {kitError && <p role="alert" data-testid="pi-enrollment-kit-error" className="mt-3 text-xs text-amber-300">{kitError} No kit was downloaded.</p>}
+                <p className="mt-4 text-[10px] text-slate-500 break-all">Source: authenticated GET /api/telemetry/pi2/enrollment-kit · no credentials or node secrets are placed in a URL.</p>
+              </section>
 
-              {/* Pi #2 — Relay Gateway */}
-              <div className="bg-[#0D1627]/60 border border-sky-400/20 rounded-xl p-5 space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-sky-400/10 border border-sky-400/30 flex items-center justify-center">
-                    <Radio className="w-5 h-5 text-sky-400" />
-                  </div>
-                  <div>
-                    <div className="font-bold text-sm text-white">Pi #2 — Relay Gateway</div>
-                    <div className="text-[10px] text-slate-500">GP-#1265 · PCTRG</div>
-                  </div>
-                </div>
-
-                <div className="space-y-2 text-xs text-slate-400">
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" /> Accepts packets from Pi #1 on :8421</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" /> Verifies CRTA hash before forwarding</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" /> Caches up to 500 packets on hub disconnect</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" /> Auto-flushes cache on reconnect</div>
-                  <div className="flex items-start gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" /> Emits relay heartbeat to hub every 2 s</div>
-                </div>
-
-                <div className="bg-[#060B14] rounded-lg p-3 text-[10px] font-mono text-slate-400 border border-white/5">
-                  <div className="text-slate-600 mb-1"># One-line install on Pi #2:</div>
-                  <div className="text-sky-400 break-all">
-                    curl -fsSL "{api}/api/telemetry/install-script?role=relay&hubUrl={encodeURIComponent(hubUrl)}" | bash
-                  </div>
-                </div>
-
-                <button onClick={() => downloadScript("relay")}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-sky-500/20 border border-sky-500/40 hover:bg-sky-500/30 text-sky-300 text-xs font-bold transition-all">
-                  <Download className="w-3.5 h-3.5" />
-                  Download install-relay-agent.sh
-                </button>
-              </div>
+              <section className="rounded-xl border border-white/10 bg-[#0D1627]/70 p-5 sm:p-6">
+                <div className="text-[10px] uppercase tracking-[0.16em] text-violet-300">02 / Required before trust</div>
+                <h3 className="mt-2 text-base font-semibold text-slate-100">Owner + device evidence</h3>
+                <ol className="mt-4 space-y-4 text-xs leading-5 text-slate-400">
+                  <li><span className="text-slate-200">Verified owner.</span> Operator must establish stable owner identity and explicitly associate the intended device; do not infer ownership from a node name or network address.</li>
+                  <li><span className="text-slate-200">One-time enrollment.</span> Issue and handle a short-lived device-specific enrollment ticket through the authorized Pi operator workflow. Do not paste tokens into this dashboard, logs, or URLs.</li>
+                  <li><span className="text-slate-200">Signed receipt.</span> Confirm a Hub-verified enrolled-device signature and owner-scoped receipt in the fleet view above. An issued ticket, kit download, or heartbeat by itself is not proof.</li>
+                </ol>
+              </section>
             </div>
-
-            {/* Deployment order */}
-            <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl p-5">
-              <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-4">Deployment Order</h3>
-              <div className="space-y-3">
-                {[
-                  { step: "1", color: "text-primary border-primary/40 bg-primary/10", text: "Set Hub URL and Relay URL above to match your network" },
-                  { step: "2", color: "text-sky-400 border-sky-400/40 bg-sky-400/10", text: "Install Pi #2 (relay) first — it must be listening before Pi #1 sends" },
-                  { step: "3", color: "text-emerald-400 border-emerald-400/40 bg-emerald-400/10", text: "Install Pi #1 (field agent) — point it at Pi #2's IP:8421" },
-                  { step: "4", color: "text-amber-400 border-amber-400/40 bg-amber-400/10", text: "Watch this dashboard — nodes appear online within 30 s" },
-                  { step: "5", color: "text-slate-300 border-slate-500/40 bg-slate-700/10", text: "Switch to Live Stream tab to see real-time CRTA-verified packets" },
-                ].map(({ step, color, text }) => (
-                  <div key={step} className="flex items-start gap-3">
-                    <span className={`text-[10px] font-mono px-2 py-0.5 rounded border shrink-0 ${color}`}>{step}</span>
-                    <span className="text-xs text-slate-400">{text}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="rounded-xl border border-white/10 bg-[#101D2F] p-5 text-xs leading-6 text-slate-400" data-testid="pi-enrollment-scope">
+              <strong className="text-slate-200">Workflow scope:</strong> This owner telemetry page has no ticket issuance, key exchange, or installation wizard. The kit is an admin resource, not a self-service signed deployment. Use the authorized operator enrollment process and independently verify the owner and signed receipt before describing any node as trusted. Physical connection and execution remain unknown from this view.
             </div>
           </div>
         )}

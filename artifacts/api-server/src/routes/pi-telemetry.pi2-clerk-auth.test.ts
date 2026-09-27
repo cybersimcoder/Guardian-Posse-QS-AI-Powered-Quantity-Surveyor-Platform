@@ -399,11 +399,29 @@ describe("Pi operator routes multi-session admin authorization", () => {
       headers: { "x-test-clerk-user": "clerk-user" },
     });
     expect(packets.status).toBe(200);
+    expect(packets.headers.get("cache-control")).toBe("private, no-store");
     const packetQuery = poolQuery.mock.calls.find(([sql]) =>
       sql.includes("FROM pi_telemetry_packets p"),
     );
     expect(packetQuery?.[0]).toContain("WHERE p.owner_id = $1");
-    expect(packetQuery?.[1]).toEqual(["clerk:clerk-user", null, 50]);
+    expect(packetQuery?.[0]).toContain("ORDER BY p.id DESC");
+    expect(packetQuery?.[1]).toEqual(["clerk:clerk-user", null, null, 50]);
+
+    poolQuery.mockClear();
+    for (const malformedLimit of ["0", "201", "1.5", "not-a-number", ""]) {
+      const invalidLimit = await fetch(
+        `${baseUrl}/api/telemetry/packets?limit=${encodeURIComponent(malformedLimit)}`,
+        { headers: { "x-test-clerk-user": "clerk-user" } },
+      );
+      expect(invalidLimit.status).toBe(400);
+      expect(await invalidLimit.json()).toMatchObject({ error: "invalid_packets_limit" });
+    }
+    const invalidCursor = await fetch(`${baseUrl}/api/telemetry/packets?cursor=0`, {
+      headers: { "x-test-clerk-user": "clerk-user" },
+    });
+    expect(invalidCursor.status).toBe(400);
+    expect(await invalidCursor.json()).toMatchObject({ error: "invalid_packets_cursor" });
+    expect(poolQuery).not.toHaveBeenCalled();
 
     poolQuery.mockClear();
     const revokeResponse = await fetch(`${baseUrl}/api/telemetry/my-node-keys/pi2-clerk-auth-test/pi2-key-1234/revoke`, {
