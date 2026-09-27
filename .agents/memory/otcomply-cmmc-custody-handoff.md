@@ -15,6 +15,12 @@ Provider-issued upload locations remain untrusted until constrained to approved 
 
 **How to apply:** Validate the exact upload host before sending bytes, reject redirects, bind the intended provider tenant explicitly, and reuse matching stored drafts.
 
+Each CMMC project must have its own admin-approved OTComply client binding. An outbound request carries the administrator's confirmed client ID only as a compare-and-fail precondition; the server selects the destination from the durable binding. Claim the binding atomically after local integrity checks and before provider interaction, and prevent remapping after that claim even if the network result is uncertain.
+
+**Why:** A global client ID or a remap between confirmation and upload could disclose one project's evidence to another client. Once provider interaction begins, a failed response does not prove the provider received nothing.
+
+**How to apply:** Unbound and projectless artifacts fail closed. Never infer the destination of historical receipts without a recorded client ID, even from old environment configuration; require separate verified reconciliation. A local validation failure should not lock a binding, while a provider-attempted send may require human review before correction.
+
 The initial CMMC documentation set must include a distinct review-required worksheet for every baseline practice in addition to reusable domain and cross-control policies. Starter worksheets identify scope, responsibility, evidence expectations, implementation notes, and review state, but begin as drafts.
 
 **Why:** Broad policies can cover every practice on paper while still leaving assessors and customers without a control-specific place to document the actual boundary, implementation, and evidence.

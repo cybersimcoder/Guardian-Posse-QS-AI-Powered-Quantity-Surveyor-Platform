@@ -25,6 +25,10 @@ vi.mock("@workspace/db", () => ({
 }));
 
 import { createIndexes } from "./createIndexes";
+import {
+  isOTComplyProjectBindingSchemaReady,
+  setOTComplyProjectBindingSchemaReady,
+} from "./otcomplyProjectBindingSchema";
 
 // Make the Nth client.query() call reject; all others resolve. Mirrors a single
 // broken DDL statement somewhere in the TABLES/INDEXES list.
@@ -46,6 +50,7 @@ describe("createIndexes strict mode", () => {
     releaseMock.mockReset();
     connectMock.mockReset();
     connectMock.mockResolvedValue({ query: queryMock, release: releaseMock });
+    setOTComplyProjectBindingSchemaReady(false);
     // Keep the suite output clean — the function intentionally console.warns on
     // every swallowed failure.
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -76,6 +81,30 @@ describe("createIndexes strict mode", () => {
   it("resolves in strict mode when all DDL succeeds", async () => {
     queryMock.mockResolvedValue({ rows: [] });
     await expect(createIndexes({ strict: true })).resolves.toBeUndefined();
+    expect(isOTComplyProjectBindingSchemaReady()).toBe(true);
+    const tablePosition = queryMock.mock.calls.findIndex(([ddl]) =>
+      String(ddl).includes("CREATE TABLE IF NOT EXISTS otcomply_project_bindings"),
+    );
+    const evidenceTablePosition = queryMock.mock.calls.findIndex(([ddl]) =>
+      String(ddl).includes("CREATE TABLE IF NOT EXISTS cmmc_evidence_artifacts"),
+    );
+    const indexPosition = queryMock.mock.calls.findIndex(([ddl]) =>
+      String(ddl).includes("CREATE UNIQUE INDEX IF NOT EXISTS otcomply_project_bindings_project_unique"),
+    );
+    expect(tablePosition).toBeGreaterThanOrEqual(0);
+    expect(tablePosition).toBeGreaterThan(evidenceTablePosition);
+    expect(indexPosition).toBeGreaterThan(tablePosition);
+  });
+
+  it("keeps project-binding reads disabled if the runtime table bootstrap fails", async () => {
+    queryMock.mockImplementation(async (ddl: string) => {
+      if (ddl.includes("CREATE TABLE IF NOT EXISTS otcomply_project_bindings")) {
+        throw new Error("relation qs_projects does not exist");
+      }
+      return { rows: [] };
+    });
+    await expect(createIndexes({ strict: true })).rejects.toThrow(/DDL statement/);
+    expect(isOTComplyProjectBindingSchemaReady()).toBe(false);
   });
 
 });

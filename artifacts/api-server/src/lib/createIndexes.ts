@@ -9,6 +9,7 @@
  */
 
 import { pool } from "@workspace/db";
+import { setOTComplyProjectBindingSchemaReady } from "./otcomplyProjectBindingSchema.js";
 
 // Idempotent table DDL for new features that ship without a formal migration.
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
@@ -679,6 +680,27 @@ const TABLES: { name: string; ddl: string }[] = [
     )`,
   },
   {
+    // Project-scoped OTComply destination. This is ordered after the CMMC
+    // evidence table, and relies on the shared qs_projects base table already
+    // provisioned by the workspace DB schema.
+    name: "otcomply_project_bindings",
+    ddl: `CREATE TABLE IF NOT EXISTS otcomply_project_bindings (
+      id         SERIAL PRIMARY KEY,
+      project_id INTEGER NOT NULL REFERENCES qs_projects(id) ON DELETE CASCADE,
+      client_id  VARCHAR(128) NOT NULL,
+      updated_by TEXT NOT NULL,
+      locked_at  TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  },
+  {
+    // Safe additive upgrade for an installation that created the table before
+    // the send-lock column was introduced.
+    name: "otcomply_project_bindings.locked_at",
+    ddl: `ALTER TABLE otcomply_project_bindings ADD COLUMN IF NOT EXISTS locked_at TIMESTAMPTZ`,
+  },
+  {
     name: "cmmc_evidence_artifacts.object_generation",
     ddl: `ALTER TABLE cmmc_evidence_artifacts ADD COLUMN IF NOT EXISTS object_generation TEXT`,
   },
@@ -709,6 +731,11 @@ const TABLES: { name: string; ddl: string }[] = [
   {
     name: "cmmc_ea_owner_idx",
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_ea_owner_idx ON cmmc_evidence_artifacts (owner_email)`,
+  },
+  {
+    name: "otcomply_project_bindings_project_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS otcomply_project_bindings_project_unique
+          ON otcomply_project_bindings (project_id)`,
   },
   {
     name: "cmmc_ea_project_idx",
@@ -1388,6 +1415,8 @@ export async function createIndexes(
 ): Promise<void> {
   const { strict = false, extraDdl = [] } = options;
   const failures: string[] = [];
+  const successfulDdl = new Set<string>();
+  setOTComplyProjectBindingSchemaReady(false);
   const client = await pool.connect();
   try {
     // Per-item try/catch (architect-flagged): a single failing DDL must not
@@ -1398,6 +1427,7 @@ export async function createIndexes(
     for (const { name, ddl } of TABLES) {
       try {
         await client.query(ddl);
+        successfulDdl.add(name);
         console.log(`[DB] table ready: ${name}`);
       } catch (err: any) {
         console.warn(`[DB] table failed: ${name}:`, err?.message);
@@ -1407,6 +1437,7 @@ export async function createIndexes(
     for (const { name, ddl } of INDEXES) {
       try {
         await client.query(ddl);
+        successfulDdl.add(name);
         console.log(`[DB] index ready: ${name}`);
       } catch (err: any) {
         console.warn(`[DB] index failed: ${name}:`, err?.message);
@@ -1512,6 +1543,12 @@ export async function createIndexes(
   } finally {
     client.release();
   }
+
+  setOTComplyProjectBindingSchemaReady(
+    successfulDdl.has("otcomply_project_bindings") &&
+    successfulDdl.has("otcomply_project_bindings.locked_at") &&
+    successfulDdl.has("otcomply_project_bindings_project_unique"),
+  );
 
   // In strict (CI bootstrap) mode, surface every swallowed failure as a
   // hard error so the throwaway-DB schema setup — and therefore test:ci —

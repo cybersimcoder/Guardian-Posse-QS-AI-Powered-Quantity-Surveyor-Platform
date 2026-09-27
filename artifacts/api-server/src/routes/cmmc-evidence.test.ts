@@ -43,6 +43,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express, { type Request, type Response, type NextFunction } from "express";
 import crypto from "node:crypto";
+import { setOTComplyProjectBindingSchemaReady } from "../lib/otcomplyProjectBindingSchema.js";
 
 // ── Set a deterministic SESSION_SECRET for HMAC tests ────────────────────────
 process.env.SESSION_SECRET = "test-secret-for-cmmc-evidence-hmac-v2";
@@ -54,28 +55,39 @@ const stores = {
   artifacts: new Map<string, any>(),
   links:     new Map<number, any>(),
   projects:  new Map<number, any>(),
+  bindings: new Map<number, any>(),
   policies:  new Map<string, any>(),
   linkSeq:   1,
   replayPaths: new Set<string>(),  // simulates the partial unique index
   failNextLinkInsert: false,
   gcsContent: Buffer.from("fake evidence file content"),
+  objectReads: 0,
 };
 
 function resetStores() {
   stores.artifacts.clear();
   stores.links.clear();
   stores.projects.clear();
+  stores.bindings.clear();
   stores.policies.clear();
   stores.linkSeq = 1;
   stores.replayPaths.clear();
   stores.failNextLinkInsert = false;
   stores.gcsContent = Buffer.from("fake evidence file content");
+  stores.objectReads = 0;
 }
 
 // ── DB mock ──────────────────────────────────────────────────────────────────
 
 vi.mock("@workspace/db", () => {
-  const makeTable = (name: string) => ({ __tableName: name });
+  const makeTable = (name: string) => ({
+    __tableName: name,
+    id: `${name}.id`,
+    projectId: `${name}.projectId`,
+    artifactId: `${name}.artifactId`,
+    clientId: `${name}.clientId`,
+    lockedAt: `${name}.lockedAt`,
+  });
 
   const db: any = {
     insert: (table: any) => ({
@@ -123,6 +135,11 @@ vi.mock("@workspace/db", () => {
               stores.policies.set(row.id, row);
               return [row];
             }
+            if (table.__tableName === "otcomply_project_bindings") {
+              const row = { ...vals, id: stores.bindings.get(vals.projectId)?.id ?? stores.bindings.size + 1 };
+              stores.bindings.set(row.projectId, row);
+              return [row];
+            }
             return [];
           },
         }),
@@ -164,8 +181,22 @@ vi.mock("@workspace/db", () => {
               return row;
             });
           }
+          if (table.__tableName === "otcomply_project_bindings") {
+            const row = { ...vals, id: stores.bindings.get(vals.projectId)?.id ?? stores.bindings.size + 1 };
+            stores.bindings.set(row.projectId, row);
+            return [row];
+          }
           return [vals];
         },
+        onConflictDoUpdate: (options: any) => ({
+          returning: async () => {
+            if (table.__tableName !== "otcomply_project_bindings") return [];
+            const existing = stores.bindings.get(vals.projectId);
+            const row = { ...existing, ...options.set, projectId: vals.projectId, id: existing?.id ?? stores.bindings.size + 1 };
+            stores.bindings.set(row.projectId, row);
+            return [row];
+          },
+        }),
       }),
     }),
     select: () => ({
@@ -175,13 +206,26 @@ vi.mock("@workspace/db", () => {
           // tests seed specific state and verify specific outcomes)
           then: async (resolve: any) => {
             if (table.__tableName === "cmmc_evidence_artifacts") {
-              return resolve([...stores.artifacts.values()]);
+              const rows = [...stores.artifacts.values()];
+              return resolve(
+                condition?.column === "cmmc_evidence_artifacts.id"
+                  ? rows.filter(row => row.id === condition.value)
+                  : condition?.column === "cmmc_evidence_artifacts.projectId"
+                    ? rows.filter(row => row.projectId === condition.value)
+                    : rows,
+              );
             }
             if (table.__tableName === "cmmc_evidence_links") {
-              return resolve([...stores.links.values()]);
+              const rows = [...stores.links.values()];
+              return resolve(condition?.column === "cmmc_evidence_links.artifactId" ? rows.filter(row => row.artifactId === condition.value) : rows);
             }
             if (table.__tableName === "qs_projects") {
-              return resolve([...stores.projects.values()]);
+              const rows = [...stores.projects.values()];
+              return resolve(condition?.column === "qs_projects.id" ? rows.filter(row => row.id === condition.value) : rows);
+            }
+            if (table.__tableName === "otcomply_project_bindings") {
+              const rows = [...stores.bindings.values()];
+              return resolve(condition?.column === "otcomply_project_bindings.projectId" ? rows.filter(row => row.projectId === condition.value) : rows);
             }
             if (table.__tableName === "cmmc_policy_documents") {
               return resolve([...stores.policies.values()]);
@@ -191,13 +235,24 @@ vi.mock("@workspace/db", () => {
           limit: (n: number) => ({
             then: async (resolve: any) => {
               if (table.__tableName === "cmmc_evidence_artifacts") {
-                return resolve([...stores.artifacts.values()].slice(0, n));
+                const rows = [...stores.artifacts.values()];
+                return resolve((condition?.column === "cmmc_evidence_artifacts.id"
+                  ? rows.filter(row => row.id === condition.value)
+                  : condition?.column === "cmmc_evidence_artifacts.projectId"
+                    ? rows.filter(row => row.projectId === condition.value)
+                    : rows).slice(0, n));
               }
               if (table.__tableName === "cmmc_evidence_links") {
-                return resolve([...stores.links.values()].slice(0, n));
+                const rows = [...stores.links.values()];
+                return resolve((condition?.column === "cmmc_evidence_links.artifactId" ? rows.filter(row => row.artifactId === condition.value) : rows).slice(0, n));
               }
               if (table.__tableName === "qs_projects") {
-                return resolve([...stores.projects.values()].slice(0, n));
+                const rows = [...stores.projects.values()];
+                return resolve((condition?.column === "qs_projects.id" ? rows.filter(row => row.id === condition.value) : rows).slice(0, n));
+              }
+              if (table.__tableName === "otcomply_project_bindings") {
+                const rows = [...stores.bindings.values()];
+                return resolve((condition?.column === "otcomply_project_bindings.projectId" ? rows.filter(row => row.projectId === condition.value) : rows).slice(0, n));
               }
               if (table.__tableName === "cmmc_policy_documents") {
                 return resolve([...stores.policies.values()].slice(0, n));
@@ -207,13 +262,24 @@ vi.mock("@workspace/db", () => {
             catch: async (cb: any) => {
               try {
                 if (table.__tableName === "cmmc_evidence_artifacts") {
-                  return [...stores.artifacts.values()].slice(0, n);
+                  const rows = [...stores.artifacts.values()];
+                  return (condition?.column === "cmmc_evidence_artifacts.id"
+                    ? rows.filter(row => row.id === condition.value)
+                    : condition?.column === "cmmc_evidence_artifacts.projectId"
+                      ? rows.filter(row => row.projectId === condition.value)
+                      : rows).slice(0, n);
                 }
                 if (table.__tableName === "cmmc_evidence_links") {
-                  return [...stores.links.values()].slice(0, n);
+                  const rows = [...stores.links.values()];
+                  return (condition?.column === "cmmc_evidence_links.artifactId" ? rows.filter(row => row.artifactId === condition.value) : rows).slice(0, n);
                 }
                 if (table.__tableName === "qs_projects") {
-                  return [...stores.projects.values()].slice(0, n);
+                  const rows = [...stores.projects.values()];
+                  return (condition?.column === "qs_projects.id" ? rows.filter(row => row.id === condition.value) : rows).slice(0, n);
+                }
+                if (table.__tableName === "otcomply_project_bindings") {
+                  const rows = [...stores.bindings.values()];
+                  return (condition?.column === "otcomply_project_bindings.projectId" ? rows.filter(row => row.projectId === condition.value) : rows).slice(0, n);
                 }
                 if (table.__tableName === "cmmc_policy_documents") {
                   return [...stores.policies.values()].slice(0, n);
@@ -233,6 +299,9 @@ vi.mock("@workspace/db", () => {
           if (table.__tableName === "qs_projects") {
             return resolve([...stores.projects.values()]);
           }
+          if (table.__tableName === "otcomply_project_bindings") {
+            return resolve([...stores.bindings.values()]);
+          }
           if (table.__tableName === "cmmc_policy_documents") {
             return resolve([...stores.policies.values()]);
           }
@@ -242,8 +311,23 @@ vi.mock("@workspace/db", () => {
     }),
     update: (table: any) => ({
       set: (vals: any) => ({
-        where: (_cond: any) => ({
+        where: (condition: any) => ({
           returning: async () => {
+            if (table.__tableName === "otcomply_project_bindings") {
+              const projectCondition = condition?._op === "and"
+                ? condition.args.find((item: any) => item?.column === "otcomply_project_bindings.projectId")
+                : condition;
+              const row = stores.bindings.get(projectCondition?.value);
+              if (!row) return [];
+              const clientCondition = condition?._op === "and" &&
+                condition.args.find((item: any) => item?.column === "otcomply_project_bindings.clientId");
+              if (clientCondition && row.clientId !== clientCondition.value) return [];
+              const requiresUnlocked = condition?._op === "and" &&
+                condition.args.some((item: any) => item?._op === "isNull" && item.column === "otcomply_project_bindings.lockedAt");
+              if (requiresUnlocked && row.lockedAt != null) return [];
+              Object.assign(row, vals, vals.lockedAt === undefined ? {} : { lockedAt: new Date() });
+              return [row];
+            }
             if (table.__tableName === "cmmc_evidence_links") {
               // Update first link in store (tests set up exactly one)
               const first = [...stores.links.values()][0];
@@ -295,13 +379,15 @@ vi.mock("@workspace/db", () => {
     cmmcEvidenceLinksTable:     makeTable("cmmc_evidence_links"),
     cmmcPolicyDocumentsTable:   makeTable("cmmc_policy_documents"),
     projectsTable:              makeTable("qs_projects"),
+    otcomplyProjectBindingsTable: makeTable("otcomply_project_bindings"),
     pool: { connect: vi.fn() },
   };
 });
 
 vi.mock("drizzle-orm", () => ({
-  eq:      (_c: any, _v: any) => ({ _op: "eq" }),
-  and:     (..._args: any[]) => ({ _op: "and" }),
+  eq:      (column: any, value: any) => ({ _op: "eq", column, value }),
+  and:     (...args: any[]) => ({ _op: "and", args }),
+  isNull:  (column: any) => ({ _op: "isNull", column }),
   inArray: (_c: any, _v: any) => ({ _op: "inArray" }),
 }));
 
@@ -344,6 +430,7 @@ vi.mock("../lib/objectStorage.js", () => {
       };
     }
     async getObjectEntityFile(objectPath: string, generation?: string) {
+      stores.objectReads += 1;
       if (
         ![TEST_GCS_PATH, TEST_FINAL_GCS_PATH].includes(objectPath) &&
         !objectPath.startsWith("/objects/evidence/finalized/")
@@ -451,6 +538,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   resetStores();
+  setOTComplyProjectBindingSchemaReady(true);
   vi.mocked(fetchWithTimeout).mockReset();
   vi.mocked(loadVerifiedNucleusFieldReceipt).mockReset();
   delete process.env.OTCOMPLY_API_KEY;
@@ -494,6 +582,20 @@ async function callBytes(
   };
 }
 
+function bindArtifactToProject(artifactId: string, projectId = 1, clientId = "7") {
+  stores.projects.set(projectId, { id: projectId, name: `Project ${projectId}`, ownerEmail: "user@example.com" });
+  stores.bindings.set(projectId, {
+    id: projectId,
+    projectId,
+    clientId,
+    updatedBy: "admin@example.com",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  });
+  const artifact = stores.artifacts.get(artifactId);
+  if (artifact) artifact.projectId = projectId;
+}
+
 // ── HMAC token helpers (mirror server logic for test setup) ───────────────────
 
 const TEST_SECRET = process.env.SESSION_SECRET!;
@@ -525,6 +627,218 @@ function mintToken(overrides: Partial<{
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("CMMC Evidence Registry — contract tests", () => {
+
+  it("OTComply binding APIs are admin-only, validate projects and client IDs, and return IDs only to admins", async () => {
+    stores.projects.set(12, { id: 12, name: "Project 12", ownerEmail: "user@example.com" });
+    expect((await call("GET", "anon", "/cmmc-hub/evidence/projects/12/otcomply-binding")).status).toBe(401);
+    expect((await call("GET", "user", "/cmmc-hub/evidence/projects/12/otcomply-binding")).status).toBe(403);
+    expect((await call("PUT", "user", "/cmmc-hub/evidence/projects/12/otcomply-binding", { clientId: "42" })).status).toBe(403);
+    expect((await call("PUT", "admin", "/cmmc-hub/evidence/projects/999/otcomply-binding", { clientId: "42" })).status).toBe(404);
+    expect((await call("PUT", "admin", "/cmmc-hub/evidence/projects/12/otcomply-binding", { clientId: "bad/client" })).status).toBe(400);
+
+    const saved = await call("PUT", "admin", "/cmmc-hub/evidence/projects/12/otcomply-binding", { clientId: "client_42-a" });
+    expect(saved.status).toBe(200);
+    expect(saved.body).toEqual({ projectId: 12, configured: true, clientId: "client_42-a" });
+    const remappedBeforeSend = await call("PUT", "admin", "/cmmc-hub/evidence/projects/12/otcomply-binding", { clientId: "client_43" });
+    expect(remappedBeforeSend.status).toBe(200);
+    expect(remappedBeforeSend.body.clientId).toBe("client_43");
+    expect((await call("GET", "admin", "/cmmc-hub/evidence/projects/12/otcomply-binding")).body.clientId).toBe("client_43");
+    expect((await call("GET", "user", "/cmmc-hub/evidence/otcomply/status?projectId=12")).status).toBe(403);
+    const status = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=12");
+    expect(status.body).toMatchObject({ projectId: 12, projectBound: true });
+    expect(status.body.clientId).toBe("client_43");
+  });
+
+  it("blocks binding creation and remaps for historical deliveries regardless of status", async () => {
+    stores.projects.set(31, { id: 31, name: "Project 31", ownerEmail: "user@example.com" });
+    stores.artifacts.set("legacy-draft", {
+      id: "legacy-draft",
+      projectId: 31,
+      otcomplyDelivery: { provider: "otcomply", recordId: "old-draft", status: "draft" },
+    });
+    const creation = await call("PUT", "admin", "/cmmc-hub/evidence/projects/31/otcomply-binding", {
+      clientId: "client-new",
+    });
+    expect(creation.status).toBe(409);
+    expect(creation.body.error).toBe("legacy_delivery_requires_reconciliation");
+    expect(stores.bindings.has(31)).toBe(false);
+
+    stores.projects.set(32, { id: 32, name: "Project 32", ownerEmail: "user@example.com" });
+    stores.bindings.set(32, { projectId: 32, clientId: "client-old", updatedBy: "admin@example.com" });
+    stores.artifacts.set("unknown-status-delivery", {
+      id: "unknown-status-delivery",
+      projectId: 32,
+      otcomplyDelivery: {
+        provider: "otcomply",
+        clientId: "client-old",
+        recordId: "old-unknown",
+        status: "provider_state_not_in_allowlist",
+      },
+    });
+    const remap = await call("PUT", "admin", "/cmmc-hub/evidence/projects/32/otcomply-binding", {
+      clientId: "client-new",
+    });
+    expect(remap.status).toBe(409);
+    expect(remap.body.error).toBe("delivery_destination_mismatch");
+    expect(stores.bindings.get(32).clientId).toBe("client-old");
+  });
+
+  it.each([
+    {
+      name: "draft without a client ID",
+      delivery: { provider: "otcomply", recordId: "legacy-draft", status: "draft" },
+      error: "legacy_delivery_requires_reconciliation",
+    },
+    {
+      name: "unknown status with malformed client ID",
+      delivery: { provider: "otcomply", clientId: "bad/client", recordId: "legacy-unknown", status: "unknown" },
+      error: "legacy_delivery_requires_reconciliation",
+    },
+    {
+      name: "unknown status with a different client ID",
+      delivery: { provider: "otcomply", clientId: "client-old", recordId: "legacy-other", status: "unknown" },
+      error: "delivery_destination_mismatch",
+    },
+  ])("blocks sends for historical $name before evidence access", async ({ delivery, error }) => {
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: mintToken(), name: "policy.pdf", size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf", controlIds: ["AC.L2-3.1.3"],
+    });
+    const artifact = stores.artifacts.get(finalized.body.artifact.id);
+    bindArtifactToProject(artifact.id, 1, "client-current");
+    stores.artifacts.set("historical-delivery", {
+      ...artifact,
+      id: "historical-delivery",
+      otcomplyDelivery: delivery,
+    });
+    const objectReadsBeforeSend = stores.objectReads;
+    const result = await call(
+      "POST",
+      "admin",
+      `/cmmc-hub/evidence/artifacts/${artifact.id}/otcomply-upload`,
+      { expectedClientId: "client-current", controlIds: ["AC.L2-3.1.3"] },
+    );
+    expect(result.status).toBe(409);
+    expect(result.body.error).toBe(error);
+    expect(stores.bindings.get(1).lockedAt).toBeUndefined();
+    expect(stores.objectReads).toBe(objectReadsBeforeSend);
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
+  });
+
+  it("returns a clear unavailable response without reading an unbootstrapped binding table", async () => {
+    setOTComplyProjectBindingSchemaReady(false);
+    const binding = await call("GET", "admin", "/cmmc-hub/evidence/projects/1/otcomply-binding");
+    const status = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=1");
+    expect(binding).toMatchObject({ status: 503, body: { error: "binding_schema_unavailable" } });
+    expect(status).toMatchObject({ status: 503, body: { error: "binding_schema_unavailable" } });
+  });
+
+  it("fails closed for null project, missing project/binding, and forged browser client IDs before outbound access", async () => {
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: mintToken(), name: "policy.pdf", size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf", controlIds: ["AC.L2-3.1.3"],
+    });
+    const route = `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`;
+    stores.artifacts.get(finalized.body.artifact.id).projectId = 777;
+    const missingProject = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
+    expect(missingProject.status).toBe(409);
+    expect(missingProject.body.error).toBe("project_not_found");
+    stores.artifacts.get(finalized.body.artifact.id).projectId = null;
+    const unscoped = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
+    expect(unscoped.status).toBe(409);
+    expect(unscoped.body.error).toBe("project_binding_required");
+    stores.projects.set(1, { id: 1, name: "Project 1", ownerEmail: "user@example.com" });
+    stores.artifacts.get(finalized.body.artifact.id).projectId = 1;
+    const unbound = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
+    expect(unbound.status).toBe(409);
+    expect(unbound.body.error).toBe("project_binding_required");
+    bindArtifactToProject(finalized.body.artifact.id);
+    const unauthorized = await call("POST", "user", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
+    expect(unauthorized.status).toBe(403);
+    const missingExpectation = await call("POST", "admin", route, { controlIds: ["AC.L2-3.1.3"] });
+    expect(missingExpectation.status).toBe(400);
+    expect(missingExpectation.body.error).toBe("expected_client_id_required");
+    const forged = await call("POST", "admin", route, { expectedClientId: "7", clientId: "attacker-client", controlIds: ["AC.L2-3.1.3"] });
+    expect(forged.status).toBe(400);
+    expect(forged.body.error).toBe("client_id_server_managed");
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
+  });
+
+  it("rejects a stale UI-confirmed destination after an admin remaps, without locking the new client", async () => {
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: mintToken(), name: "policy.pdf", size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf", controlIds: ["AC.L2-3.1.3"],
+    });
+    bindArtifactToProject(finalized.body.artifact.id, 1, "client-A");
+    const remap = await call("PUT", "admin", "/cmmc-hub/evidence/projects/1/otcomply-binding", {
+      clientId: "client-B",
+    });
+    expect(remap.status).toBe(200);
+
+    const objectReadsBeforeStaleSend = stores.objectReads;
+    const staleConfirmedSend = await call(
+      "POST",
+      "admin",
+      `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
+      { expectedClientId: "client-A", controlIds: ["AC.L2-3.1.3"] },
+    );
+    expect(staleConfirmedSend.status).toBe(409);
+    expect(staleConfirmedSend.body.error).toBe("delivery_destination_mismatch");
+    expect(stores.bindings.get(1).clientId).toBe("client-B");
+    expect(stores.bindings.get(1).lockedAt).toBeUndefined();
+    expect(stores.objectReads).toBe(objectReadsBeforeStaleSend);
+    expect(fetchWithTimeout).not.toHaveBeenCalled();
+  });
+
+  it("uses separate bound client IDs per project and keys provider idempotency by destination", async () => {
+    process.env.OTCOMPLY_API_KEY = "test-server-only-key";
+    process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
+    const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
+      uploadToken: mintToken(), name: "policy.pdf", size: TEST_FILE_CONTENT.length,
+      contentType: "application/pdf", controlIds: ["AC.L2-3.1.3"],
+    });
+    const original = stores.artifacts.get(finalized.body.artifact.id);
+    bindArtifactToProject(original.id, 1, "client-one");
+    const secondId = "second-project-artifact";
+    stores.projects.set(2, { id: 2, name: "Project 2", ownerEmail: "user@example.com" });
+    stores.bindings.set(2, { projectId: 2, clientId: "client-two", updatedBy: "admin@example.com" });
+    stores.artifacts.set(secondId, {
+      ...original,
+      id: secondId,
+      projectId: 2,
+      objectPath: "/objects/evidence/finalized/second",
+      otcomplyDelivery: null,
+    });
+    const originalLink = [...stores.links.values()][0];
+    stores.links.set(99, { ...originalLink, id: 99, artifactId: secondId });
+    for (const recordId of ["101", "202"]) {
+      vi.mocked(fetchWithTimeout)
+        .mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify({
+          uploadURL: "https://storage.googleapis.com/signed-upload", objectPath: "/objects/uploads/provider-object",
+        }) } as any)
+        .mockResolvedValueOnce({ ok: true, status: 200, headers: new Headers() } as any)
+        .mockResolvedValueOnce({ ok: true, status: 201, text: async () => JSON.stringify({ id: recordId, status: "draft" }) } as any);
+    }
+    await call("POST", "admin", `/cmmc-hub/evidence/artifacts/${original.id}/otcomply-upload`, { expectedClientId: "client-one" });
+    const objectReadsBeforeMismatch = stores.objectReads;
+    const mismatchedProjectExpectation = await call(
+      "POST", "admin", `/cmmc-hub/evidence/artifacts/${secondId}/otcomply-upload`,
+      { expectedClientId: "client-one" },
+    );
+    expect(mismatchedProjectExpectation.status).toBe(409);
+    expect(mismatchedProjectExpectation.body.error).toBe("delivery_destination_mismatch");
+    expect(stores.bindings.get(2).lockedAt).toBeUndefined();
+    expect(stores.objectReads).toBe(objectReadsBeforeMismatch);
+    await call("POST", "admin", `/cmmc-hub/evidence/artifacts/${secondId}/otcomply-upload`, { expectedClientId: "client-two" });
+    const calls = vi.mocked(fetchWithTimeout).mock.calls;
+    expect(calls.map(entry => entry[0]).filter(url => String(url).includes("/api/clients/"))).toEqual([
+      "https://otcomply.com/api/clients/client-one/documents",
+      "https://otcomply.com/api/clients/client-two/documents",
+    ]);
+    const idempotencyKeys = calls.filter(entry => String(entry[0]).includes("/api/clients/"))
+      .map(entry => new Headers(entry[1]?.headers as HeadersInit).get("Idempotency-Key"));
+    expect(idempotencyKeys[0]).not.toBe(idempotencyKeys[1]);
+  });
 
   // ── 1. Anon → 401 ──────────────────────────────────────────────────────────
   it("1. POST /evidence/upload-url → 401 when unauthenticated", async () => {
@@ -1121,11 +1435,12 @@ describe("CMMC Evidence Registry — contract tests", () => {
       contentType: "application/pdf",
       controlIds: ["AC.L2-3.1.3"],
     });
+    bindArtifactToProject(finalized.body.artifact.id);
     const result = await call(
       "POST",
-      "user",
+      "admin",
       `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
-      { controlIds: ["AC.L2-3.1.3"] },
+      { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] },
     );
     expect(result.status).toBe(503);
     expect(result.body.error).toBe("otcomply_not_configured");
@@ -1134,10 +1449,10 @@ describe("CMMC Evidence Registry — contract tests", () => {
 
   it("B8a. permits an explicitly allowlisted HTTPS OTComply deployment host only", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
-    process.env.OTCOMPLY_CLIENT_ID = "7";
+    bindArtifactToProject("unused");
     process.env.OTCOMPLY_BASE_URL = "https://OT-Comply.replit.app";
 
-    const blocked = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    const blocked = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=1");
     expect(blocked.status).toBe(200);
     expect(blocked.body).toMatchObject({
       configured: false,
@@ -1145,7 +1460,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
     });
 
     process.env.OTCOMPLY_ALLOWED_HOSTS = "ot-comply.replit.app";
-    const allowed = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    const allowed = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=1");
     expect(allowed.status).toBe(200);
     expect(allowed.body).toMatchObject({
       configured: true,
@@ -1153,7 +1468,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
     });
 
     process.env.OTCOMPLY_BASE_URL = "http://ot-comply.replit.app";
-    const insecure = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    const insecure = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=1");
     expect(insecure.body).toMatchObject({
       configured: false,
       error: "otcomply_endpoint_not_allowed",
@@ -1163,7 +1478,6 @@ describe("CMMC Evidence Registry — contract tests", () => {
   it("B9. sends integrity-checked CMMC evidence once and labels generated documentation as review-only", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
     process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
-    process.env.OTCOMPLY_CLIENT_ID = "7";
     vi.mocked(fetchWithTimeout)
       .mockResolvedValueOnce({
         ok: true,
@@ -1195,12 +1509,15 @@ describe("CMMC Evidence Registry — contract tests", () => {
       contentType: "application/pdf",
       controlIds: ["AC.L2-3.1.3"],
     });
+    bindArtifactToProject(finalized.body.artifact.id);
     const route = `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`;
-    const first = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    const first = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
     expect(first.status).toBe(200);
     expect(first.body.reused).toBe(false);
     expect(first.body.evidenceEffect).toBe("none");
     expect(first.body.delivery.recordId).toBe("25");
+    expect(first.body.delivery.clientId).toBeUndefined();
+    expect(stores.bindings.get(1).lockedAt).toBeInstanceOf(Date);
     expect(first.body.delivery.localSha256).toBe(finalized.body.artifact.sha256);
     expect(first.body.delivery.generatedDocumentation).toEqual({
       kind: "generated-draft",
@@ -1214,15 +1531,26 @@ describe("CMMC Evidence Registry — contract tests", () => {
       "https://otcomply.com/api/clients/7/documents",
     ]);
 
-    const second = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    stores.bindings.get(1).clientId = "other-client";
+    const crossClient = await call("POST", "admin", route, { expectedClientId: "other-client", controlIds: ["AC.L2-3.1.3"] });
+    expect(crossClient.status).toBe(409);
+    expect(crossClient.body.error).toBe("delivery_destination_mismatch");
+    expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
+    stores.bindings.get(1).clientId = "7";
+
+    const second = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
     expect(second.body.reused).toBe(true);
     expect(fetchWithTimeout).toHaveBeenCalledTimes(3);
+    const remap = await call("PUT", "admin", "/cmmc-hub/evidence/projects/1/otcomply-binding", { clientId: "other-client" });
+    expect(remap.status).toBe(409);
+    expect(remap.body.error).toBe("delivery_destination_mismatch");
   });
 
   it("B8b. fails closed before provider access when the OTComply client binding is absent", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
     process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
-    const status = await call("GET", "user", "/cmmc-hub/evidence/otcomply/status");
+    stores.projects.set(1, { id: 1, name: "Project 1", ownerEmail: "user@example.com" });
+    const status = await call("GET", "admin", "/cmmc-hub/evidence/otcomply/status?projectId=1");
     expect(status.body).toMatchObject({
       configured: false,
       error: "otcomply_client_not_configured",
@@ -1233,7 +1561,6 @@ describe("CMMC Evidence Registry — contract tests", () => {
   it("B9a. uses the live OTComply storage API and reuses a persisted draft document", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
     process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
-    process.env.OTCOMPLY_CLIENT_ID = "7";
     vi.mocked(fetchWithTimeout)
       .mockResolvedValueOnce({
         ok: true,
@@ -1266,8 +1593,9 @@ describe("CMMC Evidence Registry — contract tests", () => {
       contentType: "application/pdf",
       controlIds: ["AC.L2-3.1.3"],
     });
+    bindArtifactToProject(finalized.body.artifact.id);
     const route = `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`;
-    const first = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    const first = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
 
     expect(first.status).toBe(200);
     expect(first.body).toMatchObject({
@@ -1288,7 +1616,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
       redirect: "manual",
     });
 
-    const second = await call("POST", "user", route, { controlIds: ["AC.L2-3.1.3"] });
+    const second = await call("POST", "admin", route, { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] });
     expect(second.body).toMatchObject({
       reused: true,
       delivery: { recordId: "25", status: "draft" },
@@ -1307,7 +1635,6 @@ describe("CMMC Evidence Registry — contract tests", () => {
   it("B9c. does not follow redirects from the trusted provider storage host", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
     process.env.OTCOMPLY_BASE_URL = "https://otcomply.com";
-    process.env.OTCOMPLY_CLIENT_ID = "7";
     vi.mocked(fetchWithTimeout)
       .mockResolvedValueOnce({
         ok: true,
@@ -1331,11 +1658,12 @@ describe("CMMC Evidence Registry — contract tests", () => {
       contentType: "application/pdf",
       controlIds: ["AC.L2-3.1.3"],
     });
+    bindArtifactToProject(finalized.body.artifact.id);
     const result = await call(
       "POST",
-      "user",
+      "admin",
       `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
-      { controlIds: ["AC.L2-3.1.3"] },
+      { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] },
     );
     expect(result.status).toBe(502);
     expect(result.body.error).toBe("otcomply_storage_upload_rejected");
@@ -1345,7 +1673,6 @@ describe("CMMC Evidence Registry — contract tests", () => {
 
   it("B10. rejects changed stored bytes before contacting OTComply", async () => {
     process.env.OTCOMPLY_API_KEY = "test-server-only-key";
-    process.env.OTCOMPLY_CLIENT_ID = "7";
     const token = mintToken();
     const finalized = await call("POST", "user", "/cmmc-hub/evidence/artifacts", {
       uploadToken: token,
@@ -1354,12 +1681,13 @@ describe("CMMC Evidence Registry — contract tests", () => {
       contentType: "application/pdf",
       controlIds: ["AC.L2-3.1.3"],
     });
+    bindArtifactToProject(finalized.body.artifact.id);
     stores.gcsContent = Buffer.alloc(TEST_FILE_CONTENT.length, 0x78);
     const result = await call(
       "POST",
-      "user",
+      "admin",
       `/cmmc-hub/evidence/artifacts/${finalized.body.artifact.id}/otcomply-upload`,
-      { controlIds: ["AC.L2-3.1.3"] },
+      { expectedClientId: "7", controlIds: ["AC.L2-3.1.3"] },
     );
     expect(result.status).toBe(409);
     expect(result.body.error).toBe("integrity_mismatch");

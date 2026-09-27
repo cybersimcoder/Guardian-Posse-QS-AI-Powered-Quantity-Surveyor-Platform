@@ -112,12 +112,17 @@ interface OTComplyDelivery {
 }
 
 interface OTComplyStatus {
+  projectId: number;
+  projectBound: boolean;
+  clientId?: string | null;
   configured: boolean;
   error: string | null;
-  website: string;
-  framework: string;
-  vertical: string;
-  evidenceEffect: string;
+}
+
+interface OTComplyBinding {
+  projectId: number;
+  configured: boolean;
+  clientId: string | null;
 }
 
 function otcomplyFailure(status: number, code?: string): string {
@@ -125,45 +130,137 @@ function otcomplyFailure(status: number, code?: string): string {
   if (status === 403) return 'Admin access is required for the OTComply handoff.';
   const messages: Record<string, string> = {
     otcomply_not_configured: 'OTComply server API key is missing.',
-    otcomply_client_not_configured: 'OTComply client ID is missing on the server.',
+    otcomply_client_not_configured: 'This project has no OTComply client ID. An admin must bind its destination below.',
+    project_binding_required: 'This artifact’s project has no OTComply destination. Bind that project before sending.',
+    delivery_destination_mismatch: 'Delivery destination mismatch (409). Do not retry until an admin investigates the existing receipt and project binding.',
+    legacy_delivery_requires_reconciliation: 'Historical OTComply receipt has no trustworthy destination client (409). An admin must reconcile the receipt out of band before retrying; do not auto-map it to this project.',
+    expected_client_id_mismatch: 'Project destination changed (409). Refresh the binding and confirm the new client ID before retrying.',
+    otcomply_client_mismatch: 'Project destination changed (409). Refresh the binding and confirm the new client ID before retrying.',
+    binding_locked_after_delivery: 'Project binding is locked (409). A provider handoff may have started even if its response failed. An admin must investigate before changing this destination.',
+    project_not_found: 'Project not found. Refresh the project list.',
+    invalid_client_id: 'Use 1–128 letters, numbers, underscores or hyphens; start with a letter or number.',
     otcomply_endpoint_not_allowed: 'The configured OTComply endpoint is not allowed.',
     stored_file_required: 'This artifact has no stored file to hand off.',
     invalid_or_unlinked_control_ids: 'The accepted control mappings are no longer valid. Refresh the ledger.',
   };
-  return (code && messages[code]) || `OTComply handoff unavailable (HTTP ${status}). Please retry.`;
+  return (code && messages[code]) ||
+    (status === 409 ? 'Project destination conflict (409). Refresh the binding and confirm the client ID before retrying.' :
+      `OTComply handoff unavailable (HTTP ${status}). Please retry.`);
 }
 
-function OTComplyHandoff({ artifact, ready }: {
+async function readOTComplyResponse<T>(response: Response): Promise<T> {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(otcomplyFailure(response.status, body.error));
+  return body as T;
+}
+
+function OTComplyBindingEditor({ projectId, projectName, binding, loading, error, saving, onSave }: {
+  projectId: string;
+  projectName: string;
+  binding?: OTComplyBinding;
+  loading: boolean;
+  error: string | null;
+  saving: boolean;
+  onSave: (clientId: string) => Promise<void>;
+}) {
+  const [clientId, setClientId] = useState(binding?.clientId ?? '');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const valid = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(clientId.trim());
+  return (
+    <div className="mt-3 rounded-lg border border-cyan-500/20 bg-background/40 p-3" data-testid="otcomply-binding-editor">
+      <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-300">Admin · project destination binding</div>
+      <p className="mt-1 text-[11px] text-foreground">{projectName} <span className="font-mono text-muted-foreground">#{projectId}</span></p>
+      {loading ? <p className="mt-2 animate-pulse text-[10px] text-muted-foreground">Loading saved destination…</p> : error ? (
+        <p role="alert" className="mt-2 text-[10px] text-red-300">{error}</p>
+      ) : (
+        <>
+          <p className="mt-1 text-[10px] text-muted-foreground">Saved destination: <span className="font-mono text-cyan-200" data-testid="text-otcomply-destination">{binding?.clientId ?? 'Not bound'}</span></p>
+          <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={async e => {
+            e.preventDefault();
+            setSaveError(null); setSaved(false);
+            try { await onSave(clientId.trim()); setSaved(true); }
+            catch (cause) { setSaveError(cause instanceof Error ? cause.message : 'Could not save binding.'); }
+          }}>
+            <label className="min-w-[180px] flex-1 text-[10px] text-muted-foreground">
+              OTComply client ID for this project
+              <input
+                data-testid="input-otcomply-client-id"
+                aria-label="OTComply client ID for selected project"
+                autoComplete="off"
+                value={clientId}
+                onChange={e => { setClientId(e.target.value); setSaved(false); }}
+                className="mt-1 w-full rounded-md border border-border/70 bg-background px-3 py-2 font-mono text-xs text-foreground focus:border-cyan-500 focus:outline-none"
+                maxLength={128}
+              />
+            </label>
+            <button type="submit" data-testid="button-save-otcomply-binding" disabled={!valid || saving || clientId.trim() === binding?.clientId}
+              className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40">
+              {saving ? 'Saving…' : 'Save project binding'}
+            </button>
+          </form>
+          {saveError && <p role="alert" data-testid="error-otcomply-binding" className="mt-2 text-[10px] text-red-300">{saveError}</p>}
+          {saved && <p role="status" className="mt-2 text-[10px] text-emerald-300">Binding saved on server. Review the destination before any handoff.</p>}
+          <p className="mt-2 text-[10px] text-muted-foreground">Only a client ID is entered here. Provider credentials remain server-side. Once a provider handoff starts, the project may be locked against remapping even if the provider response fails.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
+function OTComplyHandoff({ artifact, ready, projectId, clientId, blockedReason }: {
   artifact: EvidenceArtifact;
   ready: boolean;
+  projectId: string;
+  clientId: string | null;
+  blockedReason: string | null;
 }) {
   const qc = useQueryClient();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reused, setReused] = useState<boolean | null>(null);
   const [localDelivery, setLocalDelivery] = useState<OTComplyDelivery | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const acceptedControls = [...new Set(artifact.links.filter(link => link.state === 'accepted').map(link => link.controlId))];
   const fileBacked = Boolean(artifact.filename && artifact.sizeBytes > 0 && artifact.sha256 && ['upload', 'manual'].includes(artifact.sourceType));
   const eligible = fileBacked && acceptedControls.length > 0;
   const delivery = localDelivery ?? artifact.otcomplyDelivery;
 
   async function send() {
-    if (!ready || !eligible || sending) return;
+    if (!ready || !eligible || sending || !confirming || !projectId || !clientId ||
+      String(artifact.projectId) !== projectId) return;
     setSending(true);
     setError(null);
     setReused(null);
+    setConfirming(false);
     try {
+      // Revalidate the destination immediately before the outbound action.
+      // The server remains authoritative even if the binding changes after this check.
+      const [latestBinding, latestStatus] = await Promise.all([
+        fetch(`${getApiBase()}/api/cmmc-hub/evidence/projects/${encodeURIComponent(projectId)}/otcomply-binding`, {
+          headers: apiHeaders(), credentials: 'include', cache: 'no-store',
+        }).then(readOTComplyResponse<OTComplyBinding>),
+        fetch(`${getApiBase()}/api/cmmc-hub/evidence/otcomply/status?projectId=${encodeURIComponent(projectId)}`, {
+          headers: apiHeaders(), credentials: 'include', cache: 'no-store',
+        }).then(readOTComplyResponse<OTComplyStatus>),
+      ]);
+      if (!latestBinding.configured || !latestStatus.projectBound || !latestStatus.configured ||
+        String(latestBinding.projectId) !== projectId || String(latestStatus.projectId) !== projectId ||
+        latestBinding.clientId !== clientId ||
+        (latestStatus.clientId !== undefined && latestStatus.clientId !== clientId)) {
+        throw new Error('Project destination changed or is no longer ready. Refresh and review the binding before sending.');
+      }
       const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/artifacts/${encodeURIComponent(String(artifact.id))}/otcomply-upload`, {
         method: 'POST',
         headers: apiHeaders(),
         credentials: 'include',
-        body: JSON.stringify({ controlIds: acceptedControls }),
+        // expectedClientId is a server-checked precondition, never a destination selector.
+        // The server resolves its own durable project binding atomically before sending.
+        body: JSON.stringify({ controlIds: acceptedControls, expectedClientId: clientId }),
       });
-      const result = await response.json();
-      if (!response.ok || result.ok !== true || !result.delivery) {
-        throw new Error(otcomplyFailure(response.status, result.error));
-      }
-      setLocalDelivery(result.delivery as OTComplyDelivery);
+      const result = await readOTComplyResponse<{ ok: boolean; delivery?: OTComplyDelivery; reused?: boolean }>(response);
+      if (result.ok !== true || !result.delivery) throw new Error('OTComply returned an incomplete receipt. Refresh the ledger before retrying.');
+      setLocalDelivery(result.delivery);
       setReused(result.reused === true);
       // Read the server-persisted receipt rather than claiming a local success is durable.
       await qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
@@ -178,23 +275,38 @@ function OTComplyHandoff({ artifact, ready }: {
     <div className="mt-3 rounded-lg border border-cyan-500/20 bg-cyan-950/20 px-3 py-3" data-testid={`otcomply-handoff-${artifact.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[11px] font-semibold text-cyan-200">
-          <ShieldCheck className="h-3.5 w-3.5" /> OTComply handoff
+          <ShieldCheck className="h-3.5 w-3.5" /> Admin-only OTComply handoff
         </div>
         <button
           type="button"
-          onClick={send}
+          onClick={() => { setError(null); setConfirming(true); }}
           disabled={!ready || !eligible || sending}
           aria-busy={sending}
           data-testid={`button-otcomply-send-${artifact.id}`}
           className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {sending ? 'Sending to OTComply…' : delivery ? 'Send again (may reuse receipt)' : 'Send to OTComply'}
+          {sending ? 'Sending to OTComply…' : delivery ? 'Review resend' : 'Review handoff'}
         </button>
       </div>
+      <p className="mt-1 text-[10px] text-muted-foreground">Admin authorization is required for outbound evidence transfer to this project’s bound OTComply client.</p>
+      {blockedReason && <p className="mt-2 text-[10px] text-amber-300">{blockedReason}</p>}
       {!eligible && (
         <p className="mt-2 text-[10px] text-muted-foreground">
           {!fileBacked ? 'A stored, uploaded file is required.' : 'Accept at least one control mapping before sending.'}
         </p>
+      )}
+      {confirming && ready && clientId && (
+        <div className="mt-3 rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-[11px]" data-testid={`confirm-otcomply-${artifact.id}`}>
+          <p className="font-semibold text-amber-200">Confirm outbound evidence handoff</p>
+          <p className="mt-1 text-muted-foreground">Artifact <span className="text-foreground">{artifact.filename}</span> from project <span className="font-mono text-foreground">#{projectId}</span> will be sent by the server to OTComply client <span className="font-mono font-bold text-cyan-200" data-testid={`text-send-destination-${artifact.id}`}>{clientId}</span>.</p>
+          <p className="mt-1 text-muted-foreground">Accepted controls: {acceptedControls.join(', ')}. This does not establish compliance.</p>
+          <div className="mt-3 flex gap-2">
+            <button type="button" onClick={send} disabled={sending} data-testid={`button-confirm-otcomply-${artifact.id}`}
+              className="rounded border border-amber-500/50 bg-amber-500/15 px-3 py-1.5 font-semibold text-amber-200 disabled:opacity-40">Confirm and send</button>
+            <button type="button" onClick={() => setConfirming(false)} data-testid={`button-cancel-otcomply-${artifact.id}`}
+              className="rounded border border-border px-3 py-1.5 text-muted-foreground">Cancel</button>
+          </div>
+        </div>
       )}
       {delivery && (
         <div className="mt-2 border-t border-cyan-500/20 pt-2 text-[10px] text-cyan-100/80" data-testid={`status-otcomply-delivery-${artifact.id}`}>
@@ -328,6 +440,7 @@ export function EvidenceCollectionCard({
   const [successMsg, setSuccessMsg]             = useState<string | null>(null);
   const [errorMsg, setErrorMsg]                 = useState<string | null>(null);
   const [downloadErrors, setDownloadErrors]     = useState<Map<string | number, string>>(new Map());
+  const [bindingSaving, setBindingSaving] = useState(false);
 
   // ── Projects ─────────────────────────────────────────────────────────────
   const { data: projectsData } = useQuery<{ projects: Project[] }>({
@@ -345,19 +458,71 @@ export function EvidenceCollectionCard({
   });
   const projects = projectsData?.projects ?? [];
 
-  const otcomplyQuery = useQuery<OTComplyStatus>({
-    queryKey: ['evidence-otcomply-status'],
+  const bindingQuery = useQuery<OTComplyBinding>({
+    queryKey: ['evidence-otcomply-binding', selectedProject],
+    enabled: Boolean(selectedProject),
     queryFn: async () => {
-      const r = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/otcomply/status`, {
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/projects/${encodeURIComponent(selectedProject)}/otcomply-binding`, {
         headers: apiHeaders(), credentials: 'include',
       });
-      const body = await r.json();
-      if (!r.ok) throw new Error(otcomplyFailure(r.status, body.error));
-      return body;
+      return readOTComplyResponse<OTComplyBinding>(response);
     },
     retry: false,
-    staleTime: 30_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
+
+  const otcomplyQuery = useQuery<OTComplyStatus>({
+    queryKey: ['evidence-otcomply-status', selectedProject],
+    enabled: Boolean(selectedProject),
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/otcomply/status?projectId=${encodeURIComponent(selectedProject)}`, {
+        headers: apiHeaders(), credentials: 'include',
+      });
+      return readOTComplyResponse<OTComplyStatus>(r);
+    },
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+  const selectedProjectName = projects.find(project => String(project.id) === selectedProject)?.name ?? 'Selected project';
+  const binding = bindingQuery.data && String(bindingQuery.data.projectId) === selectedProject ? bindingQuery.data : undefined;
+  const status = otcomplyQuery.data && String(otcomplyQuery.data.projectId) === selectedProject ? otcomplyQuery.data : undefined;
+  const destination = binding?.configured ? binding.clientId : null;
+  const ready = Boolean(selectedProject && !bindingSaving && !bindingQuery.isFetching && !otcomplyQuery.isFetching &&
+    !bindingQuery.isError && !otcomplyQuery.isError && destination &&
+    status?.projectBound && status.configured &&
+    (status.clientId === undefined || status.clientId === destination));
+  const readinessMessage = !selectedProject ? 'Select a project to bind a destination and enable handoff.' :
+    bindingQuery.isFetching || otcomplyQuery.isFetching ? 'Checking this project’s saved destination and server readiness…' :
+    bindingQuery.isError ? bindingQuery.error.message :
+    otcomplyQuery.isError ? otcomplyQuery.error.message :
+    !binding?.configured || !destination || !status?.projectBound ? 'No OTComply destination is bound to this project. An admin can save its client ID below.' :
+    !status.configured ? otcomplyFailure(503, status.error ?? undefined) :
+    status.clientId !== undefined && status.clientId !== destination ? 'Destination mismatch. Refresh and investigate before sending.' :
+    'Server configured to attempt handoff; provider connectivity is not verified.';
+
+  async function saveBinding(clientId: string) {
+    if (!selectedProject) throw new Error('Select a project first.');
+    const projectId = selectedProject;
+    setBindingSaving(true);
+    try {
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/projects/${encodeURIComponent(projectId)}/otcomply-binding`, {
+        method: 'PUT', headers: apiHeaders(), credentials: 'include', body: JSON.stringify({ clientId }),
+      });
+      const saved = await readOTComplyResponse<OTComplyBinding>(response);
+      if (String(saved.projectId) !== projectId || saved.clientId !== clientId || !saved.configured) {
+        throw new Error('Server did not confirm this project binding. Refresh before sending.');
+      }
+      qc.setQueryData(['evidence-otcomply-binding', projectId], saved);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['evidence-otcomply-binding', projectId] }),
+        qc.invalidateQueries({ queryKey: ['evidence-otcomply-status', projectId] }),
+      ]);
+    } finally {
+      setBindingSaving(false);
+    }
+  }
 
   // ── Artifacts ─────────────────────────────────────────────────────────────
   const artifactsQuery = useQuery<{ artifacts: EvidenceArtifact[]; summary: EvidenceSummary }>({
@@ -600,7 +765,7 @@ export function EvidenceCollectionCard({
           </div>
         )}
         <button
-          onClick={() => { qc.invalidateQueries({ queryKey: ['evidence-artifacts'] }); qc.invalidateQueries({ queryKey: ['evidence-otcomply-status'] }); }}
+          onClick={() => { qc.invalidateQueries({ queryKey: ['evidence-artifacts'] }); qc.invalidateQueries({ queryKey: ['evidence-otcomply-status'] }); qc.invalidateQueries({ queryKey: ['evidence-otcomply-binding'] }); }}
           title="Refresh"
           className="ml-2 p-1.5 rounded-md hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary border border-transparent hover:border-primary/20"
           aria-label="Refresh evidence list"
@@ -613,14 +778,21 @@ export function EvidenceCollectionCard({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="text-[11px] font-bold text-cyan-200">OTComply · CMMC L2 / Defense</span>
           <span className="text-[10px] text-muted-foreground">
-            {otcomplyQuery.isLoading ? 'Checking server readiness…' :
-              otcomplyQuery.isError ? otcomplyQuery.error.message :
-              otcomplyQuery.data?.configured ? 'Server configured to attempt handoff; provider connectivity is not verified.' :
-              otcomplyFailure(503, otcomplyQuery.data?.error ?? undefined)}
+             {readinessMessage}
           </span>
           <a href="https://otcomply.com" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-[10px] text-cyan-300 hover:underline">OTComply <ArrowUpRight className="h-3 w-3" /></a>
         </div>
         <p className="mt-1.5 text-[10px] text-muted-foreground">Handoff receipts provide draft documentation and traceability only. They do not prove control implementation or confer CMMC certification.</p>
+        {selectedProject && <OTComplyBindingEditor
+          key={`${selectedProject}:${binding?.clientId ?? ''}`}
+          projectId={selectedProject}
+          projectName={selectedProjectName}
+          binding={binding}
+          loading={bindingQuery.isFetching && !binding}
+          error={bindingQuery.isError ? bindingQuery.error.message : null}
+          saving={bindingSaving}
+          onSave={saveBinding}
+        />}
       </div>
 
       {/* ── Feedback messages ── */}
@@ -901,7 +1073,17 @@ export function EvidenceCollectionCard({
                   </div>
                 )}
 
-                <OTComplyHandoff artifact={artifact} ready={otcomplyQuery.data?.configured === true && !otcomplyQuery.isError} />
+                <OTComplyHandoff
+                  key={`${selectedProject}:${artifact.id}:${destination ?? ''}`}
+                  artifact={artifact}
+                  ready={ready && artifact.projectId !== null && String(artifact.projectId) === selectedProject}
+                  projectId={selectedProject}
+                  clientId={destination}
+                  blockedReason={!selectedProject ? 'Select the artifact’s project above before sending.' :
+                    artifact.projectId === null ? 'This artifact has no project. Assign it to a bound project before handoff.' :
+                    String(artifact.projectId) !== selectedProject ? 'This artifact belongs to another project. Select its own bound project before sending.' :
+                    !ready ? readinessMessage : null}
+                />
 
                 {/* Control links with accept/reject */}
                 {artifact.links.length > 0 && (

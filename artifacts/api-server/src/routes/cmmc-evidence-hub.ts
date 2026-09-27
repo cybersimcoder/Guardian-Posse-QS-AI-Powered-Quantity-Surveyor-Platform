@@ -37,10 +37,12 @@ import {
   cmmcEvidenceLinksTable,
   cmmcPolicyDocumentsTable,
   projectsTable,
+  otcomplyProjectBindingsTable,
 } from "@workspace/db";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, isNull } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { isOTComplyProjectBindingSchemaReady } from "../lib/otcomplyProjectBindingSchema.js";
 import { loadVerifiedNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 import {
   domainHash,
@@ -1241,7 +1243,10 @@ function formatArtifact(
     receipt: (a.receiptId || a.receiptTag)
       ? { id: a.receiptId, tag: a.receiptTag, prevTag: a.receiptPrevTag, ts: a.receiptTs }
       : null,
-    otcomplyDelivery: formatOTComplyDelivery(a.otcomplyDelivery),
+    otcomplyDelivery: (() => {
+      const delivery = formatOTComplyDelivery(a.otcomplyDelivery);
+      return delivery ? publicOTComplyDelivery(delivery) : null;
+    })(),
     links: links.map(l => ({
       id:          l.id,
       controlId:   l.controlId,
@@ -1257,6 +1262,7 @@ function formatArtifact(
 
 type OTComplyDelivery = {
   provider: "otcomply";
+  clientId: string;
   recordId: string;
   bundleId: string | null;
   status: string;
@@ -1279,6 +1285,7 @@ function formatOTComplyDelivery(value: unknown): OTComplyDelivery | null {
   if (d.provider !== "otcomply" || typeof d.recordId !== "string") return null;
   return {
     provider: "otcomply",
+    clientId: typeof d.clientId === "string" ? d.clientId : "",
     recordId: d.recordId,
     bundleId: typeof d.bundleId === "string" ? d.bundleId : null,
     status: typeof d.status === "string" ? d.status : "unknown",
@@ -1298,6 +1305,38 @@ function formatOTComplyDelivery(value: unknown): OTComplyDelivery | null {
         }
       : null,
   };
+}
+
+const LEGACY_OTCOMPLY_DESTINATION = Symbol("legacy OTComply destination");
+
+function getStoredOTComplyDestination(value: unknown): string | null | typeof LEGACY_OTCOMPLY_DESTINATION {
+  if (value === null || value === undefined) return null;
+  if (!value || typeof value !== "object" || Array.isArray(value)) return LEGACY_OTCOMPLY_DESTINATION;
+  const clientId = (value as Record<string, unknown>).clientId;
+  return typeof clientId === "string" && OT_COMPLY_CLIENT_ID_PATTERN.test(clientId)
+    ? clientId
+    : LEGACY_OTCOMPLY_DESTINATION;
+}
+
+async function getProjectOTComplyDeliveryConflict(
+  projectId: number,
+  expectedClientId: string,
+): Promise<"legacy_delivery_requires_reconciliation" | "delivery_destination_mismatch" | null> {
+  const artifacts = await db.select().from(cmmcEvidenceArtifactsTable)
+    .where(eq(cmmcEvidenceArtifactsTable.projectId, projectId));
+  for (const artifact of artifacts) {
+    const destination = getStoredOTComplyDestination(artifact.otcomplyDelivery);
+    if (destination === LEGACY_OTCOMPLY_DESTINATION) return "legacy_delivery_requires_reconciliation";
+    if (destination !== null && destination !== expectedClientId) {
+      return "delivery_destination_mismatch";
+    }
+  }
+  return null;
+}
+
+function publicOTComplyDelivery(delivery: OTComplyDelivery): Omit<OTComplyDelivery, "clientId"> {
+  const { clientId: _clientId, ...publicDelivery } = delivery;
+  return publicDelivery;
 }
 
 /**
@@ -2705,11 +2744,10 @@ router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Req
   res.json({ artifacts: result, summary });
 });
 
-function resolveOTComplyConfig():
+function resolveOTComplyConfig(clientId: string | null):
   | { ok: true; baseUrl: string; apiKey: string; clientId: string }
   | { ok: false; error: "otcomply_not_configured" | "otcomply_client_not_configured" | "otcomply_endpoint_not_allowed" } {
   const apiKey = (process.env.OTCOMPLY_API_KEY ?? process.env.OTCOMPLY_NODE_KEY ?? "").trim();
-  const clientId = (process.env.OTCOMPLY_CLIENT_ID ?? "").trim();
   const configuredBase = (
     process.env.OTCOMPLY_BASE_URL ??
     process.env.VPS_PT_URL ??
@@ -2763,11 +2801,131 @@ export function isAllowedOTComplyUploadUrl(rawUrl: string): boolean {
   }
 }
 
-router.get("/evidence/otcomply/status", requireClerkAdminOrLegacyAuth, (_req: Request, res: Response) => {
-  const config = resolveOTComplyConfig();
+const OT_COMPLY_CLIENT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+
+async function getOTComplyProjectBinding(projectId: number) {
+  if (!isOTComplyProjectBindingSchemaReady()) return { error: "binding_schema_unavailable" as const };
+  const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId)).limit(1);
+  if (!project) return { error: "project_not_found" as const };
+  const [binding] = await db.select().from(otcomplyProjectBindingsTable)
+    .where(eq(otcomplyProjectBindingsTable.projectId, projectId)).limit(1);
+  return { project, binding: binding ?? null };
+}
+
+router.get(
+  "/evidence/projects/:projectId/otcomply-binding",
+  requireClerkAdminOrLegacyAuth,
+  requireAdmin,
+  async (req: Request, res: Response): Promise<void> => {
+    const projectId = Number(req.params.projectId);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      res.status(400).json({ error: "invalid_project_id" }); return;
+    }
+    const result = await getOTComplyProjectBinding(projectId);
+    if ("error" in result && result.error === "binding_schema_unavailable") {
+      res.status(503).json({ error: result.error }); return;
+    }
+    if (result.error) { res.status(404).json({ error: result.error }); return; }
+    res.json({
+      projectId,
+      configured: Boolean(result.binding),
+      clientId: result.binding?.clientId ?? null,
+    });
+  },
+);
+
+router.put(
+  "/evidence/projects/:projectId/otcomply-binding",
+  requireClerkAdminOrLegacyAuth,
+  requireAdmin,
+  async (req: Request, res: Response): Promise<void> => {
+    const email = getUserEmail(req);
+    if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+    const projectId = Number(req.params.projectId);
+    if (!Number.isInteger(projectId) || projectId <= 0) {
+      res.status(400).json({ error: "invalid_project_id" }); return;
+    }
+    const clientId = req.body?.clientId;
+    if (typeof clientId !== "string" || !OT_COMPLY_CLIENT_ID_PATTERN.test(clientId)) {
+      res.status(400).json({ error: "invalid_client_id" }); return;
+    }
+    const result = await getOTComplyProjectBinding(projectId);
+    if ("error" in result && result.error === "binding_schema_unavailable") {
+      res.status(503).json({ error: result.error }); return;
+    }
+    if (result.error) { res.status(404).json({ error: result.error }); return; }
+
+    if (!result.binding) {
+      const deliveryConflict = await getProjectOTComplyDeliveryConflict(projectId, clientId);
+      if (deliveryConflict) { res.status(409).json({ error: deliveryConflict }); return; }
+      const [created] = await db.insert(otcomplyProjectBindingsTable).values({
+        projectId,
+        clientId,
+        updatedBy: email,
+        updatedAt: new Date(),
+      }).onConflictDoNothing().returning();
+      if (created) {
+        res.json({ projectId, configured: true, clientId: created.clientId }); return;
+      }
+    }
+
+    // A successful prior handoff permanently fixes this project's destination.
+    // The atomic locked_at predicate below closes the send/remap race; once a
+    // sender claims the binding, its client ID cannot change.
+    const [currentBinding] = await db.select().from(otcomplyProjectBindingsTable)
+      .where(eq(otcomplyProjectBindingsTable.projectId, projectId)).limit(1);
+    if (!currentBinding) { res.status(409).json({ error: "project_binding_required" }); return; }
+    if (currentBinding.clientId === clientId) {
+      res.json({ projectId, configured: true, clientId }); return;
+    }
+    const deliveryConflict = await getProjectOTComplyDeliveryConflict(projectId, clientId);
+    if (deliveryConflict) { res.status(409).json({ error: deliveryConflict }); return; }
+    if (currentBinding.lockedAt) {
+      res.status(409).json({ error: "binding_locked_after_delivery" }); return;
+    }
+
+    const [updated] = await db.update(otcomplyProjectBindingsTable)
+      .set({ clientId, updatedBy: email, updatedAt: new Date() })
+      .where(and(
+        eq(otcomplyProjectBindingsTable.projectId, projectId),
+        isNull(otcomplyProjectBindingsTable.lockedAt),
+      ))
+      .returning();
+    if (!updated) {
+      const [latest] = await db.select().from(otcomplyProjectBindingsTable)
+        .where(eq(otcomplyProjectBindingsTable.projectId, projectId)).limit(1);
+      if (latest?.clientId === clientId) {
+        res.json({ projectId, configured: true, clientId }); return;
+      }
+      res.status(409).json({ error: "binding_locked_after_delivery" }); return;
+    }
+    res.json({ projectId, configured: true, clientId: updated.clientId });
+  },
+);
+
+router.get("/evidence/otcomply/status", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const rawProjectId = req.query.projectId;
+  const projectId = rawProjectId === undefined ? null : Number(rawProjectId);
+  if (rawProjectId !== undefined && (!Number.isInteger(projectId) || (projectId as number) <= 0)) {
+    res.status(400).json({ error: "invalid_project_id" }); return;
+  }
+  if (!isOTComplyProjectBindingSchemaReady()) {
+    res.status(503).json({ error: "binding_schema_unavailable" }); return;
+  }
+  let binding: { clientId: string } | null = null;
+  if (projectId !== null) {
+    const result = await getOTComplyProjectBinding(projectId);
+    if (result.error) { res.status(404).json({ error: result.error }); return; }
+    binding = result.binding;
+  }
+  const config = resolveOTComplyConfig(binding?.clientId ?? null);
+  const email = getUserEmail(req);
   res.json({
     configured: config.ok,
     error: config.ok ? null : config.error,
+    projectId,
+    projectBound: Boolean(binding),
+    ...(isAdmin(email) ? { clientId: binding?.clientId ?? null } : {}),
     website: "https://otcomply.com",
     framework: "cmmc-l2",
     vertical: "defense",
@@ -2781,9 +2939,14 @@ router.get("/evidence/otcomply/status", requireClerkAdminOrLegacyAuth, (_req: Re
 router.post(
   "/evidence/artifacts/:id/otcomply-upload",
   requireClerkAdminOrLegacyAuth,
+  requireAdmin,
   async (req: Request, res: Response) => {
     const email = getUserEmail(req);
     if (!email) { res.status(401).json({ error: "auth_required" }); return; }
+    const expectedClientId = req.body?.expectedClientId;
+    if (typeof expectedClientId !== "string" || !OT_COMPLY_CLIENT_ID_PATTERN.test(expectedClientId)) {
+      res.status(400).json({ error: "expected_client_id_required" }); return;
+    }
 
     const artifactId = String(req.params.id);
     const [artifact] = await db
@@ -2792,6 +2955,31 @@ router.post(
       .where(eq(cmmcEvidenceArtifactsTable.id, artifactId))
       .limit(1);
     if (!artifact) { res.status(404).json({ error: "not_found" }); return; }
+
+    // A browser cannot choose a destination. Resolve the destination from the
+    // durable binding before delivery reuse, object storage, or provider calls.
+    if (Object.prototype.hasOwnProperty.call(req.body ?? {}, "clientId")) {
+      res.status(400).json({ error: "client_id_server_managed" }); return;
+    }
+    if (artifact.projectId === null) {
+      res.status(409).json({ error: "project_binding_required" }); return;
+    }
+    const bindingResult = await getOTComplyProjectBinding(artifact.projectId);
+    if ("error" in bindingResult) {
+      const status = bindingResult.error === "binding_schema_unavailable" ? 503 : 409;
+      res.status(status).json({ error: bindingResult.error }); return;
+    }
+    if (!bindingResult.binding) {
+      res.status(409).json({ error: "project_binding_required" }); return;
+    }
+    if (bindingResult.binding.clientId !== expectedClientId) {
+      res.status(409).json({ error: "delivery_destination_mismatch" }); return;
+    }
+    const deliveryConflict = await getProjectOTComplyDeliveryConflict(
+      artifact.projectId,
+      bindingResult.binding.clientId,
+    );
+    if (deliveryConflict) { res.status(409).json({ error: deliveryConflict }); return; }
 
     let hasAccess = isAdmin(email) || artifact.ownerEmail === email;
     if (!hasAccess && artifact.projectId) {
@@ -2820,24 +3008,26 @@ router.post(
       res.status(400).json({ error: "invalid_or_unlinked_control_ids" }); return;
     }
 
+    // Check static provider configuration before touching evidence storage.
+    const preflightConfig = resolveOTComplyConfig(bindingResult.binding.clientId);
+    if (!preflightConfig.ok) {
+      res.status(503).json({ error: preflightConfig.error, website: "https://otcomply.com" }); return;
+    }
+
     const existingDelivery = formatOTComplyDelivery(artifact.otcomplyDelivery);
     if (
       existingDelivery &&
+      existingDelivery.clientId === bindingResult.binding.clientId &&
       existingDelivery.localSha256 === artifact.sha256 &&
       ["draft", "queued", "accepted", "complete", "completed", "processed"].includes(existingDelivery.status.toLowerCase())
     ) {
       res.json({
         ok: true,
         reused: true,
-        delivery: existingDelivery,
+        delivery: publicOTComplyDelivery(existingDelivery),
         evidenceEffect: "none",
       });
       return;
-    }
-
-    const config = resolveOTComplyConfig();
-    if (!config.ok) {
-      res.status(503).json({ error: config.error, website: "https://otcomply.com" }); return;
     }
 
     let objectFile: Awaited<ReturnType<ObjectStorageService["getObjectEntityFile"]>>;
@@ -2865,13 +3055,33 @@ router.post(
       res.status(502).json({ error: "storage_read_failed" }); return;
     }
 
+    // Claim only after all local integrity checks. This remains the atomic
+    // serialization point with admin remaps, immediately before provider
+    // interaction; once interaction starts, keep the binding locked even if
+    // the network outcome is uncertain.
+    const [deliveryBinding] = await db.update(otcomplyProjectBindingsTable)
+      .set({ lockedAt: new Date(), updatedAt: new Date() })
+      .where(and(
+        eq(otcomplyProjectBindingsTable.projectId, artifact.projectId),
+        eq(otcomplyProjectBindingsTable.clientId, expectedClientId),
+      ))
+      .returning();
+    if (!deliveryBinding) {
+      const [currentBinding] = await db.select().from(otcomplyProjectBindingsTable)
+        .where(eq(otcomplyProjectBindingsTable.projectId, artifact.projectId)).limit(1);
+      res.status(409).json({
+        error: currentBinding ? "delivery_destination_mismatch" : "project_binding_required",
+      });
+      return;
+    }
+
     let providerResponse: Awaited<ReturnType<typeof fetchWithTimeout>>;
     let providerStorageHash: string | null = null;
     try {
-      const grantResponse = await fetchWithTimeout(`${config.baseUrl}/api/storage/uploads/request-url`, {
+      const grantResponse = await fetchWithTimeout(`${preflightConfig.baseUrl}/api/storage/uploads/request-url`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${config.apiKey}`,
+          Authorization: `Bearer ${preflightConfig.apiKey}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -2904,13 +3114,13 @@ router.post(
         null;
 
       providerResponse = await fetchWithTimeout(
-        `${config.baseUrl}/api/clients/${encodeURIComponent(config.clientId)}/documents`,
+        `${preflightConfig.baseUrl}/api/clients/${encodeURIComponent(deliveryBinding.clientId)}/documents`,
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${config.apiKey}`,
+            Authorization: `Bearer ${preflightConfig.apiKey}`,
             "Content-Type": "application/json",
-            "Idempotency-Key": `cmmc-${artifact.id}-${artifact.sha256}`,
+            "Idempotency-Key": `cmmc-${deliveryBinding.clientId}-${artifact.id}-${artifact.sha256}`,
           },
           body: JSON.stringify({
             title: artifact.originalFilename,
@@ -2962,6 +3172,7 @@ router.post(
     const generated = providerBody.generatedDocumentation === true || documentation?.generated === true;
     const delivery: OTComplyDelivery = {
       provider: "otcomply",
+      clientId: deliveryBinding.clientId,
       recordId,
       bundleId,
       status: typeof providerBody.status === "string" ? providerBody.status : "queued",
@@ -2995,7 +3206,7 @@ router.post(
     res.json({
       ok: true,
       reused: false,
-      delivery,
+      delivery: publicOTComplyDelivery(delivery),
       evidenceEffect: "none",
       generatedDocumentationEffect: generated ? "review_required_documentation_only" : null,
       website: "https://otcomply.com",
