@@ -82,6 +82,7 @@ vi.mock("@workspace/db", () => ({
 vi.mock("../middleware/security.js", () => ({
   requireAuth: (req: Request, res: Response, next: NextFunction) => (req as any).actor ? next() : res.status(401).json({ error: "Unauthorized" }),
   requireAdmin: (req: Request, res: Response, next: NextFunction) => (req as any).actor === "admin" ? next() : res.status(403).json({ error: "Forbidden" }),
+  requireSuperAdmin: (req: Request, res: Response, next: NextFunction) => (req as any).actor === "super-admin" ? next() : res.status(403).json({ error: "Super-admin access required." }),
 }));
 
 const { default: router } = await import("./nucleus-field.js");

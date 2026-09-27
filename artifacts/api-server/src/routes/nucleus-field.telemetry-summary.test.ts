@@ -101,6 +101,10 @@ describe("GET /nucleus/field/telemetry-summary", () => {
       mode: "encoder",
       active: true,
       lastHeartbeatAt: new Date(),
+      uptimeMs: "7200000",
+      sessionsTotal: "12",
+      blocksTotal: "347",
+      lastHeartbeatSequence: "18",
       lastReceiptAt: new Date("2026-03-07T11:58:00.000Z"),
       receiptId: "receipt-live",
       type: "ENCODER-CRTA",
@@ -137,6 +141,7 @@ describe("GET /nucleus/field/telemetry-summary", () => {
       mode: "encoder",
       active: true,
       heartbeatStatus: "recent",
+      heartbeatCounters: { uptimeMs: 7200000, sessionsTotal: 12, blocksTotal: 347, sequence: 18 },
       latestReceipt: {
         receiptId: "receipt-live",
         type: "ENCODER-CRTA",

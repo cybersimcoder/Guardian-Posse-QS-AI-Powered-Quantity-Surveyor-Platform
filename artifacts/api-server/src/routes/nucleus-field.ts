@@ -4,9 +4,11 @@ import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/security.js";
 import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
+import { requirePiTelemetryOwner } from "./pi-telemetry.js";
 
 const router = Router();
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const PI_KEY_ID = /^[A-Za-z0-9._:-]{4,136}$/;
 const LABEL = /^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,127}$/;
 const SHA256_HEX = /^[a-f0-9]{64}$/;
 const ED25519_SIGNATURE = /^[A-Za-z0-9+/]{86}==$/;
@@ -89,7 +91,7 @@ function bootstrap(): Promise<void> {
       last_heartbeat_at timestamptz, last_receipt_at timestamptz, uptime_ms bigint NOT NULL DEFAULT 0,
       sessions_total bigint NOT NULL DEFAULT 0, blocks_total bigint NOT NULL DEFAULT 0, last_chain_head text,
       last_heartbeat_sequence bigint NOT NULL DEFAULT 0, last_receipt_sequence bigint NOT NULL DEFAULT 0,
-      last_heartbeat_signature text, last_heartbeat_event_digest text
+      last_heartbeat_signature text, last_heartbeat_event_digest text, owner_id text
     )`);
     await pool.query(`CREATE TABLE IF NOT EXISTS nucleus_field_credentials (
       credential_id text PRIMARY KEY, node_id text NOT NULL REFERENCES nucleus_field_nodes(node_id),
@@ -109,6 +111,8 @@ function bootstrap(): Promise<void> {
     await pool.query("ALTER TABLE nucleus_field_receipts ADD COLUMN IF NOT EXISTS runtime_version text");
     await pool.query("ALTER TABLE nucleus_field_nodes ADD COLUMN IF NOT EXISTS last_heartbeat_signature text");
     await pool.query("ALTER TABLE nucleus_field_nodes ADD COLUMN IF NOT EXISTS last_heartbeat_event_digest text");
+    await pool.query("ALTER TABLE nucleus_field_nodes ADD COLUMN IF NOT EXISTS owner_id text");
+    await pool.query("CREATE INDEX IF NOT EXISTS idx_nucleus_field_nodes_owner ON nucleus_field_nodes(owner_id)");
   })().catch((error) => {
     bootstrapPromise = undefined;
     throw error;
@@ -359,8 +363,12 @@ router.post("/nucleus/field/revoke", requireAuth, requireAdmin, revoke);
 router.post("/nucleus/field/heartbeat", heartbeat);
 router.post("/nucleus/field/receipt", receipt);
 
+router.get("/nucleus/field/telemetry-mine", requirePiTelemetryOwner, async (req, res) => {
+  return sendTelemetrySummary(res, (req as Request & { piTelemetryOwnerId: string }).piTelemetryOwnerId);
+});
+
 router.use("/nucleus/field", requireAuth, requireAdmin);
-router.get("/nucleus/field/nodes", async (_req, res) => {
+router.get("/nucleus/field/nodes", requireSuperAdmin, async (_req, res) => {
   try {
     await bootstrap();
     const result = await pool.query("SELECT node_id AS \"nodeId\",node_label AS \"nodeLabel\",mode,current_credential_id AS \"credentialId\",active,registered_at AS \"registeredAt\",last_heartbeat_sequence AS \"lastHeartbeatSequence\",last_receipt_sequence AS \"lastReceiptSequence\" FROM nucleus_field_nodes");
@@ -369,21 +377,21 @@ router.get("/nucleus/field/nodes", async (_req, res) => {
     return dbUnavailable(res, "read");
   }
 });
-router.get("/nucleus/field/nodes/:nodeId", async (req, res) => {
+router.get("/nucleus/field/nodes/:nodeId", requireSuperAdmin, async (req, res) => {
   try {
     await bootstrap();
     const result = await pool.query("SELECT * FROM nucleus_field_nodes WHERE node_id=$1", [req.params.nodeId]);
     return result.rowCount ? res.json({ ok: true, node: result.rows[0] }) : res.status(404).json({ ok: false, error: "node not found" });
   } catch { return dbUnavailable(res, "read"); }
 });
-router.get("/nucleus/field/chain", async (req, res) => {
+router.get("/nucleus/field/chain", requireSuperAdmin, async (req, res) => {
   try {
     await bootstrap();
     const result = await pool.query("SELECT * FROM nucleus_field_receipts WHERE ($1::text IS NULL OR node_id=$1) ORDER BY created_at DESC LIMIT 200", [req.query.nodeId ?? null]);
     return res.json({ ok: true, returned: result.rowCount, chain: result.rows });
   } catch { return dbUnavailable(res, "read"); }
 });
-router.get("/nucleus/field/topology", async (_req, res) => {
+router.get("/nucleus/field/topology", requireSuperAdmin, async (_req, res) => {
   try {
     await bootstrap();
     const result = await pool.query("SELECT node_id AS \"nodeId\",node_label AS \"nodeLabel\",mode,active FROM nucleus_field_nodes");
@@ -391,18 +399,130 @@ router.get("/nucleus/field/topology", async (_req, res) => {
   } catch { return dbUnavailable(res, "read"); }
 });
 // Global telemetry has no owner binding: restrict it to super-admin operators.
+router.get("/nucleus/field/owner-candidates", requireSuperAdmin, async (_req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    await bootstrap();
+    const result = await pool.query(
+      `SELECT k.key_id AS "piKeyId",k.owner_id AS "ownerId",
+        latest.received_at AS "latestVerifiedAt"
+       FROM pi_telemetry_node_keys k
+       JOIN LATERAL (
+         SELECT p.received_at
+         FROM pi_telemetry_packets p
+         WHERE p.key_id=k.key_id AND p.node_id=k.node_id AND p.owner_id=k.owner_id
+           AND p.accepted=TRUE AND p.crypto_status='verified'
+         ORDER BY p.received_at DESC LIMIT 1
+       ) latest ON true
+       WHERE k.status='active' AND k.algorithm='Ed25519' AND k.owner_id IS NOT NULL
+       ORDER BY latest.received_at DESC,k.key_id
+       LIMIT 100`,
+    );
+    return res.json({ ok: true, returned: result.rows.length, candidates: result.rows });
+  } catch {
+    return dbUnavailable(res, "candidate read");
+  }
+});
+
+router.put("/nucleus/field/nodes/:nodeId/owner", requireSuperAdmin, async (req, res) => {
+  const body = req.body as Row;
+  if (!hasOnlyFields(body, ["piKeyId"]) || !PI_KEY_ID.test(text(body.piKeyId))) {
+    return res.status(400).json({ ok: false, error: "invalid owner binding schema" });
+  }
+  let client: DbClient | undefined;
+  try {
+    await bootstrap();
+    client = await pool.connect() as DbClient;
+    await client.query("BEGIN");
+    // Match the ingestion lock so a receipt cannot slip in between the
+    // historical-receipt check and the explicit ownership claim.
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [req.params.nodeId]);
+    const keyResult = await client.query(
+      `SELECT k.key_id AS "piKeyId",k.owner_id AS "ownerId"
+       FROM pi_telemetry_node_keys k
+       WHERE k.key_id=$1 AND k.status='active' AND k.algorithm='Ed25519'
+         AND k.owner_id IS NOT NULL
+         AND EXISTS (
+           SELECT 1 FROM pi_telemetry_packets p
+           WHERE p.key_id=k.key_id AND p.node_id=k.node_id AND p.owner_id=k.owner_id
+             AND p.accepted=TRUE AND p.crypto_status='verified'
+         )
+       FOR SHARE OF k`,
+      [body.piKeyId],
+    );
+    const candidate = keyResult.rows[0];
+    if (!candidate) {
+      await rollback(client);
+      return res.status(404).json({ ok: false, error: "verified active Pi key with owner not found" });
+    }
+    const nodeResult = await client.query(
+      "SELECT node_id,owner_id FROM nucleus_field_nodes WHERE node_id=$1 FOR UPDATE",
+      [req.params.nodeId],
+    );
+    const node = nodeResult.rows[0];
+    if (!node) {
+      await rollback(client);
+      return res.status(404).json({ ok: false, error: "field node not found" });
+    }
+    const ownerId = text(candidate.ownerId);
+    if (node.owner_id != null) {
+      if (node.owner_id === ownerId) {
+        await client.query("COMMIT");
+        return res.json({ ok: true, nodeId: text(node.node_id), piKeyId: text(candidate.piKeyId), ownerId, idempotent: true });
+      }
+      await rollback(client);
+      return res.status(409).json({ ok: false, error: "field node is already assigned to another owner" });
+    }
+    const claimed = await client.query(
+      `UPDATE nucleus_field_nodes n SET owner_id=$2
+       WHERE n.node_id=$1 AND n.owner_id IS NULL
+         AND n.last_heartbeat_at IS NULL AND n.last_receipt_at IS NULL
+         AND n.last_heartbeat_sequence=0 AND n.last_receipt_sequence=0
+         AND n.uptime_ms=0 AND n.sessions_total=0 AND n.blocks_total=0
+         AND n.last_chain_head IS NULL AND n.last_heartbeat_signature IS NULL
+         AND n.last_heartbeat_event_digest IS NULL
+         AND NOT EXISTS (SELECT 1 FROM nucleus_field_receipts r WHERE r.node_id=n.node_id)
+       RETURNING node_id`,
+      [req.params.nodeId, ownerId],
+    );
+    if (!claimed.rowCount) {
+      await rollback(client);
+      return res.status(409).json({ ok: false, error: "unassigned node has historical telemetry or was concurrently claimed" });
+    }
+    await client.query("COMMIT");
+    return res.json({ ok: true, nodeId: text(claimed.rows[0]?.node_id), piKeyId: text(candidate.piKeyId), ownerId, idempotent: false });
+  } catch {
+    if (client) await rollback(client);
+    return dbUnavailable(res, "owner binding");
+  } finally {
+    client?.release();
+  }
+});
+
 router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, res) => {
+  return sendTelemetrySummary(res, null, "global_operator_only");
+});
+
+async function sendTelemetrySummary(
+  res: Response,
+  ownerId: string | null,
+  scope = "owner",
+): Promise<Response> {
   try {
     res.setHeader("Cache-Control", "private, no-store");
     await bootstrap();
     const capturedAt = new Date();
     const countResult = await pool.query(
-      `SELECT COUNT(*) AS "totalNodes" FROM nucleus_field_nodes`,
+      `SELECT COUNT(*) AS "totalNodes" FROM nucleus_field_nodes
+       WHERE ($1::text IS NULL OR owner_id=$1)`,
+      [ownerId],
     );
     const totalNodes = numericValue(countResult.rows[0]?.totalNodes);
     const result = await pool.query(
       `SELECT n.node_id AS "nodeId",n.node_label AS "nodeLabel",n.mode,n.active,
         n.last_heartbeat_at AS "lastHeartbeatAt",n.last_receipt_at AS "lastReceiptAt",
+        n.uptime_ms AS "uptimeMs",n.sessions_total AS "sessionsTotal",
+        n.blocks_total AS "blocksTotal",n.last_heartbeat_sequence AS "lastHeartbeatSequence",
         r.receipt_id AS "receiptId",r.type,r.sequence,r.event_ts AS "eventTs",
         r.original_bytes AS "originalBytes",r.compression_ratio AS "compressionRatio",
         r.chain_head AS "chainHead",r.hub_chain_tag AS "hubChainTag",
@@ -414,7 +534,9 @@ router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, r
          FROM nucleus_field_receipts WHERE node_id=n.node_id
          ORDER BY sequence DESC LIMIT 1
        ) r ON true
+       WHERE ($1::text IS NULL OR n.owner_id=$1)
        ORDER BY n.node_id LIMIT 100`,
+      [ownerId],
     );
     const nodes = await Promise.all(result.rows.map(async (row) => {
       const lastHeartbeatAt = telemetryTimestamp(row.lastHeartbeatAt);
@@ -447,6 +569,12 @@ router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, r
         active: row.active === true,
         lastHeartbeatAt,
         lastReceiptAt: telemetryTimestamp(row.lastReceiptAt),
+        heartbeatCounters: lastHeartbeatAt === null ? null : {
+          uptimeMs: row.uptimeMs == null ? null : numericValue(row.uptimeMs),
+          sessionsTotal: row.sessionsTotal == null ? null : numericValue(row.sessionsTotal),
+          blocksTotal: row.blocksTotal == null ? null : numericValue(row.blocksTotal),
+          sequence: row.lastHeartbeatSequence == null ? null : numericValue(row.lastHeartbeatSequence),
+        },
         heartbeatStatus: row.active === true && heartbeatAgeMs >= 0 && heartbeatAgeMs <= 150_000
           ? "recent" as const : lastHeartbeatAt === null ? "never" as const : "stale" as const,
         latestReceipt,
@@ -454,7 +582,7 @@ router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, r
     }));
     return res.json({
       ok: true,
-      scope: "global_operator_only",
+      scope,
       capturedAt: capturedAt.toISOString(),
       freshnessSeconds: 150,
       returned: nodes.length,
@@ -465,7 +593,7 @@ router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, r
   } catch {
     return dbUnavailable(res, "read");
   }
-});
+}
 
 export default router;
 

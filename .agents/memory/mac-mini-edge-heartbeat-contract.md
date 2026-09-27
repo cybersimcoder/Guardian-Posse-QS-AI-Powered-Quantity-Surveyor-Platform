@@ -15,4 +15,6 @@ Do not merge owner-scoped signed Pi presence with Nucleus field receipts by matc
 
 **How to apply:** Keep both sources and their provenance labels separate. Expose customer-specific field chains or compression only after explicit durable owner assignment at enrollment and an owner-scoped read gate. A signed field receipt authenticates node assertions and Hub chaining, not independently measured transmitted-byte savings or decoder output.
 
+An unassigned field node with any historical telemetry, including a heartbeat without a receipt, must not be assigned directly to a customer. **Why:** Its old uptime, activity counters, and timestamps would immediately appear as that customer's history, regardless of who actually operated it. **How to apply:** Only bind pristine unassigned field nodes; legacy-used nodes require an independent, reviewed migration that quarantines prior observations.
+
 Generated JavaScript embedded inside the TypeScript installer template must double-escape newline sequences, preserve everything after the first `=` in environment values, and pass `node --check` before its LaunchAgent is loaded. The installer must also reject placeholder Hub URLs and verify the local relay health endpoint before printing READY.

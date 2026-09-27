@@ -65,7 +65,7 @@ function scopedNodeId(ownerId: string, publicNodeId: string): string {
   return `scoped-pi:${digest}`;
 }
 
-function requirePiTelemetryOwner(req: Request, res: Response, next: () => void): void {
+export function requirePiTelemetryOwner(req: Request, res: Response, next: () => void): void {
   const token = bearerToken(req);
   let hasClerkSession = false;
   try {
