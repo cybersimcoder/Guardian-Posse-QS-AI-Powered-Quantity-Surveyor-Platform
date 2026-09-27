@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
+import { HubEdgeActivity } from "@/components/HubEdgeActivity";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
@@ -448,6 +449,8 @@ export default function PiTelemetry() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
+
+        <HubEdgeActivity enabled={isLoaded && isSignedIn && apiSessionStatus === "ready"} />
 
         <section className="rounded-xl border border-white/10 bg-[#0D1627]/60 px-4 py-3 text-[11px] text-slate-400 space-y-1" data-testid="telemetry-freshness">
           <div className="flex items-center justify-between gap-3 flex-wrap">

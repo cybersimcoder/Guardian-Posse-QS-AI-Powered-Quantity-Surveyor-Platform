@@ -12,6 +12,9 @@ export type VerifiedNucleusFieldReceipt = {
   codebookArtifactDigest: string | null; runtimeVersion: string | null; eventTs: string;
   credentialId: string; publicKeyFingerprint: string; hubChainTag: string;
 };
+export type NucleusFieldReceiptVerification =
+  | { status: "verified"; receipt: VerifiedNucleusFieldReceipt }
+  | { status: "failed" | "unknown" };
 
 function value(row: Row, key: string): string { return typeof row[key] === "string" ? row[key] : ""; }
 function timestampValue(row: Row, key: string): string {
@@ -33,10 +36,10 @@ function failedBlocks(value: unknown): string[] | null {
   } catch { return null; }
 }
 
-/** Fails closed: any missing durable provenance or integrity check returns null. */
-export async function loadVerifiedNucleusFieldReceipt(receiptId: string): Promise<VerifiedNucleusFieldReceipt | null> {
+/** Re-verifies durable provenance and distinguishes integrity failure from unavailable evidence. */
+export async function verifyNucleusFieldReceipt(receiptId: string): Promise<NucleusFieldReceiptVerification> {
   const key = chainKey();
-  if (!key) return null;
+  if (!key) return { status: "unknown" };
   try {
     const found = await pool.query(
       `SELECT r.*, c.public_key AS historical_public_key,
@@ -47,22 +50,22 @@ export async function loadVerifiedNucleusFieldReceipt(receiptId: string): Promis
       [receiptId],
     );
     const row = found.rows[0] as Row | undefined;
-    if (!row) return null;
+    if (!row) return { status: "unknown" };
     const publicKey = value(row, "historical_public_key");
     const storedFingerprint = value(row, "public_key_fingerprint");
     const credentialFingerprint = value(row, "credential_public_key_fingerprint");
     let derivedFingerprint: string;
     try {
       const publicKeyObject = crypto.createPublicKey(publicKey);
-      if (publicKeyObject.asymmetricKeyType !== "ed25519") return null;
+      if (publicKeyObject.asymmetricKeyType !== "ed25519") return { status: "failed" };
       derivedFingerprint = crypto.createHash("sha256")
         .update(publicKeyObject.export({ type: "spki", format: "der" })).digest("hex");
-    } catch { return null; }
-    if (!storedFingerprint || storedFingerprint !== credentialFingerprint || storedFingerprint !== derivedFingerprint) return null;
+    } catch { return { status: "failed" }; }
+    if (!storedFingerprint || storedFingerprint !== credentialFingerprint || storedFingerprint !== derivedFingerprint) return { status: "failed" };
 
     const sequence = Number(row.sequence);
     const blocks = failedBlocks(row.failed_blocks);
-    if (!Number.isSafeInteger(sequence) || sequence < 1 || (row.failed_blocks != null && blocks === null)) return null;
+    if (!Number.isSafeInteger(sequence) || sequence < 1 || (row.failed_blocks != null && blocks === null)) return { status: "failed" };
     const payload = {
       nodeId: value(row, "node_id"), credentialId: value(row, "credential_id"), sequence,
       ts: timestampValue(row, "event_ts"), type: value(row, "type"), sourceReceiptId: value(row, "source_receipt_id"),
@@ -72,25 +75,29 @@ export async function loadVerifiedNucleusFieldReceipt(receiptId: string): Promis
       failedBlocks: blocks, codebookArtifactDigest: row.codebook_artifact_digest ?? null,
       runtimeVersion: row.runtime_version ?? null,
     };
-    if (!Number.isSafeInteger(payload.blockCount) || !Number.isSafeInteger(payload.originalBytes)) return null;
+    if (!Number.isSafeInteger(payload.blockCount) || !Number.isSafeInteger(payload.originalBytes)) return { status: "failed" };
     const signature = value(row, "node_signature");
-    if (!crypto.verify(null, Buffer.from(canonicalFieldEvent("receipt", payload)), publicKey, Buffer.from(signature, "base64"))) return null;
+    if (!crypto.verify(null, Buffer.from(canonicalFieldEvent("receipt", payload)), publicKey, Buffer.from(signature, "base64"))) return { status: "failed" };
 
     const zero = "0".repeat(64);
     const previous = value(row, "previous_hub_tag");
-    if (sequence === 1 ? previous !== zero : !previous) return null;
+    if (sequence === 1 ? previous !== zero : !previous) return { status: "failed" };
     if (sequence > 1) {
-      const predecessor = await pool.query(
-        "SELECT hub_chain_tag FROM nucleus_field_receipts WHERE node_id=$1 AND sequence=$2",
-        [payload.nodeId, sequence - 1],
-      );
-      if (!predecessor.rows[0] || value(predecessor.rows[0] as Row, "hub_chain_tag") !== previous) return null;
+      let predecessor;
+      try {
+        predecessor = await pool.query(
+          "SELECT hub_chain_tag FROM nucleus_field_receipts WHERE node_id=$1 AND sequence=$2",
+          [payload.nodeId, sequence - 1],
+        );
+      } catch { return { status: "unknown" }; }
+      if (!predecessor.rows[0]) return { status: "unknown" };
+      if (value(predecessor.rows[0] as Row, "hub_chain_tag") !== previous) return { status: "failed" };
     }
     const expectedTag = crypto.createHmac("sha256", key)
       .update(`nucleus-field-hub-chain-v1\n${previous}\n${canonicalFieldEvent("receipt", payload)}\n${signature}`)
       .digest("hex");
-    if (expectedTag !== value(row, "hub_chain_tag")) return null;
-    return {
+    if (expectedTag !== value(row, "hub_chain_tag")) return { status: "failed" };
+    return { status: "verified", receipt: {
       receiptId: value(row, "receipt_id"), nodeId: payload.nodeId, sourceReceiptId: payload.sourceReceiptId,
       sessionId: payload.sessionId, type: payload.type, chainHead: payload.chainHead,
       blockCount: payload.blockCount, originalBytes: payload.originalBytes,
@@ -100,6 +107,12 @@ export async function loadVerifiedNucleusFieldReceipt(receiptId: string): Promis
       runtimeVersion: typeof payload.runtimeVersion === "string" ? payload.runtimeVersion : null,
       eventTs: payload.ts, credentialId: payload.credentialId, publicKeyFingerprint: storedFingerprint,
       hubChainTag: expectedTag,
-    };
-  } catch { return null; }
+    } };
+  } catch { return { status: "unknown" }; }
+}
+
+/** Backwards-compatible fail-closed object/null API for evidence consumers. */
+export async function loadVerifiedNucleusFieldReceipt(receiptId: string): Promise<VerifiedNucleusFieldReceipt | null> {
+  const result = await verifyNucleusFieldReceipt(receiptId);
+  return result.status === "verified" ? result.receipt : null;
 }

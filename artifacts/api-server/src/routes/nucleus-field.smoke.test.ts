@@ -20,6 +20,7 @@ describe("nucleus-field route — module integrity", () => {
     expect(paths).toContain("/nucleus/field/heartbeat");
     expect(paths).toContain("/nucleus/field/enroll");
     expect(paths).toContain("/nucleus/field/receipt");
-    expect(paths).toHaveLength(9);
+    expect(paths).toContain("/nucleus/field/telemetry-summary");
+    expect(paths).toHaveLength(10);
   });
 });

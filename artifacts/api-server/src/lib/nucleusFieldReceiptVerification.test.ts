@@ -7,7 +7,7 @@ vi.mock("@workspace/db", () => ({
 }));
 
 const { pool } = await import("@workspace/db");
-const { loadVerifiedNucleusFieldReceipt } = await import("./nucleusFieldReceiptVerification.js");
+const { loadVerifiedNucleusFieldReceipt, verifyNucleusFieldReceipt } = await import("./nucleusFieldReceiptVerification.js");
 
 const query = vi.mocked(pool.query);
 const ZERO_TAG = "0".repeat(64);
@@ -107,6 +107,20 @@ describe("stored Nucleus Field receipt verification", () => {
     const { row } = fixture();
     query.mockResolvedValueOnce({ rowCount: 1, rows: [{ ...row, ...mutation }] } as never);
     expect(await loadVerifiedNucleusFieldReceipt(row.receipt_id)).toBeNull();
+  });
+
+  it("distinguishes integrity failure from unavailable verification", async () => {
+    const { row } = fixture();
+    query.mockResolvedValueOnce({ rowCount: 1, rows: [{ ...row, hub_chain_tag: "e".repeat(64) }] } as never);
+    expect(await verifyNucleusFieldReceipt(row.receipt_id)).toEqual({ status: "failed" });
+
+    delete process.env.NUCLEUS_FIELD_CHAIN_KEY;
+    delete process.env.PLATFORM_ENCRYPTION_KEY;
+    expect(await verifyNucleusFieldReceipt(row.receipt_id)).toEqual({ status: "unknown" });
+
+    process.env.NUCLEUS_FIELD_CHAIN_KEY = "test-nucleus-chain-key";
+    query.mockRejectedValueOnce(new Error("database unavailable"));
+    expect(await verifyNucleusFieldReceipt(row.receipt_id)).toEqual({ status: "unknown" });
   });
 
   it("requires the exact predecessor for non-genesis receipts", async () => {

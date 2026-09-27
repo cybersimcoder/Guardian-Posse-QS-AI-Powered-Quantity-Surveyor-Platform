@@ -9,4 +9,10 @@ An Edge AI Server may be shown online only after the Hub accepts a fresh authent
 
 **How to apply:** Keep installer URL, header, middleware bypass, route-level authentication, node role, heartbeat cadence, stale threshold, and dashboard refresh behavior as one end-to-end contract. Label a fresh beacon as “heartbeat received”; do not infer codec or relay health unless those checks are separately reported.
 
+Do not merge owner-scoped signed Pi presence with Nucleus field receipts by matching a node ID. Until field enrollment has an independently verified customer-owner binding, field-wide summaries belong only to global operators; ordinary customer views can show only their signed Pi fleet.
+
+**Why:** Two separately enrolled telemetry systems can report the same identifier without proving they are the same device or tenant. A shared global field ledger would reveal other customers' activity if exposed through a normal admin dashboard.
+
+**How to apply:** Keep both sources and their provenance labels separate. Expose customer-specific field chains or compression only after explicit durable owner assignment at enrollment and an owner-scoped read gate. A signed field receipt authenticates node assertions and Hub chaining, not independently measured transmitted-byte savings or decoder output.
+
 Generated JavaScript embedded inside the TypeScript installer template must double-escape newline sequences, preserve everything after the first `=` in environment values, and pass `node --check` before its LaunchAgent is loaded. The installer must also reject placeholder Hub URLs and verify the local relay health endpoint before printing READY.

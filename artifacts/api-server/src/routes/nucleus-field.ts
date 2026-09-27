@@ -2,7 +2,8 @@
 import * as crypto from "node:crypto";
 import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
-import { requireAdmin, requireAuth } from "../middleware/security.js";
+import { requireAdmin, requireAuth, requireSuperAdmin } from "../middleware/security.js";
+import { verifyNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
 
 const router = Router();
 const ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -12,6 +13,11 @@ const ED25519_SIGNATURE = /^[A-Za-z0-9+/]{86}==$/;
 const EVENT_TYPES = ["heartbeat", "receipt"] as const;
 type FieldEvent = typeof EVENT_TYPES[number];
 type Row = Record<string, unknown>;
+type TelemetryReceipt = {
+  receiptId: string; type: string; sequence: number; eventTs: string; originalBytes: number;
+  compressionRatio: number | null; chainHead: string; hubChainTag: string;
+  verification: "verified" | "failed" | "unknown"; chainValid: boolean | null; failedBlocksCount: number | null;
+};
 type QueryResult = { rowCount: number | null; rows: Row[] };
 type DbClient = {
   query: (sql: string, values?: unknown[]) => Promise<QueryResult>;
@@ -384,5 +390,100 @@ router.get("/nucleus/field/topology", async (_req, res) => {
     return res.json({ ok: true, nodes: result.rows });
   } catch { return dbUnavailable(res, "read"); }
 });
+// Global telemetry has no owner binding: restrict it to super-admin operators.
+router.get("/nucleus/field/telemetry-summary", requireSuperAdmin, async (_req, res) => {
+  try {
+    res.setHeader("Cache-Control", "private, no-store");
+    await bootstrap();
+    const capturedAt = new Date();
+    const countResult = await pool.query(
+      `SELECT COUNT(*) AS "totalNodes" FROM nucleus_field_nodes`,
+    );
+    const totalNodes = numericValue(countResult.rows[0]?.totalNodes);
+    const result = await pool.query(
+      `SELECT n.node_id AS "nodeId",n.node_label AS "nodeLabel",n.mode,n.active,
+        n.last_heartbeat_at AS "lastHeartbeatAt",n.last_receipt_at AS "lastReceiptAt",
+        r.receipt_id AS "receiptId",r.type,r.sequence,r.event_ts AS "eventTs",
+        r.original_bytes AS "originalBytes",r.compression_ratio AS "compressionRatio",
+        r.chain_head AS "chainHead",r.hub_chain_tag AS "hubChainTag",
+        r.chain_valid AS "chainValid",r.failed_blocks AS "failedBlocks"
+       FROM nucleus_field_nodes n
+       LEFT JOIN LATERAL (
+         SELECT receipt_id,type,sequence,event_ts,original_bytes,compression_ratio,
+           chain_head,hub_chain_tag,chain_valid,failed_blocks
+         FROM nucleus_field_receipts WHERE node_id=n.node_id
+         ORDER BY sequence DESC LIMIT 1
+       ) r ON true
+       ORDER BY n.node_id LIMIT 100`,
+    );
+    const nodes = await Promise.all(result.rows.map(async (row) => {
+      const lastHeartbeatAt = telemetryTimestamp(row.lastHeartbeatAt);
+      const heartbeatTime = lastHeartbeatAt === null ? NaN : Date.parse(lastHeartbeatAt);
+      const heartbeatAgeMs = capturedAt.getTime() - heartbeatTime;
+      const receiptId = text(row.receiptId);
+      let latestReceipt: TelemetryReceipt | null = null;
+      if (receiptId) {
+        const verification = await verifyNucleusFieldReceipt(receiptId);
+        latestReceipt = {
+          receiptId,
+          type: text(row.type),
+          sequence: numericValue(row.sequence),
+          eventTs: telemetryTimestamp(row.eventTs) ?? "",
+          originalBytes: numericValue(row.originalBytes),
+          // This is the receipt's own input/output factor, not an aggregate.
+          compressionRatio: typeof row.compressionRatio === "number" && Number.isFinite(row.compressionRatio)
+            ? row.compressionRatio : null,
+          chainHead: text(row.chainHead),
+          hubChainTag: text(row.hubChainTag),
+          verification: verification.status,
+          chainValid: typeof row.chainValid === "boolean" ? row.chainValid : null,
+          failedBlocksCount: countFailedBlocks(row.failedBlocks),
+        };
+      }
+      return {
+        nodeId: text(row.nodeId),
+        nodeLabel: text(row.nodeLabel),
+        mode: text(row.mode),
+        active: row.active === true,
+        lastHeartbeatAt,
+        lastReceiptAt: telemetryTimestamp(row.lastReceiptAt),
+        heartbeatStatus: row.active === true && heartbeatAgeMs >= 0 && heartbeatAgeMs <= 150_000
+          ? "recent" as const : lastHeartbeatAt === null ? "never" as const : "stale" as const,
+        latestReceipt,
+      };
+    }));
+    return res.json({
+      ok: true,
+      scope: "global_operator_only",
+      capturedAt: capturedAt.toISOString(),
+      freshnessSeconds: 150,
+      returned: nodes.length,
+      totalNodes,
+      truncated: totalNodes > nodes.length,
+      nodes,
+    });
+  } catch {
+    return dbUnavailable(res, "read");
+  }
+});
 
 export default router;
+
+function telemetryTimestamp(value: unknown): string | null {
+  const date = value instanceof Date ? value : typeof value === "string" ? new Date(value) : null;
+  return date && Number.isFinite(date.getTime()) ? date.toISOString() : null;
+}
+
+function numericValue(value: unknown): number {
+  const number = typeof value === "number" ? value : Number(value);
+  if (!Number.isSafeInteger(number) || number < 0) throw new Error("invalid stored telemetry number");
+  return number;
+}
+
+function countFailedBlocks(value: unknown): number | null {
+  let blocks = value;
+  if (typeof blocks === "string") {
+    try { blocks = JSON.parse(blocks); } catch { return null; }
+  }
+  return blocks == null ? null : Array.isArray(blocks) ? blocks.length : null;
+}
