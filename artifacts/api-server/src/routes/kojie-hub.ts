@@ -2627,8 +2627,53 @@ import fs     from "node:fs";
 import { execSync } from "node:child_process";
 
 const GP_BASE  = process.env.GP_BASE         || "http://localhost:8080";
-const NODE_ID  = process.env.NODE_ID         || "GP-PentestPi";
 const API_KEY  = process.env.PENTEST_API_KEY || "";
+const PI2_ENROLLMENT_FILE = process.env.PI2_ENROLLMENT_FILE || "/var/lib/sovereignpi-pi2/enrollment.json";
+const PI2_PRIVATE_KEY_FILE = process.env.PI2_PRIVATE_KEY_FILE || "/etc/sovereignpi-pi2/ed25519-private.pem";
+const PI2_STOP_FILE = process.env.PI2_STOP_FILE || "/var/lib/sovereignpi-pi2/STOP";
+let PI2_IDENTITY = null;
+let PI2_PRIVATE_KEY = null;
+try {
+  let enrollmentText;
+  try {
+    enrollmentText = fs.readFileSync(PI2_ENROLLMENT_FILE, "utf8");
+  } catch (error) {
+    if (error?.code !== "ENOENT") throw error;
+    try {
+      fs.readFileSync(PI2_PRIVATE_KEY_FILE);
+      throw new Error("private key exists without its enrollment record");
+    } catch (keyError) {
+      if (keyError?.code !== "ENOENT") throw keyError;
+    }
+    console.warn("[C2] no Pi2 enrollment record found; using explicit legacy bearer mode");
+  }
+  if (enrollmentText !== undefined) {
+    const enrollment = JSON.parse(enrollmentText);
+    const key = enrollment?.key;
+    if (key?.algorithm !== "Ed25519" || key?.status !== "active" ||
+        typeof key?.nodeId !== "string" || !key.nodeId ||
+        typeof key?.keyId !== "string" || !key.keyId) {
+      throw new Error("enrollment record does not contain an active Ed25519 identity");
+    }
+    PI2_PRIVATE_KEY = crypto.createPrivateKey(fs.readFileSync(PI2_PRIVATE_KEY_FILE));
+    if (PI2_PRIVATE_KEY.asymmetricKeyType !== "ed25519") {
+      throw new Error("configured private key is not Ed25519");
+    }
+    if (enrollment.publicKeyFingerprintSha256 !== undefined) {
+      const publicKeyFingerprint = crypto.createHash("sha256")
+        .update(crypto.createPublicKey(PI2_PRIVATE_KEY).export({ type:"spki", format:"der" }))
+        .digest("hex");
+      if (enrollment.publicKeyFingerprintSha256 !== publicKeyFingerprint) {
+        throw new Error("private key does not match the saved enrollment fingerprint");
+      }
+    }
+    PI2_IDENTITY = { nodeId: key.nodeId, keyId: key.keyId };
+  }
+} catch (error) {
+  console.error(\`[C2] Pi2 enrollment/key unavailable or invalid; refusing C2 startup: \${String(error)}\`);
+  process.exit(1);
+}
+const NODE_ID  = PI2_IDENTITY?.nodeId || process.env.NODE_ID || "GP-PentestPi";
 const PLATFORM = "pi";
 const IFACE    = process.env.IFACE           || "eth0";
 const PCAP_DIR = process.env.PCAP_DIR        || "/var/gp/pcap";
@@ -2658,6 +2703,36 @@ async function apiGet(path) {
     const r = await fetch(\`\${GP_BASE}/api-server\${path}\`, { headers:AUTH, signal:AbortSignal.timeout(12_000) });
     return r.json().catch(() => ({}));
   } catch { return null; }
+}
+function canonicalPi2CommandResult(receipt) {
+  return JSON.stringify(Object.fromEntries(Object.entries(receipt).sort(([a],[b])=>a.localeCompare(b))));
+}
+function signPi2CommandResult(cmd, status, result) {
+  if (!PI2_IDENTITY) return null;
+  const resultSha256 = result === undefined ? null : crypto.createHash("sha256").update(result).digest("hex");
+  const fields = {
+    version: 1, algorithm: "Ed25519", nodeId: NODE_ID, keyId: PI2_IDENTITY.keyId,
+    campaignId: cmd.campaignId, cmdId: cmd.cmdId, status, resultSha256,
+    issuedAt: new Date().toISOString(), nonce: crypto.randomUUID(),
+  };
+  const signature = crypto.sign(null,
+    Buffer.from("GP-PI2-COMMAND-RESULT-v1\\0" + canonicalPi2CommandResult(fields), "utf8"),
+    PI2_PRIVATE_KEY).toString("base64");
+  return { ...fields, signature, ...(result === undefined ? {} : { result }) };
+}
+async function postCommandResult(cmd, status, result) {
+  if (PI2_IDENTITY) {
+    try {
+      return await apiPost("/api/pentest-pi/c2/result/signed", signPi2CommandResult(cmd, status, result));
+    } catch {
+      console.error("[C2] enrolled-key result signing failed; not downgrading to bearer reporting");
+      return null;
+    }
+  }
+  return apiPost("/api/pentest-pi/c2/result", { cmdId:cmd.cmdId, nodeId:NODE_ID, status, ...(result === undefined ? {} : { result }) });
+}
+function localStopRequested() {
+  return fs.existsSync(PI2_STOP_FILE);
 }
 async function emit(type, payload) {
   const ts = new Date().toISOString(), h = crta(prevCrta, type, JSON.stringify(payload), ts);
@@ -2716,7 +2791,32 @@ async function pcapSnapshot() {
 async function executeCmd(cmd) {
   const { cmdId, command, params = {} } = cmd;
   console.log(\`[C2] \${command} (\${cmdId})\`);
-  await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"executing"});
+  if (localStopRequested()) {
+    await postCommandResult(cmd, "error", "executor_stop_latch_present");
+    console.warn("[C2] local stop latch present; command not started");
+    return;
+  }
+  const authorization = await apiPost("/api/pentest-pi/c2/authorize-execution", { cmdId, nodeId:NODE_ID });
+  if (authorization?.authorized !== true) {
+    await postCommandResult(cmd, "error", authorization?.error || "live_campaign_authorization_unavailable");
+    console.warn("[C2] live authorization denied/unavailable; command not started");
+    return;
+  }
+  if (localStopRequested()) {
+    await postCommandResult(cmd, "error", "executor_stop_latch_present");
+    console.warn("[C2] local stop latch set at execution boundary; command not started");
+    return;
+  }
+  const executingAck = await postCommandResult(cmd, "executing");
+  if (executingAck?.ok !== true) {
+    console.warn("[C2] execution acknowledgement failed; command not started");
+    return;
+  }
+  if (localStopRequested()) {
+    await postCommandResult(cmd, "error", "executor_stop_latch_set_at_execution_boundary");
+    console.warn("[C2] local stop latch set at execution boundary; command not started");
+    return;
+  }
   let result = "";
   try {
     const clean = s => String(s).replace(/[^0-9.a-zA-Z_\\/,\\- ]/g,"").slice(0,256);
@@ -2785,11 +2885,11 @@ async function executeCmd(cmd) {
     if (currentEid && result) {
       try { fs.writeFileSync(\`\${ENG_ROOT}/\${currentEid}/findings/c2-\${cmdId}-\${command}.txt\`, result); } catch {}
     }
-    await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"done",result:result.slice(0,50000)});
+    await postCommandResult(cmd, "done", result.slice(0,50000));
     console.log(\`[C2] ✓ \${command} done (\${result.length} chars)\`);
   } catch(e) {
     const err = \`ERROR: \${String(e)}\`;
-    await apiPost("/api/pentest-pi/c2/result",{cmdId,nodeId:NODE_ID,status:"error",result:err});
+    await postCommandResult(cmd, "error", err);
     console.log(\`[C2] ✗ \${command}: \${String(e).slice(0,100)}\`);
   }
 }
@@ -2821,6 +2921,19 @@ AGENT
 
 # ── Systemd service ───────────────────────────────────────────────────────────
 if command -v systemctl >/dev/null 2>&1; then
+  sudo getent group sovereignpi-pi2 >/dev/null 2>&1 || sudo groupadd --system sovereignpi-pi2
+  sudo chown root:sovereignpi-pi2 /etc/gp/pentest.env
+  sudo chmod 0640 /etc/gp/pentest.env
+  if sudo test -f /var/lib/sovereignpi-pi2/enrollment.json; then
+    sudo chown root:sovereignpi-pi2 /var/lib/sovereignpi-pi2 /var/lib/sovereignpi-pi2/enrollment.json
+    sudo chmod 0710 /var/lib/sovereignpi-pi2
+    sudo chmod 0640 /var/lib/sovereignpi-pi2/enrollment.json
+  fi
+  if sudo test -f /etc/sovereignpi-pi2/ed25519-private.pem; then
+    sudo chown root:sovereignpi-pi2 /etc/sovereignpi-pi2 /etc/sovereignpi-pi2/ed25519-private.pem
+    sudo chmod 0710 /etc/sovereignpi-pi2
+    sudo chmod 0640 /etc/sovereignpi-pi2/ed25519-private.pem
+  fi
   sudo tee /etc/systemd/system/gp-pentest-pi.service >/dev/null <<SERVICE
 [Unit]
 Description=Guardian Posse Pen Testing Pi Agent (FAM-PTP)
@@ -2829,6 +2942,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=\${USER}
+Group=sovereignpi-pi2
 WorkingDirectory=\${INSTALL_DIR}
 EnvironmentFile=/etc/gp/pentest.env
 ExecStart=/usr/bin/node \${INSTALL_DIR}/agent.js

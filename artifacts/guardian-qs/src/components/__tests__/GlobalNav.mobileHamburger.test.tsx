@@ -140,7 +140,6 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
     // getAllByText (≥1 match) is the right query — we just need each label
     // to be present somewhere in the DOM after opening the drawer.
     const expectedLabels: RegExp[] = [
-      /^Project Management$/i,
       /^Edge Control Center$/i,
       /^Nuclear$/i,
       /^Secure Comms$/i,
@@ -155,6 +154,7 @@ describe("GlobalNav — 375 px viewport (mobile), admin user", () => {
         `Expected at least one element matching ${label} after opening the mobile drawer`
       ).toBeGreaterThan(0);
     }
+    expect(screen.queryByText(/^Project Management$/i)).toBeNull();
   });
 
   it("retains Sovereignty and Command but removes the retired top-level menus", () => {

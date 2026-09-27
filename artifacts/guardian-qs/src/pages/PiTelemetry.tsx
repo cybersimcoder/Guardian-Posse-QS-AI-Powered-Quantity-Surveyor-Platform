@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
+import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import {
   Cpu, Radio, Server, Wifi, WifiOff, Activity,
   Download, RefreshCw, Shield, ChevronRight, Clock,
@@ -32,13 +33,51 @@ interface TelemetryPacket {
   received_at: string;
 }
 
+interface Pi2LifecycleEvent {
+  campaignId: string;
+  eventType: string;
+  cmdId: string | null;
+  nodeId: string | null;
+  createdAt: string;
+  verificationStrength: "enrolled-device-signature-verified" | "bearer-reported-unverified" | "hub-lifecycle-integrity-checked";
+  status: string | null;
+  reasonCode: string | null;
+}
+
+interface Pi2LifecycleResponse {
+  ok: boolean;
+  campaignId: string;
+  capturedAt: string;
+  ledger: {
+    valid: boolean;
+    verificationScope?: "complete_ledger" | "bounded_tail";
+    verifiedThrough: string | number | null;
+    latestEventAt: string | null;
+    returnedCount: number;
+    hasMore: boolean;
+  };
+  events: Pi2LifecycleEvent[];
+}
+
+function isPi2LifecycleResponse(value: unknown, campaignId: string): value is Pi2LifecycleResponse {
+  if (!value || typeof value !== "object") return false;
+  const result = value as Partial<Pi2LifecycleResponse>;
+  return result.ok === true && result.campaignId === campaignId && typeof result.capturedAt === "string" &&
+    !!result.ledger && typeof result.ledger.valid === "boolean" &&
+    typeof result.ledger.returnedCount === "number" && typeof result.ledger.hasMore === "boolean" &&
+    Array.isArray(result.events) &&
+    result.events.every(event => event && event.campaignId === campaignId &&
+      typeof event.eventType === "string" && typeof event.createdAt === "string" &&
+      ["enrolled-device-signature-verified", "bearer-reported-unverified", "hub-lifecycle-integrity-checked"].includes(event.verificationStrength));
+}
+
 const NODE_HEARTBEAT_STALE_MS = 150_000;
 
 function effectiveNodeStatus(node: TelemetryNode, now: number, snapshotFailed: boolean): TelemetryNode["status"] {
   if (snapshotFailed || !node.last_seen) return "unknown";
   const heartbeatAt = Date.parse(node.last_seen);
   if (!Number.isFinite(heartbeatAt) || heartbeatAt > now) return "unknown";
-  if (now - heartbeatAt > NODE_HEARTBEAT_STALE_MS) return "offline";
+  if (now - heartbeatAt > NODE_HEARTBEAT_STALE_MS) return "unknown";
   return node.status === "online" || node.status === "offline" ? node.status : "unknown";
 }
 
@@ -121,6 +160,13 @@ export default function PiTelemetry() {
   const [streamLastConnected, setStreamLastConnected] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [hubUrl, setHubUrl] = useState("");
+  const [campaignInput, setCampaignInput] = useState("");
+  const [selectedCampaign, setSelectedCampaign] = useState("");
+  const [pi2ReadRevision, setPi2ReadRevision] = useState(0);
+  const [pi2Data, setPi2Data] = useState<Pi2LifecycleResponse | null>(null);
+  const [pi2Loading, setPi2Loading] = useState(false);
+  const [pi2Error, setPi2Error] = useState<string | null>(null);
+  const [pi2LastRead, setPi2LastRead] = useState<string | null>(null);
   const [relayUrl, setRelayUrl] = useState("http://pi-relay-ip:8421");
   const [activeTab, setActiveTab] = useState<TelemetryTab>(initialTelemetryTab);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -142,6 +188,7 @@ export default function PiTelemetry() {
       if (!Array.isArray(d.nodes)) throw new Error("Telemetry nodes response did not contain a nodes array");
       setNodes(d.nodes);
       setNodesLastSuccess(new Date().toISOString());
+      setNow(Date.now());
       setNodesError(null);
     } catch (error) {
       setNodesError(requestError("Node status", error));
@@ -158,6 +205,7 @@ export default function PiTelemetry() {
       if (!Array.isArray(d.packets)) throw new Error("Telemetry packets response did not contain a packets array");
       setPackets(d.packets);
       setPacketsLastSuccess(new Date().toISOString());
+      setNow(Date.now());
       setPacketsError(null);
     } catch (error) {
       setPacketsError(requestError("Packet history", error));
@@ -251,8 +299,48 @@ export default function PiTelemetry() {
     fetchNodes();
     fetchPackets();
     const poll = window.setInterval(fetchNodes, 30_000);
-    return () => window.clearInterval(poll);
+    const packetPoll = window.setInterval(fetchPackets, 30_000);
+    return () => { window.clearInterval(poll); window.clearInterval(packetPoll); };
   }, [apiSessionStatus, fetchNodes, fetchPackets, isLoaded, isSignedIn]);
+
+  useEffect(() => {
+    setPi2Data(null);
+    setPi2Error(null);
+    setPi2LastRead(null);
+    if (!selectedCampaign || !isLoaded || !isSignedIn || apiSessionStatus !== "ready") {
+      setPi2Loading(false);
+      return;
+    }
+    const controller = new AbortController();
+    const readLifecycle = async () => {
+      setPi2Loading(true);
+      try {
+        const response = await fetch(`${api}/api/telemetry/pi2/command-lifecycle?campaignId=${encodeURIComponent(selectedCampaign)}&limit=50`, {
+          credentials: "include",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(response.status === 403
+          ? "403 · Operator admin access required"
+          : response.status === 401 ? "401 · Authentication required" : `HTTP ${response.status} · Lifecycle read failed`);
+        const result: unknown = await response.json();
+        if (!isPi2LifecycleResponse(result, selectedCampaign)) throw new Error("Lifecycle response invalid or campaign mismatch");
+        if (controller.signal.aborted) return;
+        setPi2Data(result);
+        setPi2LastRead(new Date().toISOString());
+        setNow(Date.now());
+        setPi2Error(null);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setPi2Data(null);
+        setPi2Error(error instanceof Error ? error.message : "Lifecycle read failed");
+      } finally {
+        if (!controller.signal.aborted) setPi2Loading(false);
+      }
+    };
+    void readLifecycle();
+    const poll = window.setInterval(() => { void readLifecycle(); }, 30_000);
+    return () => { controller.abort(); window.clearInterval(poll); };
+  }, [api, apiSessionStatus, isLoaded, isSignedIn, selectedCampaign, pi2ReadRevision]);
 
   // Auto-scroll stream
   useEffect(() => {
@@ -275,10 +363,19 @@ export default function PiTelemetry() {
   const relayNodes = nodes.filter(n => n.role === "relay");
   const edgeNodes = nodes.filter(n => n.role === "edge");
   const hubNodes = nodes.filter(n => n.role === "hub");
-  const nodeStatusKnown = nodesLastSuccess !== null && nodesError === null;
+  const nodeStatusKnown = freshAt(nodesLastSuccess, now) && nodesError === null;
+  const packetStatusKnown = freshAt(packetsLastSuccess, now) && packetsError === null;
+  const currentPackets = packetStatusKnown ? packets : [];
+  const latestPacket = currentPackets[0];
+  const signedPacket = latestPacket?.crypto_status === "verified" && latestPacket.verified === true;
+  const pi2Current = pi2Data !== null && pi2Error === null &&
+    freshAt(pi2LastRead, now) && freshAt(pi2Data.capturedAt, now);
   const onlineCount = nodes.filter(n => effectiveNodeStatus(n, now, !nodeStatusKnown) === "online").length;
 
-  const allStream = [...livePackets, ...packets.filter(p => !livePackets.some(l => l.id === p.id))].slice(0, 50);
+  const allStream = [
+    ...(sseStatus === "connected" ? livePackets : []),
+    ...currentPackets.filter(p => !livePackets.some(l => l.id === p.id)),
+  ].slice(0, 50);
 
   return (
     <div className="min-h-screen bg-[#0A0F1E] text-white font-mono">
@@ -353,19 +450,87 @@ export default function PiTelemetry() {
       <div className="max-w-7xl mx-auto px-6 py-6 space-y-6">
 
         <section className="rounded-xl border border-white/10 bg-[#0D1627]/60 px-4 py-3 text-[11px] text-slate-400 space-y-1" data-testid="telemetry-freshness">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <span className="uppercase tracking-[0.16em] text-sky-300 font-semibold">Provenance · telemetry receipt</span>
+            <span className="text-amber-300" data-testid="status-telemetry-evidence">{!packetStatusKnown ? "Packet evidence unknown" : latestPacket ? (signedPacket ? "Hub received · signature verified" : latestPacket.crypto_status === "failed" ? "Hub received · signature failed" : "Hub received · signature not verified") : "No packets in current snapshot"}</span>
+          </div>
+          <div data-testid="text-telemetry-provenance">Latest packet: {latestPacket ? `${latestPacket.node_id} · epoch ${latestPacket.epoch_seq} · received ${observedAt(latestPacket.received_at)} · ${signedPacket ? `verified ${observedAt(latestPacket.verified_at)}${latestPacket.key_id ? ` · key ${latestPacket.key_id}` : ""}` : latestPacket.crypto_error ?? (latestPacket.crypto_status === "legacy" ? "legacy / unsigned" : "signature evidence unavailable")}` : "unknown"}. Source: /api/telemetry/packets. Physical execution: unknown.</div>
           <div><span className="text-slate-300">Source:</span> authenticated Guardian QS telemetry API (node and packet endpoints); live connection uses authenticated telemetry SSE.</div>
           <div>
             <span className="text-slate-300">Node status last successful:</span> {nodesLastSuccess ? `${new Date(nodesLastSuccess).toLocaleString()} (${elapsed(nodesLastSuccess)})` : "Never — node freshness unknown"}.
-            {nodesError && <span className="ml-2 text-amber-300">Latest snapshot failed; cached online states are suppressed as unknown.</span>}
+            {!nodeStatusKnown && <span className="ml-2 text-amber-300">Snapshot unavailable or stale; cached online states are suppressed as unknown.</span>}
             {nodesError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-nodes-error">{nodesError}</span>}
           </div>
           <div>
             <span className="text-slate-300">Packet history last successful:</span> {packetsLastSuccess ? `${new Date(packetsLastSuccess).toLocaleString()} (${elapsed(packetsLastSuccess)})` : "Never"}.
             {packetsError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-packets-error">{packetsError}</span>}
+            {!packetStatusKnown && <span className="ml-2 text-amber-300">Packet snapshot unavailable or stale; cached signatures are not current evidence.</span>}
           </div>
           <div>
             <span className="text-slate-300">Live connection:</span> {sseStatus}; last connected {streamLastConnected ? `${new Date(streamLastConnected).toLocaleString()} (${elapsed(streamLastConnected)})` : "never"}.
             {sseError && <span className="ml-2 text-red-300" role="alert" data-testid="telemetry-stream-error">{sseError}</span>}
+          </div>
+          <ProvenanceLegend />
+        </section>
+
+        <section className="rounded-xl border border-sky-400/25 bg-[#0D1627] overflow-hidden" data-testid="section-pi2-lifecycle">
+          <div className="px-5 py-4 border-b border-white/10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.16em] text-sky-300 mb-1">Pi #2 · campaign provenance</div>
+              <h2 className="text-sm font-semibold text-slate-100">Command lifecycle ledger</h2>
+              <p className="text-[11px] text-slate-400 mt-1">Read-only Hub evidence for one selected campaign. No device command or result body is requested.</p>
+            </div>
+            <form className="flex flex-wrap gap-2 items-end" onSubmit={event => {
+              event.preventDefault();
+              const id = campaignInput.trim();
+              setPi2Data(null); setPi2Error(null); setPi2LastRead(null);
+              setSelectedCampaign(id);
+              setPi2ReadRevision(revision => revision + 1);
+            }}>
+              <label className="text-[11px] text-slate-400 flex flex-col gap-1">
+                Campaign ID
+                <input data-testid="input-pi2-campaign" value={campaignInput} onChange={event => {
+                  setCampaignInput(event.target.value);
+                  setSelectedCampaign("");
+                  setPi2Data(null); setPi2Error(null); setPi2LastRead(null);
+                }} placeholder="Enter campaign ID" className="bg-[#080E1B] border border-white/20 rounded-md px-3 py-2 text-xs text-slate-100 min-w-[220px] outline-none focus:border-sky-400" />
+              </label>
+              <button data-testid="button-read-pi2-lifecycle" type="submit" disabled={!campaignInput.trim() || apiSessionStatus !== "ready"}
+                className="px-4 py-2 rounded-md bg-sky-400/15 text-sky-200 border border-sky-400/40 text-xs hover:bg-sky-400/25 disabled:opacity-40">
+                Read ledger
+              </button>
+            </form>
+          </div>
+          <div className="px-5 py-4 text-xs">
+            {!selectedCampaign ? (
+              <p className="text-slate-400" data-testid="status-pi2-no-campaign">Select a campaign ID to inspect its lifecycle evidence. No campaign is inferred from other telemetry.</p>
+            ) : pi2Loading && !pi2Data ? (
+              <div className="space-y-2 animate-pulse" data-testid="status-pi2-loading"><div className="h-3 w-1/2 bg-slate-700/60 rounded" /><div className="h-3 w-2/3 bg-slate-700/40 rounded" /></div>
+            ) : pi2Error ? (
+              <p className="text-amber-300" role="alert" data-testid="status-pi2-error">Lifecycle unknown · {pi2Error}. Last successful read {observedAt(pi2LastRead)}.</p>
+            ) : !pi2Current ? (
+              <p className="text-amber-300" data-testid="status-pi2-unknown">Lifecycle unknown · no current authenticated snapshot, or the Hub capture is stale. Last successful read {observedAt(pi2LastRead)}.</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap gap-x-6 gap-y-2 text-slate-300" data-testid="status-pi2-ledger">
+                  <span>Ledger integrity ({pi2Data.ledger.verificationScope === "complete_ledger" ? "complete ledger" : pi2Data.ledger.verificationScope === "bounded_tail" ? "bounded tail only" : "scope unknown"}): <strong className={pi2Data.ledger.valid ? "text-emerald-300" : "text-red-300"}>{pi2Data.ledger.valid ? "valid within stated scope" : "invalid · signature claims suppressed"}</strong></span>
+                  <span>Through: {pi2Data.ledger.verifiedThrough ?? "unknown"}</span>
+                  <span>Returned: {pi2Data.ledger.returnedCount}{pi2Data.ledger.hasMore ? " · more events available" : ""}</span>
+                </div>
+                <p className="text-[11px] text-slate-500 mt-2" data-testid="text-pi2-source">Source: authenticated GET /api/telemetry/pi2/command-lifecycle · campaign {selectedCampaign} · Hub captured {observedAt(pi2Data.capturedAt)} · read {observedAt(pi2LastRead)} · latest event {observedAt(pi2Data.ledger.latestEventAt)}.</p>
+                {pi2Data.events.length === 0 ? <p className="mt-4 text-slate-400" data-testid="status-pi2-empty">No lifecycle events returned for this campaign in the current ledger window. This does not establish execution.</p> : (
+                  <div className="mt-4 divide-y divide-white/5 border-t border-white/10">
+                    {pi2Data.events.map((item, index) => (
+                      <div key={`${item.cmdId ?? "hub"}-${item.eventType}-${item.createdAt}-${index}`} className="py-3 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-2" data-testid={`row-pi2-event-${index}`}>
+                        <div><span className="text-slate-200 font-medium">{item.eventType}</span><span className="text-slate-500 ml-2">{item.status ?? "status unknown"}</span><div className="text-[11px] text-slate-500 mt-1">Command {item.cmdId ?? "not supplied"} · node {item.nodeId ?? "not supplied"} · {observedAt(item.createdAt)}</div></div>
+                        <div className="text-[11px]"><span className={pi2Data.ledger.valid && item.verificationStrength === "enrolled-device-signature-verified" ? "text-emerald-300" : "text-amber-300"}>{!pi2Data.ledger.valid ? "Ledger invalid · verification unknown" : item.verificationStrength === "enrolled-device-signature-verified" ? "Enrolled device signature verified" : item.verificationStrength === "bearer-reported-unverified" ? "Bearer reported · device signature unverified" : "Hub lifecycle integrity checked · not device-signed"}</span>{item.reasonCode && <div className="text-slate-500 mt-1">Reason: {item.reasonCode}</div>}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            <p className="mt-4 text-[11px] text-slate-500">Physical execution: unknown. Hub receipt, bearer report, and enrolled-device signature are separate claims; none proves a physical outcome.</p>
           </div>
         </section>
 
@@ -432,7 +597,7 @@ export default function PiTelemetry() {
                     <div className="text-[10px] text-slate-500 mt-1">
                       {edgeNodes.length === 0
                         ? "Awaiting heartbeat"
-                        : edgeNodes.some(node => effectiveNodeStatus(node, now, !nodeStatusKnown) === "online") ? "Heartbeat received" : "Heartbeat stale"}
+                        : edgeNodes.some(node => effectiveNodeStatus(node, now, !nodeStatusKnown) === "online") ? "Heartbeat received" : "Heartbeat unknown"}
                     </div>
                   </div>
                   <div className="text-[10px] text-slate-500 font-mono">:8090</div>
@@ -536,7 +701,7 @@ export default function PiTelemetry() {
             </div>
 
             {/* Last 5 packets mini-table */}
-            {packets.length > 0 && (
+             {currentPackets.length > 0 && (
               <div>
                 <h2 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-3">Recent Packets</h2>
                 <div className="bg-[#0D1627]/60 border border-white/10 rounded-xl overflow-hidden">
@@ -551,13 +716,13 @@ export default function PiTelemetry() {
                       </tr>
                     </thead>
                     <tbody>
-                      {packets.slice(0, 10).map(pkt => (
+                      {currentPackets.slice(0, 10).map(pkt => (
                         <tr key={pkt.id} className="border-b border-white/5 hover:bg-white/2">
                           <td className="px-4 py-2 text-slate-300 truncate max-w-[120px]">{pkt.node_id}</td>
                           <td className="px-4 py-2 text-slate-400">{pkt.epoch_seq}</td>
                           <td className="px-4 py-2 text-primary">{shortHash(pkt.crta_hash)}</td>
                           <td className="px-4 py-2">
-                            {pkt.verified ? (
+                            {pkt.verified && pkt.crypto_status === "verified" ? (
                               <span
                                 title={`Ed25519 signature and receipt chain verified${pkt.key_id ? ` with ${pkt.key_id}` : ""}`}
                                 className="inline-flex items-center gap-1.5 text-emerald-400"
@@ -603,7 +768,7 @@ export default function PiTelemetry() {
                   <p>Waiting for telemetry packets…</p>
                   <p className="text-[10px]">Install the field agent on Pi #1 to start the stream.</p>
                 </div>
-              ) : allStream.map((pkt, i) => (
+                ) : allStream.map((pkt, i) => (
                 <div key={`${pkt.id}-${i}`}
                   className={`border rounded-lg px-3 py-2.5 ${
                     i === 0 && livePackets.includes(pkt)
@@ -623,7 +788,7 @@ export default function PiTelemetry() {
                     <span className="text-slate-300 truncate max-w-[160px]">{pkt.node_id}</span>
                     <span className="text-slate-600">epoch={pkt.epoch_seq}</span>
                     <span className="ml-auto text-slate-600">{elapsed(pkt.received_at)}</span>
-                    {pkt.verified ? (
+                    {pkt.verified && pkt.crypto_status === "verified" ? (
                       <span
                         title={`Ed25519 signature and receipt chain verified${pkt.key_id ? ` with ${pkt.key_id}` : ""}`}
                         className="inline-flex items-center gap-1 text-emerald-400"

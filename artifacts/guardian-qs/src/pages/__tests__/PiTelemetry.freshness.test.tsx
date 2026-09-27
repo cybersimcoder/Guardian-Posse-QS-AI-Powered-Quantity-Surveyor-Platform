@@ -68,7 +68,7 @@ describe("PiTelemetry source, freshness, and failures", () => {
     expect(screen.getByTestId("telemetry-freshness").textContent).not.toMatch(/Never — node freshness unknown/);
     expect(screen.getByText("Telemetry API heartbeat")).toBeTruthy();
     expect(screen.getAllByText(/\d+h ago/).length).toBeGreaterThan(0);
-    expect(screen.getByTestId("telemetry-node-status-field-test-1").textContent).toBe("offline");
+    expect(screen.getByTestId("telemetry-node-status-field-test-1").textContent).toBe("unknown");
     expect(screen.getByTestId("telemetry-node-count").textContent).toMatch(/0\/1 nodes online/);
   });
 
@@ -116,7 +116,7 @@ describe("PiTelemetry source, freshness, and failures", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(15_000);
     });
-    expect(screen.getByTestId("telemetry-node-status-freshness-clock-node").textContent).toBe("offline");
+    expect(screen.getByTestId("telemetry-node-status-freshness-clock-node").textContent).toBe("unknown");
   });
 
   it("suppresses cached online status when the latest node snapshot fails", async () => {

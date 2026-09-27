@@ -15,7 +15,7 @@ require_supported_pi_host() {
     aarch64|arm64) ;;
     *) fail "unsupported architecture '$(uname -m)'. PI2 supports 64-bit ARM Raspberry Pi hosts only." ;;
   esac
-  for command in curl openssl python3 systemctl; do
+  for command in curl openssl python3 systemctl getent groupadd; do
     command -v "$command" >/dev/null 2>&1 || fail "required command '$command' is unavailable."
   done
 }
@@ -60,7 +60,10 @@ KEY_DIR="/etc/sovereignpi-pi2"
 PRIVATE_KEY="$KEY_DIR/ed25519-private.pem"
 PUBLIC_KEY="$KEY_DIR/ed25519-public.pem"
 KEY_ID="${NODE_ID}-ed25519"
-install -d -m 0700 "$KEY_DIR" /var/lib/sovereignpi-pi2
+PI2_SERVICE_GROUP="sovereignpi-pi2"
+getent group "$PI2_SERVICE_GROUP" >/dev/null 2>&1 || \
+  groupadd --system "$PI2_SERVICE_GROUP" || fail "could not create the PI2 service group."
+install -d -o root -g "$PI2_SERVICE_GROUP" -m 0710 "$KEY_DIR" /var/lib/sovereignpi-pi2
 if [ ! -f "$PRIVATE_KEY" ]; then
   [ ! -e "$PUBLIC_KEY" ] || fail "public key exists without its private key; refusing to replace enrollment identity."
   openssl genpkey -algorithm Ed25519 -out "$PRIVATE_KEY"
@@ -136,8 +139,9 @@ response = json.load(sys.stdin)
 response["publicKeyFingerprintSha256"] = sys.argv[1]
 print(json.dumps(response, separators=(",", ":")))
 ' "$PUBLIC_KEY_FINGERPRINT" > /var/lib/sovereignpi-pi2/enrollment.json
-  chmod 0600 /var/lib/sovereignpi-pi2/enrollment.json
 fi
+chown root:"$PI2_SERVICE_GROUP" "$PRIVATE_KEY" /var/lib/sovereignpi-pi2/enrollment.json
+chmod 0640 "$PRIVATE_KEY" /var/lib/sovereignpi-pi2/enrollment.json
 
 cat > "$INSTALL_DIR/telemetry-agent.sh" <<'AGENT'
 #!/usr/bin/env bash
@@ -240,6 +244,7 @@ Type=simple
 ExecStart=$INSTALL_DIR/telemetry-agent.sh
 Restart=always
 RestartSec=10
+Group=$PI2_SERVICE_GROUP
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true

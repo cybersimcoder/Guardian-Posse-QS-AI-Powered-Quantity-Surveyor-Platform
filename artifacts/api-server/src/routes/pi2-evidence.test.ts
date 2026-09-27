@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   getCampaign: vi.fn(),
   listActive: vi.fn(),
   bindActive: vi.fn(),
+  listLifecycle: vi.fn(),
   clerkUserId: "customer-a",
+  piAdmin: true,
 }));
 
 vi.mock("@workspace/db", () => ({ pool: { query: mocks.query } }));
@@ -33,8 +35,15 @@ vi.mock("../services/pi2ActiveCampaignBinding.js", () => ({
   listPi2ActiveCampaignBindings: mocks.listActive,
   bindPi2ActiveCampaign: mocks.bindActive,
 }));
+vi.mock("../services/pentestPiLifecycle.js", () => ({
+  listAndVerifyPiLifecycle: mocks.listLifecycle,
+  PI_LIFECYCLE_VERIFICATION_LIMIT: 100,
+}));
 vi.mock("../middleware/piOperatorAdmin.js", () => ({
-  requirePiGlobalOperatorAdmin: (_req: unknown, _res: unknown, next: () => void) => next(),
+  requirePiGlobalOperatorAdmin: (_req: unknown, res: any, next: () => void) => {
+    if (mocks.piAdmin) next();
+    else res.status(403).json({ error: "admin_required" });
+  },
 }));
 
 import {
@@ -121,6 +130,7 @@ describe("Pi2 signed evidence intake", () => {
     evidenceRow = null;
     boundOwnerId = "owner-a";
     mocks.clerkUserId = "customer-a";
+    mocks.piAdmin = true;
     saveCallCount = 0;
     nodeKeys = [{
       key_id: "key-node-a",
@@ -233,6 +243,34 @@ describe("Pi2 signed evidence intake", () => {
       ok: true, state: "recorded", campaignId: "active-a", ownerId: "clerk:customer-a",
       nodeId: "node-a", keyId: "key-a",
     });
+    mocks.listLifecycle.mockReset().mockResolvedValue({
+      valid: true,
+      verifiedThrough: "42",
+      verificationScope: "bounded_tail",
+      hasMore: true,
+      events: [
+        {
+          sequence: "7", eventType: "result", campaignId: "campaign-a",
+          policyHash: "private-policy-hash", requestHash: "private-request-hash",
+          cmdId: "CMD-safe-7", nodeId: "node-a", status: "done",
+          reasonCode: "enrolled_device_signature_verified",
+          resultHash: "private-result-hash", previousHash: "private-prev-hash",
+          eventHash: "private-event-hash", createdAt: "2026-04-10T12:00:00.000Z",
+          command: "private-command", params: { secret: "private-params" },
+          result: "private-result-body", publicKey: "private-key",
+        },
+        {
+          sequence: "8", eventType: "failure", campaignId: "campaign-a",
+          policyHash: "private-policy-hash", requestHash: "private-request-hash",
+          cmdId: "CMD-safe-8", nodeId: "node-a", status: "error",
+          reasonCode: "bearer_reported_unverified",
+          resultHash: "private-result-hash", previousHash: "private-prev-hash",
+          eventHash: "private-event-hash", createdAt: "2026-04-10T12:01:00.000Z",
+          command: "private-command", params: { secret: "private-params" },
+          result: "private-result-body", publicKey: "private-key",
+        },
+      ],
+    });
     mocks.getCampaign.mockResolvedValue({
       authorization_confirmed: true,
       operator_approved: true,
@@ -275,6 +313,50 @@ describe("Pi2 signed evidence intake", () => {
     mocks.clerkUserId = "";
     const denied = await fetch(`${baseUrl}/telemetry/pi2/campaign-posture/mine`);
     expect(denied.status).toBe(401);
+  });
+
+  it("serves a bounded metadata-only command lifecycle view to admins without exposing command payloads", async () => {
+    const response = await fetch(`${baseUrl}/telemetry/pi2/command-lifecycle?campaignId=campaign-a&limit=1`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    const raw = await response.text();
+    const body = JSON.parse(raw) as Record<string, any>;
+    expect(body).toMatchObject({
+      ok: true,
+      campaignId: "campaign-a",
+      ledger: {
+        valid: true,
+        verificationScope: "bounded_tail",
+        verifiedThrough: "42",
+        latestEventAt: "2026-04-10T12:01:00.000Z",
+        returnedCount: 1,
+        hasMore: true,
+      },
+    });
+    expect(body.events).toEqual([{
+      campaignId: "campaign-a",
+      eventType: "failure",
+      cmdId: "CMD-safe-8",
+      nodeId: "node-a",
+      createdAt: "2026-04-10T12:01:00.000Z",
+      verificationStrength: "bearer-reported-unverified",
+      status: "error",
+      reasonCode: "bearer_reported_unverified",
+    }]);
+    expect(raw).not.toMatch(/private-(?:policy-hash|request-hash|result-hash|prev-hash|event-hash|command|params|result-body|key)/);
+    expect(mocks.listLifecycle).toHaveBeenCalledWith("campaign-a", 100);
+  });
+
+  it("fails closed for non-admin requests and rejects malformed lifecycle query limits", async () => {
+    mocks.piAdmin = false;
+    const denied = await fetch(`${baseUrl}/telemetry/pi2/command-lifecycle?campaignId=campaign-a`);
+    expect(denied.status).toBe(403);
+    expect(mocks.listLifecycle).not.toHaveBeenCalled();
+
+    mocks.piAdmin = true;
+    const invalid = await fetch(`${baseUrl}/telemetry/pi2/command-lifecycle?campaignId=campaign-a&limit=101`);
+    expect(invalid.status).toBe(400);
+    expect(mocks.listLifecycle).not.toHaveBeenCalled();
   });
 
   it("validates the exact active binding request and never returns action authority", async () => {

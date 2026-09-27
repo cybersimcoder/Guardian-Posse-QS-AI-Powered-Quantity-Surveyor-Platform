@@ -6,7 +6,7 @@
  * At 1024 px width (minimum desktop breakpoint) the nav container uses
  * `overflow-x-auto` so every button is reachable by horizontal scroll.
   * This test confirms that all 9 nav entries — "Projects" plus the 8
-  * dropdown menus (Products, Project Management, Nuclear, Cluster Control Center,
+  * dropdown menus (Products, Nuclear, Edge Control Center,
   * Secure Comms, Apps, Sovereignty, Command) —
  * are rendered in the DOM and
  * that the last button ("⌘ Command", admin-only) is focusable and
@@ -95,7 +95,6 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     // Dropdown trigger buttons (all menus including admin-only ones)
     const buttonLabels = [
       /^Products$/i,
-      /Project Management/i,
       /Edge Control Center/i,
       /Nuclear/i,
       /Secure Comms/i,
@@ -110,7 +109,7 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
         `Expected a button matching ${label}`
       ).toBeTruthy();
     }
-    for (const removed of [/^Robot Governance$/i, /^SpiderClaw$/i, /^Cybersecurity$/i]) {
+    for (const removed of [/^Project Management$/i, /^Robot Governance$/i, /^SpiderClaw$/i, /^Cybersecurity$/i]) {
       expect(screen.queryByRole("button", { name: removed })).toBeNull();
     }
   });
@@ -150,18 +149,18 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.queryByText(/Site Command Center/i)).toBeNull();
   });
 
-  it("Command menu button has the same clickable surface as Schedules (no clipping sentinel)", () => {
+  it("Command menu button has the same clickable surface as Products (no clipping sentinel)", () => {
     render(<GlobalNav />);
 
     // Both buttons must exist in the same nav scroll container.
     // Absence of either would indicate the button was clipped out of the DOM.
-    const schedulesBtn = screen.getByRole("button", { name: /Project Management/i });
+    const productsBtn = screen.getByRole("button", { name: /^Products$/i });
     const commandBtn   = screen.getByRole("button", { name: /Command/i });
 
     // Both should be descendants of the same nav element
     const navEl = document.querySelector("nav");
     expect(navEl).not.toBeNull();
-    expect(navEl!.contains(schedulesBtn)).toBe(true);
+    expect(navEl!.contains(productsBtn)).toBe(true);
     expect(navEl!.contains(commandBtn)).toBe(true);
   });
 
@@ -179,6 +178,17 @@ describe("GlobalNav — 1024 px viewport, admin user", () => {
     expect(screen.getByText(/Gather Installation Logs/i)).toBeTruthy();
     expect(screen.getByText(/Post-Install Monitoring/i)).toBeTruthy();
     expect(screen.queryByText(/Review & Govern/i)).toBeNull();
+    for (const removed of [
+      /Security Setup — complete in order/i,
+      /Verify Pi Identity/i, /Issue Access Tokens/i, /Encrypt Fleet Commands/i,
+      /Control Pi Network/i, /Rotate Encryption Keys/i, /Vulnerability Tracking/i,
+      /Dogfooding Gate/i, /Threat Monitoring/i, /^Compliance Posture$/i,
+      /^Security Operations$/i,
+    ]) {
+      expect(screen.queryByText(removed)).toBeNull();
+    }
+    expect(screen.getByText(/Hub Overview/i)).toBeTruthy();
+    expect(screen.getByText(/Live Pi Health/i)).toBeTruthy();
   });
 
   it("provides a direct secure video-call link", () => {

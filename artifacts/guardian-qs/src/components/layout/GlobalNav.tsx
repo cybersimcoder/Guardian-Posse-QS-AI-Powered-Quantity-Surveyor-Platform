@@ -17,7 +17,7 @@ import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, ChevronDown, CalendarCheck, Brain, Briefcase,
-  Hammer, Cpu, Download, FileText, CalendarDays, NotebookPen,
+  Hammer, Cpu, Download, FileText,
   ShieldCheck, ShieldAlert, Radio, Zap, Package, Activity,
   Shield, Database, Lock, Network, BookOpen, Key, GitMerge,
   Layers, Globe, BatteryCharging, Monitor, Siren, Landmark,
@@ -25,7 +25,7 @@ import {
   Sparkles, Scale, Settings, Inbox, Users, LogOut, CreditCard,
   UserCircle2, Menu, X, ArrowRight, Radiation, Navigation,
   EyeOff, Signal, FileCheck2, ClipboardList, AlertTriangle,
-  Building2, Code2, ArrowRightLeft, Hash, Swords, DollarSign,
+  Building2, Code2, ArrowRightLeft, Hash, Swords,
   MoreHorizontal, Usb, Bot, Video, ClipboardCheck, Terminal,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
@@ -70,47 +70,6 @@ const PRODUCTS_MENU: DropdownMenuDef = {
     },
   ],
 };
-
-const SCHEDULES_MENU: DropdownMenuDef = {
-  key: "schedules",
-  label: "Project Management",
-  icon: Briefcase,
-  twoCol: true,
-  groups: [
-    {
-      label: "① Orient & Set Up",
-      items: [
-        { name: "PM & Controls Hub",       path: "/project-controls-hub", icon: Layers },
-        { name: "Program Dashboard",       path: "/program",              icon: Briefcase },
-        { name: "Project Calendar",        path: "/calendar",             icon: CalendarDays },
-        { name: "Project Data Hub",        path: "/project-data-hub",     icon: Database },
-      ],
-    },
-    {
-      label: "② Control the Schedule",
-      items: [
-        { name: "Upload Schedule",         path: "/schedule-snapshot",    icon: CalendarCheck },
-        { name: "Site Intelligence Brief", path: "/site-intelligence",    icon: Brain },
-        { name: "Knowledge Graph",         path: "/knowledge-graph",      icon: Network },
-        { name: "Baselines",               path: "/baselines",             icon: GitMerge },
-        { name: "Baseline Compare",        path: "/baseline-compare",      icon: ArrowRightLeft },
-        { name: "Regulation Assistant",    path: "/reg-assist",           icon: FileText },
-      ],
-    },
-    {
-      label: "③ Control Cost & Risk",
-      items: [
-        { name: "Spend Forensics",         path: "/contractor-forensics", icon: DollarSign },
-        { name: "AI Risk Register",        path: "/ai-risk-register",     icon: AlertTriangle },
-        { name: "Doc Intelligence",        path: "/doc-intelligence",     icon: Brain },
-        { name: "ADAMS Search",            path: "/adams-search",         icon: Database },
-        { name: "Zapier Evidence Bridge",  path: "/zapier-evidence",      icon: Zap },
-        { name: "Command Log",             path: "/command-log",          icon: NotebookPen },
-      ],
-    },
-  ],
-};
-
 
 const NUCLEAR_MENU: DropdownMenuDef = {
   key: "nuclear",
@@ -168,7 +127,7 @@ const NUCLEAR_MENU: DropdownMenuDef = {
 };
 
 // ── Cluster Control Center — online/offline monitoring & reporting hub ────────
-// Hub Setup → Sovereign Chain (5 layers in order) → Pi Fleet
+// Hub management and Pi fleet operator links; unready security setup steps are not advertised.
 const DEPLOY_MENU: DropdownMenuDef = {
   key: "deploy",
   label: "Edge Control Center",
@@ -176,23 +135,11 @@ const DEPLOY_MENU: DropdownMenuDef = {
   twoCol: true,
   groups: [
     {
-      label: "① Security Setup — complete in order",
-      items: [
-        { name: "1 · Verify Pi Identity",        path: "/pi-identity-attestation",  icon: ShieldCheck },
-        { name: "2 · Issue Access Tokens",        path: "/hub-token-authority",       icon: Key },
-        { name: "3 · Encrypt Fleet Commands",     path: "/fleet-command-crypto",      icon: Lock },
-        { name: "4 · Control Pi Network",         path: "/hub-network-control",       icon: Network },
-        { name: "5 · Rotate Encryption Keys",     path: "/pq-key-rotation",           icon: RefreshCw },
-      ],
-    },
-    {
       label: "Hub Management",
       items: [
         { name: "Hub Overview",               path: "/sovereign-hub",             icon: Layers },
-        { name: "Vulnerability Tracking",     path: "/sovereign-vulnerability",   icon: ShieldAlert },
         { name: "Configuration Baseline",     path: "/sovereign-config",          icon: FileCheck2 },
         { name: "Package Installer",          path: "/sovereign-package-install", icon: Package },
-        { name: "Dogfooding Gate",            path: "/sovereign-dogfooding",       icon: ShieldCheck },
         { name: "Scripts Directory",          path: "/scripts-directory",         icon: Terminal },
         { name: "Initial Hub Setup",          path: "/hub-provision-panel",       icon: Cpu },
         { name: "Hub Readiness Checklist",    path: "/mac-hub-readiness",         icon: Cpu },
@@ -245,9 +192,6 @@ const ROBOT_GOVERNANCE_GROUPS: NavGroup[] = [
         { name: "Fleet Live",              path: "/fleet-live",          icon: Activity },
         { name: "Live Pi Health",          path: "/pi-telemetry",        icon: Signal },
         { name: "Fleet Command Center",    path: "/fleet-ops-panel",     icon: Signal },
-        { name: "Threat Monitoring",       path: "/sovereign-threat",    icon: AlertTriangle },
-        { name: "Compliance Posture",      path: "/cpm-dashboard",       icon: ShieldCheck },
-        { name: "Security Operations",     path: "/soc-dashboard",       icon: Monitor },
       ],
     },
 ];
@@ -474,7 +418,6 @@ export function GlobalNav() {
 
   const menus: DropdownMenuDef[] = [
     PRODUCTS_MENU,
-    SCHEDULES_MENU,
     NUCLEAR_MENU,
     { ...DEPLOY_MENU, groups: [...DEPLOY_MENU.groups, ...ROBOT_GOVERNANCE_GROUPS] },
     SECURE_COMMS_MENU,

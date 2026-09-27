@@ -6,6 +6,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import SiteMeta from "@/components/SiteMeta";
+import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import {
   Monitor, Wifi, WifiOff, ShieldCheck, ShieldAlert, Activity,
@@ -234,6 +235,13 @@ export default function LsoaDashboard() {
   const [loading,    setLoading]    = useState(false);
   const [countdown,  setCountdown]  = useState(REFRESH_MS / 1000);
   const [fetchError, setFetchError] = useState("");
+  const [evidenceTime, setEvidenceTime] = useState<{ chain: string | null; verify: string | null; relay: string | null }>({ chain: null, verify: null, relay: null });
+  const [evidenceError, setEvidenceError] = useState<{ chain: string | null; verify: string | null; relay: string | null }>({ chain: null, verify: null, relay: null });
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Export helpers
   async function exportChain() {
@@ -261,7 +269,7 @@ export default function LsoaDashboard() {
     try {
       setFetchError("");
       const h = { ...apiHeaders(), "x-lsoa-session-id": sid };
-      const [chainR, verifyR, cmmcR, relayR, modR, runtimeR, runsR] = await Promise.all([
+      const [chainR, verifyR, cmmcR, relayR, modR, runtimeR, runsR] = await Promise.allSettled([
         fetch(`${base}/lsoa/audit-chain`,        { headers: h }),
         fetch(`${base}/lsoa/audit-chain/verify`, { headers: h }),
         fetch(`${base}/lsoa/compliance/cmmc`,    { headers: h }),
@@ -270,15 +278,43 @@ export default function LsoaDashboard() {
         fetch(`${base}/lsoa/compression/status`, { headers: h }),
         fetch(`${base}/lsoa/compression/runs`,   { headers: h }),
       ]);
-      if (chainR.ok)  setAuditChain(await chainR.json());
-      if (verifyR.ok) setVerify(await verifyR.json());
-      if (cmmcR.ok)   setCmmc(await cmmcR.json());
-      if (relayR.ok)  setRelay(await relayR.json());
-      if (modR.ok)    setProviders((await modR.json()).providers ?? []);
-      if (runtimeR.ok) setCompressionRuntime((await runtimeR.json()).runtime ?? null);
-      if (runsR.ok) setCompressionRuns((await runsR.json()).runs ?? []);
+      async function read<T>(result: PromiseSettledResult<Response>): Promise<{ value: T | null; error: string | null }> {
+        if (result.status === "rejected") return { value: null, error: "Network error" };
+        if (!result.value.ok) return { value: null, error: `HTTP ${result.value.status}` };
+        try { return { value: await result.value.json() as T, error: null }; }
+        catch { return { value: null, error: "Invalid response" }; }
+      }
+      const [chainRead, verifyRead, relayRead] = await Promise.all([
+        read<AuditChain>(chainR), read<VerifyResult>(verifyR), read<RelayStatus>(relayR),
+      ]);
+      const chainResult = chainRead.value && typeof chainRead.value.total === "number" && Array.isArray(chainRead.value.actions)
+        ? chainRead : { value: null, error: chainRead.error ?? "Invalid chain response" };
+      const verifyResult = verifyRead.value && typeof verifyRead.value.valid === "boolean" && typeof verifyRead.value.totalRecords === "number" && Array.isArray(verifyRead.value.brokenLinks)
+        ? verifyRead : { value: null, error: verifyRead.error ?? "Invalid verification response" };
+      const relayResult = relayRead.value && typeof relayRead.value.connected === "boolean"
+        ? relayRead : { value: null, error: relayRead.error ?? "Invalid relay response" };
+      const stamp = new Date().toISOString();
+      setAuditChain(chainResult.value);
+      setVerify(verifyResult.value);
+      setRelay(relayResult.value);
+      setEvidenceTime(previous => ({
+        chain: chainResult.error ? previous.chain : stamp,
+        verify: verifyResult.error ? previous.verify : stamp,
+        relay: relayResult.error ? previous.relay : stamp,
+      }));
+      setEvidenceError({ chain: chainResult.error, verify: verifyResult.error, relay: relayResult.error });
+      const [cmmcResult, modelsResult, runtimeResult, runsResult] = await Promise.all([
+        read<CmmcCoverage>(cmmcR), read<{ providers: ModelProvider[] }>(modR),
+        read<{ runtime: CompressionRuntime }>(runtimeR), read<{ runs: CompressionRun[] }>(runsR),
+      ]);
+      setCmmc(cmmcResult.value);
+      setProviders(modelsResult.value?.providers ?? []);
+      setCompressionRuntime(runtimeResult.value?.runtime ?? null);
+      setCompressionRuns(runsResult.value?.runs ?? []);
     } catch {
       setFetchError("Could not reach the hub — check your connection and try again.");
+      setAuditChain(null); setVerify(null); setRelay(null);
+      setEvidenceError({ chain: "Request failed", verify: "Request failed", relay: "Request failed" });
     }
     setLoading(false);
     setCountdown(REFRESH_MS / 1000);
@@ -322,10 +358,15 @@ export default function LsoaDashboard() {
     localStorage.removeItem(SESSION_KEY);
     setSessionId(""); setAuditChain(null); setVerify(null); setCmmc(null); setRelay(null);
     setCompressionRuntime(null); setCompressionRuns([]);
+    setEvidenceTime({ chain: null, verify: null, relay: null });
+    setEvidenceError({ chain: null, verify: null, relay: null });
   }
 
-  const hasActions   = (auditChain?.total ?? 0) > 0;
-  const chainOk      = verify?.valid ?? null;
+  const chainCurrent = freshAt(evidenceTime.chain, clock) && !evidenceError.chain;
+  const verifyCurrent = freshAt(evidenceTime.verify, clock) && !evidenceError.verify;
+  const relayCurrent = freshAt(evidenceTime.relay, clock) && !evidenceError.relay;
+  const hasActions   = chainCurrent && (auditChain?.total ?? 0) > 0;
+  const chainOk      = verifyCurrent ? verify?.valid ?? null : null;
   const liveModel    = providers.find(p => p.reachable);
 
   return (
@@ -356,9 +397,9 @@ export default function LsoaDashboard() {
 
         {sessionId && (
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {relay?.connected
+             {relayCurrent && relay?.connected
               ? <Pill color={GREEN}><Circle size={7} style={{ fill: GREEN }} /> Live</Pill>
-              : <Pill color={AMBER}><Circle size={7} style={{ fill: AMBER }} /> Waiting for agent</Pill>
+               : <Pill color={AMBER}><Circle size={7} style={{ fill: AMBER }} /> {relayCurrent ? "Not connected" : "Relay unknown"}</Pill>
             }
             <button
               onClick={() => fetchData(sessionId)}
@@ -469,7 +510,7 @@ export default function LsoaDashboard() {
         {sessionId && (
           <>
             {/* Setup guide — shown until relay connects */}
-            {!relay?.connected && (
+             {relayCurrent && !relay?.connected && (
               <SetupGuide sessionId={sessionId} base={base} os={advOs} />
             )}
 
@@ -482,22 +523,30 @@ export default function LsoaDashboard() {
             )}
 
             {/* Status row */}
+             <section style={{ background: CARDDEEP, border: `1px solid ${TEALBDR}`, borderRadius: 12, padding: "16px 20px", fontSize: "0.76rem", color: MUTEDHI, lineHeight: 1.6 }} data-testid="status-lsoa-provenance">
+               <div style={{ color: TEAL, fontFamily: "monospace", letterSpacing: "0.1em", fontSize: "0.68rem", marginBottom: 6 }}>OBSERVED PROVENANCE · THIS SESSION</div>
+               <div>Hub relay: {relayCurrent ? (relay?.connected ? "connected" : "not connected") : "unknown"} · Source: /lsoa/relay/status · last successful read {observedAt(evidenceTime.relay)}{evidenceError.relay ? ` · ${evidenceError.relay}` : ""}</div>
+               <div>Audit chain: {chainCurrent ? `${auditChain?.total ?? 0} recorded actions` : "unknown"} · Source: /lsoa/audit-chain · last successful read {observedAt(evidenceTime.chain)}{evidenceError.chain ? ` · ${evidenceError.chain}` : ""}</div>
+               <div>Chain integrity: {chainOk === null ? "unknown" : chainOk ? "valid for records checked" : "broken links reported"} · Source: /lsoa/audit-chain/verify · last successful read {observedAt(evidenceTime.verify)}{evidenceError.verify ? ` · ${evidenceError.verify}` : ""}</div>
+               <div style={{ color: MUTED, marginTop: 5 }}>A connected relay or valid chain does not prove device signature or physical execution. Both are unknown here.</div>
+               <ProvenanceLegend />
+             </section>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(210px,1fr))", gap: 14 }}>
               <StatusCard
                 icon={chainOk === null ? <ShieldAlert size={18} /> : chainOk ? <ShieldCheck size={18} /> : <ShieldAlert size={18} />}
                 title="Security chain"
-                value={chainOk === null ? "Checking…" : chainOk ? "All records intact" : "Issue detected"}
-                sub={verify ? `${verify.totalRecords} records verified${verify.brokenLinks.length > 0 ? ` · ${verify.brokenLinks.length} broken` : ""}` : undefined}
+                 value={chainOk === null ? "Unknown" : chainOk ? "Chain valid" : "Issue detected"}
+                 sub={verifyCurrent && verify ? `${verify.totalRecords} records checked${verify.brokenLinks.length > 0 ? ` · ${verify.brokenLinks.length} broken` : ""}` : "Verification unavailable or stale"}
                 color={chainOk === null ? MUTED : chainOk ? GREEN : RED}
                 border={chainOk ? GREENBDR : chainOk === false ? "rgba(248,113,113,0.3)" : undefined}
               />
               <StatusCard
-                icon={relay?.connected ? <Wifi size={18} /> : <WifiOff size={18} />}
+                 icon={relayCurrent && relay?.connected ? <Wifi size={18} /> : <WifiOff size={18} />}
                 title="Hub relay"
-                value={relay?.connected ? "Connected" : relay ? "Not connected" : "Checking…"}
-                sub={relay?.connected ? "Audit trail syncing to hub" : "Run the connect command to link your agent"}
-                color={relay?.connected ? GREEN : AMBER}
-                border={relay?.connected ? GREENBDR : undefined}
+                 value={!relayCurrent ? "Unknown" : relay?.connected ? "Connected" : "Not connected"}
+                 sub={!relayCurrent ? "Relay status unavailable or stale" : relay?.connected ? "Hub reports relay connected; delivery not independently proven" : "Run the connect command to link your agent"}
+                 color={relayCurrent && relay?.connected ? GREEN : AMBER}
+                 border={relayCurrent && relay?.connected ? GREENBDR : undefined}
               />
               <StatusCard
                 icon={<Monitor size={18} />}
@@ -578,7 +627,7 @@ export default function LsoaDashboard() {
                 <div>
                   <div style={{ fontSize: "0.68rem", fontFamily: "monospace", color: MUTED, letterSpacing: "0.08em", marginBottom: 4 }}>AUDIT TRAIL</div>
                   <div style={{ fontWeight: 700, fontSize: "1rem" }}>
-                    {auditChain ? (hasActions ? `${auditChain.total} action${auditChain.total !== 1 ? "s" : ""} recorded` : "No actions yet") : "Loading…"}
+                    {chainCurrent && auditChain ? (hasActions ? `${auditChain.total} action${auditChain.total !== 1 ? "s" : ""} recorded` : "No actions yet") : "Chain status unknown"}
                   </div>
                 </div>
                 {hasActions && (
@@ -591,12 +640,12 @@ export default function LsoaDashboard() {
               {!hasActions ? (
                 <div style={{ textAlign: "center", padding: "48px 24px", color: MUTED }}>
                   <div style={{ fontSize: "0.68rem", fontFamily: "monospace", letterSpacing: "0.08em", marginBottom: 8, animation: relay?.connected ? "pulse 2s ease infinite" : undefined }}>
-                    {relay?.connected ? "● WAITING FOR FIRST ACTION" : "○ AGENT NOT CONNECTED"}
+                    {relayCurrent && relay?.connected ? "WAITING FOR FIRST ACTION" : relayCurrent ? "AGENT NOT CONNECTED" : "RELAY STATUS UNKNOWN"}
                   </div>
                   <div style={{ fontSize: "0.85rem" }}>
-                    {relay?.connected
+                    {relayCurrent && relay?.connected
                       ? "Your agent is connected. Actions will appear here as it runs tasks."
-                      : "Connect your agent using the command above, then run a task."}
+                      : relayCurrent ? "Connect your agent using the command above, then run a task." : "Current audit evidence is unavailable or stale."}
                   </div>
                 </div>
               ) : (
@@ -702,7 +751,7 @@ export default function LsoaDashboard() {
             )}
 
             {/* Broken chain details */}
-            {verify && !verify.valid && verify.brokenLinks.length > 0 && (
+            {verifyCurrent && verify && !verify.valid && verify.brokenLinks.length > 0 && (
               <div style={{ background: REDDIM, border: "1px solid rgba(248,113,113,0.25)", borderRadius: 12, padding: 20 }}>
                 <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
                   <ShieldAlert size={18} style={{ color: RED, flexShrink: 0, marginTop: 1 }} />

@@ -19,6 +19,10 @@ import {
 } from "../services/pi2ZapierNotice.js";
 import { ensurePentestCampaignTables, getCampaign } from "../services/pentestCampaignGovernance.js";
 import { bindPi2ActiveCampaign, listPi2ActiveCampaignBindings } from "../services/pi2ActiveCampaignBinding.js";
+import {
+  listAndVerifyPiLifecycle,
+  PI_LIFECYCLE_VERIFICATION_LIMIT,
+} from "../services/pentestPiLifecycle.js";
 
 export const pi2EvidenceRouter = Router();
 
@@ -649,6 +653,59 @@ pi2EvidenceRouter.get("/telemetry/pi2/campaign-posture/mine", requireEvidenceOwn
           authorizationHash: row.authorization_hash,
         };
       }),
+    });
+  } catch (error) { reportError(req, res, error); }
+});
+
+/**
+ * Admin-only, metadata-only read projection for Pi2 command lifecycle events.
+ * The global Pentest API bearer is never accepted or returned by this route.
+ */
+pi2EvidenceRouter.get("/telemetry/pi2/command-lifecycle", requirePiGlobalOperatorAdmin, async (req, res) => {
+  const campaignId = typeof req.query.campaignId === "string" ? req.query.campaignId.trim() : "";
+  const rawLimit = req.query.limit === undefined ? "50" : String(req.query.limit);
+  const limit = Number(rawLimit);
+  if (!OPAQUE_ID.test(campaignId) || !/^\d{1,3}$/.test(rawLimit) ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+    res.status(400).json({ error: "valid_campaign_id_and_limit_1_to_100_required" });
+    return;
+  }
+  res.setHeader("Cache-Control", "private, no-store");
+  try {
+    const ledger = await listAndVerifyPiLifecycle(campaignId, PI_LIFECYCLE_VERIFICATION_LIMIT);
+    const campaignEvents = ledger.events;
+    const selected = campaignEvents.slice(-limit).reverse();
+    const latestEventAt = campaignEvents.at(-1)?.createdAt ?? null;
+    res.json({
+      ok: true,
+      campaignId,
+      capturedAt: new Date().toISOString(),
+      ledger: {
+        valid: ledger.valid,
+        verificationScope: ledger.verificationScope,
+        verifiedThrough: ledger.verifiedThrough,
+        latestEventAt,
+        returnedCount: selected.length,
+        hasMore: ledger.hasMore || campaignEvents.length > selected.length,
+      },
+      events: selected.map(event => ({
+        campaignId: event.campaignId,
+        eventType: event.eventType,
+        cmdId: event.cmdId,
+        nodeId: event.nodeId,
+        createdAt: event.createdAt,
+        verificationStrength: event.reasonCode === "enrolled_device_signature_verified"
+          ? "enrolled-device-signature-verified"
+          : event.reasonCode === "bearer_reported_unverified"
+            ? "bearer-reported-unverified"
+            : "hub-lifecycle-integrity-checked",
+        status: typeof event.status === "string" && /^[a-z_]{1,32}$/.test(event.status)
+          ? event.status
+          : "other",
+        reasonCode: typeof event.reasonCode === "string" && /^[a-z0-9_:-]{1,80}$/.test(event.reasonCode)
+          ? event.reasonCode
+          : null,
+      })),
     });
   } catch (error) { reportError(req, res, error); }
 });

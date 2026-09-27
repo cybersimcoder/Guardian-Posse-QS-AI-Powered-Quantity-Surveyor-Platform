@@ -35,6 +35,10 @@ const RELAY_EVIDENCE_PATH = "/local-agent/api/relay/evidence";
 const JOURNAL_LABEL = "hash-linked; not externally anchored" as const;
 const JOURNAL_FILE = "events.jsonl";
 const JOURNAL_LOCK_FILE = "events.lock";
+const DELIVERY_EVENT_PREFIX = "spiderclaw.delivery.";
+// A hard ceiling bounds verification memory/CPU. Once reached, governed
+// actions are rejected rather than compacting or discarding undelivered data.
+export const MAX_JOURNAL_BYTES = 64 * 1024 * 1024;
 
 export type SpiderClawJournalEvent = {
   sequence: number;
@@ -124,6 +128,9 @@ function readJournalEvents(file: string): SpiderClawJournalEvent[] {
     (uid !== null && fileStat.uid !== uid)) {
     throw new Error("Journal is not owner-only");
   }
+  if (fileStat.size > MAX_JOURNAL_BYTES) {
+    throw new Error("Journal storage limit exceeded; governed actions are stopped pending operator intervention");
+  }
   const content = fs.readFileSync(file, "utf8");
   if (!content) return [];
   if (!content.endsWith("\n")) throw new Error("Journal has an incomplete final record");
@@ -151,11 +158,12 @@ function verifyJournalUnlocked(stateDir: string) {
       valid: true, eventCount: events.length, headHash: events.at(-1)?.hash ?? null,
       externallyAnchored: false as const, label: JOURNAL_LABEL,
     };
-  } catch {
+  } catch (error) {
     return {
       valid: false, eventCount: 0, headHash: null,
       externallyAnchored: false as const, label: JOURNAL_LABEL,
-      error: "Journal is unreadable or malformed",
+      error: error instanceof Error && error.message.includes("storage limit")
+        ? error.message : "Journal is unreadable or malformed",
     };
   }
 }
@@ -182,24 +190,31 @@ export function appendSpiderClawJournalEvent(
 ): SpiderClawJournalEvent {
   if (!/^[a-z][a-z0-9_.-]{0,79}$/.test(event)) throw new Error("Invalid journal event name");
   const safeMetadata: Record<string, string | number | boolean | null> = {};
-  const hashFields = new Set(["requestHash", "workflowHash", "taskHash", "contextHash", "outputHash", "eventHash", "topologyHash", "configHash"]);
-  const stringFields = new Set(["target", "outcome"]);
+  const hashFields = new Set(["requestHash", "workflowHash", "taskHash", "contextHash", "outputHash", "eventHash", "topologyHash", "configHash", "deliveryEventHash"]);
+  const stringFields = new Set(["target", "outcome", "sourceId"]);
   const numericFields = new Set(["recordCount", "httpStatus"]);
   for (const [key, value] of Object.entries(metadata)) {
     const isHash = hashFields.has(key) && typeof value === "string" && /^[a-f0-9]{64}$/i.test(value);
     const isString = stringFields.has(key) && typeof value === "string" &&
       (key === "target"
         ? ["local-ollama", "gpcybersecurity.com", "otcomply.com", "gpcybersecurity", "otcomply"].includes(value)
-        : ["started", "completed", "executed", "failed", "http_accepted", "rejected", "unreachable", "timed_out", "reachable", "offline", "retrying", "model_error"].includes(value));
+        : key === "sourceId"
+          ? /^[A-Za-z0-9._:-]{1,160}$/.test(value)
+          : ["started", "completed", "executed", "failed", "http_accepted", "rejected", "unreachable", "timed_out", "reachable", "offline", "retrying", "model_error", "received"].includes(value));
     const isNumber = numericFields.has(key) && typeof value === "number" && Number.isFinite(value);
-    if (!(isHash || isString || isNumber)) {
+    const isDeliveryEventId = key === "deliveryEventId" && typeof value === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    if (!(isHash || isString || isNumber || isDeliveryEventId)) {
       throw new Error("Invalid journal metadata");
     }
     safeMetadata[key] = value;
   }
-  return withJournalLock(stateDir, () => {
+  const complete = withJournalLock(stateDir, () => {
     const dir = journalDirectory(stateDir);
     const file = journalPath(stateDir);
+    if (fs.existsSync(file) && fs.statSync(file).size >= MAX_JOURNAL_BYTES) {
+      throw new Error("Journal storage limit reached; governed action was not recorded");
+    }
     const verification = verifyJournalUnlocked(stateDir);
     if (!verification.valid) throw new Error(verification.error ?? "Journal verification failed");
     const fd = fs.openSync(file,
@@ -216,6 +231,9 @@ export function appendSpiderClawJournalEvent(
       };
       const complete = { ...body, hash: journalDigest(body) };
       const line = Buffer.from(`${JSON.stringify(complete)}\n`, "utf8");
+      if (fs.fstatSync(fd).size + line.length > MAX_JOURNAL_BYTES) {
+        throw new Error("Journal storage limit reached; governed action was not recorded");
+      }
       let offset = 0;
       while (offset < line.length) {
         const written = fs.writeSync(fd, line, offset, line.length - offset, null);
@@ -230,38 +248,266 @@ export function appendSpiderClawJournalEvent(
       fs.closeSync(fd);
     }
   });
+  if (!event.startsWith(DELIVERY_EVENT_PREFIX)) scheduleConfiguredSpiderClawReplay(stateDir);
+  return complete;
 }
 
 export function exportSpiderClawJournal(stateDir: string) {
   return withJournalLock(stateDir, () => {
     const verification = verifyJournalUnlocked(stateDir);
     if (!verification.valid) throw new Error(verification.error ?? "Journal verification failed");
+    const events = readJournalEvents(journalPath(stateDir));
     return {
       label: JOURNAL_LABEL,
       externallyAnchored: false as const,
       verification,
-      events: readJournalEvents(journalPath(stateDir)),
+      events,
+      delivery: deliveryStatusFromEvents(events),
     };
   });
 }
+
+function deliveryStatusFromEvents(events: SpiderClawJournalEvent[]) {
+  const received = new Set(
+    events.filter((event) => event.event === `${DELIVERY_EVENT_PREFIX}received`)
+      .map((event) => event.metadata.deliveryEventId)
+      .filter((id): id is string => typeof id === "string"),
+  );
+  const candidates = events.filter((event) => !event.event.startsWith(DELIVERY_EVENT_PREFIX));
+  return {
+    pendingCount: candidates.filter((event) => !received.has(event.eventId)).length,
+    receivedCount: candidates.filter((event) => received.has(event.eventId)).length,
+    pendingEventIds: candidates.filter((event) => !received.has(event.eventId)).map((event) => event.eventId),
+    receivedEventIds: candidates.filter((event) => received.has(event.eventId)).map((event) => event.eventId),
+  };
+}
+
+export function spiderClawDeliveryStatus(stateDir: string) {
+  return withJournalLock(stateDir, () => {
+    const verification = verifyJournalUnlocked(stateDir);
+    if (!verification.valid) throw new Error(verification.error ?? "Journal verification failed");
+    return { ...deliveryStatusFromEvents(readJournalEvents(journalPath(stateDir))), verification };
+  });
+}
+
+export type SpiderClawReceiptAck = {
+  ack: "spiderclaw-event-received-v1";
+  sourceId: string;
+  eventId: string;
+  eventHash: string;
+};
+
+export function isSpiderClawReceiptAck(
+  value: unknown,
+  expected: { sourceId: string; eventId: string; eventHash: string },
+): value is SpiderClawReceiptAck {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const ack = value as Record<string, unknown>;
+  return ack.ack === "spiderclaw-event-received-v1"
+    && ack.sourceId === expected.sourceId
+    && ack.eventId === expected.eventId
+    && ack.eventHash === expected.eventHash;
+}
+
+export function validateSpiderClawReceiptEndpoint(endpoint: string): URL {
+  let url: URL;
+  try { url = new URL(endpoint); } catch { throw new Error("Invalid SpiderClaw receipt endpoint URL"); }
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const loopbackHost = hostname === "localhost" || hostname === "127.0.0.1" ||
+    hostname === "::1" || hostname === "::ffff:127.0.0.1";
+  if (url.username || url.password || !(url.protocol === "https:" || url.protocol === "http:" && loopbackHost)) {
+    throw new Error("SpiderClaw receipt relay requires HTTPS; plain HTTP is permitted only for loopback");
+  }
+  return url;
+}
+
+async function replayPendingSpiderClawEventsUnlocked(
+  stateDir: string,
+  options: {
+    sourceId: string;
+    sourceKey: string;
+    endpoint: string;
+    maxBatchSize?: number;
+    send?: typeof fetchWithTimeout;
+  },
+) {
+  if (!/^[A-Za-z0-9._:-]{1,160}$/.test(options.sourceId) || !options.sourceKey || !options.endpoint) {
+    throw new Error("SpiderClaw receipt relay is not configured");
+  }
+  validateSpiderClawReceiptEndpoint(options.endpoint);
+  const send = options.send ?? fetchWithTimeout;
+  const snapshot = exportSpiderClawJournal(stateDir);
+  const pendingIds = new Set(snapshot.delivery.pendingEventIds);
+  const maxBatchSize = Number.isSafeInteger(options.maxBatchSize)
+    ? Math.min(25, Math.max(1, options.maxBatchSize!))
+    : 25;
+  const events: SpiderClawJournalEvent[] = [];
+  for (const event of snapshot.events) {
+    if (!pendingIds.has(event.eventId)) continue;
+    events.push(event);
+    if (events.length >= maxBatchSize) break;
+  }
+  let receivedCount = 0;
+  let pendingInBatch = 0;
+
+  for (const event of events) {
+    try {
+      const response = await send(options.endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-SpiderClaw-Source": options.sourceId,
+          "X-SpiderClaw-Key": options.sourceKey,
+        },
+        redirect: "error",
+        body: JSON.stringify({ sourceId: options.sourceId, event }),
+      }, 10_000);
+      const ack: unknown = await response.json().catch(() => null);
+      if (!response.ok || !isSpiderClawReceiptAck(ack, {
+        sourceId: options.sourceId, eventId: event.eventId, eventHash: event.hash,
+      })) {
+        pendingInBatch++;
+        continue;
+      }
+      appendSpiderClawJournalEvent(stateDir, `${DELIVERY_EVENT_PREFIX}received`, {
+        deliveryEventId: event.eventId, deliveryEventHash: event.hash,
+        sourceId: options.sourceId, outcome: "received",
+      });
+      receivedCount++;
+    } catch {
+      pendingInBatch++;
+    }
+  }
+  return {
+    ok: true,
+    sourceId: options.sourceId,
+    attemptedCount: events.length,
+    receivedCount,
+    pendingInBatch,
+    batchLimitReached: events.length === maxBatchSize,
+    morePendingMayExist: events.length === maxBatchSize,
+  };
+}
+
+const activeReplays = new Map<string, Promise<Awaited<ReturnType<typeof replayPendingSpiderClawEventsUnlocked>>>>();
+
+export function replayPendingSpiderClawEvents(
+  stateDir: string,
+  options: Parameters<typeof replayPendingSpiderClawEventsUnlocked>[1],
+) {
+  const active = activeReplays.get(stateDir);
+  if (active) return active;
+  const replay = replayPendingSpiderClawEventsUnlocked(stateDir, options).finally(() => {
+    activeReplays.delete(stateDir);
+  });
+  activeReplays.set(stateDir, replay);
+  return replay;
+}
+
+const AUTO_REPLAY_INTERVAL_MS = 30_000;
+const replayScheduleTimers = new Map<string, NodeJS.Timeout>();
+const replayBackoff = new Map<string, { failures: number; nextAttemptAt: number }>();
+
+function configuredReplayOptions() {
+  const sourceKey = process.env.SPIDERCLAW_SOURCE_KEY;
+  const endpoint = process.env.SPIDERCLAW_HUB_RECEIPT_URL ?? `${GP_BASE}/api/spiderclaw/receipts/intake`;
+  if (!sourceKey) return null;
+  try {
+    validateSpiderClawReceiptEndpoint(endpoint);
+  } catch {
+    return null;
+  }
+  return {
+    sourceId: process.env.SPIDERCLAW_SOURCE_ID ?? os.hostname(),
+    sourceKey,
+    endpoint,
+  };
+}
+
+function runConfiguredSpiderClawReplay(stateDir = STATE_DIR): ReturnType<typeof replayPendingSpiderClawEvents> | null {
+  const options = configuredReplayOptions();
+  if (!options) return null;
+  return replayPendingSpiderClawEvents(stateDir, options).then((result) => {
+    if (result.pendingInBatch > 0) {
+      const current = replayBackoff.get(stateDir) ?? { failures: 0, nextAttemptAt: 0 };
+      current.failures = Math.min(current.failures + 1, 10);
+      const delay = Math.min(AUTO_REPLAY_INTERVAL_MS * 2 ** (current.failures - 1), 30 * 60_000);
+      current.nextAttemptAt = Date.now() + delay;
+      replayBackoff.set(stateDir, current);
+      const queuedTimer = replayScheduleTimers.get(stateDir);
+      if (queuedTimer) clearTimeout(queuedTimer);
+      replayScheduleTimers.delete(stateDir);
+      scheduleConfiguredSpiderClawReplay(stateDir, delay);
+    } else {
+      replayBackoff.delete(stateDir);
+      if (result.morePendingMayExist) scheduleConfiguredSpiderClawReplay(stateDir, 100);
+    }
+    return result;
+  }).catch((error) => {
+    const current = replayBackoff.get(stateDir) ?? { failures: 0, nextAttemptAt: 0 };
+    current.failures = Math.min(current.failures + 1, 10);
+    const delay = Math.min(AUTO_REPLAY_INTERVAL_MS * 2 ** (current.failures - 1), 30 * 60_000);
+    current.nextAttemptAt = Date.now() + delay;
+    replayBackoff.set(stateDir, current);
+    const queuedTimer = replayScheduleTimers.get(stateDir);
+    if (queuedTimer) clearTimeout(queuedTimer);
+    replayScheduleTimers.delete(stateDir);
+    scheduleConfiguredSpiderClawReplay(stateDir, delay);
+    throw error;
+  });
+}
+
+function scheduleConfiguredSpiderClawReplay(stateDir = STATE_DIR, requestedDelay = 100): void {
+  if (!configuredReplayOptions() || replayScheduleTimers.has(stateDir)) return;
+  const cooldown = replayBackoff.get(stateDir);
+  const delay = Math.max(requestedDelay, cooldown ? cooldown.nextAttemptAt - Date.now() : 0);
+  const timer = setTimeout(() => {
+    replayScheduleTimers.delete(stateDir);
+    void runConfiguredSpiderClawReplay(stateDir)?.catch(() => undefined);
+  }, Math.max(0, delay));
+  replayScheduleTimers.set(stateDir, timer);
+  timer.unref();
+}
+
+function startSpiderClawReplayScheduler(): void {
+  // Retry a recovered journal at process start, then periodically so a relay
+  // outage drains without requiring a user to rerun the originating work.
+  const startupTimer = setTimeout(() => {
+    void runConfiguredSpiderClawReplay()?.catch(() => undefined);
+  }, 1_000);
+  startupTimer.unref();
+  const interval = setInterval(() => {
+    scheduleConfiguredSpiderClawReplay(STATE_DIR, 0);
+  }, AUTO_REPLAY_INTERVAL_MS);
+  interval.unref();
+}
+
+startSpiderClawReplayScheduler();
 
 function recordLocalEvent(res: Response, event: string, metadata: Record<string, string | number | boolean | null> = {}): boolean {
   try {
     appendSpiderClawJournalEvent(STATE_DIR, event, metadata);
     return true;
-  } catch {
+  } catch (error) {
+    const storageLimit = error instanceof Error && error.message.includes("storage limit");
     res.status(503).json({
       ok: false,
-      error: "governance_journal_unavailable",
-      message: "The operation was not started because the local governance journal could not be verified and fsynced.",
+      error: storageLimit ? "governance_journal_storage_limit" : "governance_journal_unavailable",
+      message: storageLimit
+        ? "The operation was not started because the governance journal reached its fixed storage limit; preserve the journal and perform operator intervention."
+        : "The operation was not started because the local governance journal could not be verified and fsynced.",
     });
     return false;
   }
 }
 
-function isLoopbackRequest(req: Request): boolean {
-  const address = req.socket.remoteAddress ?? "";
-  return address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
+export function isLoopbackRequest(req: Request): boolean {
+  const isLoopbackAddress = (address: string | undefined) =>
+    address === "127.0.0.1" || address === "::1" || address === "::ffff:127.0.0.1";
+  // The API server trusts one proxy hop. Require both the actual socket peer
+  // and Express's proxy-resolved client address to be loopback; checking only
+  // remoteAddress would expose this route through a local reverse proxy.
+  return isLoopbackAddress(req.socket.remoteAddress) && isLoopbackAddress(req.ip);
 }
 
 function requireLoopback(req: Request, res: Response): boolean {
@@ -784,6 +1030,36 @@ router.get("/governance/journal/export", (req: Request, res: Response) => {
     res.json(exportSpiderClawJournal(STATE_DIR));
   } catch {
     res.status(409).json({ ok: false, error: "journal_integrity_failure", message: "The local journal could not be exported because verification failed." });
+  }
+});
+
+router.get("/governance/journal/delivery-status", (req: Request, res: Response) => {
+  if (!requireLoopback(req, res)) return;
+  try {
+    res.json(spiderClawDeliveryStatus(STATE_DIR));
+  } catch {
+    res.status(409).json({ ok: false, error: "journal_integrity_failure" });
+  }
+});
+
+// Replays the exact already-journaled records only. It never invokes a governed
+// action. A record stays pending unless the Hub echoes its source, event ID and
+// persisted journal hash in the event-specific receipt acknowledgement.
+router.post("/governance/journal/replay", async (req: Request, res: Response) => {
+  if (!requireLoopback(req, res)) return;
+  const replay = runConfiguredSpiderClawReplay();
+  if (!replay) {
+    res.status(503).json({ ok: false, error: "receipt_relay_not_configured" });
+    return;
+  }
+  try {
+    const result = await replay;
+    res.status(result.ok ? 200 : 409).json(result);
+  } catch (error) {
+    res.status(503).json({
+      ok: false, error: "receipt_replay_failed",
+      message: error instanceof Error ? error.message : "Receipt replay failed",
+    });
   }
 });
 

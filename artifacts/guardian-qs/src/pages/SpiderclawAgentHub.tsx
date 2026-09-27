@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { isOfflineHub } from "@/lib/hubUrl";
+import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
 
 const API = getApiBase();
 
@@ -95,11 +96,21 @@ function StatusTab() {
   const [loading, setLoading] = useState(true);
   const [probing, setProbing] = useState(false);
   const [probe, setProbe] = useState<{ online: boolean; latencyMs: number | null; recommendation: string } | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 10_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       setData(await agentRequest<Checklist>("/checklist"));
+    } catch (cause) {
+      setData(null);
+      setError(cause instanceof Error ? cause.message : "Checklist unavailable");
     } finally { setLoading(false); }
   }, []);
 
@@ -113,7 +124,7 @@ function StatusTab() {
   }
 
   if (loading) return <div className="text-sm text-muted-foreground animate-pulse p-4">Running readiness checks…</div>;
-  if (!data) return <div className="text-sm text-red-400 p-4">Failed to load checklist.</div>;
+  if (!data || !freshAt(data.ts, now) || error) return <div className="border border-amber-500/30 rounded p-4 text-sm text-amber-300" data-testid="status-spider-readiness-unknown">Readiness unknown: {error ?? "checklist is stale or timestamp unavailable"}. Source: local Mac Hub agent checklist · last checked {observedAt(data?.ts)}. Refresh on the Mac Hub to recheck.<button className="ml-3 underline" onClick={load} data-testid="button-refresh-spider-readiness">Refresh</button><ProvenanceLegend /></div>;
 
   return (
     <div className="space-y-6">
@@ -131,6 +142,12 @@ function StatusTab() {
             {probing ? "Probing…" : "Internet Probe"}
           </button>
         </div>
+      </div>
+      <div className="border border-cyan-500/25 bg-cyan-500/5 rounded px-4 py-3 text-xs leading-relaxed text-muted-foreground" data-testid="status-spider-local-provenance">
+        <span className="font-mono text-cyan-300 uppercase tracking-widest">Local Hub observation</span>
+        <p className="mt-1">Readiness {data.readiness} · Source: local Mac Hub /api/spiderclaw/agent/checklist · checked {observedAt(data.ts)}. This check is not a journal delivery receipt.</p>
+        <p className="mt-1">Local journal delivery: unknown in this view. Check journal delivery only on the local Hub; this page does not query the loopback-only governance journal. Device signature and physical execution: unknown.</p>
+        <ProvenanceLegend />
       </div>
 
       {/* Probe result */}
@@ -737,6 +754,13 @@ export default function SpiderclawAgentHub() {
             Open on Mac Hub
           </button>
         </div>
+      )}
+      {!runningOnHub && (
+        <section className="mb-6 rounded border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs leading-relaxed text-muted-foreground" data-testid="status-spider-cloud-provenance">
+          <span className="font-mono uppercase tracking-widest text-amber-300">Evidence boundary · cloud view</span>
+          <p className="mt-1">Local journal delivery: unknown. It can be checked only on the local Mac Hub. No local journal result, device signature, or physical execution is available from this cloud page. Source: no local Hub read · checked: not available.</p>
+          <ProvenanceLegend />
+        </section>
       )}
 
       {/* Tab bar */}
