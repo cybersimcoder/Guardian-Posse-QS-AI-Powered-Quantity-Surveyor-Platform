@@ -16,6 +16,10 @@ const configFile = process.env.PI_FLEET_CONFIG || "/etc/pi-fleet/agent.json";
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
+const sendLockFile = path.join(root, "sendOnce.lock");
+const sendLockRecoveryFile = path.join(root, "sendOnce.lock-recovery");
+const SEND_LOCK_WAIT_MS = 30_000;
+const SEND_LOCK_POLL_MS = 25;
 const HEARTBEAT_FRESHNESS_MS = 150_000;
 export const HEARTBEAT_INTERVAL_MS = 30_000;
 export const MIN_RETRY_DELAY_MS = 30_000;
@@ -169,6 +173,159 @@ export function assertSpoolCapacity(directory = spool, incomingBytes = 0) {
   }
   return usage;
 }
+function currentProcessIdentity(pid) {
+  try {
+    const stat = fs.readFileSync(`/proc/${pid}/stat`, "utf8");
+    const endOfCommand = stat.lastIndexOf(")");
+    if (endOfCommand < 0) return null;
+    const fields = stat.slice(endOfCommand + 1).trim().split(/\s+/);
+    const startTime = fields[19];
+    const bootId = fs.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim();
+    if (!startTime || !bootId) return null;
+    return { startTime, bootId };
+  } catch {
+    return null;
+  }
+}
+function readLockOwner(file) {
+  try {
+    const stat = fs.lstatSync(file);
+    if (stat.uid !== expectedOwner().uid) {
+      throw new Error(`unsafe lock owner: ${file}`);
+    }
+    let bytes;
+    if (stat.isSymbolicLink()) {
+      bytes = fs.readlinkSync(file);
+    } else if (stat.isFile() && mode(file) === 0o600) {
+      // Read files written by versions predating atomic symlink lock creation.
+      bytes = fs.readFileSync(file, "utf8");
+    } else {
+      throw new Error(`unsafe lock owner: ${file}`);
+    }
+    const owner = JSON.parse(bytes);
+    if (!Number.isSafeInteger(owner.pid) || owner.pid <= 0 ||
+        typeof owner.token !== "string" || owner.token.length === 0) {
+      throw new Error(`malformed lock owner at ${file}; inspect and remove it only after confirming no pi-fleet-agent send is running`);
+    }
+    return { owner, stat };
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    if (error instanceof SyntaxError) {
+      throw new Error(`malformed lock at ${file}; inspect and remove it only after confirming no pi-fleet-agent send is running`);
+    }
+    throw error;
+  }
+}
+function lockOwnerStatus(owner) {
+  try {
+    process.kill(owner.pid, 0);
+  } catch (error) {
+    // ESRCH is the only proof that a recorded process is gone.
+    return error.code === "ESRCH" ? "stale" : "ambiguous";
+  }
+  const identity = currentProcessIdentity(owner.pid);
+  if (!identity) return "ambiguous";
+  // Old-format live owners cannot be distinguished from a reused PID. Never
+  // guess: an operator can inspect the lock and running process explicitly.
+  if (typeof owner.startTime !== "string" || typeof owner.bootId !== "string") return "ambiguous";
+  return identity.startTime === owner.startTime && identity.bootId === owner.bootId
+    ? "alive"
+    : "stale";
+}
+const lockHelp = file =>
+  `cannot safely recover ${file}; inspect its owner and remove the lock only after confirming no pi-fleet-agent send is running`;
+function removeObservedLock(file, observed) {
+  const current = readLockOwner(file);
+  if (!current || current.stat.dev !== observed.stat.dev ||
+      current.stat.ino !== observed.stat.ino) return false;
+  fs.unlinkSync(file);
+  fsyncDirectory(root);
+  return true;
+}
+function newLockOwner(token = crypto.randomUUID()) {
+  const identity = currentProcessIdentity(process.pid);
+  if (!identity) throw new Error("cannot determine this process identity for the send lock");
+  return { pid: process.pid, token, ...identity };
+}
+function createLockLink(file, owner) {
+  // symlink creation is atomic and includes the complete owner record. Unlike
+  // O_EXCL followed by write, SIGKILL cannot leave an ownerless lock.
+  fs.symlinkSync(JSON.stringify(owner), file);
+  fsyncDirectory(root);
+}
+function acquireRecoveryLock() {
+  const recoveryOwner = newLockOwner();
+  while (true) {
+    try {
+      createLockLink(sendLockRecoveryFile, recoveryOwner);
+      const stat = fs.lstatSync(sendLockRecoveryFile);
+      return () => {
+        const current = readLockOwner(sendLockRecoveryFile);
+        if (current?.stat.dev === stat.dev && current.stat.ino === stat.ino &&
+            current.owner.token === recoveryOwner.token) {
+          fs.unlinkSync(sendLockRecoveryFile);
+          fsyncDirectory(root);
+        }
+      };
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
+    const observed = readLockOwner(sendLockRecoveryFile);
+    if (!observed) continue;
+    const status = lockOwnerStatus(observed.owner);
+    if (status === "alive") return null;
+    if (status === "ambiguous") throw new Error(lockHelp(sendLockRecoveryFile));
+    removeObservedLock(sendLockRecoveryFile, observed);
+  }
+}
+function removeStaleSendLock() {
+  const observed = readLockOwner(sendLockFile);
+  if (!observed) return false;
+  const status = lockOwnerStatus(observed.owner);
+  if (status === "alive") return false;
+  if (status === "ambiguous") throw new Error(lockHelp(sendLockFile));
+  const releaseRecovery = acquireRecoveryLock();
+  if (!releaseRecovery) return false;
+  try {
+    const current = readLockOwner(sendLockFile);
+    if (!current || current.stat.dev !== observed.stat.dev ||
+        current.stat.ino !== observed.stat.ino ||
+        current.owner.token !== observed.owner.token) return false;
+    const currentStatus = lockOwnerStatus(current.owner);
+    if (currentStatus === "ambiguous") throw new Error(lockHelp(sendLockFile));
+    if (currentStatus !== "stale") return false;
+    return removeObservedLock(sendLockFile, current);
+  } finally {
+    releaseRecovery();
+  }
+}
+async function acquireSendLock() {
+  safeDir(root);
+  const deadline = Date.now() + SEND_LOCK_WAIT_MS;
+  const token = crypto.randomUUID();
+  const owner = newLockOwner(token);
+  while (true) {
+    try {
+      createLockLink(sendLockFile, owner);
+      const stat = fs.lstatSync(sendLockFile);
+      return () => {
+        const current = readLockOwner(sendLockFile);
+        if (current?.stat.dev === stat.dev && current.stat.ino === stat.ino &&
+            current.owner.pid === process.pid && current.owner.token === token) {
+          fs.unlinkSync(sendLockFile);
+          fsyncDirectory(root);
+        }
+      };
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+      if (removeStaleSendLock()) continue;
+      if (Date.now() >= deadline) {
+        throw new Error("timed out waiting for another pi-fleet-agent sendOnce invocation; inspect sendOnce.lock and sendOnce.lock-recovery before retrying");
+      }
+      await new Promise(resolve => setTimeout(resolve, SEND_LOCK_POLL_MS));
+    }
+  }
+}
 function makeReceipt(c, id, state, payload) {
   const r = { formatVersion: 1, nodeId: c.nodeId, keyId: c.keyId, algorithm: "Ed25519",
     epochSeq: state.epochSeq + 1, issuedAt: new Date().toISOString(), payload,
@@ -177,6 +334,14 @@ function makeReceipt(c, id, state, payload) {
   return r;
 }
 export async function sendOnce(payload) {
+  const releaseLock = await acquireSendLock();
+  try {
+    return await sendOnceWithLock(payload);
+  } finally {
+    releaseLock();
+  }
+}
+async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
   payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}) };
   safeDir(spool);

@@ -12,35 +12,35 @@ import {
   useExecutionRuns,
   ProviderConfig,
   PlanResponse,
-   ExecutionRun,
-   NetworkingPlan
+   ExecutionRun
 } from "@/hooks/use-sovereign-package";
 import { getComponentSupport, resolveComponentDependencyClosure } from "@/hooks/use-sovereign-package";
 import {
   Loader2, ShieldCheck, Key, Activity,
   Trash2, CheckCircle2, TerminalSquare, AlertTriangle,
   Cloud, EyeOff, Boxes, Check, RefreshCw, Play, Square,
-  FileCheck2, Clock3, XCircle, CircleDot
+  FileCheck2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import DisciplineModelInstaller from "@/components/DisciplineModelInstaller";
-import SovereignInstallationOverlook from "@/components/SovereignInstallationOverlook";
+import SovereignInstallationOverlook, { evaluateInstallationReadiness, resolveInstallerReceipt } from "@/components/SovereignInstallationOverlook";
+import PackageRunReport from "@/components/PackageRunReport";
 
 function ExecutionStatusBar({ platform, arch, dest, state }: { platform: string, arch: string, dest: string, state: string }) {
   return (
     <div className="flex flex-wrap items-center gap-6 bg-card border rounded-lg p-4 mb-8 text-sm">
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-muted-foreground">Target Platform</span>
+        <span className="text-xs font-medium text-muted-foreground">Plan package platform (not a verified host)</span>
         <span className="text-foreground">{platform ? `${platform} / ${arch}` : "Not set"}</span>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-muted-foreground">Destination</span>
-        <span className="text-muted-foreground">{dest || "No local output folder selected"}</span>
+        <span className="text-xs font-medium text-muted-foreground">Execution scope</span>
+        <span className="text-muted-foreground">{dest || "Authenticated local execution host only"}</span>
       </div>
       <div className="flex flex-col gap-1">
-        <span className="text-xs font-medium text-muted-foreground">Permission</span>
-        <span className="text-foreground">Write</span>
+        <span className="text-xs font-medium text-muted-foreground">Remote deployment</span>
+        <span className="text-foreground">Not performed by this control</span>
       </div>
       <div className="flex flex-col gap-1 ml-auto text-right">
         <span className="text-xs font-medium text-muted-foreground">Status</span>
@@ -66,7 +66,9 @@ export default function SovereignPackageInstall() {
   const [operatorApproved, setOperatorApproved] = useState(false);
   const [rollbackAcknowledged, setRollbackAcknowledged] = useState(false);
   const [secretReferenceValues, setSecretReferenceValues] = useState<Record<string, string>>({});
-  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [activeRunId, setActiveRunId] = useState<string | null>(() => {
+    try { return window.localStorage.getItem("sovereign-package:selected-run"); } catch { return null; }
+  });
   const matrixEntry = manifest?.supportMatrix?.[`${selectedPlatform}/${selectedArch}`];
   const componentSupport = (component: NonNullable<typeof manifest>["components"][number]) =>
     manifest
@@ -138,6 +140,11 @@ export default function SovereignPackageInstall() {
       setActiveRunId(executionRuns.data[0].runId);
     }
   }, [activeRunId, executionRuns.data]);
+
+  useEffect(() => {
+    if (!activeRunId) return;
+    try { window.localStorage.setItem("sovereign-package:selected-run", activeRunId); } catch { /* storage is optional */ }
+  }, [activeRunId]);
 
   const handleGenerate = () => {
     if (mode === "online" && !selectedProvider) {
@@ -218,7 +225,15 @@ export default function SovereignPackageInstall() {
     });
   };
 
-  const run = activeExecution.data ?? executionRuns.data?.find(item => item.runId === activeRunId) ?? null;
+  // A list entry may be old; a failed detail fetch must never be presented as live progress.
+  const run = activeExecution.isError || activeExecution.data?.runId !== activeRunId
+    ? null : activeExecution.data ?? null;
+  const installerReceipt = resolveInstallerReceipt(run?.receipt);
+  const localReady = run?.state === "completed" && evaluateInstallationReadiness(
+    installerReceipt.state,
+    run.includedComponentIds,
+    Array.isArray(installerReceipt.readinessProbes) ? installerReceipt.readinessProbes : [],
+  );
 
   if (isManifestLoading || isProvidersLoading) {
     return (
@@ -253,7 +268,7 @@ export default function SovereignPackageInstall() {
         <header className="mb-8">
           <h1 className="text-2xl font-bold text-foreground mb-2">Sovereign Installer</h1>
           <p className="text-muted-foreground text-base max-w-2xl leading-relaxed">
-            Select, review, and execute a governed deployment package on this authenticated hub. Every executed component is bound to the durable receipt.
+            Plan a package target, then inspect execution evidence from the authenticated local host. This control does not deploy to a remote Pi or Edge device.
           </p>
         </header>
 
@@ -261,7 +276,25 @@ export default function SovereignPackageInstall() {
           platform={selectedPlatform}
           arch={selectedArch}
           dest=""
-          state={activeRunId ? "Running" : plan ? "Plan Generated (Queued)" : "Idle"}
+          state={activeRunId ? activeExecution.isError ? "UNKNOWN — detail unavailable" : run?.state.toUpperCase() ?? "Loading run…" : plan ? "Plan ready — not executed" : "No run selected"}
+        />
+
+        <PackageRunReport
+          run={run}
+          runs={executionRuns.data ?? []}
+          selectedId={activeRunId}
+          onSelect={setActiveRunId}
+          listError={executionRuns.isError}
+          detailError={activeExecution.isError}
+          detailLoading={activeExecution.isPending && Boolean(activeRunId)}
+          onRetry={() => { void activeExecution.refetch(); }}
+          onRetryList={() => { void executionRuns.refetch(); }}
+          onCancel={() => {
+            if (activeRunId) cancelExecution.mutate(activeRunId, {
+              onError: error => toast({ title: "Cancellation failed", description: error.message, variant: "destructive" }),
+            });
+          }}
+          cancelling={cancelExecution.isPending}
         />
 
         <SovereignInstallationOverlook
@@ -605,42 +638,14 @@ export default function SovereignPackageInstall() {
                     </div>
                   </div>
 
-                  {run?.state === "running" ? (
-                    <button
-                      onClick={() => activeRunId && cancelExecution.mutate(activeRunId)}
-                      disabled={cancelExecution.isPending}
-                      className="w-full py-3 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground font-bold text-sm transition-colors motion-reduce:transition-none flex items-center justify-center gap-2"
-                    >
-                      {cancelExecution.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Square className="h-4 w-4 fill-current" />}
-                      Cancel Execution
-                    </button>
-                  ) : run?.state === "completed" ? (
-                    <button
-                      disabled
-                      className="w-full py-3 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-sm flex items-center justify-center gap-2 cursor-default"
-                    >
-                      <CheckCircle2 className="h-4 w-4" /> Executed Successfully
-                    </button>
-                  ) : (
-                    <button
+                  <button
                       onClick={handleExecute}
                       disabled={createExecution.isPending || (plan.secretReferences.length > 0 && plan.secretReferences.some(ref => !secretReferenceValues[ref]?.trim()))}
                       className="w-full py-3 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-sm transition-colors motion-reduce:transition-none flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(0,229,255,0.3)] disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
                     >
                       {createExecution.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4 fill-current" />}
                       Execute Plan
-                    </button>
-                  )}
-
-                  {run?.state === "failed" && (
-                    <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg text-xs text-destructive flex items-start gap-2 mt-3">
-                      <XCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                      <div>
-                        <div className="font-bold mb-0.5">Execution Failed</div>
-                        <div>{run.error || "An unknown error occurred during execution."}</div>
-                      </div>
-                    </div>
-                  )}
+                  </button>
                 </div>
               )}
             </div>
@@ -651,20 +656,20 @@ export default function SovereignPackageInstall() {
                  <ShieldCheck className="h-3.5 w-3.5" /> Operational Status
                </h3>
                <div className="space-y-2 text-xs">
-                 <div className="flex justify-between items-center py-1">
-                   <span className="text-muted-foreground">Network Enclave</span>
-                   <span className="text-emerald-400 flex items-center gap-1"><CircleDot className="h-3 w-3" /> Secured</span>
+                 <div className="flex justify-between items-center py-1 gap-3">
+                   <span className="text-muted-foreground">Local service readiness</span>
+                   <span className={cn("font-mono", localReady ? "text-emerald-400" : "text-amber-500")}>{localReady ? "READY · local receipt + live probes" : "NOT_READY · component-specific live probes required"}</span>
                  </div>
-                 <div className="flex justify-between items-center py-1">
-                   <span className="text-muted-foreground">Hub Identity</span>
-                   <span className="text-emerald-400 flex items-center gap-1"><CircleDot className="h-3 w-3" /> Authenticated</span>
+                 <div className="flex justify-between items-center py-1 gap-3">
+                   <span className="text-muted-foreground">Remote Pi / Edge</span>
+                   <span className="text-amber-500 font-mono">NOT_READY · not deployed or verified here</span>
                  </div>
-                 <div className="flex justify-between items-center py-1">
-                   <span className="text-muted-foreground">Policy Engine</span>
-                   <span className="text-emerald-400 flex items-center gap-1"><CircleDot className="h-3 w-3" /> Enforcing</span>
+                 <div className="flex justify-between items-center py-1 gap-3">
+                   <span className="text-muted-foreground">Network / policy posture</span>
+                   <span className="text-amber-500 font-mono">NOT_READY · no live evidence</span>
                  </div>
                  <div className="mt-4 pt-3 border-t border-border/50 text-[10px] text-muted-foreground leading-relaxed">
-                   Changes to network mode or provider selection require a new plan generation to ensure compliance.
+                   The executor acts only on the authenticated local execution host. Package target selection is not remote host authentication. Changes to scope require a new plan; a plan is not a run.
                  </div>
                </div>
             </div>

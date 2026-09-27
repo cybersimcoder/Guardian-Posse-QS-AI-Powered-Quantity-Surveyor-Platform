@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   deriveExecutionTerminalState,
+  createOrderedProgressWriter,
   executionReceiptReady,
   installerAppliedNetworkChanges,
   resolveExecutionScope,
   sanitizeExecutionLog,
+  transitionExecutionComponentStart,
 } from "./sovereign-package.js";
 import { runCriticalInstallDemo } from "../../../../lib/gp-meza-critical-demo/index.mjs";
 
@@ -27,6 +29,45 @@ function request(overrides: Record<string, unknown> = {}) {
 }
 
 describe("sovereign package execution contract", () => {
+  it("keeps components queued until a start marker and never implies an unreceipted install", () => {
+    const scope = resolveExecutionScope(request());
+    const initial = scope.executionComponents;
+    const started = transitionExecutionComponentStart(initial, "verigate", "2026-04-01T00:00:00.000Z");
+    expect(initial.every(component => component.status === "queued")).toBe(true);
+    expect(started.find(component => component.id === "verigate")).toMatchObject({
+      status: "running",
+      startedAt: "2026-04-01T00:00:00.000Z",
+    });
+    const advanced = transitionExecutionComponentStart(started, "nucleus-codebooks", "2026-04-01T00:00:01.000Z");
+    expect(advanced.find(component => component.id === "verigate")).toMatchObject({
+      status: "queued",
+      detail: expect.stringMatching(/receipt confirmation/i),
+    });
+    expect(advanced.find(component => component.id === "nucleus-codebooks")?.status).toBe("running");
+    expect(advanced.find(component => component.id === "evidence-tracking")?.status).toBe("queued");
+    expect(transitionExecutionComponentStart(advanced, "not-in-scope", "later"))
+      .toEqual(advanced);
+  });
+
+  it("serializes progress persistence, flushes all writes, and reports write failures", async () => {
+    const writes: number[] = [];
+    const ordered = createOrderedProgressWriter(async (value: number) => {
+      await new Promise(resolve => setTimeout(resolve, value === 1 ? 5 : 0));
+      writes.push(value);
+    });
+    ordered.enqueue(1);
+    ordered.enqueue(2);
+    ordered.enqueue(3);
+    expect(await ordered.flush()).toBeUndefined();
+    expect(writes).toEqual([1, 2, 3]);
+
+    const failed = createOrderedProgressWriter(async () => {
+      throw new Error("database unavailable");
+    });
+    failed.enqueue(1);
+    expect(await failed.flush()).toMatchObject({ message: "database unavailable" });
+  });
+
   it("recomputes dependency closure and excludes every deselected optional component", () => {
     const scope = resolveExecutionScope(request());
 

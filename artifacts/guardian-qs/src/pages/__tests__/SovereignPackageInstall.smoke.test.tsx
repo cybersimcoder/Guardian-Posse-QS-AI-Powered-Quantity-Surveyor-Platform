@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import SovereignPackageInstall from "../SovereignPackageInstall";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { getComponentSupport, resolveComponentDependencyClosure } from "@/hooks/use-sovereign-package";
+import { sanitizeRunLog } from "@/components/PackageRunReport";
 
 // Mock fetch globally
 const mockFetch = vi.fn();
@@ -208,6 +209,7 @@ describe("SovereignPackageInstall", () => {
   afterEach(() => cleanup());
 
   beforeEach(() => {
+    localStorage.clear();
     mockFetch.mockReset();
     mockFetch.mockImplementation(async (url: string, init?: RequestInit) => {
       if (url.includes("/api/sovereign-package/manifest")) {
@@ -264,6 +266,58 @@ describe("SovereignPackageInstall", () => {
     // ("local-deterministic-demonstration");
     // ("does not establish target readiness");
     expect(screen.getByRole("button", { name: /Execute Plan/i })).toBeInTheDocument();
+    expect(screen.getByTestId("run-state")).toHaveTextContent("NOT STARTED");
+    expect(screen.getByText(/not deployed or verified here/i)).toBeInTheDocument();
+  });
+
+  it("selects persisted history across reloads, separates run state from receipt and reports stalled progress", async () => {
+    const completed = { ...mockExecutionRun, runId: "spe_old", state: "completed", updatedAt: "2026-08-26T01:00:00Z", finishedAt: "2026-08-26T01:00:00Z", components: [{ ...mockExecutionRun.components[0], status: "installed", detail: "Local package staged" }] };
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes("/manifest")) return { ok: true, json: async () => mockManifest };
+      if (url.includes("/providers")) return { ok: true, json: async () => mockProviders };
+      if (url.endsWith("/executions")) return { ok: true, json: async () => ({ runs: [mockExecutionRun, completed] }) };
+      if (url.endsWith("/executions/spe_old")) return { ok: true, json: async () => ({ run: completed }) };
+      if (url.endsWith("/executions/spe_test_123")) return { ok: true, json: async () => ({ run: mockExecutionRun }) };
+      if (url.includes("/model-targets")) return { ok: true, json: async () => ({ targets: [] }) };
+      if (url.includes("/preparations")) return { ok: true, json: async () => ({ preparations: [] }) };
+      return { ok: false, status: 404 };
+    });
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(<QueryClientProvider client={client}><SovereignPackageInstall /></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("RUNNING"));
+    expect(screen.getByText(/Progress unknown \/ stalled/)).toBeInTheDocument();
+    fireEvent.change(screen.getByTestId("execution-run-select"), { target: { value: "spe_old" } });
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("COMPLETED"));
+    expect(screen.getByTestId("package-run-report")).toHaveTextContent("Local package staged");
+    expect(screen.getByText(/NOT_READY — LIVE EVIDENCE REQUIRED/i)).toBeInTheDocument();
+    expect(localStorage.getItem("sovereign-package:selected-run")).toBe("spe_old");
+    view.unmount();
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><SovereignPackageInstall /></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("COMPLETED"));
+    expect(screen.getByTestId("execution-run-select")).toHaveValue("spe_old");
+  });
+
+  it("fails closed when detail fetch fails and retries instead of showing stale list progress", async () => {
+    let fail = true;
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes("/manifest")) return { ok: true, json: async () => mockManifest };
+      if (url.includes("/providers")) return { ok: true, json: async () => mockProviders };
+      if (url.endsWith("/executions")) return { ok: true, json: async () => ({ runs: [mockExecutionRun] }) };
+      if (url.endsWith("/executions/spe_test_123")) return fail ? { ok: false, status: 503, json: async () => ({ error: "Unavailable" }) } : { ok: true, json: async () => ({ run: mockExecutionRun }) };
+      if (url.includes("/model-targets")) return { ok: true, json: async () => ({ targets: [] }) };
+      if (url.includes("/preparations")) return { ok: true, json: async () => ({ preparations: [] }) };
+      return { ok: false, status: 404 };
+    });
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><SovereignPackageInstall /></QueryClientProvider>);
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("UNKNOWN"));
+    expect(screen.getByText(/Run detail unavailable/)).toBeInTheDocument();
+    fail = false;
+    fireEvent.click(screen.getByRole("button", { name: /Retry detail/i }));
+    await waitFor(() => expect(screen.getByTestId("run-state")).toHaveTextContent("RUNNING"));
+  });
+
+  it("masks common credential shapes and terminal control sequences in logs", () => {
+    expect(sanitizeRunLog("\u001b[31mBearer secret123 api_key=secret456 password:hello sk-1234567890")).not.toMatch(/secret123|secret456|hello|sk-1234567890|\u001b/);
   });
 
   it("auto-selects and retains the complete required package chain", async () => {

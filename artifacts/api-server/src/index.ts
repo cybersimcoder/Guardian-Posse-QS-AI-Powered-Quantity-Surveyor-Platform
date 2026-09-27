@@ -403,6 +403,13 @@ async function runStartupTasks() {
     }
   };
 
+  // Start independently of the shared startup DB gate. A cold/unavailable DB
+  // only makes this scheduler's first tick fail; its timer retries on cadence.
+  await step("piTelemetryIncidentScheduler", async () => {
+    const { startPiTelemetryIncidentScheduler } = await import("./services/piTelemetryIncidents.js");
+    startPiTelemetryIncidentScheduler();
+  });
+
   if (!await waitForStartupDatabase()) return;
 
   // Schema/index bootstrap must precede every route-owned hydration or audit

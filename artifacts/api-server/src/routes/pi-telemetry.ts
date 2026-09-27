@@ -22,6 +22,10 @@ import {
   type SignedTelemetryReceipt,
   verifySignedTelemetryReceipt,
 } from "../services/pi-telemetry-evidence.js";
+import {
+  PI_TELEMETRY_FRESHNESS_SECONDS,
+  type PiTelemetryIncidentAlert,
+} from "../services/piTelemetryIncidents.js";
 
 const router = Router();
 
@@ -1385,6 +1389,80 @@ async function sendSignedFleet(
 // legacy records. The root route is reserved for a super-admin global view.
 router.get("/telemetry/signed-fleet/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
   await sendSignedFleet(req, res, (req as any).piTelemetryOwnerId as string);
+});
+
+router.get("/telemetry/alerts/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  let client: Awaited<ReturnType<typeof pool.connect>> | null = null;
+  let transactionStarted = false;
+  try {
+    client = await pool.connect();
+    await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    transactionStarted = true;
+    const { rows } = await client.query<PiTelemetryIncidentAlert>(
+      `SELECT id, node_id AS "nodeId", key_id AS "keyId", status,
+              opened_at AS "openedAt", last_verified_at AS "lastVerifiedAt",
+              recovered_at AS "recoveredAt", reason
+       FROM pi_telemetry_incidents
+       WHERE owner_id = $1
+       ORDER BY CASE WHEN status = 'open' THEN 0 ELSE 1 END,
+                opened_at DESC, id DESC
+       LIMIT 100`,
+      [ownerId],
+    );
+    const metadata = await client.query<{
+      captured_at: Date | string;
+      evaluated_at: Date | string | null;
+      total: number;
+      open_total: number;
+    }>(
+      `SELECT clock_timestamp() AS captured_at, count(*)::int AS total,
+               count(*) FILTER (WHERE status = 'open')::int AS open_total,
+              (SELECT last_success_at FROM pi_telemetry_incident_monitor_state
+               WHERE singleton = TRUE) AS evaluated_at
+       FROM pi_telemetry_incidents WHERE owner_id = $1`,
+      [ownerId],
+    );
+    const total = Number(metadata.rows[0]?.total ?? 0);
+    const openTotal = Number(metadata.rows[0]?.open_total ?? 0);
+    await client.query("COMMIT");
+    transactionStarted = false;
+    res.json({
+      ok: true,
+      capturedAt: new Date(metadata.rows[0]!.captured_at).toISOString(),
+      evaluatedAt: metadata.rows[0]!.evaluated_at === null
+        ? null : new Date(metadata.rows[0]!.evaluated_at).toISOString(),
+      alerts: rows.map((row) => ({
+        ...row,
+        id: Number(row.id),
+        openedAt: new Date(row.openedAt).toISOString(),
+        lastVerifiedAt: row.lastVerifiedAt === null
+          ? null
+          : new Date(row.lastVerifiedAt).toISOString(),
+        recoveredAt: row.recoveredAt === null
+          ? null
+          : new Date(row.recoveredAt).toISOString(),
+      })),
+      source: "hub_verified_signed_receipts",
+      freshnessSeconds: PI_TELEMETRY_FRESHNESS_SECONDS,
+      total,
+      openTotal,
+      truncated: total > rows.length,
+    });
+  } catch (error) {
+    if (transactionStarted) {
+      try {
+        await client.query("ROLLBACK");
+      } catch {
+        // Preserve the original snapshot/query failure.
+      }
+    }
+    logRouteError(req, error, "signed Pi telemetry alert query failed");
+    res.status(500).json({ error: "signed_telemetry_alerts_unavailable" });
+  } finally {
+    client?.release();
+  }
 });
 
 router.get(

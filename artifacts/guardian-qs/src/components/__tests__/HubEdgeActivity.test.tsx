@@ -51,7 +51,7 @@ describe("Hub + Edge activity", () => {
     expect(screen.getByTestId("text-field-work-0").textContent).toContain("Blocks 347");
     expect(fetcher.mock.calls.every(([, init]) => init?.credentials === "include")).toBe(true);
     fireEvent.click(screen.getByTestId("button-refresh-hub-edge"));
-    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(8));
+     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(10));
   });
 
   it("treats owner 403 as access-limited and keeps admin-only inventory hidden", async () => {
@@ -102,7 +102,7 @@ describe("Hub + Edge activity", () => {
     await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); });
     expect(screen.getByTestId("status-signed-fleet").textContent).toContain("1 reporting now");
     await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
-    expect(fetcher).toHaveBeenCalledTimes(8);
+     expect(fetcher).toHaveBeenCalledTimes(10);
   });
 
   it("uses the legacy bearer header on both reads and accepts null signed-fleet role", async () => {
@@ -117,7 +117,7 @@ describe("Hub + Edge activity", () => {
     await screen.findByTestId("text-field-coverage");
     expect(screen.getByTestId("text-signed-role-0").textContent).toContain("Role unknown");
     expect(screen.getByTestId("text-field-coverage").textContent).toContain("1 shown of 28 total · response truncated");
-    expect(fetcher.mock.calls).toHaveLength(4);
+     expect(fetcher.mock.calls).toHaveLength(5);
     expect(fetcher.mock.calls.every(([, init]) => init?.credentials === "include" && new Headers(init.headers).get("Authorization") === "Bearer legacy-token")).toBe(true);
   });
 

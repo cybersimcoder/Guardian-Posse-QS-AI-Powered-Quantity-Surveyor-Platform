@@ -85,13 +85,13 @@ export default function SovereignInstallationOverlook({
   const envelopeScope = Array.isArray(executionReceipt.includedComponentIds)
     ? executionReceipt.includedComponentIds.filter((id): id is string => typeof id === "string")
     : null;
-  const scope = envelopeScope ?? run?.includedComponentIds ?? plan?.selectedComponents.map(component => component.id) ?? selectedComponentIds;
+  const scope = run ? (envelopeScope ?? run.includedComponentIds) : plan?.selectedComponents.map(component => component.id) ?? selectedComponentIds;
   const selected = scope.filter((id, index) => scope.indexOf(id) === index);
   const componentProbe = (id: string) => probes.find(probe => probe.componentId === id);
   // A completed installer receipt alone is deliberately insufficient. READY is
   // reserved for a real READY receipt plus a distinct successful local probe per
   // selected component.
-  const ready = evaluateInstallationReadiness(receipt.state, selected, probes);
+  const ready = run?.state === "completed" && evaluateInstallationReadiness(receipt.state, selected, probes);
   const artifacts = Array.isArray((receipt.integrity as { artifacts?: unknown[] } | undefined)?.artifacts)
     ? (receipt.integrity as { artifacts: Array<{ componentId?: string; path?: string; expectedSha256?: string; actualSha256?: string; status?: string }> }).artifacts
     : [];
@@ -120,7 +120,7 @@ export default function SovereignInstallationOverlook({
             <div><dt className="text-slate-500">Package / scope digest</dt><dd className="break-all font-mono text-slate-200">{String(executionReceipt.scopeDigest ?? run?.scopeDigest ?? plan?.planDigest ?? "Not generated — exact scope not yet reviewed")}</dd></div>
             <div><dt className="text-slate-500">Exact artifact bytes / SHA-256</dt><dd className="text-amber-300">{artifacts.length ? `${artifacts.length} receipt artifact record(s) available below` : "Not observed until the installer writes an integrity receipt"}</dd></div>
             <div><dt className="text-slate-500">Selected scope</dt><dd className="font-mono text-slate-300">{selected.length ? selected.join(", ") : "No components selected"}</dd></div>
-            <div><dt className="text-slate-500">Authority / target</dt><dd className="text-slate-300">Authenticated owner-scoped execution · {target.platform}/{target.architecture}</dd></div>
+            <div><dt className="text-slate-500">Execution scope / requested package platform</dt><dd className="text-slate-300">Authenticated local execution host only · {run?.target ? `${run.target.platform}/${run.target.architecture}` : `${target.platform}/${target.architecture}`} (not a verified remote host)</dd></div>
             <div><dt className="text-slate-500">Prerequisites</dt><dd className="text-slate-400">{prerequisites.join(" · ")}</dd></div>
           </dl>
         </article>
@@ -128,17 +128,21 @@ export default function SovereignInstallationOverlook({
         <article className="rounded-lg border border-slate-700 bg-[#0a0a0f]/80 p-4">
           <h3 className="text-xs font-bold uppercase tracking-widest text-cyan-200">2 · Install-time</h3>
           <div className="mt-3 space-y-2 text-[11px]">
-            <p><span className="text-slate-500">Execution state: </span><span className="text-slate-300">{String(executionReceipt.state ?? run?.state ?? "Not started")}</span></p>
+            <p><span className="text-slate-500">Execution state: </span><span className="text-slate-300">{run?.state ?? "Not started (plan only)"}</span></p>
             <p><span className="text-slate-500">Enclave / egress: </span><span className="text-slate-300">{networking.mode === "none" ? "No discovery or network-device configuration requested" : `${networking.mode}${networking.target ? ` · ${networking.target}` : ""}`}</span></p>
             <p><span className="text-slate-500">Key / configuration: </span><span className="text-slate-300">{plan?.secretReferences.length ? `${plan.secretReferences.every(ref => Boolean(secretReferences[ref]?.trim())) ? "references supplied (values not displayed)" : "required references incomplete"}` : "No manifest references required"}</span></p>
             <p><span className="text-slate-500">Service activation: </span><span className="text-amber-300">{String((receipt.activation as { state?: string } | undefined)?.state ?? "Not observed")}</span></p>
             <div className="border-t border-slate-800 pt-2">
-              <div className="mb-1 text-slate-500">Per-component receipt states</div>
+              <div className="mb-1 text-slate-500">Persisted run component progress (receipt stages are post-install evidence)</div>
               {selected.map(id => {
-                const state = stages.find(stage => stage.componentId === id || stage.id === id);
-                return <div key={id} className="flex justify-between gap-2 font-mono"><span className="truncate text-slate-300">{id}</span><span className="text-amber-300">{state?.status ?? state?.state ?? "NOT_OBSERVED"}</span></div>;
+                const component = run?.components?.find(item => item.id === id);
+                return <div key={id} className="flex justify-between gap-2 font-mono"><span className="truncate text-slate-300">{id}</span><span className="text-amber-300">{component ? `${component.status} · ${component.detail || "No step recorded"}` : "NOT_OBSERVED"}</span></div>;
               })}
             </div>
+            {stages.length > 0 && <div className="border-t border-slate-800 pt-2">
+              <div className="mb-1 text-slate-500">Installer receipt stages · post-install record</div>
+              {stages.map((stage, index) => <div key={`${stage.componentId ?? stage.id ?? "stage"}-${index}`} className="flex justify-between gap-2 font-mono text-slate-300"><span>{stage.componentId ?? stage.id ?? "stage"}</span><span>{stage.status ?? stage.state ?? "NOT_OBSERVED"}</span></div>)}
+            </div>}
           </div>
         </article>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Activity, ArrowUpRight, CheckCircle2, Clock3, HardDrive, Radio, RefreshCw, ShieldCheck, ShieldQuestion } from "lucide-react";
+import { Activity, ArrowUpRight, CheckCircle2, Clock3, HardDrive, Radio, RefreshCw, ShieldCheck, ShieldQuestion, TriangleAlert } from "lucide-react";
 import { apiHeaders, getApiBase } from "@/lib/api";
 
 type SignedNode = {
@@ -36,6 +36,16 @@ type FieldNode = {
 type FieldSnapshot = { ok: boolean; scope: "owner" | "global_operator_only"; capturedAt: string; freshnessSeconds: number; nodes: FieldNode[]; totalNodes?: number; truncated?: boolean };
 type OwnerCandidate = { piKeyId: string; ownerId: string; nodeId?: string | null; lastVerifiedAt?: string | null; latestVerifiedAt?: string | null };
 type CandidatesSnapshot = { ok: true; candidates: OwnerCandidate[] };
+type DeliveryIncident = {
+  id: number; nodeId: string; keyId: string;
+  status: "open" | "recovered" | "retired";
+  openedAt: string; lastVerifiedAt: string | null; recoveredAt: string | null;
+  reason: "signed_receipt_stale";
+};
+type AlertsSnapshot = {
+  ok: true; capturedAt: string; evaluatedAt: string | null; source: "hub_verified_signed_receipts";
+  freshnessSeconds: 150; alerts: DeliveryIncident[]; total: number; openTotal: number; truncated: boolean;
+};
 type ReadState<T> = { kind: "loading" | "ready" | "limited" | "error"; data: T | null; message?: string };
 
 function validTime(value: unknown): value is string {
@@ -83,10 +93,26 @@ function isCandidates(value: unknown): value is CandidatesSnapshot {
     v.candidates.every(c => c && typeof c.piKeyId === "string" && typeof c.ownerId === "string" &&
       (c.nodeId == null || typeof c.nodeId === "string"));
 }
+function isAlerts(value: unknown): value is AlertsSnapshot {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Partial<AlertsSnapshot>;
+  return v.ok === true && v.source === "hub_verified_signed_receipts" &&
+    validTime(v.capturedAt) && (v.evaluatedAt === null || validTime(v.evaluatedAt)) && v.freshnessSeconds === 150 &&
+    Number.isSafeInteger(v.total) && v.total! >= 0 &&
+    Number.isSafeInteger(v.openTotal) && v.openTotal! >= 0 && v.openTotal! <= v.total! &&
+    typeof v.truncated === "boolean" &&
+    Array.isArray(v.alerts) && v.total! >= v.alerts.length &&
+    v.openTotal! >= v.alerts.filter(a => a?.status === "open").length &&
+    v.alerts.every(a => a && Number.isSafeInteger(a.id) && a.id > 0 && typeof a.nodeId === "string" &&
+      typeof a.keyId === "string" && ["open", "recovered", "retired"].includes(a.status) &&
+      a.reason === "signed_receipt_stale" && validTime(a.openedAt) &&
+      (a.lastVerifiedAt === null || validTime(a.lastVerifiedAt)) &&
+      (a.recoveredAt === null || validTime(a.recoveredAt)));
+}
 
-async function read<T>(path: string, validate: (v: unknown) => v is T, signal: AbortSignal): Promise<ReadState<T>> {
+async function read<T>(path: string, validate: (v: unknown) => v is T, signal: AbortSignal, noStore = false): Promise<ReadState<T>> {
   try {
-    const response = await fetch(`${getApiBase()}${path}`, { credentials: "include", headers: apiHeaders(), signal });
+    const response = await fetch(`${getApiBase()}${path}`, { credentials: "include", headers: apiHeaders(), signal, ...(noStore ? { cache: "no-store" as const } : {}) });
     if (response.status === 403) return { kind: "limited", data: null };
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data: unknown = await response.json();
@@ -107,6 +133,7 @@ const skeleton = <div className="space-y-3 animate-pulse" aria-label="Loading ac
 
 export function HubEdgeActivity({ enabled }: { enabled: boolean }) {
   const [mine, setMine] = useState<ReadState<MineSnapshot>>({ kind: "loading", data: null });
+  const [alerts, setAlerts] = useState<ReadState<AlertsSnapshot>>({ kind: "loading", data: null });
   const [field, setField] = useState<ReadState<FieldSnapshot>>({ kind: "loading", data: null });
   const [global, setGlobal] = useState<ReadState<FieldSnapshot>>({ kind: "loading", data: null });
   const [candidates, setCandidates] = useState<ReadState<CandidatesSnapshot>>({ kind: "loading", data: null });
@@ -122,23 +149,26 @@ export function HubEdgeActivity({ enabled }: { enabled: boolean }) {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    const [mineResult, fieldResult, globalResult, candidatesResult] = await Promise.all([
+    const [mineResult, fieldResult, globalResult, candidatesResult, alertsResult] = await Promise.all([
       read("/api/telemetry/signed-fleet/mine", isMine, controller.signal),
       read("/api/nucleus/field/telemetry-mine", isOwnerField, controller.signal),
       read("/api/nucleus/field/telemetry-summary", isGlobalField, controller.signal),
       read("/api/nucleus/field/owner-candidates", isCandidates, controller.signal),
+      read("/api/telemetry/alerts/mine", isAlerts, controller.signal, true),
     ]);
     if (controller.signal.aborted) return;
     setMine(mineResult);
     setField(fieldResult);
     setGlobal(globalResult);
     setCandidates(candidatesResult);
+    setAlerts(alertsResult);
     setNow(Date.now());
   }, [enabled]);
   useEffect(() => {
     if (!enabled) {
       request.current?.abort();
       setMine({ kind: "loading", data: null });
+      setAlerts({ kind: "loading", data: null });
       setField({ kind: "loading", data: null });
       setGlobal({ kind: "loading", data: null });
       setCandidates({ kind: "loading", data: null });
@@ -154,6 +184,10 @@ export function HubEdgeActivity({ enabled }: { enabled: boolean }) {
     return () => { request.current?.abort(); window.clearInterval(poll); window.clearInterval(clock); };
   }, [enabled, refresh]);
   const mineCurrent = mine.kind === "ready" && !!mine.data && current(mine.data.capturedAt, mine.data.freshnessSeconds, now);
+  const alertsCurrent = alerts.kind === "ready" && !!alerts.data &&
+    current(alerts.data.capturedAt, alerts.data.freshnessSeconds, now) &&
+    current(alerts.data.evaluatedAt, alerts.data.freshnessSeconds, now);
+  const visibleOpen = alertsCurrent ? alerts.data!.alerts.filter(a => a.status === "open").length : null;
   const fieldCurrent = field.kind === "ready" && !!field.data && current(field.data.capturedAt, field.data.freshnessSeconds, now);
   const online = mineCurrent ? mine.data!.nodes.filter(n => n.status === "online" && current(n.lastVerifiedAt, mine.data!.freshnessSeconds, now)).length : null;
   const adminReady = global.kind === "ready" && !!global.data &&
@@ -274,6 +308,42 @@ export function HubEdgeActivity({ enabled }: { enabled: boolean }) {
             })}</div>}</div>}
           <p className="mt-4 text-[10px] leading-relaxed text-slate-500">Source: owner-scoped GET /api/nucleus/field/telemetry-mine · captured {fieldCurrent ? when(field.data?.capturedAt) : "unknown"}. Explicit owner binding only; no node-ID matching against your signed fleet. Ratio is displayed only on a Hub-verified receipt, and is the node-reported original/nibble-packed factor, not measured transmitted bytes or fleet savings. Edge-reported chain and decode results are distinct from Hub cryptographic re-verification.</p>
         </div>
+      </div>
+      <div className="border-t border-sky-400/20 bg-[#0A1929] px-4 sm:px-6 py-5" data-testid="section-signed-delivery-incidents">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.15em] text-sky-300">03 / Your signed delivery incidents</p>
+            <h3 className="mt-1 text-sm font-semibold text-slate-100">Receipt delivery watch</h3>
+            <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-slate-400">A Hub-evaluated gap in verified signed receipts, not a physical offline-device diagnosis. An incident record does not prove Pi presence or connection.</p>
+          </div>
+          <span data-testid="status-delivery-summary" className={`rounded-full border px-2.5 py-1 text-[11px] ${alertsCurrent && alerts.data!.openTotal === 0 ? "border-sky-400/25 bg-sky-400/10 text-sky-200" : "border-amber-400/25 bg-amber-400/10 text-amber-300"}`}>
+            {alertsCurrent ? `${alerts.data!.openTotal} open total` : "Status unknown"}
+          </span>
+        </div>
+        <div className="mt-4">
+          {alerts.kind === "loading" && enabled ? skeleton :
+            alerts.kind === "limited" ? <p data-testid="status-delivery-limited" className="text-xs text-amber-300">Access limited. Owner-scoped delivery incidents are unavailable; this is not an empty incident list.</p> :
+            alerts.kind === "error" ? <p data-testid="status-delivery-error" role="alert" className="text-xs text-amber-300">Delivery incident status unknown · {alerts.message}. Use Check again to retry.</p> :
+            !alertsCurrent ? <p data-testid="status-delivery-stale" className="text-xs text-amber-300">Delivery incident evaluation is missing or stale. Current incident status is unknown; use Check again to retry.</p> :
+            <div>
+              <p data-testid="text-delivery-coverage" className="mb-3 text-[11px] text-slate-400">{alerts.data!.alerts.length} shown of {alerts.data!.total} total · {visibleOpen} of {alerts.data!.openTotal} open visible{alerts.data!.truncated ? " · response truncated; more incident history may exist" : ""} · evaluated {when(alerts.data!.evaluatedAt)}</p>
+              {visibleOpen! < alerts.data!.openTotal && <p data-testid="status-delivery-open-not-visible" role="alert" className="mb-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">{alerts.data!.openTotal - visibleOpen!} open incident{alerts.data!.openTotal - visibleOpen! === 1 ? "" : "s"} not visible in this response. The visible list is not a complete picture of open delivery incidents.</p>}
+              {alerts.data!.alerts.length === 0 && alerts.data!.openTotal === 0 ?
+                <div data-testid="status-delivery-empty" className="rounded-lg border border-dashed border-sky-400/20 px-4 py-5 text-center"><ShieldCheck className="mx-auto mb-2 h-5 w-5 text-sky-300/60" /><p className="text-xs text-slate-200">No delivery incidents in this owner snapshot</p><p className="mt-1 text-[11px] text-slate-500">This does not confirm that any Pi is online.</p></div> :
+                alerts.data!.alerts.length === 0 ? null :
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">{alerts.data!.alerts.map((incident, i) =>
+                  <div key={incident.id} data-testid={`card-delivery-incident-${i}`} className="rounded-lg border border-white/10 bg-[#101D2F] p-3.5">
+                    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="flex items-center gap-1.5 text-xs font-medium text-slate-100 break-all"><TriangleAlert className="h-3.5 w-3.5 shrink-0 text-amber-300" />{incident.nodeId}</p><p className="mt-1 text-[10px] text-slate-500 break-all">Key {incident.keyId} · Incident {incident.id}</p></div>
+                      <span data-testid={`status-delivery-incident-${i}`} className={`shrink-0 rounded border px-2 py-0.5 text-[10px] ${incident.status === "open" ? "border-amber-400/30 text-amber-200" : "border-slate-500/30 text-slate-300"}`}>{incident.status === "open" ? "Open · receipts stale" : incident.status === "recovered" ? "Recovered · service evaluation" : "Retired · no longer monitored"}</span></div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/10 pt-2 text-[11px] text-slate-400">
+                      <span>Opened <span className="text-slate-200">{when(incident.openedAt)}</span></span>
+                      <span>Last verified <span className="text-slate-200">{when(incident.lastVerifiedAt)}</span></span>
+                      {incident.status === "recovered" && <span>Recovery recorded <span className="text-slate-200">{when(incident.recoveredAt)}</span></span>}
+                    </div>
+                  </div>)}</div>}
+            </div>}
+        </div>
+        <p className="mt-3 text-[10px] leading-relaxed text-slate-500">Source: owner-scoped Hub-verified signed receipts · evaluated snapshot, refreshes every 30s. Recovered means the service recorded recovery, not that the device is physically online now. No alert is used as presence evidence.</p>
       </div>
       {!adminReady && (global.kind === "error" || candidates.kind === "error" || global.kind === "ready" || candidates.kind === "ready") &&
         <div data-testid="status-field-management-unavailable" role="status" className="border-t border-amber-400/20 px-4 sm:px-6 py-4 text-xs text-amber-300">

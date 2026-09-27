@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("./pi-fleet-agent.mjs", import.meta.url));
@@ -37,6 +37,26 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 const testAgent = await import(${JSON.stringify(script)});
 testAgent.enableTestOwnerOverride();
+if (process.env.PI_FLEET_TEST_CRASH_BEFORE_SPOOL_UNLINK === "true") {
+  const unlinkSync = fs.unlinkSync;
+  fs.unlinkSync = function (file, ...args) {
+    if (String(file).startsWith(process.env.PI_FLEET_ROOT + "/spool/")) process.exit(86);
+    return unlinkSync.call(this, file, ...args);
+  };
+}
+if (process.env.PI_FLEET_TEST_KILL_AFTER_LOCK_CREATE) {
+  const symlinkSync = fs.symlinkSync;
+  fs.symlinkSync = function (target, file, ...args) {
+    const result = symlinkSync.call(this, target, file, ...args);
+    const name = String(file);
+    const lockKind = name.endsWith("/sendOnce.lock") ? "send" :
+      name.endsWith("/sendOnce.lock-recovery") ? "recovery" : "";
+    if (lockKind === process.env.PI_FLEET_TEST_KILL_AFTER_LOCK_CREATE) {
+      process.kill(process.pid, "SIGKILL");
+    }
+    return result;
+  };
+}
 function canonicalJson(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
@@ -45,6 +65,9 @@ function canonicalJson(value) {
 globalThis.fetch = async (_url, options) => {
   const bytes = String(options.body);
   fs.writeFileSync(process.env.PI_FLEET_TEST_CAPTURE, bytes);
+  if (process.env.PI_FLEET_TEST_DELAY_MS) {
+    await new Promise(resolve => setTimeout(resolve, Number(process.env.PI_FLEET_TEST_DELAY_MS)));
+  }
   if (process.env.PI_FLEET_TEST_OFFLINE === "true") {
     return new Response(JSON.stringify({ error: "temporarily unavailable" }), {
       status: 503, headers: { "content-type": "application/json" },
@@ -58,7 +81,7 @@ globalThis.fetch = async (_url, options) => {
     prevReceiptHash: receipt.prevReceiptHash,
   });
   const hash = crypto.createHash("sha256").update("GP-PI-RECEIPT-v1\\0").update(payload).digest("hex");
-  return new Response(JSON.stringify({
+  const response = {
     ok: true,
     receipt: {
       accepted: true, nodeId: receipt.nodeId, epochSeq: receipt.epochSeq,
@@ -67,28 +90,67 @@ globalThis.fetch = async (_url, options) => {
         receiptHash: hash, verifiedAt: new Date().toISOString(),
       },
     },
-  }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  if (process.env.PI_FLEET_TEST_SERVER_MISMATCH === "true") {
+    response.receipt.nodeId = "different-node";
+  }
+  return new Response(JSON.stringify(response), {
+    status: 200, headers: { "content-type": "application/json" },
+  });
 };
 `, { mode: 0o600 });
 
-function childSend(label, offline = false) {
+function childOptions(label, options = {}) {
   const capture = path.join(temp, `${label}.request.json`);
+  return {
+    capture,
+    env: {
+      ...env,
+      PI_FLEET_TEST_OFFLINE: String(options.offline ?? false),
+      PI_FLEET_TEST_CAPTURE: capture,
+      PI_FLEET_TEST_DELAY_MS: String(options.delayMs ?? ""),
+      PI_FLEET_TEST_CRASH_BEFORE_SPOOL_UNLINK: String(options.crashBeforeSpoolUnlink ?? false),
+      PI_FLEET_TEST_SERVER_MISMATCH: String(options.serverMismatch ?? false),
+      PI_FLEET_TEST_KILL_AFTER_LOCK_CREATE: String(options.killAfterLockCreate ?? ""),
+    },
+  };
+}
+function childSend(label, options = {}) {
+  if (typeof options === "boolean") options = { offline: options };
+  const child = childOptions(label, options);
   return spawnSync(process.execPath, [
     "--import", preloadFile,
     "--input-type=module", "-e",
     `const { sendOnce } = await import(${JSON.stringify(script)}); await sendOnce();`,
-  ], {
-    env: {
-      ...env,
-      PI_FLEET_TEST_OFFLINE: String(offline),
-      PI_FLEET_TEST_CAPTURE: capture,
-    },
-    encoding: "utf8",
-    timeout: 20_000,
-  });
+  ], { env: child.env, encoding: "utf8", timeout: 20_000 });
+}
+function startChild(label, options = {}) {
+  const child = childOptions(label, options);
+  const childProcess = spawn(process.execPath, [
+    "--import", preloadFile,
+    "--input-type=module", "-e",
+    `const { sendOnce } = await import(${JSON.stringify(script)}); await sendOnce();`,
+  ], { env: child.env, stdio: ["ignore", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  childProcess.stdout.setEncoding("utf8").on("data", chunk => { stdout += chunk; });
+  childProcess.stderr.setEncoding("utf8").on("data", chunk => { stderr += chunk; });
+  return {
+    capture: child.capture,
+    process: childProcess,
+    done: new Promise(resolve => childProcess.on("close", (status, signal) =>
+      resolve({ status, signal, stdout, stderr }))),
+  };
 }
 function capture(label) {
   return fs.readFileSync(path.join(temp, `${label}.request.json`), "utf8");
+}
+async function waitForFile(file) {
+  const deadline = Date.now() + 5_000;
+  while (!fs.existsSync(file) && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+  assert.equal(fs.existsSync(file), true, `timed out waiting for ${file}`);
 }
 
 function canonicalJson(value) {
@@ -96,7 +158,54 @@ function canonicalJson(value) {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}`;
 }
+function receiptHash(receipt) {
+  return crypto.createHash("sha256").update("GP-PI-RECEIPT-v1\0").update(canonicalJson({
+    algorithm: receipt.algorithm,
+    epochSeq: receipt.epochSeq,
+    formatVersion: receipt.formatVersion,
+    issuedAt: receipt.issuedAt,
+    keyId: receipt.keyId,
+    nodeId: receipt.nodeId,
+    payload: receipt.payload,
+    prevReceiptHash: receipt.prevReceiptHash,
+  })).digest("hex");
+}
 try {
+  // A live legacy PID without start-time metadata could be a reused PID. Fail
+  // closed with operator guidance instead of waiting on an ambiguous lock.
+  const ambiguousLock = path.join(root, "sendOnce.lock");
+  fs.symlinkSync(JSON.stringify({ pid: process.pid, token: "ambiguous-legacy-owner" }), ambiguousLock);
+  const ambiguousResult = childSend("ambiguous-lock-owner");
+  assert.notEqual(ambiguousResult.status, 0);
+  assert.match(ambiguousResult.stderr, /cannot safely recover .*inspect its owner/);
+  assert.equal(fs.lstatSync(ambiguousLock).isSymbolicLink(), true);
+  fs.unlinkSync(ambiguousLock);
+
+  // Lock ownership is published atomically with creation. Kill immediately
+  // after the path exists to exercise the formerly ownerless O_EXCL window.
+  const killedWithSendLock = childSend("crash-after-send-lock-create", {
+    killAfterLockCreate: "send",
+  });
+  assert.equal(killedWithSendLock.signal, "SIGKILL");
+  assert.equal(fs.lstatSync(path.join(root, "sendOnce.lock")).isSymbolicLink(), true);
+  const recoveredSendLock = childSend("recover-send-lock-create", { offline: true });
+  assert.notEqual(recoveredSendLock.status, 0);
+  assert.match(recoveredSendLock.stderr, /HTTP 503/);
+
+  // Likewise kill a stale-lock reaper just after it publishes its recovery
+  // claim. A subsequent invocation must reclaim that abandoned claim and finish.
+  fs.symlinkSync(JSON.stringify({ pid: 2_000_000_000, token: "dead-send-owner" }),
+    path.join(root, "sendOnce.lock"));
+  const killedWithRecoveryLock = childSend("crash-after-recovery-lock-create", {
+    killAfterLockCreate: "recovery",
+  });
+  assert.equal(killedWithRecoveryLock.signal, "SIGKILL");
+  assert.equal(fs.lstatSync(path.join(root, "sendOnce.lock-recovery")).isSymbolicLink(), true);
+  const recoveredRecoveryLock = childSend("recover-recovery-lock-create", { offline: true });
+  assert.notEqual(recoveredRecoveryLock.status, 0);
+  assert.match(recoveredRecoveryLock.stderr, /HTTP 503/);
+  assert.equal(fs.existsSync(path.join(root, "sendOnce.lock-recovery")), false);
+
   // A network loss persists the receipt before attempting HTTP. A fresh process
   // after simulated restart must submit the exact same bytes.
   const offline = childSend("offline", true);
@@ -123,8 +232,49 @@ try {
   assert.equal(secondReceipt.epochSeq, 2);
   assert.equal(secondReceipt.prevReceiptHash, firstState.receiptHash);
 
+  // Concurrent processes serialize the entire sequence allocation, POST,
+  // state acknowledgement, and spool cleanup under the shared lock.
+  const concurrentFirst = startChild("concurrent-first", { delayMs: 300 });
+  await waitForFile(concurrentFirst.capture);
+  const concurrentSecond = startChild("concurrent-second");
+  const [firstExit, secondExit] = await Promise.all([
+    concurrentFirst.done, concurrentSecond.done,
+  ]);
+  assert.equal(firstExit.status, 0, firstExit.stderr);
+  assert.equal(secondExit.status, 0, secondExit.stderr);
+  const concurrentReceiptOne = JSON.parse(capture("concurrent-first"));
+  const concurrentReceiptTwo = JSON.parse(capture("concurrent-second"));
+  assert.equal(concurrentReceiptOne.epochSeq, 3);
+  assert.equal(concurrentReceiptTwo.epochSeq, 4);
+  assert.equal(concurrentReceiptOne.prevReceiptHash, receiptHash(secondReceipt));
+  assert.equal(concurrentReceiptTwo.prevReceiptHash, receiptHash(concurrentReceiptOne));
+  assert.equal(fs.readdirSync(spool).length, 0);
+
+  // A crash after durable acknowledgement but before queue removal leaves the
+  // exact bytes available for the server's idempotent receipt replay.
+  const crashed = childSend("crash-after-state", { crashBeforeSpoolUnlink: true });
+  assert.equal(crashed.status, 86, crashed.stderr);
+  const crashQueue = path.join(spool, "00000000000000000005.json");
+  const crashReceiptBytes = fs.readFileSync(crashQueue, "utf8");
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, "chain.json"), "utf8")).epochSeq, 5);
+  const replayAfterCrash = childSend("replay-after-state");
+  assert.equal(replayAfterCrash.status, 0, replayAfterCrash.stderr);
+  assert.equal(capture("replay-after-state"), crashReceiptBytes);
+  assert.equal(fs.existsSync(crashQueue), false);
+
+  // A success response for a different identity is not an acknowledgement:
+  // leave its receipt queued and replay it unchanged on a valid response.
+  const mismatch = childSend("server-mismatch", { serverMismatch: true });
+  assert.notEqual(mismatch.status, 0);
+  const mismatchQueue = path.join(spool, "00000000000000000006.json");
+  const mismatchBytes = fs.readFileSync(mismatchQueue, "utf8");
+  const mismatchRetry = childSend("server-mismatch-retry");
+  assert.equal(mismatchRetry.status, 0, mismatchRetry.stderr);
+  assert.equal(capture("server-mismatch-retry"), mismatchBytes);
+  assert.equal(fs.existsSync(mismatchQueue), false);
+
   // Unsafe queued files fail closed and are never removed or normalized.
-  const malformedQueue = path.join(spool, "00000000000000000003.json");
+  const malformedQueue = path.join(spool, "00000000000000000007.json");
   fs.writeFileSync(malformedQueue, "{}\n", { mode: 0o400 });
   const unsafeRetry = childSend();
   assert.notEqual(unsafeRetry.status, 0);
@@ -133,7 +283,7 @@ try {
 
   // Capacity is bounded but never enforced by discarding the oldest receipt.
   fs.unlinkSync(malformedQueue);
-  for (let sequence = 3; sequence <= 514; sequence += 1) {
+  for (let sequence = 7; sequence <= 518; sequence += 1) {
     const file = path.join(spool, `${String(sequence).padStart(20, "0")}.json`);
     fs.writeFileSync(file, "pending\n", { mode: 0o600 });
   }

@@ -179,6 +179,59 @@ const ACTIVE_EXECUTIONS = new Map<string, { child: ReturnType<typeof spawn>; sec
 const CANCEL_REQUESTED = new Set<string>();
 const EXECUTION_REFERENCE_RE = /^(?:(?:vault|kms):\/\/[A-Za-z0-9][A-Za-z0-9/_.:@-]{2,255}|env:\/\/[A-Z][A-Z0-9_]{2,127}|\$\{[A-Z][A-Z0-9_]*_REF\})$/;
 
+export function transitionExecutionComponentStart(
+  components: readonly ExecutionComponent[],
+  componentId: string,
+  startedAt: string,
+): ExecutionComponent[] {
+  if (!components.some(component => component.id === componentId && component.status !== "unsupported" && component.status !== "staged")) {
+    return components.map(component => ({ ...component }));
+  }
+  return components.map(component => {
+    if (component.id === componentId) {
+      return {
+        ...component,
+        status: "running",
+        startedAt: component.startedAt ?? startedAt,
+        finishedAt: null,
+        detail: "Governed installer started this selected component; awaiting receipt confirmation.",
+      };
+    }
+    if (component.status === "running") {
+      return {
+        ...component,
+        status: "queued",
+        finishedAt: null,
+        detail: "Installer advanced to the next component; final status awaits receipt confirmation.",
+      };
+    }
+    return { ...component };
+  });
+}
+
+function failedExecutionComponents(components: readonly ExecutionComponent[], detail: string): ExecutionComponent[] {
+  const finishedAt = new Date().toISOString();
+  return components.map(component => component.status === "queued" || component.status === "running"
+    ? { ...component, status: "failed", detail, finishedAt }
+    : { ...component });
+}
+
+export function createOrderedProgressWriter<T>(write: (value: T) => Promise<void>) {
+  let tail = Promise.resolve();
+  let failure: unknown;
+  return {
+    enqueue(value: T): void {
+      tail = tail.then(() => write(value)).catch(error => {
+        failure ??= error;
+      });
+    },
+    async flush(): Promise<unknown> {
+      await tail;
+      return failure;
+    },
+  };
+}
+
 function executionComponentPosture(
   component: (typeof sovereignPackageManifest.components)[number],
   target: { platform: string; architecture: string },
@@ -485,6 +538,7 @@ async function finalizeExecution(
   },
   exitCode: number | null,
   signal: string | null,
+  progressPersistenceFailure?: unknown,
 ) {
   const script = executionScript();
   const { receiptPath, configDir } = executionPaths(context.runId);
@@ -509,7 +563,7 @@ async function finalizeExecution(
         component.finishedAt = now;
       }
     }
-  } else if (exitCode !== 0 || signal) {
+  } else {
     for (const component of components) {
       if (component.status === "queued" || component.status === "running") {
         component.status = "failed";
@@ -518,7 +572,7 @@ async function finalizeExecution(
       }
     }
   }
-  const state = deriveExecutionTerminalState(
+  const derivedState = deriveExecutionTerminalState(
     context.cancelRequested || CANCEL_REQUESTED.has(context.runId),
     exitCode,
     signal,
@@ -527,6 +581,10 @@ async function finalizeExecution(
     context.runId,
     context.scope.includedComponentIds,
   );
+  const state = progressPersistenceFailure ? "failed" : derivedState;
+  const progressError = progressPersistenceFailure
+    ? "Execution progress could not be durably persisted; the run cannot be reported as successful."
+    : undefined;
   const receipt = {
     schema: "gp.sovereign-package-execution.receipt.v1",
     runId: context.runId,
@@ -544,6 +602,7 @@ async function finalizeExecution(
     networkDeviceChanges: installerAppliedNetworkChanges(installerReceipt),
     noDeviceMutationAsserted: !installerAppliedNetworkChanges(installerReceipt),
     secretValuesStored: false,
+    ...(progressError ? { progressPersistenceError: progressError } : {}),
     finalizedAt: now,
   };
   await updateExecution(context.runId, context.owner, {
@@ -552,7 +611,9 @@ async function finalizeExecution(
     logs: context.logs,
     current_component_id: null,
     receipt_json: receipt,
-    error: state === "failed" ? sanitizeExecutionLog(context.logs, context.secretReferences).slice(-2000) || "The governed installer failed" : null,
+    error: state === "failed"
+      ? progressError ?? (sanitizeExecutionLog(context.logs, context.secretReferences).slice(-2000) || "The governed installer failed")
+      : null,
     finished_at: now,
   });
   if (script) {
@@ -567,26 +628,22 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
   if (!scriptInfo) {
     await updateExecution(runId, owner, {
       state: "failed",
+      component_states: failedExecutionComponents(scope.executionComponents, "The governed offline installer is not available on this hub."),
+      current_component_id: null,
       error: "The governed offline installer is not available on this hub",
       finished_at: new Date().toISOString(),
     });
     return;
   }
   const now = new Date().toISOString();
-  const runningComponents = scope.executionComponents.map(component => ({
-    ...component,
-    status: component.status === "staged" || component.status === "unsupported" ? component.status : "running",
-    startedAt: component.status === "queued" ? now : null,
-    detail: component.status === "queued" ? "Governed installer is executing this selected component." : component.detail,
-  }));
   const claimed = await pool.query(
     `UPDATE sovereign_package_runs
      SET state='running', component_states=$1, current_component_id=$2, started_at=$3, updated_at=now()
      WHERE run_id=$4 AND owner_scope=$5 AND state='queued' AND cancel_requested=FALSE
      RETURNING run_id`,
     [
-      JSON.stringify(runningComponents),
-      runningComponents.find(component => component.status === "running")?.id ?? null,
+      JSON.stringify(scope.executionComponents),
+      null,
       now,
       runId,
       owner,
@@ -622,7 +679,9 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
         ...(scope.plan.networking.mode === "configure" ? ["--operator-approval", "--rollback-acknowledgment"] : []),
       ];
   const context = { runId, owner, scope, logs: "", secretReferences, cancelRequested: false, timedOut: false };
-  let liveComponents = runningComponents;
+  let liveComponents = scope.executionComponents.map(component => ({ ...component }));
+  const progressWriter = createOrderedProgressWriter<Record<string, unknown>>(fields =>
+    updateExecution(runId, owner, fields));
   let settled = false;
   // The executor accepts no operator-provided SpiderClaw executable. Bind the
   // service command to the manifest-declared, target-specific delivered file;
@@ -643,6 +702,8 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
   if (scope.includedComponentIds.includes("spiderclaw") && (!spiderRuntime || !existsSync(resolve(scriptInfo.repoRoot, spiderRuntime.path)))) {
     await updateExecution(runId, owner, {
       state: "failed",
+      component_states: failedExecutionComponents(liveComponents, "SpiderClaw has no verified target-native service runtime artifact for this execution target."),
+      current_component_id: null,
       error: "SpiderClaw has no verified target-native service runtime artifact for this execution target",
       finished_at: new Date().toISOString(),
     });
@@ -664,22 +725,34 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
     detached: process.platform !== "win32",
   });
   ACTIVE_EXECUTIONS.set(runId, { child, secretReferences });
-  const append = (chunk: unknown) => {
-    const text = sanitizeExecutionLog(String(chunk), secretReferences);
+  const markerBuffers: Record<"stdout" | "stderr", string> = { stdout: "", stderr: "" };
+  const append = (stream: "stdout" | "stderr", chunk: unknown) => {
+    if (settled) return;
+    const rawText = String(chunk);
+    const text = sanitizeExecutionLog(rawText, secretReferences);
     context.logs = `${context.logs}${text}`.slice(-MAX_EXECUTION_LOG_BYTES);
-    const marker = text.match(/SOVEREIGN_COMPONENT_START:([A-Za-z0-9_-]+)/);
-    const componentId = marker?.[1];
-    if (componentId) {
-      liveComponents = liveComponents.map(component => component.id === componentId
-        ? { ...component, status: "running" as const, startedAt: component.startedAt ?? new Date().toISOString() }
-        : component);
-      void updateExecution(runId, owner, { logs: context.logs, component_states: liveComponents, current_component_id: componentId });
-    } else {
-      void updateExecution(runId, owner, { logs: context.logs });
+    markerBuffers[stream] += rawText;
+    const lines = markerBuffers[stream].split(/\r?\n/);
+    markerBuffers[stream] = (lines.pop() ?? "").slice(-128);
+    let currentComponentId: string | null = null;
+    for (const line of lines) {
+      const marker = line.match(/^SOVEREIGN_COMPONENT_START:([A-Za-z0-9_-]+)$/);
+      const componentId = marker?.[1];
+      if (componentId && scope.includedComponentIds.includes(componentId)) {
+        liveComponents = transitionExecutionComponentStart(liveComponents, componentId, new Date().toISOString());
+        currentComponentId = componentId;
+      }
     }
+    progressWriter.enqueue({
+      logs: context.logs,
+      ...(currentComponentId ? {
+        component_states: liveComponents,
+        current_component_id: currentComponentId,
+      } : {}),
+    });
   };
-  child.stdout?.on("data", append);
-  child.stderr?.on("data", append);
+  child.stdout?.on("data", (chunk: unknown) => append("stdout", chunk));
+  child.stderr?.on("data", (chunk: unknown) => append("stderr", chunk));
   const cancellationPoll = setInterval(() => {
     void pool.query(
       "SELECT cancel_requested FROM sovereign_package_runs WHERE run_id=$1 AND owner_scope=$2",
@@ -695,7 +768,7 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
   const timer = setTimeout(() => {
     if (!settled) {
       context.timedOut = true;
-      append("Execution timeout reached; termination requested.\n");
+      append("stderr", "Execution timeout reached; termination requested.\n");
       terminateExecutionProcess(child, "SIGTERM");
       forceKillTimer = setTimeout(() => {
         if (!settled) terminateExecutionProcess(child, "SIGKILL");
@@ -709,7 +782,10 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
     clearInterval(cancellationPoll);
     if (forceKillTimer) clearTimeout(forceKillTimer);
     ACTIVE_EXECUTIONS.delete(runId);
-    void finalizeExecution(context, code, signal).catch(async error => {
+    void (async () => {
+      const progressFailure = await progressWriter.flush();
+      await finalizeExecution(context, code, signal, progressFailure);
+    })().catch(async error => {
       await updateExecution(runId, owner, {
         state: "failed",
         error: error instanceof Error ? error.message : "Execution finalization failed",
@@ -718,7 +794,7 @@ async function startExecution(runId: string, owner: string, scope: ExecutionScop
     }).finally(() => rm(referencePath, { force: true }).catch(() => undefined));
   };
   child.once("error", (error) => {
-    append(`Governed installer process error: ${error.message}\n`);
+    append("stderr", `Governed installer process error: ${error.message}\n`);
     finish(1, null);
   });
   child.once("close", (code, signal) => finish(code, signal));
