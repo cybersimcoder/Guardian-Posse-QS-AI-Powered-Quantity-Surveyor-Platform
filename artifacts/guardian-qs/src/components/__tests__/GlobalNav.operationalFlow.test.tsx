@@ -10,17 +10,12 @@ const navSource = readFileSync(
 describe("GlobalNav — operational flow curation", () => {
   it("puts the remaining workflow menus in an operator-first order", () => {
     for (const group of [
-      "① Orient & Set Up",
-      "② Control the Schedule",
-      "③ Control Cost & Risk",
       "② Assess Field Compliance",
       "③ Calculate & Plan Work",
       "④ Run Specialist Tools",
       "① Prepare & Install — complete in order",
       "④ Post-Install Monitoring",
-      "① Run Local Operations",
-      "② Govern Fleet & Sites",
-      "③ Administer & Audit",
+      "Command",
     ]) {
       expect(navSource).toContain(`label: "${group}"`);
     }
@@ -44,25 +39,31 @@ describe("GlobalNav — operational flow curation", () => {
 
   it("retains the direct operational entry points that replace removed duplicates", () => {
     for (const retainedEntry of [
-      "PM & Controls Hub",
       "NRC Compliance Review",
       "Initial Hub Setup",
       "Configure Codebook",
       "Start Secure Video Call",
       "Fleet Commissioning",
-      "Sovereign Desktop Agent",
     ]) {
       expect(navSource).toContain(retainedEntry);
     }
   });
 
-  it("surfaces the standalone Sovereign WL Composer in Apps and fleet governance", () => {
+  it("surfaces the standalone Sovereign WL Composer in Apps without adding it to Command", () => {
     expect(navSource).toContain(
       '{ name: "Sovereign WL Composer",    path: "/sovereign-wl-composer/",     icon: Layers,       external: true }',
     );
-    expect(navSource).toContain(
-      '{ name: "Sovereign WL Composer",  path: "/sovereign-wl-composer/",     icon: Layers, external: true }',
-    );
+    expect(navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'))).not.toContain('Sovereign WL Composer');
+  });
+
+  it("keeps exactly the four requested Command destinations", () => {
+    const command = navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'));
+    expect([...command.matchAll(/\{ name: "([^"]+)",\s*path: "([^"]+)"/g)].map(([, name, path]) => [name, path])).toEqual([
+      ["Site Command Center", "/site-command-center"],
+      ["Kojie Hub", "/kojie"],
+      ["Site Composer", "/sovereign-site-composer"],
+      ["Settings", "/settings"],
+    ]);
   });
 
   it("keeps the product catalogue entry without a separate SpiderClaw menu", () => {

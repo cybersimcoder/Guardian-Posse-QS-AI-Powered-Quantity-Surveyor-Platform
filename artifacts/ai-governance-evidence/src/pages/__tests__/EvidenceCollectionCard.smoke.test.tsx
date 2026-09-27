@@ -324,7 +324,7 @@ describe('EvidenceCollectionCard — authenticated download', () => {
     await act(async () => { fireEvent.click(screen.getByTestId('download-button')); });
     await waitFor(() => expect(anchors.length).toBeGreaterThan(0));
 
-    const dlAnchor = anchors.find(a => a.tagName === 'A');
+    const dlAnchor = anchors.find(a => a.download);
     expect(dlAnchor?.download).toBe('server-renamed.pdf');
   });
 });
@@ -426,5 +426,88 @@ describe('EvidenceCollectionCard — error feedback accessibility', () => {
     // We assert the component can show alerts on demand — tested via download error path above.
     // This is covered by the download error test which also uses role="alert".
     expect(true).toBe(true);
+  });
+});
+
+describe('EvidenceCollectionCard — OTComply handoff', () => {
+  const accepted = { id: 'lnk-a', controlId: 'AC.L1-3.1.1', mappingType: 'direct', confidence: 1,
+    proposedBy: 'user', state: 'accepted', rationale: null, reviewedAt: null };
+  const suggested = { ...accepted, id: 'lnk-s', controlId: 'AU.L2-3.3.1', state: 'suggested' };
+  const delivery = { recordId: 'rec-17', bundleId: 'bundle-8', status: 'draft', localSha256: 'abcdef1234567890',
+    uploadedAt: '2025-01-07T12:00:00.000Z', generatedDocumentation: { kind: 'generated-draft', status: 'review-required', documentId: null } };
+
+  function handoffFetch(artifacts: unknown[], status: { configured: boolean; error: string | null } = { configured: true, error: null }, postStatus = 200) {
+    const fetcher = vi.fn(async (url: string, _options?: RequestInit) => {
+      if (String(url).includes('/otcomply-upload')) return postStatus === 200
+        ? { ok: true, json: async () => ({ ok: true, reused: true, delivery, evidenceEffect: 'none' }) } as Response
+        : { ok: false, status: postStatus, json: async () => ({ error: 'access_denied' }) } as Response;
+      if (String(url).includes('/otcomply/status')) return { ok: true, json: async () => ({ ...status, website: 'https://otcomply.com', framework: 'cmmc-l2', vertical: 'defense', evidenceEffect: 'none' }) } as Response;
+      if (String(url).includes('/evidence/artifacts')) return { ok: true, json: async () => ({ artifacts, summary: { total: artifacts.length, accepted: 1, suggested: 0, stale: 0 } }) } as Response;
+      return { ok: true, json: async () => ({ projects: [] }) } as Response;
+    });
+    vi.stubGlobal('fetch', fetcher);
+    return fetcher;
+  }
+
+  it('requires a file and an accepted mapping; never sends on review or mount', async () => {
+    const fetcher = handoffFetch([
+      fakeArtifact({ id: 'no-file', filename: '', sourceType: 'api', links: [accepted] }),
+      fakeArtifact({ id: 'suggested', links: [suggested] }),
+    ]);
+    renderCard();
+    await waitFor(() => expect(screen.getByTestId('button-otcomply-send-suggested')).toBeTruthy());
+    expect((screen.getByTestId('button-otcomply-send-no-file') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByTestId('button-otcomply-send-suggested') as HTMLButtonElement).disabled).toBe(true);
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes('/otcomply-upload'))).toBe(false);
+  });
+
+  it('shows missing client ID without claiming a provider connection', async () => {
+    handoffFetch([fakeArtifact({ links: [accepted] })], { configured: false, error: 'otcomply_client_not_configured' });
+    renderCard();
+    await waitFor(() => expect(screen.getByTestId('status-otcomply-readiness').textContent).toContain('client ID is missing'));
+    expect((screen.getByTestId('button-otcomply-send-art-1') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText(/connected/i)).toBeNull();
+  });
+
+  it('sends only accepted control IDs on explicit click and displays reused receipt', async () => {
+    const fetcher = handoffFetch([fakeArtifact({ links: [accepted, suggested] })]);
+    renderCard();
+    await waitFor(() => expect((screen.getByTestId('button-otcomply-send-art-1') as HTMLButtonElement).disabled).toBe(false));
+    expect(fetcher.mock.calls.some(([url]) => String(url).includes('/otcomply-upload'))).toBe(false);
+    fireEvent.click(screen.getByTestId('button-otcomply-send-art-1'));
+    await waitFor(() => expect(screen.getByTestId('status-otcomply-delivery-art-1').textContent).toContain('Existing receipt reused'));
+    const call = fetcher.mock.calls.find(([url]) => String(url).includes('/otcomply-upload'))!;
+    const options = call[1] as RequestInit;
+    expect(options.method).toBe('POST');
+    expect(options.credentials).toBe('include');
+    expect(JSON.parse(String(options.body))).toEqual({ controlIds: ['AC.L1-3.1.1'] });
+    expect(screen.getByTestId('status-otcomply-delivery-art-1').textContent).toContain('Record rec-17');
+    expect(screen.getByTestId('status-otcomply-delivery-art-1').textContent).toContain('review required');
+  });
+
+  it('shows persisted receipt on reload even when provider readiness is unavailable', async () => {
+    handoffFetch([fakeArtifact({ links: [accepted], otcomplyDelivery: delivery })], { configured: false, error: 'otcomply_not_configured' });
+    renderCard();
+    await waitFor(() => expect(screen.getByTestId('status-otcomply-delivery-art-1').textContent).toContain('Record rec-17'));
+    expect((screen.getByTestId('button-otcomply-send-art-1') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('reports forbidden handoff distinctly from provider errors', async () => {
+    handoffFetch([fakeArtifact({ links: [accepted] })], undefined, 403);
+    renderCard();
+    await waitFor(() => expect((screen.getByTestId('button-otcomply-send-art-1') as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByTestId('button-otcomply-send-art-1'));
+    await waitFor(() => expect(screen.getByTestId('error-otcomply-art-1').textContent).toContain('Admin access is required'));
+  });
+
+  it('reports sign-in separately when the readiness endpoint returns 401', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      if (String(url).includes('/otcomply/status')) return { ok: false, status: 401, json: async () => ({ error: 'auth_required' }) } as Response;
+      if (String(url).includes('/evidence/artifacts')) return { ok: true, json: async () => ({ artifacts: [fakeArtifact({ links: [accepted] })], summary: { total: 1, accepted: 1, suggested: 0, stale: 0 } }) } as Response;
+      return { ok: true, json: async () => ({ projects: [] }) } as Response;
+    }));
+    renderCard();
+    await waitFor(() => expect(screen.getByTestId('status-otcomply-readiness').textContent).toContain('Sign in'));
+    expect((screen.getByTestId('button-otcomply-send-art-1') as HTMLButtonElement).disabled).toBe(true);
   });
 });

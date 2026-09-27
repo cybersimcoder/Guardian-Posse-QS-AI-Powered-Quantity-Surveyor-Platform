@@ -20,7 +20,7 @@ import { CMMC_L2_PRACTICES } from '@/lib/cmmcL2Practices';
 import { Badge } from '@/components/ui/badge';
 import {
   Upload, FileText, CheckCircle2, AlertCircle, Clock, Download, Search,
-  XCircle, Loader2, RefreshCw, Check
+  XCircle, Loader2, RefreshCw, Check, ArrowUpRight, ShieldCheck
 } from 'lucide-react';
 
 // ── MIME allowlist (mirrors backend) ──────────────────────────────────────────
@@ -98,7 +98,117 @@ interface EvidenceArtifact {
   collectedAt: string;
   createdAt: string;
   receipt: { id: string | null; tag: string | null; prevTag: string | null; ts: string | null } | null;
+  otcomplyDelivery?: OTComplyDelivery | null;
   links: EvidenceLink[];
+}
+
+interface OTComplyDelivery {
+  recordId: string;
+  bundleId: string | null;
+  status: string;
+  localSha256: string;
+  uploadedAt: string;
+  generatedDocumentation: { kind: string; status: string; documentId: string | null } | null;
+}
+
+interface OTComplyStatus {
+  configured: boolean;
+  error: string | null;
+  website: string;
+  framework: string;
+  vertical: string;
+  evidenceEffect: string;
+}
+
+function otcomplyFailure(status: number, code?: string): string {
+  if (status === 401) return 'Sign in to check or send an OTComply handoff.';
+  if (status === 403) return 'Admin access is required for the OTComply handoff.';
+  const messages: Record<string, string> = {
+    otcomply_not_configured: 'OTComply server API key is missing.',
+    otcomply_client_not_configured: 'OTComply client ID is missing on the server.',
+    otcomply_endpoint_not_allowed: 'The configured OTComply endpoint is not allowed.',
+    stored_file_required: 'This artifact has no stored file to hand off.',
+    invalid_or_unlinked_control_ids: 'The accepted control mappings are no longer valid. Refresh the ledger.',
+  };
+  return (code && messages[code]) || `OTComply handoff unavailable (HTTP ${status}). Please retry.`;
+}
+
+function OTComplyHandoff({ artifact, ready }: {
+  artifact: EvidenceArtifact;
+  ready: boolean;
+}) {
+  const qc = useQueryClient();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reused, setReused] = useState<boolean | null>(null);
+  const [localDelivery, setLocalDelivery] = useState<OTComplyDelivery | null>(null);
+  const acceptedControls = [...new Set(artifact.links.filter(link => link.state === 'accepted').map(link => link.controlId))];
+  const fileBacked = Boolean(artifact.filename && artifact.sizeBytes > 0 && artifact.sha256 && ['upload', 'manual'].includes(artifact.sourceType));
+  const eligible = fileBacked && acceptedControls.length > 0;
+  const delivery = localDelivery ?? artifact.otcomplyDelivery;
+
+  async function send() {
+    if (!ready || !eligible || sending) return;
+    setSending(true);
+    setError(null);
+    setReused(null);
+    try {
+      const response = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/artifacts/${encodeURIComponent(String(artifact.id))}/otcomply-upload`, {
+        method: 'POST',
+        headers: apiHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ controlIds: acceptedControls }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true || !result.delivery) {
+        throw new Error(otcomplyFailure(response.status, result.error));
+      }
+      setLocalDelivery(result.delivery as OTComplyDelivery);
+      setReused(result.reused === true);
+      // Read the server-persisted receipt rather than claiming a local success is durable.
+      await qc.invalidateQueries({ queryKey: ['evidence-artifacts'] });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'OTComply handoff failed. Please retry.');
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 rounded-lg border border-cyan-500/20 bg-cyan-950/20 px-3 py-3" data-testid={`otcomply-handoff-${artifact.id}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[11px] font-semibold text-cyan-200">
+          <ShieldCheck className="h-3.5 w-3.5" /> OTComply handoff
+        </div>
+        <button
+          type="button"
+          onClick={send}
+          disabled={!ready || !eligible || sending}
+          aria-busy={sending}
+          data-testid={`button-otcomply-send-${artifact.id}`}
+          className="rounded-md border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-[10px] font-semibold text-cyan-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {sending ? 'Sending to OTComply…' : delivery ? 'Send again (may reuse receipt)' : 'Send to OTComply'}
+        </button>
+      </div>
+      {!eligible && (
+        <p className="mt-2 text-[10px] text-muted-foreground">
+          {!fileBacked ? 'A stored, uploaded file is required.' : 'Accept at least one control mapping before sending.'}
+        </p>
+      )}
+      {delivery && (
+        <div className="mt-2 border-t border-cyan-500/20 pt-2 text-[10px] text-cyan-100/80" data-testid={`status-otcomply-delivery-${artifact.id}`}>
+          <span className="font-semibold text-cyan-200">Provider receipt · {delivery.status}</span>
+          <span className="ml-2 font-mono">Record {delivery.recordId}</span>
+          {delivery.bundleId && <span className="ml-2 font-mono">Bundle {delivery.bundleId}</span>}
+          {reused === true && <span className="ml-2 text-amber-300">Existing receipt reused</span>}
+          <div className="mt-1 text-muted-foreground">Sent {new Date(delivery.uploadedAt).toLocaleString()} · Local SHA-256 {delivery.localSha256.slice(0, 12)}…</div>
+          {delivery.generatedDocumentation && <div className="mt-1 text-amber-300">Generated documentation: draft; review required.</div>}
+        </div>
+      )}
+      {error && <p role="alert" className="mt-2 text-[10px] text-red-300" data-testid={`error-otcomply-${artifact.id}`}>{error}</p>}
+    </div>
+  );
 }
 
 interface EvidenceSummary {
@@ -234,6 +344,20 @@ export function EvidenceCollectionCard({
     staleTime: 60_000,
   });
   const projects = projectsData?.projects ?? [];
+
+  const otcomplyQuery = useQuery<OTComplyStatus>({
+    queryKey: ['evidence-otcomply-status'],
+    queryFn: async () => {
+      const r = await fetch(`${getApiBase()}/api/cmmc-hub/evidence/otcomply/status`, {
+        headers: apiHeaders(), credentials: 'include',
+      });
+      const body = await r.json();
+      if (!r.ok) throw new Error(otcomplyFailure(r.status, body.error));
+      return body;
+    },
+    retry: false,
+    staleTime: 30_000,
+  });
 
   // ── Artifacts ─────────────────────────────────────────────────────────────
   const artifactsQuery = useQuery<{ artifacts: EvidenceArtifact[]; summary: EvidenceSummary }>({
@@ -476,13 +600,27 @@ export function EvidenceCollectionCard({
           </div>
         )}
         <button
-          onClick={() => qc.invalidateQueries({ queryKey: ['evidence-artifacts'] })}
+          onClick={() => { qc.invalidateQueries({ queryKey: ['evidence-artifacts'] }); qc.invalidateQueries({ queryKey: ['evidence-otcomply-status'] }); }}
           title="Refresh"
           className="ml-2 p-1.5 rounded-md hover:bg-primary/10 transition-colors text-muted-foreground hover:text-primary border border-transparent hover:border-primary/20"
           aria-label="Refresh evidence list"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${artifactsQuery.isFetching ? 'animate-spin text-primary' : ''}`} />
         </button>
+      </div>
+
+      <div className="border-b border-cyan-500/20 bg-cyan-950/20 px-5 py-3" data-testid="status-otcomply-readiness">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="text-[11px] font-bold text-cyan-200">OTComply · CMMC L2 / Defense</span>
+          <span className="text-[10px] text-muted-foreground">
+            {otcomplyQuery.isLoading ? 'Checking server readiness…' :
+              otcomplyQuery.isError ? otcomplyQuery.error.message :
+              otcomplyQuery.data?.configured ? 'Server configured to attempt handoff; provider connectivity is not verified.' :
+              otcomplyFailure(503, otcomplyQuery.data?.error ?? undefined)}
+          </span>
+          <a href="https://otcomply.com" target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-[10px] text-cyan-300 hover:underline">OTComply <ArrowUpRight className="h-3 w-3" /></a>
+        </div>
+        <p className="mt-1.5 text-[10px] text-muted-foreground">Handoff receipts provide draft documentation and traceability only. They do not prove control implementation or confer CMMC certification.</p>
       </div>
 
       {/* ── Feedback messages ── */}
@@ -762,6 +900,8 @@ export function EvidenceCollectionCard({
                     </button>
                   </div>
                 )}
+
+                <OTComplyHandoff artifact={artifact} ready={otcomplyQuery.data?.configured === true && !otcomplyQuery.isError} />
 
                 {/* Control links with accept/reject */}
                 {artifact.links.length > 0 && (
