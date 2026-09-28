@@ -5,6 +5,10 @@ import { readFileSync } from "node:fs";
 import { BOUNDARIES, PHASES, REPLAY_OFFSETS_SECONDS, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
 import DefenseCase from "./DefenseCase";
 
+// The owner-scoped live lane has its own tests; these assertions isolate the
+// local replay so its controls cannot accidentally start a network request.
+vi.mock("./DefenseLiveSignals", () => ({ default: () => null }));
+
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

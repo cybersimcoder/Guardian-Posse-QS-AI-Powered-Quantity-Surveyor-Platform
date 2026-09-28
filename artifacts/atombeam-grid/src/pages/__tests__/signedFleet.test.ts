@@ -15,7 +15,7 @@ describe("signed fleet evidence", () => {
   it("fetches the authenticated signed-fleet contract, including cookies", async () => {
     const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(JSON.stringify(fleet), { status: 200 }));
     await expect(fetchSignedFleet(vi.fn().mockResolvedValue("clerk-token"))).resolves.toEqual(fleet);
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/telemetry\/signed-fleet$/), {
+    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/telemetry\/signed-fleet\/mine$/), {
       credentials: "include", headers: { Authorization: "Bearer clerk-token" },
     });
   });

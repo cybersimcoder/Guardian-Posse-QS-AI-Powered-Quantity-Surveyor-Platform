@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ArrowLeft, ArrowUpRight, Download, FileText, LockKeyhole, Pause, Play, RotateCcw, Shield, Waypoints } from "lucide-react";
 import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
+import DefenseLiveSignals from "./DefenseLiveSignals";
 import "./DefenseCase.css";
 
 const PRODUCT_LABELS: Record<ProductId, string> = {
@@ -57,19 +58,21 @@ export default function DefenseCase() {
 
       <header className="dc-hero">
         <div>
-          <div className="dc-mono dc-kicker">Pi Fleet / Defense case / Control-path laboratory</div>
+          <div className="dc-mono dc-kicker">Pi Fleet / Defense case / evidence & replay</div>
           <h1>Before the <em>boundary</em> breaks.</h1>
-          <p className="dc-lead">Trace five bounded control paths: scope, shared tools, outbound routing, file handling, and device enrollment. Every signal below is scripted in the browser.</p>
+          <p className="dc-lead">Read your signed Pi fleet receipt context, then trace five bounded control paths in a separate six-stage browser replay. Presence is not prevention.</p>
         </div>
         <aside className="dc-hero-note">
           <strong className="dc-mono">Evidence boundary / read first</strong>
-          SYNTHETIC REPLAY. This page does not read live telemetry or demonstrate an actual intervention. Relative times are fixture offsets, not incident timestamps.
+          The owner-scoped fleet panel reads signed receipts. The six-stage control path below is entirely synthetic and demonstrates no actual intervention. Its relative times are fixture offsets, not incident timestamps.
         </aside>
       </header>
 
+      <DefenseLiveSignals />
+
       <section className="dc-status-strip" aria-label="Assurance classification">
-        <div><span className="dc-mono dc-kicker">01 / Fixture input</span><b>Bounded scripted events</b><p>No real identifiers, connections, actions, or instrument readings.</p></div>
-        <div><span className="dc-mono dc-kicker">02 / Proposed response</span><b>Decision before action</b><p>Control behavior is modeled, not observed in deployment.</p></div>
+        <div><span className="dc-mono dc-kicker">01 / Separate source</span><b>Owner fleet receipts</b><p>Signed presence evidence above is live owner context, not incident detection.</p></div>
+        <div><span className="dc-mono dc-kicker">02 / Synthetic replay</span><b>Decision before action</b><p>All six control-path frames are scripted; behavior is modeled, not observed in deployment.</p></div>
         <div><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>03 / Evidence gap</span><b>No prevention claim</b><p>Actual enforcement, containment, and latency remain unverified.</p></div>
       </section>
 
@@ -94,7 +97,7 @@ export default function DefenseCase() {
         </div>
         <div className="dc-board-callout">
           <strong>Owner evidence is separate from this synthetic case.</strong>
-          <span>Consult the Pi Fleet board for owner-configured product assignments and available signed presence evidence. Those records are separate from this browser replay and cannot establish a real stop.</span>
+          <span>The owner-scoped receipt panel above gives fleet presence context. Consult the Pi Fleet board for product assignments and more detail. Neither establishes a real stop.</span>
           <Link href="/pi-fleet" className="dc-button dc-board-link" data-testid="link-defense-product-governance">Open PI Fleet product governance board <ArrowUpRight size={14} /></Link>
         </div>
         <div className="dc-matrix-scroll" role="region" aria-label="Matching control mapping table" tabIndex={0}>
@@ -158,14 +161,14 @@ export default function DefenseCase() {
             <LockKeyhole size={23} color="var(--dc-accent)" strokeWidth={1.5} />
              <div className="dc-mono dc-kicker" style={{ marginTop: 22 }}>Evidence lane B / fleet context</div>
              <h3>Keep provenance separate</h3>
-             <p>Observed Pi presence or signed fleet evidence, where available, is not the same thing as an observed policy decision. The Pi Fleet board is the separate source for owner-scoped fleet context. This page does not read it.</p>
+              <p>Signed Pi receipt context above is separate from the synthetic replay and is not an observed policy decision. The Pi Fleet board provides the fuller owner-scoped fleet view.</p>
              <p>A real prevention claim would also require correlated action receipts, independent non-execution evidence, complete coverage, and repeatable tests under a deployed configuration.</p>
             <Link href="/pi-fleet" className="dc-link dc-mono" data-testid="link-defense-governance">Review PI Fleet owner evidence <ArrowUpRight size={13} /></Link>
           </article>
         </div>
       </section>
       <footer className="dc-source">
-         <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />SYNTHETIC REPLAY only. This browser-generated decision trace is not live telemetry, a connected relay, or evidence of real prevention. Exported JSON is explicitly labeled <strong>no incident proof</strong>.</p>
+          <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />The owner-scoped fleet panel reads signed receipts. The separate SYNTHETIC REPLAY decision trace is not live telemetry, a verified relay acknowledgement, or evidence of real prevention. Exported JSON is explicitly labeled <strong>no incident proof</strong>.</p>
          <span className="dc-mono">GP Grid / PCM × RTOS / bounded replay</span>
       </footer>
     </div>

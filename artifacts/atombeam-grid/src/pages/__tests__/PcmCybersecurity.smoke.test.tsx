@@ -2,10 +2,14 @@ import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 
+vi.mock("@clerk/react", () => ({
+  useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null, getToken: async () => null }),
+}));
+
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
   useMutation:    () => ({ mutate: vi.fn(), isPending: false }),
-  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQueryClient: () => ({ invalidateQueries: vi.fn(), removeQueries: vi.fn() }),
   QueryClient:    class {},
   QueryClientProvider: ({ children }: { children: React.ReactNode }) => <>({children})</>,
 }));
