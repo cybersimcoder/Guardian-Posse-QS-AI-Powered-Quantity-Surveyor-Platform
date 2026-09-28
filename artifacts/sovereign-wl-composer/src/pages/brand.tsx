@@ -1,11 +1,75 @@
+import { useEffect, useMemo, useState } from 'react';
+import { createCustomerApi, CustomerApiError, useCustomerSession, validateLogo, type Membership } from '@/lib/customer-api';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Palette, RefreshCw, Layers } from 'lucide-react';
+import { Palette, RefreshCw, Layers, UploadCloud, ShieldCheck } from 'lucide-react';
 
 export default function BrandPage() {
+  const session = useCustomerSession();
+  return <BrandSession key={session.userId ?? 'signed-out'} />;
+}
+
+function BrandSession() {
+  const session = useCustomerSession();
+  const api = useMemo(() => createCustomerApi(session), [session.userId, session.getToken, session.currentUserId]);
   const { config, isLoaded, updateConfig } = useWorkspaceStore();
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+  const [slug, setSlug] = useState('');
+  const [logoUrl, setLogoUrl] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [logoError, setLogoError] = useState('');
+  const [logoMessage, setLogoMessage] = useState('');
+  const [version, setVersion] = useState(0);
+  const [identityRevision, setIdentityRevision] = useState(0);
+
+  useEffect(() => {
+    if (!session.isSignedIn || !session.userId) { setMemberships([]); setSlug(''); setLoading(false); return; }
+    let live = true;
+    setLoading(true);
+    api.me().then(result => {
+      if (!live) return;
+      setMemberships(result.memberships ?? []);
+      setSlug(previous => result.memberships?.some(m => m.slug === previous) ? previous : result.memberships?.[0]?.slug ?? '');
+      setLogoError('');
+    }).catch(cause => { if (live) { setMemberships([]); setSlug(''); setLogoError(cause instanceof Error ? cause.message : 'Could not load membership.'); } })
+      .finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [identityRevision, session.isSignedIn, session.userId, api]);
+  useEffect(() => {
+    let live = true;
+    setLogoUrl('');
+    if (!slug) return;
+    api.logo(slug).then(blob => {
+      if (!live) return;
+      setLogoUrl(URL.createObjectURL(blob));
+    }).catch(cause => {
+      if (live && (!(cause instanceof CustomerApiError) || cause.status !== 404)) setLogoError(cause instanceof Error ? cause.message : 'Could not load logo.');
+    });
+    return () => { live = false; };
+  }, [slug, version, api]);
+  useEffect(() => () => { if (logoUrl) URL.revokeObjectURL(logoUrl); }, [logoUrl]);
+  useEffect(() => {
+    const clearOnFocus = () => { setLogoUrl(''); setSlug(''); setMemberships([]); setIdentityRevision(value => value + 1); };
+    window.addEventListener('focus', clearOnFocus);
+    return () => window.removeEventListener('focus', clearOnFocus);
+  }, []);
+
+  async function uploadLogo(file?: File) {
+    if (!file || !slug) return;
+    const invalid = validateLogo(file);
+    if (invalid) { setLogoError(invalid); return; }
+    setUploading(true); setLogoError(''); setLogoMessage('');
+    try {
+      await api.uploadLogo(slug, file);
+      setVersion(value => value + 1);
+      setLogoMessage('Logo saved privately for this customer workspace.');
+    } catch (cause) { setLogoError(cause instanceof Error ? cause.message : 'Logo upload failed.'); }
+    finally { setUploading(false); }
+  }
 
   if (!isLoaded) return null;
 
@@ -16,6 +80,7 @@ export default function BrandPage() {
         <p className="text-muted-foreground max-w-3xl text-sm md:text-base">
           Guardian Posse remains the platform brand. Configure the customer-facing workspace identity—currently
           BFS AI for compliance posture—without changing the governed product boundaries underneath it.
+          Text, slug, and colors on this page are local preview settings only. The customer logo below is stored securely on the server.
         </p>
       </div>
 
@@ -23,10 +88,28 @@ export default function BrandPage() {
         
         {/* Editor Side */}
         <div className="space-y-6">
+          <Card className="border-accent/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg"><ShieldCheck className="h-5 w-5 text-accent" /> Customer logo · server-backed</CardTitle>
+              <CardDescription>Private tenant logo, available to verified members. Only workspace superusers can replace it. PNG, JPEG, or WebP up to 2 MiB.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {!session.isLoaded ? <div className="h-20 animate-pulse rounded-lg bg-muted" aria-label="Loading Clerk session" /> : !session.isSignedIn ? <div className="rounded-lg border bg-secondary/20 p-4"><p className="text-sm font-semibold">Verified Clerk sign-in required</p><p className="mt-1 text-xs text-muted-foreground">Customer logos are private to verified Clerk members. Your Pi Fleet session does not grant customer access.</p><Button className="mt-3" size="sm" onClick={session.needsVerification ? session.openUserProfile : session.openSignIn} data-testid="button-logo-clerk-sign-in">{session.needsVerification ? 'Verify email in Clerk profile' : 'Sign in with Clerk'}</Button><p className="mt-2 text-xs text-muted-foreground">If sign-in does not open, ask an administrator to configure Clerk for this deployment.</p></div> : loading ? <div className="h-20 animate-pulse rounded-lg bg-muted" aria-label="Loading logo workspace" /> : memberships.length ? <>
+                <div className="space-y-2"><Label htmlFor="logo-workspace">Customer workspace</Label><select id="logo-workspace" data-testid="select-logo-workspace" value={slug} onChange={e => { setSlug(e.target.value); setLogoError(''); setLogoMessage(''); }} className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">{memberships.map(member => <option key={member.slug} value={member.slug}>{member.name || member.slug} · /{member.slug} · {member.role}</option>)}</select></div>
+                <div className="flex items-center gap-4 rounded-lg border bg-secondary/20 p-4">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-background">{logoUrl ? <img src={logoUrl} alt={`Saved logo for ${slug}`} data-testid="img-saved-logo" className="max-h-full max-w-full object-contain" /> : <UploadCloud className="h-7 w-7 text-muted-foreground" />}</div>
+                  <div className="min-w-0"><p className="text-sm font-medium">{logoUrl ? 'Saved customer logo' : 'No saved logo yet'}</p><p className="mt-1 text-xs text-muted-foreground">Stored privately for /{slug}. The local monogram below is only a preview.</p></div>
+                </div>
+                {memberships.find(member => member.slug === slug)?.role === 'superuser' ? <div className="space-y-2"><Label htmlFor="logo-file">Upload replacement</Label><Input id="logo-file" data-testid="input-logo-file" type="file" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e => { void uploadLogo(e.target.files?.[0]); e.target.value = ''; }} /><p className="text-xs text-muted-foreground">{uploading ? 'Uploading securely…' : 'A new upload replaces the saved logo for this tenant.'}</p></div> : <p className="text-xs text-muted-foreground">Ask a workspace superuser to change the logo.</p>}
+              </> : <p className="text-sm text-muted-foreground">No customer membership found. Sign in with a verified customer account or request access from a superuser.</p>}
+              {logoError && <p role="alert" data-testid="error-logo" className="text-sm text-destructive">{logoError}</p>}
+              {logoMessage && <p role="status" data-testid="status-logo" className="text-sm text-emerald-700 dark:text-emerald-400">{logoMessage}</p>}
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Organization Details</CardTitle>
-              <CardDescription>Guardian Posse platform identity and BFS AI workspace presentation.</CardDescription>
+              <CardDescription>Local preview only. These values are not saved to the customer server.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -68,7 +151,7 @@ export default function BrandPage() {
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">Visual Theme</CardTitle>
-              <CardDescription>Colors and typography applied to the UI shell.</CardDescription>
+              <CardDescription>Local preview only. Colors and monogram are not saved to the customer server.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
@@ -125,7 +208,7 @@ export default function BrandPage() {
         {/* Live Preview Side */}
         <div className="lg:sticky lg:top-8 h-fit space-y-4">
           <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground font-mono">
-            <Palette className="w-4 h-4" /> Live Preview
+            <Palette className="w-4 h-4" /> Local preview · not published
           </div>
           
           <div className="border rounded-xl overflow-hidden bg-background shadow-xl flex flex-col h-[500px]">
@@ -139,7 +222,7 @@ export default function BrandPage() {
                   className="w-8 h-8 rounded bg-white/20 flex items-center justify-center font-bold text-sm"
                   style={{ color: '#ffffff' }}
                 >
-                  {config.logoText.substring(0, 2).toUpperCase() || 'GP'}
+                  {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full rounded object-contain" /> : config.logoText.substring(0, 2).toUpperCase() || 'GP'}
                 </div>
                 <span className="font-bold tracking-wide">{config.logoText || 'Workspace'}</span>
               </div>
@@ -197,7 +280,7 @@ export default function BrandPage() {
           </div>
           
           <div className="text-xs text-center text-muted-foreground flex items-center justify-center gap-1 font-mono">
-            <RefreshCw className="w-3 h-3" /> Changes sync immediately to local preview
+            <RefreshCw className="w-3 h-3" /> Local changes preview instantly; only uploaded logo persists server-side
           </div>
         </div>
 

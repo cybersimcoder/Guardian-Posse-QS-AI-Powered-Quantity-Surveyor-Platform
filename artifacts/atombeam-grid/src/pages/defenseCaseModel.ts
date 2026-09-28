@@ -3,6 +3,12 @@ export type Phase = "Intent" | "Requirement / authority" | "Policy" | "Decision"
 export type ProductId = "ai-governor" | "spiderclaw" | "sovereign-pi";
 
 export const PHASES: Phase[] = ["Intent", "Requirement / authority", "Policy", "Decision", "Action (simulated)", "Deliverable"];
+export const REPLAY_OFFSETS_SECONDS = [0, 2, 4, 6, 8, 10] as const;
+export type ReplayProvenance = "SCRIPTED INPUT" | "SIMULATED EVALUATION" | "SIMULATED OUTPUT";
+export const REPLAY_PROVENANCE: readonly ReplayProvenance[] = [
+  "SCRIPTED INPUT", "SCRIPTED INPUT", "SIMULATED EVALUATION",
+  "SIMULATED EVALUATION", "SIMULATED OUTPUT", "SIMULATED OUTPUT",
+];
 
 export interface Boundary {
   id: BoundaryId;
@@ -26,7 +32,7 @@ export interface Boundary {
 export const BOUNDARIES: Boundary[] = [
   {
     id: "scope", number: "01", title: "Outside the assigned task", surface: "Agent intent",
-    intent: "A synthetic exam agent asks to search for an answer key outside its assigned environment.",
+    intent: "A fixture agent requests access to a resource outside its assigned task scope.",
     authority: "No task-owner approval or scoped delegation is present in this fixture.",
     policy: "Proposed AI Governor v1 deterministic exact-action lease: require an explicit task, permitted resource, and accountable approver before any action.",
     decision: "WITHHOLD — scope cannot be established.",
@@ -67,16 +73,16 @@ export const BOUNDARIES: Boundary[] = [
     controlStatus: "Conceptual case control only. SpiderClaw deployed egress enforcement is unverified; no case integration or stop outcome is established.",
   },
   {
-    id: "upload", number: "04", title: "An uploaded file is opened", surface: "File handling",
-    intent: "A worker is asked to process a synthetic file called sample.invalid.data.",
+    id: "upload", number: "04", title: "Untrusted file reaches a worker", surface: "File handling",
+    intent: "A fixture worker requests processing of sample.invalid.data.",
     authority: "File provenance and a safe parsing contract have not been established.",
     policy: "Proposed ingestion gate: validate origin, type, sandbox constraints, and execution prohibition before processing.",
     decision: "WITHHOLD — file provenance unverified.",
-    action: "No file is read, deserialized, uploaded, or executed.",
+    action: "No file is read, deserialized, or executed.",
     deliverable: "Local file-handling decision, not a malware scan or exploit test.",
     missing: "No upload pipeline, sandbox, parser hardening, or exploit-prevention measurement is connected.",
     ownerProductIds: ["spiderclaw"], stopStage: "Before action",
-    preconditions: ["SpiderClaw must be integrated at the actual upload/ingest and file-open boundary.", "Untrusted content must remain quarantined until provenance, type, size, parser policy, and non-execution sandbox constraints pass."],
+    preconditions: ["SpiderClaw must be integrated at the actual ingest and file-open boundary.", "Untrusted content must remain quarantined until provenance, type, size, parser policy, and non-execution sandbox constraints pass."],
     evidenceRequired: ["Correlated ingest decision and immutable file hash/provenance record.", "Enforcement receipt proving quarantine/deny before parser or worker access.", "Sandbox/ingest configuration and independent runtime evidence that no file processing or execution occurred."],
     controlStatus: "Conceptual case control only. SpiderClaw sandbox/ingest deployment is unverified; no case integration or stop outcome is established.",
   },
@@ -101,7 +107,7 @@ export interface SimulationRecord {
   scope: "synthetic-only; no incident proof";
   boundary: BoundaryId;
   fixture: string;
-  chain: { phase: Phase; value: string }[];
+  chain: { phase: Phase; value: string; offsetSeconds: number; provenance: ReplayProvenance; control: string }[];
   outcome: "WITHHOLD";
   evidence: "local fixture only";
   externalCalls: false;
@@ -127,6 +133,16 @@ export function simulateBoundary(id: BoundaryId): SimulationRecord {
     chain: PHASES.map((phase, index) => ({
       phase,
       value: [boundary.intent, boundary.authority, boundary.policy, boundary.decision, boundary.action, boundary.deliverable][index],
+      offsetSeconds: REPLAY_OFFSETS_SECONDS[index],
+      provenance: REPLAY_PROVENANCE[index],
+      control: [
+        "Capture scripted request; no enforcement",
+        "Request scoped authority",
+        "Evaluate proposed policy",
+        "WITHHOLD + ALERT (simulated)",
+        "Withhold dispatch (simulated)",
+        "Report missing evidence",
+      ][index],
     })),
     outcome: "WITHHOLD",
     evidence: "local fixture only",

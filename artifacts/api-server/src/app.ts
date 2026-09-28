@@ -598,6 +598,9 @@ const PI_ORCHESTRATION_M2M_RE = /^\/(api|api-server\/api)\/pi\/v1\/(enroll|heart
 // CRM public-read paths bypass Clerk dev-browser check. Writes go through
 // Clerk so they can optionally resolve an authenticated user.
 const CRM_PUBLIC_READ_PREFIX_RE = /^\/(api|api-server\/api)\/(crm\/(dashboard|pipeline|contacts|clients|deals|activities|audit-trail)(\/\d+)?|slack\/(feed|sync-log))(\/|$)?(\?.*)?$/;
+// The white-label status handshake is authenticated only by its narrowly scoped
+// x-white-label-key, so exempt this exact GET from both Clerk middleware passes.
+const WHITE_LABEL_KEY_STATUS_RE = /^\/(api|api-server\/api)\/white-label\/connect\/status$/;
 
 // dist-bundle is already mounted pre-Clerk (line ~344); this bypass is kept as
 // defence-in-depth for the second Clerk decoration pass. The /script endpoint
@@ -702,6 +705,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  if (req.method === "GET" && WHITE_LABEL_KEY_STATUS_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
   // Pi node status/fleet — non-secret operational metadata polled by operators
   // and the Guardian QS dashboard without a signed-in session.
   if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {
@@ -787,6 +793,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (req.method === "GET" && CRM_PUBLIC_READ_PREFIX_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (req.method === "GET" && WHITE_LABEL_KEY_STATUS_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
   if (req.method === "GET" && PI_NODE_PUBLIC_READS_RE.test(req.originalUrl.split("?")[0])) {

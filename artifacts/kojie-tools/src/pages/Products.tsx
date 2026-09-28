@@ -31,16 +31,16 @@ export const GP_PLATFORMS = [
   {
     id: "sovereign-wl-composer",
     name: "Sovereign WL Composer",
-    subtitle: "Branded workspace & security posture",
-    tag: "White label · Workspace governance · Cyber integrations",
-    desc: "Configure a branded workspace and inspect readiness, SpiderClaw availability and PCM cybersecurity governance links. The composer does not purchase licenses, deploy agents, certify hardware, or enforce another product's controls. Product access remains separately governed.",
+    subtitle: "Branded workspace & governed visibility",
+    tag: "White label · Pi/security visibility · Customer-owned governance",
+    desc: "Configure a customer-branded workspace with visibility into reported Pi and security posture, while customers retain governance of their users and keys. Product access is separately licensed and governed; possessing a key alone does not grant full product access. Governed compression is available as a separately licensed capability, not enabled by default. Composer visibility does not verify live enforcement.",
     accent: "#d4a843",
     accentDim: "rgba(212,168,67,0.10)",
     accentBorder: "rgba(212,168,67,0.25)",
     icon: "◇",
     status: "enterprise" as const,
-    stats: [{ label: "Brand", value: "Workspace-specific" }, { label: "Cyber", value: "Integration view" }, { label: "Deployment", value: "Not automatic" }],
-    href: "/sovereign-wl-composer/security",
+    stats: [{ label: "Brand", value: "Workspace-specific" }, { label: "Pi/security", value: "Reported visibility" }, { label: "Users & keys", value: "Customer-governed" }, { label: "Compression", value: "Separate license · opt-in" }],
+    href: "/sovereign-wl-composer",
     linkType: "internal" as const,
     badge: "WORKSPACE",
   },
@@ -490,16 +490,16 @@ export const GP_SERVICES = [
   {
     id: "white-label-program",
     name: "White-Label Deployment Program",
-    subtitle: "Full GP Stack Under Your Brand",
-    tag: "White Label · Reseller · OEM · Custom Branding",
-    desc: "Deploy the entire Guardian Posse stack — Guardian QS, SpiderClaw, VeriGate, Nucleus Codec, MINT Networking, Sovereign Messenger — under your brand. No GP logo visible to your clients. Includes the White-Label Patch Manager (WLPM-CR GP-#1750) for ongoing firmware and software update delivery to your customer fleet with CRTA-signed receipts.",
+    subtitle: "Scoped customer-branded workspace",
+    tag: "White Label · Selected licensed products · Customer governance",
+    desc: "A scoped white-label engagement can configure an approved branded workspace for products separately included in the agreement. Product licenses and access remain independently governed; a key alone does not grant full product access. Customers retain user and key governance. Reported Pi/security posture is visibility, not proof of live enforcement. Governed compression may be licensed separately and is not automatically enabled.",
     accent: "#d4a843",
     accentDim: "rgba(212,168,67,0.10)",
     accentBorder: "rgba(212,168,67,0.25)",
     icon: "Λ",
     status: "live" as const,
-    stats: [{ label: "Brand", value: "100% white-label" }, { label: "Patch Mgr", value: "WLPM-CR · GP-#1750" }, { label: "Products", value: "Full stack" }],
-    href: "/guardian-qs/partners/whitelabel-program",
+    stats: [{ label: "Brand", value: "Scoped workspace" }, { label: "Governance", value: "Customer-owned users / keys" }, { label: "Products", value: "Selected · separately licensed" }],
+    href: "/sovereign-wl-composer",
     linkType: "internal" as const,
     badge: "PARTNER",
   },
@@ -729,14 +729,14 @@ export default function Products() {
           {/* CTA footer */}
           <div style={{ marginTop: 16, padding: "36px 32px", background: card, border: `1px solid ${primaryBorder}`, borderLeft: `3px solid ${primary}`, borderRadius: 16, textAlign: "center" }}>
             <div style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "clamp(22px, 3vw, 32px)", fontWeight: 700, color: fg, marginBottom: 10 }}>
-              Ready to deploy the full GP stack?
+              Explore the Sovereign WL Composer
             </div>
             <p style={{ fontSize: 15, color: "rgba(255,255,255,0.65)", marginBottom: 22, lineHeight: 1.55, maxWidth: 600, margin: "0 auto 22px" }}>
-              Guardian Posse products can be integrated under a scoped agreement without changing their individual licenses or acceptance boundaries. SpiderClaw Standalone remains separately licensed, VeriGate remains a synthetic edge evaluation runtime, and Nucleus components retain their own delivery terms. White Label deploys approved products under your brand only when each selected product is included in the agreement.
+              Configure a branded workspace with reported Pi/security visibility and customer-owned user/key governance. Product access remains separately licensed and governed; possession of a key alone grants no full-product access. Governed compression is available by separate license and selection, not automatically enabled. Composer visibility does not establish live enforcement.
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center" }}>
-              <a href="/guardian-qs/partners/whitelabel-program" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none" }}>
-                White Label Program →
+              <a href="/sovereign-wl-composer" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: primary, color: "#080b0d", fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none" }}>
+                Open Sovereign WL Composer →
               </a>
               <a href="/guardian-qs/services" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "11px 24px", borderRadius: 10, background: "transparent", color: primary, fontWeight: 700, fontSize: 14, fontFamily: "'JetBrains Mono', monospace", letterSpacing: "0.06em", textDecoration: "none", border: `1px solid ${primaryBorder}` }}>
                 Services & Pricing →

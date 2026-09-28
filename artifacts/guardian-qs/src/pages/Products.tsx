@@ -315,22 +315,26 @@ export const PRODUCTS: Product[] = [
     icon: Globe,
     name: "Sovereign WL Composer",
     version: "Composer v1",
-    tagline: "Deploy the Full Stack Under Your Brand",
-    oneLiner: "Configure, theme, and deploy the entire Guardian Posse suite on your own infrastructure with your own identity.",
+    tagline: "A Branded Workspace with Governed Product Visibility",
+    oneLiner:
+      "Configure a customer-branded workspace with visibility into reported Pi and security posture, customer-owned user and key governance, and governed compression as an available separately licensed capability.",
     specs: [
-      { label: "Customization", value: "Full CSS, logo, and domain control" },
-      { label: "Deployment", value: "Kubernetes · Docker · Bare Metal" },
-      { label: "Updates", value: "Continuous signed updates" },
+      { label: "Workspace", value: "Branding and selected product visibility" },
+      { label: "Governance", value: "Customer-owned users and keys" },
+      { label: "Pi & security", value: "Visibility · not verified live enforcement" },
+      { label: "Compression", value: "Governed compression available by separate license; not enabled by default" },
+      { label: "Product access", value: "Separately licensed and governed; a key alone grants no full-product access" },
     ],
     bullets: [
-      "Rebrand Guardian QS, Kojie, and SpiderClaw instantly",
-      "Maintain all underlying cryptographic evidence guarantees",
-      "Host on your own sovereign infrastructure or private cloud",
-      "Manage client instances from a single master composer dashboard",
+      "Present an approved brand and workspace-specific product configuration",
+      "Review reported Pi and security posture; visibility does not establish hardware state or enforce controls",
+      "Keep user and key governance under customer ownership and administration",
+      "Governed compression may be licensed and selected separately; it is not automatically enabled or bundled",
+      "Composer configuration does not itself grant product licenses or full access from possession of a key",
     ],
-    badge: "Enterprise",
+    badge: "White Label · Scoped Licensing",
     ctaLabel: "View Composer",
-    ctaHref: "/sovereign-wl-composer/",
+    ctaHref: "/sovereign-wl-composer",
   },
 
   /* ── FREE TOOLS & EVALUATIONS ─────────────────────────── */
@@ -666,14 +670,14 @@ export default function Products() {
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-cyan-500/20 pb-4">
             <div>
               <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-300">White Label Program</div>
-              <h2 className="text-lg font-semibold text-white">Deploy the full stack under your brand</h2>
+              <h2 className="text-lg font-semibold text-white">A branded workspace, scoped to licensed products</h2>
               <p className="mt-1 max-w-3xl text-xs leading-relaxed text-slate-400">
-                Eligible Guardian Posse products can be configured for customer-branded delivery under a scoped White Label agreement. Availability depends on the selected product and deployment.
+                Sovereign WL Composer provides a branded workspace with reported Pi and security visibility and customer-owned user/key governance. Product access remains separately licensed and governed; possession of a key alone does not grant full product access. Governed compression is an available separately licensed capability, not automatically enabled. Composer visibility does not claim live enforcement.
               </p>
             </div>
             <div className="flex gap-2">
-              <a href="/whitelabel-program" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
-                White Label Program <ArrowRight className="h-3 w-3" />
+              <a href="/sovereign-wl-composer" className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-emerald-300 transition-colors motion-reduce:transition-none hover:bg-emerald-500/20 hover:border-emerald-500/60">
+                Explore Sovereign WL Composer <ArrowRight className="h-3 w-3" />
               </a>
               <a href="/services" className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-mono font-bold tracking-wider text-cyan-300 transition-colors motion-reduce:transition-none hover:bg-cyan-500/20 hover:border-cyan-500/60">
                 Services & Pricing <ExternalLink className="h-3 w-3" />

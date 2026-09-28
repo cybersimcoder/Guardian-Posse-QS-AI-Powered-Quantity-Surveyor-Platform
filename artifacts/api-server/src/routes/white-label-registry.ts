@@ -45,7 +45,16 @@ export const whiteLabelRegistryReady = pool.query(`
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
   );
   ALTER TABLE white_label_partners
-    ADD COLUMN IF NOT EXISTS desktop_nodes JSONB NOT NULL DEFAULT '[]'::jsonb
+    ADD COLUMN IF NOT EXISTS desktop_nodes JSONB NOT NULL DEFAULT '[]'::jsonb;
+  CREATE TABLE IF NOT EXISTS white_label_customer_audit (
+    id BIGSERIAL PRIMARY KEY,
+    partner_slug TEXT NOT NULL,
+    actor_email TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT,
+    details JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )
 `).then(async () => {
   // Retain the BFS partner record without claiming a standalone deployed artifact.
   await pool.query(`
@@ -84,7 +93,7 @@ wlrPublicRouter.get("/white-label-registry", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `SELECT id, slug, name, abbrev, tagline, description, website,
-              primary_color, secondary_color, bg_color, logo_svg,
+              primary_color, secondary_color, bg_color,
                licensed_modules, compliance_frameworks, status, artifact_path,
                created_at, updated_at
        FROM white_label_partners
@@ -104,7 +113,7 @@ wlrPublicRouter.get("/white-label-registry/:slug", async (req, res) => {
   try {
     const { rows } = await pool.query(
       `SELECT id, slug, name, abbrev, tagline, description, website,
-              primary_color, secondary_color, bg_color, logo_svg,
+              primary_color, secondary_color, bg_color,
               licensed_modules, compliance_frameworks, status, artifact_path,
               created_at, updated_at
        FROM white_label_partners
@@ -136,38 +145,12 @@ wlrProtectedRouter.get("/white-label-registry-admin", async (_req, res) => {
 // ── POST /api/white-label-registry  (protected) ──────────────────────────────
 wlrProtectedRouter.post("/white-label-registry", async (req, res) => {
   await whiteLabelRegistryReady;
-  const {
-    slug, name, abbrev = "", tagline = "", description = "", website = "",
-    logo_svg, primary_color = "#1A6FD6", secondary_color = "#C0CEDD",
-    bg_color = "#050D1A", licensed_modules = [], compliance_frameworks = [],
-    pi_nodes = [], desktop_nodes = [], contact_name, contact_email, status = "onboarding",
-    artifact_path, crm_company_id, notes,
-  } = req.body as Record<string, unknown>;
-
-  if (!slug || !name) return res.status(400).json({ error: "slug and name are required" });
-
-  try {
-    const { rows } = await pool.query(
-      `INSERT INTO white_label_partners
-        (slug, name, abbrev, tagline, description, website, logo_svg,
-         primary_color, secondary_color, bg_color,
-         licensed_modules, compliance_frameworks, pi_nodes, desktop_nodes,
-         contact_name, contact_email, status, artifact_path, crm_company_id, notes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
-       RETURNING *`,
-      [slug, name, abbrev, tagline, description, website, logo_svg ?? null,
-       primary_color, secondary_color, bg_color,
-       JSON.stringify(licensed_modules), JSON.stringify(compliance_frameworks),
-       JSON.stringify(pi_nodes), JSON.stringify(desktop_nodes),
-       contact_name ?? null, contact_email ?? null, status, artifact_path ?? null,
-       crm_company_id ?? null, notes ?? null],
-    );
-    res.status(201).json({ partner: rows[0] });
-  } catch (e: unknown) {
-    const pg = e as { code?: string };
-    if (pg?.code === "23505") return res.status(409).json({ error: "Slug already exists" });
-    res.status(500).json({ error: "Failed to create partner" });
-  }
+  // New workspaces must be provisioned through the customer control plane,
+  // which creates the initial pending superuser membership atomically.
+  res.status(410).json({
+    error: "Legacy registry creation is disabled",
+    redirect: "/api/white-label-customers",
+  });
 });
 
 // ── PATCH /api/white-label-registry/:slug  (protected) ───────────────────────
@@ -198,6 +181,12 @@ wlrProtectedRouter.patch("/white-label-registry/:slug", async (req, res) => {
       values,
     );
     if (!rows.length) return res.status(404).json({ error: "Partner not found" });
+    const actor = String((req as any).verifiedEmail ?? "platform-admin").toLowerCase();
+    await pool.query(
+      `INSERT INTO white_label_customer_audit (partner_slug,actor_email,action,details)
+       VALUES ($1,$2,'branding_updated',$3::jsonb)`,
+      [req.params.slug, actor, JSON.stringify({ fields: allowed.filter(key => key in req.body) })],
+    );
     res.json({ partner: rows[0] });
   } catch {
     res.status(500).json({ error: "Failed to update partner" });
@@ -214,6 +203,12 @@ wlrProtectedRouter.delete("/white-label-registry/:slug", async (req, res) => {
       [req.params.slug],
     );
     if (!rows.length) return res.status(404).json({ error: "Partner not found" });
+    const actor = String((req as any).verifiedEmail ?? "platform-admin").toLowerCase();
+    await pool.query(
+      `INSERT INTO white_label_customer_audit (partner_slug,actor_email,action)
+       VALUES ($1,$2,'customer_archived')`,
+      [req.params.slug, actor],
+    );
     res.json({ archived: true });
   } catch {
     res.status(500).json({ error: "Failed to archive partner" });

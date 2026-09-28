@@ -45,12 +45,21 @@ describe("Products — static smoke", () => {
     expect(screen.getByText("Pen Testing Pi — Pi 2")).toBeTruthy();
     expect(screen.getByText("SpiderClaw Standalone")).toBeTruthy();
     expect(screen.getByText("PCM4 Nucleus Edge")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Explore Sovereign WL Composer/ }).getAttribute("href"))
+      .toBe("/sovereign-wl-composer");
     const { PRODUCTS } = await import("../Products");
+    const whiteLabel = PRODUCTS.find((product) => product.id === "sovereign-wl");
     const pi2 = PRODUCTS.find((product) => product.id === "pen-testing-pi");
     const verigate = PRODUCTS.find((product) => product.id === "verigate");
     const gpRtos = PRODUCTS.find((product) => product.id === "gp-rtos");
     const spiderClaw = PRODUCTS.find((product) => product.id === "spiderclaw");
     const pcm4 = PRODUCTS.find((product) => product.id === "pcm4-nucleus-edge");
+    expect(whiteLabel?.ctaHref).toBe("/sovereign-wl-composer");
+    expect(whiteLabel?.oneLiner).toMatch(/branded workspace.*reported Pi and security posture.*customer-owned user and key governance/i);
+    expect(whiteLabel?.oneLiner).toMatch(/separately licensed capability/i);
+    expect(whiteLabel?.oneLiner).not.toMatch(/automatically enabled/i);
+    expect(whiteLabel?.bullets.join(" ")).toMatch(/full access from possession of a key/i);
+    expect(whiteLabel?.bullets.join(" ")).toMatch(/does not establish hardware state or enforce controls/i);
     expect(pi2?.specs).toContainEqual({
       label: "Pricing",
       value: "From $7,500 + $990/month or $9,900/year",

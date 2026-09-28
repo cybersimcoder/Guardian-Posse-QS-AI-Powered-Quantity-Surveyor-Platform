@@ -227,7 +227,6 @@ import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity
 import mintLayer3SupportRouter from "./mint-layer3-support.js";
 import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
-import defenseCaseHandoutRouter from "./defense-case-handout.js";
 
 const router: IRouter = Router();
 
@@ -257,7 +256,6 @@ router.use(agentActivityPublicRouter);
 // strictly passive; owner/global reads and admin binding routes gate themselves.
 router.use(pi2EvidenceRouter);
 // User-authored Defense Case material has its own signed-in-only API route.
-router.use(defenseCaseHandoutRouter);
 // MINT Layer 3 support policy and deterministic fail-closed decisions.
 // Mounted before the auth wall, but each endpoint enforces requireAuth itself.
 router.use(mintLayer3SupportRouter);
@@ -567,6 +565,11 @@ router.use(wlrPublicRouter);
 // the legacy bearer-token protectedRouter wall.
 import whiteLabelTelemetryRouter from "./white-label-telemetry.js";
 router.use(whiteLabelTelemetryRouter);
+
+// Customer provisioning and private tenant resources require verified Clerk
+// identity; mount before the broad legacy bearer-token auth wall.
+import whiteLabelCustomersRouter from "./white-label-customers.js";
+router.use(whiteLabelCustomersRouter);
 
 // ── Protected routes (valid JWT Bearer token required) ───────────────────────
 const protectedRouter = Router();

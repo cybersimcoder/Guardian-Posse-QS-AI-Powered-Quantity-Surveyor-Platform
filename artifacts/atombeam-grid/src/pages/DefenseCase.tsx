@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { useAuth } from "@clerk/react";
-import { ArrowLeft, ArrowUpRight, Download, FileText, LockKeyhole, Play, RotateCcw, Shield, Waypoints } from "lucide-react";
-import { API_BASE } from "@/lib/api";
+import { ArrowLeft, ArrowUpRight, Download, FileText, LockKeyhole, Pause, Play, RotateCcw, Shield, Waypoints } from "lucide-react";
 import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
 import "./DefenseCase.css";
 
@@ -12,64 +10,33 @@ const PRODUCT_LABELS: Record<ProductId, string> = {
   "sovereign-pi": "Sovereign Pi",
 };
 
-const DEVICES = [
-  { name: "Bash Bunny", status: "Synthetic local-copy tests only" },
-  { name: "Packet Squirrel", status: "Gated offline staging path" },
-  { name: "SharkJack", status: "Legacy SCP / unverified host" },
-  { name: "WiFi Pineapple", status: "Legacy SCP / unverified host" },
-  { name: "LAN Turtle", status: "Legacy SCP / unverified host" },
-];
-
 export default function DefenseCase() {
-  const { getToken } = useAuth();
   const [selected, setSelected] = useState<BoundaryId>("scope");
   const [revealed, setRevealed] = useState(0);
-  const [handoutUrl, setHandoutUrl] = useState<string | null>(null);
-  const [handoutStatus, setHandoutStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [handoutError, setHandoutError] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
   const boundary = BOUNDARIES.find(item => item.id === selected)!;
   const record = simulateBoundary(selected);
 
   useEffect(() => {
-    let active = true;
-    let objectUrl: string | null = null;
-    async function loadHandout() {
-      try {
-        let token: string | null = null;
-        try { token = await getToken(); } catch { /* local Hub sessions use platform_token below */ }
-        token ??= localStorage.getItem("platform_token");
-        if (!token) throw new Error("Sign in to view the user-authored handout.");
-        const response = await fetch(`${API_BASE}pi-fleet/defense-case/handout`, {
-          credentials: "include",
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!response.ok) {
-          if (response.status === 401 || response.status === 403) {
-            throw new Error("Access denied. Sign in with an authorized GP Grid account to view this handout.");
-          }
-          throw new Error(`Handout unavailable (HTTP ${response.status}). Please try again later.`);
-        }
-        const blob = await response.blob();
-        if (active) {
-          objectUrl = URL.createObjectURL(blob);
-          setHandoutUrl(objectUrl);
-          setHandoutStatus("ready");
-        }
-      } catch (error) {
-        if (active) {
-          setHandoutError(error instanceof Error ? error.message : "Unable to load the handout.");
-          setHandoutStatus("error");
-        }
-      }
-    }
-    void loadHandout();
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [getToken]);
+    if (!playing || revealed >= PHASES.length) return;
+    const timer = window.setInterval(() => setRevealed(value => Math.min(value + 1, PHASES.length)), 1200 / speed);
+    return () => window.clearInterval(timer);
+  }, [playing, revealed, speed]);
 
-  function select(id: BoundaryId) { setSelected(id); setRevealed(0); }
+  useEffect(() => {
+    if (revealed === PHASES.length) setPlaying(false);
+  }, [revealed]);
+
+  function select(id: BoundaryId) { setPlaying(false); setSelected(id); setRevealed(0); }
+  function reset() { setPlaying(false); setRevealed(0); }
+  function togglePlayback() {
+    if (playing) setPlaying(false);
+    else {
+      if (revealed === PHASES.length) setRevealed(0);
+      setPlaying(true);
+    }
+  }
   function download() {
     if (revealed !== PHASES.length) return;
     const blob = new Blob([JSON.stringify(record, null, 2)], { type: "application/json" });
@@ -84,59 +51,50 @@ export default function DefenseCase() {
   return <main className="defense-case" data-testid="page-defense-case">
     <div className="dc-shell">
       <nav className="dc-top" aria-label="Defense case navigation">
-        <div className="dc-brand"><span className="dc-brand-mark"><Shield size={16} strokeWidth={1.7} /></span><span>GUARDIAN POSSE <span style={{ color: "#a0b6b8", fontWeight: 400 }}>/ GP GRID</span></span></div>
+        <div className="dc-brand"><span className="dc-brand-mark"><Shield size={16} strokeWidth={1.7} /></span><span>GUARDIAN POSSE <span style={{ color: "#fff", fontWeight: 400 }}>/ GP GRID</span></span></div>
         <Link href="/pi-fleet" className="dc-back dc-mono" data-testid="link-defense-back-fleet"><ArrowLeft size={14} /> Back to Pi Fleet</Link>
       </nav>
 
       <header className="dc-hero">
         <div>
-          <div className="dc-mono dc-kicker">Pi Fleet / Defense case / 2026.07</div>
-          <h1>Where the <em>boundary</em> breaks.</h1>
-          <p className="dc-lead">A five-point decision study of agent scope, shared tools, outbound relays, file execution, and device enrollment. Follow each proposed control from intent to a clearly limited deliverable.</p>
+          <div className="dc-mono dc-kicker">Pi Fleet / Defense case / Control-path laboratory</div>
+          <h1>Before the <em>boundary</em> breaks.</h1>
+          <p className="dc-lead">Trace five bounded control paths: scope, shared tools, outbound routing, file handling, and device enrollment. Every signal below is scripted in the browser.</p>
         </div>
         <aside className="dc-hero-note">
-          <strong className="dc-mono">Evidence notice / read first</strong>
-          Based on a user-provided July 2026 OpenAI / Hugging Face case-study account. Its external facts and timeline have not been independently validated here. GP did not demonstrably stop this incident.
+          <strong className="dc-mono">Evidence boundary / read first</strong>
+          SYNTHETIC REPLAY. This page does not read live telemetry or demonstrate an actual intervention. Relative times are fixture offsets, not incident timestamps.
         </aside>
       </header>
 
       <section className="dc-status-strip" aria-label="Assurance classification">
-        <div><span className="dc-mono dc-kicker">01 / Conceptual target</span><b>Decision before action</b><p>These five gates describe how a GP control could be designed.</p></div>
-        <div><span className="dc-mono dc-kicker">02 / Existing software</span><b>Separate evidence surfaces</b><p>Pi Fleet governance and signed Pi2 evidence views exist, but are not linked to this case.</p></div>
-        <div><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>03 / Not established</span><b>No incident prevention claim</b><p>No end-to-end integration, deployed containment, or response time is measured here.</p></div>
+        <div><span className="dc-mono dc-kicker">01 / Fixture input</span><b>Bounded scripted events</b><p>No real identifiers, connections, actions, or instrument readings.</p></div>
+        <div><span className="dc-mono dc-kicker">02 / Proposed response</span><b>Decision before action</b><p>Control behavior is modeled, not observed in deployment.</p></div>
+        <div><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>03 / Evidence gap</span><b>No prevention claim</b><p>Actual enforcement, containment, and latency remain unverified.</p></div>
       </section>
 
-      <section className="dc-handout" aria-labelledby="handout-title" data-testid="section-user-handout">
-        <div className="dc-handout-copy">
-          <div className="dc-mono dc-kicker">User-provided document / authenticated access</div>
-          <h2 id="handout-title">HF incident handout.</h2>
-          <div className="dc-handout-warning" role="note" data-testid="notice-handout-disclaimer">
-            <strong>Unverified user-authored hypothetical advocacy — not GP evidence.</strong>
-            <p>The brochure's external facts are not independently verified. GP did not demonstrate incident prevention, real-world enforcement, or hardware attestation. DefenseCase remains a synthetic decision study.</p>
-          </div>
-          {handoutStatus === "loading" && <p role="status" data-testid="status-handout">Checking authenticated access to the PDF…</p>}
-          {handoutStatus === "error" && <p className="dc-handout-error" role="alert" data-testid="status-handout-error">{handoutError}</p>}
-          {handoutStatus === "ready" && handoutUrl && <div className="dc-handout-actions">
-            <a className="dc-button" href={handoutUrl} download="HF_Incident_Handout_v2.pdf" data-testid="link-download-hf-handout"><Download size={14} /> Download original PDF</a>
-            <a className="dc-link dc-mono" href={handoutUrl} target="_blank" rel="noreferrer" data-testid="link-open-hf-handout">Open PDF in a new tab <ArrowUpRight size={13} /></a>
-          </div>}
+      <section className="dc-replay-frame" aria-label="Synthetic replay control path" data-testid="section-synthetic-replay">
+        <div className="dc-replay-topline"><strong className="dc-mono dc-replay-label">SYNTHETIC REPLAY</strong><span className="dc-mono">Fixed fixture · no network · relative clock T+00:00 → T+00:10</span></div>
+        <div className="dc-path" role="img" aria-label={`Six-stage control path; ${revealed} of ${PHASES.length} stages reached`}>
+          {record.chain.map((step, index) => <div key={step.phase} className="dc-path-node" data-active={index < revealed} data-current={index === revealed - 1} aria-hidden="true">
+            <span className="dc-path-dot">{String(index + 1).padStart(2, "0")}</span>
+            <strong>{step.phase}</strong><small>T+00:{String(step.offsetSeconds).padStart(2, "0")}</small>
+          </div>)}
         </div>
-        {handoutStatus === "ready" && handoutUrl && <iframe
-          className="dc-handout-viewer"
-          src={handoutUrl}
-          title="User-authored HF incident brochure PDF"
-          data-testid="viewer-hf-handout"
-        />}
+        <div className="dc-replay-readout">
+          <div><span className="dc-mono dc-kicker">Current frame / {revealed === 0 ? "Standby" : record.chain[revealed - 1].provenance}</span><h3 data-testid="text-replay-stage">{revealed === 0 ? "Awaiting playback" : record.chain[revealed - 1].phase}</h3><p>{revealed === 0 ? "Choose a scenario and press Play or advance one frame. Nothing is sent to a device or relay." : record.chain[revealed - 1].value}</p></div>
+          <aside><span className="dc-mono">Proposed control point</span><b data-testid="text-replay-control">{revealed === 0 ? "No decision yet" : record.chain[revealed - 1].control}</b><span>{revealed === 0 ? "T+00:00 / relative fixture clock" : `T+00:${String(record.chain[revealed - 1].offsetSeconds).padStart(2, "0")} / relative fixture clock`}</span><p className="dc-authority" data-testid="text-requested-authority"><strong>Requested authority / check</strong>{boundary.authority}</p><p className="dc-authority"><strong>Observed source</strong>None. All frames are scripted or simulated.</p></aside>
+        </div>
       </section>
 
       <section className="dc-mapping" aria-labelledby="matching-controls-title" data-testid="section-control-mapping">
         <div className="dc-section-head">
-          <div><div className="dc-mono dc-kicker">Proposed ownership / not an integration claim</div><h2 id="matching-controls-title">Matching-controls matrix.</h2></div>
+          <div><div className="dc-mono dc-kicker">Proposed ownership / not an integration claim</div><h2 id="matching-controls-title">From model to evidence.</h2></div>
           <p>Each row names the proposed owner, stop point, prerequisites, and evidence needed before anyone could claim a real stop.</p>
         </div>
         <div className="dc-board-callout">
           <strong>Owner evidence is separate from this synthetic case.</strong>
-          <span>For owner-configured product assignments, polled signed Pi presence, and bounded historical receipts, consult the PI Fleet board. Most products do not yet emit a node-linked action trail; these records do not prove any control stopped this case.</span>
+          <span>Consult the Pi Fleet board for owner-configured product assignments and available signed presence evidence. Those records are separate from this browser replay and cannot establish a real stop.</span>
           <Link href="/pi-fleet" className="dc-button dc-board-link" data-testid="link-defense-product-governance">Open PI Fleet product governance board <ArrowUpRight size={14} /></Link>
         </div>
         <div className="dc-matrix-scroll" role="region" aria-label="Matching control mapping table" tabIndex={0}>
@@ -156,8 +114,8 @@ export default function DefenseCase() {
 
       <section className="dc-section" aria-labelledby="workbench-title">
         <div className="dc-section-head">
-          <div><div className="dc-mono dc-kicker">The boundary workbench / synthetic only</div><h2 id="workbench-title">Trace the decision.</h2></div>
-          <p>Choose a failure point. Advance the fixed fixture step by step; nothing executes outside your browser.</p>
+          <div><div className="dc-mono dc-kicker">Playback desk / SYNTHETIC REPLAY</div><h2 id="workbench-title">Trace the decision.</h2></div>
+          <p>Choose a scenario. Play its fixed six-frame script or inspect each frame manually; nothing executes outside your browser.</p>
         </div>
         <div className="dc-workbench">
           <nav className="dc-boundaries" aria-label="Scenario boundaries">
@@ -170,45 +128,45 @@ export default function DefenseCase() {
               <div><span className="dc-mono dc-kicker">Scenario {boundary.number} / {boundary.surface}</span><h3 data-testid="text-selected-boundary">{boundary.title}</h3></div>
               <span className="dc-pill dc-mono">Local fixture only</span>
             </div>
-            <p className="dc-console-intro">Deterministic policy walkthrough. The fixture contains invented identifiers and reserved .invalid names; it does not attempt a connection, upload, scan, command, or enrollment.</p>
+             <p className="dc-console-intro">Deterministic policy walkthrough. Inputs are fixture text with reserved .invalid names. SCRIPTED INPUT is not observed telemetry; all evaluations and outputs are simulated. No connections, scans, commands, or enrollments occur.</p>
             <div className="dc-actions">
-              <button className="dc-button" type="button" onClick={() => setRevealed(value => Math.min(value + 1, PHASES.length))} disabled={revealed === PHASES.length} data-testid="button-advance-simulation"><Play size={14} /> {revealed === 0 ? "Start local trace" : revealed === PHASES.length ? "Trace complete" : "Advance one step"}</button>
-              <button className="dc-button dc-button-secondary" type="button" onClick={() => setRevealed(0)} disabled={revealed === 0} data-testid="button-reset-simulation"><RotateCcw size={14} /> Reset</button>
+               <button className="dc-button" type="button" onClick={togglePlayback} data-testid="button-toggle-playback">{playing ? <Pause size={14} /> : <Play size={14} />} {playing ? "Pause" : revealed === PHASES.length ? "Replay" : "Play"}</button>
+               <button className="dc-button dc-button-secondary" type="button" onClick={() => setRevealed(value => Math.min(value + 1, PHASES.length))} disabled={revealed === PHASES.length || playing} data-testid="button-advance-simulation">Step +1</button>
+               <button className="dc-button dc-button-secondary" type="button" onClick={reset} disabled={revealed === 0 && !playing} data-testid="button-reset-simulation"><RotateCcw size={14} /> Reset</button>
+               <label className="dc-speed">Speed <select value={speed} onChange={event => setSpeed(Number(event.target.value))} data-testid="select-playback-speed" aria-label="Playback speed"><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select></label>
               <button className="dc-button dc-button-secondary" type="button" onClick={download} disabled={revealed !== PHASES.length} data-testid="button-download-simulation"><Download size={14} /> Download simulation JSON</button>
             </div>
             <ol className="dc-trace" data-testid="list-simulation-trace">
-              {record.chain.map((step, index) => <li key={step.phase} data-pending={index >= revealed ? "true" : undefined} style={index < revealed ? { animationDelay: `${index * 45}ms` } : undefined}>
-                <span className="dc-mono">{String(index + 1).padStart(2, "0")}</span><strong>{step.phase}</strong><p data-testid={`text-step-${index + 1}`}>{index < revealed ? step.value : "Awaiting local step"}</p>
+               {record.chain.map((step, index) => <li key={step.phase} data-pending={index >= revealed ? "true" : undefined} data-current={index === revealed - 1 ? "true" : undefined}>
+                 <span className="dc-mono">T+00:{String(step.offsetSeconds).padStart(2, "0")}</span><strong>{step.phase}<small className="dc-mono" style={{ display: "block", marginTop: 4, color: "#fff" }}>{step.provenance}</small></strong><p data-testid={`text-step-${index + 1}`}>{index < revealed ? <>{step.value}<br /><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>Control: {step.control}</span></> : "Awaiting local step"}</p>
               </li>)}
             </ol>
             <div className="dc-footnote" role="status" data-testid="status-simulation-outcome">
-              <strong>{revealed === PHASES.length ? "WITHHOLD / simulated decision." : `${revealed} of ${PHASES.length} local steps shown.`}</strong> {revealed === PHASES.length ? "No real control was exercised. " : ""}{boundary.missing}
+               <strong>{revealed === PHASES.length ? "WITHHOLD / simulated decision." : `${revealed} of ${PHASES.length} local steps shown.`}</strong> {revealed === PHASES.length ? "No real control was exercised. " : ""}{boundary.missing}
             </div>
           </div>
         </div>
         <div className="dc-evidence">
           <article>
             <FileText size={23} color="var(--dc-accent)" strokeWidth={1.5} />
-            <div className="dc-mono dc-kicker" style={{ marginTop: 22 }}>Evidence lane A / local loot</div>
-            <h3>HaK5 device artifacts</h3>
-            <p>The offline loot-sync script lists these device paths, but listing is not verified collection. Bash Bunny has synthetic local-copy tests; Packet Squirrel has a gated offline staging path. SharkJack, WiFi Pineapple, and LAN Turtle use legacy SCP paths with host verification disabled and are inventory/legacy unverified only. None establishes a connected device or a successful capture.</p>
-            <div className="dc-device-list">{DEVICES.map(device => <span className="dc-device" key={device.name}><b>{device.name}</b><small>{device.status}</small></span>)}</div>
-            <p>The browser cannot read Pi-local <code>/var/gp/loot/</code>. Those files are separate from owner-bound signed Pi2 evidence; this page does not read either source.</p>
-            <p className="dc-mono" style={{ marginTop: 22 }}>Source: scripts/offline/loot-sync.sh</p>
+             <div className="dc-mono dc-kicker" style={{ marginTop: 22 }}>Evidence lane A / enforcement</div>
+             <h3>Prove the stop point</h3>
+             <p>To move beyond a fixture, instrument the actual request and enforcement boundary. Bind a versioned policy, requested authority, decision, and action ID to the same trace. Capture a tamper-evident deny or alert receipt before dispatch, then verify from an independent downstream audit that the action never ran.</p>
+             <p>Measure latency at that deployed boundary and test bypass paths. A browser replay cannot do any of this.</p>
           </article>
           <article>
             <LockKeyhole size={23} color="var(--dc-accent)" strokeWidth={1.5} />
-            <div className="dc-mono dc-kicker" style={{ marginTop: 22 }}>Evidence lane B / signed Pi2</div>
-            <h3>A receipt is not a whole chain</h3>
-            <p>Signed Pi2 source evidence, if available in the owner-scoped fleet view, is distinct from locally staged HaK5 loot and from this browser fixture. Neither proves the intent, approval, policy mapping, action, and physical outcome of this case.</p>
-            <p>No live Pi2 read occurs on this page. Consult the fleet baseline for provenance, freshness, and explicit gaps.</p>
+             <div className="dc-mono dc-kicker" style={{ marginTop: 22 }}>Evidence lane B / fleet context</div>
+             <h3>Keep provenance separate</h3>
+             <p>Observed Pi presence or signed fleet evidence, where available, is not the same thing as an observed policy decision. The Pi Fleet board is the separate source for owner-scoped fleet context. This page does not read it.</p>
+             <p>A real prevention claim would also require correlated action receipts, independent non-execution evidence, complete coverage, and repeatable tests under a deployed configuration.</p>
             <Link href="/pi-fleet" className="dc-link dc-mono" data-testid="link-defense-governance">Review PI Fleet owner evidence <ArrowUpRight size={13} /></Link>
           </article>
         </div>
       </section>
       <footer className="dc-source">
-        <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />The case study is a user-provided account, not independently validated incident reporting. Its cited external sources are not verified by this demo. The downloaded JSON is a synthetic browser-generated decision trace, explicitly labeled <strong>no incident proof</strong>.</p>
-        <span className="dc-mono">GP Grid / PCM × RTOS / bounded case study</span>
+         <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />SYNTHETIC REPLAY only. This browser-generated decision trace is not live telemetry, a connected relay, or evidence of real prevention. Exported JSON is explicitly labeled <strong>no incident proof</strong>.</p>
+         <span className="dc-mono">GP Grid / PCM × RTOS / bounded replay</span>
       </footer>
     </div>
   </main>;

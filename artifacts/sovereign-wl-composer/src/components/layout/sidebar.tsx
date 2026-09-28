@@ -1,4 +1,4 @@
-import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio } from 'lucide-react';
+import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio, Users } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { useWorkspaceStore } from '@/lib/use-workspace';
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: '/modules', label: 'Modules', icon: Blocks },
   { href: '/automations', label: 'Automations', icon: Zap },
   { href: '/brand', label: 'Brand & Identity', icon: Palette },
+  { href: '/customer-access', label: 'Customer Access', icon: Users },
   { href: '/security', label: 'Security & Posture', icon: ShieldCheck },
 ];
 

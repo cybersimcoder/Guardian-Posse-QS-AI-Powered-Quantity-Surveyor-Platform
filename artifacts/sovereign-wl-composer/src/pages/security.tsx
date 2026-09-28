@@ -1,172 +1,51 @@
-import { useWorkspaceStore } from '@/lib/use-workspace';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowUpRight, Check, CircleAlert, Fingerprint, KeyRound, LockKeyhole, Radar, Server, ShieldCheck } from 'lucide-react';
+import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import { INITIAL_READINESS } from '@/lib/data';
-import { ShieldCheck, Server, Lock, Fingerprint, Activity, Info, ArrowUpRight } from 'lucide-react';
+import { useWorkspaceStore } from '@/lib/use-workspace';
+
+const integrations = [
+  { title: 'SpiderClaw evidence collection', detail: 'Inventory and control mapping for supported customer-owned Linux systems. This Composer does not install SpiderClaw. Collected signals require independent review; they are not compliance findings.', route: '/guardianposse-grid/spiderclaw-standalone', label: 'Review package scope', icon: Radar },
+  { title: 'PCM cybersecurity governance', detail: 'Explore receipt and policy context in Grid. A displayed receipt is not a hardware attestation, assessment approval or cross-product license.', route: '/guardianposse-grid/', label: 'Explore Grid', icon: Fingerprint },
+  { title: 'AI / evidence record', detail: 'AI decision provenance belongs to the evidence product. This Composer view does not replicate its evidence ledger or authorize model operations.', route: '/ai-governance-evidence/', label: 'Explore evidence', icon: ShieldCheck },
+];
 
 export default function SecurityPage() {
   const { config, isLoaded } = useWorkspaceStore();
+  if (!isLoaded) return <div className="p-6 md:p-10 space-y-5 animate-pulse" aria-label="Loading security posture"><div className="h-40 rounded-2xl bg-muted" /><div className="h-64 rounded-2xl bg-muted" /></div>;
 
-  if (!isLoaded) return null;
+  const cuiSelected = config.enabledModuleIds.includes('cui-enclave');
+  const reviewCount = INITIAL_READINESS.filter(check => check.state !== 'ready' && (check.id !== 'rc-cui' || cuiSelected)).length;
 
-  const requiresCui = config.enabledModuleIds.includes('cui-enclave');
+  return <main className="max-w-7xl mx-auto w-full p-4 md:p-8 lg:p-10 space-y-9">
+    <header className="rounded-[1.75rem] overflow-hidden bg-[#172a39] text-[#f5f3e9] p-6 md:p-10 grid lg:grid-cols-[1.2fr_.8fr] gap-8 items-end">
+      <div><p className="font-mono text-[11px] uppercase tracking-[.2em] text-[#e1ba7f] mb-5">Trust boundaries / Workspace review</p><h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.08]">Know what is configured.<br /><span className="text-[#e1ba7f]">Know what is not.</span></h1><p className="mt-5 text-sm md:text-base leading-relaxed text-[#d0d9d9] max-w-xl">Review the Composer’s readiness snapshot and follow product boundaries for evidence, cybersecurity and isolated operations.</p></div>
+      <div className="rounded-xl border border-[#829198]/50 p-5 bg-[#ffffff]/5"><div className="flex items-center justify-between gap-3"><span className="font-mono text-xs text-[#e1ba7f] uppercase tracking-wider">Review posture</span><CircleAlert className="size-5 text-[#e1ba7f]" /></div><p className="text-2xl font-semibold mt-4">{reviewCount} checks need review</p><p className="text-xs leading-relaxed text-[#b6c5c9] mt-2">Based on Composer sample readiness data, not a live compliance assessment or deployed-system verification.</p></div>
+    </header>
 
-  return (
-    <div className="p-4 md:p-8 max-w-6xl mx-auto w-full animate-in fade-in duration-500">
-      <div className="mb-6 md:mb-8">
-        <h1 className="text-2xl md:text-3xl font-bold font-sans tracking-tight mb-2">Security & Posture</h1>
-        <p className="text-muted-foreground max-w-3xl text-sm md:text-base">
-          Inspect readiness guardrails, isolation boundaries, and cryptographic proof configurations for the workspace deployment.
-        </p>
-      </div>
-
-      <section aria-label="Cybersecurity integrations" className="mb-8">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-          <div>
-            <div className="text-xs uppercase tracking-widest font-mono text-accent mb-2">Available integrations · evidence boundaries</div>
-            <h2 className="text-xl font-semibold">Cybersecurity signals, not certifications</h2>
-          </div>
-          <Badge variant="outline">{config.organizationName} workspace</Badge>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="border-accent/30 bg-accent/5">
-            <CardHeader>
-              <CardTitle className="text-base">SpiderClaw evidence collection</CardTitle>
-              <CardDescription>Available separately for supported customer-owned Linux systems.</CardDescription>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-3">
-              <p>Observed metadata, inventories and control mappings are signals for review. This workspace does not install SpiderClaw, verify a target host, or turn mappings into compliance determinations.</p>
-              <a className="inline-flex items-center gap-1 text-accent underline underline-offset-4" href="/guardianposse-grid/spiderclaw-standalone">Review supported package scope <ArrowUpRight className="w-3 h-3" /></a>
-            </CardContent>
-          </Card>
-          <Card className="border-accent/30 bg-accent/5">
-            <CardHeader>
-              <CardTitle className="text-base">PCM cybersecurity governance</CardTitle>
-              <CardDescription>Available Grid evidence and governance surfaces.</CardDescription>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground space-y-3">
-              <p>Inspect receipt and policy context in Grid. A displayed receipt is not proof of physical hardware, a validated deployment, an approved assessment, or a license to run another product.</p>
-              <a className="inline-flex items-center gap-1 text-accent underline underline-offset-4" href="/guardianposse-grid/">Explore Grid governance <ArrowUpRight className="w-3 h-3" /></a>
-            </CardContent>
-          </Card>
-        </div>
-        <p className="text-xs text-muted-foreground mt-3">Integration availability is not automatic enablement for {config.organizationName}. Access and licensing remain subject to the selected product's own terms and deployment boundary.</p>
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-primary" /> Readiness Gates
-            </CardTitle>
-            <CardDescription>
-              Deployment is blocked until all mandatory readiness checks pass.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {INITIAL_READINESS.map((check) => {
-              
-              // Dynamically resolve CUI check based on actual module selection
-              let effectiveState = check.state;
-              if (check.id === 'rc-cui') {
-                effectiveState = requiresCui ? 'review' : 'ready';
-              }
-              
-              return (
-                <div key={check.id} className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:bg-muted/10 transition-colors">
-                  <div className="mt-0.5">
-                    {effectiveState === 'ready' ? (
-                      <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-600">
-                        <ShieldCheck className="w-4 h-4" />
-                      </div>
-                    ) : effectiveState === 'review' ? (
-                      <div className="w-6 h-6 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-600">
-                        <Activity className="w-4 h-4" />
-                      </div>
-                    ) : (
-                      <div className="w-6 h-6 rounded-full bg-destructive/20 flex items-center justify-center text-destructive">
-                        <Lock className="w-4 h-4" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-sm">{check.label}</h4>
-                      <Badge variant={effectiveState === 'ready' ? 'success' : effectiveState === 'review' ? 'warning' : 'destructive'} className="text-[10px]">
-                        {effectiveState.toUpperCase()}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {check.id === 'rc-cui' && !requiresCui 
-                        ? 'CUI Enclave module not enabled; check bypassed.' 
-                        : check.detail}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-
-        <div className="space-y-6">
-          <Card className="bg-primary text-primary-foreground border-primary-border overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-              <Fingerprint className="w-32 h-32" />
-            </div>
-            <CardHeader>
-              <CardTitle className="text-lg text-primary-foreground flex items-center gap-2">
-                <Fingerprint className="w-5 h-5" /> Root of Trust
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-primary-foreground/90 relative z-10">
-              <div>
-                <div className="text-xs opacity-70 font-mono uppercase mb-1">Identity Provider</div>
-                <div className="font-semibold text-sm">Guardian IAM (OIDC)</div>
-              </div>
-              <div>
-                <div className="text-xs opacity-70 font-mono uppercase mb-1">Evidence Ledger</div>
-                <div className="font-semibold text-sm">Immutable Append-Only Log</div>
-              </div>
-              <div>
-                <div className="text-xs opacity-70 font-mono uppercase mb-1">Key Custody</div>
-                <div className="font-semibold text-sm flex items-center gap-2">
-                  Cloud HSM <Badge variant="outline" className="border-primary-foreground/30 text-primary-foreground/80 text-[10px]">FIPS 140-2 L3</Badge>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Server className="w-5 h-5" /> Isolation Topology
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="border rounded p-3 text-sm flex justify-between items-center bg-muted/30">
-                  <span className="font-medium">Control Plane</span>
-                  <Badge variant="outline" className="font-mono text-[10px]">MULTI-TENANT</Badge>
-                </div>
-                <div className="border border-primary/40 rounded p-3 text-sm flex justify-between items-center bg-primary/5">
-                  <span className="font-medium text-primary">Standard Workspace</span>
-                  <Badge variant="default" className="font-mono text-[10px] bg-primary">DEDICATED DB</Badge>
-                </div>
-                {requiresCui && (
-                  <div className="border-2 border-amber-500/50 rounded p-3 text-sm flex justify-between items-center bg-amber-500/5">
-                    <span className="font-medium text-amber-700 dark:text-amber-500">CUI Enclave</span>
-                    <Badge variant="warning" className="font-mono text-[10px]">AIR-GAPPED EQUIV</Badge>
-                  </div>
-                )}
-              </div>
-              <div className="mt-4 text-xs text-muted-foreground flex items-start gap-2 bg-muted/50 p-2 rounded">
-                <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                <p>Boundary definitions strictly enforced at network and identity layers.</p>
-              </div>
-            </CardContent>
-          </Card>
+    <section className="grid lg:grid-cols-[1.3fr_.7fr] gap-5 md:gap-6" aria-labelledby="readiness-title">
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="p-5 md:p-7 border-b border-border"><p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mb-2">01 / Configuration review</p><h2 id="readiness-title" className="text-2xl font-semibold">Readiness checks</h2><p className="text-sm text-muted-foreground mt-2">Displayed states come from the Composer’s configured readiness snapshot. Resolve actual deployment requirements through the owning service.</p></div>
+        <div className="divide-y divide-border">
+          {INITIAL_READINESS.map(check => {
+            const cuiNotSelected = check.id === 'rc-cui' && !cuiSelected;
+            const state = cuiNotSelected ? 'not selected' : check.state;
+            return <div key={check.id} className="p-4 md:px-7 md:py-5 flex items-start gap-4" data-testid={`status-readiness-${check.id}`}>
+              <div className={`size-8 rounded-lg shrink-0 flex items-center justify-center ${state === 'ready' ? 'bg-[#e2eee9] text-[#2d6658] dark:bg-emerald-900/30 dark:text-emerald-300' : 'bg-[#f5e8d7] text-[#9b6224] dark:bg-amber-900/30 dark:text-amber-300'}`}>{state === 'ready' ? <Check className="size-4" /> : <CircleAlert className="size-4" />}</div>
+              <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">{check.label}</h3><Badge variant="outline" className="text-[10px] uppercase tracking-wider">{state}</Badge></div><p className="text-xs text-muted-foreground leading-relaxed mt-1">{cuiNotSelected ? 'CUI preview is not selected. This does not verify that an enclave exists or is available.' : check.detail}</p></div>
+            </div>;
+          })}
         </div>
       </div>
-    </div>
-  );
+      <div className="space-y-5">
+        <div className="rounded-2xl border border-border bg-[#e9eee9] dark:bg-card p-6"><LockKeyhole className="size-6 text-[#243e4a] dark:text-[#e1ba7f]" /><p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mt-6">02 / Isolation model</p><h2 className="text-xl font-semibold mt-2">CUI is a separate boundary.</h2><p className="text-sm text-muted-foreground leading-relaxed mt-3">A CUI selection signals an intended requirement, not an active enclave. Dedicated tenancy, access controls and attestation must be established and verified outside this local preview.</p><div className="mt-5 rounded-lg border border-[#aebcb9] dark:border-border p-4 text-sm flex items-center gap-3"><Server className="size-4 shrink-0" /><span>Standard workspace</span><span className="ml-auto text-xs text-muted-foreground">Composer context</span></div><div className="ml-6 h-5 border-l border-dashed border-[#899c98]" /><div className="rounded-lg border border-[#bd9260] p-4 text-sm flex items-center gap-3"><LockKeyhole className="size-4 shrink-0" /><span>Dedicated CUI enclave</span><span className="ml-auto text-xs text-muted-foreground">{cuiSelected ? 'Review required' : 'Not selected'}</span></div><a href="/ai-governance-evidence/cui-enclave" className="inline-flex items-center gap-2 mt-5 text-sm font-semibold underline underline-offset-4" data-testid="link-cui-boundary">Review CUI product boundary <ArrowUpRight className="size-4" /></a></div>
+        <div className="rounded-2xl border border-border bg-card p-6"><KeyRound className="size-6 text-amber-700" /><h2 className="text-lg font-semibold mt-4">Evidence is not a certificate.</h2><p className="text-sm text-muted-foreground mt-2 leading-relaxed">SOC 2 categories here are self-assessed mappings. They are not an audit report, issued certification or proof of a live hardware root of trust.</p><Link href="/compliance" className="inline-flex items-center gap-2 mt-4 text-sm font-semibold underline underline-offset-4" data-testid="link-security-compliance">View self-assessment <ArrowUpRight className="size-4" /></Link></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="integrations-title">
+      <div className="mb-5"><p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mb-2">03 / Source systems</p><h2 id="integrations-title" className="text-2xl font-semibold">Cybersecurity signals, not certifications.</h2><p className="text-sm text-muted-foreground mt-2 max-w-2xl">These are product destinations, not automatically enabled integrations for {config.organizationName}.</p></div>
+      <div className="grid md:grid-cols-3 gap-3">{integrations.map(item => <a key={item.title} href={item.route} className="group rounded-2xl border border-border bg-card p-5 md:p-6 flex flex-col hover:border-[#b57936] transition-colors" data-testid={`link-integration-${item.title.split(' ')[0].toLowerCase()}`}><item.icon className="size-6 text-[#243e4a] dark:text-[#e1ba7f]" strokeWidth={1.5} /><h3 className="font-semibold text-lg mt-6">{item.title}</h3><p className="text-sm text-muted-foreground leading-relaxed mt-2 flex-1">{item.detail}</p><span className="inline-flex gap-1.5 items-center text-sm font-semibold mt-6">{item.label} <ArrowUpRight className="size-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" /></span></a>)}</div>
+    </section>
+  </main>;
 }

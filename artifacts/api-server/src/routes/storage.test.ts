@@ -125,3 +125,69 @@ describe("generic storage route protection for owner-bound Pi2 captures", () => 
     expect(body).not.toHaveProperty("uploadURL");
   });
 });
+
+describe("generic storage route protection for white-label logos", () => {
+  it("denies a known private logo path to an authorized generic bearer caller", async () => {
+    const response = await fetch(`${baseUrl}/storage/objects/white-label-logos/customer-a/logo.png`, {
+      headers: {
+        authorization: "Bearer authorized-generic-jwt",
+        "x-test-role": "superadmin",
+      },
+    });
+    expect(response.status).toBe(403);
+    expect(storageMocks.getObjectEntityFile).not.toHaveBeenCalled();
+    expect(storageMocks.downloadObject).not.toHaveBeenCalled();
+  });
+
+  it("blocks public, case-alternate, encoded, and traversal logo paths", async () => {
+    const objectPaths = [
+      "white-label-logos/customer-a/logo.png",
+      "WHITE-LABEL-LOGOS/customer-a/logo.png",
+      "%77hite-label-logos/customer-a/logo.png",
+      "white-label-logos%2Fcustomer-a%2Flogo.png",
+      "white-label-logos%252Fcustomer-a%252Flogo.png",
+      "misc%2F..%2Fwhite-label-logos%2Fcustomer-a%2Flogo.png",
+      "misc%5c..%5cWHITE-LABEL-LOGOS%5ccustomer-a%5clogo.png",
+    ];
+
+    for (const objectPath of objectPaths) {
+      const privateResponse = await fetch(`${baseUrl}/storage/objects/${objectPath}`);
+      const publicResponse = await fetch(`${baseUrl}/storage/public-objects/${objectPath}`);
+      expect(privateResponse.status, objectPath).toBe(403);
+      expect(publicResponse.status, objectPath).toBe(403);
+    }
+    expect(storageMocks.getObjectEntityFile).not.toHaveBeenCalled();
+    expect(storageMocks.downloadObject).not.toHaveBeenCalled();
+    expect(storageMocks.searchPublicObject).not.toHaveBeenCalled();
+  });
+
+  it("does not issue a generic upload URL if normalization resolves into the logo prefix", async () => {
+    storageMocks.normalizeObjectEntityPath.mockReturnValueOnce("/objects/WHITE-LABEL-LOGOS/customer-a/logo.png");
+    const response = await fetch(`${baseUrl}/storage/uploads/request-url`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "logo.png", size: 32, contentType: "image/png" }),
+    });
+    expect(response.status).toBe(500);
+    const body = await response.json() as Record<string, unknown>;
+    expect(body).not.toHaveProperty("uploadURL");
+  });
+
+  it("continues to serve ordinary private and public storage objects", async () => {
+    const ordinaryFile = {};
+    storageMocks.getObjectEntityFile.mockResolvedValueOnce(ordinaryFile);
+    storageMocks.downloadObject.mockResolvedValueOnce(new Response("private bytes", { status: 200 }));
+    storageMocks.searchPublicObject.mockResolvedValueOnce(ordinaryFile);
+    storageMocks.downloadObject.mockResolvedValueOnce(new Response("public bytes", { status: 200 }));
+
+    const privateResponse = await fetch(`${baseUrl}/storage/objects/uploads/ordinary-file`);
+    const publicResponse = await fetch(`${baseUrl}/storage/public-objects/site/ordinary-file`);
+    expect(privateResponse.status).toBe(200);
+    expect(await privateResponse.text()).toBe("private bytes");
+    expect(publicResponse.status).toBe(200);
+    expect(await publicResponse.text()).toBe("public bytes");
+    expect(storageMocks.getObjectEntityFile).toHaveBeenCalledWith("/objects/uploads/ordinary-file");
+    expect(storageMocks.searchPublicObject).toHaveBeenCalledWith("site/ordinary-file");
+    expect(storageMocks.downloadObject).toHaveBeenCalledTimes(2);
+  });
+});

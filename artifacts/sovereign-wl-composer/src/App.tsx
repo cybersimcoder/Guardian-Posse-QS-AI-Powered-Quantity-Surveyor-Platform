@@ -1,4 +1,7 @@
 import { type ReactNode } from 'react';
+import { ClerkProvider } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { CustomerClerkBridge } from '@/lib/customer-api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -16,6 +19,7 @@ import OverviewPage from '@/pages/overview';
 import ModulesPage from '@/pages/modules';
 import AutomationsPage from '@/pages/automations';
 import BrandPage from '@/pages/brand';
+import CustomerAccessPage from '@/pages/customer-access';
 import SecurityPage from '@/pages/security';
 import PiFleetPage from '@/pages/pi-fleet';
 import CompliancePage from '@/pages/compliance';
@@ -31,6 +35,7 @@ function Router() {
           <Route path="/modules" component={ModulesPage} />
           <Route path="/automations" component={AutomationsPage} />
           <Route path="/brand" component={BrandPage} />
+          <Route path="/customer-access" component={CustomerAccessPage} />
           <Route path="/security" component={SecurityPage} />
           <Route path="/pi-fleet" component={PiFleetPage} />
           <Route path="/compliance" component={CompliancePage} />
@@ -47,12 +52,19 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 }
 
 function App() {
+  const configuredKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+  const publishableKey = configuredKey ? publishableKeyFromHost(window.location.hostname, configuredKey) : undefined;
+  // Managed preview talks directly to Clerk; the same-origin proxy exists only in production.
+  const proxyUrl = import.meta.env.DEV ? undefined : import.meta.env.VITE_CLERK_PROXY_URL;
+  const content = publishableKey
+    ? <ClerkProvider publishableKey={publishableKey} proxyUrl={proxyUrl}>
+        <CustomerClerkBridge><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter></CustomerClerkBridge>
+      </ClerkProvider>
+    : <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Router /></WouterRouter>;
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
+        {content}
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>

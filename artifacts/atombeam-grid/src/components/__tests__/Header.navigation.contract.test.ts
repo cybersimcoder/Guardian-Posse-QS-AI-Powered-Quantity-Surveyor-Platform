@@ -27,4 +27,11 @@ describe("Header navigation contract", () => {
     expect(tools).toContain("href: '/secure-meet'");
     expect(tools).toContain("href: '/pqc-manifest'");
   });
+
+  it("describes Defense Case as synthetic telemetry rather than a document handout", () => {
+    const defenseCase = source.split("\n").find(line => line.includes("href: '/pi-fleet/defense-case'"));
+    expect(defenseCase).toContain("Synthetic Pi Fleet control-path telemetry replay");
+    expect(defenseCase).toContain("no live enforcement claim");
+    expect(defenseCase).not.toMatch(/handout|authenticated|user-authored|uploaded.document/i);
+  });
 });

@@ -10,8 +10,8 @@ import { ObjectPermission } from "../lib/objectAcl";
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
-/** Dedicated capture/custody prefixes must never fall through to generic
- * storage routes, regardless of whether the caller is authenticated. */
+/** Dedicated private prefixes must never fall through to generic storage
+ * routes, regardless of whether the caller is authenticated. */
 export function isProtectedPrivateObjectPath(rawPath: string): boolean {
   let decodedPath = rawPath;
   // Express decodes wildcard parameters once. Decode repeatedly here as well so
@@ -31,11 +31,13 @@ export function isProtectedPrivateObjectPath(rawPath: string): boolean {
 
   const normalizedPath = decodedPath.replace(/\\/g, "/").replace(/^\/+/, "");
   const segments = normalizedPath.split("/").filter(segment => segment && segment !== ".");
-  // Pi2 captures are private owner-bound records. Block the segment anywhere,
-  // including paths which normalize through dot segments or alternate slashes.
-  if (segments.some(segment => segment.toLowerCase() === "pi2-captures")) return true;
+  // Block private prefixes case-insensitively and anywhere in the path. This
+  // also catches paths that traverse through a reserved directory using dot
+  // segments or alternate slash encodings.
+  const lowerSegments = segments.map(segment => segment.toLowerCase());
+  if (lowerSegments.some(segment => segment === "pi2-captures" || segment === "white-label-logos")) return true;
   return ["evidence", "cbs-corpus", "compliance-sources"]
-    .some(prefix => segments[0] === prefix);
+    .some(prefix => lowerSegments[0] === prefix);
 }
 
 /**
@@ -87,7 +89,7 @@ router.get("/storage/public-objects/*filePath", async (req: Request, res: Respon
     const raw = req.params.filePath;
     const filePath = Array.isArray(raw) ? raw.join("/") : raw;
     if (isProtectedPrivateObjectPath(filePath)) {
-      res.status(403).json({ error: "Protected capture, evidence, corpus, and compliance source objects cannot use a generic object route" });
+      res.status(403).json({ error: "Protected private objects cannot use a generic object route" });
       return;
     }
     const file = await objectStorageService.searchPublicObject(filePath);
@@ -130,7 +132,7 @@ router.get("/storage/objects/*path", async (req: Request, res: Response) => {
 
     // Dedicated private prefixes must use their authorized service endpoints.
     if (isProtectedPrivateObjectPath(wildcardPath)) {
-      res.status(403).json({ error: "Protected capture, evidence, corpus, and compliance source objects cannot use a generic object route" });
+      res.status(403).json({ error: "Protected private objects cannot use a generic object route" });
       return;
     }
 

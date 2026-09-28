@@ -21,6 +21,7 @@ const artifactRoots = new Map([
   ["/ai-governance-evidence/", "artifacts/ai-governance-evidence"],
   ["/guardian-crm/", "artifacts/guardian-crm"],
   ["/forward-plan-engine/", "artifacts/forward-plan-engine"],
+  ["/sovereign-wl-composer", "artifacts/sovereign-wl-composer"],
   ["/sovereign-wl-composer/", "artifacts/sovereign-wl-composer"],
 ]);
 
@@ -45,7 +46,8 @@ function expectRegisteredRoute(href: string) {
   const artifactDir = artifactRoots.get(href);
   if (artifactDir) {
     const manifest = readFileSync(join(root, artifactDir, ".replit-artifact/artifact.toml"), "utf8");
-    expect(manifest, `artifact ${artifactDir} does not own ${href}`).toContain(`previewPath = "${href}"`);
+    const registeredPath = href.endsWith("/") ? href : `${href}/`;
+    expect(manifest, `artifact ${artifactDir} does not own ${href}`).toContain(`previewPath = "${registeredPath}"`);
     return;
   }
 

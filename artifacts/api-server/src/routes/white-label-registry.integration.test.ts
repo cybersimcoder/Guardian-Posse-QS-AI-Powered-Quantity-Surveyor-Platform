@@ -31,7 +31,7 @@ const fullPartner = {
   primary_color: "#1A6FD6",
   secondary_color: "#C0CEDD",
   bg_color: "#050D1A",
-  logo_svg: null,
+  logo_svg: "<svg><script>alert(1)</script></svg>",
   licensed_modules: ["Evidence"],
   compliance_frameworks: ["CMMC L2"],
   status: "active",
@@ -90,6 +90,7 @@ beforeEach(() => {
     }
     if (sql.includes("FROM white_label_partners")) {
       const {
+        logo_svg: _logoSvg,
         pi_nodes: _piNodes,
         desktop_nodes: _desktopNodes,
         contact_name: _contactName,
@@ -113,14 +114,24 @@ describe("white-label registry access boundaries", () => {
     expect(body.partners[0]).not.toHaveProperty("desktop_nodes");
     expect(body.partners[0]).not.toHaveProperty("contact_email");
     expect(body.partners[0]).not.toHaveProperty("notes");
+    expect(body.partners[0]).not.toHaveProperty("logo_svg");
 
-    const publicQuery = harness.query.mock.calls.find(([sql]) =>
+    const singleResponse = await fetch(`${publicBaseUrl}/white-label-registry/brown-federal-services`);
+    expect(singleResponse.status).toBe(200);
+    const singleBody = await singleResponse.json() as { partner: Record<string, unknown> };
+    expect(singleBody.partner).not.toHaveProperty("logo_svg");
+
+    const publicQueries = harness.query.mock.calls.filter(([sql]) =>
       String(sql).includes("FROM white_label_partners") && !String(sql).includes("SELECT *")
     );
-    expect(String(publicQuery?.[0])).not.toContain("pi_nodes");
-    expect(String(publicQuery?.[0])).not.toContain("desktop_nodes");
-    expect(String(publicQuery?.[0])).not.toContain("contact_email");
-    expect(String(publicQuery?.[0])).not.toContain("notes");
+    expect(publicQueries).toHaveLength(2);
+    for (const [sql] of publicQueries) {
+      expect(String(sql)).not.toContain("pi_nodes");
+      expect(String(sql)).not.toContain("desktop_nodes");
+      expect(String(sql)).not.toContain("contact_email");
+      expect(String(sql)).not.toContain("notes");
+      expect(String(sql)).not.toContain("logo_svg");
+    }
   });
 
   it("rejects registry mutations without administrator authorization", async () => {
@@ -135,7 +146,7 @@ describe("white-label registry access boundaries", () => {
     )).toBe(false);
   });
 
-  it("allows an administrator to retrieve the full registry and mutate it", async () => {
+  it("allows an administrator to retrieve the full registry but refuses legacy creation", async () => {
     const listResponse = await fetch(`${protectedBaseUrl}/white-label-registry-admin`, {
       headers: { "x-test-admin": "true" },
     });
@@ -153,8 +164,46 @@ describe("white-label registry access boundaries", () => {
         "Content-Type": "application/json",
         "x-test-admin": "true",
       },
-      body: JSON.stringify({ slug: "new-partner", name: "New Partner" }),
+      body: JSON.stringify({
+        slug: "new-partner",
+        name: "New Partner",
+        superUserEmail: "owner@example.test",
+      }),
     });
-    expect(createResponse.status).toBe(201);
+    expect(createResponse.status).toBe(410);
+    expect(await createResponse.json()).toEqual({
+      error: "Legacy registry creation is disabled",
+      redirect: "/api/white-label-customers",
+    });
+    expect(harness.query.mock.calls.some(([sql, values]) =>
+      (String(sql).includes("INSERT INTO white_label_partners")
+        && (values as unknown[] | undefined)?.[0] === "new-partner")
+        || String(sql).includes("INSERT INTO white_label_workspace_members")
+    )).toBe(false);
+  });
+
+  it("audits emergency registry overrides in the tenant audit table", async () => {
+    harness.query.mockImplementation(async (sqlValue: unknown) => {
+      const sql = String(sqlValue);
+      if (sql.includes("UPDATE white_label_partners SET")) {
+        return { rows: [{ ...fullPartner, tagline: "Emergency update" }], rowCount: 1 };
+      }
+      return { rows: [], rowCount: 0 };
+    });
+
+    const response = await fetch(`${protectedBaseUrl}/white-label-registry/brown-federal-services`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-test-admin": "true",
+      },
+      body: JSON.stringify({ tagline: "Emergency update" }),
+    });
+    expect(response.status).toBe(200);
+    expect(harness.query.mock.calls.some(([sql, values]) =>
+      String(sql).includes("INSERT INTO white_label_customer_audit")
+        && String(sql).includes("'branding_updated'")
+        && JSON.stringify(values).includes("tagline")
+    )).toBe(true);
   });
 });
