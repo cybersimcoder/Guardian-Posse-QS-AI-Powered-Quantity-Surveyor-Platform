@@ -127,6 +127,7 @@
 - [SpiderClaw Agent Hub execution](spiderclaw-agent-hub-execution.md) — operational tabs execute on the Mac Hub; missing Ollama degrades to labeled deterministic local output.
 - [MINT VeriGate live evidence](mint-verigate-live-evidence.md) — use fresh Hub history; Nucleus version evidence is explicit, and deterministic Gate B is not AI Governor.
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.
+- [Pi-to-calculator data boundary](pi-calculator-data-boundary.md) — signed Pi bytes prove origin, not calibration; typed instrument units and human review govern nuclear calculator imports.
 - [Mac Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — show Edge online only from fresh authenticated beacons; cable presence and API self-tests are insufficient.
 - [Pi telemetry release boundary](pi-telemetry-release-boundary.md) — only owner-bound signed receipts can support production fleet presence; unsigned legacy ingest remains development-only.
 - [Publish schema constraint introspection](publish-schema-constraint-introspection.md) — an inline boolean CHECK can be doubled by publish-time schema diff; validate generated SQL after changing dev schema.

@@ -18,6 +18,7 @@ import {
   Cpu, Network, Key, Bug,
 } from "lucide-react";
 import { useUser } from "@clerk/react";
+import { Link } from "wouter";
 import { getApiBase, Badge, Card, SectionTitle, Btn } from "../components/EnclaveShared";
 import { Pi2ReadinessPanel } from "../components/Pi2ReadinessPanel";
 
@@ -379,6 +380,9 @@ export default function PiEnclave() {
 
   return (
     <div className="max-w-5xl mx-auto p-4 md:p-8">
+      <Link href="/pi-calculator-bridge" className="mb-5 inline-flex items-center gap-2 rounded-lg border border-amber-500/40 px-4 py-2 text-sm text-amber-500">
+        Pi data → calculator bridge <ChevronRight className="h-4 w-4" />
+      </Link>
       {/* Tab bar */}
       <div className="flex gap-1 mb-6 bg-muted/30 rounded-xl p-1 w-fit border border-border/50">
         <button

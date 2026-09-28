@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useAuth } from "@clerk/react";
 import { BarChart2, CheckCircle2, AlertTriangle, Info, ChevronDown, FlaskConical, FileText, ChevronRight } from "lucide-react";
 import SiteMeta from "@/components/SiteMeta";
 import RegGuideCallout from "@/components/RegGuideCallout";
@@ -15,6 +16,7 @@ import { adjustedReferenceBackground, calculateMarssimWrs } from "@/lib/marssimW
 import { SignEvidencePanel, WrsEvidencePanel } from "@/components/MarssimEvidence";
 import { MIN_EFFECTIVE_SIGN_SAMPLE_SIZE } from "@/lib/marssimEvidence";
 import MarssimMultiRocWrs from "@/components/MarssimMultiRocWrs";
+import { consumePiSurveyHandoff, type PiSurveyHandoff } from "@/lib/piCalculatorBridge";
 
 function parseValues(raw: string): number[] {
   return raw.split(/[\s,\n]+/).map(s => s.trim()).filter(s => s !== "").map(Number).filter(n => !isNaN(n));
@@ -33,6 +35,22 @@ const ISOTOPES = [
   ...MARSSIM_NUCLIDES,
   { id: "custom", label: "Custom Isotope", dcglW: 0, unit: "dpm/100cm²" as const }
 ];
+
+function PiSurveyReceiver({ onImport, onUnavailable }: {
+  onImport: (value: PiSurveyHandoff) => void;
+  onUnavailable: () => void;
+}) {
+  const { isLoaded, isSignedIn, userId } = useAuth();
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!isLoaded || handled.current) return;
+    handled.current = true;
+    const imported = consumePiSurveyHandoff(isSignedIn ? userId ?? "" : "");
+    if (imported) onImport(imported);
+    else onUnavailable();
+  }, [isLoaded, isSignedIn, userId, onImport, onUnavailable]);
+  return null;
+}
 
 export interface WrsRow {
   id: number;
@@ -104,6 +122,7 @@ function stats(vals: number[]) {
 export default function WrsCalculator() {
   const params = useCalcParams();
   const [activeTest, setActiveTest] = useState<"wrs" | "sign">("wrs");
+  const [piImportNote, setPiImportNote] = useState<string | null>(null);
 
   // WRS state
   const [wrsRows, setWrsRows] = useState<WrsRow[]>([
@@ -133,6 +152,24 @@ export default function WrsCalculator() {
   });
   const setMetaField = (k: keyof typeof meta) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setMeta(p => ({ ...p, [k]: e.target.value }));
+
+  const importPiSurvey = (imported: PiSurveyHandoff) => {
+    const known = ISOTOPES.some(isotope => isotope.id === imported.nuclide);
+    setWrsRows([{
+      id: 1,
+      nuclideId: known ? imported.nuclide : "custom",
+      customNuclideName: known ? "" : imported.nuclide,
+      useCustomDcgl: !known,
+      customDcgl: "",
+      referenceRaw: imported.reference.join(" "),
+      surveyRaw: imported.survey.join(" "),
+      mixtureMeasured: "",
+      basisConfirmed: false,
+    }]);
+    setMeta(current => ({ ...current, surveyUnit: imported.surveyUnitId, isotope: imported.nuclide }));
+    setActiveTest("wrs");
+    setPiImportNote(`Pi packet ${imported.packetId} from ${imported.nodeId} prefilled ${imported.reference.length} reference and ${imported.survey.length} survey readings. Review units, calibration, reference area, and DCGL; receipt ${imported.receiptHash} proves packet integrity, not measurement quality or clearance.`);
+  };
 
   // Sign Test state
   const [signMeasRaw,  setSignMeasRaw]  = useState(params.measurements ?? "1820 2340 980 1540 3200 760 1100 4100 2800 1650 890 2100 1380 960 3700 1240 2650 1480 820 1720");
@@ -806,6 +843,9 @@ export default function WrsCalculator() {
         ]}
       />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        {params.piImport === "1" && <PiSurveyReceiver onImport={importPiSurvey}
+          onUnavailable={() => setPiImportNote("Pi handoff expired, was already used, or belongs to another account. No readings were imported.")} />}
+        {piImportNote && <div role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm break-words">{piImportNote}</div>}
 
         {/* Header */}
         <div className="space-y-2">
