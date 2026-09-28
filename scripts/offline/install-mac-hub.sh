@@ -106,8 +106,9 @@ if [ "$STRICT_OFFLINE" = 1 ]; then
 fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 source "$REPO_ROOT/scripts/offline/lib/network-address.sh"
+source "$REPO_ROOT/scripts/offline/lib/mac-hub-autostart-path.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
@@ -232,6 +233,12 @@ if [ "$REMOVE_AUTOSTART" = 1 ]; then
     info "No tray plist found at $TRAY_PLIST_FILE — nothing to remove."
   fi
   exit 0
+fi
+
+# --update-url does not register launchd services. All normal installs must
+# reject protected roots before Homebrew, env, database, or plist changes.
+if [ "$UPDATE_URL_ONLY" != 1 ]; then
+  gp_mac_hub_autostart_path_guard "$REPO_ROOT" "$REAL_HOME" || exit 1
 fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────

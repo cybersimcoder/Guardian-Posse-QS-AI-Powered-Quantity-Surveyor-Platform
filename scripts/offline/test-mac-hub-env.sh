@@ -313,6 +313,45 @@ assert_contains "$ENV_RO" "DATABASE_URL=\"$CUSTOM_URL\"" \
   "W-U3-hub: old DATABASE_URL unchanged after read-only abort"
 
 # ---------------------------------------------------------------------------
+# Mac Hub launchd path preflight. Keep this focused on the production helper:
+# normal installs invoke it before any dependencies, env, or plist are changed.
+# --remove-autostart and --update-url intentionally remain available.
+source "$(dirname "${BASH_SOURCE[0]}")/lib/mac-hub-autostart-path.sh"
+_path_home="$_TMPDIR/Users/test user"
+for _protected in \
+  "$_path_home/Downloads" "$_path_home/Downloads/Hub" \
+  "$_path_home/Documents/Hub" "$_path_home/Desktop/Hub" \
+  "$_path_home/Library/Mobile Documents/Hub" \
+  "$_path_home/Library/CloudStorage/Drive/Hub"; do
+  if _path_error="$(gp_mac_hub_autostart_path_guard "$_protected" "$_path_home" 2>&1)"; then
+    fail "LaunchAgent path guard rejects protected location: ${_protected#"$_path_home"/}"
+  elif printf '%s' "$_path_error" | grep -q 'backup of the entire installation'; then
+    pass "LaunchAgent path guard rejects protected location: ${_protected#"$_path_home"/}"
+  else
+    fail "LaunchAgent path guard explains state-preserving move: $_protected"
+  fi
+done
+for _allowed in \
+  "$_path_home/Developer/Hub" "$_path_home/Downloads-backup/Hub" \
+  "$_path_home/Library/Application Support/Guardian Posse/Hub" \
+  "/opt/guardian/Hub"; do
+  if gp_mac_hub_autostart_path_guard "$_allowed" "$_path_home"; then
+    pass "LaunchAgent path guard accepts unprotected location: $_allowed"
+  else
+    fail "LaunchAgent path guard accepts unprotected location: $_allowed"
+  fi
+done
+
+_installer="$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh"
+_guard_line="$(grep -n 'gp_mac_hub_autostart_path_guard "\$REPO_ROOT"' "$_installer" | cut -d: -f1)"
+_brew_line="$(grep -n '^# ── 1. Homebrew' "$_installer" | cut -d: -f1)"
+if [[ -n "$_guard_line" && -n "$_brew_line" && "$_guard_line" -lt "$_brew_line" ]]; then
+  pass "LaunchAgent path guard runs before installer side effects"
+else
+  fail "LaunchAgent path guard must run before installer side effects"
+fi
+
+# ---------------------------------------------------------------------------
 # Plist writing helpers
 #
 # write_test_plist PLIST_FILE REPO_ROOT START_SH BREW_BIN LABEL REAL_UID
