@@ -59,76 +59,84 @@ txt("×", 351, 46, 24, 22, "#67D9DC", "bold", { align: "center" });
 txt("Guardian Posse", 382, 48, 320, 19, C.white, "bold");
 txt("Federal programs, nuclear work and critical infrastructure — from site activity to reviewable evidence.", 34, 84, 720, 10, "#D4E2F0");
 
-section("01", "What the team can bring", 139, "Product families · see catalogue for current availability");
+section("01", "What the team can bring", 132, "Plain-language product guide");
 
 const cards = [
   {
-    x: 34, accent: C.cyan, bg: C.cyanBg, tag: "PROJECT WORK", title: "Plan & execute",
-    desc: "Project controls and engineering workflows",
-    products: ["Guardian QS", "Forward Plan Engine", "Kojie Nuclear Calculator Suite"],
+    x: 34, accent: C.cyan, bg: C.cyanBg, tag: "PROJECT WORK", title: "Plan & engineer",
+    products: [
+      ["Guardian QS", "Tracks nuclear project work, calculations and evidence for human review."],
+      ["Forward Plan Engine", "Helps teams spot schedule and cost risks before plans slip."],
+      ["Kojie Nuclear Calculator Suite", "Offers engineering calculators and paid report workflows."],
+    ],
   },
   {
-    x: 219, accent: C.teal, bg: C.tealBg, tag: "ON-SITE", title: "Collect & operate",
-    desc: "Local tools for customer-owned systems",
-    products: ["SpiderClaw Standalone", "Pen Testing Pi — Pi 2", "GP_RTOS POSIX proof*"],
+    x: 279, accent: C.teal, bg: C.tealBg, tag: "ON-SITE", title: "Collect & check",
+    products: [
+      ["SpiderClaw Standalone", "Runs on customer-owned Linux to collect evidence signals."],
+      ["Pen Testing Pi — Pi 2", "Supports authorized, scope-bound OT and ICS assessments."],
+      ["GP_RTOS POSIX proof*", "A Linux kit for testing task-governance ideas, not a native RTOS."],
+      ["VeriGate evaluation*", "Checks synthetic data and records whether it passed or failed."],
+    ],
   },
   {
-    x: 404, accent: C.violet, bg: C.violetBg, tag: "ASSURANCE", title: "Review & evidence",
-    desc: "Governed decisions and inspection trails",
-    products: ["AI Governance Evidence", "VeriGate evaluation*", "PCM4 Nucleus Edge"],
-  },
-  {
-    x: 589, accent: C.gold, bg: C.goldBg, tag: "DELIVERY", title: "Coordinate & adapt",
-    desc: "Federal engagement and branded delivery",
-    products: ["Guardian CRM", "Sovereign WL Composer", "BFS program context & training"],
+    x: 524, accent: C.violet, bg: C.violetBg, tag: "GOVERNANCE & DELIVERY", title: "Review & deliver",
+    products: [
+      ["AI Governance Evidence", "Records review and supporting evidence for AI decisions."],
+      ["PCM4 Nucleus Edge", "Provides lossless data handling with controlled codebook trials."],
+      ["Guardian CRM", "Organizes federal opportunities and business-development records."],
+      ["Sovereign WL Composer", "Helps configure selected GP offerings under a customer brand."],
+    ],
   },
 ];
 for (const c of cards) {
-  rect(c.x, 177, 169, 179, C.white, 9, C.line);
-  rect(c.x, 177, 169, 5, c.accent, 2);
-  rect(c.x + 12, 191, 83, 17, c.bg, 4);
-  txt(c.tag, c.x + 17, 196, 74, 7.2, c.accent, "bold");
-  txt(c.title, c.x + 12, 218, 146, 12.3, C.ink, "bold");
-  txt(c.desc, c.x + 12, 239, 146, 8.1, C.muted);
-  line(c.x + 12, 268, c.x + 157, 268);
-  c.products.forEach((p, i) => {
-    rect(c.x + 12, 282 + i * 22, 4, 4, c.accent, 2);
-    txt(p, c.x + 22, 278 + i * 22, 137, 8.1, C.ink, "bold");
+  rect(c.x, 165, 234, 254, C.white, 9, C.line);
+  rect(c.x, 165, 234, 5, c.accent, 2);
+  rect(c.x + 12, 176, c.tag.length > 18 ? 150 : 93, 17, c.bg, 4);
+  txt(c.tag, c.x + 17, 181, 150, 7.2, c.accent, "bold");
+  txt(c.title, c.x + 12, 197, 207, 12, C.ink, "bold");
+  line(c.x + 12, 218, c.x + 222, 218);
+  c.products.forEach(([name, explanation], i) => {
+    const y = 228 + i * 47;
+    rect(c.x + 12, y + 3, 4, 4, c.accent, 2);
+    txt(name, c.x + 22, y, 198, 8.2, C.ink, "bold");
+    txt(explanation, c.x + 22, y + 13, 196, 7.3, C.muted, "regular", {
+      lineBreak: true, height: 32, lineGap: 0,
+    });
   });
 }
 
-section("02", "How the pieces fit", 378, "Illustrative on-site topology · not a bundled deployment");
-rect(34, 414, 724, 103, C.pale, 10);
+section("02", "How the pieces fit", 429, "Illustrative on-site topology · not a bundled deployment");
+rect(34, 462, 724, 73, C.pale, 10);
 const nodes = [
   { x: 47, w: 123, accent: C.gold, num: "1", title: "Site & teams", a: "BFS customer context", b: "Field and program data" },
   { x: 191, w: 132, accent: C.teal, num: "2", title: "Local systems", a: "Mac Hub · Linux Edge", b: "Pis / local tools" },
   { x: 344, w: 132, accent: C.cyan, num: "3", title: "GP workflows", a: "Project / engineering", b: "Governed evidence" },
   { x: 497, w: 112, accent: C.violet, num: "4", title: "Human review", a: "Verify & approve", b: "Before reliance" },
-  { x: 630, w: 115, accent: C.gold, num: "5", title: "Outputs", a: "Reports / exports", b: "Audit-ready records" },
+  { x: 630, w: 115, accent: C.gold, num: "5", title: "Outputs", a: "Reports / exports", b: "Reviewable records" },
 ];
 for (let i = 0; i < nodes.length; i++) {
   const n = nodes[i];
-  rect(n.x, 426, n.w, 80, C.white, 8, C.line);
-  rect(n.x + 9, 435, 16, 16, n.accent, 4);
-  txt(n.num, n.x + 9, 438, 16, 8, C.white, "bold", { align: "center" });
-  txt(n.title, n.x + 9, 457, n.w - 18, 9.1, C.ink, "bold");
-  txt(n.a, n.x + 9, 476, n.w - 18, 7.4, C.muted);
-  txt(n.b, n.x + 9, 489, n.w - 18, 7.4, C.muted);
+  rect(n.x, 470, n.w, 57, C.white, 8, C.line);
+  rect(n.x + 8, 477, 14, 14, n.accent, 4);
+  txt(n.num, n.x + 8, 480, 14, 7.3, C.white, "bold", { align: "center" });
+  txt(n.title, n.x + 27, 478, n.w - 33, 8.1, C.ink, "bold");
+  txt(n.a, n.x + 8, 497, n.w - 16, 7.1, C.muted);
+  txt(n.b, n.x + 8, 508, n.w - 16, 7.1, C.muted);
   if (i < nodes.length - 1) {
     const next = nodes[i + 1];
-    const mid = n.x + n.w + (next.x - n.x - n.w) / 2;
-    line(n.x + n.w + 2, 466, next.x - 5, 466, "#97ABB9", 1.5);
-    doc.save().fillColor("#97ABB9").moveTo(next.x - 5, 462).lineTo(next.x, 466).lineTo(next.x - 5, 470).fill().restore();
+    line(n.x + n.w + 2, 499, next.x - 5, 499, "#97ABB9", 1.5);
+    doc.save().fillColor("#97ABB9").moveTo(next.x - 5, 495).lineTo(next.x, 499).lineTo(next.x - 5, 503).fill().restore();
   }
 }
 
 // Boundaries and roles
-rect(34, 530, 724, 47, C.navy2, 8);
-txt("BFS", 47, 539, 38, 9.6, "#80E5D7", "bold");
-txt("customer programs, domain context & adoption", 85, 540, 283, 8.3, C.white);
-line(390, 538, 390, 569, "#56708E");
-txt("GP", 408, 539, 27, 9.6, "#86D9F0", "bold");
-txt("software, local tools & evidence workflows", 439, 540, 296, 8.3, C.white);
-txt("* Evaluation/proof scope only. Product availability, integration and licensing are separately scoped.", 34, 588, 720, 7.6, C.muted);
-txt("Architecture is illustrative; no automatic compliance or certification is implied.  |  Full portfolio: Guardian Posse /products", 34, 599, 724, 7.3, C.muted);
+rect(34, 543, 724, 30, C.navy2, 8);
+txt("BFS", 47, 551, 38, 9, "#80E5D7", "bold");
+txt("customer programs, domain context & training", 85, 552, 283, 8, C.white);
+line(390, 549, 390, 566, "#56708E");
+txt("GP", 408, 551, 27, 9, "#86D9F0", "bold");
+txt("software, local tools & evidence workflows", 439, 552, 296, 8, C.white);
+txt("* Evaluation/proof only. Availability, integration and licensing are separately scoped.", 34, 582, 720, 7.4, C.muted);
+txt("Illustrative topology; no automatic compliance or certification implied.  |  Full portfolio: Guardian Posse /products", 34, 594, 724, 7.2, C.muted);
 doc.end();
