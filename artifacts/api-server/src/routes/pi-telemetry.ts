@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from "express";
-import { getAuth } from "@clerk/express";
+import { clerkClient, getAuth } from "@clerk/express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import os from "os";
@@ -138,6 +138,228 @@ router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request,
 function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
   requirePiTelemetryOwner(req, res, next);
 }
+
+type GovernanceSourceRow = Record<string, unknown>;
+
+function explicitRefs(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const refs = value.filter((item): item is string => typeof item === "string" && item.trim().length > 0);
+  return refs.length ? refs : undefined;
+}
+
+function governanceTimestamp(value: unknown, field: string): string {
+  const parsed = value instanceof Date ? value : new Date(String(value));
+  if (value == null || !Number.isFinite(parsed.getTime())) {
+    throw new Error(`governance_chain_invalid_source_timestamp:${field}`);
+  }
+  return parsed.toISOString();
+}
+
+function governanceEvent(
+  row: GovernanceSourceRow,
+  sourceClass: string,
+  defaults: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const payload = row.payload && typeof row.payload === "object" ? row.payload as Record<string, unknown> : {};
+  const detail = row.detail && typeof row.detail === "object" ? row.detail as Record<string, unknown> : {};
+  const requirementRefs = explicitRefs(payload.requirementRefs) ?? explicitRefs(detail.requirementRefs);
+  const regulationRefs = explicitRefs(payload.regulationRefs) ?? explicitRefs(detail.regulationRefs);
+  const recordedAt = governanceTimestamp(row.recorded_at, "recordedAt");
+  const reportedAt = row.reported_at == null ? undefined : governanceTimestamp(row.reported_at, "reportedAt");
+  return {
+    sourceClass,
+    stage: String(row.stage ?? defaults.stage ?? "recorded"),
+    trust: String(row.trust ?? defaults.trust ?? "source_recorded"),
+    recordId: String(row.record_id),
+    ...(sourceClass === "pi_crypto_receipt"
+      ? (row.public_node_id == null ? {} : { nodeId: String(row.public_node_id) })
+      : (row.node_id == null ? {} : { nodeId: String(row.node_id) })),
+    ...(row.scoped_node_id == null ? {} : { scopedNodeId: String(row.scoped_node_id) }),
+    ...(row.key_id == null ? {} : { keyId: String(row.key_id) }),
+    ...(row.receipt_hash == null ? {} : { receiptHash: String(row.receipt_hash) }),
+    ...(row.project_id == null ? {} : { projectId: String(row.project_id) }),
+    ...(row.proposal_id == null ? {} : { proposalId: String(row.proposal_id) }),
+    ...(row.campaign_id == null ? {} : { campaignId: String(row.campaign_id) }),
+    ...(row.authorization_status == null ? {} : { authorizationStatus: String(row.authorization_status) }),
+    ...(row.window_start == null ? {} : { windowStart: governanceTimestamp(row.window_start, "windowStart") }),
+    ...(row.window_end == null ? {} : { windowEnd: governanceTimestamp(row.window_end, "windowEnd") }),
+    ...(row.outcome == null ? {} : { outcome: String(row.outcome) }),
+    ...(row.action == null ? {} : { action: String(row.action) }),
+    ...(row.agent == null ? {} : { agentId: String(row.agent) }),
+    ...(row.tool == null ? {} : { toolId: String(row.tool) }),
+    ...(row.policy_digest == null ? {} : { policyDigest: String(row.policy_digest) }),
+    ...(row.policy_version == null ? {} : { policyVersion: Number(row.policy_version) }),
+    ...(row.payload_hash == null ? {} : { payloadHash: String(row.payload_hash) }),
+    ...(row.predecessor_hash == null ? {} : { predecessorHash: String(row.predecessor_hash) }),
+    recordedAt,
+    ...(reportedAt ? { reportedAt } : {}),
+    ...(typeof payload.role === "string" ? { roleReported: payload.role } : {}),
+    ...(requirementRefs ? { requirementRefs } : {}),
+    ...(regulationRefs ? { regulationRefs } : {}),
+    ...((requirementRefs || regulationRefs) ? { referenceStatus: "source_reported_unvalidated" } : {}),
+    // These source fields are reported evidence, not a validated policy link.
+    // No exact policy-reference registry is consulted by this read API.
+    mappingStatus: "unmapped",
+  };
+}
+
+async function governanceClerkIdentity(req: Request): Promise<{ userId: string; email: string } | null> {
+  const token = bearerToken(req);
+  // Platform and legacy token email claims are not cross-domain project
+  // authority. A request carrying either identity is also not a pure Clerk
+  // session, even when Clerk authentication is present alongside it.
+  if (token && (verifyPlatformToken(token) || verifyToken(token))) return null;
+  if (typeof (req as any).platformEmail === "string") return null;
+  let clerkUserId: string | undefined;
+  try {
+    clerkUserId = getAuth(req).userId ?? undefined;
+  } catch {
+    clerkUserId = undefined;
+  }
+  if (!clerkUserId) return null;
+  const attachedClerkUserId = (req as any).clerkUserId;
+  if (attachedClerkUserId && attachedClerkUserId !== clerkUserId) return null;
+  try {
+    const user = await clerkClient.users.getUser(clerkUserId);
+    const primary = user.emailAddresses.find(address => address.id === user.primaryEmailAddressId) ?? user.emailAddresses[0];
+    if (!primary || primary.verification?.status !== "verified") return null;
+    const email = primary.emailAddress.trim().toLowerCase();
+    const attachedVerifiedEmail = (req as any).verifiedEmail;
+    if (typeof attachedVerifiedEmail === "string" &&
+        attachedVerifiedEmail.trim().toLowerCase() !== email) return null;
+    return { userId: clerkUserId, email };
+  } catch {
+    return null;
+  }
+}
+
+router.get("/telemetry/governance-chain/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  try {
+    // Pi telemetry is the core source for this baseline and remains fail-closed.
+    await ensurePiTelemetryTables();
+    const pi = await pool.query<GovernanceSourceRow>(
+      `SELECT p.id::text AS record_id, p.node_id AS scoped_node_id,
+              k.public_node_id, p.key_id, p.receipt_hash,
+              p.received_at AS recorded_at, p.issued_at AS reported_at, p.payload
+       FROM pi_telemetry_packets p
+       LEFT JOIN pi_telemetry_node_keys k
+         ON k.key_id=p.key_id AND k.node_id=p.node_id AND k.owner_id=p.owner_id
+       WHERE p.owner_id=$1 AND p.owner_id IS NOT NULL
+         AND p.accepted=TRUE AND p.crypto_status='verified'
+       ORDER BY p.received_at DESC, p.id DESC LIMIT 100`,
+      [ownerId],
+    );
+    const events = pi.rows.map(row => governanceEvent(row, "pi_crypto_receipt", {
+        stage: "verified_receipt",
+        trust: "accepted_crypto_verified",
+      }));
+    const clerkIdentityPromise = governanceClerkIdentity(req);
+    const gaps: Array<Record<string, string>> = [
+      {
+        sourceClass: "edge_ai_monitoring",
+        transportStatus: "not_integrated_in_this_view",
+        provenanceStatus: "no_evidence_available_in_this_view",
+        detail: "Edge AI monitoring is not integrated into this view; this response provides no evidence about its infrastructure connectivity.",
+      },
+      {
+        sourceClass: "gpcybersecurity_external_monitoring",
+        transportStatus: "not_integrated_in_this_view",
+        provenanceStatus: "no_evidence_available_in_this_view",
+        detail: "gpcybersecurity external monitoring is not integrated into this view; this response provides no evidence about its infrastructure connectivity.",
+      },
+    ];
+    const readOptionalSource = async (
+      sourceClass: string,
+      read: () => Promise<{ rows: GovernanceSourceRow[] }>,
+    ): Promise<void> => {
+      try {
+        const result = await read();
+        events.push(...result.rows.map(row => governanceEvent(row, sourceClass)));
+      } catch (error) {
+        logRouteError(req, error, `${sourceClass} governance source unavailable`);
+        gaps.push({
+          sourceClass,
+          transportStatus: "source_unavailable",
+          provenanceStatus: "no_evidence_available_in_this_view",
+          detail: `The ${sourceClass} source query was unavailable; no events from this source are included.`,
+        });
+      }
+    };
+    await Promise.all([
+      readOptionalSource("pi2_campaign_authorization", () => pool.query<GovernanceSourceRow>(
+        `SELECT c.campaign_id AS record_id, c.campaign_id, c.created_at AS recorded_at,
+                c.status AS stage, c.status AS authorization_status,
+                c.window_start, c.window_end,
+                CASE WHEN c.authorization_confirmed=TRUE AND c.operator_approved=TRUE
+                          AND c.status='approved'
+                          AND (c.window_start IS NULL OR c.window_start <= NOW())
+                          AND (c.window_end IS NULL OR c.window_end >= NOW())
+                  THEN 'currently_approved_authorization'
+                  ELSE 'historical_or_inactive_authorization' END AS trust
+         FROM pi2_campaign_owner_bindings b
+         JOIN pentest_campaign_authorizations c ON c.campaign_id=b.campaign_id
+         WHERE b.owner_id=$1
+         ORDER BY c.created_at DESC, c.campaign_id LIMIT 100`,
+        [ownerId],
+      )),
+      readOptionalSource("pi2_signed_evidence", () => pool.query<GovernanceSourceRow>(
+        `SELECT e.evidence_id::text AS record_id, e.node_id, e.campaign_id,
+                e.receipt_hash, e.created_at AS recorded_at, e.issued_at AS reported_at,
+                e.evidence_type AS stage, e.metadata AS payload,
+                'verified_signed_owner_bound_evidence' AS trust
+         FROM pi2_signed_evidence_receipts e
+         JOIN pi2_campaign_owner_bindings b
+           ON b.campaign_id=e.campaign_id AND b.owner_id=e.owner_id
+         WHERE e.owner_id=$1 AND b.owner_id=$1
+         ORDER BY e.created_at DESC, e.evidence_id DESC LIMIT 100`,
+        [ownerId],
+      )),
+      (async () => {
+        const clerkIdentity = await clerkIdentityPromise;
+        if (!clerkIdentity) {
+          gaps.push({
+            sourceClass: "governor_receipt",
+            transportStatus: "source_unavailable",
+            provenanceStatus: "no_evidence_available_in_this_view",
+            detail: "A validated Clerk session with a Clerk-verified primary email was unavailable or mixed with another session identity, so Governor receipts are omitted.",
+          });
+          return;
+        }
+        await readOptionalSource("governor_receipt", () => pool.query<GovernanceSourceRow>(
+          `SELECT r.id::text AS record_id, r.project_id::text AS project_id,
+                  r.proposal_id, r.receipt_hash, r.created_at AS recorded_at,
+                  r.event_type AS stage, r.detail, r.outcome, r.action,
+                  r.agent_id AS agent, r.tool_id AS tool,
+                  r.policy_digest, r.policy_version, r.payload_hash, r.predecessor_hash,
+                  'project_owner_governor_receipt' AS trust
+           FROM guardian_governor_receipts r
+           JOIN qs_projects p ON p.id=r.project_id
+           WHERE lower(p.owner_email)=lower($1)
+           ORDER BY r.created_at DESC, r.id DESC LIMIT 100`,
+          [clerkIdentity.email],
+        ));
+      })(),
+    ]);
+    events.sort((a, b) => Date.parse(String(b.recordedAt)) - Date.parse(String(a.recordedAt)));
+    events.splice(100);
+    const capturedAt = new Date();
+    res.json({
+      capturedAt: capturedAt.toISOString(),
+      freshnessSeconds: 150,
+      events,
+      gaps,
+    });
+  } catch (error) {
+    logRouteError(req, error, "governance chain query failed");
+    if (error instanceof Error && error.message.startsWith("governance_chain_invalid_source_timestamp:")) {
+      res.status(503).json({ error: error.message });
+      return;
+    }
+    res.status(503).json({ error: "governance_chain_unavailable" });
+  }
+});
 
 // ── In-memory SSE subscriber list ────────────────────────────────────────────
 type SseClient = { id: string; res: Response; ownerId: string | null };

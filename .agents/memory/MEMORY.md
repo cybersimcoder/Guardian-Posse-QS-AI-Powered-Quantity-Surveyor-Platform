@@ -26,9 +26,7 @@
 - [FAM-ZKP/ACA/WUP/NCA/CWE/CBS/AIR/SPN/VGS/HNS/SCO/QGX codec+mesh families](fam-zkp-attestation-suite.md) — GP-#1543–#1722; ZKP, algebra extensions, white-label update, codec attestation, codeword encryption→home network; GP-NP-59–63; see individual topic files.
 - [FAM-KEV through FAM-CP + FAM-NC2 SSP chain families](fam-kev-hot-relay.md) — GP-#769–#1134; KEV/GOA/ATHR/GDT/CMMC-L1/pentest/device/C2/ATO/CIP + NERC CIP ext/SSP/FedRAMP/evidence/MELODY; see individual topic files.
 - [FAM-CM/IR/IT/DA/NP/OP/RV/AU/SC/PQ/SP + ZeroClaw + older codec/gov families](fam-cm-ir-evidence.md) — GP-#138–#768; evidence families, ZC gap/audit, Gov^rnd cross-chain, PCM cybersecurity, vertical sector; see individual topic files.
-- [Legal Verify Consensus Engine](legal-verify-consensus-engine.md) — GPT-5+Claude+Gemini 3-way vote; engine=consensus on POST /legal-verify; not ledger-persisted; frontend toggle in Demo.tsx.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts (no path prefix) and acts as a wall: ANY route mounted after router.use(protectedRouter) is unreachable without auth, even if the route file itself has no requireAuth. Public routes (HNS deploy, MCP, Zapier webhooks) MUST be mounted BEFORE router.use(protectedRouter).
-- [SSC runtime-bootstrapped table pattern](ssc-table-bootstrap.md) — ssc_bundle_access_requests not in drizzle schema; tests must await exported sscTableReady in beforeAll.
 - [ClaraNotes broad middleware ordering](claranotes-route-ordering.md) — ClaraNotes router.use() has no path guard; must mount protectedRouter BEFORE ClaraNotes in routes/index.ts or it intercepts all requests.
 - [Compliance Posture Repository — VeriGate CRTA](compliance-posture-repo.md) — CRTA-anchored compliance docs; ECO change order gate before re-anchor; SpiderClaw+OTComply treated identically; GP sync via MARKETING_API_KEY.
 - [pdf-parse version + import pattern](pdf-parse-import.md) — pin to v1.1.1; use lazy `{ default: pdfParse } = await import("pdf-parse")`; v2 exports a class (PDFParse), not a callable.
@@ -55,11 +53,8 @@
 - [AtomBeam vs GP ownership + brand guard rules](atombeam-gp-ownership-split.md) — guardianposse-grid IS GP's own product (dir name "atombeam-grid" is legacy); NeurPac=AtomBeam codec (3rd-party, IP never delivered); 4-check brand guard script.
 - [Nucleus vs NeurPac IP boundary](nucleus-neurpac-boundary.md) — Nucleus is GP's own compression engine; NeurPac is AtomBeam's (never delivered); AtomBeam holds the codec patents, NOT GP; Nucleus uses "compression" not "compaction"; codewords are 4–12 bit not 3–10 bit.
 - [Clerk live MFA admin gate](clerk-mfa-admin-gate.md) — user.twoFactorEnabled per-request; only legal-verify requireClerkAdmin is MFA-wired.
-- [PostHog + Clerk cross-artifact analytics](posthog-clerk-analytics.md) — posthog-js in all 5 artifacts; VITE_POSTHOG_KEY absent = graceful no-op.
 - [Hash-Agile CRTA (HACR, PCM-XL, #60)](hash-agile-crta-hacr.md) — CNSA 2.0 SHA-384/512; audit-integrity.ts live (AUDIT_HMAC_ALG, per-record auto-detect).
-- [CMMC AT+IR L1 rung evidence](cmmc-at-ir-l1-evidence.md) — AT L1=/security-briefing; IR L1=incidents endpoint+VeriGate CRTA; pg pool.query<T>: declare type at file scope.
 - [AtomBeam readiness ladder + OSCAL export](readiness-ladder-model.md) — L0–L4 in readiness.ts; gen:oscal MANUAL; never promotes a rung auto.
-- [Whitepaper PDF + Architecture doc](whitepaper-pdf-export.md) — gen:whitepaper-pdf MANUAL; ARCHITECTURE.md GP-ARCH-001 is DERIVED; keep patent stages + AtomBeam boundary in lockstep.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
 - [Recruiting location whitelist](recruiting-location-whitelist.md) — NO bare city tokens; comma-qualify state names (Richmond KY/CA, West Virginia traps).
@@ -82,7 +77,6 @@
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
 - [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipt-linked events are historical evidence, not live activity or cryptographic verification.
-- [Retired artifact deregistration](retired-artifact-deregistration.md) — removing a retired artifact directory triggers platform registry/workflow cleanup when no unregister callback exists.
 - [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.
 - [Deployment runtime Node path](deploy-runtime-node-path.md) — resolve Node during build and launch through a stable link; autoscale runners may not inherit the Nix PATH.
 - [Autoscale pre-launch failure signature](autoscale-prelaunch-failure.md) — image creation can succeed while service creation stalls before the artifact process starts; distinguish this from app startup failure.
@@ -98,6 +92,7 @@
 - [Disposable governance stream key](disposable-governance-stream-key.md) — shared-DB test workers need one stream-only key; never set a global audit key for the suite.
 - [Sovereign software value pricing](sovereign-software-value-pricing.md) — price high-consequence packages against governed economic exposure, not visible competitor seat-license floors.
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
+- [Cross-domain governance identity](cross-domain-governance-identity.md) — a platform account email does not authorize access to Clerk-owned project decisions; keep evidence scopes separate.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
 - [macOS Hub LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — a LaunchAgent may be denied access to a repo in Downloads even when Terminal can read it; exit 126 is not a chmod diagnosis.
@@ -130,7 +125,6 @@
 - [SpiderClaw Agent Hub execution](spiderclaw-agent-hub-execution.md) — operational tabs execute on the Mac Hub; missing Ollama degrades to labeled deterministic local output.
 - [MINT VeriGate live evidence](mint-verigate-live-evidence.md) — use fresh Hub history; Nucleus version evidence is explicit, and deterministic Gate B is not AI Governor.
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.
-- [Nuclear report reading style](nuclear-report-reading-style.md) — use dense engineering layouts, offline-safe system fonts, tabular values, and clean print output.
 - [Mac Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — show Edge online only from fresh authenticated beacons; cable presence and API self-tests are insufficient.
 - [Pi telemetry release boundary](pi-telemetry-release-boundary.md) — only owner-bound signed receipts can support production fleet presence; unsigned legacy ingest remains development-only.
 - [Publish schema constraint introspection](publish-schema-constraint-introspection.md) — an inline boolean CHECK can be doubled by publish-time schema diff; validate generated SQL after changing dev schema.

@@ -23,6 +23,7 @@ import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
 import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
 import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
+import { GovernanceBaselinePanel } from "./GovernanceBaselinePanel";
 import { NearbyPisPanel } from "./NearbyPisPanel";
 import { HubEdgePresence } from "./HubEdgePresence";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
@@ -1063,10 +1064,12 @@ function FleetDashboardContent({
   getToken,
   isLoaded,
   isSignedIn,
+  ownerSubject,
 }: {
   getToken: GetToken;
   isLoaded: boolean;
   isSignedIn: boolean;
+  ownerSubject: string | null;
 }) {
   const qc = useQueryClient();
   const [showWizard,    setShowWizard]    = useState(false);
@@ -1097,11 +1100,13 @@ function FleetDashboardContent({
       qc.removeQueries({ queryKey: ["pi-db-nodes"] });
       qc.removeQueries({ queryKey: ["pi-signed-fleet"] });
       qc.removeQueries({ queryKey: ["pi-signed-node-identities"] });
+      qc.removeQueries({ queryKey: ["governance-chain-mine"] });
       qc.removeQueries({ queryKey: ["hub-edge-presence"] });
     } else {
       void qc.invalidateQueries({ queryKey: ["pi-db-nodes"] });
       void qc.invalidateQueries({ queryKey: ["pi-signed-fleet"] });
       void qc.invalidateQueries({ queryKey: ["pi-signed-node-identities"] });
+      void qc.invalidateQueries({ queryKey: ["governance-chain-mine"] });
     }
   }, [isLoaded, isSignedIn, qc]);
 
@@ -1168,6 +1173,8 @@ function FleetDashboardContent({
         <HubEdgePresence getToken={getToken} enabled={isLoaded && !!isSignedIn} />
 
         <OfficeFleetTelemetry getToken={getToken} enabled={isLoaded && !!isSignedIn} />
+
+        <GovernanceBaselinePanel getToken={getToken} ownerSubject={ownerSubject} enabled={isLoaded && !!isSignedIn} />
 
         <Pi1GovernancePanel
           fleet={signedFleet}
@@ -1251,8 +1258,8 @@ function FleetDashboardContent({
 }
 
 function ClerkPiFleetDashboard() {
-  const { getToken, isLoaded, isSignedIn } = useAuth();
-  return <FleetDashboardContent getToken={getToken} isLoaded={isLoaded} isSignedIn={!!isSignedIn} />;
+  const { getToken, isLoaded, isSignedIn, userId } = useAuth();
+  return <FleetDashboardContent getToken={getToken} isLoaded={isLoaded} isSignedIn={!!isSignedIn} ownerSubject={isSignedIn && isLoaded ? userId : null} />;
 }
 
 export function hasLocalPlatformAdminCapability(user: unknown): boolean {
@@ -1263,6 +1270,7 @@ export function hasLocalPlatformAdminCapability(user: unknown): boolean {
 
 function LocalPiFleetDashboard() {
   const [session, setSession] = useState<"checking" | "admin" | "unauthenticated" | "forbidden">("checking");
+  const [localOwnerSubject, setLocalOwnerSubject] = useState<string | null>(null);
   const getToken = useCallback(async () => localStorage.getItem("platform_token"), []);
 
   useEffect(() => {
@@ -1277,7 +1285,11 @@ function LocalPiFleetDashboard() {
       .then(body => {
         if (!active) return;
         if (!body?.user || typeof body.user !== "object") setSession("unauthenticated");
-        else setSession(hasLocalPlatformAdminCapability(body.user) ? "admin" : "forbidden");
+        else {
+          const id = body.user.id ?? body.user.userId;
+          setLocalOwnerSubject((typeof id === "string" || typeof id === "number") && String(id).trim() ? `local:${id}` : null);
+          setSession(hasLocalPlatformAdminCapability(body.user) ? "admin" : "forbidden");
+        }
       })
       .catch(() => { if (active) setSession("unauthenticated"); });
     return () => { active = false; };
@@ -1309,7 +1321,7 @@ function LocalPiFleetDashboard() {
       </div>
     );
   }
-  return <FleetDashboardContent getToken={getToken} isLoaded isSignedIn />;
+  return <FleetDashboardContent getToken={getToken} isLoaded isSignedIn ownerSubject={localOwnerSubject} />;
 }
 
 export default function PiFleetDashboard() {

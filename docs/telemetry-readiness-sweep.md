@@ -33,6 +33,12 @@ GP Grid's Pi Fleet view shows the owner-scoped signed sovereign-role receipt, Hu
 
 The package and UI checks are code-level only. Follow the physical acceptance sequence below before treating an actual Pi 1 installation or end-to-end governance chain as proven.
 
+## Governance baseline across Hub, Pis, and Edge
+
+The owner-scoped Pi Fleet governance timeline reads server-recorded signed Pi receipts, Pi 2 campaign authorizations and accepted signed evidence, and project-owner Governor receipts. These are **separate source chains**. A shared timestamp, node name, campaign name, or heartbeat does not join them into one causal decision. Source-supplied requirement or regulation references are displayed as unvalidated claims until a policy version and an exact source receipt are explicitly linked and verified. Missing mapping, policy evaluation, human approval, AI activity, execution, deliverables, and physical node assignment must remain visible as missing. A heartbeat refreshes the observation; it does not authorize a pentest, trigger an AI decision, or prove an outcome. This timeline does not yet cover every portfolio AI action, local Edge session, or the gpcybersecurity.com relay. Continuous cybersecurity requires a running, monitored collector and retained authenticated findings; a configured monitor or external hostname is not proof that those conditions hold.
+
+**Network boundary:** The known demonstration fleet uses a dedicated static `10.0.0.0/24` Ethernet segment (Hub `.1`, Edge `.2`, Pis `.3+`) with no gateway/DNS there; Wi-Fi can obtain its internet/default route by DHCP. Do not turn that management Ethernet adapter to DHCP unless a reachable DHCP server/reservations and stable advertised Hub address are actually provided on that segment. If only the other adapter uses DHCP, the static governance link can continue while Wi-Fi addresses change, provided routing, firewall, certificates, peer URLs, and authenticated Hub access are checked. DHCP itself guarantees neither reachability nor governance. During a link loss, an agent must retain evidence locally and report queued/stale status, never display a complete Hub chain. The separate MINT point-to-point security link remains static.
+
 ## End-to-end acceptance sequence (not yet executed on hardware)
 
 1. **Protect the existing installation.** Record Pi1 OS, architecture, enabled services, signed node/key identity, Hub URL and current configuration; take a recoverable backup before changing the Pi. Reject an appliance-image flash as an in-place upgrade.
