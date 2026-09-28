@@ -5,11 +5,14 @@
 #
 #  Plug in the Pi → run this script → SpiderClaw + web apps start on every boot.
 #
-#  Usage (as root on a fresh Raspberry Pi OS / Ubuntu ARM64):
+#  Legacy usage (as root on a fresh Raspberry Pi OS / Ubuntu ARM64):
 #    sudo bash install.sh --bundle /media/usb/spiderclaw-bundle-<version>.tar.gz \
 #      --bundle-sha256 /media/usb/spiderclaw-bundle-<version>.tar.gz.sha256 \
 #      --bundle-manifest /media/usb/spiderclaw-bundle-<version>.manifest.json
-#  All bundle bytes are local; the installer refuses an absent or unverified bundle.
+#  Legacy archive mode refuses an absent or unverified archive.
+#  The SovereignPi PI1 launcher uses --standalone-extracted=PATH only after its
+#  ARM64 metadata, MANIFEST.sha256, and explicit required-tool inventory pass.
+#  That extracted mode does not claim an archive SHA-256 absent from the tree.
 #
 #  What it does:
 #    1. SITE LACE   — detects hardware, selects model for available RAM
@@ -24,7 +27,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SPIDERCLAW_VERSION="${SPIDERCLAW_VERSION:-latest}"
-INSTALL_DIR="/opt/spiderclaw"
+INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
 KEYS_DIR="/etc/spiderclaw/keys"
 LOG_DIR="/var/log/spiderclaw"
 WEB_ROOT="/var/www/spiderclaw"
@@ -45,6 +48,10 @@ BUNDLE_PATH=""
 BUNDLE_SHA256_FILE=""
 BUNDLE_MANIFEST=""
 HELPERS_DIR=""
+STANDALONE_EXTRACTED_ROOT=""
+VERIFY_STANDALONE_ONLY=false
+DELIVERY_DIGEST=""
+WEB_GATE_SURFACES=()
 
 WITH_ISABELLE=false
 for arg in "$@"; do
@@ -56,6 +63,8 @@ for arg in "$@"; do
     --bundle=*)        BUNDLE_PATH="${arg#--bundle=}" ;;
     --bundle-sha256=*) BUNDLE_SHA256_FILE="${arg#--bundle-sha256=}" ;;
     --bundle-manifest=*) BUNDLE_MANIFEST="${arg#--bundle-manifest=}" ;;
+    --standalone-extracted=*) STANDALONE_EXTRACTED_ROOT="${arg#--standalone-extracted=}" ;;
+    --verify-standalone-only) VERIFY_STANDALONE_ONLY=true ;;
   esac
 done
 
@@ -70,6 +79,58 @@ die()   { echo -e "${RED}  ✗ $*${RESET}"; exit 1; }
 resolve_and_extract_bundle() {
   local script_dir expected actual manifest_hash stage
   script_dir="$(cd "$(dirname "$0")" && pwd)"
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    [ -d "$STANDALONE_EXTRACTED_ROOT" ] ||
+      die "Standalone extracted bundle root is missing: $STANDALONE_EXTRACTED_ROOT"
+    STANDALONE_EXTRACTED_ROOT="$(cd "$STANDALONE_EXTRACTED_ROOT" && pwd)"
+    [ -f "$STANDALONE_EXTRACTED_ROOT/SOVEREIGNPI-BUNDLE-METADATA.json" ] ||
+      die "Standalone bundle metadata is missing"
+    python3 - "$STANDALONE_EXTRACTED_ROOT/SOVEREIGNPI-BUNDLE-METADATA.json" <<'PY' ||
+import json, sys
+try:
+    metadata = json.load(open(sys.argv[1], encoding="utf-8"))
+    supported = metadata.get("piInstallSupported") is True
+    architecture = metadata.get("runtimeArchitecture") in ("arm64", "aarch64")
+except Exception:
+    raise SystemExit(1)
+raise SystemExit(0 if supported and architecture else 1)
+PY
+      die "Standalone metadata does not declare an installable ARM64 bundle"
+    [ -f "$SCRIPT_DIR/verify-pi1-tool-inventory.sh" ] ||
+      die "Standalone tool inventory verifier is missing"
+    bash "$SCRIPT_DIR/verify-pi1-tool-inventory.sh" \
+      --bundle-root "$STANDALONE_EXTRACTED_ROOT" ||
+      die "Standalone delivered bytes failed inventory/integrity verification"
+    [ -f "$INSTALL_DIR/dist/index.mjs" ] &&
+      [ -f "$INSTALL_DIR/package.json" ] &&
+      [ -d "$INSTALL_DIR/node_modules" ] ||
+      die "Extracted standalone API runtime is incomplete in $INSTALL_DIR"
+    bash "$SCRIPT_DIR/verify-pi1-tool-inventory.sh" \
+      --bundle-root "$STANDALONE_EXTRACTED_ROOT" \
+      --installed-root "$INSTALL_DIR" ||
+      die "Installed standalone executable/runtime/static files do not match MANIFEST.sha256"
+    cmp -s "$STANDALONE_EXTRACTED_ROOT/api-server/dist/index.mjs" "$INSTALL_DIR/dist/index.mjs" ||
+      die "Installed API entrypoint differs from the MANIFEST-verified standalone bytes"
+    cmp -s "$STANDALONE_EXTRACTED_ROOT/api-server/package.json" "$INSTALL_DIR/package.json" ||
+      die "Installed API package metadata differs from the MANIFEST-verified standalone bytes"
+    HELPERS_DIR="$INSTALL_DIR/sovereignpi-scripts"
+    for helper in provision-db.sql provision-keys.mjs spiderclaw.service \
+      spiderclaw-nginx.conf wait-for-ollama.sh run-api.sh \
+      install-standalone-web-surfaces.sh; do
+      [ -f "$HELPERS_DIR/$helper" ] ||
+        die "Extracted standalone installer helper is missing: $HELPERS_DIR/$helper"
+    done
+    BUNDLE_MANIFEST="$STANDALONE_EXTRACTED_ROOT/MANIFEST.sha256"
+    DELIVERY_DIGEST="unavailable: standalone input is an extracted tree; archive SHA-256 was not retained"
+    if [ "$SPIDERCLAW_VERSION" = "latest" ]; then
+      SPIDERCLAW_VERSION="sovereignpi-standalone-v1-extracted"
+    fi
+    ok "Standalone extracted bytes verified; archive digest unavailable and not inferred"
+    return
+  fi
+
+  # Legacy archive installs remain fail-closed: only an explicit, authenticated
+  # tarball path is accepted here. The standalone mode above is a distinct input.
   BUNDLE_PATH="${BUNDLE_PATH:-$script_dir/spiderclaw-bundle.tar.gz}"
   BUNDLE_SHA256_FILE="${BUNDLE_SHA256_FILE:-${BUNDLE_PATH}.sha256}"
   BUNDLE_MANIFEST="${BUNDLE_MANIFEST:-${BUNDLE_PATH%.tar.gz}.manifest.json}"
@@ -84,6 +145,7 @@ resolve_and_extract_bundle() {
   grep -Eq '"architectureTarget"[[:space:]]*:[[:space:]]*"linux/arm64"' "$BUNDLE_MANIFEST" || die "Manifest is not an ARM64 SpiderClaw bundle"
   manifest_hash="$(sed -n 's/.*"sha256"[[:space:]]*:[[:space:]]*"\([a-fA-F0-9]\{64\}\)".*/\1/p' "$BUNDLE_MANIFEST" | head -n1)"
   [ "$manifest_hash" = "$actual" ] || die "Manifest hash does not authenticate bundle bytes"
+  DELIVERY_DIGEST="sha256:$actual"
   tar -tzf "$BUNDLE_PATH" >/dev/null || die "Bundle is not a readable gzip tar archive"
   tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)installer/(smoke-test\.sh|install\.sh)$' || die "Bundle lacks required installer helpers"
   if tar -tzf "$BUNDLE_PATH" | grep -Eq '(^|/)\.\.(/|$)|^/'; then
@@ -99,6 +161,14 @@ resolve_and_extract_bundle() {
   [ -x "$HELPERS_DIR/smoke-test.sh" ] || chmod 755 "$HELPERS_DIR/smoke-test.sh"
   ok "Local bundle and manifest verified before extraction"
 }
+
+if $VERIFY_STANDALONE_ONLY; then
+  [ -n "$STANDALONE_EXTRACTED_ROOT" ] ||
+    die "--verify-standalone-only requires --standalone-extracted=PATH"
+  resolve_and_extract_bundle
+  echo "Standalone preflight passed. No services were activated and no readiness is claimed."
+  exit 0
+fi
 
 helper_path() { printf '%s/%s\n' "$HELPERS_DIR" "$1"; }
 
@@ -313,25 +383,40 @@ phase6_web() {
 
   step "Phase 6 — Deploying web apps via nginx"
 
-  # Deploy web static files from bundle (if included)
-  if [ -d "$INSTALL_DIR/web" ]; then
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    if [ -d "$INSTALL_DIR/web" ]; then
+      local mapped_surfaces
+      mapped_surfaces="$(bash "$HELPERS_DIR/install-standalone-web-surfaces.sh" \
+        "$INSTALL_DIR/web" "$WEB_ROOT")" ||
+        die "Included standalone web surface could not be installed safely"
+      if [ -n "$mapped_surfaces" ]; then
+        while IFS= read -r surface; do
+          [ -n "$surface" ] && WEB_GATE_SURFACES+=("$surface")
+        done <<< "$mapped_surfaces"
+      fi
+      chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
+    else
+      warn "Standalone bundle has no optional web surfaces"
+    fi
+  else
+    # Keep the legacy archive layout and its four-surface readiness contract.
     mkdir -p "$WEB_ROOT"
-    [ -d "$INSTALL_DIR/web/guardian-qs" ] && \
+    if [ -d "$INSTALL_DIR/web/guardian-qs" ]; then
       cp -r "$INSTALL_DIR/web/guardian-qs" "$WEB_ROOT/" && \
-      ok "Guardian Posse QS     → $WEB_ROOT/guardian-qs"
-    [ -d "$INSTALL_DIR/web/guardianposse-grid" ] && \
+      { WEB_GATE_SURFACES+=(/); ok "Guardian Posse QS     → $WEB_ROOT/guardian-qs"; }
+    fi
+    if [ -d "$INSTALL_DIR/web/guardianposse-grid" ]; then
       cp -r "$INSTALL_DIR/web/guardianposse-grid" "$WEB_ROOT/" && \
-      ok "Guardian Posse PCM^RTOS → $WEB_ROOT/guardianposse-grid"
+      { WEB_GATE_SURFACES+=(/guardianposse-grid/); ok "Guardian Posse PCM^RTOS → $WEB_ROOT/guardianposse-grid"; }
+    fi
     [ -d "$INSTALL_DIR/web/nuclear" ] && \
       cp -r "$INSTALL_DIR/web/nuclear" "$WEB_ROOT/" && \
       ok "Nuclear Tools         → $WEB_ROOT/nuclear"
     [ -d "$INSTALL_DIR/web/verified-legal-ai" ] && \
       cp -r "$INSTALL_DIR/web/verified-legal-ai" "$WEB_ROOT/" && \
       ok "Verified Legal AI     → $WEB_ROOT/verified-legal-ai"
+    WEB_GATE_SURFACES+=(/nuclear/ /verified-legal-ai/)
     chown -R www-data:www-data "$WEB_ROOT" 2>/dev/null || true
-  else
-    warn "No web/ directory in bundle — web app static files must be deployed separately"
-    warn "Re-run bundle-app.sh without --api-only and copy the bundle to this device"
   fi
 
   # Install nginx site config
@@ -372,12 +457,22 @@ phase7_governance_gate() {
       web_gate_ready=true
     else
       web_ready=true
+      if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+        [ "${#WEB_GATE_SURFACES[@]}" -gt 0 ] || web_ready=false
+        for surface in "${WEB_GATE_SURFACES[@]}"; do
+          curl -fsS --connect-timeout 5 "http://127.0.0.1${surface}" >/dev/null || {
+            web_ready=false
+            break
+          }
+        done
+      else
       for surface in / /guardianposse-grid/ /nuclear/ /verified-legal-ai/; do
         curl -fsS --connect-timeout 5 "http://127.0.0.1${surface}" >/dev/null || {
           web_ready=false
           break
         }
       done
+      fi
       web_gate_ready="$web_ready"
     fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
@@ -397,16 +492,33 @@ phase7_governance_gate() {
   READINESS_WEB="$web_ready"
   mkdir -p -m 700 "$KEYS_DIR"
   receipt="$KEYS_DIR/install-verification-receipt.json"
-  cat > "$receipt" <<EOF
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    local manifest_digest web_surfaces_json
+    manifest_digest="$(sha256sum "$BUNDLE_MANIFEST" | awk '{print $1}')"
+    web_surfaces_json="$(printf '%s\n' "${WEB_GATE_SURFACES[@]}" |
+      python3 -c 'import json,sys; print(json.dumps([line.strip() for line in sys.stdin if line.strip()]))')"
+    cat > "$receipt" <<EOF
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":null,"bundleDigestStatus":"unavailable: extracted standalone tree does not retain the archive bytes","manifest":"MANIFEST.sha256","manifestSha256":"$manifest_digest","manifestAuthenticity":"not-signed","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"webSurfacesReady":$READINESS_WEB,"webSurfacesChecked":$web_surfaces_json,"attestation":"local runtime checks only; archive digest unavailable; not an independent certification"}
+EOF
+    install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
+    chmod 600 "$receipt"
+    ok "Local runtime probes passed; archive digest unavailable and no archive-bound receipt was produced"
+  else
+    cat > "$receipt" <<EOF
 {"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"attestation":"local installation verification only; not an independent certification"}
 EOF
-  install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
-  chmod 600 "$receipt"
-  ok "Governance logging readiness verified; local receipt recorded"
+    install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
+    chmod 600 "$receipt"
+    ok "Governance logging readiness verified; local receipt recorded"
+  fi
 }
 
 write_installation_readiness_receipt() {
   local web_required=false config verify_rc
+  if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+    warn "Common archive-bound readiness receipt omitted: exact standalone archive digest is unavailable"
+    return
+  fi
   if [ "$API_ONLY" = "false" ]; then
     web_required=true
   fi
@@ -417,7 +529,7 @@ write_installation_readiness_receipt() {
 {
   "installer":"spiderclaw-pi",
   "releaseVersion":"${SPIDERCLAW_VERSION}",
-  "bundleDigest":"sha256:$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')",
+  "bundleDigest":"${DELIVERY_DIGEST}",
   "targetArchitecture":"linux/arm64",
   "componentVersions":{
     "spiderclaw":"${SPIDERCLAW_VERSION}",

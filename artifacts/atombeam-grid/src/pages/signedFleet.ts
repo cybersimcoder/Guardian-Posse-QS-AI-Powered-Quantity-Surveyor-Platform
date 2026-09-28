@@ -6,6 +6,7 @@ export interface SignedFleetNode {
   keyId: string | null;
   lastVerifiedAt: string | null;
   lastReceivedAt: string | null;
+  lastIssuedAt?: string | null;
   receiptHash: string | null;
   epochSeq: number | string | null;
   payload: Record<string, unknown> | null;
@@ -36,6 +37,7 @@ export function parseSignedFleet(value: unknown): SignedFleet {
       return typeof node.nodeId === "string" && /^[A-Za-z0-9._:-]{2,128}$/.test(node.nodeId)
         && optionalString(node.role) && optionalString(node.keyId)
         && optionalTime(node.lastVerifiedAt) && optionalTime(node.lastReceivedAt)
+        && optionalTime(node.lastIssuedAt)
         && optionalString(node.receiptHash)
         && (node.epochSeq == null || typeof node.epochSeq === "number" || typeof node.epochSeq === "string")
         && (node.payload == null || (typeof node.payload === "object" && !Array.isArray(node.payload)))

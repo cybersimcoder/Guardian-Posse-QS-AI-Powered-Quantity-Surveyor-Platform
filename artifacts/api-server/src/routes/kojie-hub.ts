@@ -7406,6 +7406,10 @@ function _buildPiBundle(): Promise<string> {
     fs.rmSync(stagingPath, { recursive: true, force: true });
     return Promise.reject(new Error("dist/index.mjs not found — build the API server first"));
   }
+  if (!_piWebBuildFresh()) {
+    fs.rmSync(stagingPath, { recursive: true, force: true });
+    return Promise.reject(new Error("Pi1 web builds are missing or stale — rebuild Guardian QS and GP Grid at their Pi base paths before bundling"));
+  }
 
   // `pnpm deploy` can be delayed by package-firewall retries. Run it asynchronously
   // so a Pi download waits for its archive, but API liveness remains responsive.
@@ -7473,10 +7477,12 @@ function _buildPiBundle(): Promise<string> {
       // copied as a directory: the launcher verifies every file using the
       // MANIFEST.sha256 written below before it starts either node role.
       { src: "scripts/spiderclaw-pi",                        dest: "standalone/scripts" },
+      // The Pi1 governance view must not silently disappear when a frontend
+      // was not built. Stage the actual static root, not the dist wrapper.
+      { src: "artifacts/guardian-qs/dist/public",            dest: "web/guardian-qs" },
+      { src: "artifacts/atombeam-grid/dist/public",           dest: "web/atombeam-grid" },
     ];
     const optional = [
-      { src: "artifacts/guardian-qs/dist",   dest: "web/guardian-qs" },
-      { src: "artifacts/atombeam-grid/dist", dest: "web/atombeam-grid" },
       // GPOSI-CR · GP-#1965 — GP OS full installer bundled so Pi can bootstrap without internet
       { src: "scripts/gpos-install.sh",      dest: "gpos-install.sh" },
     ];
@@ -7594,6 +7600,21 @@ function _buildPiBundle(): Promise<string> {
     });
 }
 
+function _piWebBuildFresh(): boolean {
+  try {
+    for (const app of ["guardian-qs", "atombeam-grid"]) {
+      const root = path.join(_WORKSPACE_ROOT, "artifacts", app);
+      const built = fs.statSync(path.join(root, "dist/public/index.html")).mtimeMs;
+      if (built < fs.statSync(path.join(root, "src/pages", app === "atombeam-grid" ? "Pi1GovernancePanel.tsx" : "hub.tsx")).mtimeMs) return false;
+    }
+    const gridAssets = path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/assets");
+    return fs.readdirSync(gridAssets).some(file =>
+      file.endsWith(".js") && fs.readFileSync(path.join(gridAssets, file), "utf8").includes("Sovereign Pi telemetry evidence trail"));
+  } catch {
+    return false;
+  }
+}
+
 /** Returns a Promise that resolves to the path of a valid cached bundle. */
 function _getPiBundle(): Promise<string> {
   // Already building? Piggyback on the in-flight build.
@@ -7608,7 +7629,9 @@ function _getPiBundle(): Promise<string> {
       const distIdx = path.join(_WORKSPACE_ROOT, "artifacts/api-server/dist/index.mjs");
       try {
         const { mtimeMs: distMtime } = fs.statSync(distIdx);
-        if (cacheMtime >= distMtime) {
+        const gridMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/atombeam-grid/dist/public/index.html")).mtimeMs;
+        const qsMtime = fs.statSync(path.join(_WORKSPACE_ROOT, "artifacts/guardian-qs/dist/public/index.html")).mtimeMs;
+        if (_piWebBuildFresh() && cacheMtime >= Math.max(distMtime, gridMtime, qsMtime)) {
           return Promise.resolve(_PI_BUNDLE_CACHE); // fresh — serve immediately
         }
         const staleSecs = Math.round((distMtime - cacheMtime) / 1000);

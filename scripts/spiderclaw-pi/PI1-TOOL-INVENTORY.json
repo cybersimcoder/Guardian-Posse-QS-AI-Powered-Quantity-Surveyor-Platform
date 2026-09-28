@@ -1,0 +1,201 @@
+{
+  "schema": "sovereignpi.pi1-tool-inventory.v1",
+  "packageId": "sovereignpi-pi1-field-governance",
+  "authoritativeBundle": {
+    "builder": "artifacts/api-server/src/routes/kojie-hub.ts::_buildPiBundle",
+    "download": "/api/kojie/sovereignpi-standalone-bundle",
+    "archiveName": "sovereignpi-standalone-bundle.tar.gz",
+    "stagedSource": "scripts/spiderclaw-pi",
+    "stagedDestination": "standalone/scripts",
+    "runtimeSupport": "ARM64 only; bundle must declare piInstallSupported=true"
+  },
+  "includedRequired": [
+    {
+      "id": "pi1-launcher",
+      "bundlePath": "standalone/scripts/sovereignpi-standalone.sh",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "PI1 role launcher; host/runtime/manifest checks precede install"
+    },
+    {
+      "id": "pi1-integrity-verifier",
+      "bundlePath": "standalone/scripts/verify-pi1-tool-inventory.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "checks the explicit payload inventory and verifies installed-copy bytes against MANIFEST.sha256"
+    },
+    {
+      "id": "pi1-install-orchestrator",
+      "bundlePath": "standalone/scripts/supercharge-install.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "PI1 local installation orchestration; not an installation receipt"
+    },
+    {
+      "id": "pi1-base-installer",
+      "bundlePath": "standalone/scripts/install.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "PI1 base installer and its runtime install gates"
+    },
+    {
+      "id": "pi1-standalone-web-mapper",
+      "bundlePath": "standalone/scripts/install-standalone-web-surfaces.sh",
+      "kind": "file",
+      "minimumBytes": 500,
+      "scope": "maps only included static surfaces to the nginx readiness endpoints"
+    },
+    {
+      "id": "pi1-firstboot-governance-gate",
+      "bundlePath": "standalone/scripts/firstboot-setup.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "governed SpiderClaw firstboot path; not proof that PI1 target ran it"
+    },
+    {
+      "id": "pi1-hardware-profile",
+      "bundlePath": "standalone/scripts/hw-profile.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "bounded local hardware inventory"
+    },
+    {
+      "id": "pi1-codebook-adaptation",
+      "bundlePath": "standalone/scripts/codebook-adapt.sh",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "local codebook selection/adaptation"
+    },
+    {
+      "id": "pi1-lite-codebook",
+      "bundlePath": "standalone/scripts/codebooks/lite.json",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "included bounded codebook data"
+    },
+    {
+      "id": "pi1-provisioning-schema",
+      "bundlePath": "standalone/scripts/provision-db.sql",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "local governance database schema"
+    },
+    {
+      "id": "pi1-receipt-key-provisioner",
+      "bundlePath": "standalone/scripts/provision-keys.mjs",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "local receipt key provisioning helper"
+    },
+    {
+      "id": "pi1-api-runtime-entry",
+      "bundlePath": "api-server/dist/index.mjs",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "compiled local API runtime entrypoint"
+    },
+    {
+      "id": "pi1-api-package-metadata",
+      "bundlePath": "api-server/package.json",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "npm-compatible offline runtime dependency metadata"
+    },
+    {
+      "id": "pi1-api-runtime-chunks",
+      "bundlePath": "api-server/dist",
+      "kind": "directory",
+      "minimumBytes": 1000000,
+      "minimumFiles": 20,
+      "scope": "compiled API distribution and split runtime chunks"
+    },
+    {
+      "id": "pi1-api-production-dependencies",
+      "bundlePath": "api-server/node_modules",
+      "kind": "directory",
+      "minimumBytes": 1000,
+      "minimumFiles": 1,
+      "scope": "offline production dependency closure"
+    },
+    {
+      "id": "pi1-training-packs",
+      "bundlePath": "api-server/src/data/training-packs",
+      "kind": "directory",
+      "minimumBytes": 10000,
+      "minimumFiles": 6,
+      "scope": "bundled local governance training-pack data"
+    },
+    {
+      "id": "pi1-sovereign-package-manifest",
+      "bundlePath": "api-server/src/data/sovereign-package-manifest.json",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "runtime package catalog bytes"
+    },
+    {
+      "id": "pi1-shared-runtime-integrity-record",
+      "bundlePath": "api-server/src/data/sovereign-package-shared-runtime-integrity.json",
+      "kind": "file",
+      "minimumBytes": 1000,
+      "scope": "shared runtime integrity record bytes"
+    },
+    {
+      "id": "pi1-guardian-qs-dashboard",
+      "bundlePath": "web/guardian-qs/index.html",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "Guardian QS static entry; live API and route readiness still require target checks"
+    },
+    {
+      "id": "pi1-governance-grid-dashboard",
+      "bundlePath": "web/atombeam-grid/index.html",
+      "kind": "file",
+      "minimumBytes": 100,
+      "scope": "GP Grid static entry; a page response does not prove a governance decision"
+    }
+  ],
+  "separatelyScopedOrNotIncluded": [
+    {
+      "id": "pi2-signed-field-telemetry",
+      "status": "separate-role",
+      "scope": "PI2 enrollment and Ed25519 receipt delivery only; does not establish PI1 tool readiness or PI1 signed presence"
+    },
+    {
+      "id": "pentest-and-packet-capture",
+      "status": "separate-package",
+      "scope": "Pi2 pentest bundle, approved campaign, and target-specific acceptance; not a PI1 governance-tool claim"
+    },
+    {
+      "id": "network-device-configuration",
+      "status": "opt-in-and-target-scoped",
+      "scope": "network discovery is skipped by the default PI1 launcher; dry-run is not configuration evidence"
+    },
+    {
+      "id": "industrial-ot-gateway",
+      "status": "not-included-as-ready-capability",
+      "scope": "requires its own hardened installer, activation, rollback, and packet-level target evidence"
+    },
+    {
+      "id": "optional-gpos-installer",
+      "status": "optional-bundle-entry",
+      "scope": "scripts/gpos-install.sh is included by the current builder only when present; no PI1 readiness implied"
+    },
+    {
+      "id": "physical-pi-installation",
+      "status": "unverified",
+      "scope": "no physical ARM64 Pi installation, reboot, offline operation, or target acceptance is established by this inventory"
+    }
+  ],
+  "readinessBoundary": {
+    "status": "NOT_VERIFIED",
+    "packagePresenceIsReadiness": false,
+    "requiredTargetEvidence": [
+      "ARM64 target install completes using the delivered archive",
+      "installed API health and distinct field/governance readiness probes pass on target",
+      "required selected service activation stages complete without dry-run substitution",
+      "signed device presence evidence is operator-enrolled and accepted where that separate capability is selected",
+      "physical install, reboot, and offline behavior are exercised on the target"
+    ],
+    "signatureBoundary": "MANIFEST.sha256 is a per-file integrity list, not a publisher signature or independent certification. Do not infer authenticity unless a trusted external digest/signature is separately verified."
+  }
+}

@@ -42,6 +42,7 @@ FORCE_CB_TIER=""
 API_ONLY=false
 DRY_RUN_NET=false
 SKIP_BASE_INSTALL=false
+STANDALONE_EXTRACTED_ROOT=""
 LOG_FILE="/var/log/gp-supercharge-install.log"
 RECEIPT_DIR="${GP_RECEIPT_DIR:-/var/gp/receipts}"
 
@@ -55,6 +56,7 @@ for arg in "$@"; do
     --api-only)             API_ONLY=true ;;
     --dry-run-net)          DRY_RUN_NET=true ;;
     --repo-root=*)          REPO_ROOT="${arg#--repo-root=}" ;;
+    --standalone-extracted=*) STANDALONE_EXTRACTED_ROOT="${arg#--standalone-extracted=}" ;;
     --skip-base-install)    SKIP_BASE_INSTALL=true ;;
   esac
 done
@@ -88,6 +90,15 @@ echo -e "  dry-run-net:   $DRY_RUN_NET"
 echo ""
 
 [ "$(id -u)" -eq 0 ] || die "Run as root: sudo bash supercharge-install.sh"
+if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
+  [ -d "$STANDALONE_EXTRACTED_ROOT" ] || die "standalone extracted bundle root is missing"
+  STANDALONE_EXTRACTED_ROOT="$(cd "$STANDALONE_EXTRACTED_ROOT" && pwd)"
+  [ -f "$STANDALONE_EXTRACTED_ROOT/standalone/scripts/verify-pi1-tool-inventory.sh" ] ||
+    die "standalone inventory verifier is missing"
+  bash "$STANDALONE_EXTRACTED_ROOT/standalone/scripts/verify-pi1-tool-inventory.sh" \
+    --bundle-root "$STANDALONE_EXTRACTED_ROOT" ||
+    die "standalone bundle inventory verification failed"
+fi
 
 # ── Track stage timing ─────────────────────────────────────────────────────────
 declare -A STAGE_STATUS
@@ -156,10 +167,12 @@ d = json.load(open('/tmp/gp-hw-profile.json'))
 print(d['derived']['recommendedOllamaModel'])
 " 2>/dev/null || echo "llama3.2:3b")
 
-  INSTALL_FLAGS="--model=${RECOMMENDED_MODEL}"
-  $API_ONLY && INSTALL_FLAGS="$INSTALL_FLAGS --api-only"
+  INSTALL_ARGS=(--model="$RECOMMENDED_MODEL")
+  $API_ONLY && INSTALL_ARGS+=(--api-only)
+  [ -n "$STANDALONE_EXTRACTED_ROOT" ] &&
+    INSTALL_ARGS+=(--standalone-extracted="$STANDALONE_EXTRACTED_ROOT")
 
-  GP_DEPLOY_TIER="$PI_TIER_OVERRIDE" bash "$BASE_INSTALL_SCRIPT" $INSTALL_FLAGS
+  GP_DEPLOY_TIER="$PI_TIER_OVERRIDE" bash "$BASE_INSTALL_SCRIPT" "${INSTALL_ARGS[@]}"
   ok "Base install complete (tier=$PI_TIER_OVERRIDE  model=$RECOMMENDED_MODEL)"
   _mark_stage "base-install" "done"
 fi

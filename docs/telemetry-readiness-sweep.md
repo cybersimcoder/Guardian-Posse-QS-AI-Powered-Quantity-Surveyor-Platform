@@ -25,6 +25,14 @@ Scope: Pi Fleet, Home Network Sovereignty, the KojieHub Edge beacon, Guardian QS
 
 Decision rule: show **unknown/unavailable** on source failure, **stale** when the evidence ages out, **unconfirmed** for a link without an exact signed receipt, and **not measured** when the sensor/integration does not exist. None of these states may be promoted by a configured plan, a neighbour address, a simulated feed, or a green API response alone.
 
+## Sovereign Pi 1 package and governance trail
+
+The standalone ARM64 bundle now requires the PI1 installer, local API/runtime dependencies, training packs, Guardian QS static assets, and GP Grid static assets. Its explicit tool inventory and per-file manifest are checked before installation; a staged installed copy is checked against the same bytes. This is **package integrity**, not publisher authenticity or evidence that it ran on a Pi. The extracted archive path records that its original archive digest is unavailable rather than inventing one. The separate Pi 2 role does not use the Pi 1 inventory gate.
+
+GP Grid's Pi Fleet view shows the owner-scoped signed sovereign-role receipt, Hub acceptance, freshness, and the dashboard's API snapshot when available. Device-reported `sovereign` role is **not** an operator-bound Pi 1 assignment. Policy evaluation, human review, governance decision, and action/outcome remain unavailable in that telemetry response. To close that chain, first establish an operator-bound Pi 1 key/device identity and then connect receipt IDs to actual governed policy and decision records; do not infer those records from a healthy dashboard.
+
+The package and UI checks are code-level only. Follow the physical acceptance sequence below before treating an actual Pi 1 installation or end-to-end governance chain as proven.
+
 ## End-to-end acceptance sequence (not yet executed on hardware)
 
 1. **Protect the existing installation.** Record Pi1 OS, architecture, enabled services, signed node/key identity, Hub URL and current configuration; take a recoverable backup before changing the Pi. Reject an appliance-image flash as an in-place upgrade.

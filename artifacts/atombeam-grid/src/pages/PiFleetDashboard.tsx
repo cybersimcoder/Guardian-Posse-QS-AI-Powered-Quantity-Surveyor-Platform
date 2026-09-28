@@ -22,6 +22,7 @@ import { cn } from "../lib/utils";
 import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
 import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
+import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
 import { NearbyPisPanel } from "./NearbyPisPanel";
 import { HubEdgePresence } from "./HubEdgePresence";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
@@ -1167,6 +1168,14 @@ function FleetDashboardContent({
         <HubEdgePresence getToken={getToken} enabled={isLoaded && !!isSignedIn} />
 
         <OfficeFleetTelemetry getToken={getToken} enabled={isLoaded && !!isSignedIn} />
+
+        <Pi1GovernancePanel
+          fleet={signedFleet}
+          identities={signedIdentities}
+          loading={!isLoaded || telemetryLoading || signedIdentitiesLoading}
+          error={signedFleetError instanceof Error ? signedFleetError : null}
+          identityError={signedIdentityQueryError instanceof Error ? signedIdentityQueryError : null}
+        />
 
         <SignedFleetView fleet={signedFleet} loading={telemetryLoading || !isLoaded} error={signedFleetError instanceof Error ? signedFleetError : null} onRetry={() => { void refetchTelemetry(); }} />
 
