@@ -20,4 +20,8 @@ GP_ADVERTISE_HOST=guardian-hub.local
 [ "$(gp_network_advertised_host)" = "guardian-hub.local" ] && ok "stable hostname wins" || fail "hostname override ignored"
 unset GP_ADVERTISE_HOST
 
+gp_network_all_ipv4() { printf '%s\n' 'en7 10.0.0.1' 'en0 192.168.68.12'; }
+gp_network_has_local_ipv4 10.0.0.1 && ok "active local IPv4 found" || fail "active IPv4 not found"
+! gp_network_has_local_ipv4 10.0.0.3 && ok "saved-only IPv4 not treated as active" || fail "absent IPv4 treated as active"
+
 echo "PASS: $PASS network-address tests"

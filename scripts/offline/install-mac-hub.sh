@@ -956,6 +956,10 @@ export GP_ADVERTISE_HOST="$ADVERTISE_HOST"
 HUB_IP="$(gp_network_select_ipv4)" || die "No usable DHCP/LAN address found. Use --hub-ip, --network-interface, or --network-subnet."
 HUB_ADVERTISE_HOST="$(gp_network_advertised_host)"
 HUB_URL="http://${HUB_ADVERTISE_HOST}:${HUB_PORT}"
+if [ -n "$HUB_IP_OVERRIDE" ] && ! gp_network_has_local_ipv4 "$HUB_IP"; then
+  warn "Advertised Hub IP $HUB_IP is not active on any local IPv4 interface. A saved Mac network profile is not proof that the wired link is up."
+  info "Check the wired service and peer route with scripts/offline/check-mac-hub-wired.sh before giving this URL to Pis."
+fi
 
 # Write hub-info.env — copy this file to each Pi or paste the commands below
 cat > "$HUB_INFO_FILE" <<HUBENV

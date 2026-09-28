@@ -55,6 +55,13 @@ gp_network_all_ipv4() {
     }'
 }
 
+gp_network_has_local_ipv4() {
+  local candidate="${1:-}"
+  gp_network_is_usable_ipv4 "$candidate" || return 1
+  gp_network_all_ipv4 |
+    awk -v target="$candidate" '$2 == target { found=1 } END { exit !found }'
+}
+
 gp_network_ipv4_in_cidr() {
   local ip="${1:-}" cidr="${2:-}"
   [ -n "$ip" ] && [ -n "$cidr" ] || return 1
