@@ -984,3 +984,17 @@ mtime_ms = 1790190429275
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/848c8b58-a677-4485-9a10-01fd488c2f27/2af37ec9-262e-4c18-99e6-0d1c63c737c0"
 storage_version_token = "1790190463333777"
 content_type = "text/html"
+
+[[outputs]]
+id = "prO3kC-6L5GR5LB4-Cl0F"
+uri = "file://deliverables/BFS-Guardian-Posse-Capability-Map.pdf"
+type = "pdf"
+title = "BFS × Guardian Posse capability map"
+description = "One-page color PDF showing product families, team roles, and an illustrative on-site topology."
+logical_id = "1b39fe99-1f2f-4dd0-a83d-6ad10723bc01"
+content_hash = "sha256:e4a357eb881bf40bf2c193543b5ecaca263a717313d630d0fe6471212c5e973c"
+size = 29718
+mtime_ms = 1790607523964
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1b39fe99-1f2f-4dd0-a83d-6ad10723bc01/d3f45621-9fe3-4025-9158-7d55e9ec0b05"
+storage_version_token = "1790607543434974"
+content_type = "application/pdf"
