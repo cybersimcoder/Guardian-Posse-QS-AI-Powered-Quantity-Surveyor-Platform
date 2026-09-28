@@ -70,6 +70,34 @@ capture is part of this checklist.
    the same complete digest and size. A LOOT-CR metadata receipt is only
    reported after this exact acknowledgement.
 
+## Bash Bunny regular loot collection
+
+For an operator-invoked local collection of existing Bash Bunny `loot/` files,
+mount the device first and run:
+
+```bash
+sudo /opt/spiderclaw/loot-sync.sh --device bashbunny --loot-dir /var/gp/loot
+```
+
+The script requires a detected mount and stores files beneath a unique
+`/var/gp/loot/bash-bunny-*` directory, preserving relative paths. Symlinks and
+unsafe entries are rejected. Each staged file is atomically created without
+overwriting an existing path, then its complete size and SHA-256 are verified;
+source bytes remain on the device. Local collection does not send remote
+metadata by default. To request a metadata receipt, explicitly opt in only for
+a loopback/private-LAN Hub:
+
+```bash
+sudo /opt/spiderclaw/loot-sync.sh --device bashbunny \
+  --loot-dir /var/gp/loot --hub-url http://192.168.1.20 --offline-only
+```
+
+Public/hosted targets are rejected for the shared-key request. A directory that
+merely resembles a mount does not count as a successful live sync. The signed
+hosted-evidence helper below remains the hosted path for Packet Squirrel PCAPs;
+this Bash Bunny collection does not enable payload execution or other device
+tasks.
+
 ## Failure/retry check
 
 Use the fixture—not an actual capture—to exercise an interrupted upload and a

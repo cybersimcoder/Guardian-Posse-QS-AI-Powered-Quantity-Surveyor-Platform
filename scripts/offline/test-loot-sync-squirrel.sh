@@ -15,6 +15,11 @@ LOOT="$TMP/loot"
 PCAP="$TMP/hub-pcap"
 CALLS="$TMP/calls"
 mkdir -p "$SQUIRREL/loot" "$SQUIRREL/captures/first" "$SQUIRREL/captures/second" "$STUB" "$TMP/home"
+cat > "$STUB/mountpoint" <<'MOUNTPOINT_STUB'
+#!/usr/bin/env bash
+exit 0
+MOUNTPOINT_STUB
+chmod +x "$STUB/mountpoint"
 
 # Harmless fixture bytes; they are not captured from a network.
 printf '\324\303\262\241fixture-one\n' > "$SQUIRREL/captures/first/session.pcap"

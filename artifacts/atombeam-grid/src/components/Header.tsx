@@ -22,7 +22,7 @@ type NavMenu = {
 };
 
 // ─── Menu data ────────────────────────────────────────────────────────────────
-// Philosophy: Products → Regulations → Tools → Deployment.
+// Philosophy: Products → Tools → Deployment.
 // Nav is clean. Every page is reachable but only actionable items surface here.
 // ──────────────────────────────────────────────────────────────────────────────
 const NAV_MENUS: NavMenu[] = [
@@ -61,68 +61,6 @@ const NAV_MENUS: NavMenu[] = [
             { label: 'GP_RTOS POSIX Proof Runtime',   href: '/gp-rtos',                                  desc: 'Installable Linux POSIX host proof; native RTOS execution remains outside the current release' },
             { label: 'Pen Testing Pi — Pi 2',         href: '/pen-testing-pi',                           desc: 'Scope-bound penetration-testing appliance for regulated OT and ICS environments' },
             { label: 'SpiderClaw Standalone',         href: '/guardianposse-grid/spiderclaw-standalone', desc: 'Installable Linux evidence collector for customer-owned infrastructure', external: true },
-          ],
-        },
-      ],
-    ],
-  },
-
-  // ── 1. REGULATIONS ──────────────────────────────────────────────────────────
-  // What frameworks apply to you. Regulations drive compliance; compliance
-  // drives actionable pages and calculators.
-  {
-    id: 'regulations',
-    label: 'Regulations',
-    hint: 'Know what applies — regulations drive compliance, compliance drives action',
-    featured: {
-      label: 'Compliance Hub',
-      sub: '10 frameworks, live posture scores, GP receipt chain — start here',
-      href: '/compliance-hub',
-      color: '#00E5FF',
-    },
-    width: 860,
-    align: 'left',
-    columns: [
-      [
-        {
-          heading: 'Federal & Defense',
-          items: [
-            { label: 'CMMC L1 Readiness',       href: '/cmmc-l1-readiness',          desc: 'DFARS-covered contractors — 17 practices, SPRS score, SpiderClaw auto-monitors 12, evidence pack generated automatically' },
-            { label: 'CMMC L2 Evidence Hub',     href: '/guardian-qs/cmmc-evidence',  desc: '110 practices mapped to live evidence — auditor-ready, exportable' },
-            { label: 'FedRAMP / FISMA ATO',      href: '/fed-ato-package',            desc: 'Authorization package compressed to four hashes — AO-verifiable in seconds, not months of manual assembly' },
-            { label: 'Continuous ATO (cATO)',    href: '/continuous-ato',             desc: 'Four RMF artifacts auto-generated every epoch — posture oracle updates live, no assessment window' },
-            { label: 'ITAR Provenance',          href: '/itar-provenance',            desc: 'USML technical data custody — every access, authorization, and export transaction sealed, DDTC-auditable' },
-            { label: 'SAP / DoD 5205.07',        href: '/special-access-programs',   desc: 'Special Access Program governance evidence under DoD Manual 5205.07' },
-          ],
-        },
-        {
-          heading: 'Enterprise Frameworks',
-          items: [
-            { label: 'SOC 2 Type II',            href: '/soc2-readiness',             desc: 'All 5 Trust Service Criteria — SpiderClaw auto-monitors 20 controls, SpiderClaw feeds gaps to POAM' },
-            { label: 'FIPS 140-3 Readiness',     href: '/fips-readiness',             desc: 'Cryptographic module assessment before your next audit' },
-            { label: 'NIST SP 800-171',          href: '/cmmc-l1-readiness',          desc: 'CUI protection baseline — 110 controls, self-assessment evidence chain' },
-            { label: 'Cyber Insurance Evidence', href: '/cyber-insurance',            desc: 'Replace ACORD 800 self-reports with chain receipts — verifiable evidence for underwriters' },
-            { label: 'Policy Library',           href: '/policy-library',             desc: 'GP-POL-001–010 — 10 active security policies covering CUI, access, incident response, and air-gap deployment' },
-          ],
-        },
-      ],
-      [
-        {
-          heading: 'Critical Infrastructure',
-          items: [
-            { label: 'NIST CSF 2.0',             href: '/compliance-hub',             desc: 'Five Functions, live posture score, GP receipt chain — SP 800-53 mapped' },
-            { label: 'NERC CIP',                 href: '/nucleus-nuclear-rtos',       desc: 'Bulk electric reliability — control system evidence chain, real-time sealed receipts' },
-            { label: 'IEC 62443 (OT / ICS)',     href: '/ot-compliance-l2',           desc: 'Industrial control system compliance — Purdue Level 2, zone isolation and segmentation receipts' },
-            { label: 'IT/OT Bridge',             href: '/it-ot-bridge',              desc: 'Governance bridge between IT and OT networks — sealed handoff receipts at every boundary crossing' },
-          ],
-        },
-        {
-          heading: 'Nuclear & Energy',
-          items: [
-            { label: '10 CFR 73.54 Nuclear',     href: '/gpnuclear-rtos',             desc: 'NRC cybersecurity — kernel-speed CRTA receipts on every nuclear sensor reading at RTOS interrupt level' },
-            { label: 'ALARA Dose Compliance',    href: '/alara-dose-chain',           desc: 'Dose minimization governance — every exposure event sealed and chained for regulator review' },
-            { label: 'MARSSIM / D&D Evidence',  href: '/lifecycle-evidence-spine',   desc: 'Every decommissioning phase chained from field survey to NRC submission — MARSSIM-compliant' },
-            { label: 'AI Governance Evidence',   href: '/ai-governance-evidence',     desc: 'AI-specific governance package — ready for DoD and EU AI Act compliance review' },
           ],
         },
       ],

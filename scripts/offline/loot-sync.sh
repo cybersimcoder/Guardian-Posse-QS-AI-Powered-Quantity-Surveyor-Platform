@@ -119,7 +119,7 @@ try:
     if not allowed:
         raise ValueError("target is not loopback or a private LAN address")
 except Exception as exc:
-    print(f"legacy PCAP upload is offline-only; refusing Hub target: {exc}", file=sys.stderr)
+    print(f"shared-key Hub requests are offline-only; refusing Hub target: {exc}", file=sys.stderr)
     raise SystemExit(1)
 PY
 }
@@ -269,8 +269,9 @@ find_mount() {
         if [[ -d "$candidate" ]] && mountpoint -q "$candidate" 2>/dev/null; then
           echo "$candidate"; return 0
         fi
-        # Also check without requiring mountpoint (some systems).
-        if [[ -d "$candidate/loot" ]]; then
+        # Dry runs may inspect an unmounted fixture/layout. A live sync must
+        # never treat an ordinary directory as an attached device.
+        if [[ $DRY_RUN -eq 1 && -d "$candidate/loot" ]]; then
           echo "$candidate"; return 0
         fi
       done
@@ -343,34 +344,245 @@ sync_bashbunny() {
   fi
 
   local dest="$LOOT_DIR/bash-bunny-$(date +%s)"
-  local count file_list raw_preview
+  local count raw_preview
 
   count="$(find "$loot_src" -type f | wc -l | tr -d ' ')"
-  file_list="$(find "$loot_src" -type f | head -50 | xargs -I{} basename {} 2>/dev/null | tr '\n' ' ')"
-  raw_preview="BashBunny loot folder: $count files. Preview: $file_list"
+  raw_preview="BashBunny loot folder: $count regular files"
 
   log "Files found : $count"
-  log "Preview     : $file_list"
 
   if [[ $DRY_RUN -eq 0 ]]; then
-    mkdir -p "$dest"
-    # Security: enumerate only regular files (find -type f excludes symlinks).
-    # Symlinks from untrusted USB devices are skipped to prevent traversal attacks.
-    local copied=0
-    while IFS= read -r src_file; do
-      local rel_path="${src_file#$loot_src/}"
-      local dst_file="$dest/$rel_path"
-      mkdir -p "$(dirname "$dst_file")"
-      cp "$src_file" "$dst_file" 2>/dev/null && copied=$((copied+1)) || true
-    done < <(find "$loot_src" -type f)
-    if [[ $copied -eq 0 && "$count" -gt 0 ]]; then
-      warn "Copy failed — check permissions on $loot_src"; return 1
+    if [[ -L "$LOOT_DIR" ]]; then
+      warn "Configured local loot directory may not be a symlink: $LOOT_DIR"
+      return 1
     fi
-    ok "Loot staged to $dest ($copied regular files; symlinks skipped)"
+    mkdir -p -m 0700 "$LOOT_DIR"
+    if [[ -L "$LOOT_DIR" || ! -d "$LOOT_DIR" ]]; then
+      warn "Configured local loot directory is not a safe directory: $LOOT_DIR"
+      return 1
+    fi
+    dest="$(mktemp -d "$LOOT_DIR/bash-bunny-$(date +%s).XXXXXX")" || {
+      warn "Could not create a unique Bash Bunny staging directory under $LOOT_DIR"
+      return 1
+    }
+    chmod 0700 "$dest" || {
+      warn "Could not secure Bash Bunny staging directory: $dest"
+      return 1
+    }
+    flush_dir "$LOOT_DIR" || {
+      warn "Bash Bunny staging directory was created but its parent could not be synced: $LOOT_DIR"
+      return 1
+    }
+    local stage_output
+    if ! stage_output="$(python3 - "$loot_src" "$dest" <<'PY'
+import hashlib
+import os
+import secrets
+import stat
+import sys
+
+source_path, destination_path = sys.argv[1:]
+DIRECTORY = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
+READ_FILE = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+
+def fail(message):
+    raise RuntimeError(message)
+
+def open_directory(path):
+    try:
+        return os.open(path, DIRECTORY)
+    except OSError as exc:
+        fail(f"cannot safely open directory {path!r}: {exc}")
+
+def entries_for(directory_fd, relative):
+    entries = []
+    try:
+        with os.scandir(directory_fd) as iterator:
+            for entry in iterator:
+                name = entry.name
+                if not name or name in (".", "..") or "/" in name or "\x00" in name:
+                    fail(f"unsafe path component below {relative or '.'}: {name!r}")
+                try:
+                    info = entry.stat(follow_symlinks=False)
+                except OSError as exc:
+                    fail(f"cannot inspect {os.path.join(relative, name)!r}: {exc}")
+                if stat.S_ISLNK(info.st_mode):
+                    fail(f"symlink rejected: {os.path.join(relative, name)!r}")
+                if not (stat.S_ISDIR(info.st_mode) or stat.S_ISREG(info.st_mode)):
+                    fail(f"non-regular loot entry rejected: {os.path.join(relative, name)!r}")
+                entries.append((name, info.st_mode))
+    except OSError as exc:
+        fail(f"cannot enumerate {relative or 'loot root'}: {exc}")
+    return sorted(entries, key=lambda item: item[0])
+
+def validate_tree(source_fd, relative=""):
+    entries = entries_for(source_fd, relative)
+    for name, mode in entries:
+        if stat.S_ISDIR(mode):
+            try:
+                child_fd = os.open(name, DIRECTORY, dir_fd=source_fd)
+            except OSError as exc:
+                fail(f"unsafe or changed source directory {os.path.join(relative, name)!r}: {exc}")
+            try:
+                validate_tree(child_fd, os.path.join(relative, name))
+            finally:
+                os.close(child_fd)
+    return entries
+
+def fsync_directory(fd, path):
+    try:
+        os.fsync(fd)
+    except OSError as exc:
+        fail(f"could not durably sync directory {path!r}: {exc}")
+
+def copy_tree(source_fd, destination_fd, relative=""):
+    count = 0
+    for name, mode in entries_for(source_fd, relative):
+        child_relative = os.path.join(relative, name)
+        if stat.S_ISDIR(mode):
+            try:
+                os.mkdir(name, 0o700, dir_fd=destination_fd)
+                src_child = os.open(name, DIRECTORY, dir_fd=source_fd)
+                dst_child = os.open(name, DIRECTORY, dir_fd=destination_fd)
+            except OSError as exc:
+                fail(f"cannot create safe destination directory {child_relative!r}: {exc}")
+            try:
+                count += copy_tree(src_child, dst_child, child_relative)
+                fsync_directory(dst_child, child_relative)
+            finally:
+                os.close(src_child)
+                os.close(dst_child)
+            continue
+
+        try:
+            source_file = os.open(name, READ_FILE, dir_fd=source_fd)
+        except OSError as exc:
+            fail(f"cannot safely open source file {child_relative!r}: {exc}")
+        temp_name = f".gp-loot-{secrets.token_hex(16)}.tmp"
+        temp_fd = -1
+        try:
+            before = os.fstat(source_file)
+            if not stat.S_ISREG(before.st_mode):
+                fail(f"source changed to a non-regular file: {child_relative!r}")
+            temp_fd = os.open(temp_name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                              0o600, dir_fd=destination_fd)
+            source_hash = hashlib.sha256()
+            source_size = 0
+            while True:
+                chunk = os.read(source_file, 1024 * 1024)
+                if not chunk:
+                    break
+                source_hash.update(chunk)
+                source_size += len(chunk)
+                view = memoryview(chunk)
+                while view:
+                    written = os.write(temp_fd, view)
+                    if written <= 0:
+                        fail(f"short write while staging {child_relative!r}")
+                    view = view[written:]
+            after = os.fstat(source_file)
+            if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != \
+                    (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+                fail(f"source changed while being staged: {child_relative!r}")
+            os.fsync(temp_fd)
+            os.close(temp_fd)
+            temp_fd = -1
+
+            staged_fd = os.open(temp_name, READ_FILE, dir_fd=destination_fd)
+            try:
+                staged_hash = hashlib.sha256()
+                staged_size = 0
+                while True:
+                    chunk = os.read(staged_fd, 1024 * 1024)
+                    if not chunk:
+                        break
+                    staged_hash.update(chunk)
+                    staged_size += len(chunk)
+            finally:
+                os.close(staged_fd)
+            digest = source_hash.hexdigest()
+            if staged_size != source_size or staged_hash.hexdigest() != digest:
+                fail(f"staged size/SHA-256 verification failed: {child_relative!r}")
+
+            try:
+                os.link(temp_name, name, src_dir_fd=destination_fd, dst_dir_fd=destination_fd,
+                        follow_symlinks=False)
+            except OSError as exc:
+                fail(f"destination collision or atomic install failed for {child_relative!r}: {exc}")
+            os.unlink(temp_name, dir_fd=destination_fd)
+            fsync_directory(destination_fd, os.path.join(destination_path, relative))
+            print(f"Verified {child_relative!r}: sha256={digest} size={source_size}B")
+            count += 1
+        finally:
+            if temp_fd >= 0:
+                os.close(temp_fd)
+            try:
+                os.unlink(temp_name, dir_fd=destination_fd)
+            except FileNotFoundError:
+                pass
+            os.close(source_file)
+    return count
+
+try:
+    src_fd = open_directory(source_path)
+    dst_fd = open_directory(destination_path)
+    try:
+        validated = validate_tree(src_fd)
+        if not any(stat.S_ISREG(mode) for _, mode in validated):
+            # Descendant files are checked by the recursive copy below.
+            def contains_file(fd, relative=""):
+                for name, mode in entries_for(fd, relative):
+                    if stat.S_ISREG(mode):
+                        return True
+                    child = os.open(name, DIRECTORY, dir_fd=fd)
+                    try:
+                        if contains_file(child, os.path.join(relative, name)):
+                            return True
+                    finally:
+                        os.close(child)
+                return False
+            if not contains_file(src_fd):
+                fail("no regular loot files were found")
+        count = copy_tree(src_fd, dst_fd)
+        if count == 0:
+            fail("no regular loot files were staged")
+        fsync_directory(dst_fd, destination_path)
+        print(f"STAGED_COUNT={count}")
+    finally:
+        os.close(src_fd)
+        os.close(dst_fd)
+except Exception as exc:
+    print(f"Bash Bunny staging failed: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
+    )"; then
+      warn "Bash Bunny files were not fully staged; source bytes remain on the device. Any verified partial files remain at $dest"
+      return 1
+    fi
+    printf '%s\n' "$stage_output" | sed '$d'
+    count="${stage_output##*STAGED_COUNT=}"
+    ok "Loot staged to $dest ($count regular files; each size and SHA-256 verified)"
   else
     log "DRYRUN: would copy $loot_src → $dest (regular files only, symlinks skipped)"
+    log "DRYRUN: no remote metadata notification will be sent"
+    return 0
   fi
 
+  # Bash Bunny content is retained locally by default. Shared-key metadata
+  # notifications are permitted only by an explicit offline-only opt-in and a
+  # verified loopback/private-LAN Hub target.
+  if [[ "$OFFLINE_ONLY" -ne 1 ]]; then
+    warn "Bash Bunny files are safely staged locally; remote metadata was skipped. Pass --offline-only to notify an explicit private Hub."
+    return 0
+  fi
+  if ! is_offline_hub_target; then
+    warn "Bash Bunny files are safely staged locally; remote metadata was rejected for this non-private Hub target."
+    return 1
+  fi
+  if [[ -z "$KOJIE_API_KEY" ]]; then
+    warn "Bash Bunny files are safely staged locally; remote metadata was not sent because KOJIE_API_KEY is not configured."
+    return 1
+  fi
   post_loot "BashBunny" "$count" "[]" "$raw_preview"
 }
 

@@ -308,6 +308,7 @@ const HomeNetworkSovereignty             = lazy(() => import("@/pages/HomeNetwor
 const SpiderClawProduct                  = lazy(() => import("@/pages/SpiderClawProduct"));
 const PenTestingPiProduct            = lazy(() => import("@/pages/PenTestingPiProduct"));
 const PiFleetDashboard                   = lazy(() => import("@/pages/PiFleetDashboard"));
+const DefenseCase                        = lazy(() => import("@/pages/DefenseCase"));
 const DoeDemoPage                        = lazy(() => import("@/pages/DoeDemoPage"));
 const InstallerPiPage                    = lazy(() => import("@/pages/InstallerPiPage"));
 const ZeroClawCompliance                 = lazy(() => import("@/pages/ZeroClawCompliance"));
@@ -649,6 +650,7 @@ function Router() {
             <Route path="/home-network" component={HomeNetworkSovereignty} />
             <Route path="/pen-testing-pi" component={PenTestingPiProduct} />
             <Route path="/pi-fleet" component={PiFleetDashboard} />
+            <Route path="/pi-fleet/defense-case" component={DefenseCase} />
             <Route path="/doe-demo" component={DoeDemoPage} />
             <Route path="/loot-viewer" component={LootViewer} />
             <Route path="/installer-pi" component={InstallerPiPage} />

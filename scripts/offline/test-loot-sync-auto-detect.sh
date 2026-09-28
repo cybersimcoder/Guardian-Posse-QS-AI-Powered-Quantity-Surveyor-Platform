@@ -165,37 +165,69 @@ else
   printf '       output:\n%s\n' "$SYM_OUT" >&2
 fi
 
-# ── L12: Live copy skips the symlink and copies only the regular file ─────────
+# ── L12: Live copy rejects a symlink before staging any bytes ────────────────
 LIVE_BASE="$TMPDIR_TEST/live-mounts"
 LIVE_BUNNY="$LIVE_BASE/BASHBUNNY"
 LIVE_LOOT="$LIVE_BUNNY/loot"
 LIVE_DEST="$TMPDIR_TEST/live-loot-staging"
-mkdir -p "$LIVE_LOOT" "$LIVE_DEST"
+LIVE_STUB="$TMPDIR_TEST/live-bin"
+mkdir -p "$LIVE_LOOT" "$LIVE_DEST" "$LIVE_STUB"
+cat > "$LIVE_STUB/mountpoint" <<'MOUNTPOINT_STUB'
+#!/usr/bin/env bash
+exit 0
+MOUNTPOINT_STUB
+chmod +x "$LIVE_STUB/mountpoint"
+cat > "$LIVE_STUB/curl" <<'CURL_STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+response=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -o) response="$2"; shift 2 ;;
+    -w) shift 2 ;;
+    -s|-sS) shift ;;
+    --max-time) shift 2 ;;
+    -X|-H|-d) shift 2 ;;
+    *) shift ;;
+  esac
+done
+printf '{"ok":true,"artifact":{"id":"fixture-loot"}}' > "$response"
+printf '200'
+CURL_STUB
+chmod +x "$LIVE_STUB/curl"
 echo "real-data" > "$LIVE_LOOT/real.txt"
 ln -s /etc/passwd "$LIVE_LOOT/evil.txt" 2>/dev/null || true
 
-HOME="$FAKE_HOME" USER="${USER:-runner}" bash "$SCRIPT" \
+HOME="$FAKE_HOME" USER="${USER:-runner}" PATH="$LIVE_STUB:$PATH" bash "$SCRIPT" \
     --device bashbunny \
     --mount-base "$LIVE_BASE" \
     --loot-dir "$LIVE_DEST" \
-    2>&1 >/dev/null || true
+    >"$TMPDIR_TEST/live-symlink.out" 2>&1 && LIVE_SYMLINK_RC=0 || LIVE_SYMLINK_RC=$?
 
-# After a live sync, the staging dir should contain real.txt but not evil.txt
-# (evil.txt was a symlink and find -type f skips it)
-STAGED_FILES="$(find "$LIVE_DEST" -type f -name "evil.txt" 2>/dev/null | wc -l | tr -d ' ')"
-STAGED_REAL="$(find "$LIVE_DEST" -type f -name "real.txt" 2>/dev/null | wc -l | tr -d ' ')"
-STAGED_SYMLINKS="$(find "$LIVE_DEST" -type l 2>/dev/null | wc -l | tr -d ' ')"
-
-if [[ "$STAGED_FILES" -eq 0 && "$STAGED_SYMLINKS" -eq 0 ]]; then
-  pass "L12: Symlink (evil.txt) was NOT copied to the staging directory"
+if [[ "$LIVE_SYMLINK_RC" -ne 0 ]] && grep -q "symlink rejected" "$TMPDIR_TEST/live-symlink.out"; then
+  pass "L12: Live sync explicitly rejects a symlink in Bash Bunny loot"
 else
-  fail "L12: Symlink (evil.txt) was NOT copied to the staging directory (found evil=$STAGED_FILES symlinks=$STAGED_SYMLINKS)"
+  fail "L12: Live sync explicitly rejects a symlink in Bash Bunny loot"
+fi
+STAGED_FILES="$(find "$LIVE_DEST" -type f 2>/dev/null | wc -l | tr -d ' ')"
+if [[ "$STAGED_FILES" -eq 0 ]]; then
+  pass "L12a: Symlink rejection stages no partial files"
+else
+  fail "L12a: Symlink rejection stages no partial files (found $STAGED_FILES)"
 fi
 
+rm "$LIVE_LOOT/evil.txt"
+HOME="$FAKE_HOME" USER="${USER:-runner}" PATH="$LIVE_STUB:$PATH" bash "$SCRIPT" \
+    --device bashbunny \
+    --mount-base "$LIVE_BASE" \
+    --loot-dir "$LIVE_DEST" \
+    >"$TMPDIR_TEST/live-regular.out" 2>&1 || true
+STAGED_REAL="$(find "$LIVE_DEST" -type f -name "real.txt" 2>/dev/null | wc -l | tr -d ' ')"
+
 if [[ "$STAGED_REAL" -ge 1 ]]; then
-  pass "L12b: Regular file (real.txt) WAS copied to the staging directory"
+  pass "L12b: Regular file (real.txt) is copied when no symlinks are present"
 else
-  fail "L12b: Regular file (real.txt) WAS copied to the staging directory (found $STAGED_REAL)"
+  fail "L12b: Regular file (real.txt) is copied when no symlinks are present (found $STAGED_REAL)"
 fi
 
 # ── Summary ───────────────────────────────────────────────────────────────────

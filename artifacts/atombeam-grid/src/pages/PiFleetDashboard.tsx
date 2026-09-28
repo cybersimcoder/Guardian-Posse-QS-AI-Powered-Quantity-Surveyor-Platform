@@ -16,7 +16,7 @@ import { motion, AnimatePresence }     from "framer-motion";
 import {
   Server, Wifi, WifiOff, ShieldCheck, Activity, Lock,
   Plus, RefreshCw, AlertTriangle, ChevronDown, ChevronRight,
-  X, CheckCircle2, Circle, Home, Network, Cpu,
+  X, CheckCircle2, Circle, Home, Network, Cpu, ArrowUpRight,
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
@@ -1167,6 +1167,11 @@ function FleetDashboardContent({
       </section>
 
       <div className="mx-auto max-w-4xl px-4 py-10 flex flex-col gap-10">
+
+        <Link href="/pi-fleet/defense-case" data-testid="link-defense-case" className="group flex items-center justify-between gap-4 rounded-2xl border border-cyan-400/30 bg-cyan-400/[0.045] px-5 py-5 text-foreground transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/10 sm:px-7">
+          <span><span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-300">GP Grid / Case study lab</span><span className="mt-2 block text-lg font-semibold">Where the boundary breaks</span><span className="mt-1 block text-xs text-muted-foreground">Five synthetic decision traces · no live testing or incident proof</span></span>
+          <ArrowUpRight className="h-5 w-5 shrink-0 text-cyan-300 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+        </Link>
 
         {LOCAL_HUB_MODE && <NearbyPisPanel getToken={getToken} onBeginEnrollment={() => setShowWizard(true)} />}
 
