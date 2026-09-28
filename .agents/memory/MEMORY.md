@@ -100,6 +100,7 @@
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
+- [macOS Hub LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — a LaunchAgent may be denied access to a repo in Downloads even when Terminal can read it; exit 126 is not a chmod diagnosis.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
 - [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
