@@ -64,7 +64,7 @@ export interface DeviceCapacity {
 /** The local-host collector uses bytes, not traffic rate or AP client counts. */
 export function deviceCapacity(packet: PiPacket): DeviceCapacity | null {
   if (!signedPacket(packet)) return null;
-  const payload = record(packet.payload);
+  const payload = record(record(packet.payload)?.hostDiagnostics);
   if (payload?.schemaVersion !== 1 || payload.source !== "local_host_diagnostics" ||
     !time(payload.observedAt)) return null;
   const host = record(payload.host);
@@ -89,6 +89,22 @@ export function deviceCapacity(packet: PiPacket): DeviceCapacity | null {
   };
 }
 
+export function latestHostPacket(packets: PiPacket[]): PiPacket | null {
+  return packets.find(packet => {
+    if (!signedPacket(packet)) return false;
+    const payload = record(packet.payload);
+    return payload && ("hostDiagnostics" in payload || "hostDiagnosticsStatus" in payload);
+  }) ?? null;
+}
+
+export function currentDeviceCapacity(packet: PiPacket | null, now = Date.now()): DeviceCapacity | null {
+  if (!packet) return null;
+  const capacity = deviceCapacity(packet);
+  if (!capacity) return null;
+  const age = now - Date.parse(capacity.observedAt);
+  return age >= -30_000 && age <= 10 * 60_000 ? capacity : null;
+}
+
 export interface InterfaceRate {
   interfaceName: string;
   nodeId: string;
@@ -103,8 +119,8 @@ export interface InterfaceRate {
 export function interfaceRate(newer: PiPacket, older: PiPacket): InterfaceRate | null {
   if (!deviceCapacity(newer) || !deviceCapacity(older) || newer.node_id !== older.node_id ||
     newer.id <= older.id) return null;
-  const current = record(newer.payload);
-  const previous = record(older.payload);
+  const current = record(record(newer.payload)?.hostDiagnostics);
+  const previous = record(record(older.payload)?.hostDiagnostics);
   const currentHost = record(current?.host);
   const previousHost = record(previous?.host);
   if (!byteCount(currentHost?.uptimeSeconds) || !byteCount(previousHost?.uptimeSeconds) ||
@@ -143,6 +159,16 @@ export interface PiSurveyHandoff {
   receivedAt: string;
   surveyUnitId: string;
   nuclide: string;
+  instrument: {
+    manufacturer: string;
+    model: string;
+    serial: string;
+    calibrationRecordId: string;
+    calibratedAt: string;
+    calibrationValidUntil: string;
+  };
+  referenceRecordedAt: string[];
+  surveyRecordedAt: string[];
   reference: number[];
   survey: number[];
 }
@@ -151,32 +177,52 @@ export interface PiSurveyHandoff {
  * Proposed Pi payload field for future instrument adapters:
  * calculatorMeasurements: { schemaVersion: 1, surveyUnitId, nuclide,
  * unit: "dpm/100cm2", readings: [{ kind: "reference" | "survey",
- * value, recordedAt }] }. No current host diagnostics collector emits this.
+ * value, recordedAt }], instrument: { manufacturer, model, serial,
+ * calibrationRecordId, calibratedAt, calibrationValidUntil } }.
+ * No current host diagnostics collector emits this.
  * Only pre-normalized dpm/100cm² is accepted; CPM needs documented instrument
  * efficiency, background, geometry and calibration before conversion.
  */
 export function surveyHandoff(packet: PiPacket, ownerUserId: string): PiSurveyHandoff | null {
   if (!signedPacket(packet) || !ownerUserId) return null;
   const data = record(record(packet.payload)?.calculatorMeasurements);
+  const instrument = record(data?.instrument);
+  const label = (value: unknown): value is string =>
+    typeof value === "string" && /^[A-Za-z0-9 _./:-]{2,100}$/.test(value);
   if (!data || data.schemaVersion !== 1 || data.unit !== "dpm/100cm2" ||
     typeof data.surveyUnitId !== "string" || !/^[\w .:/-]{1,100}$/.test(data.surveyUnitId) ||
     typeof data.nuclide !== "string" || !/^[A-Za-z0-9-]{2,30}$/.test(data.nuclide) ||
-    !Array.isArray(data.readings) || data.readings.length > 200) return null;
+    !Array.isArray(data.readings) || data.readings.length > 200 ||
+    !label(instrument?.manufacturer) || !label(instrument.model) ||
+    !label(instrument.serial) || !label(instrument.calibrationRecordId) ||
+    !time(instrument.calibratedAt) || !time(instrument.calibrationValidUntil) ||
+    Date.parse(instrument.calibrationValidUntil) <= Date.parse(instrument.calibratedAt)) return null;
   const reference: number[] = [];
   const survey: number[] = [];
+  const referenceRecordedAt: string[] = [];
+  const surveyRecordedAt: string[] = [];
   for (const entry of data.readings) {
     const reading = record(entry);
     if (!reading || (reading.kind !== "reference" && reading.kind !== "survey") ||
       !finite(reading.value) || reading.value < 0 || reading.value > 1e9 ||
       !time(reading.recordedAt)) return null;
+    if (Date.parse(reading.recordedAt) < Date.parse(instrument.calibratedAt as string) ||
+      Date.parse(reading.recordedAt) > Date.parse(instrument.calibrationValidUntil as string)) return null;
     (reading.kind === "reference" ? reference : survey).push(reading.value);
+    (reading.kind === "reference" ? referenceRecordedAt : surveyRecordedAt).push(reading.recordedAt);
   }
   if (reference.length < 3 || survey.length < 3) return null;
   return {
     ownerUserId, nodeId: packet.node_id, packetId: packet.id,
     receiptHash: packet.receipt_hash!, receivedAt: packet.received_at,
     surveyUnitId: data.surveyUnitId, nuclide: data.nuclide,
-    reference, survey,
+    instrument: {
+      manufacturer: instrument.manufacturer as string, model: instrument.model as string,
+      serial: instrument.serial as string, calibrationRecordId: instrument.calibrationRecordId as string,
+      calibratedAt: instrument.calibratedAt as string,
+      calibrationValidUntil: instrument.calibrationValidUntil as string,
+    },
+    reference, survey, referenceRecordedAt, surveyRecordedAt,
   };
 }
 

@@ -134,15 +134,29 @@ reported unavailable; no values are synthesized. Whole-network traffic volumes, 
 traffic, AP/router clients, Wi-Fi/RF signal, coverage, router metrics, VLAN
 enforcement, and internet reachability are **not measured**.
 
-The report is local only. Although the existing API can verify arbitrary
-payload data when signed by an enrolled Ed25519 key, this add-on does not inject
-measurements into signed fleet receipts: doing so requires a separately
-reviewed and distributed fleet-agent update and server/UI provenance review.
-The installer intentionally does not replace or restart the enrolled agent.
-No signed/versioned release media, device install, reboot, physical rollback, or
-end-to-end signed measurement has been qualified. This source implementation
-and its fixture tests are not a production release, qualification evidence, or
-customer support approval; the MINT Layer 3 policy remains pilot-only.
+The passive collector **remains local-only by default** and never modifies the
+fleet agent. A reviewed update of the enrolled Sovereign Pi's fleet agent can
+opt in to the calculator transport after installing the passive add-on and
+obtaining a fresh protected report:
+
+```sh
+sudo pi-fleet-agent set-host-diagnostics on
+```
+
+Use `sudo pi-fleet-agent set-host-diagnostics off` to stop including reports
+in new receipts and sign an explicit disabled status. The enrolled agent signs a bounded subset of fresh host
+diagnostics with its existing identity and sends it through the existing
+`/api/telemetry/ingest` chain; queued receipts still replay unchanged.
+It never sends the neighbour cache, IP addresses, or arbitrary collector
+fields. A missing, stale, invalid, or unsafe report produces a signed
+`hostDiagnosticsStatus` instead of calculator inputs. The collector and agent
+remain separate and no restart is required after the on/off command. This
+source change is **not installed on any Pi** and is not a signed production
+release: physical install, versioned release media, device rollback and
+end-to-end verification remain unqualified. The MINT Layer 3 policy remains
+pilot-only. Host counters do not establish whole-LAN traffic or safety status.
+No radiation instrument is connected; it requires its own documented
+instrument adapter and calibration review before WRS can import live readings.
 
 At completion, the installer reports the configured role/node ID and the
 locally derived public-key SHA-256 fingerprint. It separately reports whether

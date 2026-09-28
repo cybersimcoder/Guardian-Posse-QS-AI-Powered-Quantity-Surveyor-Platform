@@ -123,6 +123,7 @@ export default function WrsCalculator() {
   const params = useCalcParams();
   const [activeTest, setActiveTest] = useState<"wrs" | "sign">("wrs");
   const [piImportNote, setPiImportNote] = useState<string | null>(null);
+  const [piImport, setPiImport] = useState<PiSurveyHandoff | null>(null);
 
   // WRS state
   const [wrsRows, setWrsRows] = useState<WrsRow[]>([
@@ -154,6 +155,7 @@ export default function WrsCalculator() {
     setMeta(p => ({ ...p, [k]: e.target.value }));
 
   const importPiSurvey = (imported: PiSurveyHandoff) => {
+    setPiImport(imported);
     const known = ISOTOPES.some(isotope => isotope.id === imported.nuclide);
     setWrsRows([{
       id: 1,
@@ -549,6 +551,23 @@ export default function WrsCalculator() {
     const esc = (s: string) => s ? String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : "";
     const safe = (s: string, fallback = "—") => esc(s) || fallback;
     if (wrsCalculations.length === 0) return;
+    const importMatches = piImport && wrsRows.length === 1 &&
+      JSON.stringify(parseValues(wrsRows[0].referenceRaw)) === JSON.stringify(piImport.reference) &&
+      JSON.stringify(parseValues(wrsRows[0].surveyRaw)) === JSON.stringify(piImport.survey);
+    const importEvidence = piImport ? `<section>
+      <h2>Pi-supplied input provenance (review required)</h2>
+      <p><strong>${importMatches ? "Current numerical input arrays match the imported packet." :
+        "Calculator inputs have changed since import; this receipt does not bind the current result."}</strong>
+        The enrolled Pi signature confirms packet origin and integrity only. Instrument calibration,
+        background choice, conversion and survey suitability have not been independently verified.</p>
+      <p>Node ${safe(piImport.nodeId)}; packet ${piImport.packetId}; receipt SHA-256 ${safe(piImport.receiptHash)};
+        received ${safe(piImport.receivedAt)}; survey unit ${safe(piImport.surveyUnitId)}; nuclide ${safe(piImport.nuclide)}.</p>
+      <p>Pi-reported instrument: ${safe(piImport.instrument.manufacturer)} ${safe(piImport.instrument.model)};
+        serial ${safe(piImport.instrument.serial)}; calibration reference ${safe(piImport.instrument.calibrationRecordId)};
+        calibrated ${safe(piImport.instrument.calibratedAt)}; valid through ${safe(piImport.instrument.calibrationValidUntil)}.</p>
+      <p>Reference reading times: ${piImport.referenceRecordedAt.map(esc).join(", ")}.
+        Survey reading times: ${piImport.surveyRecordedAt.map(esc).join(", ")}.</p>
+    </section>` : "";
 
     const fmt = (n: number) => {
       if (Number.isInteger(n)) return n.toString();
@@ -689,6 +708,7 @@ export default function WrsCalculator() {
 
   <section>
     <h2>2. Multi-Nuclide WRS Results & Mixture Sum</h2>
+    ${importEvidence}
     <table>
       <thead>
         <tr>
@@ -1166,6 +1186,17 @@ export default function WrsCalculator() {
                       tool="wrs-calculator"
                       toolLabel="Multi-Isotope WRS Calculator"
                       inputs={{
+                        ...(piImport ? { piImport: {
+                          nodeId: piImport.nodeId, packetId: piImport.packetId,
+                          receiptHash: piImport.receiptHash, receivedAt: piImport.receivedAt,
+                          instrument: piImport.instrument,
+                          referenceRecordedAt: piImport.referenceRecordedAt,
+                          surveyRecordedAt: piImport.surveyRecordedAt,
+                          matchesCurrentInputs: wrsRows.length === 1 &&
+                            JSON.stringify(parseValues(wrsRows[0].referenceRaw)) === JSON.stringify(piImport.reference) &&
+                            JSON.stringify(parseValues(wrsRows[0].surveyRaw)) === JSON.stringify(piImport.survey),
+                          verifiedMeasurementQuality: false,
+                        } } : {}),
                         rows: wrsCalculations.map(calc => ({
                           nuclide: calc.nuclideLabel,
                           dcglW: calc.dcglW,

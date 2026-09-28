@@ -15,6 +15,11 @@ export const DEFAULTS = {
 };
 const root = process.env.PI_FLEET_ROOT || "/var/lib/pi-fleet";
 const configFile = process.env.PI_FLEET_CONFIG || "/etc/pi-fleet/agent.json";
+const hostReportFile = process.env.NODE_ENV === "test" && process.env.PI_FLEET_HOST_REPORT
+  ? process.env.PI_FLEET_HOST_REPORT
+  : "/var/lib/pi-fleet/home-network-passive/measurements.json";
+const MAX_HOST_REPORT_BYTES = 32 * 1024;
+const MAX_HOST_REPORT_AGE_MS = 10 * 60_000;
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
@@ -106,6 +111,10 @@ function cfg() {
   const c = JSON.parse(readProtected(configFile));
   if (!c.apiBaseUrl || !c.nodeId || !c.role || !c.label) throw new Error("invalid agent configuration");
   if (c.homeId !== undefined && (c.role !== "sovereign" || !validHomeId(c.homeId))) throw new Error("invalid office Home ID in agent configuration");
+  if (c.includeHostDiagnostics !== undefined &&
+      (typeof c.includeHostDiagnostics !== "boolean" || c.role !== "sovereign")) {
+    throw new Error("host diagnostics opt-in is valid only for a Sovereign Pi");
+  }
   assertApiUrl(c.apiBaseUrl); return c;
 }
 export const validHomeId = (value) => typeof value === "string" && /^[A-Za-z0-9._:-]{2,128}$/.test(value);
@@ -117,6 +126,77 @@ export function setHomeId(homeId) {
   if (process.getuid?.() !== 0) throw new Error("set-home-id must be run as root on the physical Pi");
   const c = cfg();
   atomic(configFile, JSON.stringify(withHomeId(c, homeId)) + "\n");
+}
+export function setHostDiagnostics(enabled) {
+  if (process.getuid?.() !== 0) throw new Error("set-host-diagnostics must be run as root on the physical Pi");
+  if (enabled !== "on" && enabled !== "off") throw new Error("usage: set-host-diagnostics on|off");
+  const c = cfg();
+  if (c.role !== "sovereign") throw new Error("host diagnostics are only available on Sovereign Pi");
+  if (enabled === "on" && !readHostDiagnostics().hostDiagnostics) {
+    throw new Error("a fresh, protected passive collector report is required before enabling host diagnostics");
+  }
+  atomic(configFile, JSON.stringify({ ...c, includeHostDiagnostics: enabled === "on" }) + "\n");
+}
+const byteCount = v => Number.isSafeInteger(v) && v >= 0;
+export function readHostDiagnostics(now = Date.now()) {
+  try {
+    const directory = path.dirname(hostReportFile);
+    const dir = fs.lstatSync(directory);
+    if (!dir.isDirectory() || dir.isSymbolicLink() ||
+        dir.uid !== expectedOwner().uid || (dir.mode & 0o777) !== 0o700) {
+      return { hostDiagnosticsStatus: "unsafe_report_directory" };
+    }
+    const stat = fs.lstatSync(hostReportFile);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_HOST_REPORT_BYTES ||
+        stat.uid !== expectedOwner().uid || (stat.mode & 0o777) !== 0o600) {
+      return { hostDiagnosticsStatus: "unsafe_report_file" };
+    }
+    const report = JSON.parse(readProtected(hostReportFile));
+    const timestamp = Date.parse(report?.observedAt);
+    const host = report?.host;
+    const memory = host?.memory, disk = host?.rootFilesystem;
+    if (report?.schemaVersion !== 1 || report?.source !== "local_host_diagnostics" ||
+        typeof report.observedAt !== "string" || !Number.isFinite(timestamp) ||
+        timestamp > now + 30_000 || now - timestamp > MAX_HOST_REPORT_AGE_MS ||
+        stat.mtimeMs + 30_000 < timestamp ||
+        !byteCount(memory?.totalBytes) || !memory.totalBytes ||
+        !byteCount(memory?.freeBytes) || memory.freeBytes > memory.totalBytes ||
+        !byteCount(disk?.totalBytes) || !disk.totalBytes ||
+        !byteCount(disk?.availableBytes) || disk.availableBytes > disk.totalBytes ||
+        !byteCount(host?.uptimeSeconds) ||
+        (host?.interfaces?.available !== false &&
+          (host?.interfaces?.trafficSource !== "local_kernel_interface_counters_since_boot" ||
+            !Array.isArray(host.interfaces.names) || host.interfaces.names.length > 32))) {
+      return { hostDiagnosticsStatus: "invalid_or_stale_report" };
+    }
+    const names = [];
+    for (const entry of host.interfaces.available === false ? [] : host.interfaces.names) {
+      if (typeof entry?.name !== "string" || !/^[A-Za-z0-9_.:-]{1,32}$/.test(entry.name) ||
+          (entry.rxBytes !== null && !byteCount(entry.rxBytes)) ||
+          (entry.txBytes !== null && !byteCount(entry.txBytes))) {
+        return { hostDiagnosticsStatus: "invalid_or_stale_report" };
+      }
+      names.push({ name: entry.name, rxBytes: entry.rxBytes, txBytes: entry.txBytes });
+    }
+    const thermal = host.thermalZone0?.valueC;
+    if (thermal !== null && (typeof thermal !== "number" || !Number.isFinite(thermal) ||
+        thermal < -40 || thermal > 150)) return { hostDiagnosticsStatus: "invalid_or_stale_report" };
+    // Never transport the neighbour cache, IP addresses, arbitrary report fields,
+    // or a claimed instrument reading through this host-only path.
+    return { hostDiagnostics: {
+      schemaVersion: 1, source: "local_host_diagnostics", observedAt: report.observedAt,
+      host: {
+        uptimeSeconds: host.uptimeSeconds,
+        memory: { totalBytes: memory.totalBytes, freeBytes: memory.freeBytes },
+        rootFilesystem: { totalBytes: disk.totalBytes, availableBytes: disk.availableBytes },
+        thermalZone0: { valueC: thermal },
+        interfaces: host.interfaces.available === false
+          ? { available: false } : { trafficSource: host.interfaces.trafficSource, names },
+      },
+    } };
+  } catch {
+    return { hostDiagnosticsStatus: "report_unavailable" };
+  }
 }
 async function post(url, body, headers = {}) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body), signal: AbortSignal.timeout(15000) });
@@ -348,7 +428,9 @@ export async function sendOnce(payload) {
 }
 async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
-  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}) };
+  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}),
+    ...(c.role === "sovereign" ? c.includeHostDiagnostics === true
+      ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" } : {}) };
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
   // Replays send the exact bytes fsynced before the first network attempt.
@@ -703,6 +785,10 @@ async function main() {
     if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent set-home-id <Home ID>");
     setHomeId(process.argv[3]); return;
   }
+  if (command === "set-host-diagnostics") {
+    if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent set-host-diagnostics on|off");
+    setHostDiagnostics(process.argv[3]); return;
+  }
   if (command === "enroll") {
     if (process.argv[3] !== "--ticket-stdin") throw new Error("ticket must be supplied on protected stdin");
     const allowOffline = process.argv.includes("--allow-offline");
@@ -724,6 +810,6 @@ async function main() {
     evidenceServer.close();
     return;
   }
-  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | enroll --ticket-stdin [--allow-offline] | run");
+  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

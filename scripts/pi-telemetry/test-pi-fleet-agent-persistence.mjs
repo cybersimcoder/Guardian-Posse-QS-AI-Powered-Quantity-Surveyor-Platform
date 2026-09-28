@@ -12,6 +12,8 @@ process.env.NODE_ENV = "test";
 const root = path.join(temp, "state");
 const configFile = path.join(temp, "agent.json");
 const spool = path.join(root, "spool");
+const hostDirectory = path.join(temp, "passive");
+const hostReport = path.join(hostDirectory, "measurements.json");
 const preloadFile = path.join(temp, "mock-fetch.mjs");
 const nodeId = "pi-persistence-test";
 const keyId = `${nodeId}-ed25519`;
@@ -20,8 +22,21 @@ const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" });
 fs.mkdirSync(root, { recursive: true, mode: 0o700 });
 fs.writeFileSync(path.join(root, "identity-ed25519.pem"), privateKeyPem, { mode: 0o600 });
 fs.mkdirSync(spool, { mode: 0o700 });
+fs.mkdirSync(hostDirectory, { mode: 0o700 });
+fs.writeFileSync(hostReport, JSON.stringify({
+  schemaVersion: 1, source: "local_host_diagnostics", observedAt: new Date().toISOString(),
+  host: {
+    uptimeSeconds: 3600, memory: { totalBytes: 4096, freeBytes: 1024 },
+    rootFilesystem: { totalBytes: 8192, availableBytes: 4096 },
+    thermalZone0: { valueC: 40 },
+    interfaces: { trafficSource: "local_kernel_interface_counters_since_boot",
+      names: [{ name: "eth0", rxBytes: 1000, txBytes: 2000 }] },
+  },
+  neighbourObservation: { entries: [{ ip: "192.0.2.1" }] },
+}) + "\n", { mode: 0o600 });
 
-const env = { ...process.env, NODE_ENV: "test", PI_FLEET_ROOT: root, PI_FLEET_CONFIG: configFile };
+const env = { ...process.env, NODE_ENV: "test", PI_FLEET_ROOT: root,
+  PI_FLEET_CONFIG: configFile, PI_FLEET_HOST_REPORT: hostReport };
 fs.writeFileSync(configFile, JSON.stringify({
   apiBaseUrl: "https://hub.example",
   nodeId,
@@ -29,6 +44,7 @@ fs.writeFileSync(configFile, JSON.stringify({
   role: "sovereign",
   label: "Persistence test Pi",
   enrolled: true,
+  includeHostDiagnostics: true,
 }) + "\n", { mode: 0o600 });
 fs.chmodSync(configFile, 0o600);
 
@@ -213,6 +229,11 @@ try {
   const queuedFile = path.join(spool, "00000000000000000001.json");
   const persistedBytes = fs.readFileSync(queuedFile, "utf8");
   assert.equal(persistedBytes, capture("offline"));
+  const hostReceipt = JSON.parse(persistedBytes);
+  assert.equal(hostReceipt.payload.hostDiagnostics.host.memory.totalBytes, 4096);
+  assert.equal(hostReceipt.payload.hostDiagnostics.host.interfaces.names[0].rxBytes, 1000);
+  assert.equal(hostReceipt.payload.hostDiagnostics.neighbourObservation, undefined);
+  assert.equal(persistedBytes.includes("192.0.2.1"), false);
   const identityBefore = fs.readFileSync(path.join(root, "identity-ed25519.pem"), "utf8");
   const configBeforeRestart = fs.readFileSync(configFile, "utf8");
   assert.equal(fs.existsSync(path.join(root, "chain.json")), false);

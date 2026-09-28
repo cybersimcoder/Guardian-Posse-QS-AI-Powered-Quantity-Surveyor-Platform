@@ -5,7 +5,7 @@ import { Activity, ArrowRight, HardDrive, RefreshCw, ShieldCheck, Thermometer } 
 import SiteMeta from "@/components/SiteMeta";
 import { getApiBase } from "@/components/EnclaveShared";
 import {
-  deviceCapacity, interfaceRate, parsePiPackets, preparePiSurveyHandoff, surveyHandoff,
+  currentDeviceCapacity, interfaceRate, latestHostPacket, parsePiPackets, preparePiSurveyHandoff, surveyHandoff,
   type PiPacket,
 } from "@/lib/piCalculatorBridge";
 
@@ -62,7 +62,9 @@ export default function PiCalculatorBridge() {
 
   const scoped = loadedOwner === userId && isSignedIn ? packets : [];
   const signed = useMemo(() => scoped.filter(p => p.accepted && p.verified && p.crypto_status === "verified"), [scoped]);
-  const device = useMemo(() => signed.map(deviceCapacity).find(Boolean) ?? null, [signed]);
+  const latestHost = latestHostPacket(signed);
+  const hostStatus = (latestHost?.payload as {hostDiagnosticsStatus?: unknown} | null)?.hostDiagnosticsStatus;
+  const device = currentDeviceCapacity(latestHost);
   const rate = useMemo(() => {
     if (!device) return null;
     const latest = signed.find(p => p.id === device.packetId);
@@ -114,16 +116,19 @@ export default function PiCalculatorBridge() {
               </> : "Interface rate unavailable: two valid observations from the same Pi boot and interface are required. No network rate is inferred."}
             </div>
             <p className="mt-4 break-words text-xs text-muted-foreground">Node {device.nodeId} · packet {device.packetId} · received {formatTime(device.receivedAt)} · Pi-reported observation {formatTime(device.observedAt)} · receipt SHA-256 {device.receiptHash}</p>
-          </> : <p className="mt-5 rounded-lg bg-background p-4 text-sm text-muted-foreground">No signed local-host diagnostics are available in the last 100 packets. No capacity values are inferred.</p>}
+          </> : <p className="mt-5 rounded-lg bg-background p-4 text-sm text-muted-foreground">No signed local-host diagnostics are available in the last 100 packets.
+            {typeof hostStatus === "string" && /^[a-z_]{1,40}$/.test(hostStatus) ? ` Latest Pi report status: ${hostStatus.replaceAll("_", " ")}.` : ""}
+            {" "}Install the passive add-on and explicitly enable host diagnostics on the enrolled Sovereign Pi; no capacity values are inferred.</p>}
         </section>
         <section className="rounded-2xl border border-border bg-card p-6" aria-labelledby="survey-calculator">
           <div className="mb-3 flex items-center gap-2 text-amber-500"><Activity size={21} /><span className="text-xs font-semibold uppercase tracking-widest">Nuclear lane · typed adapter</span></div>
           <h2 id="survey-calculator" className="text-xl font-semibold">Survey readings → MARSSIM WRS</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Requires a signed Pi packet with explicit survey/reference readings in dpm/100cm² for one unit and nuclide. CPM and hardware temperatures cannot be converted into survey values without instrument-specific evidence.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Requires a signed Pi packet with explicit survey/reference readings in dpm/100cm² for one unit and nuclide, plus Pi-reported instrument and calibration references. CPM and hardware temperatures cannot be converted into survey values without instrument-specific evidence.</p>
           {survey ? <>
             <div className="mt-5 rounded-lg bg-background p-4 text-sm">
               <strong>{survey.surveyUnitId} · {survey.nuclide}</strong>
               <p className="mt-1 text-muted-foreground">{survey.reference.length} reference and {survey.survey.length} survey readings · packet {survey.packetId} · received {formatTime(survey.receivedAt)}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Pi-reported instrument: {survey.instrument.manufacturer} {survey.instrument.model}, serial {survey.instrument.serial}. Calibration record {survey.instrument.calibrationRecordId}, valid through {formatTime(survey.instrument.calibrationValidUntil)}. Verify this record independently before using the values.</p>
               <p className="mt-2 break-words text-xs text-muted-foreground">Node {survey.nodeId} · receipt SHA-256 {survey.receiptHash}</p>
             </div>
             <button type="button" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black"
