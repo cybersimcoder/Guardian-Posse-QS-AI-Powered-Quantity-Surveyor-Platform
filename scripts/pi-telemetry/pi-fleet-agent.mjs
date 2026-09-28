@@ -20,6 +20,8 @@ const hostReportFile = process.env.NODE_ENV === "test" && process.env.PI_FLEET_H
   : "/var/lib/pi-fleet/home-network-passive/measurements.json";
 const MAX_HOST_REPORT_BYTES = 32 * 1024;
 const MAX_HOST_REPORT_AGE_MS = 10 * 60_000;
+const surveyDirectory = path.join(root, "marssim-survey");
+const surveyFile = path.join(surveyDirectory, "measurements.json");
 const keyFile = path.join(root, "identity-ed25519.pem");
 const stateFile = path.join(root, "chain.json");
 const spool = path.join(root, "spool");
@@ -196,6 +198,107 @@ export function readHostDiagnostics(now = Date.now()) {
     } };
   } catch {
     return { hostDiagnosticsStatus: "report_unavailable" };
+  }
+}
+function surveyDir() {
+  if (!fs.existsSync(surveyDirectory)) fs.mkdirSync(surveyDirectory, { mode: 0o700 });
+  const stat = fs.lstatSync(surveyDirectory);
+  if (!stat.isDirectory() || stat.isSymbolicLink() ||
+      stat.uid !== expectedOwner().uid || (stat.mode & 0o777) !== 0o700) {
+    throw new Error("unsafe MARSSIM survey directory");
+  }
+}
+export function normalizedSurvey(value, sourceHash) {
+  const label = text => typeof text === "string" && /^[A-Za-z0-9 _./:-]{2,100}$/.test(text);
+  const iso = text => typeof text === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(text) &&
+    Number.isFinite(Date.parse(text));
+  const instrument = value?.instrument;
+  if (value?.schemaVersion !== 1 || value?.unit !== "dpm/100cm2" ||
+      typeof value.surveyUnitId !== "string" || !/^[\w .:/-]{1,100}$/.test(value.surveyUnitId) ||
+      typeof value.nuclide !== "string" || !/^[A-Za-z0-9-]{2,30}$/.test(value.nuclide) ||
+      !label(instrument?.manufacturer) || !label(instrument?.model) || !label(instrument?.serial) ||
+      !label(instrument?.calibrationRecordId) || !iso(instrument?.calibratedAt) ||
+      !iso(instrument?.calibrationValidUntil) ||
+      Date.parse(instrument.calibrationValidUntil) <= Date.parse(instrument.calibratedAt) ||
+      !Array.isArray(value.readings) || value.readings.length < 6 || value.readings.length > 200) {
+    throw new Error("invalid MARSSIM dataset, units or instrument reference");
+  }
+  const counts = { reference: 0, survey: 0 };
+  const readings = value.readings.map(row => {
+    if (row?.kind !== "reference" && row?.kind !== "survey") throw new Error("invalid MARSSIM reading kind");
+    if (typeof row.value !== "number" || !Number.isFinite(row.value) ||
+        row.value < 0 || row.value > 1e9 || !iso(row.recordedAt) ||
+        Date.parse(row.recordedAt) < Date.parse(instrument.calibratedAt) ||
+        Date.parse(row.recordedAt) > Date.parse(instrument.calibrationValidUntil)) {
+      throw new Error("invalid MARSSIM reading or calibration-window claim");
+    }
+    counts[row.kind]++;
+    return { kind: row.kind, value: row.value, recordedAt: row.recordedAt };
+  });
+  if (counts.reference < 3 || counts.survey < 3) throw new Error("MARSSIM WRS needs three reference and three survey readings");
+  return {
+    schemaVersion: 1, surveyUnitId: value.surveyUnitId, nuclide: value.nuclide,
+    unit: "dpm/100cm2",
+    instrument: {
+      manufacturer: instrument.manufacturer, model: instrument.model,
+      serial: instrument.serial, calibrationRecordId: instrument.calibrationRecordId,
+      calibratedAt: instrument.calibratedAt, calibrationValidUntil: instrument.calibrationValidUntil,
+    },
+    readings, source: { method: "operator_imported_json", sha256: sourceHash },
+  };
+}
+export function assertSurveySlotAvailable(previousHash, acknowledgedHash) {
+  if (previousHash !== null && previousHash !== acknowledgedHash) {
+    throw new Error("prior MARSSIM import awaits a verified signed receipt; retry after acknowledgement");
+  }
+}
+export async function importMarssimSurvey(sourceFile) {
+  if (process.getuid?.() !== 0) throw new Error("import-marssim-survey must run as root on the Pi");
+  const c = cfg();
+  if (c.role !== "sovereign" || !c.enrolled) throw new Error("MARSSIM survey imports require an enrolled Sovereign Pi");
+  const stat = fs.lstatSync(sourceFile);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 64 * 1024) throw new Error("unsafe MARSSIM import file");
+  const raw = readProtected(sourceFile);
+  const hash = crypto.createHash("sha256").update(raw).digest("hex");
+  const normalized = normalizedSurvey(JSON.parse(raw), hash);
+  const releaseLock = await acquireSendLock();
+  try {
+    surveyDir();
+    safeDir(spool);
+    const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : {};
+    const prior = fs.existsSync(surveyFile) ? JSON.parse(readProtected(surveyFile)) : null;
+    if (prior && (typeof prior.source?.sha256 !== "string" ||
+        !/^[a-f0-9]{64}$/.test(prior.source.sha256))) throw new Error("unsafe previous MARSSIM import");
+    assertSurveySlotAvailable(prior?.source?.sha256 ?? null, state.lastSurveyDigest ?? null);
+    const queued = fs.readdirSync(spool).filter(name => /^\d+\.json$/.test(name));
+    for (const file of queued) {
+      const packet = JSON.parse(readProtected(path.join(spool, file)));
+      if (packet.payload?.calculatorMeasurements) {
+        throw new Error("prior MARSSIM signed receipt is still queued; retry after acknowledgement");
+      }
+    }
+    atomic(surveyFile, JSON.stringify(normalized) + "\n");
+    return { surveyUnitId: normalized.surveyUnitId, readings: normalized.readings.length,
+      sourceSha256: hash, status: "awaiting_signed_receipt" };
+  } finally {
+    releaseLock();
+  }
+}
+function pendingMarssimSurvey(lastSurveyDigest) {
+  try {
+    surveyDir();
+    const stat = fs.lstatSync(surveyFile);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 64 * 1024) {
+      return { surveyStatus: "unsafe_import" };
+    }
+    const data = JSON.parse(readProtected(surveyFile));
+    const hash = data?.source?.sha256;
+    if (typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash)) return { surveyStatus: "invalid_import" };
+    const normalized = normalizedSurvey(data, hash);
+    if (hash === lastSurveyDigest) return {};
+    return { calculatorMeasurements: normalized };
+  } catch {
+    return { surveyStatus: "import_unavailable" };
   }
 }
 async function post(url, body, headers = {}) {
@@ -428,11 +531,13 @@ export async function sendOnce(payload) {
 }
 async function sendOnceWithLock(payload) {
   const c = cfg(), id = identity(); if (!c.enrolled || !c.keyId) throw new Error("agent is not enrolled");
-  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}),
-    ...(c.role === "sovereign" ? c.includeHostDiagnostics === true
-      ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" } : {}) };
   safeDir(spool);
   const state = fs.existsSync(stateFile) ? JSON.parse(readProtected(stateFile)) : { epochSeq: 0, receiptHash: "GENESIS" };
+  payload ??= { role: c.role, label: c.label, health: "ok", ...(c.homeId ? { homeId: c.homeId } : {}),
+    ...(c.role === "sovereign" ? {
+      ...(c.includeHostDiagnostics === true ? readHostDiagnostics() : { hostDiagnosticsStatus: "disabled" }),
+      ...pendingMarssimSurvey(state.lastSurveyDigest),
+    } : {}) };
   // Replays send the exact bytes fsynced before the first network attempt.
   const queued = fs.readdirSync(spool).filter(name => /^\d+\.json$/.test(name)).sort()[0];
   let file;
@@ -474,6 +579,7 @@ async function sendOnceWithLock(payload) {
     atomic(stateFile, JSON.stringify({
       epochSeq: receipt.epochSeq,
       receiptHash: hash,
+      lastSurveyDigest: receipt.payload.calculatorMeasurements?.source?.sha256 ?? state.lastSurveyDigest ?? null,
       lastAcceptedHeartbeat: {
         nodeId: receipt.nodeId,
         keyId: receipt.keyId,
@@ -789,6 +895,10 @@ async function main() {
     if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent set-host-diagnostics on|off");
     setHostDiagnostics(process.argv[3]); return;
   }
+  if (command === "import-marssim-survey") {
+    if (process.argv.length !== 4) throw new Error("usage: pi-fleet-agent import-marssim-survey <protected JSON file>");
+    process.stdout.write(`${JSON.stringify(await importMarssimSurvey(process.argv[3]))}\n`); return;
+  }
   if (command === "enroll") {
     if (process.argv[3] !== "--ticket-stdin") throw new Error("ticket must be supplied on protected stdin");
     const allowOffline = process.argv.includes("--allow-offline");
@@ -810,6 +920,6 @@ async function main() {
     evidenceServer.close();
     return;
   }
-  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | enroll --ticket-stdin [--allow-offline] | run");
+  throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | set-host-diagnostics on|off | import-marssim-survey <protected JSON file> | enroll --ticket-stdin [--allow-offline] | run");
 }
 if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { process.stderr.write(`pi-fleet-agent: ${e.message}\n`); process.exitCode = 1; });

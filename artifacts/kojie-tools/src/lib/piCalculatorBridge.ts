@@ -159,6 +159,7 @@ export interface PiSurveyHandoff {
   receivedAt: string;
   surveyUnitId: string;
   nuclide: string;
+  sourceSha256: string;
   instrument: {
     manufacturer: string;
     model: string;
@@ -178,7 +179,8 @@ export interface PiSurveyHandoff {
  * calculatorMeasurements: { schemaVersion: 1, surveyUnitId, nuclide,
  * unit: "dpm/100cm2", readings: [{ kind: "reference" | "survey",
  * value, recordedAt }], instrument: { manufacturer, model, serial,
- * calibrationRecordId, calibratedAt, calibrationValidUntil } }.
+ * calibrationRecordId, calibratedAt, calibrationValidUntil },
+ * source: { method: "operator_imported_json", sha256 } }.
  * No current host diagnostics collector emits this.
  * Only pre-normalized dpm/100cm² is accepted; CPM needs documented instrument
  * efficiency, background, geometry and calibration before conversion.
@@ -187,12 +189,14 @@ export function surveyHandoff(packet: PiPacket, ownerUserId: string): PiSurveyHa
   if (!signedPacket(packet) || !ownerUserId) return null;
   const data = record(record(packet.payload)?.calculatorMeasurements);
   const instrument = record(data?.instrument);
+  const source = record(data?.source);
   const label = (value: unknown): value is string =>
     typeof value === "string" && /^[A-Za-z0-9 _./:-]{2,100}$/.test(value);
   if (!data || data.schemaVersion !== 1 || data.unit !== "dpm/100cm2" ||
     typeof data.surveyUnitId !== "string" || !/^[\w .:/-]{1,100}$/.test(data.surveyUnitId) ||
     typeof data.nuclide !== "string" || !/^[A-Za-z0-9-]{2,30}$/.test(data.nuclide) ||
     !Array.isArray(data.readings) || data.readings.length > 200 ||
+    source?.method !== "operator_imported_json" || !hash(source.sha256) ||
     !label(instrument?.manufacturer) || !label(instrument.model) ||
     !label(instrument.serial) || !label(instrument.calibrationRecordId) ||
     !time(instrument.calibratedAt) || !time(instrument.calibrationValidUntil) ||
@@ -216,6 +220,7 @@ export function surveyHandoff(packet: PiPacket, ownerUserId: string): PiSurveyHa
     ownerUserId, nodeId: packet.node_id, packetId: packet.id,
     receiptHash: packet.receipt_hash!, receivedAt: packet.received_at,
     surveyUnitId: data.surveyUnitId, nuclide: data.nuclide,
+    sourceSha256: source.sha256,
     instrument: {
       manufacturer: instrument.manufacturer as string, model: instrument.model as string,
       serial: instrument.serial as string, calibrationRecordId: instrument.calibrationRecordId as string,

@@ -129,6 +129,7 @@ export default function PiCalculatorBridge() {
               <strong>{survey.surveyUnitId} · {survey.nuclide}</strong>
               <p className="mt-1 text-muted-foreground">{survey.reference.length} reference and {survey.survey.length} survey readings · packet {survey.packetId} · received {formatTime(survey.receivedAt)}</p>
               <p className="mt-2 text-xs text-muted-foreground">Pi-reported instrument: {survey.instrument.manufacturer} {survey.instrument.model}, serial {survey.instrument.serial}. Calibration record {survey.instrument.calibrationRecordId}, valid through {formatTime(survey.instrument.calibrationValidUntil)}. Verify this record independently before using the values.</p>
+              <p className="mt-2 break-words text-xs text-muted-foreground">Pi-reported operator-imported JSON SHA-256: {survey.sourceSha256}. The receipt authenticates this claim, not the original file bytes independently or detector origin.</p>
               <p className="mt-2 break-words text-xs text-muted-foreground">Node {survey.nodeId} · receipt SHA-256 {survey.receiptHash}</p>
             </div>
             <button type="button" className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-black"
@@ -136,7 +137,7 @@ export default function PiCalculatorBridge() {
               Review in WRS calculator <ArrowRight size={16} />
             </button>
             <p className="mt-3 text-xs text-muted-foreground">Prefill only. You must independently review instrument calibration, background/reference choice, DCGL basis, and the statistical result. A signed packet is not regulatory approval.</p>
-          </> : <div className="mt-5 rounded-lg bg-background p-4 text-sm text-muted-foreground">No eligible signed survey-reading packet in the last 100 packets. The current Pi diagnostics collector does not send these readings. WRS remains available for manual calculations; nothing has been imported.</div>}
+          </> : <div className="mt-5 rounded-lg bg-background p-4 text-sm text-muted-foreground">No eligible signed survey-reading packet in the last 100 packets. MARSSIM is the statistical method, not a detector; an operator must import real, documented readings on an enrolled Sovereign Pi. WRS remains available for manual calculations; nothing has been imported.</div>}
           <Link href="/wrs-calculator" className="mt-4 inline-flex items-center gap-2 text-sm text-amber-500">Open manual WRS calculator <ArrowRight size={15} /></Link>
         </section>
       </div>

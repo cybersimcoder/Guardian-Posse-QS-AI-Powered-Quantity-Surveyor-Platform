@@ -158,6 +158,41 @@ pilot-only. Host counters do not establish whole-LAN traffic or safety status.
 No radiation instrument is connected; it requires its own documented
 instrument adapter and calibration review before WRS can import live readings.
 
+## MARSSIM survey dataset handoff (operator-imported, not a detector connection)
+
+MARSSIM supplies survey design and statistical methods, **not** physical
+readings. An operator with actual recorded readings can put a JSON file on
+the enrolled Sovereign Pi, owned by root and mode 0600. It must contain
+`schemaVersion: 1`, `surveyUnitId`, `nuclide`, `unit: "dpm/100cm2"`, an
+`instrument` object with `manufacturer`, `model`, `serial`,
+`calibrationRecordId`, `calibratedAt`, `calibrationValidUntil` (UTC ISO dates),
+and `readings`: at least three `reference` and three `survey` objects,
+each with numeric `value` and UTC ISO `recordedAt`. A reading must fall within
+the *claimed* calibration window. CPM data is rejected, not converted.
+
+On the physical Pi, after reviewing the import file and its calibration record:
+
+```sh
+sudo install -o root -g root -m 600 /path/to/reviewed-survey.json /root/marssim-survey.json
+sudo pi-fleet-agent import-marssim-survey /root/marssim-survey.json
+```
+
+The second command accepts and normalizes the file to a private local store
+and reports its Pi-computed source-file SHA-256. It refuses to overwrite a
+survey import that still awaits an accepted signed receipt. The enrolled agent
+signs the typed measurements through its existing queued receipt chain on its
+next heartbeat; it submits the import when its hash differs from the most
+recently acknowledged import and replays pending receipts byte-for-byte after
+an outage. Kojie Tools can then
+prefill MARSSIM WRS from the owner-scoped verified packet. The Pi file and its
+calibration fields are **operator claims**, not detector-authenticated data or
+independent calibration proof. The calculated WRS result is not an automatic
+release decision. A live instrument adapter still needs a named device,
+its output protocol, efficiency/background/geometry basis, and physical
+qualification. No instrument or Pi has been connected in this workspace.
+
+## Passive add-on installation notes
+
 At completion, the installer reports the configured role/node ID and the
 locally derived public-key SHA-256 fingerprint. It separately reports whether
 its root-owned local state has a recent API acceptance for an Ed25519 heartbeat.

@@ -34,6 +34,22 @@ fs.writeFileSync(hostReport, JSON.stringify({
   },
   neighbourObservation: { entries: [{ ip: "192.0.2.1" }] },
 }) + "\n", { mode: 0o600 });
+const surveyDir = path.join(root, "marssim-survey");
+fs.mkdirSync(surveyDir, { mode: 0o700 });
+const surveyHash = "c".repeat(64);
+fs.writeFileSync(path.join(surveyDir, "measurements.json"), JSON.stringify({
+  schemaVersion: 1, surveyUnitId: "SU-1", nuclide: "Cs-137", unit: "dpm/100cm2",
+  source: { method: "operator_imported_json", sha256: surveyHash },
+  instrument: {
+    manufacturer: "Field Meter", model: "Model A", serial: "SER-1",
+    calibrationRecordId: "CAL-1", calibratedAt: "2026-09-01T00:00:00Z",
+    calibrationValidUntil: "2026-10-01T00:00:00Z",
+  },
+  readings: [
+    ...[10, 11, 12].map(value => ({ kind: "reference", value, recordedAt: "2026-09-28T12:00:00Z" })),
+    ...[13, 14, 15].map(value => ({ kind: "survey", value, recordedAt: "2026-09-28T12:01:00Z" })),
+  ],
+}) + "\n", { mode: 0o600 });
 
 const env = { ...process.env, NODE_ENV: "test", PI_FLEET_ROOT: root,
   PI_FLEET_CONFIG: configFile, PI_FLEET_HOST_REPORT: hostReport };
@@ -234,6 +250,7 @@ try {
   assert.equal(hostReceipt.payload.hostDiagnostics.host.interfaces.names[0].rxBytes, 1000);
   assert.equal(hostReceipt.payload.hostDiagnostics.neighbourObservation, undefined);
   assert.equal(persistedBytes.includes("192.0.2.1"), false);
+  assert.equal(hostReceipt.payload.calculatorMeasurements.source.sha256, surveyHash);
   const identityBefore = fs.readFileSync(path.join(root, "identity-ed25519.pem"), "utf8");
   const configBeforeRestart = fs.readFileSync(configFile, "utf8");
   assert.equal(fs.existsSync(path.join(root, "chain.json")), false);
@@ -246,10 +263,12 @@ try {
   assert.equal(fs.readFileSync(configFile, "utf8"), configBeforeRestart);
   const firstState = JSON.parse(fs.readFileSync(path.join(root, "chain.json"), "utf8"));
   assert.equal(firstState.epochSeq, 1);
+  assert.equal(firstState.lastSurveyDigest, surveyHash);
 
   const nextHeartbeat = childSend("next-heartbeat");
   assert.equal(nextHeartbeat.status, 0, nextHeartbeat.stderr);
   const secondReceipt = JSON.parse(capture("next-heartbeat"));
+  assert.equal(secondReceipt.payload.calculatorMeasurements, undefined, "an acknowledged survey import must not be repeatedly sent");
   assert.equal(secondReceipt.epochSeq, 2);
   assert.equal(secondReceipt.prevReceiptHash, firstState.receiptHash);
 

@@ -73,6 +73,7 @@ describe("Pi calculator bridge", () => {
 
   const measurements = {
     schemaVersion: 1, surveyUnitId: "SU-1", nuclide: "Cs-137", unit: "dpm/100cm2",
+    source: { method: "operator_imported_json", sha256: "b".repeat(64) },
     instrument: { manufacturer: "Example Manufacturer", model: "Model A", serial: "SN-1",
       calibrationRecordId: "CAL-1", calibratedAt: "2026-09-01T00:00:00Z",
       calibrationValidUntil: "2026-10-01T00:00:00Z" },
@@ -89,6 +90,7 @@ describe("Pi calculator bridge", () => {
       reference: [10, 11, 12], survey: [13, 14, 15], nuclide: "Cs-137",
     });
     expect(surveyHandoff(packetWithSurvey({ ...measurements, unit: "CPM" }), "owner-1")).toBeNull();
+    expect(surveyHandoff(packetWithSurvey({ ...measurements, source: undefined }), "owner-1")).toBeNull();
     expect(surveyHandoff(packetWithSurvey({ ...measurements, instrument: undefined }), "owner-1")).toBeNull();
     expect(surveyHandoff(packetWithSurvey({ ...measurements, instrument: { ...measurements.instrument,
       calibrationValidUntil: "2026-09-20T00:00:00Z" } }), "owner-1")).toBeNull();

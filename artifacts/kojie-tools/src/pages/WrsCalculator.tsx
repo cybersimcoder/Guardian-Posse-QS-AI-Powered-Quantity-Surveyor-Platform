@@ -562,6 +562,8 @@ export default function WrsCalculator() {
         background choice, conversion and survey suitability have not been independently verified.</p>
       <p>Node ${safe(piImport.nodeId)}; packet ${piImport.packetId}; receipt SHA-256 ${safe(piImport.receiptHash)};
         received ${safe(piImport.receivedAt)}; survey unit ${safe(piImport.surveyUnitId)}; nuclide ${safe(piImport.nuclide)}.</p>
+      <p>Operator-imported JSON SHA-256 ${safe(piImport.sourceSha256)}. Neither this hash nor the Pi signature proves
+        that an instrument produced the file.</p>
       <p>Pi-reported instrument: ${safe(piImport.instrument.manufacturer)} ${safe(piImport.instrument.model)};
         serial ${safe(piImport.instrument.serial)}; calibration reference ${safe(piImport.instrument.calibrationRecordId)};
         calibrated ${safe(piImport.instrument.calibratedAt)}; valid through ${safe(piImport.instrument.calibrationValidUntil)}.</p>
@@ -1189,6 +1191,7 @@ export default function WrsCalculator() {
                         ...(piImport ? { piImport: {
                           nodeId: piImport.nodeId, packetId: piImport.packetId,
                           receiptHash: piImport.receiptHash, receivedAt: piImport.receivedAt,
+                          sourceSha256: piImport.sourceSha256, sourceMethod: "operator_imported_json",
                           instrument: piImport.instrument,
                           referenceRecordedAt: piImport.referenceRecordedAt,
                           surveyRecordedAt: piImport.surveyRecordedAt,
