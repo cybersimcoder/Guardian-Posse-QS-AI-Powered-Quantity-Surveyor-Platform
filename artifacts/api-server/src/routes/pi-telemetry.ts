@@ -139,6 +139,106 @@ function requireTelemetryReadAccess(req: Request, res: Response, next: () => voi
   requirePiTelemetryOwner(req, res, next);
 }
 
+type PcmCyberActionRow = {
+  recordId: unknown;
+  eventType: unknown;
+  campaignId: unknown;
+  cmdId: unknown;
+  reportedNodeId: unknown;
+  reasonCode: unknown;
+  eventHash: unknown;
+  policyHash: unknown;
+  requestHash: unknown;
+  occurredAt: unknown;
+};
+
+function pcmActionTimestamp(value: unknown): string | null {
+  const parsed = value instanceof Date ? value : new Date(String(value));
+  return value != null && Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
+}
+
+router.get("/telemetry/pcm-cyber-actions/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  const capturedAt = new Date().toISOString();
+  const gaps: Array<{ bucket: string; sourceClass: string; status: string; detail: string }> = [
+    {
+      bucket: "quarantined",
+      sourceClass: "pi_quarantine",
+      status: "identity_link_unavailable",
+      detail: "The global Pi quarantine source has no owner-bound physical identity; no quarantine rows are joined or exposed.",
+    },
+    {
+      bucket: "sandboxed",
+      sourceClass: "training_sandbox",
+      status: "execution_proof_unavailable",
+      detail: "The training sandbox is separate and no PCM action has linked sandbox execution proof.",
+    },
+  ];
+
+  let blocked: Array<Record<string, unknown>> = [];
+  try {
+    const result = await pool.query<PcmCyberActionRow>(
+      `SELECT l.sequence::text AS "recordId", l.event_type AS "eventType",
+              l.campaign_id AS "campaignId", l.cmd_id AS "cmdId",
+              l.node_id AS "reportedNodeId", l.reason_code AS "reasonCode",
+              l.event_hash AS "eventHash", l.policy_hash AS "policyHash",
+              l.request_hash AS "requestHash", l.created_at AS "occurredAt"
+       FROM pentest_pi_lifecycle l
+       JOIN pi2_campaign_owner_bindings b ON b.campaign_id=l.campaign_id
+       WHERE b.owner_id=$1 AND l.event_type IN ('denied', 'stop')
+       ORDER BY l.created_at DESC, l.sequence DESC
+       LIMIT 100`,
+      [ownerId],
+    );
+    const rows = result.rows.map(row => {
+      const occurredAt = pcmActionTimestamp(row.occurredAt);
+      if (!occurredAt) return null;
+      return {
+        sourceClass: "pi2_command_lifecycle",
+        recordId: String(row.recordId),
+        eventType: String(row.eventType),
+        campaignId: String(row.campaignId),
+        cmdId: row.cmdId == null ? null : String(row.cmdId),
+        reportedNodeId: row.reportedNodeId == null ? null : String(row.reportedNodeId),
+        reasonCode: row.reasonCode == null ? null : String(row.reasonCode),
+        eventHash: row.eventHash == null ? null : String(row.eventHash),
+        policyHash: row.policyHash == null ? null : String(row.policyHash),
+        requestHash: String(row.requestHash),
+        occurredAt,
+        trust: "server_recorded_hash_chain",
+        trustNote: "This is not a device signature or proof that a command stopped.",
+        mappingStatus: "unlinked",
+      };
+    });
+    if (rows.some(row => row === null)) {
+      gaps.push({
+        bucket: "blocked",
+        sourceClass: "pentest_pi_lifecycle",
+        status: "source_unavailable",
+        detail: "At least one lifecycle record had an invalid timestamp; blocked records are omitted rather than represented as empty.",
+      });
+    } else {
+      blocked = rows as Array<Record<string, unknown>>;
+    }
+  } catch (error) {
+    logRouteError(req, error, "PCM cyber action lifecycle source unavailable");
+    gaps.push({
+      bucket: "blocked",
+      sourceClass: "pentest_pi_lifecycle",
+      status: "source_unavailable",
+      detail: "The owner-bound Pi2 lifecycle source query was unavailable; no blocked records are included.",
+    });
+  }
+
+  res.json({
+    capturedAt,
+    freshnessSeconds: 150,
+    buckets: { blocked, quarantined: [], sandboxed: [] },
+    gaps,
+  });
+});
+
 type GovernanceSourceRow = Record<string, unknown>;
 
 function explicitRefs(value: unknown): string[] | undefined {

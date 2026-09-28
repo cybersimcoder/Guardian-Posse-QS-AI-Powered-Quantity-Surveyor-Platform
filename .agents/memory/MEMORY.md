@@ -76,7 +76,7 @@
 - [Sovereign release integrity generation](sovereign-release-integrity-generation.md) — regenerate the complete delivered-file trust root after production builds; stale hashed filenames block every live readiness stage.
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.
 - [Model preparation evidence boundary](model-preparation-evidence-boundary.md) — trust pre-enrolled target keys and exact staged bytes; self-enrolled keys or mutable inputs cannot support activation evidence.
-- [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipt-linked events are historical evidence, not live activity or cryptographic verification.
+- [Operational convergence evidence boundary](operational-convergence-evidence-boundary.md) — receipts are historical; denial, stop, quarantine, and sandbox are distinct states.
 - [PDFKit explicit layout](pdfkit-explicit-layout.md) — fixed-coordinate handouts need page-safe margins or PDFKit may create unexpected overflow pages.
 - [Deployment runtime Node path](deploy-runtime-node-path.md) — resolve Node during build and launch through a stable link; autoscale runners may not inherit the Nix PATH.
 - [Autoscale pre-launch failure signature](autoscale-prelaunch-failure.md) — image creation can succeed while service creation stalls before the artifact process starts; distinguish this from app startup failure.

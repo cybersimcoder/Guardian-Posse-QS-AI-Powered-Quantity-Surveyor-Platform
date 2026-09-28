@@ -14,3 +14,9 @@ Session-authenticated Hub custody, local hash-linked proof, HTTP relay acceptanc
 **Why:** A security review found that a bearer-only receipt intake could accept forged hash-shaped metadata, while a Hub command-result row could be mistaken for physical execution. Even after session binding and durable sequencing, those transports still do not independently attest the device.
 
 **How to apply:** Verify local chain state before relay; require exact, identity-bound acknowledgement before labeling delivery; label shared-bearer outcomes unverified; reserve device-execution claims for per-device signed outcomes checked at the executor. Keep offline local proof valid but explicitly mark relay work queued.
+
+Command denial, campaign stop, device quarantine, and sandbox execution are separate dispositions. A blocked action does not enter quarantine or a sandbox merely because it failed a gate; a campaign stop only cancels pending work and does not prove that in-flight commands stopped.
+
+**Why:** A combined cybersecurity view could otherwise turn ordinary policy rejection into a false containment claim or treat an unrelated training sandbox as proof of Pi execution isolation.
+
+**How to apply:** Keep each bucket tied to its own owner-authorized source and exact action/device identity. Show a gap where the quarantine source lacks owner-bound physical identity or the sandbox has no action-specific execution proof. Distinguish historical stop records from current containment.

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { PcmCellGrid } from "@/components/PcmCellGrid";
 import { buildGpCyberBundle, openGpCyberWithBundle, GP_CYBER_URL } from "@/lib/messengerBridge";
+import { PcmCyberActionPanel } from "./PcmCyberActionPanel";
 
 // ── Colour palette ──────────────────────────────────────────────────────────
 const LEVEL_COLOR: Record<string, string> = {
@@ -49,9 +50,9 @@ const LEVELS = [
     component: "Codebooks",
     icon: Key,
     receipt: "CLC0-CR",
-    summary: "Pre-trained codebook codewords make cleartext transit cryptographically impossible. An adversary sees only codewords — meaningless without the exact codebook pair. Foundation layer: zero operational overhead beyond codebook load.",
-    activation: ["Codebook hash bound into CLC0-CR", "Adversarial opacity from codeword-only payload", "Dual-codebook asymmetric split ready", "Zero-overhead baseline gate"],
-    standard: "NIST FIPS 197 baseline · IEC 62443 ZS-1",
+    summary: "Design target: pre-trained codebooks would replace cleartext payloads with codewords. The intended opacity depends on the codebook pair, key handling, and independent security analysis; no cryptographic guarantee or operational overhead measurement is established here.",
+    activation: ["Proposed CLC0-CR codebook-hash binding", "Target: codeword-only payload at the boundary", "Proposed asymmetric dual-codebook split", "Baseline performance to be measured"],
+    standard: "Proposed references: NIST FIPS 197 · IEC 62443 ZS-1; no conformity assessed",
   },
   {
     id: "CL-I",
@@ -60,9 +61,9 @@ const LEVELS = [
     component: "Encoder / Decoder",
     icon: Lock,
     receipt: "CLCE-CR",
-    summary: "Asymmetric dual-codebook: the encoder holds a separate key from the decoder. CLCE-CR proves the codeword was produced by the authorized encoder — the decoder cannot forge it. Closes the session replay gap at the encoder boundary.",
-    activation: ["Asymmetric encoder/decoder key split", "CLCE-CR provably distinguishes encoder output", "Codeword index committed before transmission", "Decoder non-repudiation sealed"],
-    standard: "NIST SP 800-57 key binding · IETF RFC 8446",
+    summary: "Proposed asymmetric dual-codebook design separates encoder and decoder key material. A future CLCE-CR would aim to bind authorized encoder origin and codeword index; resistance to forgery and replay requires implementation and verification.",
+    activation: ["Proposed encoder/decoder key separation", "Target: CLCE-CR encoder-origin evidence", "Proposed pre-transmission codeword-index commitment", "Decoder non-repudiation remains to be validated"],
+    standard: "Proposed references: NIST SP 800-57 · IETF RFC 8446; no conformity assessed",
   },
   {
     id: "CL-II",
@@ -71,9 +72,9 @@ const LEVELS = [
     component: "Nucleus GCQ Codec",
     icon: GitBranch,
     receipt: "CLCN-CR",
-    summary: "Nucleus GCQ CRTA chain root embedded in CLCN-CR. Any codec substitution, codebook drift, or APWR wear rotation that is not chained to the prior CLCN-CR breaks the receipt immediately — no post-hoc detection required.",
-    activation: ["prevClcnRoot committed before codec session", "Codec identity hash — substitution breaks receipt a priori", "APWR wear-rotation events chain to CLCN-ROTATION-CR", "Level-I CLCE-CR nested — full encoder-to-Nucleus audit"],
-    standard: "NIST SP 800-175B CRTA integrity · NRC 10 CFR 73.54",
+    summary: "Proposed CLCN-CR would carry a Nucleus GCQ CRTA chain root. The intended design would expose unchained codec substitution, codebook drift, or APWR rotation; immediate detection is not demonstrated by this page.",
+    activation: ["Proposed prevClcnRoot commitment before codec sessions", "Target: codec identity hash for substitution checks", "Proposed APWR rotation link to CLCN-ROTATION-CR", "Target: nested CLCE-CR encoder-to-Nucleus audit"],
+    standard: "Proposed references: NIST SP 800-175B · NRC 10 CFR 73.54; no conformity assessed",
   },
   {
     id: "CL-III",
@@ -82,9 +83,9 @@ const LEVELS = [
     component: "GP_RTOS / PCM^rtos",
     icon: Cpu,
     receipt: "CLCG-CR",
-    summary: "PCM^rtos MLC cell-state physics gates every codeword at silicon level before transmission. STC-tag + RHA-tag bound in CLCG-CR at sub-millisecond latency. Gate failure kills the packet and seals CLCG-FAIL before any upstream platform is notified. No software layer can bypass.",
-    activation: ["MLC cell state verified at silicon before transit", "STC-tag + RHA-tag within one RTOS tick (<1ms)", "Kill-before-transit: CLCG-FAIL sealed before network layer", "Wear-epoch embedded — hardware lifecycle in security posture"],
-    standard: "NIST FIPS 140-3 physical security · IEC 61508 SIL-2",
+    summary: "Design target: a PCM^rtos MLC cell-state gate would check codewords before transmission, with STC/RHA tags in a proposed CLCG-CR. Sub-millisecond timing, packet rejection before transit, and hardware bypass resistance are unverified goals, not observed controls.",
+    activation: ["Target: MLC cell-state check before transit", "Target: STC/RHA binding within one RTOS tick; latency unmeasured", "Proposed CLCG-FAIL record on gate rejection", "Proposed wear-epoch field in hardware posture evidence"],
+    standard: "Proposed references: NIST FIPS 140-3 · IEC 61508 SIL-2; no certification",
   },
   {
     id: "CL-IV",
@@ -93,9 +94,9 @@ const LEVELS = [
     component: "AI Governer™",
     icon: Brain,
     receipt: "CLCA-CR + CLCI-CR",
-    summary: "All four AI Governer pillars (TSOV · ISRI · MSOV · TPRF) required before any inference output transits. Single pillar failure kills the inference and seals CLCA-FAIL. CLCA-CR success activates the GP Cybersecurity Intelligence Layer — the first level where cross-platform posture intelligence becomes available.",
-    activation: ["Four pillars required: TSOV · ISRI · MSOV · TPRF — no partial clearance", "Per-inference pillar audit trail in CLCA-CR", "CLCA-CR success triggers CLCI-CR intelligence activation", "Zero-trust inference: time-of-execution sealed, not asserted"],
-    standard: "EU AI Act Art. 9 · NIST AI RMF GOVERN · CMMC L2",
+    summary: "Proposed CL-IV design would require TSOV, ISRI, MSOV, and TPRF checks before inference output, with a CLCA-FAIL record for a failed check. A CLCA-CR-to-CLCI-CR handoff is an architectural concept; no Intelligence Layer activation or cross-platform monitoring is evidenced here.",
+    activation: ["Target: all four pillars assessed before output", "Proposed per-inference pillar trail in CLCA-CR", "Proposed CLCI-CR handoff after CLCA-CR validation", "Target: time-of-execution evidence; not attested here"],
+    standard: "Proposed references: EU AI Act Art. 9 · NIST AI RMF · CMMC L2; no compliance assessment",
   },
 ];
 
@@ -250,20 +251,28 @@ export default function PcmCybersecurity() {
         {/* ── Hero ── */}
         <div>
           <div className="text-xs font-mono uppercase tracking-widest text-[#00FFC8]/60 mb-3">
-            V2 Platform-Native Cybersecurity Framework
+            Proposed IP architecture / operational evidence below
           </div>
           <h1 className="text-4xl font-bold tracking-tight mb-4">
             PCM Level Cybersecurity
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            A cybersecurity framework built entirely from GP™ platform primitives — no licensed black boxes,
-            no external trust anchors. Five native layers stack from{" "}
+            An IP design for a cybersecurity framework using GP™ platform primitives, with an intended
+            native trust model rather than a verified claim about deployed dependencies. Five proposed layers span{" "}
             <span className="text-cyan-400 font-semibold">codebook obfuscation</span> through{" "}
-            <span className="text-rose-400 font-semibold">AI-governed inference</span>, producing
-            a Merkle-anchored chain receipt at every level. The{" "}
-            <span className="text-emerald-400 font-semibold">Intelligence Layer</span> wraps
-            GP Cybersecurity at CL-IV — cross-platform posture intelligence sealed into the chain.
+            <span className="text-rose-400 font-semibold">AI-governed inference</span>. The design calls for
+            Merkle-anchored receipts at each level and a{" "}
+            <span className="text-emerald-400 font-semibold">proposed Intelligence Layer</span> wrapper
+            at CL-IV. Neither the chain nor the wrapper is established as a deployed control or certification by this page.
           </p>
+        </div>
+
+        <PcmCyberActionPanel />
+
+        <div className="border-t border-border/50 pt-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-200">03 / Proposed IP · Not operational proof</p>
+          <h2 className="mt-2 text-xl font-semibold">PCM level architecture</h2>
+          <p className="mt-2 text-sm text-muted-foreground">The levels, invention claims, standards mappings, and browser simulation below describe proposed mechanisms. They are distinct from the owner-scoped source records above.</p>
         </div>
 
         {/* ── Three intro cards ── */}
@@ -271,19 +280,19 @@ export default function PcmCybersecurity() {
           <div className="rounded-xl border border-[#00FFC8]/20 bg-card/30 p-5 space-y-2">
             <div className="text-xs font-mono text-[#00FFC8] font-semibold">PLATFORM STACK · 5 COMPONENTS</div>
             <p className="text-sm text-muted-foreground">
-              Codebooks bind the codeword space. The Encoder seals asymmetric sovereignty. Nucleus GCQ chains the CRTA root. GP_RTOS gates at silicon level. AI Governer closes the four-pillar governance loop. Each component adds an independent receipt layer — the stack cannot be partially claimed.
+              The proposed stack assigns codeword binding to Codebooks, key separation to the Encoder, CRTA continuity to Nucleus GCQ, a hardware-gate target to GP_RTOS, and four-pillar checks to AI Governer. Independent receipt layers and complete-stack evidence remain design requirements, not proven operations.
             </p>
           </div>
           <div className="rounded-xl border border-violet-500/20 bg-card/30 p-5 space-y-2">
             <div className="text-xs font-mono text-violet-400 font-semibold">LEVEL ARCHITECTURE · CL-0 → CL-IV</div>
             <p className="text-sm text-muted-foreground">
-              Each PCM Cybersecurity Level is a strict superset of the one below. Achieving CL-III requires valid CLC0-CR, CLCE-CR, CLCN-CR, and CLCG-CR all nested in PCLC-CR. No component can be excluded from the master receipt. Level regression requires a CLCP-DOWNGRADE receipt in the audit trail.
+              The proposed levels are specified as strict supersets. The CL-III design would require validated CLC0-CR, CLCE-CR, CLCN-CR, and CLCG-CR nested in PCLC-CR; the intended audit model would record regressions in CLCP-DOWNGRADE. This does not establish any achieved level.
             </p>
           </div>
           <div className="rounded-xl border border-emerald-500/20 bg-card/30 p-5 space-y-2">
-            <div className="text-xs font-mono text-emerald-400 font-semibold">INTELLIGENCE LAYER · GP CYBERSECURITY</div>
+            <div className="text-xs font-mono text-emerald-400 font-semibold">PROPOSED INTELLIGENCE LAYER · GP CYBERSECURITY</div>
             <p className="text-sm text-muted-foreground">
-              At CL-IV, CLCI-CR seals the GP Cybersecurity intelligence layer handshake. The intelligence layer provides cross-platform posture scoring, drift detection, and regulatory mapping (CMMC L2 · NIST AI RMF · EU AI Act). It cannot activate without a valid CLCA-CR from all four AI Governer pillars.
+              In the proposed CL-IV architecture, CLCI-CR would document a GP Cybersecurity handoff. Posture scoring, drift detection, and crosswalks referencing CMMC L2, NIST AI RMF, and the EU AI Act are design targets, not deployed monitoring, registered mappings, or evidence of activation.
             </p>
           </div>
         </div>
@@ -291,7 +300,7 @@ export default function PcmCybersecurity() {
         {/* ── Level Ladder ── */}
         <div className="space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground/70">
-            Level Ladder — Stack View
+            Proposed Level Ladder — Design Targets
           </h2>
           {LEVELS.map((lvl) => {
             const Icon = lvl.icon;
@@ -322,13 +331,13 @@ export default function PcmCybersecurity() {
           })}
         </div>
 
-        {/* ── Live Demo ── */}
+        {/* ── Browser-only simulation ── */}
         <div className="rounded-xl border border-[#00FFC8]/20 bg-card/30 p-6 space-y-4">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-            Live Demo — Generate PCM Cybersecurity Certificate
+            Browser simulation only — explore proposed receipt structure
           </h2>
           <p className="text-xs text-muted-foreground">
-            WebCrypto HMAC-SHA-256 in browser. Select a target level — the demo builds the full component receipt stack up to that level and seals a PCLC-CR master receipt.
+            Locally generated WebCrypto HMAC-SHA-256 example with a fixed demo key. Select a target level to simulate receipt labels. These tags are not operational receipts, certification, attestation, or live monitoring.
           </p>
           <div className="flex gap-2 flex-wrap items-center">
             {["CL-0", "CL-I", "CL-II", "CL-III", "CL-IV"].map(lvl => (
@@ -350,7 +359,7 @@ export default function PcmCybersecurity() {
               className="flex items-center gap-2 px-4 py-1.5 rounded bg-[#00FFC8]/15 border border-[#00FFC8]/40 text-[#00FFC8] text-xs font-mono font-semibold hover:bg-[#00FFC8]/25 disabled:opacity-50 transition-colors ml-auto"
             >
               {running ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
-              {running ? "Generating…" : `Generate ${selectedLevel} Certificate`}
+              {running ? "Generating…" : `Simulate ${selectedLevel} receipt`}
             </button>
           </div>
 
@@ -358,7 +367,7 @@ export default function PcmCybersecurity() {
             <div className="rounded-lg border border-[#00FFC8]/20 bg-[#00FFC8]/5 p-4 space-y-3 font-mono text-xs">
               <div className="flex items-center gap-2 text-[#00FFC8]">
                 <ShieldCheck className="w-4 h-4" />
-                <span className="font-semibold">PCM Cybersecurity Level {demoResult.level} — Certificate Sealed</span>
+                 <span className="font-semibold">Simulation only · {demoResult.level} example tags · not certified</span>
               </div>
               <div className="space-y-1.5">
                 {demoResult.receipts.map(r => (
@@ -370,14 +379,14 @@ export default function PcmCybersecurity() {
               </div>
               {demoResult.level === "CL-IV" && (
                 <div className="pt-2 border-t border-[#00FFC8]/20 space-y-2">
-                  <div className="text-[13px] text-emerald-400/80 uppercase tracking-widest">Intelligence Layer available at CL-IV</div>
+                   <div className="text-[13px] text-emerald-400/80 uppercase tracking-widest">Proposed intelligence layer concept at CL-IV · no activation evidenced</div>
                   <button
                     onClick={async () => {
                       const bundle = buildGpCyberBundle(
-                        "PcmCybersecurity · CL-IV Certificate",
-                        `PCM Level Cybersecurity CL-IV certified — PCLC-CR ${demoResult.tag.slice(0, 16)}… · Full stack: CLC0+CLCE+CLCN+CLCG+CLCA+CLCI sealed`,
+                         "PcmCybersecurity · CL-IV simulation only",
+                         `Browser-generated example only; not certified or live evidence. Simulated PCLC-CR tag ${demoResult.tag.slice(0, 16)}… · Proposed stack: CLC0+CLCE+CLCN+CLCG+CLCA+CLCI`,
                         demoResult.receipts.map(r => r.code),
-                        "Standards: CMMC L2 · NIST AI RMF · EU AI Act Art. 9 · NRC 10 CFR 73.54 · IEC 62443",
+                        "Proposed framework references only; no registered mapping or certification: CMMC L2 · NIST AI RMF · EU AI Act Art. 9 · NRC 10 CFR 73.54 · IEC 62443",
                       );
                       const res = await openGpCyberWithBundle(bundle);
                       if (res === "copied") {
@@ -388,7 +397,7 @@ export default function PcmCybersecurity() {
                     className="flex items-center gap-2 px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-mono font-semibold hover:bg-emerald-500/20 transition-colors"
                   >
                     <ExternalLink className="w-3 h-3" />
-                    {gpCopied ? "Bundle copied — paste into GP Cybersecurity" : "Activate Intelligence Layer → GP Cybersecurity"}
+                     {gpCopied ? "Simulation bundle copied" : "Share simulation concept → GP Cybersecurity"}
                   </button>
                 </div>
               )}
@@ -406,15 +415,15 @@ export default function PcmCybersecurity() {
               <div className="text-xs font-mono uppercase tracking-widest text-emerald-400/70 mb-1">
                 Intelligence Layer · GP Cybersecurity · CLCI-CR + CLCW-CR
               </div>
-              <h3 className="text-base font-bold mb-2">What the Intelligence Layer Provides</h3>
+               <h3 className="text-base font-bold mb-2">Proposed Intelligence Layer Capabilities</h3>
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 text-xs text-muted-foreground">
             {[
-              { icon: Activity,     label: "Posture Scoring",    desc: "Continuous PCM Level scoring across all five component receipts — live drift detection when any component degrades below its level threshold." },
-              { icon: Layers,       label: "Regulatory Mapping", desc: "Real-time CMMC L2 + NIST AI RMF + EU AI Act + NRC 10 CFR 73.54 crosswalk derived from the active CLCW-CR — no manual mapping required." },
-              { icon: RefreshCw,    label: "Drift Detection",    desc: "CLCI-CR monitors the intelligence layer endpoint hash — any substitution or degradation triggers a CLCI-DRIFT receipt before posture reporting continues." },
-              { icon: GitBranch,    label: "Cross-Platform Chain", desc: "GP Cybersecurity CLCW-CR nests PCLC-CR — the wrapper and platform chains are one chain, not two systems. Auditors verify both with one public key." },
+              { icon: Activity,     label: "Posture Scoring",    desc: "Design target: calculate a PCM Level from five independently validated component receipts. No deployed scoring or live drift monitoring is shown." },
+              { icon: Layers,       label: "Regulatory Crosswalk", desc: "Proposed references to CMMC L2, NIST AI RMF, EU AI Act, and NRC 10 CFR 73.54 in a future CLCW-CR. No registered mapping, assessment, or certification is established." },
+              { icon: RefreshCw,    label: "Drift Detection",    desc: "Design target: detect endpoint changes and issue CLCI-DRIFT evidence. No live monitoring integration is evidenced by the owner action feed." },
+              { icon: GitBranch,    label: "Cross-Platform Chain", desc: "Proposed CLCW-CR nesting of PCLC-CR could permit joint verification if implemented and independently validated. No unified verifiable chain or public-key audit is established here." },
             ].map(item => (
               <div key={item.label} className="flex gap-3">
                 <item.icon className="w-4 h-4 text-emerald-400/70 shrink-0 mt-0.5" />
@@ -430,9 +439,9 @@ export default function PcmCybersecurity() {
               onClick={async () => {
                 const bundle = buildGpCyberBundle(
                   "PcmCybersecurity · Intelligence Layer",
-                  "PCM Level Cybersecurity intelligence layer wrapper — CLCI-CR + CLCW-CR activation bundle for GP Cybersecurity ingest",
+                  "Proposed intelligence layer wrapper concept only — CLCI-CR + CLCW-CR. No live activation, certification, or monitoring evidenced.",
                   ["PCLC-CR", "CLCA-CR", "CLCI-CR", "CLCW-CR", "CLCP-CR"],
-                  "Standards: CMMC L2 · NIST AI RMF 1.0 · EU AI Act 2024/1689 · NRC 10 CFR 73.54 · EO 14028/14110",
+                  "Proposed framework references only; no registered mapping or certification: CMMC L2 · NIST AI RMF 1.0 · EU AI Act 2024/1689 · NRC 10 CFR 73.54 · EO 14028/14110",
                 );
                 const res = await openGpCyberWithBundle(bundle);
                 if (res === "copied") {
@@ -443,7 +452,7 @@ export default function PcmCybersecurity() {
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-semibold hover:bg-emerald-500/25 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              {gpCopied ? "Bundle copied — paste into GP Cybersecurity" : "Open Intelligence Layer → GP Cybersecurity"}
+              {gpCopied ? "Concept bundle copied" : "Share proposed concept → GP Cybersecurity"}
             </button>
             <a href={GP_CYBER_URL} target="_blank" rel="noopener noreferrer"
               className="flex items-center gap-2 px-4 py-2.5 rounded-lg border border-border/40 text-muted-foreground text-xs font-mono hover:text-foreground transition-colors">
@@ -456,7 +465,7 @@ export default function PcmCybersecurity() {
         {/* ── Invention Accordion ── */}
         <div className="space-y-2">
           <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground/70">
-            FAM-PCLC — 10 Inventions · GP-#860–#869
+            FAM-PCLC — 10 Proposed Inventions · GP-#860–#869
           </h2>
           {INVENTIONS.map((inv, idx) => {
             const color = FAMILY_COLOR[inv.level] ?? "text-muted-foreground";
@@ -510,7 +519,7 @@ export default function PcmCybersecurity() {
         {/* ── Footer ── */}
         <div className="rounded-xl border border-border/20 bg-card/10 p-4 font-mono text-xs text-muted-foreground/50 space-y-1">
           <div>FAM-PCLC · 10 inventions · GP-#860–#869 · PCM-DCCVII–DCCXVI · stage: preparing</div>
-          <div>Standards: NIST SP 800-53/57/175B · FIPS 197/140-3 · CMMC L2 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · NRC 10 CFR 73.54 · IEC 62443 · ISO/IEC 27001:2022 · ISO/IEC 42001 · EO 14028/14110 · contact: kojie@kojie.works</div>
+          <div>Proposed framework references, not certified or registered mappings: NIST SP 800-53/57/175B · FIPS 197/140-3 · CMMC L2 · EU AI Act 2024/1689 · NIST AI RMF 1.0 · NRC 10 CFR 73.54 · IEC 62443 · ISO/IEC 27001:2022 · ISO/IEC 42001 · EO 14028/14110 · contact: kojie@kojie.works</div>
         </div>
       </div>
     </div>
