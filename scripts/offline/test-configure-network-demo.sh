@@ -241,6 +241,34 @@ else
   pass "N12: No unbound-variable crash when hub not found (SVC_BLOCKED defaults cleanly)"
 fi
 
+# ── N13: macOS ifconfig-only interfaces are visible to the probe ─────────────
+if ! command -v ip >/dev/null 2>&1; then
+  mkdir -p "$TMPDIR_TEST/mock-bin"
+  cat > "$TMPDIR_TEST/mock-bin/ifconfig" <<'MOCK_IFCONFIG'
+#!/bin/sh
+cat <<'INTERFACES'
+lo0: flags=8049<UP,LOOPBACK,RUNNING,MULTICAST> mtu 16384
+	inet 127.0.0.1 netmask 0xff000000
+en7: flags=8863<UP,BROADCAST,RUNNING,SIMPLEX,MULTICAST> mtu 1500
+	inet 10.0.0.1 netmask 0xffffff00 broadcast 10.0.0.255
+INTERFACES
+MOCK_IFCONFIG
+  chmod +x "$TMPDIR_TEST/mock-bin/ifconfig"
+  N13_OUT="$(PATH="$TMPDIR_TEST/mock-bin:$PATH" bash -c \
+    'source "$1/lib/network-address.sh"; gp_network_all_ipv4' _ "$(dirname "$SCRIPT")")"
+  assert_contains "$N13_OUT" "en7 10.0.0.1" "N13: macOS-style Ethernet address is discovered"
+  if echo "$N13_OUT" | grep -q "lo0 "; then
+    fail "N13: loopback address was counted as an Ethernet interface"
+  else
+    pass "N13: loopback address excluded"
+  fi
+  grep -qF 'gp_network_all_ipv4 | sort -u' "$SCRIPT" &&
+    pass "N13: probe uses cross-platform address detection" ||
+    fail "N13: probe bypasses cross-platform address detection"
+else
+  pass "N13: ifconfig-only fixture skipped (ip available on this host)"
+fi
+
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo
 printf 'Results: %d passed, %d failed\n' "$PASS" "$FAIL"

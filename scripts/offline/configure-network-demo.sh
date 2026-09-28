@@ -35,6 +35,8 @@
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/lib/network-address.sh"
 
 RED='\033[0;31m'; GRN='\033[0;32m'; YEL='\033[1;33m'
 CYN='\033[0;36m'; BLD='\033[1m'; RST='\033[0m'; DIM='\033[2m'
@@ -138,11 +140,7 @@ MY_IPS=()
 MY_IFACES=()
 SCAN_RANGES=()
 
-while IFS= read -r line; do
-  iface="$(echo "$line" | awk '{print $NF}')"
-  ip_cidr="$(echo "$line" | awk '{print $4}')"
-  ip="$(echo "$ip_cidr" | cut -d/ -f1)"
-  prefix="$(echo "$ip_cidr" | cut -d/ -f2)"
+while read -r iface ip; do
   [[ -z "$ip" || "$ip" == "127.0.0.1" || "$ip" == "::1" ]] && continue
   [[ "$ip" =~ ^169\.254 ]] && continue      # link-local — skip
   MY_IPS+=("$ip")
@@ -154,7 +152,7 @@ while IFS= read -r line; do
   if [[ "$ip" =~ ^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.) ]]; then
     SCAN_RANGES+=("$range")
   fi
-done < <(ip -o -4 addr show 2>/dev/null | grep -v " lo " | awk '{print $2, $4, $2}' | sort -u)
+done < <(gp_network_all_ipv4 | sort -u)
 
 if [[ ${#MY_IPS[@]} -eq 0 ]]; then
   warn "No private network interfaces found — are you on a network?"
