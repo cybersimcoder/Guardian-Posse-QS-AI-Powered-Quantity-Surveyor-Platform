@@ -5,6 +5,8 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
 import path from "node:path";
 
 export const DEFAULTS = {
@@ -26,8 +28,11 @@ export const MIN_RETRY_DELAY_MS = 30_000;
 export const MAX_RETRY_DELAY_MS = 5 * 60_000;
 export const MAX_SPOOL_RECEIPTS = 512;
 export const MAX_SPOOL_BYTES = 64 * 1024 * 1024;
+export const LOCAL_EVIDENCE_HOST = process.env.PI_FLEET_LOCAL_HOST || "127.0.0.1";
+export const LOCAL_EVIDENCE_PORT = Number(process.env.PI_FLEET_LOCAL_PORT || 8765);
 const mode = (file) => fs.statSync(file).mode & 0o777;
 let testOwnerOverride = null;
+let lastRetryObservation = null;
 const expectedOwner = () => testOwnerOverride || { uid: 0, gid: 0 };
 export function enableTestOwnerOverride() {
   if (process.env.NODE_ENV !== "test") throw new Error("test owner override is unavailable outside tests");
@@ -420,8 +425,15 @@ export async function runLoop({
       await sleep(HEARTBEAT_INTERVAL_MS);
     } catch (error) {
       consecutiveNetworkFailures = isNetworkFailure(error) ? consecutiveNetworkFailures + 1 : 0;
+      lastRetryObservation = {
+        observedAt: new Date().toISOString(),
+        category: error instanceof SpoolCapacityError ? "spool_capacity" :
+          (isNetworkFailure(error) ? "network" :
+            (error?.name === "ApiResponseError" ? "hub_rejected_or_unverified" : "local_error")),
+        retryInMs: retryDelayMs(error, consecutiveNetworkFailures),
+      };
       log(`pi-fleet-agent: heartbeat failed: ${error instanceof Error ? error.message : "unknown error"}`);
-      await sleep(retryDelayMs(error, consecutiveNetworkFailures));
+      await sleep(lastRetryObservation.retryInMs);
     }
   }
 }
@@ -473,6 +485,212 @@ export function identityStatus() {
     freshSignedHeartbeatAccepted: heartbeat.fresh,
   };
 }
+const MAX_EVIDENCE_FILE_BYTES = 64 * 1024;
+function assertNoSymlinkComponents(target) {
+  const absolute = path.resolve(target);
+  const parsed = path.parse(absolute);
+  let current = parsed.root;
+  for (const component of absolute.slice(parsed.root.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, component);
+    if (fs.lstatSync(current).isSymbolicLink()) throw new Error("unsafe local evidence path");
+  }
+}
+function readEvidenceFile(file, { required = true } = {}) {
+  // Validate every parent without requiring an optional leaf to exist. lstat
+  // below checks the leaf itself and O_NOFOLLOW closes the open race.
+  assertNoSymlinkComponents(path.dirname(file));
+  let before;
+  try {
+    before = fs.lstatSync(file);
+  } catch (error) {
+    if (error.code === "ENOENT" && !required) return null;
+    throw new Error("local evidence file is unavailable");
+  }
+  if (!before.isFile() || before.isSymbolicLink() ||
+      before.uid !== expectedOwner().uid || mode(file) !== 0o600 ||
+      before.size > MAX_EVIDENCE_FILE_BYTES) {
+    throw new Error("local evidence file is unsafe or exceeds its read limit");
+  }
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const opened = fs.fstatSync(fd);
+    if (!opened.isFile() || opened.dev !== before.dev || opened.ino !== before.ino ||
+        opened.size > MAX_EVIDENCE_FILE_BYTES) throw new Error("local evidence file changed while opening");
+    return fs.readFileSync(fd, "utf8");
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+function checkEvidenceDirectory(directory) {
+  assertNoSymlinkComponents(directory);
+  const stat = fs.lstatSync(directory);
+  if (!stat.isDirectory() || stat.isSymbolicLink() ||
+      stat.uid !== expectedOwner().uid || (stat.mode & 0o777) !== 0o700) {
+    throw new Error("local evidence directory is unsafe");
+  }
+}
+function checkedJournal(config) {
+  const raw = readEvidenceFile(stateFile, { required: false });
+  if (raw === null) return { journalStatus: "unavailable", chain: null, lastAccepted: null };
+  let state;
+  try { state = JSON.parse(raw); } catch { throw new Error("local chain journal is malformed"); }
+  if (!state || Array.isArray(state) || typeof state !== "object" ||
+      !Number.isSafeInteger(state.epochSeq) || state.epochSeq < 0 ||
+      typeof state.receiptHash !== "string" ||
+      (state.epochSeq === 0 ? state.receiptHash !== "GENESIS" :
+        !/^[a-f0-9]{64}$/i.test(state.receiptHash))) {
+    throw new Error("local chain journal is malformed");
+  }
+  const ack = state.lastAcceptedHeartbeat ?? null;
+  if ((state.epochSeq === 0 && ack !== null) ||
+      (state.epochSeq > 0 && (!ack || ack.nodeId !== config.nodeId ||
+        ack.keyId !== config.keyId || ack.receiptHash !== state.receiptHash ||
+        !heartbeatFreshness(ack).accepted))) {
+    throw new Error("local chain journal is inconsistent");
+  }
+  return {
+    journalStatus: "available",
+    chain: { sequence: state.epochSeq, hash: state.receiptHash },
+    lastAccepted: ack ? {
+      issuedAt: ack.issuedAt,
+      verifiedAt: ack.verifiedAt,
+      sequence: state.epochSeq,
+      hash: state.receiptHash,
+    } : null,
+  };
+}
+/** Bounded, sanitized local view. It never reads or serializes queued receipt contents. */
+export function localEvidenceStatus(now = Date.now()) {
+  let c;
+  try { c = JSON.parse(readEvidenceFile(configFile)); }
+  catch (error) {
+    if (error instanceof SyntaxError) throw new Error("local agent configuration is malformed");
+    throw error;
+  }
+  if (!c || Array.isArray(c) || typeof c !== "object" ||
+      typeof c.nodeId !== "string" || typeof c.role !== "string" ||
+      typeof c.label !== "string" || typeof c.apiBaseUrl !== "string") {
+    throw new Error("local agent configuration is malformed");
+  }
+  checkEvidenceDirectory(root);
+  checkEvidenceDirectory(spool);
+  const journal = checkedJournal(c);
+  const entries = fs.readdirSync(spool);
+  const receipts = entries.filter(name => /^\d+\.json$/.test(name));
+  if (receipts.length > MAX_SPOOL_RECEIPTS) throw new Error("local spool exceeds its receipt limit");
+  let spoolBytes = 0;
+  for (const name of receipts) {
+    const file = path.join(spool, name);
+    assertNoSymlinkComponents(file);
+    const stat = fs.lstatSync(file);
+    if (!stat.isFile() || stat.isSymbolicLink() ||
+        stat.uid !== expectedOwner().uid || mode(file) !== 0o600) {
+      throw new Error("local spool contains an unsafe receipt");
+    }
+    spoolBytes += stat.size;
+    if (spoolBytes > MAX_SPOOL_BYTES) throw new Error("local spool exceeds its byte limit");
+  }
+  const enrollment = c.enrolled === true && c.keyId === `${c.nodeId}-ed25519`
+    ? "configured" : "pending";
+  let transportSecurity;
+  try {
+    const protocol = new URL(c.apiBaseUrl).protocol;
+    if (protocol !== "https:" && protocol !== "http:") throw new Error();
+    transportSecurity = protocol === "https:" ? "authenticated_tls" : "unauthenticated_http";
+  } catch {
+    throw new Error("local API transport configuration is invalid");
+  }
+  const acceptedFreshness = journal.lastAccepted
+    ? heartbeatFreshness({
+      nodeId: c.nodeId, keyId: c.keyId,
+      issuedAt: journal.lastAccepted.issuedAt,
+      verifiedAt: journal.lastAccepted.verifiedAt,
+      receiptHash: journal.lastAccepted.hash,
+    }, now)
+    : { fresh: false };
+  return {
+    nodeId: c.nodeId,
+    role: c.role,
+    enrollment,
+    transportSecurity,
+    acceptanceInterpretation: transportSecurity === "authenticated_tls"
+      ? "TLS-authenticated Hub response plus locally signed receipt; not proof of hardware identity."
+      : "Reported acceptance over unauthenticated HTTP; not proof of Hub acceptance.",
+    chainJournal: journal.journalStatus,
+    chainTip: journal.chain,
+    reportedAcceptance: journal.lastAccepted,
+    reportedAcceptanceFresh: acceptedFreshness.fresh,
+    spool: { receipts: receipts.length, bytes: spoolBytes },
+    lastRetry: lastRetryObservation,
+    services: {
+      telemetryAgent: "running",
+      localEvidenceBrowser: "running",
+      enrollment: enrollment === "configured" ? "active" : "waiting",
+    },
+  };
+}
+const EVIDENCE_HTML = `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pi fleet local evidence</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:760px;margin:3rem auto;padding:0 1rem;background:#101820;color:#edf4f7}
+h1{font-size:1.7rem}.card{background:#1b2a34;border:1px solid #405461;border-radius:12px;padding:1rem;margin:1rem 0}
+dt{color:#a8c0ca;margin-top:.8rem}dd{margin:.15rem 0 0;overflow-wrap:anywhere}
+.notice{border-left:4px solid #e8bb61;padding:.7rem 1rem;background:#302b20}
+</style>
+<h1>Pi fleet — local evidence</h1>
+<p class="notice">Read-only, on-device view. No tickets, keys, queued payloads, or file paths are shown. Neither TLS nor a signed receipt proves hardware identity.</p>
+<section id="evidence" class="card" aria-live="polite">Loading local evidence…</section>
+<script>
+const fields=[["Device","nodeId"],["Role","role"],["Enrollment","enrollment"],["Hub transport security","transportSecurity"],["Telemetry agent","services.telemetryAgent"],["Evidence browser","services.localEvidenceBrowser"],["Chain journal","chainJournal"],["Signed chain tip","chainTip"],["Spool","spool"],["Most recent retry","lastRetry"]];
+const get=(obj,key)=>key.split(".").reduce((value,part)=>value?.[part],obj);
+fetch("/api/status",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Local evidence is unavailable or unsafe.");return response.json()}).then(data=>{const section=document.querySelector("#evidence");section.replaceChildren();for(const [label,key] of fields){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=label;const value=get(data,key);dd.textContent=value==null?"None recorded":typeof value==="object"?JSON.stringify(value):String(value);section.append(dt,dd)}const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent="Acceptance interpretation";dd.textContent=data.acceptanceInterpretation+" "+(data.reportedAcceptance==null?"No response recorded.":JSON.stringify(data.reportedAcceptance));section.append(dt,dd)}).catch(error=>{document.querySelector("#evidence").textContent=error.message});
+</script></html>`;
+function isLoopbackHost(host) {
+  if (net.isIP(host) === 4) return Number(host.split(".")[0]) === 127;
+  return host === "::1";
+}
+export function createLocalEvidenceServer({ host = LOCAL_EVIDENCE_HOST, port = LOCAL_EVIDENCE_PORT } = {}) {
+  if (!isLoopbackHost(host) || !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("local evidence browser must use a valid loopback address and port");
+  }
+  return http.createServer((request, response) => {
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("Referrer-Policy", "no-referrer");
+    response.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+    if (request.method !== "GET") {
+      response.writeHead(405, { Allow: "GET" }).end();
+      return;
+    }
+    let pathname;
+    try { pathname = new URL(request.url, "http://loopback.invalid").pathname; }
+    catch { response.writeHead(400).end(); return; }
+    if (pathname === "/") {
+      response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(EVIDENCE_HTML);
+      return;
+    }
+    if (pathname !== "/api/status") {
+      response.writeHead(404).end();
+      return;
+    }
+    try {
+      response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" })
+        .end(JSON.stringify(localEvidenceStatus()));
+    } catch {
+      response.writeHead(503, { "Content-Type": "application/json; charset=utf-8" })
+        .end(JSON.stringify({ error: "local evidence unavailable or unsafe" }));
+    }
+  });
+}
+export async function startLocalEvidenceServer(options = {}) {
+  const server = createLocalEvidenceServer(options);
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(options.port ?? LOCAL_EVIDENCE_PORT, options.host ?? LOCAL_EVIDENCE_HOST, resolve);
+  });
+  return server;
+}
 async function main() {
   const command = process.argv[2];
   if (command === "identity-status") {
@@ -500,7 +718,10 @@ async function main() {
     return;
   }
   if (command === "run") {
+    const evidenceServer = await startLocalEvidenceServer();
+    process.stderr.write(`pi-fleet-agent: read-only local evidence browser at http://${LOCAL_EVIDENCE_HOST}:${LOCAL_EVIDENCE_PORT}/\n`);
     await runLoop();
+    evidenceServer.close();
     return;
   }
   throw new Error("usage: pi-fleet-agent identity-status | prepare-identity | set-home-id <Home ID> | enroll --ticket-stdin [--allow-offline] | run");

@@ -124,6 +124,17 @@ summary="$(print_install_identity '{"nodeId":"pi2-custom","role":"pentest","labe
   exit 1
 }
 [[ "$summary" == *"does not detect the peer Pi"* ]] || { echo "install status overclaimed peer discovery" >&2; exit 1; }
+[[ "$summary" == *"http://127.0.0.1:8765/"* &&
+   "$summary" == *"ssh -L 8765:127.0.0.1:8765"* &&
+   "$summary" == *"SpiderClaw Pi1 UI on port 80"* ]] || {
+  echo "installer omitted the loopback browser/tunnel guidance or SpiderClaw distinction" >&2
+  exit 1
+}
+grep -Fq 'ExecStart=$agent_file run' "$script_dir/install-pi-fleet-agent.sh" &&
+  grep -Fq 'startLocalEvidenceServer()' "$script_dir/pi-fleet-agent.mjs" || {
+  echo "local evidence browser is not started solely by the installed agent service" >&2
+  exit 1
+}
 
 # Failed enrollment of a changed/non-enrolled config must roll back exactly.
 cat >"$config" <<'JSON'
@@ -232,6 +243,27 @@ unset PI_TEST_SYSTEMCTL_FAILURE PI_TEST_SERVICE_ACTIVE
 assert_eq "$(cat "$tx_agent")" "$old_agent"
 assert_eq "$(cat "$tx_config")" "$old_config"
 assert_eq "$(cat "$tx_unit")" "$old_unit"
+
+# Offline/pending enrollment still starts the installed agent so its
+# loopback-only read-only browser is available for inspection.
+cat >"$tx_staged_agent" <<'AGENT'
+#!/usr/bin/env bash
+printf '%s\n' '{"nodeId":"new-pi","role":"pentest","localEnrollmentConfigured":false,"freshSignedHeartbeatAccepted":false}'
+AGENT
+chmod 755 "$tx_staged_agent"
+printf '%s\n' '{"nodeId":"new-pi","enrolled":false}' >"$tx_staged_config"
+printf '%s\n' 'new-unit' >"$tx_staged_unit"
+: >"$tmp/systemctl-calls"
+PI_TEST_SERVICE_ACTIVE=false
+export PI_TEST_SERVICE_ACTIVE
+pending_install_output="$(install_files_transactionally "$tx_staged_agent" "$tx_agent" "$tx_staged_config" \
+  "$tx_config" "$tx_staged_unit" "$tx_unit" "$tx_data" 2>&1)"
+unset PI_TEST_SERVICE_ACTIVE
+[[ "$pending_install_output" == *"started for the read-only local evidence browser"* ]] &&
+  grep -Fxq "enable --now pi-fleet-agent.service" "$tmp/systemctl-calls" || {
+  echo "pending/offline installation did not start the agent evidence browser" >&2
+  exit 1
+}
 
 printf '{broken json\n' >"$config"
 if resolve_identity "$config" false "" false "" https://hub.example >/dev/null 2>&1; then

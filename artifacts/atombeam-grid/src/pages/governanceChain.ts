@@ -9,6 +9,8 @@ export interface GovernanceEvent {
   nodeId?: string;
   scopedNodeId?: string;
   publicNodeId?: string;
+  /** Verified packet's public key identifier; not the source-reported keyId. */
+  publicKeyId?: string;
   keyId?: string;
   receiptHash?: string;
   projectId?: string;
@@ -66,7 +68,7 @@ export function parseGovernanceChain(value: unknown): GovernanceChain {
       const event = item as Record<string, unknown>;
       return ["sourceClass", "stage", "trust", "recordId"].every(field => typeof event[field] === "string") &&
         validDate(event.recordedAt) && (event.reportedAt === undefined || validDate(event.reportedAt)) &&
-        ["nodeId", "scopedNodeId", "publicNodeId", "keyId", "receiptHash", "projectId", "proposalId", "campaignId", "roleReported"].every(field => optionalText(event[field])) &&
+        ["nodeId", "scopedNodeId", "publicNodeId", "publicKeyId", "keyId", "receiptHash", "projectId", "proposalId", "campaignId", "roleReported"].every(field => optionalText(event[field])) &&
         ["outcome", "action", "agentId", "toolId", "policyDigest", "payloadHash", "predecessorHash"].every(field => optionalNullableText(event[field])) &&
         optionalPolicyVersion(event.policyVersion) &&
         optionalRefs(event.requirementRefs) && optionalRefs(event.regulationRefs) &&

@@ -272,7 +272,11 @@ function governanceEvent(
     trust: String(row.trust ?? defaults.trust ?? "source_recorded"),
     recordId: String(row.record_id),
     ...(sourceClass === "pi_crypto_receipt"
-      ? (row.public_node_id == null ? {} : { nodeId: String(row.public_node_id) })
+      ? {
+          ...(row.public_node_id == null ? {} : { nodeId: String(row.public_node_id) }),
+          ...(row.public_node_id == null ? {} : { publicNodeId: String(row.public_node_id) }),
+          ...(row.public_key_id == null ? {} : { publicKeyId: String(row.public_key_id) }),
+        }
       : (row.node_id == null ? {} : { nodeId: String(row.node_id) })),
     ...(row.scoped_node_id == null ? {} : { scopedNodeId: String(row.scoped_node_id) }),
     ...(row.key_id == null ? {} : { keyId: String(row.key_id) }),
@@ -340,8 +344,8 @@ router.get("/telemetry/governance-chain/mine", requirePiTelemetryOwner, async (r
     // Pi telemetry is the core source for this baseline and remains fail-closed.
     await ensurePiTelemetryTables();
     const pi = await pool.query<GovernanceSourceRow>(
-      `SELECT p.id::text AS record_id, p.node_id AS scoped_node_id,
-              k.public_node_id, p.key_id, p.receipt_hash,
+        `SELECT p.id::text AS record_id, p.node_id AS scoped_node_id,
+              k.public_node_id, k.public_key_id, p.key_id, p.receipt_hash,
               p.received_at AS recorded_at, p.issued_at AS reported_at, p.payload
        FROM pi_telemetry_packets p
        LEFT JOIN pi_telemetry_node_keys k
@@ -536,6 +540,28 @@ export async function ensurePiTelemetryTables(): Promise<void> {
        ADD COLUMN IF NOT EXISTS last_verified_seq BIGINT,
        ADD COLUMN IF NOT EXISTS last_verified_receipt_hash TEXT,
        ADD COLUMN IF NOT EXISTS last_verified_at TIMESTAMPTZ;
+      CREATE TABLE IF NOT EXISTS edge_pairing_tickets (
+        id BIGSERIAL PRIMARY KEY,
+        token_hash TEXT NOT NULL UNIQUE,
+        owner_id TEXT NOT NULL,
+        node_id TEXT NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        consumed_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_edge_pairing_tickets_expiry
+        ON edge_pairing_tickets(expires_at) WHERE consumed_at IS NULL;
+      CREATE TABLE IF NOT EXISTS edge_node_identities (
+        node_id TEXT PRIMARY KEY,
+        owner_id TEXT NOT NULL,
+        public_key_pem TEXT NOT NULL,
+        key_fingerprint TEXT NOT NULL,
+        last_sequence BIGINT NOT NULL DEFAULT 0,
+        enrolled_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_seen_at TIMESTAMPTZ
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_edge_identity_owner_node
+        ON edge_node_identities(owner_id, node_id);
      ALTER TABLE pi_telemetry_packets
        ADD COLUMN IF NOT EXISTS accepted BOOLEAN NOT NULL DEFAULT TRUE,
        ADD COLUMN IF NOT EXISTS receipt_version SMALLINT,
@@ -576,6 +602,250 @@ export async function ensurePiTelemetryTables(): Promise<void> {
         WHERE owner_id IS NOT NULL;
   `);
 }
+
+const FLEET_CAPABILITY_CATALOG = [
+  { id: "sovereign-pi", label: "Sovereign Pi", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "pen-testing-pi", label: "Pen Testing Pi", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "spiderclaw", label: "SpiderClaw", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "pcm-cybersecurity", label: "PCM Cybersecurity", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "ai-governor", label: "AI Governor", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "verigate", label: "VeriGate", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+  { id: "nucleus", label: "Nucleus", controlBoundary: "Owner setup metadata only; not a purchased entitlement, installed activation, or device-attested product." },
+] as const;
+
+const FLEET_CAPABILITY_PRODUCT_IDS = new Set<string>(FLEET_CAPABILITY_CATALOG.map(product => product.id));
+
+async function ensureFleetCapabilityTables(): Promise<void> {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pi_fleet_capability_configs (
+      owner_id TEXT NOT NULL,
+      node_id TEXT NOT NULL,
+      label TEXT NOT NULL,
+      role TEXT NOT NULL,
+      product_ids JSONB NOT NULL,
+      revision BIGINT NOT NULL CHECK (revision > 0),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      retired BOOLEAN NOT NULL DEFAULT FALSE,
+      PRIMARY KEY (owner_id, node_id),
+      CHECK (jsonb_typeof(product_ids) = 'array')
+    );
+    CREATE TABLE IF NOT EXISTS pi_fleet_capability_history (
+      id BIGSERIAL PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      node_id TEXT NOT NULL,
+      revision BIGINT NOT NULL CHECK (revision > 0),
+      label TEXT NOT NULL,
+      role TEXT NOT NULL,
+      actor_subject TEXT,
+      previous_product_ids JSONB NOT NULL,
+      product_ids JSONB NOT NULL,
+      retired BOOLEAN NOT NULL,
+      action TEXT NOT NULL CHECK (action IN ('created', 'updated', 'retired')),
+      changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (owner_id, node_id, revision),
+      CHECK (jsonb_typeof(previous_product_ids) = 'array'),
+      CHECK (jsonb_typeof(product_ids) = 'array')
+    );
+    ALTER TABLE pi_fleet_capability_history
+      ADD COLUMN IF NOT EXISTS actor_subject TEXT;
+    CREATE INDEX IF NOT EXISTS idx_pi_fleet_capability_history_owner_changed
+      ON pi_fleet_capability_history(owner_id, changed_at DESC, id DESC);
+  `);
+}
+
+function capabilityTimestamp(value: unknown): string {
+  const date = value instanceof Date ? value : new Date(String(value));
+  if (!Number.isFinite(date.getTime())) throw new Error("invalid_fleet_capability_timestamp");
+  return date.toISOString();
+}
+
+function fleetCapabilityActorSubject(req: Request): string | null {
+  const token = bearerToken(req);
+  const platformUser = token ? verifyPlatformToken(token) : null;
+  if (platformUser?.userId) return `platform:${platformUser.userId}`;
+
+  let clerkUserId: string | undefined;
+  try {
+    clerkUserId = getAuth(req).userId ?? undefined;
+  } catch {
+    clerkUserId = undefined;
+  }
+  const attachedClerkUserId = (req as any).clerkUserId;
+  if (!clerkUserId || (attachedClerkUserId && attachedClerkUserId !== clerkUserId)) return null;
+  return `clerk:${clerkUserId}`;
+}
+
+type FleetCapabilityConfigRow = {
+  node_id: string;
+  label: string;
+  role: string;
+  product_ids: string[];
+  revision: string | number;
+  updated_at: Date | string;
+  retired: boolean;
+};
+
+router.get("/telemetry/fleet-capabilities/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  try {
+    await ensureFleetCapabilityTables();
+    const [configs, changes] = await Promise.all([
+      pool.query<FleetCapabilityConfigRow>(
+        `SELECT node_id, label, role, product_ids, revision::text AS revision, updated_at, retired
+         FROM pi_fleet_capability_configs
+         WHERE owner_id = $1
+         ORDER BY node_id`,
+        [ownerId],
+      ),
+      pool.query<{
+        node_id: string;
+        revision: string | number;
+        previous_product_ids: string[];
+        product_ids: string[];
+        action: string;
+        changed_at: Date | string;
+        actor_subject: string | null;
+      }>(
+        `SELECT node_id, revision::text AS revision,
+                previous_product_ids, product_ids, action, changed_at, actor_subject
+         FROM pi_fleet_capability_history
+         WHERE owner_id = $1
+         ORDER BY changed_at DESC, id DESC
+         LIMIT 201`,
+        [ownerId],
+      ),
+    ]);
+    const historyTruncated = changes.rows.length > 200;
+    const recentChanges = changes.rows.slice(0, 200).reverse();
+    res.json({
+      capturedAt: new Date().toISOString(),
+      nodes: configs.rows.map(row => ({
+        nodeId: row.node_id,
+        label: row.label,
+        role: row.role,
+        productIds: row.product_ids,
+        revision: Number(row.revision),
+        updatedAt: capabilityTimestamp(row.updated_at),
+        retired: row.retired,
+      })),
+      changes: recentChanges.map(row => ({
+        nodeId: row.node_id,
+        revision: Number(row.revision),
+        previousProductIds: row.previous_product_ids,
+        productIds: row.product_ids,
+        action: row.action,
+        changedAt: capabilityTimestamp(row.changed_at),
+        actorSubject: row.actor_subject,
+        actorLabel: "admin configuration only",
+      })),
+      historyTruncated,
+      catalog: FLEET_CAPABILITY_CATALOG,
+    });
+  } catch (error) {
+    logRouteError(req, error, "Pi fleet capability configuration read failed");
+    res.status(503).json({ error: "fleet_capabilities_unavailable" });
+  }
+});
+
+router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner, requirePiOperatorAdmin, async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerId = (req as any).piTelemetryOwnerId as string;
+  const rawNodeId = Array.isArray(req.params.nodeId) ? req.params.nodeId[0] : req.params.nodeId;
+  const nodeId = typeof rawNodeId === "string" ? rawNodeId.trim() : "";
+  const body = req.body;
+  const allowedKeys = new Set(["label", "role", "productIds", "expectedRevision", "retired"]);
+  if (!/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) ||
+      !isRecord(body) ||
+      Object.keys(body).some(key => !allowedKeys.has(key)) ||
+      typeof body.label !== "string" || body.label.trim().length < 1 || body.label.trim().length > 120 ||
+      typeof body.role !== "string" || !/^[A-Za-z0-9 _.-]{1,64}$/.test(body.role.trim()) ||
+      !Array.isArray(body.productIds) || body.productIds.length > FLEET_CAPABILITY_PRODUCT_IDS.size ||
+      body.productIds.some((id: unknown) => typeof id !== "string" || !FLEET_CAPABILITY_PRODUCT_IDS.has(id)) ||
+      new Set(body.productIds).size !== body.productIds.length ||
+      typeof body.expectedRevision !== "number" || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0 ||
+      (body.retired !== undefined && typeof body.retired !== "boolean")) {
+    res.status(400).json({ error: "invalid_fleet_capability_configuration" });
+    return;
+  }
+
+  const label = body.label.trim();
+  const role = body.role.trim();
+  const productIds = body.productIds as string[];
+  const expectedRevision = body.expectedRevision as number;
+  const retired = body.retired === true;
+  const actorSubject = fleetCapabilityActorSubject(req);
+  if (!actorSubject) {
+    res.status(403).json({ error: "stable_pi_fleet_actor_subject_required" });
+    return;
+  }
+  let client: Awaited<ReturnType<typeof pool.connect>> | null = null;
+  let transactionStarted = false;
+  try {
+    await ensureFleetCapabilityTables();
+    client = await pool.connect();
+    await client.query("BEGIN");
+    transactionStarted = true;
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))", [ownerId, nodeId]);
+    const existing = await client.query<FleetCapabilityConfigRow>(
+      `SELECT node_id, label, role, product_ids, revision::text AS revision, updated_at, retired
+       FROM pi_fleet_capability_configs
+       WHERE owner_id = $1 AND node_id = $2
+       FOR UPDATE`,
+      [ownerId, nodeId],
+    );
+    const previous = existing.rows[0];
+    const currentRevision = previous ? Number(previous.revision) : 0;
+    if (currentRevision !== expectedRevision) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      res.status(409).json({ error: "fleet_capability_revision_conflict", currentRevision });
+      return;
+    }
+
+    const revision = currentRevision + 1;
+    const action = retired ? "retired" : previous ? "updated" : "created";
+    const previousProductIds = previous?.product_ids ?? [];
+    const saved = await client.query<FleetCapabilityConfigRow>(
+      `INSERT INTO pi_fleet_capability_configs
+         (owner_id, node_id, label, role, product_ids, revision, updated_at, retired)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6, NOW(), $7)
+       ON CONFLICT (owner_id, node_id) DO UPDATE SET
+         label = EXCLUDED.label, role = EXCLUDED.role, product_ids = EXCLUDED.product_ids,
+         revision = EXCLUDED.revision, updated_at = EXCLUDED.updated_at, retired = EXCLUDED.retired
+       RETURNING node_id, label, role, product_ids, revision::text AS revision, updated_at, retired`,
+      [ownerId, nodeId, label, role, JSON.stringify(productIds), revision, retired],
+    );
+    await client.query(
+      `INSERT INTO pi_fleet_capability_history
+         (owner_id, node_id, revision, label, role, actor_subject, previous_product_ids, product_ids, retired, action)
+       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9, $10)`,
+      [ownerId, nodeId, revision, label, role, actorSubject, JSON.stringify(previousProductIds), JSON.stringify(productIds), retired, action],
+    );
+    await client.query("COMMIT");
+    transactionStarted = false;
+    const row = saved.rows[0]!;
+    res.json({
+      node: {
+        nodeId: row.node_id,
+        label: row.label,
+        role: row.role,
+        productIds: row.product_ids,
+        revision: Number(row.revision),
+        updatedAt: capabilityTimestamp(row.updated_at),
+        retired: row.retired,
+      },
+    });
+  } catch (error) {
+    if (client && transactionStarted) {
+      try { await client.query("ROLLBACK"); } catch { /* preserve the original failure */ }
+    }
+    logRouteError(req, error, "Pi fleet capability configuration write failed");
+    res.status(503).json({ error: "fleet_capabilities_unavailable" });
+  } finally {
+    client?.release();
+  }
+});
 
 // ── CRTA hash derivation ──────────────────────────────────────────────────────
 function deriveCrta(nodeId: string, epochSeq: number, payloadStr: string, prevHash = "GENESIS"): string {
@@ -1041,19 +1311,25 @@ router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => 
   try {
     await ensurePiTelemetryTables();
     const now = new Date();
-    const label = `Edge AI Server — ${nodeId.slice(-12)}`;
+    const label = `Edge AI Server — unpaired — ${nodeId.slice(-12)}`;
     const ipAddress = req.ip ?? null;
-    await pool.query(
+    const result = await pool.query(
       `INSERT INTO pi_telemetry_nodes (node_id, role, label, last_seen, status, ip_address)
        VALUES ($1, 'edge', $2, $3, 'online', $4)
        ON CONFLICT (node_id) DO UPDATE SET
          role = 'edge',
          label = EXCLUDED.label,
          last_seen = EXCLUDED.last_seen,
-         status = 'online',
-         ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address)`,
+          status = 'online',
+          ip_address = COALESCE(EXCLUDED.ip_address, pi_telemetry_nodes.ip_address)
+        WHERE pi_telemetry_nodes.owner_id IS NULL
+        RETURNING node_id`,
       [nodeId, label, now, ipAddress],
     );
+    if (!result.rows.length) {
+      res.status(409).json({ error: "owner_bound_edge_identity_collision" });
+      return;
+    }
     broadcast({
       type: "node-heartbeat",
       nodeId,
@@ -1061,6 +1337,7 @@ router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => 
       label,
       status: "online",
       edgePort,
+      pairingStatus: "unpaired",
       lastSeen: now.toISOString(),
       ipAddress,
     });
@@ -1072,6 +1349,7 @@ router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => 
         label,
         status: "online",
         edgePort,
+        pairingStatus: "unpaired",
         lastSeen: now.toISOString(),
         ipAddress,
       },
@@ -1079,6 +1357,226 @@ router.post("/telemetry/edge-heartbeat", async (req: Request, res: Response) => 
   } catch (error) {
     logRouteError(req, error, "edge heartbeat failed");
     res.status(500).json({ error: "edge_heartbeat_failed" });
+  }
+});
+
+// Owner-authorized one-time pairing: the ticket is returned only over the
+// authenticated Hub session and its hash alone is retained in the database.
+router.post("/telemetry/edge/pairing-tickets", requirePiTelemetryOwner, async (req: Request, res: Response) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
+  if (Object.keys(body).length !== 1 || !Object.prototype.hasOwnProperty.call(body, "nodeId") ||
+      !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId)) {
+    res.status(400).json({ error: "valid_node_id_required" });
+    return;
+  }
+  try {
+    await ensurePiTelemetryTables();
+    const ownerId = (req as any).piTelemetryOwnerId as string;
+    const existingIdentity = await pool.query(
+      "SELECT owner_id FROM edge_node_identities WHERE node_id=$1",
+      [nodeId],
+    );
+    if (existingIdentity.rows.length) {
+      res.status(existingIdentity.rows[0].owner_id === ownerId ? 409 : 403)
+        .json({ error: existingIdentity.rows[0].owner_id === ownerId ? "edge_identity_already_enrolled" : "node_not_owned_by_session" });
+      return;
+    }
+    const existingNode = await pool.query(
+      "SELECT owner_id FROM pi_telemetry_nodes WHERE node_id=$1",
+      [nodeId],
+    );
+    if (existingNode.rows.length) {
+      res.status(409).json({ error: "node_id_unavailable_for_pairing" });
+      return;
+    }
+    const token = crypto.randomBytes(32).toString("base64url");
+    const expiresAt = new Date(Date.now() + 5 * 60_000);
+    await pool.query(
+      `INSERT INTO edge_pairing_tickets(token_hash, owner_id, node_id, expires_at)
+       VALUES($1, $2, $3, $4)`,
+      [crypto.createHash("sha256").update(token).digest("hex"), ownerId, nodeId, expiresAt],
+    );
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(201).json({ nodeId, pairingCredential: token, expiresAt: expiresAt.toISOString() });
+  } catch (error) {
+    logRouteError(req, error, "Edge pairing ticket issuance failed");
+    res.status(503).json({ error: "edge_pairing_ticket_unavailable" });
+  }
+});
+
+router.post("/telemetry/edge/enroll", async (req: Request, res: Response) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId.trim() : "";
+  const credential = typeof body.pairingCredential === "string" ? body.pairingCredential : "";
+  const publicKeyPem = typeof body.publicKeyPem === "string" ? body.publicKeyPem : "";
+  const enrollmentFields = ["nodeId", "pairingCredential", "publicKeyPem"];
+  if (Object.keys(body).length !== enrollmentFields.length ||
+      enrollmentFields.some(field => !Object.prototype.hasOwnProperty.call(body, field)) ||
+      !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || credential.length < 32 || credential.length > 512) {
+    res.status(400).json({ error: "invalid_edge_enrollment_request" });
+    return;
+  }
+  let publicKey: crypto.KeyObject;
+  try {
+    publicKey = crypto.createPublicKey(publicKeyPem);
+    if (publicKey.asymmetricKeyType !== "ed25519") throw new Error("wrong_key_type");
+  } catch {
+    res.status(400).json({ error: "valid_ed25519_public_key_required" });
+    return;
+  }
+  try {
+    await ensurePiTelemetryTables();
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const tokenHash = crypto.createHash("sha256").update(credential).digest("hex");
+      const ticket = await client.query(
+        `SELECT id, owner_id, node_id FROM edge_pairing_tickets
+         WHERE token_hash=$1 AND expires_at>NOW() AND consumed_at IS NULL FOR UPDATE`,
+        [tokenHash],
+      );
+      if (!ticket.rows.length || ticket.rows[0].node_id !== nodeId) {
+        await client.query("ROLLBACK");
+        res.status(403).json({ error: "valid_unconsumed_pairing_credential_required" });
+        return;
+      }
+      const { owner_id: ownerId } = ticket.rows[0];
+      const fingerprint = crypto.createHash("sha256")
+        .update(publicKey.export({ type: "spki", format: "der" })).digest("hex");
+      const existing = await client.query(
+        "SELECT owner_id, public_key_pem FROM edge_node_identities WHERE node_id=$1 FOR UPDATE",
+        [nodeId],
+      );
+      if (existing.rows.length) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "edge_identity_already_enrolled_repair_required" });
+        return;
+      }
+      const occupied = await client.query(
+        "SELECT owner_id FROM pi_telemetry_nodes WHERE node_id=$1 FOR UPDATE",
+        [nodeId],
+      );
+      if (occupied.rows.length && occupied.rows[0].owner_id !== ownerId) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "node_id_owned_by_another_identity" });
+        return;
+      }
+      await client.query(
+        `INSERT INTO edge_node_identities(node_id, owner_id, public_key_pem, key_fingerprint)
+         VALUES($1, $2, $3, $4)`,
+        [nodeId, ownerId, publicKeyPem, fingerprint],
+      );
+      await client.query(
+        `INSERT INTO pi_telemetry_nodes(node_id, owner_id, role, label, status)
+         VALUES($1, $2, 'edge', $3, 'unknown')
+         ON CONFLICT(node_id) DO NOTHING`,
+        [nodeId, ownerId, `Mac Mini Edge — ${nodeId.slice(-12)}`],
+      );
+      await client.query(
+        "UPDATE edge_pairing_tickets SET consumed_at=NOW() WHERE id=$1 AND consumed_at IS NULL",
+        [ticket.rows[0].id],
+      );
+      await client.query("COMMIT");
+      res.status(201).json({ ok: true, nodeId, keyFingerprint: fingerprint });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") {
+      res.status(409).json({ error: "edge_identity_collision" });
+      return;
+    }
+    logRouteError(req, error, "Edge enrollment failed");
+    res.status(503).json({ error: "edge_enrollment_unavailable" });
+  }
+});
+
+// Canonical signature bytes are UTF-8 JSON.stringify({nodeId,sequence,timestamp,nonce})
+// in exactly that property order; the wire object contains only these four fields
+// plus signature. The enrolled Ed25519 key is the sole authority.
+router.post("/telemetry/edge/signed-heartbeat", async (req: Request, res: Response) => {
+  const body = isRecord(req.body) ? req.body : {};
+  const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
+  const sequence = body.sequence;
+  const timestamp = typeof body.timestamp === "string" ? body.timestamp : "";
+  const nonce = typeof body.nonce === "string" ? body.nonce : "";
+  const signature = typeof body.signature === "string" ? body.signature : "";
+  const expectedFields = ["nodeId", "sequence", "timestamp", "nonce", "signature"];
+  if (Object.keys(body).length !== expectedFields.length ||
+      expectedFields.some(field => !Object.prototype.hasOwnProperty.call(body, field)) ||
+      !/^[A-Za-z0-9._:-]{2,128}$/.test(nodeId) || !Number.isSafeInteger(sequence) ||
+      (sequence as number) < 1 || !Number.isFinite(Date.parse(timestamp)) ||
+      Math.abs(Date.now() - Date.parse(timestamp)) > 120_000 ||
+      !/^[A-Za-z0-9_-]{16,128}$/.test(nonce) || !/^[A-Za-z0-9+/=]{80,256}$/.test(signature)) {
+    res.status(400).json({ error: "invalid_signed_edge_heartbeat" });
+    return;
+  }
+  try {
+    await ensurePiTelemetryTables();
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const identity = await client.query(
+        `SELECT owner_id, public_key_pem, last_sequence FROM edge_node_identities
+         WHERE node_id=$1 FOR UPDATE`,
+        [nodeId],
+      );
+      if (!identity.rows.length) {
+        await client.query("ROLLBACK");
+        res.status(403).json({ error: "enrolled_edge_identity_required" });
+        return;
+      }
+      const row = identity.rows[0];
+      const canonicalBytes = Buffer.from(JSON.stringify({ nodeId, sequence, timestamp, nonce }), "utf8");
+      let verified = false;
+      try {
+        verified = crypto.verify(null, canonicalBytes, crypto.createPublicKey(row.public_key_pem), Buffer.from(signature, "base64"));
+      } catch {
+        verified = false;
+      }
+      if (!verified) {
+        await client.query("ROLLBACK");
+        res.status(401).json({ error: "edge_signature_invalid" });
+        return;
+      }
+      if (Number(sequence) <= Number(row.last_sequence)) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "edge_heartbeat_replay" });
+        return;
+      }
+      const ownerNode = await client.query(
+        `UPDATE pi_telemetry_nodes SET role='edge', last_seen=NOW(), status='online',
+             ip_address=COALESCE($3, ip_address)
+         WHERE node_id=$1 AND owner_id=$2
+         RETURNING node_id, label`,
+        [nodeId, row.owner_id, req.ip ?? null],
+      );
+      if (!ownerNode.rows.length) {
+        await client.query("ROLLBACK");
+        res.status(409).json({ error: "edge_owner_binding_mismatch" });
+        return;
+      }
+      await client.query(
+        "UPDATE edge_node_identities SET last_sequence=$2, last_seen_at=NOW() WHERE node_id=$1 AND owner_id=$3",
+        [nodeId, sequence, row.owner_id],
+      );
+      await client.query("COMMIT");
+      const now = new Date().toISOString();
+      broadcast({ type: "node-heartbeat", nodeId, role: "edge", label: ownerNode.rows[0].label, status: "online", lastSeen: now }, row.owner_id);
+      res.json({ ok: true, nodeId, status: "online", lastSeen: now });
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  } catch (error) {
+    logRouteError(req, error, "Signed Edge heartbeat failed");
+    res.status(503).json({ error: "signed_edge_heartbeat_unavailable" });
   }
 });
 
@@ -1874,7 +2372,12 @@ router.get("/telemetry/nodes", requireTelemetryReadAccess, async (req: Request, 
          WHERE node_id = n.node_id AND owner_id = n.owner_id AND status = 'active'
          ORDER BY created_at DESC LIMIT 1
        ) k ON TRUE
-       WHERE n.owner_id = $1 ORDER BY n.registered_at ASC`,
+       WHERE n.owner_id = $1
+         AND (n.role <> 'edge' OR EXISTS (
+           SELECT 1 FROM edge_node_identities e
+           WHERE e.node_id=n.node_id AND e.owner_id=n.owner_id
+         ))
+       ORDER BY n.registered_at ASC`,
       [ownerId],
     );
 

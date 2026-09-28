@@ -2,6 +2,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { build as esbuild } from "esbuild";
 import { rm, readFile, writeFile, mkdir } from "fs/promises";
+import { createHash } from "crypto";
 import { generateVerifierAssets } from "./scripts/gen-verifier-assets.js";
 import { generateVerifierSignature } from "./scripts/gen-verifier-signature.js";
 import { computeApiBuildInputDigest } from "./scripts/api-build-input-digest.js";
@@ -52,6 +53,24 @@ async function buildAll() {
   const distDir = path.resolve(__dirname, "dist");
   const workspaceRoot = path.resolve(__dirname, "../..");
   await rm(distDir, { recursive: true, force: true });
+
+  // The Defense Case brochure is served only by its authenticated API route.
+  // Stage the exact attached bytes beside the production bundle; never publish
+  // it under a web application's static-assets directory.
+  const defenseCasePdfPath = path.join(
+    workspaceRoot,
+    "attached_assets",
+    "HF_Incident_Handout_v2_1790617692994.pdf",
+  );
+  const defenseCasePdf = await readFile(defenseCasePdfPath);
+  const defenseCasePdfSha256 = createHash("sha256").update(defenseCasePdf).digest("hex");
+  const expectedDefenseCasePdfSha256 = "e0224e23841b445ee35393850ce9d438b83c2b50940ed8e430269b274efca51b";
+  if (defenseCasePdfSha256 !== expectedDefenseCasePdfSha256) {
+    throw new Error(`Defense Case handout missing or changed: expected SHA-256 ${expectedDefenseCasePdfSha256}, got ${defenseCasePdfSha256}`);
+  }
+  const defenseCaseAssetDir = path.join(distDir, "defense-case");
+  await mkdir(defenseCaseAssetDir, { recursive: true });
+  await writeFile(path.join(defenseCaseAssetDir, "handout.pdf"), defenseCasePdf);
 
   // Prestep: refresh the embedded offline-verifier copies from their source of
   // truth so the audit-pack download can never ship a stale verifier, even if

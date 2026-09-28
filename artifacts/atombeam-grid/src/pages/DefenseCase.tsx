@@ -1,8 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import { useAuth } from "@clerk/react";
 import { ArrowLeft, ArrowUpRight, Download, FileText, LockKeyhole, Play, RotateCcw, Shield, Waypoints } from "lucide-react";
-import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId } from "./defenseCaseModel";
+import { API_BASE } from "@/lib/api";
+import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
 import "./DefenseCase.css";
+
+const PRODUCT_LABELS: Record<ProductId, string> = {
+  "ai-governor": "AI Governor",
+  spiderclaw: "SpiderClaw",
+  "sovereign-pi": "Sovereign Pi",
+};
 
 const DEVICES = [
   { name: "Bash Bunny", status: "Synthetic local-copy tests only" },
@@ -13,10 +21,53 @@ const DEVICES = [
 ];
 
 export default function DefenseCase() {
+  const { getToken } = useAuth();
   const [selected, setSelected] = useState<BoundaryId>("scope");
   const [revealed, setRevealed] = useState(0);
+  const [handoutUrl, setHandoutUrl] = useState<string | null>(null);
+  const [handoutStatus, setHandoutStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [handoutError, setHandoutError] = useState("");
   const boundary = BOUNDARIES.find(item => item.id === selected)!;
   const record = simulateBoundary(selected);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    async function loadHandout() {
+      try {
+        let token: string | null = null;
+        try { token = await getToken(); } catch { /* local Hub sessions use platform_token below */ }
+        token ??= localStorage.getItem("platform_token");
+        if (!token) throw new Error("Sign in to view the user-authored handout.");
+        const response = await fetch(`${API_BASE}pi-fleet/defense-case/handout`, {
+          credentials: "include",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            throw new Error("Access denied. Sign in with an authorized GP Grid account to view this handout.");
+          }
+          throw new Error(`Handout unavailable (HTTP ${response.status}). Please try again later.`);
+        }
+        const blob = await response.blob();
+        if (active) {
+          objectUrl = URL.createObjectURL(blob);
+          setHandoutUrl(objectUrl);
+          setHandoutStatus("ready");
+        }
+      } catch (error) {
+        if (active) {
+          setHandoutError(error instanceof Error ? error.message : "Unable to load the handout.");
+          setHandoutStatus("error");
+        }
+      }
+    }
+    void loadHandout();
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [getToken]);
 
   function select(id: BoundaryId) { setSelected(id); setRevealed(0); }
   function download() {
@@ -53,6 +104,54 @@ export default function DefenseCase() {
         <div><span className="dc-mono dc-kicker">01 / Conceptual target</span><b>Decision before action</b><p>These five gates describe how a GP control could be designed.</p></div>
         <div><span className="dc-mono dc-kicker">02 / Existing software</span><b>Separate evidence surfaces</b><p>Pi Fleet governance and signed Pi2 evidence views exist, but are not linked to this case.</p></div>
         <div><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>03 / Not established</span><b>No incident prevention claim</b><p>No end-to-end integration, deployed containment, or response time is measured here.</p></div>
+      </section>
+
+      <section className="dc-handout" aria-labelledby="handout-title" data-testid="section-user-handout">
+        <div className="dc-handout-copy">
+          <div className="dc-mono dc-kicker">User-provided document / authenticated access</div>
+          <h2 id="handout-title">HF incident handout.</h2>
+          <div className="dc-handout-warning" role="note" data-testid="notice-handout-disclaimer">
+            <strong>Unverified user-authored hypothetical advocacy — not GP evidence.</strong>
+            <p>The brochure's external facts are not independently verified. GP did not demonstrate incident prevention, real-world enforcement, or hardware attestation. DefenseCase remains a synthetic decision study.</p>
+          </div>
+          {handoutStatus === "loading" && <p role="status" data-testid="status-handout">Checking authenticated access to the PDF…</p>}
+          {handoutStatus === "error" && <p className="dc-handout-error" role="alert" data-testid="status-handout-error">{handoutError}</p>}
+          {handoutStatus === "ready" && handoutUrl && <div className="dc-handout-actions">
+            <a className="dc-button" href={handoutUrl} download="HF_Incident_Handout_v2.pdf" data-testid="link-download-hf-handout"><Download size={14} /> Download original PDF</a>
+            <a className="dc-link dc-mono" href={handoutUrl} target="_blank" rel="noreferrer" data-testid="link-open-hf-handout">Open PDF in a new tab <ArrowUpRight size={13} /></a>
+          </div>}
+        </div>
+        {handoutStatus === "ready" && handoutUrl && <iframe
+          className="dc-handout-viewer"
+          src={handoutUrl}
+          title="User-authored HF incident brochure PDF"
+          data-testid="viewer-hf-handout"
+        />}
+      </section>
+
+      <section className="dc-mapping" aria-labelledby="matching-controls-title" data-testid="section-control-mapping">
+        <div className="dc-section-head">
+          <div><div className="dc-mono dc-kicker">Proposed ownership / not an integration claim</div><h2 id="matching-controls-title">Matching-controls matrix.</h2></div>
+          <p>Each row names the proposed owner, stop point, prerequisites, and evidence needed before anyone could claim a real stop.</p>
+        </div>
+        <div className="dc-board-callout">
+          <strong>Owner evidence is separate from this synthetic case.</strong>
+          <span>For owner-configured product assignments, polled signed Pi presence, and bounded historical receipts, consult the PI Fleet board. Most products do not yet emit a node-linked action trail; these records do not prove any control stopped this case.</span>
+          <Link href="/pi-fleet" className="dc-button dc-board-link" data-testid="link-defense-product-governance">Open PI Fleet product governance board <ArrowUpRight size={14} /></Link>
+        </div>
+        <div className="dc-matrix-scroll" role="region" aria-label="Matching control mapping table" tabIndex={0}>
+          <table className="dc-matrix" data-testid="table-control-mapping">
+            <thead><tr><th scope="col">Synthetic boundary</th><th scope="col">Proposed owning product(s)</th><th scope="col">Intended stop stage</th><th scope="col">Necessary preconditions</th><th scope="col">Evidence needed to claim a real stop</th><th scope="col">Current status</th></tr></thead>
+            <tbody>{BOUNDARIES.map(item => <tr key={item.id} data-testid={`row-control-mapping-${item.id}`}>
+              <th scope="row"><span className="dc-mono">{item.number}</span><b>{item.title}</b></th>
+              <td><ul className="dc-product-list">{item.ownerProductIds.map(id => <li key={id}><b>{PRODUCT_LABELS[id]}</b><code>{id}</code></li>)}</ul></td>
+              <td><b>{item.stopStage}</b></td>
+              <td><ul>{item.preconditions.map(value => <li key={value}>{value}</li>)}</ul></td>
+              <td><ul>{item.evidenceRequired.map(value => <li key={value}>{value}</li>)}</ul></td>
+              <td><span className="dc-status-label">Conceptual proposed control</span><p>{item.controlStatus}</p><span className="dc-status-label dc-status-unverified">Outcome unverified</span></td>
+            </tr>)}</tbody>
+          </table>
+        </div>
       </section>
 
       <section className="dc-section" aria-labelledby="workbench-title">
@@ -103,7 +202,7 @@ export default function DefenseCase() {
             <h3>A receipt is not a whole chain</h3>
             <p>Signed Pi2 source evidence, if available in the owner-scoped fleet view, is distinct from locally staged HaK5 loot and from this browser fixture. Neither proves the intent, approval, policy mapping, action, and physical outcome of this case.</p>
             <p>No live Pi2 read occurs on this page. Consult the fleet baseline for provenance, freshness, and explicit gaps.</p>
-            <Link href="/pi-fleet" className="dc-link dc-mono" data-testid="link-defense-governance">Review fleet evidence <ArrowUpRight size={13} /></Link>
+            <Link href="/pi-fleet" className="dc-link dc-mono" data-testid="link-defense-governance">Review PI Fleet owner evidence <ArrowUpRight size={13} /></Link>
           </article>
         </div>
       </section>

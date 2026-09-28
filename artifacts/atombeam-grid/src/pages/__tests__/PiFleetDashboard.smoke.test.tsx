@@ -5,7 +5,7 @@ import { render, cleanup } from "@testing-library/react";
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
   useMutation:    () => ({ mutate: vi.fn(), isPending: false }),
-  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  useQueryClient: () => ({ invalidateQueries: vi.fn(), removeQueries: vi.fn() }),
   QueryClient:    class {},
   QueryClientProvider: ({ children }: { children: React.ReactNode }) => <>({children})</>,
 }));

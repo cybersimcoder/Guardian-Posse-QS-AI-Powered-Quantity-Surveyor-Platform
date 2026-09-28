@@ -22,9 +22,10 @@ import { cn } from "../lib/utils";
 import { API_BASE, LOCAL_HUB_API_PORT, LOCAL_HUB_MODE } from "../lib/api";
 import { effectiveSignedStatus, fetchSignedFleet, hasSignedEvidence } from "./signedFleet";
 import { SignedFleetView } from "./SignedFleetView";
+import { FleetCapabilityBoard } from "./FleetCapabilityBoard";
 import { Pi1GovernancePanel } from "./Pi1GovernancePanel";
 import { GovernanceBaselinePanel } from "./GovernanceBaselinePanel";
-import { NearbyPisPanel } from "./NearbyPisPanel";
+import { NearbyPisPanel, type NearbyPi } from "./NearbyPisPanel";
 import { HubEdgePresence } from "./HubEdgePresence";
 import { OfficeFleetTelemetry } from "./OfficeFleetTelemetry";
 
@@ -557,12 +558,14 @@ export function AddPiWizard({
   signedIdentities,
   signedIdentitiesLoading,
   signedIdentityError,
+  nearbyContext,
 }: {
   onClose: () => void;
   getToken: GetToken;
   signedIdentities: SignedNodeIdentity[];
   signedIdentitiesLoading: boolean;
   signedIdentityError: string | null;
+  nearbyContext?: { candidate: NearbyPi; scannedAt: string } | null;
 }) {
   const [step, setStep]       = useState<1 | 2 | 3>(1);
   const [chosen, setChosen]   = useState<(typeof WIZARD_NODE_TYPES)[number] | null>(null);
@@ -579,6 +582,25 @@ export function AddPiWizard({
   const [kitIntegrity, setKitIntegrity] = useState<"verified" | "unverified" | null>(null);
   const [customIdentity, setCustomIdentity] = useState(false);
   const [clockNow, setClockNow] = useState(Date.now());
+  const wizardRef = useRef<HTMLDivElement>(null);
+  const wizardCloseRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  useEffect(() => {
+    wizardCloseRef.current?.focus();
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") onCloseRef.current();
+      if (event.key === "Tab" && wizardRef.current) {
+        const elements = wizardRef.current.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href]");
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
   const queryClient = useQueryClient();
   const invalidatedReceipt = useRef<string | null>(null);
   useEffect(() => {
@@ -682,18 +704,22 @@ export function AddPiWizard({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
       <motion.div
+        ref={wizardRef}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.96 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-pi-wizard-title"
         className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border/40 px-6 py-4">
           <div>
-            <h2 className="font-bold text-base">Add a Pi to your fleet</h2>
+            <h2 id="add-pi-wizard-title" className="font-bold text-base">Add a Pi to your fleet</h2>
             <p className="text-xs text-muted-foreground mt-0.5">Step {step} of 3</p>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/20 transition-colors">
+          <button ref={wizardCloseRef} type="button" aria-label="Close Add Pi wizard" onClick={onClose} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/20 transition-colors">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -706,6 +732,16 @@ export function AddPiWizard({
         </div>
 
         <div className="px-6 py-5">
+          {nearbyContext && (
+            <div data-testid="context-nearby-wizard" className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-amber-300">From Mac-local Bonjour · unverified hint</p>
+              <p className="mt-2 break-all text-sm font-semibold">{nearbyContext.candidate.instance}</p>
+              <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">
+                {nearbyContext.candidate.hostname ?? "Hostname not resolved"} · port {nearbyContext.candidate.port ?? "not advertised"} · advertised role {nearbyContext.candidate.roleHint ?? "not advertised"}
+              </p>
+              <p className="mt-1 text-[11px] text-muted-foreground">Scanned {new Date(nearbyContext.scannedAt).toLocaleString()}. No role or node ID was chosen from Bonjour. Confirm both on the physical Pi; enrollment requires a separate one-time ticket and fresh signed receipt.</p>
+            </div>
+          )}
 
           {/* Step 1 — choose node type */}
           {step === 1 && (
@@ -1060,7 +1096,13 @@ export function ManualRegisterForm({
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-function FleetDashboardContent({
+/** Drop owner-scoped fleet snapshots on account change, including legacy owner-agnostic cache entries. */
+export function clearOtherFleetDashboardOwners(qc: ReturnType<typeof useQueryClient>, owner: string | null) {
+  const roots = new Set(["pi-db-nodes", "pi-signed-fleet", "pi-signed-node-identities"]);
+  qc.removeQueries({ predicate: query => roots.has(String(query.queryKey[0])) && (!owner || query.queryKey[1] !== owner) });
+}
+
+export function FleetDashboardContent({
   getToken,
   isLoaded,
   isSignedIn,
@@ -1073,33 +1115,32 @@ function FleetDashboardContent({
 }) {
   const qc = useQueryClient();
   const [showWizard,    setShowWizard]    = useState(false);
+  const [nearbyContext, setNearbyContext] = useState<{ candidate: NearbyPi; scannedAt: string } | null>(null);
+  const activeOwner = isLoaded && isSignedIn ? ownerSubject : null;
 
   const { data: dbData, isLoading: dbLoading, refetch: refetchDb } = useQuery({
-    queryKey: ["pi-db-nodes"], queryFn: () => fetchDbNodes(getToken), refetchInterval: 30_000,
-    enabled: isLoaded && !!isSignedIn,
+    queryKey: ["pi-db-nodes", activeOwner], queryFn: () => fetchDbNodes(getToken), refetchInterval: 30_000,
+    enabled: !!activeOwner,
   });
   const { data: signedFleet, isLoading: telemetryLoading, error: signedFleetError, refetch: refetchTelemetry } = useQuery({
-    queryKey: ["pi-signed-fleet"], queryFn: () => fetchSignedFleet(getToken), refetchInterval: 30_000,
+    queryKey: ["pi-signed-fleet", activeOwner], queryFn: () => fetchSignedFleet(getToken), refetchInterval: 30_000,
     retry: false,
-    enabled: isLoaded && !!isSignedIn,
+    enabled: !!activeOwner,
   });
   const {
     data: signedIdentities = [],
     error: signedIdentityQueryError,
     isLoading: signedIdentitiesLoading,
   } = useQuery({
-    queryKey: ["pi-signed-node-identities"],
+    queryKey: ["pi-signed-node-identities", activeOwner],
     queryFn: () => fetchSignedNodeIdentities(getToken),
     retry: false,
-    enabled: isLoaded && !!isSignedIn,
+    enabled: !!activeOwner,
   });
 
   useEffect(() => {
-    if (!isLoaded) return;
-    if (!isSignedIn) {
-      qc.removeQueries({ queryKey: ["pi-db-nodes"] });
-      qc.removeQueries({ queryKey: ["pi-signed-fleet"] });
-      qc.removeQueries({ queryKey: ["pi-signed-node-identities"] });
+    clearOtherFleetDashboardOwners(qc, activeOwner);
+    if (!activeOwner) {
       qc.removeQueries({ queryKey: ["governance-chain-mine"] });
       qc.removeQueries({ queryKey: ["hub-edge-presence"] });
     } else {
@@ -1108,9 +1149,10 @@ function FleetDashboardContent({
       void qc.invalidateQueries({ queryKey: ["pi-signed-node-identities"] });
       void qc.invalidateQueries({ queryKey: ["governance-chain-mine"] });
     }
-  }, [isLoaded, isSignedIn, qc]);
+  }, [activeOwner, qc]);
+  useEffect(() => { setShowWizard(false); setNearbyContext(null); }, [activeOwner]);
 
-  const dbNodes = dbData?.nodes ?? [];
+  const dbNodes = activeOwner ? dbData?.nodes ?? [] : [];
 
   function refresh() { void refetchTelemetry(); void refetchDb(); void qc.invalidateQueries({ queryKey: ["hub-edge-presence"] }); }
 
@@ -1119,10 +1161,12 @@ function FleetDashboardContent({
 
       {/* ── Wizard overlay ── */}
       <AnimatePresence>
-        {showWizard && (
+        {showWizard && activeOwner && (
             <AddPiWizard
+              key={activeOwner}
               onClose={() => setShowWizard(false)}
               getToken={getToken}
+              nearbyContext={nearbyContext}
               signedIdentities={signedIdentities}
               signedIdentitiesLoading={signedIdentitiesLoading}
               signedIdentityError={signedIdentityQueryError instanceof Error ? signedIdentityQueryError.message : null}
@@ -1152,7 +1196,7 @@ function FleetDashboardContent({
               <div className="flex gap-2">
                 <button
                   data-testid="button-add-pi"
-                  onClick={() => setShowWizard(true)}
+                  onClick={() => { setNearbyContext(null); setShowWizard(true); }}
                   className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 transition-colors"
                 >
                   <Plus className="h-4 w-4" /> Add a Pi
@@ -1173,7 +1217,8 @@ function FleetDashboardContent({
           <ArrowUpRight className="h-5 w-5 shrink-0 text-cyan-300 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
         </Link>
 
-        {LOCAL_HUB_MODE && <NearbyPisPanel getToken={getToken} onBeginEnrollment={() => setShowWizard(true)} />}
+        {LOCAL_HUB_MODE && activeOwner && <NearbyPisPanel key={activeOwner} ownerSubject={activeOwner} getToken={getToken}
+          onBeginEnrollment={(candidate, scannedAt) => { setNearbyContext({ candidate, scannedAt }); setShowWizard(true); }} />}
 
         <HubEdgePresence getToken={getToken} enabled={isLoaded && !!isSignedIn} />
 
@@ -1191,6 +1236,8 @@ function FleetDashboardContent({
 
         <SignedFleetView fleet={signedFleet} loading={telemetryLoading || !isLoaded} error={signedFleetError instanceof Error ? signedFleetError : null} onRetry={() => { void refetchTelemetry(); }} />
 
+        <FleetCapabilityBoard getToken={getToken} enabled={isLoaded && isSignedIn} ownerSubject={ownerSubject} signedFleet={signedFleetError ? undefined : signedFleet} />
+
         <section>
           <div className="mb-3"><h2 className="text-base font-bold">Manual operational registry</h2><p className="mt-1 text-xs text-muted-foreground">Unverified records only. A registration receipt is not evidence of an enrolled signing key or a live Pi.</p></div>
           {dbLoading ? <div className="mb-4 h-20 animate-pulse rounded-xl bg-muted/20" /> : dbData ? (
@@ -1199,6 +1246,7 @@ function FleetDashboardContent({
             </div>
           ) : <p role="alert" className="mb-4 rounded-xl border border-amber-500/30 p-4 text-sm text-amber-300">Manual registry unavailable. Its records are unknown.</p>}
           <ManualRegisterForm
+            key={activeOwner ?? "no-owner"}
             onSuccess={refresh}
             getToken={getToken}
             signedIdentities={signedIdentities}

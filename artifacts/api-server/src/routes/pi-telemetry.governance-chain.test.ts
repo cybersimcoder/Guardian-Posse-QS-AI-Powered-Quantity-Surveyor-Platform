@@ -76,6 +76,7 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
         expect(values).toEqual([expectedOwner]);
         expect(sql).toContain("p.owner_id=$1");
         expect(sql).toContain("k.key_id=p.key_id AND k.node_id=p.node_id AND k.owner_id=p.owner_id");
+        expect(sql).toContain("k.public_node_id, k.public_key_id");
         expect(sql).toContain("p.accepted=TRUE");
         expect(sql).toContain("p.crypto_status='verified'");
         return { rows: data.pi ?? [] };
@@ -127,6 +128,7 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
         record_id: "pi-1",
         scoped_node_id: "internal-node-1",
         public_node_id: "public-node-a",
+        public_key_id: "public-key-a",
         key_id: "key-a",
         receipt_hash: "hash-pi",
         recorded_at: recent,
@@ -188,6 +190,8 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
     expect(body.events[0]).toMatchObject({
       recordId: "pi-1",
       nodeId: "public-node-a",
+      publicNodeId: "public-node-a",
+      publicKeyId: "public-key-a",
       scopedNodeId: "internal-node-1",
       keyId: "key-a",
       receiptHash: "hash-pi",
@@ -340,6 +344,50 @@ describe("GET /api/telemetry/governance-chain/mine", () => {
     const piEvent = body.events.find((event: any) => event.recordId === "pi-internal");
     expect(piEvent).toHaveProperty("scopedNodeId", "private-node-1");
     expect(piEvent).not.toHaveProperty("nodeId");
+  });
+
+  it("projects only owner-and-key-matched server public identities, never payload identity claims", async () => {
+    const recent = new Date().toISOString();
+    setup({ pi: [{
+      record_id: "matched-receipt",
+      scoped_node_id: "internal-node-a",
+      public_node_id: "public-node-from-key",
+      public_key_id: "public-key-from-key",
+      key_id: "internal-key-id",
+      receipt_hash: "receipt-a",
+      recorded_at: recent,
+      payload: {
+        nodeId: "payload-node",
+        publicNodeId: "payload-public-node",
+        publicKeyId: "payload-public-key",
+        keyId: "payload-key",
+      },
+    }, {
+      record_id: "unmatched-receipt",
+      scoped_node_id: "internal-node-b",
+      public_node_id: null,
+      public_key_id: null,
+      key_id: "internal-key-from-other-owner-or-node",
+      recorded_at: recent,
+      payload: { publicNodeId: "attacker-node", publicKeyId: "attacker-key" },
+    }] });
+
+    const response = await get();
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    const matched = body.events.find((event: any) => event.recordId === "matched-receipt");
+    expect(matched).toMatchObject({
+      nodeId: "public-node-from-key",
+      publicNodeId: "public-node-from-key",
+      publicKeyId: "public-key-from-key",
+      keyId: "internal-key-id",
+    });
+    const unmatched = body.events.find((event: any) => event.recordId === "unmatched-receipt");
+    expect(unmatched).not.toHaveProperty("publicNodeId");
+    expect(unmatched).not.toHaveProperty("publicKeyId");
+    expect(unmatched).not.toHaveProperty("nodeId");
+    expect(query.mock.calls.find(([sql]) => String(sql).includes("FROM pi_telemetry_packets"))?.[0])
+      .toContain("k.key_id=p.key_id AND k.node_id=p.node_id AND k.owner_id=p.owner_id");
   });
 
   it("omits only Governor events when Clerk cannot provide a verified email", async () => {

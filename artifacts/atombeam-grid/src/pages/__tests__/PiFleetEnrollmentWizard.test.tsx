@@ -86,6 +86,20 @@ function renderWizard(fetchMock: ReturnType<typeof vi.fn>) {
 }
 
 describe("Add a Pi signed enrollment flow", () => {
+  it("shows Bonjour context without inferring role, ID, ticket, or enrollment API from it", () => {
+    const client = new QueryClient();
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+    render(<QueryClientProvider client={client}><AddPiWizard onClose={vi.fn()} getToken={async () => "operator-token"}
+      signedIdentities={[]} signedIdentitiesLoading={false} signedIdentityError={null}
+      nearbyContext={{ candidate: { instance: "Pi-looking-service", hostname: "spoofed.local", port: 4321, roleHint: "sovereign" }, scannedAt: new Date().toISOString() }}
+    /></QueryClientProvider>);
+    expect(screen.getByTestId("context-nearby-wizard")).toHaveTextContent("spoofed.local");
+    expect(screen.getByTestId("context-nearby-wizard")).toHaveTextContent("unverified");
+    expect(screen.queryByRole("button", { name: /issue one-time ticket/i })).toBeNull();
+    expect(screen.queryByDisplayValue("pi1-sovereign")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("issues one-use ticket, shows API-mount command and only completes on exact fresh signed evidence", async () => {
     const wrongIdentity = signedFleet([
       { nodeId: "another-node" },

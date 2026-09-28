@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   Activity, AlertTriangle, Check, ChevronDown, ChevronUp, Copy, Cpu,
   KeyRound, Loader2, Radio, RefreshCw, RotateCcw, Search, Server,
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkspaceStore } from '@/lib/use-workspace';
+import { platformSubject, sameFleetIdentity } from '@/lib/pi-fleet-identity.mjs';
 
 type Health = 'online' | 'stale' | 'dead';
 type CommandType = 'ping' | 'status' | 'recertify' | 'update' | 'restart';
@@ -63,21 +64,21 @@ type FleetSnapshot = {
   fleetScore: number;
 };
 
-type ObservedSovereignNode = {
-  receiptType: string;
-  label: string;
-  gpRef: string;
-  nodeId: string | null;
-  lastSeen: string | null;
-  stale: boolean;
-  neverSeen: boolean;
+type SignedNode = {
+  nodeId: string;
+  role: string | null;
+  keyId: string;
+  status: 'online' | 'stale' | 'enrolled';
+  lastVerifiedAt: string | null;
+  lastReceivedAt: string | null;
+  receiptHash: string | null;
+  payload: { label?: string; hostname?: string };
 };
 
-type ObservedSovereignFleet = {
-  ok: boolean;
-  fleet: ObservedSovereignNode[];
-  summary: { total: number; live: number; stale: number; unseen: number };
-  generatedAt: string;
+type SignedFleet = {
+  nodes: SignedNode[];
+  capturedAt: string;
+  freshnessSeconds: number;
 };
 
 class FleetApiError extends Error {
@@ -95,6 +96,28 @@ function authHeaders(): Record<string, string> {
   const token = localStorage.getItem('gp_token');
   if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
+}
+
+function currentFleetIdentity() {
+  const token = localStorage.getItem('gp_token');
+  return { token, subject: platformSubject(token) };
+}
+
+// WL's auth source is the existing gp_token, not the branding/workspace slug.
+// Storage/focus catch cross-tab switches; polling catches same-tab auth writers.
+function subscribeAuth(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  window.addEventListener('focus', onChange);
+  const timer = window.setInterval(onChange, 500);
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener('focus', onChange);
+    window.clearInterval(timer);
+  };
+}
+
+function useFleetAuthToken() {
+  return useSyncExternalStore(subscribeAuth, () => localStorage.getItem('gp_token'), () => null);
 }
 
 async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
@@ -128,9 +151,21 @@ const commandLabels: Record<CommandType, string> = {
 };
 
 export default function PiFleetPage() {
+  const authToken = useFleetAuthToken();
+  // Remount all workspace fleet state on account changes too: no HCC snapshot,
+  // alerts or audit rows can survive a switch to another authenticated subject.
+  return <PiFleetContent key={authToken ?? 'signed-out'} authToken={authToken} />;
+}
+
+function PiFleetContent({ authToken }: { authToken: string | null }) {
   const { config, isLoaded } = useWorkspaceStore();
+  const authSubject = platformSubject(authToken);
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null);
-  const [observedFleet, setObservedFleet] = useState<ObservedSovereignFleet | null>(null);
+  const [signedResult, setSignedResult] = useState<{
+    identity: { subject: string | null; token: string | null };
+    fleet: SignedFleet | null;
+    error: string | null;
+  } | null>(null);
   const [alerts, setAlerts] = useState<FleetAlert[]>([]);
   const [audit, setAudit] = useState<CommandReceipt[]>([]);
   const [loading, setLoading] = useState(true);
@@ -150,21 +185,25 @@ export default function PiFleetPage() {
   const [copied, setCopied] = useState(false);
 
   const wlId = config.partnerRegistrySlug || config.workspaceSlug;
+  const identity = { subject: authSubject, token: authToken };
+  // Render guard is synchronous even before effects run: never show a former
+  // owner's result when the token changes but the WL slug remains the same.
+  const signedCurrent = sameFleetIdentity(signedResult?.identity ?? null, identity);
+  const signedFleet = signedCurrent ? signedResult?.fleet : null;
+  const signedFleetError = signedCurrent ? signedResult?.error : null;
 
   const loadFleet = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
     try {
       const query = encodeURIComponent(wlId);
-      const [fleet, alertData, auditData, observed] = await Promise.all([
+      const [fleet, alertData, auditData] = await Promise.all([
         apiJson<FleetSnapshot>(`/hcc/fleet?wlId=${query}`),
         apiJson<{ alerts: FleetAlert[] }>(`/hcc/alerts?unacked=true&limit=50&wlId=${query}`),
         apiJson<{ audit: CommandReceipt[] }>(`/hcc/audit?limit=100&wlId=${query}`),
-        apiJson<ObservedSovereignFleet>('/pi-telemetry/sovereignpi-fleet').catch(() => null),
       ]);
       setSnapshot(fleet);
       setAlerts(alertData.alerts ?? []);
       setAudit(auditData.audit ?? []);
-      setObservedFleet(observed);
       setError(null);
       setLastRefresh(new Date());
     } catch (cause) {
@@ -173,6 +212,41 @@ export default function PiFleetPage() {
       setLoading(false);
     }
   }, [wlId]);
+
+  const loadSignedFleet = useCallback(async () => {
+    const requestIdentity = currentFleetIdentity();
+    if (!requestIdentity.subject) {
+      setSignedResult(null);
+      return;
+    }
+    try {
+      // The backend enforces owner scope. Decoded token claims only guard UI state.
+      const fleet = await apiJson<SignedFleet>('/telemetry/signed-fleet/mine');
+      if (sameFleetIdentity(requestIdentity, currentFleetIdentity())) {
+        setSignedResult({ identity: requestIdentity, fleet, error: null });
+      }
+    } catch (cause) {
+      if (sameFleetIdentity(requestIdentity, currentFleetIdentity())) {
+        setSignedResult({
+          identity: requestIdentity,
+          fleet: null,
+          error: cause instanceof FleetApiError && (cause.status === 401 || cause.status === 403)
+            ? 'Sign in with the Pi fleet owner account to view signed receipts.'
+            : 'Owner-scoped signed telemetry is unavailable. Try refreshing.',
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    // Invalidate immediately on auth change; async results from the old owner
+    // cannot commit even if their HTTP response arrives later.
+    setSignedResult(null);
+    if (!isLoaded || !authSubject) return;
+    void loadSignedFleet();
+    const timer = window.setInterval(() => void loadSignedFleet(), 5_000);
+    return () => window.clearInterval(timer);
+  }, [isLoaded, authToken, authSubject, loadSignedFleet]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -272,7 +346,7 @@ export default function PiFleetPage() {
           <Badge variant={operational ? 'success' : 'warning'} className="px-3 py-1">
             {operational ? <><Wifi className="w-3 h-3 mr-1" /> Live</> : <><WifiOff className="w-3 h-3 mr-1" /> Disconnected</>}
           </Badge>
-          <Button variant="outline" size="sm" onClick={() => void loadFleet()} disabled={loading}>
+          <Button variant="outline" size="sm" onClick={() => { void loadFleet(); void loadSignedFleet(); }} disabled={loading}>
             <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} /> Refresh
           </Button>
         </div>
@@ -335,45 +409,51 @@ export default function PiFleetPage() {
             <div>
               <CardTitle className="text-base flex items-center gap-2">
                 <Activity className="w-4 h-4 text-accent" />
-                Observed SovereignPi telemetry
+                 Owner-scoped signed Pi telemetry
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
-                Authenticated cloud heartbeat presence across the GP hardware fleet. Command access remains isolated
-                to nodes explicitly enrolled into workspace <span className="font-mono">{wlId}</span>.
+                 Signed receipt observations for the authenticated Pi owner. This view is separate from {config.organizationName}'s
+                 workspace command fleet ({wlId}); a receipt does not prove physical location, LAN adjacency or hardware identity.
               </p>
             </div>
-            <Badge variant={observedFleet?.summary.live ? 'success' : 'outline'}>
-              {observedFleet?.summary.live ?? 0}/{observedFleet?.summary.total ?? 7} live
+            <Badge variant={signedFleet?.nodes.some((node) => node.status === 'online') ? 'success' : 'outline'}>
+              {signedFleet ? `${signedFleet.nodes.filter((node) => node.status === 'online').length}/${signedFleet.nodes.length} recent` : 'Unavailable'}
             </Badge>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
           <div className="divide-y rounded-md border">
-            {(observedFleet?.fleet ?? []).map((node) => {
-              const live = !node.stale && !node.neverSeen;
+            {(signedFleet?.nodes ?? []).map((node) => {
+              const live = node.status === 'online';
+              const role = node.role?.toLowerCase();
+              const roleLabel = role === 'host' ? 'Reported host' : role === 'client' ? 'Reported client' : 'Role not reported';
               return (
-                <div key={node.receiptType} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-center">
+                <div key={`${node.nodeId}:${node.keyId}`} className="flex flex-col gap-1 px-3 py-2.5 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <span className={`h-2 w-2 shrink-0 rounded-full ${live ? 'bg-emerald-400 shadow-[0_0_7px_#34d399]' : 'bg-muted-foreground/30'}`} />
-                    <span className="truncate text-sm font-medium">{node.label}</span>
-                    <span className="text-[10px] font-mono text-muted-foreground">{node.gpRef}</span>
+                    <span className="truncate text-sm font-medium">{node.payload?.label || node.payload?.hostname || node.nodeId}</span>
+                    <Badge variant="outline" className="text-[9px]">{roleLabel}</Badge>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pl-4 text-[10px] font-mono text-muted-foreground sm:pl-0">
-                    {node.nodeId && <span>reported ID: {node.nodeId}</span>}
-                    <span>· {relativeTime(node.lastSeen)}</span>
+                    <span>reported ID: {node.nodeId}</span>
+                    <span>· verified {relativeTime(node.lastVerifiedAt)}</span>
                     <Badge variant={live ? 'success' : 'outline'} className="text-[9px]">
-                      {live ? 'Live' : node.neverSeen ? 'Not observed' : 'Stale'}
+                      {live ? 'Recent receipt' : node.status === 'enrolled' ? 'Enrolled, no verified receipt' : 'Stale receipt'}
                     </Badge>
                   </div>
                 </div>
               );
             })}
-            {observedFleet && observedFleet.fleet.length === 0 && (
-              <div className="px-3 py-4 text-sm text-muted-foreground">No SovereignPi telemetry has been observed.</div>
+            {signedFleet && signedFleet.nodes.length === 0 && (
+              <div className="px-3 py-4 text-sm text-muted-foreground">No active signed Pi keys belong to this owner yet. This does not scan the local network.</div>
             )}
-            {!observedFleet && (
-              <div className="px-3 py-4 text-sm text-muted-foreground">SovereignPi telemetry status is unavailable.</div>
+            {!signedFleet && (
+              <div role="alert" className="px-3 py-4 text-sm text-muted-foreground">{!authSubject ? 'Sign in with a platform owner account to view signed Pi receipts; this workspace has no account identity for cookie-only sessions.' : signedFleetError || 'Loading owner-scoped signed telemetry…'}</div>
             )}
+          </div>
+          <div className="mt-4 border-t pt-4 text-xs text-muted-foreground space-y-2">
+            <p>Cloud receipts are not LAN discovery. For nearby devices before enrollment, open <a className="text-accent underline" href="/guardianposse-grid/pi-fleet">Pi Fleet on the installed Mac Hub</a> and use its local nearby view. Nearby names do not authorize enrollment.</p>
+            <p>For the governed demonstration and fleet workflow, visit the <a className="text-accent underline" href="/guardianposse-grid/pi-fleet">Grid Pi Fleet demo &amp; governance</a>. The lightweight Pi viewer binds to the Pi's localhost, not the LAN: SSH into an independently confirmed Pi with local forwarding (<code className="font-mono">ssh -L 8765:127.0.0.1:8765 user@CONFIRMED_PI_IP</code>), then open <code className="font-mono">http://localhost:8765/</code> on your Mac. Replace 8765 with its configured port. These are manual instructions, not a verified address or connection.</p>
           </div>
         </CardContent>
       </Card>

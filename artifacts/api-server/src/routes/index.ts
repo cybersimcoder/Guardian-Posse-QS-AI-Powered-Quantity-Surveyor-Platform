@@ -227,6 +227,7 @@ import { agentActivityPublicRouter, agentActivityRouter } from "./agent-activity
 import mintLayer3SupportRouter from "./mint-layer3-support.js";
 import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js";
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
+import defenseCaseHandoutRouter from "./defense-case-handout.js";
 
 const router: IRouter = Router();
 
@@ -255,6 +256,8 @@ router.use(agentActivityPublicRouter);
 // Pi2 evidence has a separate registered-Ed25519 receipt boundary and remains
 // strictly passive; owner/global reads and admin binding routes gate themselves.
 router.use(pi2EvidenceRouter);
+// User-authored Defense Case material has its own signed-in-only API route.
+router.use(defenseCaseHandoutRouter);
 // MINT Layer 3 support policy and deterministic fail-closed decisions.
 // Mounted before the auth wall, but each endpoint enforces requireAuth itself.
 router.use(mintLayer3SupportRouter);

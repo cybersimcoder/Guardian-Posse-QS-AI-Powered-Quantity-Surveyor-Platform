@@ -24,6 +24,7 @@ import { useAuth } from "@/lib/authContext";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
+import { EdgePresencePanel } from "@/components/EdgePresencePanel";
 import { GovernanceFlowModal } from "@/components/GovernanceFlowModal";
 
 const KOJIE_EMAILS = new Set([
@@ -82,18 +83,26 @@ async function fetchSignedInstallUrl(
   return d.scriptUrl;
 }
 
+// POSIX single-quote every argument in the Edge shell command. In particular,
+// double quotes do NOT stop Bash from evaluating $() or backticks in a URL.
+export function shellQuoteArg(value: string): string {
+  return `'${value.replace(/'/g, `'\"'\"'`)}'`;
+}
+
 function GenerateInstallLinkButton({
   target,
   filename,
   curlPrefix = "",
   curlSuffix = "",
   className = "",
+  edgeHubUrl,
 }: {
   target: string;
   filename: string;
   curlPrefix?: string;
   curlSuffix?: string;
   className?: string;
+  edgeHubUrl?: string;
 }) {
   const { getApiToken } = useAuth();
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -101,12 +110,21 @@ function GenerateInstallLinkButton({
   const [err, setErr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const cmd = signedUrl ? `curl -fsSL "${signedUrl}" | ${curlPrefix}bash${curlSuffix}` : null;
+  const cmd = signedUrl
+    ? target === "mac-mini-edge"
+      ? edgeHubUrl && parseMacMiniHubUrl(edgeHubUrl) === edgeHubUrl
+        ? `curl -fsSL ${shellQuoteArg(signedUrl)} | HUB_URL=${shellQuoteArg(edgeHubUrl)} bash`
+        : null
+      : `curl -fsSL "${signedUrl}" | ${curlPrefix}bash${curlSuffix}`
+    : null;
 
   async function generate() {
     setGenerating(true);
     setErr(null);
     try {
+      if (target === "mac-mini-edge" && (!edgeHubUrl || parseMacMiniHubUrl(edgeHubUrl) !== edgeHubUrl)) {
+        throw new Error("Enter a validated HTTPS Hub URL before generating an Edge command.");
+      }
       const url = await fetchSignedInstallUrl(target, getApiToken ?? (async () => null));
       setSignedUrl(url);
     } catch (e) {
@@ -162,6 +180,66 @@ function GenerateInstallLinkButton({
       <button onClick={generate} className="text-[10px] text-slate-600 hover:text-slate-400 transition-colors">
         Regenerate link
       </button>
+    </div>
+  );
+}
+
+/** A pairing-enabled Mac Mini installer must contact a TLS Hub reachable from
+ * the Mac Mini itself. Never insert an HTTP default into a signed command. */
+export function parseMacMiniHubUrl(input: string): string | null {
+  // Validate the *raw* input too: URL() normalizes Unicode IDNs and treats
+  // backslashes as separators, both of which obscure what an operator typed.
+  if (!/^https:\/\/[^/?#]+\/?$/.test(input) || input !== input.trim() || /[^\x21-\x7E]/.test(input) ||
+      /[`"'$(){};|&<>\\%]/.test(input)) return null;
+  try {
+    const url = new URL(input);
+    const hostname = url.hostname;
+    const dnsLabel = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+    const safeHost = hostname.length <= 253 && (
+      hostname.startsWith("[")
+        ? /^\[[0-9A-Fa-f:.]+\]$/.test(hostname) // URL() also validates IPv6 syntax
+        : hostname.split(".").every(label => dnsLabel.test(label) && !label.toLowerCase().startsWith("xn--"))
+    );
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password ||
+        (url.port !== "" && (Number(url.port) < 1 || Number(url.port) > 65535)) ||
+        url.pathname !== "/" || url.search || url.hash || !safeHost ||
+        hostname.toLowerCase() === "localhost" || hostname.toLowerCase().endsWith(".localhost") ||
+        hostname.startsWith("127.") || ["0.0.0.0", "[::1]"].includes(hostname.toLowerCase())) return null;
+    return url.origin;
+  } catch { return null; }
+}
+
+export function MacMiniEdgeInstall() {
+  const [hubUrl, setHubUrl] = useState("");
+  const origin = parseMacMiniHubUrl(hubUrl);
+  return (
+    <div className="space-y-2">
+      <label className="block text-xs font-semibold text-slate-300">
+        HTTPS Hub URL reachable from the Mac Mini
+        <input data-testid="input-mac-mini-hub-url" type="url" value={hubUrl} onChange={event => setHubUrl(event.target.value)}
+          placeholder="https://hub.example.org:8080" autoComplete="url" spellCheck={false}
+          className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950/70 px-3 py-2.5 font-mono text-xs text-slate-100 placeholder:text-slate-600 focus:border-amber-500 focus:outline-none" />
+      </label>
+      {!origin ? (
+        <div>
+          <button type="button" disabled data-testid="button-edge-command-requires-https"
+            className="w-full rounded-lg bg-amber-700 px-4 py-2.5 text-sm font-semibold text-white opacity-50">
+            Generate Install Command
+          </button>
+          <p role="status" data-testid="status-edge-hub-url" className="mt-1.5 text-xs text-amber-300">
+            {hubUrl.trim()
+              ? "Use a valid HTTPS Hub origin (no path, credentials or localhost). HTTP cannot be used for Edge pairing."
+              : "Enter an explicit TLS-enabled HTTPS Hub URL before generating the Mac Mini Edge command."}
+          </p>
+        </div>
+      ) : (
+        <GenerateInstallLinkButton key={origin} target="mac-mini-edge"
+          filename="gp-mac-mini-edge-install.sh" edgeHubUrl={origin} />
+      )}
+      <p className="text-[11px] leading-relaxed text-slate-500">
+        Confirm this HTTPS address resolves and its TLS certificate is trusted <strong className="text-slate-300">on the Mac Mini</strong>.
+        Run the signed command there; when the installer prints its Node ID, create a one-time credential on this Hub and paste it into the Mac Mini&apos;s hidden pairing prompt within 5 minutes.
+      </p>
     </div>
   );
 }
@@ -585,12 +663,7 @@ function EdgeMacMiniFlow() {
       </p>
       <div className="space-y-4">
         <Step n={1} title="Generate a 30-minute signed install URL, then run it">
-          <GenerateInstallLinkButton
-            target="mac-mini-edge"
-            filename="gp-mac-mini-edge-install.sh"
-            curlPrefix="HUB_URL=http://10.0.0.1:8080 "
-          />
-          <p className="text-slate-600 text-[10px] mt-1.5">Configured for the confirmed MacBook Hub at <code className="font-mono">10.0.0.1:8080</code>.</p>
+          <MacMiniEdgeInstall />
         </Step>
         <Step n={2} title="Point your Pi fleet at the Mac Mini">
           <CmdBlock cmd="HUB_URL=http://MAC-MINI-IP:8090" label="on each Pi, in hub-info.env or as env var:" />
@@ -637,7 +710,7 @@ function InstallProcessNav({
   ];
 
   return (
-    <section aria-label="Installation process" className="rounded-2xl border border-amber-800/40 bg-amber-950/10 p-4">
+    <section id="kojie-install-process" aria-label="Installation process" className="scroll-mt-6 rounded-2xl border border-amber-800/40 bg-amber-950/10 p-4">
       <div className="mb-3">
         <p className="text-amber-300 text-sm font-bold uppercase tracking-wide">Installation process</p>
         <p className="text-slate-500 text-xs mt-1">Choose the deployment layer, then follow its installation steps and receipt path.</p>
@@ -674,13 +747,16 @@ function InstallationTab({
   mode,
   onModeChange,
   onSwitchToScripts,
+  preferredEdgePlatform,
 }: {
   mode: InstallMode;
   onModeChange: (mode: InstallMode) => void;
   onSwitchToScripts: () => void;
+  preferredEdgePlatform: EdgePlatform;
 }) {
   const [hubPlatform, setHubPlatform] = useState<HubPlatform>("mac");
   const [edgePlatform, setEdgePlatform] = useState<EdgePlatform>("pi");
+  useEffect(() => { setEdgePlatform(preferredEdgePlatform); }, [preferredEdgePlatform]);
 
   const hubPlatforms: { id: HubPlatform; label: string; icon: React.ComponentType<{ className?: string }>; sub: string }[] = [
     { id: "mac",     label: "macOS",   icon: Laptop,    sub: "MacBook · Mac Mini · Mac Studio" },
@@ -934,16 +1010,10 @@ function MacMiniEdgeCard() {
         <div>① Node.js 20 + nginx only &nbsp;② No Ollama/DB (relays to hub)</div>
         <div>③ All Pi /api/* calls proxied → hub &nbsp;④ 60 s heartbeat beacons</div>
         <div>⑤ LaunchAgent auto-start · port 8090</div>
-        <div className="text-slate-500 pt-0.5">
-          Hub: <code className="bg-slate-800 px-1 rounded">HUB_URL=http://10.0.0.1:8080</code>
-        </div>
+        <div className="text-slate-500 pt-0.5">Hub pairing requires an explicit Mac Mini-reachable HTTPS origin.</div>
       </div>
 
-      <GenerateInstallLinkButton
-        target="mac-mini-edge"
-        filename="gp-mac-mini-edge-install.sh"
-        curlPrefix="HUB_URL=http://10.0.0.1:8080 "
-      />
+      <MacMiniEdgeInstall />
 
       <div className="text-xs text-slate-500 text-center">
         Pi fleet → Mac Mini Edge (LAN) → Hub or Cloud · transparent relay, no data stored
@@ -1353,6 +1423,7 @@ export default function KojieHub() {
   const [notifyMsg, setNotifyMsg] = useState("");
   const [activeTab, setActiveTab] = useState<"installation" | "pi-scripts" | "fleet-deploy">("installation");
   const [installMode, setInstallMode] = useState<InstallMode>("hub");
+  const [preferredEdgePlatform, setPreferredEdgePlatform] = useState<EdgePlatform>("pi");
   const [showGovModal, setShowGovModal] = useState(false);
   const [showSovereignPi, setShowSovereignPi] = useState(false);
   const [hubCategory, setHubCategory] = useState<string>("all");
@@ -1580,6 +1651,13 @@ export default function KojieHub() {
           )}
         </section>
 
+        <EdgePresencePanel onOpenEdgeInstall={() => {
+          setActiveTab("installation");
+          setInstallMode("edge");
+          setPreferredEdgePlatform("macmini");
+          window.setTimeout(() => document.getElementById("kojie-install-process")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+        }} />
+
         {/* ── Unified installation process ──────────────────────────────────── */}
         <InstallProcessNav
           active={activeTab === "pi-scripts" ? "pi" : installMode}
@@ -1618,6 +1696,7 @@ export default function KojieHub() {
           <InstallationTab
             mode={installMode}
             onModeChange={setInstallMode}
+            preferredEdgePlatform={preferredEdgePlatform}
             onSwitchToScripts={() => {
               setActiveTab("pi-scripts");
               window.setTimeout(() => document.getElementById("hub-section-pi-deploy")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);

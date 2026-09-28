@@ -159,6 +159,7 @@ const NAV_MENUS: NavMenu[] = [
         {
           heading: 'Advanced',
           items: [
+            { label: 'Defense Case',          href: '/pi-fleet/defense-case',       desc: 'Synthetic GP Grid decision study with authenticated access to the user-authored HF incident handout' },
             { label: 'SpiderClaw Compliance',   href: '/spiderclaw-compliance',     desc: 'Live compliance chains, vertical training scores, and platform enrollment — every event sealed' },
           ],
         },

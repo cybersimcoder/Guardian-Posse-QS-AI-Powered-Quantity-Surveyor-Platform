@@ -2,7 +2,7 @@ import { useWorkspaceStore } from '@/lib/use-workspace';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { INITIAL_READINESS } from '@/lib/data';
-import { ShieldCheck, Server, Lock, Fingerprint, Activity, Info } from 'lucide-react';
+import { ShieldCheck, Server, Lock, Fingerprint, Activity, Info, ArrowUpRight } from 'lucide-react';
 
 export default function SecurityPage() {
   const { config, isLoaded } = useWorkspaceStore();
@@ -19,6 +19,39 @@ export default function SecurityPage() {
           Inspect readiness guardrails, isolation boundaries, and cryptographic proof configurations for the workspace deployment.
         </p>
       </div>
+
+      <section aria-label="Cybersecurity integrations" className="mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+          <div>
+            <div className="text-xs uppercase tracking-widest font-mono text-accent mb-2">Available integrations · evidence boundaries</div>
+            <h2 className="text-xl font-semibold">Cybersecurity signals, not certifications</h2>
+          </div>
+          <Badge variant="outline">{config.organizationName} workspace</Badge>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card className="border-accent/30 bg-accent/5">
+            <CardHeader>
+              <CardTitle className="text-base">SpiderClaw evidence collection</CardTitle>
+              <CardDescription>Available separately for supported customer-owned Linux systems.</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground space-y-3">
+              <p>Observed metadata, inventories and control mappings are signals for review. This workspace does not install SpiderClaw, verify a target host, or turn mappings into compliance determinations.</p>
+              <a className="inline-flex items-center gap-1 text-accent underline underline-offset-4" href="/guardianposse-grid/spiderclaw-standalone">Review supported package scope <ArrowUpRight className="w-3 h-3" /></a>
+            </CardContent>
+          </Card>
+          <Card className="border-accent/30 bg-accent/5">
+            <CardHeader>
+              <CardTitle className="text-base">PCM cybersecurity governance</CardTitle>
+              <CardDescription>Available Grid evidence and governance surfaces.</CardDescription>
+            </CardHeader>
+            <CardContent className="text-sm text-muted-foreground space-y-3">
+              <p>Inspect receipt and policy context in Grid. A displayed receipt is not proof of physical hardware, a validated deployment, an approved assessment, or a license to run another product.</p>
+              <a className="inline-flex items-center gap-1 text-accent underline underline-offset-4" href="/guardianposse-grid/">Explore Grid governance <ArrowUpRight className="w-3 h-3" /></a>
+            </CardContent>
+          </Card>
+        </div>
+        <p className="text-xs text-muted-foreground mt-3">Integration availability is not automatic enablement for {config.organizationName}. Access and licensing remain subject to the selected product's own terms and deployment boundary.</p>
+      </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
         <Card className="lg:col-span-2">

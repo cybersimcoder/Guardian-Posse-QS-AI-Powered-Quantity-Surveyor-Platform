@@ -68,11 +68,29 @@ describe("full app offline platform Pi authentication", () => {
     });
   }
 
+  async function postUnauthenticated(path: string): Promise<Response> {
+    return fetch(`${baseUrl}/api${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+  }
+
   it("lets platform-only offline accounts reach exact owner and global fleet routes", async () => {
     expect((await get("/telemetry/signed-fleet/mine", ownerToken)).status).toBe(200);
     expect((await get("/telemetry/node-identities/mine", ownerToken)).status).toBe(200);
     expect((await get("/telemetry/signed-fleet/global", superAdminToken)).status).toBe(200);
     expect((await get("/telemetry/node-identities/global", superAdminToken)).status).toBe(200);
     expect((await get("/telemetry/signed-fleet/global", platformAdminToken)).status).toBe(403);
+  });
+
+  it("lets Edge machine writes reach their route-level ticket and signature validation", async () => {
+    const enroll = await postUnauthenticated("/telemetry/edge/enroll");
+    expect(enroll.status).toBe(400);
+    expect(await enroll.json()).toMatchObject({ error: "invalid_edge_enrollment_request" });
+
+    const heartbeat = await postUnauthenticated("/telemetry/edge/signed-heartbeat");
+    expect(heartbeat.status).toBe(400);
+    expect(await heartbeat.json()).toMatchObject({ error: "invalid_signed_edge_heartbeat" });
   });
 });

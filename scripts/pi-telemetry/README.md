@@ -28,6 +28,40 @@ within the dashboard window.
    The Edge does not replace enrollment: it may relay traffic, but only
    accepted signed heartbeats make either Pi online.
 
+## On-device read-only evidence browser
+
+When the installed `pi-fleet-agent.service` is running (including while
+enrollment is pending or offline), it also serves a
+small, read-only local evidence page at **http://127.0.0.1:8765/**. The service
+binds to loopback only; it does not open a LAN listener and has no actions.
+For remote operator access, create an SSH tunnel from the operator workstation:
+
+```sh
+ssh -L 8765:127.0.0.1:8765 <pi-user>@<pi-address>
+```
+
+Then open <http://127.0.0.1:8765/> on that workstation. The page reports local
+enrollment configuration, the locally recorded signed-chain sequence/hash,
+spool count/bytes, a recorded acceptance response (if one exists), the last
+retry observation, the configured transport-security class, and agent/browser
+service state. With HTTPS, the page describes the record as a
+**TLS-authenticated Hub response plus a locally signed receipt**; this is not
+proof of hardware identity. With the existing private-LAN HTTP option, it says
+**reported acceptance over unauthenticated HTTP**, not verified Hub acceptance:
+a man-in-the-middle can forge the response and can expose the enrollment ticket
+in transit. Prefer HTTPS, including on trusted LANs. The installer continues to
+permit explicitly configured private/loopback HTTP for existing deployments,
+but that transport does not authenticate the Hub. An empty, missing, malformed,
+or unsafe journal never becomes an acceptance claim. This browser intentionally
+omits keys, tickets, payloads, file paths, and API credentials. It is a local
+operator view, not the Hub's authoritative dashboard. No new collection is
+operationally verified by this change.
+
+This lightweight installer/browser is separate from the full SpiderClaw Pi1
+UI on port 80. It does not replace or configure that UI. Generic Pi2 access to
+this evidence browser is loopback/SSH-tunnel only; do not expose port 8765 on
+the LAN or internet.
+
 On Linux, after local identity preparation the installer also writes the
 root-owned Avahi service `/etc/avahi/services/gp-pi.service` when
 `avahi-daemon` is already available. It advertises `_gp-pi._tcp` on port 22

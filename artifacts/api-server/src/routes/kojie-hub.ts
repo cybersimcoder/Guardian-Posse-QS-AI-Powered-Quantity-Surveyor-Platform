@@ -3960,8 +3960,11 @@ command -v open >/dev/null 2>&1 && open "\$GUI_URL" 2>/dev/null \
 #    Pi fleet ──UDP:4446──▶ Mac Mini Edge ──HTTPS──▶ Cloud Hub
 #                                        ──HTTP:80──▶ Pi1 Hub
 #
-#  Usage (defaults to the confirmed MacBook Hub at 10.0.0.1:8080):
-#    HUB_URL=http://10.0.0.1:8080 \\
+#  Pairing: first obtain a five-minute pairing credential in the signed-in
+#  Hub session (POST /api/telemetry/edge/pairing-tickets with this Node ID),
+#  then enter it at the hidden prompt below on the Mac Mini.
+#  Usage (configure a TLS-enabled Hub endpoint before pairing):
+#    HUB_URL=https://hub.example.com \\
 #      curl -fsSL "<hub>/api/kojie/pi/script?target=mac-mini-edge" | bash
 # ================================================================
 set -euo pipefail
@@ -3978,19 +3981,19 @@ step() { echo ""; echo -e "\${CYN}\${BLD}>>> \$*\${RST}"; }
 ARCH=$(uname -m)
 EDGE_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo "127.0.0.1")
 GP_BASE="${gpBase}"
-API_KEY="${apiKey}"
-HUB_URL="\${HUB_URL:-http://10.0.0.1:8080}"
+HUB_URL="\${HUB_URL:-}"
 INSTALL_DIR="\$HOME/.guardian-posse-edge"
-NODE_ID="GP-Edge-$(hostname -s 2>/dev/null | head -c 12 | tr -d '.-')-\$(date +%s | tail -c 5)"
+NODE_ID="GP-Edge-$(hostname -s 2>/dev/null | head -c 20 | tr -cd 'A-Za-z0-9._:-')"
 EDGE_PORT="8090"    # nginx relay port
 CODEC_PORT="7340"   # nucleus encoder (if bundle includes it)
 
+[[ -n "\$HUB_URL" ]] || die "Set HUB_URL=https://<TLS-enabled Hub hostname> before running this installer. HTTP is allowed only for explicit loopback local tests."
 case "\$HUB_URL" in
   http://HUB-IP:*|https://HUB-IP:*|*"<"*|*">"*)
-    die "HUB_URL still contains a placeholder. Re-run with HUB_URL=http://10.0.0.1:8080"
+    die "HUB_URL still contains a placeholder. Configure HUB_URL=https://<TLS-enabled Hub hostname>."
     ;;
   http://*|https://*) ;;
-  *) die "HUB_URL must be an absolute http:// or https:// address" ;;
+  *) die "Set HUB_URL=https://<TLS-enabled Hub hostname> before running this installer. HTTP is allowed only for explicit loopback local tests." ;;
 esac
 
 echo ""
@@ -4018,6 +4021,25 @@ brew list node@20  >/dev/null 2>&1 || { echo "  Installing node@20..."; brew ins
 brew list nginx    >/dev/null 2>&1 || { echo "  Installing nginx...";   brew install nginx    2>&1 | tail -2; }
 brew link --overwrite node@20 2>/dev/null || true
 ok "node \$(node --version 2>/dev/null)  nginx ready"
+NODE_BIN=$(which node 2>/dev/null || echo "\${BREW_PREFIX}/bin/node")
+
+# The pairing credential is a bearer secret. Refuse cleartext transport to any
+# non-loopback Hub before the installer asks for or sends that credential.
+if ! "\$NODE_BIN" -e '
+let hub;
+try { hub = new URL(process.argv[1]); } catch { process.exit(1); }
+if (hub.username || hub.password) process.exit(1);
+const loopback = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(hub.hostname.toLowerCase());
+if (hub.protocol === "https:" || (hub.protocol === "http:" && loopback)) process.exit(0);
+process.exit(1);
+' "\$HUB_URL"; then
+  die "Pairing requires HTTPS for non-loopback HUB_URL. Configure HUB_URL=https://<TLS-enabled Hub hostname>; HTTP is allowed only for explicit localhost/127.0.0.1/::1 local tests."
+fi
+if [[ "\$HUB_URL" == https://* ]]; then
+  ok "Hub transport uses HTTPS for pairing and signed heartbeats"
+else
+  warn "Loopback test only: signed heartbeat transport is HTTP; use HTTPS for any network Hub"
+fi
 
 # ── Phase 3: Directory + loot cache ──────────────────────────────────────────
 step "Phase 3 — Edge directory + loot cache"
@@ -4098,38 +4120,113 @@ UPSTREAM_HUB=\${HUB_URL}
 EDGE_PORT=\${EDGE_PORT}
 CODEC_PORT=\${CODEC_PORT}
 LOOT_DIR=\${INSTALL_DIR}/loot
-KOJIE_API_KEY=${apiKey}
 GP_BASE=${gpBase}
 ENV
 chmod 600 "\${INSTALL_DIR}/.env.edge"
 ok ".env.edge written (chmod 600)"
 
+# ── Phase 5b: owner-bound one-time Edge pairing ────────────────────────────────
+step "Phase 5b — owner-authorized Edge pairing"
+IDENTITY_FILE="\${INSTALL_DIR}/edge-identity.json"
+PAIR_HELPER="\${INSTALL_DIR}/pair-edge.js"
+cat > "\$PAIR_HELPER" <<'PAIRJS'
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const dir = path.join(process.env.HOME, '.guardian-posse-edge');
+const env = Object.fromEntries(fs.readFileSync(path.join(dir, '.env.edge'), 'utf8').split('\\n').map(line => {
+  const i = line.indexOf('='); return i > 0 ? [line.slice(0, i), line.slice(i + 1)] : ['', ''];
+}).filter(([k]) => k));
+const identityPath = path.join(dir, 'edge-identity.json');
+const privatePath = path.join(dir, 'edge-ed25519-private.pem');
+const publicPath = path.join(dir, 'edge-ed25519-public.pem');
+(async () => {
+  let privateKey, publicKey;
+  if (fs.existsSync(identityPath)) {
+    console.error('This Edge identity is already enrolled; refusing replacement.');
+    process.exit(2);
+  }
+  if (fs.existsSync(privatePath) || fs.existsSync(publicPath)) {
+    if (!fs.existsSync(privatePath) || !fs.existsSync(publicPath)) throw new Error('incomplete_existing_edge_keypair');
+    privateKey = fs.readFileSync(privatePath, 'utf8');
+    publicKey = fs.readFileSync(publicPath, 'utf8');
+  } else {
+    const pair = crypto.generateKeyPairSync('ed25519', {
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+    });
+    privateKey = pair.privateKey;
+    publicKey = pair.publicKey;
+    fs.writeFileSync(privatePath, privateKey, { mode: 0o600, flag: 'wx' });
+    fs.writeFileSync(publicPath, publicKey, { mode: 0o644, flag: 'wx' });
+  }
+  let ticket = '';
+  for await (const chunk of process.stdin) ticket += chunk;
+  ticket = ticket.trim();
+  if (!ticket) throw new Error('pairing_credential_not_provided');
+  const response = await fetch(env.UPSTREAM_HUB.replace(/\\/$/, '') + '/api/telemetry/edge/enroll', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ nodeId: env.NODE_ID, pairingCredential: ticket, publicKeyPem: publicKey }),
+    redirect: 'error',
+  });
+  ticket = '';
+  if (!response.ok) throw new Error('Edge enrollment rejected (HTTP ' + response.status + ')');
+  const result = await response.json();
+  fs.writeFileSync(identityPath, JSON.stringify({ nodeId: result.nodeId, enrolledAt: new Date().toISOString() }), { mode: 0o600, flag: 'wx' });
+  console.log('Owner-bound Edge identity enrolled. Private key remains on this Mac.');
+})().catch(error => { console.error(error.message); process.exit(1); });
+PAIRJS
+chmod 700 "\$PAIR_HELPER"
+if [[ ! -f "\$IDENTITY_FILE" ]]; then
+  echo "Obtain a pairing credential while signed in to this Hub; it expires in five minutes."
+  echo "The credential is entered only here and is never placed in a URL or environment variable."
+  IFS= read -r -s -p "Paste one-time Edge pairing credential (input hidden): " PAIRING_CREDENTIAL </dev/tty
+  echo ""
+  [[ -n "\$PAIRING_CREDENTIAL" ]] || die "Pairing credential is required"
+  printf '%s' "\$PAIRING_CREDENTIAL" | "\$NODE_BIN" "\$PAIR_HELPER" || die "Edge pairing failed; the generated key is retained for a deliberate retry."
+  unset PAIRING_CREDENTIAL
+else
+  [[ -f "\${INSTALL_DIR}/edge-ed25519-private.pem" && -f "\${INSTALL_DIR}/edge-ed25519-public.pem" ]] || die "Existing Edge identity is missing its keypair; refusing to replace it."
+  ok "Existing enrolled Edge identity and keys preserved"
+fi
+chmod 600 "\${INSTALL_DIR}/edge-ed25519-private.pem" "\$IDENTITY_FILE" 2>/dev/null || true
+
 # ── Phase 6: LaunchAgent (nginx is managed by brew services) ─────────────────
 step "Phase 6 — LaunchAgent (edge heartbeat)"
 LA_DIR="\$HOME/Library/LaunchAgents"
 mkdir -p "\$LA_DIR"
-NODE_BIN=$(which node 2>/dev/null || echo "\${BREW_PREFIX}/bin/node")
 
-# Edge heartbeat — pushes a registration beacon to the hub every 60 s
+# Edge heartbeat — sends Ed25519-signed owner-bound beacons every 60 s
 HEARTBEAT_JS="\${INSTALL_DIR}/heartbeat.js"
 cat > "\$HEARTBEAT_JS" <<'JSEOF'
-const https = require('https'); const http = require('http');
-const env = require('fs').readFileSync(process.env.HOME + '/.guardian-posse-edge/.env.edge', 'utf8')
-  .split('\\n').reduce((a, l) => {
-    const splitAt = l.indexOf('=');
-    if (splitAt <= 0) return a;
-    a[l.slice(0, splitAt).trim()] = l.slice(splitAt + 1).trim();
-    return a;
-  }, {});
-function beat() {
-  const payload = JSON.stringify({ nodeId: env.NODE_ID, role: 'edge', edgePort: env.EDGE_PORT, ts: new Date().toISOString() });
-  const url = new URL((env.UPSTREAM_HUB || 'http://localhost') + '/api/telemetry/edge-heartbeat');
-  const lib = url.protocol === 'https:' ? https : http;
-  const req = lib.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': env.KOJIE_API_KEY, 'Content-Length': Buffer.byteLength(payload) }}, r => {
-    process.stdout.write('[' + new Date().toISOString().slice(11,19) + '] beat ' + r.statusCode + '\\n');
-  });
-  req.on('error', e => process.stdout.write('[WARN] heartbeat: ' + e.message + '\\n'));
-  req.write(payload); req.end();
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const dir = path.join(process.env.HOME, '.guardian-posse-edge');
+const env = Object.fromEntries(fs.readFileSync(path.join(dir, '.env.edge'), 'utf8').split('\\n').map(line => {
+  const i = line.indexOf('='); return i > 0 ? [line.slice(0, i), line.slice(i + 1)] : ['', ''];
+}).filter(([k]) => k));
+const privateKey = crypto.createPrivateKey(fs.readFileSync(path.join(dir, 'edge-ed25519-private.pem')));
+const seqFile = path.join(dir, 'heartbeat-sequence');
+async function beat() {
+  try {
+    const sequence = Number(fs.existsSync(seqFile) ? fs.readFileSync(seqFile, 'utf8') : '0') + 1;
+    if (!Number.isSafeInteger(sequence)) throw new Error('sequence_exhausted');
+    const temporary = seqFile + '.tmp';
+    fs.writeFileSync(temporary, String(sequence), { mode: 0o600 });
+    fs.renameSync(temporary, seqFile);
+    const body = { nodeId: env.NODE_ID, sequence, timestamp: new Date().toISOString(), nonce: crypto.randomBytes(18).toString('base64url') };
+    const canonical = Buffer.from(JSON.stringify(body), 'utf8');
+    body.signature = crypto.sign(null, canonical, privateKey).toString('base64');
+    const response = await fetch(env.UPSTREAM_HUB.replace(/\\/$/, '') + '/api/telemetry/edge/signed-heartbeat', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+    });
+    process.stdout.write('[' + new Date().toISOString().slice(11,19) + '] signed beat ' + response.status + '\\n');
+  } catch (error) {
+    process.stdout.write('[WARN] signed heartbeat unavailable: ' + (error.code || error.name || 'request_failed') + '\\n');
+  }
 }
 beat();
 setInterval(beat, 60000);
@@ -7183,67 +7280,25 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now pi-field-agent
 ok "pi-field-agent service started"
 
-# ── 5.5. HaK5 / OMG Cable C2 — loot auto-sync ────────────────
-step "5.5 -- HaK5 / OMG Cable C2 (loot auto-sync to hub)"
+# ── 5.5. Legacy HaK5 auto-sync migration ─────────────────────
+step "5.5 -- HaK5 / OMG Cable (operator-invoked collection only)"
 sudo mkdir -p /opt/guardian-posse/loot /opt/guardian-posse/scripts /etc/pi-cubed
-# udev rules catch HaK5 Signal Owl, Bash Bunny, WiFi Pineapple, USB Rubber Ducky,
-# and OMG Cable when they connect; loot-sync.sh mounts, copies /loot, POSTs to hub.
-sudo tee /etc/udev/rules.d/99-gp-hak5.rules >/dev/null <<'UDEVEOF'
-# Guardian Posse(tm) HaK5 / OMG Cable Loot Auto-Sync
-SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="0f50", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
-SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="1b4f", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
-SUBSYSTEM=="usb", ACTION=="add", ATTRS{idVendor}=="16d0", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
-SUBSYSTEM=="block", ACTION=="add", ENV{ID_VENDOR}=="Hak5", RUN+="/opt/guardian-posse/scripts/loot-sync.sh"
-UDEVEOF
-sudo udevadm control --reload-rules 2>/dev/null || true
+# Remove the legacy auto-trigger before replacing its unsafe collector.
+sudo rm -f /etc/udev/rules.d/99-gp-hak5.rules
 
-sudo tee /opt/guardian-posse/scripts/loot-sync.sh >/dev/null <<LOOTEOF
+# Keep the old command path as an explicit disabled notice for upgrade safety.
+sudo tee /opt/guardian-posse/scripts/loot-sync.sh >/dev/null <<'DISABLEDLOOTEOF'
 #!/usr/bin/env bash
-# Guardian Posse(tm) HaK5 Loot Sync — triggered by udev on device connect
-source /etc/pi-cubed/agent.env 2>/dev/null || true
-HUB="\\\${UPSTREAM_URL:-http://REPLACE-WITH-PI1-IP:8080}"
-LOOT_BASE="/opt/guardian-posse/loot"
-TIMESTAMP=\\\$(date -u +%Y%m%d_%H%M%S)
-LOG="/tmp/gp-loot-sync.log"
-log() { echo "[\\\$(date -u +%H:%M:%SZ)] \\\$*" | tee -a "\\\$LOG"; }
-log "=== HaK5 loot sync triggered: \\\$TIMESTAMP ==="
-# Mount each candidate block device and harvest /loot
-for DEV in /dev/sd[b-z]1 /dev/sd[b-z]; do
-  [ -b "\\\$DEV" ] || continue
-  MNT="/tmp/gp-hak5-\\\$\\\$"
-  mkdir -p "\\\$MNT"
-  mount "\\\$DEV" "\\\$MNT" -o ro 2>/dev/null || { rmdir "\\\$MNT" 2>/dev/null; continue; }
-  log "Mounted \\\$DEV"
-  if [ -d "\\\$MNT/loot" ]; then
-    DEST="\\\$LOOT_BASE/\\\$TIMESTAMP-\\\$(basename \\\$DEV)"
-    mkdir -p "\\\$DEST"
-    cp -r "\\\$MNT/loot/." "\\\$DEST/"
-    COUNT=\\\$(find "\\\$DEST" -type f | wc -l)
-    log "Copied \\\$COUNT files → \\\$DEST"
-    # POST to hub /api/loot/ingest
-    curl -sf -X POST "\\\$HUB/api/loot/ingest" \\
-      -H "Content-Type: application/json" \\
-      -H "x-api-key: \\\${KOJIE_API_KEY:-}" \\
-      -d "{\"timestamp\":\"\\\$TIMESTAMP\",\"device\":\"\\\$DEV\",\"fileCount\":\\\$COUNT,\"nodeId\":\"\\\${NODE_ID:-pi2}\"}" \\
-      >> "\\\$LOG" 2>&1 && log "Hub notified: \\\$HUB/api/loot" \\
-      || log "Hub POST failed — loot saved locally at \\\$DEST"
-  fi
-  umount "\\\$MNT" 2>/dev/null; rmdir "\\\$MNT" 2>/dev/null
-done
-# OMG Cable / serial payloads
-for TTY in /dev/ttyUSB* /dev/ttyACM*; do
-  [ -c "\\\$TTY" ] || continue
-  log "Serial device detected: \\\$TTY"
-  echo "\\\$(date -u +%Y-%m-%dT%H:%M:%SZ) \\\$TTY" >> "\\\$LOOT_BASE/detected-serial-devices.txt"
-done
-log "Done — loot at \\\$LOOT_BASE/\\\$TIMESTAMP-*"
-LOOTEOF
+set -euo pipefail
+echo 'This legacy collector is disabled; it performs no device scans, copies, or uploads.'
+echo 'Use scripts/spiderclaw-pi/install-pentest-pi.sh and operator-invoked collection only after manually mounting authorized HaK5 media.'
+exit 1
+DISABLEDLOOTEOF
 sudo chmod +x /opt/guardian-posse/scripts/loot-sync.sh
-ok "HaK5 udev rule installed (auto-triggers on device plug)"
-ok "loot-sync.sh → /opt/guardian-posse/scripts/loot-sync.sh"
-ok "Loot archive → /opt/guardian-posse/loot/"
-warn "Plug in HaK5 device to trigger auto-sync"
-warn "Manual sync: sudo /opt/guardian-posse/scripts/loot-sync.sh"
+sudo udevadm control --reload-rules
+ok "Legacy HaK5 udev rule removed; old loot-sync.sh replaced with a disabled notice"
+ok "Existing loot evidence retained at /opt/guardian-posse/loot/"
+warn "Do not use automatic USB scans or transfers. Use scripts/spiderclaw-pi/install-pentest-pi.sh with operator-invoked mounted HaK5 collection."
 
 # ── 6. ARCS™ self-certification (FAM-ARC GP-#1493–#1502) ─────
 step "6 — ARCS™ Automated Rapid Certification"

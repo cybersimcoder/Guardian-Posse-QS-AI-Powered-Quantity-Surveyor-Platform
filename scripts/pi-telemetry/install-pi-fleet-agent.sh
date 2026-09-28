@@ -172,6 +172,9 @@ try {
     process.stdout.write("API heartbeat: no locally cached accepted heartbeat; check Hub for authoritative status\n");
   }
   process.stdout.write("This status does not detect the peer Pi or prove physical location.\n");
+  process.stdout.write("Read-only local evidence browser: http://127.0.0.1:8765/ (when the installed agent service is running, including pending/offline enrollment).\n");
+  process.stdout.write("For remote access, use an SSH tunnel: ssh -L 8765:127.0.0.1:8765 <pi-user>@<pi-address>, then open that link locally.\n");
+  process.stdout.write("The browser binds to loopback only; it is not the separate SpiderClaw Pi1 UI on port 80.\n");
 } catch {
   process.stderr.write("ERROR: could not read the local Pi fleet identity status\n");
   process.exitCode = 1;
@@ -347,7 +350,20 @@ NODE
       return 1
     fi
   else
-    echo "Pi fleet service is installed but not started: signed enrollment is pending."
+    if systemctl is-active --quiet pi-fleet-agent.service; then
+      if ! systemctl enable pi-fleet-agent.service; then
+        rollback_install
+        echo "could not enable the Pi fleet service; previous files were restored" >&2
+        return 1
+      fi
+      echo "Pi fleet service was already running; local evidence remains available while enrollment is pending."
+    elif ! systemctl enable --now pi-fleet-agent.service; then
+      rollback_install
+      echo "could not start the Pi fleet service for pending local evidence; previous files were restored" >&2
+      return 1
+    else
+      echo "Pi fleet service started for the read-only local evidence browser; signed enrollment is pending."
+    fi
   fi
 
   INSTALL_STATUS="$status"

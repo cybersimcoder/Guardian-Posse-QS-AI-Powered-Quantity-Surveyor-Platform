@@ -26,6 +26,8 @@ describe("owner governance evidence", () => {
     expect(parseGovernanceChain(example).events[0].roleReported).toBe("sovereign");
     expect(() => parseGovernanceChain({ ...example, events: [{ ...example.events[0], mappingStatus: "mapped" }] })).toThrow();
     expect(() => parseGovernanceChain({ ...example, events: undefined })).toThrow();
+    expect(parseGovernanceChain({ ...example, events: [{ ...example.events[0], publicNodeId: "pi1", publicKeyId: "verified-key" }] }).events[0].publicKeyId).toBe("verified-key");
+    expect(() => parseGovernanceChain({ ...example, events: [{ ...example.events[0], publicKeyId: 8 }] })).toThrow("Invalid");
   });
 
   it("ages the snapshot from server capturedAt rather than last fetch time", () => {
