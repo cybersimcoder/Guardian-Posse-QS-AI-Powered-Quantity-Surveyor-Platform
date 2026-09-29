@@ -29,3 +29,4 @@ export * from "./c2-edge-bridge";
 export * from "./guardian-governor";
 export * from "./mint-layer3-evidence";
 export * from "./otcomply-project-bindings";
+export * from "./regulatory-calculation-runs";

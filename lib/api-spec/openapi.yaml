@@ -186,13 +186,7 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [campaignId, ownerId]
-              properties:
-                campaignId: { type: string }
-                ownerId: { type: string }
+            schema: { $ref: "#/components/schemas/Pi2CampaignOwnerBindingInput" }
       responses:
         "201":
           description: Campaign owner binding created or confirmed.
@@ -2890,6 +2884,84 @@ paths:
         "403": { $ref: "#/components/responses/Forbidden" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /regulatory-calculation-runs/dcgl:
+    post:
+      operationId: createDcglRegulatoryCalculationRun
+      tags: [marssim]
+      summary: Record an immutable DCGL screening calculation run
+      description: >
+        Requires an authenticated session. The server calculates the comparison
+        and records the exact operator-declared context and inputs. The fixed
+        source is 10 CFR 20.1402, recorded as a release criterion, not a DCGL_W
+        derivation. NUREG-1757 is identified separately as guidance. Source
+        documents are not fetched or validated, document references are
+        operator-declared, and results are screening only, not release
+        authorization or a determination of regulatory compliance.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DcglRegulatoryRunInput" }
+      responses:
+        "201":
+          description: New immutable screening run recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DcglRegulatoryRunResponse" }
+        "200":
+          description: Exact idempotent retry; returns the original run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DcglRegulatoryRunResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: Idempotency key was already used for different content
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+        "422":
+          description: Input is well-formed JSON but invalid for a DCGL screening run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    get:
+      operationId: listMyDcglRegulatoryCalculationRuns
+      tags: [marssim]
+      summary: List DCGL screening runs belonging to the authenticated user
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        "200":
+          description: Owner-scoped immutable DCGL screening runs
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DcglRegulatoryRunList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /regulatory-calculation-runs/dcgl/{runId}:
+    get:
+      operationId: getMyDcglRegulatoryCalculationRun
+      tags: [marssim]
+      summary: Get one DCGL screening run belonging to the authenticated user (owner-scoped)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Owner-scoped immutable DCGL screening run
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DcglRegulatoryRun" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
 components:
   securitySchemes:
     BearerAuth:
@@ -2999,6 +3071,93 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    DcglRegulatoryRunInput:
+      type: object
+      additionalProperties: false
+      required:
+        - idempotencyKey
+        - siteLabel
+        - surveyUnitLabel
+        - regulationEditionOrAsOf
+        - applicabilityRationale
+        - selectedCalculatorRationale
+        - siteBasisDocumentRef
+        - siteBasisApprovalAssertion
+        - input
+      properties:
+        idempotencyKey: { type: string, format: uuid }
+        siteLabel: { type: string, minLength: 1, maxLength: 200 }
+        surveyUnitLabel: { type: string, minLength: 1, maxLength: 200 }
+        regulationEditionOrAsOf: { type: string, minLength: 1, maxLength: 160 }
+        applicabilityRationale: { type: string, minLength: 1, maxLength: 2000 }
+        selectedCalculatorRationale: { type: string, minLength: 1, maxLength: 2000 }
+        siteBasisDocumentRef: { type: string, minLength: 1, maxLength: 500 }
+        siteBasisApprovalAssertion:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Operator's assertion about the basis approval; never independently verified by this API.
+        input:
+          type: object
+          additionalProperties: false
+          required: [isotopeId, method, measuredDpm, dcglW, areaCm2]
+          properties:
+            isotopeId: { type: string, minLength: 1, maxLength: 80 }
+            method:
+              type: string
+              enum: [direct-scan, smear, lsc]
+            measuredDpm: { type: number, minimum: 0, maximum: 1000000000000 }
+            dcglW: { type: number, exclusiveMinimum: 0, maximum: 1000000000000, description: dpm/100 cm2 }
+            areaCm2: { type: number, exclusiveMinimum: 0, maximum: 1000000000 }
+    DcglRegulatoryRun:
+      type: object
+      required:
+        - runId
+        - actorEmail
+        - createdAt
+        - status
+        - context
+        - input
+        - output
+        - inputHash
+        - outputHash
+        - contextHash
+        - receiptDigest
+        - calculationVersion
+      properties:
+        runId: { type: string, format: uuid }
+        actorEmail: { type: string, format: email }
+        createdAt: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION]
+        calculationVersion: { type: string }
+        context:
+          type: object
+          additionalProperties: true
+        input:
+          type: object
+          additionalProperties: true
+        output:
+          type: object
+          additionalProperties: true
+        inputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        outputHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        contextHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        receiptDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+    DcglRegulatoryRunResponse:
+      type: object
+      required: [idempotent, run]
+      properties:
+        idempotent: { type: boolean }
+        run: { $ref: "#/components/schemas/DcglRegulatoryRun" }
+    DcglRegulatoryRunList:
+      type: object
+      required: [runs]
+      properties:
+        runs:
+          type: array
+          items: { $ref: "#/components/schemas/DcglRegulatoryRun" }
     GeospatialGovernanceScope:
       type: string
       enum: [governance:write, governance:read, codecs:request, posture:read]
@@ -6208,6 +6367,13 @@ components:
         avgCpi:
           type: ["number", "null"]
       required: [totalProjects, activeProjects, totalActivities, projectsWithSimulation, portfolioHealthSummary, recentProjects]
+    Pi2CampaignOwnerBindingInput:
+      type: object
+      additionalProperties: false
+      required: [campaignId, ownerId]
+      properties:
+        campaignId: { type: string }
+        ownerId: { type: string }
     Pi2EvidenceReceipt:
       type: object
       additionalProperties: false

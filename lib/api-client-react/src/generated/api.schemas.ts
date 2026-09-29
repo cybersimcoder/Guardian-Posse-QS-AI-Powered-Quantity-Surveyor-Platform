@@ -5,6 +5,122 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type DcglRegulatoryRunInputInputMethod = typeof DcglRegulatoryRunInputInputMethod[keyof typeof DcglRegulatoryRunInputInputMethod];
+
+
+export const DcglRegulatoryRunInputInputMethod = {
+  'direct-scan': 'direct-scan',
+  smear: 'smear',
+  lsc: 'lsc',
+} as const;
+
+export type DcglRegulatoryRunInputInput = {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  isotopeId: string;
+  method: DcglRegulatoryRunInputInputMethod;
+  /**
+     * @minimum 0
+     * @maximum 1000000000000
+     */
+  measuredDpm: number;
+  /**
+     * dpm/100 cm2
+     * @maximum 1000000000000
+     * @exclusiveMinimum 0
+     */
+  dcglW: number;
+  /**
+     * @maximum 1000000000
+     * @exclusiveMinimum 0
+     */
+  areaCm2: number;
+};
+
+export interface DcglRegulatoryRunInput {
+  idempotencyKey: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  siteLabel: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  surveyUnitLabel: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  regulationEditionOrAsOf: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  applicabilityRationale: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  selectedCalculatorRationale: string;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  siteBasisDocumentRef: string;
+  /**
+     * Operator's assertion about the basis approval; never independently verified by this API.
+     * @minLength 1
+     * @maxLength 1000
+     */
+  siteBasisApprovalAssertion: string;
+  input: DcglRegulatoryRunInputInput;
+}
+
+export type DcglRegulatoryRunStatus = typeof DcglRegulatoryRunStatus[keyof typeof DcglRegulatoryRunStatus];
+
+
+export const DcglRegulatoryRunStatus = {
+  SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION: 'SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION',
+} as const;
+
+export type DcglRegulatoryRunContext = { [key: string]: unknown };
+
+export type DcglRegulatoryRunInputProperty = { [key: string]: unknown };
+
+export type DcglRegulatoryRunOutput = { [key: string]: unknown };
+
+export interface DcglRegulatoryRun {
+  runId: string;
+  actorEmail: string;
+  createdAt: string;
+  status: DcglRegulatoryRunStatus;
+  calculationVersion: string;
+  context: DcglRegulatoryRunContext;
+  input: DcglRegulatoryRunInputProperty;
+  output: DcglRegulatoryRunOutput;
+  /** @pattern ^[a-f0-9]{64}$ */
+  inputHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  outputHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  contextHash: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  receiptDigest: string;
+}
+
+export interface DcglRegulatoryRunResponse {
+  idempotent: boolean;
+  run: DcglRegulatoryRun;
+}
+
+export interface DcglRegulatoryRunList {
+  runs: DcglRegulatoryRun[];
+}
+
 export type GeospatialGovernanceScope = typeof GeospatialGovernanceScope[keyof typeof GeospatialGovernanceScope];
 
 
@@ -2826,6 +2942,154 @@ export interface FpeDashboard {
   avgCpi?: number | null;
 }
 
+export interface Pi2CampaignOwnerBindingInput {
+  campaignId: string;
+  ownerId: string;
+}
+
+export type Pi2EvidenceReceiptType = typeof Pi2EvidenceReceiptType[keyof typeof Pi2EvidenceReceiptType];
+
+
+export const Pi2EvidenceReceiptType = {
+  pcap: 'pcap',
+  finding: 'finding',
+} as const;
+
+export type Pi2FindingMetadataSeverity = typeof Pi2FindingMetadataSeverity[keyof typeof Pi2FindingMetadataSeverity];
+
+
+export const Pi2FindingMetadataSeverity = {
+  info: 'info',
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+  critical: 'critical',
+} as const;
+
+export interface Pi2FindingMetadata {
+  kind: 'operator-observation';
+  severity: Pi2FindingMetadataSeverity;
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  summary: string;
+  /**
+     * @minLength 1
+     * @maxLength 4000
+     */
+  details: string;
+  observedAt: string;
+  /**
+     * @nullable
+     * @pattern ^[a-f0-9]{64}$
+     */
+  evidenceSha256: string | null;
+}
+
+export interface Pi2EvidenceReceipt {
+  version: 1;
+  algorithm: 'Ed25519';
+  /**
+     * @minLength 2
+     * @maxLength 128
+     */
+  nodeId: string;
+  /**
+     * @minLength 4
+     * @maxLength 136
+     */
+  keyId: string;
+  /**
+     * @minLength 2
+     * @maxLength 128
+     */
+  campaignId: string;
+  type: Pi2EvidenceReceiptType;
+  /**
+     * @maxLength 184
+     * @nullable
+     */
+  filename: string | null;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+  /**
+     * @minimum 0
+     * @maximum 104857600
+     */
+  sizeBytes: number;
+  issuedAt: string;
+  /** @pattern ^[A-Fa-f0-9-]{16,80}$ */
+  nonce: string;
+  metadata: Pi2FindingMetadata | null;
+  /**
+     * @minLength 1
+     * @maxLength 2048
+     */
+  signature: string;
+}
+
+export type Pi2EvidenceItemType = typeof Pi2EvidenceItemType[keyof typeof Pi2EvidenceItemType];
+
+
+export const Pi2EvidenceItemType = {
+  pcap: 'pcap',
+  finding: 'finding',
+} as const;
+
+/**
+ * Present only for verified PCAP captures; never a public object URL.
+ */
+export type Pi2EvidenceItemStorageMode = typeof Pi2EvidenceItemStorageMode[keyof typeof Pi2EvidenceItemStorageMode];
+
+
+export const Pi2EvidenceItemStorageMode = {
+  'app-storage': 'app-storage',
+  'hub-local-filesystem': 'hub-local-filesystem',
+} as const;
+
+export interface Pi2EvidenceItem {
+  id: string;
+  type: Pi2EvidenceItemType;
+  nodeId: string;
+  campaignId: string;
+  /** @nullable */
+  filename: string | null;
+  /** @pattern ^[a-f0-9]{64}$ */
+  sha256: string;
+  /** @minimum 0 */
+  sizeBytes: number;
+  /** @pattern ^[a-f0-9]{64}$ */
+  receiptHash: string;
+  metadata: Pi2FindingMetadata | null;
+  issuedAt: string;
+  acceptedAt: string;
+  origin: 'pi2-key-signed-handoff';
+  authorization: 'passive-campaign';
+  physicalCaptureOriginVerified: false;
+  analysis: 'not_performed';
+  /** Present only for verified PCAP captures; never a public object URL. */
+  readonly storageMode?: Pi2EvidenceItemStorageMode;
+}
+
+/**
+ * Actual post-acceptance notice status; skipped until an owner configures a private destination.
+ */
+export type Pi2EvidenceAcceptedZapierNotice = { [key: string]: unknown };
+
+export interface Pi2EvidenceAccepted {
+  ok: true;
+  duplicate: boolean;
+  evidence: Pi2EvidenceItem;
+  /** Actual post-acceptance notice status; skipped until an owner configures a private destination. */
+  zapierNotice: Pi2EvidenceAcceptedZapierNotice;
+}
+
+export interface Pi2EvidenceList {
+  ok: true;
+  evidence: Pi2EvidenceItem[];
+}
+
 /**
  * Invalid request
  */
@@ -2877,6 +3141,23 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type ListPi2CampaignOwnerBindings200BindingsItem = { [key: string]: unknown };
+
+export type ListPi2CampaignOwnerBindings200 = {
+  ok: true;
+  bindings: ListPi2CampaignOwnerBindings200BindingsItem[];
+};
+
+export type ListPi2EvidenceOwnerCandidates200OwnersItem = {
+  ownerId: string;
+  activeNodes: number;
+};
+
+export type ListPi2EvidenceOwnerCandidates200 = {
+  ok: true;
+  owners: ListPi2EvidenceOwnerCandidates200OwnersItem[];
+};
 
 export type GetWhiteLabelWorkspaceTelemetryParams = {
 /**
@@ -2967,4 +3248,12 @@ cursor?: CursorParameter;
  * @maximum 100
  */
 limit?: PageSizeParameter;
+};
+
+export type ListMyDcglRegulatoryCalculationRunsParams = {
+/**
+ * @minimum 1
+ * @maximum 100
+ */
+limit?: number;
 };

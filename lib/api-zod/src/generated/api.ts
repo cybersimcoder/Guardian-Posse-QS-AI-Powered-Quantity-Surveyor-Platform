@@ -9,6 +9,210 @@ import * as zod from 'zod';
 
 
 /**
+ * Verifies the active registered Ed25519 key, campaign-to-owner binding, canonical GP-PI2-EVIDENCE-v1 receipt, and exact uploaded bytes. This proves a signed handoff only, not physical capture origin or analysis. The signature covers UTF-8 bytes of "GP-PI2-EVIDENCE-v1" followed by a NUL byte and compact, recursively key-sorted JSON of every receipt field except signature. All fields, including null filename/metadata values when unused, remain part of the signed object.
+ * @summary Accept a key-signed passive Pi2 PCAP handoff
+ */
+export const uploadPi2SignedEvidenceHeaderXGPPi2EvidenceMax = 12000;
+
+
+
+export const UploadPi2SignedEvidenceHeader = zod.object({
+  "X-GP-Pi2-Evidence": zod.string().max(uploadPi2SignedEvidenceHeaderXGPPi2EvidenceMax).describe('Base64url-encoded Pi2EvidenceReceipt JSON.')
+})
+
+export const UploadPi2SignedEvidenceResponse = zod.unknown()
+
+
+/**
+ * Signed metadata only. The server does not generate analysis or assert physical-origin verification.
+ * @summary Accept a Pi-key-signed operator observation
+ */
+export const submitPi2SignedObservationBodyNodeIdMin = 2;
+export const submitPi2SignedObservationBodyNodeIdMax = 128;
+
+export const submitPi2SignedObservationBodyKeyIdMin = 4;
+export const submitPi2SignedObservationBodyKeyIdMax = 136;
+
+export const submitPi2SignedObservationBodyCampaignIdMin = 2;
+export const submitPi2SignedObservationBodyCampaignIdMax = 128;
+
+export const submitPi2SignedObservationBodyFilenameMax = 184;
+
+export const submitPi2SignedObservationBodySha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitPi2SignedObservationBodySizeBytesMin = 0;
+export const submitPi2SignedObservationBodySizeBytesMax = 104857600;
+
+export const submitPi2SignedObservationBodyNonceRegExp = new RegExp('^[A-Fa-f0-9-]{16,80}$');
+export const submitPi2SignedObservationBodyMetadataOneSummaryMax = 180;
+
+export const submitPi2SignedObservationBodyMetadataOneDetailsMax = 4000;
+
+export const submitPi2SignedObservationBodyMetadataOneEvidenceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitPi2SignedObservationBodySignatureMax = 2048;
+
+
+
+export const SubmitPi2SignedObservationBody = zod.object({
+  "version": zod.literal(1),
+  "algorithm": zod.literal("Ed25519"),
+  "nodeId": zod.string().min(submitPi2SignedObservationBodyNodeIdMin).max(submitPi2SignedObservationBodyNodeIdMax),
+  "keyId": zod.string().min(submitPi2SignedObservationBodyKeyIdMin).max(submitPi2SignedObservationBodyKeyIdMax),
+  "campaignId": zod.string().min(submitPi2SignedObservationBodyCampaignIdMin).max(submitPi2SignedObservationBodyCampaignIdMax),
+  "type": zod.enum(['pcap', 'finding']),
+  "filename": zod.string().max(submitPi2SignedObservationBodyFilenameMax).nullable(),
+  "sha256": zod.string().regex(submitPi2SignedObservationBodySha256RegExp),
+  "sizeBytes": zod.number().int().min(submitPi2SignedObservationBodySizeBytesMin).max(submitPi2SignedObservationBodySizeBytesMax),
+  "issuedAt": zod.date(),
+  "nonce": zod.string().regex(submitPi2SignedObservationBodyNonceRegExp),
+  "metadata": zod.union([zod.object({
+  "kind": zod.literal("operator-observation"),
+  "severity": zod.enum(['info', 'low', 'medium', 'high', 'critical']),
+  "summary": zod.string().min(1).max(submitPi2SignedObservationBodyMetadataOneSummaryMax),
+  "details": zod.string().min(1).max(submitPi2SignedObservationBodyMetadataOneDetailsMax),
+  "observedAt": zod.date(),
+  "evidenceSha256": zod.string().regex(submitPi2SignedObservationBodyMetadataOneEvidenceSha256RegExp).nullable()
+}),zod.null()]),
+  "signature": zod.string().min(1).max(submitPi2SignedObservationBodySignatureMax)
+})
+
+export const SubmitPi2SignedObservationResponse = zod.unknown()
+
+
+/**
+ * @summary List the signed evidence for the authenticated owner
+ */
+export const listMyPi2EvidenceResponseEvidenceItemSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const listMyPi2EvidenceResponseEvidenceItemSizeBytesMin = 0;
+
+export const listMyPi2EvidenceResponseEvidenceItemReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const listMyPi2EvidenceResponseEvidenceItemMetadataOneSummaryMax = 180;
+
+export const listMyPi2EvidenceResponseEvidenceItemMetadataOneDetailsMax = 4000;
+
+export const listMyPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ListMyPi2EvidenceResponse = zod.object({
+  "ok": zod.literal(true),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "type": zod.enum(['pcap', 'finding']),
+  "nodeId": zod.string(),
+  "campaignId": zod.string(),
+  "filename": zod.string().nullable(),
+  "sha256": zod.string().regex(listMyPi2EvidenceResponseEvidenceItemSha256RegExp),
+  "sizeBytes": zod.number().int().min(listMyPi2EvidenceResponseEvidenceItemSizeBytesMin),
+  "receiptHash": zod.string().regex(listMyPi2EvidenceResponseEvidenceItemReceiptHashRegExp),
+  "metadata": zod.union([zod.object({
+  "kind": zod.literal("operator-observation"),
+  "severity": zod.enum(['info', 'low', 'medium', 'high', 'critical']),
+  "summary": zod.string().min(1).max(listMyPi2EvidenceResponseEvidenceItemMetadataOneSummaryMax),
+  "details": zod.string().min(1).max(listMyPi2EvidenceResponseEvidenceItemMetadataOneDetailsMax),
+  "observedAt": zod.date(),
+  "evidenceSha256": zod.string().regex(listMyPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256RegExp).nullable()
+}),zod.null()]),
+  "issuedAt": zod.date(),
+  "acceptedAt": zod.date(),
+  "origin": zod.literal("pi2-key-signed-handoff"),
+  "authorization": zod.literal("passive-campaign"),
+  "physicalCaptureOriginVerified": zod.literal(false),
+  "analysis": zod.literal("not_performed"),
+  "storageMode": zod.enum(['app-storage', 'hub-local-filesystem']).optional().describe('Present only for verified PCAP captures; never a public object URL.')
+}))
+})
+
+
+/**
+ * @summary List evidence across owners for a global superadmin
+ */
+export const listGlobalPi2EvidenceResponseEvidenceItemSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+export const listGlobalPi2EvidenceResponseEvidenceItemSizeBytesMin = 0;
+
+export const listGlobalPi2EvidenceResponseEvidenceItemReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const listGlobalPi2EvidenceResponseEvidenceItemMetadataOneSummaryMax = 180;
+
+export const listGlobalPi2EvidenceResponseEvidenceItemMetadataOneDetailsMax = 4000;
+
+export const listGlobalPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256RegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ListGlobalPi2EvidenceResponse = zod.object({
+  "ok": zod.literal(true),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "type": zod.enum(['pcap', 'finding']),
+  "nodeId": zod.string(),
+  "campaignId": zod.string(),
+  "filename": zod.string().nullable(),
+  "sha256": zod.string().regex(listGlobalPi2EvidenceResponseEvidenceItemSha256RegExp),
+  "sizeBytes": zod.number().int().min(listGlobalPi2EvidenceResponseEvidenceItemSizeBytesMin),
+  "receiptHash": zod.string().regex(listGlobalPi2EvidenceResponseEvidenceItemReceiptHashRegExp),
+  "metadata": zod.union([zod.object({
+  "kind": zod.literal("operator-observation"),
+  "severity": zod.enum(['info', 'low', 'medium', 'high', 'critical']),
+  "summary": zod.string().min(1).max(listGlobalPi2EvidenceResponseEvidenceItemMetadataOneSummaryMax),
+  "details": zod.string().min(1).max(listGlobalPi2EvidenceResponseEvidenceItemMetadataOneDetailsMax),
+  "observedAt": zod.date(),
+  "evidenceSha256": zod.string().regex(listGlobalPi2EvidenceResponseEvidenceItemMetadataOneEvidenceSha256RegExp).nullable()
+}),zod.null()]),
+  "issuedAt": zod.date(),
+  "acceptedAt": zod.date(),
+  "origin": zod.literal("pi2-key-signed-handoff"),
+  "authorization": zod.literal("passive-campaign"),
+  "physicalCaptureOriginVerified": zod.literal(false),
+  "analysis": zod.literal("not_performed"),
+  "storageMode": zod.enum(['app-storage', 'hub-local-filesystem']).optional().describe('Present only for verified PCAP captures; never a public object URL.')
+}))
+})
+
+
+/**
+ * The capture is available only to its owner; filenames are never lookup keys.
+ * @summary Download a privately stored capture by opaque ID
+ */
+export const DownloadMyPi2CaptureParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DownloadMyPi2CaptureResponse = zod.unknown()
+
+
+/**
+ * @summary List explicit passive campaign owner bindings
+ */
+export const ListPi2CampaignOwnerBindingsResponse = zod.object({
+  "ok": zod.literal(true),
+  "bindings": zod.array(zod.object({
+
+}).passthrough())
+})
+
+
+/**
+ * Global-superadmin-only and immutable. Owner IDs are accepted here only for administration, never from evidence upload clients.
+ * @summary Bind an approved passive campaign to one registered owner
+ */
+export const BindPi2CampaignOwnerBody = zod.object({
+  "campaignId": zod.string(),
+  "ownerId": zod.string()
+})
+
+export const BindPi2CampaignOwnerResponse = zod.void()
+
+
+/**
+ * @summary List registered owner IDs available for campaign binding
+ */
+export const ListPi2EvidenceOwnerCandidatesResponse = zod.object({
+  "ok": zod.literal(true),
+  "owners": zod.array(zod.object({
+  "ownerId": zod.string(),
+  "activeNodes": zod.number().int()
+}))
+})
+
+
+/**
  * Resolves the caller from a verified Clerk session, verifies active workspace membership, and returns only node IDs assigned to the partner in the white-label registry. Receipt freshness is historical runtime evidence and does not assert that a local desktop GUI is currently running.
  * @summary Get the authenticated member's assigned Pi and desktop telemetry
  */
@@ -3720,3 +3924,142 @@ export const CreateFrameworkNativeSourceEvidenceResponse = zod.object({
   "sourceId": zod.enum(['cmmc-l1-hub', 'nist-ai-rmf-hub', 'nist800171r3-hub', 'iec62443-3-3-hub']),
   "ingestedAt": zod.date()
 }))
+
+
+/**
+ * Requires an authenticated session. The server calculates the comparison and records the exact operator-declared context and inputs. The fixed source is 10 CFR 20.1402, recorded as a release criterion, not a DCGL_W derivation. NUREG-1757 is identified separately as guidance. Source documents are not fetched or validated, document references are operator-declared, and results are screening only, not release authorization or a determination of regulatory compliance.
+ * @summary Record an immutable DCGL screening calculation run
+ */
+export const createDcglRegulatoryCalculationRunBodySiteLabelMax = 200;
+
+export const createDcglRegulatoryCalculationRunBodySurveyUnitLabelMax = 200;
+
+export const createDcglRegulatoryCalculationRunBodyRegulationEditionOrAsOfMax = 160;
+
+export const createDcglRegulatoryCalculationRunBodyApplicabilityRationaleMax = 2000;
+
+export const createDcglRegulatoryCalculationRunBodySelectedCalculatorRationaleMax = 2000;
+
+export const createDcglRegulatoryCalculationRunBodySiteBasisDocumentRefMax = 500;
+
+export const createDcglRegulatoryCalculationRunBodySiteBasisApprovalAssertionMax = 1000;
+
+export const createDcglRegulatoryCalculationRunBodyInputIsotopeIdMax = 80;
+
+export const createDcglRegulatoryCalculationRunBodyInputMeasuredDpmMin = 0;
+export const createDcglRegulatoryCalculationRunBodyInputMeasuredDpmMax = 1000000000000;
+
+export const createDcglRegulatoryCalculationRunBodyInputDcglWExclusiveMin = 0;
+export const createDcglRegulatoryCalculationRunBodyInputDcglWMax = 1000000000000;
+
+export const createDcglRegulatoryCalculationRunBodyInputAreaCm2ExclusiveMin = 0;
+export const createDcglRegulatoryCalculationRunBodyInputAreaCm2Max = 1000000000;
+
+
+
+export const CreateDcglRegulatoryCalculationRunBody = zod.object({
+  "idempotencyKey": zod.string().uuid(),
+  "siteLabel": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySiteLabelMax),
+  "surveyUnitLabel": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySurveyUnitLabelMax),
+  "regulationEditionOrAsOf": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodyRegulationEditionOrAsOfMax),
+  "applicabilityRationale": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodyApplicabilityRationaleMax),
+  "selectedCalculatorRationale": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySelectedCalculatorRationaleMax),
+  "siteBasisDocumentRef": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySiteBasisDocumentRefMax),
+  "siteBasisApprovalAssertion": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodySiteBasisApprovalAssertionMax).describe('Operator\'s assertion about the basis approval; never independently verified by this API.'),
+  "input": zod.object({
+  "isotopeId": zod.string().min(1).max(createDcglRegulatoryCalculationRunBodyInputIsotopeIdMax),
+  "method": zod.enum(['direct-scan', 'smear', 'lsc']),
+  "measuredDpm": zod.number().min(createDcglRegulatoryCalculationRunBodyInputMeasuredDpmMin).max(createDcglRegulatoryCalculationRunBodyInputMeasuredDpmMax),
+  "dcglW": zod.number().gt(createDcglRegulatoryCalculationRunBodyInputDcglWExclusiveMin).max(createDcglRegulatoryCalculationRunBodyInputDcglWMax).describe('dpm\/100 cm2'),
+  "areaCm2": zod.number().gt(createDcglRegulatoryCalculationRunBodyInputAreaCm2ExclusiveMin).max(createDcglRegulatoryCalculationRunBodyInputAreaCm2Max)
+})
+})
+
+export const createDcglRegulatoryCalculationRunResponseRunInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createDcglRegulatoryCalculationRunResponseRunOutputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createDcglRegulatoryCalculationRunResponseRunContextHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const createDcglRegulatoryCalculationRunResponseRunReceiptDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const CreateDcglRegulatoryCalculationRunResponse = zod.object({
+  "idempotent": zod.boolean(),
+  "run": zod.object({
+  "runId": zod.string().uuid(),
+  "actorEmail": zod.string().email(),
+  "createdAt": zod.date(),
+  "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
+  "calculationVersion": zod.string(),
+  "context": zod.record(zod.string(), zod.unknown()),
+  "input": zod.record(zod.string(), zod.unknown()),
+  "output": zod.record(zod.string(), zod.unknown()),
+  "inputHash": zod.string().regex(createDcglRegulatoryCalculationRunResponseRunInputHashRegExp),
+  "outputHash": zod.string().regex(createDcglRegulatoryCalculationRunResponseRunOutputHashRegExp),
+  "contextHash": zod.string().regex(createDcglRegulatoryCalculationRunResponseRunContextHashRegExp),
+  "receiptDigest": zod.string().regex(createDcglRegulatoryCalculationRunResponseRunReceiptDigestRegExp)
+})
+})
+
+
+/**
+ * @summary List DCGL screening runs belonging to the authenticated user
+ */
+export const listMyDcglRegulatoryCalculationRunsQueryLimitDefault = 50;
+export const listMyDcglRegulatoryCalculationRunsQueryLimitMax = 100;
+
+
+
+export const ListMyDcglRegulatoryCalculationRunsQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(1).max(listMyDcglRegulatoryCalculationRunsQueryLimitMax).default(listMyDcglRegulatoryCalculationRunsQueryLimitDefault)
+})
+
+export const listMyDcglRegulatoryCalculationRunsResponseRunsItemInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const listMyDcglRegulatoryCalculationRunsResponseRunsItemOutputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const listMyDcglRegulatoryCalculationRunsResponseRunsItemContextHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const listMyDcglRegulatoryCalculationRunsResponseRunsItemReceiptDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const ListMyDcglRegulatoryCalculationRunsResponse = zod.object({
+  "runs": zod.array(zod.object({
+  "runId": zod.string().uuid(),
+  "actorEmail": zod.string().email(),
+  "createdAt": zod.date(),
+  "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
+  "calculationVersion": zod.string(),
+  "context": zod.record(zod.string(), zod.unknown()),
+  "input": zod.record(zod.string(), zod.unknown()),
+  "output": zod.record(zod.string(), zod.unknown()),
+  "inputHash": zod.string().regex(listMyDcglRegulatoryCalculationRunsResponseRunsItemInputHashRegExp),
+  "outputHash": zod.string().regex(listMyDcglRegulatoryCalculationRunsResponseRunsItemOutputHashRegExp),
+  "contextHash": zod.string().regex(listMyDcglRegulatoryCalculationRunsResponseRunsItemContextHashRegExp),
+  "receiptDigest": zod.string().regex(listMyDcglRegulatoryCalculationRunsResponseRunsItemReceiptDigestRegExp)
+}))
+})
+
+
+/**
+ * @summary Get one DCGL screening run belonging to the authenticated user (owner-scoped)
+ */
+export const GetMyDcglRegulatoryCalculationRunParams = zod.object({
+  "runId": zod.coerce.string().uuid()
+})
+
+export const getMyDcglRegulatoryCalculationRunResponseInputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getMyDcglRegulatoryCalculationRunResponseOutputHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getMyDcglRegulatoryCalculationRunResponseContextHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getMyDcglRegulatoryCalculationRunResponseReceiptDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetMyDcglRegulatoryCalculationRunResponse = zod.object({
+  "runId": zod.string().uuid(),
+  "actorEmail": zod.string().email(),
+  "createdAt": zod.date(),
+  "status": zod.enum(['SCREENING_ONLY_NOT_RELEASE_AUTHORIZATION']),
+  "calculationVersion": zod.string(),
+  "context": zod.record(zod.string(), zod.unknown()),
+  "input": zod.record(zod.string(), zod.unknown()),
+  "output": zod.record(zod.string(), zod.unknown()),
+  "inputHash": zod.string().regex(getMyDcglRegulatoryCalculationRunResponseInputHashRegExp),
+  "outputHash": zod.string().regex(getMyDcglRegulatoryCalculationRunResponseOutputHashRegExp),
+  "contextHash": zod.string().regex(getMyDcglRegulatoryCalculationRunResponseContextHashRegExp),
+  "receiptDigest": zod.string().regex(getMyDcglRegulatoryCalculationRunResponseReceiptDigestRegExp)
+})

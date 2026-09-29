@@ -62,6 +62,10 @@ import type {
   CrmPipelineStage,
   CrmProjectContractKeyInput,
   CrmProjectContractKeyWorkspace,
+  DcglRegulatoryRun,
+  DcglRegulatoryRunInput,
+  DcglRegulatoryRunList,
+  DcglRegulatoryRunResponse,
   EmptyObjectInput,
   ErrorEnvelope,
   ForbiddenResponse,
@@ -116,7 +120,10 @@ import type {
   ListFpeActivitiesParams,
   ListGeospatialGovernanceEventsParams,
   ListMeasurementsParams,
+  ListMyDcglRegulatoryCalculationRunsParams,
   ListPhotosParams,
+  ListPi2CampaignOwnerBindings200,
+  ListPi2EvidenceOwnerCandidates200,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
@@ -124,6 +131,10 @@ import type {
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
+  Pi2CampaignOwnerBindingInput,
+  Pi2EvidenceAccepted,
+  Pi2EvidenceList,
+  Pi2EvidenceReceipt,
   ProgressClaim,
   Project,
   ProjectStats,
@@ -166,6 +177,629 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getUploadPi2SignedEvidenceUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/evidence/upload`
+}
+
+/**
+ * Verifies the active registered Ed25519 key, campaign-to-owner binding, canonical GP-PI2-EVIDENCE-v1 receipt, and exact uploaded bytes. This proves a signed handoff only, not physical capture origin or analysis. The signature covers UTF-8 bytes of "GP-PI2-EVIDENCE-v1" followed by a NUL byte and compact, recursively key-sorted JSON of every receipt field except signature. All fields, including null filename/metadata values when unused, remain part of the signed object.
+ * @summary Accept a key-signed passive Pi2 PCAP handoff
+ */
+export const uploadPi2SignedEvidence = async (uploadPi2SignedEvidenceBody: Blob, options?: Parameters<typeof customFetch>[1]): Promise<void | Pi2EvidenceAccepted> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void | Pi2EvidenceAccepted>(getUploadPi2SignedEvidenceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', ...getHeaders(options?.headers) },
+    body: uploadPi2SignedEvidenceBody
+  }
+);}
+
+
+
+
+
+export const getUploadPi2SignedEvidenceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadPi2SignedEvidence>>, TError,UploadPi2SignedEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadPi2SignedEvidence>>, TError,UploadPi2SignedEvidenceMutationVariables, TContext> => {
+
+const mutationKey = ['uploadPi2SignedEvidence'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadPi2SignedEvidence>>, UploadPi2SignedEvidenceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadPi2SignedEvidence(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadPi2SignedEvidenceMutationResult = NonNullable<Awaited<ReturnType<typeof uploadPi2SignedEvidence>>>
+    export type UploadPi2SignedEvidenceMutationBody = BodyType<Blob>
+    export type UploadPi2SignedEvidenceMutationError = ErrorType<void>
+    export type UploadPi2SignedEvidenceMutationVariables = {data: BodyType<Blob>}
+
+    /**
+ * @summary Accept a key-signed passive Pi2 PCAP handoff
+ */
+export const useUploadPi2SignedEvidence = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadPi2SignedEvidence>>, TError,UploadPi2SignedEvidenceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof uploadPi2SignedEvidence>>,
+        TError,
+        UploadPi2SignedEvidenceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadPi2SignedEvidenceMutationOptions(options));
+    }
+
+export const getSubmitPi2SignedObservationUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/evidence/finding`
+}
+
+/**
+ * Signed metadata only. The server does not generate analysis or assert physical-origin verification.
+ * @summary Accept a Pi-key-signed operator observation
+ */
+export const submitPi2SignedObservation = async (pi2EvidenceReceipt: Pi2EvidenceReceipt, options?: Parameters<typeof customFetch>[1]): Promise<void | Pi2EvidenceAccepted> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void | Pi2EvidenceAccepted>(getSubmitPi2SignedObservationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pi2EvidenceReceipt)
+  }
+);}
+
+
+
+
+
+export const getSubmitPi2SignedObservationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPi2SignedObservation>>, TError,SubmitPi2SignedObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitPi2SignedObservation>>, TError,SubmitPi2SignedObservationMutationVariables, TContext> => {
+
+const mutationKey = ['submitPi2SignedObservation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitPi2SignedObservation>>, SubmitPi2SignedObservationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitPi2SignedObservation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitPi2SignedObservationMutationResult = NonNullable<Awaited<ReturnType<typeof submitPi2SignedObservation>>>
+    export type SubmitPi2SignedObservationMutationBody = BodyType<Pi2EvidenceReceipt>
+    export type SubmitPi2SignedObservationMutationError = ErrorType<void>
+    export type SubmitPi2SignedObservationMutationVariables = {data: BodyType<Pi2EvidenceReceipt>}
+
+    /**
+ * @summary Accept a Pi-key-signed operator observation
+ */
+export const useSubmitPi2SignedObservation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPi2SignedObservation>>, TError,SubmitPi2SignedObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof submitPi2SignedObservation>>,
+        TError,
+        SubmitPi2SignedObservationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitPi2SignedObservationMutationOptions(options));
+    }
+
+export const getListMyPi2EvidenceUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/evidence/mine`
+}
+
+/**
+ * @summary List the signed evidence for the authenticated owner
+ */
+export const listMyPi2Evidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<Pi2EvidenceList> => {
+
+  return customFetch<Pi2EvidenceList>(getListMyPi2EvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyPi2EvidenceQueryKey = () => {
+    return [
+    `/api/telemetry/pi2/evidence/mine`
+    ] as const;
+    }
+
+
+export const getListMyPi2EvidenceQueryOptions = <TData = Awaited<ReturnType<typeof listMyPi2Evidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyPi2Evidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyPi2EvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyPi2Evidence>>> = ({ signal }) => listMyPi2Evidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyPi2Evidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyPi2EvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof listMyPi2Evidence>>>
+export type ListMyPi2EvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary List the signed evidence for the authenticated owner
+ */
+
+export function useListMyPi2Evidence<TData = Awaited<ReturnType<typeof listMyPi2Evidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyPi2Evidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyPi2EvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListGlobalPi2EvidenceUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/evidence/global`
+}
+
+/**
+ * @summary List evidence across owners for a global superadmin
+ */
+export const listGlobalPi2Evidence = async ( options?: Parameters<typeof customFetch>[1]): Promise<Pi2EvidenceList> => {
+
+  return customFetch<Pi2EvidenceList>(getListGlobalPi2EvidenceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGlobalPi2EvidenceQueryKey = () => {
+    return [
+    `/api/telemetry/pi2/evidence/global`
+    ] as const;
+    }
+
+
+export const getListGlobalPi2EvidenceQueryOptions = <TData = Awaited<ReturnType<typeof listGlobalPi2Evidence>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGlobalPi2Evidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGlobalPi2EvidenceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGlobalPi2Evidence>>> = ({ signal }) => listGlobalPi2Evidence({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGlobalPi2Evidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGlobalPi2EvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof listGlobalPi2Evidence>>>
+export type ListGlobalPi2EvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary List evidence across owners for a global superadmin
+ */
+
+export function useListGlobalPi2Evidence<TData = Awaited<ReturnType<typeof listGlobalPi2Evidence>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGlobalPi2Evidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGlobalPi2EvidenceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDownloadMyPi2CaptureUrl = (id: string,) => {
+
+
+
+
+  return `/api/telemetry/pi2/evidence/${id}/download`
+}
+
+/**
+ * The capture is available only to its owner; filenames are never lookup keys.
+ * @summary Download a privately stored capture by opaque ID
+ */
+export const downloadMyPi2Capture = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getDownloadMyPi2CaptureUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getDownloadMyPi2CaptureQueryKey = (id: string,) => {
+    return [
+    `/api/telemetry/pi2/evidence/${id}/download`
+    ] as const;
+    }
+
+
+export const getDownloadMyPi2CaptureQueryOptions = <TData = Awaited<ReturnType<typeof downloadMyPi2Capture>>, TError = ErrorType<void>>(id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadMyPi2Capture>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getDownloadMyPi2CaptureQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof downloadMyPi2Capture>>> = ({ signal }) => downloadMyPi2Capture(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadMyPi2Capture>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type DownloadMyPi2CaptureQueryResult = NonNullable<Awaited<ReturnType<typeof downloadMyPi2Capture>>>
+export type DownloadMyPi2CaptureQueryError = ErrorType<void>
+
+
+/**
+ * @summary Download a privately stored capture by opaque ID
+ */
+
+export function useDownloadMyPi2Capture<TData = Awaited<ReturnType<typeof downloadMyPi2Capture>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof downloadMyPi2Capture>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getDownloadMyPi2CaptureQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListPi2CampaignOwnerBindingsUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/campaign-bindings`
+}
+
+/**
+ * @summary List explicit passive campaign owner bindings
+ */
+export const listPi2CampaignOwnerBindings = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListPi2CampaignOwnerBindings200> => {
+
+  return customFetch<ListPi2CampaignOwnerBindings200>(getListPi2CampaignOwnerBindingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPi2CampaignOwnerBindingsQueryKey = () => {
+    return [
+    `/api/telemetry/pi2/campaign-bindings`
+    ] as const;
+    }
+
+
+export const getListPi2CampaignOwnerBindingsQueryOptions = <TData = Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPi2CampaignOwnerBindingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>> = ({ signal }) => listPi2CampaignOwnerBindings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPi2CampaignOwnerBindingsQueryResult = NonNullable<Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>>
+export type ListPi2CampaignOwnerBindingsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List explicit passive campaign owner bindings
+ */
+
+export function useListPi2CampaignOwnerBindings<TData = Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPi2CampaignOwnerBindings>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPi2CampaignOwnerBindingsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getBindPi2CampaignOwnerUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/campaign-bindings`
+}
+
+/**
+ * Global-superadmin-only and immutable. Owner IDs are accepted here only for administration, never from evidence upload clients.
+ * @summary Bind an approved passive campaign to one registered owner
+ */
+export const bindPi2CampaignOwner = async (pi2CampaignOwnerBindingInput: Pi2CampaignOwnerBindingInput, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<void>(getBindPi2CampaignOwnerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(pi2CampaignOwnerBindingInput)
+  }
+);}
+
+
+
+
+
+export const getBindPi2CampaignOwnerMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindPi2CampaignOwner>>, TError,BindPi2CampaignOwnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof bindPi2CampaignOwner>>, TError,BindPi2CampaignOwnerMutationVariables, TContext> => {
+
+const mutationKey = ['bindPi2CampaignOwner'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bindPi2CampaignOwner>>, BindPi2CampaignOwnerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  bindPi2CampaignOwner(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BindPi2CampaignOwnerMutationResult = NonNullable<Awaited<ReturnType<typeof bindPi2CampaignOwner>>>
+    export type BindPi2CampaignOwnerMutationBody = BodyType<Pi2CampaignOwnerBindingInput>
+    export type BindPi2CampaignOwnerMutationError = ErrorType<void>
+    export type BindPi2CampaignOwnerMutationVariables = {data: BodyType<Pi2CampaignOwnerBindingInput>}
+
+    /**
+ * @summary Bind an approved passive campaign to one registered owner
+ */
+export const useBindPi2CampaignOwner = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bindPi2CampaignOwner>>, TError,BindPi2CampaignOwnerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof bindPi2CampaignOwner>>,
+        TError,
+        BindPi2CampaignOwnerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBindPi2CampaignOwnerMutationOptions(options));
+    }
+
+export const getListPi2EvidenceOwnerCandidatesUrl = () => {
+
+
+
+
+  return `/api/telemetry/pi2/campaign-bindings/owners`
+}
+
+/**
+ * @summary List registered owner IDs available for campaign binding
+ */
+export const listPi2EvidenceOwnerCandidates = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListPi2EvidenceOwnerCandidates200> => {
+
+  return customFetch<ListPi2EvidenceOwnerCandidates200>(getListPi2EvidenceOwnerCandidatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPi2EvidenceOwnerCandidatesQueryKey = () => {
+    return [
+    `/api/telemetry/pi2/campaign-bindings/owners`
+    ] as const;
+    }
+
+
+export const getListPi2EvidenceOwnerCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPi2EvidenceOwnerCandidatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>> = ({ signal }) => listPi2EvidenceOwnerCandidates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPi2EvidenceOwnerCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>>
+export type ListPi2EvidenceOwnerCandidatesQueryError = ErrorType<void>
+
+
+/**
+ * @summary List registered owner IDs available for campaign binding
+ */
+
+export function useListPi2EvidenceOwnerCandidates<TData = Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPi2EvidenceOwnerCandidates>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPi2EvidenceOwnerCandidatesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetWhiteLabelWorkspaceTelemetryUrl = (slug: string,
     params?: GetWhiteLabelWorkspaceTelemetryParams,) => {
@@ -8928,3 +9562,237 @@ export const useCreateFrameworkNativeSourceEvidence = <TError = ErrorType<BadReq
       > => {
       return useMutation(getCreateFrameworkNativeSourceEvidenceMutationOptions(options));
     }
+
+export const getCreateDcglRegulatoryCalculationRunUrl = () => {
+
+
+
+
+  return `/api/regulatory-calculation-runs/dcgl`
+}
+
+/**
+ * Requires an authenticated session. The server calculates the comparison and records the exact operator-declared context and inputs. The fixed source is 10 CFR 20.1402, recorded as a release criterion, not a DCGL_W derivation. NUREG-1757 is identified separately as guidance. Source documents are not fetched or validated, document references are operator-declared, and results are screening only, not release authorization or a determination of regulatory compliance.
+ * @summary Record an immutable DCGL screening calculation run
+ */
+export const createDcglRegulatoryCalculationRun = async (dcglRegulatoryRunInput: DcglRegulatoryRunInput, options?: Parameters<typeof customFetch>[1]): Promise<DcglRegulatoryRunResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<DcglRegulatoryRunResponse>(getCreateDcglRegulatoryCalculationRunUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(dcglRegulatoryRunInput)
+  }
+);}
+
+
+
+
+
+export const getCreateDcglRegulatoryCalculationRunMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>, TError,CreateDcglRegulatoryCalculationRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>, TError,CreateDcglRegulatoryCalculationRunMutationVariables, TContext> => {
+
+const mutationKey = ['createDcglRegulatoryCalculationRun'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>, CreateDcglRegulatoryCalculationRunMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createDcglRegulatoryCalculationRun(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateDcglRegulatoryCalculationRunMutationResult = NonNullable<Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>>
+    export type CreateDcglRegulatoryCalculationRunMutationBody = BodyType<DcglRegulatoryRunInput>
+    export type CreateDcglRegulatoryCalculationRunMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>
+    export type CreateDcglRegulatoryCalculationRunMutationVariables = {data: BodyType<DcglRegulatoryRunInput>}
+
+    /**
+ * @summary Record an immutable DCGL screening calculation run
+ */
+export const useCreateDcglRegulatoryCalculationRun = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>, TError,CreateDcglRegulatoryCalculationRunMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createDcglRegulatoryCalculationRun>>,
+        TError,
+        CreateDcglRegulatoryCalculationRunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateDcglRegulatoryCalculationRunMutationOptions(options));
+    }
+
+export const getListMyDcglRegulatoryCalculationRunsUrl = (params?: ListMyDcglRegulatoryCalculationRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/regulatory-calculation-runs/dcgl?${stringifiedParams}` : `/api/regulatory-calculation-runs/dcgl`
+}
+
+/**
+ * @summary List DCGL screening runs belonging to the authenticated user
+ */
+export const listMyDcglRegulatoryCalculationRuns = async (params?: ListMyDcglRegulatoryCalculationRunsParams, options?: Parameters<typeof customFetch>[1]): Promise<DcglRegulatoryRunList> => {
+
+  return customFetch<DcglRegulatoryRunList>(getListMyDcglRegulatoryCalculationRunsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMyDcglRegulatoryCalculationRunsQueryKey = (params?: ListMyDcglRegulatoryCalculationRunsParams,) => {
+    return [
+    `/api/regulatory-calculation-runs/dcgl`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMyDcglRegulatoryCalculationRunsQueryOptions = <TData = Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>, TError = ErrorType<UnauthorizedResponse>>(params?: ListMyDcglRegulatoryCalculationRunsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMyDcglRegulatoryCalculationRunsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>> = ({ signal }) => listMyDcglRegulatoryCalculationRuns(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMyDcglRegulatoryCalculationRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>>
+export type ListMyDcglRegulatoryCalculationRunsQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary List DCGL screening runs belonging to the authenticated user
+ */
+
+export function useListMyDcglRegulatoryCalculationRuns<TData = Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>, TError = ErrorType<UnauthorizedResponse>>(
+ params?: ListMyDcglRegulatoryCalculationRunsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyDcglRegulatoryCalculationRuns>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMyDcglRegulatoryCalculationRunsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyDcglRegulatoryCalculationRunUrl = (runId: string,) => {
+
+
+
+
+  return `/api/regulatory-calculation-runs/dcgl/${runId}`
+}
+
+/**
+ * @summary Get one DCGL screening run belonging to the authenticated user (owner-scoped)
+ */
+export const getMyDcglRegulatoryCalculationRun = async (runId: string, options?: Parameters<typeof customFetch>[1]): Promise<DcglRegulatoryRun> => {
+
+  return customFetch<DcglRegulatoryRun>(getGetMyDcglRegulatoryCalculationRunUrl(runId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyDcglRegulatoryCalculationRunQueryKey = (runId: string,) => {
+    return [
+    `/api/regulatory-calculation-runs/dcgl/${runId}`
+    ] as const;
+    }
+
+
+export const getGetMyDcglRegulatoryCalculationRunQueryOptions = <TData = Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(runId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyDcglRegulatoryCalculationRunQueryKey(runId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>> = ({ signal }) => getMyDcglRegulatoryCalculationRun(runId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: runId !== null && runId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyDcglRegulatoryCalculationRunQueryResult = NonNullable<Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>>
+export type GetMyDcglRegulatoryCalculationRunQueryError = ErrorType<UnauthorizedResponse | NotFoundResponse>
+
+
+/**
+ * @summary Get one DCGL screening run belonging to the authenticated user (owner-scoped)
+ */
+
+export function useGetMyDcglRegulatoryCalculationRun<TData = Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>, TError = ErrorType<UnauthorizedResponse | NotFoundResponse>>(
+ runId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyDcglRegulatoryCalculationRun>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyDcglRegulatoryCalculationRunQueryOptions(runId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

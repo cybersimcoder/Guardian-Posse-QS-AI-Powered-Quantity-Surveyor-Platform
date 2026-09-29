@@ -15,6 +15,26 @@ import { setOTComplyProjectBindingSchemaReady } from "./otcomplyProjectBindingSc
 // CREATE TABLE IF NOT EXISTS is safe on every boot — additive only.
 const TABLES: { name: string; ddl: string }[] = [
   {
+    name: "regulatory_calculation_runs",
+    ddl: `CREATE TABLE IF NOT EXISTS regulatory_calculation_runs (
+      run_id UUID PRIMARY KEY,
+      actor_email TEXT NOT NULL,
+      idempotency_key UUID NOT NULL,
+      calculation_version TEXT NOT NULL,
+      status TEXT NOT NULL,
+      context_canonical TEXT NOT NULL,
+      input_canonical TEXT NOT NULL,
+      output_canonical TEXT NOT NULL,
+      context_hash TEXT NOT NULL,
+      input_hash TEXT NOT NULL,
+      output_hash TEXT NOT NULL,
+      request_hash TEXT NOT NULL,
+      receipt_digest TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL,
+      CONSTRAINT regulatory_calculation_runs_owner_idempotency_uq UNIQUE (actor_email, idempotency_key)
+    )`,
+  },
+  {
     name: "bartrbarn_governance_receipts",
     ddl: `CREATE TABLE IF NOT EXISTS bartrbarn_governance_receipts (
       id SERIAL PRIMARY KEY,
@@ -880,6 +900,10 @@ const TABLES: { name: string; ddl: string }[] = [
 ];
 
 const INDEXES: { name: string; ddl: string }[] = [
+  {
+    name: "regulatory_calculation_runs_owner_created_idx",
+    ddl: "CREATE INDEX IF NOT EXISTS regulatory_calculation_runs_owner_created_idx ON regulatory_calculation_runs (actor_email, created_at DESC)",
+  },
   // Project calc pins: unique (project_id, calc_path); lookup by project
   { name: "qs_project_calc_pins_unique",       ddl: "CREATE UNIQUE INDEX IF NOT EXISTS qs_project_calc_pins_unique       ON qs_project_calc_pins (project_id, calc_path)" },
   { name: "qs_project_calc_pins_project_idx",  ddl: "CREATE INDEX IF NOT EXISTS qs_project_calc_pins_project_idx        ON qs_project_calc_pins (project_id, sort_order)" },

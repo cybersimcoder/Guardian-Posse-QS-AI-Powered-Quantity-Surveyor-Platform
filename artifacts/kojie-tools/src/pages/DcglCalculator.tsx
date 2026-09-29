@@ -4,7 +4,6 @@ import SiteMeta from "@/components/SiteMeta";
 import RegGuideCallout from "@/components/RegGuideCallout";
 import { PLATFORM_URL } from "@/lib/platform";
 import CalcLeadCapture from "@/components/CalcLeadCapture";
-import FailCTA from "@/components/FailCTA";
 import { trackCalcUse } from "@/lib/calcTrack";
 import { bridgeDcgl, bridgeNuclide } from "@/lib/calcDataBridge";
 import GuardianContextBanner from "@/components/GuardianContextBanner";
@@ -14,6 +13,7 @@ import PrintButton from "@/components/PrintButton";
 import NuclearAIPanel from "@/components/NuclearAIPanel";
 import { findNuclide } from "@/ontology";
 import { ScreeningEvidencePanel } from "@/components/MarssimEvidence";
+import DcglGovernedRuns from "@/components/DcglGovernedRuns";
 
 // Wired through the ontology so DCGL_W changes propagate to every
 // calculator that imports the same nuclide registry (SumOfFractions,
@@ -39,7 +39,7 @@ const ISOTOPES = [
       halfLife: n.halfLife,
       notes: n.notes ?? "",
     })),
-  { id: "custom", label: "Custom Isotope (enter DCGL_W)", dcglW: 0, unit: "dpm/100cm²" as const, scannable: true, halfLife: "—", notes: "Enter the site-specific DCGL_W approved by your Radiation Protection Supervisor and accepted by the NRC/EPA." },
+  { id: "custom", label: "Custom Isotope (enter a screening value)", dcglW: 0, unit: "dpm/100cm²" as const, scannable: true, halfLife: "—", notes: "Enter a DCGL_W value to compare. This tool does not verify its source, site applicability, or approval." },
 ];
 
 const METHODS = [
@@ -82,12 +82,12 @@ export default function DcglCalculator() {
 
   const dcglEngNote = hasResult && ratio ? (
     !pass
-      ? `Screening flag at ${ratio}% of DCGL_W — measured ${measuredVal.toLocaleString()} dpm exceeds the entered ${scaledDcgl.toLocaleString()} dpm comparison value for ${isotopeId}. Verify the approved site-specific DCGL, measurement basis, surface-area treatment, and Final Status Survey procedure before determining disposition. Run the applicable adjusted-reference WRS or Sign Test at survey-unit level; this single-point comparison is not a release decision or a dose calculation.`
+      ? `Above the entered DCGL_W screening value at ${ratio}% — measured ${measuredVal.toLocaleString()} dpm exceeds the entered ${scaledDcgl.toLocaleString()} dpm comparison value for ${isotopeId}. Verify the DCGL source and applicability, measurement basis, surface-area treatment, and relevant site procedure. This single-point comparison does not determine disposition, release, or dose.`
     : Number(ratio) > 90
-      ? `Near the entered DCGL_W at ${ratio}% for ${isotopeId}. A single-point comparison is not survey-unit clearance. Confirm the approved DCGL and measurement basis, evaluate elevated measurements under the FSS/LTP procedure, and use the adjusted-reference WRS or Sign Test required by the survey design.`
+      ? `At or below, and near, the entered DCGL_W screening value at ${ratio}% for ${isotopeId}. A single-point comparison does not determine survey-unit status. Confirm the DCGL source and measurement basis, then follow applicable site survey procedures.`
     : Number(ratio) > 50
-      ? `Below the entered DCGL_W at ${ratio}% for ${isotopeId}. Record the result with its measurement basis and uncertainty, then apply the approved survey-unit decision process. This tool does not derive dose or establish unrestricted release eligibility.`
-      : `Well below the entered DCGL_W at ${ratio}% for ${isotopeId}. Retain the result and its measurement basis in the FSS data package; complete the approved survey-unit statistical and elevated-measurement evaluations before making a release determination.`
+      ? `At or below the entered DCGL_W screening value at ${ratio}% for ${isotopeId}. Retain the result with its measurement basis and uncertainty; this tool does not derive dose or determine survey-unit status.`
+      : `Well below the entered DCGL_W screening value at ${ratio}% for ${isotopeId}. Retain the result with its measurement basis; a single-point comparison does not determine survey-unit status or release.`
   ) : undefined;
 
   useEffect(() => {
@@ -106,9 +106,7 @@ export default function DcglCalculator() {
     const safe = (s: string, fallback = "—") => esc(s) || fallback;
     if (!hasResult) return;
     const now = new Date();
-    const verdictColor = pass ? "#16a34a" : "#dc2626";
-    const emcThreshold = dcglW * 3;
-    const isEmc = measuredVal > emcThreshold;
+    const verdictColor = "#b45309";
     const methodLabel = method === "direct-scan" ? "Direct Scan Survey (GM Detector)"
       : method === "smear" ? "Smear / Wipe Survey"
       : "Liquid Scintillation Counting (LSC)";
@@ -144,8 +142,6 @@ export default function DcglCalculator() {
   .verdict-label { font-size: 8.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: ${verdictColor}; }
   .verdict-text { font-size: 16pt; font-weight: bold; color: ${verdictColor}; margin: 4px 0; }
   .verdict-sub { font-size: 9pt; color: #555; }
-  .emc-box { background: #fef2f2; border: 2px solid #dc2626; border-radius: 3px; padding: 10px 14px; margin: 12px 0; }
-  .emc-title { font-weight: bold; color: #dc2626; font-size: 10pt; }
   .caveat { background: #fefce8; border: 1px solid #fde68a; padding: 8px 12px; font-size: 8.5pt; color: #78350f; margin: 12px 0; border-radius: 3px; }
   .reg-cite { font-size: 8.5pt; color: #475569; margin: 3px 0; padding-left: 14px; }
   section { margin-bottom: 4px; }
@@ -163,10 +159,10 @@ export default function DcglCalculator() {
 
   <div class="header-box">
     <div class="header-top">
-      <h1>${esc(meta.reportTitle) || "MARSSIM Final Status Survey — Individual Measurement Record"}</h1>
+      <h1>${esc(meta.reportTitle) || "DCGL Screening Comparison — Individual Measurement Record"}</h1>
       ${meta.organization ? `<div style="margin-top:8px;font-weight:bold;color:#fff">${esc(meta.organization)}</div>` : ""}
-      <div class="sub">DCGL Comparison · 10 CFR 20.1402 Unrestricted Release Criterion</div>
-      <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">NUREG-1575 Rev. 1 (MARSSIM) · NUREG-1757 Vol. 2 Rev. 2 (July 2022)</div>
+      <div class="sub">Entered DCGL_W Screening Comparison · Not a release determination</div>
+      <div class="sub" style="color:#fdba74;font-size:9pt;margin-top:4px">10 CFR 20.1402 dose criterion · NUREG-1757 and NUREG-1575 provide guidance</div>
     </div>
     <div class="header-meta">
       <div class="meta-cell"><span class="meta-label">Report Number</span><span class="meta-value">${safe(meta.reportNo)}</span></div>
@@ -183,10 +179,7 @@ export default function DcglCalculator() {
   </div>
 
   <div class="caveat">
-    <strong>Notice:</strong> This record was generated by the Kojie DCGL Calculator.
-    A single-point DCGL comparison does not constitute survey unit clearance —
-    the governing clearance decision is the WRS or Sign Test at survey unit level per NUREG-1575 Ch. 9.
-    Results must be reviewed and countersigned by a licensed health physicist.
+    <strong>Screening only:</strong> This record compares one measured value with an entered DCGL_W value. It does not verify the source, approval, or site applicability of the entered value; calculate dose; determine an EMC outcome; or establish survey-unit disposition, unrestricted release, or regulatory compliance.
   </div>
 
   <section>
@@ -209,63 +202,43 @@ export default function DcglCalculator() {
     <table>
       <thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>DCGL<sub>W</sub> entered for screening</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>Confirm approved site-specific basis</td></tr>
+        <tr><td>DCGL<sub>W</sub> entered for screening</td><td>${dcglW.toLocaleString()} dpm/100cm²</td><td>Source, site applicability, and approval are not verified</td></tr>
         <tr><td>DCGL<sub>W</sub> scaled to survey area (${area} cm²)</td><td>${scaledDcgl.toLocaleString()} dpm</td><td>DCGL<sub>W</sub> × (${area} / 100)</td></tr>
         <tr><td>Measured activity</td><td>${measuredVal.toLocaleString()} dpm</td><td>Field measurement</td></tr>
         <tr><td>Fraction of DCGL<sub>W</sub></td><td>${ratio}%</td><td>${Number(ratio) > 90 ? "High — marginal" : Number(ratio) > 50 ? "Moderate" : "Low"}</td></tr>
-        <tr><td>Site dose model</td><td>Not calculated by this screening tool</td><td>Use approved site-specific model</td></tr>
-        <tr><td>EMC planning value (= 3 × DCGL<sub>W</sub>)</td><td>${emcThreshold.toLocaleString()} dpm/100cm²</td><td>Confirm FSS/LTP criterion before use</td></tr>
-        <tr><td>EMC screening flag</td><td class="${isEmc ? "color:#dc2626;font-weight:bold" : ""}">${isEmc ? "Review required" : "No flag at entered planning value"}</td><td>Measured ${isEmc ? ">" : "≤"} entered planning value</td></tr>
+        <tr><td>Dose / release / survey-unit determination</td><td>Not calculated</td><td>Outside this single-point comparison</td></tr>
+        <tr><td>Elevated Measurement Comparison (EMC)</td><td>Not evaluated</td><td>Requires applicable site-specific basis and procedure</td></tr>
       </tbody>
     </table>
 
     <div class="verdict-box">
-      <div class="verdict-label">DCGL Comparison Result</div>
-      <div class="verdict-text">${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL<sub>W</sub></div>
+      <div class="verdict-label">Screening Comparison Result</div>
+      <div class="verdict-text">${pass ? "At or below" : "Above"} entered screening value — ${ratio}%</div>
       <div class="verdict-sub">
         ${measuredVal.toLocaleString()} dpm ${pass ? "≤" : ">"} ${scaledDcgl.toLocaleString()} dpm (entered DCGL<sub>W</sub> scaled to ${area} cm²) ·
-        Screening comparison only — use the approved site dose model and FSS procedure
+        This comparison does not verify the DCGL basis or determine dose, clearance, or disposition
       </div>
     </div>
 
-    ${isEmc ? `<div class="emc-box">
-      <p class="emc-title">EMC SCREENING FLAG — Review the Approved Site Procedure</p>
-      <p style="margin-top:6px;font-size:9.5pt">
-        The measured activity (${measuredVal.toLocaleString()} dpm) exceeds DCGL<sub>EMC</sub> 
-         (${emcThreshold.toLocaleString()} dpm = 3 × DCGL<sub>W</sub>). Evaluate this finding under the approved
-         FSS/LTP elevated-measurement criterion and document the basis for the selected disposition. This calculator
-         cannot establish that a particular multiplier or corrective-action path applies to this site.
-      </p>
-    </div>` : ""}
   </section>
 
   <section>
-    <h2>3. Next Steps</h2>
-    ${pass
-      ? `<p>This individual measurement passes the DCGL<sub>W</sub> comparison.</p>
-         <p>Include this data point in the survey unit dataset for the WRS or Sign Test (per survey class assignment). 
-         A single-point pass does not constitute survey unit clearance — the governing statistical decision is 
-         made at the unit level per NUREG-1575 §9.3.</p>
-         ${Number(ratio) > 90 ? "<p>Notice: Marginal result (&gt;90% of DCGL_W); flag as an elevated data point in the Survey Unit Summary Report.</p>" : ""}`
-      : `<p>This measurement fails the DCGL<sub>W</sub> criterion. Required actions:</p>
-         <p>1. Issue a Non-Conformance Report (NCR) identifying the elevated location.</p>
-         <p>2. Perform targeted decontamination at this location.</p>
-         <p>3. Re-survey this specific location after decontamination before including in the survey unit dataset.</p>
-         <p>4. Document all remediation in the Site Corrective Action Report per NUREG-1757 §3.7.</p>`}
+    <h2>3. Scope and Follow-up</h2>
+    <p>This result is ${pass ? "at or below" : "above"} the entered screening value. No remediation, reporting, resurvey, survey-unit status, or release action is determined by this comparison.</p>
+    <p>Verify the entered value and its source, units, measurement basis, and applicability. Any further evaluation or action depends on the applicable site-specific license basis, survey design, and procedures.</p>
   </section>
 
   <section>
-    <h2>4. Regulatory Basis</h2>
-    <p class="reg-cite">• 10 CFR 20.1402 — Radiological criteria for unrestricted use (25 mrem/yr TEDE)</p>
-    <p class="reg-cite">• NUREG-1575, Rev. 1 — MARSSIM §8.5: Derived Concentration Guideline Level (DCGL) comparisons</p>
-    <p class="reg-cite">• NUREG-1757, Vol. 2, Rev. 2 (July 2022) — current consolidated decommissioning guidance</p>
-    <p class="reg-cite">• Approved site FSS/LTP and DCGL derivation — governing measurement, EMC, mixture, and release decision basis</p>
+    <h2>4. Regulatory Context and References</h2>
+    <p class="reg-cite"><strong>Regulation:</strong> 10 CFR 20.1402 sets radiological criteria for unrestricted use. This calculation does not determine whether those criteria are met.</p>
+    <p class="reg-cite"><strong>NRC guidance:</strong> NUREG-1757, Vol. 2, Rev. 2 (July 2022), provides decommissioning guidance.</p>
+    <p class="reg-cite"><strong>Multi-agency guidance:</strong> NUREG-1575 / MARSSIM Rev. 2 (2026) provides survey methodology guidance.</p>
+    <p class="reg-cite">These references do not verify the entered DCGL<sub>W</sub>, site basis, or applicability. Consult the applicable site-specific license basis and procedures.</p>
   </section>
 
   <section>
     <h2>5. Attestation</h2>
-    <p>The undersigned attest that the measurement data and calculations recorded herein are accurate and have been
-    performed in accordance with site-specific radiological procedures and applicable NRC requirements.</p>
+    <p>Any signatures below are provided by the individuals named; this software does not verify measurement accuracy, site-procedure compliance, regulatory acceptance, or approval of the entered DCGL<sub>W</sub>.</p>
     <div class="sig-grid">
       <div class="sig-block">
         <div class="sig-label">Measured By / Prepared By</div>
@@ -284,7 +257,7 @@ export default function DcglCalculator() {
 
   <div class="footer">
     Generated ${now.toISOString().replace("T"," ").slice(0,19)} UTC by Kojie DCGL Calculator · kojie.works/kojie-tools/dcgl-calculator ·
-    This record must be reviewed and countersigned by a licensed health physicist before inclusion in an FSS data package.
+    Screening record only. It does not establish regulatory compliance or authorize release.
   </div>
 </div>
 <script>window.onload=function(){window.print();}</script>
@@ -300,8 +273,8 @@ export default function DcglCalculator() {
     <div className="min-h-screen marssim-grid pb-20">
       <SiteMeta
         title="DCGL Calculator — C-14, H-3, Nuclear Decommissioning | Kojie"
-        description="Free DCGL calculator for nuclear decommissioning. Calculate Derived Concentration Guideline Levels for C-14 (5,000 dpm/100cm²) and H-3 (15,000 dpm/100cm²). Compare measurements to NRC 10 CFR 20.1402 unrestricted release criteria per MARSSIM NUREG-1575."
-        keywords="DCGL calculator, derived concentration guideline level, C-14 DCGL, H-3 tritium DCGL, nuclear decommissioning calculator, NRC 10 CFR 20.1402, MARSSIM DCGL, unrestricted release criteria, NUREG-1757 DCGL"
+        description="Compare surface-activity measurements with entered or catalog DCGL_W screening values. This calculator does not derive or verify site DCGLs, determine compliance with 10 CFR 20.1402, or authorize release."
+        keywords="DCGL screening comparison, derived concentration guideline level, C-14 DCGL reference, H-3 tritium DCGL reference, nuclear decommissioning calculator, 10 CFR 20.1402 dose criterion, MARSSIM survey guidance, NUREG-1757 guidance"
         canonical="https://kojie.works/kojie-tools/dcgl-calculator"
         jsonLd={[
           {
@@ -312,7 +285,7 @@ export default function DcglCalculator() {
             "applicationSubCategory": "Nuclear Engineering",
             "operatingSystem": "Web",
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-            "description": "Free DCGL_W calculator for C-14 (5,000 dpm/100cm²), H-3 (15,000 dpm/100cm²), and other isotopes. MARSSIM-aligned, 10 CFR 20.1402 compliant. Includes elevated measurement comparison (DCGL_EMC).",
+            "description": "Compares measured surface activity with entered or catalog DCGL_W screening values. Catalog values are references, not verified site limits. It does not calculate dose, establish 10 CFR 20.1402 compliance, calculate an EMC result, or authorize release.",
             "url": "https://kojie.works/kojie-tools/dcgl-calculator",
             "publisher": { "@type": "Organization", "name": "Guardian Posse, LLC" }
           },
@@ -330,18 +303,18 @@ export default function DcglCalculator() {
             "mainEntity": [
               {
                 "@type": "Question",
-                "name": "What is the DCGL_W for Carbon-14 (C-14)?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The DCGL_W for Carbon-14 is 5,000 dpm/100cm² (disintegrations per minute per 100 square centimetres) per NUREG-1757 Vol.2 and MARSSIM NUREG-1575 Rev.1. This value corresponds to the NRC 25 mrem/year unrestricted release criterion under 10 CFR 20.1402. C-14 can be detected directly using a Ludlum 44-9 pancake GM probe (156 keV maximum beta energy)." }
+                "name": "What does the Carbon-14 (C-14) value mean?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The 5,000 dpm/100cm² C-14 value in this calculator is a catalog screening reference, not an approved site DCGL_W. Its source, applicability, and relationship to a site's dose model and license basis must be independently established. 10 CFR 20.1402 states dose criteria for unrestricted use; this calculator does not determine whether they are met. Instrument suitability and survey methods depend on the approved survey design." }
               },
               {
                 "@type": "Question",
-                "name": "What is the DCGL_W for Tritium (H-3)?",
-                "acceptedAnswer": { "@type": "Answer", "text": "The DCGL_W for Tritium (H-3) is 15,000 dpm/100cm² per NUREG-1757 Vol.2. H-3 has a maximum beta energy of only 18.6 keV, making it undetectable by direct scanning instruments. All H-3 measurements must be performed using smear samples analysed by Liquid Scintillation Counting (LSC) per NUREG-1757 Section 3.4." }
+                "name": "What does the Tritium (H-3) value mean?",
+                "acceptedAnswer": { "@type": "Answer", "text": "The 15,000 dpm/100cm² H-3 value in this calculator is a catalog screening reference, not an approved site DCGL_W. Its source, applicability, and relationship to a site's dose model and license basis must be independently established. Tritium's low-energy beta emissions are not suitable for direct surface scanning; confirm measurement method and sample handling against the applicable survey procedure." }
               },
               {
                 "@type": "Question",
-                "name": "What is the difference between DCGL_W and DCGL_EMC?",
-                "acceptedAnswer": { "@type": "Answer", "text": "DCGL_W (Weighted) is used for the Wilcoxon Rank Sum statistical test — it applies to the average contamination level across an entire survey unit. DCGL_EMC (Elevated Measurement Comparison) applies to individual measurements. Any single reading that exceeds DCGL_EMC causes an automatic survey unit failure, regardless of the WRS test result. DCGL_EMC is typically 3–10 times higher than DCGL_W depending on the survey unit class and isotope." }
+                "name": "Does this calculator determine DCGL_EMC or survey-unit status?",
+                "acceptedAnswer": { "@type": "Answer", "text": "No. This calculator compares one measurement with the entered or catalog DCGL_W screening value. It does not calculate DCGL_EMC, determine whether an elevated-measurement criterion applies, perform a survey-unit statistical test, or determine survey-unit status. Any such evaluation depends on the applicable site-specific basis, survey design, and procedures." }
               }
             ]
           }
@@ -357,14 +330,14 @@ export default function DcglCalculator() {
           </div>
           <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">DCGL Calculator</h1>
           <p className="text-muted-foreground leading-relaxed max-w-2xl">
-            Calculate Derived Concentration Guideline Levels (DCGL_W) and determine if your surface activity measurements meet NRC unrestricted release criteria under <strong className="text-foreground">10 CFR 20.1402</strong> and the MARSSIM methodology.
+            Compare a surface-activity measurement with an entered or catalog DCGL_W screening value. This calculator does not derive or verify site-specific DCGLs, determine compliance with the dose criteria in <strong className="text-foreground">10 CFR 20.1402</strong>, or decide survey-unit status or release.
           </p>
         </div>
 
         <RegGuideCallout
           blogSlug="dcgl-calculator-guide"
-          title="DCGL_W Calculator: How the NRC Derives the 25 mrem/yr Unrestricted Release Limit"
-          citation="10 CFR 20.1402 / NUREG-1757"
+          title="DCGL Values, 10 CFR 20.1402, and Decommissioning Guidance"
+          citation="10 CFR 20.1402 (dose criterion) · NUREG-1757 (guidance)"
         />
 
         {/* B15 — Guardian QS project context (reverse-direction bridge) */}
@@ -374,18 +347,18 @@ export default function DcglCalculator() {
             const v = c.dcglValues[c.primaryIsotope];
             const hasProjectDcgl = typeof v === "number" && Number.isFinite(v) && v > 0;
             // Enable only when apply would actually do something — either the
-            // isotope is in our standard table OR a site-specific DCGL exists.
+            // isotope is in the catalog OR a project comparison value exists.
             return hasProjectDcgl || !!ISOTOPES.find(i => i.id === c.primaryIsotope);
           }}
           onApply={(c) => {
             const projectDcgl = (c.dcglValues ?? {})[c.primaryIsotope ?? ""];
             const hasProjectDcgl = typeof projectDcgl === "number" && Number.isFinite(projectDcgl) && projectDcgl > 0;
             if (hasProjectDcgl) {
-              // Site-specific DCGL always overrides generic table values.
+              // Load the project value for comparison; this tool does not verify its approval or applicability.
               setIsotopeId("custom");
               setCustomDcgl(String(projectDcgl));
             } else {
-              // No site-specific value — fall back to the standard table entry.
+              // Use the catalog value as a screening reference only.
               const inList = ISOTOPES.find(i => i.id === c.primaryIsotope);
               if (inList) setIsotopeId(inList.id);
             }
@@ -396,10 +369,10 @@ export default function DcglCalculator() {
             const projectDcgl = (c.dcglValues ?? {})[c.primaryIsotope ?? ""];
             const hasProjectDcgl = typeof projectDcgl === "number" && Number.isFinite(projectDcgl) && projectDcgl > 0;
             if (hasProjectDcgl) {
-              return <>Project Data Hub has site-specific DCGL_W for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{projectDcgl.toLocaleString()}</span> {c.dcglUnits}. Apply to load via the Custom path — site-specific DCGLs always override generic NUREG-1757 table values for clearance decisions.</>;
+              return <>Project Data Hub provides a DCGL_W value for <span className="font-mono text-emerald-300">{c.primaryIsotope}</span> = <span className="font-mono text-emerald-300">{projectDcgl.toLocaleString()}</span> {c.dcglUnits}. Apply to compare against this value; its source, approval, and applicability are not verified here.</>;
             }
             if (inList) {
-              return <>Project's primary isotope is <span className="font-mono text-emerald-300">{c.primaryIsotope}</span>. Apply to use the generic DCGL_W ({inList.dcglW.toLocaleString()} {inList.unit}) — replace with site-specific value as soon as your RESRAD modeling is complete.</>;
+              return <>Project's primary isotope is <span className="font-mono text-emerald-300">{c.primaryIsotope}</span>. Apply to use the catalog DCGL_W screening reference ({inList.dcglW.toLocaleString()} {inList.unit}); it is not verified as a site limit.</>;
             }
             return <>Project's primary isotope <span className="font-mono">{c.primaryIsotope}</span> is not in the standard table; add a site-specific DCGL_W in the Project Data Hub then re-apply.</>;
           }}
@@ -434,7 +407,7 @@ export default function DcglCalculator() {
             {/* Custom DCGL */}
             {isotopeId === "custom" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Custom DCGL_W (dpm/100cm²)</label>
+                <label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">Custom DCGL_W screening value (dpm/100cm²)</label>
                 <input
                   type="number"
                   value={customDcgl}
@@ -442,7 +415,7 @@ export default function DcglCalculator() {
                   placeholder="e.g. 5000"
                   className="w-full bg-background/60 border border-border rounded-lg px-3 py-2.5 text-sm text-foreground"
                 />
-                <p className="text-[13px] text-muted-foreground">Use the site-specific value approved by your RPS and NRC/KDHE.</p>
+                <p className="text-[13px] text-muted-foreground">Enter a value for comparison. This tool does not verify its source, site applicability, or approval.</p>
               </div>
             )}
 
@@ -508,16 +481,17 @@ export default function DcglCalculator() {
             <div className="bg-card border border-border rounded-2xl p-6 space-y-4">
               <h2 className="text-base font-bold text-foreground flex items-center gap-2">
                 <span className="w-6 h-6 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center font-mono">2</span>
-                DCGL Reference Values
+                DCGL Screening Reference Values
               </h2>
+              <p className="text-xs text-muted-foreground">Catalog values are screening references only. This tool does not verify their source, assumptions, site applicability, or approval.</p>
               <div className="space-y-3">
                 {[
                   { label: "Isotope", value: isotopeId === "custom" ? "Custom" : isotope.label },
                   { label: "Half-Life", value: isotopeId === "custom" ? "—" : isotope.halfLife },
-                  { label: "DCGL_W (per 100cm²)", value: dcglW > 0 ? `${dcglW.toLocaleString()} dpm/100cm²` : "Enter DCGL_W above" },
-                  { label: "Scaled DCGL_W", value: dcglW > 0 ? `${scaledDcgl.toLocaleString()} dpm / ${area}cm²` : "—" },
+                  { label: "Entered DCGL_W screening reference (per 100cm²)", value: dcglW > 0 ? `${dcglW.toLocaleString()} dpm/100cm²` : "Enter a comparison value above" },
+                  { label: "Scaled screening value", value: dcglW > 0 ? `${scaledDcgl.toLocaleString()} dpm / ${area}cm²` : "—" },
                   { label: "Method", value: METHODS.find(m => m.id === method)?.label ?? "—" },
-                  { label: "Regulatory Basis", value: "10 CFR 20.1402 / NUREG-1757" },
+                  { label: "Regulatory context", value: "10 CFR 20.1402: dose criterion, not calculated here" },
                 ].map(row => (
                   <div key={row.label} className="flex justify-between items-center py-1.5 border-b border-border/40 last:border-0">
                     <span className="text-xs text-muted-foreground">{row.label}</span>
@@ -527,7 +501,7 @@ export default function DcglCalculator() {
               </div>
             </div>
 
-            {/* Pass/Fail */}
+            {/* Entered-value screening comparison */}
             <div className={`rounded-2xl p-6 border ${
               methodInvalid ? "bg-orange-500/5 border-orange-500/20" :
               !hasResult ? "bg-card border-border" :
@@ -538,7 +512,7 @@ export default function DcglCalculator() {
                   <AlertTriangle className="w-6 h-6 text-orange-400 shrink-0" />
                   <div>
                     <p className="font-bold text-orange-400">Invalid Method for H-3</p>
-                    <p className="text-xs text-muted-foreground mt-1">Select LSC to calculate H-3 surface activity compliance.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Select LSC to make the H-3 screening comparison.</p>
                   </div>
                 </div>
               ) : !hasResult ? (
@@ -556,10 +530,10 @@ export default function DcglCalculator() {
                     )}
                     <div>
                       <p className={`text-2xl font-display font-bold ${pass ? "text-primary" : "text-red-400"}`}>
-                        {pass ? "PASS" : "FAIL"}
+                        {pass ? "At or below" : "Above"}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {pass ? "Meets NRC unrestricted release criteria" : "Exceeds DCGL_W — remediation required"}
+                        the entered DCGL_W screening value
                       </p>
                     </div>
                   </div>
@@ -567,8 +541,8 @@ export default function DcglCalculator() {
                     {[
                       { label: "Measured Activity", value: `${Number(measured).toLocaleString()} dpm` },
                       { label: "DCGL_W (scaled)", value: `${scaledDcgl.toLocaleString()} dpm` },
-                      { label: "% of DCGL_W", value: `${ratio}%`, color: pass ? "text-primary" : "text-red-400" },
-                      { label: "Margin", value: pass ? `${(scaledDcgl - measuredVal).toLocaleString()} dpm remaining` : `${(measuredVal - scaledDcgl).toLocaleString()} dpm over limit` },
+                      { label: "% of entered screening value", value: `${ratio}%`, color: pass ? "text-primary" : "text-red-400" },
+                      { label: "Difference", value: `${Math.abs(scaledDcgl - measuredVal).toLocaleString()} dpm ${pass ? "below" : "above"} entered value` },
                     ].map(r => (
                       <div key={r.label} className="flex justify-between items-center">
                         <span className="text-xs text-muted-foreground">{r.label}</span>
@@ -586,10 +560,10 @@ export default function DcglCalculator() {
                 <div className="flex-1">
                   <SaveToProject
                     tool="dcgl-calculator"
-                    toolLabel="DCGL Calculator"
+                    toolLabel="DCGL Screening Comparison"
                     inputs={{ isotope: isotopeId, dcglW, measured, method, area: areaInput }}
                     outputs={{ pass, ratio, scaledDcgl, measuredVal, ...(dcglEngNote ? { engineeringNote: dcglEngNote } : {}) }}
-                    resultSummary={`${isotopeId} ${pass ? "PASS" : "FAIL"} — ${ratio}% of DCGL_W`}
+                    resultSummary={`${isotopeId} ${pass ? "at or below" : "above"} entered screening value — ${ratio}%`}
                   />
                 </div>
                 <PrintButton />
@@ -605,16 +579,17 @@ export default function DcglCalculator() {
                 method={METHODS.find((entry) => entry.id === method)?.label ?? method}
               />
             )}
+            <DcglGovernedRuns calculation={{ isotopeId, method, measured, dcglW, area: areaInput }} />
 
             {/* Decision context */}
             {hasResult && (
               <div className="p-5 bg-card border border-border rounded-xl space-y-3">
                 <p className="text-xs font-bold text-foreground flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center">⚛</span>
-                  FSS Decision Context — 10 CFR 20.1402
+                  <span className="w-5 h-5 rounded-full bg-primary/20 text-primary text-xs flex items-center justify-center">i</span>
+                  Screening comparison context
                 </p>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  This screen compares a measurement to an entered DCGL_W; it does not derive a dose, apply exposure pathways, or establish an unrestricted-release decision. Those conclusions require the approved site-specific DCGL derivation and FSS/LTP decision process.
+                  This screen compares one measurement with an entered value. Catalog values are references, not approved site limits. This comparison does not derive dose, determine compliance with 10 CFR 20.1402, evaluate an EMC criterion, or establish survey-unit status or release.
                 </p>
                 <div className="space-y-2">
                   {[
@@ -624,18 +599,18 @@ export default function DcglCalculator() {
                       color: pass ? "text-primary" : "text-red-400",
                     },
                     {
-                      label: "Required DCGL basis",
-                      value: "Approved site-specific derivation",
+                      label: "Value source and approval",
+                      value: "Not verified by this tool",
                       color: "text-muted-foreground",
                     },
                     {
-                      label: "Survey-unit statistical method",
-                      value: "Adjusted-reference WRS or Sign Test",
+                      label: "Survey-unit status",
+                      value: "Not calculated",
                       color: "text-muted-foreground",
                     },
                     {
-                      label: "Regulatory reference",
-                      value: "NUREG-1757 Vol. 2 Rev. 2 (July 2022)",
+                      label: "Regulatory context",
+                      value: "10 CFR 20.1402: dose criterion",
                       color: "text-muted-foreground",
                     },
                   ].map(r => (
@@ -646,19 +621,16 @@ export default function DcglCalculator() {
                   ))}
                 </div>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  For Class 1 survey units, transfer the raw reference-background values and approved DCGL_W to the WRS Calculator. It now calculates the required adjusted reference background as <span className="font-mono text-foreground">R<sub>adj</sub> = R<sub>raw</sub> + DCGL_W</span> before ranking.
+                  NUREG-1757 (Rev. 2, July 2022) and NUREG-1575 / MARSSIM (Rev. 2, 2026) are guidance. Apply the survey design and site-specific procedures that govern the work; neither this comparison nor the cited guidance verifies the basis entered here.
                 </p>
               </div>
             )}
 
-            {/* ── Professional Action Chain ─────────────────────────────────────── */}
+            {/* ── Screening context ────────────────────────────────────────────── */}
             {hasResult && (() => {
               const ratioNum = Number(ratio);
-              const emcThreshold = dcglW * 3;
-              const measuredNum = Number(measured);
-              const isEmc = measuredNum >= emcThreshold;
 
-              // Determine where this result sits in the FSS decision tree
+              // These descriptive bands do not determine survey-unit status.
               const zone = ratioNum <= 50  ? "clear"
                          : ratioNum <= 80  ? "margin"
                          : ratioNum <= 100 ? "boundary"
@@ -666,24 +638,24 @@ export default function DcglCalculator() {
 
               const zoneMessages: Record<string, { title: string; color: string; body: string }> = {
                 clear: {
-                  title: "Well Below the Entered DCGL_W — Retain for FSS Review",
+                  title: "Well below the entered screening value",
                   color: "text-primary",
-                  body: `At ${ratioNum}% of the entered DCGL_W, retain the measurement with its sample identity, calibration/measurement basis, and uncertainty. It supports—but does not establish—the approved survey-unit decision. Apply the FSS classification, WRS/Sign Test, scan coverage, and elevated-measurement procedures selected for the site.`,
+                  body: `The measured value is ${ratioNum}% of the entered DCGL_W screening value. Retain the measurement with its source, calibration/measurement basis, and uncertainty for review under the applicable site procedures. This comparison does not establish survey-unit status or release.`,
                 },
                 margin: {
-                  title: "Acceptable — Monitor Statistical Distribution",
+                  title: "At or below the entered screening value",
                   color: "text-primary",
-                  body: `At ${ratioNum}% of DCGL_W, this location passes but is worth watching at the survey unit level. A single measurement here is not sufficient for FSS clearance — the WRS test (Class 1) or Sign Test (Class 2/3) evaluates the full distribution of measurements across the survey unit. If other measurements in this unit trend toward DCGL_W, recalculate the test statistic. Verify that your scan sensitivity meets the SMDC (Scanning Minimum Detectable Concentration) for this isotope before closing this unit.`,
+                  body: `The measured value is ${ratioNum}% of the entered DCGL_W screening value. A single measurement does not establish survey-unit status; any further evaluation depends on the applicable survey design and site-specific procedures.`,
                 },
                 boundary: {
-                  title: "Near-DCGL_W — Statistical Clearance Test Governs",
+                  title: "Near the entered screening value",
                   color: "text-yellow-400",
-                  body: `At ${ratioNum}% of DCGL_W, this measurement is in the MARSSIM critical zone. A single data point cannot determine clearance — the survey unit level statistical test (WRS for Class 1; Sign Test for Class 2/3) is the governing decision. If the unit-level test fails, two options are available: (1) additional decontamination followed by re-survey, or (2) augmented sample collection to improve statistical power. Review your DQO (Data Quality Objectives) to confirm your sample size was sufficient. Check NUREG-1575 Table 4.1 for minimum sample sizes at this background ratio.`,
+                  body: `The measured value is ${ratioNum}% of the entered DCGL_W screening value. This tool does not determine whether any elevated-measurement or survey-unit statistical evaluation applies. Follow the applicable survey design and site-specific procedures.`,
                 },
                 exceed: {
-                  title: "Above the Entered DCGL_W — Procedure Review Required",
+                  title: "Above the entered screening value",
                   color: "text-red-400",
-                  body: `At ${ratioNum}% of the entered DCGL_W, validate the approved site-specific DCGL and measurement basis, then evaluate the finding under the FSS/LTP and corrective-action procedure. Document the location and data-quality basis; remediation, resurvey, or another disposition must follow the approved site process rather than this calculator alone.`,
+                  body: `The measured value is ${ratioNum}% of the entered DCGL_W screening value. Verify the value's source, site applicability, and measurement basis. This result alone does not determine remediation, reporting, resurvey, or another disposition.`,
                 },
               };
 
@@ -699,24 +671,12 @@ export default function DcglCalculator() {
                   </p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed">{msg.body}</p>
 
-                  {isEmc && (
-                    <div className="flex items-start gap-2 p-2.5 rounded-lg bg-red-500/10 border border-red-500/25">
-                      <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0 mt-0.5" />
-                      <div>
-                        <p className="text-[13px] font-bold text-red-400">EMC Exceedance — Individual Investigation Required</p>
-                        <p className="text-[13px] text-muted-foreground mt-0.5">
-                          {measuredNum.toLocaleString()} dpm exceeds the Elevated Measurement Comparison threshold ({emcThreshold.toLocaleString()} dpm = 3 × DCGL_W). Per MARSSIM and NUREG-1757 Vol. 2 §4.5, this measurement triggers a mandatory individual investigation, independent of the survey unit statistical test result. An NCR (Non-Conformance Report) must be raised and resolved before the FSS is declared complete.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
                     {[
-                      { label: "Next step", value: pass ? "Include in WRS/Sign Test dataset" : "Decontaminate and re-survey" },
-                      { label: "Governing standard", value: "10 CFR 20.1402 + NUREG-1575" },
-                      { label: "Required document", value: pass ? "Survey Unit Summary Report" : "Remediation Record + NCR" },
-                      { label: "Approval needed", value: pass ? "Consultant of record sign-off" : "RP Supervisor + Consultant" },
+                      { label: "Comparison", value: pass ? "At or below entered value" : "Above entered value" },
+                      { label: "Value status", value: "Source and approval not verified" },
+                      { label: "EMC outcome", value: "Not evaluated" },
+                      { label: "Survey-unit status", value: "Not calculated" },
                     ].map(r => (
                       <div key={r.label} className="space-y-0.5">
                         <p className="text-[13px] font-mono text-muted-foreground uppercase tracking-wider">{r.label}</p>
@@ -745,7 +705,7 @@ export default function DcglCalculator() {
                   <div className="px-4 pb-4 border-t border-border grid grid-cols-2 gap-2.5 pt-3.5">
                     {([
                       ["organization", "Organization Name"],
-                      ["reportTitle", "Approval Report Title"],
+                      ["reportTitle", "Report Title"],
                       ["facility",    "Facility / Site Name"],
                       ["surveyUnit",  "Survey Unit ID"],
                       ["sampleId",    "Sample / Location ID"],
@@ -812,26 +772,25 @@ export default function DcglCalculator() {
           </button>
           {showDetails && (
             <div className="prose-custom space-y-4 pt-2 border-t border-border">
-              <p>The <strong>Derived Concentration Guideline Level (DCGL_W)</strong> is the surface activity concentration that corresponds to the NRC dose criterion for unrestricted release — typically 25 mrem/year total effective dose equivalent (TEDE) per 10 CFR 20.1402.</p>
+              <p>A <strong>Derived Concentration Guideline Level (DCGL_W)</strong> is a surface-activity concentration derived from dose criteria, modeled exposure pathways, and site assumptions. <strong>10 CFR 20.1402 states dose criteria for unrestricted use; it does not provide the surface-activity value this calculator compares.</strong> This calculator does not derive a DCGL_W or calculate dose.</p>
               <h3>How DCGL_W is Determined</h3>
               <p>DCGL_W values are calculated by dividing the applicable dose criterion by the dose conversion factor (DCF) for the specific isotope and exposure scenario. The DCF accounts for pathways including external exposure, inhalation of resuspended material, and ingestion.</p>
-              <p>Site-specific DCGL_W values must be approved by the NRC and/or the applicable Agreement State (e.g., KDHE in Kansas under K.A.R. 28-35). The values shown in this calculator are reference values from NUREG-1757 and are commonly used for research laboratory decommissioning but must be confirmed for your specific facility.</p>
+              <p>Site-specific DCGL_W values depend on the facility's dose model, exposure scenario, and applicable license basis. The catalog values in this tool are screening references only; their source, assumptions, site applicability, and approval have not been verified here. A project value loaded from the Data Hub is also only a supplied comparison value.</p>
               <h3>Carbon-14 Specific Notes</h3>
-              <p>C-14 DCGL_W is typically <strong>5,000 dpm/100cm²</strong> for unrestricted release (NUREG-1757 Vol. 2). C-14 is a soft beta emitter detectable by direct scan (GM detector) for surface contamination surveys, or by LSC for swipe/smear samples.</p>
+              <p>The catalog C-14 value (<strong>5,000 dpm/100cm²</strong>) is provided only as a screening reference, not as a verified unrestricted-release limit or approved site DCGL_W. Instrument suitability and sample methods depend on the measurement basis and applicable survey procedure.</p>
               <h3>Tritium (H-3) Critical Requirement</h3>
-              <p>H-3 <strong>cannot be detected by direct scanning</strong>. The low-energy beta radiation (maximum 18.6 keV) does not penetrate the detector window. All H-3 surface activity measurements must use liquid scintillation counting (LSC) of smear/wipe samples. The DCGL_W for H-3 is typically <strong>15,000 dpm/100cm²</strong>.</p>
+              <p>H-3's low-energy beta radiation (maximum 18.6 keV) is not suitable for direct surface scanning; confirm the measurement method and sample handling against the applicable survey procedure. The catalog H-3 value (<strong>15,000 dpm/100cm²</strong>) is a screening reference only, not a verified site limit.</p>
               <h3>References</h3>
               <ul>
-                <li>NRC NUREG-1757, Vol. 2 — Consolidated Decommissioning Guidance: Characterization, Survey, and Determination of Radiological Criteria</li>
-                <li>NRC NUREG-1575 — MARSSIM (Multi-Agency Radiation Survey and Site Investigation Manual), Rev. 1</li>
-                <li>10 CFR 20.1402 — Radiological criteria for unrestricted use</li>
-                <li>EPA 402-R-20-001 — MARSAME Manual</li>
+                <li>10 CFR 20.1402 — NRC regulation stating radiological dose criteria for unrestricted use</li>
+                <li>NRC NUREG-1757, Vol. 2, Rev. 2 (July 2022) — NRC consolidated decommissioning guidance</li>
+                <li>NUREG-1575 / MARSSIM, Rev. 2 (2026) — multi-agency survey-methodology guidance</li>
+                <li>These references do not establish this calculator's catalog values as site-approved DCGL_W values.</li>
               </ul>
             </div>
           )}
         </div>
 
-        <FailCTA show={hasResult && !pass} isotope={isotopeId} />
         <CalcLeadCapture hasResult={hasResult} source="dcgl" />
       </div>
     </div>

@@ -14,3 +14,9 @@ An operator-imported survey dataset must not replace a prior import while its si
 **Why:** A single protected local dataset slot can otherwise be overwritten between import and the next heartbeat, silently losing an operator's measurements while claiming they were queued.
 
 **How to apply:** If extending survey import beyond one slot, use a durable per-import queue whose entries remain immutable until verified acknowledgement; never rely on the most recent filename alone as delivery evidence.
+
+A regulatory calculation record may bind an operator's citation, site-basis reference, selection rationale, typed inputs, and server-recomputed result without certifying any of those source assertions. An immutable digest proves record consistency, not source approval or release authority.
+
+**Why:** A DCGL screening comparison can be mathematically reproducible while the actual site-specific DCGL document, its approval, and the measurement quality remain unverified. Treating the receipt as a regulatory decision would re-create the missing regulation-to-calculator link as a false claim.
+
+**How to apply:** Keep operator-declared source context visibly pending independent document custody and human review; preserve law-versus-guidance distinctions and never promote a single-point comparison to survey-unit status, dose determination, or release.
