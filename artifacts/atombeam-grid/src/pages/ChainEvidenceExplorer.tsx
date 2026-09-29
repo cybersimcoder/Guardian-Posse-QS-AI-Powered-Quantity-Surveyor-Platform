@@ -23,13 +23,17 @@ interface Receipt {
   id: number; receiptId: string; contractVersion: string; inputHash: string;
   codebookVersion: string; verdict: "verified" | "caveated" | "rejected";
   confidence: number; latencyMicros: number; digest: string;
-  issuedAt: string; relayStatus: string | null; relayedAt: string | null;
+  issuedAt: string; relayStatus: string | null; relayedAt: string | null; ackVerified?: boolean;
   createdAt: string; checksRun: CheckRun[];
 }
 
 interface ReceiptPage {
-  ok: boolean; receipts: Receipt[]; total: number; page: number; pageSize: number;
+  receipts: Receipt[]; count: number;
 }
+
+class RestrictedReceiptAccessError extends Error {}
+
+const signInHref = `${import.meta.env.BASE_URL}platform-login`;
 
 // ── Domain filter chips ────────────────────────────────────────────────────────
 
@@ -82,7 +86,7 @@ function ReceiptCard({ r }: { r: Receipt }) {
         className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-card/60 transition-colors">
         <span className={cn("flex items-center gap-1 text-[10px] font-bold font-mono px-1.5 py-0.5 rounded border shrink-0",
           VERDICT_STYLE[r.verdict])}>
-          {VERDICT_ICON[r.verdict]}{r.verdict}
+          {VERDICT_ICON[r.verdict]}issuer: {r.verdict}
         </span>
         <span className="text-xs font-mono text-muted-foreground/70 shrink-0 hidden sm:inline">{r.receiptId.slice(0, 16)}…</span>
         <span className="text-xs text-muted-foreground flex-1 truncate">v{r.contractVersion} · {r.codebookVersion}</span>
@@ -101,7 +105,8 @@ function ReceiptCard({ r }: { r: Receipt }) {
               <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                 <div><span className="text-muted-foreground">Input hash: </span><span className="text-foreground break-all">{r.inputHash.slice(0, 32)}…</span></div>
                 <div><span className="text-muted-foreground">Digest: </span><span className="text-foreground break-all">{r.digest.slice(0, 32)}…</span></div>
-                {r.relayStatus && <div><span className="text-muted-foreground">Relay: </span><span>{r.relayStatus}</span></div>}
+                {r.relayStatus && <div><span className="text-muted-foreground">Relay marker: </span><span>{r.relayStatus}</span></div>}
+                <div><span className="text-muted-foreground">GP acceptance: </span><span>{r.ackVerified ? "receipt-bound acknowledgement (custody not proven)" : "not verified"}</span></div>
                 {r.relayedAt && <div><span className="text-muted-foreground">Relayed: </span><span>{ago(r.relayedAt)}</span></div>}
               </div>
 
@@ -133,18 +138,32 @@ export default function ChainEvidenceExplorer() {
   const [domain, setDomain] = useState<DomainId>("all");
   const [page, setPage] = useState(0);
 
-  const { data, isLoading, refetch } = useQuery<ReceiptPage>({
+  const { data, isLoading, isError, error, refetch } = useQuery<ReceiptPage>({
     queryKey: ["verigate-receipts", domain, page],
-    queryFn: () => {
-      const params = new URLSearchParams({ page: String(page), pageSize: "30" });
+    queryFn: async () => {
+      const token = localStorage.getItem("platform_token");
+      if (!token) throw new RestrictedReceiptAccessError("A verified admin session is required.");
+      const params = new URLSearchParams({ limit: "50" });
       if (domain !== "all") params.set("domain", domain);
-      return fetch(`${API_BASE}verigate/receipts?${params}`, { credentials: "include" }).then(r => r.json());
+      const response = await fetch(`${API_BASE}verigate/receipts?${params}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+      });
+      if (response.status === 401 || response.status === 403)
+        throw new RestrictedReceiptAccessError("A verified admin session is required.");
+      if (!response.ok) throw new Error(`Receipt request failed (HTTP ${response.status}).`);
+      const result = await response.json() as ReceiptPage;
+      if (!Array.isArray(result.receipts) || typeof result.count !== "number")
+        throw new Error("The receipt service returned an invalid response.");
+      return result;
     },
     refetchInterval: 20_000,
+    retry: false,
   });
 
   const receipts = data?.receipts ?? [];
-  const total    = data?.total ?? 0;
+  const total    = data?.count ?? 0;
+  const restricted = error instanceof RestrictedReceiptAccessError;
 
   const verified = receipts.filter(r => r.verdict === "verified").length;
   const caveated = receipts.filter(r => r.verdict === "caveated").length;
@@ -165,7 +184,22 @@ export default function ChainEvidenceExplorer() {
           </p>
         </div>
 
+        {restricted && (
+          <div role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+            <p className="font-semibold">Restricted access — the shared receipt history is available only to signed-in admins.</p>
+            <a href={signInHref} className="mt-2 inline-block underline underline-offset-2">
+              Sign in to the local Hub
+            </a>
+          </div>
+        )}
+        {isError && !restricted && (
+          <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-200">
+            Receipt history could not be loaded: {error instanceof Error ? error.message : "unknown error"}
+          </div>
+        )}
+
         {/* Stats */}
+        {!isError && (
         <div className="grid grid-cols-4 gap-3">
           {[
             { label: "Total",    value: total,    color: "text-foreground" },
@@ -179,9 +213,10 @@ export default function ChainEvidenceExplorer() {
             </div>
           ))}
         </div>
+        )}
 
         {/* Domain filter chips */}
-        <div className="flex flex-wrap gap-2 items-center">
+        {!isError && <div className="flex flex-wrap gap-2 items-center">
           <Filter className="w-4 h-4 text-muted-foreground shrink-0" />
           {DOMAINS.map(d => (
             <button key={d.id} onClick={() => { setDomain(d.id); setPage(0); }}
@@ -194,10 +229,10 @@ export default function ChainEvidenceExplorer() {
           <button onClick={() => refetch()} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors ml-auto">
             <RefreshCw className="w-3 h-3" /> Refresh
           </button>
-        </div>
+        </div>}
 
         {/* Receipt timeline */}
-        <div className="rounded-lg border border-border overflow-hidden bg-card/30">
+        {!isError && <div className="rounded-lg border border-border overflow-hidden bg-card/30">
           <div className="px-4 py-2.5 border-b border-border bg-card/50 flex items-center gap-2">
             <Activity className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium">Receipt Timeline</span>
@@ -219,10 +254,10 @@ export default function ChainEvidenceExplorer() {
               {receipts.map(r => <ReceiptCard key={r.id} r={r} />)}
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Pagination */}
-        {total > 30 && (
+        {!isError && total > 30 && (
           <div className="flex justify-center gap-3">
             <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}
               className="px-4 py-2 rounded border border-border text-sm disabled:opacity-40 hover:bg-card/60 transition-colors">

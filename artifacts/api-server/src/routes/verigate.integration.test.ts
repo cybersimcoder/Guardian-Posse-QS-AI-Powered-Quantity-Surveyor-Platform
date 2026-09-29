@@ -131,6 +131,55 @@ d("POST /verigate/receipts — ingestion rejection paths", () => {
     }
   });
 
+  it("keeps global receipt and verification history behind the admin session", async () => {
+    for (const path of ["/verigate/receipts", "/verigate/runs", "/verigate/runs/unknown"]) {
+      expect((await fetch(`${base}${path}`)).status).toBe(401);
+      for (const headers of [
+        { Authorization: "Bearer vgs_not-a-platform-session" },
+        { Authorization: "Bearer invalid-session" },
+        { "X-User-Email": "admin@example.invalid" },
+      ]) {
+        expect((await fetch(`${base}${path}`, { headers })).status).toBe(401);
+      }
+    }
+  });
+
+  it("allows both verified admin session formats and denies verified non-admins", async () => {
+    const {
+      generateToken,
+      generatePlatformToken,
+    } = await import("../middleware/security.js");
+    const adminTokens = [
+      generateToken("legacy-admin@example.invalid", true),
+      generatePlatformToken("platform-admin-test", "platform-admin@example.invalid", "Test Admin", "admin"),
+      generatePlatformToken("platform-super-admin-test", "platform-super@example.invalid", "Test Super Admin", "superAdmin"),
+    ];
+
+    for (const token of adminTokens) {
+      for (const path of ["/verigate/receipts?limit=1", "/verigate/runs"]) {
+        const response = await fetch(`${base}${path}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        expect(response.status).toBe(200);
+      }
+      const missingRun = await fetch(`${base}/verigate/runs/unknown`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(missingRun.status).toBe(404);
+    }
+
+    const nonAdminTokens = [
+      generateToken("legacy-user@example.invalid", false),
+      generatePlatformToken("platform-user-test", "platform-user@example.invalid", "Test User", "operator"),
+    ];
+    for (const token of nonAdminTokens) {
+      const response = await fetch(`${base}/verigate/receipts`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      expect(response.status).toBe(403);
+    }
+  });
+
   it("accepts a fresh, valid receipt", async () => {
     const r = makeReceipt();
     insertedIds.push(r.receiptId);
@@ -188,6 +237,70 @@ d("POST /verigate/receipts — ingestion rejection paths", () => {
     const retry = await post(r, `Bearer ${key.secret}`);
     expect(retry.json.deduplicated).toBe(true);
     expect(relayMock.submitEvidence).toHaveBeenCalledTimes(1);
+  });
+
+  it("projects exact acknowledgements separately from historical and unbound relayed rows", async () => {
+    const { db } = await import("@workspace/db");
+    const { verigateReceiptsTable } = await import("@workspace/db/schema");
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const rows = [
+      { receiptId: `ack-bound-${suffix}`, relayStatus: "relayed", digest: "a".repeat(64) },
+      { receiptId: `ack-empty-${suffix}`, relayStatus: "relayed", digest: "b".repeat(64) },
+      { receiptId: `ack-mismatch-${suffix}`, relayStatus: "relayed", digest: "c".repeat(64) },
+      { receiptId: `ack-pending-${suffix}`, relayStatus: "pending", digest: "d".repeat(64) },
+    ];
+    insertedIds.push(...rows.map((row) => row.receiptId));
+    const beforeRes = await fetch(`${base}/verigate/relay-status`);
+    const before = await beforeRes.json() as Record<string, number>;
+
+    await db.insert(verigateReceiptsTable).values(rows.map((row) => ({
+      receiptId: row.receiptId,
+      contractVersion: "itest-1",
+      inputHash: "e".repeat(64),
+      codebookVersion: "cb-itest-1",
+      verdict: "verified",
+      confidence: 99,
+      checksRun: [],
+      latencyMicros: 10,
+      digest: row.digest,
+      issuedAt: new Date().toISOString(),
+      relayStatus: row.relayStatus,
+      gpAck: row.receiptId.startsWith("ack-bound")
+        ? { status: "accepted", ack_id: "ack-itest", receipt_id: row.receiptId, digest: row.digest }
+        : row.receiptId.startsWith("ack-mismatch")
+          ? { status: "accepted", ack_id: "ack-itest", receipt_id: row.receiptId, digest: "f".repeat(64) }
+          : row.receiptId.startsWith("ack-pending")
+            ? { status: "accepted", ack_id: "ack-itest", receipt_id: row.receiptId, digest: row.digest }
+            : {},
+    })));
+
+    const { generateToken } = await import("../middleware/security.js");
+    const listRes = await fetch(`${base}/verigate/receipts?limit=200`, {
+      headers: { Authorization: `Bearer ${generateToken("itest-admin@example.invalid", true)}` },
+    });
+    expect(listRes.status).toBe(200);
+    const list = await listRes.json() as { receipts: Array<Record<string, unknown>> };
+    const projected = new Map(list.receipts.map((receipt) => [receipt.receiptId, receipt]));
+    expect(projected.get(rows[0].receiptId)).toMatchObject({
+      ackVerified: true, acceptanceStatus: "receipt_bound_ack",
+    });
+    expect(projected.get(rows[1].receiptId)).toMatchObject({
+      ackVerified: false, acceptanceStatus: "legacy_unbound",
+    });
+    expect(projected.get(rows[2].receiptId)).toMatchObject({
+      ackVerified: false, acceptanceStatus: "legacy_unbound",
+    });
+    expect(projected.get(rows[3].receiptId)).toMatchObject({
+      ackVerified: false, acceptanceStatus: "not_accepted",
+    });
+
+    const statusRes = await fetch(`${base}/verigate/relay-status`);
+    const status = await statusRes.json() as Record<string, unknown>;
+    expect(status.receiptBoundAcknowledgements).toBe(Number(before.receiptBoundAcknowledgements) + 1);
+    expect(status.legacyUnboundRelayed).toBe(Number(before.legacyUnboundRelayed) + 2);
+    expect(status.pendingDeliveries).toBe(Number(before.pendingDeliveries) + 1);
+    expect(status.custodyChainEstablished).toBe(false);
+    expect(status.evidenceCountNote).toContain("not independent proof");
   });
 
   afterAll(async () => {

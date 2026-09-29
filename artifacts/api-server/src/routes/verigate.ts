@@ -30,10 +30,45 @@ import { desc, eq } from "drizzle-orm";
 import { deepCheck } from "../services/verigateCore.js";
 import { submitEvidence, relayState, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 import { hashSecret, keyIdFromSecret } from "../lib/verigateKeyProvisioner.js";
+import { classifyEvidenceAck } from "../lib/verigateAckClassification.js";
+import {
+  requireAuth,
+  requireAdmin,
+  requirePlatformAuth,
+  requirePlatformAdmin,
+  verifyToken,
+  verifyPlatformToken,
+} from "../middleware/security.js";
+import type { NextFunction, Request, Response } from "express";
 
 const router: IRouter = Router();
 
 const MAX_RUNS = 200;
+
+/**
+ * Global receipt history is admin-only, but this app has two verified admin
+ * session formats: legacy JWTs and Platform Login JWTs. Select the matching
+ * existing auth + role middleware; never infer identity from caller headers.
+ */
+function requireVerigateHistoryAdmin(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers["authorization"] as string | undefined;
+  if (!authHeader?.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Authentication required. Please sign in." });
+    return;
+  }
+
+  const token = authHeader.slice(7);
+  if (verifyToken(token)) {
+    requireAuth(req, res, () => requireAdmin(req, res, next));
+    return;
+  }
+  if (verifyPlatformToken(token)) {
+    requirePlatformAuth(req, res, () => requirePlatformAdmin(req, res, next));
+    return;
+  }
+
+  res.status(401).json({ error: "Session expired. Please sign in again." });
+}
 
 // ── Device key authentication ─────────────────────────────────────────────────
 // Optional: if the request carries "Authorization: Bearer vgs_...", validate
@@ -179,12 +214,12 @@ router.post("/verigate/deep-check", (req, res) => {
   res.json(result);
 });
 
-router.get("/verigate/runs", (req, res) => {
+router.get("/verigate/runs", requireVerigateHistoryAdmin, (req, res) => {
   const limit = Math.min(Number(req.query.limit) || 50, MAX_RUNS);
   res.json({ runs: runs.slice(0, limit), total: runs.length });
 });
 
-router.get("/verigate/runs/:id", (req, res) => {
+router.get("/verigate/runs/:id", requireVerigateHistoryAdmin, (req, res) => {
   const found = runs.find((r) => r.receiptId === req.params.id);
   if (!found) return res.status(404).json({ error: "not found" });
   res.json(found);
@@ -313,7 +348,9 @@ router.post("/verigate/receipts", async (req, res) => {
   }
 });
 
-router.get("/verigate/receipts", async (req, res) => {
+// Legacy rows have no owner binding. Until owner scoping is added, restrict the
+// global ledger to admins rather than exposing every caller's receipts publicly.
+router.get("/verigate/receipts", requireVerigateHistoryAdmin, async (req, res) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 50, MAX_RUNS);
     const rows = await db
@@ -321,34 +358,79 @@ router.get("/verigate/receipts", async (req, res) => {
       .from(verigateReceiptsTable)
       .orderBy(desc(verigateReceiptsTable.createdAt))
       .limit(limit);
-    res.json({ receipts: rows, count: rows.length });
+    const receipts = rows.map((row) => ({
+      ...row,
+      ...classifyEvidenceAck(row.relayStatus, row.gpAck, row.receiptId, row.digest),
+    }));
+    res.json({ receipts, count: receipts.length });
   } catch (err: any) {
     console.error("[VeriGate] receipt list error:", err?.message ?? err);
     res.status(500).json({ error: "internal error" });
   }
 });
 
-router.get("/verigate/relay-status", (_req, res) => {
+router.get("/verigate/relay-status", async (_req, res) => {
   const configured = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
   const connected = isRelayTransportConnected();
-  res.json({
-    platform:           "gpcybersecurity.com",
-    endpoint:           "proposed: /local-agent/api/relay/evidence",
-    registered:         relayState.registered,
-    credentialsAvailable: configured,
-    online:             connected,
-    mode:               connected
-      ? "transport check-in confirmed (evidence acceptance separate)"
-      : configured
-        ? "credentials configured (GP check-in not confirmed)"
-        : "local-only (no GP session configured)",
-    lastSuccessfulCheckin: relayState.lastCheckin?.toISOString() ?? null,
-    lastCheckinAttempt: relayState.lastCheckinAttempt?.toISOString() ?? null,
-    evidencePushed:     relayState.evidencePushed,
-    evidenceFailed:     relayState.evidenceFailed,
-    lastEvidenceAt:     relayState.lastEvidenceAt?.toISOString() ?? null,
-    lastEvidenceDigest: relayState.lastEvidenceDigest ?? null,
-  });
+  try {
+    const result = await pool.query<{
+      receipt_bound_acknowledgements: string;
+      legacy_unbound_relayed: string;
+      pending_deliveries: string;
+      failed_deliveries: string;
+    }>(`
+      SELECT
+        COUNT(*) FILTER (
+          WHERE relay_status = 'relayed'
+            AND jsonb_typeof(gp_ack) = 'object'
+            AND gp_ack->>'status' IN ('accepted', 'already_accepted')
+            AND length(trim(COALESCE(gp_ack->>'ack_id', ''))) BETWEEN 1 AND 256
+            AND gp_ack->>'receipt_id' = receipt_id
+            AND gp_ack->>'digest' = digest
+        )::text AS receipt_bound_acknowledgements,
+        COUNT(*) FILTER (
+          WHERE relay_status = 'relayed'
+            AND NOT COALESCE((
+              jsonb_typeof(gp_ack) = 'object'
+              AND gp_ack->>'status' IN ('accepted', 'already_accepted')
+              AND length(trim(COALESCE(gp_ack->>'ack_id', ''))) BETWEEN 1 AND 256
+              AND gp_ack->>'receipt_id' = receipt_id
+              AND gp_ack->>'digest' = digest
+            ), FALSE)
+        )::text AS legacy_unbound_relayed,
+        COUNT(*) FILTER (WHERE relay_status = 'pending')::text AS pending_deliveries,
+        COUNT(*) FILTER (WHERE relay_status = 'failed')::text AS failed_deliveries
+      FROM verigate_receipts
+    `);
+    const counts = result.rows[0];
+    res.json({
+      platform:             "gpcybersecurity.com",
+      endpoint:             "proposed: /local-agent/api/relay/evidence",
+      registered:           relayState.registered,
+      credentialsAvailable: configured,
+      online:               connected,
+      mode:                 connected
+        ? "transport check-in confirmed (evidence acceptance separate)"
+        : configured
+          ? "credentials configured (GP check-in not confirmed)"
+          : "local-only (no GP session configured)",
+      lastSuccessfulCheckin: relayState.lastCheckin?.toISOString() ?? null,
+      lastCheckinAttempt:    relayState.lastCheckinAttempt?.toISOString() ?? null,
+      evidencePushed:        relayState.evidencePushed,
+      evidenceFailed:        relayState.evidenceFailed,
+      lastEvidenceAt:        relayState.lastEvidenceAt?.toISOString() ?? null,
+      lastEvidenceDigest:    relayState.lastEvidenceDigest ?? null,
+      receiptBoundAcknowledgements: Number(counts.receipt_bound_acknowledgements),
+      legacyUnboundRelayed:          Number(counts.legacy_unbound_relayed),
+      pendingDeliveries:             Number(counts.pending_deliveries),
+      failedDeliveries:              Number(counts.failed_deliveries),
+      custodyChainEstablished:       false,
+      evidenceCountNote:             "A receipt-bound acknowledgement is not independent proof of payload validity or GP-side custody.",
+    });
+  } catch (err: any) {
+    console.error("[VeriGate] relay status query error:", err?.message ?? err);
+    res.status(503).json({ error: "durable relay receipt counts unavailable" });
+  }
 });
 
 export default router;

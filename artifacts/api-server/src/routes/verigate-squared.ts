@@ -17,10 +17,19 @@ import { Router, type Request, type Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "crypto";
 import { validateVg2ApiKey } from "./verigate2-subscriptions.js";
-import { requireAuth } from "../middleware/security.js";
+import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { ensurePiTelemetryTables } from "./pi-telemetry.js";
 
 const router = Router();
+export const VG2_RUN_JSON_BODY_LIMIT = 8 * 1024 * 1024;
+const VG2_ZSCORE_WINDOW = 8;
+const VG2_RANGE_WINDOW = 256;
+const VG2_RECEIPT_INSERT_BATCH_SIZE = 500;
+
+function appendBounded(values: number[], value: number, limit: number): void {
+  values.push(value);
+  if (values.length > limit) values.shift();
+}
 
 // ── DB bootstrap ───────────────────────────────────────────────────────────────
 async function ensureTables(): Promise<void> {
@@ -57,6 +66,17 @@ async function ensureTables(): Promise<void> {
 // ── Crypto helpers ─────────────────────────────────────────────────────────────
 function sha256(data: string): string {
   return crypto.createHash("sha256").update(data).digest("hex");
+}
+
+function canonicalJson(value: unknown): string {
+  const sort = (item: unknown): unknown => {
+    if (Array.isArray(item)) return item.map(sort);
+    if (item !== null && typeof item === "object")
+      return Object.fromEntries(Object.entries(item as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b)).map(([key, child]) => [key, sort(child)]));
+    return item;
+  };
+  return JSON.stringify(sort(value));
 }
 
 function crtaTag(seq: number, payloadHash: string, prevTag: string, src: string): string {
@@ -106,7 +126,7 @@ type GBVerdict = "PASS" | "WARN" | "FAIL" | "INCONCLUSIVE";
 export type V2Verdict = "VERIFIED²" | "VERIFIED/A" | "CAVEATED" | "CONTESTED" | "REJECTED";
 
 interface GateLayer { id: string; name: string; verdict: LVerdict; note?: string; value?: string }
-interface GateAResult { verdict: GAVerdict; layers: GateLayer[]; merkle_root: string }
+interface GateAResult { verdict: GAVerdict; layers: GateLayer[]; merkle_root: string; handshake_epoch?: number }
 interface GateBResult { verdict: GBVerdict; layers: GateLayer[] }
 interface V2Receipt {
   run_id: string; record_index: number; source_id: string;
@@ -178,17 +198,17 @@ function runGateA(r: Record<string,unknown>, idx: number, ctx: StreamCtx, src: s
   if (fc===0) hardFail=true;
 
   // L1 — Hash integrity
-  const norm = JSON.stringify(r, Object.keys(r).sort());
+  const norm = canonicalJson(r);
   const payloadHash = sha256(norm);
   layers.push({ id:"hash_integrity", name:"Payload Hash Integrity", verdict:"PASS",
-    note:"SHA-256 bound to sorted field order", value:payloadHash.slice(0,16)+"…" });
+    note:"Computed SHA-256 (including nested fields); no upstream signature checked", value:payloadHash.slice(0,16)+"…" });
 
   // L2 — CRTA tag continuity
   const seq = extractSeq(r, idx);
   const prevTag = ctx.prevTag;
   const tag = crtaTag(seq, payloadHash, prevTag, src);
   layers.push({ id:"crta_continuity", name:"CRTA Tag Continuity", verdict:"PASS",
-    note:`tag ← SHA-256(${src}:${seq}:hash:prev)`, value:tag.slice(0,16)+"…" });
+    note:`Local chain construction; not an upstream source proof`, value:tag.slice(0,16)+"…" });
 
   // L3 — Codebook / version lock
   const ver = extractVersion(r);
@@ -241,7 +261,7 @@ function runGateB(r: Record<string,unknown>, ctx: StreamCtx): GateBResult {
   const numeric = numericFields(r);
   const numKeys = Object.keys(numeric);
   const fields = Object.keys(r).sort();
-  const W = 8;
+  const W = VG2_ZSCORE_WINDOW;
 
   // L0 — Field schema consistency
   if (ctx.knownFields===null) {
@@ -280,8 +300,8 @@ function runGateB(r: Record<string,unknown>, ctx: StreamCtx): GateBResult {
           else if (z>=Z_SOFT) { zFlagged.push(`${field} z=${z.toFixed(2)}`); warnCount++; }
         }
       }
-      hist.push(val);
-      ctx.allValues[field].push(val);
+      appendBounded(hist, val, VG2_ZSCORE_WINDOW);
+      appendBounded(ctx.allValues[field], val, VG2_RANGE_WINDOW);
     }
     const hasHistory = Object.values(ctx.numericHistory).some(h=>h.length>=3);
     if (hardFail) { zVerdict="FAIL"; zNote=`EXTREME drift: ${zFlagged.join(", ")}`; }
@@ -298,7 +318,7 @@ function runGateB(r: Record<string,unknown>, ctx: StreamCtx): GateBResult {
   if (ts!==null) {
     if (ctx.lastTs!==null) {
       const gap = ts-ctx.lastTs;
-      ctx.gapHistory.push(gap);
+      appendBounded(ctx.gapHistory, gap, VG2_ZSCORE_WINDOW);
       if (ctx.gapHistory.length>=4) {
         const {mean,std} = rollingStats(ctx.gapHistory.slice(-W));
         if (std>0) {
@@ -408,7 +428,7 @@ function computeConfidence(a: GateAResult, b: GateBResult): number {
 }
 
 // ── Main analysis ──────────────────────────────────────────────────────────────
-function analyzeRecords(records: Record<string,unknown>[], srcLabel: string, runId: string): V2Receipt[] {
+export function analyzeRecords(records: Record<string,unknown>[], srcLabel: string, runId: string): V2Receipt[] {
   const ctxMap = new Map<string,StreamCtx>();
   const epoch  = Date.now();
   const receipts: V2Receipt[] = [];
@@ -419,31 +439,55 @@ function analyzeRecords(records: Record<string,unknown>[], srcLabel: string, run
     if (!ctxMap.has(src)) ctxMap.set(src, freshCtx());
     const ctx  = ctxMap.get(src)!;
 
+    const prevTag = ctx.prevTag;
     const gateA = runGateA(r, i, ctx, src);
     const gateB = runGateB(r, ctx);
 
-    const payloadHash = sha256(JSON.stringify(r, Object.keys(r).sort()));
+    const payloadHash = sha256(canonicalJson(r));
     const handshakeHash = sha256(`${gateA.verdict}:${gateB.verdict}:${payloadHash}:${epoch}:${i}`).slice(0, 32);
     const combined  = combineVerdicts(gateA.verdict, gateB.verdict);
     const confidence = computeConfidence(gateA, gateB);
 
-    const crtaLayer = gateA.layers.find(l=>l.id==="crta_continuity");
+    const seq = extractSeq(r, i);
 
     receipts.push({
       run_id:runId, record_index:i, source_id:src,
       combined_verdict:combined, confidence,
-      gate_a:gateA, gate_b:gateB,
+      gate_a:{ ...gateA, handshake_epoch:epoch }, gate_b:gateB,
       handshake_hash:handshakeHash,
-      payload_hash:payloadHash.slice(0,32),
-      crta_tag:crtaLayer?.value?.replace("…","")??tag(i, payloadHash, "GENESIS", src),
-      prev_tag:ctx.prevTag.slice(0,16),
+      payload_hash:payloadHash,
+      crta_tag:crtaTag(seq, payloadHash, prevTag, src),
+      prev_tag:prevTag,
     });
   }
   return receipts;
 }
 
-function tag(seq: number, h: string, prev: string, src: string): string {
-  return sha256(`${src}:${seq}:${h}:${prev}`).slice(0, 16);
+/** Checks receipt field consistency only. It cannot authenticate the source or recover the raw input. */
+export function verifyV2ReceiptIntegrity(receipt: V2Receipt): boolean {
+  const seqLayer = receipt.gate_a?.layers?.find(layer => layer.id === "sequence_monotone");
+  const seq = Number(seqLayer?.value);
+  const epoch = receipt.gate_a?.handshake_epoch;
+  if (!Number.isSafeInteger(seq) || !Number.isSafeInteger(epoch) || !Number.isSafeInteger(receipt.record_index)
+    || !/^[0-9a-f]{64}$/.test(receipt.payload_hash)
+    || !/^(GENESIS|[0-9a-f]{32})$/.test(receipt.prev_tag)
+    || !/^[0-9a-f]{32}$/.test(receipt.crta_tag)
+    || !/^[0-9a-f]{32}$/.test(receipt.handshake_hash)) return false;
+  return receipt.crta_tag === crtaTag(seq, receipt.payload_hash, receipt.prev_tag, receipt.source_id)
+    && receipt.handshake_hash === sha256(
+      `${receipt.gate_a.verdict}:${receipt.gate_b.verdict}:${receipt.payload_hash}:${epoch}:${receipt.record_index}`,
+    ).slice(0, 32);
+}
+
+/** Verifies sequence linkage within this exported run, not sender identity or raw payload custody. */
+export function verifyV2ChainIntegrity(receipts: V2Receipt[]): boolean {
+  const previousBySource = new Map<string, string>();
+  for (const [index, receipt] of receipts.entries()) {
+    if (receipt.record_index !== index || !verifyV2ReceiptIntegrity(receipt)
+      || receipt.prev_tag !== (previousBySource.get(receipt.source_id) ?? "GENESIS")) return false;
+    previousBySource.set(receipt.source_id, receipt.crta_tag);
+  }
+  return true;
 }
 
 type MintLiveRow = {
@@ -576,21 +620,41 @@ async function persistAnalysis(runId: string, sourceLabel: string, records: Reco
       ? Number((receipts.reduce((sum, receipt) => sum + receipt.confidence, 0) / receipts.length).toFixed(3))
       : 0,
   };
-  await pool.query(
-    `INSERT INTO vg2_runs(run_id,source_label,record_count,summary,completed_at)
-     VALUES($1,$2,$3,$4,NOW()) ON CONFLICT(run_id) DO NOTHING`,
-    [runId, sourceLabel, records.length, JSON.stringify(summary)],
-  );
-  for (const receipt of receipts) {
-    await pool.query(
-      `INSERT INTO vg2_receipts(run_id,record_index,source_id,combined_verdict,confidence,gate_a,gate_b,handshake_hash,payload_hash,crta_tag,prev_tag)
-       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
-      [
-        receipt.run_id, receipt.record_index, receipt.source_id, receipt.combined_verdict, receipt.confidence,
-        JSON.stringify(receipt.gate_a), JSON.stringify(receipt.gate_b), receipt.handshake_hash,
-        receipt.payload_hash, receipt.crta_tag, receipt.prev_tag,
-      ],
+  // A run and every receipt must commit together. An interrupted insertion
+  // cannot leave a completed run with a partial, misleading receipt chain.
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `INSERT INTO vg2_runs(run_id,source_label,record_count,summary,completed_at)
+       VALUES($1,$2,$3,$4,NOW())`,
+      [runId, sourceLabel, records.length, JSON.stringify(summary)],
     );
+    for (let offset = 0; offset < receipts.length; offset += VG2_RECEIPT_INSERT_BATCH_SIZE) {
+      const batch = receipts.slice(offset, offset + VG2_RECEIPT_INSERT_BATCH_SIZE);
+      const values: unknown[] = [];
+      const rows = batch.map((receipt, index) => {
+        const row = [
+          receipt.run_id, receipt.record_index, receipt.source_id, receipt.combined_verdict, receipt.confidence,
+          JSON.stringify(receipt.gate_a), JSON.stringify(receipt.gate_b), receipt.handshake_hash,
+          receipt.payload_hash, receipt.crta_tag, receipt.prev_tag,
+        ];
+        const firstParameter = index * row.length;
+        values.push(...row);
+        return `(${row.map((_, column) => `$${firstParameter + column + 1}`).join(",")})`;
+      });
+      await client.query(
+        `INSERT INTO vg2_receipts(run_id,record_index,source_id,combined_verdict,confidence,gate_a,gate_b,handshake_hash,payload_hash,crta_tag,prev_tag)
+         VALUES ${rows.join(",")}`,
+        values,
+      );
+    }
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
   }
   return summary;
 }
@@ -652,25 +716,46 @@ router.post("/verigate2/mint-live", requireAuth, async (_req: Request, res: Resp
 
 router.post("/verigate2/run", async (req: Request, res: Response) => {
   try {
-    await ensureTables();
-
     // ── API key auth & tier resolution ────────────────────────────────────────
     const authHeader = req.headers["authorization"] as string | undefined;
     const isKeyAuth  = authHeader?.startsWith("Bearer vg2s_");
+    if (!isKeyAuth) return res.status(401).json({ error: "A valid VeriGate² API key is required." });
     const FREE_LIMIT = 500;
     const PAID_LIMIT = 50_000;
 
-    const { records: raw, source_label="intake", format="json", csv } = req.body as {
+    const { records: raw, source_label="intake", format="json", csv } = (req.body ?? {}) as {
       records?: unknown[]; source_label?: string; format?: string; csv?: string;
     };
 
-    // Determine effective record limit before parsing
+    // Parse first so CSV rows count toward the same per-run and daily limits as JSON.
+    let records: Record<string,unknown>[];
+    if (format === "csv") {
+      if (typeof csv !== "string") return res.status(400).json({ error: "CSV content required" });
+      if (csv.includes('"')) return res.status(400).json({ error: "Quoted CSV fields are not supported; submit JSON for complex records." });
+      const lines = csv.trim().split(/\r?\n/);
+      if (lines.length < 2) return res.status(400).json({ error:"CSV needs header + data rows" });
+      if (lines.length - 1 > PAID_LIMIT)
+        return res.status(400).json({ error: `max ${PAID_LIMIT.toLocaleString()} records per run` });
+      const headers = lines[0].split(",").map(h=>h.trim());
+      records = lines.slice(1).map(line => {
+        const vals = line.split(",").map(v=>v.trim());
+        const rec: Record<string,unknown>={};
+        headers.forEach((h,i)=>{ const n=Number(vals[i]); rec[h]=isNaN(n)||vals[i]==="" ? vals[i] : n; });
+        return rec;
+      });
+    } else {
+      if (format !== "json" || !Array.isArray(raw) || raw.length === 0 || raw.some(r => !r || typeof r !== "object" || Array.isArray(r)))
+        return res.status(400).json({ error: "records must be a non-empty array of objects" });
+      if (raw.length > PAID_LIMIT)
+        return res.status(400).json({ error: `max ${PAID_LIMIT.toLocaleString()} records per run` });
+      records = raw as Record<string,unknown>[];
+    }
+
+    // Determine effective record limit before reserving the daily quota.
     let effectiveLimit = FREE_LIMIT;
     let keyContext: { tier: string; keyId: string; email: string } | null = null;
     if (isKeyAuth) {
-      // Peek at record count for the daily-limit check
-      const peekCount = Array.isArray(raw) ? raw.length : 1;
-      keyContext = await validateVg2ApiKey(authHeader, peekCount);
+      keyContext = await validateVg2ApiKey(authHeader, records.length);
       if (keyContext && (keyContext.tier === "standard" || keyContext.tier === "enterprise")) {
         effectiveLimit = PAID_LIMIT;
       } else if (isKeyAuth && !keyContext) {
@@ -681,44 +766,37 @@ router.post("/verigate2/run", async (req: Request, res: Response) => {
       }
     }
 
-    let records: Record<string,unknown>[];
-
-    if (format==="csv" && typeof csv==="string") {
-      const lines = csv.trim().split(/\r?\n/);
-      if (lines.length<2) return res.status(400).json({ error:"CSV needs header + data rows" });
-      const headers = lines[0].split(",").map(h=>h.trim());
-      records = lines.slice(1).map(line => {
-        const vals = line.split(",").map(v=>v.trim());
-        const rec: Record<string,unknown>={};
-        headers.forEach((h,i)=>{ const n=Number(vals[i]); rec[h]=isNaN(n)||vals[i]==="" ? vals[i] : n; });
-        return rec;
+    if (records.length > effectiveLimit)
+      return res.status(400).json({
+        error: `max ${effectiveLimit.toLocaleString()} records per run`,
+        tier: keyContext?.tier ?? "evaluate",
+        upgrade: effectiveLimit === FREE_LIMIT
+          ? "Upgrade to Standard at /verigate-squared for 50,000 records/run" : undefined,
       });
-    } else {
-      if (!Array.isArray(raw)||raw.length===0)
-        return res.status(400).json({ error:"records must be a non-empty array" });
-      if (raw.length > effectiveLimit)
-        return res.status(400).json({
-          error: `max ${effectiveLimit.toLocaleString()} records per run`,
-          tier:  keyContext?.tier ?? "evaluate",
-          upgrade: effectiveLimit === FREE_LIMIT
-            ? "Upgrade to Standard at /verigate-squared for 50,000 records/run" : undefined,
-        });
-      records = raw as Record<string,unknown>[];
-    }
 
+    await ensureTables();
     const runId   = `vg2-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
     const receipts = analyzeRecords(records, source_label, runId);
 
     const summary = await persistAnalysis(runId, source_label, records, receipts);
 
-    res.json({ ok:true, runId, summary, receipts });
+    res.json({
+      ok:true, runId, summary, receipts,
+      verificationScope: {
+        hashAndChainFieldsConsistent: verifyV2ChainIntegrity(receipts),
+        checkedFields: ["payload_hash format", "crta_tag", "prev_tag", "handshake_hash", "record_index"],
+        sourceAuthenticated: false,
+        rawPayloadRetained: false,
+        note: "This check does not bind the complete verdict or gate-layer object. Non-keyed hashes do not authenticate the source or retain inputs for independent re-derivation.",
+      },
+    });
   } catch(err) {
     console.error("[vg2] run:", err);
     res.status(500).json({ error:"analysis failed" });
   }
 });
 
-router.get("/verigate2/runs", async (_req: Request, res: Response) => {
+router.get("/verigate2/runs", requireAuth, requireAdmin, async (_req: Request, res: Response) => {
   try {
     await ensureTables();
     const {rows} = await pool.query(
@@ -728,7 +806,7 @@ router.get("/verigate2/runs", async (_req: Request, res: Response) => {
   } catch(err) { res.status(500).json({ error:"query failed" }); }
 });
 
-router.get("/verigate2/export/:runId", async (req: Request, res: Response) => {
+router.get("/verigate2/export/:runId", requireAuth, requireAdmin, async (req: Request, res: Response) => {
   try {
     await ensureTables();
     const {runId} = req.params;
@@ -739,7 +817,14 @@ router.get("/verigate2/export/:runId", async (req: Request, res: Response) => {
       format:"verigate-squared-audit-v1",
       run_id:runId,
       exported_at:new Date().toISOString(),
-      run:run.rows[0], receipts:rcpts.rows,
+       run:run.rows[0], receipts:rcpts.rows,
+       verification: {
+         hashAndChainFieldsConsistent: verifyV2ChainIntegrity(rcpts.rows as V2Receipt[]),
+         checkedFields: ["payload_hash format", "crta_tag", "prev_tag", "handshake_hash", "record_index"],
+         sourceAuthenticated: false,
+         payloadRecomputed: false,
+         note: "Only hash and chain fields were checked. Verdicts, confidence and gate layers are not bound by this check; source identity and original payload are not verified.",
+       },
       gate_stack:{
         gate_a:{ name:"Structural Integrity Gate", layers:7, patents:["GP-#1272","GP-#1274","GP-#1277"] },
         gate_b:{ name:"Semantic Coherence Gate",   layers:6, patents:["GP-#1273","GP-#1275","GP-#1276"] },

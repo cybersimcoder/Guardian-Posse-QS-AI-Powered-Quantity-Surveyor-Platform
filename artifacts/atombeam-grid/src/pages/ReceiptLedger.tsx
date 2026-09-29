@@ -20,6 +20,8 @@ interface ReceiptRow {
   digest: string;
   issuedAt: string;
   relayStatus: string | null;
+  ackVerified?: boolean;
+  acceptanceStatus?: string;
   relayedAt: string | null;
   createdAt: string;
   checksRun: Array<{
@@ -36,6 +38,10 @@ const VERDICT_STYLE: Record<string, string> = {
   caveated: "border-amber-500/50 bg-amber-500/10 text-amber-300",
   rejected: "border-red-500/50 bg-red-500/10 text-red-400",
 };
+
+class RestrictedReceiptAccessError extends Error {}
+
+const signInHref = `${import.meta.env.BASE_URL}platform-login`;
 
 function fmt_ago(iso: string) {
   const diff = Date.now() - Date.parse(iso);
@@ -60,7 +66,10 @@ function ReceiptRow({ r, expanded, onToggle }: {
       >
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex rounded-sm border px-2 py-0.5 text-xs font-mono font-semibold ${VERDICT_STYLE[r.verdict] ?? "border-border text-muted-foreground"}`}>
-            {r.verdict}
+            issuer: {r.verdict}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {r.ackVerified ? "receipt-bound GP acknowledgement" : r.relayStatus === "relayed" ? "legacy relay marker — GP acceptance unverified" : "no GP acceptance"}
           </span>
           <span className="font-mono text-xs text-foreground">{r.receiptId.slice(0, 28)}…</span>
           <span className="font-mono text-xs text-muted-foreground ml-auto">{fmt_ago(r.issuedAt)}</span>
@@ -79,6 +88,7 @@ function ReceiptRow({ r, expanded, onToggle }: {
               ["confidence",      `${r.confidence}%`],
               ["latency",         `${(r.latencyMicros / 1000).toFixed(1)} ms`],
               ["relayStatus",     r.relayStatus ?? "—"],
+              ["ackVerified",     r.ackVerified ? "receipt-bound acknowledgement only" : "no bound acknowledgement"],
               ["issuedAt",        new Date(r.issuedAt).toISOString()],
               ["inputHash",       r.inputHash.slice(0, 20) + "…"],
               ["digest",          r.digest.slice(0, 20) + "…"],
@@ -128,18 +138,32 @@ export default function ReceiptLedger() {
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(50);
+  const [restricted, setRestricted] = useState(false);
 
   const load = useCallback(async (n: number) => {
     setLoading(true);
     setError(null);
+    setRestricted(false);
     try {
+      // platform_token is issued by this app's login flow; the API independently
+      // verifies it and enforces the admin-only ledger policy.
+      const token = localStorage.getItem("platform_token");
+      if (!token) throw new RestrictedReceiptAccessError("A verified admin session is required.");
       const res = await fetch(`${API_BASE}verigate/receipts?limit=${n}`, {
+        headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(10_000),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (res.status === 401 || res.status === 403)
+        throw new RestrictedReceiptAccessError("A verified admin session is required.");
+      if (!res.ok) throw new Error(`Receipt ledger request failed (HTTP ${res.status}).`);
       const data = await res.json();
+      if (!Array.isArray(data.receipts)) throw new Error("The receipt ledger returned an invalid response.");
       setReceipts(data.receipts ?? []);
     } catch (err: unknown) {
+      if (err instanceof RestrictedReceiptAccessError) {
+        setReceipts([]);
+        setRestricted(true);
+      }
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
@@ -213,11 +237,10 @@ export default function ReceiptLedger() {
 
         {/* Honest note */}
         <p className="text-xs text-muted-foreground max-w-3xl">
-          Every row is a receipt accepted through the ingest pipeline: schema-validated,
-          digest-verified (SHA-256 over canonicalized body), freshness-gated (±10 min), and
-          persisted to the <code className="font-mono text-xs">verigate_receipts</code> table.
-          Rows with <code className="font-mono text-xs">relay_status: relayed</code> were
-          forwarded to Guardian Posse. All other rows are local ledger entries.
+          These are issuer claims stored after schema, checksum, and freshness checks—not
+          independently verified source verdicts. A <code className="font-mono text-xs">relayed</code> marker
+          records an attempted delivery; only a matching receipt-bound acknowledgement establishes
+          acceptance, and neither proves GP-side custody without a retained receiver record.
         </p>
 
         {/* Table */}
@@ -250,8 +273,17 @@ export default function ReceiptLedger() {
               Loading receipt ledger…
             </div>
           ) : error ? (
-            <div className="px-4 py-6 text-sm text-red-400 font-mono">
-              Error: {error}
+            <div role="alert" className="px-4 py-6 text-sm text-red-400 font-mono space-y-2">
+              {restricted ? (
+                <>
+                  <p>Restricted access — the shared receipt ledger is available only to signed-in admins.</p>
+                  <a href={signInHref} className="inline-block underline underline-offset-2">
+                    Sign in to the local Hub
+                  </a>
+                </>
+              ) : (
+                <p>Error: {error}</p>
+              )}
             </div>
           ) : receipts.length === 0 ? (
             <div className="px-4 py-8 text-center space-y-2">

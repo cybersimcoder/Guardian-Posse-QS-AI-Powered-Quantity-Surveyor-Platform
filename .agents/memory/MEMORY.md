@@ -124,6 +124,7 @@
 - [Office Wi-Fi passive monitoring](office-wifi-passive-monitoring.md) — Sovereign Pi monitors the existing router/APs out of band; 50 users is a planning target, not measured capacity.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.
+- [VeriGate historical relay markers](verigate-historical-relay-markers.md) — older sender-marked relayed receipts cannot be promoted to GP acceptance without a receiver-bound acknowledgement and retained record.
 - [SpiderClaw Agent Hub execution](spiderclaw-agent-hub-execution.md) — operational tabs execute on the Mac Hub; missing Ollama degrades to labeled deterministic local output.
 - [MINT VeriGate live evidence](mint-verigate-live-evidence.md) — use fresh Hub history; Nucleus version evidence is explicit, and deterministic Gate B is not AI Governor.
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.

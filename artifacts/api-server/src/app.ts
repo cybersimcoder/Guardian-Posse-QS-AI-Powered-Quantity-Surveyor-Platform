@@ -13,6 +13,7 @@ import {
   getClerkProxyHost,
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
+import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
 import { requireApiKey, verifyPlatformToken } from "./middleware/security.js";
 import fs from "node:fs";
@@ -315,6 +316,18 @@ app.use(/^\/api-server\/api\/recruiting\/scouts\/\d+\/resume$/, largeJson);
 // path match so the apply/match-scouts sub-routes keep the default 2 MB.
 app.use("/api/recruiting/me/resume",            largeJson);
 app.use("/api-server/api/recruiting/me/resume", largeJson);
+
+// The 50,000-record VeriGate² run accepts only this bounded larger JSON
+// envelope. Keep it limited to its exact run paths; all other APIs retain the
+// global 2 MB cap below.
+const vg2RunJson = express.json({ limit: VG2_RUN_JSON_BODY_LIMIT });
+app.use((req, res, next) => {
+  if (req.method === "POST" &&
+      (req.path === "/api/verigate2/run" || req.path === "/api-server/api/verigate2/run")) {
+    return vg2RunJson(req, res, next);
+  }
+  next();
+});
 
 // Global default — tight 2 MB cap for everything else.
 // Signed relay callbacks must retain the exact JSON bytes used for their HMAC

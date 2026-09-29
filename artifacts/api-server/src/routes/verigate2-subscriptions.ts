@@ -2,9 +2,9 @@
  * VeriGate² — Subscription checkout + API key management
  *
  * POST /verigate2/checkout        — Stripe subscription ($299/mo, Standard tier)
- * POST /verigate2/keys            — Issue API key  (Clerk auth, email in body)
- * GET  /verigate2/keys            — List user keys (email in query)
- * DELETE /verigate2/keys/:keyId   — Revoke key     (email in query)
+ * POST /verigate2/keys            — Issue API key  (authenticated account)
+ * GET  /verigate2/keys            — List user keys (authenticated account)
+ * DELETE /verigate2/keys/:keyId   — Revoke key     (authenticated account)
  *
  * GP-#1272–#1279 (FAM-VG2)
  */
@@ -13,6 +13,7 @@ import { pool } from "@workspace/db";
 import { getUncachableStripeClient } from "../stripeClient.js";
 import { stripeStorage } from "../stripeStorage.js";
 import { isAdminEmail } from "@workspace/admin-emails";
+import { requireAuth } from "../middleware/security.js";
 import crypto from "node:crypto";
 
 const router = Router();
@@ -55,20 +56,43 @@ function hashSecret(s: string): string {
 
 // ── Tier resolution ────────────────────────────────────────────────────────────
 type Tier = "evaluate" | "standard" | "enterprise";
+// This must be configured to match product.metadata.product_family on the
+// VeriGate² Stripe product. The checkout session's `type` metadata is not
+// product metadata, so do not infer or default this value from it.
+function getVg2ProductFamily(): string | null {
+  return process.env.VERIGATE2_STRIPE_PRODUCT_FAMILY?.trim() || null;
+}
+
+function getVerifiedEmail(req: Request): string {
+  return String((req as Request & { verifiedEmail?: string }).verifiedEmail ?? "")
+    .trim()
+    .toLowerCase();
+}
 
 async function resolvedTier(email: string): Promise<Tier> {
   if (isAdminEmail(email)) return "enterprise";
+  const productFamily = getVg2ProductFamily();
+  if (!productFamily) return "evaluate";
   try {
-    const status = await stripeStorage.getSubscriptionStatus(email);
-    if (status?.active) return "standard";
+    const entitlement = await stripeStorage.getProductEntitlementStatus(email, productFamily);
+    if (entitlement.entitled === true) return "standard";
   } catch { /* fall through */ }
   return "evaluate";
 }
 
 // ── POST /verigate2/checkout ───────────────────────────────────────────────────
-router.post("/verigate2/checkout", async (req: Request, res: Response) => {
-  const { email } = req.body as { email?: string };
-  if (!email) return res.status(400).json({ error: "email required" });
+router.post("/verigate2/checkout", requireAuth, async (req: Request, res: Response) => {
+  const email = getVerifiedEmail(req);
+  if (!email) return res.status(401).json({ error: "Authenticated account email unavailable." });
+  const productFamily = getVg2ProductFamily();
+  if (!productFamily) {
+    return res.status(503).json({
+      error: "verigate2_checkout_unavailable",
+      message:
+        "VeriGate² checkout is unavailable until VERIGATE2_STRIPE_PRODUCT_FAMILY is configured " +
+        "to match the Stripe product metadata. No payment session was created.",
+    });
+  }
 
   try {
     const stripe = await getUncachableStripeClient();
@@ -95,8 +119,9 @@ router.post("/verigate2/checkout", async (req: Request, res: Response) => {
           product_data: {
             name: "VeriGate² Standard — Dual Gate Live Analysis",
             description:
-              "Unlimited records per run · Full cryptographic receipts · API key access · " +
-              "JSON audit package export · SLA 99.9% · GP-#1272–#1279",
+              "Up to 50,000 records per run · hash-bound receipts (not signatures) · API key access · " +
+              "admin-access JSON audit export · GP-#1272–#1279",
+            metadata: { product_family: productFamily },
           },
           unit_amount: 29900,   // $299.00
           recurring: { interval: "month" },
@@ -104,7 +129,7 @@ router.post("/verigate2/checkout", async (req: Request, res: Response) => {
         quantity: 1,
       }],
       mode: "subscription",
-      success_url: `${base}/verigate-squared?checkout=success&email=${encodeURIComponent(email)}`,
+      success_url: `${base}/verigate-squared?checkout=success`,
       cancel_url: `${base}/verigate-squared?checkout=cancel`,
       metadata: { type: "vg2_standard", email },
     });
@@ -117,9 +142,13 @@ router.post("/verigate2/checkout", async (req: Request, res: Response) => {
 });
 
 // ── POST /verigate2/keys — issue a new API key ─────────────────────────────────
-router.post("/verigate2/keys", async (req: Request, res: Response) => {
-  const { email, label = "API Key" } = req.body as { email?: string; label?: string };
-  if (!email) return res.status(400).json({ error: "email required" });
+router.post("/verigate2/keys", requireAuth, async (req: Request, res: Response) => {
+  const email = getVerifiedEmail(req);
+  if (!email) return res.status(401).json({ error: "Authenticated account email unavailable." });
+  const requestedLabel = (req.body as { label?: unknown } | undefined)?.label;
+  const label = typeof requestedLabel === "string" && requestedLabel.trim()
+    ? requestedLabel.trim().slice(0, 80)
+    : "API Key";
 
   try {
     await ensureKeyTable();
@@ -130,7 +159,7 @@ router.post("/verigate2/keys", async (req: Request, res: Response) => {
     await pool.query(
       `INSERT INTO vg2_api_keys (key_id, key_hash, user_email, tier, label)
        VALUES ($1, $2, $3, $4, $5)`,
-      [keyId, keyHash, email.toLowerCase(), tier, label.slice(0, 80)],
+      [keyId, keyHash, email, tier, label],
     );
 
     // Return secret only once — never stored in plaintext
@@ -150,9 +179,9 @@ router.post("/verigate2/keys", async (req: Request, res: Response) => {
 });
 
 // ── GET /verigate2/keys — list user's keys ────────────────────────────────────
-router.get("/verigate2/keys", async (req: Request, res: Response) => {
-  const email = String(req.query.email ?? "").toLowerCase();
-  if (!email) return res.status(400).json({ error: "email required" });
+router.get("/verigate2/keys", requireAuth, async (req: Request, res: Response) => {
+  const email = getVerifiedEmail(req);
+  if (!email) return res.status(401).json({ error: "Authenticated account email unavailable." });
 
   try {
     await ensureKeyTable();
@@ -169,10 +198,11 @@ router.get("/verigate2/keys", async (req: Request, res: Response) => {
 });
 
 // ── DELETE /verigate2/keys/:keyId — revoke ─────────────────────────────────────
-router.delete("/verigate2/keys/:keyId", async (req: Request, res: Response) => {
-  const email = String(req.query.email ?? "").toLowerCase();
+router.delete("/verigate2/keys/:keyId", requireAuth, async (req: Request, res: Response) => {
+  const email = getVerifiedEmail(req);
   const { keyId } = req.params;
-  if (!email || !keyId) return res.status(400).json({ error: "email and keyId required" });
+  if (!email) return res.status(401).json({ error: "Authenticated account email unavailable." });
+  if (!keyId) return res.status(400).json({ error: "keyId required" });
 
   try {
     await ensureKeyTable();
@@ -201,46 +231,51 @@ export async function validateVg2ApiKey(
   authHeader: string | undefined,
   recordCount: number,
 ): Promise<{ tier: Tier; keyId: string; email: string } | null> {
-  if (!authHeader?.startsWith("Bearer vg2s_")) return null;
+  if (!authHeader?.startsWith("Bearer vg2s_")
+    || !Number.isSafeInteger(recordCount) || recordCount < 1 || recordCount > 50_000) return null;
   const secret = authHeader.slice(7); // strip "Bearer "
   const keyHash = hashSecret(secret);
 
   try {
     await ensureKeyTable();
-
-    // Reset daily counter if date rolled over
-    await pool.query(
-      `UPDATE vg2_api_keys SET records_today = 0, records_today_reset = CURRENT_DATE
-       WHERE records_today_reset < CURRENT_DATE`,
-    );
-
-    const { rows } = await pool.query<{
-      key_id: string; tier: string; user_email: string;
-      active: boolean; records_today: number;
+    const lookup = await pool.query<{
+      key_id: string; user_email: string; active: boolean;
     }>(
-      `SELECT key_id, tier, user_email, active, records_today
+      `SELECT key_id, user_email, active
        FROM vg2_api_keys WHERE key_hash = $1 LIMIT 1`,
       [keyHash],
     );
+    const key = lookup.rows[0];
+    if (!key?.active) return null;
 
-    const key = rows[0];
-    if (!key || !key.active) return null;
+    // Re-read the product-specific entitlement at use time so a canceled,
+    // expired, or unrelated subscription cannot preserve a stale paid tier.
+    // resolvedTier preserves enterprise only for an email on the server-side
+    // administrator allowlist and fails paid access closed on Stripe sync errors.
+    const tier = await resolvedTier(key.user_email);
 
-    // Evaluate tier: enforce 500 records/day
-    if (key.tier === "evaluate") {
-      const after = key.records_today + recordCount;
-      if (after > 500) return null; // caller will respond with 429
-    }
-
-    // Update last_used_at + records counter
-    await pool.query(
+    // One conditional UPDATE reserves the daily quota atomically across workers.
+    // A failed evaluate-tier quota claim never charges records or updates usage.
+    const { rows } = await pool.query<{
+      key_id: string; user_email: string; tier: string;
+    }>(
       `UPDATE vg2_api_keys
-       SET last_used_at = NOW(), records_today = records_today + $2
-       WHERE key_id = $1`,
-      [key.key_id, recordCount],
+       SET tier = $2,
+           last_used_at = NOW(),
+           records_today = CASE WHEN records_today_reset < CURRENT_DATE
+             THEN $3 ELSE records_today + $3 END,
+           records_today_reset = CURRENT_DATE
+       WHERE key_id = $1 AND active = TRUE
+         AND ($2 <> 'evaluate'
+           OR (CASE WHEN records_today_reset < CURRENT_DATE
+             THEN 0 ELSE records_today END) + $3 <= 500)
+       RETURNING key_id, user_email, tier`,
+      [key.key_id, tier, recordCount],
     );
-
-    return { tier: key.tier as Tier, keyId: key.key_id, email: key.user_email };
+    const updated = rows[0];
+    return updated
+      ? { tier: updated.tier as Tier, keyId: updated.key_id, email: updated.user_email }
+      : null;
   } catch {
     return null;
   }

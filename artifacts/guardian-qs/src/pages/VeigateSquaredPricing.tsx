@@ -54,14 +54,14 @@ const TIERS = [
     accentLight: F400,
     badge: "Most Popular",
     features: [
-      { label: "Unlimited records / run",          icon: Zap },
+      { label: "Up to 50,000 records / run",         icon: Zap },
       { label: "All 5 dual-gate verdicts",         icon: ShieldCheck },
       { label: "JSON + CSV + custom intake",       icon: Terminal },
-      { label: "Full cryptographic receipts",      icon: CheckCircle },
+      { label: "Full-length receipt hashes (not signatures)", icon: CheckCircle },
       { label: "Handshake hash on every record",   icon: CheckCircle },
-      { label: "Audit JSON export",                icon: CheckCircle },
+      { label: "Admin-access audit JSON export",   icon: CheckCircle },
       { label: "API key for system integration",   icon: Key },
-      { label: "SLA 99.9% uptime",                 icon: Globe },
+      { label: "Support terms by agreement",       icon: Globe },
     ],
     cta: "Start Standard",
     ctaHref: null, // triggers Stripe checkout
@@ -77,7 +77,7 @@ const TIERS = [
     accentLight: "#67e8f9",
     badge: null,
     features: [
-      { label: "Unlimited records, unlimited users", icon: Zap },
+      { label: "Up to 50,000 records per API run",    icon: Zap },
       { label: "On-prem / Air-gap deployment",       icon: Globe },
       { label: "White-label receipts",               icon: ShieldCheck },
       { label: "Custom data connectors",             icon: Terminal },
@@ -128,7 +128,7 @@ function TierCard({
 }: {
   tier: typeof TIERS[number];
   email: string;
-  onStartCheckout: (email: string) => void;
+  onStartCheckout: () => void;
 }) {
   const isPopular = !!tier.badge;
 
@@ -143,7 +143,7 @@ function TierCard({
         window.location.href = "/sign-in?redirect=/verigate-squared";
         return;
       }
-      onStartCheckout(email);
+      onStartCheckout();
     }
   }
 
@@ -254,7 +254,13 @@ function TierCard({
 }
 
 // ── API key management section ────────────────────────────────────────────────
-function ApiKeyManager({ email }: { email: string }) {
+function ApiKeyManager({
+  email,
+  getApiToken,
+}: {
+  email: string;
+  getApiToken: () => Promise<string | null>;
+}) {
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState(true);
   const [issuing, setIssuing] = useState(false);
@@ -268,35 +274,46 @@ function ApiKeyManager({ email }: { email: string }) {
   async function loadKeys() {
     setLoading(true);
     try {
-      const r = await fetch(`${API}/api/verigate2/keys?email=${encodeURIComponent(email)}`);
+      const token = await getApiToken();
+      if (!token) throw new Error("Your secure session could not be verified. Please sign in again.");
+      const r = await fetch(`${API}/api/verigate2/keys`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const data = await r.json();
+      if (!r.ok) throw new Error(data.error ?? "Failed to load keys.");
       setKeys(data.keys ?? []);
-    } catch {
-      setError("Failed to load keys.");
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load keys.");
     } finally {
       setLoading(false);
     }
   }
 
-  useEffect(() => { loadKeys(); }, [email]);
+  useEffect(() => { void loadKeys(); }, [email, getApiToken]);
 
   async function issueKey() {
     if (issuing) return;
     setIssuing(true);
     setError("");
     try {
+      const token = await getApiToken();
+      if (!token) throw new Error("Your secure session could not be verified. Please sign in again.");
       const r = await fetch(`${API}/api/verigate2/keys`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, label: newLabel || "API Key" }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ label: newLabel || "API Key" }),
       });
       const data = await r.json();
-      if (!data.ok) { setError(data.error ?? "Failed to issue key"); return; }
+      if (!r.ok || !data.ok) { setError(data.error ?? "Failed to issue key"); return; }
       setNewSecret({ keyId: data.keyId, secret: data.secret, tier: data.tier });
       setNewLabel("");
       await loadKeys();
-    } catch {
-      setError("Network error. Try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Network error. Try again.");
     } finally {
       setIssuing(false);
     }
@@ -305,12 +322,17 @@ function ApiKeyManager({ email }: { email: string }) {
   async function revokeKey(keyId: string) {
     if (!confirm(`Revoke key ${keyId}? This cannot be undone.`)) return;
     try {
-      await fetch(`${API}/api/verigate2/keys/${keyId}?email=${encodeURIComponent(email)}`, {
+      const token = await getApiToken();
+      if (!token) throw new Error("Your secure session could not be verified. Please sign in again.");
+      const response = await fetch(`${API}/api/verigate2/keys/${keyId}`, {
         method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
       });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Failed to revoke key.");
       await loadKeys();
-    } catch {
-      setError("Failed to revoke key.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to revoke key.");
     }
   }
 
@@ -552,7 +574,13 @@ function ApiKeyManager({ email }: { email: string }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function VeigateSquaredPricing() {
-  const { userEmail: email, isLoaded, isSignedIn } = useAuth();
+  const {
+    userEmail: email,
+    isLoaded,
+    isSignedIn,
+    apiSessionStatus,
+    getApiToken,
+  } = useAuth();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState("");
   const keysSectionRef = useRef<HTMLDivElement>(null);
@@ -568,24 +596,29 @@ export default function VeigateSquaredPricing() {
     }
   }, []);
 
-  async function startCheckout(userEmail: string) {
+  async function startCheckout() {
     setCheckoutLoading(true);
     setCheckoutError("");
     try {
+      const token = await getApiToken?.();
+      if (!token) throw new Error("Your secure session could not be verified. Please sign in again.");
       const r = await fetch(`${API}/api/verigate2/checkout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: userEmail }),
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({}),
       });
       const data = await r.json();
-      if (data.url) {
+      if (r.ok && data.url) {
         window.location.href = data.url;
       } else {
         setCheckoutError(data.error ?? "Failed to start checkout.");
         setCheckoutLoading(false);
       }
-    } catch {
-      setCheckoutError("Network error. Try again.");
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : "Network error. Try again.");
       setCheckoutLoading(false);
     }
   }
@@ -657,7 +690,7 @@ export default function VeigateSquaredPricing() {
           { v: "7", l: "Gate A layers" },
           { v: "6", l: "Gate B layers" },
           { v: "5", l: "Verdicts" },
-          { v: "∞", l: "Standard records" },
+          { v: "50k", l: "Max records / API run" },
         ].map(s => (
           <span key={s.l} style={{
             display: "inline-block", margin: "0 20px 8px",
@@ -678,7 +711,7 @@ export default function VeigateSquaredPricing() {
         }}>
           <CheckCircle size={16} style={{ color: "#22c55e" }} />
           <span style={{ color: "#86efac", fontSize: 14 }}>
-            Subscription activated — issue your Standard API key below.
+            Checkout returned. Standard access depends on confirmed billing; check your key tier below.
           </span>
         </div>
       )}
@@ -790,8 +823,23 @@ export default function VeigateSquaredPricing() {
               Sign In
             </a>
           </div>
+        ) : apiSessionStatus === "loading" ? (
+          <p style={{ textAlign: "center", color: "#475569" }}>Verifying your secure session…</p>
+        ) : apiSessionStatus === "error" ? (
+          <div style={{
+            textAlign: "center",
+            background: "rgba(10,6,20,0.8)",
+            border: "1px solid rgba(248,113,113,0.25)",
+            borderRadius: 16, padding: "32px",
+            maxWidth: 520, margin: "0 auto",
+          }}>
+            <AlertTriangle size={28} style={{ color: "#f87171", marginBottom: 12 }} />
+            <p style={{ color: "#fca5a5", fontSize: 14, margin: 0 }}>
+              Your sign-in is active, but we could not verify the secure API session. Refresh the page or sign in again to manage keys.
+            </p>
+          </div>
         ) : (
-          <ApiKeyManager email={email} />
+          <ApiKeyManager email={email} getApiToken={getApiToken ?? (async () => null)} />
         )}
       </div>
 

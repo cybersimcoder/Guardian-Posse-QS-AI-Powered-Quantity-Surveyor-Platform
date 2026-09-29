@@ -63,6 +63,25 @@ last successful JSON check-in. An HTML response, HTTP error, or credentials
 alone never makes the transport online; even a successful check-in does not
 prove evidence acceptance or that any tool was executed.
 
+## Production ledger audit (2026-09-29)
+
+A read-only query against this workspace's published database found 259
+`verigate_receipts` rows marked `relayed`. All 259 have an empty `{}` GP
+acknowledgement, without an `ack_id`, bound receipt ID, or digest. No device keys
+were present in that production database at the time of the query. These are
+**historical delivery markers, not receiver-bound acknowledgements**. They
+must not be counted as GP custody or successful independent verification.
+The development API now projects the distinction without rewriting those
+rows. Its publication and the receiver-side retained record still need to
+be separately confirmed. Similarly, the published database had no VeriGate²
+runs or receipts at that time; no live VeriGate² evidence use was established.
+
+Until receipts carry an authorized owner identity, the global receipt history
+must remain admin-only. A device-key digest does not establish verified code,
+and VeriGate²'s locally constructed non-keyed hashes only allow internal field
+and chain-consistency checks; they do not authenticate the source or retain the
+input needed for independent verdict re-derivation.
+
 ## Production proof gate
 
 1. Identify the actual deployed GP Fleet API source and route owner. Add a
