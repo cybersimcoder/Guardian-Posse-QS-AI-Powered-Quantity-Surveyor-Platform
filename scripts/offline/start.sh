@@ -559,7 +559,7 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # Use `vite preview` (serves the pre-built static files) instead of `vite dev`
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
-PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run serve &
+HUB_API_PORT="${PORT:-8080}" PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run serve &
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────

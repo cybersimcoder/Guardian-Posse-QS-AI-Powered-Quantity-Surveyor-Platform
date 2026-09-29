@@ -5,15 +5,8 @@ import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLe
 
 const API = getApiBase();
 
-function agentApiOrigin(): string {
-  if (typeof window !== "undefined" && isOfflineHub()) {
-    return `http://${window.location.hostname}:8080`;
-  }
-  return API;
-}
-
 async function agentRequest<T>(path: string, options: RequestInit = {}): Promise<T | null> {
-  const response = await fetch(`${agentApiOrigin()}/api/spiderclaw/agent${path}`, {
+  const response = await fetch(`${API}/api/spiderclaw/agent${path}`, {
     ...options,
     credentials: "include",
     headers: apiHeaders(options.headers as Record<string, string> | undefined),
