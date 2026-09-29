@@ -774,6 +774,12 @@ START_SH="$REPO_ROOT/scripts/offline/start.sh"
 # Resolve Homebrew bin for the plist PATH
 BREW_BIN="/opt/homebrew/bin"
 [ -x "/usr/local/bin/brew" ] && BREW_BIN="/usr/local/bin"
+# Preserve the selected, working Node and pnpm toolchain in the login service.
+# A versioned Homebrew Node and a user-owned Corepack shim may not be in
+# BREW_BIN; falling back to Homebrew's default can select incompatible versions.
+NODE_BIN_DIR="$(dirname "$(command -v node)")"
+PNPM_BIN_DIR="$(dirname "$(command -v pnpm)")"
+SERVICE_PATH="${NODE_BIN_DIR}:${PNPM_BIN_DIR}:${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 mkdir -p "$PLIST_DIR"
 
@@ -806,7 +812,7 @@ cat > "$PLIST_FILE" <<PLIST
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${HOME}</string>
   </dict>
@@ -871,7 +877,7 @@ cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${REAL_HOME}</string>
   </dict>
