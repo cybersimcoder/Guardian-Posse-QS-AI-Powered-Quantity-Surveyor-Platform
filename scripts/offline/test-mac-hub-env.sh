@@ -389,6 +389,7 @@ write_test_plist() {
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
+    <string>--keep-running-not-ready</string>
   </array>
 
   <key>RunAtLoad</key>
@@ -462,6 +463,56 @@ if printf '%s\n' "$_keepalive_block" | grep -q '<true/>'; then
 else
   fail "P2-plist: KeepAlive is set to <true/>"
   printf '       got block: %s\n' "$_keepalive_block" >&2
+fi
+
+# The LaunchAgent must not turn a valid NOT_READY receipt into an exit/restart
+# loop that tears down every healthy child listener. Manual starts still exit 20.
+if grep -q '<string>--keep-running-not-ready</string>' "$_PLIST" &&
+   grep -Fq 'if [ "$KEEP_RUNNING_NOT_READY" != "1" ]; then' "$(dirname "${BASH_SOURCE[0]}")/start.sh"; then
+  pass "P2-plist: supervised NOT_READY keeps listeners alive without changing manual exit 20"
+else
+  fail "P2-plist: supervised NOT_READY mode is missing from plist or runtime"
+fi
+
+_readiness_decision="$(awk '
+  /^_installation_not_ready=0$/ {in_decision=1}
+  in_decision && /^if \[ "\$NO_OPEN" != "1" \]; then$/ {exit}
+  in_decision {print}
+' "$(dirname "${BASH_SOURCE[0]}")/start.sh")"
+printf '{"readiness":{"webSurfaces":{"required":true,"ready":false}},"dependencies":[]}\n' \
+  > "$_TMPDIR/not-ready-receipt.json"
+_run_readiness_decision() {
+  KEEP_RUNNING_NOT_READY="$1" _web_ready="$2" _api_ready=true _postgres_ready=true \
+    _encoder_ready=true _decoder_ready=true _ollama_ready=true _model_ready=true \
+    _gov_ready=true _audit_ready=true _receipt_path="$_TMPDIR/not-ready-receipt.json" \
+    bash -c "$_readiness_decision"$'\nprintf "DECISION_CONTINUED\\n"'
+}
+set +e
+_manual_result="$(_run_readiness_decision 0 false 2>&1)"
+_manual_rc=$?
+_supervised_result="$(_run_readiness_decision 1 false 2>&1)"
+_supervised_rc=$?
+_ready_result="$(_run_readiness_decision 1 true 2>&1)"
+_ready_rc=$?
+set -e
+if [ "$_manual_rc" -eq 20 ] && ! printf '%s' "$_manual_result" | grep -q 'DECISION_CONTINUED'; then
+  pass "P2-runtime: manual NOT_READY exits 20"
+else
+  fail "P2-runtime: manual NOT_READY must exit 20"
+fi
+if [ "$_supervised_rc" -eq 0 ] &&
+   printf '%s' "$_supervised_result" | grep -q 'NOT_READY receipt retained' &&
+   printf '%s' "$_supervised_result" | grep -q 'DECISION_CONTINUED' &&
+   ! printf '%s' "$_supervised_result" | grep -q 'READY receipt verified'; then
+  pass "P2-runtime: supervised NOT_READY keeps the honest receipt and continues"
+else
+  fail "P2-runtime: supervised NOT_READY must continue without a READY claim"
+fi
+if [ "$_ready_rc" -eq 0 ] &&
+   printf '%s' "$_ready_result" | grep -q 'READY receipt verified'; then
+  pass "P2-runtime: supervised READY still reports READY"
+else
+  fail "P2-runtime: supervised READY status was lost"
 fi
 
 # ---------------------------------------------------------------------------

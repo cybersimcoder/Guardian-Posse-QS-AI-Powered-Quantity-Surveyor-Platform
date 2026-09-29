@@ -5,13 +5,17 @@
 # run repeatedly — this only starts services, it doesn't reinstall anything.
 #
 # Usage:
-#   bash scripts/offline/start.sh [--no-open]
+#   bash scripts/offline/start.sh [--no-open] [--keep-running-not-ready]
 #
 #   --no-open             Skip the automatic browser launch.  The Electron
 #                         wrapper (scripts/offline/macos-app/) passes this so
 #                         it can open the browser itself after polling for
 #                         server readiness.  Can also be set via the env var
 #                         OFFLINE_NO_BROWSER=1.
+#   --keep-running-not-ready
+#                         LaunchAgent-only: keep started services available
+#                         for diagnosis while the receipt remains NOT_READY.
+#                         Manual/acceptance invocations still exit 20.
 #
 # macOS users can also just double-click scripts/offline/start.command,
 # which calls this script.
@@ -20,9 +24,11 @@ set -euo pipefail
 
 # Parse flags
 NO_OPEN="${OFFLINE_NO_BROWSER:-0}"
+KEEP_RUNNING_NOT_READY=0
 for arg in "$@"; do
   case "$arg" in
     --no-open) NO_OPEN=1 ;;
+    --keep-running-not-ready) KEEP_RUNNING_NOT_READY=1 ;;
   esac
 done
 
@@ -770,16 +776,22 @@ if [ "$_receipt_verify_rc" -eq 1 ]; then
   exit 21
 fi
 
+_installation_not_ready=0
 if [ "$_api_ready" != true ] || [ "$_postgres_ready" != true ] ||
    [ "$_encoder_ready" != true ] || [ "$_decoder_ready" != true ] ||
    [ "$_ollama_ready" != true ] || [ "$_model_ready" != true ] ||
    [ "$_gov_ready" != true ] || [ "$_audit_ready" != true ] ||
    [ "$_web_ready" != true ]; then
+  _installation_not_ready=1
   echo "ERROR: installation is NOT_READY; see $_receipt_path" >&2
   node -e 'const r=require(process.argv[1]);for(const [name,c] of Object.entries(r.readiness||{}))if(c.required&&!c.ready)console.error("  FAILED:",name,c.detail||"");for(const d of r.dependencies||[])if(d.required&&!d.present)console.error("  MISSING:",d.name)' "$_receipt_path"
-  exit 20
+  if [ "$KEEP_RUNNING_NOT_READY" != "1" ]; then
+    exit 20
+  fi
+  echo "  -> NOT_READY receipt retained; keeping services running for diagnosis (supervised mode)"
+else
+  echo "  -> READY receipt verified: $_receipt_path"
 fi
-echo "  -> READY receipt verified: $_receipt_path"
 if [ "$NO_OPEN" != "1" ]; then
   if command -v open >/dev/null 2>&1; then
     open "http://localhost:${GUARDIAN_PORT}" >/dev/null 2>&1 || true
@@ -793,7 +805,7 @@ fi
 # UPDATE_CHECK_INTERVAL env var). Set AUTO_UPDATE=false in .env.offline to
 # disable automatic applies (manual confirm path — not yet implemented).
 _WUP_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update-checker.sh"
-if [[ -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" && "${SOVEREIGN_RUNTIME_LANE:-0}" != "1" ]]; then
+if [[ "$_installation_not_ready" != "1" && -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" && "${SOVEREIGN_RUNTIME_LANE:-0}" != "1" ]]; then
   echo "Starting GP Update Checker (polls hub every ${UPDATE_CHECK_INTERVAL:-900}s)..."
   bash "$_WUP_SCRIPT" >>"$(dirname "$_WUP_SCRIPT")/update-checker.log" 2>&1 &
   UPDATE_CHECKER_PID=$!

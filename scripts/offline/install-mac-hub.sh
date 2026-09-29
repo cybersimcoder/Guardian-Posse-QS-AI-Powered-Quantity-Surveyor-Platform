@@ -808,6 +808,7 @@ cat > "$PLIST_FILE" <<PLIST
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
+    <string>--keep-running-not-ready</string>
   </array>
 
   <key>RunAtLoad</key>
