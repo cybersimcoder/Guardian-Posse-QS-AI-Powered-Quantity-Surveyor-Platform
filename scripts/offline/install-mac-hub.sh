@@ -684,6 +684,11 @@ if pnpm approve-builds --yes 2>/dev/null; then
 else
   warn "pnpm approve-builds not available (pnpm < 10) — skipping"
 fi
+# api-server imports the SDK package's dist/index.js at boot. pnpm install
+# links workspace packages but does not build their TypeScript output.
+pnpm --filter @guardian-posse/nucleus-sdk run build
+[ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
+  die "Nucleus SDK build output is missing; Hub API cannot start."
 if [ "$(id -un)" = "$REAL_USER" ]; then
   node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
 else

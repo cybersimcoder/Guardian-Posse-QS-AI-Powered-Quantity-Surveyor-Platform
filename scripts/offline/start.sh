@@ -428,6 +428,16 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 echo
+# A copied source tree may not contain ignored build output. Do not claim API
+# readiness against an unrelated process while this required import is missing.
+if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
+  echo "Building required Nucleus SDK before API startup..."
+  pnpm --filter @guardian-posse/nucleus-sdk run build
+  [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] || {
+    echo "ERROR: Nucleus SDK build output is missing; API cannot start." >&2
+    exit 1
+  }
+fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
 if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
   node "$SOVEREIGN_RUNTIME_ENTRYPOINT" &
