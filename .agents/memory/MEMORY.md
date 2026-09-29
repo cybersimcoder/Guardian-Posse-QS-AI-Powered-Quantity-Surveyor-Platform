@@ -91,6 +91,8 @@
 - [macOS Hub LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — a LaunchAgent may be denied access to a repo in Downloads even when Terminal can read it; exit 126 is not a chmod diagnosis.
 - [Mac Hub toolchain selection](mac-hub-toolchain-selection.md) — preserve the selected Node and pnpm shim in launchd; Homebrew defaults may resolve to incompatible versions.
 - [Mac Hub NOT_READY supervisor loop](mac-hub-not-ready-supervisor-loop.md) — a launchd KeepAlive job must keep healthy child listeners up while retaining NOT_READY; manual acceptance still exits 20.
+- [Mac Hub sibling preview environment](mac-hub-sibling-preview-env.md) — some Vite configs fail without per-process BASE_PATH while defaulting siblings stay live; preserve the web gate.
+- [Mac Hub TypeScript reference outputs](mac-hub-typescript-references.md) — TS6305 on older Mac source may mean stale referenced declarations, not a failed source edit.
 - [Mac Nucleus Keychain recovery](mac-nucleus-keychain-recovery.md) — both existing field keys matched their enrollment requests after read-only hex-to-PEM decoding; do not rotate.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
