@@ -43,6 +43,10 @@ function downloadConfiguration(config: WorkspaceConfig, readinessChecks: Readine
     deployment: {
       status: 'prepared-for-review',
       note: 'This package is a configuration handoff. It is not proof of deployment or production activation.',
+      macHubInstaller: {
+        status: 'not-published',
+        note: 'Obtain separately approved, signed and notarized Mac Hub media through managed deployment. This configuration does not contain an installer or Nucleus credentials.',
+      },
     },
   };
 
@@ -189,6 +193,15 @@ export function DeploymentDialog({
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+            <p className="font-semibold">Mac Hub installer is not included</p>
+            <p className="mt-1 text-muted-foreground">
+              This white-label handoff exports configuration only. An approved, signed and notarized
+              Mac Hub release must be supplied separately through managed deployment; this page does
+              not install software or create Nucleus identities for a customer.
+            </p>
           </div>
 
           <p className="text-xs leading-relaxed text-muted-foreground">

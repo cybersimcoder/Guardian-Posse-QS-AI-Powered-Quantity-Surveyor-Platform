@@ -190,6 +190,23 @@ done < <(find "$DIST_DIR" -type d -name '*.app' -newer "$BUILD_MARKER" -print)
   || die "Expected exactly one app bundle created by this build; found ${#NEW_APP_PATHS[@]}."
 APP_PATH="${NEW_APP_PATHS[0]}"
 
+# The legacy DMG contains a source snapshot, not a Mac Hub release. Refuse a
+# stale snapshot of the Hub credential path or any bundled local identities.
+PACKAGED_ROOT="$APP_PATH/Contents/Resources/app"
+for source in \
+  scripts/offline/install-mac-hub.sh \
+  scripts/offline/start.sh \
+  scripts/offline/provision-nucleus-credentials.mjs \
+  lib/nucleus-sdk/src/privateKeyStorage.ts \
+  lib/nucleus-sdk/src/bin/nucleus-field.ts; do
+  [ -f "$PACKAGED_ROOT/$source" ] && cmp -s "$REPO_ROOT/$source" "$PACKAGED_ROOT/$source" \
+    || die "Packaged Mac source is missing or stale: $source"
+done
+[ ! -e "$PACKAGED_ROOT/.nucleus" ] ||
+  die "Refusing Mac package containing local Nucleus identity or codebook state"
+[ ! -e "$PACKAGED_ROOT/.guardian-posse" ] ||
+  die "Refusing Mac package containing local installation state"
+
 NEW_DMG_PATHS=()
 while IFS= read -r dmg_path; do
   NEW_DMG_PATHS+=("$dmg_path")

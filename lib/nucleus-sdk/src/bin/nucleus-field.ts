@@ -23,7 +23,7 @@
  * the variables above plus NUCLEUS_ENROLLMENT_REQUEST_FILE.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { createFieldServer } from "../server.js";
 import {
@@ -81,6 +81,13 @@ if (process.argv[2] === "init-credential") {
   });
   storage.save(material.privateKeyPem);
   try {
+    // Do not write an enrollment request for an identity that cannot be read
+    // back from native storage (or whose recovered key is not the generated key).
+    const recoveredPublic = createPublicKey(createPrivateKey(storage.load()))
+      .export({ type: "spki", format: "der" });
+    if (createHash("sha256").update(recoveredPublic).digest("hex") !== material.fingerprint) {
+      throw new Error("Native credential readback did not match the generated public key");
+    }
     writeInitialCredentialFiles({ nodeId, nodeLabel: process.env.NUCLEUS_NODE_LABEL ?? nodeId, mode: initMode, statePath, enrollmentPath }, material);
     writeOwnerOnlyAtomic(queueKeyPath, `${randomBytes(32).toString("hex")}\n`);
   } catch (error) {

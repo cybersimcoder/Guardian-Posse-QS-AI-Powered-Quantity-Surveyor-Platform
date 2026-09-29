@@ -11,6 +11,8 @@
         "lib/nucleus-sdk/src/codec.ts",
         "lib/nucleus-sdk/src/fastCodec.ts",
         "lib/nucleus-sdk/src/codebookBuilder.ts",
+        "lib/nucleus-sdk/src/credentials.ts",
+        "lib/nucleus-sdk/src/privateKeyStorage.ts",
         "lib/nucleus-sdk/src/server.ts",
         "lib/nucleus-sdk/src/bin/build-codebook.ts",
         "lib/nucleus-sdk/src/bin/nucleus-field.ts"
@@ -25,6 +27,8 @@
       "sources": [
         "scripts/offline/install-windows-hub.ps1",
         "scripts/offline/install-mac-hub.sh",
+        "scripts/offline/start.sh",
+        "scripts/offline/provision-nucleus-credentials.mjs",
         "scripts/offline/hub-watchdog.ps1",
         "scripts/offline/hub-watchdog.sh",
         "scripts/offline/verify-hub-integrity.sh",

@@ -19,6 +19,27 @@ describe("native private-key storage", () => {
     assert.ok(calls.every(({ command }) => command === "/usr/bin/security"));
   });
 
+  it("loads macOS hex-encoded PEM without changing the existing Keychain item", () => {
+    const calls: string[][] = [];
+    const run: ProcessRunner = (_command, args) => {
+      calls.push([...args]);
+      return { status: 0, stdout: Buffer.from(pem, "utf8").toString("hex").toUpperCase() + "\n" };
+    };
+    const store = createPrivateKeyStorage({ credentialId: "existing-credential", platform: "darwin", run });
+    assert.equal(store.load(), pem);
+    assert.deepEqual(calls.map(args => args[0]), ["find-generic-password"]);
+    const prefixed: ProcessRunner = () => ({ status: 0, stdout: `0x${Buffer.from(pem).toString("hex")}\n` });
+    assert.equal(createPrivateKeyStorage({ credentialId: "existing-credential", platform: "darwin", run: prefixed }).load(), pem);
+  });
+
+  it("fails closed on truncated or unrelated Keychain hex", () => {
+    for (const returned of [Buffer.from(pem).toString("hex").slice(0, -4), "0xabc", "0xzz", ""]) {
+      const run: ProcessRunner = () => ({ status: 0, stdout: returned });
+      const store = createPrivateKeyStorage({ credentialId: "existing-credential", platform: "darwin", run });
+      assert.throws(() => store.load(), /Invalid Ed25519 private key/);
+    }
+  });
+
   it("uses Secret Service when available and requires an explicit file fallback", () => {
     const calls: string[][] = [];
     const run: ProcessRunner = (_command, args) => { calls.push([...args]); return { status: args[0] === "--version" ? 0 : 0, stdout: pem }; };

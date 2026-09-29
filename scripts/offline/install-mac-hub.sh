@@ -705,13 +705,14 @@ set +a
 pnpm --filter @workspace/db run push
 ok "Schema up to date"
 
-# ── 6c. Enroll Hub node's NODE_ARC_SECRET in the fleet DB ─────────────────────
-# Runs on EVERY install (fresh and re-run) so the persisted secret in
-# .env.offline always matches wup_node_states.arc_hmac_secret.  This must run
-# AFTER step 6b so wup_node_states exists.
+# ── 6c. Prepare Hub node enrollment ───────────────────────────────────────────
+# The API initializes wup_node_states during its own startup, not during the
+# schema push above. Call this function only after launchd starts the API and
+# the fleet table exists; otherwise a fresh installation silently misses it.
 #
 # Uses a COALESCE upsert — identical to what POST /api/arc/enroll does — so
 # the exact .env.offline value is always the one the Hub verifies certs against.
+enroll_hub_fleet_secret() {
 step "6c. Registering Hub NODE_ARC_SECRET in fleet DB (ARCMN-CR enrollment)"
 
 _arc_secret_6c="$(grep '^NODE_ARC_SECRET=' "$ENV_FILE" 2>/dev/null | head -1 \
@@ -765,6 +766,7 @@ else
   warn "psql not found — install PostgreSQL client tools to enable automatic enrollment"
   info "After psql is available, re-run install-mac-hub.sh to complete enrollment"
 fi
+}
 
 # ── 7. Hub launchd plist (com.guardianposse.hub) ──────────────────────────────
 step "7. Hub autostart (launchd)"
@@ -1070,6 +1072,26 @@ _api_ready=false; _postgres_ready=false; _encoder_ready=false; _decoder_ready=fa
 _ollama_ready=false; _model_ready=false; _gov_ready=false; _audit_ready=false; _web_ready=true
 _poll_url "$API_HEALTH" 45 && _api_ready=true
 _poll_postgresql && _postgres_ready=true
+if [ "$_api_ready" = true ] && [ "$_postgres_ready" = true ] && command -v psql >/dev/null 2>&1; then
+  _fleet_table_ready=false
+  for _ in $(seq 1 30); do
+    if psql -X -v ON_ERROR_STOP=1 -d "$DATABASE_URL" \
+      -c 'SELECT 1 FROM wup_node_states LIMIT 0' >/dev/null 2>&1; then
+      _fleet_table_ready=true
+      break
+    fi
+    sleep 1
+  done
+  if [ "$_fleet_table_ready" = true ]; then
+    enroll_hub_fleet_secret
+  else
+    [ "$STRICT_OFFLINE" != 1 ] || die "Hub fleet table unavailable after API startup; enrollment refused."
+    warn "Hub fleet table unavailable after API startup; Hub node not enrolled"
+  fi
+else
+  [ "$STRICT_OFFLINE" != 1 ] || die "Hub API/Postgres/psql unavailable; fleet enrollment refused."
+  warn "Hub API/Postgres/psql unavailable; Hub node not enrolled"
+fi
 _poll_url "http://localhost:7340/health" 30 && _encoder_ready=true
 _poll_url "http://localhost:7341/health" 30 && _decoder_ready=true
 _poll_url "http://localhost:11434/api/version" 30 && _ollama_ready=true

@@ -121,7 +121,19 @@ function keychainStore(account: string, run: ProcessRunner): PrivateKeyStorage {
     load() {
       const result = run("/usr/bin/security", ["find-generic-password", "-s", NUCLEUS_KEY_SERVICE, "-a", account, "-w"]);
       if (!succeeded(result)) commandError("Keychain read");
-      return validateEd25519PrivateKey(String(result.stdout ?? ""));
+      const returned = String(result.stdout ?? "");
+      try {
+        return validateEd25519PrivateKey(returned);
+      } catch {
+        // macOS 26 can print a multiline Keychain password as hex, rather
+        // than the original PEM. Decode only strict, complete hex; the PEM
+        // parser still rejects truncated or unrelated Keychain data.
+        const hex = returned.trim().replace(/^0x/i, "");
+        if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) {
+          throw new Error("Invalid Ed25519 private key from Keychain");
+        }
+        return validateEd25519PrivateKey(Buffer.from(hex, "hex").toString("utf8"));
+      }
     },
     remove() { const r = run("/usr/bin/security", ["delete-generic-password", "-s", NUCLEUS_KEY_SERVICE, "-a", account]); if (!succeeded(r)) commandError("Keychain delete"); },
   };

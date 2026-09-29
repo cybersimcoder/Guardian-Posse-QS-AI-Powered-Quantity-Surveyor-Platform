@@ -11,6 +11,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../../..");
 const builder = path.join(root, "scripts/component-packages/build-component-package.mjs");
 const contracts = JSON.parse(fs.readFileSync(path.join(root, "scripts/component-packages/component-package-contracts.json"), "utf8"));
+for (const [id, required] of Object.entries({
+  "nucleus-sdk": ["lib/nucleus-sdk/src/privateKeyStorage.ts", "lib/nucleus-sdk/src/credentials.ts", "lib/nucleus-sdk/src/bin/nucleus-field.ts"],
+  "platform-hub": ["scripts/offline/install-mac-hub.sh", "scripts/offline/start.sh", "scripts/offline/provision-nucleus-credentials.mjs"],
+})) {
+  const sources = contracts.packages.find((item) => item.id === id)?.sources ?? [];
+  for (const file of required) assert.ok(sources.includes(file), `${id} must package ${file}`);
+}
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "component-packages-"));
 const outputs = [];
 function hash(file) { return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex"); }

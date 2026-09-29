@@ -2,7 +2,7 @@
 // Provision separate, non-rotating Nucleus encoder/decoder identities.
 // On macOS the SDK stores the private PEM in the login Keychain; only
 // public enrollment material and owner-only state are written to disk.
-import { createHash, createPublicKey } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { chmodSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -44,6 +44,28 @@ function validate(role, p) {
     || state.credentialId !== request.credentialId || !state.credentialId
     || request.fingerprint !== fingerprint || request.publicKeyPem !== publicKey) {
     throw new Error(`Invalid ${role} credential binding; refusing automatic rotation`);
+  }
+  // A matching enrollment request is not enough: the private key in native
+  // storage must still be readable and derive the same public key. Never
+  // recreate an existing identity after a failed lookup or a damaged bundle.
+  try {
+    let privatePem = backend === "keychain"
+      ? execFileSync("/usr/bin/security", [
+          "find-generic-password", "-s", "com.guardian-posse.nucleus-sdk",
+          "-a", state.credentialId, "-w",
+        ], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+      : readFileSync(p.key, "utf8");
+    if (backend === "keychain" && !privatePem.includes("-----BEGIN PRIVATE KEY-----")) {
+      const hex = privatePem.trim().replace(/^0x/i, "");
+      if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) throw new Error("Invalid Keychain encoding");
+      privatePem = Buffer.from(hex, "hex").toString("utf8");
+    }
+    const recovered = createPublicKey(createPrivateKey(privatePem)).export({ type: "spki", format: "der" });
+    if (!recovered.equals(createPublicKey(publicKey).export({ type: "spki", format: "der" }))) {
+      throw new Error("Stored key does not match enrollment request");
+    }
+  } catch {
+    throw new Error(`Unreadable or mismatched ${role} native credential; refusing automatic rotation`);
   }
   console.log(`${role}: credential ${state.credentialId} · public fingerprint ${fingerprint} · not automatically enrolled`);
 }

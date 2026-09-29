@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync } from "node:fs";
+import { createHash, generateKeyPairSync } from "node:crypto";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -41,6 +41,13 @@ try {
     assert.equal(JSON.parse(readFileSync(join(dir, "credential-state.json"), "utf8")).credentialId, identities[index].id);
     assert.equal(createHash("sha256").update(readFileSync(join(dir, "private-key.blob"))).digest("hex"), identities[index].digest);
   }
+  const encoderKey = join(root, "encoder", "private-key.blob");
+  const originalKey = readFileSync(encoderKey);
+  writeFileSync(encoderKey, generateKeyPairSync("ed25519").privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 });
+  const mismatched = run();
+  assert.notEqual(mismatched.status, 0, "existing identity accepted an unrelated private key");
+  assert.match(mismatched.stderr, /refusing automatic rotation/);
+  writeFileSync(encoderKey, originalKey, { mode: 0o600 });
   unlinkSync(join(root, "encoder", "public-key.pem"));
   const partial = run();
   assert.notEqual(partial.status, 0, "incomplete identity was silently regenerated");
