@@ -689,7 +689,7 @@ _poll_url "http://localhost:11434/api/version" 20 && _ollama_ready=true
 ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}" && _model_ready=true
 if curl -sf --connect-timeout 2 --max-time 3 \
   "http://localhost:${PORT:-8080}/api/spiderclaw/field/status" 2>/dev/null |
-  node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{JSON.parse(s);process.exit(0)}catch{process.exit(1)}})'; then
+  node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
   _gov_ready=true
 fi
 if curl -sf --connect-timeout 2 --max-time 3 \
@@ -746,7 +746,7 @@ cat > "$_receipt_config" <<EOF
     "nucleusDecoder":{"required":true,"ready":${_decoder_ready},"detail":"Nucleus decoder health endpoint.","endpoint":"http://localhost:${NUCLEUS_DECODER_PORT}/health"},
     "ollama":{"required":true,"ready":${_ollama_ready},"detail":"Ollama version endpoint.","endpoint":"http://localhost:11434/api/version"},
     "model":{"required":true,"ready":${_model_ready},"detail":"Configured local model is listed by Ollama."},
-    "govRnd":{"required":true,"ready":${_gov_ready},"detail":"Governed SpiderClaw field status returned JSON."},
+    "govRnd":{"required":true,"ready":${_gov_ready},"detail":"SpiderClaw field-status route returned JSON; this does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement."},
     "auditStorage":{"required":true,"ready":${_audit_ready},"detail":"Governance event store and write-once archive are initialized."},
     "webSurfaces":{"required":true,"ready":${_web_ready},"detail":"Guardian QS and all required local web surfaces responded."}
   }

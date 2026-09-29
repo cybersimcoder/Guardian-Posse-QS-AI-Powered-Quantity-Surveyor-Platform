@@ -1046,7 +1046,7 @@ _poll_gov_rnd() {
   for attempt in $(seq 1 20); do
     if curl -sf --connect-timeout 2 --max-time 3 \
       "http://localhost:${HUB_PORT}/api/spiderclaw/field/status" |
-      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{JSON.parse(s);process.exit(0)}catch{process.exit(1)}})'; then
+      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
       return 0
     fi
     sleep 1
@@ -1165,7 +1165,7 @@ const config = {
     nucleusDecoder: { required: true, ready: yes("_decoder_ready"), detail: "Nucleus decoder health endpoint.", endpoint: "http://localhost:7341/health" },
     ollama: { required: true, ready: yes("_ollama_ready"), detail: "Ollama version endpoint.", endpoint: "http://localhost:11434/api/version" },
     model: { required: true, ready: yes("_model_ready"), detail: "Configured local model is listed by Ollama." },
-    govRnd: { required: true, ready: yes("_gov_ready"), detail: "Governed SpiderClaw field status returned JSON." },
+    govRnd: { required: true, ready: yes("_gov_ready"), detail: "SpiderClaw field-status route returned JSON; this does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement." },
     auditStorage: { required: true, ready: yes("_audit_ready"), detail: "Governance event store and write-once archive are initialized." },
     webSurfaces: { required: true, ready: yes("_web_ready"), detail: "Guardian QS and every required Hub web surface responded." },
   },

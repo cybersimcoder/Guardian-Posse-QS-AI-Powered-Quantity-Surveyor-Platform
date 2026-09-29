@@ -41,4 +41,8 @@ assert.ok(start.includes('NUCLEUS_ALLOW_FILE_KEY_FALLBACK=false'), "Mac launcher
 assert.ok(macInstall.indexOf('\n    enroll_hub_fleet_secret\n') > macInstall.indexOf('_poll_url "$API_HEALTH" 45'), "Mac fleet enrollment must wait for API startup");
 assert.ok(macBuild.includes('cmp -s "$REPO_ROOT/$source" "$PACKAGED_ROOT/$source"'), "Mac package must reject stale Hub source");
 assert.ok(macPackage.includes('!**/.nucleus/**'), "Mac package must exclude local Nucleus credentials");
+for (const [name, source] of [["Mac installer", macInstall], ["Hub launcher", start]]) {
+  assert.ok(source.includes('typeof r.phase==="number"&&typeof r.ok==="boolean"'), `${name} must validate SpiderClaw field-status response shape`);
+  assert.ok(source.includes("does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement"), `${name} must distinguish the route probe from SpiderClaw activation`);
+}
 console.log("PASS: all runnable GP web apps are built, served, and checked on Mac");

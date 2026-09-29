@@ -197,6 +197,7 @@ for source in \
   scripts/offline/install-mac-hub.sh \
   scripts/offline/start.sh \
   scripts/offline/provision-nucleus-credentials.mjs \
+  scripts/offline/check-mac-nucleus-identities.mjs \
   lib/nucleus-sdk/src/privateKeyStorage.ts \
   lib/nucleus-sdk/src/bin/nucleus-field.ts; do
   [ -f "$PACKAGED_ROOT/$source" ] && cmp -s "$REPO_ROOT/$source" "$PACKAGED_ROOT/$source" \
