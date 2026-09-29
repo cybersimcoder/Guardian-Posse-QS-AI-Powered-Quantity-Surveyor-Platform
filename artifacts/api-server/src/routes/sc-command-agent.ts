@@ -4,18 +4,28 @@
  * Every executed command is hashed and stored for the GP chain.
  */
 import { Router } from "express";
-import { exec as nodeExec } from "node:child_process";
+import { execFile as nodeExecFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 import os from "node:os";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
-import { verifyToken } from "../middleware/security.js";
+import { requireAuth, verifyToken } from "../middleware/security.js";
+import { approvedReadOnlyCommand } from "../lib/spiderclaw-readonly-command.js";
 import { recordInternalAgentActivity, recordInternalActivityInvocation, type InternalActivityEvent } from "../services/internalAgentActivityRecorder.js";
 
-const execAsync = promisify(nodeExec);
+const execFileAsync = promisify(nodeExecFile);
 const router = Router();
+// An unscoped request still needs a verified user. These routes must never
+// expose host diagnostics or shell execution to an unauthenticated caller.
+router.use("/agent", requireAuth);
+router.use("/agent", (_req, res, next) => {
+  if (process.env.SPIDERCLAW_LOCAL_COMMANDS !== "1") {
+    return void res.status(503).json({ error: "Local Hub agent operations are not enabled on this host" });
+  }
+  next();
+});
 
 export async function ledgerScope(req: any, projectId: unknown) {
   if (projectId === undefined || projectId === null || projectId === "") return null;
@@ -79,77 +89,10 @@ async function ready() {
 
 // ── Safety Gate ───────────────────────────────────────────────────────────────
 
-const ALLOW_PATTERNS = [
-  /^df\b/,
-  /^free\b/,
-  /^ps\b/,
-  /^uptime\b/,
-  /^uname\b/,
-  /^hostname\b/,
-  /^whoami\b/,
-  /^id\b/,
-  /^netstat\b/,
-  /^ss\b/,
-  /^lsof\b/,
-  /^top\s+-bn?\d/,
-  /^systemctl\s+status\b/,
-  /^journalctl\b/,
-  /^iptables\s+-[Lnv]/,
-  /^ip6tables\s+-[Lnv]/,
-  /^ufw\s+status/,
-  /^nft\s+list/,
-  /^cat\s+\/etc\/(hosts|resolv\.conf|os-release|debian_version|redhat-release)\b/,
-  /^vacuumdb\b/,
-  /^pg_dump\b/,
-  /^psql\b/,
-  /^du\s+-[shc]/,
-  /^ls\b/,
-  /^find\s+\/var\/log/,
-  /^tail\s+-[nf]/,
-  /^head\b/,
-  /^wc\b/,
-  /^grep\b/,
-  /^ping\s+-c/,
-  /^curl\s+-[IsI]/,
-];
-
-const DENY_PATTERNS = [
-  /rm\s+-[rf]/i,
-  /mkfs/i,
-  /dd\s+if=/i,
-  />\s*\/dev\//,
-  />\s*\/etc\//,
-  /chmod\s+777/i,
-  /DROP\s+DATABASE/i,
-  /DROP\s+USER/i,
-  /DROP\s+TABLE/i,
-  /TRUNCATE\s+TABLE/i,
-  /DELETE\s+FROM\s+\w+\s*;?\s*$/i,
-  /:\s*\(\s*\)\s*\{/,            // fork bomb
-  /shutdown\b/i,
-  /reboot\b/i,
-  /poweroff\b/i,
-  /halt\b/i,
-  /passwd\b/i,
-  /useradd\b/i,
-  /userdel\b/i,
-  /visudo\b/i,
-  /crontab\s+-[re]/i,
-  /curl.*\|\s*(bash|sh)/i,
-  /wget.*\|\s*(bash|sh)/i,
-];
-
 function checkCommand(cmd: string): { allowed: boolean; reason?: string } {
-  const trimmed = cmd.trim();
-  for (const deny of DENY_PATTERNS) {
-    if (deny.test(trimmed)) {
-      return { allowed: false, reason: `Matches deny pattern: ${deny.source}` };
-    }
-  }
-  for (const allow of ALLOW_PATTERNS) {
-    if (allow.test(trimmed)) return { allowed: true };
-  }
-  return { allowed: false, reason: "Command not on allow list — add it via the admin allow list or rephrase the task." };
+  return approvedReadOnlyCommand(cmd)
+    ? { allowed: true }
+    : { allowed: false, reason: "Only exact, reviewed read-only local diagnostic commands are permitted." };
 }
 
 function deterministicReadOnlyCommand(task: string): string {
@@ -248,7 +191,7 @@ router.post("/agent/command/execute", async (req, res) => {
     await ready();
     if (!command?.trim()) { await activity(operation,[{actionType:"ERROR",status:"FAILURE",errorCode:"COMMAND_REQUIRED"},{actionType:"RUN_COMPLETED",status:"FAILURE",errorCode:"COMMAND_REQUIRED"}]); return void res.status(400).json({ error: "command required" }); }
 
-    const gate = checkCommand(command.trim());
+    const gate = checkCommand(command);
     if (!gate.allowed) {
       await pool.query(
         `INSERT INTO sc_command_history (task_description, proposed_command, executed, allowed, deny_reason)
@@ -268,7 +211,8 @@ router.post("/agent/command/execute", async (req, res) => {
     let exitCode = 0;
 
     try {
-      const result = await execAsync(command.trim(), { timeout: 30_000, maxBuffer: 1024 * 1024 });
+      const [file, ...args] = approvedReadOnlyCommand(command)!;
+      const result = await execFileAsync(file, args, { timeout: 30_000, maxBuffer: 1024 * 1024, shell: false });
       stdout = result.stdout;
       stderr = result.stderr;
     } catch (e: unknown) {
@@ -408,13 +352,13 @@ router.get("/agent/firewall", async (_req, res) => {
     let source = "unknown";
 
     // Try ufw first, then iptables, then nft
-    for (const [cmd, src] of [
-      ["ufw status verbose 2>/dev/null", "ufw"],
-      ["iptables -L -n -v 2>/dev/null", "iptables"],
-      ["nft list ruleset 2>/dev/null", "nft"],
-    ] as [string, string][]) {
+    for (const [file, args, src] of [
+      ["ufw", ["status", "verbose"], "ufw"],
+      ["iptables", ["-L", "-n", "-v"], "iptables"],
+      ["nft", ["list", "ruleset"], "nft"],
+    ] as [string, string[], string][]) {
       try {
-        const { stdout } = await execAsync(cmd, { timeout: 5_000 });
+        const { stdout } = await execFileAsync(file, args, { timeout: 5_000, shell: false });
         if (stdout.trim().length > 10) { rulesRaw = stdout.trim(); source = src; break; }
       } catch { /* try next */ }
     }
@@ -470,7 +414,7 @@ router.get("/agent/system-health", async (_req, res) => {
 
     let diskRaw = "";
     try {
-      const { stdout } = await execAsync("df -h --output=target,size,used,avail,pcent 2>/dev/null || df -h", { timeout: 5_000 });
+      const { stdout } = await execFileAsync("df", ["-h"], { timeout: 5_000, shell: false });
       diskRaw = stdout.trim();
     } catch { diskRaw = "unavailable"; }
 

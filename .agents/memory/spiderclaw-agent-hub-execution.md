@@ -20,3 +20,18 @@ proposals with synthetic replay, not observed stop outcomes.
 **How to apply:** Keep route availability, exact-byte runtime installation,
 agent enrollment, and measured non-bypassable enforcement as separate claims
 and release gates. Never promote a JSON status response into a defense claim.
+
+For host diagnostic tools, a command prefix allowlist is not a safety
+boundary if dispatch uses a shell. A permitted prefix can be followed by
+another operation; even an authenticated command endpoint must not accept
+arbitrary shell syntax.
+
+**Why:** The live command path accepted read-only-looking prefixes and then
+passed the entire string to a shell, allowing a second operation to escape
+the intended diagnostic purpose.
+
+**How to apply:** Approve exact argument vectors for each reviewed operation,
+dispatch without a shell, require verified operator identity and local-host
+activation, and test that denied attempts cause no child-process invocation.
+This is only a bounded tool control, not proof of package-manager, egress, or
+upload enforcement.

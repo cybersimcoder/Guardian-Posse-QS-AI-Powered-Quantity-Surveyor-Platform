@@ -5,7 +5,10 @@ const { query, verifyToken } = vi.hoisted(() => ({
   verifyToken: vi.fn(),
 }));
 vi.mock("@workspace/db", () => ({ pool: { query } }));
-vi.mock("../middleware/security.js", () => ({ verifyToken }));
+vi.mock("../middleware/security.js", () => ({
+  verifyToken,
+  requireAuth: (_req: unknown, _res: unknown, next: () => void) => next(),
+}));
 vi.mock("../lib/inferenceAudit.js", () => ({ logInference: vi.fn() }));
 const { recordInternalAgentActivity, recordInternalActivityInvocation } = vi.hoisted(() => ({
   recordInternalAgentActivity: vi.fn(), recordInternalActivityInvocation: vi.fn(),
