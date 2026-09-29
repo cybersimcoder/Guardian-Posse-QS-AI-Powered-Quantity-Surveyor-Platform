@@ -482,7 +482,7 @@ _readiness_decision="$(awk '
 printf '{"readiness":{"webSurfaces":{"required":true,"ready":false}},"dependencies":[]}\n' \
   > "$_TMPDIR/not-ready-receipt.json"
 _run_readiness_decision() {
-  KEEP_RUNNING_NOT_READY="$1" _web_ready="$2" _api_ready=true _postgres_ready=true \
+  KEEP_RUNNING_NOT_READY="$1" _web_ready="$2" _web_api_ready="${3:-true}" _api_ready=true _postgres_ready=true \
     _encoder_ready=true _decoder_ready=true _ollama_ready=true _model_ready=true \
     _gov_ready=true _audit_ready=true _receipt_path="$_TMPDIR/not-ready-receipt.json" \
     bash -c "$_readiness_decision"$'\nprintf "DECISION_CONTINUED\\n"'
@@ -494,6 +494,8 @@ _supervised_result="$(_run_readiness_decision 1 false 2>&1)"
 _supervised_rc=$?
 _ready_result="$(_run_readiness_decision 1 true 2>&1)"
 _ready_rc=$?
+_proxy_result="$(_run_readiness_decision 1 true false 2>&1)"
+_proxy_rc=$?
 set -e
 if [ "$_manual_rc" -eq 20 ] && ! printf '%s' "$_manual_result" | grep -q 'DECISION_CONTINUED'; then
   pass "P2-runtime: manual NOT_READY exits 20"
@@ -513,6 +515,13 @@ if [ "$_ready_rc" -eq 0 ] &&
   pass "P2-runtime: supervised READY still reports READY"
 else
   fail "P2-runtime: supervised READY status was lost"
+fi
+if [ "$_proxy_rc" -eq 0 ] &&
+   printf '%s' "$_proxy_result" | grep -q 'NOT_READY receipt retained' &&
+   ! printf '%s' "$_proxy_result" | grep -q 'READY receipt verified'; then
+  pass "P2-runtime: web page alone cannot mark a broken Hub API proxy READY"
+else
+  fail "P2-runtime: broken Hub API proxy must retain NOT_READY"
 fi
 
 # ---------------------------------------------------------------------------

@@ -685,6 +685,7 @@ _model_ready=false
 _gov_ready=false
 _audit_ready=false
 _web_ready=false
+_web_api_ready=false
 _postgres_ready=false
 
 _pg_isready && _postgres_ready=true
@@ -705,6 +706,19 @@ if curl -sf --connect-timeout 2 --max-time 3 \
 fi
 
 _poll_url "http://localhost:${GUARDIAN_PORT}" 30 && _web_ready=true
+if [ "$_web_ready" = true ]; then
+  # A page can load while Vite proxies /api to the wrong local service.
+  # Require a Hub-specific response through the same origin the browser uses.
+  for _ in $(seq 1 10); do
+    if curl -sf --connect-timeout 2 --max-time 3 \
+      "http://localhost:${GUARDIAN_PORT}/api/spiderclaw/field/status" 2>/dev/null |
+      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
+      _web_api_ready=true
+      break
+    fi
+    sleep 1
+  done
+fi
 if [[ "${CORE_ONLY:-0}" != "1" ]] && [ "$_web_ready" = true ]; then
   for _entry in "${SIBLING_CONFIG[@]}"; do
     _rest="${_entry#*:}"
@@ -754,7 +768,8 @@ cat > "$_receipt_config" <<EOF
     "model":{"required":true,"ready":${_model_ready},"detail":"Configured local model is listed by Ollama."},
     "govRnd":{"required":true,"ready":${_gov_ready},"detail":"SpiderClaw field-status route returned JSON; this does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement."},
     "auditStorage":{"required":true,"ready":${_audit_ready},"detail":"Governance event store and write-once archive are initialized."},
-    "webSurfaces":{"required":true,"ready":${_web_ready},"detail":"Guardian QS and all required local web surfaces responded."}
+    "webSurfaces":{"required":true,"ready":${_web_ready},"detail":"Guardian QS and all required local web surfaces responded."},
+    "guardianApiProxy":{"required":true,"ready":${_web_api_ready},"detail":"Guardian QS same-origin API proxy returned a Hub field-status JSON response; this does not prove standalone SpiderClaw activation or enforcement."}
   }
 }
 EOF
@@ -781,7 +796,7 @@ if [ "$_api_ready" != true ] || [ "$_postgres_ready" != true ] ||
    [ "$_encoder_ready" != true ] || [ "$_decoder_ready" != true ] ||
    [ "$_ollama_ready" != true ] || [ "$_model_ready" != true ] ||
    [ "$_gov_ready" != true ] || [ "$_audit_ready" != true ] ||
-   [ "$_web_ready" != true ]; then
+    [ "$_web_ready" != true ] || [ "$_web_api_ready" != true ]; then
   _installation_not_ready=1
   echo "ERROR: installation is NOT_READY; see $_receipt_path" >&2
   node -e 'const r=require(process.argv[1]);for(const [name,c] of Object.entries(r.readiness||{}))if(c.required&&!c.ready)console.error("  FAILED:",name,c.detail||"");for(const d of r.dependencies||[])if(d.required&&!d.present)console.error("  MISSING:",d.name)' "$_receipt_path"
