@@ -452,7 +452,18 @@ done
 # Encoder (:7340) and Decoder (:7341) are separate processes that share the
 # same GCQ codebook (pre-built by build-codebook.sh) and register CRTA
 # receipts with the API server.
-_NUCLEUS_CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$REPO_ROOT/.nucleus/codebook.json}"
+_DEFAULT_NUCLEUS_CODEBOOK="$REPO_ROOT/.nucleus/codebook.json"
+_NUCLEUS_CODEBOOK="${NUCLEUS_CODEBOOK_PATH:-$_DEFAULT_NUCLEUS_CODEBOOK}"
+if [ ! -f "$_NUCLEUS_CODEBOOK" ]; then
+  if [ "$_NUCLEUS_CODEBOOK" != "$_DEFAULT_NUCLEUS_CODEBOOK" ] ||
+     [ -n "${NUCLEUS_CODEBOOK_APPROVED_DIGEST:-}" ]; then
+    echo "ERROR: configured Nucleus codebook is missing: $_NUCLEUS_CODEBOOK" >&2
+    exit 1
+  fi
+  # A new Hub has no approved GCQ codebook. Do not pass a nonexistent path to
+  # nucleus-field; its default field mode can start without claiming approval.
+  _NUCLEUS_CODEBOOK=""
+fi
 _API_BASE="http://localhost:${PORT:-8080}/api"
 
 # The two field processes must never share an identity or sequence state.
