@@ -8,6 +8,7 @@ import DefenseCase from "./DefenseCase";
 // The owner-scoped live lane has its own tests; these assertions isolate the
 // local replay so its controls cannot accidentally start a network request.
 vi.mock("./DefenseLiveSignals", () => ({ default: () => null }));
+vi.mock("./DefenseTelemetry", () => ({ default: () => null }));
 
 afterEach(() => {
   cleanup();

@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, ArrowUpRight, Download, FileText, LockKeyhole, Pause, Play, RotateCcw, Shield, Waypoints } from "lucide-react";
 import { BOUNDARIES, PHASES, simulateBoundary, type BoundaryId, type ProductId } from "./defenseCaseModel";
 import DefenseLiveSignals from "./DefenseLiveSignals";
+import DefenseTelemetry from "./DefenseTelemetry";
 import "./DefenseCase.css";
 
 const PRODUCT_LABELS: Record<ProductId, string> = {
@@ -60,7 +61,7 @@ export default function DefenseCase() {
         <div>
           <div className="dc-mono dc-kicker">Pi Fleet / Defense case / evidence & replay</div>
           <h1>Before the <em>boundary</em> breaks.</h1>
-          <p className="dc-lead">Read your signed Pi fleet receipt context, then trace five bounded control paths in a separate six-stage browser replay. Presence is not prevention.</p>
+          <p className="dc-lead">Read signed fleet receipts, owner-scoped receipt alerts, and relay transport status, then trace five bounded control paths in a separate six-stage browser replay. Presence is not prevention.</p>
         </div>
         <aside className="dc-hero-note">
           <strong className="dc-mono">Evidence boundary / read first</strong>
@@ -69,9 +70,10 @@ export default function DefenseCase() {
       </header>
 
       <DefenseLiveSignals />
+      <DefenseTelemetry />
 
       <section className="dc-status-strip" aria-label="Assurance classification">
-        <div><span className="dc-mono dc-kicker">01 / Separate source</span><b>Owner fleet receipts</b><p>Signed presence evidence above is live owner context, not incident detection.</p></div>
+        <div><span className="dc-mono dc-kicker">01 / Separate sources</span><b>Production telemetry</b><p>Owner receipt-monitor alerts and shared relay transport are visible above, but neither proves an attack was stopped.</p></div>
         <div><span className="dc-mono dc-kicker">02 / Synthetic replay</span><b>Decision before action</b><p>All six control-path frames are scripted; behavior is modeled, not observed in deployment.</p></div>
         <div><span className="dc-mono" style={{ color: "var(--dc-warm)" }}>03 / Evidence gap</span><b>No prevention claim</b><p>Actual enforcement, containment, and latency remain unverified.</p></div>
       </section>
@@ -168,7 +170,7 @@ export default function DefenseCase() {
         </div>
       </section>
       <footer className="dc-source">
-          <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />The owner-scoped fleet panel reads signed receipts. The separate SYNTHETIC REPLAY decision trace is not live telemetry, a verified relay acknowledgement, or evidence of real prevention. Exported JSON is explicitly labeled <strong>no incident proof</strong>.</p>
+          <p><Waypoints size={18} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 10, color: "var(--dc-accent)" }} />Owner-scoped fleet and receipt-monitor reads are distinct from shared relay transport. The separate SYNTHETIC REPLAY is not live attack telemetry, a verified relay acknowledgement, or evidence of real prevention. Exported JSON is explicitly labeled <strong>no incident proof</strong>.</p>
          <span className="dc-mono">GP Grid / PCM × RTOS / bounded replay</span>
       </footer>
     </div>
