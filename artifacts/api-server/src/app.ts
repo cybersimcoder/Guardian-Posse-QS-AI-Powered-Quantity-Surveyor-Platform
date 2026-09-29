@@ -6,6 +6,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
+import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
   CLERK_PROXY_PATH,
@@ -769,6 +770,12 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
+  // These two metadata-only startup probes are public and must work on an
+  // offline Hub with no Clerk keys. All other SpiderClaw/audit paths retain
+  // their normal authentication and route-level gates.
+  if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
+    return next();
+  }
   // Loot Ingest API — Pi2 nodes carry no Clerk session; requireApiKey is the gate.
   // LOOT_RE covers all loot sub-paths (list, pcap/list, pcap/upload, pcap/download,
   // ingest, by-id) so POST /pcap/upload and GET /pcap/download are not blocked.
@@ -849,6 +856,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
+    return next();
+  }
+  if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
     return next();
   }
   // Loot Ingest API — skip second Clerk decoration pass; requireApiKey gates writes.

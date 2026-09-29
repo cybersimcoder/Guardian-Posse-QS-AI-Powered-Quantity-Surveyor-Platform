@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { isOfflineReadinessProbe } from "./offlineReadinessProbe.js";
+
+describe("offline readiness Clerk bypass", () => {
+  it.each([
+    "/api/spiderclaw/field/status",
+    "/api/log-agg/install-readiness",
+    "/api-server/api/spiderclaw/field/status",
+    "/api-server/api/log-agg/install-readiness?probe=1",
+  ])("permits exact metadata GET %s", path => {
+    expect(isOfflineReadinessProbe("GET", path)).toBe(true);
+  });
+
+  it.each([
+    ["POST", "/api/spiderclaw/field/status"],
+    ["DELETE", "/api/log-agg/install-readiness"],
+    ["GET", "/api/log-agg/install-readiness/export"],
+    ["GET", "/api/spiderclaw/field/status/private"],
+    ["GET", "/api/spiderclaw/agent/command/execute"],
+    ["GET", "/api-server/api/log-agg/search"],
+  ])("does not bypass %s %s", (method, path) => {
+    expect(isOfflineReadinessProbe(method, path)).toBe(false);
+  });
+});
