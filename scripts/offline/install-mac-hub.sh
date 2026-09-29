@@ -195,7 +195,7 @@ assert_hub_document_store() {
     die "Hub document root cannot be resolved: $LOCAL_HUB_DIR"
   [ "$_hub_root_real" = "$LOCAL_HUB_DIR" ] ||
     die "Hub document root resolves outside its configured path: $LOCAL_HUB_DIR"
-  [ "$(stat -f '%Su:%Sg' "$LOCAL_HUB_DIR" 2>/dev/null)" =
+  [ "$(stat -f '%Su:%Sg' "$LOCAL_HUB_DIR" 2>/dev/null)" = \
     "$REAL_USER:$HUB_SERVICE_GROUP" ] ||
     die "Hub document root has unexpected owner: $LOCAL_HUB_DIR"
   [ "$(stat -f '%Lp' "$LOCAL_HUB_DIR" 2>/dev/null)" = "700" ] ||
