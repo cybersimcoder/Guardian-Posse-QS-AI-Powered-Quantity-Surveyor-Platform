@@ -855,6 +855,31 @@ export interface RelayReceipt {
 
 export type EvidenceStatus = "local-only" | "relayed" | "failed";
 
+export interface EvidenceAck {
+  status: "accepted" | "already_accepted";
+  ack_id: string;
+  receipt_id: string;
+  digest: string;
+}
+
+/** A transport success is not a governance acknowledgement. */
+export function verifiedEvidenceAck(value: unknown, receipt: RelayReceipt): EvidenceAck | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const ack = value as Record<string, unknown>;
+  if (
+    (ack.status !== "accepted" && ack.status !== "already_accepted") ||
+    typeof ack.ack_id !== "string" || !ack.ack_id.trim() || ack.ack_id.length > 256 ||
+    ack.receipt_id !== receipt.receiptId ||
+    ack.digest !== receipt.digest
+  ) return null;
+  return {
+    status: ack.status,
+    ack_id: ack.ack_id,
+    receipt_id: receipt.receiptId,
+    digest: receipt.digest,
+  };
+}
+
 export interface GovernanceDispatchRequest {
   requestId: string;
   decisionId: number;
@@ -969,7 +994,7 @@ export async function dispatchGovernanceCommand(
 
 export async function submitEvidence(
   receipt: RelayReceipt,
-): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: unknown }> {
+): Promise<{ relayed: boolean; status: EvidenceStatus; ack?: EvidenceAck }> {
   // Dormant until a live GP session exists — the documented graceful fallback.
   // JWT-only sessions (GP_RELAY_ID + GP_RELAY_JWT_SECRET) are valid; no relayApiKey needed.
   const hasCredentials = relayState.jwtSecret || relayState.relayApiKey;
@@ -991,7 +1016,11 @@ export async function submitEvidence(
   }
 
   const jwtSecret = relayState.jwtSecret;
-  const evidenceHeaders: Record<string, string> = { "Content-Type": "application/json" };
+  const evidenceHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "X-Idempotency-Key": receipt.receiptId,
+  };
   if (jwtSecret) {
     // HMAC-SHA256 for sister-platform cross-platform requests (ZeroClaw brief)
     evidenceHeaders["Authorization"] = hmacAuth("POST", EVIDENCE_PATH, jwtSecret);
@@ -1029,7 +1058,16 @@ export async function submitEvidence(
       return { relayed: false, status: "failed" };
     }
 
-    const ack = await res.json().catch(() => ({}));
+    const contentType = res.headers?.get("content-type") ?? "";
+    if (!/^application\/json(?:;|$)/i.test(contentType)) {
+      relayState.evidenceFailed++;
+      return { relayed: false, status: "failed" };
+    }
+    const ack = verifiedEvidenceAck(await res.json().catch(() => null), receipt);
+    if (!ack) {
+      relayState.evidenceFailed++;
+      return { relayed: false, status: "failed" };
+    }
     relayState.evidencePushed++;
     relayState.lastEvidenceAt     = new Date();
     relayState.lastEvidenceDigest = receipt.digest;

@@ -8,6 +8,8 @@ import {
   relayState,
   selectFleetSyncRelay,
   shouldRecoverRelayCredential,
+  submitEvidence,
+  verifiedEvidenceAck,
 } from "./guardianPosseRelay.js";
 
 beforeEach(() => {
@@ -16,6 +18,123 @@ beforeEach(() => {
   relayState.relayId = null;
   relayState.jwtSecret = null;
   relayState.relayApiKey = null;
+  relayState.evidencePushed = 0;
+  relayState.evidenceFailed = 0;
+  relayState.lastEvidenceAt = null;
+  relayState.lastEvidenceDigest = null;
+});
+
+describe("submitEvidence — receipt-bound GP acceptance", () => {
+  const receipt = {
+    receiptId: "synthetic-relay-contract-001",
+    contractVersion: "test-only",
+    inputHash: "a".repeat(64),
+    codebookVersion: "test-only",
+    verdict: "unverified",
+    confidence: 0,
+    checksRun: [],
+    latencyMicros: 0,
+    issuedAt: "2026-09-28T00:00:00.000Z",
+    digest: "b".repeat(64),
+  };
+  const ack = {
+    status: "accepted",
+    ack_id: "gp-ack-synthetic-001",
+    receipt_id: receipt.receiptId,
+    digest: receipt.digest,
+  };
+  const jsonResponse = (body: unknown, status = 202) => new Response(JSON.stringify(body), {
+    status, headers: { "Content-Type": "application/json" },
+  });
+
+  it("never sends when no registered session is available", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "local-only" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("requires the acknowledgement to bind the exact receipt and digest", () => {
+    expect(verifiedEvidenceAck(ack, receipt)).toEqual(ack);
+    expect(verifiedEvidenceAck({ ...ack, receipt_id: "another-receipt" }, receipt)).toBeNull();
+    expect(verifiedEvidenceAck({ ...ack, digest: "c".repeat(64) }, receipt)).toBeNull();
+    expect(verifiedEvidenceAck({ ...ack, ack_id: "" }, receipt)).toBeNull();
+    expect(verifiedEvidenceAck({ ...ack, status: "queued" }, receipt)).toBeNull();
+  });
+
+  it("does not count HTTP 2xx HTML or unbound JSON as accepted evidence", async () => {
+    relayState.registered = true;
+    relayState.relayId = "relay-test";
+    relayState.jwtSecret = "test-only-jwt-secret";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("<html>success</html>", {
+        status: 200, headers: { "Content-Type": "text/html" },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ success: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "failed" });
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "failed" });
+    expect(relayState.evidencePushed).toBe(0);
+    expect(relayState.evidenceFailed).toBe(2);
+  });
+
+  it("rejects malformed JSON and an acknowledgement for another digest", async () => {
+    relayState.registered = true;
+    relayState.relayId = "relay-test";
+    relayState.jwtSecret = "test-only-jwt-secret";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("{broken", {
+        status: 200, headers: { "Content-Type": "application/json" },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ ...ack, digest: "c".repeat(64) }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "failed" });
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "failed" });
+    expect(relayState.evidencePushed).toBe(0);
+  });
+
+  it("preserves legacy API-key auth but rejects a missing receiver route", async () => {
+    relayState.registered = true;
+    relayState.relayId = "relay-test";
+    relayState.relayApiKey = "test-only-api-key";
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ error: "not found" }, 404));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await submitEvidence(receipt)).toMatchObject({ relayed: false, status: "failed" });
+    expect(relayState.evidencePushed).toBe(0);
+    expect(fetchMock.mock.calls[0][1].headers).toMatchObject({
+      "X-Relay-ID": "relay-test",
+      "X-Relay-Key": "test-only-api-key",
+      "X-Idempotency-Key": receipt.receiptId,
+    });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBeUndefined();
+  });
+
+  it("uses a stable idempotency key and accepts only a matching GP acknowledgement", async () => {
+    relayState.registered = true;
+    relayState.relayId = "relay-test";
+    relayState.jwtSecret = "test-only-jwt-secret";
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(ack));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await submitEvidence(receipt)).toEqual({
+      relayed: true, status: "relayed", ack,
+    });
+    expect(relayState.evidencePushed).toBe(1);
+    expect(relayState.lastEvidenceDigest).toBe(receipt.digest);
+    expect(fetchMock.mock.calls[0][0].toString())
+      .toBe(`${ACTIVE_GP_BASE}/local-agent/api/relay/evidence`);
+    expect(fetchMock.mock.calls[0][1]).toEqual(
+      expect.objectContaining({
+        method: "POST",
+        headers: expect.objectContaining({
+          "X-Idempotency-Key": receipt.receiptId,
+          "X-Relay-ID": "relay-test",
+          Authorization: expect.stringMatching(/^HMAC-SHA256 /),
+        }),
+      }),
+    );
+    expect(verifiedEvidenceAck({ ...ack, status: "already_accepted" }, receipt)?.status)
+      .toBe("already_accepted");
+  });
 });
 
 afterEach(() => {
