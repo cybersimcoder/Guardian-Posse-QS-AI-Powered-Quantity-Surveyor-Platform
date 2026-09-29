@@ -324,6 +324,7 @@ const PlatformSetup                      = lazy(() => import("@/pages/PlatformSe
 const PlatformLogin                      = lazy(() => import("@/pages/PlatformLogin"));
 const AcceptInvite                       = lazy(() => import("@/pages/AcceptInvite"));
 const UserManagement                     = lazy(() => import("@/pages/UserManagement"));
+const LocalHubEvidence                   = lazy(() => import("@/pages/LocalHubEvidence"));
 
 // ── Shared query client ────────────────────────────────────────────────────────
 const queryClient = new QueryClient();
@@ -659,6 +660,7 @@ function Router() {
             <Route path="/platform-login" component={PlatformLogin} />
             <Route path="/accept-invite" component={AcceptInvite} />
             <Route path="/user-management" component={UserManagement} />
+            <Route path="/local-hub-evidence" component={LocalHubEvidence} />
             <Route path="/spiderclaw-compliance" component={ZeroClawCompliance} />
             <Route path="/ai-governor" component={AiGovernorHub} />
             <Route path="/chain-evidence" component={ChainEvidenceExplorer} />

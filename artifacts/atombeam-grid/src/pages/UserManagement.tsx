@@ -13,6 +13,7 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { API_BASE } from "@/lib/api";
 import { AuditLogExportModal } from "@/components/AuditLogExportModal";
 
@@ -242,6 +243,9 @@ export default function UserManagement() {
           </div>
         </div>
         <div className="flex items-center gap-3">
+          <Link href="/local-hub-evidence" data-testid="link-local-hub-evidence" className="text-xs border border-primary/40 px-2.5 py-1.5 text-primary hover:bg-primary/10 transition-colors">
+            Hub Evidence
+          </Link>
           <div className="hidden md:flex flex-col items-end">
             <span className="text-xs text-foreground">{me?.name}</span>
             <span className={`text-[10px] font-mono border px-1.5 py-0.5 rounded ${ROLE_COLORS[me?.role ?? "viewer"]}`}>
