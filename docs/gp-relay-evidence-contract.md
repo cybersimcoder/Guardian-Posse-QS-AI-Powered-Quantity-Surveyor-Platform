@@ -6,10 +6,12 @@ that the GP receiver has implemented it. The target is the separately deployed
 `POST /local-agent/api/relay/register` and `/checkin`; the proposed evidence
 endpoint is `POST /local-agent/api/relay/evidence`.
 
-On 2026-09-28, a non-mutating `OPTIONS` request to the published GP host
-advertised POST for registration and check-in, but returned **404** for
-the evidence endpoint. An unauthenticated POST containing an invalid,
-non-evidence probe also returned **404**. No valid or synthetic evidence was
+The operator identified `https://ai-comic-art.replit.app` as the published
+Replit app behind `gpcybersecurity.com`. On 2026-09-28, both hosts returned
+HTML to `OPTIONS` on registration and check-in; that is **not** a validated
+JSON Fleet API contract. Both returned **404** for `OPTIONS` on the evidence
+endpoint, and an unauthenticated POST containing an invalid, non-evidence
+probe also returned **404** on both hosts. No valid or synthetic evidence was
 sent to production. The
 connected GitHub repository named `guardian-posse-cybersecurity` does not
 contain this evidence route; do not assume its older source is the running

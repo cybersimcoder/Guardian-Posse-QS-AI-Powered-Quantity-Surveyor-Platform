@@ -11,6 +11,6 @@ Treat gpcybersecurity.com as the owned target for the proposed containment pilot
 
 Treat Fleet registration and check-in separately from governance evidence acceptance. An authenticated check-in and a configured session do not prove the GP receiver has an evidence endpoint, let alone a durable record.
 
-**Why:** The published host allowed relay check-in while the proposed evidence POST path returned 404; an in-memory sender counter or HTTP 2xx alone cannot prove receiver custody.
+**Why:** A sender reported an online session, but both published hosts returned HTML to unauthenticated OPTIONS on check-in and 404 to the proposed evidence POST. Neither an OPTIONS response, an in-memory sender counter, nor a bare HTTP 2xx proves receiver custody.
 
 **How to apply:** Require a receipt-bound acknowledgement, then reconcile its ID and digest against a retained GP-side record and an exact retry. Keep the sender's structural check labelled receiver-reported until the deployed receiver implementation and persistence are verified.
