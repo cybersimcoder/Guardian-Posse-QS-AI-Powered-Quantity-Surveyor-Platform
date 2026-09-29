@@ -26,9 +26,9 @@ import {
 } from "@workspace/verigate-contract";
 import { db, pool } from "@workspace/db";
 import { verigateReceiptsTable } from "@workspace/db/schema";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { deepCheck } from "../services/verigateCore.js";
-import { submitEvidence, relayState } from "../lib/guardianPosseRelay.js";
+import { submitEvidence, relayState, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 import { hashSecret, keyIdFromSecret } from "../lib/verigateKeyProvisioner.js";
 
 const router: IRouter = Router();
@@ -67,7 +67,7 @@ async function authenticateDeviceKey(
     );
     rows = result.rows;
   } catch {
-    // DB unavailable — fail-open (treat as anonymous)
+    // DB unavailable — return null; the bearer path rejects it with 401.
     return null;
   }
 
@@ -97,13 +97,9 @@ function record(result: DeepCheckResult) {
 }
 
 // ── Ingest rate limiter ──────────────────────────────────────────────────────
-// POST /verigate/receipts is public (the browser edge demo posts here with no
-// secret it could hold). When the relay is live, each accepted receipt triggers
-// an authenticated outbound push to Guardian Posse — so an unthrottled public
-// endpoint is an egress-amplification vector. A fixed-window per-IP cap bounds
-// it. (GP additionally authenticates THIS relay via X-Relay-ID/Key and re-derives
-// every verdict from the payload, so a relayed receipt cannot poison GP's truth;
-// the cap is about volume, not trust.)
+// POST /verigate/receipts is public for the browser demo. Anonymous receipts are
+// stored locally but NEVER handed to GP: a non-keyed digest is not source identity.
+// Rate limits bound local DB volume; keyed requests are also rate limited.
 const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_PER_IP = 120;
 // Header-independent ceiling on the WHOLE endpoint. The per-IP cap below keys on
@@ -196,7 +192,7 @@ router.get("/verigate/runs/:id", (req, res) => {
 
 // ── Durable receipt ledger + Guardian Posse evidence relay ───────────────────
 // Accepts a single AttestationReceipt (raw, or wrapped as { receipt }). Persists
-// it, then relays EVERY receipt to GP (no-op until the relay is registered).
+// it first, then attempts GP delivery only when a valid device key is present.
 router.post("/verigate/receipts", async (req, res) => {
   const ip =
     ((req.headers["x-forwarded-for"] as string) ?? "").split(",")[0].trim() ||
@@ -208,7 +204,10 @@ router.post("/verigate/receipts", async (req, res) => {
   // rejected with 401 rather than falling back to anonymous.
   let deviceKey: DeviceKeyInfo | null = null;
   const authHeader = req.headers["authorization"] as string | undefined;
-  if (authHeader?.startsWith("Bearer vgs_")) {
+  if (authHeader && !authHeader.startsWith("Bearer vgs_")) {
+    return res.status(401).json({ error: "invalid verigate key" });
+  }
+  if (authHeader) {
     deviceKey = await authenticateDeviceKey(authHeader);
     if (deviceKey === null) {
       return res.status(401).json({ error: "invalid or revoked verigate key" });
@@ -245,20 +244,7 @@ router.post("/verigate/receipts", async (req, res) => {
   }
 
   try {
-    const relay = await submitEvidence({
-      receiptId:       r.receiptId,
-      contractVersion: r.contractVersion,
-      inputHash:       r.inputHash,
-      codebookVersion: r.codebookVersion,
-      verdict:         r.verdict,
-      confidence:      r.confidence,
-      checksRun:       r.checksRun,
-      latencyMicros:   r.latencyMicros,
-      issuedAt:        r.issuedAt,
-      digest:          r.digest,
-    });
-
-    await db
+    const inserted = await db
       .insert(verigateReceiptsTable)
       .values({
         receiptId:       r.receiptId,
@@ -271,11 +257,47 @@ router.post("/verigate/receipts", async (req, res) => {
         latencyMicros:   r.latencyMicros,
         digest:          r.digest,
         issuedAt:        r.issuedAt,
-        relayStatus:     relay.status,
-        relayedAt:       relay.relayed ? new Date() : null,
-        gpAck:           (relay.ack as object | undefined) ?? null,
+        relayStatus:     deviceKey ? "pending" : "local-only",
       })
-      .onConflictDoNothing({ target: verigateReceiptsTable.receiptId });
+      .onConflictDoNothing({ target: verigateReceiptsTable.receiptId })
+      .returning({ receiptId: verigateReceiptsTable.receiptId });
+
+    if (!inserted.length) {
+      const [existing] = await db.select({
+        digest: verigateReceiptsTable.digest,
+        relayStatus: verigateReceiptsTable.relayStatus,
+      }).from(verigateReceiptsTable).where(eq(verigateReceiptsTable.receiptId, r.receiptId)).limit(1);
+      if (!existing || existing.digest !== r.digest)
+        return res.status(409).json({ error: "receipt ID already used for different content" });
+      return res.json({
+        ok: true, receiptId: r.receiptId, deduplicated: true,
+        relay: deviceKey
+          ? { relayed: existing.relayStatus === "relayed", status: existing.relayStatus }
+          : { relayed: false, status: "local-only" },
+      });
+    }
+
+    const relay = deviceKey
+      ? await submitEvidence({
+          receiptId: r.receiptId,
+          contractVersion: r.contractVersion,
+          inputHash: r.inputHash,
+          codebookVersion: r.codebookVersion,
+          verdict: r.verdict,
+          confidence: r.confidence,
+          checksRun: r.checksRun,
+          latencyMicros: r.latencyMicros,
+          issuedAt: r.issuedAt,
+          digest: r.digest,
+        })
+      : { relayed: false, status: "local-only" as const };
+    if (deviceKey) {
+      await db.update(verigateReceiptsTable).set({
+        relayStatus: relay.status,
+        relayedAt: relay.relayed ? new Date() : null,
+        gpAck: ("ack" in relay ? relay.ack as object : null),
+      }).where(eq(verigateReceiptsTable.receiptId, r.receiptId));
+    }
 
     res.json({
       ok: true,
@@ -307,20 +329,21 @@ router.get("/verigate/receipts", async (req, res) => {
 });
 
 router.get("/verigate/relay-status", (_req, res) => {
-  // "live" must mean we actually hold a usable session (id AND a credential
-  // usable for authenticated result/checkin calls) — the same condition
-  // register()/submitResult() gate on (jwtSecret from static config or api_key
-  // from dynamic registration) — so the reported mode can never claim live
-  // while the evidence path is in fact dormant.
-  const live = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
+  const configured = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
+  const connected = isRelayTransportConnected();
   res.json({
     platform:           "gpcybersecurity.com",
     endpoint:           "proposed: /local-agent/api/relay/evidence",
-    registered:         live,
-    online:             relayState.online,
-    mode:               live
-      ? "live"
-      : "local-only (no-op until GP ingest endpoint is configured & confirmed)",
+    registered:         relayState.registered,
+    credentialsAvailable: configured,
+    online:             connected,
+    mode:               connected
+      ? "transport check-in confirmed (evidence acceptance separate)"
+      : configured
+        ? "credentials configured (GP check-in not confirmed)"
+        : "local-only (no GP session configured)",
+    lastSuccessfulCheckin: relayState.lastCheckin?.toISOString() ?? null,
+    lastCheckinAttempt: relayState.lastCheckinAttempt?.toISOString() ?? null,
     evidencePushed:     relayState.evidencePushed,
     evidenceFailed:     relayState.evidenceFailed,
     lastEvidenceAt:     relayState.lastEvidenceAt?.toISOString() ?? null,

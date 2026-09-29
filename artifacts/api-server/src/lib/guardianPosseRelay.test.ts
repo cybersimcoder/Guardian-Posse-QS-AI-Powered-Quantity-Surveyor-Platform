@@ -4,10 +4,12 @@ import {
   DEFAULT_GP_BASE,
   dispatchGovernanceCommand,
   isApprovedRelayHost,
+  isRelayTransportConnected,
   isStaleRelayCredentialResponse,
   relayState,
   selectFleetSyncRelay,
   shouldRecoverRelayCredential,
+  checkin,
   submitEvidence,
   verifiedEvidenceAck,
 } from "./guardianPosseRelay.js";
@@ -22,6 +24,66 @@ beforeEach(() => {
   relayState.evidenceFailed = 0;
   relayState.lastEvidenceAt = null;
   relayState.lastEvidenceDigest = null;
+  relayState.lastCheckin = null;
+  relayState.lastCheckinAttempt = null;
+});
+
+describe("relay transport status — success, not attempted check-in", () => {
+  beforeEach(() => {
+    relayState.registered = true;
+    relayState.relayId = "test-relay";
+    relayState.jwtSecret = "test-only-secret";
+  });
+
+  it("does not call configured credentials a live connection", () => {
+    relayState.online = true; // legacy registration state must not suffice
+    expect(isRelayTransportConnected()).toBe(false);
+  });
+
+  it("records a successful JSON check-in separately from the attempt", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ commands: [] }), {
+      headers: { "Content-Type": "application/json" },
+    })));
+    await checkin(false);
+    expect(relayState.lastCheckinAttempt).toBeInstanceOf(Date);
+    expect(relayState.lastCheckin).toBeInstanceOf(Date);
+    expect(isRelayTransportConnected()).toBe(true);
+    expect(isRelayTransportConnected(relayState.lastCheckin!.getTime() + 91_000)).toBe(false);
+  });
+
+  it("does not turn HTML, invalid JSON, JSON errors or HTTP failures into a successful check-in", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("<html>fallback</html>", { headers: { "Content-Type": "text/html" } }))
+      .mockResolvedValueOnce(new Response("null", { headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "not authorized" }), {
+        headers: { "Content-Type": "application/json" },
+      }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "unavailable" }), {
+        status: 503, headers: { "Content-Type": "application/json" },
+      }));
+    vi.stubGlobal("fetch", fetchMock);
+    await checkin(false);
+    await checkin(false);
+    await checkin(false);
+    await checkin(false);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(relayState.lastCheckinAttempt).toBeInstanceOf(Date);
+    expect(relayState.lastCheckin).toBeNull();
+    expect(isRelayTransportConnected()).toBe(false);
+  });
+
+  it("drops transport status after a failed check-in without erasing the last success", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await checkin(false);
+    expect(isRelayTransportConnected()).toBe(true);
+    const lastSuccess = relayState.lastCheckin;
+    await checkin(false);
+    expect(relayState.lastCheckin).toEqual(lastSuccess);
+    expect(isRelayTransportConnected()).toBe(false);
+  });
 });
 
 describe("submitEvidence — receipt-bound GP acceptance", () => {
@@ -125,6 +187,7 @@ describe("submitEvidence — receipt-bound GP acceptance", () => {
     expect(fetchMock.mock.calls[0][1]).toEqual(
       expect.objectContaining({
         method: "POST",
+        redirect: "error",
         headers: expect.objectContaining({
           "X-Idempotency-Key": receipt.receiptId,
           "X-Relay-ID": "relay-test",
@@ -151,15 +214,17 @@ describe("isApprovedRelayHost — relay outbound trust boundary", () => {
     expect(isApprovedRelayHost("www.gpcybersecurity.com")).toBe(true);
   });
 
-  it("accepts Replit-hosted deployments by suffix", () => {
+  it("accepts only the explicitly approved GP Replit deployments", () => {
     expect(isApprovedRelayHost("guardian-posse.replit.app")).toBe(true);
-    expect(isApprovedRelayHost("abc-123.janeway.replit.dev")).toBe(true);
-    expect(isApprovedRelayHost("legacy.repl.co")).toBe(true);
+    expect(isApprovedRelayHost("ai-comic-art.replit.app")).toBe(true);
+    expect(isApprovedRelayHost("other.replit.app")).toBe(false);
+    expect(isApprovedRelayHost("abc-123.janeway.replit.dev")).toBe(false);
+    expect(isApprovedRelayHost("legacy.repl.co")).toBe(false);
   });
 
   it("is case-insensitive", () => {
     expect(isApprovedRelayHost("GPCyberSecurity.com")).toBe(true);
-    expect(isApprovedRelayHost("GUARDIAN.REPLIT.APP")).toBe(true);
+    expect(isApprovedRelayHost("GUARDIAN-POSSE.REPLIT.APP")).toBe(true);
   });
 
   it("rejects arbitrary external hosts (no secret exfiltration)", () => {
@@ -264,6 +329,7 @@ describe("dispatchGovernanceCommand — authenticated relay acknowledgement", ()
           "X-Idempotency-Key": command.requestId,
           Authorization: expect.stringMatching(/^HMAC-SHA256 /),
         }),
+        redirect: "error",
         body: expect.stringContaining(
           `"idempotency_key":"${command.requestId}"`,
         ),

@@ -1,12 +1,13 @@
 /**
  * VeriGate device-key routes.
  *
- *   POST   /api/verigate/keys          — self-service: issue a new device key
+ *   POST   /api/verigate/keys          — admin: issue a new device key
  *   GET    /api/verigate/keys          — admin: list all keys (no secrets ever)
  *   DELETE /api/verigate/keys/:keyId   — admin: revoke a key
  *
- * Key issuance is self-service (email + label, no Clerk token required).
- * It is rate-limited: 1 key per email per 24 h, plus a global hourly cap.
+ * Key issuance requires an authenticated admin session; a key authorizes
+ * outbound receipt delivery, so public self-service enrollment is unsafe.
+ * It is also rate-limited: 1 key per email per 24 h, plus a global hourly cap.
  *
  * Admin list/revoke is gated behind requireAuth + requireAdmin (JWT).
  *
@@ -69,9 +70,9 @@ const IssueKeySchema = z.object({
     .regex(/^[\w\s\-.:]+$/, "Label may only contain letters, digits, spaces, and - . :"),
 });
 
-// ── POST /api/verigate/keys — self-service key issuance ───────────────────────
+// ── POST /api/verigate/keys — admin-issued device enrollment ───────────────────
 
-router.post("/verigate/keys", async (req, res) => {
+router.post("/verigate/keys", requireAuth, requireAdmin, async (req, res) => {
   const parsed = IssueKeySchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({

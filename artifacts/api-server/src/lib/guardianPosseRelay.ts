@@ -32,19 +32,17 @@ export const DEFAULT_GP_BASE = "https://gpcybersecurity.com";
 const APPROVED_RELAY_HOSTS   = [
   "gpcybersecurity.com", "www.gpcybersecurity.com",
   "guardianposse.com",   "www.guardianposse.com",
+  "ai-comic-art.replit.app", "guardian-posse.replit.app",
 ];
-const APPROVED_RELAY_SUFFIXES = [".replit.app", ".replit.dev", ".repl.co"];
 
 export function isApprovedRelayHost(host: string): boolean {
   const h = (host ?? "").toLowerCase();
-  if (!h) return false;
-  if (APPROVED_RELAY_HOSTS.includes(h)) return true;
-  return APPROVED_RELAY_SUFFIXES.some((suf) => h.endsWith(suf));
+  return APPROVED_RELAY_HOSTS.includes(h);
 }
 
 // Guardian Posse relay base. Defaults to the production domain; override with
 // GP_RELAY_BASE (a NON-secret env var) when the Fleet API is served from a
-// different APPROVED host (e.g. a Replit staging/preview deployment). Must be
+// different explicitly approved host. Must be
 // https, must not embed credentials, and must resolve to an approved host —
 // otherwise the prod default is used.
 function resolveGpBase(): string {
@@ -152,6 +150,7 @@ interface RelayState {
   registered:  boolean;
   online:      boolean;
   lastCheckin: Date | null;
+  lastCheckinAttempt: Date | null;
   activeJobs:  number;
   errors:      number;
   evidencePushed:     number;
@@ -167,6 +166,7 @@ export const relayState: RelayState = {
   registered:  false,
   online:      false,
   lastCheckin: null,
+  lastCheckinAttempt: null,
   activeJobs:  0,
   errors:      0,
   evidencePushed:     0,
@@ -174,6 +174,14 @@ export const relayState: RelayState = {
   lastEvidenceAt:     null,
   lastEvidenceDigest: null,
 };
+
+/** Only a recent, successful JSON check-in demonstrates relay transport. Credentials alone do not. */
+export function isRelayTransportConnected(now = Date.now()): boolean {
+  const last = relayState.lastCheckin?.getTime();
+  return Boolean(relayState.registered && relayState.online && relayState.relayId
+    && (relayState.jwtSecret || relayState.relayApiKey)
+    && last !== undefined && Number.isFinite(last) && now >= last && now - last <= 90_000);
+}
 
 // Tracks consecutive checkin responses where the platform returned HTML instead
 // of JSON (e.g. guardianposse.com is serving the SPA catch-all). Used to back
@@ -212,6 +220,7 @@ async function fleetSync(): Promise<boolean> {
   try {
     const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
         "X-Fleet-API-Key": ssoSecret,
@@ -238,7 +247,7 @@ async function fleetSync(): Promise<boolean> {
     relayState.jwtSecret = selected.jwt_secret;
     relayState.relayApiKey = null;
     relayState.registered = true;
-    relayState.online = true;
+    relayState.online = false; // credential synchronization is not a check-in
     persistRelayCredentials(selected.relay_id, selected.jwt_secret);
     console.log(`[Relay] Fleet synchronized. relay_id=${selected.relay_id}`);
     return true;
@@ -260,6 +269,7 @@ async function fleetProvision(): Promise<void> {
   try {
     const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type":   "application/json",
         "X-Fleet-API-Key": ssoSecret,
@@ -282,7 +292,7 @@ async function fleetProvision(): Promise<void> {
       if (data.jwt_secret) relayState.jwtSecret = data.jwt_secret;
       if (data.api_key)    relayState.relayApiKey = data.api_key;
       relayState.registered = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
-      relayState.online = relayState.registered;
+      relayState.online = false; // provision is not a check-in
       console.log(`[Relay] Fleet provisioned. relay_id=${relayState.relayId}`);
       if (relayState.relayId) {
         persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
@@ -303,7 +313,7 @@ async function register(): Promise<void> {
   const ssoSecret = fleetApiKey();
   if (!ssoSecret) {
     console.log("[Relay] CROSS_PLATFORM_SSO_SECRET not set — relay operates in local-only mode");
-    relayState.online = true;
+    relayState.online = false; // registration is not a check-in
     return;
   }
 
@@ -324,7 +334,7 @@ async function register(): Promise<void> {
     relayState.relayId   = STATIC_RELAY_ID;
     relayState.jwtSecret = JWT_SECRET;
     relayState.registered = true;
-    relayState.online     = true;
+    relayState.online     = false; // credentials alone do not establish transport
     console.log(`[Relay] Using static credentials. relay_id=${STATIC_RELAY_ID}`);
     return;
   }
@@ -333,6 +343,7 @@ async function register(): Promise<void> {
   try {
     const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type":  "application/json",
         Authorization:   `Bearer ${ssoSecret}`,
@@ -359,7 +370,7 @@ async function register(): Promise<void> {
       relayState.relayApiKey = data.api_key    ?? null;
       relayState.jwtSecret   = data.jwt_secret ?? relayState.jwtSecret;
       relayState.registered  = !!(relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey));
-      relayState.online      = true;
+      relayState.online      = false;
       console.log(`[Relay] Registered with Guardian Posse. relay_id=${relayState.relayId}`);
       if (relayState.relayId && (relayState.jwtSecret || relayState.relayApiKey)) {
         persistRelayCredentials(relayState.relayId, relayState.jwtSecret ?? relayState.relayApiKey ?? "");
@@ -371,11 +382,11 @@ async function register(): Promise<void> {
       } else {
         console.warn(`[Relay] Registration returned HTTP ${res.status} — ${body.slice(0, 120)}`);
       }
-      relayState.online = true;
+      relayState.online = false;
     }
   } catch (err: any) {
     console.warn("[Relay] Registration unreachable:", err?.message ?? err);
-    relayState.online = true;
+    relayState.online = false;
   }
 }
 
@@ -397,7 +408,8 @@ export function shouldRecoverRelayCredential(
 }
 
 export async function checkin(allowCredentialRecovery = true): Promise<void> {
-  relayState.lastCheckin = new Date();
+  relayState.lastCheckinAttempt = new Date();
+  relayState.online = false;
 
   if (!relayState.relayId) return; // nothing to check in with
 
@@ -444,6 +456,7 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
   try {
     const res = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
+      redirect: "error",
       headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -501,8 +514,6 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
       return; // treat as transient platform hiccup — do NOT increment errors
     }
 
-    consecutiveHtmlResponses = 0; // valid JSON response — reset backoff
-
     const data = await res.json() as {
       commands?: Array<{
         dispatch_id:   string;
@@ -511,6 +522,15 @@ export async function checkin(allowCredentialRecovery = true): Promise<void> {
       }>;
       platform_status?: string;
     };
+    if (!data || typeof data !== "object" || Array.isArray(data)
+      || "error" in data || ("success" in data && data.success === false)
+      || (data.commands !== undefined && !Array.isArray(data.commands))) {
+      console.warn("[Relay] Checkin returned invalid JSON response");
+      return;
+    }
+    consecutiveHtmlResponses = 0;
+    relayState.lastCheckin = new Date();
+    relayState.online = true;
 
     if (data.commands?.length) {
       console.log(`[Relay] Received ${data.commands.length} command(s) from Guardian Posse`);
@@ -816,6 +836,7 @@ async function submitResult(
   try {
     const res = await fetch(`${GP_BASE}${resultPath}`, {
       method: "POST",
+      redirect: "error",
       headers: resultHeaders,
       body: JSON.stringify({ dispatch_id: dispatchId, status, result }),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -934,6 +955,7 @@ export async function dispatchGovernanceCommand(
   try {
     const response = await fetch(`${GP_BASE}${path}`, {
       method: "POST",
+      redirect: "error",
       headers,
       body: JSON.stringify({
         idempotency_key: request.requestId,
@@ -1033,6 +1055,7 @@ export async function submitEvidence(
   try {
     const res = await fetch(url, {
       method: "POST",
+      redirect: "error",
       headers: evidenceHeaders,
       body: JSON.stringify({
         kind:     "verigate_attestation",
@@ -1243,7 +1266,7 @@ export async function forceProvision(): Promise<{ ok: boolean; relayId: string |
   const secret = relayState.jwtSecret ?? relayState.relayApiKey ?? "";
   if (id && secret) {
     persistRelayCredentials(id, secret);
-    relayState.online = true;
+    relayState.online = false; // provisioning alone does not prove a check-in
     if (!heartbeatTimer) scheduleCheckin();
     return {
       ok: true,
@@ -1268,7 +1291,7 @@ export function activateWithCredentials(relayId: string, jwtSecret: string): { o
   relayState.jwtSecret  = jwtSecret;
   relayState.relayApiKey = null;
   relayState.registered = true;
-  relayState.online     = true;
+  relayState.online     = false; // activation alone does not prove a check-in
   persistRelayCredentials(relayId, jwtSecret);
   if (!heartbeatTimer) scheduleCheckin();
   return { ok: true, message: "Credentials loaded — relay hot and persisted to .env.offline." };

@@ -13,11 +13,22 @@
 // The router import requires DATABASE_URL (the db package connects eagerly); the
 // suite skips itself when it is absent rather than failing. The fresh-receipt
 // case is additionally guarded so the negative paths still run DB-free in CI.
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { digestReceipt, type AttestationReceipt } from "@workspace/verigate-contract";
+
+const relayMock = vi.hoisted(() => ({ submitEvidence: vi.fn() }));
+vi.mock("../lib/guardianPosseRelay.js", () => ({
+  submitEvidence: relayMock.submitEvidence,
+  relayState: {
+    registered: false, online: false, relayId: null, jwtSecret: null,
+    relayApiKey: null, lastCheckin: null, lastCheckinAttempt: null,
+    evidencePushed: 0, evidenceFailed: 0, lastEvidenceAt: null, lastEvidenceDigest: null,
+  },
+  isRelayTransportConnected: () => false,
+}));
 
 const HAS_DB = !!process.env.DATABASE_URL;
 const d = HAS_DB ? describe : describe.skip;
@@ -26,24 +37,27 @@ d("POST /verigate/receipts — ingestion rejection paths", () => {
   let server: http.Server;
   let base: string;
   const insertedIds: string[] = [];
+  const insertedKeys: string[] = [];
 
   // Lazily import the router (and thus @workspace/db) only when DATABASE_URL is
   // present, so the skipped suite never triggers the db package's eager throw.
   async function boot() {
     const router = (await import("./verigate.js")).default;
+    const keysRouter = (await import("./verigate-keys.js")).default;
     const app = express();
     app.use(express.json());
     app.use(router);
+    app.use(keysRouter);
     server = http.createServer(app);
     await new Promise<void>((r) => server.listen(0, r));
     const { port } = server.address() as AddressInfo;
     base = `http://127.0.0.1:${port}`;
   }
 
-  async function post(receipt: unknown) {
+  async function post(receipt: unknown, authorization?: string) {
     const res = await fetch(`${base}/verigate/receipts`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(authorization ? { Authorization: authorization } : {}) },
       body: JSON.stringify({ receipt }),
     });
     const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
@@ -103,16 +117,84 @@ d("POST /verigate/receipts — ingestion rejection paths", () => {
     expect(String(json.error)).toContain("future");
   });
 
+  it("refuses unauthenticated and device-key requests for new relay device keys", async () => {
+    for (const authorization of [undefined, "Bearer not-a-session", "Bearer vgs_test_invalid"]) {
+      const res = await fetch(`${base}/verigate/keys`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(authorization ? { Authorization: authorization } : {}),
+        },
+        body: JSON.stringify({ email: "test@example.invalid", label: "unapproved" }),
+      });
+      expect(res.status).toBe(401);
+    }
+  });
+
   it("accepts a fresh, valid receipt", async () => {
     const r = makeReceipt();
     insertedIds.push(r.receiptId);
+    relayMock.submitEvidence.mockClear();
     const { status, json } = await post(r);
     expect(status).toBeGreaterThanOrEqual(200);
     expect(status).toBeLessThan(300);
     expect(json.ok ?? json.stored ?? true).toBeTruthy();
+    expect(json.relay).toEqual({ relayed: false, status: "local-only" });
+    expect(relayMock.submitEvidence).not.toHaveBeenCalled();
+    const { db } = await import("@workspace/db");
+    const { verigateReceiptsTable } = await import("@workspace/db/schema");
+    const { eq } = await import("drizzle-orm");
+    const [stored] = await db.select().from(verigateReceiptsTable)
+      .where(eq(verigateReceiptsTable.receiptId, r.receiptId));
+    expect(stored.relayStatus).toBe("local-only");
+    const retry = await post(r);
+    expect(retry.json.deduplicated).toBe(true);
+    expect(relayMock.submitEvidence).not.toHaveBeenCalled();
+    const conflict = await post(makeReceipt({ receiptId: r.receiptId, inputHash: "b".repeat(64) }));
+    expect(conflict.status).toBe(409);
+  });
+
+  it("persists an authenticated device receipt before handing it to GP", async () => {
+    const { generateDeviceKey } = await import("../lib/verigateKeyProvisioner.js");
+    const { pool, db } = await import("@workspace/db");
+    const { verigateReceiptsTable } = await import("@workspace/db/schema");
+    const { eq } = await import("drizzle-orm");
+    const key = generateDeviceKey();
+    insertedKeys.push(key.keyId);
+    await pool.query(
+      `INSERT INTO verigate_device_keys (key_id, key_hash, source_node, stream_seed, label, email)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [key.keyId, key.keyHash, key.sourceNode, key.streamSeed, "integration-test", "test@example.invalid"],
+    );
+    const r = makeReceipt();
+    insertedIds.push(r.receiptId);
+    relayMock.submitEvidence.mockClear();
+    relayMock.submitEvidence.mockImplementationOnce(async () => {
+      const [stored] = await db.select().from(verigateReceiptsTable)
+        .where(eq(verigateReceiptsTable.receiptId, r.receiptId));
+      expect(stored.relayStatus).toBe("pending");
+      return { relayed: true, status: "relayed", ack: {
+        status: "accepted", ack_id: "test-ack", receipt_id: r.receiptId, digest: r.digest,
+      } };
+    });
+    const { status, json } = await post(r, `Bearer ${key.secret}`);
+    expect(status).toBe(200);
+    expect(json.relay).toEqual({ relayed: true, status: "relayed" });
+    expect(relayMock.submitEvidence).toHaveBeenCalledTimes(1);
+    const [stored] = await db.select().from(verigateReceiptsTable)
+      .where(eq(verigateReceiptsTable.receiptId, r.receiptId));
+    expect(stored.relayStatus).toBe("relayed");
+    expect(stored.gpAck).toMatchObject({ ack_id: "test-ack", digest: r.digest });
+    const retry = await post(r, `Bearer ${key.secret}`);
+    expect(retry.json.deduplicated).toBe(true);
+    expect(relayMock.submitEvidence).toHaveBeenCalledTimes(1);
   });
 
   afterAll(async () => {
+    if (insertedKeys.length) {
+      const { pool } = await import("@workspace/db");
+      await pool.query("DELETE FROM verigate_device_keys WHERE key_id = ANY($1)", [insertedKeys]);
+    }
     if (insertedIds.length) {
       const { db } = await import("@workspace/db");
       const { verigateReceiptsTable } = await import("@workspace/db/schema");

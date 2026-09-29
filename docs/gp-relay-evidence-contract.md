@@ -42,6 +42,27 @@ The sender treats HTML, malformed JSON, a mismatched digest/ID, or a bare 2xx
 as **failure**, not governance evidence. Neither acceptance nor a checksum
 alone establishes that an unsigned source is trustworthy or compliant.
 
+The local VeriGate receipt endpoint permits anonymous browser-demo ingest for
+local storage, but **only a request authenticated with an active VeriGate device
+key may initiate outbound delivery**. New device keys require an authenticated
+admin to issue them. Previously issued keys remain valid until revoked and
+should be reviewed before enabling GP evidence delivery. The receipt is stored before that attempt;
+a repeated ID with different content is rejected. An identical retry reports
+the stored result without a new outbound attempt. Failed/pending deliveries
+are not automatically replayed yet. The receiver must not treat a keyed source
+as independently verified code or physical device identity.
+
+The proposed receipt body carries a digest and a verdict, **not the original
+payload**. GP cannot independently re-derive that verdict from this message
+alone. The acknowledgement proves at most receipt-bound acceptance; a separate
+source-verification and raw-input custody contract is needed for a stronger
+verdict or compliance claim.
+
+Relay status distinguishes credentials configured, last check-in attempt, and
+last successful JSON check-in. An HTML response, HTTP error, or credentials
+alone never makes the transport online; even a successful check-in does not
+prove evidence acceptance or that any tool was executed.
+
 ## Production proof gate
 
 1. Identify the actual deployed GP Fleet API source and route owner. Add a
