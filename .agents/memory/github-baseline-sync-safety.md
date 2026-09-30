@@ -10,3 +10,5 @@ When synchronizing this large workspace to GitHub, parse the two numbers from `g
 **How to apply:** Compare a verified live remote SHA against the local commit ancestry, then push only if it is a fast-forward. Use an authorized connection, not a raw credential pasted into commands or a guessed URL. Preserve the remote if authentication or live verification is unavailable.
 
 The user confirmed the fast-forward GitHub sync followed by a normal Mac fetch/pull worked. Continue to prefer this non-destructive route for baseline updates.
+
+When the workspace has a large ahead-only gap but the physical Mac is known to have older source, publish to a private review branch instead of advancing the default branch or prescribing an immediate Mac pull. The branch is a transfer channel, not installation evidence. **Why:** An ahead-only Git history can still contain many unrelated product changes, and the Mac may have uncommitted work or a different local ancestor. **How to apply:** Verify the live remote tip, leave its default branch unchanged, then inspect the Mac's status and ancestry before selecting a merge or narrower integration.
