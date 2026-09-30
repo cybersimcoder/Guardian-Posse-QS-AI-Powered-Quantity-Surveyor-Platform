@@ -11,10 +11,8 @@
 - [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
-- [Vitest vi.mock hoisting scoping](vitest-mock-hoisting-scoping.md) — vi.mock factory closures cannot reference test-file variables; use bare vi.fn() + vi.mocked().mockImplementation() in beforeEach instead.
-- [Vitest hook cleanup return](vitest-hook-cleanup-return.md) — a hook returning a mock function can register it as cleanup; use a block body for mock resets.
-- [GHN script embedding pitfall](ghn-script-embedding-pitfall.md) — bash scripts embedded in TS template literals must avoid backtick template literals and unescaped ${} in heredoc content; use string concatenation arrays instead.
-- [GHN LOOTEOF heredoc escape rule](ghn-looteof-escape-rule.md) — `\\\$VAR` in TS template literals is REQUIRED for runtime bash vars in unquoted heredocs; converting to `<<'QUOTED'` heredocs breaks the typecheck and runtime expansion.
+- [Vitest mock and hook scoping](vitest-mock-hoisting-scoping.md) — hoisted mock factories cannot rely on test-file variables; returned reset functions may become cleanup callbacks.
+- [GHN embedded-script escaping](ghn-script-embedding-pitfall.md) — nested TS/bash/JS templates need distinct escaping; runtime bash variables require unquoted heredocs.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
 - [LSOA API route prefix](lsoa-api-route-prefix.md) — production uses `/api`; the path-routed preview uses `/api-server/api`; mixing them downloads SPA HTML instead of an installer.
 - [Ollama model customization boundary](ollama-model-customization.md) — `ollama pull` downloads a base model; Modelfiles customize behavior, while true fine-tuning needs a reviewed external LoRA/QLoRA process.
@@ -65,6 +63,7 @@
 - [Approved corpus custody boundary](approved-corpus-custody.md) — retained corpus bytes require owner-scoped approval, encryption, verifiable provenance, deletion tombstones, and no generic-download path.
 - [Relay callback trust boundary](relay-callback-trust-boundary.md) — external project-data relay traffic is signed over raw bytes and constrained by durable replay claims plus explicit service scope.
 - [Installation readiness receipts](installation-readiness-receipts.md) — setup completion is never READY; simulators stay NOT_READY until live target evidence exists, and checksum hashes are not signatures.
+- [Offline Hub health-route boundary](offline-hub-health-route-boundary.md) — a public handler can still fail before execution when browser-auth middleware lacks offline configuration.
 - [Package delivery proof scope](package-delivery-proof-scope.md) — package receipts must hash delivered artifacts and prove each selected component activation; generic health/source hashes are insufficient.
 - [Sovereign release integrity generation](sovereign-release-integrity-generation.md) — regenerate the complete delivered-file trust root after production builds; stale hashed filenames block every live readiness stage.
 - [Fail-closed Bash exit handling](fail-closed-bash-exit-handling.md) — security gates must not rely on `set -e`; conditional callers and cleanup traps can erase failures.

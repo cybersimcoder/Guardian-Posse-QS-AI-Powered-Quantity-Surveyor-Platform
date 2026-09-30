@@ -15,4 +15,6 @@ When bash installer scripts are embedded inside TypeScript template literals (`d
 - **Detection**: esbuild succeeds (it's tolerant) but `tsc --noEmit` reports thousands of cascade errors all starting at the same line — the line where the first unescaped backtick or `${` appears.
 - **Fix tool**: use Python to do the replacement, not the Edit tool, because the surrounding bash script lines contain Unicode box-drawing characters that prevent verbatim matching.
 
+For the separate runtime-variable case, see [unquoted heredoc triple-escaping](ghn-looteof-escape-rule.md); quoting that heredoc prevents the generated script from expanding its variables.
+
 **Why:** This was triggered when the FAM-GHN zero-npm `dashboard-server.js` used JavaScript template literals for CSS and HTML generation inside the TS template literal for `domainScript`. The Fix required two Python replacement passes: one for the `STYLE` + `html()` functions (convert to string concatenation), one for the `ghn-agent.sh` heredoc (add `\` before all `${`).

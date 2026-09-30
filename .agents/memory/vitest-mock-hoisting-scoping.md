@@ -53,6 +53,8 @@ vi.mock("@workspace/db", () => ({
 ```
 But `vi.hoisted()` does not support mutable references across tests easily. The `beforeEach` pattern is simpler and more reliable for per-test state.
 
+Another setup-hook pitfall is documented in [hook cleanup returns](vitest-hook-cleanup-return.md): a concise arrow that returns a mock reset can register the mock as cleanup; use a block with no return.
+
 ## How to apply
 
 Any time you write a Vitest test that mocks a module where the mock's behavior needs to vary per test (different DB row content, different session state, etc.), use `vi.fn()` in the factory and `vi.mocked(...).mockImplementation(...)` in `beforeEach`/individual test setup. This applies to all route integration tests that mock `@workspace/db`.
