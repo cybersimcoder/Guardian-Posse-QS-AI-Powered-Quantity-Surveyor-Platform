@@ -1,11 +1,11 @@
 /**
  * SpiderClaw Field Status API
  *
- * Reports the live state of a SpiderClaw Pi deployment:
+ * Reports local SpiderClaw prerequisites, not deployment activation:
  *   - Ollama / local-model health
  *   - Key provisioning status
  *   - System hardware snapshot
- *   - Boot phase (which step the Pi is currently on)
+ *   - Prerequisite phase (what is detected locally)
  *
  * This endpoint is intentionally unauthenticated so the field dashboard
  * can poll it before Clerk is even configured. Sensitive data is never
@@ -73,13 +73,13 @@ function hardwareInfo(): {
   };
 }
 
-function derivePhase(ollamaOk: boolean, keysOk: boolean): {
+export function derivePhase(ollamaOk: boolean, keysOk: boolean): {
   phase: number; label: string; description: string;
 } {
-  if (!keysOk && !ollamaOk) return { phase: 1, label: "site-lace",  description: "Discovering local environment" };
-  if (!keysOk)              return { phase: 2, label: "key-provision", description: "Generating signing keys" };
-  if (!ollamaOk)            return { phase: 3, label: "model-pull",  description: "Pulling offline model" };
-  return                           { phase: 4, label: "launched",    description: "SpiderClaw online — ready" };
+  if (!keysOk && !ollamaOk) return { phase: 1, label: "prerequisites-missing", description: "Local model and signing keys not detected" };
+  if (!keysOk)              return { phase: 2, label: "keys-not-detected", description: "Local model detected; signing keys not detected" };
+  if (!ollamaOk)            return { phase: 3, label: "model-not-detected", description: "Signing keys detected; local model not detected" };
+  return                           { phase: 4, label: "prerequisites-detected", description: "Local model and signing keys detected; activation and enforcement not verified" };
 }
 
 router.get("/field/status", async (_req: Request, res: Response) => {
@@ -89,6 +89,7 @@ router.get("/field/status", async (_req: Request, res: Response) => {
 
   res.json({
     ok:      phase.phase === 4,
+    scope:   "local-prerequisites-only",
     phase:   phase.phase,
     label:   phase.label,
     description: phase.description,

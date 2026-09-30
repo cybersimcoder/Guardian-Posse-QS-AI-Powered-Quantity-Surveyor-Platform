@@ -286,7 +286,6 @@ export default function SpiderClawOps() {
 
   const phaseColor =
     phaseOk ? "border-emerald-500/30 bg-emerald-500/5 text-emerald-300" :
-    phaseLabel === "launched" ? "border-teal-500/30 bg-teal-500/5 text-teal-300" :
     "border-amber-500/30 bg-amber-500/5 text-amber-300";
 
   return (
