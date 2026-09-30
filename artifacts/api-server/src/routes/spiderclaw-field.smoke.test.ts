@@ -9,4 +9,18 @@ describe("spiderclaw-field route — module integrity", () => {
     expect(router).toBeDefined();
     expect(typeof router).toBe("function");
   });
+
+  it.each([
+    [false, false, 1, "prerequisites-missing"],
+    [true, false, 2, "keys-not-detected"],
+    [false, true, 3, "model-not-detected"],
+    [true, true, 4, "prerequisites-detected"],
+  ])("reports detected prerequisites without implying action (%s, %s)", async (model, keys, phase, label) => {
+    const { derivePhase } = await import("./spiderclaw-field.js");
+    const result = derivePhase(model, keys);
+    expect(result.phase).toBe(phase);
+    expect(result.label).toBe(label);
+    expect(result.description).not.toMatch(/online|ready|launched|pulling|generating/i);
+    if (phase === 4) expect(result.description).toMatch(/activation and enforcement not verified/);
+  });
 });
