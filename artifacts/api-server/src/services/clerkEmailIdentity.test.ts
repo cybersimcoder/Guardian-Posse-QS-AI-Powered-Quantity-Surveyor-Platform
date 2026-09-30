@@ -5,6 +5,22 @@ import { resolveClerkEmailIdentity } from "./clerkEmailIdentity.js";
 const admin = ADMIN_EMAILS[0];
 
 describe("Clerk email identity for admin access", () => {
+  it("grants Talent Scout admin to a verified Casey Williams address", () => {
+    const email = "casey.williams@brownfederalservices.com";
+    expect(resolveClerkEmailIdentity({
+      primaryEmailAddressId: "casey",
+      emailAddresses: [
+        { id: "casey", emailAddress: email, verification: { status: "verified" } },
+      ],
+    })).toEqual({ email, isAdmin: true });
+    expect(resolveClerkEmailIdentity({
+      primaryEmailAddressId: "casey",
+      emailAddresses: [
+        { id: "casey", emailAddress: email, verification: { status: "unverified" } },
+      ],
+    }).isAdmin).toBe(false);
+  });
+
   it("recognizes a verified secondary admin email and uses it for the API session", () => {
     expect(resolveClerkEmailIdentity({
       primaryEmailAddressId: "primary",
