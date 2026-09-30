@@ -41,10 +41,12 @@ BACKOFF=$((15 * 1))
 if [[ $BACKOFF -gt 0 ]]; then ok "W-04: Back-off multiplier (15 × crash_count) produces positive value"
 else fail "W-04: Back-off multiplier is zero or negative"; fi
 
-# ── W-05: Log rotation threshold is 5 MB ─────────────────────────────────────
-THRESHOLD="$(grep -o 'LOG_MAX_BYTES=[0-9]*' "$WATCHDOG" | head -1 | cut -d= -f2)"
-if [[ "$THRESHOLD" -eq 5242880 ]]; then ok "W-05: Log rotation threshold is 5 MB (5242880 bytes)"
-else fail "W-05: Log rotation threshold wrong (expected 5242880, got '$THRESHOLD')"; fi
+# ── W-05: Watchdog output uses the bounded stream sink ────────────────────────
+if grep -q 'log-stream.mjs' "$WATCHDOG" && ! grep -q 'LOG_MAX_BYTES' "$WATCHDOG"; then
+  ok "W-05: Watchdog output is captured by the single-owner bounded log stream"
+else
+  fail "W-05: Watchdog must not rotate a file that it still has open"
+fi
 
 # ── W-06: Default interval is 30 s ───────────────────────────────────────────
 INTERVAL_DEFAULT="$(grep 'WATCHDOG_INTERVAL.*:-' "$WATCHDOG" | grep -o '[0-9]*' | tail -1)"

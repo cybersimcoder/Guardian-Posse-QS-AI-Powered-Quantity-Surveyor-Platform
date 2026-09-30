@@ -17,7 +17,7 @@
 
 | Step | Action | Expected result |
 |------|--------|----------------|
-| 1 | Launch the app (`electron .`). Wait for the Guardian Posse window to open and display the app. | Window shows the app at `http://localhost:5000`. |
+| 1 | Launch the app (`electron .`). Wait for the Guardian Posse window to open and display the app. | Window shows the app at `http://localhost:5173`. |
 | 2 | In a separate terminal, kill the guardian-qs process: `kill $(lsof -ti:5000)` | — |
 | 3 | Immediately observe the Electron window. | Within ~1 second the window transitions to the **"Reconnecting…"** overlay (dark background, spinner, "Attempt 1 of 30" counter). The bare Chromium `ERR_CONNECTION_REFUSED` page does NOT appear. |
 | 4 | Restart the server: `cd <repo-root> && bash scripts/offline/start.sh --no-open` | — |

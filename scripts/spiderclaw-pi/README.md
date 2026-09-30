@@ -152,6 +152,39 @@ sudo journalctl -u spiderclaw -f
 
 ---
 
+## Pi2 PCAP watcher and bounded local metadata
+
+`install-pentest-pi.sh` installs `gp-pcap-watcher.service` to observe closed
+`.pcap`/`.pcapng` files. It does not start a capture process or run active
+testing. Its metadata-receipt path is disabled by default. Enabling it requires
+an explicit `GP_PCAP_RECEIPTS_ENABLED=1` and `GP_ENGAGEMENT_ID` in
+`/opt/spiderclaw/.env`; the watcher checks that the Hub's campaign record is
+current, operator-approved, authorization-confirmed, and passive before sending
+an RPCA metadata request. Use HTTPS for non-loopback Hub URLs.
+
+This observer collects no router/AP metrics, client lists, RF measurements, or
+packet bytes; those data sources are not configured by this installer.
+
+The legacy archive endpoint receives only the source path, hash, size, and
+campaign ID. It does **not** receive PCAP bytes or prove physical capture or
+cloud custody. The separate signed, operator-invoked Pi2 evidence-upload path
+is required for a campaign-bound evidence-byte handoff.
+
+The HAK5 udev receipt helper reads only the two expected literal configuration
+entries; it never sources or evaluates `/etc/spiderclaw/pentest-pi.env`. Hub
+URLs must use HTTPS, except for explicit loopback HTTP, and the API-key value
+is restricted to a literal token character set. Pi2 enrollment and ingest use
+the same Hub API base ending in `/api`; endpoint paths are appended without a
+second `/api` prefix.
+
+The watcher refuses to process any single PCAP over 100 MiB or a watched PCAP
+directory over 512 MiB. If the observed files exceed either bound or quota
+inspection fails, it stops and leaves all captures untouched for operator
+review. It rotates its own local log to a 1 MiB current file plus one 1 MiB
+backup. These checks bound watcher processing/metadata and its log; they are
+not a filesystem quota on independent capture programs. Provision an OS-level
+storage quota before manually launching capture tools.
+
 ## Security Posture
 
 - **Keys** — ECDSA P-256 signing key pair, stored at `/etc/spiderclaw/keys/`, root-only (chmod 600)

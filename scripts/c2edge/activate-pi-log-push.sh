@@ -113,12 +113,12 @@ resolve_config() {
 }
 
 check_bounded_sender() {
-  grep -Fq 'head -200' "${SCRIPT_DIR}/pi-push-logs.sh" &&
-    grep -Fq 'head -100' "${SCRIPT_DIR}/pi-push-logs.sh" &&
-    grep -Fq 'cut -c1-4096' "${SCRIPT_DIR}/pi-push-logs.sh" &&
-    grep -Fq 'head -10' "${SCRIPT_DIR}/pi-push-logs.sh" &&
-    grep -Fq 'RETRY_COUNT" -lt 20' "${SCRIPT_DIR}/pi-push-logs.sh" &&
-    grep -Fq '1048576' "${SCRIPT_DIR}/pi-push-logs.sh" ||
+  grep -Fq 'LOG_BATCH_LIMIT=100' "${SCRIPT_DIR}/pi-push-logs.sh" &&
+    grep -Fq 'LOG_BATCH_MAX_CHARS=4096' "${SCRIPT_DIR}/pi-push-logs.sh" &&
+    grep -Fq 'RETRY_MAX_FILES=20' "${SCRIPT_DIR}/pi-push-logs.sh" &&
+    grep -Fq 'RETRY_MAX_BYTES=1048576' "${SCRIPT_DIR}/pi-push-logs.sh" &&
+    grep -Fq 'write_log_cursor()' "${SCRIPT_DIR}/pi-push-logs.sh" &&
+    grep -Fq 'ensure_private_retry_dir()' "${SCRIPT_DIR}/pi-push-logs.sh" ||
       die "Pi sender bounded-log safeguards are missing; refusing activation."
 }
 

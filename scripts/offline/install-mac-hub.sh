@@ -782,6 +782,9 @@ PLIST_DIR="${REAL_HOME}/Library/LaunchAgents"
 PLIST_FILE="$PLIST_DIR/com.guardianposse.hub.plist"
 LABEL="com.guardianposse.hub"
 START_SH="$REPO_ROOT/scripts/offline/start.sh"
+LOG_STREAM="$REPO_ROOT/scripts/offline/log-stream.mjs"
+LOG_DIR="${REAL_HOME}/Library/Logs/Guardian Posse"
+NODE_EXECUTABLE="$(command -v node)"
 
 # Resolve Homebrew bin for the plist PATH
 BREW_BIN="/opt/homebrew/bin"
@@ -810,6 +813,10 @@ cat > "$PLIST_FILE" <<PLIST
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-hub.log</string>
+    <string>--</string>
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
@@ -828,15 +835,17 @@ cat > "$PLIST_FILE" <<PLIST
     <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${HOME}</string>
+    <key>GP_LOG_DIR</key>
+    <string>${LOG_DIR}</string>
   </dict>
 
   <key>WorkingDirectory</key>
   <string>${REPO_ROOT}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-hub.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-hub-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 PLIST
@@ -844,7 +853,7 @@ PLIST
 # bootstrap gui/<uid> targets the user's GUI session — no root/LaunchDaemons confusion
 launchctl bootstrap "gui/${REAL_UID}" "$PLIST_FILE"
 ok "Hub launchd service installed → $LABEL (user=${REAL_USER}  uid=${REAL_UID})"
-info "Logs: /tmp/guardianposse-hub.log"
+info "Logs: ${LOG_DIR}/launchd-hub.log (bounded, with one rotated backup)"
 
 # ── 7b. Tray app launchd plist (com.guardianposse.tray) ───────────────────────
 step "7b. Menu-bar tray app autostart (launchd)"
@@ -869,6 +878,10 @@ cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-tray.log</string>
+    <string>--</string>
     <string>${ELECTRON_BIN}</string>
     <string>${MACOS_APP_DIR}</string>
   </array>
@@ -899,15 +912,15 @@ cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
   <string>${MACOS_APP_DIR}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-tray.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-tray-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 TRAY_PLIST
 
 ok "Tray app launchd service installed → $TRAY_LABEL (will auto-start on boot)"
-info "Tray logs: /tmp/guardianposse-tray.log"
+info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
@@ -1230,14 +1243,15 @@ if [ ! -f "$ELECTRON_BIN" ]; then
 fi
 
 if [ -f "$ELECTRON_BIN" ]; then
-  # Bootstrap the tray plist now that node_modules exists
-  launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
-
-  # Launch immediately (background) so the tray icon appears without a reboot
-  nohup "$ELECTRON_BIN" "$MACOS_APP_DIR" \
-    > /tmp/guardianposse-tray.log 2>&1 &
-  ok "Menu-bar tray app launched (PID $!) — Guardian Posse icon now in your menu bar"
-  info "Tray logs: /tmp/guardianposse-tray.log"
+  # Re-bootstrap now that the executable exists. launchd owns process startup
+  # and stdout handling; do not launch a second unbounded nohup copy here.
+  launchctl bootout "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+  if launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE"; then
+    ok "Menu-bar tray LaunchAgent started — Guardian Posse icon will appear shortly"
+    info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
+  else
+    warn "Could not bootstrap the tray LaunchAgent; inspect launchd status and retry."
+  fi
 else
   warn "Electron binary not found — tray app not launched."
   warn "Install manually: cd $MACOS_APP_DIR && npm install && npm start"
@@ -1254,7 +1268,7 @@ echo
 echo -e "${BLD}  API + services:${RST}"
 echo -e "  Hub API:     ${CYN}${HUB_URL}${RST}"
 echo -e "  API health:  ${HUB_URL}/api/health"
-echo -e "  Logs:        /tmp/guardianposse-hub.log"
+echo -e "  Logs:        ${LOG_DIR}/launchd-hub.log (+ one bounded rotated backup)"
 echo -e "  Model:       ${OLLAMA_MODEL} (Ollama · Apple Silicon)"
 echo
 echo -e "${BLD}  Tip — to reopen the dashboard any time:${RST}"
@@ -1262,7 +1276,7 @@ echo -e "  ${CYN}open ${DASHBOARD_URL}${RST}"
 echo
 echo -e "${BLD}  Menu-bar tray app:${RST}"
 echo -e "  The Guardian Posse icon is already in your menu bar."
-echo -e "  Tray logs: /tmp/guardianposse-tray.log"
+echo -e "  Tray logs: ${LOG_DIR}/launchd-tray.log (+ one bounded rotated backup)"
 echo -e "  To relaunch manually: ${CYN}cd scripts/offline/macos-app && npm start${RST}"
 echo
 echo -e "${BLD}  Pi Node Connection Commands${RST}"

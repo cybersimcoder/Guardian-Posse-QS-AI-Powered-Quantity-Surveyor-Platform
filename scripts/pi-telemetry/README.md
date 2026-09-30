@@ -106,9 +106,24 @@ idempotent; `update` stages a new content-addressed version and retains the
 prior version; `rollback` switches only this add-on back to its prior version.
 The installer fails rather than replacing conflicting/unmanaged add-on unit
 files or paths. The collector is read-only except for atomically writing its
-0600 local report. It does not modify the fleet agent, enrolled node key,
-agent configuration, fleet-agent systemd unit, other services, router, or
-network configuration.
+0600 local report. Installation and updates do not modify the fleet agent,
+enrolled node key, agent configuration, fleet-agent systemd unit, other
+services, router, or network configuration.
+
+To stop the timer and remove only this marked collector version tree and its
+matching systemd units, while preserving the private local report, run:
+
+```sh
+sudo bash scripts/pi-telemetry/install-pi-home-passive.sh uninstall
+```
+
+Uninstall requires the same verified enrolled Sovereign Pi1 identity and turns
+off signed host-diagnostics reporting before removing the collector. If stopping
+the timer fails, add-on files remain in place but reporting stays opted out. The
+fleet agent, key, identity, and local report are retained. A later `install`
+does not opt reporting back in; explicitly enable it again only after reviewing
+a fresh local report. Uninstall refuses unmarked directories, unrecognized
+units, or unmanaged files rather than deleting them.
 
 Before touching installation paths, the installer requires Linux aarch64,
 Raspberry Pi 5 model identification, a conservative reported-RAM floor for the
@@ -130,9 +145,10 @@ temperature when that kernel sensor exists and returns a validated value. If
 cache IP/interface/state entries without MAC addresses. This is a bounded
 observation of the host's existing cache—not an active scan, a complete client
 list, or proof of reachability. Missing or invalid sources are explicitly
-reported unavailable; no values are synthesized. Whole-network traffic volumes, switched
-traffic, AP/router clients, Wi-Fi/RF signal, coverage, router metrics, VLAN
-enforcement, and internet reachability are **not measured**.
+reported unavailable; no values are synthesized. Whole-network traffic volumes,
+switched traffic, AP/router clients, Wi-Fi/RF signal, coverage, router metrics,
+VLAN enforcement, and internet reachability are **not measured**. No packet
+capture or traffic inspection is performed.
 
 The passive collector **remains local-only by default** and never modifies the
 fleet agent. A reviewed update of the enrolled Sovereign Pi's fleet agent can

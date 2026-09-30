@@ -47,9 +47,62 @@ config_is_private() {
   local MODE="$1"
   (( (8#${MODE} & 077) == 0 ))
 }
+decode_config_value() {
+  if [[ "$(uname -s)" == Darwin ]]; then base64 -D; else base64 -d; fi
+}
 config_fail() {
   echo "[FAIL] Unsafe C2 Edge secret config; refusing to read or change it." >&2
   exit 1
+}
+
+load_config_data() {
+  local PATH_TO_CONFIG="$1" encoded
+  encoded="$(python3 - "$PATH_TO_CONFIG" <<'PY'
+import base64, re, shlex, sys
+
+wanted = ("GP_HUB_URL", "GP_EDGE_NODE_ID", "GP_API_KEY", "GP_PI_NODES")
+values = {}
+try:
+    with open(sys.argv[1], encoding="utf-8") as stream:
+        for raw in stream:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            match = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)", line)
+            if not match:
+                # A general .env.offline may contain unrelated legacy syntax;
+                # it is ignored, never interpreted.
+                continue
+            key, raw_value = match.groups()
+            if key not in wanted:
+                continue
+            if key in values:
+                raise ValueError()
+            parts = shlex.split(raw_value, comments=False, posix=True)
+            if len(parts) != 1:
+                raise ValueError()
+            value = parts[0]
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in value) or "$" in value or "`" in value:
+                raise ValueError()
+            values[key] = value
+    for key in wanted:
+        print(base64.b64encode(values.get(key, "").encode()).decode())
+except Exception:
+    print("Invalid C2 Edge config values; refusing to read config.", file=sys.stderr)
+    sys.exit(1)
+PY
+  )" || config_fail
+  local HUB_B64 NODE_B64 API_B64 PI_B64
+  {
+    IFS= read -r HUB_B64
+    IFS= read -r NODE_B64
+    IFS= read -r API_B64
+    IFS= read -r PI_B64
+  } <<< "$encoded"
+  [[ -n "${GP_HUB_URL:-}" ]] || GP_HUB_URL="$(printf '%s' "$HUB_B64" | decode_config_value)"
+  [[ -n "${GP_EDGE_NODE_ID:-}" ]] || GP_EDGE_NODE_ID="$(printf '%s' "$NODE_B64" | decode_config_value)"
+  [[ -n "${GP_API_KEY:-}" ]] || GP_API_KEY="$(printf '%s' "$API_B64" | decode_config_value)"
+  [[ -n "${GP_PI_NODES:-}" ]] || GP_PI_NODES="$(printf '%s' "$PI_B64" | decode_config_value)"
 }
 
 # Validate all existing secret custody before reading or changing permissions.
@@ -62,14 +115,13 @@ if [[ -e "$DAEMON_ENV_FILE" || -L "$DAEMON_ENV_FILE" ]]; then
   [[ ! -L "$DAEMON_ENV_FILE" && -f "$DAEMON_ENV_FILE" && -r "$DAEMON_ENV_FILE" ]] || config_fail
   [[ "$(config_owner "$DAEMON_ENV_FILE")" == "$(id -u)" ]] || config_fail
   config_is_private "$(config_mode "$DAEMON_ENV_FILE")" || config_fail
-  # shellcheck disable=SC1090
-  source "$DAEMON_ENV_FILE"
+  load_config_data "$DAEMON_ENV_FILE"
 elif [[ "${C2E_TEST_MODE:-false}" != true && -f "${REPO_ROOT}/.env.offline" ]]; then
   # Compatibility with installations that kept settings in .env.offline.
-  set -a
-  # shellcheck disable=SC1091
-  source "${REPO_ROOT}/.env.offline" 2>/dev/null || true
-  set +a
+  [[ ! -L "${REPO_ROOT}/.env.offline" && -f "${REPO_ROOT}/.env.offline" ]] || config_fail
+  [[ "$(config_owner "${REPO_ROOT}/.env.offline")" == "$(id -u)" ]] || config_fail
+  config_is_private "$(config_mode "${REPO_ROOT}/.env.offline")" || config_fail
+  load_config_data "${REPO_ROOT}/.env.offline"
 fi
 [[ -n "$EXTERNAL_HUB_URL_SET" ]] && GP_HUB_URL="$EXTERNAL_HUB_URL"
 [[ -n "$EXTERNAL_API_KEY_SET" ]] && GP_API_KEY="$EXTERNAL_API_KEY"
@@ -255,14 +307,14 @@ install_daemon() {
   <key>EnvironmentVariables</key>
   <dict>
     <key>GP_C2E_ENV_FILE</key> <string>${DAEMON_ENV_FILE}</string>
-    <key>GP_C2E_LAUNCHD_LOGGING</key> <string>true</string>
+    <key>GP_C2E_LAUNCHD_LOGGING</key> <string>false</string>
     <key>HOME</key>            <string>${HOME}</string>
     <key>PATH</key>            <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
   <key>RunAtLoad</key>   <true/>
   <key>KeepAlive</key>   <true/>
-  <key>StandardOutPath</key>  <string>${DAEMON_LOG_FILE}</string>
-  <key>StandardErrorPath</key><string>${DAEMON_LOG_DIR}/daemon-err.log</string>
+  <key>StandardOutPath</key>  <string>/dev/null</string>
+  <key>StandardErrorPath</key><string>/dev/null</string>
 </dict>
 </plist>
 PLIST

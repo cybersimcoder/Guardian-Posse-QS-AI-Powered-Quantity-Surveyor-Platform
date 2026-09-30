@@ -116,7 +116,8 @@
 - [Nuclear compliance evidence boundary](nuclear-compliance-evidence-boundary.md) — evidence stays pilot-bound, independently reviewed, freshness-reverified, and separate from certification claims.
 - [Enterprise AI activity observability](enterprise-ai-activity-observability.md) — govern vendor AI through controlled or reported events; never infer closed-vendor internal actions.
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
-- [Protected subrouter mounting](protected-subrouter-mounting.md) — root-mounted subrouters with unscoped auth middleware shadow every later public API; mount them only inside the protected router.
+- [Protected subrouter mounting](protected-subrouter-mounting.md) — unscoped guards in root-mounted child routers can block unrelated later API routes.
+- [Bounded log forwarding](bounded-log-forwarding.md) — cap retries without discarding unsent positions; tie cursors to file identity and stream large batches instead of argv.
 - [Mac Hub LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI hands LAN discovery to the local Hub; only native macOS neighbor evidence may produce device records.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
 - [Mac Hub UI build freshness](mac-hub-ui-build-freshness.md) — cached local web bundles must track source content and record the post-generation fingerprint.

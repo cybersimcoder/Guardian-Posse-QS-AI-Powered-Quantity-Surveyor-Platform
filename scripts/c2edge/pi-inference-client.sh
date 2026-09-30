@@ -56,31 +56,116 @@ parse_args() {
 }
 
 load_env() {
-  for ENV_FILE in /opt/gp/.env.offline /etc/gp/.env.offline ~/.env.offline; do
-    [[ -f "$ENV_FILE" ]] && source "$ENV_FILE" 2>/dev/null && break
-  done
-  EDGE_URL="${GP_EDGE_URL:-$EDGE_URL}"
-  API_KEY="${GP_API_KEY:-$API_KEY}"
-  NODE_ID="${GP_PI_NODE_ID:-$NODE_ID}"
-  MODEL="${GP_EDGE_MODEL:-$MODEL}"
+  local ENV_FILE="${GP_PI_LOG_PUSH_CONFIG:-}"
+  if [[ -z "$ENV_FILE" ]]; then
+    for candidate in /etc/gp-c2edge/pi-log-push.env /opt/gp/.env.offline /etc/gp/.env.offline "${HOME}/.env.offline"; do
+      if [[ -e "$candidate" || -L "$candidate" ]]; then ENV_FILE="$candidate"; break; fi
+    done
+  fi
+  [[ -n "$ENV_FILE" ]] || return 0
+  [[ ! -L "$ENV_FILE" && -f "$ENV_FILE" && -r "$ENV_FILE" ]] ||
+    { fail "Runtime config must be a readable regular file, not a symlink."; exit 1; }
+  local owner mode expected
+  if [[ "$(uname -s)" == Darwin ]]; then
+    owner="$(stat -f '%u' "$ENV_FILE" 2>/dev/null || echo invalid)"
+    mode="$(stat -f '%Lp' "$ENV_FILE" 2>/dev/null || echo 777)"
+  else
+    owner="$(stat -c '%u' "$ENV_FILE" 2>/dev/null || echo invalid)"
+    mode="$(stat -c '%a' "$ENV_FILE" 2>/dev/null || echo 777)"
+  fi
+  expected="$(id -u)"
+  [[ "$owner" == "$expected" || "$owner" == 0 ]] ||
+    { fail "Runtime config must be owned by root or the invoking account."; exit 1; }
+  (( (8#${mode} & 077) == 0 )) ||
+    { fail "Runtime config must not be accessible to group or other users."; exit 1; }
+  local encoded
+  encoded="$(python3 - "$ENV_FILE" <<'PY'
+import base64, re, shlex, sys
+
+wanted = ("GP_EDGE_URL", "GP_API_KEY", "GP_PI_NODE_ID", "GP_EDGE_MODEL")
+values = {}
+try:
+    with open(sys.argv[1], encoding="utf-8") as stream:
+        for raw in stream:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            match = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)", line)
+            if not match:
+                continue
+            key, raw_value = match.groups()
+            if key not in wanted:
+                continue
+            if key in values:
+                raise ValueError()
+            parts = shlex.split(raw_value, comments=False, posix=True)
+            if len(parts) != 1:
+                raise ValueError()
+            value = parts[0]
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in value) or "$" in value or "`" in value:
+                raise ValueError()
+            values[key] = value
+    for key in wanted:
+        print(base64.b64encode(values.get(key, "").encode()).decode())
+except Exception:
+    print("Invalid literal Pi inference configuration; refusing to run.", file=sys.stderr)
+    sys.exit(1)
+PY
+  )" || exit 1
+  local edge_b64 api_b64 node_b64 model_b64
+  {
+    IFS= read -r edge_b64
+    IFS= read -r api_b64
+    IFS= read -r node_b64
+    IFS= read -r model_b64
+  } <<< "$encoded"
+  [[ -n "$EDGE_URL" ]] || EDGE_URL="$(printf '%s' "$edge_b64" | base64 -d)"
+  [[ -n "$API_KEY" ]] || API_KEY="$(printf '%s' "$api_b64" | base64 -d)"
+  [[ -n "${GP_PI_NODE_ID:-}" ]] || NODE_ID="$(printf '%s' "$node_b64" | base64 -d)"
+  [[ -n "${GP_EDGE_MODEL:-}" ]] || MODEL="$(printf '%s' "$model_b64" | base64 -d)"
 }
 
 validate_config() {
   [[ -z "$EDGE_URL" ]] && { fail "GP_EDGE_URL not set — pass --edge-url or set in .env.offline"; exit 1; }
   [[ -z "$API_KEY" ]] && { fail "GP_API_KEY not set — pass --api-key or set in .env.offline"; exit 1; }
+  python3 - "$EDGE_URL" "$NODE_ID" "$API_KEY" "$MODEL" "$TIMEOUT" <<'PY' || {
+import ipaddress, re, sys
+from urllib.parse import urlsplit
+raw_url, node_id, api_key, model, timeout = sys.argv[1:]
+try:
+    url = urlsplit(raw_url)
+    if (url.scheme not in ("http", "https") or not url.hostname or url.username or url.password
+            or url.query or url.fragment or any(c.isspace() or ord(c) < 32 for c in raw_url)):
+        raise ValueError()
+    loopback = url.hostname.lower() == "localhost"
+    try:
+        loopback = loopback or ipaddress.ip_address(url.hostname).is_loopback
+    except ValueError:
+        pass
+    if url.scheme == "http" and not loopback:
+        raise ValueError()
+except Exception:
+    raise SystemExit(1)
+if (not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", node_id)
+        or not re.fullmatch(r"[A-Za-z0-9._:/-]{1,100}", model)
+        or not api_key or any(ord(c) < 32 or ord(c) == 127 for c in api_key)
+        or not timeout.isdecimal() or not 1 <= int(timeout) <= 600):
+    raise SystemExit(1)
+PY
+    fail "Invalid Pi inference node ID, model, credential, or timeout."
+    exit 1
+  }
 }
 
 # ── Core relay call ───────────────────────────────────────────────────────────
 relay_prompt() {
   local PROMPT_TEXT="$1"
   local PAYLOAD
-  PAYLOAD=$(python3 -c "
-import json,sys
-print(json.dumps({
-  'nodeId':  '${NODE_ID}',
-  'model':   '${MODEL}',
-  'prompt':  sys.argv[1],
-}))" "$PROMPT_TEXT" 2>/dev/null)
+  PAYLOAD=$(python3 - "$NODE_ID" "$MODEL" "$PROMPT_TEXT" <<'PY'
+import json, sys
+print(json.dumps({"nodeId": sys.argv[1], "model": sys.argv[2], "prompt": sys.argv[3]}))
+PY
+  )
 
   local RESP
   RESP=$(curl -s --max-time "$TIMEOUT" \
@@ -107,7 +192,13 @@ else:
     return 0
   else
     local ERR
-    ERR=$(echo "$RESP" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('error','unknown'))" 2>/dev/null || echo "unknown")
+    ERR=$(echo "$RESP" | python3 -c "
+import json,sys
+try:
+    error=json.load(sys.stdin).get('error','unknown')
+except Exception:
+    error='unknown'
+print(error if error in {'ollama_unreachable','invalid_model','timeout','upstream_error'} else 'remote_error')" 2>/dev/null || echo "remote_error")
     warn "Inference relay failed: ${ERR}"
     if [[ "$ERR" == "ollama_unreachable" ]]; then
       warn "Ollama may not be running on the Edge Mac Mini."
@@ -143,13 +234,11 @@ msgs.append({'role':'user','content':sys.argv[2]})
 print(json.dumps(msgs))" "$MESSAGES" "$USER_INPUT" 2>/dev/null || echo "$MESSAGES")
 
     local PAYLOAD
-    PAYLOAD=$(python3 -c "
-import json,sys
-print(json.dumps({
-  'nodeId':   '${NODE_ID}',
-  'model':    '${MODEL}',
-  'messages': json.loads(sys.argv[1]),
-}))" "$MESSAGES" 2>/dev/null)
+    PAYLOAD=$(python3 - "$NODE_ID" "$MODEL" "$MESSAGES" <<'PY'
+import json, sys
+print(json.dumps({"nodeId": sys.argv[1], "model": sys.argv[2], "messages": json.loads(sys.argv[3])}))
+PY
+    )
 
     local RESP
     RESP=$(curl -s --max-time "$TIMEOUT" \
@@ -164,7 +253,11 @@ print(json.dumps({
     REPLY=$(echo "$RESP" | python3 -c "
 import json,sys
 d=json.load(sys.stdin)
-if not d.get('ok'): print('[ERROR] '+d.get('error','unknown')); sys.exit(1)
+if not d.get('ok'):
+    error=d.get('error','unknown')
+    error=error if error in {'ollama_unreachable','invalid_model','timeout','upstream_error'} else 'remote_error'
+    print('[ERROR] '+error)
+    sys.exit(1)
 r=d.get('response','')
 if isinstance(r,dict): print(r.get('content',''))
 else: print(r)" 2>/dev/null || echo "[relay error]")
@@ -211,8 +304,8 @@ for e in edges:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 main() {
-  parse_args "$@"
   load_env
+  parse_args "$@"
   validate_config
 
   case "$MODE" in

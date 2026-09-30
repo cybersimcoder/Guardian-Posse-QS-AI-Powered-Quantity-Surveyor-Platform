@@ -374,6 +374,10 @@ write_test_plist() {
   local BREW_BIN="$4"
   local LABEL="$5"
   local HOME="${6:-/Users/testuser}"
+  local NODE_EXECUTABLE="${7:-/opt/homebrew/bin/node}"
+  local LOG_STREAM="${8:-${REPO_ROOT}/scripts/offline/log-stream.mjs}"
+  local LOG_DIR="${9:-${HOME}/Library/Logs/Guardian Posse}"
+  local SERVICE_PATH="${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
   cat > "$PLIST_FILE" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -386,6 +390,10 @@ write_test_plist() {
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-hub.log</string>
+    <string>--</string>
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
@@ -401,18 +409,20 @@ write_test_plist() {
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${HOME}</string>
+    <key>GP_LOG_DIR</key>
+    <string>${LOG_DIR}</string>
   </dict>
 
   <key>WorkingDirectory</key>
   <string>${REPO_ROOT}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-hub.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-hub-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 PLIST
@@ -568,19 +578,19 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# P6-plist: Log paths are set so operators can inspect hub output via
-#           `tail -f /tmp/guardianposse-hub.log`.
+# P6-plist: The wrapper owns bounded application logs; launchd keeps its own
+#           stdout/stderr descriptors at /dev/null.
 # ---------------------------------------------------------------------------
-if grep -q 'guardianposse-hub.log' "$_PLIST"; then
-  pass "P6-plist: StandardOutPath references guardianposse-hub.log"
+if grep -q 'launchd-hub.log' "$_PLIST"; then
+  pass "P6-plist: wrapper writes the bounded launchd-hub.log"
 else
-  fail "P6-plist: StandardOutPath references guardianposse-hub.log"
+  fail "P6-plist: wrapper writes the bounded launchd-hub.log"
 fi
 
-if grep -q 'guardianposse-hub-err.log' "$_PLIST"; then
-  pass "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+if [ "$(grep -c '<string>/dev/null</string>' "$_PLIST")" -eq 2 ]; then
+  pass "P6-plist: launchd stdout and stderr remain /dev/null"
 else
-  fail "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+  fail "P6-plist: launchd stdout and stderr remain /dev/null"
 fi
 
 # ---------------------------------------------------------------------------
@@ -707,6 +717,10 @@ write_test_tray_plist() {
   local BREW_BIN="$4"
   local TRAY_LABEL="$5"
   local REAL_HOME="${6:-/Users/testuser}"
+  local NODE_EXECUTABLE="${7:-/opt/homebrew/bin/node}"
+  local LOG_STREAM="${8:-${MACOS_APP_DIR}/../log-stream.mjs}"
+  local LOG_DIR="${9:-${REAL_HOME}/Library/Logs/Guardian Posse}"
+  local SERVICE_PATH="${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
   cat > "$PLIST_FILE" <<TRAY_PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -719,6 +733,10 @@ write_test_tray_plist() {
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-tray.log</string>
+    <string>--</string>
     <string>${ELECTRON_BIN}</string>
     <string>${MACOS_APP_DIR}</string>
   </array>
@@ -740,7 +758,7 @@ write_test_tray_plist() {
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${REAL_HOME}</string>
   </dict>
@@ -749,9 +767,9 @@ write_test_tray_plist() {
   <string>${MACOS_APP_DIR}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-tray.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-tray-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 TRAY_PLIST
@@ -888,18 +906,18 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# PT6-tray-logs: Log paths are set so operators can inspect tray output.
+# PT6-tray-logs: Wrapper log is bounded and launchd stdout/stderr stay /dev/null.
 # ---------------------------------------------------------------------------
-if grep -q 'guardianposse-tray.log' "$_TRAY_PLIST"; then
-  pass "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+if grep -q 'launchd-tray.log' "$_TRAY_PLIST"; then
+  pass "PT6-tray-logs: wrapper writes bounded launchd-tray.log"
 else
-  fail "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+  fail "PT6-tray-logs: wrapper writes bounded launchd-tray.log"
 fi
 
-if grep -q 'guardianposse-tray-err.log' "$_TRAY_PLIST"; then
-  pass "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+if [ "$(grep -c '<string>/dev/null</string>' "$_TRAY_PLIST")" -eq 2 ]; then
+  pass "PT6-tray-logs: launchd stdout and stderr remain /dev/null"
 else
-  fail "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+  fail "PT6-tray-logs: launchd stdout and stderr remain /dev/null"
 fi
 
 # ---------------------------------------------------------------------------
