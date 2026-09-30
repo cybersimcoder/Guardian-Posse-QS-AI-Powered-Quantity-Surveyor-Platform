@@ -43,7 +43,7 @@ import {
 import { briefToApolloQuery, scoreApolloSignals, type ApolloStructuredQuery } from "../services/apolloQueryBuilder.js";
 import { auditLogsTable } from "@workspace/db";
 import { evaluateMustGate, computeDesiredPreview } from "../services/selectionScoring.js";
-import { claimLegacyMessage } from "../services/outreachReviewService.js";
+import { claimLegacyMessage, claimReviewedMessage } from "../services/outreachReviewService.js";
 import { triageReply, INTENT_LABELS, type IntentLabel } from "../services/llmReplyTriage.js";
 import { recruiterQualificationsTable } from "@workspace/db";
 import {
@@ -1864,6 +1864,7 @@ router.get("/recruiter/messages", handle(async (req: Request, res: Response) => 
       sequenceId: recruiterMessagesTable.sequenceId,
       contactId: recruiterMessagesTable.contactId,
       runId: recruiterMessagesTable.runId,
+      followupOfId: recruiterMessagesTable.followupOfId,
       channel: recruiterMessagesTable.channel,
       subject: recruiterMessagesTable.subject,
       bodyMd: recruiterMessagesTable.bodyMd,
@@ -2533,9 +2534,17 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
     "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
   };
 
-  const claimed = await claimLegacyMessage(id);
+  const requiresHumanReview = msg.runId !== null || msg.followupOfId !== null;
+  const claimed = requiresHumanReview
+    ? await claimReviewedMessage(id, subject, rawBodyMd, getUserEmail(req) ?? "")
+    : await claimLegacyMessage(id);
   if (!claimed) {
-    res.status(409).json({ error: "Draft changed, has review history, or is already being sent." });
+    res.status(409).json({
+      error: requiresHumanReview
+        ? "AI-found outreach can only be sent after a human approves this exact draft. Request review or restore the approved draft."
+        : "Draft changed, has review history, or is already being sent.",
+      reason: requiresHumanReview ? "human_review_required" : undefined,
+    });
     return;
   }
   let providerMessageId: string | null = null;

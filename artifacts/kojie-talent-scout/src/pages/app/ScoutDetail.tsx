@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {
-  ArrowLeft, Loader2, Plus, Save, Trash2, ShieldCheck, Sparkles, ListChecks,
+  ArrowLeft, Loader2, Plus, Save, Trash2, ShieldCheck, Sparkles, ListChecks, ExternalLink,
   MessageSquare, Scale, AlertCircle, CheckCircle2, FileUp, FileText, Mail, Phone,
 } from "lucide-react";
 import {
@@ -21,12 +21,13 @@ import {
   autoProposePerfDesc,
   autoProposeQualifications, autoProposeQuestions,
   uploadScoutResume, listScoutResumes, regenerateScoutResume,
-  matchScoutResumes,
+  matchScoutResumes, listScoutResumeJobMatches,
   type PerformanceDescription, type Qualification, type QualKind,
   type AutoPerfDescProposal, type AutoQuestionProposal,
   type AutoQualProposal,
   type ResumeRecord,
   type ScoutResumeMatch,
+  type CandidateJobMatch,
 } from "@/lib/api";
 import { Users, RefreshCw } from "lucide-react";
 import { Wand2 } from "lucide-react";
@@ -1412,8 +1413,8 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
     const f = e.target.files?.[0];
     e.target.value = "";
     if (!f) return;
-    if (f.size > 50 * 1024 * 1024) {
-      toast({ title: "Too large", description: "Max 50 MB.", variant: "destructive" });
+    if (f.size > 20 * 1024 * 1024) {
+      toast({ title: "Too large", description: "Max 20 MB.", variant: "destructive" });
       return;
     }
     const isPlainText = /\.(txt|md)$/i.test(f.name);
@@ -1458,7 +1459,7 @@ function ResumeIntelCard({ sequenceId, roleTitle }: { sequenceId: number; roleTi
         )}
         {!listQ.isLoading && resumes.length === 0 && !uploadMut.isPending && (
           <div className="text-sm text-muted-foreground">
-            No resumes yet. Upload a PDF, DOCX, or TXT to extract candidate data, score fit against this scout's tags, and draft outbound email + call opener.
+            No resumes yet. Upload a PDF, DOCX, TXT, or Markdown file (up to 20 MB) to extract candidate data, score fit against this scout's tags, and draft outbound email + call opener.
           </div>
         )}
 
@@ -1520,6 +1521,11 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
   const fit = resume.fitBreakdown;
   const score = resume.fitScore ?? 0;
   const scoreColor = score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-rose-600";
+  const jobMatchesQ = useQuery({
+    queryKey: ["scout-resume-job-matches", resume.scoutId, resume.id],
+    queryFn: () => listScoutResumeJobMatches(resume.scoutId, resume.id),
+    staleTime: 0,
+  });
 
   const regenMut = useMutation({
     mutationFn: () => regenerateScoutResume(resume.scoutId, resume.id),
@@ -1542,9 +1548,10 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {/* Candidate card */}
-      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-1.5">
+    <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-3">
+        {/* Candidate card */}
+        <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-1.5">
         <div className="flex items-center gap-1.5 text-muted-foreground"><FileText className="w-3.5 h-3.5" /><span className="truncate" title={resume.filename}>{resume.filename}</span></div>
         <div className="text-sm font-semibold text-foreground">{p?.fullName ?? "(name not parsed)"}</div>
         {p?.currentTitle || p?.currentCompany ? (
@@ -1555,10 +1562,10 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
         {p?.location && <div className="text-muted-foreground">{p.location}</div>}
         {p?.totalYears != null && <div className="text-muted-foreground">{p.totalYears} yrs experience</div>}
         {p?.summary && <div className="pt-1.5 text-muted-foreground italic border-t mt-1.5">{p.summary}</div>}
-      </div>
+        </div>
 
-      {/* Fit */}
-      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
+        {/* Fit */}
+        <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
         <div className="flex items-baseline justify-between">
           <div className="font-semibold text-foreground">Fit vs scout</div>
           <div className={`text-2xl font-display font-bold ${scoreColor}`}>{score}%</div>
@@ -1599,10 +1606,10 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
             )}
           </>
         )}
-      </div>
+        </div>
 
-      {/* Outbound */}
-      <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
+        {/* Outbound */}
+        <div className="md:col-span-1 rounded-md border bg-background p-3 text-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="font-semibold text-foreground">Outbound draft <span className="text-muted-foreground font-normal">for {roleTitle}</span></div>
           <button
@@ -1660,7 +1667,61 @@ function ResumeDetail({ resume, roleTitle }: { resume: ResumeRecord; roleTitle: 
             ✓ Contact #{resume.contactId} created/updated in your CRM.
           </div>
         )}
+        </div>
       </div>
+
+      <section className="rounded-md border bg-background p-3 space-y-3" data-testid="candidate-job-matches">
+        <div className="flex items-center justify-between gap-3">
+          <div className="font-semibold text-sm">Open jobs matching this candidate</div>
+          {jobMatchesQ.data && (
+            <div className="text-[10px] text-muted-foreground font-mono">
+              {jobMatchesQ.data.scannedJobs} postings scanned{jobMatchesQ.data.truncated ? " · scan capped" : ""}
+            </div>
+          )}
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Ranked by shared job/resume keywords using the existing job-match scorer. A match is a review signal, not a qualification decision or application.
+        </p>
+        {jobMatchesQ.isLoading && (
+          <div className="text-xs text-muted-foreground"><Loader2 className="w-3.5 h-3.5 animate-spin inline mr-1.5" />Checking open postings…</div>
+        )}
+        {jobMatchesQ.error && (
+          <div className="text-xs text-destructive" role="alert">
+            Could not load job matches: {(jobMatchesQ.error as Error).message}
+          </div>
+        )}
+        {jobMatchesQ.data && jobMatchesQ.data.matches.length === 0 && (
+          <div className="text-xs text-muted-foreground">No open owned or approved public postings shared a recognized job signal with this resume.</div>
+        )}
+        {jobMatchesQ.data && jobMatchesQ.data.matches.length > 0 && (
+          <ul className="divide-y divide-border">
+            {jobMatchesQ.data.matches.map((job: CandidateJobMatch) => (
+              <li key={job.jobId} className="py-2 flex flex-col sm:flex-row sm:items-start gap-2">
+                <div className="px-2 py-0.5 rounded border border-primary/30 bg-primary/10 text-primary text-xs font-semibold tabular-nums shrink-0">
+                  {job.score}%
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-medium">{job.title}</div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {[job.companyName, job.location, job.visibility === "owned" ? "Your posting" : "Public posting"].filter(Boolean).join(" · ")}
+                  </div>
+                  <div className="text-[11px] mt-1">
+                    <span className="text-emerald-400">Matched: {job.matched.join(", ")}</span>
+                    {job.missing.length > 0 && <span className="text-muted-foreground"> · Not found: {job.missing.slice(0, 8).join(", ")}</span>}
+                  </div>
+                </div>
+                {job.applyUrl ? (
+                  <a href={job.applyUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline inline-flex items-center gap-1 shrink-0">
+                    <ExternalLink className="w-3 h-3" /> View posting
+                  </a>
+                ) : (
+                  <span className="text-[10px] text-muted-foreground shrink-0">No posting URL provided</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

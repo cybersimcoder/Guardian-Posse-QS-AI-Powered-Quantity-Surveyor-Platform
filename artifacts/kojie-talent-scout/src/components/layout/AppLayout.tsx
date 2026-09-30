@@ -35,7 +35,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
         { href: "/app/sources",          label: "Sources",      icon: Search },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
-        { href: "/app/finder",           label: "Lead Finder",  icon: Search },
         { href: "/app/vault",            label: "Resume Vault", icon: Archive },
       ],
     },

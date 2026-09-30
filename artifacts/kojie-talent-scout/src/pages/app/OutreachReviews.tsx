@@ -42,7 +42,9 @@ function ReviewCard({ review, asAdmin, onDecide }: { review: OutreachReview; asA
           <div className="flex items-center gap-2 mb-1">
             <FileText className="w-4 h-4 text-muted-foreground" />
             <span className="font-medium text-sm text-foreground">{review.candidateName || "Unknown Candidate"}</span>
-            <StatusBadge status={review.status} />
+            {review.is_current ? <StatusBadge status={review.status} /> : (
+              <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-mono uppercase">Stale draft</span>
+            )}
           </div>
           <div className="text-xs text-muted-foreground font-mono">
             {asAdmin ? `Requested by ${review.requester_email}` : `Reviewer: ${review.reviewer_email}`}
@@ -55,13 +57,16 @@ function ReviewCard({ review, asAdmin, onDecide }: { review: OutreachReview; asA
       </div>
       <div className="text-sm font-medium mb-1.5 line-clamp-1">{review.subject}</div>
       <div className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">{review.bodyMd}</div>
+      {!review.is_current && (
+        <div className="mt-3 text-xs text-rose-300">The draft changed after this review was requested or approved. This decision does not authorize sending the current draft.</div>
+      )}
       {review.decision_note && (
         <div className="mt-4 p-3 rounded-lg bg-muted/40 border border-border/50 text-sm text-muted-foreground">
           <span className="font-medium text-foreground/80 block mb-1">Reviewer Note</span>
           {review.decision_note}
         </div>
       )}
-      {asAdmin && review.status === 'pending' && (
+      {asAdmin && review.status === 'pending' && review.is_current && (
         <div className="mt-4 flex justify-end pt-3 border-t border-border/50">
           <Button size="sm" onClick={onDecide} className="gap-2">
             <ClipboardCheck className="w-4 h-4" />
@@ -122,7 +127,7 @@ export default function OutreachReviews() {
   useEffect(() => {
     if (draftId && data?.drafts && !urlDraftHandled) {
       const d = data.drafts.find(x => x.messageId === draftId);
-      if (d && !data.reviews.some((review) => review.message_id === d.messageId && (review.status === "pending" || review.status === "approved"))) {
+      if (d && !data.reviews.some((review) => review.message_id === d.messageId && review.is_current && (review.status === "pending" || review.status === "approved"))) {
         setSelectedDraft(d);
       }
       setUrlDraftHandled(true);
@@ -142,13 +147,13 @@ export default function OutreachReviews() {
             <div>
               <h1 className="text-2xl font-serif font-semibold text-white flex items-center gap-3 mb-1">
                 <ClipboardCheck className="w-7 h-7 text-[#00E5FF]" />
-                Draft Reviews
+                Talent Scout Draft Reviews
               </h1>
               <p className="text-sm text-muted-foreground font-mono">
-                A recorded decision only. Approval does not send outreach.
+                AI-found outreach drafts are held for human review. Approval records a decision only; it does not send outreach.
               </p>
               <p className="text-xs text-amber-300 mt-2 max-w-xl">
-                Reviewed drafts are held after approval. Sending reviewed drafts is not available yet; do not use the older one-click send route to bypass review.
+                Approval leaves the draft unsent. Return to Inbox to send the exact approved version; edits require a new human review.
               </p>
             </div>
             <TabsList className="bg-muted/50 border border-border/50">
@@ -165,14 +170,14 @@ export default function OutreachReviews() {
             ) : (
                <>
                  <div className="space-y-4">
-                   <h2 className="text-sm font-mono uppercase tracking-wider text-white/50">Review Status</h2>
-                   {data?.reviews.length === 0 ? (
+                    <h2 className="text-sm font-mono uppercase tracking-wider text-white/50">Review History</h2>
+                    {(data?.reviews ?? []).length === 0 ? (
                      <div className="text-sm text-muted-foreground p-8 text-center border border-dashed border-border/50 rounded-xl bg-card/30">
                        No review requests yet.
                      </div>
                    ) : (
                      <div className="grid gap-3">
-                       {data?.reviews.map(review => (
+                        {(data?.reviews ?? []).map(review => (
                          <ReviewCard key={review.id} review={review} />
                        ))}
                      </div>
@@ -180,18 +185,21 @@ export default function OutreachReviews() {
                  </div>
 
                  <div className="space-y-4 pt-4">
-                   <h2 className="text-sm font-mono uppercase tracking-wider text-white/50">Available Drafts</h2>
-                   {data?.drafts.length === 0 ? (
+                    <h2 className="text-sm font-mono uppercase tracking-wider text-white/50">Outreach Drafts · Human Review Required</h2>
+                    <p className="text-xs text-muted-foreground -mt-2">
+                      Talent Scout drafts remain drafts through review. Requesting or approving a review never sends them.
+                    </p>
+                    {(data?.drafts ?? []).length === 0 ? (
                      <div className="text-sm text-muted-foreground p-8 text-center border border-dashed border-border/50 rounded-xl bg-card/30">
-                       No pending drafts available to review.
+                        No outreach drafts available to review.
                      </div>
                    ) : (
                      <div className="grid gap-3">
-                       {data?.drafts.map(draft => (
+                        {(data?.drafts ?? []).map(draft => (
                           <DraftCard
                             key={draft.messageId}
                             draft={draft}
-                            activeStatus={data.reviews.find((review) => review.message_id === draft.messageId && (review.status === "pending" || review.status === "approved"))?.status as "pending" | "approved" | undefined}
+                            activeStatus={(data?.reviews ?? []).find((review) => review.message_id === draft.messageId && review.is_current && (review.status === "pending" || review.status === "approved"))?.status as "pending" | "approved" | undefined}
                             onRequest={() => setSelectedDraft(draft)}
                           />
                        ))}
@@ -256,7 +264,7 @@ function RequestReviewDialog({ draft, open, onClose }: { draft: OutreachDraft | 
     <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Request Review</DialogTitle>
+          <DialogTitle>Request Human Review</DialogTitle>
           <DialogDescription>
             Ask a designated administrator to review this exact draft. A decision will not send it.
           </DialogDescription>
@@ -289,7 +297,7 @@ function RequestReviewDialog({ draft, open, onClose }: { draft: OutreachDraft | 
                 className="gap-2"
               >
                 {reqMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
-                Submit Request
+                Request Review
               </Button>
             </div>
           </div>

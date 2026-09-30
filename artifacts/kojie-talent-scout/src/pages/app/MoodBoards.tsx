@@ -17,6 +17,7 @@ type BoardRow = {
   status: "generating" | "ready" | "error";
   errorMessage: string | null;
   tags: string[] | null;
+  naicsCodes: Array<{ code: string; sourceType: "company_website"; sourceUrl: string; sourcePath: string }> | null;
   generatedAt: string;
   updatedAt: string;
 };
@@ -195,6 +196,11 @@ export default function MoodBoards() {
                   <div style={{ fontSize: 11.5, color: muted, marginTop: 3, display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
                     {b.domain && <span>{b.domain}</span>}
                     <span>· updated {new Date(b.updatedAt).toLocaleString()}</span>
+                    {b.naicsCodes?.length ? b.naicsCodes.map((item) => (
+                      <span key={`${item.code}-${item.sourceUrl}`} title={`Source: company website · ${item.sourcePath}`} style={{ color: teal, background: `${teal}10`, border: `1px solid ${teal}33`, padding: "1px 6px", borderRadius: 4, fontSize: 10 }}>
+                        NAICS {item.code} · site
+                      </span>
+                    )) : <span title="No exact six-digit NAICS code found in crawled company pages or verified data">NAICS unknown</span>}
                     {b.tags?.slice(0, 4).map((t) => (
                       <span key={t} style={{ color: teal, background: `${teal}10`, border: `1px solid ${teal}33`, padding: "1px 6px", borderRadius: 4, fontSize: 10 }}>{t}</span>
                     ))}

@@ -51,6 +51,7 @@ export interface OutreachReview {
   requester_email: string;
   reviewer_email: string;
   status: "pending" | "approved" | "rejected";
+  is_current: boolean;
   subject: string;
   bodyMd: string;
   candidateName: string | null;
@@ -147,6 +148,26 @@ export async function listScoutResumes(scoutId: number): Promise<{ resumes: Resu
   return jsonFetch(`recruiting/scouts/${scoutId}/resumes`);
 }
 
+export interface CandidateJobMatch {
+  jobId: number;
+  title: string;
+  companyName: string | null;
+  location: string | null;
+  status: string;
+  visibility: "owned" | "public";
+  applyUrl: string | null;
+  score: number;
+  matched: string[];
+  missing: string[];
+}
+
+export async function listScoutResumeJobMatches(
+  scoutId: number,
+  resumeId: number,
+): Promise<{ matches: CandidateJobMatch[]; scannedJobs: number; truncated: boolean }> {
+  return jsonFetch(`recruiting/scouts/${scoutId}/resumes/${resumeId}/job-matches`);
+}
+
 // Recompute fit + regenerate the outbound draft for a stored resume, then
 // persist. draftGenerated=false means Gemini was unavailable on this attempt
 // (the prior draft, if any, is kept).
@@ -161,8 +182,9 @@ export async function regenerateScoutResume(
 
 // ── Per-user PRIMARY resume ────────────────────────────────────────────────
 // Persistent across scouts. Tied to login (ownerKey on the server). A fresh
-// upload overwrites the previous one. Per-scout uploads (uploadScoutResume
-// above) also auto-sync into this slot, so the two surfaces stay coherent.
+// upload overwrites the previous one. This slot is for the account holder's
+// own resume; recruiter-uploaded candidate resumes stay in their per-scout
+// records and must never overwrite it.
 export interface UserResume {
   filename: string;
   mimeType: string | null;
@@ -456,6 +478,21 @@ export async function getVaultResume(source: VaultSource, id: number | string): 
   return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`);
 }
 
+export interface VaultJobMatchResponse {
+  available: boolean;
+  unavailableReason?: string;
+  matches: CandidateJobMatch[];
+  scannedJobs: number;
+  truncated: boolean;
+}
+
+export async function matchVaultResumeJobs(
+  source: VaultSource,
+  id: number | string,
+): Promise<VaultJobMatchResponse> {
+  return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}/job-matches`);
+}
+
 export async function fetchIntegrationsStatus() {
   return jsonFetch("recruiting/integrations/status");
 }
@@ -536,6 +573,7 @@ export interface ScoutMessage {
   sequenceId: number;
   contactId: number | null;
   runId: number | null;
+  followupOfId: number | null;
   channel: "email" | string;
   subject: string;
   bodyMd: string;

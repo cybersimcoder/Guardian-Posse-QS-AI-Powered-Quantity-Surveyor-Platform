@@ -22,7 +22,7 @@ import {
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and, notInArray, sql, inArray, or, ilike } from "drizzle-orm";
+import { desc, eq, and, notInArray, sql, inArray, or, ilike, lt } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
 import { chat } from "../lib/aiClient.js";
 import {
@@ -34,7 +34,7 @@ import { deriveSkillsFromText } from "../services/skillExtraction.js";
 import { computeDepthBoost } from "../services/depthBoost.js";
 import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
-import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
+import { findTopJobMatches, scoreResumeAgainstJob, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import crypto from "node:crypto";
@@ -2700,6 +2700,85 @@ export interface CrawledPage {
   paragraphs: string[];
 }
 
+export type MoodBoardNaicsCode = {
+  code: string;
+  sourceType: "company_website";
+  sourceUrl: string;
+  sourcePath: string;
+  excerpt: string;
+};
+
+/**
+ * Extract codes only when the crawled site explicitly associates an exact
+ * six-digit number with NAICS. This deliberately does not consult the LLM or
+ * infer a code from company descriptions/industry labels.
+ */
+export function extractMoodBoardNaicsCodes(pages: CrawledPage[]): MoodBoardNaicsCode[] {
+  const found = new Map<string, MoodBoardNaicsCode>();
+  for (const page of pages) {
+    const passages = [...(page.headings || []), ...(page.paragraphs || [])];
+    for (const passage of passages) {
+      const naicsRef = /\bNAICS\b/gi;
+      let ref: RegExpExecArray | null;
+      while ((ref = naicsRef.exec(passage)) !== null) {
+        const refIndex = ref.index;
+        const refEnd = refIndex + ref[0].length;
+        // Limit the match to the sentence/line containing the NAICS label.
+        const left = Math.max(
+          passage.lastIndexOf(".", refIndex - 1),
+          passage.lastIndexOf(";", refIndex - 1),
+          passage.lastIndexOf("\n", refIndex - 1),
+        ) + 1;
+        const rightCandidates = [".", ";", "\n"]
+          .map((delimiter) => passage.indexOf(delimiter, refEnd))
+          .filter((index) => index >= 0);
+        const right = rightCandidates.length ? Math.min(...rightCandidates) : passage.length;
+        const excerpt = passage.slice(left, right).trim();
+        // Avoid broad matches across unrelated text if a sentence is unusually
+        // long; NAICS lists are normally compact, and this remains source text.
+        if (!excerpt || excerpt.length > 500) continue;
+        const codes = new Set<string>();
+        const labeledCodes = /\bNAICS(?:\s+codes?)?\s*[:#-]?\s*((?:\d{6})(?:\s*(?:,|\/|;|\band\b)\s*\d{6})*)/gi;
+        let labeled: RegExpExecArray | null;
+        while ((labeled = labeledCodes.exec(excerpt)) !== null) {
+          (labeled[1].match(/(?<!\d)\d{6}(?!\d)/g) || []).forEach((code) => codes.add(code));
+        }
+        // Some capability statements use the inverse form: "541330 (NAICS)".
+        const inverseCodes = /(?<!\d)(\d{6})(?!\d)\s*(?:\(\s*NAICS\s*\)|\bNAICS\b)/gi;
+        let inverse: RegExpExecArray | null;
+        while ((inverse = inverseCodes.exec(excerpt)) !== null) codes.add(inverse[1]);
+        for (const code of codes) {
+          const key = `${page.url}\u0000${code}`;
+          if (!found.has(key)) {
+            found.set(key, {
+              code,
+              sourceType: "company_website",
+              sourceUrl: page.url,
+              sourcePath: page.path,
+              excerpt: excerpt.slice(0, 500),
+            });
+          }
+        }
+      }
+    }
+  }
+  return Array.from(found.values());
+}
+
+function storedMoodBoardNaics(raw: unknown): MoodBoardNaicsCode[] {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+  const values = (raw as Record<string, unknown>).naicsCodes;
+  if (!Array.isArray(values)) return [];
+  return values.filter((item): item is MoodBoardNaicsCode =>
+    !!item && typeof item === "object" && !Array.isArray(item)
+    && typeof (item as any).code === "string" && /^\d{6}$/.test((item as any).code)
+    && (item as any).sourceType === "company_website"
+    && typeof (item as any).sourceUrl === "string"
+    && typeof (item as any).sourcePath === "string"
+    && typeof (item as any).excerpt === "string",
+  );
+}
+
 // Top-level crawler: homepage + best N subpages, SSRF-safe, same-origin.
 async function crawlSite(domain: string): Promise<{
   homepageUrl: string;
@@ -2846,13 +2925,17 @@ router.get("/recruiting/mood-boards", async (req, res) => {
         status: recruitingMoodBoardsTable.status,
         errorMessage: recruitingMoodBoardsTable.errorMessage,
         tags: recruitingMoodBoardsTable.tags,
+        raw: recruitingMoodBoardsTable.raw,
         generatedAt: recruitingMoodBoardsTable.generatedAt,
         updatedAt: recruitingMoodBoardsTable.updatedAt,
       })
       .from(recruitingMoodBoardsTable)
       .where(eq(recruitingMoodBoardsTable.ownerKey, owner))
       .orderBy(desc(recruitingMoodBoardsTable.updatedAt));
-    return res.json(rows);
+    return res.json(rows.map(({ raw, ...row }) => ({
+      ...row,
+      naicsCodes: storedMoodBoardNaics(raw),
+    })));
   } catch (err: any) {
     console.error("[recruiting] mood-boards list failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
@@ -2875,7 +2958,7 @@ router.get("/recruiting/mood-boards/:id", async (req, res) => {
       ))
       .limit(1);
     if (!row) return res.status(404).json({ error: "not_found" });
-    return res.json(row);
+    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw) });
   } catch (err: any) {
     console.error("[recruiting] mood-board get failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "get_failed") });
@@ -2994,7 +3077,10 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         ))
         .limit(1);
       if (existing && existing.status === "ready") {
-        return res.json({ board: existing, cached: true });
+        return res.json({
+          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw) },
+          cached: true,
+        });
       }
     }
 
@@ -3099,6 +3185,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     })();
 
     const [crawl, decisionMakers] = await Promise.all([crawlP, decisionMakersP]);
+    const naicsCodes = extractMoodBoardNaicsCodes(crawl?.pages || []);
 
     // Homepage signal (back-compat fields the UI already renders) is the
     // first page of the crawl; `pages` carries the full multi-page payload
@@ -3310,6 +3397,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
           hunterUsed: !!(decisionMakers && decisionMakers.length),
           homepageFetched: !!websiteIntel,
           pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
+          naicsCodes,
           sources,
         },
         generatedAt: new Date(),
@@ -3323,7 +3411,10 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       .where(eq(recruitingMoodBoardsTable.id, boardId))
       .limit(1);
 
-    return res.json({ board, cached: false });
+    return res.json({
+      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw) } : board,
+      cached: false,
+    });
   } catch (err: any) {
     console.error("[recruiting] mood-board generate failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "generate_failed") });
@@ -3905,33 +3996,6 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       outboundDraft: outboundDraft as any,
     }).returning();
 
-    // 7. Also persist as the user's primary resume so it survives across
-    // scouts. ownerKey is the PK — a fresh upload overwrites the previous
-    // primary. Per-scout history above remains intact for audit. Best-effort:
-    // a failure here must not fail the per-scout upload the caller asked for.
-    try {
-      await db.insert(recruitingUserResumesTable).values({
-        ownerKey: owner,
-        filename,
-        mimeType: mimeType || null,
-        sizeBytes: buffer.length,
-        extractedText: capped,
-        parsed: parsed as any,
-      }).onConflictDoUpdate({
-        target: recruitingUserResumesTable.ownerKey,
-        set: {
-          filename,
-          mimeType: mimeType || null,
-          sizeBytes: buffer.length,
-          extractedText: capped,
-          parsed: parsed as any,
-          updatedAt: new Date(),
-        },
-      });
-    } catch (err: any) {
-      console.warn("[recruiting] primary-resume upsert failed (per-scout upload still succeeded):", err?.message);
-    }
-
     return res.json({
       resume: {
         id: row.id,
@@ -3949,6 +4013,87 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
+  }
+});
+
+// GET /recruiting/scouts/:scoutId/resumes/:resumeId/job-matches
+// Re-score one recruiter-uploaded candidate against live first-party postings.
+// The job scorer is shared with the public job-board matcher: tags come from
+// the job title/description, the candidate haystack uses parsed fields plus
+// extracted resume text, and matched/missing tags explain the score. This is
+// a read-only shortlist, not an application or an assertion of qualification.
+// Results are restricted to this owner's open postings plus approved public
+// open postings; jobs from private tenants and closed/unapproved jobs are never
+// exposed here.
+async function scoreResumeAgainstOpenPostings(
+  owner: string,
+  resume: { parsed: unknown; extractedText: string | null },
+) {
+  const openStatuses = ["open", "published"];
+  const parsed = enrichParsedForMatching(normParsed(resume.parsed), resume.extractedText);
+  type Match = {
+    jobId: number; title: string; companyName: string | null; location: string | null;
+    status: string; visibility: "owned" | "public"; applyUrl: string | null;
+    score: number; matched: string[]; missing: string[];
+  };
+  const matches: Match[] = [];
+  let scannedJobs = 0;
+  let beforeId: number | null = null;
+  // Keyset pagination scores every currently visible first-party open posting
+  // without loading the whole board into memory. Only the best 30 are retained.
+  while (true) {
+    const jobs = await db.select().from(recruitingJobsTable).where(and(
+      inArray(recruitingJobsTable.status, openStatuses),
+      or(
+        eq(recruitingJobsTable.postedBy, owner),
+        eq(recruitingJobsTable.moderationStatus, "approved"),
+      ),
+      beforeId === null ? undefined : lt(recruitingJobsTable.id, beforeId),
+    )).orderBy(desc(recruitingJobsTable.id)).limit(500);
+    if (!jobs.length) break;
+    scannedJobs += jobs.length;
+    for (const job of jobs) {
+      const description = [job.description, job.requirements, job.department, job.workType, job.employmentType]
+        .filter(Boolean).join("\n");
+      const fit = scoreResumeAgainstJob(parsed, job.title, description, resume.extractedText);
+      if (!fit.matched.length) continue;
+      matches.push({
+        jobId: job.id, title: job.title, companyName: job.companyName,
+        location: job.location, status: job.status,
+        visibility: job.postedBy === owner ? "owned" : "public",
+        applyUrl: typeof job.applyUrl === "string" && /^https?:\/\//i.test(job.applyUrl)
+          ? job.applyUrl : null,
+        score: fit.score, matched: fit.matched, missing: fit.missing,
+      });
+    }
+    matches.sort((a, b) => b.score - a.score || b.matched.length - a.matched.length || a.jobId - b.jobId);
+    matches.length = Math.min(matches.length, 30);
+    beforeId = jobs[jobs.length - 1].id;
+    if (jobs.length < 500) break;
+  }
+  return { matches, scannedJobs, truncated: false };
+}
+
+router.get("/recruiting/scouts/:scoutId/resumes/:resumeId/job-matches", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.scoutId, 10);
+    const resumeId = Number.parseInt(req.params.resumeId, 10);
+    if (!Number.isFinite(scoutId) || !Number.isFinite(resumeId)) return res.status(400).json({ error: "bad_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+
+    const [resume] = await db.select().from(recruitingResumesTable).where(and(
+      eq(recruitingResumesTable.id, resumeId),
+      eq(recruitingResumesTable.scoutId, scoutId),
+      eq(recruitingResumesTable.ownerKey, owner),
+    )).limit(1);
+    if (!resume) return res.status(404).json({ error: "resume_not_found" });
+
+    return res.json(await scoreResumeAgainstOpenPostings(owner, resume));
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "job_match_failed") });
   }
 });
 
@@ -4330,14 +4475,76 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
   }
 });
 
+// Match the resume represented by one owner-scoped Vault entry against the
+// same owned-open + approved-public posting set used by the recruiter resume
+// detail. Applications intentionally return an unavailable state: that source
+// stores candidate/job metadata but no parsed resume or extracted text, and
+// substituting the account primary resume would score the wrong person.
+router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const { source, id: rawId } = req.params;
+    if (!["scout", "primary", "application"].includes(source)) {
+      return res.status(400).json({ error: "bad_source" });
+    }
+    if (source === "primary") {
+      if (rawId !== "me") return res.status(400).json({ error: "bad_id" });
+    } else if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(Number(rawId))) {
+      return res.status(400).json({ error: "bad_id" });
+    }
+
+    if (source === "scout") {
+      const id = Number(rawId);
+      const [resume] = await db.select({
+        parsed: recruitingResumesTable.parsed,
+        extractedText: recruitingResumesTable.extractedText,
+      }).from(recruitingResumesTable).where(and(
+        eq(recruitingResumesTable.id, id),
+        eq(recruitingResumesTable.ownerKey, owner),
+      )).limit(1);
+      if (!resume) return res.status(404).json({ error: "not_found" });
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, resume)) });
+    }
+
+    if (source === "primary") {
+      const [resume] = await db.select({
+        parsed: recruitingUserResumesTable.parsed,
+        extractedText: recruitingUserResumesTable.extractedText,
+      }).from(recruitingUserResumesTable)
+        .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+      if (!resume) return res.status(404).json({ error: "not_found" });
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, resume)) });
+    }
+
+    const id = Number(rawId);
+    const [application] = await db.select({ id: recruitingJobApplicationsTable.id })
+      .from(recruitingJobApplicationsTable).where(and(
+        eq(recruitingJobApplicationsTable.id, id),
+        eq(recruitingJobApplicationsTable.ownerKey, owner),
+      )).limit(1);
+    if (!application) return res.status(404).json({ error: "not_found" });
+    return res.json({
+      available: false,
+      unavailableReason: "This application record does not retain parsed resume data or extracted resume text, so it cannot be scored without risking a match against a different resume.",
+      matches: [],
+      scannedJobs: 0,
+      truncated: false,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "vault_job_match_failed") });
+  }
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Per-user PRIMARY resume — persistent across scouts.
 //
 //  Distinct from /recruiting/scouts/:id/resume (which is per-scout candidate
 //  upload). The primary resume lives on the user's account (ownerKey PK) so
 //  the operator can upload once and apply it to any scout to see fit/draft
-//  outreach. A per-scout upload also auto-syncs into the primary slot above
-//  (step 7) so the two flows stay coherent.
+//  outreach. Recruiter-uploaded candidate resumes stay in their per-scout
+//  records and never replace the operator's own account resume.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Shared parse-and-extract helper. Returns { extracted (capped), parsed }.

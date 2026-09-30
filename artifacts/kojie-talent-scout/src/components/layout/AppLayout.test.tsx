@@ -21,7 +21,7 @@ describe("Talent Scout workspace navigation", () => {
     const labels = within(nav).getAllByRole("link").map(link => link.textContent?.trim());
     expect(labels).toEqual([
       "Morning Brief", "Scorecard",
-      "Job Board", "Sources", "Scouts", "Lead Finder", "Resume Vault",
+      "Job Board", "Sources", "Scouts", "Resume Vault",
       "Mood Boards", "Pres. Packs", "Inbox", "Draft Reviews", "Calls", "Pipeline", "Learning",
       "Compliance", "AI Risk Register",
       "SpiderClaw AI", "Pi Deployment", "Posture Report", "Ops Center", "Data Pipeline",

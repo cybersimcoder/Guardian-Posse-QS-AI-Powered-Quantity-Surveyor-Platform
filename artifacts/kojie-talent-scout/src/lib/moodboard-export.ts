@@ -26,6 +26,14 @@ type DecisionMaker = {
 
 type PointOfInterest = { label: string; value: string; source: string };
 
+type MoodBoardNaicsCode = {
+  code: string;
+  sourceType: "company_website";
+  sourceUrl: string;
+  sourcePath: string;
+  excerpt: string;
+};
+
 type WebsiteIntel = {
   homepageUrl?: string;
   title: string | null;
@@ -44,6 +52,7 @@ export type MoodBoardForExport = {
   pointsOfInterest: PointOfInterest[] | null;
   websiteIntel: WebsiteIntel | null;
   tags: string[] | null;
+  naicsCodes: MoodBoardNaicsCode[] | null;
   generatedAt: string;
 };
 
@@ -97,6 +106,19 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
   const dm = board.decisionMakers || [];
   const poi = board.pointsOfInterest || [];
   const wi = board.websiteIntel;
+  const naicsCodes = (board.naicsCodes || []).filter((item) => /^\d{6}$/.test(item.code));
+  const naicsBlock = naicsCodes.length
+    ? `<table>
+        <thead><tr><th>Code</th><th>Source</th><th>Evidence excerpt</th></tr></thead>
+        <tbody>${naicsCodes.map((item) => `
+          <tr>
+            <td class="mono"><b>NAICS ${esc(item.code)}</b></td>
+            <td class="mono muted">${item.sourceUrl ? `<a href="${esc(item.sourceUrl)}">Company website · ${esc(item.sourcePath)}</a>` : `Company website · ${esc(item.sourcePath)}`}</td>
+            <td>${esc(item.excerpt)}</td>
+          </tr>
+        `).join("")}</tbody>
+      </table>`
+    : `<p class="muted italic">NAICS unknown — no exact 6-digit code was found in crawled company pages or available verified data. No code has been inferred.</p>`;
 
   const dmRows = dm.length === 0
     ? `<p class="muted italic">No decision makers surfaced via Hunter.</p>`
@@ -263,18 +285,23 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
     </section>
 
     <section class="avoid-break" style="margin-top:14pt;">
-      <h2>3 · Decision Makers</h2>
+      <h2>3 · NAICS Codes</h2>
+      ${naicsBlock}
+    </section>
+
+    <section class="avoid-break" style="margin-top:14pt;">
+      <h2>4 · Decision Makers</h2>
       ${dmRows}
     </section>
 
     <section class="avoid-break" style="margin-top:14pt;">
-      <h2>4 · Points of Interest</h2>
+      <h2>5 · Points of Interest</h2>
       ${poiRows}
     </section>
 
     ${wi ? `
     <section class="avoid-break" style="margin-top:14pt;">
-      <h2>5 · Website Mood</h2>
+      <h2>6 · Website Mood</h2>
       <div class="panel">
         ${wi.title ? `<h3 style="margin-top:0;">${esc(wi.title)}</h3>` : ""}
         ${wi.description ? `<p class="muted">${esc(wi.description)}</p>` : ""}

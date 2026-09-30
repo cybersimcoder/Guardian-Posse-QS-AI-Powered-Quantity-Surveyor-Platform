@@ -24,6 +24,14 @@ type DecisionMaker = {
 
 type PointOfInterest = { label: string; value: string; source: string };
 
+type MoodBoardNaicsCode = {
+  code: string;
+  sourceType: "company_website";
+  sourceUrl: string;
+  sourcePath: string;
+  excerpt: string;
+};
+
 type CrawledPage = {
   url: string;
   path: string;
@@ -54,6 +62,7 @@ type Board = {
   pointsOfInterest: PointOfInterest[] | null;
   websiteIntel: WebsiteIntel | null;
   tags: string[] | null;
+  naicsCodes: MoodBoardNaicsCode[] | null;
   generatedAt: string;
   updatedAt: string;
 };
@@ -580,6 +589,31 @@ export default function MoodBoard({ id }: { id: number }) {
             </a>
           </section>
         )}
+
+        <section style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, padding: 16, marginBottom: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <Building2 size={14} color={teal} />
+            <h2 style={{ fontSize: 13, fontWeight: 700, margin: 0, letterSpacing: 0.3, textTransform: "uppercase", color: muted }}>NAICS Codes</h2>
+          </div>
+          {board.naicsCodes?.length ? (
+            <div style={{ display: "grid", gap: 10 }}>
+              {board.naicsCodes.map((item, index) => (
+                <div key={`${item.code}-${item.sourceUrl}-${index}`} style={{ padding: "9px 11px", borderRadius: 8, background: bg, border: `1px solid ${border}` }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <strong style={{ fontFamily: "monospace", color: teal }}>NAICS {item.code}</strong>
+                    <span style={{ fontSize: 10.5, color: muted }}>Source: crawled company website · {item.sourcePath}</span>
+                    {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer" style={{ color: teal, fontSize: 10.5, textDecoration: "none" }}>Open source</a>}
+                  </div>
+                  {item.excerpt && <div style={{ fontSize: 11.5, color: text, lineHeight: 1.5, marginTop: 5 }}>{item.excerpt}</div>}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ fontSize: 12.5, color: muted }}>
+              NAICS unknown — no exact 6-digit code was found in crawled company pages or available verified data. No code has been inferred.
+            </div>
+          )}
+        </section>
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           {/* Executive Brief — clickable to drill into grounding */}
