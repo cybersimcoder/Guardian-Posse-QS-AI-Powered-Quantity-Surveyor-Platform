@@ -17,6 +17,16 @@ set -uo pipefail
 
 # ── Configuration ────────────────────────────────────────────────────────────
 DAEMON_VERSION="1.0.0"
+if [[ "${GP_C2E_ENV_FILE+x}" ]]; then
+  if [[ -z "$GP_C2E_ENV_FILE" || -L "$GP_C2E_ENV_FILE" || ! -f "$GP_C2E_ENV_FILE" || ! -r "$GP_C2E_ENV_FILE" ]]; then
+    echo "[ERROR] GP_C2E_ENV_FILE is configured but missing, unreadable, or symlinked; refusing to start with defaults." >&2
+    exit 1
+  fi
+  # Owner-only config written by install-c2edge.sh; credentials never belong
+  # in the launchd plist or daemon log.
+  # shellcheck disable=SC1090
+  source "$GP_C2E_ENV_FILE"
+fi
 HUB_URL="${GP_HUB_URL:-http://macbook.local:3000}"
 EDGE_API_URL="${GP_EDGE_API_URL:-http://localhost:3000}"     # this Mac Mini's own api-server
 API_KEY="${GP_API_KEY:-}"
@@ -52,10 +62,17 @@ STATE_DIR="${GP_C2E_STATE:-/tmp/gp-c2edge/state}"
 GAP_DIR="${GP_GAP_DIR:-/tmp/gp-c2edge/gap-records}"
 
 # ── Logging ──────────────────────────────────────────────────────────────────
-LOG_FILE="/tmp/gp-c2edge/daemon.log"
+LOG_FILE="${GP_C2E_LOG_FILE:-/tmp/gp-c2edge/daemon.log}"
 mkdir -p "$(dirname "$LOG_FILE")" "$LOG_BUFFER_DIR" "$STATE_DIR" "$GAP_DIR" "$KEY_GRANT_DIR"
 
-log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG_FILE"; }
+log() {
+  local MESSAGE="[$(date -u +%H:%M:%S)] $*"
+  if [[ "${GP_C2E_LAUNCHD_LOGGING:-false}" == true ]]; then
+    echo "$MESSAGE"
+  else
+    echo "$MESSAGE" | tee -a "$LOG_FILE"
+  fi
+}
 log_info()  { log "[INFO]  $*"; }
 log_warn()  { log "[WARN]  $*"; }
 log_error() { log "[ERROR] $*"; }
@@ -67,7 +84,7 @@ now_epoch() { date +%s; }
 hub_post() {
   # hub_post <path> <json_body> → HTTP response body
   local path="$1" body="$2"
-  curl -s --max-time 8 \
+  curl -fsS --max-time 8 \
     -X POST \
     -H "Authorization: Bearer ${API_KEY}" \
     -H "Content-Type: application/json" \
@@ -103,7 +120,7 @@ sign_token() {
 # ── C2EH-CR: Hub Absence Protocol (GP-#2021) ─────────────────────────────────
 check_hub_reachable() {
   local resp
-  resp=$(curl -s --max-time 5 "${HUB_URL}/api/health" 2>/dev/null || echo "")
+  resp=$(curl -fsS --max-time 5 "${HUB_URL}/api/health" 2>/dev/null || echo "")
   if [[ -n "$resp" ]]; then
     HUB_LAST_SEEN=$(now_epoch)
     if [[ "$HUB_ABSENT" == true ]]; then
@@ -130,13 +147,18 @@ arm_hub_absence() {
 }
 
 heartbeat_loop() {
-  local NOW
+  local NOW RESP
   NOW=$(now_epoch)
   if check_hub_reachable; then
-    # Post heartbeat to Hub (C2EH)
-    hub_post "/heartbeat" \
+    # This is a legacy shared-API-key beacon, not a signed owner identity.
+    RESP=$(hub_post "/heartbeat" \
       "{\"nodeId\":\"${NODE_ID}\",\"role\":\"C2_EDGE\",\"ts\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"piCount\":$(echo "${PI_NODES}" | tr ',' '\n' | grep -c .)}" \
-      > /dev/null
+      )
+    if echo "$RESP" | python3 -c "import json,sys; d=json.load(sys.stdin); exit(0 if d.get('ok') else 1)" 2>/dev/null; then
+      log_info "Shared-key C2_EDGE heartbeat accepted by Hub; this is not signed owner identity."
+    else
+      log_warn "Hub reachable, but shared-key heartbeat was not confirmed; this is not signed owner identity."
+    fi
   else
     local ELAPSED=$(( NOW - HUB_LAST_SEEN ))
     if [[ "$ELAPSED" -ge "$HUB_TIMEOUT_SEC" ]]; then
@@ -411,6 +433,11 @@ startup() {
   log_info "  GP FAM-C2E Daemon v${DAEMON_VERSION} — C2 Edge Sovereignty Suite"
   log_info "  Node: ${NODE_ID}  Hub: ${HUB_URL}"
   log_info "═══════════════════════════════════════════════════════"
+  if [[ -n "$PI_NODES" ]]; then
+    log_warn "Pi log-push sender is not installed/configured or verified by this Mac daemon; listed Pi nodes alone do not establish sender status."
+  else
+    log_warn "Pi log-push status: not configured (GP_PI_NODES is empty); no Pi sender has been verified."
+  fi
 
   # Initial hub check
   if check_hub_reachable; then
@@ -492,4 +519,6 @@ main() {
 # Trap SIGTERM for clean shutdown
 trap 'log_info "c2edge-daemon shutting down"; exit 0' SIGTERM SIGINT
 
-main
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main
+fi

@@ -285,7 +285,10 @@ export const sscTableReady: Promise<void> = db.execute(sql`
   console.error("[DB] SSC unavailable: ssc_bundle_access_requests setup failed — cannot guarantee dedup:", e);
 });
 
-router.use(async (_req, res, next) => {
+// Scope the SSC bootstrap gate to SSC endpoints. This router is mounted at
+// the API root, so an unscoped router.use would also block every route mounted
+// after it (including Whop access) whenever SSC's table setup fails.
+router.use("/ssc", async (_req, res, next) => {
   await sscTableReady;
   if (sscBootstrapError) {
     res.status(503).json({

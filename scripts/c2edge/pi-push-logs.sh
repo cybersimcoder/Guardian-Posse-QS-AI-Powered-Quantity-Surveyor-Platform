@@ -29,7 +29,7 @@ SINCE="${LOG_SINCE:-5m}"
 WATCH=false
 WATCH_INTERVAL=60
 
-LOG_CACHE="/tmp/gp-pi/log-push-cursor"
+LOG_CACHE="${GP_PI_LOG_CACHE:-/tmp/gp-pi/log-push-cursor}"
 mkdir -p "$(dirname "$LOG_CACHE")"
 
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
@@ -56,7 +56,8 @@ parse_args() {
 # Source .env.offline if present
 load_env() {
   local ENV_FILE
-  for ENV_FILE in /opt/gp/.env.offline /etc/gp/.env.offline ~/.env.offline; do
+  for ENV_FILE in "${GP_PI_LOG_PUSH_CONFIG:-}" /opt/gp/.env.offline /etc/gp/.env.offline ~/.env.offline; do
+    [[ -z "$ENV_FILE" ]] && continue
     [[ -f "$ENV_FILE" ]] && source "$ENV_FILE" 2>/dev/null && break
   done
   EDGE_URL="${GP_EDGE_URL:-$EDGE_URL}"
@@ -80,7 +81,7 @@ try:
   print(json.dumps({'src':'gp-api-server','msg':d.get('MESSAGE',''),'ts':d.get('__REALTIME_TIMESTAMP','')}))
 except: pass" 2>/dev/null || echo "")
       [[ -n "$MSG" ]] && EVENTS+=("$MSG")
-    done < <(journalctl -u gp-api-server --since="${SINCE}" --output=json -q 2>/dev/null | head -200)
+    done < <(journalctl -u gp-api-server --since="${SINCE}" --output=json -q 2>/dev/null | head -200 | cut -c1-4096)
   fi
 
   # GP log file fallback
@@ -89,7 +90,7 @@ except: pass" 2>/dev/null || echo "")
     local CURSOR=0
     [[ -f "$LOG_CACHE" ]] && CURSOR=$(cat "$LOG_CACHE" 2>/dev/null || echo 0)
     local NEW_LINES
-    NEW_LINES=$(tail -n +"$((CURSOR + 1))" "$GP_LOG" 2>/dev/null | head -100)
+    NEW_LINES=$(tail -n +"$((CURSOR + 1))" "$GP_LOG" 2>/dev/null | head -100 | cut -c1-4096)
     if [[ -n "$NEW_LINES" ]]; then
       while IFS= read -r LINE; do
         [[ -z "$LINE" ]] && continue
@@ -151,7 +152,7 @@ push_to_edge() {
 
   [[ "$EVENT_COUNT" -eq 0 ]] && { info "No new events to push"; return 0; }
 
-  info "Pushing ${EVENT_COUNT} events to Edge (${EDGE_URL})..."
+  info "Pushing ${EVENT_COUNT} events to the configured Edge endpoint..."
 
   local PAYLOAD
   PAYLOAD=$(python3 -c "
@@ -173,18 +174,26 @@ print(json.dumps({'nodeId':'${NODE_ID}','events':events,'ts':'$(date -u +%Y-%m-%
     ok "Pushed ${EVENT_COUNT} events → Edge buffered (C2EL-CR)"
     return 0
   else
-    warn "Edge push failed — events will retry next cycle. Response: ${RESP:0:120}"
+    # Never echo arbitrary response bodies; a remote service could reflect
+    # request headers or other credentials in an error response.
+    warn "Edge push failed — events will retry next cycle (response omitted)."
     # Cache events locally for retry
-    local RETRY_DIR="/tmp/gp-pi/log-retry"
+    local RETRY_DIR="${GP_PI_RETRY_DIR:-/tmp/gp-pi/log-retry}"
     mkdir -p "$RETRY_DIR"
-    echo "$PAYLOAD" > "${RETRY_DIR}/retry-$(date +%s).json"
+    local RETRY_COUNT
+    RETRY_COUNT=$(find "$RETRY_DIR" -maxdepth 1 -name "*.json" 2>/dev/null | wc -l | tr -d ' ')
+    if [[ "$RETRY_COUNT" -lt 20 && "${#PAYLOAD}" -le 1048576 ]]; then
+      echo "$PAYLOAD" > "${RETRY_DIR}/retry-$(date +%s).json"
+    else
+      warn "Retry cache is at its bounded limit; this failed batch was not cached."
+    fi
     return 1
   fi
 }
 
 # Push any previously cached retry payloads
 flush_retries() {
-  local RETRY_DIR="/tmp/gp-pi/log-retry"
+  local RETRY_DIR="${GP_PI_RETRY_DIR:-/tmp/gp-pi/log-retry}"
   [[ -d "$RETRY_DIR" ]] || return 0
   local FILES
   FILES=$(find "$RETRY_DIR" -name "*.json" | head -10)
@@ -213,6 +222,28 @@ validate_config() {
   [[ -z "$EDGE_URL" ]] && { fail "GP_EDGE_URL not set — pass --edge-url or set in .env.offline"; OK=false; }
   [[ -z "$API_KEY" ]] && { fail "GP_API_KEY not set — pass --api-key or set in .env.offline";   OK=false; }
   [[ "$OK" == false ]] && exit 1
+
+  python3 - "$EDGE_URL" <<'PY'
+import ipaddress, sys
+from urllib.parse import urlsplit
+
+try:
+    url = urlsplit(sys.argv[1])
+    if url.scheme not in ("http", "https") or not url.hostname or any(c.isspace() for c in sys.argv[1]):
+        raise ValueError()
+    loopback = url.hostname.lower() == "localhost"
+    try:
+        loopback = loopback or ipaddress.ip_address(url.hostname).is_loopback
+    except ValueError:
+        pass
+    if url.scheme == "http" and not loopback:
+        print("Pending/insecure: plain HTTP to a non-loopback GP_EDGE_URL is not allowed; configure HTTPS or loopback.", file=sys.stderr)
+        sys.exit(2)
+except Exception:
+    print("Invalid GP_EDGE_URL; configure a valid HTTPS endpoint or loopback URL.", file=sys.stderr)
+    sys.exit(1)
+PY
+  [[ "$?" -eq 0 ]] || exit 1
 }
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -232,7 +263,7 @@ main() {
   echo -e "${BLUE}╔════════════════════════════════════════════════════╗${NC}"
   echo -e "${BLUE}║  C2EL-CR — Pi Log Push Client  ${VERSION}            ║${NC}"
   echo -e "${BLUE}║  ${GP_NUMBER} · Node: ${NODE_ID}                 ║${NC}"
-  echo -e "${BLUE}║  Edge: ${EDGE_URL:0:42}   ║${NC}"
+  echo -e "${BLUE}║  Edge endpoint configured                         ║${NC}"
   echo -e "${BLUE}╚════════════════════════════════════════════════════╝${NC}"
   echo ""
 
@@ -249,4 +280,6 @@ main() {
 
 trap 'echo ""; info "pi-push-logs shutting down"; exit 0' SIGTERM SIGINT
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi
