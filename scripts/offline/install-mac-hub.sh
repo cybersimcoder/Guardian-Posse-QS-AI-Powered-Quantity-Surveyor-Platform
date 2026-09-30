@@ -691,10 +691,15 @@ pnpm --filter @guardian-posse/nucleus-sdk run build
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if [ "$(id -un)" = "$REAL_USER" ]; then
   node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
+    die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 else
   # A root-owned Keychain entry would be unusable by the user's launch agent.
   sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
     node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
+    die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 fi
 
 step "6b. Applying database schema"
@@ -1275,8 +1280,12 @@ echo
 echo -e "  ${BLD}ARCS Certification (on each Pi, after install):${RST}"
 echo -e "  ${CYN}HUB_URL=${HUB_URL} bash scripts/arc/certify-pi-node.sh${RST}"
 echo
-echo -e "  ${BLD}SpiderClaw full install (Pi as full edge node):${RST}"
-echo -e "  ${CYN}sudo bash scripts/spiderclaw-pi/install.sh${RST}"
+echo -e "  ${BLD}Separate SpiderClaw Pi installation:${RST}"
+echo -e "  Build and verify an ARM64 Pi bundle, transfer it and its checksum/manifest"
+echo -e "  to the intended Pi, then run the Pi installer there (never on this Mac):"
+echo -e "  ${CYN}sudo bash install.sh --bundle=<local-archive> --bundle-sha256=<local-sha256> --bundle-manifest=<local-manifest>${RST}"
+echo -e "  Hub SpiderClaw field status checks Hub-local prerequisites only; Pi activation"
+echo -e "  requires separate on-device verification and operator acceptance."
 echo
 echo -e "${BLD}  Apple Silicon MLX fine-tuning (M5 Max — optional):${RST}"
 echo -e "  ${CYN}bash scripts/offline/mlx-lora-finetune.sh${RST}"

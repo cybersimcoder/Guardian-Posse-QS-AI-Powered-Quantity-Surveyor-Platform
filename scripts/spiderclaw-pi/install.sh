@@ -28,7 +28,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SPIDERCLAW_VERSION="${SPIDERCLAW_VERSION:-latest}"
 INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
-KEYS_DIR="/etc/spiderclaw/keys"
+KEYS_DIR="${SPIDERCLAW_KEYS_DIR:-/etc/spiderclaw/keys}"
 LOG_DIR="/var/log/spiderclaw"
 WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
@@ -50,6 +50,7 @@ BUNDLE_MANIFEST=""
 HELPERS_DIR=""
 STANDALONE_EXTRACTED_ROOT=""
 VERIFY_STANDALONE_ONLY=false
+PREFLIGHT_TARGET_ONLY=false
 DELIVERY_DIGEST=""
 WEB_GATE_SURFACES=()
 
@@ -65,6 +66,7 @@ for arg in "$@"; do
     --bundle-manifest=*) BUNDLE_MANIFEST="${arg#--bundle-manifest=}" ;;
     --standalone-extracted=*) STANDALONE_EXTRACTED_ROOT="${arg#--standalone-extracted=}" ;;
     --verify-standalone-only) VERIFY_STANDALONE_ONLY=true ;;
+    --preflight-target) PREFLIGHT_TARGET_ONLY=true ;;
   esac
 done
 
@@ -182,6 +184,29 @@ require_arm64_host() {
   [ "$arch" = "aarch64" ] || [ "$arch" = "arm64" ] ||
     die "Unsupported architecture '$arch'. This Raspberry Pi package supports 64-bit ARM hosts only."
 }
+
+# This is a fresh-node installer, not an in-place update. Check before archive
+# extraction, database password rotation, model pulls, or key provisioning.
+# The standalone extracted mode already has a staged API runtime in INSTALL_DIR.
+require_unused_target() {
+  [ ! -e "$KEYS_DIR" ] && [ ! -L "$KEYS_DIR" ] ||
+    die "SpiderClaw key directory already exists; preserve its identity and use a reviewed update path"
+  [ ! -e /etc/systemd/system/spiderclaw.service ] ||
+    die "SpiderClaw service already exists; refusing to replace a running installation"
+  if [ -z "$STANDALONE_EXTRACTED_ROOT" ]; then
+    [ ! -e "$INSTALL_DIR" ] && [ ! -L "$INSTALL_DIR" ] ||
+      die "SpiderClaw install directory already exists; refusing to overwrite local state"
+  fi
+  if [ "$API_ONLY" = false ] && systemctl is-active --quiet nginx 2>/dev/null; then
+    die "nginx is already active; refusing to replace another site's configuration"
+  fi
+}
+
+if $PREFLIGHT_TARGET_ONLY; then
+  require_unused_target
+  echo "Target preflight passed. No installation was performed; other Pi workloads are not certified absent."
+  exit 0
+fi
 
 # ── Phase 1 — Site Lace ──────────────────────────────────────────────────────
 phase1_site_lace() {
@@ -666,6 +691,7 @@ phase8_isabelle() {
 # ── Main ──────────────────────────────────────────────────────────────────────
 require_root
 require_arm64_host
+require_unused_target
 resolve_and_extract_bundle
 phase1_site_lace
 phase2_deps

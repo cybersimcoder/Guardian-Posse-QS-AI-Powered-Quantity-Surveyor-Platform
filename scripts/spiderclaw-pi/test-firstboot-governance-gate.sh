@@ -195,5 +195,26 @@ else
   bad "both installer paths use bounded readiness polling"
 fi
 
+printf 'existing Pi identity\n' > "$TMP/keys/spiderclaw.key.pem"
+if PATH="$MOCK_BIN:$PATH" TEST_ROOT="$TMP" REAL_NODE="$REAL_NODE" REAL_INSTALL="$REAL_INSTALL" \
+  SPIDERCLAW_FIRSTBOOT_LOG="$TMP/firstboot.log" \
+  SPIDERCLAW_FIRSTBOOT_STATUS_FILE="$TMP/status.txt" \
+  SPIDERCLAW_BUNDLE_PATH="$TMP/bundle.tar.gz" \
+  SPIDERCLAW_BUNDLE_MANIFEST="$TMP/bundle.manifest.json" \
+  SPIDERCLAW_INSTALL_DIR="$TMP/install" \
+  SPIDERCLAW_KEYS_DIR="$TMP/keys" \
+  SPIDERCLAW_RECEIPT_DIR="$TMP/receipts" \
+  SPIDERCLAW_RECEIPT_PATH="$TMP/receipts/installation-readiness.json" \
+  SPIDERCLAW_WEB_ROOT="$TMP/web" \
+  SPIDERCLAW_SERVICE_USER="spiderclaw-fixture" \
+  bash "$FIRSTBOOT" > "$TMP/rerun.stdout" 2>&1; then
+  bad "firstboot refuses automatic reprovisioning of an existing Pi identity"
+elif grep -q 'NOT_READY_EXISTING_IDENTITY' "$TMP/rerun.stdout" &&
+     grep -qx 'existing Pi identity' "$TMP/keys/spiderclaw.key.pem"; then
+  ok "firstboot refuses automatic reprovisioning of an existing Pi identity"
+else
+  bad "firstboot refuses automatic reprovisioning of an existing Pi identity"
+fi
+
 echo "Results: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

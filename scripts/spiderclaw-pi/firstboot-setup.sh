@@ -87,6 +87,17 @@ log "═════════════════════════
 log " SpiderClaw™ First-Boot Setup — GP-#560–#563"
 log "════════════════════════════════════════════════════"
 
+# First boot is never an update. A retry after key creation needs operator
+# recovery, not a new identity or a regenerated governance secret.
+for _identity_file in spiderclaw.key.pem spiderclaw.pub.pem genesis.json \
+  governance.key.hex .env.keys; do
+  if [ -e "$KEYS_DIR/$_identity_file" ] || [ -L "$KEYS_DIR/$_identity_file" ]; then
+    status "NOT_READY_EXISTING_IDENTITY"
+    log "ERROR: SpiderClaw identity already exists; refusing automatic reprovisioning"
+    exit 1
+  fi
+done
+
 # ── Detect hardware ───────────────────────────────────────────────────────────
 status "PHASE_1_SITE_LACE"
 TOTAL_RAM_MB=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
@@ -269,30 +280,12 @@ API_PORT="$(sed -n 's/^PORT=//p' "$INSTALL_DIR/.env" | head -n1 || true)"
 status "PHASE_2_KEY_PROVISION"
 log "Provisioning SCGN signing keys…"
 NODE_SCRIPT=$(find "$INSTALL_DIR" -name "provision-keys.mjs" 2>/dev/null | head -1 || echo "")
-if [ -n "$NODE_SCRIPT" ]; then
-  node "$NODE_SCRIPT" --keys-dir "$KEYS_DIR" >> "$LOG" 2>&1
-else
-  log "Using openssl for key provisioning (provision-keys.mjs not found in bundle)"
-  openssl ecparam -name prime256v1 -genkey -noout -out "$KEYS_DIR/spiderclaw.key.pem" 2>>"$LOG"
-  openssl ec -in "$KEYS_DIR/spiderclaw.key.pem" -pubout -out "$KEYS_DIR/spiderclaw.pub.pem" 2>>"$LOG"
-  chmod 600 "$KEYS_DIR/spiderclaw.key.pem"
-  cat > "$KEYS_DIR/genesis.json" <<EOF
-{
-  "schemaVersion": "SCGN-1.0",
-  "invention": "GP-#563",
-  "node": "$(hostname)",
-  "provisionedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "keyAlgorithm": "ECDSA-P256"
+[ -f "$NODE_SCRIPT" ] || {
+  status "NOT_READY_KEY_PROVISIONER_MISSING"
+  log "ERROR: verified key provisioner is missing; refusing incomplete identity"
+  exit 1
 }
-EOF
-fi
-cat > "$KEYS_DIR/.env.keys" <<EOF
-SPIDERCLAW_KEYS_DIR=$KEYS_DIR
-SPIDERCLAW_SIGNING_KEY_PATH=$KEYS_DIR/spiderclaw.key.pem
-SPIDERCLAW_PUBLIC_KEY_PATH=$KEYS_DIR/spiderclaw.pub.pem
-SPIDERCLAW_GENESIS_PATH=$KEYS_DIR/genesis.json
-EOF
-chmod 600 "$KEYS_DIR/.env.keys"
+node "$NODE_SCRIPT" --keys-dir "$KEYS_DIR" >> "$LOG" 2>&1
 log "SCGN-CR genesis bundle written"
 
 # ── Create service user and install systemd unit ──────────────────────────────
@@ -473,8 +466,12 @@ log "Common installation readiness receipt written: $INSTALLATION_RECEIPT"
 
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
-DEFAULT_IFACE="$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')"
-IP="$(ip -o -4 addr show dev "$DEFAULT_IFACE" scope global 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')"
+DEFAULT_IFACE="$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}' || true)"
+IP=""
+if [ -n "$DEFAULT_IFACE" ]; then
+  IP="$(ip -o -4 addr show dev "$DEFAULT_IFACE" scope global 2>/dev/null |
+    awk '{split($4,a,"/"); print a[1]; exit}' || true)"
+fi
 if [ -z "$IP" ]; then
   IP="$(hostname -I | tr ' ' '\n' | grep -Ev '^(127\.|169\.254\.|$)' | head -1)"
 fi
