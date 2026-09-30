@@ -291,10 +291,20 @@ if [ -f "$ENV_FILE" ]; then
     fi
   }
 
+  _check_env_secret_key() {
+    local key="$1"
+    # Report only presence; the JSON report also retains check details.
+    if grep -qE "^${key}=.+" "$ENV_FILE"; then
+      check_pass ".env ${key}" "present (value redacted)"
+    else
+      check_fail ".env missing ${key}"
+    fi
+  }
+
   _check_env_key "AI_PROVIDER_DEFAULT" "local"
   _check_env_key "ENCLAVE_OFFLINE"     "1"
   _check_env_key "NODE_ENV"            "production"
-  _check_env_key "DATABASE_URL"
+  _check_env_secret_key "DATABASE_URL"
 
   # Permissions
   ENV_MODE=$(stat -c '%a' "$ENV_FILE" 2>/dev/null || stat -f '%Lp' "$ENV_FILE" 2>/dev/null || echo "")
@@ -369,7 +379,7 @@ if echo "$FIELD_STATUS_RESP" | node -e 'let d=process.stdin.resume();let t="";d.
     fi
   done
 else
-  check_fail "/api/spiderclaw/field/status" "no JSON response — ${FIELD_STATUS_RESP:0:120}"
+  check_fail "/api/spiderclaw/field/status" "no valid JSON response"
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -446,9 +456,9 @@ if [ -n "$DB_URL" ]; then
   [ -z "$DB_PORT" ] && DB_PORT=5432
 
   if pg_isready -h "${DB_HOST:-127.0.0.1}" -p "${DB_PORT}" -q 2>/dev/null; then
-    check_pass "PostgreSQL reachable" "${DB_HOST}:${DB_PORT}"
+    check_pass "PostgreSQL reachable" "connection accepted"
   else
-    check_fail "PostgreSQL not reachable" "${DB_HOST}:${DB_PORT}"
+    check_fail "PostgreSQL not reachable" "connection refused or timed out"
   fi
 else
   check_fail "DATABASE_URL not set in .env"
@@ -575,7 +585,7 @@ fi
 
 # ── Final exit ────────────────────────────────────────────────────────────────
 if [ "$FAIL" -eq 0 ]; then
-  echo -e "${GREEN}${BOLD}  SMOKE TEST PASSED${RESET} — SpiderClaw is production ready on $(hostname)"
+  echo -e "${GREEN}${BOLD}  SMOKE TEST PASSED${RESET} — local checks passed; not production release approval"
   echo ""
   IP=$(hostname -I | awk '{print $1}' 2>/dev/null || echo "?.?.?.?")
   echo "  Field status : ${API_BASE}/api/spiderclaw/field/status"
