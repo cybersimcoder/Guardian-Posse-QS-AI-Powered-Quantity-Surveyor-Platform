@@ -314,6 +314,9 @@ export const recruitingJobApplicationsTable = pgTable("recruiting_job_applicatio
   applyUrl: text("apply_url").notNull(),
   fitScore: integer("fit_score"),                         // 0..100 at submit time
   resumeFilename: text("resume_filename").notNull(),
+  // Explicitly retained parsed evidence for this exact application. Never use
+  // the account's mutable primary resume as a substitute at read time.
+  resumeSnapshot: jsonb("resume_snapshot"),
   candidateEmail: text("candidate_email"),                // parsed from resume
   candidateName: text("candidate_name"),
   status: text("status").notNull().default("queued"),     // queued|emailed|failed

@@ -7,8 +7,28 @@ import {
   latestSnapshot,
 } from "../services/recruitingDailyBrief.js";
 import { pool } from "@workspace/db";
+import { default as scoutPrioritiesRouter } from "./recruiting-scout-priorities.js";
+import { getScoutPriorityBoard } from "../services/scoutPriorities.js";
 
 const router = Router();
+
+async function liveBoardRefs(owner: string) {
+  try {
+    const board = await getScoutPriorityBoard(owner);
+    return {
+      evidenceHash: board.evidenceHash,
+      scoutCount: board.coverage.scouts,
+      priorityCount: board.coverage.priorities,
+      priorities: board.scouts.flatMap((scout) => scout.priorities.map((priority) => ({
+        priorityId: priority.priorityId, candidateKey: priority.candidateKey,
+        scoutId: scout.id, evidenceHash: priority.evidenceHash, planIds: priority.planIds,
+      }))),
+      truncated: board.truncated,
+    };
+  } catch {
+    return { unavailable: true, error: "scout_priorities_unavailable" };
+  }
+}
 
 router.post("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, res): Promise<void> => {
   const owner = typeof (req as any).verifiedEmail === "string"
@@ -22,7 +42,10 @@ router.post("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, r
     const result = await pool.query(`INSERT INTO recruiting_daily_brief_schedules(owner_email,enabled,local_time,time_zone,updated_at)
       VALUES($1,$2,$3,$4,now()) ON CONFLICT(owner_email) DO UPDATE SET enabled=$2,local_time=$3,time_zone=$4,updated_at=now()
       RETURNING owner_email,enabled,local_time,time_zone,updated_at`, [owner, enabled, localTime, timeZone]);
-    res.json({ schedule: result.rows[0], latest: await latestSnapshot(owner) });
+    res.json({
+      schedule: result.rows[0], latest: await latestSnapshot(owner),
+      snapshotBasis: "rules_only", liveBoard: await liveBoardRefs(owner),
+    });
   } catch (error) {
     req.log?.error({ err: error }, "daily brief schedule save failed");
     res.status(503).json({ error: "daily_brief_unavailable" });
@@ -35,7 +58,11 @@ router.get("/recruiting/agent/daily-brief/schedule", requireAuth, async (req, re
   if (!owner) { res.status(401).json({ error: "auth_required" }); return; }
   try {
     const result = await pool.query(`SELECT owner_email,enabled,local_time,time_zone,updated_at FROM recruiting_daily_brief_schedules WHERE owner_email=$1`, [owner]);
-    res.json({ schedule: result.rows[0] ?? { owner_email: owner, enabled: false, local_time: DEFAULT_BRIEF_LOCAL_TIME, time_zone: DEFAULT_BRIEF_TIME_ZONE }, latest: await latestSnapshot(owner) });
+    res.json({
+      schedule: result.rows[0] ?? { owner_email: owner, enabled: false, local_time: DEFAULT_BRIEF_LOCAL_TIME, time_zone: DEFAULT_BRIEF_TIME_ZONE },
+      latest: await latestSnapshot(owner), snapshotBasis: "rules_only",
+      liveBoard: await liveBoardRefs(owner),
+    });
   } catch (error) {
     req.log?.error({ err: error }, "daily brief schedule read failed");
     res.status(503).json({ error: "daily_brief_unavailable" });
@@ -208,11 +235,16 @@ router.get("/recruiting/agent/daily-brief", requireAuth, async (req, res) => {
           && !proposals.some((proposal) => proposal.id === `pipeline-${row.id}`)),
       truncated: pipelineTruncated || draftsTruncated,
       provenance: "live",
+      liveBoard: await liveBoardRefs(owner),
     });
   } catch (error) {
     req.log?.error({ err: error }, "daily brief query failed");
     return res.status(500).json({ error: "daily_brief_unavailable" });
   }
 });
+
+// New forward-planning routes are mounted here to preserve the established
+// root router wiring and its authenticated daily-brief boundary.
+router.use(scoutPrioritiesRouter);
 
 export default router;

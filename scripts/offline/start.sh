@@ -69,6 +69,17 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+LOG_STREAM="$REPO_ROOT/scripts/offline/log-stream.mjs"
+LOG_DIR="${GP_LOG_DIR:-$REPO_ROOT/.nucleus/logs}"
+mkdir -p "$LOG_DIR"
+export GP_LOG_DIR="$LOG_DIR"
+export GP_LOG_STREAM_HELPER="$LOG_STREAM"
+
+start_logged() {
+  local name="$1"
+  shift
+  node "$LOG_STREAM" "$LOG_DIR/$name.log" -- "$@" &
+}
 
 # Validate that DATABASE_URL was set by the env file.  A missing or empty
 # value means the file is corrupt / partially written and the server will
@@ -400,9 +411,9 @@ else
     brew services start ollama >/dev/null 2>&1 || true
   elif command -v systemctl >/dev/null 2>&1; then
     sudo systemctl start ollama >/dev/null 2>&1 \
-      || (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+      || start_logged ollama-offline env ollama serve || true
   else
-    (nohup ollama serve >/tmp/ollama-offline-edition.log 2>&1 &) || true
+    start_logged ollama-offline env ollama serve || true
   fi
   for _ in $(seq 1 15); do
     if curl -sf http://localhost:11434/api/version >/dev/null 2>&1; then break; fi
@@ -418,7 +429,7 @@ else
     echo "  ollama serve" >&2
     echo >&2
     echo "Then re-run this script. If the problem persists, check for port conflicts" >&2
-    echo "on port 11434 or inspect the log at /tmp/ollama-offline-edition.log" >&2
+    echo "on port 11434 or inspect the log at $LOG_DIR/ollama-offline.log" >&2
     exit 1
   fi
 fi
@@ -446,9 +457,9 @@ if [ ! -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ]; then
 fi
 echo "Starting api-server on http://localhost:${PORT:-8080} ..."
 if [ -n "${SOVEREIGN_RUNTIME_ENTRYPOINT:-}" ]; then
-  SPIDERCLAW_LOCAL_COMMANDS=1 node "$SOVEREIGN_RUNTIME_ENTRYPOINT" &
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 node "$SOVEREIGN_RUNTIME_ENTRYPOINT"
 else
-  SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace/api-server run dev &
+  start_logged api-server env SPIDERCLAW_LOCAL_COMMANDS=1 pnpm --filter @workspace/api-server run dev
 fi
 API_PID=$!
 
@@ -509,21 +520,21 @@ fi
 
 (
   _nucleus_role_env encoder
-  PORT=$NUCLEUS_ENCODER_PORT NUCLEUS_MODE=encoder \
-    NUCLEUS_API_URL="$_API_BASE" \
-    NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+  exec node "$LOG_STREAM" "$LOG_DIR/nucleus-encoder.log" -- env \
+    PORT="$NUCLEUS_ENCODER_PORT" NUCLEUS_MODE=encoder \
+    NUCLEUS_API_URL="$_API_BASE" NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
     pnpm --filter @guardian-posse/nucleus-sdk run dev
-) >> /tmp/nucleus-encoder.log 2>&1 &
+) &
 ENCODER_PID=$!
 
 echo "Starting Nucleus Decoder on http://localhost:${NUCLEUS_DECODER_PORT} ..."
 (
   _nucleus_role_env decoder
-  PORT=$NUCLEUS_DECODER_PORT NUCLEUS_MODE=decoder \
-    NUCLEUS_API_URL="$_API_BASE" \
-    NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
+  exec node "$LOG_STREAM" "$LOG_DIR/nucleus-decoder.log" -- env \
+    PORT="$NUCLEUS_DECODER_PORT" NUCLEUS_MODE=decoder \
+    NUCLEUS_API_URL="$_API_BASE" NUCLEUS_CODEBOOK_PATH="$_NUCLEUS_CODEBOOK" \
     pnpm --filter @guardian-posse/nucleus-sdk run dev
-) >> /tmp/nucleus-decoder.log 2>&1 &
+) &
 DECODER_PID=$!
 
 # Wait for both field servers (up to 15 s each)
@@ -559,7 +570,8 @@ echo "Starting Guardian QS on http://localhost:${GUARDIAN_PORT} (opens automatic
 # Use `vite preview` (serves the pre-built static files) instead of `vite dev`
 # so the hub runs a production bundle — faster startup, no JIT overhead, and
 # no Vite development-server artefacts in the browser console.
-HUB_API_PORT="${PORT:-8080}" PORT=$GUARDIAN_PORT pnpm --filter @workspace/guardian-qs run serve &
+start_logged guardian-qs env HUB_API_PORT="${PORT:-8080}" PORT="$GUARDIAN_PORT" \
+  pnpm --filter @workspace/guardian-qs run serve
 WEB_PID=$!
 
 # ── Sibling artifacts (hub mode — all apps on their own ports) ────────────────
@@ -654,7 +666,8 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     echo "Starting ${_app} on http://localhost:${_port}${_base} ..."
     # Vite loads this config again for `preview`; a build-time BASE_PATH alone
     # does not carry over to the serving process.
-    BASE_PATH="${_base}" PORT="${_port}" pnpm --filter "${_pkg}" run serve &
+    start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
+      pnpm --filter "${_pkg}" run serve
     SIBLING_PIDS+=($!)
   done
 else
@@ -822,7 +835,7 @@ fi
 _WUP_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/update-checker.sh"
 if [[ "$_installation_not_ready" != "1" && -f "$_WUP_SCRIPT" && "${DISABLE_AUTO_UPDATE:-0}" != "1" && "${SOVEREIGN_RUNTIME_LANE:-0}" != "1" ]]; then
   echo "Starting GP Update Checker (polls hub every ${UPDATE_CHECK_INTERVAL:-900}s)..."
-  bash "$_WUP_SCRIPT" >>"$(dirname "$_WUP_SCRIPT")/update-checker.log" 2>&1 &
+  bash "$_WUP_SCRIPT" >/dev/null &
   UPDATE_CHECKER_PID=$!
   echo "  -> Update checker running (PID $UPDATE_CHECKER_PID)"
 else
@@ -849,7 +862,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  LSOA Product Page:      http://localhost:5183/lsoa-desktop-agent/"
   echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
-echo "  Update Checker:         background (see update-checker.log)"
+echo "  Update Checker:         background (see $LOG_DIR/update-checker.log)"
 if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
   wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}" "$UPDATE_CHECKER_PID"
 else

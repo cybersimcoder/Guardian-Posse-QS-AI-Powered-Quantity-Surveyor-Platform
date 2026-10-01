@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useSearch } from "wouter";
 import { Plus, Sparkles, UserRound, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { useSession } from "@/lib/auth";
+import { ownerKey } from "@/lib/recruiting-forward-plan";
+import { CandidatePlanPicker } from "@/components/CandidatePlanPanel";
 import { MoodBoardDialog } from "@/components/MoodBoardDialog";
 import { API_BASE, recruitingHeaders as apiHeaders } from "@/lib/recruitingApi";
 import {
@@ -54,8 +57,19 @@ export default function PipelinePage() {
 function Pipeline() {
   const search = useSearch();
   const openedContact = useRef<number | null>(null);
-  const [rows, setRows] = useState<any[]>([]);
-  const [contacts, setContacts] = useState<any[]>([]);
+  const session = useSession();
+  void session;
+  const actor = ownerKey();
+  const actorRef = useRef(actor);
+  actorRef.current = actor;
+  const [store, setStore] = useState<{ actor: string; rows: any[]; contacts: any[] }>({ actor, rows: [], contacts: [] });
+  const mine = store.actor === actor ? store : null;
+  const rows: any[] = mine?.rows ?? [];
+  const contacts: any[] = mine?.contacts ?? [];
+  const setRows = (next: any[]) => setStore((cur) => (cur.actor === actorRef.current ? { ...cur, rows: next } : cur));
+  // Selections remember the actor that opened them and render only for that actor.
+  const [selectionActor, setSelectionActor] = useState<string | null>(null);
+  const selOk = selectionActor === actor;
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ contactId: "", stage: "new", ownerEmail: "" });
   const [draggingId, setDraggingId] = useState<number | null>(null);
@@ -64,33 +78,43 @@ function Pipeline() {
   const [moodBoard, setMoodBoard] = useState<{ contactId: number; contactName: string; scoutId: number | null } | null>(null);
   const [detailContact, setDetailContact] = useState<any | null>(null);
   const [detailError, setDetailError] = useState(false);
+  const [planTarget, setPlanTarget] = useState<{ contactId: number; sequenceId: number | null; name: string; stage: string } | null>(null);
 
-  const reload = () => {
-    fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setRows(Array.isArray(d) ? d : [])).catch(() => {});
-    fetch(`${API_BASE}/api/recruiting/contacts`, { headers: apiHeaders() }).then((r) => r.json()).then((d) => setContacts(Array.isArray(d) ? d : [])).catch(() => {});
+  const reload = (signal?: AbortSignal) => {
+    const forActor = actorRef.current;
+    const fresh = (rowsNext?: any[], contactsNext?: any[]) => setStore((cur) => {
+      if (actorRef.current !== forActor || signal?.aborted) return cur;
+      const base = cur.actor === forActor ? cur : { actor: forActor, rows: [], contacts: [] };
+      return { actor: forActor, rows: rowsNext ?? base.rows, contacts: contactsNext ?? base.contacts };
+    });
+    fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders(), signal }).then((r) => r.json()).then((d) => fresh(Array.isArray(d) ? d : [], undefined)).catch(() => {});
+    fetch(`${API_BASE}/api/recruiting/contacts`, { headers: apiHeaders(), signal }).then((r) => r.json()).then((d) => fresh(undefined, Array.isArray(d) ? d : [])).catch(() => {});
   };
   useEffect(() => {
-    reload();
-    const id = window.setInterval(reload, POLL_MS);
-    // Also refresh whenever the tab regains focus — common case is the user
-    // approves a draft in another tab and switches back expecting fresh data.
-    const onVis = () => { if (document.visibilityState === "visible") reload(); };
+    const controller = new AbortController();
+    setStore({ actor, rows: [], contacts: [] });
+    setSelectionActor(null); setDetailContact(null); setMoodBoard(null); setPlanTarget(null); openedContact.current = null;
+    const run = () => reload(controller.signal);
+    run();
+    const id = window.setInterval(run, POLL_MS);
+    const onVis = () => { if (document.visibilityState === "visible") run(); };
     document.addEventListener("visibilitychange", onVis);
     return () => {
+      controller.abort();
       window.clearInterval(id);
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, []);
+  }, [actor]);
   useEffect(() => {
     const raw = new URLSearchParams(search).get("contactId");
     if (!raw || !/^\d+$/.test(raw)) return;
     const id = Number(raw);
     if (!Number.isSafeInteger(id) || id <= 0 || openedContact.current === id) return;
     openedContact.current = id;
-    setDetailContact({ id, fullName: "Loading candidate…" });
+    setSelectionActor(actor); setDetailContact({ id, fullName: "Loading candidate…" });
     setDetailError(false);
     fetch(`${API_BASE}/api/recruiting/contacts/${id}`, { headers: apiHeaders() })
-      .then((response) => response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
+      .then((response) => actorRef.current !== actor ? Promise.reject(new Error("actor_changed")) : response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
       .then((payload) => setDetailContact((current: any) => current?.id === id ? payload.contact : current))
       .catch(() => setDetailError(true));
   }, [search]);
@@ -322,11 +346,17 @@ function Pipeline() {
                           title="Next stage (→ key)"
                         >›</button>
                         <button
-                          onClick={(e) => { e.stopPropagation(); setMoodBoard({ contactId: r.contactId, contactName: r.contactName || "Candidate", scoutId: r.sequenceId ?? null }); }}
+                          onClick={(e) => { e.stopPropagation(); setSelectionActor(actor); setMoodBoard({ contactId: r.contactId, contactName: r.contactName || "Candidate", scoutId: r.sequenceId ?? null }); }}
                           aria-label={`Open AI mood board for ${r.contactName || "candidate"}`}
                           style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11, color: gold, borderColor: gold }}
                           title="Mood board — fast AI synthesis (Apollo + optional web)"
                         ><Sparkles size={11} /></button>
+                        {<button
+                          onClick={(e) => { e.stopPropagation(); setSelectionActor(actor); setPlanTarget({ contactId: Number(r.contactId), sequenceId: r.sequenceId == null ? null : Number(r.sequenceId), name: r.contactName || "Candidate", stage: r.stage }); }}
+                          aria-label={`Open forward plan and history for ${r.contactName || "candidate"}`}
+                          data-testid={`button-plan-${r.id}`}
+                          style={{ ...btnSecondary, padding: "2px 6px", fontSize: 11 }}
+                        >Plan</button>}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -339,9 +369,9 @@ function Pipeline() {
                             // live detail endpoint, retaining the row snapshot
                             // only while the request is in flight.
                             setDetailError(false);
-                            setDetailContact(snapshot);
+                            setSelectionActor(actor); setDetailContact(snapshot);
                             fetch(`${API_BASE}/api/recruiting/contacts/${r.contactId}`, { headers: apiHeaders() })
-                              .then((response) => response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
+                              .then((response) => actorRef.current !== actor ? Promise.reject(new Error("actor_changed")) : response.ok ? response.json() : Promise.reject(new Error("detail_failed")))
                               .then((payload) => {
                                 if (payload?.contact) setDetailContact((current: any) =>
                                   current?.id === r.contactId ? payload.contact : current);
@@ -362,13 +392,29 @@ function Pipeline() {
         })}
       </div>
       <MoodBoardDialog
-        open={moodBoard !== null}
+        open={selOk && moodBoard !== null}
         onClose={() => setMoodBoard(null)}
-        contactId={moodBoard?.contactId ?? null}
-        contactName={moodBoard?.contactName ?? null}
+        contactId={selOk ? moodBoard?.contactId ?? null : null}
+        contactName={selOk ? moodBoard?.contactName ?? null : null}
         scoutId={moodBoard?.scoutId ?? null}
       />
-      {detailContact && (
+      {selOk && planTarget && (
+        <div role="dialog" aria-modal="true" aria-label={`Forward plan for ${planTarget.name}`} onClick={() => setPlanTarget(null)}
+          style={{ position: "fixed", inset: 0, zIndex: 30, background: "#000b", display: "grid", placeItems: "center", padding: 20 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: card, border: `1px solid ${border}`, borderRadius: 12, width: "min(720px, 100%)", maxHeight: "85vh", overflow: "auto", padding: 18 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+              <div>
+                <div style={{ color: teal, fontSize: 11, letterSpacing: "0.14em" }}>FORWARD PLAN</div>
+                <h2 style={{ margin: "5px 0", fontSize: 20 }}>{planTarget.name}</h2>
+                <div style={{ fontSize: 12, color: muted }}>Current stage: {planTarget.stage}. Plan dates are estimates; actual history below is what happened.</div>
+              </div>
+              <button onClick={() => setPlanTarget(null)} aria-label="Close forward plan" style={{ ...btnSecondary, padding: 6 }}><X size={15} /></button>
+            </div>
+            <div style={{ marginTop: 12 }}><CandidatePlanPicker key={planTarget.contactId} target={planTarget} /></div>
+          </div>
+        </div>
+      )}
+      {selOk && detailContact && (
         <div
           role="dialog"
           aria-modal="true"

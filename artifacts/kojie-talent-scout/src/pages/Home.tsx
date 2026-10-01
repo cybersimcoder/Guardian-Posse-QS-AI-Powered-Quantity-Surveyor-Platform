@@ -724,11 +724,20 @@ export default function Home() {
                 className="relative flex items-center justify-center"
               >
                 <div className="absolute inset-0 rounded-full blur-3xl bg-primary/10 scale-90 pointer-events-none" />
-                <img
-                  src="/talent-scout/guardian-posse-logo.png"
-                  alt="Guardian Posse"
-                  className="relative w-56 h-56 md:w-64 md:h-64 object-contain drop-shadow-[0_0_40px_rgba(0,200,160,0.25)]"
-                />
+                <div className="relative flex items-center justify-center gap-4 sm:gap-6" data-testid="cobrand-hero">
+                  <img
+                    src={`${import.meta.env.BASE_URL}guardian-posse-logo.png`}
+                    alt="Guardian Posse"
+                    className="w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 object-contain"
+                  />
+                  <span aria-hidden="true" className="h-16 w-px bg-white/20" />
+                  <img
+                    src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+                    alt="Brown Federal Services"
+                    data-testid="img-bfs-logo"
+                    className="w-40 sm:w-52 md:w-56 h-auto object-contain rounded-lg bg-black"
+                  />
+                </div>
               </motion.div>
               <IntelligentLayerPanel />
             </div>

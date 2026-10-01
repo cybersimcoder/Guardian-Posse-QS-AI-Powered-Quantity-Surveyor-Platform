@@ -12,6 +12,7 @@ mock_systemctl="$tmp/systemctl"
 fleet_agent="$tmp/pi-fleet-agent"
 mock_install="$tmp/install"
 real_install="$(command -v install)"
+expected_owner="$(id -u)"
 install_calls="$tmp/install-calls"
 calls="$tmp/systemctl-calls"
 
@@ -32,12 +33,30 @@ existing key fixture; installer must not open or modify it
 KEY
 cat >"$fleet_agent" <<'AGENT'
 #!/usr/bin/env bash
-[[ "$1" == identity-status ]] || exit 2
-printf '%s\n' '{"nodeId":"pi1-sovereign","role":"sovereign","localEnrollmentConfigured":true,"privateKeyPresent":true,"publicKeyFingerprintSha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}'
+case "$1" in
+  identity-status)
+    printf '%s\n' '{"nodeId":"pi1-sovereign","role":"sovereign","keyId":"pi1-sovereign-ed25519","localEnrollmentConfigured":true,"privateKeyPresent":true,"publicKeyFingerprintSha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}'
+    ;;
+  set-host-diagnostics)
+    [[ "${2:-}" == off ]] || exit 2
+    [[ "${PI_HOME_PASSIVE_FAIL_AGENT_OFF:-false}" != true ]] || exit 1
+    printf '%s\n' "$2" >>"$PI_HOME_PASSIVE_TEST_AGENT_CALLS"
+    ;;
+  *) exit 2 ;;
+esac
 AGENT
 cat >"$mock_systemctl" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >>"$PI_HOME_PASSIVE_TEST_CALLS"
+if [[ "${PI_HOME_PASSIVE_FAIL_DISABLE:-false}" == true &&
+      "$*" == "disable --now pi-home-passive-sample.timer" ]]; then
+  exit 1
+fi
+if [[ -n "${PI_HOME_PASSIVE_FAIL_RELOAD_ONCE_FILE:-}" &&
+      "$*" == "daemon-reload" && ! -e "$PI_HOME_PASSIVE_FAIL_RELOAD_ONCE_FILE" ]]; then
+  : >"$PI_HOME_PASSIVE_FAIL_RELOAD_ONCE_FILE"
+  exit 1
+fi
 if [[ "${PI_HOME_PASSIVE_FAIL_ENABLE:-false}" == true && "$*" == "enable --now pi-home-passive-sample.timer" ]]; then
   exit 1
 fi
@@ -90,6 +109,7 @@ export PI_HOME_PASSIVE_INSTALL_COMMAND="$mock_install"
 export PI_HOME_PASSIVE_REAL_INSTALL="$real_install"
 export PI_HOME_PASSIVE_TEST_INSTALL_CALLS="$install_calls"
 export PI_HOME_PASSIVE_TEST_CALLS="$calls"
+export PI_HOME_PASSIVE_TEST_AGENT_CALLS="$tmp/agent-calls"
 
 fail() { echo "$*" >&2; exit 1; }
 assert_eq() { [[ "$1" == "$2" ]] || fail "expected [$2], got [$1]"; }
@@ -118,6 +138,21 @@ for unit_file in "$unit_dir/pi-home-passive-sample.service" "$unit_dir/pi-home-p
     fail "systemd unit lacks a trailing newline: $unit_file"
 done
 [[ "$(stat -c '%a' "$state_root")" == 700 ]] || fail "state directory is not private"
+[[ "$(stat -c '%a' "$prefix")" == 755 &&
+   "$(stat -c '%a' "$prefix/versions")" == 755 &&
+   "$(stat -c '%a' "$first")" == 755 &&
+   "$(stat -c '%a' "$first/pi-home-passive-collector.mjs")" == 755 &&
+   "$(stat -c '%a' "$unit_dir/pi-home-passive-sample.service")" == 644 &&
+   "$(stat -c '%u' "$first")" == "$expected_owner" ]] ||
+  fail "collector files or directories do not have expected root-safe modes"
+
+# Never accept a matching but group/world-writable unit as managed.
+chmod 666 "$unit_dir/pi-home-passive-sample.service"
+if run_install update >/dev/null 2>&1; then
+  fail "installer accepted a group/world-writable systemd service"
+fi
+assert_eq "$(stat -c '%a' "$unit_dir/pi-home-passive-sample.service")" 666
+chmod 644 "$unit_dir/pi-home-passive-sample.service"
 
 before_calls="$(wc -l <"$calls")"
 run_install update
@@ -158,6 +193,7 @@ assert_eq "$(cat "$fleet_agent")" "$fleet_agent_before"
 printf 'operator-owned unit\n' >"$unit_dir/pi-home-passive-sample.timer"
 if run_install update >/dev/null 2>&1; then fail "installer replaced an unrelated timer unit"; fi
 assert_eq "$(cat "$unit_dir/pi-home-passive-sample.timer")" "operator-owned unit"
+printf '%s\n' "$passive_timer" >"$unit_dir/pi-home-passive-sample.timer"
 
 # An unenrolled or different node is rejected before service or filesystem changes.
 cat >"$tmp/un-enrolled-agent" <<'AGENT'
@@ -168,6 +204,17 @@ chmod +x "$tmp/un-enrolled-agent"
 current_before="$(readlink "$prefix/current")"
 if PI_HOME_PASSIVE_AGENT="$tmp/un-enrolled-agent" run_install update >/dev/null 2>&1; then
   fail "installer accepted a non-Sovereign fleet identity"
+fi
+assert_eq "$(readlink "$prefix/current")" "$current_before"
+
+# A matching node label with a mismatched signing key is not the enrolled Pi1.
+cat >"$tmp/mismatched-key-agent" <<'AGENT'
+#!/usr/bin/env bash
+printf '%s\n' '{"nodeId":"pi1-sovereign","role":"sovereign","keyId":"other-node-ed25519","localEnrollmentConfigured":true,"privateKeyPresent":true,"publicKeyFingerprintSha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}'
+AGENT
+chmod +x "$tmp/mismatched-key-agent"
+if PI_HOME_PASSIVE_AGENT="$tmp/mismatched-key-agent" run_install update >/dev/null 2>&1; then
+  fail "installer accepted a Sovereign Pi1 label bound to another key"
 fi
 assert_eq "$(readlink "$prefix/current")" "$current_before"
 
@@ -223,5 +270,60 @@ PI_HOME_PASSIVE_FAIL_ENABLE=true \
 [[ ! -e "$fresh/units/pi-home-passive-sample.timer" &&
    ! -e "$fresh/units/pi-home-passive-sample.service" ]] ||
   fail "failed first install left newly-created systemd units"
+
+# Uninstall removes only this add-on, keeps its local report, and supports a
+# clean reinstall. Any pending timer-stop error must leave the installation intact.
+report="$state_root/measurements.json"
+PI_HOME_PASSIVE_OUTPUT="$report" node "$bundle/pi-home-passive-collector.mjs" --once >/dev/null
+report_before="$(sha256sum "$report" | cut -d' ' -f1)"
+agent_enabled_before="$(cat "$tmp/agent.json")"
+first_current="$(readlink "$prefix/current")"
+printf 'operator-owned content\n' >"$first_current/operator-owned-file"
+if run_install uninstall >/dev/null 2>&1; then
+  fail "uninstall removed unmanaged content beneath the collector directory"
+fi
+assert_eq "$(cat "$first_current/operator-owned-file")" "operator-owned content"
+rm -f "$first_current/operator-owned-file"
+
+if PI_HOME_PASSIVE_FAIL_DISABLE=true run_install uninstall >/dev/null 2>&1; then
+  fail "uninstall ignored failure to stop its timer"
+fi
+[[ -L "$prefix/current" && -f "$unit_dir/pi-home-passive-sample.timer" ]] ||
+  fail "failed timer stop changed the installed add-on"
+
+if PI_HOME_PASSIVE_FAIL_AGENT_OFF=true run_install uninstall >/dev/null 2>&1; then
+  fail "uninstall continued after the fleet agent refused to disable diagnostics"
+fi
+[[ -L "$prefix/current" && -f "$unit_dir/pi-home-passive-sample.timer" ]] ||
+  fail "failed telemetry opt-out removed the add-on"
+
+if PI_HOME_PASSIVE_AGENT="$tmp/mismatched-key-agent" run_install uninstall >/dev/null 2>&1; then
+  fail "uninstall accepted an identity whose signing key does not match Pi1"
+fi
+[[ -L "$prefix/current" && -f "$unit_dir/pi-home-passive-sample.timer" ]] ||
+  fail "identity mismatch changed the add-on"
+
+if PI_HOME_PASSIVE_FAIL_RELOAD_ONCE_FILE="$tmp/uninstall-reload-failed" \
+  run_install uninstall >/dev/null 2>&1; then
+  fail "uninstall ignored a systemd reload failure"
+fi
+[[ -L "$prefix/current" && -f "$unit_dir/pi-home-passive-sample.timer" ]] ||
+  fail "systemd reload failure did not restore the installed add-on"
+
+run_install uninstall
+[[ ! -e "$prefix" && ! -e "$unit_dir/pi-home-passive-sample.timer" &&
+   ! -e "$unit_dir/pi-home-passive-sample.service" ]] ||
+  fail "uninstall left executable collector paths or units behind"
+assert_eq "$(sha256sum "$report" | cut -d' ' -f1)" "$report_before"
+assert_eq "$(cat "$tmp/agent.json")" "$agent_enabled_before"
+[[ "$(tail -n 1 "$tmp/agent-calls")" == off ]] ||
+  fail "uninstall did not disable signed host-diagnostics reporting"
+
+run_install install
+[[ -L "$prefix/current" && -f "$unit_dir/pi-home-passive-sample.timer" ]] ||
+  fail "reinstall after uninstall did not restore the add-on"
+run_install uninstall
+run_install uninstall
+[[ -f "$report" ]] || fail "idempotent uninstall removed local diagnostics data"
 
 echo "passive Home Networking installer idempotency, rollback, failure, and coexistence tests passed"

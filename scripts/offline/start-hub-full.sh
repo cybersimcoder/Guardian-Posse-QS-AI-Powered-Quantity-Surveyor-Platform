@@ -54,6 +54,15 @@ ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 HUB_INFO="$REPO_ROOT/hub-info.env"
 SCRIPT_DIR="$REPO_ROOT/scripts/offline"
 source "$SCRIPT_DIR/lib/network-address.sh"
+LOG_DIR="$REPO_ROOT/.nucleus/logs"
+LOG_STREAM="$SCRIPT_DIR/log-stream.mjs"
+mkdir -p "$LOG_DIR"
+
+start_logged() {
+  local name="$1"
+  shift
+  node "$LOG_STREAM" "$LOG_DIR/$name.log" -- "$@" &
+}
 
 # ── Colours ───────────────────────────────────────────────────────────────────
 if [[ -t 1 && "$QUIET" == 0 ]]; then
@@ -184,7 +193,7 @@ if nc -z 127.0.0.1 11434 2>/dev/null; then
   _ok "Ollama already running on port 11434"
 else
   _info "Starting Ollama serve in background…"
-  nohup ollama serve > "$REPO_ROOT/.nucleus/logs/ollama.log" 2>&1 &
+  start_logged ollama env ollama serve
   disown
   _info "Waiting for Ollama to be ready…"
   ollama_retries=0
@@ -223,9 +232,9 @@ if nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; then
   _ok "Nucleus encoder already running on port $NUCLEUS_ENCODER_PORT"
 else
   _info "Starting Nucleus encoder on port $NUCLEUS_ENCODER_PORT…"
-  NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=encoder \
-    nohup node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js" \
-    > "$REPO_ROOT/.nucleus/logs/encoder.log" 2>&1 &
+  start_logged encoder env NODE_ENV=production PORT="$NUCLEUS_ENCODER_PORT" \
+    HOST=0.0.0.0 NUCLEUS_MODE=encoder \
+    node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js"
   disown
   enc_retries=0
   while ! nc -z 127.0.0.1 "$NUCLEUS_ENCODER_PORT" 2>/dev/null; do
@@ -239,9 +248,9 @@ if nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; then
   _ok "Nucleus decoder already running on port $NUCLEUS_DECODER_PORT"
 else
   _info "Starting Nucleus decoder on port $NUCLEUS_DECODER_PORT…"
-  NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" HOST="0.0.0.0" NUCLEUS_MODE=decoder \
-    nohup node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js" \
-    > "$REPO_ROOT/.nucleus/logs/decoder.log" 2>&1 &
+  start_logged decoder env NODE_ENV=production PORT="$NUCLEUS_DECODER_PORT" \
+    HOST=0.0.0.0 NUCLEUS_MODE=decoder \
+    node "$REPO_ROOT/lib/nucleus-sdk/dist/bin/nucleus-field.js"
   disown
   dec_retries=0
   while ! nc -z 127.0.0.1 "$NUCLEUS_DECODER_PORT" 2>/dev/null; do
@@ -264,9 +273,8 @@ else
     || _warn "Build step skipped or failed — will try running from source"
 
   _info "Starting API server on port $PORT…"
-  NODE_ENV=production PORT="$PORT" \
-    nohup node "$REPO_ROOT/artifacts/api-server/dist/index.js" \
-    > "$REPO_ROOT/.nucleus/logs/api-server.log" 2>&1 &
+  start_logged api-server env NODE_ENV=production PORT="$PORT" \
+    node "$REPO_ROOT/artifacts/api-server/dist/index.js"
   disown
 
   _info "Waiting for API server health check…"
@@ -297,8 +305,8 @@ if nc -z 127.0.0.1 "$GQS_PORT" 2>/dev/null; then
 else
   _info "Starting Guardian QS dev server on port $GQS_PORT…"
   cd "$REPO_ROOT"
-  PORT="$GQS_PORT" pnpm --filter @workspace/guardian-qs run dev --host 0.0.0.0 \
-    > "$REPO_ROOT/.nucleus/logs/guardian-qs.log" 2>&1 &
+  start_logged guardian-qs env PORT="$GQS_PORT" \
+    pnpm --filter @workspace/guardian-qs run dev --host 0.0.0.0
   disown
 
   gqs_retries=0
@@ -397,7 +405,8 @@ if [[ -x "$WATCHDOG_SCRIPT" ]]; then
     rm -f "$WATCHDOG_PID_FILE"
   fi
 
-  bash "$WATCHDOG_SCRIPT" >> "$REPO_ROOT/logs/hub-watchdog.log" 2>&1 &
+  node "$LOG_STREAM" "$LOG_DIR/hub-watchdog.log" -- \
+    bash "$WATCHDOG_SCRIPT" &
   WATCHDOG_PID=$!
   sleep 1
   if kill -0 "$WATCHDOG_PID" 2>/dev/null; then

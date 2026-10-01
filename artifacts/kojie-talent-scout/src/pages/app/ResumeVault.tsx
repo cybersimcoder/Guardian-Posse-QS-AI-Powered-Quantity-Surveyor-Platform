@@ -4,9 +4,10 @@ import {
   User, Briefcase, Star, ExternalLink,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
-  searchVault, getVaultResume,
-  type VaultResult, type VaultRecord, type VaultSource,
+  searchVault, getVaultResume, matchVaultResumeJobs,
+  type VaultResult, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
 } from "@/lib/api";
 
 export default function ResumeVaultPage() {
@@ -226,20 +227,37 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
 }
 
 function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () => void }) {
+  const [revision, setRevision] = useState(0);
   const [record, setRecord] = useState<VaultRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [jobMatches, setJobMatches] = useState<VaultJobMatchResponse | null>(null);
+  const [jobMatchesLoading, setJobMatchesLoading] = useState(true);
+  const [jobMatchesError, setJobMatchesError] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
     setLoading(true);
+    setRecord(null);
     setError(null);
     getVaultResume(result.source, result.id)
       .then((r) => { if (live) setRecord(r.record); })
       .catch((e: any) => { if (live) setError(e?.message ?? "Failed to load resume"); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [result.source, result.id]);
+  }, [result.source, result.id, revision]);
+
+  useEffect(() => {
+    let live = true;
+    setJobMatches(null);
+    setJobMatchesLoading(true);
+    setJobMatchesError(null);
+    matchVaultResumeJobs(result.source, result.id)
+      .then((r) => { if (live) setJobMatches(r); })
+      .catch((e: any) => { if (live) setJobMatchesError(e?.message ?? "Could not load job matches"); })
+      .finally(() => { if (live) setJobMatchesLoading(false); });
+    return () => { live = false; };
+  }, [result.source, result.id, revision]);
 
   // Close on Escape.
   useEffect(() => {
@@ -323,6 +341,76 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
                   </a>
                 )}
               </div>
+
+              <Section title="Open jobs matching this resume">
+                <p className="text-xs text-muted-foreground mb-3">
+                  Ranked with the existing deterministic job/resume keyword scorer. Matches are review suggestions only; no application is created or sent.
+                </p>
+                {jobMatchesLoading && (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Checking open postings…
+                  </div>
+                )}
+                {jobMatchesError && (
+                  <div className="p-3 rounded-lg border border-destructive/40 bg-destructive/10 text-sm text-destructive" role="alert">
+                    {jobMatchesError}
+                  </div>
+                )}
+                {!jobMatchesLoading && !jobMatchesError && jobMatches && !jobMatches.available && (
+                  <p className="text-sm text-muted-foreground">{jobMatches.unavailableReason}</p>
+                )}
+                {!jobMatchesLoading && !jobMatchesError && jobMatches?.available && jobMatches.matches.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    No open owned or approved public posting shares a recognized job signal with this resume.
+                  </p>
+                )}
+                {jobMatches?.available && jobMatches.matches.length > 0 && (
+                  <>
+                    <div className="text-[10px] font-mono text-muted-foreground mb-1">
+                      Scanned {jobMatches.scannedJobs} posting{jobMatches.scannedJobs === 1 ? "" : "s"}{jobMatches.truncated ? " · scan capped at 500" : ""}
+                    </div>
+                    <ul className="divide-y divide-border">
+                      {jobMatches.matches.map((job: CandidateJobMatch) => (
+                        <li key={job.jobId} className="py-3 flex items-start gap-3">
+                          <span className="rounded border border-teal-500/30 bg-teal-500/10 px-2 py-1 text-xs font-semibold tabular-nums text-teal-300 shrink-0">
+                            {job.score}%
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-medium text-foreground">{job.title}</div>
+                            <div className="text-xs text-muted-foreground">
+                              {[job.companyName, job.location, job.visibility === "owned" ? "Your posting" : "Public posting"].filter(Boolean).join(" · ")}
+                            </div>
+                            <div className="mt-1 text-xs">
+                              <div className="text-emerald-400">Matched: {job.matched.join(", ")}</div>
+                              {job.missing.length > 0 && (
+                                <div className="text-muted-foreground">Not found: {job.missing.slice(0, 10).join(", ")}</div>
+                              )}
+                            </div>
+                          </div>
+                          {job.applyUrl && (
+                            <a
+                              href={job.applyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs text-teal-400 hover:underline shrink-0"
+                            >
+                              <ExternalLink className="w-3 h-3" /> Posting
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </Section>
+
+              {result.source === "application" && (
+                <Section title="Retained candidate copy">
+                  <ApplicationResumeLink key={`${result.id}:${revision}`}
+                    applicationId={result.id} retained={record.hasRetainedResume === true}
+                    onChanged={() => setRevision(value => value + 1)} />
+                </Section>
+              )}
 
               {parsed?.summary && (
                 <Section title="Summary">

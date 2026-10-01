@@ -16,8 +16,63 @@ MANAGED_MARKER=".managed-by-pi-home-passive"
 MANAGED_MARKER_CONTENT="pi-home-passive-source-addon-v1"
 
 usage() {
-  echo "usage: $0 install | update | rollback" >&2
+  echo "usage: $0 install | update | rollback | uninstall" >&2
   return 2
+}
+
+validate_path_parents() {
+  local target="$1" current="/" part
+  [[ "$target" == /* && "$target" != "/" && "$target" != *"//"* &&
+     "$target" != */ && "$target" != *"/../"* && "$target" != *"/./"* &&
+     "$target" != *$'\n'* ]] || {
+    echo "installation paths must be normalized absolute paths: $target" >&2
+    return 1
+  }
+  local -a parts
+  IFS='/' read -r -a parts <<<"${target#/}"
+  for part in "${parts[@]:0:${#parts[@]}-1}"; do
+    [[ -n "$part" ]] || continue
+    current="${current%/}/$part"
+    [[ ! -L "$current" && -d "$current" ]] || {
+      echo "installation path has a missing or symlinked parent: $current" >&2
+      return 1
+    }
+    if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 ]]; then
+      local owner mode
+      owner="$(stat -c '%u' "$current")"
+      mode="$(stat -c '%a' "$current")"
+      [[ "$owner" == 0 ]] || {
+        echo "installation parent is not root-owned: $current" >&2
+        return 1
+      }
+      if (( (8#$mode & 022) != 0 && (8#$mode & 01000) == 0 )); then
+        echo "installation parent is group/world writable without a sticky bit: $current" >&2
+        return 1
+      fi
+    fi
+  done
+}
+
+validate_owned_file() {
+  local file="$1" expected_mode="$2" label="$3"
+  [[ -f "$file" && ! -L "$file" &&
+     "$(stat -c '%a' "$file")" == "$expected_mode" ]] || {
+    echo "$label is not a regular file with mode $expected_mode: $file" >&2
+    return 1
+  }
+  if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 && "$(stat -c '%u' "$file")" != 0 ]]; then
+    echo "$label is not root-owned: $file" >&2
+    return 1
+  fi
+}
+
+directory_is_safe_from_untrusted_writes() {
+  local directory="$1" mode
+  [[ -d "$directory" && ! -L "$directory" ]] || return 1
+  [[ "${PI_HOME_PASSIVE_TESTING:-0}" == 1 ]] && return 0
+  [[ "$(stat -c '%u' "$directory")" == 0 ]] || return 1
+  mode="$(stat -c '%a' "$directory")"
+  (( (8#$mode & 022) == 0 ))
 }
 
 safe_link_target() {
@@ -47,11 +102,219 @@ validate_unit_path() {
       echo "refusing to replace non-regular unit path: $target" >&2
       return 1
     }
+    validate_owned_file "$target" 644 "systemd unit" || return 1
     cmp -s "$target" "$staged" || {
       echo "refusing to replace an existing unit not owned by this add-on: $target" >&2
       return 1
     }
   fi
+}
+
+uninstall_addon() {
+  local temp current_target="" previous_target="" identity_status
+  local prefix_exists=false service_exists=false timer_exists=false
+  [[ "$PREFIX" != "/" && "$UNIT_DIR" != "/" && "$STATE_ROOT" != "/" ]] || {
+    echo "refusing add-on paths at the filesystem root" >&2
+    return 1
+  }
+  temp="$(mktemp -d)"
+  trap 'rm -rf "$temp"; trap - RETURN' RETURN
+  render_unit "$SOURCE_DIR/pi-home-passive-sample.service" "$temp/$SERVICE"
+  cp "$SOURCE_DIR/pi-home-passive-sample.timer" "$temp/$TIMER"
+
+  validate_path_parents "$PREFIX" || return 1
+  validate_path_parents "$UNIT_DIR/$SERVICE" || return 1
+  validate_path_parents "$STATE_ROOT" || return 1
+  [[ -d "$UNIT_DIR" && ! -L "$UNIT_DIR" ]] || {
+    echo "systemd unit directory is unavailable or unsafe: $UNIT_DIR" >&2
+    return 1
+  }
+  if ! directory_is_safe_from_untrusted_writes "$UNIT_DIR"; then
+    echo "systemd unit directory is not root-owned and private from untrusted writes" >&2
+    return 1
+  fi
+  if [[ -e "$PREFIX" || -L "$PREFIX" ]]; then
+    [[ -d "$PREFIX" && ! -L "$PREFIX" &&
+       -f "$PREFIX/$MANAGED_MARKER" && ! -L "$PREFIX/$MANAGED_MARKER" &&
+       "$(stat -c '%a' "$PREFIX/$MANAGED_MARKER")" == 600 &&
+       "$(cat "$PREFIX/$MANAGED_MARKER")" == "$MANAGED_MARKER_CONTENT" ]] || {
+      echo "refusing to uninstall an unmarked or unsafe add-on directory: $PREFIX" >&2
+      return 1
+    }
+    if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 &&
+          ( "$(stat -c '%u' "$PREFIX/$MANAGED_MARKER")" != 0 ||
+            "$(stat -c '%a' "$PREFIX/$MANAGED_MARKER")" != 600 ) ]]; then
+      echo "add-on directory or ownership marker is not root-controlled" >&2
+      return 1
+    fi
+    directory_is_safe_from_untrusted_writes "$PREFIX" || {
+      echo "add-on directory is not root-controlled or is writable by untrusted users" >&2
+      return 1
+    }
+    prefix_exists=true
+    if [[ -e "$CURRENT" || -L "$CURRENT" ]]; then
+      current_target="$(safe_link_target "$CURRENT")" || {
+        echo "refusing to remove an unmanaged current collector pointer" >&2
+        return 1
+      }
+    fi
+    if [[ -e "$PREVIOUS" || -L "$PREVIOUS" ]]; then
+      previous_target="$(safe_link_target "$PREVIOUS")" || {
+        echo "refusing to remove an unmanaged previous collector pointer" >&2
+        return 1
+      }
+    fi
+    if [[ -e "$PREFIX/versions" || -L "$PREFIX/versions" ]]; then
+      [[ -d "$PREFIX/versions" && ! -L "$PREFIX/versions" ]] || {
+        echo "refusing to remove an unsafe collector versions directory" >&2
+        return 1
+      }
+      if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 &&
+            ( "$(stat -c '%u' "$PREFIX/versions")" != 0 ||
+              "$(stat -c '%a' "$PREFIX/versions")" != 755 ) ]]; then
+        echo "collector versions directory is not root-owned mode 755" >&2
+        return 1
+      fi
+      local version_entry version
+      while IFS= read -r -d '' version_entry; do
+        version="${version_entry##*/}"
+        [[ "$version" =~ ^[a-f0-9]{64}$ &&
+           -d "$version_entry" && ! -L "$version_entry" &&
+           -f "$version_entry/pi-home-passive-collector.mjs" &&
+           ! -L "$version_entry/pi-home-passive-collector.mjs" &&
+           "$(sha256sum "$version_entry/pi-home-passive-collector.mjs" | cut -d' ' -f1)" == "$version" ]] || {
+          echo "refusing to remove an unmanaged or corrupt collector version: $version_entry" >&2
+          return 1
+        }
+        if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 &&
+              ( "$(stat -c '%u' "$version_entry")" != 0 ||
+                "$(stat -c '%u' "$version_entry/pi-home-passive-collector.mjs")" != 0 ||
+                "$(stat -c '%a' "$version_entry")" != 755 ||
+                "$(stat -c '%a' "$version_entry/pi-home-passive-collector.mjs")" != 755 ) ]]; then
+          echo "collector version is not root-controlled: $version_entry" >&2
+          return 1
+        fi
+        local version_extra
+        version_extra="$(find "$version_entry" -mindepth 1 -maxdepth 1 \
+          ! -name pi-home-passive-collector.mjs -print -quit)"
+        [[ -z "$version_extra" ]] || {
+          echo "refusing to remove unmanaged collector-version content: $version_extra" >&2
+          return 1
+        }
+      done < <(find "$PREFIX/versions" -mindepth 1 -maxdepth 1 -print0)
+    fi
+    local extra
+    extra="$(find "$PREFIX" -mindepth 1 -maxdepth 1 \
+      ! -name "$MANAGED_MARKER" ! -name current ! -name previous ! -name versions -print -quit)"
+    [[ -z "$extra" ]] || {
+      echo "refusing to remove unmanaged add-on content: $extra" >&2
+      return 1
+    }
+  fi
+
+  if [[ -e "$UNIT_DIR/$SERVICE" || -L "$UNIT_DIR/$SERVICE" ]]; then
+    validate_owned_file "$UNIT_DIR/$SERVICE" 644 "systemd service unit" || return 1
+    cmp -s "$UNIT_DIR/$SERVICE" "$temp/$SERVICE" || {
+      echo "refusing to remove a service unit not owned by this add-on" >&2
+      return 1
+    }
+    cp -p "$UNIT_DIR/$SERVICE" "$temp/saved-$SERVICE"
+    service_exists=true
+  fi
+  if [[ -e "$UNIT_DIR/$TIMER" || -L "$UNIT_DIR/$TIMER" ]]; then
+    validate_owned_file "$UNIT_DIR/$TIMER" 644 "systemd timer unit" || return 1
+    cmp -s "$UNIT_DIR/$TIMER" "$temp/$TIMER" || {
+      echo "refusing to remove a timer unit not owned by this add-on" >&2
+      return 1
+    }
+    cp -p "$UNIT_DIR/$TIMER" "$temp/saved-$TIMER"
+    timer_exists=true
+  fi
+  if [[ -e "$STATE_ROOT" || -L "$STATE_ROOT" ]]; then
+    [[ -d "$STATE_ROOT" && ! -L "$STATE_ROOT" &&
+       "$(stat -c '%a' "$STATE_ROOT")" == 700 &&
+       -f "$STATE_ROOT/$MANAGED_MARKER" && ! -L "$STATE_ROOT/$MANAGED_MARKER" &&
+       "$(stat -c '%a' "$STATE_ROOT/$MANAGED_MARKER")" == 600 &&
+       "$(cat "$STATE_ROOT/$MANAGED_MARKER")" == "$MANAGED_MARKER_CONTENT" ]] || {
+      echo "refusing to uninstall from an unmarked or unsafe diagnostics state directory" >&2
+      return 1
+    }
+    if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 &&
+          ( "$(stat -c '%u' "$STATE_ROOT")" != 0 ||
+            "$(stat -c '%u' "$STATE_ROOT/$MANAGED_MARKER")" != 0 ) ]]; then
+      echo "diagnostics state is not root-owned" >&2
+      return 1
+    fi
+    if [[ -e "$STATE_ROOT/measurements.json" || -L "$STATE_ROOT/measurements.json" ]]; then
+      validate_owned_file "$STATE_ROOT/measurements.json" 600 "diagnostics report" || return 1
+    fi
+    local extra_state
+    extra_state="$(find "$STATE_ROOT" -mindepth 1 -maxdepth 1 \
+      ! -name "$MANAGED_MARKER" ! -name measurements.json -print -quit)"
+    [[ -z "$extra_state" ]] || {
+      echo "refusing to remove from diagnostics state containing unmanaged content" >&2
+      return 1
+    }
+  fi
+
+  if [[ "$prefix_exists" != true && "$service_exists" != true &&
+        "$timer_exists" != true ]]; then
+    echo "Passive Home Networking add-on is already uninstalled; local diagnostics data was preserved."
+    return 0
+  fi
+
+  if [[ "$prefix_exists" == true || "$service_exists" == true || "$timer_exists" == true ]]; then
+    [[ -x "$FLEET_AGENT" ]] || {
+      echo "cannot safely uninstall an active add-on without its enrolled fleet agent" >&2
+      return 1
+    }
+    identity_status="$("$FLEET_AGENT" identity-status 2>/dev/null)" || {
+      echo "cannot verify the enrolled Pi identity; add-on files were not removed" >&2
+      return 1
+    }
+    node - "$identity_status" <<'NODE' || {
+const status = JSON.parse(process.argv[2]);
+if (status.nodeId !== "pi1-sovereign" || status.role !== "sovereign" ||
+    status.keyId !== "pi1-sovereign-ed25519" ||
+    status.localEnrollmentConfigured !== true || status.privateKeyPresent !== true ||
+    typeof status.publicKeyFingerprintSha256 !== "string" ||
+    !/^[a-f0-9]{64}$/i.test(status.publicKeyFingerprintSha256)) {
+  throw new Error("verified enrolled Sovereign Pi1 identity required");
+}
+NODE
+      echo "identity mismatch; refusing to uninstall a Sovereign Pi1 add-on from another node" >&2
+      return 1
+    }
+    "$FLEET_AGENT" set-host-diagnostics off || {
+      echo "could not disable signed host-diagnostics reporting; add-on files were not removed" >&2
+      return 1
+    }
+  fi
+
+  if ! "$SYSTEMCTL" disable --now "$TIMER"; then
+    echo "could not stop and disable the timer; add-on files remain installed and signed diagnostics are opted out" >&2
+    return 1
+  fi
+  rm -f "$UNIT_DIR/$SERVICE" "$UNIT_DIR/$TIMER"
+  if ! "$SYSTEMCTL" daemon-reload; then
+    [[ "$service_exists" != true ]] || cp -p "$temp/saved-$SERVICE" "$UNIT_DIR/$SERVICE"
+    [[ "$timer_exists" != true ]] || cp -p "$temp/saved-$TIMER" "$UNIT_DIR/$TIMER"
+    "$SYSTEMCTL" daemon-reload >/dev/null 2>&1 || true
+    "$SYSTEMCTL" enable --now "$TIMER" >/dev/null 2>&1 || true
+    echo "systemd reload failed; prior units were restored and the timer re-enabled where possible" >&2
+    return 1
+  fi
+  if [[ "$prefix_exists" == true ]]; then
+    rm -f "$CURRENT" "$PREVIOUS"
+    rm -rf "$PREFIX/versions"
+    rm -f "$PREFIX/$MANAGED_MARKER"
+    rmdir "$PREFIX" || {
+      echo "add-on units are removed, but the now-empty installation directory could not be removed: $PREFIX" >&2
+      return 1
+    }
+  fi
+  echo "Passive Home Networking add-on uninstalled; local diagnostics data was preserved at $STATE_ROOT."
+  echo "Signed host-diagnostics reporting was opted out; fleet agent installation, keys, identity, other services, router, and network settings were unchanged."
 }
 
 install_owned_unit() {
@@ -176,7 +439,8 @@ run_systemd() {
 main() {
   [[ $# -eq 1 ]] || usage
   local action="$1"
-  [[ "$action" == install || "$action" == update || "$action" == rollback ]] || usage
+  [[ "$action" == install || "$action" == update ||
+     "$action" == rollback || "$action" == uninstall ]] || usage
   if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 && "$EUID" -ne 0 ]]; then
     echo "run this opt-in installer as root on the physical Sovereign Pi" >&2
     return 1
@@ -200,11 +464,15 @@ main() {
     echo "required command unavailable: $INSTALL_COMMAND" >&2
     return 1
   }
-  validate_hardware_gate || return 1
   [[ -x "$SYSTEMCTL" ]] || command -v "$SYSTEMCTL" >/dev/null || {
     echo "required command unavailable: $SYSTEMCTL" >&2
     return 1
   }
+  if [[ "$action" == uninstall ]]; then
+    uninstall_addon
+    return $?
+  fi
+  validate_hardware_gate || return 1
   [[ -x "$FLEET_AGENT" ]] || {
     echo "signed Pi fleet agent is unavailable; this add-on requires an already-enrolled Sovereign Pi1" >&2
     return 1
@@ -217,6 +485,7 @@ main() {
   node - "$identity_status" <<'NODE' || {
 const status = JSON.parse(process.argv[2]);
 if (status.nodeId !== "pi1-sovereign" || status.role !== "sovereign" ||
+    status.keyId !== "pi1-sovereign-ed25519" ||
     status.localEnrollmentConfigured !== true || status.privateKeyPresent !== true ||
     typeof status.publicKeyFingerprintSha256 !== "string" ||
     !/^[a-f0-9]{64}$/i.test(status.publicKeyFingerprintSha256)) {
@@ -231,8 +500,19 @@ NODE
     echo "refusing symlinked installation directory" >&2
     return 1
   }
+  [[ "$PREFIX" != "/" && "$UNIT_DIR" != "/" && "$STATE_ROOT" != "/" ]] || {
+    echo "refusing installation paths at the filesystem root" >&2
+    return 1
+  }
+  validate_path_parents "$PREFIX" || return 1
+  validate_path_parents "$UNIT_DIR/$SERVICE" || return 1
+  validate_path_parents "$STATE_ROOT" || return 1
   [[ -d "$UNIT_DIR" ]] || {
     echo "systemd unit directory is unavailable: $UNIT_DIR" >&2
+    return 1
+  }
+  directory_is_safe_from_untrusted_writes "$UNIT_DIR" || {
+    echo "systemd unit directory is not root-controlled or is writable by untrusted users" >&2
     return 1
   }
   local old_current="" old_previous=""
@@ -295,8 +575,8 @@ NODE
       }
       local versions_mode
       versions_mode="$(stat -c '%a' "$PREFIX/versions")"
-      (( (8#$versions_mode & 18) == 0 )) || {
-        echo "existing versions directory is group/world writable: $PREFIX/versions" >&2
+      [[ "$versions_mode" == 755 ]] || {
+        echo "existing versions directory is not mode 755: $PREFIX/versions" >&2
         return 1
       }
     fi
@@ -310,6 +590,14 @@ NODE
         echo "refusing to modify unmanaged or invalid version directory: $version_entry" >&2
         return 1
       }
+      if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 &&
+            ( "$(stat -c '%u' "$version_entry")" != 0 ||
+              "$(stat -c '%a' "$version_entry")" != 755 ||
+              "$(stat -c '%u' "$version_entry/pi-home-passive-collector.mjs")" != 0 ||
+              "$(stat -c '%a' "$version_entry/pi-home-passive-collector.mjs")" != 755 ) ]]; then
+        echo "existing collector version is not root-owned mode 755: $version_entry" >&2
+        return 1
+      fi
     done < <(find "$PREFIX/versions" -mindepth 1 -maxdepth 1 -print0)
   fi
   if [[ -e "$STATE_ROOT" ]]; then
@@ -330,6 +618,9 @@ NODE
     if [[ "${PI_HOME_PASSIVE_TESTING:-0}" != 1 && "$(stat -c '%u' "$STATE_ROOT")" != 0 ]]; then
       echo "existing state directory is not root-owned; refusing changes: $STATE_ROOT" >&2
       return 1
+    fi
+    if [[ -e "$STATE_ROOT/measurements.json" ]]; then
+      validate_owned_file "$STATE_ROOT/measurements.json" 600 "passive diagnostics report" || return 1
     fi
     local state_entry
     state_entry="$(find "$STATE_ROOT" -mindepth 1 -maxdepth 1 \
@@ -433,7 +724,7 @@ NODE
     echo "Passive Home Networking add-on installed/updated: $CURRENT."
   fi
   echo "Only local host diagnostics and bounded kernel neighbour-cache observations are collected."
-  echo "No router changes, network scans, traffic/AP metrics, or fleet-agent changes were made."
+  echo "No router changes, network scans, packet captures, traffic/AP metrics, or fleet-agent installation changes were made."
 }
 
 main "$@"

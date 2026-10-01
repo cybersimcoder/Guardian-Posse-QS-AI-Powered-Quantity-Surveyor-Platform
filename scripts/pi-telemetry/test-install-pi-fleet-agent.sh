@@ -18,6 +18,112 @@ assert_eq() {
   }
 }
 
+# The opt-in path is available only for an already-enrolled canonical Pi1.
+optin_config="$tmp/optin-agent.json"
+optin_agent="$tmp/optin-agent"
+optin_data="$tmp/optin-data"
+optin_prefix="$tmp/optin-prefix"
+optin_state="$tmp/optin-state"
+optin_addon="$tmp/optin-addon-installer"
+cat >"$optin_config" <<'JSON'
+{"apiBaseUrl":"https://hub.example","nodeId":"pi1-sovereign","role":"sovereign","label":"Sovereign Pi","keyId":"pi1-sovereign-ed25519","enrolled":true,"operatorMetadata":{"keep":true}}
+JSON
+cat >"$optin_agent" <<'AGENT'
+#!/usr/bin/env bash
+set -eu
+case "$1" in
+  identity-status)
+    printf '%s\n' '{"nodeId":"pi1-sovereign","role":"sovereign","keyId":"pi1-sovereign-ed25519","localEnrollmentConfigured":true,"privateKeyPresent":true,"publicKeyFingerprintSha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}'
+    ;;
+  set-host-diagnostics)
+    [[ "${2:-}" == on ]] || exit 2
+    node - "$PI_FLEET_CONFIG" <<'NODE'
+const fs = require("fs");
+const file = process.argv[2];
+const current = JSON.parse(fs.readFileSync(file, "utf8"));
+fs.writeFileSync(file, JSON.stringify({ ...current, includeHostDiagnostics: true }) + "\n", { mode: 0o600 });
+NODE
+    ;;
+  *) exit 2 ;;
+esac
+AGENT
+chmod +x "$optin_agent"
+require_existing_sovereign_enrollment "$optin_config" "$optin_agent" "$optin_data"
+cat >"$optin_addon" <<'ADDON'
+#!/usr/bin/env bash
+set -eu
+[[ "$1" == install ]]
+mkdir -p "$PI_HOME_PASSIVE_PREFIX/current"
+cat >"$PI_HOME_PASSIVE_PREFIX/current/pi-home-passive-collector.mjs" <<'COLLECTOR'
+#!/usr/bin/env bash
+[[ "$1" == --once && -n "$PI_HOME_PASSIVE_OUTPUT" ]]
+mkdir -p "$(dirname "$PI_HOME_PASSIVE_OUTPUT")"
+printf '%s\n' '{"schemaVersion":1,"source":"local_host_diagnostics"}' >"$PI_HOME_PASSIVE_OUTPUT"
+COLLECTOR
+chmod +x "$PI_HOME_PASSIVE_PREFIX/current/pi-home-passive-collector.mjs"
+ADDON
+chmod +x "$optin_addon"
+before_identity="$(node -e 'const c=require(process.argv[1]); delete c.includeHostDiagnostics; process.stdout.write(JSON.stringify(c))' "$optin_config")"
+activation_output="$(activate_passive_host_diagnostics "$optin_addon" "$optin_config" \
+  "$optin_agent" "$optin_data" "$optin_prefix" "$optin_state" 2>&1)"
+[[ "$activation_output" == *"running fleet agent reads the updated protected config"* ]] ||
+  { echo "opt-in activation did not report safe running-agent config behavior" >&2; exit 1; }
+node - "$optin_config" "$before_identity" <<'NODE'
+const fs = require("fs");
+const config = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const before = JSON.parse(process.argv[3]);
+if (config.includeHostDiagnostics !== true) throw new Error("diagnostics opt-in was not enabled");
+delete config.includeHostDiagnostics;
+if (JSON.stringify(config) !== JSON.stringify(before)) throw new Error("opt-in changed fleet identity/configuration");
+NODE
+[[ -f "$optin_state/measurements.json" ]] || { echo "collector was not run to create a fresh report" >&2; exit 1; }
+
+cat >"$optin_config" <<'JSON'
+{"apiBaseUrl":"https://hub.example","nodeId":"pi1-sovereign","role":"sovereign","label":"Sovereign Pi","enrolled":false}
+JSON
+if require_existing_sovereign_enrollment "$optin_config" "$optin_agent" "$optin_data" >/dev/null 2>&1; then
+  echo "pending enrollment was accepted for diagnostics opt-in" >&2
+  exit 1
+fi
+[[ "$(node -e 'process.stdout.write(String(require(process.argv[1]).includeHostDiagnostics))' "$optin_config")" == "undefined" ]] ||
+  { echo "pending enrollment mutated diagnostics configuration" >&2; exit 1; }
+
+# Collector/installer failure must leave diagnostics disabled and never expose
+# any enrollment material in operator-facing output.
+cat >"$optin_config" <<'JSON'
+{"apiBaseUrl":"https://hub.example","nodeId":"pi1-sovereign","role":"sovereign","label":"Sovereign Pi","keyId":"pi1-sovereign-ed25519","enrolled":true}
+JSON
+cat >"$optin_addon" <<'ADDON'
+#!/usr/bin/env bash
+exit 1
+ADDON
+chmod +x "$optin_addon"
+if failure_output="$(activate_passive_host_diagnostics "$optin_addon" "$optin_config" \
+  "$optin_agent" "$optin_data" "$optin_prefix" "$optin_state" 2>&1)"; then
+  echo "failed collector installer gates were accepted" >&2
+  exit 1
+fi
+[[ "$failure_output" != *"ticket"* && "$failure_output" != *"private key"* ]] ||
+  { echo "opt-in failure output exposed secret-related material" >&2; exit 1; }
+[[ "$(node -e 'process.stdout.write(String(require(process.argv[1]).includeHostDiagnostics))' "$optin_config")" == "undefined" ]] ||
+  { echo "failed opt-in enabled diagnostics" >&2; exit 1; }
+
+cat >"$optin_addon" <<'ADDON'
+#!/usr/bin/env bash
+set -eu
+mkdir -p "$PI_HOME_PASSIVE_PREFIX/current"
+printf '#!/bin/sh\nexit 1\n' >"$PI_HOME_PASSIVE_PREFIX/current/pi-home-passive-collector.mjs"
+chmod +x "$PI_HOME_PASSIVE_PREFIX/current/pi-home-passive-collector.mjs"
+ADDON
+chmod +x "$optin_addon"
+if activate_passive_host_diagnostics "$optin_addon" "$optin_config" \
+  "$optin_agent" "$optin_data" "$optin_prefix" "$optin_state" >/dev/null 2>&1; then
+  echo "collector execution failure was accepted for diagnostics opt-in" >&2
+  exit 1
+fi
+[[ "$(node -e 'process.stdout.write(String(require(process.argv[1]).includeHostDiagnostics))' "$optin_config")" == "undefined" ]] ||
+  { echo "collector failure enabled signed diagnostics" >&2; exit 1; }
+
 chown() {
   [[ "$1" == "root:root" ]] || return 1
   printf '%s\n' "$2" >>"$tmp/chown-calls"

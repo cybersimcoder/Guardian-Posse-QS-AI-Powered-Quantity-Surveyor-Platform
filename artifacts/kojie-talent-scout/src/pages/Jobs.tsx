@@ -2640,7 +2640,7 @@ function ContractLeadsTab() {
                       {fmtUSD(r.awardAmount)}
                     </span>
                     {r.naicsCode && (
-                      <span className="text-[11px] font-mono text-muted-foreground">NAICS {r.naicsCode}</span>
+                      <span className="text-[11px] font-mono text-muted-foreground">Award NAICS {r.naicsCode}</span>
                     )}
                   </div>
                   <div className="text-xs text-muted-foreground mb-1 truncate">

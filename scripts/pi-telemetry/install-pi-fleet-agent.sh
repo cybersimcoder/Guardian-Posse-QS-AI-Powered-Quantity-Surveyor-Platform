@@ -182,6 +182,64 @@ try {
 NODE
 }
 
+require_existing_sovereign_enrollment() {
+  local config_file="$1" agent_file="$2" data_root="$3" status
+  [[ -f "$config_file" && ! -L "$config_file" && -x "$agent_file" ]] || {
+    echo "passive host diagnostics require an existing enrolled Sovereign Pi1; no changes made" >&2
+    return 1
+  }
+  status="$(PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" \
+    "$agent_file" identity-status 2>/dev/null)" || {
+    echo "could not verify existing Sovereign Pi1 enrollment; no changes made" >&2
+    return 1
+  }
+  node - "$config_file" "$status" <<'NODE' || {
+const fs = require("fs");
+try {
+  const config = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+  const status = JSON.parse(process.argv[3]);
+  if (config.nodeId !== "pi1-sovereign" || config.role !== "sovereign" ||
+      config.enrolled !== true || config.keyId !== "pi1-sovereign-ed25519" ||
+      status.nodeId !== "pi1-sovereign" || status.role !== "sovereign" ||
+      status.localEnrollmentConfigured !== true || status.privateKeyPresent !== true ||
+      status.keyId !== "pi1-sovereign-ed25519" ||
+      typeof status.publicKeyFingerprintSha256 !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(status.publicKeyFingerprintSha256)) process.exit(1);
+} catch { process.exit(1); }
+NODE
+    echo "passive host diagnostics require a verified, already-enrolled Sovereign Pi1; no changes made" >&2
+    return 1
+  }
+}
+
+activate_passive_host_diagnostics() {
+  local addon_installer="$1" config_file="$2" agent_file="$3"
+  local data_root="$4" prefix="$5" state_root="$6" collector
+  [[ -f "$addon_installer" && ! -L "$addon_installer" ]] || {
+    echo "passive diagnostics installer is unavailable; diagnostics remain disabled" >&2
+    return 1
+  }
+  if ! PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" \
+      PI_HOME_PASSIVE_AGENT="$agent_file" PI_HOME_PASSIVE_PREFIX="$prefix" \
+      PI_HOME_PASSIVE_STATE_ROOT="$state_root" \
+      bash "$addon_installer" install; then
+    echo "passive diagnostics installer gates failed; diagnostics remain disabled" >&2
+    return 1
+  fi
+  collector="$prefix/current/pi-home-passive-collector.mjs"
+  if ! PI_HOME_PASSIVE_OUTPUT="$state_root/measurements.json" \
+      "$collector" --once >/dev/null; then
+    echo "passive collector could not produce a fresh report; signed diagnostics remain disabled" >&2
+    return 1
+  fi
+  if ! PI_FLEET_CONFIG="$config_file" PI_FLEET_ROOT="$data_root" \
+      "$agent_file" set-host-diagnostics on; then
+    echo "fleet agent refused the diagnostics opt-in; signed diagnostics remain disabled" >&2
+    return 1
+  fi
+  echo "Passive host diagnostics opted in; the running fleet agent reads the updated protected config on its next receipt."
+}
+
 announce_pi_bonjour() {
   local role="$1"
   local services_dir="${PI_FLEET_AVAHI_SERVICES_DIR:-/etc/avahi/services}"
@@ -374,6 +432,7 @@ NODE
 
 install_main_impl() {
 local API="" ROLE="" NODE_ID="" ROLE_SET=false NODE_ID_SET=false
+local ENABLE_PASSIVE_HOST_DIAGNOSTICS=false
 while (($#)); do
   case "$1" in
     --api-url)
@@ -385,6 +444,8 @@ while (($#)); do
     --node-id)
       (($# >= 2)) || { echo "--node-id requires a value" >&2; return 2; }
       NODE_ID="$2"; NODE_ID_SET=true; shift 2 ;;
+    --enable-passive-host-diagnostics)
+      ENABLE_PASSIVE_HOST_DIAGNOSTICS=true; shift ;;
     *) echo "unknown option: $1" >&2; return 2 ;;
   esac
 done
@@ -435,6 +496,14 @@ NODE
   resolved="$(resolve_identity "$config_source" "$ROLE_SET" "$ROLE" "$NODE_ID_SET" "$NODE_ID" "$API")" || return $?
 ROLE="${resolved%%$'\n'*}"
 NODE_ID="${resolved#*$'\n'}"
+
+  if [[ "$ENABLE_PASSIVE_HOST_DIAGNOSTICS" == true ]]; then
+    [[ "$ROLE" == sovereign && "$NODE_ID" == pi1-sovereign ]] || {
+      echo "passive host diagnostics opt-in is restricted to the canonical Sovereign Pi1" >&2
+      return 1
+    }
+    require_existing_sovereign_enrollment "$config_file" "$agent_file" "$data_root" || return 1
+  fi
 
   install -d -o root -g root -m 700 "$config_dir" "$data_dir" "$data_dir/spool" "$agent_dir" "$unit_dir" || return 1
   staged_config="$(mktemp "${config_file}.stage.XXXXXX")" || return 1
@@ -508,6 +577,17 @@ NODE
       [[ "$_pi_fresh" == "yes" ]] && break
       sleep 1
     done
+  fi
+  if [[ "$ENABLE_PASSIVE_HOST_DIAGNOSTICS" == true ]]; then
+    [[ "$_pi_enrolled" == "yes" ]] || {
+      echo "enrollment is no longer verified; passive host diagnostics remain disabled" >&2
+      return 1
+    }
+    activate_passive_host_diagnostics \
+      "$(dirname "${BASH_SOURCE[0]}")/install-pi-home-passive.sh" \
+      "$config_file" "$agent_file" "$data_root" \
+      "${PI_HOME_PASSIVE_PREFIX:-/usr/local/libexec/pi-home-passive}" \
+      "${PI_HOME_PASSIVE_STATE_ROOT:-$data_root/home-network-passive}" || return 1
   fi
   print_install_identity "$_pi_status"
 }

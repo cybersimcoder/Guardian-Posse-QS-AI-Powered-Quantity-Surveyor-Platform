@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
-import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, BookOpen, Bot, Server, Shield, Zap, ArrowLeftRight, ShieldAlert, Package, Sunrise, ClipboardCheck } from "lucide-react";
+import { Users, Inbox, Brain, LogOut, Search, GitBranch, Briefcase, Gauge, Phone, Sparkles, Archive, ShieldCheck, Package, Sunrise, ClipboardCheck } from "lucide-react";
 import { useClerk } from "@clerk/react";
 import { KojieLogo } from "@/components/Logo";
 import { RecruitingNav } from "@/components/RecruitingNav";
@@ -35,7 +35,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/jobs",                 label: "Job Board",    icon: Briefcase },
         { href: "/app/sources",          label: "Sources",      icon: Search },
         { href: "/app/scouts",           label: "Scouts",       icon: Users },
-        { href: "/app/finder",           label: "Lead Finder",  icon: Search },
         { href: "/app/vault",            label: "Resume Vault", icon: Archive },
       ],
     },
@@ -51,27 +50,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         { href: "/app/feedback",         label: "Learning",     icon: Brain },
       ],
     },
-    {
-      section: "Governance",
-      items: [
-        { href: "/app/compliance-brief", label: "Compliance",   icon: ShieldCheck },
-        { href: "/app/risk-register",    label: "AI Risk Register", icon: ShieldAlert },
-      ],
-    },
-    {
-      section: "SpiderClaw Operations",
-      items: [
-        { href: "/app/spiderclaw",         label: "SpiderClaw AI",    icon: Bot },
-        { href: "/app/spiderclaw-deploy",  label: "Pi Deployment",    icon: Server },
-        { href: "/app/spiderclaw-posture", label: "Posture Report",   icon: Shield },
-        { href: "/app/spiderclaw-ops",     label: "Ops Center",       icon: Zap },
-        { href: "/app/spiderclaw-pipeline",label: "Data Pipeline",    icon: ArrowLeftRight },
-      ],
-    },
-    ...(session?.isAdmin ? [{
-      section: "Admin",
-      items: [{ href: "/guardian-qs/recruiting-moderation", label: "Job Moderation", icon: ShieldCheck, external: true }],
-    }] : []),
   ];
 
   function handleSignOut() {
@@ -159,27 +137,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          <Link
-            href="/how-it-works"
-            className="group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
-          >
-            <BookOpen className="w-4 h-4 transition-transform group-hover:scale-110" />
-            How it works
-          </Link>
-          <a
-            href="/products"
-            className="group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
-          >
-            <Package className="w-4 h-4 transition-transform group-hover:scale-110" />
-            Products catalogue
-          </a>
-          <a
-            href="/guardianposse-grid/spiderclaw-standalone"
-            className="group w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"
-          >
-            <Bot className="w-4 h-4 transition-transform group-hover:scale-110" />
-            SpiderClaw Standalone
-          </a>
           <button
             onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-white/50 hover:text-white/90 hover:bg-white/[0.04] transition-all"

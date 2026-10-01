@@ -13,9 +13,25 @@ if (!JWT_SECRET) {
 
 // ── Token helpers ─────────────────────────────────────────────────────────────
 
+export interface VerifiedSessionToken {
+  email: string;
+  isAdmin: boolean;
+  verifiedClerkUserId?: string;
+}
+
+function isCanonicalClerkUserId(value: unknown): value is string {
+  return typeof value === "string" && /^user_[A-Za-z0-9_-]+$/.test(value);
+}
+
 export function generateToken(email: string, isAdmin: boolean): string {
   if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
   return jwt.sign({ email, isAdmin }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
+}
+
+export function generateClerkExchangeToken(email: string, isAdmin: boolean, clerkUserId: string): string {
+  if (!JWT_SECRET) throw new Error("SESSION_SECRET not configured");
+  if (!isCanonicalClerkUserId(clerkUserId)) throw new Error("Canonical Clerk user ID required");
+  return jwt.sign({ email, isAdmin, source: "clerk", clerkUserId }, JWT_SECRET, { expiresIn: TOKEN_EXPIRY });
 }
 
 export function generateActionToken(email: string, action: string): string {
@@ -23,7 +39,7 @@ export function generateActionToken(email: string, action: string): string {
   return jwt.sign({ sub: email, action, purpose: "admin_action_otp" }, JWT_SECRET, { expiresIn: "5m" });
 }
 
-export function verifyToken(token: string): { email: string; isAdmin: boolean } | null {
+export function verifyToken(token: string): VerifiedSessionToken | null {
   if (!JWT_SECRET) return null;
   try {
     const payload = jwt.verify(token, JWT_SECRET) as Record<string, unknown>;
@@ -41,7 +57,13 @@ export function verifyToken(token: string): { email: string; isAdmin: boolean } 
     ) {
       return null;
     }
-    return { email: payload.email, isAdmin: payload.isAdmin };
+    return {
+      email: payload.email,
+      isAdmin: payload.isAdmin,
+      ...(payload.source === "clerk" && isCanonicalClerkUserId(payload.clerkUserId)
+        ? { verifiedClerkUserId: payload.clerkUserId }
+        : {}),
+    };
   } catch {
     return null;
   }
@@ -140,12 +162,26 @@ export function requireSuperAdmin(req: Request, res: Response, next: NextFunctio
 // in kojie-tools but still surfaces a signed-in guardian-qs user's existing
 // email-scoped contacts/pipeline/notes.
 export function optionalAuth(req: Request, _res: Response, next: NextFunction): void {
+  const authenticatedReq = req as Request & {
+    verifiedEmail?: string;
+    verifiedIsAdmin?: boolean;
+    verifiedClerkUserId?: string;
+  };
+  // Never let request properties supplied by earlier untrusted middleware be
+  // mistaken for claims verified from this request's signed API token.
+  delete authenticatedReq.verifiedEmail;
+  delete authenticatedReq.verifiedIsAdmin;
+  delete authenticatedReq.verifiedClerkUserId;
+
   const authHeader = req.headers["authorization"] as string | undefined;
   if (authHeader?.startsWith("Bearer ")) {
     const payload = verifyToken(authHeader.slice(7));
     if (payload) {
-      (req as any).verifiedEmail = payload.email;
-      (req as any).verifiedIsAdmin = payload.isAdmin;
+      authenticatedReq.verifiedEmail = payload.email;
+      authenticatedReq.verifiedIsAdmin = payload.isAdmin;
+      if (payload.verifiedClerkUserId) {
+        authenticatedReq.verifiedClerkUserId = payload.verifiedClerkUserId;
+      }
     }
   }
   next();

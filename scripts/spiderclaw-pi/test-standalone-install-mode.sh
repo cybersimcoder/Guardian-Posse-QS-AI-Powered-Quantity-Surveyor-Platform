@@ -137,6 +137,8 @@ assert receipt["bundleSha256"] is None
 assert receipt["webSurfacesReady"] is False
 assert receipt["webSurfacesChecked"] == []
 assert "archive digest unavailable" in receipt["attestation"]
+assert receipt["localRuntime"].startswith("AVAILABLE:")
+assert receipt["installationAcceptance"].startswith("NOT_READY:")
 assert "status" not in receipt
 PY
   then
@@ -148,6 +150,24 @@ PY
 else
   bad "governance-gate control-flow success path writes local-only receipt without undefined logger"
   cat "$TMP/gate.out"
+fi
+set +e
+bash -s -- "$INSTALLER" "$BUNDLE" "$TMP/gate-keys" >"$TMP/acceptance.out" 2>&1 <<'UNIT'
+set -euo pipefail
+source <(sed '/^require_root$/,$d' "$1")
+STANDALONE_EXTRACTED_ROOT="$2"
+INSTALLATION_RECEIPT="$3/installation-readiness.json"
+write_installation_readiness_receipt
+UNIT
+acceptance_rc=$?
+set -e
+if [ "$acceptance_rc" -eq 20 ] &&
+   grep -Fq 'governed installation acceptance remains NOT_READY' "$TMP/acceptance.out" &&
+   [ ! -e "$TMP/gate-keys/installation-readiness.json" ]; then
+  ok "extracted standalone install refuses READY when archive-bound and governed acceptance evidence are missing"
+else
+  bad "extracted standalone install refuses READY when archive-bound and governed acceptance evidence are missing"
+  cat "$TMP/acceptance.out"
 fi
 
 if SPIDERCLAW_INSTALL_DIR="$INSTALLED" bash "$INSTALLER" \
@@ -170,7 +190,7 @@ cat > "$MOCK_BIN/uname" <<'MOCK'
 exec /usr/bin/uname "$@"
 MOCK
 chmod +x "$MOCK_BIN/id" "$MOCK_BIN/uname"
-if PATH="$MOCK_BIN:$PATH" SPIDERCLAW_INSTALL_DIR="$INSTALLED" \
+if PATH="$MOCK_BIN:$PATH" SPIDERCLAW_INSTALL_DIR="$TMP/unused-legacy-target" \
   bash "$INSTALLER" --bundle="$TMP/missing-legacy.tar.gz" >"$TMP/legacy.out" 2>&1; then
   bad "legacy path does not substitute extracted mode for a missing archive"
 elif grep -Fq 'Verified local bundle is required' "$TMP/legacy.out"; then

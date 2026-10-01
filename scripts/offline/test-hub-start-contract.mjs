@@ -26,8 +26,7 @@ for (const [app, port, base] of apps) {
   assert.ok(start.includes(`"${app}:${port}:${base}"`), `launcher omits ${app}`);
   assert.ok(macInstall.includes(`"http://localhost:${port}${base}"`), `Mac readiness omits ${app}`);
 }
-assert.match(start, /BASE_PATH="\$\{_base\}" PORT="\$\{_port\}" pnpm/);
-assert.match(start, /BASE_PATH="\$\{_base\}" \\\n\s+PORT="\$\{_port\}" \\/);
+assert.match(start, /start_logged "\$\{_app\}" env BASE_PATH="\$\{_base\}" PORT="\$\{_port\}"/);
 assert.ok(start.indexOf('echo "  -> READY receipt verified:') < start.indexOf('open "http://localhost:${GUARDIAN_PORT}"'), "browser opens before readiness");
 assert.match(install, /chmod 600 "\$ENV_FILE"/);
 for (const role of ["encoder", "decoder"]) {

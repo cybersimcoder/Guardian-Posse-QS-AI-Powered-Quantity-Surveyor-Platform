@@ -13,7 +13,7 @@ usage() {
   cat <<'EOF'
 Usage:
   sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi1 [--bundle-root PATH] [--allow-network-discovery]
-  sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi2 --hub-url http://PI1-LAN-IP:8080 --enrollment-token TOKEN [--bundle-root PATH]
+  sudo bash standalone/scripts/sovereignpi-standalone.sh --role pi2 --hub-url https://PI1-HOST/api --enrollment-token TOKEN [--bundle-root PATH]
 
 PI1 installs the self-governing local hub. Network discovery/configuration is disabled
 unless --allow-network-discovery is explicitly supplied.
@@ -24,6 +24,45 @@ EOF
 fail() {
   echo "SovereignPi installer: $*" >&2
   exit 1
+}
+
+validate_pi2_hub_url() {
+  python3 - "$1" <<'PY'
+import ipaddress, re, sys
+from urllib.parse import urlsplit
+try:
+    raw = sys.argv[1]
+    if not re.fullmatch(r"[A-Za-z0-9:/._~\-\[\]]+", raw) or len(raw) > 2048:
+        raise ValueError("unsafe URL characters")
+    u = urlsplit(raw)
+    if not u.hostname or u.username is not None or u.password is not None:
+        raise ValueError("invalid authority")
+    if u.netloc.endswith(":"):
+        raise ValueError("empty port")
+    _ = u.port
+    if u.query or u.fragment:
+        raise ValueError("query and fragment are not allowed")
+    api_path = u.path.rstrip("/")
+    if not api_path.endswith("/api") or "//" in api_path:
+        raise ValueError("Hub URL must include the API base path ending in /api")
+    if any(part in {".", ".."} for part in api_path.split("/")):
+        raise ValueError("invalid API base path")
+    if u.scheme == "https":
+        raise SystemExit(0)
+    if u.scheme != "http":
+        raise ValueError("unsupported scheme")
+    host = u.hostname.lower()
+    try:
+        is_loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_loopback = host == "localhost"
+        if not re.fullmatch(r"(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*", host):
+            raise ValueError("invalid DNS hostname")
+    if not is_loopback:
+        raise ValueError("cleartext HTTP is limited to loopback")
+except Exception:
+    raise SystemExit(1)
+PY
 }
 
 require_supported_pi_runtime() {
@@ -71,6 +110,9 @@ done
 
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
 [ "$ROLE" = "pi1" ] || [ "$ROLE" = "pi2" ] || { echo "--role must be pi1 or pi2." >&2; exit 2; }
+if [ "$ROLE" = "pi2" ]; then
+  [ -n "$HUB_URL" ] || { echo "PI2 requires --hub-url https://PI1-HOST/api" >&2; exit 2; }
+fi
 
 cd "$BUNDLE_ROOT"
 require_supported_pi_runtime
@@ -83,6 +125,10 @@ if [ "$ROLE" = "pi1" ]; then
   bash "$BUNDLE_ROOT/standalone/scripts/verify-pi1-tool-inventory.sh" --bundle-root "$BUNDLE_ROOT"
 else
   sha256sum -c MANIFEST.sha256
+fi
+if [ "$ROLE" = "pi2" ]; then
+  validate_pi2_hub_url "$HUB_URL" ||
+    { echo "PI2 Hub URL must use HTTPS; cleartext HTTP is allowed only for loopback." >&2; exit 2; }
 fi
 
 INSTALL_DIR="/opt/spiderclaw"
@@ -197,11 +243,6 @@ cp -a "$BUNDLE_ROOT/api-server/package.json" "$INSTALL_DIR/package.json"
 cp -a "$BUNDLE_ROOT/api-server/node_modules" "$INSTALL_DIR/"
 [ ! -d "$BUNDLE_ROOT/web" ] || cp -a "$BUNDLE_ROOT/web" "$INSTALL_DIR/"
 cp -a "$BUNDLE_ROOT/standalone/scripts" "$INSTALL_DIR/sovereignpi-scripts"
-[ -n "$HUB_URL" ] || { echo "PI2 requires --hub-url http://PI1-LAN-IP:8080" >&2; exit 2; }
 [ -n "$ENROLLMENT_TOKEN" ] || { echo "PI2 requires --enrollment-token from an authorized operator." >&2; exit 2; }
-case "$HUB_URL" in
-  http://*|https://*) ;;
-  *) echo "--hub-url must start with http:// or https://." >&2; exit 2 ;;
-esac
 
 exec bash "$INSTALL_DIR/sovereignpi-scripts/pi2-field-agent.sh" --hub-url "$HUB_URL" --enrollment-token "$ENROLLMENT_TOKEN"

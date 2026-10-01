@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { sha256File } from "./lib/file-digest.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const manifestPath = path.join(root, "artifacts/api-server/src/data/sovereign-package-manifest.json");
@@ -9,7 +10,7 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const integrityPath = path.resolve(root, manifest.sharedRuntimeDeliveryIntegrityPath);
 
 function sha256(file) {
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+  return sha256File(file);
 }
 
 function filesBelow(relativeDirectory) {

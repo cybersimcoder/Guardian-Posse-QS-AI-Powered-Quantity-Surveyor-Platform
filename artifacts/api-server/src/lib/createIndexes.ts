@@ -1067,6 +1067,7 @@ const INDEXES: { name: string; ddl: string }[] = [
   //      (owner, scout) invariant that pairs with the transaction-scoped
   //      pg_advisory_xact_lock in /me/resume/apply for defense-in-depth.
   { name: "recruiting_resumes_is_self_apply_col", ddl: "ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS is_self_apply BOOLEAN NOT NULL DEFAULT FALSE" },
+  { name: "recruiting_applications_resume_snapshot_col", ddl: "ALTER TABLE recruiting_job_applications ADD COLUMN IF NOT EXISTS resume_snapshot JSONB" },
   { name: "recruiting_resumes_repair_misattributed_selfapply", ddl: `
     UPDATE recruiting_resumes r
     SET is_self_apply = TRUE,

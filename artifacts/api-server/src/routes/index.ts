@@ -570,6 +570,11 @@ router.use(wlrPublicRouter);
 import whiteLabelTelemetryRouter from "./white-label-telemetry.js";
 router.use(whiteLabelTelemetryRouter);
 
+// Clerk-authorized customer installation claims use a separately pinned key
+// from an existing owner-scoped enrollment; they are not HCC fleet status.
+import whiteLabelInstallationReceiptsRouter from "./white-label-installation-receipts.js";
+router.use(whiteLabelInstallationReceiptsRouter);
+
 // Customer provisioning and private tenant resources require verified Clerk
 // identity; mount before the broad legacy bearer-token auth wall.
 import whiteLabelCustomersRouter from "./white-label-customers.js";
@@ -1387,6 +1392,8 @@ router.use("/attestation", attestationRouter);
 // ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
+import piComplianceIntelligenceRouter from "./pi-compliance-intelligence.js";
+router.use(piComplianceIntelligenceRouter);
 
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.

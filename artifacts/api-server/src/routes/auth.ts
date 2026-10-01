@@ -3,7 +3,7 @@ import { db, leadsTable, userSessionsTable, otpCodesTable } from '@workspace/db'
 import { eq, desc, sql } from 'drizzle-orm';
 import { stripeStorage } from '../stripeStorage';
 import { sendWelcomeEmail, sendOtpEmail } from '../emailService';
-import { generateToken } from '../middleware/security.js';
+import { generateClerkExchangeToken, generateToken } from '../middleware/security.js';
 import { clerkClient, getAuth } from '@clerk/express';
 import { resolveClerkEmailIdentity } from '../services/clerkEmailIdentity.js';
 
@@ -446,7 +446,7 @@ router.post('/auth/clerk-exchange', async (req, res) => {
     const user = await clerkClient.users.getUser(clerkUserId);
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
     if (!email) return res.status(400).json({ error: 'no_email' });
-    const token = generateToken(email, isAdmin);
+    const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
     return res.json({ token, email, isAdmin });
   } catch (err: any) {
     console.error('[auth] clerk-exchange failed:', err?.message ?? err);

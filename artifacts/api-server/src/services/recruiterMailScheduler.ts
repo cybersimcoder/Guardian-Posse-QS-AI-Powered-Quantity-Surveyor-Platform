@@ -46,8 +46,10 @@ import {
   db,
   recruiterMessagesTable,
   recruitingContactsTable,
+  recruitingPipelineStageEventsTable,
 } from "@workspace/db";
 import { eq, sql, and, inArray, desc } from "drizzle-orm";
+import { ensureScoutPriorityTables } from "./scoutPriorities.js";
 import { emitPersistedOutcome } from "./governedOutcomeEmitter.js";
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
@@ -163,8 +165,9 @@ async function processMessage(
   // The pipeline upsert uses the same monotonic CASE pattern as
   // approve-and-send so it can never downgrade a later stage.
   try {
+    await ensureScoutPriorityTables();
     await db.transaction(async (tx) => {
-      await tx.insert(recruiterMessagesTable).values({
+      const [inboundMessage] = await tx.insert(recruiterMessagesTable).values({
         sequenceId: outbound.sequenceId,
         contactId: outbound.contactId,
         runId: outbound.runId,
@@ -175,15 +178,29 @@ async function processMessage(
         inReplyToId: inReplyTo,
         gmailUid: String(uid),
         sentAt: new Date(),
-      });
+      }).returning({ id: recruiterMessagesTable.id });
       if (outbound.status === "sent") {
         await tx.update(recruiterMessagesTable).set({
           status: "replied",
         }).where(eq(recruiterMessagesTable.id, outbound.id));
       }
-      await tx.execute(sql`
+      await tx.execute(sql`SELECT pg_advisory_xact_lock(
+        hashtextextended(${"recruiting_pipeline:" + outbound.contactId}, 0)
+      )`);
+      const [contact] = await tx.select({ ownerEmail: recruitingContactsTable.ownerEmail })
+        .from(recruitingContactsTable).where(eq(recruitingContactsTable.id, outbound.contactId)).limit(1);
+      if (!contact?.ownerEmail) throw new Error("reply_contact_owner_missing");
+      const existingResult = await tx.execute(sql`
+        SELECT id,stage,owner_email FROM recruiting_pipeline
+        WHERE contact_id=${outbound.contactId} FOR UPDATE
+      `);
+      const existing = existingResult.rows[0];
+      if (existing?.owner_email && existing.owner_email !== contact.ownerEmail) {
+        throw new Error("reply_pipeline_owner_mismatch");
+      }
+      const updatedResult = await tx.execute(sql`
         INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
-        VALUES (${outbound.contactId}, 'replied', ${outbound.approvedBy ?? null}, NOW())
+        VALUES (${outbound.contactId}, 'replied', ${contact.ownerEmail}, NOW())
         ON CONFLICT (contact_id) DO UPDATE
           SET stage = CASE
             WHEN (CASE recruiting_pipeline.stage
@@ -194,8 +211,22 @@ async function processMessage(
               THEN 'replied'
               ELSE recruiting_pipeline.stage
             END,
+            owner_email = COALESCE(recruiting_pipeline.owner_email, EXCLUDED.owner_email),
             last_activity_at = NOW()
+        RETURNING id,stage
       `);
+      const updated = updatedResult.rows[0];
+      if (updated && (existing?.stage ?? null) !== updated.stage) {
+        await tx.insert(recruitingPipelineStageEventsTable).values({
+          ownerEmail: contact.ownerEmail,
+          contactId: outbound.contactId,
+          pipelineId: Number(updated.id),
+          fromStage: existing?.stage == null ? null : String(existing.stage),
+          toStage: String(updated.stage),
+          actor: "candidate",
+          sourceRef: `message:${inboundMessage.id}`,
+        });
+      }
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);

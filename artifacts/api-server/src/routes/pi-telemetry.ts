@@ -685,12 +685,51 @@ type FleetCapabilityConfigRow = {
   retired: boolean;
 };
 
+type FleetCapabilityEnrollmentAlias = {
+  enrolled_node_id: string;
+  public_node_id: string | null;
+};
+
+function fleetCapabilityNodeIdResolver(aliases: FleetCapabilityEnrollmentAlias[]): (nodeId: string) => string {
+  const enrolledNodeIds = new Set<string>();
+  const publicIdsByInternal = new Map<string, Set<string>>();
+  const internalIdsByPublic = new Map<string, Set<string>>();
+  for (const alias of aliases) {
+    enrolledNodeIds.add(alias.enrolled_node_id);
+    if (!alias.public_node_id) continue;
+    const publicIds = publicIdsByInternal.get(alias.enrolled_node_id) ?? new Set<string>();
+    publicIds.add(alias.public_node_id);
+    publicIdsByInternal.set(alias.enrolled_node_id, publicIds);
+    const internalIds = internalIdsByPublic.get(alias.public_node_id) ?? new Set<string>();
+    internalIds.add(alias.enrolled_node_id);
+    internalIdsByPublic.set(alias.public_node_id, internalIds);
+  }
+
+  return (nodeId) => {
+    const matchingInternalIds = new Set(internalIdsByPublic.get(nodeId) ?? []);
+    if (enrolledNodeIds.has(nodeId)) matchingInternalIds.add(nodeId);
+    if (matchingInternalIds.size === 0) return nodeId;
+    if (matchingInternalIds.size !== 1) throw new Error("ambiguous_enrolled_node_identity");
+
+    const internalId = [...matchingInternalIds][0]!;
+    const publicIds = publicIdsByInternal.get(internalId) ?? new Set<string>();
+    if (publicIds.size > 1) throw new Error("ambiguous_enrolled_node_identity");
+    const publicId = publicIds.size === 1 ? [...publicIds][0]! : internalId;
+    const publicOwners = new Set(internalIdsByPublic.get(publicId) ?? []);
+    if (enrolledNodeIds.has(publicId) && !(publicIdsByInternal.get(publicId)?.size)) {
+      publicOwners.add(publicId);
+    }
+    if (publicOwners.size !== 1) throw new Error("ambiguous_enrolled_node_identity");
+    return publicId;
+  };
+}
+
 router.get("/telemetry/fleet-capabilities/mine", requirePiTelemetryOwner, async (req: Request, res: Response): Promise<void> => {
   res.setHeader("Cache-Control", "private, no-store");
   const ownerId = (req as any).piTelemetryOwnerId as string;
   try {
     await ensureFleetCapabilityTables();
-    const [configs, changes] = await Promise.all([
+    const [configs, changes, enrollmentAliases] = await Promise.all([
       pool.query<FleetCapabilityConfigRow>(
         `SELECT node_id, label, role, product_ids, revision::text AS revision, updated_at, retired
          FROM pi_fleet_capability_configs
@@ -715,13 +754,30 @@ router.get("/telemetry/fleet-capabilities/mine", requirePiTelemetryOwner, async 
          LIMIT 201`,
         [ownerId],
       ),
+      pool.query<FleetCapabilityEnrollmentAlias>(
+        `SELECT k.node_id AS enrolled_node_id,k.public_node_id
+         FROM pi_telemetry_node_keys k
+         JOIN pi_telemetry_nodes n ON n.node_id=k.node_id AND n.owner_id=k.owner_id
+         WHERE k.owner_id=$1 AND k.status='active' AND k.revoked_at IS NULL AND k.algorithm='Ed25519'
+         ORDER BY k.node_id,public_node_id`,
+        [ownerId],
+      ),
     ]);
     const historyTruncated = changes.rows.length > 200;
     const recentChanges = changes.rows.slice(0, 200).reverse();
+    let publicNodeId: (nodeId: string) => string;
+    try {
+      publicNodeId = fleetCapabilityNodeIdResolver(enrollmentAliases.rows);
+      configs.rows.forEach(row => publicNodeId(row.node_id));
+      recentChanges.forEach(row => publicNodeId(row.node_id));
+    } catch {
+      res.status(409).json({ error: "ambiguous_enrolled_node_identity" });
+      return;
+    }
     res.json({
       capturedAt: new Date().toISOString(),
       nodes: configs.rows.map(row => ({
-        nodeId: row.node_id,
+        nodeId: publicNodeId(row.node_id),
         label: row.label,
         role: row.role,
         productIds: row.product_ids,
@@ -730,7 +786,7 @@ router.get("/telemetry/fleet-capabilities/mine", requirePiTelemetryOwner, async 
         retired: row.retired,
       })),
       changes: recentChanges.map(row => ({
-        nodeId: row.node_id,
+        nodeId: publicNodeId(row.node_id),
         revision: Number(row.revision),
         previousProductIds: row.previous_product_ids,
         productIds: row.product_ids,
@@ -786,15 +842,49 @@ router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner
     client = await pool.connect();
     await client.query("BEGIN");
     transactionStarted = true;
-    await client.query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))", [ownerId, nodeId]);
+    type EnrolledNodeRow = { node_id: string; public_node_id: string | null };
+    const enrolledNodes = await client.query<EnrolledNodeRow>(
+      `SELECT k.node_id,k.public_node_id
+       FROM pi_telemetry_node_keys k
+       JOIN pi_telemetry_nodes n ON n.node_id=k.node_id AND n.owner_id=k.owner_id
+       WHERE k.owner_id=$1 AND k.status='active' AND k.revoked_at IS NULL AND k.algorithm='Ed25519'
+         AND (k.node_id=$2 OR k.public_node_id=$2)
+       FOR SHARE OF k,n`,
+      [ownerId, nodeId],
+    );
+    const enrolledNodesById = new Map<string, EnrolledNodeRow>();
+    for (const row of enrolledNodes.rows) enrolledNodesById.set(row.node_id, row);
+    const distinctEnrolledNodes = [...enrolledNodesById.values()];
+    if (distinctEnrolledNodes.length > 1) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      res.status(409).json({ error: "ambiguous_owned_node_identity" });
+      return;
+    }
+    const storageNodeId = distinctEnrolledNodes[0]?.node_id ?? nodeId;
+    const nodeAliases = [...new Set([
+      storageNodeId,
+      nodeId,
+      ...(distinctEnrolledNodes[0]?.public_node_id ? [distinctEnrolledNodes[0].public_node_id] : []),
+    ])];
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1), hashtext($2))", [ownerId, storageNodeId]);
     const existing = await client.query<FleetCapabilityConfigRow>(
       `SELECT node_id, label, role, product_ids, revision::text AS revision, updated_at, retired
        FROM pi_fleet_capability_configs
-       WHERE owner_id = $1 AND node_id = $2
+       WHERE owner_id = $1 AND node_id = ANY($2::text[])
+       ORDER BY node_id
        FOR UPDATE`,
-      [ownerId, nodeId],
+      [ownerId, nodeAliases],
     );
-    const previous = existing.rows[0];
+    const canonicalConfig = existing.rows.find(row => row.node_id === storageNodeId);
+    const legacyConfigs = existing.rows.filter(row => row.node_id !== storageNodeId);
+    if ((canonicalConfig && legacyConfigs.length) || legacyConfigs.length > 1) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+      res.status(409).json({ error: "fleet_capability_namespace_conflict" });
+      return;
+    }
+    const previous = canonicalConfig ?? legacyConfigs[0];
     const currentRevision = previous ? Number(previous.revision) : 0;
     if (currentRevision !== expectedRevision) {
       await client.query("ROLLBACK");
@@ -803,6 +893,18 @@ router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner
       return;
     }
 
+    if (previous && previous.node_id !== storageNodeId) {
+      await client.query(
+        `UPDATE pi_fleet_capability_configs SET node_id=$3
+         WHERE owner_id=$1 AND node_id=$2`,
+        [ownerId, previous.node_id, storageNodeId],
+      );
+      await client.query(
+        `UPDATE pi_fleet_capability_history SET node_id=$3
+         WHERE owner_id=$1 AND node_id=$2`,
+        [ownerId, previous.node_id, storageNodeId],
+      );
+    }
     const revision = currentRevision + 1;
     const action = retired ? "retired" : previous ? "updated" : "created";
     const previousProductIds = previous?.product_ids ?? [];
@@ -814,20 +916,20 @@ router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner
          label = EXCLUDED.label, role = EXCLUDED.role, product_ids = EXCLUDED.product_ids,
          revision = EXCLUDED.revision, updated_at = EXCLUDED.updated_at, retired = EXCLUDED.retired
        RETURNING node_id, label, role, product_ids, revision::text AS revision, updated_at, retired`,
-      [ownerId, nodeId, label, role, JSON.stringify(productIds), revision, retired],
+      [ownerId, storageNodeId, label, role, JSON.stringify(productIds), revision, retired],
     );
     await client.query(
       `INSERT INTO pi_fleet_capability_history
          (owner_id, node_id, revision, label, role, actor_subject, previous_product_ids, product_ids, retired, action)
        VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9, $10)`,
-      [ownerId, nodeId, revision, label, role, actorSubject, JSON.stringify(previousProductIds), JSON.stringify(productIds), retired, action],
+      [ownerId, storageNodeId, revision, label, role, actorSubject, JSON.stringify(previousProductIds), JSON.stringify(productIds), retired, action],
     );
     await client.query("COMMIT");
     transactionStarted = false;
     const row = saved.rows[0]!;
     res.json({
       node: {
-        nodeId: row.node_id,
+        nodeId,
         label: row.label,
         role: row.role,
         productIds: row.product_ids,

@@ -23,11 +23,12 @@ type StoredChange = {
   actorSubject: string;
 };
 
-const { query, connect, configs, changes, verifyPlatformToken, requirePiOperatorAdmin } = vi.hoisted(() => ({
+const { query, connect, configs, changes, enrolledNodes, verifyPlatformToken, requirePiOperatorAdmin } = vi.hoisted(() => ({
   query: vi.fn(),
   connect: vi.fn(),
   configs: new Map<string, StoredConfig>(),
   changes: [] as StoredChange[],
+  enrolledNodes: [] as Array<{ owner_id: string; node_id: string; public_node_id: string | null }>,
   verifyPlatformToken: vi.fn((token: string) =>
     token === "platform-test" ? { userId: "platform-user-7", email: "private@example.test", name: "Admin", role: "operator" } : null),
   requirePiOperatorAdmin: vi.fn((req: any, res: any, next: () => void) => {
@@ -80,16 +81,40 @@ describe("owner-scoped Pi fleet capability configuration", () => {
   beforeEach(() => {
     configs.clear();
     changes.splice(0);
+    enrolledNodes.splice(0);
     query.mockReset().mockResolvedValue({ rows: [] });
     connect.mockReset().mockImplementation(async () => ({
       query: async (sql: string, values: unknown[] = []) => {
         if (/^(BEGIN|COMMIT|ROLLBACK)$/.test(sql) || sql.includes("pg_advisory_xact_lock")) return { rows: [] };
+        if (sql.includes("FROM pi_telemetry_node_keys k")) {
+          const [ownerId, requestedId] = values as [string, string];
+          return { rows: enrolledNodes.filter(row => row.owner_id === ownerId
+            && (row.node_id === requestedId || row.public_node_id === requestedId)) };
+        }
         if (sql.includes("FROM pi_fleet_capability_configs") && sql.includes("FOR UPDATE")) {
-          const row = configs.get(configKey(String(values[0]), String(values[1])));
-          return { rows: row ? [{
+          const [ownerId, nodeIds] = values as [string, string[]];
+          const rows = [...configs.values()].filter(row => row.ownerId === ownerId && nodeIds.includes(row.nodeId));
+          return { rows: rows.map(row => ({
             node_id: row.nodeId, label: row.label, role: row.role, product_ids: row.productIds,
             revision: row.revision, updated_at: row.updatedAt, retired: row.retired,
-          }] : [] };
+          })) };
+        }
+        if (sql.includes("UPDATE pi_fleet_capability_configs SET node_id")) {
+          const [ownerId, oldNodeId, newNodeId] = values as [string, string, string];
+          const old = configs.get(configKey(ownerId, oldNodeId));
+          if (old) {
+            configs.delete(configKey(ownerId, oldNodeId));
+            old.nodeId = newNodeId;
+            configs.set(configKey(ownerId, newNodeId), old);
+          }
+          return { rows: [] };
+        }
+        if (sql.includes("UPDATE pi_fleet_capability_history SET node_id")) {
+          const [ownerId, oldNodeId, newNodeId] = values as [string, string, string];
+          changes.forEach(change => {
+            if (change.ownerId === ownerId && change.nodeId === oldNodeId) change.nodeId = newNodeId;
+          });
+          return { rows: [] };
         }
         if (sql.includes("INSERT INTO pi_fleet_capability_configs")) {
           const [ownerId, nodeId, label, role, productIds, revision, retired] = values as [
@@ -120,6 +145,14 @@ describe("owner-scoped Pi fleet capability configuration", () => {
       release: vi.fn(),
     }));
     query.mockImplementation(async (sql: string, values: unknown[] = []) => {
+      if (sql.includes("FROM pi_telemetry_node_keys k") && sql.includes("JOIN pi_telemetry_nodes")) {
+        return {
+          rows: enrolledNodes.filter(row => row.owner_id === values[0]).map(row => ({
+            enrolled_node_id: row.node_id,
+            public_node_id: row.public_node_id,
+          })),
+        };
+      }
       if (sql.includes("FROM pi_fleet_capability_configs")) {
         return { rows: [...configs.values()].filter(row => row.ownerId === values[0]).map(row => ({
           node_id: row.nodeId, label: row.label, role: row.role, product_ids: row.productIds,
@@ -204,6 +237,83 @@ describe("owner-scoped Pi fleet capability configuration", () => {
     expect(otherBody.nodes).toEqual([]);
     expect(otherBody.changes).toEqual([]);
     expect((await get("")).status).toBe(401);
+  });
+
+  it("normalizes a public node id to its distinct owner-scoped enrolled node id", async () => {
+    enrolledNodes.push({
+      owner_id: "clerk:alice",
+      node_id: "scoped-pi:internal-abc",
+      public_node_id: "pi-public-01",
+    });
+    configs.set(configKey("clerk:alice", "pi-public-01"), {
+      ownerId: "clerk:alice",
+      nodeId: "pi-public-01",
+      label: "Pi public",
+      role: "field",
+      productIds: ["sovereign-pi"],
+      revision: 4,
+      updatedAt: new Date(),
+      retired: false,
+    });
+    changes.push({
+      ownerId: "clerk:alice",
+      nodeId: "pi-public-01",
+      revision: 4,
+      previousProductIds: [],
+      productIds: ["sovereign-pi"],
+      action: "created",
+      changedAt: new Date(),
+      actorSubject: "clerk:alice",
+    });
+
+    const response = await put("alice", "pi-public-01", {
+      label: "Pi public",
+      role: "field",
+      productIds: ["sovereign-pi"],
+      expectedRevision: 4,
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ node: { nodeId: "pi-public-01", revision: 5 } });
+    expect(configs.has(configKey("clerk:alice", "pi-public-01"))).toBe(false);
+    expect(configs.get(configKey("clerk:alice", "scoped-pi:internal-abc"))?.revision).toBe(5);
+    expect(changes.every(change => change.nodeId === "scoped-pi:internal-abc")).toBe(true);
+
+    const read = await get("alice");
+    expect(read.status).toBe(200);
+    const body = await read.json();
+    expect(body.nodes).toMatchObject([{ nodeId: "pi-public-01", revision: 5 }]);
+    expect(body.changes).toEqual(expect.arrayContaining([
+      expect.objectContaining({ nodeId: "pi-public-01", revision: 4 }),
+      expect.objectContaining({ nodeId: "pi-public-01", revision: 5 }),
+    ]));
+    const signedRoster = [{ nodeId: "pi-public-01" }];
+    const joined = signedRoster.map(rosterNode => ({
+      ...rosterNode,
+      capability: body.nodes.find((node: { nodeId: string }) => node.nodeId === rosterNode.nodeId),
+    }));
+    expect(joined[0]?.capability).toMatchObject({ revision: 5, productIds: ["sovereign-pi"] });
+  });
+
+  it("rejects an ambiguous owner-scoped public alias when serializing capabilities", async () => {
+    enrolledNodes.push(
+      { owner_id: "clerk:alice", node_id: "scoped-pi:internal-a", public_node_id: "pi-public-shared" },
+      { owner_id: "clerk:alice", node_id: "scoped-pi:internal-b", public_node_id: "pi-public-shared" },
+    );
+    configs.set(configKey("clerk:alice", "scoped-pi:internal-a"), {
+      ownerId: "clerk:alice",
+      nodeId: "scoped-pi:internal-a",
+      label: "Pi A",
+      role: "field",
+      productIds: ["sovereign-pi"],
+      revision: 1,
+      updatedAt: new Date(),
+      retired: false,
+    });
+
+    const response = await get("alice");
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "ambiguous_enrolled_node_identity" });
   });
 
   it("limits returned history to the newest 200 changes and marks truncation", async () => {

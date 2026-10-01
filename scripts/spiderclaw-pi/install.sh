@@ -28,7 +28,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SPIDERCLAW_VERSION="${SPIDERCLAW_VERSION:-latest}"
 INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
-KEYS_DIR="/etc/spiderclaw/keys"
+KEYS_DIR="${SPIDERCLAW_KEYS_DIR:-/etc/spiderclaw/keys}"
+STATE_DIR="/var/lib/spiderclaw"
 LOG_DIR="/var/log/spiderclaw"
 WEB_ROOT="/var/www/spiderclaw"
 SERVICE_USER="spiderclaw"
@@ -40,6 +41,7 @@ READINESS_DB=false
 READINESS_LOG=false
 READINESS_API=false
 READINESS_GOVRND=false
+READINESS_JOURNAL=false
 READINESS_WEB=false
 DB_USER="spiderclaw_db"
 DB_NAME="spiderclaw"
@@ -50,6 +52,7 @@ BUNDLE_MANIFEST=""
 HELPERS_DIR=""
 STANDALONE_EXTRACTED_ROOT=""
 VERIFY_STANDALONE_ONLY=false
+PREFLIGHT_TARGET_ONLY=false
 DELIVERY_DIGEST=""
 WEB_GATE_SURFACES=()
 
@@ -65,6 +68,7 @@ for arg in "$@"; do
     --bundle-manifest=*) BUNDLE_MANIFEST="${arg#--bundle-manifest=}" ;;
     --standalone-extracted=*) STANDALONE_EXTRACTED_ROOT="${arg#--standalone-extracted=}" ;;
     --verify-standalone-only) VERIFY_STANDALONE_ONLY=true ;;
+    --preflight-target) PREFLIGHT_TARGET_ONLY=true ;;
   esac
 done
 
@@ -182,6 +186,29 @@ require_arm64_host() {
   [ "$arch" = "aarch64" ] || [ "$arch" = "arm64" ] ||
     die "Unsupported architecture '$arch'. This Raspberry Pi package supports 64-bit ARM hosts only."
 }
+
+# This is a fresh-node installer, not an in-place update. Check before archive
+# extraction, database password rotation, model pulls, or key provisioning.
+# The standalone extracted mode already has a staged API runtime in INSTALL_DIR.
+require_unused_target() {
+  [ ! -e "$KEYS_DIR" ] && [ ! -L "$KEYS_DIR" ] ||
+    die "SpiderClaw key directory already exists; preserve its identity and use a reviewed update path"
+  [ ! -e /etc/systemd/system/spiderclaw.service ] ||
+    die "SpiderClaw service already exists; refusing to replace a running installation"
+  if [ -z "$STANDALONE_EXTRACTED_ROOT" ]; then
+    [ ! -e "$INSTALL_DIR" ] && [ ! -L "$INSTALL_DIR" ] ||
+      die "SpiderClaw install directory already exists; refusing to overwrite local state"
+  fi
+  if [ "$API_ONLY" = false ] && systemctl is-active --quiet nginx 2>/dev/null; then
+    die "nginx is already active; refusing to replace another site's configuration"
+  fi
+}
+
+if $PREFLIGHT_TARGET_ONLY; then
+  require_unused_target
+  echo "Target preflight passed. No installation was performed; other Pi workloads are not certified absent."
+  exit 0
+fi
 
 # ── Phase 1 — Site Lace ──────────────────────────────────────────────────────
 phase1_site_lace() {
@@ -345,6 +372,15 @@ phase5_service() {
     ok "Created system user: $SERVICE_USER"
   fi
 
+  [ ! -L "$STATE_DIR" ] || die "SpiderClaw governance state directory is a symlink: $STATE_DIR"
+  if [ -e "$STATE_DIR" ]; then
+    [ -d "$STATE_DIR" ] || die "SpiderClaw governance state path is not a directory: $STATE_DIR"
+    [ "$(stat -c '%U:%G' "$STATE_DIR" 2>/dev/null)" = "$SERVICE_USER:$SERVICE_USER" ] ||
+      die "Existing SpiderClaw governance state has unexpected ownership; preserve it and recover explicitly."
+    chmod 700 "$STATE_DIR"
+  else
+    install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 "$STATE_DIR"
+  fi
   mkdir -p "$INSTALL_DIR" "$LOG_DIR"
   chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" "$LOG_DIR"
   chmod 755 "$INSTALL_DIR"
@@ -358,6 +394,7 @@ AI_LOCAL_MODEL=$OLLAMA_MODEL
 AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=$KEYS_DIR
+SPIDERCLAW_STATE_DIR=$STATE_DIR
 LOG_LEVEL=info
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}
 EOF
@@ -438,11 +475,11 @@ phase6_web() {
 }
 
 phase7_governance_gate() {
-  local health field receipt db_ready log_ready web_ready web_gate_ready attempt surface
+  local health field journal receipt db_ready log_ready web_ready web_gate_ready attempt surface
   local max_attempts=30
   step "Phase 7b — Governance logging installation gate"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false; web_ready=false; web_gate_ready=false
+    db_ready=false; log_ready=false; health=false; field=false; journal=false; web_ready=false; web_gate_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     # This check is metadata-only and does not ingest a governance event. It
     # exercises the same local API readiness endpoint used by post-install smoke
@@ -450,7 +487,10 @@ phase7_governance_gate() {
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/log-agg/install-readiness" |
       node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then log_ready=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/health" >/dev/null; then health=true; fi
-    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" | grep -q '{'; then field=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/field/status" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok===true&&body.keys?.provisioned===true?0:1)}catch{process.exit(1)}})'; then field=true; fi
+    if curl -fsS --connect-timeout 5 "http://127.0.0.1:${PORT}/api/spiderclaw/governance/journal/verify" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.valid===true?0:1)}catch{process.exit(1)}})'; then journal=true; fi
     if [ "$API_ONLY" = "true" ]; then
       # An API-only install has no GUI to prove. Keep the observation false and
       # satisfy the gate through the explicit not-required state instead.
@@ -476,19 +516,24 @@ phase7_governance_gate() {
       web_gate_ready="$web_ready"
     fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && [ "$web_gate_ready" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$journal" = true ] &&
+      [ "$web_gate_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && warn "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
   if [ "$db_ready" != true ] || [ "$log_ready" != true ] || [ "$health" != true ] ||
-     [ "$field" != true ] || [ "$web_gate_ready" != true ]; then
-    echo "  ✗ Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)" >&2
+     [ "$field" != true ] || [ "$journal" != true ] || [ "$web_gate_ready" != true ]; then
+    echo "  ✗ Governance logging gate failed (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field governanceJournal=$journal webSurfaces=$web_ready)" >&2
     exit 20
   fi
   READINESS_DB="$db_ready"
   READINESS_LOG="$log_ready"
   READINESS_API="$health"
-  READINESS_GOVRND="$field"
+  READINESS_LOCAL_RUNTIME="AVAILABLE: API health, provisioned field identity, and hash-linked governance journal verified"
+  # Installation never executes a signed governed action or acknowledges an
+  # owner-bound receipt relay. Local runtime readiness is not acceptance.
+  READINESS_GOVRND=false
+  READINESS_JOURNAL="$journal"
   READINESS_WEB="$web_ready"
   mkdir -p -m 700 "$KEYS_DIR"
   receipt="$KEYS_DIR/install-verification-receipt.json"
@@ -498,26 +543,26 @@ phase7_governance_gate() {
     web_surfaces_json="$(printf '%s\n' "${WEB_GATE_SURFACES[@]}" |
       python3 -c 'import json,sys; print(json.dumps([line.strip() for line in sys.stdin if line.strip()]))')"
     cat > "$receipt" <<EOF
-{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":null,"bundleDigestStatus":"unavailable: extracted standalone tree does not retain the archive bytes","manifest":"MANIFEST.sha256","manifestSha256":"$manifest_digest","manifestAuthenticity":"not-signed","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"webSurfacesReady":$READINESS_WEB,"webSurfacesChecked":$web_surfaces_json,"attestation":"local runtime checks only; archive digest unavailable; not an independent certification"}
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":null,"bundleDigestStatus":"unavailable: extracted standalone tree does not retain the archive bytes","manifest":"MANIFEST.sha256","manifestSha256":"$manifest_digest","manifestAuthenticity":"not-signed","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"governanceJournalValid":$READINESS_JOURNAL,"localRuntime":"$READINESS_LOCAL_RUNTIME","installationAcceptance":"NOT_READY: no signed governed action or owner-bound receipt relay acknowledgement was verified","governedAgentAction":"NOT_READY: no operator-authorized action was executed during installation","receiptBridge":"NOT_READY: no owner-bound receipt relay was configured or acknowledged","effectiveEnforcement":"NOT_MEASURED","webSurfacesReady":$READINESS_WEB,"webSurfacesChecked":$web_surfaces_json,"attestation":"local runtime checks only; archive digest unavailable; not an independent certification"}
 EOF
     install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
     chmod 600 "$receipt"
     ok "Local runtime probes passed; archive digest unavailable and no archive-bound receipt was produced"
   else
     cat > "$receipt" <<EOF
-{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"attestation":"local installation verification only; not an independent certification"}
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"governanceJournalValid":$READINESS_JOURNAL,"localRuntime":"$READINESS_LOCAL_RUNTIME","installationAcceptance":"NOT_READY: no signed governed action or owner-bound receipt relay acknowledgement was verified","governedAgentAction":"NOT_READY: no operator-authorized action was executed during installation","receiptBridge":"NOT_READY: no owner-bound receipt relay was configured or acknowledged","effectiveEnforcement":"NOT_MEASURED","attestation":"local installation verification only; not an independent certification"}
 EOF
     install -m 600 "$BUNDLE_MANIFEST" "$KEYS_DIR/bundle-manifest.json"
     chmod 600 "$receipt"
-    ok "Governance logging readiness verified; local receipt recorded"
+    ok "Local runtime probes passed; governed installation acceptance remains NOT_READY pending signed action and owner-bound receipt evidence"
   fi
 }
 
 write_installation_readiness_receipt() {
   local web_required=false config verify_rc
   if [ -n "$STANDALONE_EXTRACTED_ROOT" ]; then
-    warn "Common archive-bound readiness receipt omitted: exact standalone archive digest is unavailable"
-    return
+    warn "Common archive-bound readiness receipt omitted: exact standalone archive digest is unavailable; governed installation acceptance remains NOT_READY"
+    exit 20
   fi
   if [ "$API_ONLY" = "false" ]; then
     web_required=true
@@ -536,7 +581,11 @@ write_installation_readiness_receipt() {
     "node":"$(node -v)",
     "postgresql":"$(psql --version 2>/dev/null | head -1)",
     "ollama":"$(ollama --version 2>/dev/null | head -1)",
-    "model":"${OLLAMA_MODEL}"
+    "model":"${OLLAMA_MODEL}",
+    "spiderclawLocalRuntime":"${READINESS_LOCAL_RUNTIME}",
+    "spiderclawGovernedAgentAction":"NOT_READY: no operator-authorized action was executed during installation",
+    "spiderclawReceiptBridge":"NOT_READY: no owner-bound receipt relay was configured or acknowledged",
+    "spiderclawEffectiveEnforcement":"NOT_MEASURED"
   },
   "dependencies":[
     {"name":"node","required":true,"present":true,"version":"$(node -v)"},
@@ -550,7 +599,7 @@ write_installation_readiness_receipt() {
     "nucleusDecoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only install."},
     "ollama":{"required":true,"ready":true,"detail":"Ollama completed startup and accepted the model pull."},
     "model":{"required":true,"ready":true,"detail":"Offline model ${OLLAMA_MODEL} is available."},
-    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"SpiderClaw governed field status endpoint."},
+    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"Governed installation acceptance is NOT_READY: no signed operator-authorized action was executed and no owner-bound receipt relay acknowledgement was verified. Local runtime availability is reported separately."},
     "auditStorage":{"required":true,"ready":${READINESS_LOG},"detail":"Governance event store and write-once archive."},
     "webSurfaces":{"required":${web_required},"ready":${READINESS_WEB},"detail":"Every required bundled web surface responded through nginx."}
   }
@@ -666,6 +715,7 @@ phase8_isabelle() {
 # ── Main ──────────────────────────────────────────────────────────────────────
 require_root
 require_arm64_host
+require_unused_target
 resolve_and_extract_bundle
 phase1_site_lace
 phase2_deps

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "@clerk/react";
 import { API_BASE } from "../lib/api";
+import { authHeaders } from "../lib/auth";
 
 export type ProductKey = "talent-scout" | "legal-ai" | "bundle";
 
@@ -20,40 +21,31 @@ export interface AccessStatus {
   plans: PlanInfo[];
 }
 
-async function fetchAccess(productKey: ProductKey, token: string | null): Promise<AccessStatus> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
+async function fetchAccess(productKey: ProductKey): Promise<AccessStatus> {
   const res = await fetch(`${API_BASE}whop/access?productKey=${productKey}`, {
     credentials: "include",
-    headers,
+    headers: authHeaders(),
   });
   if (!res.ok) throw new Error(`access check failed: ${res.status}`);
   return res.json();
 }
 
-async function incrementTrial(productKey: ProductKey, token: string | null): Promise<AccessStatus> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
+async function incrementTrial(productKey: ProductKey): Promise<AccessStatus> {
   const res = await fetch(`${API_BASE}whop/trial/use`, {
     method: "POST",
     credentials: "include",
-    headers,
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ productKey }),
   });
   if (!res.ok) throw new Error(`trial use failed: ${res.status}`);
   return res.json();
 }
 
-async function startCheckout(planId: string, productKey: ProductKey, token: string | null): Promise<string> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
-
+async function startCheckout(planId: string, productKey: ProductKey): Promise<string> {
   const res = await fetch(`${API_BASE}whop/checkout`, {
     method: "POST",
     credentials: "include",
-    headers,
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ planId, productKey }),
   });
   if (!res.ok) throw new Error(`checkout failed: ${res.status}`);
@@ -77,12 +69,13 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
   const [activating, setActivating] = useState(false);
   const incrementedRef = useRef(false);
 
-  const getToken = useCallback(async () => {
-    try { return (await session?.getToken()) ?? null; } catch { return null; }
-  }, [session]);
-
   useEffect(() => {
-    if (!isLoaded || !session) return;
+    if (!isLoaded) return;
+    if (!session) {
+      setAccessError(true);
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
     setAccessError(false);
@@ -90,7 +83,6 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
 
     (async () => {
       try {
-        const token = await getToken();
         const params = new URLSearchParams(window.location.search);
         const checkoutConfigId = params.get("checkoutConfigId") ?? params.get("whop_activated");
 
@@ -99,10 +91,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
           const activation = await fetch(`${API_BASE}whop/activate`, {
             method: "POST",
             credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
+            headers: { "Content-Type": "application/json", ...authHeaders() },
             body: JSON.stringify({ checkoutConfigId, productKey }),
           });
           if (!activation.ok) throw new Error(`activation failed: ${activation.status}`);
@@ -110,10 +99,10 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
           setActivating(false);
         }
 
-        let status = await fetchAccess(productKey, token);
+        let status = await fetchAccess(productKey);
 
         if (incrementOnMount && !incrementedRef.current && !status.isSubscribed && (status.trialUsesRemaining ?? 0) > 0) {
-          status = await incrementTrial(productKey, token);
+          status = await incrementTrial(productKey);
           incrementedRef.current = true;
         }
 
@@ -127,13 +116,12 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
     })();
 
     return () => { alive = false; };
-  }, [isLoaded, session, productKey, incrementOnMount, getToken, retryKey]);
+  }, [isLoaded, session, productKey, incrementOnMount, retryKey]);
 
   const handleCheckout = async (plan: PlanInfo) => {
     setCheckoutLoading(plan.planId);
     try {
-      const token = await getToken();
-      const url = await startCheckout(plan.planId, plan.productKey as ProductKey, token);
+      const url = await startCheckout(plan.planId, plan.productKey as ProductKey);
       window.location.href = url;
     } catch (err) {
       console.error("[PaywallGate] checkout error:", err);
@@ -143,7 +131,7 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
 
   if (!isLoaded || loading || activating) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
+      <div role="status" aria-label="Checking workspace access" className="flex items-center justify-center min-h-[60vh]">
         <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -155,7 +143,11 @@ export function PaywallGate({ productKey, children, incrementOnMount = false }: 
         <h1 className="text-xl font-semibold">Could not verify workspace access</h1>
         <p className="mt-2 text-sm text-muted-foreground">The access check is unavailable. Your trial balance will be checked again when you retry.</p>
         <button type="button" className="mt-5 rounded-md bg-primary px-4 py-2 text-primary-foreground"
-          onClick={() => setRetryKey(value => value + 1)}>Retry access check</button>
+          onClick={() => {
+            setLoading(true);
+            setAccessError(false);
+            setRetryKey(value => value + 1);
+          }}>Retry access check</button>
       </div>
     );
   }

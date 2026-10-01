@@ -70,6 +70,7 @@ apply_hub_env_update() {
   local DATABASE_URL="$2"
   local PORT_OVERRIDE="${3:-}"
   local UPDATE_URL_ONLY="${4:-0}"
+  local MODEL_OVERRIDE="${5:-}"
   local LOCAL_HUB_DIR="${_TMPDIR}/.guardian-posse/hub-documents"
   local LOCAL_HUB_ID="test-hub"
 
@@ -113,11 +114,19 @@ apply_hub_env_update() {
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
   set_env_var "NUCLEUS_HUB"        "1"
-  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  if ! grep -q '^AI_PROVIDER_DEFAULT=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "AI_PROVIDER_DEFAULT" "local"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
+  fi
+  if [ -n "$MODEL_OVERRIDE" ]; then
+    set_env_var "AI_LOCAL_MODEL" "$MODEL_OVERRIDE"
+  fi
   set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
   set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
 }
@@ -132,8 +141,11 @@ CUSTOM_URL="postgresql://myhost:5433/mydb"
 ENV="$_TMPDIR/env1"
 cat > "$ENV" <<EOF
 DATABASE_URL="$DEFAULT_URL"
-AI_PROVIDER_DEFAULT=local
+AI_PROVIDER_DEFAULT=custom-provider
+AI_LOCAL_BASE_URL=https://model-source.example/v1
+AI_LOCAL_MODEL=existing-working-model
 PORT=8080
+HOST=127.0.0.1
 EOF
 
 apply_hub_env_update "$ENV" "$DEFAULT_URL"
@@ -146,6 +158,61 @@ assert_contains "$ENV" "GP_LOCAL_HUB_DIR=\"$_TMPDIR/.guardian-posse/hub-document
   "T1-hub: GP_LOCAL_HUB_DIR written"
 assert_contains "$ENV" "GP_LOCAL_HUB_ID=test-hub" \
   "T1-hub: stable GP_LOCAL_HUB_ID written"
+assert_contains "$ENV" "SPIDERCLAW_KEYS_DIR=$_TMPDIR/.nucleus/spiderclaw-keys" \
+  "T1-hub: integrated SpiderClaw receives a role-local identity path"
+assert_contains "$ENV" "AI_PROVIDER_DEFAULT=custom-provider" \
+  "T1-hub: existing model provider/source is preserved"
+assert_contains "$ENV" "AI_LOCAL_BASE_URL=https://model-source.example/v1" \
+  "T1-hub: existing local-model source URL is preserved"
+assert_contains "$ENV" "AI_LOCAL_MODEL=existing-working-model" \
+  "T1-hub: existing working model field is preserved"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawSeparateDaemon: "NOT_INSTALLED: Mac Hub uses its integrated API' \
+  "Mac Hub receipt distinguishes integrated API from a standalone SpiderClaw daemon"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawGovernedAction: "NOT_READY:' \
+  "Mac Hub receipt leaves unproven signed agent actions NOT_READY"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawGovernedInstallationAcceptance: "NOT_READY:' \
+  "Mac Hub separates local runtime availability from governed installation acceptance"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'govRnd: { required: true, ready: false,' \
+  "Mac Hub fails closed when signed action and owner-bound relay evidence are absent"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawEffectiveEnforcement: "NOT_MEASURED"' \
+  "Mac Hub receipt does not infer enforcement from installed software"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys' \
+  "Mac Hub has a role-local SpiderClaw identity directory default"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'r.phase===4&&r.ok===true&&r.keys?.provisioned===true' \
+  "Mac Hub does not accept field-status alone as SpiderClaw identity readiness"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  '/api/spiderclaw/governance/journal/verify' \
+  "Mac Hub verifies its integrated local SpiderClaw governance journal"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'OLLAMA_MODEL="llama3.2:3b"' \
+  "new Mac Hub install uses one published Ollama default, not RAM-derived tag guesses"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'STORED_AI_LOCAL_MODEL="$(_read_env_value AI_LOCAL_MODEL)"' \
+  "ordinary reruns read the existing dotenv model without sourcing it"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'STORED_OFFLINE_MODEL="$(_read_env_value OFFLINE_MODEL)"' \
+  "existing OFFLINE_MODEL field is honored before any default"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'OLLAMA_MODEL="$MODEL_OVERRIDE"' \
+  "explicit --model tag takes precedence over stored/default tags"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'Ollama could not pull exact model tag' \
+  "an unavailable exact tag fails installation instead of silently warning"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'no fallback model will be selected' \
+  "unavailable model tags fail clearly without substituting a different model"
+if grep -Eq 'llama3\\.1:32b|llama3\\.2:8b' "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh"; then
+  fail "Mac Hub installer has no unsupported RAM-based model guesses"
+else
+  pass "Mac Hub installer has no unsupported RAM-based model guesses"
+fi
 
 # ---------------------------------------------------------------------------
 # T2-hub: Custom DATABASE_URL is preserved (hub path mirrors install.sh logic)
@@ -193,6 +260,26 @@ apply_hub_env_update "$ENV" "$DEFAULT_URL" "9090"
 
 assert_contains     "$ENV" "PORT=9090"   "T4-hub: --port flag writes new port"
 assert_not_contains "$ENV" "PORT=8080"   "T4-hub: old port replaced by --port"
+
+# ---------------------------------------------------------------------------
+# T5-hub: an explicit --model is authoritative for AI_LOCAL_MODEL but does not
+#         silently switch the user's existing provider/source.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env5"
+cat > "$ENV" <<EOF
+DATABASE_URL="$DEFAULT_URL"
+AI_PROVIDER_DEFAULT=custom-provider
+AI_LOCAL_BASE_URL=https://model-source.example/v1
+AI_LOCAL_MODEL=previous-model
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$DEFAULT_URL" "" "0" "explicit-model-tag"
+
+assert_contains "$ENV" "AI_LOCAL_MODEL=explicit-model-tag" \
+  "T5-hub: explicit --model updates the model field authoritatively"
+assert_contains "$ENV" "AI_PROVIDER_DEFAULT=custom-provider" \
+  "T5-hub: explicit --model does not replace the existing provider/source"
 
 # ---------------------------------------------------------------------------
 # T18-hub: read-only .env.offline → set_env_var exits non-zero with a clear
@@ -374,6 +461,10 @@ write_test_plist() {
   local BREW_BIN="$4"
   local LABEL="$5"
   local HOME="${6:-/Users/testuser}"
+  local NODE_EXECUTABLE="${7:-/opt/homebrew/bin/node}"
+  local LOG_STREAM="${8:-${REPO_ROOT}/scripts/offline/log-stream.mjs}"
+  local LOG_DIR="${9:-${HOME}/Library/Logs/Guardian Posse}"
+  local SERVICE_PATH="${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
   cat > "$PLIST_FILE" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -386,6 +477,10 @@ write_test_plist() {
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-hub.log</string>
+    <string>--</string>
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
@@ -401,18 +496,20 @@ write_test_plist() {
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${HOME}</string>
+    <key>GP_LOG_DIR</key>
+    <string>${LOG_DIR}</string>
   </dict>
 
   <key>WorkingDirectory</key>
   <string>${REPO_ROOT}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-hub.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-hub-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 PLIST
@@ -568,19 +665,19 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# P6-plist: Log paths are set so operators can inspect hub output via
-#           `tail -f /tmp/guardianposse-hub.log`.
+# P6-plist: The wrapper owns bounded application logs; launchd keeps its own
+#           stdout/stderr descriptors at /dev/null.
 # ---------------------------------------------------------------------------
-if grep -q 'guardianposse-hub.log' "$_PLIST"; then
-  pass "P6-plist: StandardOutPath references guardianposse-hub.log"
+if grep -q 'launchd-hub.log' "$_PLIST"; then
+  pass "P6-plist: wrapper writes the bounded launchd-hub.log"
 else
-  fail "P6-plist: StandardOutPath references guardianposse-hub.log"
+  fail "P6-plist: wrapper writes the bounded launchd-hub.log"
 fi
 
-if grep -q 'guardianposse-hub-err.log' "$_PLIST"; then
-  pass "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+if [ "$(grep -c '<string>/dev/null</string>' "$_PLIST")" -eq 2 ]; then
+  pass "P6-plist: launchd stdout and stderr remain /dev/null"
 else
-  fail "P6-plist: StandardErrorPath references guardianposse-hub-err.log"
+  fail "P6-plist: launchd stdout and stderr remain /dev/null"
 fi
 
 # ---------------------------------------------------------------------------
@@ -707,6 +804,10 @@ write_test_tray_plist() {
   local BREW_BIN="$4"
   local TRAY_LABEL="$5"
   local REAL_HOME="${6:-/Users/testuser}"
+  local NODE_EXECUTABLE="${7:-/opt/homebrew/bin/node}"
+  local LOG_STREAM="${8:-${MACOS_APP_DIR}/../log-stream.mjs}"
+  local LOG_DIR="${9:-${REAL_HOME}/Library/Logs/Guardian Posse}"
+  local SERVICE_PATH="${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
   cat > "$PLIST_FILE" <<TRAY_PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -719,6 +820,10 @@ write_test_tray_plist() {
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-tray.log</string>
+    <string>--</string>
     <string>${ELECTRON_BIN}</string>
     <string>${MACOS_APP_DIR}</string>
   </array>
@@ -740,7 +845,7 @@ write_test_tray_plist() {
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>${BREW_BIN}:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${REAL_HOME}</string>
   </dict>
@@ -749,9 +854,9 @@ write_test_tray_plist() {
   <string>${MACOS_APP_DIR}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-tray.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-tray-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 TRAY_PLIST
@@ -888,18 +993,18 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-# PT6-tray-logs: Log paths are set so operators can inspect tray output.
+# PT6-tray-logs: Wrapper log is bounded and launchd stdout/stderr stay /dev/null.
 # ---------------------------------------------------------------------------
-if grep -q 'guardianposse-tray.log' "$_TRAY_PLIST"; then
-  pass "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+if grep -q 'launchd-tray.log' "$_TRAY_PLIST"; then
+  pass "PT6-tray-logs: wrapper writes bounded launchd-tray.log"
 else
-  fail "PT6-tray-logs: StandardOutPath references guardianposse-tray.log"
+  fail "PT6-tray-logs: wrapper writes bounded launchd-tray.log"
 fi
 
-if grep -q 'guardianposse-tray-err.log' "$_TRAY_PLIST"; then
-  pass "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+if [ "$(grep -c '<string>/dev/null</string>' "$_TRAY_PLIST")" -eq 2 ]; then
+  pass "PT6-tray-logs: launchd stdout and stderr remain /dev/null"
 else
-  fail "PT6-tray-logs: StandardErrorPath references guardianposse-tray-err.log"
+  fail "PT6-tray-logs: launchd stdout and stderr remain /dev/null"
 fi
 
 # ---------------------------------------------------------------------------

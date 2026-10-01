@@ -37,7 +37,7 @@ process.env.PI_HOME_PASSIVE_SYS_CLASS_NET = sysNet;
 process.env.PI_HOME_PASSIVE_THERMAL_FILE = thermalFile;
 process.env.PI_HOME_PASSIVE_IP_COMMAND = ipCommand;
 process.env.PI_HOME_PASSIVE_NEIGHBOURS_FIXTURE = neighbourFixture;
-const { collect, neighbours } = await import("./pi-home-passive-collector.mjs");
+const { collect, neighbours, writeAtomic } = await import("./pi-home-passive-collector.mjs");
 
 test("reports bounded actual host counters with validated units", () => {
   const report = collect();
@@ -81,6 +81,29 @@ test("does not invent thermal values or neighbor data when sources are unavailab
   assert.equal(unavailable.available, false);
   assert.equal(unavailable.unavailableReason, "ip_command_unavailable");
   assert.equal(report.neighbourObservation.available, true);
+});
+
+test("diagnostics output stays in a private nonsymlink directory and file", () => {
+  const outputDir = path.join(tmp, "protected-output");
+  const output = path.join(outputDir, "measurements.json");
+  writeAtomic(output, { schemaVersion: 1 });
+  assert.equal(fs.statSync(outputDir).mode & 0o777, 0o700);
+  assert.equal(fs.statSync(output).mode & 0o777, 0o600);
+  assert.deepEqual(JSON.parse(fs.readFileSync(output, "utf8")), { schemaVersion: 1 });
+
+  const outside = path.join(tmp, "outside");
+  fs.mkdirSync(outside, { mode: 0o700 });
+  const linkedDirectory = path.join(tmp, "linked-output");
+  fs.symlinkSync(outside, linkedDirectory);
+  assert.throws(() => writeAtomic(path.join(linkedDirectory, "measurements.json"), {}), /unsafe diagnostics path component/);
+  assert.equal(fs.existsSync(path.join(outside, "measurements.json")), false);
+
+  const target = path.join(tmp, "untouched-target");
+  fs.writeFileSync(target, "do not replace");
+  const linkedReport = path.join(outputDir, "linked.json");
+  fs.symlinkSync(target, linkedReport);
+  assert.throws(() => writeAtomic(linkedReport, { compromised: true }), /unsafe diagnostics output file/);
+  assert.equal(fs.readFileSync(target, "utf8"), "do not replace");
 });
 
 test("installer is idempotent, supports downgrade and restores state on activation failure", () => {

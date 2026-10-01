@@ -685,8 +685,14 @@ function runInstaller() {
     }
   };
 
-  installerProc.stdout.on("data", (d) => send("stdout", d.toString()));
-  installerProc.stderr.on("data", (d) => send("stderr", d.toString()));
+  installerProc.stdout.on("data", (d) => {
+    process.stdout.write(d);
+    send("stdout", d.toString());
+  });
+  installerProc.stderr.on("data", (d) => {
+    process.stderr.write(d);
+    send("stderr", d.toString());
+  });
 
   installerProc.on("close", (code) => {
     installerProc = null;
@@ -723,8 +729,23 @@ function startServers() {
   // "ollama not found", "database unreachable") can be surfaced in the dialog
   // instead of showing only a generic exit-code number.
   const stderrChunks = [];
+  let stderrBytes = 0;
+  if (serverProc.stdout) {
+    serverProc.stdout.on("data", (d) => process.stdout.write(d));
+  }
   if (serverProc.stderr) {
-    serverProc.stderr.on("data", (d) => stderrChunks.push(d.toString()));
+    serverProc.stderr.on("data", (d) => {
+      let text = d.toString();
+      if (Buffer.byteLength(text) > 65536) {
+        text = Buffer.from(text).subarray(-65536).toString();
+      }
+      stderrChunks.push(text);
+      stderrBytes += Buffer.byteLength(text);
+      while (stderrBytes > 65536 && stderrChunks.length > 1) {
+        stderrBytes -= Buffer.byteLength(stderrChunks.shift());
+      }
+      process.stderr.write(d);
+    });
   }
 
   serverProc.on("error", (err) => {

@@ -21,7 +21,7 @@ StandardError=journal
 SyslogIdentifier=spiderclaw
 NoNewPrivileges=yes
 ProtectSystem=strict
-ReadWritePaths=/opt/spiderclaw /etc/spiderclaw /var/log/spiderclaw
+ReadWritePaths=/opt/spiderclaw /etc/spiderclaw /var/log/spiderclaw /var/lib/spiderclaw
 PrivateTmp=yes
 TimeoutStopSec=30
 

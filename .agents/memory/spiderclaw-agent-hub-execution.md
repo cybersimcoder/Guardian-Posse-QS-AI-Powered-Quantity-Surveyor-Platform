@@ -9,6 +9,12 @@ Operational Agent Hub actions must execute on the local Mac Hub, not on the clou
 
 **How to apply:** Route operational tabs through the Hub loopback API. Keep reads free of generation side effects. If Ollama is unavailable, use only a clearly labeled deterministic metrics or read-only-command fallback and retain its receipt; never present that output as model-generated.
 
+The chosen installation split is Nucleus on the Apple Silicon Hub and standalone SpiderClaw on a separate ARM64 Pi; retain the Hub's local SpiderClaw status route without treating it as a Pi installation.
+
+**Why:** The deployment requires an additional physical collector, separate from the existing Sovereign Pi 1 and Pentesting Pi 2. Enhancing their role-local agents does not authorize replacing their units with the collector. Mixing hosts would misattribute keys and readiness evidence.
+
+**How to apply:** Automate each installation on its intended host. Preserve each existing Pi's role-local governance connection; the additional collector is not a replacement. Never copy a Pi signing identity onto the Mac to improve a local phase result; require separate on-device Pi acceptance before claiming the combined deployment is ready.
+
 The Hub's SpiderClaw field-status route is prerequisite telemetry, not proof that
 the separately delivered service or a Pi agent is installed, and not proof that
 the defense-case tool, egress, or upload controls enforce anything.

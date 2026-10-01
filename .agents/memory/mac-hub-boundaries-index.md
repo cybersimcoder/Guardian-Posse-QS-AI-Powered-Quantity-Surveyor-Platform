@@ -1,0 +1,16 @@
+---
+name: Mac Hub field boundaries
+description: Index of native Mac Hub launch, routing, local operator evidence, and fleet-discovery constraints.
+---
+
+- [LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — Terminal access does not establish launchd access; exit 126 is not a chmod diagnosis.
+- [Toolchain selection](mac-hub-toolchain-selection.md) — preserve the selected Node and pnpm shim in launchd.
+- [NOT_READY supervisor loop](mac-hub-not-ready-supervisor-loop.md) — KeepAlive must retain healthy listeners without falsely promoting readiness.
+- [Sibling preview environment](mac-hub-sibling-preview-env.md) — supply each Vite process's required base path and preserve its web gate.
+- [Guardian QS API routing](mac-guardian-qs-api-routing.md) — a healthy listener can still be the wrong service.
+- [Local operator evidence](mac-local-operator-evidence-boundary.md) — local-only transport and platform super-admin authority, not cloud identity joins.
+- [TypeScript reference outputs](mac-hub-typescript-references.md) — stale referenced declarations can produce TS6305.
+- [Nucleus Keychain recovery](mac-nucleus-keychain-recovery.md) — preserve matching existing field keys; do not rotate gratuitously.
+- [LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI delegates discovery; native neighbor evidence alone produces device records.
+- [UI build freshness](mac-hub-ui-build-freshness.md) — cached bundles must track source content and the post-generation fingerprint.
+- [Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — fresh authenticated beacons establish presence, not cable status or API self-tests.

@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "77ae7ba4168ae9e7edfdaa639395f832481702b8d849f4a97ac9f1f28703c94f",
+  "sharedRuntimeDeliveryIntegritySha256": "c32596b6654c01dcf64e3c86dfac28d47a396c49e2f9467d73fe2c2134ceb6c8",
   "platforms": [
     {
       "id": "linux",
@@ -670,6 +670,9 @@
       "description": "Governed evidence collection and orchestration worker. Collects approved metadata and evidence references; it does not replace evidence tracking.",
       "version": "1.0.0",
       "optional": true,
+      "requiredOnTargets": [
+        "linux/aarch64"
+      ],
       "dependencies": [
         "verigate",
         "ai-governance-govrnd"
@@ -1374,7 +1377,7 @@
             "platform": "macos",
             "architecture": "aarch64",
             "path": "desktop/lsoa-agent/release/GuardianPosse-LSOA-0.1.0-mac-arm64.zip",
-            "sha256": "31e440b9f04333ae5630ecd67bce296ab717348a84abc8616fa5c52621d6ddef",
+            "sha256": "31b756fe440ebc98c795c14b30f8ffe48d116d51e6a87ccd4d4f36aa5e63510c",
             "signature": {
               "status": "unsigned"
             }

@@ -2,12 +2,16 @@ import { Router } from "express";
 import { db, recruiterMessagesTable, auditLogsTable } from "@workspace/db";
 import { sql } from "drizzle-orm";
 import { requireAuth } from "../middleware/security.js";
-import { auditReview, draftHash, ensureOutreachReviewTable, requestReviewLocked } from "../services/outreachReviewService.js";
+import { draftHash, ensureOutreachReviewTable, requestReviewLocked } from "../services/outreachReviewService.js";
 
 const router = Router();
 const emailRE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rowsOf = (result: any): any[] => result?.rows ?? result;
 const owner = (req: any) => String(req.verifiedEmail ?? "").trim().toLowerCase();
+const withCurrentFlag = (rows: any[]) => rows.map((row) => ({
+  ...row,
+  is_current: draftHash(row.subject) === row.subject_hash && draftHash(row.bodyMd) === row.body_hash,
+}));
 
 router.use("/recruiting/outreach-reviews", requireAuth);
 
@@ -35,7 +39,7 @@ router.get("/recruiting/outreach-reviews", async (req, res): Promise<void> => {
     WHERE m.status = 'draft'
     ORDER BY m.created_at DESC
   `);
-  res.json({ reviews: rowsOf(result), drafts: rowsOf(drafts) });
+  res.json({ reviews: withCurrentFlag(rowsOf(result)), drafts: rowsOf(drafts) });
 });
 
 // Admin reviewer queue deliberately requires reviewer_email equality in SQL.
@@ -54,7 +58,7 @@ router.get("/recruiting/outreach-reviews/queue", async (req, res): Promise<void>
     WHERE r.reviewer_email = ${email} AND r.status IN ('pending', 'approved')
     ORDER BY r.requested_at ASC
   `);
-  res.json({ reviews: rowsOf(result) });
+  res.json({ reviews: withCurrentFlag(rowsOf(result)) });
 });
 
 router.post("/recruiting/outreach-reviews/request-review", async (req, res): Promise<void> => {
