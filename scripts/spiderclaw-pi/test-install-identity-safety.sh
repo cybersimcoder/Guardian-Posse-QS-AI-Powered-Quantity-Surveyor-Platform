@@ -52,4 +52,13 @@ if grep -Fq '_check_env_key "DATABASE_URL"' "$DIR/smoke-test.sh" ||
   echo "Smoke test leaks a database URL or overstates production readiness" >&2
   exit 1
 fi
+grep -Fq 'STATE_DIR="/var/lib/spiderclaw"' "$DIR/install.sh"
+grep -Fq 'SPIDERCLAW_STATE_DIR=$STATE_DIR' "$DIR/install.sh"
+grep -Fq 'ReadWritePaths=/opt/spiderclaw /etc/spiderclaw /var/log/spiderclaw /var/lib/spiderclaw' "$DIR/spiderclaw.service"
+grep -Fq 'governedAgentAction":"NOT_READY:' "$DIR/install.sh"
+grep -Fq 'effectiveEnforcement":"NOT_MEASURED"' "$DIR/install.sh"
+grep -Fq 'READINESS_GOVRND=false' "$DIR/install.sh"
+grep -Fq 'installationAcceptance":"NOT_READY:' "$DIR/install.sh"
+grep -Fq 'exit 20' "$DIR/install.sh"
+grep -Fq 'spiderclawLocalRuntime' "$DIR/install.sh"
 echo "SpiderClaw installer identity and smoke-output safety: PASS"

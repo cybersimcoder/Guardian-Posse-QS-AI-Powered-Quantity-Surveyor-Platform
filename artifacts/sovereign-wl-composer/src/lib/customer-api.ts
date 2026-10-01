@@ -85,8 +85,395 @@ export type InstallationTargetOptions = {
   source: string;
 };
 
+export type PiComplianceIntelligenceFreshness = {
+  status: 'fresh' | 'stale' | 'unknown';
+  ageSeconds: number | null;
+  latestAt: string | null;
+};
+export type PiComplianceIntelligenceSource = {
+  sourceClass: string;
+  status: string;
+  observedRecords: number;
+  totalRecords?: number;
+  truncated?: boolean;
+  campaignsRead?: number;
+  ledgerIntegrity?: string;
+  freshness: PiComplianceIntelligenceFreshness;
+};
+export type PiLifecycleDraftControlReference = {
+  framework: 'CMMC-L2' | 'NIST-800-171';
+  controlId: string;
+  nistControlId: string;
+  registryVersion: 'NIST-SP-800-171-REV2-CMMC-L2';
+  registryBinding: 'CMMC_L2_REV2_CANONICAL_IDENTIFIERS';
+};
+export type PiLifecycleDraftMapping = {
+  mappingId: string;
+  version: '1.0.0';
+  sourceClass: string;
+  status: 'provisional_not_approved';
+  coverageStatus: 'observed_candidate_records' | 'source_gap_no_observed_records';
+  observedRecords: number;
+  basis: string;
+  controls: PiLifecycleDraftControlReference[];
+  humanReview: {
+    required: true;
+    status: 'not_reviewed';
+    reviewerId: null;
+    reviewedAt: null;
+    decision: null;
+  };
+  satisfactionStatus: 'not_assessed';
+  certificationStatus: 'not_claimed';
+};
+export type PiComplianceIntelligenceCampaign = {
+  sourceClass: 'pi2_campaign_authorization';
+  campaignId: string;
+  campaignName: string;
+  mode: string;
+  status: string;
+  authorizationConfirmed: boolean;
+  authorizationActor: string;
+  operatorApproved: boolean;
+  authorizationHash: string;
+  allowedHostnames: string[];
+  exclusions: string[];
+  stopConditions: string[];
+  approvedTechniques: string[];
+  windowStart: string | null;
+  windowEnd: string | null;
+  stoppedReason: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  candidateMappingIds: string[];
+  candidateMappingStatus: 'provisional_not_approved';
+  lifecycleVerification?: {
+    valid: boolean;
+    verificationScope: 'complete_ledger' | 'bounded_tail';
+    verifiedThrough: string | null;
+    hasMore: boolean;
+    returnedCount: number;
+  };
+};
+export type PiComplianceIntelligenceEvent =
+  | {
+      sourceClass: 'pi1_governed_command';
+      recordId: string;
+      projectId: string;
+      nodeId: string;
+      sequence: number;
+      operation: string;
+      status: string;
+      requestedBy: string;
+      approvalReference: string;
+      proposalHash: string | null;
+      commandHash: string;
+      issuedAt: string | null;
+      expiresAt: string | null;
+      deliveredAt: string | null;
+      acknowledgedAt: string | null;
+      resultHash: string | null;
+      observedAt: string | null;
+      storedHashShape: 'valid_sha256_shape_not_cryptographically_reverified' | 'missing_or_invalid_sha256_shape';
+      terminalEvidence:
+        | 'credential_authenticated_node_acknowledgement_not_node_signed'
+        | 'accepted_nonterminal'
+        | 'terminal_acknowledgement_not_observed';
+      evidenceBoundary: string;
+      candidateMappingIds: string[];
+      candidateMappingStatus: 'provisional_not_approved';
+    }
+  | {
+      sourceClass: 'pi2_command_lifecycle';
+      recordId: string;
+      sequence: string;
+      eventType: 'admitted' | 'denied' | 'queued' | 'result' | 'failure' | 'stop';
+      campaignId: string;
+      policyHash: string | null;
+      requestHash: string;
+      commandId: string | null;
+      nodeId: string | null;
+      status: string | null;
+      reasonCode: string | null;
+      resultHash: string | null;
+      previousHash: string;
+      eventHash: string;
+      observedAt: string | null;
+      ledgerIntegrity: 'verified_event_hash_chain_window' | 'invalid_event_hash_chain';
+      ledgerVerificationScope: 'complete_ledger' | 'bounded_tail';
+      ledgerVerificationBoundary: string;
+      terminalEvent: boolean;
+      historicallySignatureVerifiedTerminalResult: boolean;
+      signatureVerification: 'verified_at_ingress_not_reverified_here' | 'not_observed';
+      signatureReverifiedByProjection: false;
+      candidateMappingIds: string[];
+      candidateMappingStatus: 'provisional_not_approved';
+      verificationStrength:
+        | 'ed25519_result_signature_verified_at_ingress_not_reverified_by_projection'
+        | 'bearer_reported_unverified'
+        | 'ed25519_signature_verified_at_ingress_nonterminal_not_reverified_by_projection'
+        | 'hub_recorded_lifecycle_event';
+    }
+  | {
+      sourceClass: 'pi2_signed_passive_evidence';
+      recordId: string;
+      campaignId: string;
+      nodeId: string;
+      evidenceType: string;
+      filename: string | null;
+      sha256: string;
+      sizeBytes: number;
+      receiptHash: string;
+      captureId: string | null;
+      finding: {
+        kind: unknown;
+        severity: unknown;
+        summary: unknown;
+        observedAt: unknown;
+        evidenceSha256: unknown;
+      } | null;
+      issuedAt: string | null;
+      acceptedAt: string | null;
+      trust: 'owner_bound_ed25519_signature_verified_at_ingress_not_reverified_here';
+      physicalCaptureOriginVerified: false;
+      analysis: 'not_performed';
+      executionEvidence: false;
+      candidateMappingIds: string[];
+      candidateMappingStatus: 'provisional_not_approved';
+    };
+export type PiComplianceIntelligenceGap = {
+  sourceClass: string;
+  code: string;
+  detail: string;
+  recordId?: string;
+  campaignId?: string;
+  mappingId?: string;
+};
+export type PiComplianceIntelligenceResponse = {
+  contract: 'gp.compliance-intelligence.pi-lifecycle.v1';
+  ok: true;
+  capturedAt: string;
+  scope: { type: 'signed_in_owner'; reference: string; aggregate: false };
+  freshnessPolicy: { maxAgeSeconds: number; basedOn: string };
+  catalogBinding: {
+    framework: 'CMMC-L2 / NIST-800-171';
+    version: 'NIST-SP-800-171-REV2-CMMC-L2';
+    controlCount: number;
+    sourceUris: string[];
+    localRegistry: 'CMMC_L2_REV2_CANONICAL_IDENTIFIERS';
+    upstreamFreshness: 'not_reverified_by_this_projection';
+    lastReverifiedAt: null;
+  };
+  sources: PiComplianceIntelligenceSource[];
+  coverage: {
+    pi1CommandRecords: { observed: number; totalKnown: number; terminalAcknowledgements: number };
+    pi2OwnerBoundCampaigns: { observed: number; totalKnown: number };
+    pi2LifecycleEvents: { observed: number; historicallySignatureVerifiedTerminalResults: number; otherTerminalEvents: number };
+    pi2SignedPassiveEvidence: { observed: number; totalKnown: number };
+    spiderclawGovernedActions: { observed: 0; status: 'unsupported_owner_binding' };
+    controlMappings: {
+      candidateMappings: number;
+      approvedMappings: 0;
+      status: 'provisional_not_approved';
+      satisfactionStatus: 'not_assessed';
+    };
+  };
+  campaigns: PiComplianceIntelligenceCampaign[];
+  events: PiComplianceIntelligenceEvent[];
+  controlMappings: PiLifecycleDraftMapping[];
+  mappingStatus: {
+    status: 'provisional_not_approved';
+    mappingSetVersion: string;
+    humanReviewRequired: true;
+    approvedMappingCount: 0;
+    satisfactionStatus: 'not_assessed';
+    certificationStatus: 'not_claimed';
+    note: string;
+  };
+  gaps: PiComplianceIntelligenceGap[];
+  integrityBoundary: {
+    pi1: string;
+    pi2: string;
+    passiveEvidence: string;
+    mappings: string;
+    graph: string;
+  };
+  limits: {
+    recordsPerAdapter: number;
+    pi2Campaigns: number;
+    pi2LifecycleEventsPerCampaign: number;
+  };
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isPiComplianceEvent(value: unknown): value is PiComplianceIntelligenceEvent {
+  if (!isRecord(value) || typeof value.recordId !== 'string' || !Array.isArray(value.candidateMappingIds) ||
+      !value.candidateMappingIds.every((id) => typeof id === 'string') ||
+      value.candidateMappingStatus !== 'provisional_not_approved') return false;
+  if (value.sourceClass === 'pi1_governed_command') {
+    return typeof value.projectId === 'string' && typeof value.nodeId === 'string' && isCount(value.sequence) &&
+      typeof value.operation === 'string' && typeof value.status === 'string' &&
+      typeof value.requestedBy === 'string' && typeof value.approvalReference === 'string' &&
+      (value.proposalHash === null || typeof value.proposalHash === 'string') &&
+      typeof value.commandHash === 'string' &&
+      (value.issuedAt === null || typeof value.issuedAt === 'string') &&
+      (value.expiresAt === null || typeof value.expiresAt === 'string') &&
+      (value.deliveredAt === null || typeof value.deliveredAt === 'string') &&
+      (value.acknowledgedAt === null || typeof value.acknowledgedAt === 'string') &&
+      (value.resultHash === null || typeof value.resultHash === 'string') &&
+      ['valid_sha256_shape_not_cryptographically_reverified', 'missing_or_invalid_sha256_shape'].includes(String(value.storedHashShape)) &&
+      (value.observedAt === null || typeof value.observedAt === 'string') &&
+      ['credential_authenticated_node_acknowledgement_not_node_signed', 'accepted_nonterminal', 'terminal_acknowledgement_not_observed'].includes(String(value.terminalEvidence)) &&
+      typeof value.evidenceBoundary === 'string';
+  }
+  if (value.sourceClass === 'pi2_command_lifecycle') {
+    return typeof value.sequence === 'string' && typeof value.campaignId === 'string' &&
+      (value.policyHash === null || typeof value.policyHash === 'string') &&
+      typeof value.requestHash === 'string' &&
+      (value.commandId === null || typeof value.commandId === 'string') &&
+      (value.nodeId === null || typeof value.nodeId === 'string') &&
+      ['admitted', 'denied', 'queued', 'result', 'failure', 'stop'].includes(String(value.eventType)) &&
+      (value.status === null || typeof value.status === 'string') &&
+      (value.reasonCode === null || typeof value.reasonCode === 'string') &&
+      (value.resultHash === null || typeof value.resultHash === 'string') &&
+      typeof value.previousHash === 'string' && typeof value.eventHash === 'string' &&
+      (value.observedAt === null || typeof value.observedAt === 'string') &&
+      ['verified_event_hash_chain_window', 'invalid_event_hash_chain'].includes(String(value.ledgerIntegrity)) &&
+      ['complete_ledger', 'bounded_tail'].includes(String(value.ledgerVerificationScope)) &&
+      typeof value.ledgerVerificationBoundary === 'string' &&
+      typeof value.terminalEvent === 'boolean' && typeof value.historicallySignatureVerifiedTerminalResult === 'boolean' &&
+      ['verified_at_ingress_not_reverified_here', 'not_observed'].includes(String(value.signatureVerification)) &&
+      value.signatureReverifiedByProjection === false &&
+      ['ed25519_result_signature_verified_at_ingress_not_reverified_by_projection', 'bearer_reported_unverified', 'ed25519_signature_verified_at_ingress_nonterminal_not_reverified_by_projection', 'hub_recorded_lifecycle_event'].includes(String(value.verificationStrength));
+  }
+  if (value.sourceClass === 'pi2_signed_passive_evidence') {
+    return typeof value.campaignId === 'string' && typeof value.nodeId === 'string' &&
+      typeof value.evidenceType === 'string' &&
+      (value.filename === null || typeof value.filename === 'string') &&
+      typeof value.sha256 === 'string' && isCount(value.sizeBytes) &&
+      typeof value.receiptHash === 'string' &&
+      (value.captureId === null || typeof value.captureId === 'string') &&
+      (value.finding === null || isRecord(value.finding)) &&
+      (value.issuedAt === null || typeof value.issuedAt === 'string') &&
+      (value.acceptedAt === null || typeof value.acceptedAt === 'string') &&
+      value.trust === 'owner_bound_ed25519_signature_verified_at_ingress_not_reverified_here' &&
+      value.physicalCaptureOriginVerified === false && value.analysis === 'not_performed' &&
+      value.executionEvidence === false;
+  }
+  return false;
+}
+
 export class CustomerApiError extends Error {
   constructor(public status: number, message: string) { super(message.replaceAll('_', ' ')); }
+}
+
+function adaptPiComplianceIntelligence(value: unknown): PiComplianceIntelligenceResponse {
+  const invalid = () => new CustomerApiError(502, 'The compliance-intelligence service returned an unsupported response shape.');
+  if (!isRecord(value) || value.contract !== 'gp.compliance-intelligence.pi-lifecycle.v1' ||
+      value.ok !== true || typeof value.capturedAt !== 'string' ||
+      !isRecord(value.scope) || value.scope.type !== 'signed_in_owner' ||
+      value.scope.aggregate !== false || typeof value.scope.reference !== 'string' ||
+      !isRecord(value.freshnessPolicy) || !isCount(value.freshnessPolicy.maxAgeSeconds) ||
+      typeof value.freshnessPolicy.basedOn !== 'string' ||
+      !isRecord(value.catalogBinding) ||
+      value.catalogBinding.framework !== 'CMMC-L2 / NIST-800-171' ||
+      value.catalogBinding.version !== 'NIST-SP-800-171-REV2-CMMC-L2' ||
+      !isCount(value.catalogBinding.controlCount) ||
+      !isStringArray(value.catalogBinding.sourceUris) ||
+      !value.catalogBinding.sourceUris.every((uri) => uri.startsWith('https://')) ||
+      value.catalogBinding.localRegistry !== 'CMMC_L2_REV2_CANONICAL_IDENTIFIERS' ||
+      value.catalogBinding.upstreamFreshness !== 'not_reverified_by_this_projection' ||
+      value.catalogBinding.lastReverifiedAt !== null ||
+      !Array.isArray(value.sources) ||
+      !value.sources.every((source) => isRecord(source) &&
+        typeof source.sourceClass === 'string' && typeof source.status === 'string' &&
+        isCount(source.observedRecords) &&
+        (source.totalRecords === undefined || isCount(source.totalRecords)) &&
+        (source.truncated === undefined || typeof source.truncated === 'boolean') &&
+        (source.campaignsRead === undefined || isCount(source.campaignsRead)) &&
+        (source.ledgerIntegrity === undefined || typeof source.ledgerIntegrity === 'string') &&
+        isRecord(source.freshness) &&
+        ['fresh', 'stale', 'unknown'].includes(String(source.freshness.status)) &&
+        (source.freshness.ageSeconds === null || isCount(source.freshness.ageSeconds)) &&
+        (source.freshness.latestAt === null || typeof source.freshness.latestAt === 'string')) ||
+      !isRecord(value.coverage) ||
+      !isRecord(value.coverage.pi1CommandRecords) ||
+      !isCount(value.coverage.pi1CommandRecords.observed) ||
+      !isCount(value.coverage.pi1CommandRecords.totalKnown) ||
+      !isCount(value.coverage.pi1CommandRecords.terminalAcknowledgements) ||
+      !isRecord(value.coverage.pi2OwnerBoundCampaigns) ||
+      !isCount(value.coverage.pi2OwnerBoundCampaigns.observed) ||
+      !isCount(value.coverage.pi2OwnerBoundCampaigns.totalKnown) ||
+      !isRecord(value.coverage.pi2LifecycleEvents) ||
+      !isCount(value.coverage.pi2LifecycleEvents.observed) ||
+      !isCount(value.coverage.pi2LifecycleEvents.historicallySignatureVerifiedTerminalResults) ||
+      !isCount(value.coverage.pi2LifecycleEvents.otherTerminalEvents) ||
+      !isRecord(value.coverage.pi2SignedPassiveEvidence) ||
+      !isCount(value.coverage.pi2SignedPassiveEvidence.observed) ||
+      !isCount(value.coverage.pi2SignedPassiveEvidence.totalKnown) ||
+      !isRecord(value.coverage.spiderclawGovernedActions) ||
+      value.coverage.spiderclawGovernedActions.observed !== 0 ||
+      value.coverage.spiderclawGovernedActions.status !== 'unsupported_owner_binding' ||
+      !isRecord(value.coverage.controlMappings) ||
+      !isCount(value.coverage.controlMappings.candidateMappings) ||
+      value.coverage.controlMappings.approvedMappings !== 0 ||
+      value.coverage.controlMappings.status !== 'provisional_not_approved' ||
+      value.coverage.controlMappings.satisfactionStatus !== 'not_assessed' ||
+      !Array.isArray(value.campaigns) ||
+      !value.campaigns.every((campaign) => isRecord(campaign) &&
+        campaign.sourceClass === 'pi2_campaign_authorization' &&
+        typeof campaign.campaignId === 'string' && typeof campaign.campaignName === 'string' &&
+        isStringArray(campaign.candidateMappingIds) &&
+        campaign.candidateMappingStatus === 'provisional_not_approved') ||
+      !Array.isArray(value.events) ||
+      !value.events.every(isPiComplianceEvent) ||
+      !Array.isArray(value.controlMappings) ||
+      !value.controlMappings.every((mapping) => isRecord(mapping) &&
+        typeof mapping.mappingId === 'string' && typeof mapping.sourceClass === 'string' &&
+        mapping.status === 'provisional_not_approved' &&
+        ['observed_candidate_records', 'source_gap_no_observed_records'].includes(String(mapping.coverageStatus)) &&
+        isCount(mapping.observedRecords) && typeof mapping.basis === 'string' &&
+        Array.isArray(mapping.controls) && mapping.controls.every((control) => isRecord(control) &&
+          ['CMMC-L2', 'NIST-800-171'].includes(String(control.framework)) &&
+          typeof control.controlId === 'string' && typeof control.nistControlId === 'string' &&
+          control.registryVersion === 'NIST-SP-800-171-REV2-CMMC-L2' &&
+          control.registryBinding === 'CMMC_L2_REV2_CANONICAL_IDENTIFIERS') &&
+        isRecord(mapping.humanReview) &&
+        mapping.humanReview.required === true && mapping.humanReview.status === 'not_reviewed' &&
+        mapping.humanReview.reviewerId === null && mapping.humanReview.reviewedAt === null &&
+        mapping.humanReview.decision === null &&
+        mapping.satisfactionStatus === 'not_assessed' && mapping.certificationStatus === 'not_claimed') ||
+      !isRecord(value.mappingStatus) ||
+      value.mappingStatus.status !== 'provisional_not_approved' ||
+      typeof value.mappingStatus.mappingSetVersion !== 'string' ||
+      value.mappingStatus.humanReviewRequired !== true ||
+      value.mappingStatus.approvedMappingCount !== 0 ||
+      value.mappingStatus.satisfactionStatus !== 'not_assessed' ||
+      value.mappingStatus.certificationStatus !== 'not_claimed' ||
+      typeof value.mappingStatus.note !== 'string' ||
+      !Array.isArray(value.gaps) ||
+      !value.gaps.every((gap) => isRecord(gap) &&
+        typeof gap.sourceClass === 'string' && typeof gap.code === 'string' && typeof gap.detail === 'string') ||
+      !isRecord(value.integrityBoundary) ||
+      !['pi1', 'pi2', 'passiveEvidence', 'mappings', 'graph'].every((key) =>
+        typeof (value.integrityBoundary as Record<string, unknown>)[key] === 'string') ||
+      !isRecord(value.limits) ||
+      !isCount(value.limits.recordsPerAdapter) || !isCount(value.limits.pi2Campaigns) ||
+      !isCount(value.limits.pi2LifecycleEventsPerCampaign)) {
+    throw invalid();
+  }
+  return value as unknown as PiComplianceIntelligenceResponse;
 }
 
 export type CustomerSession = {
@@ -176,6 +563,13 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-receipts`),
     installationTargetOptions: (slug: string): Promise<InstallationTargetOptions> =>
       request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-target-options`),
+    piComplianceIntelligence: (limit = 100): Promise<PiComplianceIntelligenceResponse> => {
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+        throw new CustomerApiError(400, 'limit must be an integer between 1 and 100.');
+      }
+      return request(`/compliance-intelligence/pi-lifecycle/mine?limit=${limit}`)
+        .then(adaptPiComplianceIntelligence);
+    },
     mapInstallationTarget: (slug: string, target: {
       nodeId: string;
       keyId: string;

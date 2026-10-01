@@ -101,6 +101,7 @@ test('a feed authorization denial removes cached receipts from the rendered cust
       await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     }
     assert.match(host.textContent ?? '', /cached-secret-receipt-0001/);
+    assert.match(host.textContent ?? '', /not a dedicated collector-agent enrollment or receipt/i);
     assert.ok(queryClient.getQueryData(['installation-receipts', 'rendered-user', 'tenant-rendered']));
 
     denyFeed = true;

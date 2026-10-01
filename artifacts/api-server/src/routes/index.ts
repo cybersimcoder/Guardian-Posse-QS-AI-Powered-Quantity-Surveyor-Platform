@@ -1392,6 +1392,8 @@ router.use("/attestation", attestationRouter);
 // ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
+import piComplianceIntelligenceRouter from "./pi-compliance-intelligence.js";
+router.use(piComplianceIntelligenceRouter);
 
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.

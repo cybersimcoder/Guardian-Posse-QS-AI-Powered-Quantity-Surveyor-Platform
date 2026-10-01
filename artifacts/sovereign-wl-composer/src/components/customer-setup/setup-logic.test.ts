@@ -17,7 +17,28 @@ test('attestation cannot unlock native install commands', () => {
 });
 
 test('defaults imply nothing is selected or released', () => {
-  assert.deepEqual(EMPTY.targets, { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false });
+  assert.deepEqual(EMPTY.targets, { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false, spiderclawPi: false });
+});
+
+test('dedicated collector planning stays separate and its installer command remains gated', () => {
+  const configured = parseForm(JSON.stringify({ targets: { spiderclawPi: true } }));
+  assert.equal(configured.targets.spiderclawPi, true);
+  const guide = GUIDES['spiderclaw-pi'];
+  assert.equal(guide.native, true);
+  assert.equal(nativeInstallCommand({ releaseAccepted: false, signedMediaVerified: false, operatorCommand: 'unverified command' }), null);
+  assert.match(guide.preconditions?.join(' ') ?? '', /additional, dedicated ARM64 SpiderClaw collector/i);
+  assert.match(guide.preconditions?.join(' ') ?? '', /not that receipt/i);
+});
+
+test('setup UI exposes the locked baseline and separate topology without promising activation', () => {
+  const setupPage = readFileSync(new URL('../../pages/setup.tsx', import.meta.url), 'utf8');
+  assert.match(setupPage, /required-spiderclaw-baseline/);
+  assert.match(setupPage, /Dedicated SpiderClaw Pi/);
+  assert.match(setupPage, /Sovereign Pi 1 and Pen Testing Pi 2/);
+  assert.match(setupPage, /Mac mini C2 Edge remains an independent role/);
+  assert.match(setupPage, /does not show that any target is installed, activated, supervised, connected, or enforcing policy/);
+  assert.match(setupPage, /NOT_RELEASE_READY/);
+  assert.doesNotMatch(setupPage, /toggle-spiderclaw-component/);
 });
 
 test('fabricated filenames and commands are absent from page and logic', () => {

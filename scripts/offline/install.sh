@@ -662,6 +662,9 @@ else
   fi
   # Nucleus Codec field server configuration (idempotent — safe to re-run)
   set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "$REPO_ROOT/.nucleus/spiderclaw-keys"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"

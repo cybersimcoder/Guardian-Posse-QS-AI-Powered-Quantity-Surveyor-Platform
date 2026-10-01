@@ -70,6 +70,7 @@ apply_hub_env_update() {
   local DATABASE_URL="$2"
   local PORT_OVERRIDE="${3:-}"
   local UPDATE_URL_ONLY="${4:-0}"
+  local MODEL_OVERRIDE="${5:-}"
   local LOCAL_HUB_DIR="${_TMPDIR}/.guardian-posse/hub-documents"
   local LOCAL_HUB_ID="test-hub"
 
@@ -113,11 +114,19 @@ apply_hub_env_update() {
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
   set_env_var "NUCLEUS_HUB"        "1"
-  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  if ! grep -q '^AI_PROVIDER_DEFAULT=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "AI_PROVIDER_DEFAULT" "local"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
   set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
+  fi
+  if [ -n "$MODEL_OVERRIDE" ]; then
+    set_env_var "AI_LOCAL_MODEL" "$MODEL_OVERRIDE"
+  fi
   set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
   set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
 }
@@ -132,8 +141,11 @@ CUSTOM_URL="postgresql://myhost:5433/mydb"
 ENV="$_TMPDIR/env1"
 cat > "$ENV" <<EOF
 DATABASE_URL="$DEFAULT_URL"
-AI_PROVIDER_DEFAULT=local
+AI_PROVIDER_DEFAULT=custom-provider
+AI_LOCAL_BASE_URL=https://model-source.example/v1
+AI_LOCAL_MODEL=existing-working-model
 PORT=8080
+HOST=127.0.0.1
 EOF
 
 apply_hub_env_update "$ENV" "$DEFAULT_URL"
@@ -146,6 +158,61 @@ assert_contains "$ENV" "GP_LOCAL_HUB_DIR=\"$_TMPDIR/.guardian-posse/hub-document
   "T1-hub: GP_LOCAL_HUB_DIR written"
 assert_contains "$ENV" "GP_LOCAL_HUB_ID=test-hub" \
   "T1-hub: stable GP_LOCAL_HUB_ID written"
+assert_contains "$ENV" "SPIDERCLAW_KEYS_DIR=$_TMPDIR/.nucleus/spiderclaw-keys" \
+  "T1-hub: integrated SpiderClaw receives a role-local identity path"
+assert_contains "$ENV" "AI_PROVIDER_DEFAULT=custom-provider" \
+  "T1-hub: existing model provider/source is preserved"
+assert_contains "$ENV" "AI_LOCAL_BASE_URL=https://model-source.example/v1" \
+  "T1-hub: existing local-model source URL is preserved"
+assert_contains "$ENV" "AI_LOCAL_MODEL=existing-working-model" \
+  "T1-hub: existing working model field is preserved"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawSeparateDaemon: "NOT_INSTALLED: Mac Hub uses its integrated API' \
+  "Mac Hub receipt distinguishes integrated API from a standalone SpiderClaw daemon"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawGovernedAction: "NOT_READY:' \
+  "Mac Hub receipt leaves unproven signed agent actions NOT_READY"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawGovernedInstallationAcceptance: "NOT_READY:' \
+  "Mac Hub separates local runtime availability from governed installation acceptance"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'govRnd: { required: true, ready: false,' \
+  "Mac Hub fails closed when signed action and owner-bound relay evidence are absent"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'spiderclawEffectiveEnforcement: "NOT_MEASURED"' \
+  "Mac Hub receipt does not infer enforcement from installed software"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys' \
+  "Mac Hub has a role-local SpiderClaw identity directory default"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'r.phase===4&&r.ok===true&&r.keys?.provisioned===true' \
+  "Mac Hub does not accept field-status alone as SpiderClaw identity readiness"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  '/api/spiderclaw/governance/journal/verify' \
+  "Mac Hub verifies its integrated local SpiderClaw governance journal"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'OLLAMA_MODEL="llama3.2:3b"' \
+  "new Mac Hub install uses one published Ollama default, not RAM-derived tag guesses"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'STORED_AI_LOCAL_MODEL="$(_read_env_value AI_LOCAL_MODEL)"' \
+  "ordinary reruns read the existing dotenv model without sourcing it"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'STORED_OFFLINE_MODEL="$(_read_env_value OFFLINE_MODEL)"' \
+  "existing OFFLINE_MODEL field is honored before any default"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'OLLAMA_MODEL="$MODEL_OVERRIDE"' \
+  "explicit --model tag takes precedence over stored/default tags"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'Ollama could not pull exact model tag' \
+  "an unavailable exact tag fails installation instead of silently warning"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
+  'no fallback model will be selected' \
+  "unavailable model tags fail clearly without substituting a different model"
+if grep -Eq 'llama3\\.1:32b|llama3\\.2:8b' "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh"; then
+  fail "Mac Hub installer has no unsupported RAM-based model guesses"
+else
+  pass "Mac Hub installer has no unsupported RAM-based model guesses"
+fi
 
 # ---------------------------------------------------------------------------
 # T2-hub: Custom DATABASE_URL is preserved (hub path mirrors install.sh logic)
@@ -193,6 +260,26 @@ apply_hub_env_update "$ENV" "$DEFAULT_URL" "9090"
 
 assert_contains     "$ENV" "PORT=9090"   "T4-hub: --port flag writes new port"
 assert_not_contains "$ENV" "PORT=8080"   "T4-hub: old port replaced by --port"
+
+# ---------------------------------------------------------------------------
+# T5-hub: an explicit --model is authoritative for AI_LOCAL_MODEL but does not
+#         silently switch the user's existing provider/source.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env5"
+cat > "$ENV" <<EOF
+DATABASE_URL="$DEFAULT_URL"
+AI_PROVIDER_DEFAULT=custom-provider
+AI_LOCAL_BASE_URL=https://model-source.example/v1
+AI_LOCAL_MODEL=previous-model
+PORT=8080
+EOF
+
+apply_hub_env_update "$ENV" "$DEFAULT_URL" "" "0" "explicit-model-tag"
+
+assert_contains "$ENV" "AI_LOCAL_MODEL=explicit-model-tag" \
+  "T5-hub: explicit --model updates the model field authoritatively"
+assert_contains "$ENV" "AI_PROVIDER_DEFAULT=custom-provider" \
+  "T5-hub: explicit --model does not replace the existing provider/source"
 
 # ---------------------------------------------------------------------------
 # T18-hub: read-only .env.offline → set_env_var exits non-zero with a clear

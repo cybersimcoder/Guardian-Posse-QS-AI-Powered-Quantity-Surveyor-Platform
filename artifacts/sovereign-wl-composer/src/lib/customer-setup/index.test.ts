@@ -6,9 +6,12 @@ import {
   adaptDeliveryEvidence,
   buildMacHubInstallerArgs,
   buildSetupChecklist,
+  DEFAULT_SUPPORTED_INSTALLATION_PROFILE,
   deriveSetupStatus,
   parseSetupProgress,
   reconcileCanonicalCatalog,
+  SPIDERCLAW_REQUIRED_CONNECTIONS,
+  SUPPORTED_INSTALLATION_PROFILES,
   serializeSetupProgress,
   validateCustomerSetupConfig,
   type CanonicalOffering,
@@ -47,7 +50,7 @@ const validConfig: CustomerSetupConfig = {
   organizationName: 'Example Customer',
   workspaceSlug: 'example-customer',
   selectedOfferingIds: ['guardian-qs'],
-  targets: { cloud: false, macHub: true, sovereignPi1: true, pentestPi2: true },
+  targets: { cloud: false, macHub: true, sovereignPi1: true, pentestPi2: true, spiderclawPi: false },
   hub: {
     port: 8080,
     modelRef: 'llama3.2:8b',
@@ -187,6 +190,13 @@ test('validated config produces argument arrays and blocks injection before inst
     '--advertise-host', 'hub.example.internal',
   ]);
   assert.equal(buildSetupChecklist(result.config).some((step) => step.target === 'pentestPi2'), true);
+  const hubStatus = buildSetupChecklist(result.config).find((step) => step.id === 'mac-hub-spiderclaw-status');
+  assert.equal(hubStatus?.target, 'macHub');
+  assert.deepEqual(hubStatus?.dependsOn, ['mac-hub']);
+  const selectedRoleSteps = buildSetupChecklist(result.config);
+  assert.ok(selectedRoleSteps.some((step) => step.id === 'sovereign-pi1-connections'));
+  assert.ok(selectedRoleSteps.some((step) => step.id === 'pentest-pi2-connections'));
+  assert.equal(result.config.targets.spiderclawPi, false, 'Pi 1 and Pi 2 role connections remain required without selecting the dedicated collector Pi');
 
   const injected = validateCustomerSetupConfig({
     ...validConfig,
@@ -200,11 +210,72 @@ test('validated config produces argument arrays and blocks injection before inst
   }), /not selected/);
 });
 
+test('supported setup profile keeps SpiderClaw required, default-on, supervised, and health checked', () => {
+  assert.equal(SUPPORTED_INSTALLATION_PROFILES.length, 1);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.requiredComponents[0].id, 'spiderclaw');
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.requiredComponents[0].required, true);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.requiredComponents[0].enabledByDefault, true);
+  assert.deepEqual(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.requiredComponents[0].supervision, {
+    required: true,
+    enabledByDefault: true,
+    policy: 'always-on',
+    startAtBoot: true,
+    restartOnFailure: true,
+  });
+  assert.deepEqual(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.requiredComponents[0].healthCheck, {
+    required: true,
+    enabledByDefault: true,
+    hubFieldStatusProbe: {
+      path: '/api/spiderclaw/field/status',
+      expectedStatus: 200,
+      authRequired: false,
+    },
+    targetBoundAgentHealthConfigurationRequired: true,
+    targetBoundAgentEvidenceRequired: true,
+  });
+  assert.deepEqual(SPIDERCLAW_REQUIRED_CONNECTIONS, ['SpiderClaw', 'Governance', 'Compliance Intelligence']);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.sovereignPi1.localRoleAgentRequired, true);
+  assert.deepEqual(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.sovereignPi1.requiredConnections, SPIDERCLAW_REQUIRED_CONNECTIONS);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.pentestPi2.localRoleAgentRequired, true);
+  assert.deepEqual(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.pentestPi2.requiredConnections, SPIDERCLAW_REQUIRED_CONNECTIONS);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.macHub.spiderclawEvidence, 'integrated-hub-field-status-only');
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.spiderclawPi.architecture, 'aarch64');
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.spiderclawPi.additionalIndependentDevice, true);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.spiderclawPi.dedicatedCollectorAgentRequired, true);
+  assert.equal(DEFAULT_SUPPORTED_INSTALLATION_PROFILE.roleRequirements.macMiniC2.modeledAsComposerTarget, false);
+});
+
+test('required SpiderClaw cannot be removed through normal setup selection and dedicated ARM64 target is independent', () => {
+  const noTargets = validateCustomerSetupConfig({
+    ...validConfig,
+    targets: { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false, spiderclawPi: false },
+    requiredComponents: { spiderclaw: false },
+  });
+  assert.equal(noTargets.valid, true);
+  if (!noTargets.valid) return;
+  assert.equal('requiredComponents' in noTargets.config, false);
+  assert.ok(buildSetupChecklist(noTargets.config).some((step) => step.id === 'spiderclaw-baseline'));
+
+  const dedicatedOnly = validateCustomerSetupConfig({
+    ...validConfig,
+    targets: { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false, spiderclawPi: true },
+  });
+  assert.equal(dedicatedOnly.valid, true);
+  if (!dedicatedOnly.valid) return;
+  const steps = buildSetupChecklist(dedicatedOnly.config);
+  const dedicatedStep = steps.find((step) => step.id === 'spiderclaw-pi');
+  assert.equal(dedicatedStep?.target, 'spiderclawPi');
+  assert.deepEqual(dedicatedStep?.dependsOn, ['network']);
+  assert.equal(steps.some((step) => step.id === 'sovereign-pi1'), false);
+  assert.equal(steps.some((step) => step.id === 'pentest-pi2'), false);
+  assert.equal(steps.some((step) => step.id === 'mac-hub'), false);
+});
+
 test('checklist is dependency ordered and contains only explicitly selected targets and offerings', () => {
   const config: CustomerSetupConfig = {
     ...validConfig,
     selectedOfferingIds: ['verigate'],
-    targets: { cloud: false, macHub: false, sovereignPi1: true, pentestPi2: false },
+    targets: { cloud: false, macHub: false, sovereignPi1: true, pentestPi2: false, spiderclawPi: false },
   };
   const steps = buildSetupChecklist(config);
   const index = (id: string) => steps.findIndex((step) => step.id === id);
@@ -214,7 +285,10 @@ test('checklist is dependency ordered and contains only explicitly selected targ
   assert.ok(index('sovereign-pi1') < index('offering-verigate'));
   assert.ok(index('offering-verigate') < index('restart-update'));
   assert.equal(steps.some((step) => step.id === 'pentest-pi2'), false);
+  assert.equal(steps.some((step) => step.id === 'pentest-pi2-connections'), false);
   assert.equal(steps.some((step) => step.id === 'mac-hub'), false);
+  assert.equal(steps.some((step) => step.id === 'spiderclaw-pi'), false);
+  assert.ok(steps.some((step) => step.id === 'sovereign-pi1-connections'));
   assert.equal(steps.some((step) => step.id === 'offering-guardian-qs'), false);
   assert.deepEqual(steps.find((step) => step.id === 'pentest-pi2'), undefined);
 });

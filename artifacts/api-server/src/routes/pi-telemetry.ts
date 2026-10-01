@@ -842,7 +842,8 @@ router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner
     client = await pool.connect();
     await client.query("BEGIN");
     transactionStarted = true;
-    const enrolledNodes = await client.query<{ node_id: string; public_node_id: string | null }>(
+    type EnrolledNodeRow = { node_id: string; public_node_id: string | null };
+    const enrolledNodes = await client.query<EnrolledNodeRow>(
       `SELECT k.node_id,k.public_node_id
        FROM pi_telemetry_node_keys k
        JOIN pi_telemetry_nodes n ON n.node_id=k.node_id AND n.owner_id=k.owner_id
@@ -851,7 +852,9 @@ router.put("/telemetry/fleet-capabilities/mine/:nodeId", requirePiTelemetryOwner
        FOR SHARE OF k,n`,
       [ownerId, nodeId],
     );
-    const distinctEnrolledNodes = [...new Map(enrolledNodes.rows.map(row => [row.node_id, row])).values()];
+    const enrolledNodesById = new Map<string, EnrolledNodeRow>();
+    for (const row of enrolledNodes.rows) enrolledNodesById.set(row.node_id, row);
+    const distinctEnrolledNodes = [...enrolledNodesById.values()];
     if (distinctEnrolledNodes.length > 1) {
       await client.query("ROLLBACK");
       transactionStarted = false;
@@ -2610,7 +2613,7 @@ router.get("/telemetry/receipts/:id/proof", requireTelemetryReadAccess, async (r
 
     const receipt: SignedTelemetryReceipt = {
       formatVersion: row.receipt_version ?? 1,
-      nodeId,
+      nodeId: row.node_id,
       keyId: row.key_id,
       algorithm: "Ed25519",
       epochSeq: Number(row.epoch_seq),

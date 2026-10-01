@@ -4,8 +4,10 @@ import { Link } from 'wouter';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { useCustomerSession } from '@/lib/customer-api';
 import InstallationReceipts from '@/components/customer-setup/installation-receipts';
+import PiComplianceIntelligence from '@/components/customer-setup/pi-compliance-intelligence';
 import {
-  buildSetupChecklist, deriveSetupStatus, parseSetupProgress, serializeSetupProgress, validateCustomerSetupConfig,
+  buildSetupChecklist, DEFAULT_SUPPORTED_INSTALLATION_PROFILE, deriveSetupStatus, parseSetupProgress,
+  serializeSetupProgress, SPIDERCLAW_REQUIRED_CONNECTIONS, validateCustomerSetupConfig,
   type CustomerSetupConfig, type SetupStep,
 } from '@/lib/customer-setup';
 import { EMPTY, GUIDES, formKey as makeFormKey, nativeInstallCommand, parseForm, progressKey, type Form, type Guide } from '@/components/customer-setup/setup-logic';
@@ -43,6 +45,8 @@ function CopyCmd({ id, text }: { id: string; text: string }) {
 export default function SetupPage() {
   const { config, isLoaded } = useWorkspaceStore();
   const session = useCustomerSession();
+  const defaultProfile = DEFAULT_SUPPORTED_INSTALLATION_PROFILE;
+  const spiderclaw = defaultProfile.requiredComponents[0];
   const catalogQ = useCanonicalCatalog();
   const manifest = useManifest();
   const storageKey = progressKey(session.userId, config.workspaceSlug);
@@ -104,7 +108,7 @@ export default function SetupPage() {
     <main className="max-w-6xl mx-auto w-full min-w-0 p-4 md:p-8 lg:p-10 space-y-8 break-words">
       <header className="border-b border-border pb-8">
         <p className="font-mono text-xs uppercase tracking-[.2em] text-amber-800 mb-3">Setup guide / {config.workspaceSlug}</p>
-        <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">Mac Hub first.<br /><span className="text-muted-foreground">Then Pi 1, then a separate Pi 2.</span></h1>
+          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.1]">A required SpiderClaw baseline.<br /><span className="text-muted-foreground">Separate roles. Separate evidence.</span></h1>
         <p className="mt-4 text-sm md:text-base text-muted-foreground max-w-2xl">Commands unlock only when their inputs are valid. Ticking a box records that you did the work; it never proves the work is sound.</p>
       </header>
 
@@ -127,12 +131,42 @@ export default function SetupPage() {
       </section>
 
       <InstallationReceipts />
+      <PiComplianceIntelligence />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
         <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>
+        <section aria-labelledby="spiderclaw-baseline-title" className="rounded-xl border border-[#b57936]/50 bg-[#f1eadd]/50 p-4 md:p-5 space-y-4" data-testid="required-spiderclaw-baseline">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">{defaultProfile.name}</p>
+              <h3 id="spiderclaw-baseline-title" className="mt-1 text-lg font-semibold">SpiderClaw is required</h3>
+            </div>
+            <span className="rounded-full border border-[#b57936]/60 px-3 py-1 text-xs font-semibold">Default on · required</span>
+          </div>
+          <p className="text-sm text-muted-foreground">This supported profile has no customer-facing disable switch for its SpiderClaw component. The baseline below is configuration intent only; it does not show that any target is installed, activated, supervised, connected, or enforcing policy.</p>
+          <ul className="list-disc pl-5 text-sm space-y-1">
+            <li>Supervisor: required, enabled by default, always-on, starts at boot, and configured to restart on failure.</li>
+            <li>Health check: required and enabled by default; the existing Hub field-status probe is <code className="font-mono text-xs">{spiderclaw.healthCheck.hubFieldStatusProbe.path}</code> (expected HTTP {spiderclaw.healthCheck.hubFieldStatusProbe.expectedStatus}). Each local or dedicated agent needs separate target-local health-check configuration and target-bound live health evidence; this Composer does not declare an agent probe endpoint.</li>
+          </ul>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-lg border border-border bg-background/70 p-3 text-xs">
+              <p className="font-semibold">{defaultProfile.roleRequirements.macHub.label} · integrated status</p>
+              <p className="mt-1 text-muted-foreground">The Hub field-status probe is a status surface only. It is not a dedicated Pi agent enrollment, target mapping, or agent receipt.</p>
+            </div>
+            <div className="rounded-lg border border-border bg-background/70 p-3 text-xs">
+              <p className="font-semibold">Sovereign Pi 1 and Pen Testing Pi 2 · local role agents</p>
+              <p className="mt-1 text-muted-foreground">Each selected Pi role requires its own local SpiderClaw agent and connection to {SPIDERCLAW_REQUIRED_CONNECTIONS.join(', ')}. The dedicated collector does not replace those role requirements.</p>
+            </div>
+            <div className="rounded-lg border border-border bg-background/70 p-3 text-xs md:col-span-2">
+              <p className="font-semibold">{defaultProfile.roleRequirements.spiderclawPi.label} · additional independent device</p>
+              <p className="mt-1 text-muted-foreground">A separate Linux {defaultProfile.roleRequirements.spiderclawPi.architecture} collector agent and enrollment, in addition to selected Pi 1/Pi 2 and Mac Hub + Nucleus roles. Mac mini C2 Edge remains an independent role outside this Composer target selector; none of these devices is substituted for another.</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">This checklist does not prove start-to-finish receipt coverage, signed tracing of every application action, live connections, or effective network enforcement. Compliance mapping and evidence still require separate authorized review.</p>
+        </section>
         <fieldset><legend className="text-xs text-muted-foreground mb-2">Deployment targets</legend>
           <div className="flex flex-wrap gap-2">
-            {([['cloud', 'Cloud'], ['macHub', 'Mac Hub'], ['sovereignPi1', 'Sovereign Pi 1'], ['pentestPi2', 'Pentesting Pi 2']] as const).map(([k, label]) => {
+            {([['cloud', 'Cloud'], ['macHub', 'Mac Hub + Nucleus'], ['sovereignPi1', 'Sovereign Pi 1'], ['pentestPi2', 'Pen Testing Pi 2'], ['spiderclawPi', 'Dedicated SpiderClaw Pi · ARM64 · additional device']] as const).map(([k, label]) => {
               const disabled = k === 'pentestPi2' && !form.targets.sovereignPi1;
               const on = form.targets[k] && !disabled;
               return <label key={k} className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm min-h-11 ${on ? 'border-[#b57936] bg-[#f1eadd]' : 'border-border'} ${disabled ? 'opacity-60' : 'cursor-pointer'}`}>
@@ -141,6 +175,7 @@ export default function SetupPage() {
             })}
           </div>
           {!form.targets.sovereignPi1 && <p className="text-xs text-muted-foreground mt-2">Pi 2 requires its Sovereign Pi 1 partner.</p>}
+          <p className="text-xs text-muted-foreground mt-2">Targets start unselected. The dedicated SpiderClaw Pi is a separate additional-device plan; choosing or leaving it unselected does not remove the required SpiderClaw component baseline.</p>
         </fieldset>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -153,14 +188,14 @@ export default function SetupPage() {
           </>}
           {form.targets.cloud && <Field id="workspace-host" label="Cloud workspace host" value={form.workspaceHost} onChange={v => set('workspaceHost', v)} />}
         </div>
-        <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs" data-testid="note-release-gate">Native Mac Hub and Pi installers are withheld. The first-core release gate reads NOT_RELEASE_READY and no customer Mac or Pi 2 issuance is approved. Install commands appear only when your operator supplies a signed installer for a qualified release.</p>
+        <p className="rounded-lg border border-border bg-muted/50 p-3 text-xs" data-testid="note-release-gate">Native Mac Hub, Sovereign Pi 1, Pen Testing Pi 2, and dedicated SpiderClaw Pi install commands are withheld. This Composer has no accepted signed release evidence; native readiness remains NOT_RELEASE_READY. Commands appear only after an accepted release and independently verified signed media are supplied by your operator.</p>
 
         {built.errors.length > 0 && <div role="alert" className="rounded-lg border border-destructive/50 p-4 text-sm space-y-1" data-testid="alert-config-errors">
           <p className="font-medium">The checklist is held until these are fixed:</p>
           <ul className="list-disc pl-5">{built.errors.map(e => <li key={e}>{e}</li>)}</ul></div>}
 
         <div>
-          <p className="text-xs text-muted-foreground mb-2">Offerings you intend to use. Selection does not entitle or deliver anything.</p>
+          <p className="text-xs text-muted-foreground mb-2">Offerings you intend to use. Selection does not entitle or deliver anything; it is separate from and cannot disable the required SpiderClaw installation baseline.</p>
           {catalogQ.isLoading ? <div className="h-16 rounded bg-muted animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading catalogue" /> :
             catalogQ.isError || catalog?.status === 'unavailable' ? <div role="alert" className="rounded-lg border border-destructive/50 p-4 text-sm flex flex-wrap items-center gap-3"><AlertTriangle className="size-4 shrink-0" /><span className="min-w-0">{catalog?.status === 'unavailable' ? catalog.reason : (catalogQ.error instanceof Error ? catalogQ.error.message : 'The catalogue could not be loaded.')}</span>
               <button type="button" onClick={() => catalogQ.refetch()} className="inline-flex items-center gap-1 underline min-h-11" data-testid="button-retry-catalog"><RefreshCw className="size-3.5" />Retry</button></div> :

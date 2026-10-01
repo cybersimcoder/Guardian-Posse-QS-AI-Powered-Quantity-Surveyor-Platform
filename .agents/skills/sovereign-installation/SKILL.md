@@ -17,6 +17,18 @@ Include SpiderClaw as a required, configured, automatically supervised component
 - Do not treat a field-status route, environment flag, running process, or KeepAlive setting as evidence of effective firewall, egress, upload, or application enforcement.
 - Unsupported or missing SpiderClaw runtime delivery is an explicit readiness failure, never silently skipped or called secure.
 
+## Required governance and compliance-intelligence connection
+
+Every supported application and agent installation must declare its governance adapter and applicable compliance-intelligence mapping. A dedicated SpiderClaw collector does not replace the role-local evidence connection on Sovereign Pi 1 or pentesting Pi 2.
+
+- Before governed actions, require verified actor/node identity, current bounded authority, the applicable policy, and explicit approval where required.
+- Retain actual execution-step and tool-result evidence, followed by an explicit completed, denied, failed, expired, or interrupted outcome. A missing terminal event is a gap, not success.
+- Preserve independent enrollment keys, receipt continuity, owner/workspace boundaries, provenance, and freshness.
+- Map retained receipts to canonical requirements with a versioned mapping basis and human review state. Mapping is not requirement satisfaction or certification.
+- Missing adapters, unsupported owner binding, unverifiable signatures, stale evidence, and draft/unapproved mappings must remain visible. Never infer closed-vendor internals or network enforcement from telemetry.
+- Report supported workflow coverage separately from the project-wide end goal. Do not claim every application is governed merely because it appears in a catalogue.
+- Implement required gates at reviewed action boundaries. Do not introduce a global availability-breaking middleware across unrelated products without informed consent and migration planning.
+
 ## Consolidate proven field work
 
 1. Read the Mac Hub boundary memory index and applicable native-release, Pi identity, Nucleus, SpiderClaw, and Edge evidence boundaries.

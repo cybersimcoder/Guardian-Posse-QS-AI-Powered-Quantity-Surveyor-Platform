@@ -3,12 +3,12 @@
 export type Form = {
   port: string; modelRef: string; networkInterface: string; networkSubnet: string; advertiseHost: string;
   workspaceHost: string;
-  targets: { cloud: boolean; macHub: boolean; sovereignPi1: boolean; pentestPi2: boolean };
+  targets: { cloud: boolean; macHub: boolean; sovereignPi1: boolean; pentestPi2: boolean; spiderclawPi: boolean };
 };
 export const EMPTY: Form = {
   port: '', modelRef: '', networkInterface: '', networkSubnet: '', advertiseHost: '', workspaceHost: '',
   // Nothing is pre-selected: defaults must not imply anything is released.
-  targets: { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false },
+  targets: { cloud: false, macHub: false, sovereignPi1: false, pentestPi2: false, spiderclawPi: false },
 };
 const STR_KEYS = ['port', 'modelRef', 'networkInterface', 'networkSubnet', 'advertiseHost', 'workspaceHost'] as const;
 
@@ -20,7 +20,7 @@ export function parseForm(raw: string | null): Form {
     const out: Form = { ...EMPTY, targets: { ...EMPTY.targets } };
     for (const k of STR_KEYS) if (typeof v[k] === 'string' && v[k].length <= 200) out[k] = v[k];
     const t = v.targets;
-    if (t && typeof t === 'object') for (const k of ['cloud', 'macHub', 'sovereignPi1', 'pentestPi2'] as const) if (typeof t[k] === 'boolean') out.targets[k] = t[k];
+    if (t && typeof t === 'object') for (const k of ['cloud', 'macHub', 'sovereignPi1', 'pentestPi2', 'spiderclawPi'] as const) if (typeof t[k] === 'boolean') out.targets[k] = t[k];
     if (!out.targets.sovereignPi1) out.targets.pentestPi2 = false;
     return out;
   } catch { return { ...EMPTY, targets: { ...EMPTY.targets } }; }
@@ -100,6 +100,43 @@ export const GUIDES: Record<string, Guide> = {
     diagnostic: () => ({ label: 'Read-only: run on Pi 2 itself. Not an authorization or identity check.', command: 'uname -m', missing: [] }),
     target: 'Pentesting Pi 2.', expected: 'aarch64.',
     blocker: 'No approved issuance or authorization.', recovery: 'Pause and ask your operator.',
+  },
+  'spiderclaw-pi': {
+    native: true,
+    preconditions: [
+      'This is an additional, dedicated ARM64 SpiderClaw collector device, separate from Sovereign Pi 1, Pen Testing Pi 2, Mac Hub + Nucleus, and Mac mini C2 Edge.',
+      'Its collector agent needs its own owner-scoped enrollment and target-bound receipt; integrated Hub field status is not that receipt.',
+      'No accepted signed ARM64 SpiderClaw Pi release is supplied by this Composer.',
+    ],
+    diagnostic: () => ({ label: 'Read-only: run on the dedicated Pi itself. This only reports the kernel architecture.', command: 'uname -m', missing: [] }),
+    target: 'Additional dedicated SpiderClaw Pi (Linux ARM64).',
+    expected: 'aarch64 and a separately enrolled dedicated collector agent.',
+    blocker: 'A signed, accepted ARM64 release and live target evidence are unavailable.',
+    recovery: 'Keep the device plan separate and wait for an accepted signed release and target qualification.',
+  },
+  'spiderclaw-baseline': {
+    target: 'Supported Sovereign WL installation profile.',
+    expected: 'SpiderClaw remains required and enabled by default with always-on supervision and a required health check.',
+    blocker: 'Profile configuration is not evidence of installed supervision, health, or effective enforcement.',
+    recovery: 'Verify target-bound signed release and live health evidence before any readiness claim.',
+  },
+  'mac-hub-spiderclaw-status': {
+    target: 'Integrated Mac Hub SpiderClaw field-status surface.',
+    expected: 'Field status is reviewed separately and not represented as a dedicated agent identity, mapping, or receipt.',
+    blocker: 'A status response alone does not prove an enrolled agent or end-to-end receipt coverage.',
+    recovery: 'Use an independently enrolled target-bound agent receipt for dedicated-agent evidence.',
+  },
+  'sovereign-pi1-connections': {
+    target: 'Sovereign Pi 1 local role agent.',
+    expected: 'A separately evidenced local agent connection to SpiderClaw, Governance, and Compliance Intelligence.',
+    blocker: 'Connection configuration, end-to-end receipt coverage, and enforcement are not proven by this checklist.',
+    recovery: 'Require target-bound connection and receipt evidence from the authorized backend workflow.',
+  },
+  'pentest-pi2-connections': {
+    target: 'Pen Testing Pi 2 local role agent.',
+    expected: 'A separately evidenced local agent connection to SpiderClaw, Governance, and Compliance Intelligence.',
+    blocker: 'Connection configuration, end-to-end receipt coverage, and enforcement are not proven by this checklist.',
+    recovery: 'Require target-bound connection and receipt evidence while retaining Pi 2 scoped authorization.',
   },
   cloud: {
     diagnostic: f => {

@@ -138,7 +138,7 @@
     }
   },
   "sharedRuntimeDeliveryIntegrityPath": "artifacts/api-server/src/data/sovereign-package-shared-runtime-integrity.json",
-  "sharedRuntimeDeliveryIntegritySha256": "79543a61d965d5ede7bb77d55351839179fd3854a12095fdf33b6147e4226c84",
+  "sharedRuntimeDeliveryIntegritySha256": "c32596b6654c01dcf64e3c86dfac28d47a396c49e2f9467d73fe2c2134ceb6c8",
   "platforms": [
     {
       "id": "linux",
@@ -670,6 +670,9 @@
       "description": "Governed evidence collection and orchestration worker. Collects approved metadata and evidence references; it does not replace evidence tracking.",
       "version": "1.0.0",
       "optional": true,
+      "requiredOnTargets": [
+        "linux/aarch64"
+      ],
       "dependencies": [
         "verigate",
         "ai-governance-govrnd"

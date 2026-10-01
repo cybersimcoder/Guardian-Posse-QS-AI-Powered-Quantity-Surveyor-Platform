@@ -272,7 +272,76 @@ export type DeploymentTargets = {
   macHub: boolean;
   sovereignPi1: boolean;
   pentestPi2: boolean;
+  spiderclawPi: boolean;
 };
+
+export const SPIDERCLAW_REQUIRED_CONNECTIONS = [
+  'SpiderClaw',
+  'Governance',
+  'Compliance Intelligence',
+] as const;
+
+/**
+ * Supported Composer setup baseline. These are required installation settings,
+ * not evidence that a target has received or activated the component.
+ */
+export const SUPPORTED_INSTALLATION_PROFILES = [{
+  id: 'sovereign-wl-default',
+  name: 'Sovereign WL supported default',
+  requiredComponents: [{
+    id: 'spiderclaw',
+    required: true,
+    enabledByDefault: true,
+    supervision: {
+      required: true,
+      enabledByDefault: true,
+      policy: 'always-on',
+      startAtBoot: true,
+      restartOnFailure: true,
+    },
+    healthCheck: {
+      required: true,
+      enabledByDefault: true,
+      hubFieldStatusProbe: {
+        path: '/api/spiderclaw/field/status',
+        expectedStatus: 200,
+        authRequired: false,
+      },
+      targetBoundAgentHealthConfigurationRequired: true,
+      targetBoundAgentEvidenceRequired: true,
+    },
+  }],
+  roleRequirements: {
+    macHub: {
+      label: 'Mac Hub + Nucleus',
+      spiderclawEvidence: 'integrated-hub-field-status-only',
+    },
+    sovereignPi1: {
+      label: 'Sovereign Pi 1',
+      localRoleAgentRequired: true,
+      requiredConnections: SPIDERCLAW_REQUIRED_CONNECTIONS,
+    },
+    pentestPi2: {
+      label: 'Pen Testing Pi 2',
+      localRoleAgentRequired: true,
+      requiredConnections: SPIDERCLAW_REQUIRED_CONNECTIONS,
+    },
+    spiderclawPi: {
+      label: 'Dedicated SpiderClaw Pi',
+      platform: 'linux',
+      architecture: 'aarch64',
+      additionalIndependentDevice: true,
+      dedicatedCollectorAgentRequired: true,
+    },
+    macMiniC2: {
+      label: 'Mac mini C2 Edge',
+      independentRole: true,
+      modeledAsComposerTarget: false,
+    },
+  },
+}] as const;
+
+export const DEFAULT_SUPPORTED_INSTALLATION_PROFILE = SUPPORTED_INSTALLATION_PROFILES[0];
 
 export type CustomerSetupConfig = {
   organizationName: string;
@@ -314,7 +383,7 @@ export function validateCustomerSetupConfig(input: unknown): ConfigValidation {
   }
 
   const targets = isRecord(input.targets) ? input.targets : {};
-  for (const key of ['cloud', 'macHub', 'sovereignPi1', 'pentestPi2'] as const) {
+  for (const key of ['cloud', 'macHub', 'sovereignPi1', 'pentestPi2', 'spiderclawPi'] as const) {
     if (typeof targets[key] !== 'boolean') errors.push(`Deployment target ${key} must be explicitly true or false.`);
   }
   if (targets.pentestPi2 === true && targets.sovereignPi1 !== true) {
@@ -358,6 +427,7 @@ export function validateCustomerSetupConfig(input: unknown): ConfigValidation {
         macHub: targets.macHub as boolean,
         sovereignPi1: targets.sovereignPi1 as boolean,
         pentestPi2: targets.pentestPi2 as boolean,
+        spiderclawPi: targets.spiderclawPi as boolean,
       },
       hub: {
         port: hub.port as number,
@@ -406,8 +476,14 @@ export function buildSetupChecklist(config: CustomerSetupConfig): SetupStep[] {
     { id: 'branding', title: 'Apply approved customer branding and workspace identity', kind: 'operator', dependsOn: ['account', 'license'] },
     { id: 'network', title: 'Approve LAN, DNS, firewall, and outbound-network plan', kind: 'operator', dependsOn: ['scope'] },
     { id: 'selection', title: 'Select only canonical offerings and confirm delivery limits', kind: 'operator', dependsOn: ['license', 'network'] },
+    {
+      id: 'spiderclaw-baseline',
+      title: 'Keep required SpiderClaw enabled by default with always-on supervision and health checks',
+      kind: 'installation',
+      dependsOn: ['selection'],
+    },
   ];
-  let previous = 'selection';
+  let previous = 'spiderclaw-baseline';
 
   if (targets.cloud) {
     steps.push({
@@ -422,32 +498,62 @@ export function buildSetupChecklist(config: CustomerSetupConfig): SetupStep[] {
   if (targets.macHub) {
     steps.push({
       id: 'mac-hub',
-      title: 'Install the Apple Silicon Mac Hub from accepted signed release media',
+      title: 'Install the Apple Silicon Mac Hub + Nucleus from accepted signed release media',
       kind: 'installation',
       dependsOn: [previous],
       target: 'macHub',
     });
-    previous = 'mac-hub';
+    steps.push({
+      id: 'mac-hub-spiderclaw-status',
+      title: 'Review integrated Hub SpiderClaw field status; do not count it as a dedicated agent receipt',
+      kind: 'validation',
+      dependsOn: ['mac-hub'],
+      target: 'macHub',
+    });
+    previous = 'mac-hub-spiderclaw-status';
   }
   if (targets.sovereignPi1) {
     steps.push({
       id: 'sovereign-pi1',
-      title: 'Install the Sovereign Pi 1 role from a verified ARM64 bundle',
+      title: 'Install the Sovereign Pi 1 role and its required local SpiderClaw agent from verified ARM64 media',
       kind: 'installation',
       dependsOn: [previous],
       target: 'sovereignPi1',
     });
-    previous = 'sovereign-pi1';
+    steps.push({
+      id: 'sovereign-pi1-connections',
+      title: `Configure the Sovereign Pi 1 connection to ${SPIDERCLAW_REQUIRED_CONNECTIONS.join(', ')}`,
+      kind: 'installation',
+      dependsOn: ['sovereign-pi1'],
+      target: 'sovereignPi1',
+    });
+    previous = 'sovereign-pi1-connections';
   }
   if (targets.pentestPi2) {
     steps.push({
       id: 'pentest-pi2',
-      title: 'Enroll and install the separately authorized Pentesting Pi 2 role',
+      title: 'Enroll and install the separately authorized Pen Testing Pi 2 role with its required local SpiderClaw agent',
       kind: 'installation',
       dependsOn: [previous, 'sovereign-pi1'],
       target: 'pentestPi2',
     });
-    previous = 'pentest-pi2';
+    steps.push({
+      id: 'pentest-pi2-connections',
+      title: `Configure the Pen Testing Pi 2 connection to ${SPIDERCLAW_REQUIRED_CONNECTIONS.join(', ')}`,
+      kind: 'installation',
+      dependsOn: ['pentest-pi2'],
+      target: 'pentestPi2',
+    });
+    previous = 'pentest-pi2-connections';
+  }
+  if (targets.spiderclawPi) {
+    steps.push({
+      id: 'spiderclaw-pi',
+      title: 'Plan the additional, independent ARM64 SpiderClaw collector Pi',
+      kind: 'installation',
+      dependsOn: ['network'],
+      target: 'spiderclawPi',
+    });
   }
   for (const offeringId of selectedOfferingIds) {
     const id = `offering-${offeringId}`;

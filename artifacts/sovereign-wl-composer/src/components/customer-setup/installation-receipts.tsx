@@ -455,6 +455,9 @@ function InstallationReceiptsForAccount() {
       </div>}
 
       {receiptFeed && <>
+        <p className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground" data-testid="receipt-agent-boundary">
+          This feed shows server-authorized, enrolled target mappings and receipt claims only. Mac Hub SpiderClaw field status is an integrated status surface, not a dedicated collector-agent enrollment or receipt; a mapped receipt also does not establish full application-action tracing, compliance, or effective network enforcement.
+        </p>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className={`inline-flex min-h-7 items-center rounded-full px-2.5 font-medium ${receiptFeed.feedStatus === 'available' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-950'}`}>
             {receiptFeed.feedStatus === 'available' ? `${receiptFeed.targets.length} mapped target${receiptFeed.targets.length === 1 ? '' : 's'}` : 'Target mapping required'}
