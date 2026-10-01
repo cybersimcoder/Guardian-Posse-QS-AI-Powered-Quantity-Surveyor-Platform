@@ -28,6 +28,24 @@ _json_error() {
   exit 1
 }
 
+_listener_json() {
+  # Keep JSON construction outside printf's nested command substitution.
+  # The native macOS shell must pass the entire array as one argument.
+  printf '%s' "$1" | perl -MJSON::PP -0777 -e '
+    my $input = <STDIN> // "";
+    my @records;
+    for my $entry (split /,/, $input) {
+      my ($pid, $name) = split /:/, $entry, 2;
+      die "Invalid listener diagnostic\n"
+        unless defined($name) && $pid =~ /\A(?:[0-9]+|unknown)\z/
+          && $name =~ /\A[A-Za-z0-9_.-]+\z/;
+      push @records, sprintf("{\"pid\":%s,\"name\":%s}",
+        JSON::PP::encode_json($pid), JSON::PP::encode_json($name));
+    }
+    print "[", join(",", @records), "]";
+  '
+}
+
 _env_value() {
   local key="$1" value rc
   if value="$(gp_hub_config_value "$ENV_FILE" "$key")"; then
@@ -186,13 +204,11 @@ for entry in "${SERVICES[@]}"; do
   fi
   if [[ -n "$listeners" ]]; then
     conflicts=1
-    printf '{"ok":false,"service":"%s","port":%s,"status":"occupied","listeners":[%s]}\n' \
-      "$service" "$port" "$(printf '%s' "$listeners" | awk -F, '{
-        for (i = 1; i <= NF; i++) {
-          split($i, owner, ":")
-          printf "%s{\"pid\":\"%s\",\"name\":\"%s\"}", (i > 1 ? "," : ""), owner[1], owner[2]
-        }
-      }')"
+    if ! listeners_json="$(_listener_json "$listeners")"; then
+      _json_error "listener diagnostic serialization failed for ${service}; refusing startup"
+    fi
+    printf '{"ok":false,"service":"%s","port":%s,"status":"occupied","listeners":%s}\n' \
+      "$service" "$port" "$listeners_json"
   else
     printf '{"ok":true,"service":"%s","port":%s,"status":"clear"}\n' "$service" "$port"
   fi

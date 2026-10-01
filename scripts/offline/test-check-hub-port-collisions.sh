@@ -134,6 +134,12 @@ case "${GP_TEST_LSOF_MODE:-none}:$*" in
     printf 'COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\n'
     printf 'node 4321 me 12u IPv4 1234 0t0 TCP *:8080 (LISTEN)\n'
     ;;
+  multiple:*)
+    printf 'COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME\n'
+    printf 'node 4321 me 12u IPv4 1234 0t0 TCP *:18080 (LISTEN)\n'
+    printf 'node 4321 me 13u IPv6 1235 0t0 TCP *:18080 (LISTEN)\n'
+    printf 'other@name 9876 me 14u IPv4 1236 0t0 TCP *:18080 (LISTEN)\n'
+    ;;
 esac
 exit 0
 LSOF
@@ -152,6 +158,33 @@ if MAC_LISTENER_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PO
 fi
 grep -q '"pid":"4321","name":"node"' <<<"$MAC_LISTENER_OUT" ||
   fail "lsof listener should expose only sanitized PID/name"
+printf 'PORT=18080\n' > "$TMP/field-api-port.env"
+if MAC_MULTIPLE_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
+  -u GUARDIAN_PORT -u CORE_ONLY PATH="$TMP/mac-bin:$PATH" GP_TEST_LSOF_MODE=multiple \
+  bash "$CHECK" --env-file "$TMP/field-api-port.env" --local-config-only 2>&1)"; then
+  fail "multiple macOS listeners must remain a hard conflict"
+fi
+node - "$MAC_MULTIPLE_OUT" <<'NODE'
+const assert = require("node:assert/strict");
+const rows = process.argv[2].trim().split("\n").map(line => JSON.parse(line));
+const services = rows.filter(row => "service" in row);
+assert.equal(services.length, 14, "exactly one valid JSON record per selected service");
+assert.equal(new Set(services.map(row => row.service)).size, 14);
+assert.equal(services[0].service, "api");
+assert.equal(services[0].port, 18080, "preserve the field API port");
+for (const row of services) {
+  assert.equal(row.status, "occupied");
+  assert.ok(Number.isInteger(row.port));
+  assert.deepEqual(row.listeners, [
+    { pid: "4321", name: "node" },
+    { pid: "4321", name: "node" },
+    { pid: "9876", name: "other_name" },
+  ]);
+}
+assert.equal(rows.length, 15, "one final fail-closed summary, no duplicated printf records");
+assert.equal(rows[14].ok, false);
+NODE
+pass "macOS listener arrays are valid JSON with one record per service and preserved API port"
 if MAC_STATUS2_OUT="$(env -u PORT -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
   -u GUARDIAN_PORT -u CORE_ONLY PATH="$TMP/mac-bin:$PATH" GP_TEST_LSOF_MODE=status2 \
   bash "$CHECK" --env-file "$TMP/no-env" 2>&1)"; then
