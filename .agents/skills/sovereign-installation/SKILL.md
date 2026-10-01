@@ -1,0 +1,43 @@
+---
+name: sovereign-installation
+description: Build, audit, package, and export reproducible Guardian Posse white-label, MacHub, Nucleus, SpiderClaw, Raspberry Pi, and Mac mini C2 Edge installations. Use for installation checklists, field-fix consolidation, default SpiderClaw activation, and production dry-run preparation.
+---
+
+# Sovereign Installation
+
+## Required installation policy
+
+Include SpiderClaw as a required, configured, automatically supervised component of supported customer installation profiles. This is an installation requirement, not a claim that every existing package implements it.
+
+- Confirm the operator's physical topology before adding a standalone Pi service. Preserve Sovereign Pi 1, pentesting Pi 2, and their independent credentials.
+- Never overwrite an occupied service unit, runtime directory, state store, or listener to enable the default.
+- Require isolated ports and service identities for co-hosted runtimes; verify the runtime and its health probes use the same configuration.
+- Enable native launchd/systemd supervision and startup on supported targets. Test restart, reboot, and unhealthy/degraded behavior on the target.
+- Always-on monitoring is not permission for active scanning, remediation, shell execution, or network changes. Preserve explicit, scoped operator authorization.
+- Do not treat a field-status route, environment flag, running process, or KeepAlive setting as evidence of effective firewall, egress, upload, or application enforcement.
+- Unsupported or missing SpiderClaw runtime delivery is an explicit readiness failure, never silently skipped or called secure.
+
+## Consolidate proven field work
+
+1. Read the Mac Hub boundary memory index and applicable native-release, Pi identity, Nucleus, SpiderClaw, and Edge evidence boundaries.
+2. Audit existing installers and focused tests against the retained field observations. Preserve working toolchain selection, unprotected macOS launch paths, Nucleus keys, truthful NOT_READY supervision, local-only model connections, API routing, and source/UI freshness checks.
+3. Keep white-label configuration and package selection aligned with the actual supported installer capabilities. Never infer live activation from a selected checkbox.
+4. Confirm modern owner-bound, signed Edge pairing and heartbeat contracts. Do not replace them with legacy shared-bearer installation instructions.
+5. Change existing installer paths rather than introducing competing startup stacks. Do not execute host-affecting installers on the cloud workspace.
+
+## Exact-source and copy/paste delivery
+
+- Obtain the production URL from deployment metadata, not remembered domains or development environment variables.
+- Verify the actual private GitHub repository, live branch tip, and exact transferred commit through the authorized integration. A configured remote or stale tracking ref is not proof of current contents.
+- Prefer an isolated private review branch for a broad source transfer; do not advance the default branch, force-push, or overwrite a dirty physical checkout without informed consent.
+- Export ordered, host-labeled notes with the exact verified clone URL, immutable source pin, supported commands, prerequisites, health checks, pairing procedure, rollback/recovery guidance, and readiness limitations.
+- No fabricated download URLs, credentials, IP addresses, signatures, or placeholder release names. Runtime discovery and secure interactive authentication are acceptable when explicitly described.
+- Distinguish a non-mutating dry run from an actual installation. Never pipe an unverified network response into a shell.
+- Verify delivered bytes, release signatures, native architecture, Mac signing/notarization, and physical-device acceptance before labeling a production installation ready.
+- Report any inaccessible or stale source, missing signed release, unknown target address, or incomplete hardware acceptance as a blocker. Source tests and checksums cannot substitute for those gates.
+
+## Verification and disclosure
+
+Test the coherent installer changes with focused installer/service/package regressions, syntax checks, and appropriate builds. Require target-host evidence for claims about device startup or safety enforcement.
+
+Describe capabilities as Built, Measured, Proposed, or Synthetic where applicable. Preserve the strict-honesty requirements of the customer capability skill; never turn installation policy into an unsupported security guarantee.
