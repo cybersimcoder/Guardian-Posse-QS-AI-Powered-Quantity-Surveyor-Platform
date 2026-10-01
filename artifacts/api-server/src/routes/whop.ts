@@ -18,8 +18,10 @@ import { pool } from "@workspace/db";
 import { whopFetch } from "../services/whopClient.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import { resolveClerkEmailIdentity } from "../services/clerkEmailIdentity.js";
+import { optionalAuth } from "../middleware/security.js";
 
 const router = Router();
+router.use(optionalAuth);
 
 const COMPANY_ID = process.env.WHOP_COMPANY_ID ?? "biz_zZRPw0dOeSuWYS";
 
@@ -72,11 +74,22 @@ type ProductKey = keyof typeof PRODUCTS;
 
 const FREE_TRIAL_USES = 5;
 
-function getUserKey(req: Parameters<typeof router.use>[1] extends never ? never : any): string | null {
-  const { userId } = getAuth(req as any);
-  if (userId) return userId;
+function getUserKey(req: any): string | null {
+  const auth = getAuth(req as any);
+  const clerkUserId = auth?.userId;
+  if (typeof clerkUserId === "string" && clerkUserId) return clerkUserId;
+
+  const sessionClaimUserId = auth?.sessionClaims?.userId;
+  if (typeof sessionClaimUserId === "string" && sessionClaimUserId) return sessionClaimUserId;
+
+  // The API auth bridge sets this only after verifying a server-signed JWT with
+  // source:"clerk" and a clerkUserId. Do not infer an account key from
+  // caller-supplied email/custom fields.
+  const verifiedClerkUserId = req.verifiedClerkUserId as string | undefined;
+  if (typeof verifiedClerkUserId === "string" && verifiedClerkUserId) return verifiedClerkUserId;
+
   const email = (req as any).verifiedEmail as string | undefined;
-  return email ?? null;
+  return typeof email === "string" && email ? email : null;
 }
 
 /**
@@ -227,7 +240,7 @@ router.post("/checkout", async (req, res) => {
         plan_id: planId,
         company_id: COMPANY_ID,
         redirect_url: redirectTarget,
-        metadata: { userKey, productKey },
+        metadata: { user_key: userKey, product_key: productKey },
       }
     );
 
@@ -258,14 +271,88 @@ router.post("/activate", async (req, res) => {
 
     const product = PRODUCTS[productKey];
 
-    const paymentsResp = await whopFetch<{ data: Array<{ status: string; plan?: { id: string } }> }>(
-      `/api/v1/payments?company_id=${COMPANY_ID}&checkout_configuration_ids[]=${checkoutConfigId}&per_page=5`,
+    // Checkout IDs are caller-provided references only. Resolve the Whop record
+    // first and require the metadata written by our authenticated /checkout
+    // route to bind it to this exact account and product.
+    const checkout = await whopFetch<{
+      id?: unknown;
+      company_id?: unknown;
+      metadata?: unknown;
+      plan?: { id?: unknown } | null;
+    }>(
+      `/api/v1/checkout_configurations/${encodeURIComponent(checkoutConfigId)}`,
       "GET"
     );
 
-    const successfulPayment = paymentsResp.data?.find(p => p.status === "paid");
-    if (!successfulPayment) {
+    if (
+      !checkout ||
+      checkout.id !== checkoutConfigId ||
+      checkout.company_id !== COMPANY_ID ||
+      !checkout.metadata ||
+      typeof checkout.metadata !== "object" ||
+      Array.isArray(checkout.metadata)
+    ) {
+      return res.status(403).json({ error: "invalid_checkout" });
+    }
+
+    const metadata = checkout.metadata as Record<string, unknown>;
+    // Older checkouts used camelCase. Accept that complete, unambiguous
+    // server-created binding too; casing alone must not strand a paid buyer.
+    const hasSnakeBinding = metadata.user_key !== undefined || metadata.product_key !== undefined;
+    const hasCamelBinding = metadata.userKey !== undefined || metadata.productKey !== undefined;
+    const ownerKey = hasSnakeBinding ? metadata.user_key : metadata.userKey;
+    const checkoutProduct = hasSnakeBinding ? metadata.product_key : metadata.productKey;
+    if (
+      hasSnakeBinding === hasCamelBinding ||
+      ownerKey !== userKey ||
+      checkoutProduct !== productKey
+    ) {
+      return res.status(403).json({ error: "checkout_not_owned" });
+    }
+
+    if (checkout.plan?.id !== product.planId) {
+      return res.status(403).json({ error: "checkout_plan_mismatch" });
+    }
+
+    const paymentsResp = await whopFetch<{
+      data?: Array<{
+        status?: unknown;
+        checkout_configuration_id?: unknown;
+        plan?: { id?: unknown } | null;
+        product?: { id?: unknown } | null;
+        auto_refunded?: unknown;
+        refunded_at?: unknown;
+        refunded_amount?: unknown;
+      }>;
+    }>(
+      `/api/v1/payments?company_id=${encodeURIComponent(COMPANY_ID)}&checkout_configuration_ids[]=${encodeURIComponent(checkoutConfigId)}&first=100`,
+      "GET"
+    );
+
+    if (!Array.isArray(paymentsResp?.data)) {
+      return res.status(502).json({ error: "invalid_payment_response" });
+    }
+
+    const checkoutPayments = paymentsResp.data.filter(
+      payment => payment?.checkout_configuration_id === checkoutConfigId
+    );
+    const paidPayments = checkoutPayments.filter(payment => payment.status === "paid");
+    if (!paidPayments.length) {
       return res.status(402).json({ error: "payment_not_found", detail: "No completed payment for this checkout" });
+    }
+
+    // Checkout configurations are reusable. Every paid payment returned for
+    // this checkout must still match the configured plan/product and be
+    // unrefunded; never select a convenient record from an ambiguous response.
+    const hasInvalidPaidPayment = paidPayments.some(payment =>
+      payment.plan?.id !== product.planId ||
+      payment.product?.id !== product.productId ||
+      payment.auto_refunded !== false ||
+      payment.refunded_at !== null ||
+      (payment.refunded_amount !== null && payment.refunded_amount !== 0)
+    );
+    if (hasInvalidPaidPayment) {
+      return res.status(403).json({ error: "paid_plan_mismatch" });
     }
 
     const db = await pool.connect();

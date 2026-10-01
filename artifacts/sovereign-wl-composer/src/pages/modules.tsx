@@ -2,6 +2,8 @@ import { ArrowUpRight, BrainCircuit, BriefcaseBusiness, DatabaseZap, FileLock2, 
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import { useCanonicalCatalog } from '@/components/customer-setup/use-setup-data';
+import { formatTerms } from '@/components/customer-setup/setup-logic';
 import { INITIAL_MODULES } from '@/lib/data';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 
@@ -18,7 +20,7 @@ const domains = [
 
 export default function ModulesPage() {
   const { config, isLoaded, toggleModule } = useWorkspaceStore();
-  if (!isLoaded) return <div className="p-6 md:p-10 space-y-5 animate-pulse" aria-label="Loading capability map"><div className="h-40 rounded-2xl bg-muted" /><div className="h-80 rounded-2xl bg-muted" /></div>;
+  const catalogQ = useCanonicalCatalog();
 
   return <main className="max-w-7xl mx-auto w-full p-4 md:p-8 lg:p-10 space-y-10">
     <header className="border-b border-border pb-8 md:pb-10">
@@ -32,7 +34,7 @@ export default function ModulesPage() {
     <section aria-labelledby="capability-map-title">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5"><div><p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mb-2">Discover / 08 domains</p><h2 id="capability-map-title" className="text-2xl font-semibold tracking-tight">Capability map</h2></div><span className="text-xs text-muted-foreground">Destinations open source products or local fleet view</span></div>
       <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-3">
-        {domains.map((domain, index) => <a key={domain.id} href={domain.href} className={`group relative flex min-h-52 flex-col rounded-2xl border border-border p-5 md:p-6 hover:border-[#b57936] hover:-translate-y-0.5 transition-transform ${domain.tone} ${index === 0 ? 'xl:col-span-2' : ''}`} data-testid={`link-capability-${domain.id}`}>
+        {domains.map((domain, index) => <a key={domain.id} href={domain.id === 'fleet' ? `${import.meta.env.BASE_URL.replace(/\/$/, '')}${domain.href}` : domain.href} className={`group relative flex min-h-52 flex-col rounded-2xl border border-border p-5 md:p-6 hover:border-[#b57936] hover:-translate-y-0.5 transition-transform ${domain.tone} ${index === 0 ? 'xl:col-span-2' : ''}`} data-testid={`link-capability-${domain.id}`}>
           <div className="flex items-start justify-between"><span className="font-mono text-xs text-muted-foreground">{domain.number} / 08</span><ArrowUpRight className="size-4 text-muted-foreground group-hover:text-foreground" /></div>
           <domain.icon className="size-8 mt-7 mb-4 text-[#243e4a] dark:text-[#e1ba7f]" strokeWidth={1.4} />
           <h3 className="font-semibold text-xl tracking-tight">{domain.title}</h3><p className="text-sm text-muted-foreground mt-1 leading-snug">{domain.subtitle}</p>
@@ -50,11 +52,28 @@ export default function ModulesPage() {
       </div>
     </section>
 
+    <section aria-labelledby="inventory-title">
+      <p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mb-2">Canonical inventory</p>
+      <h2 id="inventory-title" className="text-2xl font-semibold tracking-tight">Every offering, priced openly</h2>
+      <p className="text-sm text-muted-foreground mt-2 mb-5 max-w-3xl">Commercial terms come from the published product catalogue. Delivery on Mac Hub, Pi and cloud is NOT VERIFIED here; viewing an offering never entitles it.</p>
+      {catalogQ.isLoading ? <div className="grid md:grid-cols-2 gap-3 animate-pulse motion-reduce:animate-none" role="status" aria-label="Loading inventory">{[0, 1, 2, 3].map(i => <div key={i} className="h-40 rounded-xl bg-muted" />)}</div>
+        : catalogQ.isError || catalogQ.data?.status === 'unavailable' ? <div role="alert" className="rounded-xl border border-destructive/40 p-5 text-sm flex flex-wrap items-center gap-3">{catalogQ.data?.status === 'unavailable' ? catalogQ.data.reason : 'The product catalogue could not be loaded.'}<button type="button" onClick={() => catalogQ.refetch()} className="underline min-h-11" data-testid="button-retry-inventory">Retry</button></div>
+        : catalogQ.data?.offerings.length === 0 ? <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">No offerings are published yet.</div>
+        : <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">{catalogQ.data?.offerings.map(o => <article key={o.id} className="rounded-xl border border-border bg-card p-5 flex flex-col" data-testid={`card-offering-${o.id}`}>
+            <div className="flex justify-between gap-2"><span className="font-mono text-[10px] uppercase tracking-widest text-amber-700">{o.category}</span><Badge variant="outline" className="text-[10px]">{o.commercialStatus}</Badge></div>
+            <h3 className="font-semibold text-lg mt-2">{o.name}</h3>
+            <p className="text-sm text-muted-foreground mt-2 leading-snug">{o.description}</p>
+            <dl className="mt-4 text-xs space-y-1"><div><dt className="inline font-mono uppercase text-muted-foreground">Price </dt><dd className="inline">{formatTerms(o.pricing).join('; ') || 'Not published'}</dd></div><div><dt className="inline font-mono uppercase text-muted-foreground">License </dt><dd className="inline">{formatTerms(o.licenseNotes).join('; ') || 'Not published'}</dd></div><div><dt className="inline font-mono uppercase text-muted-foreground">Evidence </dt><dd className="inline">{formatTerms(o.evidenceBoundary).join('; ') || 'Not published'}</dd></div></dl>
+            <div className="mt-auto pt-4 flex items-center justify-between"><span className="text-[10px] font-mono text-muted-foreground">Delivery NOT VERIFIED</span><a href={o.href} className="inline-flex items-center gap-1 text-sm font-semibold hover:underline min-h-11" data-testid={`link-offering-${o.id}`}>Open <ArrowUpRight className="size-4" /></a></div>
+          </article>)}</div>}
+    </section>
+
     <section aria-labelledby="preview-title">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5"><div><p className="font-mono text-[11px] uppercase tracking-widest text-amber-700 mb-2">Local configuration</p><h2 id="preview-title" className="text-2xl font-semibold tracking-tight">Workspace preview selections</h2></div><Link href="/security" className="inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4" data-testid="link-module-security">Review readiness <ArrowUpRight className="size-4" /></Link></div>
       <p className="text-sm text-muted-foreground mb-5 max-w-3xl">These switches are stored in this Composer workspace only. “Selected” is not an entitlement, a running integration or a successful deployment. Confirm product access and readiness separately.</p>
+      {!isLoaded && <p role="status" className="rounded-xl border border-border p-5 text-sm text-muted-foreground">Loading your account’s preview settings. The public product catalogue and product links remain available.</p>}
       <div className="grid md:grid-cols-2 gap-3">
-        {INITIAL_MODULES.map(module => {
+        {(isLoaded ? INITIAL_MODULES : []).map(module => {
           const selected = config.enabledModuleIds.includes(module.id);
           return <article key={module.id} className={`rounded-xl border bg-card p-5 md:p-6 ${selected ? 'border-[#b57936]' : 'border-border'}`} data-testid={`card-module-${module.id}`}>
             <div className="flex items-start justify-between gap-4"><div><span className="font-mono text-[10px] uppercase tracking-widest text-amber-700">{module.category}</span><h3 className="text-lg font-semibold mt-2">{module.name}</h3><p className="text-xs text-muted-foreground mt-1">{module.product}</p></div><div className="flex flex-col items-end gap-1.5"><Switch checked={selected} onCheckedChange={checked => toggleModule(module.id, checked)} disabled={module.status !== 'available'} aria-label={`${selected ? 'Remove' : 'Select'} ${module.name} in local preview`} data-testid={`toggle-module-${module.id}`} /><span className="text-[10px] text-muted-foreground">{selected ? 'Selected' : 'Not selected'}</span></div></div>

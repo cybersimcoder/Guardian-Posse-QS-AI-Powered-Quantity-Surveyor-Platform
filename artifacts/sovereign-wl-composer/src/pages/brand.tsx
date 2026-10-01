@@ -135,6 +135,7 @@ function BrandSession() {
                     data-testid="input-slug"
                   />
                 </div>
+                <p className="text-[11px] text-muted-foreground" data-testid="note-slug-preview">Local preview only. This slug selects a preview profile in this browser for your account. It does not activate or authenticate a real customer workspace; use Customer Access for that.</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="tagline">Tagline / Subtitle</Label>

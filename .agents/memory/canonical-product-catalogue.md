@@ -8,3 +8,9 @@ The root `/products` catalogue is the authoritative portfolio surface. Every reg
 **Why:** Independent catalogues and local-router links created conflicting status claims, stale calculator counts, duplicate catalogue destinations, and incorrect bundling language for separately licensed products.
 
 **How to apply:** Treat secondary product pages as compatibility views, not separate authorities. Preserve each product’s current evidence boundary, licensing, pricing, and acceptance terms. Derive changing totals where the inventory lives; do not copy hard-coded counts into the canonical catalogue.
+
+Commercial inventory and installation eligibility are separate authorities. A published commercial, enterprise, free, or proposed classification never establishes that the offering has accepted Mac, Pi, or cloud delivery media.
+
+**Why:** A complete portfolio view can otherwise turn a commercial description into an unsupported installation or release-readiness claim.
+
+**How to apply:** Reconcile delivery evidence against the exact catalogue revision; show delivery as unavailable or unverified when that binding is missing. Keep local selections, licensing, accepted media, and live readiness distinct.

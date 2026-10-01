@@ -1,4 +1,4 @@
-import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio, Users } from 'lucide-react';
+import { LayoutDashboard, Blocks, Zap, Palette, ShieldCheck, Server, FileCheck, Package, Radio, Users, ListChecks } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { cn } from '@/lib/utils';
 import { useWorkspaceStore } from '@/lib/use-workspace';
@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '/pi-fleet', label: 'Pi Fleet', icon: Server },
   { href: '/compliance', label: 'SOC 2 Posture', icon: FileCheck },
   { href: '/modules', label: 'Modules', icon: Blocks },
+  { href: '/setup', label: 'Setup Guide', icon: ListChecks },
   { href: '/automations', label: 'Automations', icon: Zap },
   { href: '/brand', label: 'Brand & Identity', icon: Palette },
   { href: '/customer-access', label: 'Customer Access', icon: Users },
@@ -25,7 +26,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0">
             {config.logoText.substring(0, 2).toUpperCase() || 'GP'}
           </div>
-          <span className="font-bold text-sm tracking-wide truncate">GUARDIAN POSSE</span>
+          <span className="font-bold text-sm tracking-wide truncate">{(config.organizationName || 'Guardian Posse').toUpperCase()}</span>
         </div>
       </div>
       
@@ -71,7 +72,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="p-6 border-t mt-auto shrink-0 hidden md:block">
         <div className="flex flex-col gap-1">
-          <div className="text-xs text-muted-foreground font-mono">WORKSPACE</div>
+          <div className="text-xs text-muted-foreground font-mono">LOCAL PREVIEW WORKSPACE</div>
           <div className="font-semibold text-sm truncate" data-testid="sidebar-org-name">{config.organizationName}</div>
           <div className="text-xs text-accent font-medium truncate" data-testid="sidebar-workspace-tagline">{config.tagline}</div>
           <div className="text-xs text-muted-foreground font-mono truncate">/{config.workspaceSlug}</div>

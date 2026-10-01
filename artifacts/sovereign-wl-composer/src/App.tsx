@@ -17,6 +17,7 @@ import {
 import { Shell } from '@/components/layout/shell';
 import OverviewPage from '@/pages/overview';
 import ModulesPage from '@/pages/modules';
+import SetupPage from '@/pages/setup';
 import AutomationsPage from '@/pages/automations';
 import BrandPage from '@/pages/brand';
 import CustomerAccessPage from '@/pages/customer-access';
@@ -33,6 +34,7 @@ function Router() {
         <Switch>
           <Route path="/" component={OverviewPage} />
           <Route path="/modules" component={ModulesPage} />
+          <Route path="/setup" component={SetupPage} />
           <Route path="/automations" component={AutomationsPage} />
           <Route path="/brand" component={BrandPage} />
           <Route path="/customer-access" component={CustomerAccessPage} />

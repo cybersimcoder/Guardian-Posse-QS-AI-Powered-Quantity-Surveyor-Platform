@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "catalogueType": "commercial-inventory",
+  "notice": "Commercial inventory only. Source categories do not establish install readiness, product entitlements, license grants, or current availability.",
+  "sourceHash": "c690b96fa6e3630a321ebea11ceead47efbae63a7dfa376ccec9ab4579603291",
+  "offerings": [
+    {
+      "id": "guardian-qs",
+      "name": "Guardian QS",
+      "description": "Nuclear decommissioning project controls, calculation workflows, and evidence packaging with cited-source review and explicit human approval.",
+      "category": "PLATFORM · SAAS",
+      "href": "/dashboard",
+      "commercialStatus": "commercial",
+      "pricing": [],
+      "licenseNotes": [
+        "SpiderClaw Standalone is available as a separately licensed Linux service with public evaluation media"
+      ],
+      "evidenceBoundary": [
+        "Governance: Evidence-bound review · explicit human approval",
+        "Evidence: SHA-256 Merkle bundle on every report",
+        "Posture: CMMC and FedRAMP evidence mappings · not certification",
+        "Deliverables include SHA-256 file inventories; VeriGate runtime receipt provenance is not claimed"
+      ]
+    },
+    {
+      "id": "verigate",
+      "name": "VeriGate",
+      "description": "Run five deterministic checks over synthetic governed payload envelopes in a signed standalone Linux kit, with exact verified, caveated, and rejected acceptance outcomes.",
+      "category": "EVIDENCE · CRYPTOGRAPHIC CHAIN",
+      "href": "/guardianposse-grid/verigate",
+      "commercialStatus": "commercial",
+      "pricing": [
+        {
+          "label": "Evaluation pricing",
+          "value": "$0 kit · $39,900/year one environment · $149,000/year five environments"
+        }
+      ],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Not provided: Media sealing · production API/auth · real decoder · certification",
+        "Non-keyed SHA-256 receipt digest provides tamper evidence, not authentication",
+        "Detached Ed25519 publisher signature authenticates release bytes, not runtime receipts",
+        "Controlled paid tiers are evaluation and integration programs, not production certification"
+      ]
+    },
+    {
+      "id": "kojie-suite",
+      "name": "Kojie Nuclear Calculator Suite",
+      "description": "Public basic calculations combined with paid verified reports, export, saved work, and offline delivery options for nuclear professionals.",
+      "category": "NUCLEAR ENGINEERING · SAAS",
+      "href": "/kojie-tools/",
+      "commercialStatus": "commercial",
+      "pricing": [
+        {
+          "label": "Pricing",
+          "value": "$49/month or $499/year"
+        }
+      ],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Access all public basic calculations without limits"
+      ]
+    },
+    {
+      "id": "gp-rtos",
+      "name": "GP_RTOS POSIX Proof Runtime",
+      "description": "An installable Linux POSIX proof package for evaluating deterministic task governance, receipt generation, and formal-property artifacts before any native RTOS or appliance deployment.",
+      "category": "EMBEDDED · REAL-TIME OS",
+      "href": "/guardianposse-grid/gp-rtos",
+      "commercialStatus": "commercial",
+      "pricing": [
+        {
+          "label": "Pricing",
+          "value": "$0 evaluation · $24,900/host/year · $99,000/5 hosts/year"
+        }
+      ],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Formal materials: Source specifications included; not checked by this package",
+        "Not established: Native RTOS target execution · certification · field WCET",
+        "Includes source-level formal materials without upgrading their separately stated proof status",
+        "Native FreeRTOS, VxWorks, QNX, SafeRTOS, and target-hardware claims remain proposed",
+        "The package is evaluation evidence, not an RTOS safety certification or field benchmark"
+      ]
+    },
+    {
+      "id": "pen-testing-pi",
+      "name": "Pen Testing Pi — Pi 2",
+      "description": "A dedicated hardware appliance designed for scope-bound penetration testing in regulated OT and ICS environments.",
+      "category": "SECURITY · HARDWARE",
+      "href": "/guardianposse-grid/pen-testing-pi",
+      "commercialStatus": "commercial",
+      "pricing": [
+        {
+          "label": "Pricing",
+          "value": "From $7,500 + $990/month or $9,900/year"
+        }
+      ],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Evidence: PT2 lifecycle receipts · PTEX-CR assessment record",
+        "Does not claim automatic findings, universal identity, or compliance certification"
+      ]
+    },
+    {
+      "id": "ai-governance",
+      "name": "AI Governance Evidence",
+      "description": "Ensure every AI action in your enterprise is bound by a multi-agent consensus and recorded in an immutable evidence chain.",
+      "category": "GOVERNANCE · PLATFORM",
+      "href": "/ai-governance-evidence/",
+      "commercialStatus": "enterprise",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Audit: Re-derivable offline evidence bundles"
+      ]
+    },
+    {
+      "id": "guardian-crm",
+      "name": "Guardian CRM",
+      "description": "A high-security CRM designed for federal contractors and regulated entities, tracking opportunities with cryptographically sealed interaction logs.",
+      "category": "CRM · BUSINESS DEVELOPMENT",
+      "href": "/guardian-crm/",
+      "commercialStatus": "enterprise",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "forward-plan",
+      "name": "Forward Plan Engine",
+      "description": "Predictive scheduling and EVM analysis that uses multi-agent AI to identify critical path risks before they manifest.",
+      "category": "PROJECT CONTROLS · AI",
+      "href": "/forward-plan-engine/",
+      "commercialStatus": "enterprise",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "pcm4-nucleus-edge",
+      "name": "PCM4 Nucleus Edge",
+      "description": "A production lossless NC2 data profile with a fail-closed, signed lifecycle for promoting workload-specific Nucleus Codebook Full v2 artifacts.",
+      "category": "LOSSLESS DATA · GOVERNED CODEBOOK",
+      "href": "/pcm4-stack",
+      "commercialStatus": "enterprise",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Boundary: Codebooks are not encryption keys, certification, or guaranteed compression savings"
+      ]
+    },
+    {
+      "id": "sovereign-wl",
+      "name": "Sovereign WL Composer",
+      "description": "Configure a customer-branded workspace with visibility into reported Pi and security posture, customer-owned user and key governance, and governed compression as an available separately licensed capability.",
+      "category": "WHITE LABEL · COMPOSER",
+      "href": "/sovereign-wl-composer",
+      "commercialStatus": "enterprise",
+      "pricing": [],
+      "licenseNotes": [
+        "Compression: Governed compression available by separate license; not enabled by default",
+        "Product access: Separately licensed and governed; a key alone grants no full-product access",
+        "Governed compression may be licensed and selected separately; it is not automatically enabled or bundled",
+        "Composer configuration does not itself grant product licenses or full access from possession of a key"
+      ],
+      "evidenceBoundary": [
+        "Workspace: Branding and selected product visibility",
+        "Pi & security: Visibility · not verified live enforcement",
+        "Compression: Governed compression available by separate license; not enabled by default",
+        "Review reported Pi and security posture; visibility does not establish hardware state or enforce controls",
+        "Governed compression may be licensed and selected separately; it is not automatically enabled or bundled",
+        "Composer configuration does not itself grant product licenses or full access from possession of a key"
+      ]
+    },
+    {
+      "id": "kojie-free",
+      "name": "Kojie Calculator Library",
+      "description": "Open access to fundamental nuclear, electrical, and structural calculators for everyday engineering tasks.",
+      "category": "ENGINEERING · TOOLS",
+      "href": "/kojie-tools/",
+      "commercialStatus": "free",
+      "pricing": [],
+      "licenseNotes": [
+        "Access: No account required"
+      ],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "verigate-squared",
+      "name": "VeriGate²",
+      "description": "The only dual-gate mathematical verdict system for live data streams. Every payload — sensor feeds, C2 telemetry, financial records, any JSON or CSV — stamped VERIFIED², CAVEATED, or REJECTED before any downstream system acts on it.",
+      "category": "DUAL GATE · LIVE STREAM ANALYSIS",
+      "href": "/verigate-squared",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "spiderclaw",
+      "name": "SpiderClaw Standalone",
+      "description": "A downloadable Linux service package that verifies its exact release bytes, installs an immutable version, and reports readiness only after live local API, Ollama, and model probes pass.",
+      "category": "EVIDENCE COLLECTION · LINUX SERVICE",
+      "href": "/guardianposse-grid/spiderclaw-standalone",
+      "commercialStatus": "commercial",
+      "pricing": [
+        {
+          "label": "Pricing",
+          "value": "$4,900/year supported node · evaluation media $0"
+        }
+      ],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Readiness: Local API + loopback Ollama + configured model",
+        "Observed metadata and mappings are evidence signals, not compliance determinations"
+      ]
+    },
+    {
+      "id": "spiderclaw-v2",
+      "name": "SpiderClaw V2",
+      "description": "SpiderClaw V2 is the cross-platform sovereignty layer that unifies every Guardian Posse artifact into a single sealed sovereignty chain.",
+      "category": "SOVEREIGNTY · CROSS-PLATFORM",
+      "href": "/spiderclaw-v2",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Air-gap persisted sovereignty receipt — works entirely without network"
+      ]
+    },
+    {
+      "id": "nucleus-encoder",
+      "name": "Nucleus Encoder SDK",
+      "description": "The Nucleus Encoder is Guardian Posse's post-quantum compression field server, binding payload encoding to the PCM chain.",
+      "category": "SDK · COMPRESSION · ENCODER",
+      "href": "/guardianposse-grid/nucleus-pq-evidence",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "nucleus-decoder",
+      "name": "Nucleus Decoder SDK",
+      "description": "The Nucleus Decoder is the paired field server to the Encoder — restoring compressed streams, verifying per-frame CRTA receipts, and confirming chain continuity.",
+      "category": "SDK · DECOMPRESSION · DECODER",
+      "href": "/guardianposse-grid/nucleus-pq-evidence",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "nucleus-codebook",
+      "name": "Nucleus Codebook SDK",
+      "description": "Produces the compression dictionary shared between the Encoder and Decoder — sealed by NCLA-CR, and portable across any air-gapped deployment.",
+      "category": "SDK · CODEBOOK · GOVERNANCE",
+      "href": "/guardianposse-grid/nucleus-pq-evidence",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Portable JSON format: deploy into any air-gapped site without network"
+      ]
+    },
+    {
+      "id": "pcm-chain",
+      "name": "PCM^RTOS Chain",
+      "description": "The backbone governance chain that seals every action across the platform — project records, AI consensus events, and regulatory evidence — into a cryptographically linked receipt sequence.",
+      "category": "GOVERNANCE · PATENT CHAIN",
+      "href": "/chain-builder",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "otcomply-sdk",
+      "name": "OTComply SDK Bridge",
+      "description": "Exposes a real-time regulatory status API across all connected OT, ICS, and nuclear sites — mapping NERC CIP, IEC 62443, CMMC, and 10 CFR 73.54 control state.",
+      "category": "SDK · OT · REGULATORY API",
+      "href": "/guardianposse-grid/compliance-hub",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    },
+    {
+      "id": "mint-networking",
+      "name": "MINT Networking",
+      "description": "MINT sits adjacent to your L3 distribution switch, issues a receipt for every sovereign network event, and reports through the relay with no VPN.",
+      "category": "NETWORKING · OT · ICS",
+      "href": "/mint-networking",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": [
+        "Machine-readable by auditors without system access"
+      ]
+    },
+    {
+      "id": "pq-messenger",
+      "name": "Sovereign Messenger",
+      "description": "Delivers ML-KEM-768 + ML-DSA-65 post-quantum encrypted communications with chain-sealed evidence at every layer — thread creation, relay custody, air-gap crossings.",
+      "category": "COMMS · POST-QUANTUM",
+      "href": "/guardianposse-grid/pq-messenger",
+      "commercialStatus": "proposed",
+      "pricing": [],
+      "licenseNotes": [],
+      "evidenceBoundary": []
+    }
+  ]
+}
