@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { fieldStatusMatches } from "./check-spiderclaw-field-status.mjs";
 
 const start = readFileSync(resolve("scripts/offline/start.sh"), "utf8");
 const macInstall = readFileSync(resolve("scripts/offline/install-mac-hub.sh"), "utf8");
@@ -26,13 +28,12 @@ for (const [app, port, base] of apps) {
   assert.ok(start.includes(`"${app}:${port}:${base}"`), `launcher omits ${app}`);
   assert.ok(macInstall.includes(`"http://localhost:${port}${base}"`), `Mac readiness omits ${app}`);
 }
-assert.match(start, /BASE_PATH="\$\{_base\}" PORT="\$\{_port\}" pnpm/);
-assert.match(start, /BASE_PATH="\$\{_base\}" \\\n\s+PORT="\$\{_port\}" \\/);
+assert.match(start, /start_logged "\$\{_app\}" env BASE_PATH="\$\{_base\}" PORT="\$\{_port\}"/);
 assert.ok(start.indexOf('echo "  -> READY receipt verified:') < start.indexOf('open "http://localhost:${GUARDIAN_PORT}"'), "browser opens before readiness");
 assert.match(install, /chmod 600 "\$ENV_FILE"/);
 for (const role of ["encoder", "decoder"]) {
   assert.ok(start.includes(`_nucleus_role_env ${role}`), `Mac launcher omits ${role} credential isolation`);
-  assert.ok(start.includes(`"$REPO_ROOT/.nucleus/credentials/$1"`), "Mac launcher must use per-role state directories");
+  assert.ok(start.includes('${NUCLEUS_CREDENTIALS_DIR:-$REPO_ROOT/.nucleus/credentials}/$1'), "Mac launcher must preserve configured custody and isolate per-role state directories");
 }
 assert.ok(start.includes('provision-nucleus-credentials.mjs'), "Mac startup omits native credential check");
 assert.ok(macInstall.includes('provision-nucleus-credentials.mjs'), "Mac installer omits native credential check");
@@ -42,7 +43,33 @@ assert.ok(macInstall.indexOf('\n    enroll_hub_fleet_secret\n') > macInstall.ind
 assert.ok(macBuild.includes('cmp -s "$REPO_ROOT/$source" "$PACKAGED_ROOT/$source"'), "Mac package must reject stale Hub source");
 assert.ok(macPackage.includes('!**/.nucleus/**'), "Mac package must exclude local Nucleus credentials");
 for (const [name, source] of [["Mac installer", macInstall], ["Hub launcher", start]]) {
-  assert.ok(source.includes('typeof r.phase==="number"&&typeof r.ok==="boolean"'), `${name} must validate SpiderClaw field-status response shape`);
+  assert.ok(source.includes('check-spiderclaw-field-status.mjs" --ready'), `${name} must require provisioned phase-4 SpiderClaw availability`);
   assert.ok(source.includes("does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement"), `${name} must distinguish the route probe from SpiderClaw activation`);
+}
+assert.ok(start.includes('check-spiderclaw-field-status.mjs" --shape'), "web proxy must verify status shape without inferring activation");
+const readyStatus = { phase: 4, ok: true, keys: { provisioned: true } };
+for (const invalid of [null, {}, { ...readyStatus, phase: "4" },
+  { ...readyStatus, phase: 4.5 }, { ...readyStatus, phase: 5 },
+  { ...readyStatus, ok: "true" }, { ...readyStatus, keys: {} }]) {
+  assert.equal(fieldStatusMatches(invalid), false);
+}
+for (const unavailable of [{ ...readyStatus, phase: 3 }, { ...readyStatus, ok: false },
+  { ...readyStatus, keys: { provisioned: false } }]) {
+  assert.equal(fieldStatusMatches(unavailable), true);
+  assert.equal(fieldStatusMatches(unavailable, true), false);
+}
+assert.equal(fieldStatusMatches(readyStatus, true), true);
+for (const [body, flag, code] of [
+  [JSON.stringify(readyStatus), "--ready", 0],
+  [JSON.stringify({ ...readyStatus, ok: false }), "--ready", 1],
+  [JSON.stringify({ ...readyStatus, ok: false }), "--shape", 0],
+  ["not-json", "--ready", 1], ["x".repeat(65537), "--ready", 1],
+  [JSON.stringify(readyStatus), "--unknown", 2],
+]) {
+  const result = spawnSync(process.execPath,
+    ["scripts/offline/check-spiderclaw-field-status.mjs", flag],
+    { input: body, encoding: "utf8", timeout: 3000 });
+  assert.equal(result.status, code);
+  assert.equal(result.stdout, "", "status verifier must not expose a raw response");
 }
 console.log("PASS: all runnable GP web apps are built, served, and checked on Mac");

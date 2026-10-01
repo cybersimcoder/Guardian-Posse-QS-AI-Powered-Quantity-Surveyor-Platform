@@ -21,19 +21,20 @@ describe("Talent Scout workspace navigation", () => {
     const labels = within(nav).getAllByRole("link").map(link => link.textContent?.trim());
     expect(labels).toEqual([
       "Morning Brief", "Scorecard",
-      "Job Board", "Sources", "Scouts", "Lead Finder", "Resume Vault",
+      "Job Board", "Sources", "Scouts", "Resume Vault",
       "Mood Boards", "Pres. Packs", "Inbox", "Draft Reviews", "Calls", "Pipeline", "Learning",
-      "Compliance", "AI Risk Register",
-      "SpiderClaw AI", "Pi Deployment", "Posture Report", "Ops Center", "Data Pipeline",
     ]);
-    expect(within(nav).queryByText("Job Moderation")).toBeNull();
+    for (const t of ["Job Moderation", "Compliance", "SpiderClaw AI", "How it works", "Products catalogue", "SpiderClaw Standalone"])
+      expect(screen.queryByText(t)).toBeNull();
+    expect(screen.getByText("signed-in@example.com")).toBeTruthy();
   });
 
-  it("shows a verified admin's moderation link and role", () => {
+  it("keeps removed links absent for admins", () => {
     role.isAdmin = true;
     render(<Router><AppLayout>Workspace</AppLayout></Router>);
-    const link = within(screen.getByRole("navigation")).getByRole("link", { name: "Job Moderation" });
-    expect(link.getAttribute("href")).toBe("/guardian-qs/recruiting-moderation");
+    for (const t of ["Job Moderation", "Governance", "SpiderClaw Operations", "How it works", "Products catalogue", "SpiderClaw Standalone"])
+      expect(screen.queryByText(t)).toBeNull();
+    expect(screen.getByText("Draft Reviews")).toBeTruthy();
     expect(screen.getByText("Signed in · admin")).toBeTruthy();
   });
 });

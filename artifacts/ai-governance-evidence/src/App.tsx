@@ -1,14 +1,18 @@
-import { useState, useEffect } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, useEffect, useRef } from 'react';
+import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ShieldCheck } from 'lucide-react';
 
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
-import { getToken } from '@/lib/auth';
+import { clerkProxyUrlForEnvironment, ClerkExchangeError, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
+import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
@@ -61,17 +65,37 @@ import ConnectionFabric from '@/pages/ConnectionFabric';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const clerkPubKey = hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
+  ? publishableKeyFromHost(window.location.hostname, configuredClerkKey)
+  : undefined;
+const clerkProxyUrl = clerkProxyUrlForEnvironment(import.meta.env.DEV, import.meta.env.VITE_CLERK_PROXY_URL);
+const MAX_CLERK_AUTO_RETRIES = 3;
+const CLERK_RETRY_DELAY_MS = 5_000;
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || '/'
+    : path;
+}
 
 /** Wraps a page component — renders a sign-in wall if the user is not logged in. */
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const [token, setToken] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
-    const sync = () => setToken(getToken());
+    const sync = () => {
+      const currentToken = getToken();
+      setToken(currentToken);
+    };
     sync();
     window.addEventListener('gp-auth-changed', sync);
-    return () => window.removeEventListener('gp-auth-changed', sync);
+    return () => {
+      window.removeEventListener('gp-auth-changed', sync);
+    };
   }, []);
 
   if (!token) {
@@ -87,17 +111,349 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
           </p>
         </div>
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={() => clerkPubKey ? setLocation('/auth/sign-in') : setModalOpen(true)}
           className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
         >
           Sign In
         </button>
-        <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} />
+        <SignInModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          clerkEnabled={!!clerkPubKey}
+          onClerkSignIn={() => { setModalOpen(false); setLocation('/auth/sign-in'); }}
+        />
       </div>
     );
   }
 
   return <Component />;
+}
+
+function ClerkSignInPage() {
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+      <SignIn routing="path" path={`${basePath}/auth/sign-in`} signUpUrl={`${basePath}/auth/sign-up`} />
+    </div>
+  );
+}
+
+function ClerkSignUpPage() {
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+      <SignUp routing="path" path={`${basePath}/auth/sign-up`} signInUrl={`${basePath}/auth/sign-in`} />
+    </div>
+  );
+}
+
+function ClerkUnavailablePage() {
+  const [modalOpen, setModalOpen] = useState(false);
+  return (
+    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 py-20">
+      <div className="max-w-md space-y-3 text-center">
+        <h1 className="text-2xl font-bold">Clerk sign-in is unavailable</h1>
+        <p role="alert" className="text-sm leading-relaxed text-muted-foreground">
+          Clerk authentication is not configured in this environment. You can still sign in with an email verification code.
+        </p>
+      </div>
+      <button
+        onClick={() => setModalOpen(true)}
+        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+      >
+        Continue with email
+      </button>
+      <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} clerkEnabled={false} />
+    </div>
+  );
+}
+
+function ClerkSessionNotice() {
+  const [message, setMessage] = useState<string | null>(null);
+  const { user } = useUser();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const handleSessionError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      setMessage(detail?.message ?? 'Could not establish a verified API session.');
+    };
+    const handleAuthChanged = () => {
+      if (getToken()) setMessage(null);
+    };
+    window.addEventListener('gp-auth-session-error', handleSessionError);
+    window.addEventListener('gp-auth-changed', handleAuthChanged);
+    return () => {
+      window.removeEventListener('gp-auth-session-error', handleSessionError);
+      window.removeEventListener('gp-auth-changed', handleAuthChanged);
+    };
+  }, []);
+
+  if (!message) return null;
+  return (
+    <div role="alert" className="fixed right-4 top-20 z-[60] flex max-w-xl items-center gap-4 rounded-lg border border-red-500/30 bg-card p-4 shadow-xl">
+      <p className="text-sm text-red-400">{message}</p>
+      <button
+        onClick={() => {
+          if (user?.id) window.dispatchEvent(new CustomEvent('gp-auth-session-retry'));
+          else setLocation('/auth/sign-in');
+        }}
+        className="shrink-0 rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted/50"
+      >
+        {user?.id ? 'Retry session' : 'Sign in again'}
+      </button>
+    </div>
+  );
+}
+
+/** Keep user-scoped API sessions and React Query data bound to one Clerk subject. */
+function ClerkAuthLifecycle() {
+  const { addListener, signOut } = useClerk();
+  const { user, isLoaded } = useUser();
+  const queryClient = useQueryClient();
+  const previousUserIdRef = useRef<string | null | undefined>(undefined);
+  const previousExchangeUserIdRef = useRef<string | null | undefined>(undefined);
+  const currentClerkUserIdRef = useRef<string | null>(user?.id ?? null);
+  const exchangeGenerationRef = useRef(0);
+  const clerkSessionTokenRef = useRef<string | null>(null);
+  const signOutRequestedRef = useRef(false);
+
+  useEffect(() => {
+    if (previousUserIdRef.current === undefined) previousUserIdRef.current = user?.id ?? null;
+    const unsubscribe = addListener(({ user: changedUser }) => {
+      const userId = changedUser?.id ?? null;
+      currentClerkUserIdRef.current = userId;
+      if (previousUserIdRef.current !== undefined && previousUserIdRef.current !== userId) {
+        queryClient.clear();
+        exchangeGenerationRef.current += 1;
+        clearToken({ requestClerkSignOut: false });
+      }
+      previousUserIdRef.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener, queryClient]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const userId = user?.id ?? null;
+    currentClerkUserIdRef.current = userId;
+    const changedAccount = previousExchangeUserIdRef.current !== undefined &&
+      previousExchangeUserIdRef.current !== userId;
+    if (changedAccount) {
+      queryClient.clear();
+      clearToken({ requestClerkSignOut: false });
+    }
+    previousExchangeUserIdRef.current = userId;
+
+    if (!userId) {
+      clerkSessionTokenRef.current = null;
+      return;
+    }
+
+    signOutRequestedRef.current = false;
+    let active = true;
+    let exchangeInFlight = false;
+    let retriesStopped = false;
+    let automaticRetryCount = 0;
+    let refreshTimer: number | undefined;
+    let reconcileTimer: number | undefined;
+
+    const clearRefreshTimer = () => {
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      refreshTimer = undefined;
+    };
+
+    const exchangeSession = async () => {
+      if (!active || signOutRequestedRef.current || exchangeInFlight || currentClerkUserIdRef.current !== userId) return;
+      exchangeInFlight = true;
+      retriesStopped = false;
+      const requestGeneration = ++exchangeGenerationRef.current;
+      const isCurrentRequest = () =>
+        active &&
+        !signOutRequestedRef.current &&
+        exchangeGenerationRef.current === requestGeneration &&
+        currentClerkUserIdRef.current === userId &&
+        user?.id === userId;
+      clearRefreshTimer();
+      clerkSessionTokenRef.current = null;
+      clearToken({ requestClerkSignOut: false });
+      try {
+        const token = await exchangeClerkSession(getApiBase());
+        if (!isCurrentRequest()) return;
+        const claims = decodeTokenPayload(token);
+        if (claims?.source !== 'clerk' || claims.clerkUserId !== userId) {
+          throw new ClerkExchangeError(403, 'clerk_subject_mismatch');
+        }
+        clerkSessionTokenRef.current = token;
+        setToken(token);
+        automaticRetryCount = 0;
+      } catch (error) {
+        if (isCurrentRequest()) {
+          clerkSessionTokenRef.current = null;
+          clearToken({ requestClerkSignOut: false });
+          const status = error instanceof ClerkExchangeError ? error.status : undefined;
+          const retryable = status === undefined || status === 408 || status === 429 || status >= 500;
+          if (retryable && automaticRetryCount < MAX_CLERK_AUTO_RETRIES) {
+            automaticRetryCount += 1;
+            clearRefreshTimer();
+            refreshTimer = window.setTimeout(() => {
+              refreshTimer = undefined;
+              if (active && !signOutRequestedRef.current &&
+                currentClerkUserIdRef.current === userId && user?.id === userId) void exchangeSession();
+            }, CLERK_RETRY_DELAY_MS);
+          } else {
+            retriesStopped = true;
+            const message = error instanceof ClerkExchangeError && error.status === 403 &&
+              error.message === 'verified_email_required'
+              ? 'Verify an email address on your Clerk account, then retry the API session.'
+              : error instanceof ClerkExchangeError && error.status === 401
+                ? 'The Clerk session was not accepted by the API. Sign in again or retry.'
+                : 'Could not establish a verified API session. Check the connection, then retry.';
+            window.dispatchEvent(new CustomEvent('gp-auth-session-error', { detail: { message } }));
+          }
+        }
+      } finally {
+        if (exchangeGenerationRef.current === requestGeneration) exchangeInFlight = false;
+        if (isCurrentRequest() && !retriesStopped && clerkSessionTokenRef.current) scheduleRefresh();
+      }
+    };
+
+    const scheduleRefresh = () => {
+      if (!active || signOutRequestedRef.current || exchangeInFlight || retriesStopped ||
+        currentClerkUserIdRef.current !== userId) return;
+      clearRefreshTimer();
+      const token = getToken();
+      if (!token || token !== clerkSessionTokenRef.current) {
+        // A legacy/OTP token or a token from another source cannot stand in for
+        // the currently signed-in Clerk account, even if its key is shared.
+        void exchangeSession();
+        return;
+      }
+      const secondsUntilExpiry = tokenSecondsUntilExpiry(token);
+      if (secondsUntilExpiry === null) {
+        void exchangeSession();
+        return;
+      }
+      refreshTimer = window.setTimeout(
+        () => { void exchangeSession(); },
+        Math.max(0, (secondsUntilExpiry - 60) * 1000),
+      );
+    };
+
+    const handleAuthChanged = () => {
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      // clearToken dispatches this before the sign-out request event. Defer
+      // reconciliation one task so an intentional logout cannot start a new
+      // exchange in the gap before Clerk's signOut runs.
+      reconcileTimer = window.setTimeout(() => {
+        reconcileTimer = undefined;
+        const currentToken = getToken();
+        if (currentToken !== clerkSessionTokenRef.current) {
+          if (retriesStopped) {
+            if (currentToken) clearToken({ requestClerkSignOut: false });
+            return;
+          }
+          clearRefreshTimer();
+          scheduleRefresh();
+        }
+      }, 0);
+    };
+    const handleSessionRetry = () => {
+      if (!active || signOutRequestedRef.current || currentClerkUserIdRef.current !== userId ||
+        user?.id !== userId || exchangeInFlight) return;
+      automaticRetryCount = 0;
+      retriesStopped = false;
+      clearRefreshTimer();
+      void exchangeSession();
+    };
+    const handleSignOutIntent = () => {
+      signOutRequestedRef.current = true;
+      exchangeGenerationRef.current += 1;
+      exchangeInFlight = false;
+      clerkSessionTokenRef.current = null;
+      clearRefreshTimer();
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      reconcileTimer = undefined;
+    };
+
+    window.addEventListener('gp-auth-changed', handleAuthChanged);
+    window.addEventListener('gp-auth-signout-request', handleSignOutIntent);
+    window.addEventListener('gp-auth-session-retry', handleSessionRetry);
+    // Always obtain a fresh Clerk-bound API token after the callback, reload,
+    // or account change; never let a previously stored OTP token block it.
+    void exchangeSession();
+    return () => {
+      active = false;
+      exchangeGenerationRef.current += 1;
+      clearRefreshTimer();
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      window.removeEventListener('gp-auth-changed', handleAuthChanged);
+      window.removeEventListener('gp-auth-signout-request', handleSignOutIntent);
+      window.removeEventListener('gp-auth-session-retry', handleSessionRetry);
+    };
+  }, [isLoaded, user?.id, queryClient]);
+
+  useEffect(() => {
+    const handleSignOutRequest = () => {
+      signOutRequestedRef.current = true;
+      queryClient.clear();
+      void signOut({ redirectUrl: basePath || '/' });
+    };
+    window.addEventListener('gp-auth-signout-request', handleSignOutRequest);
+    return () => window.removeEventListener('gp-auth-signout-request', handleSignOutRequest);
+  }, [queryClient, signOut]);
+
+  return null;
+}
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+  },
+  variables: {
+    colorPrimary: 'hsl(43 74% 56%)',
+    colorForeground: 'hsl(210 40% 98%)',
+    colorMutedForeground: 'hsl(215 20% 65%)',
+    colorDanger: 'hsl(0 84% 60%)',
+    colorBackground: 'hsl(222 47% 11%)',
+    colorInput: 'hsl(222 47% 8%)',
+    colorInputForeground: 'hsl(210 40% 98%)',
+    colorNeutral: 'hsl(217 33% 25%)',
+    fontFamily: 'Inter, sans-serif',
+    borderRadius: '0.75rem',
+  },
+};
+
+function ClerkRoutes() {
+  const [, setLocation] = useLocation();
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey!}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/auth/sign-in`}
+      signUpUrl={`${basePath}/auth/sign-up`}
+      localization={{
+        signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to your governance workspace' } },
+        signUp: { start: { title: 'Create your account', subtitle: 'Secure access to AI governance evidence' } },
+      }}
+      routerPush={to => setLocation(stripBase(to))}
+      routerReplace={to => setLocation(stripBase(to), { replace: true })}
+    >
+      <ClerkAuthLifecycle />
+      <ClerkSessionNotice />
+      <Switch>
+        <Route path="/auth/sign-in" component={ClerkSignInPage} />
+        <Route path="/auth/sign-in/*?" component={ClerkSignInPage} />
+        <Route path="/auth/sign-up" component={ClerkSignUpPage} />
+        <Route path="/auth/sign-up/*?" component={ClerkSignUpPage} />
+        <Route path="/sign-in/*?" component={ClerkSignInPage} />
+        <Route path="/sign-up/*?" component={ClerkSignUpPage} />
+        <Route><Router /></Route>
+      </Switch>
+      <Toaster />
+    </ClerkProvider>
+  );
 }
 
 function Router() {
@@ -190,10 +546,22 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
+        <WouterRouter base={basePath}>
+          {clerkPubKey
+            ? <ClerkRoutes />
+            : <>
+                <Switch>
+                  <Route path="/auth/sign-in" component={ClerkUnavailablePage} />
+                  <Route path="/auth/sign-in/*?" component={ClerkUnavailablePage} />
+                  <Route path="/auth/sign-up" component={ClerkUnavailablePage} />
+                  <Route path="/auth/sign-up/*?" component={ClerkUnavailablePage} />
+                  <Route path="/sign-in/*?" component={ClerkUnavailablePage} />
+                  <Route path="/sign-up/*?" component={ClerkUnavailablePage} />
+                  <Route path="*" component={Router} />
+                </Switch>
+                <Toaster />
+              </>}
         </WouterRouter>
-        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );

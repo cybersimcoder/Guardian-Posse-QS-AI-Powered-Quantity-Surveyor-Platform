@@ -109,17 +109,6 @@ const selectedPacks=(packCsv?packCsv.split(","):[]).filter(Boolean);
 for (const x of selected) if (!components.some(y=>id(y)===x)) throw Error(`component not declared: ${x}`);
 for (const x of selectedPacks) if (!packs.some(y=>id(y)===x)) throw Error(`regulation pack not declared: ${x}`);
 const byId=new Map(components.map(c=>[id(c),c]));
-const roots=selected.length ? selected : components.filter(c=>!c.optional).map(id);
-const included=new Set(), visiting=new Set();
-const add=(componentId)=>{
-  if (included.has(componentId)) return;
-  if (visiting.has(componentId)) throw Error(`component dependency cycle at: ${componentId}`);
-  const c=byId.get(componentId); if (!c) throw Error(`component dependency not declared: ${componentId}`);
-  visiting.add(componentId);
-  for (const dependency of list(c.dependencies)) add(dependency);
-  visiting.delete(componentId); included.add(componentId);
-};
-roots.forEach(add);
 const aliases={linux:["linux"],darwin:["macos","darwin","mac"],arm64:["arm64","aarch64"],x86_64:["x86_64","amd64"]};
 const platformCandidates=aliases[String(unameOs).toLowerCase()]||[String(unameOs).toLowerCase()];
 const archCandidates=aliases[String(unameArch).toLowerCase()]||[String(unameArch).toLowerCase()];
@@ -131,10 +120,39 @@ const architecture=(platformArchitectures.length ? platformArchitectures : list(
   .find(a=>archCandidates.includes(String(id(a)).toLowerCase()));
 if (!architecture) throw Error(`unsupported architecture: ${unameArch}`);
 const matrix=m.supportMatrix?.[`${id(platform)}/${id(architecture)}`];
+const defaultNativeServiceIds=list(matrix?.nativeServiceComponentIds);
+const targetKey=`${id(platform)}/${id(architecture)}`;
+const conditionalRequired=components
+  .filter(c=>list(c.requiredOnTargets).includes(targetKey))
+  .map(id);
+for(const componentId of conditionalRequired) {
+  if(!defaultNativeServiceIds.includes(componentId)) {
+    throw Error(`conditionally required component is not supported as a native service on ${targetKey}: ${componentId}`);
+  }
+}
+// Explicit picks narrow ordinary optional components, but never remove
+// manifest-declared target requirements. SpiderClaw is mandatory on supported
+// Linux ARM64, while remaining optional on other targets (including Mac Hub).
+const roots=[
+  ...(selected.length ? selected : components.filter(c=>!c.optional).map(id)),
+  ...conditionalRequired
+];
+const included=new Set(), visiting=new Set();
+const add=(componentId)=>{
+  if (included.has(componentId)) return;
+  if (visiting.has(componentId)) throw Error(`component dependency cycle at: ${componentId}`);
+  const c=byId.get(componentId); if (!c) throw Error(`component dependency not declared: ${componentId}`);
+  visiting.add(componentId);
+  for (const dependency of list(c.dependencies)) add(dependency);
+  visiting.delete(componentId); included.add(componentId);
+};
+roots.forEach(add);
 const matrixShared=new Set(list(matrix?.sharedRuntimeComponentIds));
 const matrixSeparate=new Set(list(matrix?.separateDesktopComponentIds));
+const matrixUnsupported=new Set(list(matrix?.unsupportedComponentIds));
 for (const componentId of included) {
   const c=byId.get(componentId);
+  if (matrixUnsupported.has(componentId)) throw Error(`component unsupported by target support matrix: ${componentId}`);
   const cPlatforms=list(c.platforms).map(x=>String(id(named(x))).toLowerCase());
   const cArchitectures=list(c.architectures||c.architecture).map(x=>String(id(named(x))).toLowerCase());
   if (cPlatforms.length && !cPlatforms.some(x=>platformCandidates.includes(x)) && !matrixShared.has(componentId) && !matrixSeparate.has(componentId)) throw Error(`component unsupported on platform: ${componentId}`);
@@ -152,6 +170,7 @@ NODE
 )" || die "Manifest validation failed."
 
 plan_get() { node -e 'const p=JSON.parse(process.argv[1]); const v=process.argv[2].split(".").reduce((o,k)=>o&&o[k],p); process.stdout.write(typeof v==="string"?v:JSON.stringify(v));' "$plan_json" "$1"; }
+plan_has_component() { node -e 'process.exit(JSON.parse(process.argv[1]).includedComponentIds.includes(process.argv[2])?0:1)' "$plan_json" "$1"; }
 OS="$(uname -s)"; ARCH="$(uname -m)"
 mapfile -t REQUIRED_TOOLS < <(node -e 'for (const x of JSON.parse(process.argv[1]).requiredTools) process.stdout.write((typeof x==="string"?x:(x.name||x.command||"")) + "\n")' "$plan_json")
 for tool in "${REQUIRED_TOOLS[@]}"; do [ -n "$tool" ] && command -v "$tool" >/dev/null 2>&1 || die "Required tool unavailable: $tool"; done
@@ -163,6 +182,49 @@ fi
 CONFIG_DIR="${SOVEREIGN_CONFIG_DIR:-$REPO_ROOT/.guardian-posse}"
 CONFIG_TEMPLATE="$CONFIG_DIR/sovereign-package.env.template"
 RECEIPT="${SOVEREIGN_RECEIPT_PATH:-$CONFIG_DIR/sovereign-installation-receipt.json}"
+ROLE_GUARD_ROOT="/"
+role_guard_path() {
+  local path="${1#/}"
+  if [ "$ROLE_GUARD_ROOT" = "/" ]; then printf '/%s' "$path"; else printf '%s/%s' "${ROLE_GUARD_ROOT%/}" "$path"; fi
+}
+require_fresh_spiderclaw_host() {
+  local marker path spider_root="${SOVEREIGN_SPIDERCLAW_PACKAGE_ROOT:-/opt/spiderclaw-package}"
+  [[ "$ROLE_GUARD_ROOT" = /* && -d "$ROLE_GUARD_ROOT" ]] ||
+    die "SpiderClaw role guard root must be an existing absolute directory."
+  [[ "$spider_root" =~ ^/[A-Za-z0-9._/-]+$ ]] ||
+    die "SOVEREIGN_SPIDERCLAW_PACKAGE_ROOT must be an absolute systemd-safe path."
+  local -a markers=(
+    /etc/systemd/system/spiderclaw.service
+    /etc/systemd/system/spiderclaw.service.d
+    /usr/lib/systemd/system/spiderclaw.service
+    /lib/systemd/system/spiderclaw.service
+    /etc/spiderclaw
+    /var/lib/spiderclaw
+    /opt/spiderclaw
+    /etc/systemd/system/guardian-posse.service
+    /etc/systemd/system/gp-hub.service
+    /etc/systemd/system/sovereignpi-pi2.service
+    /etc/systemd/system/gp-pcap-watcher.service
+    /etc/sovereignpi-pi2
+    /var/lib/sovereignpi-pi2
+  )
+  markers+=("${spider_root%/}/current" "${spider_root%/}/releases")
+  for marker in "${markers[@]}"; do
+    path="$(role_guard_path "$marker")"
+    if [ -e "$path" ] || [ -L "$path" ]; then
+      die "Existing operational role state detected at $path. SpiderClaw package activation is fresh-host only until strict owner-bound dedicated-service continuity evidence is available; no package mutation was made."
+    fi
+  done
+  if [ -e "$CONFIG_DIR" ] || [ -L "$CONFIG_DIR" ]; then
+    die "Existing Sovereign Package configuration/receipt state detected at $CONFIG_DIR. Refusing to overwrite an existing operational role without strict owner-bound continuity evidence; no package mutation was made."
+  fi
+  # A listener without a matching, owner-bound service identity is an
+  # unclassified operational host, not a collision that a different port fixes.
+  if [ "$ROLE_GUARD_ROOT" = "/" ] && command -v ss >/dev/null 2>&1 &&
+     ss -H -ltn 2>/dev/null | awk '$4 ~ /:(8080|18080)$/ { found=1 } END { exit !found }'; then
+    die "An unclassified service already listens on SpiderClaw package ports 8080/18080. Refusing role/unit/identity takeover; no package mutation was made."
+  fi
+}
 required_refs="$(plan_get requiredSecretRefs)"
 declare -A PROVIDED=()
 for entry in "${SECRET_REFS[@]}"; do
@@ -183,6 +245,9 @@ echo "Stages are selected from included components."
 [ "$PLAN_ONLY" = 1 ] && exit 0
 
 [ "$(id -u)" -eq 0 ] || die "Package execution requires root/admin privileges (plan-only is unprivileged)."
+if [ "$OS" = Linux ] && plan_has_component spiderclaw; then
+  require_fresh_spiderclaw_host
+fi
 mkdir -p "$CONFIG_DIR"
 chmod 700 "$CONFIG_DIR"
 exec 9>"$CONFIG_DIR/.sovereign-package.lock"
@@ -498,11 +563,15 @@ if has_component spiderclaw; then
   if [ "$(uname -s)" = Linux ]; then
     spider_status=failed
     spider_detail="dedicated standalone SpiderClaw package installation failed"
+    spider_port="${SPIDERCLAW_PORT:-8080}"
+    # The shared API installer already owns its configured PORT. Keep the
+    # distinct native SpiderClaw service on a separate, overridable listener.
+    [ "$RUN_BASE" = 0 ] || [ -n "${SPIDERCLAW_PORT:-}" ] || spider_port=18080
     spider_args=(
       --archive "$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz"
       --sha256-file "$REPO_ROOT/releases/sovereign-components/spiderclaw-1.0.0-linux.tar.gz.sha256"
       --root "${SOVEREIGN_SPIDERCLAW_PACKAGE_ROOT:-/opt/spiderclaw-package}"
-      --port "${SPIDERCLAW_PORT:-8080}"
+      --port "$spider_port"
       --model "${AI_LOCAL_MODEL:-llama3.2:3b}"
     )
     [ -z "${SPIDERCLAW_ENV_FILE:-}" ] || spider_args+=(--env-file "$SPIDERCLAW_ENV_FILE")
@@ -513,7 +582,7 @@ if has_component spiderclaw; then
         spider_detail="standalone archive verified and activated; service start skipped and readiness remains NOT_READY"
       else
         spider_status=passed
-        spider_detail="standalone archive verified and service activation completed; live readiness remains authoritative"
+        spider_detail="standalone archive verified and service activation completed; governed installation acceptance remains NOT_READY pending signed action and owner-bound receipt evidence"
       fi
     fi
     printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
@@ -543,19 +612,17 @@ NODE
       spider_status=pending
       spider_detail="native service installed; start and live readiness probes skipped by operator"
     else
-      if ! env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" start; then
-        spider_status=passed
-        spider_detail="native service installed but its start command failed; live readiness is not established"
-      else
-        spider_live="$(env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" status 2>/dev/null || true)"
-        spider_status=passed
-        if grep -q '"ready":true' <<<"$spider_live"; then
-        spider_status=passed
-        spider_detail="native service installed, started, and passed live API/Ollama/model probes"
-        else
-          spider_detail="native service installed but did not pass live API/Ollama/model probes"
-        fi
-      fi
+       if ! env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" start; then
+         spider_status=failed
+         spider_detail="native service start command failed; live readiness is not established"
+       elif spider_live="$(env "${spider_env[@]}" bash "$SPIDER_CONTROLLER" status 2>/dev/null)" &&
+         grep -q '"ready":true' <<<"$spider_live"; then
+         spider_status=passed
+         spider_detail="native service manager reports the service active and live API/Ollama/model probes passed"
+       else
+         spider_status=failed
+         spider_detail="native service is not active or did not pass live API/Ollama/model probes"
+       fi
     fi
   fi
   printf 'spiderclaw\t%s\t%s\n' "$spider_status" "$spider_detail" >>"$STAGES_FILE"
@@ -730,15 +797,20 @@ const verifyReport=mezaRequired
 const expected=new Map([["GP-MEZA-01","EXECUTABLE"],["GP-MEZA-02","ACCEPTED"],["GP-MEZA-03","AGREED"],["GP-MEZA-04","COMPOSED"]]);
 const mezaReady=!mezaRequired||(meza?.passed===true&&verifyReport(meza)&&Array.isArray(meza.receipts)&&meza.receipts.length===expected.size&&meza.receipts.every(x=>expected.get(x.candidateId)===x.decision));
 const included=[...new Set(p.includedComponentIds.filter(x=>typeof x==="string"&&x.length))];
+const spiderclawIncluded=included.includes("spiderclaw");
+const governedAcceptanceReady=!spiderclawIncluded;
 const componentLiveReady=included.length>0&&included.every(componentId=>
   probes.some(probe=>probe.componentId===componentId&&probe.ready===true&&probe.live===true));
-const ready=stages.every(x=>x.status==="passed")&&componentLiveReady&&["ready","not_applicable"].includes(activation.state)&&mezaReady;
+const ready=stages.every(x=>x.status==="passed")&&componentLiveReady&&["ready","not_applicable"].includes(activation.state)&&mezaReady&&governedAcceptanceReady;
 const r={schema:"sovereign-installation-receipt-v1",manifestVersion:p.manifestVersion,packageId:p.packageId,version:p.version,mode:"offline",
   runId:activation.runId,runtimeReleaseId:activation.releaseId,activation,gpMezaCriticalDemonstration:meza,
+  governedAcceptance:spiderclawIncluded
+    ? {required:true,status:"NOT_READY",governedAction:"NOT_READY: installation did not execute a signed operator-authorized action",ownerBoundReceiptRelay:"NOT_READY: no owner-bound receipt relay acknowledgement was verified"}
+    : {required:false,status:"NOT_REQUIRED"},
  includedComponentIds:p.includedComponentIds,regulationPacks:p.regulationPacks,networking:{mode:process.env.SOVEREIGN_NETWORKING_MODE||"none",target:process.env.SOVEREIGN_NETWORK_TARGET||null,operatorApproval:process.env.SOVEREIGN_NETWORK_OPERATOR_APPROVAL==="1",rollbackAcknowledgment:process.env.SOVEREIGN_NETWORK_ROLLBACK_ACKNOWLEDGMENT==="1",deviceChangesApplied:false},networkDeviceChanges:false,secretValuesStored:false,
  stages,readinessProbes:probes,integrity:{manifestSha256:sha(manifest),artifacts:JSON.parse(fs.readFileSync(evidenceFile)),receiptConfigTemplateSha256:fs.existsSync(path.join(path.dirname(out),"sovereign-package.env.template"))?sha(path.join(path.dirname(out),"sovereign-package.env.template")):null,verified:true},
   signed:false,signatureReason:"No real package receipt signature was provided.",state:ready?"READY":"NOT_READY",
-   reason:ready?"Every selected component has distinct successful live local evidence.":"One or more selected components lacks successful live component-specific evidence, or a stage failed."};
+    reason:ready?"Every selected component has distinct successful live local evidence.":spiderclawIncluded&&!governedAcceptanceReady?"SpiderClaw local runtime evidence is not a signed governed action or owner-bound receipt relay acknowledgement; governed installation acceptance remains NOT_READY.":"One or more selected components lacks successful live component-specific evidence, or a stage failed."};
 fs.writeFileSync(out,JSON.stringify(r,null,2)+"\n",{mode:0o600});
 NODE
 rm -f "$INTEGRITY_FILE"

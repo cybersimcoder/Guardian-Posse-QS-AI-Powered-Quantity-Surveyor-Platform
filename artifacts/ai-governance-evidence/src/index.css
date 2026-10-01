@@ -1,5 +1,8 @@
+@layer theme, base, clerk, components, utilities;
+
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
+@import '@clerk/themes/shadcn.css';
 @import 'tw-animate-css';
 @plugin "@tailwindcss/typography";
 
@@ -346,4 +349,22 @@
 
 .animate-fade-in {
   animation: fade-in 0.8s ease-out forwards;
+}
+
+/* The hosted Clerk theme may supply light-mode secondary-button tokens. Keep
+   provider actions readable against this application's dark sign-in surface. */
+.cl-socialButtonsBlockButton {
+  color: #f1f5f9 !important;
+  background: #1e293b !important;
+  border-color: #64748b !important;
+}
+.cl-socialButtonsBlockButton:hover {
+  background: #334155 !important;
+}
+.cl-socialButtonsBlockButtonText {
+  color: #f1f5f9 !important;
+}
+.cl-socialButtonsBlockButton:focus-visible {
+  outline: 2px solid #e3b43d;
+  outline-offset: 3px;
 }

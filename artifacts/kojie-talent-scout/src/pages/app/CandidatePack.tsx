@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import {
   ArrowLeft, Package, Plus, Trash2, Sparkles, Star, StarOff,
@@ -18,6 +18,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 type Member = {
   id: number;
   pack_id: number;
+  resume_id: number | null;
   contact_id: number | null;
   pipeline_row_id: number | null;
   contact_name: string | null;
@@ -47,6 +48,18 @@ type Pack = {
   updated_at: string;
 };
 
+type VaultCandidate = {
+  resume_id: number;
+  contact_id: number | null;
+  filename: string;
+  candidate_name: string | null;
+  candidate_title: string | null;
+  candidate_company: string | null;
+  candidate_email: string | null;
+  candidate_linkedin: string | null;
+  created_at: string;
+};
+
 type PipelineRow = {
   id: number;
   contactId: number;
@@ -59,6 +72,17 @@ type PipelineRow = {
   sequenceName: string | null;
   roleTitle: string | null;
 };
+
+export function filterUnselectedVaultCandidates(
+  candidates: VaultCandidate[],
+  members: Pick<Member, "resume_id" | "contact_id">[],
+): VaultCandidate[] {
+  const resumeIds = new Set(members.map(member => member.resume_id).filter((value): value is number => value != null));
+  const contactIds = new Set(members.map(member => member.contact_id).filter((value): value is number => value != null));
+  return candidates.filter(candidate =>
+    !resumeIds.has(candidate.resume_id) && (candidate.contact_id == null || !contactIds.has(candidate.contact_id))
+  );
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -411,10 +435,21 @@ export default function CandidatePack({ id }: { id: number }) {
   const [pack, setPack] = useState<Pack | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [vaultCandidates, setVaultCandidates] = useState<VaultCandidate[]>([]);
+  const [vaultPage, setVaultPage] = useState(1);
+  const [vaultSearch, setVaultSearch] = useState("");
+  const [vaultHasMore, setVaultHasMore] = useState(false);
+  const [vaultTotal, setVaultTotal] = useState(0);
+  const [vaultLoaded, setVaultLoaded] = useState(false);
+  const [vaultLoading, setVaultLoading] = useState(false);
   const [pipeline, setPipeline] = useState<PipelineRow[]>([]);
   const [pipelineLoaded, setPipelineLoaded] = useState(false);
+  const [pipelineLoading, setPipelineLoading] = useState(false);
+  const [selectionError, setSelectionError] = useState<string | null>(null);
   const [showAddPanel, setShowAddPanel] = useState(false);
+  const [selectionSource, setSelectionSource] = useState<"vault" | "pipeline">("vault");
   const [addSearch, setAddSearch] = useState("");
+  const [selectedResumeId, setSelectedResumeId] = useState<number | null>(null);
   const [addingId, setAddingId] = useState<number | null>(null);
   const [generatingBioFor, setGeneratingBioFor] = useState<number | null>(null);
   const [editingMeta, setEditingMeta] = useState(false);
@@ -446,15 +481,59 @@ export default function CandidatePack({ id }: { id: number }) {
     }
   };
 
+  const loadVaultCandidates = async (page = 1, search = addSearch) => {
+    if ((vaultLoaded && page === vaultPage && search === vaultSearch) || vaultLoading) return;
+    setVaultLoading(true);
+    setSelectionError(null);
+    try {
+      const params = new URLSearchParams({ page: String(page), pageSize: "50" });
+      if (search.trim()) params.set("search", search.trim());
+      const r = await fetch(`${API_BASE}/api/recruiting/candidate-packs/${id}/resume-vault?${params}`, { headers: apiHeaders() });
+      const body = await r.json();
+      if (!r.ok) throw new Error(body?.error || `HTTP ${r.status}`);
+      if (!Array.isArray(body?.candidates) || typeof body.hasMore !== "boolean") {
+        throw new Error("Unexpected Resume Vault response");
+      }
+      setVaultCandidates(body.candidates);
+      setVaultPage(body.page);
+      setVaultSearch(search);
+      setVaultHasMore(body.hasMore);
+      setVaultTotal(body.total);
+      setVaultLoaded(true);
+    } catch (e: any) {
+      setSelectionError(e?.message || "Failed to load candidate resumes");
+    } finally {
+      setVaultLoading(false);
+    }
+  };
+
   const loadPipeline = async () => {
-    if (pipelineLoaded) return;
+    if (pipelineLoaded || pipelineLoading) return;
+    setPipelineLoading(true);
+    setSelectionError(null);
     try {
       const r = await fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: apiHeaders() });
-      if (r.ok) { setPipeline(await r.json()); setPipelineLoaded(true); }
-    } catch {}
+      const body = await r.json();
+      if (!r.ok) throw new Error(body?.error || `HTTP ${r.status}`);
+      if (!Array.isArray(body)) throw new Error("Unexpected pipeline response");
+      setPipeline(body);
+      setPipelineLoaded(true);
+    } catch (e: any) {
+      setSelectionError(e?.message || "Failed to load pipeline candidates");
+    } finally {
+      setPipelineLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, [id]);
+  useEffect(() => {
+    if (!showAddPanel || selectionSource !== "vault" || !vaultLoaded || vaultLoading) return;
+    const timer = window.setTimeout(() => {
+      setSelectedResumeId(null);
+      loadVaultCandidates(1, addSearch);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [addSearch, selectionSource, showAddPanel, vaultLoaded, vaultLoading]);
 
   // Save meta
   const saveMeta = async () => {
@@ -477,9 +556,30 @@ export default function CandidatePack({ id }: { id: number }) {
     }
   };
 
-  // Add candidate from pipeline
-  const addCandidate = async (row: PipelineRow) => {
+  // Add a selected candidate resume from the owner's Resume Vault.
+  const addVaultCandidate = async (candidate: VaultCandidate) => {
+    setAddingId(candidate.resume_id);
+    setSelectionError(null);
+    try {
+      const r = await fetch(`${API_BASE}/api/recruiting/candidate-packs/${id}/resume-vault/${candidate.resume_id}`, {
+        method: "POST",
+        headers: apiHeaders(),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j?.error || `HTTP ${r.status}`);
+      setPack(p => p ? { ...p, members: [...p.members, j] } : p);
+      setSelectedResumeId(null);
+    } catch (e: any) {
+      setSelectionError(e?.message || "Failed to add candidate");
+    } finally {
+      setAddingId(null);
+    }
+  };
+
+  // Keep the existing pipeline picker as a second member source.
+  const addPipelineCandidate = async (row: PipelineRow) => {
     setAddingId(row.id);
+    setSelectionError(null);
     try {
       const r = await fetch(`${API_BASE}/api/recruiting/candidate-packs/${id}/members`, {
         method: "POST",
@@ -495,12 +595,11 @@ export default function CandidatePack({ id }: { id: number }) {
           bem_score: row.bemScore,
         }),
       });
-      const j = await r.json();
-      if (r.status === 409) return; // already in pack
-      if (!r.ok) throw new Error(j?.error);
-      setPack(p => p ? { ...p, members: [...p.members, j] } : p);
+      const body = await r.json();
+      if (!r.ok) throw new Error(body?.error || `HTTP ${r.status}`);
+      setPack(p => p ? { ...p, members: [...p.members, body] } : p);
     } catch (e: any) {
-      console.error("[CandidatePack] add error:", e);
+      setSelectionError(e?.message || "Failed to add pipeline candidate");
     } finally {
       setAddingId(null);
     }
@@ -617,19 +716,31 @@ export default function CandidatePack({ id }: { id: number }) {
   const featuredCount = pack.members.filter(m => m.is_featured).length;
   const biosCount = pack.members.filter(m => m.bio).length;
 
-  // Filter pipeline rows not already in pack
-  const alreadyIds = new Set(pack.members.map(m => m.contact_id).filter(Boolean));
-  const filtered = pipeline.filter(row => {
-    if (alreadyIds.has(row.contactId)) return false;
+  // Filter exact Vault records already linked by resume_id, including records
+  // whose contact_id is null. Keep the contact filter for the pipeline picker.
+  const alreadyResumeIds = new Set(pack.members.map(m => m.resume_id).filter((value): value is number => value != null));
+  const alreadyIds = new Set(pack.members.map(m => m.contact_id).filter((value): value is number => value != null));
+  const filtered = filterUnselectedVaultCandidates(vaultCandidates, pack.members).filter(candidate => {
     if (!addSearch.trim()) return true;
     const q = addSearch.toLowerCase();
     return (
-      row.contactName?.toLowerCase().includes(q) ||
-      row.contactTitle?.toLowerCase().includes(q) ||
-      row.contactCompany?.toLowerCase().includes(q) ||
-      row.stage?.toLowerCase().includes(q)
+      candidate.candidate_name?.toLowerCase().includes(q) ||
+      candidate.candidate_title?.toLowerCase().includes(q) ||
+      candidate.candidate_company?.toLowerCase().includes(q) ||
+      candidate.candidate_email?.toLowerCase().includes(q) ||
+      candidate.filename.toLowerCase().includes(q)
     );
   });
+  const filteredPipeline = pipeline.filter(row => {
+    if (alreadyIds.has(row.contactId)) return false;
+    if (!addSearch.trim()) return true;
+    const q = addSearch.toLowerCase();
+    return row.contactName?.toLowerCase().includes(q)
+      || row.contactTitle?.toLowerCase().includes(q)
+      || row.contactCompany?.toLowerCase().includes(q)
+      || row.stage?.toLowerCase().includes(q);
+  });
+  const selectedCandidate = vaultCandidates.find(candidate => candidate.resume_id === selectedResumeId) ?? null;
 
   const STATUS_OPTIONS = ["draft", "ready", "presented"];
 
@@ -759,7 +870,13 @@ export default function CandidatePack({ id }: { id: number }) {
                 </span>
                 <div style={{ flex: 1 }} />
                 <button
-                  onClick={() => { setShowAddPanel(v => !v); loadPipeline(); }}
+                  onClick={() => {
+                    if (!showAddPanel) {
+                      if (selectionSource === "vault") loadVaultCandidates();
+                      else loadPipeline();
+                    }
+                    setShowAddPanel(v => !v);
+                  }}
                   style={{ ...btnPrimary, display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}
                 >
                   <Plus size={13} /> {showAddPanel ? "Close panel" : "Add candidates"}
@@ -773,7 +890,7 @@ export default function CandidatePack({ id }: { id: number }) {
                 }}>
                   <Users size={32} style={{ color: `rgba(255,255,255,0.12)`, margin: "0 auto 12px" }} />
                   <div style={{ fontWeight: 600, color: text, marginBottom: 6 }}>No candidates in this pack</div>
-                  <div>Click <strong style={{ color: teal }}>Add candidates</strong> to pull from your pipeline.</div>
+                  <div>Click <strong style={{ color: teal }}>Add candidates</strong> to choose a Resume Vault upload or pipeline candidate.</div>
                 </div>
               ) : (
                 <div style={{ display: "grid", gap: 12 }}>
@@ -810,23 +927,129 @@ export default function CandidatePack({ id }: { id: number }) {
               }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
                   <Plus size={13} color={teal} />
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>Pipeline candidates</span>
+                  <span style={{ fontSize: 13, fontWeight: 600 }}>Add candidates</span>
+                </div>
+                <div role="tablist" aria-label="Candidate source" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10 }}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectionSource === "vault"}
+                    onClick={() => { setSelectionSource("vault"); loadVaultCandidates(); }}
+                    style={{
+                      ...btnSecondary, justifyContent: "center", fontSize: 11,
+                      borderColor: selectionSource === "vault" ? `${teal}66` : border,
+                      color: selectionSource === "vault" ? teal : muted,
+                    }}
+                  >
+                    Resume Vault
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={selectionSource === "pipeline"}
+                    onClick={() => { setSelectionSource("pipeline"); loadPipeline(); }}
+                    style={{
+                      ...btnSecondary, justifyContent: "center", fontSize: 11,
+                      borderColor: selectionSource === "pipeline" ? `${teal}66` : border,
+                      color: selectionSource === "pipeline" ? teal : muted,
+                    }}
+                  >
+                    Pipeline
+                  </button>
                 </div>
                 <input
                   style={{ ...inpStyle, marginBottom: 10, width: "100%" }}
-                  placeholder="Search by name, title, company…"
+                  placeholder={selectionSource === "vault"
+                    ? "Search by name, title, company, or filename…"
+                    : "Search by name, title, company…"}
                   value={addSearch}
                   onChange={e => setAddSearch(e.target.value)}
                 />
-                {!pipelineLoaded ? (
+                {selectionError && (
+                  <div role="alert" style={{ color: "#fca5a5", fontSize: 12, padding: "8px 0" }}>{selectionError}</div>
+                )}
+                {selectionSource === "vault" ? (
+                  <div>
+                    {vaultLoading ? (
+                      <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>Loading Resume Vault…</div>
+                    ) : vaultLoaded && filtered.length === 0 ? (
+                      <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>
+                        {addSearch ? "No matching resumes on this page." : vaultTotal === 0
+                          ? "No uploaded candidate resumes are available in your Resume Vault."
+                          : "No unselected candidate resumes on this page."}
+                      </div>
+                    ) : !vaultLoaded ? (
+                      <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>
+                        {selectionError ? "Resume list could not be loaded. Try selecting Resume Vault again." : "Loading Resume Vault…"}
+                      </div>
+                    ) : (
+                      <div style={{ display: "grid", gap: 6, maxHeight: 520, overflowY: "auto" }}>
+                        {filtered.map(candidate => (
+                        <button
+                          key={candidate.resume_id}
+                          type="button"
+                          aria-pressed={selectedResumeId === candidate.resume_id}
+                          onClick={() => setSelectedResumeId(candidate.resume_id)}
+                          style={{
+                            background: selectedResumeId === candidate.resume_id ? `${teal}12` : bg,
+                            border: `1px solid ${selectedResumeId === candidate.resume_id ? `${teal}66` : border}`,
+                            borderRadius: 8, padding: "10px 12px", display: "flex", alignItems: "center",
+                            gap: 10, textAlign: "left", color: text, cursor: "pointer",
+                          }}
+                        >
+                          <Avatar name={candidate.candidate_name} size={32} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {candidate.candidate_name || candidate.filename || "Unnamed candidate"}
+                            </div>
+                            <div style={{ fontSize: 11, color: muted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {[candidate.candidate_title, candidate.candidate_company].filter(Boolean).join(" · ") || candidate.filename}
+                            </div>
+                          </div>
+                          <span style={{ fontSize: 10, color: selectedResumeId === candidate.resume_id ? teal : muted }}>
+                            {selectedResumeId === candidate.resume_id ? "Selected" : "Select"}
+                          </span>
+                        </button>
+                        ))}
+                      </div>
+                    )}
+                    {vaultLoaded && (
+                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, paddingTop: 10 }}>
+                        <span style={{ fontSize: 11, color: muted }}>
+                          Page {vaultPage} · {vaultTotal} resume{vaultTotal === 1 ? "" : "s"}
+                        </span>
+                        <div style={{ display: "flex", gap: 8 }}>
+                          <button
+                            type="button"
+                            disabled={vaultPage <= 1 || vaultLoading}
+                            onClick={() => { setSelectedResumeId(null); loadVaultCandidates(vaultPage - 1, addSearch); }}
+                            style={{ ...btnSecondary, padding: "6px 10px", opacity: vaultPage <= 1 ? 0.5 : 1 }}
+                          >Previous</button>
+                          <button
+                            type="button"
+                            disabled={!vaultHasMore || vaultLoading}
+                            onClick={() => { setSelectedResumeId(null); loadVaultCandidates(vaultPage + 1, addSearch); }}
+                            style={{ ...btnSecondary, padding: "6px 10px", opacity: !vaultHasMore ? 0.5 : 1 }}
+                          >Next</button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : pipelineLoading ? (
                   <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>Loading pipeline…</div>
-                ) : filtered.length === 0 ? (
+                ) : pipelineLoaded && filteredPipeline.length === 0 ? (
                   <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>
-                    {addSearch ? "No matches" : "All pipeline candidates are already in this pack."}
+                    {addSearch ? "No matching pipeline candidates." : pipeline.length === 0
+                      ? "No candidates are available in your pipeline."
+                      : "All pipeline candidates are already in this pack."}
+                  </div>
+                ) : !pipelineLoaded ? (
+                  <div style={{ color: muted, fontSize: 12, padding: "10px 0" }}>
+                    {selectionError ? "Pipeline could not be loaded. Try selecting Pipeline again." : "Loading pipeline…"}
                   </div>
                 ) : (
                   <div style={{ display: "grid", gap: 6, maxHeight: 520, overflowY: "auto" }}>
-                    {filtered.map(row => (
+                    {filteredPipeline.map(row => (
                       <div key={row.id} style={{
                         background: bg, border: `1px solid ${border}`, borderRadius: 8,
                         padding: "10px 12px", display: "flex", alignItems: "center", gap: 10,
@@ -845,7 +1068,7 @@ export default function CandidatePack({ id }: { id: number }) {
                           </div>
                         </div>
                         <button
-                          onClick={() => addCandidate(row)}
+                          onClick={() => addPipelineCandidate(row)}
                           disabled={addingId === row.id}
                           style={{ ...btnPrimary, padding: "5px 10px", fontSize: 11, flexShrink: 0 }}
                         >
@@ -853,6 +1076,29 @@ export default function CandidatePack({ id }: { id: number }) {
                         </button>
                       </div>
                     ))}
+                  </div>
+                )}
+                {selectionSource === "vault" && selectedCandidate && !alreadyResumeIds.has(selectedCandidate.resume_id) && (
+                  <div style={{
+                    marginTop: 12, padding: 11, borderRadius: 8, background: `${teal}08`,
+                    border: `1px solid ${teal}33`,
+                  }}>
+                    <div style={{ fontSize: 10, color: teal, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 }}>
+                      Selected candidate
+                    </div>
+                    <div style={{ fontSize: 12, fontWeight: 600 }}>
+                      {selectedCandidate.candidate_name || selectedCandidate.filename || "Unnamed candidate"}
+                    </div>
+                    <div style={{ color: muted, fontSize: 11, marginTop: 2 }}>
+                      {[selectedCandidate.candidate_title, selectedCandidate.candidate_company].filter(Boolean).join(" · ") || selectedCandidate.filename}
+                    </div>
+                    <button
+                      onClick={() => addVaultCandidate(selectedCandidate)}
+                      disabled={addingId === selectedCandidate.resume_id}
+                      style={{ ...btnPrimary, marginTop: 10, width: "100%", justifyContent: "center", opacity: addingId === selectedCandidate.resume_id ? 0.6 : 1 }}
+                    >
+                      {addingId === selectedCandidate.resume_id ? "Adding…" : <><Plus size={12} /> Add selected candidate</>}
+                    </button>
                   </div>
                 )}
               </div>

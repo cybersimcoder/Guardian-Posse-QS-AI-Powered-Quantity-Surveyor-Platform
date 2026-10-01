@@ -19,7 +19,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE="${SCRIPT_DIR}/.env.offline"
-LOG_FILE="${SCRIPT_DIR}/update-checker.log"
+LOG_STREAM="${GP_LOG_STREAM_HELPER:-${SCRIPT_DIR}/log-stream.mjs}"
+LOG_FILE="${GP_LOG_DIR:-${SCRIPT_DIR}}/update-checker.log"
 APPLY_SCRIPT="${SCRIPT_DIR}/apply-update.sh"
 INTERVAL=${UPDATE_CHECK_INTERVAL:-900}   # 15 minutes default
 
@@ -37,7 +38,12 @@ AUTO_UPDATE="${AUTO_UPDATE:-true}"
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 log() {
-  echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [WUP] $*" | tee -a "$LOG_FILE"
+  local line
+  line="[$(date -u +%Y-%m-%dT%H:%M:%SZ)] [WUP] $*"
+  printf '%s\n' "$line"
+  if ! printf '%s\n' "$line" | node "$LOG_STREAM" --append "$LOG_FILE" >/dev/null; then
+    printf '[WUP] bounded log append failed: %s\n' "$LOG_FILE" >&2
+  fi
 }
 
 # ── Validate required vars ────────────────────────────────────────────────────

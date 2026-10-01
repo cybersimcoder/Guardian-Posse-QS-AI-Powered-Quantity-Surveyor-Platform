@@ -766,16 +766,25 @@ const TABLES: { name: string; ddl: string }[] = [
     ddl: `CREATE INDEX IF NOT EXISTS cmmc_ea_source_idx ON cmmc_evidence_artifacts (source_type, source_record_id)`,
   },
   {
-    // Database-enforced idempotency for concurrent OTComply bridge attempts.
-    name: "cmmc_ea_otcomply_source_unique",
-    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_otcomply_source_unique
-          ON cmmc_evidence_artifacts (source_type, source_record_id)
+    // Replace the former global OTComply constraint with a tenant-scoped key.
+    name: "cmmc_ea_otcomply_source_unique.legacy_drop",
+    ddl: `DROP INDEX IF EXISTS cmmc_ea_otcomply_source_unique`,
+  },
+  {
+    name: "cmmc_ea_collector_source_unique.legacy_drop",
+    ddl: `DROP INDEX IF EXISTS cmmc_ea_collector_source_unique`,
+  },
+  {
+    // Database-enforced tenant/source idempotency for concurrent projections.
+    name: "cmmc_ea_otcomply_tenant_source_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_otcomply_tenant_source_unique
+          ON cmmc_evidence_artifacts (owner_email, source_type, source_record_id)
           WHERE source_type = 'otcomply' AND source_record_id IS NOT NULL`,
   },
   {
-    name: "cmmc_ea_collector_source_unique",
-    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_collector_source_unique
-          ON cmmc_evidence_artifacts (source_type, source_record_id)
+    name: "cmmc_ea_collector_tenant_source_unique",
+    ddl: `CREATE UNIQUE INDEX IF NOT EXISTS cmmc_ea_collector_tenant_source_unique
+          ON cmmc_evidence_artifacts (owner_email, source_type, source_record_id)
           WHERE source_type = 'collector' AND source_record_id IS NOT NULL`,
   },
   {
@@ -1067,6 +1076,7 @@ const INDEXES: { name: string; ddl: string }[] = [
   //      (owner, scout) invariant that pairs with the transaction-scoped
   //      pg_advisory_xact_lock in /me/resume/apply for defense-in-depth.
   { name: "recruiting_resumes_is_self_apply_col", ddl: "ALTER TABLE recruiting_resumes ADD COLUMN IF NOT EXISTS is_self_apply BOOLEAN NOT NULL DEFAULT FALSE" },
+  { name: "recruiting_applications_resume_snapshot_col", ddl: "ALTER TABLE recruiting_job_applications ADD COLUMN IF NOT EXISTS resume_snapshot JSONB" },
   { name: "recruiting_resumes_repair_misattributed_selfapply", ddl: `
     UPDATE recruiting_resumes r
     SET is_self_apply = TRUE,

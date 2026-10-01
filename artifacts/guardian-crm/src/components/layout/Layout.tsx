@@ -8,8 +8,6 @@ import {
   Kanban,
   Activity,
   ShieldCheck,
-  Boxes,
-  Zap,
   ClipboardList,
   Mail,
   FileText,
@@ -58,10 +56,9 @@ const navigationGroups = [
   },
   {
     step: "03",
-    name: "Plan & commit",
-    purpose: "Prepare, agree, and assign the work",
+    name: "Execute & coordinate",
+    purpose: "Do the work and manage operations",
     items: [
-      { name: "Pre-Meeting Brief", href: "/brief", icon: Zap, description: "AI-assisted meeting prep" },
       { name: "Meetings", href: "/meetings", icon: Video },
       { name: "Sales AI", href: "/sales-ai", icon: Brain, description: "Governed sales-note intake" },
       { name: "Deals", href: "/deals", icon: Briefcase },
@@ -69,13 +66,6 @@ const navigationGroups = [
       { name: "Projects", href: "/projects", icon: FolderOpen },
       { name: "Doc Intelligence", href: "/doc-intelligence", icon: Search, description: "Review and route one document" },
       { name: "Work Orders", href: "/work-orders", icon: ClipboardList },
-    ],
-  },
-  {
-    step: "04",
-    name: "Execute & coordinate",
-    purpose: "Do the work and manage operations",
-    items: [
       { name: "Communications", href: "/communications", icon: Mail },
       { name: "Secure Comms", href: "/secure-comms", icon: Lock },
       { name: "Agent Comms", href: "/agent-comms", icon: MessageSquare, description: "Coordinate agent messages" },
@@ -86,7 +76,7 @@ const navigationGroups = [
     ],
   },
   {
-    step: "05",
+    step: "04",
     name: "Review the record",
     purpose: "Compare activity with the plan",
     items: [
@@ -94,11 +84,6 @@ const navigationGroups = [
       { name: "Audit Trail", href: "/audit", icon: ShieldCheck },
     ],
   },
-];
-
-const externalLinks = [
-  { name: "Products catalogue", href: "/products", icon: Boxes },
-  { name: "SpiderClaw Standalone", href: "/guardianposse-grid/spiderclaw-standalone", icon: ShieldCheck },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -177,19 +162,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </section>
         ))}
       </nav>
-
-      <div className="px-4 pb-2 space-y-1 flex-shrink-0">
-        {externalLinks.map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="flex items-center gap-3 px-3 py-2 text-sm font-medium transition-colors border text-sidebar-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground border-transparent"
-          >
-            <item.icon className="w-4 h-4 shrink-0" />
-            <span className="truncate">{item.name}</span>
-          </a>
-        ))}
-      </div>
 
       <div className="p-4 border-t border-border flex-shrink-0">
         <div className="text-xs font-mono text-muted-foreground flex flex-col gap-1">

@@ -45,7 +45,69 @@ tags:
     description: Native framework source connectivity and operator evidence status
   - name: telemetry
     description: Pi2 signed evidence, owner scoping, and passive campaign binding
+  - name: cyber-overwatch
+    description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /spiderclaw/overwatch/catalog:
+    get:
+      operationId: getSpiderClawOverwatchCatalog
+      tags: [cyber-overwatch]
+      summary: Read the static shared SpiderClaw Cyber Overwatch catalog
+      description: >
+        Returns the canonical package catalog with bounded public descriptions
+        and provenance. The SHA-256 checksum is an integrity checksum, not a
+        signature. This response contains no host observations, credentials, or
+        model-derived readiness claims.
+      responses:
+        "200":
+          description: Static catalog and public-only knowledge context.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpiderClawOverwatchPublicCatalog" }
+        "503": { description: Shared catalog integrity check failed }
+  /spiderclaw/native/overwatch/catalog:
+    get:
+      operationId: getSpiderClawNativeOverwatchCatalog
+      tags: [cyber-overwatch]
+      summary: Read the exact shared catalog envelope for native GUI parity
+      description: Returns the package CATALOG object unchanged, without a route-specific wrapper.
+      responses:
+        "200":
+          description: Canonical shared catalog envelope.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpiderClawOverwatchCatalog" }
+        "503": { description: Shared catalog integrity check failed }
+  /spiderclaw/overwatch/observe:
+    post:
+      operationId: observeSpiderClawOverwatchSkill
+      tags: [cyber-overwatch]
+      summary: Run one bounded, shared-executor local observation
+      description: >
+        Requires an authenticated administrator, explicit
+        SPIDERCLAW_LOCAL_COMMANDS=1 activation, a loopback request, and a Darwin
+        host. Only the three catalogued read-only host skills are executable;
+        unknown or defense skills are rejected. A project-bound request must
+        be made by the current project owner. Every successful response remains
+        NOT_READY; no containment is performed.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpiderClawOverwatchObserveInput" }
+      responses:
+        "200":
+          description: Bounded host observation with shared catalog provenance and NOT_READY assessment.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpiderClawOverwatchObservationEnvelope" }
+        "400": { description: Invalid body or unknown skill ID }
+        "401": { description: Authentication required }
+        "403": { description: "Administrator, project owner, or available read-only skill required" }
+        "404": { description: Project not found }
+        "503": { description: "Local activation, Darwin host, project scope, or executor unavailable" }
   /telemetry/pi2/evidence/upload:
     post:
       operationId: uploadPi2SignedEvidence
@@ -2962,6 +3024,56 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /cmmc-hub/evidence/otcomply/read-observation:
+    get:
+      operationId: getOTComplyReadObservation
+      summary: Read the last sanitized observation for the project's current OTComply binding
+      description: Admin-only. Does not contact OTComply. An observation is HTTP metadata, not a provider receipt, approval, signature, or compliance determination.
+      parameters:
+        - in: query
+          name: projectId
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Current-binding metadata or no observation yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OTComplyReadObservationEnvelope" }
+        "400": { description: Invalid project or caller-supplied client selector }
+        "401": { description: Authentication required }
+        "403": { description: Administrator access required }
+        "404": { description: Project not found }
+        "409": { description: Durable project binding required }
+        "503": { description: Binding or observation store unavailable }
+  /cmmc-hub/evidence/otcomply/read-observation/check:
+    post:
+      operationId: checkOTComplyReadObservation
+      summary: Explicitly check provider HTTP access using external GET requests only
+      description: Admin-only. The server selects the client from the durable project binding. No evidence is transferred, no provider writes occur, and no review or compliance state is changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                projectId: { type: integer, minimum: 1 }
+              required: [projectId]
+      responses:
+        "200":
+          description: Sanitized observation persisted against the unchanged binding
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OTComplyReadObservationEnvelope" }
+        "400": { description: Invalid project or caller-supplied client selector }
+        "401": { description: Authentication required }
+        "403": { description: Administrator access required }
+        "404": { description: Project not found }
+        "409": { description: Missing or concurrently changed binding }
+        "502": { description: Probe failed }
+        "503": { description: Disallowed origin or unavailable local observation store }
 components:
   securitySchemes:
     BearerAuth:
@@ -3071,6 +3183,161 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    SpiderClawOverwatchObserveInput:
+      type: object
+      additionalProperties: false
+      required: [skillId]
+      properties:
+        skillId:
+          type: string
+          enum: [host.processes, host.listeners, host.security-posture, defense.stop-process, defense.isolate-host]
+        projectId: { type: integer, minimum: 1 }
+    SpiderClawOverwatchCatalogSkill:
+      type: object
+      additionalProperties: false
+      required: [id, category, access, description, platforms, executionStatus]
+      properties:
+        id:
+          type: string
+          enum: [host.processes, host.listeners, host.security-posture, defense.stop-process, defense.isolate-host]
+        category: { type: string, enum: [host, defense] }
+        access: { type: string, enum: [read_only, execution] }
+        description: { type: string, maxLength: 240 }
+        platforms:
+          type: array
+          maxItems: 8
+          items: { type: string, enum: [darwin, linux] }
+        executionStatus: { type: string, enum: [available, unavailable] }
+    SpiderClawOverwatchCatalog:
+      type: object
+      additionalProperties: false
+      required: [schemaVersion, version, integrations, skills, checksumAlgorithm, checksum]
+      properties:
+        schemaVersion: { type: string, const: gp-overwatch-catalog/v1 }
+        version: { type: integer, const: 1 }
+        integrations:
+          type: array
+          minItems: 2
+          maxItems: 2
+          uniqueItems: true
+          items: { type: string, enum: [desktop, spiderclaw] }
+        skills:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items: { $ref: "#/components/schemas/SpiderClawOverwatchCatalogSkill" }
+        checksumAlgorithm: { type: string, const: sha256 }
+        checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+    SpiderClawOverwatchPublicCatalog:
+      type: object
+      additionalProperties: false
+      required: [catalog, knowledgeContext]
+      properties:
+        catalog: { $ref: "#/components/schemas/SpiderClawOverwatchCatalog" }
+        knowledgeContext:
+          type: object
+          additionalProperties: false
+          required: [provenance, publicDescriptions, cloudC2]
+          properties:
+            provenance:
+              type: object
+              additionalProperties: false
+              required: [packageName, schemaVersion, version, checksumAlgorithm, checksum, checksumIsSignature]
+              properties:
+                packageName: { type: string, const: "@workspace/cyber-overwatch" }
+                schemaVersion: { type: string, const: gp-overwatch-catalog/v1 }
+                version: { type: integer, const: 1 }
+                checksumAlgorithm: { type: string, const: sha256 }
+                checksum: { type: string, pattern: "^[a-f0-9]{64}$" }
+                checksumIsSignature: { type: boolean, const: false }
+            publicDescriptions:
+              type: array
+              maxItems: 16
+              items: { $ref: "#/components/schemas/SpiderClawOverwatchCatalogSkill" }
+            cloudC2:
+              type: object
+              additionalProperties: false
+              required: [status, reason]
+              properties:
+                status: { type: string, const: unknown }
+                reason: { type: string, maxLength: 240 }
+    SpiderClawOverwatchObservation:
+      type: object
+      required: [skillId, status]
+      properties:
+        skillId: { type: string }
+        platform: { type: string }
+        status: { type: string, enum: [observed, partial, unknown, unsupported, denied, unavailable] }
+        reason: { type: string }
+        processes:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        listeners:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        posture: { type: string, const: unknown }
+        components:
+          type: object
+          additionalProperties: true
+      additionalProperties: true
+    SpiderClawOverwatchObservationEnvelope:
+      type: object
+      required: [source, actor, project, observation, readiness, cloudC2]
+      properties:
+        source:
+          type: object
+          additionalProperties: false
+          required: [catalogVersion, catalogDigest, checksumAlgorithm, checksumIsSignature]
+          properties:
+            catalogVersion: { type: integer, const: 1 }
+            catalogDigest: { type: string, pattern: "^[a-f0-9]{64}$" }
+            checksumAlgorithm: { type: string, const: sha256 }
+            checksumIsSignature: { type: boolean, const: false }
+        actor: { type: string, minLength: 1 }
+        project:
+          type: [object, "null"]
+          additionalProperties: false
+          required: [projectId, ownerVerified]
+          properties:
+            projectId: { type: integer, minimum: 1 }
+            ownerVerified: { type: boolean, const: true }
+        observation: { $ref: "#/components/schemas/SpiderClawOverwatchObservation" }
+        readiness:
+          type: object
+          required: [status, ready]
+          properties:
+            status: { type: string, const: NOT_READY }
+            ready: { type: boolean, const: false }
+          additionalProperties: true
+        cloudC2:
+          type: object
+          additionalProperties: false
+          required: [status, reason]
+          properties:
+            status: { type: string, const: unknown }
+            reason: { type: string, maxLength: 240 }
+    OTComplyReadObservationEnvelope:
+      type: object
+      properties:
+        ok: { type: boolean }
+        projectId: { type: integer }
+        clientId: { type: string }
+        observation:
+          type: [object, "null"]
+          additionalProperties: true
+          description: Sanitized endpoint status, body classification, byte count and canonical metadata checksum. Never contains credentials, provider document bodies, or provider approval claims.
+        outboundBoundary:
+          type: object
+          properties:
+            receipt: { type: string, const: not_observed }
+            providerReview: { type: string, const: unknown }
+            approval: { type: string, const: unknown }
+          required: [receipt, providerReview, approval]
+      required: [projectId, clientId, observation, outboundBoundary]
     DcglRegulatoryRunInput:
       type: object
       additionalProperties: false

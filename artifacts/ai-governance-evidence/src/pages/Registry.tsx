@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, AlertCircle, Loader2, RefreshCw, ChevronDown, ChevronUp,
-  Download, Search, CheckCircle2, AlertTriangle, Clock,
+  Search, CheckCircle2, AlertTriangle, Clock,
 } from 'lucide-react';
 import { apiHeaders, getApiBase } from '@/lib/api';
 
@@ -73,12 +73,11 @@ function StatusChip({ status }: { status: ControlStatus }) {
 }
 
 function FamilyBlock({
-  family, filter, searchQ, downloadUrl,
+  family, filter, searchQ,
 }: {
   family: Family;
   filter: string;
   searchQ: string;
-  downloadUrl: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -133,15 +132,6 @@ function FamilyBlock({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 pl-2">
-          <a
-            href={downloadUrl}
-            download
-            onClick={e => e.stopPropagation()}
-            className="p-1.5 rounded hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors"
-            title="Download CMMC L2 evidence JSON"
-          >
-            <Download className="w-3.5 h-3.5" />
-          </a>
           {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -213,9 +203,6 @@ export default function Registry() {
     queryFn: fetchRegistry,
     staleTime: 10 * 60 * 1000,
   });
-
-  const base = getApiBase();
-  const downloadUrl = `${base}/api/evidence-packages/cmmc-l2`;
 
   const filterCounts = useMemo(() => {
     if (!data) return { ALL: 0, MET: 0, PARTIAL: 0, 'OPEN-POAM': 0 };
@@ -323,11 +310,10 @@ export default function Registry() {
             <div className="flex items-center justify-between text-xs text-muted-foreground font-mono mb-4">
               <span>{data.framework} · {data.met}/{data.total} controls met · {data.families.length} families</span>
               <a
-                href={downloadUrl}
-                download
+                href="/packages"
                 className="flex items-center gap-1.5 text-primary hover:underline"
               >
-                <Download className="w-3 h-3" /> Download Full JSON
+                Open authenticated evidence snapshot
               </a>
             </div>
 
@@ -337,7 +323,6 @@ export default function Registry() {
                 family={family}
                 filter={filter}
                 searchQ={searchQ}
-                downloadUrl={downloadUrl}
               />
             ))}
 

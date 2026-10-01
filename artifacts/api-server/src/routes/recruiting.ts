@@ -8,6 +8,7 @@ import {
   recruitingCompaniesTable,
   recruitingMoodBoardsTable,
   recruitingPipelineTable,
+  recruitingPipelineStageEventsTable,
   recruitingNotesTable,
   recruiterMessagesTable,
   recruiterSequencesTable,
@@ -22,7 +23,7 @@ import {
   insertRecruitingPipelineSchema,
   insertRecruitingNoteSchema,
 } from "@workspace/db";
-import { desc, eq, and, notInArray, sql, inArray, or, ilike } from "drizzle-orm";
+import { desc, eq, and, notInArray, sql, inArray, or, ilike, lt } from "drizzle-orm";
 import { serp, synthesize, geminiText, webSearchCapabilities } from "../lib/webSearch.js";
 import { chat } from "../lib/aiClient.js";
 import {
@@ -31,14 +32,15 @@ import {
 } from "../lib/hunterQuota.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { deriveSkillsFromText } from "../services/skillExtraction.js";
-import { computeDepthBoost } from "../services/depthBoost.js";
-import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
-import { findTopJobMatches, verifyJobKey } from "../services/resumeJobMatcher.js";
+import { findTopJobMatches, scoreResumeAgainstJob, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import crypto from "node:crypto";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
+import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
+import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 
 const router = Router();
 
@@ -2197,10 +2199,31 @@ router.post("/recruiting/pipeline", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingPipelineSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
-    // Force ownerEmail from session
-    const [row] = await db.insert(recruitingPipelineTable)
-      .values({ ...parsed.data, ownerEmail: owner })
-      .returning();
+    await ensureScoutPriorityTables();
+    const row = await db.transaction(async (tx) => {
+      const [contact] = await tx.select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable).where(and(
+          eq(recruitingContactsTable.id, parsed.data.contactId),
+          eq(recruitingContactsTable.ownerEmail, owner),
+        )).limit(1);
+      if (!contact) return null;
+      const [created] = await tx.insert(recruitingPipelineTable)
+        .values({ ...parsed.data, ownerEmail: owner })
+        .returning();
+      if (created && typeof created.stage === "string") {
+        await tx.insert(recruitingPipelineStageEventsTable).values({
+          ownerEmail: owner,
+          contactId: created.contactId,
+          pipelineId: created.id,
+          fromStage: null,
+          toStage: created.stage,
+          actor: owner,
+          sourceRef: `pipeline:${created.id}`,
+        });
+      }
+      return created ?? null;
+    });
+    if (!row) return res.status(404).json({ error: "contact_not_found_or_not_owned" });
     return res.status(201).json(row);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
@@ -2213,14 +2236,41 @@ router.patch("/recruiting/pipeline/:id", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
-    const { ownerEmail: _ignore, ...patch } = req.body || {};
-    const [row] = await db.update(recruitingPipelineTable)
-      .set({ ...patch, lastActivityAt: new Date() })
-      .where(and(
+    await ensureScoutPriorityTables();
+    const { ownerEmail: _ignore, id: _id, contactId: _contactId, ...patch } = req.body || {};
+    const row = await db.transaction(async (tx) => {
+      const [before] = await tx.select({
+        id: recruitingPipelineTable.id,
+        contactId: recruitingPipelineTable.contactId,
+        stage: recruitingPipelineTable.stage,
+      }).from(recruitingPipelineTable).where(and(
         eq(recruitingPipelineTable.id, id),
         eq(recruitingPipelineTable.ownerEmail, owner),
-      ))
-      .returning();
+      )).for("update").limit(1);
+      if (!before) return null;
+      const [ownedContact] = await tx.select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable).where(and(
+          eq(recruitingContactsTable.id, before.contactId),
+          eq(recruitingContactsTable.ownerEmail, owner),
+        )).limit(1);
+      if (!ownedContact) return null;
+      const [updated] = await tx.update(recruitingPipelineTable)
+        .set({ ...patch, lastActivityAt: new Date() })
+        .where(and(eq(recruitingPipelineTable.id, id), eq(recruitingPipelineTable.ownerEmail, owner)))
+        .returning();
+      if (updated && typeof updated.stage === "string" && updated.stage !== before.stage) {
+        await tx.insert(recruitingPipelineStageEventsTable).values({
+          ownerEmail: owner,
+          contactId: before.contactId,
+          pipelineId: before.id,
+          fromStage: before.stage,
+          toStage: updated.stage,
+          actor: owner,
+          sourceRef: `pipeline:${before.id}`,
+        });
+      }
+      return updated ?? null;
+    });
     if (!row) return res.status(404).json({ error: "not_found_or_not_owner" });
     const stageOutcomes: Record<string, { action: string; outcome: "accepted" | "rejected" | "verified"; bucket: string }> = {
       contacted: { action: "candidate.contacted", outcome: "verified", bucket: "contacted" },
@@ -2700,6 +2750,85 @@ export interface CrawledPage {
   paragraphs: string[];
 }
 
+export type MoodBoardNaicsCode = {
+  code: string;
+  sourceType: "company_website";
+  sourceUrl: string;
+  sourcePath: string;
+  excerpt: string;
+};
+
+/**
+ * Extract codes only when the crawled site explicitly associates an exact
+ * six-digit number with NAICS. This deliberately does not consult the LLM or
+ * infer a code from company descriptions/industry labels.
+ */
+export function extractMoodBoardNaicsCodes(pages: CrawledPage[]): MoodBoardNaicsCode[] {
+  const found = new Map<string, MoodBoardNaicsCode>();
+  for (const page of pages) {
+    const passages = [...(page.headings || []), ...(page.paragraphs || [])];
+    for (const passage of passages) {
+      const naicsRef = /\bNAICS\b/gi;
+      let ref: RegExpExecArray | null;
+      while ((ref = naicsRef.exec(passage)) !== null) {
+        const refIndex = ref.index;
+        const refEnd = refIndex + ref[0].length;
+        // Limit the match to the sentence/line containing the NAICS label.
+        const left = Math.max(
+          passage.lastIndexOf(".", refIndex - 1),
+          passage.lastIndexOf(";", refIndex - 1),
+          passage.lastIndexOf("\n", refIndex - 1),
+        ) + 1;
+        const rightCandidates = [".", ";", "\n"]
+          .map((delimiter) => passage.indexOf(delimiter, refEnd))
+          .filter((index) => index >= 0);
+        const right = rightCandidates.length ? Math.min(...rightCandidates) : passage.length;
+        const excerpt = passage.slice(left, right).trim();
+        // Avoid broad matches across unrelated text if a sentence is unusually
+        // long; NAICS lists are normally compact, and this remains source text.
+        if (!excerpt || excerpt.length > 500) continue;
+        const codes = new Set<string>();
+        const labeledCodes = /\bNAICS(?:\s+codes?)?\s*[:#-]?\s*((?:\d{6})(?:\s*(?:,|\/|;|\band\b)\s*\d{6})*)/gi;
+        let labeled: RegExpExecArray | null;
+        while ((labeled = labeledCodes.exec(excerpt)) !== null) {
+          (labeled[1].match(/(?<!\d)\d{6}(?!\d)/g) || []).forEach((code) => codes.add(code));
+        }
+        // Some capability statements use the inverse form: "541330 (NAICS)".
+        const inverseCodes = /(?<!\d)(\d{6})(?!\d)\s*(?:\(\s*NAICS\s*\)|\bNAICS\b)/gi;
+        let inverse: RegExpExecArray | null;
+        while ((inverse = inverseCodes.exec(excerpt)) !== null) codes.add(inverse[1]);
+        for (const code of codes) {
+          const key = `${page.url}\u0000${code}`;
+          if (!found.has(key)) {
+            found.set(key, {
+              code,
+              sourceType: "company_website",
+              sourceUrl: page.url,
+              sourcePath: page.path,
+              excerpt: excerpt.slice(0, 500),
+            });
+          }
+        }
+      }
+    }
+  }
+  return Array.from(found.values());
+}
+
+function storedMoodBoardNaics(raw: unknown): MoodBoardNaicsCode[] {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return [];
+  const values = (raw as Record<string, unknown>).naicsCodes;
+  if (!Array.isArray(values)) return [];
+  return values.filter((item): item is MoodBoardNaicsCode =>
+    !!item && typeof item === "object" && !Array.isArray(item)
+    && typeof (item as any).code === "string" && /^\d{6}$/.test((item as any).code)
+    && (item as any).sourceType === "company_website"
+    && typeof (item as any).sourceUrl === "string"
+    && typeof (item as any).sourcePath === "string"
+    && typeof (item as any).excerpt === "string",
+  );
+}
+
 // Top-level crawler: homepage + best N subpages, SSRF-safe, same-origin.
 async function crawlSite(domain: string): Promise<{
   homepageUrl: string;
@@ -2846,13 +2975,17 @@ router.get("/recruiting/mood-boards", async (req, res) => {
         status: recruitingMoodBoardsTable.status,
         errorMessage: recruitingMoodBoardsTable.errorMessage,
         tags: recruitingMoodBoardsTable.tags,
+        raw: recruitingMoodBoardsTable.raw,
         generatedAt: recruitingMoodBoardsTable.generatedAt,
         updatedAt: recruitingMoodBoardsTable.updatedAt,
       })
       .from(recruitingMoodBoardsTable)
       .where(eq(recruitingMoodBoardsTable.ownerKey, owner))
       .orderBy(desc(recruitingMoodBoardsTable.updatedAt));
-    return res.json(rows);
+    return res.json(rows.map(({ raw, ...row }) => ({
+      ...row,
+      naicsCodes: storedMoodBoardNaics(raw),
+    })));
   } catch (err: any) {
     console.error("[recruiting] mood-boards list failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "list_failed") });
@@ -2875,7 +3008,7 @@ router.get("/recruiting/mood-boards/:id", async (req, res) => {
       ))
       .limit(1);
     if (!row) return res.status(404).json({ error: "not_found" });
-    return res.json(row);
+    return res.json({ ...row, naicsCodes: storedMoodBoardNaics(row.raw) });
   } catch (err: any) {
     console.error("[recruiting] mood-board get failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "get_failed") });
@@ -2994,7 +3127,10 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
         ))
         .limit(1);
       if (existing && existing.status === "ready") {
-        return res.json({ board: existing, cached: true });
+        return res.json({
+          board: { ...existing, naicsCodes: storedMoodBoardNaics(existing.raw) },
+          cached: true,
+        });
       }
     }
 
@@ -3099,6 +3235,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
     })();
 
     const [crawl, decisionMakers] = await Promise.all([crawlP, decisionMakersP]);
+    const naicsCodes = extractMoodBoardNaicsCodes(crawl?.pages || []);
 
     // Homepage signal (back-compat fields the UI already renders) is the
     // first page of the crawl; `pages` carries the full multi-page payload
@@ -3310,6 +3447,7 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
           hunterUsed: !!(decisionMakers && decisionMakers.length),
           homepageFetched: !!websiteIntel,
           pagesCrawled: crawl?.pages.map((p) => p.path) ?? [],
+          naicsCodes,
           sources,
         },
         generatedAt: new Date(),
@@ -3323,7 +3461,10 @@ router.post("/recruiting/mood-boards/generate", async (req, res) => {
       .where(eq(recruitingMoodBoardsTable.id, boardId))
       .limit(1);
 
-    return res.json({ board, cached: false });
+    return res.json({
+      board: board ? { ...board, naicsCodes: storedMoodBoardNaics(board.raw) } : board,
+      cached: false,
+    });
   } catch (err: any) {
     console.error("[recruiting] mood-board generate failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "generate_failed") });
@@ -3475,108 +3616,8 @@ function normParsed(raw: any): ParsedResume {
 // they get scored on keyword overlap alone (the Jack-Pernice 19% bug). This
 // recovers years / a senior-title haystack / a rough cert count straight from
 // the extracted text so computeDepthBoost has something to work with.
-function deriveDepthFromText(text: string | null | undefined): { years: number | null; titleBlob: string; certCount: number } {
-  const t = (text ?? "").trim();
-  if (t.length < 40) return { years: null, titleBlob: "", certCount: 0 };
-  let years: number | null = null;
-  // Explicit "X years … experience" in either order — anchored to "exp" within
-  // a short window so a project duration ("completed over 5 years") or an
-  // unrelated tenure phrase can't masquerade as career experience. A phrase
-  // hit is trusted at full value (it directly states experience).
-  const phrasePatterns = [
-    /(\d{1,2})\+?\s*(?:years|yrs)[^.\n]{0,40}exp/i,
-    /exp[a-z]*[^.\n]{0,40}?(\d{1,2})\+?\s*(?:years|yrs)/i,
-  ];
-  for (const re of phrasePatterns) {
-    const m = t.match(re);
-    if (m) { const n = parseInt(m[1], 10); if (n >= 1 && n <= 70) { years = n; break; } }
-  }
-  // Fallback: span from the earliest plausible 4-digit year to now. This is a
-  // weak signal — a stray publication/standard/education year inflates it — so
-  // it is capped at 14 (the +6 tier), never enough to fabricate Senior (+12)
-  // or Veteran (+18) status from dates alone. A genuine veteran is recovered
-  // via the explicit phrase above, not here.
-  if (years == null) {
-    const now = new Date().getFullYear();
-    const ys = [...t.matchAll(/\b(19[6-9]\d|20[0-4]\d)\b/g)]
-      .map((m) => parseInt(m[1], 10))
-      .filter((y) => y >= 1960 && y <= now);
-    if (ys.length >= 2) { const span = now - Math.min(...ys); if (span >= 1) years = Math.min(span, 14); }
-  }
-  // Rough distinct-cert count (boost only needs >= 3, so precision is cheap).
-  const certSet = new Set<string>();
-  for (const m of t.matchAll(/\b(PE|PMP|CISSP|PhD|Ph\.?D|CHP|CCE|CAPM|CFA|CPA|EIT|SE|CCNA|CCNP|NQA-1|HAZWOPER|RCDD)\b/g)) {
-    certSet.add(m[1].toUpperCase().replace(/\./g, ""));
-  }
-  return { years, titleBlob: t, certCount: certSet.size };
-}
-
 function computeFit(parsed: ParsedResume, scoutTags: string[], rawText?: string | null): { score: number; baseScore: number; boost: number; signals: string[]; matched: string[]; missing: string[]; extra: string[] } {
-  const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
-  if (tags.length === 0) return { score: 0, baseScore: 0, boost: 0, signals: [], matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
-  const haystack = [
-    ...parsed.skills,
-    parsed.summary ?? "",
-    parsed.currentTitle ?? "",
-    parsed.currentCompany ?? "",
-    ...parsed.experience.flatMap((e) => [
-      e.title ?? "",
-      e.company ?? "",
-      ...(e.bullets ?? []),
-    ]),
-    ...parsed.education.flatMap((e) => [e.school ?? "", e.degree ?? ""]),
-    ...parsed.certifications,
-  ].filter(Boolean).join(" \n ");
-  const matched: string[] = [];
-  const missing: string[] = [];
-  for (const tag of tags) {
-    if (haystackContains(haystack, tag)) matched.push(tag);
-    else missing.push(tag);
-  }
-  const matchedLower = new Set(matched.map((s) => s.toLowerCase()));
-  const extra = parsed.skills.filter((s) => !matchedLower.has(s.toLowerCase())).slice(0, 12);
-  const baseScore = Math.round((matched.length / tags.length) * 100);
-
-  // ── Depth / seniority boost ─────────────────────────────────────────────────
-  // Pure keyword overlap punishes seasoned generalists whose resumes pre-date
-  // current buzzwords (e.g. 45-yr veterans whose CV says "instrumentation" not
-  // "IoT"). When the candidate has substantive keyword overlap, we layer a
-  // small boost so deep experience can lift a borderline 40-49% into the
-  // "amber/green" review band.
-  //
-  // Score-semantics policy (architect-flagged):
-  //   - `score`      = boosted, recruiter-priority value. Used everywhere
-  //                    (ranking, UI bands, draft generation) so seasoned
-  //                    candidates surface. This is the canonical "fit" number.
-  //   - `baseScore`  = pure keyword overlap %. Used only as (a) a tiebreaker
-  //                    when boosted scores are equal so stronger keyword
-  //                    matches still beat lighter-overlap veterans on parity,
-  //                    and (b) a relevance floor: boost is suppressed when
-  //                    baseScore < 15 (i.e. ≤1 match out of 7+ tags) so a
-  //                    single accidental keyword hit + long tenure cannot
-  //                    fabricate a 30%+ score in a domain the candidate
-  //                    has no real overlap with.
-  // Depth/seniority boost — shared with the sourced-candidate path so every
-  // candidate (resume-uploaded OR sourced) is scored on one consistent scale.
-  // See services/depthBoost.ts for the rubric and the score-semantics policy.
-  // Prefer the structured parse; fall back to raw-text extraction per-field
-  // when the parser missed the work-history block (skills present but
-  // experience/years/certs empty — the Jack-Pernice case).
-  const structuredTitleBlob = [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" ").trim();
-  const wantTextFallback = parsed.totalYears == null || !structuredTitleBlob || parsed.certifications.length === 0;
-  const derived = wantTextFallback
-    ? deriveDepthFromText(rawText)
-    : { years: null as number | null, titleBlob: "", certCount: 0 };
-  const { boost, signals } = computeDepthBoost({
-    matchedCount: matched.length,
-    baseScorePct: baseScore,
-    years: parsed.totalYears ?? derived.years,
-    experienceCount: parsed.experience.length,
-    titleBlob: structuredTitleBlob || derived.titleBlob,
-    certCount: parsed.certifications.length || derived.certCount,
-  });
-  const score = Math.min(100, baseScore + boost);
-  return { score, baseScore, boost, signals, matched, missing, extra };
+  return computeScoutResumeFit(parsed, scoutTags, rawText);
 }
 
 // buildOutboundDraft — Gemini outbound email + call opener for a candidate.
@@ -3905,33 +3946,6 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
       outboundDraft: outboundDraft as any,
     }).returning();
 
-    // 7. Also persist as the user's primary resume so it survives across
-    // scouts. ownerKey is the PK — a fresh upload overwrites the previous
-    // primary. Per-scout history above remains intact for audit. Best-effort:
-    // a failure here must not fail the per-scout upload the caller asked for.
-    try {
-      await db.insert(recruitingUserResumesTable).values({
-        ownerKey: owner,
-        filename,
-        mimeType: mimeType || null,
-        sizeBytes: buffer.length,
-        extractedText: capped,
-        parsed: parsed as any,
-      }).onConflictDoUpdate({
-        target: recruitingUserResumesTable.ownerKey,
-        set: {
-          filename,
-          mimeType: mimeType || null,
-          sizeBytes: buffer.length,
-          extractedText: capped,
-          parsed: parsed as any,
-          updatedAt: new Date(),
-        },
-      });
-    } catch (err: any) {
-      console.warn("[recruiting] primary-resume upsert failed (per-scout upload still succeeded):", err?.message);
-    }
-
     return res.json({
       resume: {
         id: row.id,
@@ -3949,6 +3963,87 @@ router.post("/recruiting/scouts/:id/resume", async (req, res) => {
   } catch (err: any) {
     console.error("[recruiting] resume upload failed:", err?.message);
     return res.status(500).json({ error: safeErrorMessage(err, "resume_upload_failed") });
+  }
+});
+
+// GET /recruiting/scouts/:scoutId/resumes/:resumeId/job-matches
+// Re-score one recruiter-uploaded candidate against live first-party postings.
+// The job scorer is shared with the public job-board matcher: tags come from
+// the job title/description, the candidate haystack uses parsed fields plus
+// extracted resume text, and matched/missing tags explain the score. This is
+// a read-only shortlist, not an application or an assertion of qualification.
+// Results are restricted to this owner's open postings plus approved public
+// open postings; jobs from private tenants and closed/unapproved jobs are never
+// exposed here.
+async function scoreResumeAgainstOpenPostings(
+  owner: string,
+  resume: { parsed: unknown; extractedText: string | null },
+) {
+  const openStatuses = ["open", "published"];
+  const parsed = enrichParsedForMatching(normParsed(resume.parsed), resume.extractedText);
+  type Match = {
+    jobId: number; title: string; companyName: string | null; location: string | null;
+    status: string; visibility: "owned" | "public"; applyUrl: string | null;
+    score: number; matched: string[]; missing: string[];
+  };
+  const matches: Match[] = [];
+  let scannedJobs = 0;
+  let beforeId: number | null = null;
+  // Keyset pagination scores every currently visible first-party open posting
+  // without loading the whole board into memory. Only the best 30 are retained.
+  while (true) {
+    const jobs = await db.select().from(recruitingJobsTable).where(and(
+      inArray(recruitingJobsTable.status, openStatuses),
+      or(
+        eq(recruitingJobsTable.postedBy, owner),
+        eq(recruitingJobsTable.moderationStatus, "approved"),
+      ),
+      beforeId === null ? undefined : lt(recruitingJobsTable.id, beforeId),
+    )).orderBy(desc(recruitingJobsTable.id)).limit(500);
+    if (!jobs.length) break;
+    scannedJobs += jobs.length;
+    for (const job of jobs) {
+      const description = [job.description, job.requirements, job.department, job.workType, job.employmentType]
+        .filter(Boolean).join("\n");
+      const fit = scoreResumeAgainstJob(parsed, job.title, description, resume.extractedText);
+      if (!fit.matched.length) continue;
+      matches.push({
+        jobId: job.id, title: job.title, companyName: job.companyName,
+        location: job.location, status: job.status,
+        visibility: job.postedBy === owner ? "owned" : "public",
+        applyUrl: typeof job.applyUrl === "string" && /^https?:\/\//i.test(job.applyUrl)
+          ? job.applyUrl : null,
+        score: fit.score, matched: fit.matched, missing: fit.missing,
+      });
+    }
+    matches.sort((a, b) => b.score - a.score || b.matched.length - a.matched.length || a.jobId - b.jobId);
+    matches.length = Math.min(matches.length, 30);
+    beforeId = jobs[jobs.length - 1].id;
+    if (jobs.length < 500) break;
+  }
+  return { matches, scannedJobs, truncated: false };
+}
+
+router.get("/recruiting/scouts/:scoutId/resumes/:resumeId/job-matches", async (req, res) => {
+  try {
+    const scoutId = Number.parseInt(req.params.scoutId, 10);
+    const resumeId = Number.parseInt(req.params.resumeId, 10);
+    if (!Number.isFinite(scoutId) || !Number.isFinite(resumeId)) return res.status(400).json({ error: "bad_id" });
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const scout = await loadScoutForOwner(scoutId, owner);
+    if (!scout) return res.status(404).json({ error: "scout_not_found" });
+
+    const [resume] = await db.select().from(recruitingResumesTable).where(and(
+      eq(recruitingResumesTable.id, resumeId),
+      eq(recruitingResumesTable.scoutId, scoutId),
+      eq(recruitingResumesTable.ownerKey, owner),
+    )).limit(1);
+    if (!resume) return res.status(404).json({ error: "resume_not_found" });
+
+    return res.json(await scoreResumeAgainstOpenPostings(owner, resume));
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "job_match_failed") });
   }
 });
 
@@ -4313,9 +4408,13 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .where(and(eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner)))
         .limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
+      const retainedResume = readApplicationResume(row.resumeSnapshot);
       return res.json({ record: {
-        source, id: row.id, filename: row.resumeFilename, mimeType: null,
-        parsed: null, extractedText: null, fitScore: row.fitScore, fitBreakdown: null,
+        source, id: row.id, filename: retainedResume?.filename ?? row.resumeFilename, mimeType: null,
+        parsed: retainedResume?.parsed ?? null, extractedText: retainedResume?.extractedText ?? null,
+        resumeRetainedAt: retainedResume?.retainedAt ?? null,
+        hasRetainedResume: row.resumeSnapshot != null,
+        fitScore: row.fitScore, fitBreakdown: null,
         scoutId: null,
         context: `Applied: ${row.jobTitle}${row.companyName ? ` @ ${row.companyName}` : ""}`,
         candidateName: row.candidateName, email: row.candidateEmail,
@@ -4330,14 +4429,140 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
   }
 });
 
+// Match the resume represented by one owner-scoped Vault entry against the
+// same owned-open + approved-public posting set used by the recruiter resume
+// detail. Application matching uses only explicitly retained, hash-verified
+// candidate evidence; never silently substitute the account primary resume.
+router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+
+    const { source, id: rawId } = req.params;
+    if (!["scout", "primary", "application"].includes(source)) {
+      return res.status(400).json({ error: "bad_source" });
+    }
+    if (source === "primary") {
+      if (rawId !== "me") return res.status(400).json({ error: "bad_id" });
+    } else if (!/^[1-9]\d*$/.test(rawId) || !Number.isSafeInteger(Number(rawId))) {
+      return res.status(400).json({ error: "bad_id" });
+    }
+
+    if (source === "scout") {
+      const id = Number(rawId);
+      const [resume] = await db.select({
+        parsed: recruitingResumesTable.parsed,
+        extractedText: recruitingResumesTable.extractedText,
+      }).from(recruitingResumesTable).where(and(
+        eq(recruitingResumesTable.id, id),
+        eq(recruitingResumesTable.ownerKey, owner),
+      )).limit(1);
+      if (!resume) return res.status(404).json({ error: "not_found" });
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, resume)) });
+    }
+
+    if (source === "primary") {
+      const [resume] = await db.select({
+        parsed: recruitingUserResumesTable.parsed,
+        extractedText: recruitingUserResumesTable.extractedText,
+      }).from(recruitingUserResumesTable)
+        .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1);
+      if (!resume) return res.status(404).json({ error: "not_found" });
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, resume)) });
+    }
+
+    const id = Number(rawId);
+    const [application] = await db.select({
+      id: recruitingJobApplicationsTable.id,
+      resumeSnapshot: recruitingJobApplicationsTable.resumeSnapshot,
+    })
+      .from(recruitingJobApplicationsTable).where(and(
+        eq(recruitingJobApplicationsTable.id, id),
+        eq(recruitingJobApplicationsTable.ownerKey, owner),
+      )).limit(1);
+    if (!application) return res.status(404).json({ error: "not_found" });
+    const retainedResume = readApplicationResume(application.resumeSnapshot);
+    if (retainedResume) {
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, retainedResume)) });
+    }
+    return res.json({
+      available: false,
+      unavailableReason: "No verified resume copy is retained for this application. Select the candidate's document below to enable matching; your current primary resume is never substituted automatically.",
+      matches: [],
+      scannedJobs: 0,
+      truncated: false,
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: safeErrorMessage(err, "vault_job_match_failed") });
+  }
+});
+
+// Explicitly attach parsed evidence from a document the same owner can access.
+// Retention requires permission and matching candidate identity. Later source
+// uploads cannot change the snapshot used for this application.
+router.post("/recruiting/vault/resume/application/:id/document", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) return res.status(400).json({ error: "bad_id" });
+    const { source, resumeId, consent } = req.body ?? {};
+    if (consent !== true) return res.status(400).json({ error: "resume_retention_permission_required" });
+    if (source !== "scout" && source !== "primary") return res.status(400).json({ error: "bad_source" });
+    if ((source === "primary" && resumeId !== "me")
+      || (source === "scout" && (!["string", "number"].includes(typeof resumeId)
+        || !/^[1-9]\d*$/.test(String(resumeId)) || !Number.isSafeInteger(Number(resumeId))))) {
+      return res.status(400).json({ error: "bad_resume_id" });
+    }
+    const [application] = await db.select().from(recruitingJobApplicationsTable).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).limit(1);
+    if (!application) return res.status(404).json({ error: "not_found" });
+    const [resume] = source === "primary"
+      ? await db.select().from(recruitingUserResumesTable)
+          .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1)
+      : await db.select().from(recruitingResumesTable).where(and(
+          eq(recruitingResumesTable.id, Number(resumeId)), eq(recruitingResumesTable.ownerKey, owner),
+        )).limit(1);
+    if (!resume) return res.status(404).json({ error: "resume_not_found" });
+    const snapshot = retainApplicationResume(application, resume, { type: source, id: String(resumeId) });
+    const retained = await db.update(recruitingJobApplicationsTable).set({ resumeSnapshot: snapshot }).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).returning({ id: recruitingJobApplicationsTable.id });
+    if (!retained.length) return res.status(404).json({ error: "not_found" });
+    return res.json({ retainedAt: snapshot.retainedAt, filename: snapshot.filename });
+  } catch (err: any) {
+    if (err?.message === "candidate_identity_mismatch" || err?.message === "resume_not_parsed") {
+      return res.status(409).json({ error: err.message });
+    }
+    return res.status(500).json({ error: "application_resume_retention_failed" });
+  }
+});
+
+router.delete("/recruiting/vault/resume/application/:id/document", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) return res.status(400).json({ error: "bad_id" });
+    const removed = await db.update(recruitingJobApplicationsTable).set({ resumeSnapshot: null }).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).returning({ id: recruitingJobApplicationsTable.id });
+    if (!removed.length) return res.status(404).json({ error: "not_found" });
+    return res.json({ removed: true });
+  } catch {
+    return res.status(500).json({ error: "application_resume_removal_failed" });
+  }
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Per-user PRIMARY resume — persistent across scouts.
 //
 //  Distinct from /recruiting/scouts/:id/resume (which is per-scout candidate
 //  upload). The primary resume lives on the user's account (ownerKey PK) so
 //  the operator can upload once and apply it to any scout to see fit/draft
-//  outreach. A per-scout upload also auto-syncs into the primary slot above
-//  (step 7) so the two flows stay coherent.
+//  outreach. Recruiter-uploaded candidate resumes stay in their per-scout
+//  records and never replace the operator's own account resume.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Shared parse-and-extract helper. Returns { extracted (capped), parsed }.

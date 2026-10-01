@@ -442,6 +442,10 @@ describe('EvidenceCollectionCard — OTComply handoff', () => {
       const path = String(url);
       const projectId = path.match(/\/evidence\/projects\/(\d+)\/otcomply-binding/)?.[1];
       const response = (data: unknown, status = 200) => ({ ok: status < 400, status, json: async () => data }) as Response;
+      if (path.includes('/evidence/otcomply/read-observation')) {
+        const id = new URL(path, 'http://localhost').searchParams.get('projectId')!;
+        return response({ projectId: Number(id), clientId: bound[id] ?? null, observation: null });
+      }
       if (path.includes('/otcomply-upload')) return opts.postCode
         ? response({ error: opts.postError ?? (opts.postCode === 409 ? 'expected_client_id_mismatch' : 'access_denied') }, opts.postCode)
         : response({ ok: true, reused: true, delivery });

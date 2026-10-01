@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Pencil, Save, X, Trash2 } from "lucide-react";
-import { listAllMessages, listScouts, approveAndSend, sendReply, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
+import { listAllMessages, listScouts, listOutreachReviews, approveAndSend, sendReply, revealSequenceEmails, getMessageBrief, triageMessage, updateContact, deleteContact, type ScoutMessage, type ProspectBrief, type IntentLabel, type ContactPatch } from "@/lib/api";
 import { InterviewPackDialog } from "@/components/InterviewPackDialog";
 import { verticalLabel, compareVerticalGroups, UNCATEGORIZED_VERTICAL } from "@/lib/verticals";
 
@@ -165,6 +165,7 @@ function IntentPill({ label, confidence, rationale }: { label: IntentLabel; conf
 
 function MessageCard({
   msg, onApprove, isApproving, highlighted, onSelect, onTriage, isTriaging, onReply, isReplying,
+  requiresReview, hasCurrentApproval,
 }: {
   msg: ScoutMessage;
   onApprove?: () => void;
@@ -175,6 +176,8 @@ function MessageCard({
   isTriaging?: boolean;
   onReply?: (id: number, edits: { subject?: string; bodyMd?: string }) => void;
   isReplying?: boolean;
+  requiresReview?: boolean;
+  hasCurrentApproval?: boolean;
 }) {
   const [, setLocation] = useLocation();
   const candidate = msg.contactFullName ?? "Unknown candidate";
@@ -389,7 +392,7 @@ function MessageCard({
         </div>
       )}
 
-      {onApprove && (() => {
+      {(onApprove || requiresReview) && (() => {
         // ── Channel-status panel (Phase 1 compliance) ─────────────────
         // Compact badges show, at a glance, whether the contact is
         // sendable. The Send button is hard-disabled when the email is
@@ -441,7 +444,7 @@ function MessageCard({
                 </span>
               )}
             </div>
-            {msg.status === "draft" && (
+            {msg.status === "draft" && requiresReview && !hasCurrentApproval && (
               <Button
                 size="sm"
                 variant="outline"
@@ -449,21 +452,23 @@ function MessageCard({
                 className="gap-1.5"
               >
                 <ClipboardCheck className="w-3.5 h-3.5" />
-                Request Review
+                Request Human Review
               </Button>
             )}
+            {onApprove && (
             <Button
               size="sm"
               onClick={(e) => { e.stopPropagation(); onApprove?.(); }}
-              disabled={isApproving || !canSend}
+              disabled={isApproving || !canSend || (requiresReview && !hasCurrentApproval)}
               className="gap-1.5"
-              title={tooltip || undefined}
+              title={requiresReview && !hasCurrentApproval ? "Human approval of this exact draft is required before sending" : tooltip || undefined}
             >
               {isApproving
                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 : <Send className="w-3.5 h-3.5" />}
-              Approve & Send
+              {requiresReview ? "Send Reviewed Draft" : "Approve & Send"}
             </Button>
+            )}
           </div>
         );
       })()}
@@ -477,13 +482,16 @@ function MessageCard({
 // the agent's reasoning BEFORE approving outreach. Approve & Send is still
 // available in the footer so the drawer is a strict superset of the card UI.
 function ProspectDetailDialog({
-  messageId, open, onClose, onApprove, isApproving,
+  messageId, open, onClose, onApprove, isApproving, requiresReview, hasCurrentApproval, onRequestReview,
 }: {
   messageId: number | null;
   open: boolean;
   onClose: () => void;
   onApprove: (id: number, edits?: { subject?: string; bodyMd?: string }) => void;
   isApproving: boolean;
+  requiresReview: boolean;
+  hasCurrentApproval: boolean;
+  onRequestReview: () => void;
 }) {
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -977,6 +985,13 @@ function ProspectDetailDialog({
                 Sending requires this mailbox to be configured and available.
               </p>
             )}
+            {requiresReview && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
+                {hasCurrentApproval
+                  ? "A human approved this exact draft. Any edits must be discarded before sending; changed content requires a new review."
+                  : "Human review of this exact AI-found draft is required before it can be sent. Requesting or approving review does not send email."}
+              </div>
+            )}
             {/* Footer CTA — always offer the structured interview launcher
                 (it's the ExPerT scoring path for ANY prospect, including
                 replied/sent ones); show approve-and-send only for live
@@ -1015,6 +1030,11 @@ function ProspectDetailDialog({
               </Button>
               <Button variant="outline" size="sm" onClick={onClose}>Close</Button>
               {data.message.status === "draft" && (
+                requiresReview && !hasCurrentApproval ? (
+                  <Button size="sm" variant="outline" onClick={onRequestReview} className="gap-1.5">
+                    <ClipboardCheck className="w-3.5 h-3.5" /> Request Human Review
+                  </Button>
+                ) : (
                 <Button
                   size="sm"
                   onClick={() => onApprove(
@@ -1026,14 +1046,16 @@ function ProspectDetailDialog({
                     || !data.contact?.email
                     || (data.contact as any)?.suppressed === true
                     || ((data.contact as any)?.emailStatus && (data.contact as any).emailStatus !== "valid")
+                    || (requiresReview && (!hasCurrentApproval || emailDirty))
                   }
                   className="gap-1.5"
                 >
                   {isApproving
                     ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     : <Send className="w-3.5 h-3.5" />}
-                  Approve & Send
+                  {requiresReview ? "Send Reviewed Draft" : "Approve & Send"}
                 </Button>
+                )
               )}
             </div>
           </div>
@@ -1097,6 +1119,15 @@ export default function Inbox() {
     queryFn: () => listAllMessages(scoutIdFilter ?? undefined),
     refetchInterval: 30_000,
   });
+  const reviewsQ = useQuery({
+    queryKey: ["outreach-reviews"],
+    queryFn: listOutreachReviews,
+    refetchInterval: 10_000,
+  });
+  const hasCurrentApproval = (messageId: number) =>
+    reviewsQ.data?.reviews.some((review) =>
+      review.message_id === messageId && review.status === "approved" && review.is_current,
+    ) ?? false;
   const found = useMemo(() => {
     const rows = messagesQ.data ?? [];
     const byContact = new Map<number, ScoutMessage>();
@@ -1440,7 +1471,11 @@ export default function Inbox() {
                   <MessageCard
                     key={m.id}
                     msg={m}
-                    onApprove={() => approve.mutate({ id: m.id })}
+                    requiresReview={m.runId !== null || m.followupOfId !== null}
+                    hasCurrentApproval={hasCurrentApproval(m.id)}
+                    onApprove={m.runId !== null || m.followupOfId !== null
+                      ? hasCurrentApproval(m.id) ? () => approve.mutate({ id: m.id }) : undefined
+                      : () => approve.mutate({ id: m.id })}
                     isApproving={approvingId === m.id}
                     highlighted={highlightMessageId === String(m.id)}
                     onSelect={setSelectedMessageId}
@@ -1501,6 +1536,14 @@ export default function Inbox() {
         messageId={selectedMessageId}
         open={selectedMessageId !== null}
         onClose={() => setSelectedMessageId(null)}
+        requiresReview={(() => {
+          const message = messagesQ.data?.find((row) => row.id === selectedMessageId);
+          return !!message && (message.runId !== null || message.followupOfId !== null);
+        })()}
+        hasCurrentApproval={selectedMessageId !== null && hasCurrentApproval(selectedMessageId)}
+        onRequestReview={() => {
+          if (selectedMessageId !== null) navigate(`/app/reviews?draft=${selectedMessageId}`);
+        }}
         onApprove={(id, edits) => {
           approve.mutate({ id, edits }, {
             onSuccess: () => setSelectedMessageId(null),

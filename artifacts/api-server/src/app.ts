@@ -7,6 +7,7 @@ import rateLimit from "express-rate-limit";
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
   CLERK_PROXY_PATH,
@@ -776,6 +777,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
     return next();
   }
+  // Only the two static Overwatch catalog GETs (plus their preview aliases)
+  // bypass Clerk here; observation routes continue through normal auth.
+  if (isPublicOverwatchCatalogPath(req.method, req.originalUrl)) {
+    return next();
+  }
   // Loot Ingest API — Pi2 nodes carry no Clerk session; requireApiKey is the gate.
   // LOOT_RE covers all loot sub-paths (list, pcap/list, pcap/upload, pcap/download,
   // ingest, by-id) so POST /pcap/upload and GET /pcap/download are not blocked.
@@ -859,6 +865,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
+    return next();
+  }
+  // Keep the exact same metadata-only exception for Clerk session decoration.
+  if (isPublicOverwatchCatalogPath(req.method, req.originalUrl)) {
     return next();
   }
   // Loot Ingest API — skip second Clerk decoration pass; requireApiKey gates writes.

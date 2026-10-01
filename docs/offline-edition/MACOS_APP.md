@@ -3,9 +3,10 @@
 This guide covers how to build the **signed, notarized `.app` + `.dmg`** that
 the `docs/offline-edition/README.md` notes as a future packaging step.
 
-The shell scripts (`install.sh` / `start.command`) still work exactly as
-documented — this guide is for whoever will do the packaging with an Apple
-Developer certificate and a macOS build host.
+The packaged Electron app uses `scripts/offline/install.sh` for first-run setup
+and `scripts/offline/start.sh` for subsequent launches. The separate
+`scripts/offline/install-mac-hub.sh` provisions the Pi-mesh Hub role and its
+launch agents; it is not the Electron app's first-run installer.
 
 ---
 
@@ -31,15 +32,36 @@ scripts/offline/
 The `main.js` Electron app:
 
 - **First launch** — detects that `.env.offline` does not yet exist, opens a
-  native `setup.html` progress window, runs `install.sh` with live streaming
-  output, then auto-starts the servers when setup finishes.
+  native `setup.html` progress window, runs `scripts/offline/install.sh` with
+  live streaming output, then auto-starts the servers when setup finishes.
 - **Subsequent launches** — starts `start.sh` directly (no progress window),
-  polls until Guardian QS responds on `localhost:5000`, then opens that URL
+  polls until Guardian QS responds on `localhost:5173`, then opens that URL
   in the system browser.
 - **System tray** — a menu-bar icon with "Open Guardian Posse" and "Quit".
   Quit cleanly stops all child processes.
 - **Single-instance lock** — a second launch focuses the tray and opens the
   browser; it does not start a second server pair.
+
+---
+
+## Runtime logs and retention
+
+The Mac Hub LaunchAgents keep their native `StandardOutPath` and
+`StandardErrorPath` descriptors pointed at `/dev/null`; they do not point
+launchd at a file that might be renamed while the daemon still holds it open.
+The installer starts each application through `scripts/offline/log-stream.mjs`,
+which forwards the child's stdout and stderr to launchd unchanged while writing
+private logs under `~/Library/Logs/Guardian Posse/`. Manual Offline Edition
+launches use `.nucleus/logs/` unless `GP_LOG_DIR` is set.
+
+Each managed log is limited to 1 MiB with one rotated backup (2 MiB maximum per
+log). Files are mode `0600` in a mode `0700` directory. The writer refuses
+symlinks, non-regular files, foreign-owned files, hard-linked files, and
+concurrent writers rather than replacing them. A stale lock from an uncatchable
+process kill is reclaimed only when its recorded process is no longer running.
+The start script, tray process, offline service processes, watchdog, and update
+checker use this bounded writer. Homebrew-managed service logs remain owned by
+Homebrew/macOS and are not rotated by this application.
 
 ---
 
@@ -156,8 +178,8 @@ manual step required.  To swap the artwork, replace `icon.png` with a new
    - Scrolling log of `install.sh` output (PostgreSQL install, Ollama install,
      model pull, schema push)
    - Spinner + status line at the bottom
-4. When setup finishes the window auto-closes, the system browser opens
-   `http://localhost:5000`, and a menu-bar icon appears.
+4. When setup finishes the window auto-closes, the app connects to Guardian QS
+   on `http://localhost:5173`, and a menu-bar icon appears.
 
 ### Every launch after that
 
@@ -191,7 +213,7 @@ building and notarizing:
 | # | Scenario | Expected result |
 |---|---|---|
 | 1 | **First launch** — double-click `.app` from DMG, no `.env.offline` present | Setup window appears; `install.sh` output streams into the log; spinner is visible; no Terminal opens |
-| 2 | **First-run completes** | Setup window auto-closes; system browser opens `http://localhost:5000`; tray icon appears in menu bar |
+| 2 | **First-run completes** | Setup window auto-closes; Guardian QS responds on `http://localhost:5173`; tray icon appears in menu bar |
 | 3 | **Cancel during setup** | Clicking Cancel kills `install.sh` (and any `brew`/`psql`/`ollama` children it spawned) and quits the app cleanly; no orphaned processes |
 | 4 | **Relaunch (setup already done)** | No setup window; servers start in background; browser opens within ~5–10 s; tray icon appears |
 | 5 | **Second instance** | Launching a second copy shows "Already Running" dialog and exits immediately; existing instance is unaffected |

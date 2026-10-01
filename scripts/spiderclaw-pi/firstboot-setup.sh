@@ -18,6 +18,7 @@ BUNDLE_PATH="${SPIDERCLAW_BUNDLE_PATH:-/boot/firmware/spiderclaw-bundle.tar.gz}"
 BUNDLE_MANIFEST="${SPIDERCLAW_BUNDLE_MANIFEST:-${BUNDLE_PATH%.tar.gz}.manifest.json}"
 INSTALL_DIR="${SPIDERCLAW_INSTALL_DIR:-/opt/spiderclaw}"
 KEYS_DIR="${SPIDERCLAW_KEYS_DIR:-/etc/spiderclaw/keys}"
+STATE_DIR="${SPIDERCLAW_STATE_DIR:-/var/lib/spiderclaw}"
 WEB_ROOT="${SPIDERCLAW_WEB_ROOT:-/var/www/spiderclaw}"
 SERVICE_USER="${SPIDERCLAW_SERVICE_USER:-spiderclaw}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -28,6 +29,7 @@ READINESS_DB=false
 READINESS_LOG=false
 READINESS_API=false
 READINESS_GOVRND=false
+READINESS_JOURNAL=false
 READINESS_WEB=false
 
 exec > >(tee -a "$LOG") 2>&1
@@ -86,6 +88,17 @@ extract_verified_bundle() {
 log "════════════════════════════════════════════════════"
 log " SpiderClaw™ First-Boot Setup — GP-#560–#563"
 log "════════════════════════════════════════════════════"
+
+# First boot is never an update. A retry after key creation needs operator
+# recovery, not a new identity or a regenerated governance secret.
+for _identity_file in spiderclaw.key.pem spiderclaw.pub.pem genesis.json \
+  governance.key.hex .env.keys; do
+  if [ -e "$KEYS_DIR/$_identity_file" ] || [ -L "$KEYS_DIR/$_identity_file" ]; then
+    status "NOT_READY_EXISTING_IDENTITY"
+    log "ERROR: SpiderClaw identity already exists; refusing automatic reprovisioning"
+    exit 1
+  fi
+done
 
 # ── Detect hardware ───────────────────────────────────────────────────────────
 status "PHASE_1_SITE_LACE"
@@ -255,11 +268,17 @@ AI_LOCAL_MODEL=$OLLAMA_MODEL
 AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=$KEYS_DIR
+SPIDERCLAW_STATE_DIR=/var/lib/spiderclaw
 LOG_LEVEL=info
 DATABASE_URL=postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:5432/${DB_NAME}
 EOF
   chmod 600 "$INSTALL_DIR/.env"
   log ".env written (no template found, used inline defaults)"
+fi
+if grep -q '^SPIDERCLAW_STATE_DIR=' "$INSTALL_DIR/.env" 2>/dev/null; then
+  sed -i "s|^SPIDERCLAW_STATE_DIR=.*|SPIDERCLAW_STATE_DIR=$STATE_DIR|" "$INSTALL_DIR/.env"
+else
+  printf 'SPIDERCLAW_STATE_DIR=%s\n' "$STATE_DIR" >> "$INSTALL_DIR/.env"
 fi
 
 API_PORT="$(sed -n 's/^PORT=//p' "$INSTALL_DIR/.env" | head -n1 || true)"
@@ -269,30 +288,12 @@ API_PORT="$(sed -n 's/^PORT=//p' "$INSTALL_DIR/.env" | head -n1 || true)"
 status "PHASE_2_KEY_PROVISION"
 log "Provisioning SCGN signing keys…"
 NODE_SCRIPT=$(find "$INSTALL_DIR" -name "provision-keys.mjs" 2>/dev/null | head -1 || echo "")
-if [ -n "$NODE_SCRIPT" ]; then
-  node "$NODE_SCRIPT" --keys-dir "$KEYS_DIR" >> "$LOG" 2>&1
-else
-  log "Using openssl for key provisioning (provision-keys.mjs not found in bundle)"
-  openssl ecparam -name prime256v1 -genkey -noout -out "$KEYS_DIR/spiderclaw.key.pem" 2>>"$LOG"
-  openssl ec -in "$KEYS_DIR/spiderclaw.key.pem" -pubout -out "$KEYS_DIR/spiderclaw.pub.pem" 2>>"$LOG"
-  chmod 600 "$KEYS_DIR/spiderclaw.key.pem"
-  cat > "$KEYS_DIR/genesis.json" <<EOF
-{
-  "schemaVersion": "SCGN-1.0",
-  "invention": "GP-#563",
-  "node": "$(hostname)",
-  "provisionedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "keyAlgorithm": "ECDSA-P256"
+[ -f "$NODE_SCRIPT" ] || {
+  status "NOT_READY_KEY_PROVISIONER_MISSING"
+  log "ERROR: verified key provisioner is missing; refusing incomplete identity"
+  exit 1
 }
-EOF
-fi
-cat > "$KEYS_DIR/.env.keys" <<EOF
-SPIDERCLAW_KEYS_DIR=$KEYS_DIR
-SPIDERCLAW_SIGNING_KEY_PATH=$KEYS_DIR/spiderclaw.key.pem
-SPIDERCLAW_PUBLIC_KEY_PATH=$KEYS_DIR/spiderclaw.pub.pem
-SPIDERCLAW_GENESIS_PATH=$KEYS_DIR/genesis.json
-EOF
-chmod 600 "$KEYS_DIR/.env.keys"
+node "$NODE_SCRIPT" --keys-dir "$KEYS_DIR" >> "$LOG" 2>&1
 log "SCGN-CR genesis bundle written"
 
 # ── Create service user and install systemd unit ──────────────────────────────
@@ -300,6 +301,22 @@ if ! id "$SERVICE_USER" > /dev/null 2>&1; then
   useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
 fi
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" 2>/dev/null || true
+[ ! -L "$STATE_DIR" ] || {
+  status "NOT_READY_GOVERNANCE_STATE_SYMLINK"
+  log "ERROR: SpiderClaw governance state directory is a symlink; refusing to use it"
+  exit 1
+}
+if [ -e "$STATE_DIR" ]; then
+  [ -d "$STATE_DIR" ] &&
+    [ "$(stat -c '%U:%G' "$STATE_DIR" 2>/dev/null)" = "$SERVICE_USER:$SERVICE_USER" ] || {
+      status "NOT_READY_GOVERNANCE_STATE_OWNERSHIP"
+      log "ERROR: existing SpiderClaw governance state has unexpected type or ownership; preserve it and recover explicitly"
+      exit 1
+    }
+  chmod 700 "$STATE_DIR"
+else
+  install -d -o "$SERVICE_USER" -g "$SERVICE_USER" -m 0700 "$STATE_DIR"
+fi
 
 if [ -f "$INSTALL_DIR/spiderclaw.service" ]; then
   install -m 644 "$INSTALL_DIR/spiderclaw.service" /etc/systemd/system/spiderclaw.service
@@ -346,11 +363,11 @@ systemctl enable spiderclaw --now >> "$LOG" 2>&1 || true
 
 # ── Governance logging installation gate ───────────────────────────────────────
 phase7_governance_gate() {
-  local db_ready log_ready health field web_ready web_gate_ready receipt attempt surface
+  local db_ready log_ready health field journal web_ready web_gate_ready receipt attempt surface
   local max_attempts=30
   status "PHASE_4_GOVERNANCE_GATE"
   for attempt in $(seq 1 "$max_attempts"); do
-    db_ready=false; log_ready=false; health=false; field=false; web_ready=false; web_gate_ready=false
+    db_ready=false; log_ready=false; health=false; field=false; journal=false; web_ready=false; web_gate_ready=false
     if PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$DB_NAME" \
       -tAc 'SELECT 1' | grep -qx 1; then db_ready=true; fi
     if curl -fsS --connect-timeout 5 \
@@ -358,7 +375,10 @@ phase7_governance_gate() {
       node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok&&body.checks?.eventStore&&body.checks?.writeOnceArchive?0:1)}catch{process.exit(1)}})'; then log_ready=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/health" >/dev/null; then health=true; fi
     if curl -fsS --connect-timeout 5 "http://127.0.0.1:${API_PORT}/api/spiderclaw/field/status" |
-      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{JSON.parse(raw);process.exit(0)}catch{process.exit(1)}})'; then field=true; fi
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.ok===true&&body.keys?.provisioned===true?0:1)}catch{process.exit(1)}})'; then field=true; fi
+    if curl -fsS --connect-timeout 5 \
+      "http://127.0.0.1:${API_PORT}/api/spiderclaw/governance/journal/verify" |
+      node -e 'let raw="";process.stdin.on("data",c=>raw+=c);process.stdin.on("end",()=>{try{const body=JSON.parse(raw);process.exit(body.valid===true?0:1)}catch{process.exit(1)}})'; then journal=true; fi
     if [ ! -d "$INSTALL_DIR/web" ]; then
       # The API-only bundle has no GUI surface. Preserve that fact in the
       # receipt while allowing the explicitly optional GUI gate to pass.
@@ -374,29 +394,35 @@ phase7_governance_gate() {
       web_gate_ready="$web_ready"
     fi
     [ "$db_ready" = true ] && [ "$log_ready" = true ] &&
-      [ "$health" = true ] && [ "$field" = true ] && [ "$web_gate_ready" = true ] && break
+      [ "$health" = true ] && [ "$field" = true ] && [ "$journal" = true ] &&
+      [ "$web_gate_ready" = true ] && break
     [ "$attempt" -lt "$max_attempts" ] && log "Waiting for governed API readiness (attempt ${attempt}/${max_attempts})…"
     sleep 2
   done
 
   if [ "$db_ready" != true ] || [ "$log_ready" != true ] ||
-     [ "$health" != true ] || [ "$field" != true ] || [ "$web_gate_ready" != true ]; then
-    log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field webSurfaces=$web_ready)"
+     [ "$health" != true ] || [ "$field" != true ] || [ "$journal" != true ] ||
+     [ "$web_gate_ready" != true ]; then
+    log "ERROR: governance logging gate failed after ${max_attempts} attempts (database=$db_ready logAggregation=$log_ready apiHealth=$health fieldStatus=$field governanceJournal=$journal webSurfaces=$web_ready)"
     status "PHASE_4_GOVERNANCE_GATE_FAILED"
     exit 20
   fi
   READINESS_DB="$db_ready"
   READINESS_LOG="$log_ready"
   READINESS_API="$health"
-  READINESS_GOVRND="$field"
+  READINESS_LOCAL_RUNTIME="AVAILABLE: API health, provisioned field identity, and hash-linked governance journal verified"
+  # Installation never executes a signed governed action or acknowledges an
+  # owner-bound receipt relay. Local runtime readiness is not acceptance.
+  READINESS_GOVRND=false
+  READINESS_JOURNAL="$journal"
   READINESS_WEB="$web_ready"
 
   receipt="$KEYS_DIR/install-verification-receipt.json"
   cat > "$receipt" <<EOF
-{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"attestation":"local installation verification only; not an independent certification"}
+{"schema":"spiderclaw.install-verification.v1","verifiedAt":"$(date -u +%Y-%m-%dT%H:%M:%SZ)","bundleSha256":"$(sha256sum "$BUNDLE_PATH" | awk '{print $1}')","manifest":"$(basename "$BUNDLE_MANIFEST")","architecture":"$(uname -m)","databaseAccessible":true,"logAggregationReady":true,"apiHealth":true,"fieldStatus":true,"governanceJournalValid":$READINESS_JOURNAL,"localRuntime":"$READINESS_LOCAL_RUNTIME","governedAgentAction":"NOT_READY: no operator-authorized action was executed during installation","receiptBridge":"NOT_READY: no owner-bound receipt relay was configured or acknowledged","effectiveEnforcement":"NOT_MEASURED","attestation":"local installation verification only; not an independent certification"}
 EOF
   chmod 600 "$receipt"
-  log "Governance logging readiness verified; local installation receipt recorded"
+  log "Local runtime gates passed; governed installation acceptance remains NOT_READY pending signed action and owner-bound receipt evidence"
 }
 
 phase7_governance_gate
@@ -427,7 +453,11 @@ cat > "$RECEIPT_CONFIG" <<EOF
     "node":"$(node -v)",
     "postgresql":"$(psql --version 2>/dev/null | head -1)",
     "ollama":"$(ollama --version 2>/dev/null | head -1)",
-    "model":"${OLLAMA_MODEL}"
+    "model":"${OLLAMA_MODEL}",
+    "spiderclawLocalRuntime":"${READINESS_LOCAL_RUNTIME}",
+    "spiderclawGovernedAgentAction":"NOT_READY: no operator-authorized action was executed during installation",
+    "spiderclawReceiptBridge":"NOT_READY: no owner-bound receipt relay was configured or acknowledged",
+    "spiderclawEffectiveEnforcement":"NOT_MEASURED"
   },
   "dependencies":[
     {"name":"node","required":true,"present":true,"version":"$(node -v)"},
@@ -441,7 +471,7 @@ cat > "$RECEIPT_CONFIG" <<EOF
     "nucleusDecoder":{"required":false,"ready":false,"detail":"Nucleus field servers are not part of this SpiderClaw-only image."},
     "ollama":{"required":true,"ready":true,"detail":"Ollama completed startup and accepted the model pull."},
     "model":{"required":true,"ready":true,"detail":"Offline model ${OLLAMA_MODEL} is available."},
-    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"SpiderClaw governed field status endpoint."},
+    "govRnd":{"required":true,"ready":${READINESS_GOVRND},"detail":"Governed installation acceptance is NOT_READY: no signed operator-authorized action was executed and no owner-bound receipt relay acknowledgement was verified. Local runtime availability is reported separately."},
     "auditStorage":{"required":true,"ready":${READINESS_LOG},"detail":"Governance event store and write-once archive."},
     "webSurfaces":{"required":${WEB_REQUIRED},"ready":${READINESS_WEB},"detail":"Every required bundled web surface responded through nginx."}
   }
@@ -473,8 +503,12 @@ log "Common installation readiness receipt written: $INSTALLATION_RECEIPT"
 
 # ── Mark first-boot complete ──────────────────────────────────────────────────
 status "PHASE_4_LAUNCHED"
-DEFAULT_IFACE="$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')"
-IP="$(ip -o -4 addr show dev "$DEFAULT_IFACE" scope global 2>/dev/null | awk '{split($4,a,"/"); print a[1]; exit}')"
+DEFAULT_IFACE="$(ip -4 route show default 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}' || true)"
+IP=""
+if [ -n "$DEFAULT_IFACE" ]; then
+  IP="$(ip -o -4 addr show dev "$DEFAULT_IFACE" scope global 2>/dev/null |
+    awk '{split($4,a,"/"); print a[1]; exit}' || true)"
+fi
 if [ -z "$IP" ]; then
   IP="$(hostname -I | tr ' ' '\n' | grep -Ev '^(127\.|169\.254\.|$)' | head -1)"
 fi

@@ -84,6 +84,7 @@ AI_LOCAL_MODEL=__MODEL__
 AI_LOCAL_API_KEY=ollama
 ENCLAVE_OFFLINE=1
 SPIDERCLAW_KEYS_DIR=/etc/spiderclaw/keys
+SPIDERCLAW_STATE_DIR=/var/lib/spiderclaw
 LOG_LEVEL=info
 # DATABASE_URL is appended by firstboot-setup.sh after PostgreSQL provisioning
 DATABASE_URL=postgresql://spiderclaw_db:__DBPASS__@127.0.0.1:5432/spiderclaw

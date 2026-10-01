@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+// Construct the actual root-exported ORM error, while production classification
+// imports only the lightweight errors leaf.
+import { DrizzleQueryError } from "drizzle-orm";
 import { transientDatabaseRejection } from "./transientDatabaseRejection.js";
 
 describe("transientDatabaseRejection", () => {
@@ -17,6 +20,33 @@ describe("transientDatabaseRejection", () => {
       transient: true,
       detail: "message=timeout exceeded when trying to connect",
     });
+  });
+
+  it("recognizes pg's connection-termination timeout without suppressing unexpected termination", () => {
+    expect(transientDatabaseRejection(new Error("Connection terminated due to connection timeout")).transient).toBe(true);
+    expect(transientDatabaseRejection(new Error("Connection terminated unexpectedly")).transient).toBe(false);
+  });
+
+  it("recognizes only a known Drizzle wrapper around a transient pg cause", () => {
+    const wrapped = new DrizzleQueryError("CREATE TABLE private_table", [],
+      new Error("timeout exceeded when trying to connect"));
+    expect(wrapped.name).toBe("Error");
+    expect(transientDatabaseRejection(wrapped)).toEqual({
+      transient: true, detail: "cause.message=timeout exceeded when trying to connect",
+    });
+    expect(transientDatabaseRejection(Object.assign(new Error("business action failed"), {
+      cause: new Error("timeout exceeded when trying to connect"),
+    })).transient).toBe(false);
+    const syntaxError = new DrizzleQueryError("broken syntax", [],
+      Object.assign(new Error("syntax error"), { code: "42601" }));
+    expect(transientDatabaseRejection(syntaxError).transient).toBe(false);
+    expect(transientDatabaseRejection(Object.assign(new Error("Failed query: fake wrapper"), {
+      name: "DrizzleQueryError", cause: new Error("timeout exceeded when trying to connect"),
+    })).transient).toBe(false);
+    const inner = new DrizzleQueryError("inner", [],
+      Object.assign(new Error("connect failed"), { code: "ECONNRESET" }));
+    const outer = new DrizzleQueryError("outer", [], inner);
+    expect(transientDatabaseRejection(outer).transient).toBe(true);
   });
 
   it.each([

@@ -187,26 +187,59 @@ export function collect() {
   };
 }
 
-function writeAtomic(file, data) {
-  const directory = path.dirname(file);
+function assertNoSymlinkComponents(target) {
+  const absolute = path.resolve(target);
+  let current = path.parse(absolute).root;
+  for (const component of absolute.slice(current.length).split(path.sep).filter(Boolean)) {
+    current = path.join(current, component);
+    try {
+      if (fs.lstatSync(current).isSymbolicLink()) {
+        throw new Error(`unsafe diagnostics path component: ${current}`);
+      }
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+}
+
+export function writeAtomic(file, data) {
+  const absolute = path.resolve(file);
+  const directory = path.dirname(absolute);
+  const owner = process.getuid?.();
+  assertNoSymlinkComponents(directory);
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
-  fs.chmodSync(directory, 0o700);
+  assertNoSymlinkComponents(directory);
+  const directoryStat = fs.lstatSync(directory);
+  if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink() ||
+      (owner !== undefined && directoryStat.uid !== owner) ||
+      (directoryStat.mode & 0o777) !== 0o700) {
+    throw new Error(`unsafe diagnostics output directory: ${directory}`);
+  }
   try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`unsafe output path: ${file}`);
+    const stat = fs.lstatSync(absolute);
+    if (!stat.isFile() || stat.isSymbolicLink() ||
+        (owner !== undefined && stat.uid !== owner) || (stat.mode & 0o777) !== 0o600) {
+      throw new Error(`unsafe diagnostics output file: ${absolute}`);
+    }
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
-  const temporary = `${file}.${process.pid}.tmp`;
-  const fd = fs.openSync(temporary, "wx", 0o600);
+  const temporary = `${absolute}.${process.pid}.${Date.now()}.tmp`;
   try {
-    fs.writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`);
-    fs.fsyncSync(fd);
-  } finally {
-    fs.closeSync(fd);
+    const fd = fs.openSync(temporary, "wx", 0o600);
+    try {
+      fs.writeFileSync(fd, `${JSON.stringify(data, null, 2)}\n`);
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(temporary, absolute);
+    const directoryFd = fs.openSync(directory, fs.constants.O_RDONLY);
+    try { fs.fsyncSync(directoryFd); } finally { fs.closeSync(directoryFd); }
+  } catch (error) {
+    try { fs.unlinkSync(temporary); } catch {}
+    throw error;
   }
-  fs.renameSync(temporary, file);
-  fs.chmodSync(file, 0o600);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

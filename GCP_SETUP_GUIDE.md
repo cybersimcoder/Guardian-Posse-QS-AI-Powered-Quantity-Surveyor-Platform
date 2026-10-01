@@ -103,7 +103,7 @@ echo -n "postgresql://app_user:REPLACE_WITH_STRONG_PASSWORD@localhost/guardian_p
 
 # ── Clerk Auth ────────────────────────────────────────────────────────────────
 gcloud secrets create CLERK_SECRET_KEY --replication-policy="automatic"
-echo -n "sk_live_XXXX" | gcloud secrets versions add CLERK_SECRET_KEY --data-file=-
+echo -n "${CLERK_SECRET_KEY}" | gcloud secrets versions add CLERK_SECRET_KEY --data-file=-
 
 gcloud secrets create CLERK_PUBLISHABLE_KEY --replication-policy="automatic"
 echo -n "pk_live_XXXX" | gcloud secrets versions add CLERK_PUBLISHABLE_KEY --data-file=-

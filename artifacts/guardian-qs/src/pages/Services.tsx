@@ -3,13 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ArrowRight, CheckCircle2, ExternalLink,
   ShieldCheck, Cpu, Network, Layers, Zap, Building2,
-  Star, Lock, Globe, Radio, WifiOff, Atom, Shield, Download,
+  Star, Lock, Globe, Radio, WifiOff, Atom, Shield,
 } from "lucide-react";
-// NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
-// components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
-// from @/lib/authContext instead, which is always safe.
-import { useAuth } from "@/lib/authContext";
-import { getApiBase } from "@/lib/api";
 
 const teal    = "#00c8a0";
 const gold    = "#d4a843";
@@ -53,7 +48,7 @@ interface Service {
   price: string;
   priceSub: string;
   betaPricing?: boolean;
-  evidenceDomain?: string; // links to /api/evidence-packages/:domain
+  evidenceDomain?: string; // identifies the domain for canonical package handoff
   pillars: string[];
   ctaLabel: string;
   ctaHref: string;
@@ -738,62 +733,25 @@ function ServiceModal({
 }
 
 function EvidenceDownloadChip({ domain, accentColor }: { domain: string; accentColor: string }) {
-  const { isLoaded, isSignedIn } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
-  const [err, setErr] = useState(false);
-
-  async function handleDownload(e: React.MouseEvent) {
-    e.stopPropagation();
-    if (!isLoaded || !isSignedIn) {
-      window.location.href = "/signin";
-      return;
-    }
-    setErr(false);
-    setLoading(true);
-    try {
-      // Use the session token exchanged by OnlineAuthProvider (null in offline/Pi mode)
-      const token: string | null = localStorage.getItem("gp_token");
-      const headers: Record<string, string> = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-      const res = await fetch(`${getApiBase()}/api/evidence-packages/${domain}`, { headers });
-      if (!res.ok) throw new Error(`${res.status}`);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `gp-evidence-${domain}-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setDone(true);
-      setTimeout(() => setDone(false), 3000);
-    } catch {
-      setErr(true);
-      setTimeout(() => setErr(false), 3000);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <button
-      onClick={handleDownload}
-      disabled={loading}
-      title={`Download ${domain} evidence package`}
+    <a
+      href="/ai-governance-evidence/packages"
+      onClick={event => event.stopPropagation()}
+      title={`Open authenticated evidence snapshots for ${domain}`}
       style={{
         display: "inline-flex", alignItems: "center", gap: 6,
         padding: "11px 16px", borderRadius: 10,
-        background: done ? "#34d39918" : err ? "#ef444418" : "rgba(255,255,255,0.05)",
-        border: `1px solid ${done ? "#34d39940" : err ? "#ef444440" : "rgba(255,255,255,0.18)"}`,
-        color: done ? "#34d399" : err ? "#ef4444" : "rgba(255,255,255,0.65)",
+        background: `${accentColor}12`,
+        border: `1px solid ${accentColor}55`,
+        color: accentColor,
         fontSize: 12.5, fontWeight: 600, fontFamily: "ui-monospace, monospace",
-        cursor: loading ? "wait" : "pointer",
         transition: "all 0.2s",
       }}
     >
-      <Download size={12} style={loading ? { animation: "spin 1s linear infinite" } : undefined} />
-      {done ? "Downloaded" : err ? "Try again" : loading ? "Generating…" : "Evidence Package"}
-    </button>
+      <ShieldCheck size={12} />
+      Open authenticated snapshots
+      <ArrowRight size={12} />
+    </a>
   );
 }
 

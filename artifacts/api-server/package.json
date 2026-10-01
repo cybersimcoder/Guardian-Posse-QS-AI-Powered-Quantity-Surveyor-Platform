@@ -29,6 +29,7 @@
     "test:ci": "bash ./scripts/test-with-ephemeral-db.sh"
   },
   "dependencies": {
+    "@workspace/cyber-overwatch": "workspace:*",
     "@aws-sdk/client-kms": "^3.1080.0",
     "@clerk/express": "^2.1.17",
     "@clerk/shared": "^4.12.0",

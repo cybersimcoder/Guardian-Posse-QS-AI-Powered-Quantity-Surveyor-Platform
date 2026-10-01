@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
+import { getCatalog } from "../services/cyberOverwatchCatalog.js";
 import OpenAI from "openai";
 
 const router = Router();
@@ -212,7 +213,11 @@ router.get("/skill-packs", async (_req, res) => {
       ingestedAt: statusMap.get(p.id)?.ingested_at ?? null,
       ingestedVersion: statusMap.get(p.id)?.pack_version ?? null,
     }));
-    res.json({ packs });
+    res.json({
+      packs,
+      overwatchCatalog: getCatalog(),
+      knowledgePackCapability: "reference_only_not_executable",
+    });
   } catch (err) {
     console.error("[skill-packs] list error:", err);
     res.status(500).json({ error: "Failed to list skill packs" });

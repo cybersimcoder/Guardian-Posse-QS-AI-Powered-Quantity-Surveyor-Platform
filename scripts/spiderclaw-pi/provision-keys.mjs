@@ -22,6 +22,27 @@ const { subtle } = webcrypto;
 const args = process.argv.slice(2);
 const keysDir = args[args.indexOf("--keys-dir") + 1] ?? "/etc/spiderclaw/keys";
 
+// An interrupted install or a rerun must never replace one half of a node
+// identity (or the governance key). Recovery requires an operator review.
+const outputNames = [
+  "spiderclaw.key.pem", "spiderclaw.pub.pem", "genesis.json",
+  "governance.key.hex", ".env.keys",
+];
+function pathIsOccupied(candidate) {
+  try {
+    fs.lstatSync(candidate);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+if (pathIsOccupied(keysDir) && fs.lstatSync(keysDir).isSymbolicLink()) {
+  throw new Error("Refusing a symlinked SpiderClaw key directory");
+}
+if (outputNames.some((name) => pathIsOccupied(path.join(keysDir, name)))) {
+  throw new Error("SpiderClaw identity material already exists; refusing automatic key rotation");
+}
 fs.mkdirSync(keysDir, { recursive: true });
 fs.chmodSync(keysDir, 0o700);
 

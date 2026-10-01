@@ -17,6 +17,16 @@ RECEIPT_ID="C2EA-CR"
 FAMILY="FAM-C2E"
 THRESHOLD=70
 
+sha256_stream() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 | awk '{print $1}'
+  elif command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{print $1}'
+  else
+    openssl dgst -sha256 | awk '{print $NF}'
+  fi
+}
+
 HUB_URL="${GP_HUB_URL:-http://macbook.local:3000}"
 API_KEY="${GP_API_KEY:-}"
 OUTPUT_DIR="${GP_ARC_ROOT:-/tmp/gp-c2edge/arcs}"
@@ -221,7 +231,7 @@ compute_score_and_generate_receipt() {
   fi
 
   TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-  SEAL=$(echo "${NODE_ID}:${TIMESTAMP}:${ASSURANCE_SCORE}:${CERT_STATUS}" | sha256sum | awk '{print $1}')
+  SEAL=$(printf '%s\n' "${NODE_ID}:${TIMESTAMP}:${ASSURANCE_SCORE}:${CERT_STATUS}" | sha256_stream)
 
   mkdir -p "$OUTPUT_DIR"
   RECEIPT_FILE="${OUTPUT_DIR}/c2ea-receipt-${NODE_ID}.json"

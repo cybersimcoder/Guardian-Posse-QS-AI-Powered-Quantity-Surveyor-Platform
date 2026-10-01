@@ -23,6 +23,110 @@ set -euo pipefail
 VERSION="1.0.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+USER_CONFIG_DIR="${HOME}/.config/gp-c2edge"
+DAEMON_ENV_FILE="${USER_CONFIG_DIR}/daemon.env"
+DAEMON_LOG_DIR="${HOME}/Library/Logs/GP-C2Edge"
+DAEMON_LOG_FILE="${DAEMON_LOG_DIR}/daemon.log"
+C2E_RUNTIME_DIR="${GP_C2E_RUNTIME_DIR:-/tmp/gp-c2edge}"
+
+# Migrate/use existing local configuration before defaults are applied. Explicit
+# installer arguments can still override these values; otherwise reruns retain
+# the existing node identity, endpoint, and credential.
+EXTERNAL_HUB_URL="${GP_HUB_URL-}"; EXTERNAL_HUB_URL_SET="${GP_HUB_URL+x}"
+EXTERNAL_API_KEY="${GP_API_KEY-}"; EXTERNAL_API_KEY_SET="${GP_API_KEY+x}"
+EXTERNAL_PI_NODES="${GP_PI_NODES-}"; EXTERNAL_PI_NODES_SET="${GP_PI_NODES+x}"
+EXTERNAL_NODE_ID="${GP_EDGE_NODE_ID-}"; EXTERNAL_NODE_ID_SET="${GP_EDGE_NODE_ID+x}"
+
+config_owner() {
+  if [[ "$(uname -s)" == Darwin ]]; then stat -f '%u' "$1"; else stat -c '%u' "$1"; fi
+}
+config_mode() {
+  if [[ "$(uname -s)" == Darwin ]]; then stat -f '%Lp' "$1"; else stat -c '%a' "$1"; fi
+}
+config_is_private() {
+  local MODE="$1"
+  (( (8#${MODE} & 077) == 0 ))
+}
+decode_config_value() {
+  if [[ "$(uname -s)" == Darwin ]]; then base64 -D; else base64 -d; fi
+}
+config_fail() {
+  echo "[FAIL] Unsafe C2 Edge secret config; refusing to read or change it." >&2
+  exit 1
+}
+
+load_config_data() {
+  local PATH_TO_CONFIG="$1" encoded
+  encoded="$(python3 - "$PATH_TO_CONFIG" <<'PY'
+import base64, re, shlex, sys
+
+wanted = ("GP_HUB_URL", "GP_EDGE_NODE_ID", "GP_API_KEY", "GP_PI_NODES")
+values = {}
+try:
+    with open(sys.argv[1], encoding="utf-8") as stream:
+        for raw in stream:
+            line = raw.rstrip("\n")
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            match = re.fullmatch(r"(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)", line)
+            if not match:
+                # A general .env.offline may contain unrelated legacy syntax;
+                # it is ignored, never interpreted.
+                continue
+            key, raw_value = match.groups()
+            if key not in wanted:
+                continue
+            if key in values:
+                raise ValueError()
+            parts = shlex.split(raw_value, comments=False, posix=True)
+            if len(parts) != 1:
+                raise ValueError()
+            value = parts[0]
+            if any(ord(ch) < 32 or ord(ch) == 127 for ch in value) or "$" in value or "`" in value:
+                raise ValueError()
+            values[key] = value
+    for key in wanted:
+        print(base64.b64encode(values.get(key, "").encode()).decode())
+except Exception:
+    print("Invalid C2 Edge config values; refusing to read config.", file=sys.stderr)
+    sys.exit(1)
+PY
+  )" || config_fail
+  local HUB_B64 NODE_B64 API_B64 PI_B64
+  {
+    IFS= read -r HUB_B64
+    IFS= read -r NODE_B64
+    IFS= read -r API_B64
+    IFS= read -r PI_B64
+  } <<< "$encoded"
+  [[ -n "${GP_HUB_URL:-}" ]] || GP_HUB_URL="$(printf '%s' "$HUB_B64" | decode_config_value)"
+  [[ -n "${GP_EDGE_NODE_ID:-}" ]] || GP_EDGE_NODE_ID="$(printf '%s' "$NODE_B64" | decode_config_value)"
+  [[ -n "${GP_API_KEY:-}" ]] || GP_API_KEY="$(printf '%s' "$API_B64" | decode_config_value)"
+  [[ -n "${GP_PI_NODES:-}" ]] || GP_PI_NODES="$(printf '%s' "$PI_B64" | decode_config_value)"
+}
+
+# Validate all existing secret custody before reading or changing permissions.
+if [[ -e "$USER_CONFIG_DIR" || -L "$USER_CONFIG_DIR" ]]; then
+  [[ ! -L "$USER_CONFIG_DIR" && -d "$USER_CONFIG_DIR" ]] || config_fail
+  [[ "$(config_owner "$USER_CONFIG_DIR")" == "$(id -u)" ]] || config_fail
+  config_is_private "$(config_mode "$USER_CONFIG_DIR")" || config_fail
+fi
+if [[ -e "$DAEMON_ENV_FILE" || -L "$DAEMON_ENV_FILE" ]]; then
+  [[ ! -L "$DAEMON_ENV_FILE" && -f "$DAEMON_ENV_FILE" && -r "$DAEMON_ENV_FILE" ]] || config_fail
+  [[ "$(config_owner "$DAEMON_ENV_FILE")" == "$(id -u)" ]] || config_fail
+  config_is_private "$(config_mode "$DAEMON_ENV_FILE")" || config_fail
+  load_config_data "$DAEMON_ENV_FILE"
+elif [[ "${C2E_TEST_MODE:-false}" != true && -f "${REPO_ROOT}/.env.offline" ]]; then
+  # Compatibility with installations that kept settings in .env.offline.
+  [[ ! -L "${REPO_ROOT}/.env.offline" && -f "${REPO_ROOT}/.env.offline" ]] || config_fail
+  [[ "$(config_owner "${REPO_ROOT}/.env.offline")" == "$(id -u)" ]] || config_fail
+  config_is_private "$(config_mode "${REPO_ROOT}/.env.offline")" || config_fail
+  load_config_data "${REPO_ROOT}/.env.offline"
+fi
+[[ -n "$EXTERNAL_HUB_URL_SET" ]] && GP_HUB_URL="$EXTERNAL_HUB_URL"
+[[ -n "$EXTERNAL_API_KEY_SET" ]] && GP_API_KEY="$EXTERNAL_API_KEY"
+[[ -n "$EXTERNAL_PI_NODES_SET" ]] && GP_PI_NODES="$EXTERNAL_PI_NODES"
+[[ -n "$EXTERNAL_NODE_ID_SET" ]] && GP_EDGE_NODE_ID="$EXTERNAL_NODE_ID"
 
 # Defaults
 HUB_URL="${GP_HUB_URL:-}"
@@ -125,31 +229,43 @@ install_dependencies() {
 configure_env() {
   info "Configuring .env.offline for C2 Edge mode..."
 
-  set_env_var() {
+  set_env_var_if_missing() {
     local KEY="$1" VAL="$2"
-    if grep -q "^${KEY}=" "$ENV_FILE" 2>/dev/null; then
-      # Read-only guard
-      [[ -w "$ENV_FILE" ]] || { warn "${ENV_FILE} is read-only — skipping ${KEY}"; return; }
-      sed -i.bak "s|^${KEY}=.*|${KEY}=${VAL}|" "$ENV_FILE"
-    else
-      [[ -w "$ENV_FILE" ]] || { warn "${ENV_FILE} is read-only — cannot add ${KEY}"; return; }
-      echo "${KEY}=${VAL}" >> "$ENV_FILE"
-    fi
+    grep -q "^${KEY}=" "$ENV_FILE" 2>/dev/null && return
+    [[ -w "$ENV_FILE" ]] || { warn "${ENV_FILE} is read-only — cannot add ${KEY}"; return; }
+    printf '%s=%s\n' "$KEY" "$VAL" >> "$ENV_FILE"
   }
 
   [[ -f "$ENV_FILE" ]] || touch "$ENV_FILE"
-  set_env_var "GP_MODE"          "c2edge"
-  set_env_var "GP_HUB_URL"       "$HUB_URL"
-  set_env_var "GP_EDGE_NODE_ID"  "$EDGE_NODE_ID"
-  set_env_var "GP_PI_NODES"      "$PI_NODES"
-  set_env_var "GP_API_KEY"       "$API_KEY"
-  set_env_var "PORT"             "$EDGE_PORT"
-  set_env_var "GP_LOG_BUFFER"    "/tmp/gp-c2edge/log-buffer"
-  set_env_var "GP_KEY_DIR"       "/tmp/gp-c2edge/key-grants"
-  set_env_var "GP_GAP_DIR"       "/tmp/gp-c2edge/gap-records"
-  set_env_var "GP_C2E_STATE"     "/tmp/gp-c2edge/state"
+  set_env_var_if_missing "GP_MODE"          "c2edge"
+  set_env_var_if_missing "GP_HUB_URL"       "$HUB_URL"
+  set_env_var_if_missing "GP_EDGE_NODE_ID"  "$EDGE_NODE_ID"
+  set_env_var_if_missing "GP_PI_NODES"      "$PI_NODES"
+  set_env_var_if_missing "PORT"             "$EDGE_PORT"
+  set_env_var_if_missing "GP_LOG_BUFFER"    "${C2E_RUNTIME_DIR}/log-buffer"
+  set_env_var_if_missing "GP_KEY_DIR"       "${C2E_RUNTIME_DIR}/key-grants"
+  set_env_var_if_missing "GP_GAP_DIR"       "${C2E_RUNTIME_DIR}/gap-records"
+  set_env_var_if_missing "GP_C2E_STATE"     "${C2E_RUNTIME_DIR}/state"
 
-  ok "Environment configured (.env.offline updated)"
+  # Keep launchd's plist free of credentials. The daemon reads this owner-only
+  # file at startup; write atomically so an interrupted rerun cannot truncate it.
+  mkdir -p "$USER_CONFIG_DIR"
+  chmod 700 "$USER_CONFIG_DIR"
+  local TMP_ENV
+  TMP_ENV=$(mktemp "${USER_CONFIG_DIR}/daemon.env.XXXXXX")
+  {
+    printf 'GP_HUB_URL=%q\n' "$HUB_URL"
+    printf 'GP_EDGE_NODE_ID=%q\n' "$EDGE_NODE_ID"
+    printf 'GP_API_KEY=%q\n' "$API_KEY"
+    printf 'GP_PI_NODES=%q\n' "$PI_NODES"
+    printf 'GP_MODE=%q\n' "c2edge"
+    printf 'GP_C2E_ENV_FILE=%q\n' "$DAEMON_ENV_FILE"
+    printf 'GP_C2E_LOG_FILE=%q\n' "$DAEMON_LOG_FILE"
+  } > "$TMP_ENV"
+  chmod 600 "$TMP_ENV"
+  mv "$TMP_ENV" "$DAEMON_ENV_FILE"
+
+  ok "Environment configured (credentials stored in owner-only local config)"
 }
 
 register_with_hub() {
@@ -172,6 +288,8 @@ register_with_hub() {
 install_daemon() {
   info "Installing c2edge-daemon as launchd service..."
   mkdir -p "$DAEMON_PLIST_DIR"
+  mkdir -p "$DAEMON_LOG_DIR" "$C2E_RUNTIME_DIR"
+  chmod 700 "$DAEMON_LOG_DIR" "$C2E_RUNTIME_DIR"
 
   cat > "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -188,31 +306,32 @@ install_daemon() {
   </array>
   <key>EnvironmentVariables</key>
   <dict>
-    <key>GP_HUB_URL</key>      <string>${HUB_URL}</string>
-    <key>GP_EDGE_NODE_ID</key> <string>${EDGE_NODE_ID}</string>
-    <key>GP_API_KEY</key>      <string>${API_KEY}</string>
-    <key>GP_PI_NODES</key>     <string>${PI_NODES}</string>
-    <key>GP_MODE</key>         <string>c2edge</string>
+    <key>GP_C2E_ENV_FILE</key> <string>${DAEMON_ENV_FILE}</string>
+    <key>GP_C2E_LAUNCHD_LOGGING</key> <string>false</string>
     <key>HOME</key>            <string>${HOME}</string>
     <key>PATH</key>            <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
   </dict>
   <key>RunAtLoad</key>   <true/>
   <key>KeepAlive</key>   <true/>
-  <key>StandardOutPath</key>  <string>/tmp/gp-c2edge/daemon.log</string>
-  <key>StandardErrorPath</key><string>/tmp/gp-c2edge/daemon-err.log</string>
+  <key>StandardOutPath</key>  <string>/dev/null</string>
+  <key>StandardErrorPath</key><string>/dev/null</string>
 </dict>
 </plist>
 PLIST
+  chmod 600 "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist"
 
-  # Load the daemon
-  launchctl unload "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist" 2>/dev/null || true
-  launchctl load -w "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist"
+  # Modern per-user launchd domain. Bootout tolerates a first install; bootstrap
+  # registers RunAtLoad and KeepAlive for this user's login session.
+  local GUI_DOMAIN="gui/$(id -u)"
+  launchctl bootout "$GUI_DOMAIN" "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist" 2>/dev/null || true
+  launchctl enable "${GUI_DOMAIN}/${PLIST_LABEL}"
+  launchctl bootstrap "$GUI_DOMAIN" "${DAEMON_PLIST_DIR}/${PLIST_LABEL}.plist"
   sleep 2
 
-  if launchctl list | grep -q "$PLIST_LABEL"; then
-    ok "c2edge-daemon installed and running (launchd: ${PLIST_LABEL})"
+  if launchctl print "${GUI_DOMAIN}/${PLIST_LABEL}" >/dev/null 2>&1; then
+    ok "c2edge-daemon bootstrapped in ${GUI_DOMAIN} (launchd: ${PLIST_LABEL})"
   else
-    warn "Daemon load may have failed — check: launchctl list | grep guardianposse"
+    warn "Daemon bootstrap may have failed — check: launchctl print ${GUI_DOMAIN}/${PLIST_LABEL}"
   fi
 }
 
@@ -252,8 +371,11 @@ print_summary() {
   echo -e "${GREEN}║    C2EV-CR GP-#2029 — VeriGate anchor        5m anchor  ║${NC}"
   echo -e "${GREEN}╚══════════════════════════════════════════════════════════╝${NC}"
   echo ""
-  echo "Logs:   tail -f /tmp/gp-c2edge/daemon.log"
-  echo "Stop:   launchctl unload ~/Library/LaunchAgents/${PLIST_LABEL}.plist"
+  echo "Logs:   tail -f ${DAEMON_LOG_FILE}"
+  echo "Stop:   launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/${PLIST_LABEL}.plist"
+  echo "Pi logs: sender is NOT installed/configured on the Pi nodes by this Mac installer."
+  echo "         On each Pi, inspect existing config and explicitly opt in with:"
+  echo "         sudo bash ${SCRIPT_DIR}/activate-pi-log-push.sh --enable"
   echo "Recert: bash ${SCRIPT_DIR}/certify-c2edge.sh"
   echo ""
 }
@@ -271,4 +393,6 @@ main() {
   print_summary
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  main "$@"
+fi

@@ -1,7 +1,9 @@
 # SpiderClaw™ Pi Deployment Kit
 ### Guardian Posse · FAM-SW GP-#560–#563
 
-Plug in the Raspberry Pi 5 → SpiderClaw starts automatically.
+This kit installs SpiderClaw on a **separate ARM64 Pi**, not on the Mac Hub.
+The Mac Hub installs and checks its own Nucleus encoder/decoder; its local
+SpiderClaw status route does not prove that a Pi installation exists.
 
 ---
 
@@ -36,7 +38,10 @@ From the repo root on your build machine:
 ```bash
 bash scripts/spiderclaw-pi/bundle-app.sh
 ```
-This produces `scripts/spiderclaw-pi/dist/spiderclaw-bundle.tar.gz`.
+This produces a versioned archive with adjacent `.sha256` and `.manifest.json`
+files under `scripts/spiderclaw-pi/dist/`. Review the actual runtime architecture
+and the exact delivered files before using it on an ARM64 Pi. The checksum
+detects changes to the archive but is **not** a publisher signature.
 
 ### Step 3 — Prep the SD Card
 SD card is still in your machine (Pi Imager leaves it mounted):
@@ -84,7 +89,9 @@ Or read the status file from any computer (boot partition is readable):
 cat /boot/firmware/spiderclaw-status.txt
 ```
 
-When you see `STATUS=READY`, SpiderClaw is running.
+`STATUS=READY` records local first-boot checks, not independently approved
+production readiness. Do not rerun first boot to repair a partial installation:
+the script refuses to replace existing identity material.
 
 ---
 
@@ -95,7 +102,18 @@ When you see `STATUS=READY`, SpiderClaw is running.
 curl http://spiderclaw.local:8080/api/spiderclaw/field/status
 ```
 
-Returns JSON with model health, key status, hardware info, and current boot phase.
+Returns Hub-local prerequisite telemetry from the responding host. On the Pi,
+this is not a substitute for installed-byte verification, live inference,
+reboot checks, or signed identity/enrollment evidence.
+
+For the manual archive installer, run `bash install.sh --preflight-target` **on
+the Pi first**. It checks for an existing SpiderClaw target and active nginx
+without changing the host; it cannot establish that other Pi workloads are
+absent. Only after an operator confirms the Pi can be changed, run the installer
+there with explicit local `--bundle`, `--bundle-sha256`, and
+`--bundle-manifest` paths. It installs OS packages, a model, PostgreSQL, nginx,
+systemd services, and new Pi-local keys. It refuses an existing SpiderClaw
+identity rather than rotating it automatically.
 
 ---
 
@@ -134,12 +152,47 @@ sudo journalctl -u spiderclaw -f
 
 ---
 
+## Pi2 PCAP watcher and bounded local metadata
+
+`install-pentest-pi.sh` installs `gp-pcap-watcher.service` to observe closed
+`.pcap`/`.pcapng` files. It does not start a capture process or run active
+testing. Its metadata-receipt path is disabled by default. Enabling it requires
+an explicit `GP_PCAP_RECEIPTS_ENABLED=1` and `GP_ENGAGEMENT_ID` in
+`/opt/spiderclaw/.env`; the watcher checks that the Hub's campaign record is
+current, operator-approved, authorization-confirmed, and passive before sending
+an RPCA metadata request. Use HTTPS for non-loopback Hub URLs.
+
+This observer collects no router/AP metrics, client lists, RF measurements, or
+packet bytes; those data sources are not configured by this installer.
+
+The legacy archive endpoint receives only the source path, hash, size, and
+campaign ID. It does **not** receive PCAP bytes or prove physical capture or
+cloud custody. The separate signed, operator-invoked Pi2 evidence-upload path
+is required for a campaign-bound evidence-byte handoff.
+
+The HAK5 udev receipt helper reads only the two expected literal configuration
+entries; it never sources or evaluates `/etc/spiderclaw/pentest-pi.env`. Hub
+URLs must use HTTPS, except for explicit loopback HTTP, and the API-key value
+is restricted to a literal token character set. Pi2 enrollment and ingest use
+the same Hub API base ending in `/api`; endpoint paths are appended without a
+second `/api` prefix.
+
+The watcher refuses to process any single PCAP over 100 MiB or a watched PCAP
+directory over 512 MiB. If the observed files exceed either bound or quota
+inspection fails, it stops and leaves all captures untouched for operator
+review. It rotates its own local log to a 1 MiB current file plus one 1 MiB
+backup. These checks bound watcher processing/metadata and its log; they are
+not a filesystem quota on independent capture programs. Provision an OS-level
+storage quota before manually launching capture tools.
+
 ## Security Posture
 
 - **Keys** — ECDSA P-256 signing key pair, stored at `/etc/spiderclaw/keys/`, root-only (chmod 600)
 - **SCGN Genesis** — tamper-evident genesis bundle ties the key to this specific node's hardware
-- **ENCLAVE_OFFLINE=1** — egress guard blocks all outbound network after first-boot setup completes
-- **No data leaves the Pi** — all AI inference runs locally via Ollama
+- **ENCLAVE_OFFLINE=1** — configures the API's offline posture; independently
+  test host/network egress enforcement before making a no-egress claim
+- **Local model** — the installer selects Ollama for inference; validate actual
+  offline behavior and any permitted network paths on the installed Pi
 
 ---
 

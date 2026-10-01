@@ -2,16 +2,23 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, KeyRound, Loader2, CheckCircle2, AlertCircle, Shield } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
-import { setToken } from '@/lib/auth';
+import { hasClerkProviderConfig, setToken } from '@/lib/auth';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  clerkEnabled?: boolean;
+  onClerkSignIn?: () => void;
 }
 
 type Step = 'email' | 'otp' | 'done';
 
-export default function SignInModal({ open, onClose }: Props) {
+export default function SignInModal({
+  open,
+  onClose,
+  clerkEnabled = hasClerkProviderConfig(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY),
+  onClerkSignIn,
+}: Props) {
   const [step, setStep]       = useState<Step>('email');
   const [email, setEmail]     = useState('');
   const [code, setCode]       = useState('');
@@ -31,6 +38,15 @@ export default function SignInModal({ open, onClose }: Props) {
   function handleClose() {
     reset();
     onClose();
+  }
+
+  function handleClerkSignIn() {
+    if (onClerkSignIn) {
+      onClerkSignIn();
+      return;
+    }
+    const basePath = (import.meta.env.BASE_URL ?? '').replace(/\/$/, '');
+    window.location.assign(`${basePath}/sign-in`);
   }
 
   async function sendOtp(e: React.FormEvent) {
@@ -55,8 +71,8 @@ export default function SignInModal({ open, onClose }: Props) {
         return;
       }
       setStep('otp');
-    } catch {
-      setError('Network error — could not reach the API.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Network error — could not reach the API.');
     } finally {
       setLoading(false);
     }
@@ -92,8 +108,8 @@ export default function SignInModal({ open, onClose }: Props) {
       setStep('done');
       // Auto-close after 1.5 s
       setTimeout(() => { reset(); onClose(); }, 1500);
-    } catch {
-      setError('Network error — could not reach the API.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Network error — could not reach the API.');
     } finally {
       setLoading(false);
     }
@@ -150,7 +166,24 @@ export default function SignInModal({ open, onClose }: Props) {
 
               {/* Step: email */}
               {step === 'email' && (
-                <form onSubmit={sendOtp} className="space-y-4">
+                <div className="space-y-4">
+                  {clerkEnabled && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleClerkSignIn}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 border border-border/70 bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors"
+                      >
+                        Continue with Google
+                      </button>
+                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 uppercase tracking-wider">
+                        <span className="h-px bg-border/70 flex-1" />
+                        or continue with email
+                        <span className="h-px bg-border/70 flex-1" />
+                      </div>
+                    </>
+                  )}
+                  <form onSubmit={sendOtp} className="space-y-4">
                   <div>
                     <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
                       Email address
@@ -188,7 +221,8 @@ export default function SignInModal({ open, onClose }: Props) {
                   <p className="text-[10px] text-muted-foreground/60 text-center">
                     A 6-digit code will be sent to your email. Admin access requires an authorised address.
                   </p>
-                </form>
+                  </form>
+                </div>
               )}
 
               {/* Step: otp */}

@@ -1,126 +1,72 @@
 import { useState, useEffect, useCallback } from 'react';
-import { WorkspaceConfig, DEFAULT_WORKSPACE_CONFIG } from './data';
+import type { WorkspaceConfig } from './data';
+import { useCustomerSession } from './customer-api';
+import { applyUpdate, loadWorkspace, ownerId } from './workspace-scope';
 
-const STORAGE_KEY = 'sovereign_wl_workspace_config_v2';
-const LEGACY_STORAGE_KEY = 'sovereign_wl_workspace_config';
+const CHANGE_EVENT = 'gp-wl-preview-changed';
+const store = () => (typeof localStorage === 'undefined' ? null : localStorage);
+const memory = { getItem: () => null, setItem: () => undefined };
 
-function loadWorkspaceConfig(): WorkspaceConfig {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return { ...DEFAULT_WORKSPACE_CONFIG, ...JSON.parse(stored) };
-    }
-
-    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (legacy) {
-      const parsed = JSON.parse(legacy) as Partial<WorkspaceConfig>;
-      const migrated = {
-        ...DEFAULT_WORKSPACE_CONFIG,
-        ...parsed,
-        organizationName:
-          parsed.organizationName === 'Acme Corporation'
-            ? DEFAULT_WORKSPACE_CONFIG.organizationName
-            : parsed.organizationName ?? DEFAULT_WORKSPACE_CONFIG.organizationName,
-        workspaceSlug:
-          parsed.workspaceSlug === 'acme-corp'
-            ? DEFAULT_WORKSPACE_CONFIG.workspaceSlug
-            : parsed.workspaceSlug ?? DEFAULT_WORKSPACE_CONFIG.workspaceSlug,
-        tagline:
-          parsed.tagline === 'Secure Operations Command'
-            ? DEFAULT_WORKSPACE_CONFIG.tagline
-            : parsed.tagline ?? DEFAULT_WORKSPACE_CONFIG.tagline,
-        logoText:
-          parsed.logoText === 'ACME'
-            ? DEFAULT_WORKSPACE_CONFIG.logoText
-            : parsed.logoText ?? DEFAULT_WORKSPACE_CONFIG.logoText,
-        updatedAt: new Date().toISOString(),
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-      return migrated;
-    }
-  } catch (error) {
-    console.warn('Failed to parse stored workspace config', error);
-  }
-
-  return DEFAULT_WORKSPACE_CONFIG;
-}
-
+/** Local preview store scoped to the signed-in owner and the preview workspace slug. */
 export function useWorkspaceStore() {
-  const [config, setConfig] = useState<WorkspaceConfig>(() => {
-    return loadWorkspaceConfig();
-  });
+  const session = useCustomerSession();
+  const owner = ownerId(session.userId);
+  const [state, setState] = useState(() => ({ owner, config: loadWorkspace(store() ?? memory, owner) }));
+  const [mounted, setMounted] = useState(false);
+  let current = state;
+  if (state.owner !== owner) { current = { owner, config: loadWorkspace(store() ?? memory, owner) }; setState(current); }
 
-  const [isLoaded, setIsLoaded] = useState(false);
-
+  useEffect(() => { setMounted(true); }, []);
   useEffect(() => {
-    setIsLoaded(true);
-  }, []);
+    const reload = (e?: Event) => {
+      const detail = (e as CustomEvent<string> | undefined)?.detail;
+      if (detail && detail !== owner) return;
+      setState({ owner, config: loadWorkspace(store() ?? memory, owner) });
+    };
+    window.addEventListener(CHANGE_EVENT, reload);
+    window.addEventListener('storage', reload);
+    return () => { window.removeEventListener(CHANGE_EVENT, reload); window.removeEventListener('storage', reload); };
+  }, [owner]);
 
   const updateConfig = useCallback((updates: Partial<WorkspaceConfig>) => {
-    setConfig(prev => {
-      const next = { ...prev, ...updates, updatedAt: new Date().toISOString() };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
+    setState(prev => {
+      if (prev.owner !== owner) return prev;
+      const config = applyUpdate(store() ?? memory, owner, prev.config, updates);
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: owner })));
+      return { owner, config };
     });
-  }, []);
+  }, [owner]);
 
   const toggleModule = useCallback((moduleId: string, enabled: boolean) => {
-    setConfig(prev => {
-      const current = new Set(prev.enabledModuleIds);
-      if (enabled) {
-        current.add(moduleId);
-      } else {
-        current.delete(moduleId);
-      }
-      const next = { 
-        ...prev, 
-        enabledModuleIds: Array.from(current),
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
+    setState(prev => {
+      if (prev.owner !== owner) return prev;
+      const set = new Set(prev.config.enabledModuleIds);
+      if (enabled) set.add(moduleId); else set.delete(moduleId);
+      const config = applyUpdate(store() ?? memory, owner, prev.config, { enabledModuleIds: Array.from(set) });
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: owner })));
+      return { owner, config };
     });
-  }, []);
+  }, [owner]);
 
   const toggleAutomation = useCallback((automationId: string, enabled: boolean) => {
-    setConfig(prev => {
-      const current = new Set(prev.enabledAutomationIds);
-      if (enabled) {
-        current.add(automationId);
-      } else {
-        current.delete(automationId);
-      }
-      const next = { 
-        ...prev, 
-        enabledAutomationIds: Array.from(current),
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
+    setState(prev => {
+      if (prev.owner !== owner) return prev;
+      const set = new Set(prev.config.enabledAutomationIds);
+      if (enabled) set.add(automationId); else set.delete(automationId);
+      const config = applyUpdate(store() ?? memory, owner, prev.config, { enabledAutomationIds: Array.from(set) });
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: owner })));
+      return { owner, config };
     });
-  }, []);
+  }, [owner]);
 
   const setAutomationMode = useCallback((automationId: string, mode: 'available' | 'planned' | 'dry-run') => {
-    setConfig(prev => {
-      const next = {
-        ...prev,
-        automationModes: {
-          ...prev.automationModes,
-          [automationId]: mode
-        },
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
+    setState(prev => {
+      if (prev.owner !== owner) return prev;
+      const config = applyUpdate(store() ?? memory, owner, prev.config, { automationModes: { ...prev.config.automationModes, [automationId]: mode } });
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: owner })));
+      return { owner, config };
     });
-  }, []);
+  }, [owner]);
 
-  return {
-    config,
-    isLoaded,
-    updateConfig,
-    toggleModule,
-    toggleAutomation,
-    setAutomationMode
-  };
+  return { config: current.config, isLoaded: mounted && session.isLoaded, updateConfig, toggleModule, toggleAutomation, setAutomationMode };
 }

@@ -8,7 +8,7 @@
 #  Features:
 #    • Poll interval:  30 s (configurable via WATCHDOG_INTERVAL)
 #    • Back-off:       waits 5 s before first restart, then 15 s on repeat crash
-#    • Crash log:      logs/hub-watchdog.log  (auto-rotated at 5 MB)
+#    • Crash log:      .nucleus/logs/hub-watchdog.log (1 MiB + one backup)
 #    • PID file:       logs/hub-watchdog.pid
 #    • SIGUSR1:        print live status to log
 #    • SIGTERM/INT:    clean shutdown
@@ -25,10 +25,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 # ── Configuration ─────────────────────────────────────────────────────────────
-LOG_DIR="$REPO_ROOT/logs"
-LOG_FILE="$LOG_DIR/hub-watchdog.log"
-PID_FILE="$LOG_DIR/hub-watchdog.pid"
-LOG_MAX_BYTES=5242880   # 5 MB
+LOG_DIR="$REPO_ROOT/.nucleus/logs"
+PID_DIR="$REPO_ROOT/logs"
+PID_FILE="$PID_DIR/hub-watchdog.pid"
 
 WATCHDOG_INTERVAL="${WATCHDOG_INTERVAL:-30}"  # seconds between health polls
 
@@ -42,15 +41,16 @@ DEC_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GQS_PORT="${GQS_PORT:-5175}"
 OLLAMA_PORT="11434"
 
-mkdir -p "$LOG_DIR"
+mkdir -p "$LOG_DIR" "$PID_DIR"
 echo $$ > "$PID_FILE"
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 _log() {
   local level="$1"; shift
   local ts; ts="$(date '+%Y-%m-%dT%H:%M:%S')"
-  printf "[%s] [%-7s] %s\n" "$ts" "$level" "$*" >> "$LOG_FILE"
-  # Console output for the session that started the watchdog
+  # The caller (launchd/start-hub-full) captures this stream with log-stream.mjs,
+  # which is the sole owner of the bounded file and can rotate without leaving
+  # this long-lived process attached to a renamed inode.
   printf "[WATCHDOG] [%s] %s\n" "$level" "$*" >&2
 }
 log_info()  { _log "INFO"    "$@"; }
@@ -58,13 +58,6 @@ log_warn()  { _log "WARN"    "$@"; }
 log_error() { _log "ERROR"   "$@"; }
 log_ok()    { _log "OK"      "$@"; }
 log_start() { _log "START"   "$@"; }
-
-rotate_log() {
-  if [[ -f "$LOG_FILE" ]] && [[ $(stat -f%z "$LOG_FILE" 2>/dev/null || stat -c%s "$LOG_FILE" 2>/dev/null || echo 0) -ge $LOG_MAX_BYTES ]]; then
-    mv "$LOG_FILE" "${LOG_FILE}.1"
-    log_info "Log rotated (previous: ${LOG_FILE}.1)"
-  fi
-}
 
 # ── TCP port probe ─────────────────────────────────────────────────────────────
 port_open() { nc -z -w2 127.0.0.1 "$1" 2>/dev/null; }
@@ -81,8 +74,8 @@ _restart_api() {
     log_error "API server binary not found at $API_SERVER_ENTRY — cannot restart"
     return 1
   fi
-  PORT="$API_PORT" HOST=0.0.0.0 node "$API_SERVER_ENTRY" \
-    >> "$LOG_DIR/api-server.log" 2>&1 &
+  node "$SCRIPT_DIR/log-stream.mjs" "$REPO_ROOT/.nucleus/logs/api-server.log" -- \
+    env PORT="$API_PORT" HOST=0.0.0.0 node "$API_SERVER_ENTRY" &
   _SVC_PIDS[api]=$!
   log_ok "API server restarted (PID ${_SVC_PIDS[api]})"
 }
@@ -93,8 +86,8 @@ _restart_nucleus_encoder() {
     log_warn "nucleus-field-server.js not built — skipping encoder restart"
     return 0
   fi
-  HOST=0.0.0.0 PORT="$ENC_PORT" NUCLEUS_MODE=encoder node "$NUCLEUS_JS" \
-    >> "$LOG_DIR/nucleus-encoder.log" 2>&1 &
+  node "$SCRIPT_DIR/log-stream.mjs" "$REPO_ROOT/.nucleus/logs/nucleus-encoder.log" -- \
+    env HOST=0.0.0.0 PORT="$ENC_PORT" NUCLEUS_MODE=encoder node "$NUCLEUS_JS" &
   _SVC_PIDS[encoder]=$!
   log_ok "Nucleus encoder restarted (PID ${_SVC_PIDS[encoder]})"
 }
@@ -105,8 +98,8 @@ _restart_nucleus_decoder() {
     log_warn "nucleus-field-server.js not built — skipping decoder restart"
     return 0
   fi
-  HOST=0.0.0.0 PORT="$DEC_PORT" NUCLEUS_MODE=decoder node "$NUCLEUS_JS" \
-    >> "$LOG_DIR/nucleus-decoder.log" 2>&1 &
+  node "$SCRIPT_DIR/log-stream.mjs" "$REPO_ROOT/.nucleus/logs/nucleus-decoder.log" -- \
+    env HOST=0.0.0.0 PORT="$DEC_PORT" NUCLEUS_MODE=decoder node "$NUCLEUS_JS" &
   _SVC_PIDS[decoder]=$!
   log_ok "Nucleus decoder restarted (PID ${_SVC_PIDS[decoder]})"
 }
@@ -181,8 +174,6 @@ while true; do
   wait $!
 
   TICK=$((TICK + 1))
-  rotate_log
-
   _check_and_restart api     "$API_PORT"
   _check_and_restart encoder "$ENC_PORT"
   _check_and_restart decoder "$DEC_PORT"

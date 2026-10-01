@@ -3,7 +3,7 @@
  * Propose → review → execute shell commands and SQL maintenance on the local machine.
  * Every executed command is hashed and stored for the GP chain.
  */
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { execFile as nodeExecFile } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { promisify } from "node:util";
@@ -11,9 +11,16 @@ import os from "node:os";
 import { pool } from "@workspace/db";
 import { resolveOpenAICompatEndpoint } from "../lib/localAiConfig.js";
 import { logInference } from "../lib/inferenceAudit.js";
-import { requireAuth, verifyToken } from "../middleware/security.js";
+import { getUserEmail, requireAdmin, requireAuth, verifyToken } from "../middleware/security.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
 import { approvedReadOnlyCommand } from "../lib/spiderclaw-readonly-command.js";
 import { recordInternalAgentActivity, recordInternalActivityInvocation, type InternalActivityEvent } from "../services/internalAgentActivityRecorder.js";
+import {
+  executeReadOnlySkill,
+  getCatalog,
+  getPublicCatalogEnvelope,
+  getResponseReadiness,
+} from "../services/cyberOverwatchCatalog.js";
 
 const execFileAsync = promisify(nodeExecFile);
 const router = Router();
@@ -26,6 +33,138 @@ router.use("/agent", (_req, res, next) => {
   }
   next();
 });
+
+function requireLocalOverwatchActivation(req: Request, res: Response, next: NextFunction): void {
+  const address = req.socket.remoteAddress?.replace(/^::ffff:/, "");
+  const isLoopback = address === "127.0.0.1" || address === "::1";
+  if (process.env.SPIDERCLAW_LOCAL_COMMANDS !== "1" || !isLoopback) {
+    res.status(503).json({ error: "Local Cyber Overwatch activation is not available" });
+    return;
+  }
+  next();
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// The public catalog is package-owned static data only. Keep both catalog
+// routes ahead of the broad authentication wall in routes/index.ts.
+router.get("/overwatch/catalog", (_req, res) => {
+  try {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json(getPublicCatalogEnvelope());
+  } catch {
+    res.status(503).json({ error: "Shared Cyber Overwatch catalog is unavailable" });
+  }
+});
+
+// Native GUI parity deliberately returns the package envelope unchanged.
+router.get("/native/overwatch/catalog", (_req, res) => {
+  try {
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.json(getCatalog());
+  } catch {
+    res.status(503).json({ error: "Shared Cyber Overwatch catalog is unavailable" });
+  }
+});
+
+router.post(
+  "/overwatch/observe",
+  requireClerkAdminOrLegacyAuth,
+  requireAdmin,
+  requireLocalOverwatchActivation,
+  async (req: Request, res: Response): Promise<void> => {
+    const body: unknown = req.body;
+    if (!isRecord(body) || Object.keys(body).some((key) => !["skillId", "projectId"].includes(key))) {
+      res.status(400).json({ error: "Only skillId and optional projectId are accepted" });
+      return;
+    }
+
+    const skillId = body.skillId;
+    if (typeof skillId !== "string") {
+      res.status(400).json({ error: "skillId is required" });
+      return;
+    }
+    const catalog = getCatalog();
+    const skill = catalog.skills.find((entry) => entry.id === skillId);
+    if (!skill) {
+      res.status(400).json({ error: "unknown_skill_id" });
+      return;
+    }
+    if (skill.access !== "read_only" || skill.executionStatus !== "available") {
+      res.status(403).json({ error: "skill_unavailable", skillId });
+      return;
+    }
+    if (!["host.processes", "host.listeners", "host.security-posture"].includes(skillId)) {
+      res.status(403).json({ error: "skill_not_enabled_for_observation", skillId });
+      return;
+    }
+    const actor = getUserEmail(req);
+    if (!actor || actor.startsWith("unverified:")) {
+      res.status(401).json({ error: "verified_actor_required" });
+      return;
+    }
+
+    let projectScope: { projectId: number; ownerVerified: true } | null = null;
+    if (body.projectId !== undefined) {
+      const projectId = body.projectId;
+      if (typeof projectId !== "number" || !Number.isSafeInteger(projectId) || projectId <= 0) {
+        res.status(400).json({ error: "invalid_project_id" });
+        return;
+      }
+      try {
+        const { rows } = await pool.query<{ owner_email: string | null }>(
+          "SELECT owner_email FROM qs_projects WHERE id = $1",
+          [projectId],
+        );
+        if (!rows[0]) {
+          res.status(404).json({ error: "project_not_found" });
+          return;
+        }
+        if (String(rows[0].owner_email ?? "").trim().toLowerCase() !== actor.toLowerCase()) {
+          res.status(403).json({ error: "project_owner_required" });
+          return;
+        }
+        projectScope = { projectId, ownerVerified: true };
+      } catch {
+        res.status(503).json({ error: "project_scope_unavailable" });
+        return;
+      }
+    }
+
+    // The installer must explicitly enable local commands, and this API is
+    // only a macOS-local activation surface. Cloud/Linux API hosts cannot
+    // collect their own host state through this route.
+    if (process.platform !== "darwin") {
+      res.status(503).json({ error: "Local Cyber Overwatch observations require a Darwin host" });
+      return;
+    }
+
+    try {
+      const observation = await executeReadOnlySkill(skillId);
+      res.setHeader("Cache-Control", "no-store");
+      res.json({
+        source: {
+          catalogVersion: catalog.version,
+          catalogDigest: catalog.checksum,
+          checksumAlgorithm: catalog.checksumAlgorithm,
+          checksumIsSignature: false,
+        },
+        actor,
+        project: projectScope,
+        observation,
+        readiness: getResponseReadiness(),
+        cloudC2: {
+          status: "unknown",
+          reason: "No verified signed node record was supplied; cloud C2 state and model stages are not inferred.",
+        },
+      });
+    } catch {
+      res.status(503).json({ error: "Cyber Overwatch read-only observation failed" });
+    }
+  },
+);
 
 export async function ledgerScope(req: any, projectId: unknown) {
   if (projectId === undefined || projectId === null || projectId === "") return null;

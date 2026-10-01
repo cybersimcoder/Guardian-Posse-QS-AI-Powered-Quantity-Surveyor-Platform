@@ -1697,11 +1697,11 @@ export const cmmcEvidenceArtifactsTable = pgTable("cmmc_evidence_artifacts", {
   artifactsOwnerIdx:      index("cmmc_ea_owner_idx").on(t.ownerEmail),
   artifactsProjectIdx:    index("cmmc_ea_project_idx").on(t.projectId),
   artifactsSourceIdx:     index("cmmc_ea_source_idx").on(t.sourceType, t.sourceRecordId),
-  artifactsOtcomplySourceUniqueIdx: uniqueIndex("cmmc_ea_otcomply_source_unique")
-    .on(t.sourceType, t.sourceRecordId)
+  artifactsOtcomplySourceUniqueIdx: uniqueIndex("cmmc_ea_otcomply_tenant_source_unique")
+    .on(t.ownerEmail, t.sourceType, t.sourceRecordId)
     .where(sql`source_type = 'otcomply' AND source_record_id IS NOT NULL`),
-  artifactsCollectorSourceUniqueIdx: uniqueIndex("cmmc_ea_collector_source_unique")
-    .on(t.sourceType, t.sourceRecordId)
+  artifactsCollectorSourceUniqueIdx: uniqueIndex("cmmc_ea_collector_tenant_source_unique")
+    .on(t.ownerEmail, t.sourceType, t.sourceRecordId)
     .where(sql`source_type = 'collector' AND source_record_id IS NOT NULL`),
   artifactsVerigateSourceUniqueIdx: uniqueIndex("cmmc_ea_verigate_source_unique")
     .on(t.ownerEmail, t.sourceType, t.sourceRecordId)

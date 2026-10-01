@@ -363,8 +363,13 @@ export interface JobMatchResult {
 // extractTags() on title+description, then haystackContains() the
 // candidate's skills/title/etc against each tag — symmetric with how
 // /me/resume/match-scouts already works. Range 0..100.
-function scoreJobAgainstResume(job: NormalizedBoardJob, parsed: ParsedResume, extractedText?: string | null): ScoredBoardJob["fit"] {
-  const jobTags = extractTags(job.title, job.description ?? "");
+export function scoreResumeAgainstJob(
+  parsed: ParsedResume,
+  title: string,
+  description?: string | null,
+  extractedText?: string | null,
+): ScoredBoardJob["fit"] {
+  const jobTags = extractTags(title, description ?? "");
   // Build candidate haystack from sanitized structured fields + raw text
   // (same rationale as detectDomainHits — the structured parse misses
   // skills that are clearly present in the resume body).
@@ -390,6 +395,10 @@ function scoreJobAgainstResume(job: NormalizedBoardJob, parsed: ParsedResume, ex
   const denom = matched.length + missing.length || 1;
   const score = Math.round((matched.length / denom) * 100);
   return { score, matched, missing, extra: [] };
+}
+
+function scoreJobAgainstResume(job: NormalizedBoardJob, parsed: ParsedResume, extractedText?: string | null): ScoredBoardJob["fit"] {
+  return scoreResumeAgainstJob(parsed, job.title, job.description, extractedText);
 }
 
 export async function findTopJobMatches(parsed: ParsedResume, ownerKey: string, opts: { limit?: number; extractedText?: string | null } = {}): Promise<JobMatchResult> {

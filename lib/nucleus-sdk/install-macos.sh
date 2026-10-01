@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# macOS production installer. Installs a per-user launch agent so Keychain access
-# remains in the logged-in operator's security context.
+# Standalone macOS field-node installer. Do not invoke for a Mac Hub: the Hub
+# owns its encoder/decoder processes and their existing Keychain identities.
 set -euo pipefail
 
 INSTALL_DIR="${NUCLEUS_INSTALL_DIR:-/usr/local/lib/nucleus-field}"

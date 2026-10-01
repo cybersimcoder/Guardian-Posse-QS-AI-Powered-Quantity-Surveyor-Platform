@@ -10,13 +10,16 @@ export function resolveClerkEmailIdentity(user: {
   primaryEmailAddressId: string | null;
   emailAddresses: ClerkEmail[];
 }): { email: string | null; isAdmin: boolean } {
-  const primary = user.emailAddresses.find(address => address.id === user.primaryEmailAddressId);
-  // A secondary address can carry an admin identity, but only when Clerk has
-  // verified ownership. Never promote an unverified address on the account.
-  const admin = user.emailAddresses.find(address =>
-    address.verification?.status === "verified" && isAdminEmail(address.emailAddress));
+  const verifiedAddresses = user.emailAddresses.filter(address =>
+    address.verification?.status === "verified" && address.emailAddress.trim().length > 0);
+  // A verified secondary admin address retains the existing admin preference.
+  // All other API identities must also be proven by Clerk; never use an
+  // unverified primary/secondary address as an owner-scoped email.
+  const admin = verifiedAddresses.find(address => isAdminEmail(address.emailAddress));
+  const primary = verifiedAddresses.find(address => address.id === user.primaryEmailAddressId);
+  const resolved = admin ?? primary ?? verifiedAddresses[0];
   return {
-    email: admin?.emailAddress ?? primary?.emailAddress ?? null,
+    email: resolved?.emailAddress ?? null,
     isAdmin: !!admin,
   };
 }

@@ -1,7 +1,8 @@
 /**
  * SpiderClaw Core Operations API
  *
- * Routes (all mounted under /api/spiderclaw — no auth required):
+ * Routes mounted under /api/spiderclaw. Host pipeline operations require an
+ * authenticated administrator; bootstrap diagnostics have separate boundaries.
  *   GET  /posture          — CMMC L2 + NIST CSF + SOC II posture report
  *   POST /posture/push     — push posture bundle to gpcybersecurity.com relay
  *   POST /lace             — SCSL: site lace topology scan + hash
@@ -9,8 +10,9 @@
  *   GET  /verify           — SCWV: continuous integrity check
  *   POST /workflow/run     — agentic task via local LLM (Ollama)
  *
- * Intentionally unauthenticated — SpiderClaw operates before Clerk is
- * configured on the Pi. No sensitive data is ever returned.
+ * Offline administrators may use the existing signed local session without
+ * Clerk. Provider credentials, intake queues and relay actions are not public
+ * bootstrap capabilities.
  */
 import { Router, type Request, type Response } from "express";
 import * as fs from "node:fs";
@@ -18,6 +20,8 @@ import * as os from "node:os";
 import * as crypto from "node:crypto";
 import * as path from "node:path";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
+import { requireClerkAdminOrLegacyAuth } from "../middleware/clerkOrLegacyAdmin.js";
+import { requireAdmin } from "../middleware/security.js";
 import { detectTopics, buildKnowledgeContext } from "../lib/nuclear-dd-knowledge.js";
 import {
   appendGovernanceAction,
@@ -1383,7 +1387,7 @@ function pipelineReceiptHmac(entry: Omit<PipelineLogEntry, "receiptHmac">): stri
 }
 
 // GET /pipeline/status
-router.get("/pipeline/status", (_req: Request, res: Response) => {
+router.get("/pipeline/status", requireClerkAdminOrLegacyAuth, requireAdmin, (_req: Request, res: Response) => {
   const log = readPipelineLog();
   const lastPull = log.find(e => e.direction === "pull" && e.status === "ok");
   const lastPush = log.find(e => e.direction === "push" && e.status === "ok");
@@ -1416,7 +1420,7 @@ router.get("/pipeline/status", (_req: Request, res: Response) => {
 });
 
 // POST /pipeline/pull  — pull pending records from otcomply.com
-router.post("/pipeline/pull", async (_req: Request, res: Response) => {
+router.post("/pipeline/pull", requireClerkAdminOrLegacyAuth, requireAdmin, async (_req: Request, res: Response) => {
   const relayId   = process.env.GP_RELAY_ID       ?? null;
   const relayKey  = process.env.GP_RELAY_API_KEY  ?? null;
   const nodeKey   = process.env.OTCOMPLY_NODE_KEY ?? null;   // node-level auth
@@ -1494,7 +1498,7 @@ router.post("/pipeline/pull", async (_req: Request, res: Response) => {
 });
 
 // POST /pipeline/push  — seal intake queue and forward to gpcybersecurity.com
-router.post("/pipeline/push", async (_req: Request, res: Response) => {
+router.post("/pipeline/push", requireClerkAdminOrLegacyAuth, requireAdmin, async (_req: Request, res: Response) => {
   const relayId  = process.env.GP_RELAY_ID        ?? null;
   const relayKey = process.env.GP_RELAY_API_KEY   ?? null;
   const nodeKey  = process.env.OTCOMPLY_NODE_KEY  ?? null;
@@ -1589,7 +1593,7 @@ router.post("/pipeline/push", async (_req: Request, res: Response) => {
 });
 
 // GET /pipeline/log
-router.get("/pipeline/log", (_req: Request, res: Response) => {
+router.get("/pipeline/log", requireClerkAdminOrLegacyAuth, requireAdmin, (_req: Request, res: Response) => {
   const log = readPipelineLog();
   res.json({ log, count: log.length });
 });
@@ -1648,7 +1652,7 @@ async function delayMs(ms: number): Promise<void> {
 }
 
 // GET /pipeline/connections
-router.get("/pipeline/connections", (_req: Request, res: Response) => {
+router.get("/pipeline/connections", requireClerkAdminOrLegacyAuth, requireAdmin, (_req: Request, res: Response) => {
   const conns   = readConnections();
   const relayId = process.env.GP_RELAY_ID ?? null;
   const relayKey = process.env.GP_RELAY_API_KEY ?? null;
@@ -1695,7 +1699,7 @@ router.get("/pipeline/connections", (_req: Request, res: Response) => {
 });
 
 // POST /pipeline/test-connection
-router.post("/pipeline/test-connection", async (req: Request, res: Response) => {
+router.post("/pipeline/test-connection", requireClerkAdminOrLegacyAuth, requireAdmin, async (req: Request, res: Response) => {
   const { target } = req.body as { target?: "otcomply" | "gpcybersecurity" };
   if (target !== "otcomply" && target !== "gpcybersecurity") {
     res.status(400).json({ ok: false, error: "invalid_target", message: 'target must be "otcomply" or "gpcybersecurity"' });
@@ -1759,12 +1763,12 @@ router.post("/pipeline/test-connection", async (req: Request, res: Response) => 
 });
 
 // GET /pipeline/config
-router.get("/pipeline/config", (_req: Request, res: Response) => {
+router.get("/pipeline/config", requireClerkAdminOrLegacyAuth, requireAdmin, (_req: Request, res: Response) => {
   res.json({ ok: true, config: readPipelineConfig(), defaults: DEFAULT_PIPELINE_CONFIG });
 });
 
 // PUT /pipeline/config
-router.put("/pipeline/config", (req: Request, res: Response) => {
+router.put("/pipeline/config", requireClerkAdminOrLegacyAuth, requireAdmin, (req: Request, res: Response) => {
   const cur = readPipelineConfig();
   const u   = req.body as Partial<PipelineConfig>;
   const merged: PipelineConfig = {
@@ -1780,7 +1784,7 @@ router.put("/pipeline/config", (req: Request, res: Response) => {
 });
 
 // POST /pipeline/retry-push — re-attempt last push with exponential back-off
-router.post("/pipeline/retry-push", async (_req: Request, res: Response) => {
+router.post("/pipeline/retry-push", requireClerkAdminOrLegacyAuth, requireAdmin, async (_req: Request, res: Response) => {
   const config   = readPipelineConfig();
   const relayId  = process.env.GP_RELAY_ID  ?? null;
   const relayKey = process.env.GP_RELAY_API_KEY ?? null;

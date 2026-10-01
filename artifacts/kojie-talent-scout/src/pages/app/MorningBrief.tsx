@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Download, RefreshCw, Sunrise } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -7,6 +7,8 @@ import { API_BASE, recruitingHeaders } from "@/lib/recruitingApi";
 import { getDailyActionBrief } from "@/lib/api";
 import { getBriefSchedule, saveBriefSchedule } from "@/lib/dailyBriefSchedule";
 import { useSession } from "@/lib/auth";
+import { ownerKey } from "@/lib/recruiting-forward-plan";
+import { ScoutPriorityBoard } from "@/components/ScoutPriorityBoard";
 import { bg, border, btnPrimary, btnSecondary, card, gold, inpStyle, muted, selStyle, teal, text } from "@/lib/jobsShared";
 
 type PipelineRow = {
@@ -109,22 +111,29 @@ export default function MorningBriefPage() {
 }
 
 function MorningBrief() {
-  const [pipeline, setPipeline] = useState<PipelineRow[]>([]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
-  const [schedulerRuns, setSchedulerRuns] = useState<SchedulerRun[]>([]);
+  const session = useSession();
+  void session;
+  const actor = ownerKey();
+  const actorRef = useRef(actor);
+  actorRef.current = actor;
+  const abortRef = useRef<AbortController | null>(null);
+  const [store, setStore] = useState<{ actor: string; pipeline: PipelineRow[]; contacts: Contact[]; runs: SchedulerRun[]; at: Date } | null>(null);
+  // Display is bound to the actor that fetched it, immediately, before any cleanup effect.
+  const mine = store && store.actor === actor ? store : null;
+  const pipeline = mine?.pipeline ?? [];
+  const contacts = mine?.contacts ?? [];
+  const schedulerRuns = mine?.runs ?? [];
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [refreshedAt, setRefreshedAt] = useState<Date | null>(null);
   const [view, setView] = useState<"today" | "overdue" | "all">("today");
   const [stage, setStage] = useState("active");
   const [query, setQuery] = useState("");
-  const session = useSession();
   const queryClient = useQueryClient();
   const [scheduleTime, setScheduleTime] = useState("08:00");
   const [scheduleZone, setScheduleZone] = useState("America/New_York");
   const [scheduleMessage, setScheduleMessage] = useState("");
   const scheduleQ = useQuery({
-    queryKey: ["recruiting", "daily-brief-schedule"],
+    queryKey: ["recruiting", "daily-brief-schedule", actor],
     queryFn: getBriefSchedule,
     staleTime: 30_000,
     refetchInterval: 60_000,
@@ -138,40 +147,54 @@ function MorningBrief() {
     mutationFn: saveBriefSchedule,
     onSuccess: () => {
       setScheduleMessage("Schedule saved.");
-      void queryClient.invalidateQueries({ queryKey: ["recruiting", "daily-brief-schedule"] });
+      void queryClient.invalidateQueries({ queryKey: ["recruiting", "daily-brief-schedule", actorRef.current] });
     },
     onError: () => setScheduleMessage("Could not save the schedule."),
   });
   const dailyQ = useQuery({
-    queryKey: ["recruiting", "daily-action-brief"],
+    queryKey: ["recruiting", "daily-action-brief", actor],
     queryFn: getDailyActionBrief,
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
 
   const load = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const forActor = actorRef.current;
+    const opts = { headers: recruitingHeaders(), signal: controller.signal };
     setLoading(true);
     setError("");
     try {
       const [pipelineRes, contactsRes, runsRes] = await Promise.all([
-        fetch(`${API_BASE}/api/recruiting/pipeline`, { headers: recruitingHeaders() }),
-        fetch(`${API_BASE}/api/recruiting/contacts`, { headers: recruitingHeaders() }),
-        fetch(`${API_BASE}/api/recruiting/scheduler-runs`, { headers: recruitingHeaders() }),
+        fetch(`${API_BASE}/api/recruiting/pipeline`, opts),
+        fetch(`${API_BASE}/api/recruiting/contacts`, opts),
+        fetch(`${API_BASE}/api/recruiting/scheduler-runs`, opts),
       ]);
       if (!pipelineRes.ok || !contactsRes.ok || !runsRes.ok) throw new Error("Recruiting data or scheduler evidence is temporarily unavailable.");
       const [pipelineJson, contactsJson, runsJson] = await Promise.all([pipelineRes.json(), contactsRes.json(), runsRes.json()]);
-      setPipeline(Array.isArray(pipelineJson) ? pipelineJson : []);
-      setContacts(Array.isArray(contactsJson) ? contactsJson : []);
-      setSchedulerRuns(Array.isArray(runsJson?.runs) ? runsJson.runs : []);
-      setRefreshedAt(new Date());
+      if (controller.signal.aborted || actorRef.current !== forActor) return;
+      setStore({
+        actor: forActor,
+        pipeline: Array.isArray(pipelineJson) ? pipelineJson : [],
+        contacts: Array.isArray(contactsJson) ? contactsJson : [],
+        runs: Array.isArray(runsJson?.runs) ? runsJson.runs : [],
+        at: new Date(),
+      });
     } catch (e) {
+      if (controller.signal.aborted || actorRef.current !== forActor) return;
       setError(e instanceof Error ? e.message : "Morning brief could not be loaded.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    setError("");
+    void load();
+    return () => abortRef.current?.abort();
+  }, [load, actor]);
 
   const rows = useMemo<BriefRow[]>(() => {
     const contactById = new Map(contacts.map((contact) => [Number(contact.id), contact]));
@@ -245,6 +268,8 @@ function MorningBrief() {
         ))}
       </section>
 
+      <ScoutPriorityBoard />
+
       <section aria-label="Morning brief schedule" style={{ background: card, border: `1px solid ${border}`, borderRadius: 10, padding: 16, marginBottom: 14 }}>
         <h2 style={{ color: teal, fontSize: 16, margin: 0 }}>Prepare my brief each morning</h2>
         <p style={{ color: muted, fontSize: 11, margin: "6px 0 12px" }}>
@@ -278,7 +303,7 @@ function MorningBrief() {
               {scheduleMessage && <div role="status" style={{ color: scheduleMutation.isError ? "#fca5a5" : teal, fontSize: 11, marginTop: 8 }}>{scheduleMessage}</div>}
               <div style={{ color: muted, fontSize: 11, marginTop: 10 }}>
                 {scheduleQ.data.latest?.status === "completed"
-                  ? <>Last prepared brief: {String(scheduleQ.data.latest.business_date).slice(0, 10)} · {scheduleQ.data.latest.snapshot?.counts.tracked ?? 0} tracked candidates · prepared {scheduleQ.data.latest.generated_at ? new Date(scheduleQ.data.latest.generated_at).toLocaleString() : "date unavailable"}. This is a saved snapshot; the action plan below is live.</>
+                  ? <>Last prepared brief: {String(scheduleQ.data.latest.business_date).slice(0, 10)} · {scheduleQ.data.latest.snapshot?.counts.tracked ?? 0} tracked candidates · prepared {scheduleQ.data.latest.generated_at ? new Date(scheduleQ.data.latest.generated_at).toLocaleString() : "date unavailable"}. This is a rules-only saved snapshot, not AI output; the action plan below is live.</>
                   : scheduleQ.data.latest?.status === "failed"
                     ? <>The last preparation failed. The server retries a limited number of times; your live action plan remains available below.</>
                     : scheduleQ.data.latest?.status === "running"
@@ -382,7 +407,7 @@ function MorningBrief() {
           {["new", "contacted", "replied", "qualified", "interview", "offer", "hired", "rejected"].map((value) => <option key={value} value={value}>{value}</option>)}
         </select>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search candidate, role, company, owner…" style={{ ...inpStyle, minWidth: 280, flex: 1 }} />
-        <span style={{ color: muted, fontSize: 11 }}>Showing {filtered.length} of {rows.length} · {refreshedAt ? `refreshed ${refreshedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "not refreshed"}</span>
+        <span style={{ color: muted, fontSize: 11 }}>Showing {filtered.length} of {rows.length} · {mine ? `refreshed ${mine.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "not refreshed"}</span>
       </section>
 
       {error && <div role="alert" style={{ color: "#fca5a5", border: "1px solid #7f1d1d", background: "#450a0a55", padding: 12, borderRadius: 8, marginBottom: 12 }}>{error}</div>}

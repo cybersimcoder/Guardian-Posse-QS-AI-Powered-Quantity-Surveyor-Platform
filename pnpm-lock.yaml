@@ -133,6 +133,12 @@ importers:
 
   artifacts/ai-governance-evidence:
     dependencies:
+      '@clerk/react':
+        specifier: ^6.7.2
+        version: 6.7.2(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      '@clerk/themes':
+        specifier: ^2.4.57
+        version: 2.4.57(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@react-pdf/renderer':
         specifier: ^4.5.1
         version: 4.5.1(react@19.1.0)
@@ -398,6 +404,9 @@ importers:
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
+      '@workspace/cyber-overwatch':
+        specifier: workspace:*
+        version: link:../../lib/cyber-overwatch
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
@@ -2960,6 +2969,10 @@ importers:
         version: 5.9.3
 
   desktop/lsoa-agent:
+    dependencies:
+      '@workspace/cyber-overwatch':
+        specifier: workspace:*
+        version: link:../../lib/cyber-overwatch
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -3010,6 +3023,8 @@ importers:
         version: 19.1.0
 
   lib/cmmc-l2-practices: {}
+
+  lib/cyber-overwatch: {}
 
   lib/db:
     dependencies:

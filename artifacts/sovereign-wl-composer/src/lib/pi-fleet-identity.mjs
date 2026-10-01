@@ -1,12 +1,17 @@
-// Platform-local auth is carried by gp_token. This decoded claim is ONLY a
-// presentation/cache key; the API still authenticates and scopes every request.
-export function platformSubject(token) {
+// These decoded, server-issued claims are ONLY presentation/cache keys. The
+// API still authenticates and resolves owner scope for every request.
+export function fleetIdentitySubject(token) {
   if (!token) return null;
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload.source === 'platform' && typeof payload.sub === 'string' && payload.sub
-      ? `platform:${payload.sub}`
-      : null;
+    if (payload.source === 'platform' && typeof payload.sub === 'string' && payload.sub) {
+      return `platform:${payload.sub}`;
+    }
+    if (payload.source === 'clerk' && typeof payload.clerkUserId === 'string' &&
+        /^user_[A-Za-z0-9_-]+$/.test(payload.clerkUserId)) {
+      return `clerk:${payload.clerkUserId}`;
+    }
+    return null;
   } catch {
     return null;
   }

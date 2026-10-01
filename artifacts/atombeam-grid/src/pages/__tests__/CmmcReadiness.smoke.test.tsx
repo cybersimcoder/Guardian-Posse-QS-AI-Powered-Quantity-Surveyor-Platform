@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, beforeAll, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 vi.mock("@tanstack/react-query", () => ({
   useQuery:       () => ({ data: undefined, isLoading: true, isError: false }),
@@ -32,5 +32,12 @@ describe("atombeam-grid CmmcReadiness — smoke", () => {
   it("renders without throwing", async () => {
     const { default: C } = await import("../CmmcReadiness");
     expect(() => render(React.createElement(C))).not.toThrow();
+  });
+  it("hands off evidence exports to the canonical owner-authenticated package UI", async () => {
+    const { default: C } = await import("../CmmcReadiness");
+    render(React.createElement(C));
+    expect(screen.getByRole("link", { name: /Open authenticated evidence snapshots/ }).getAttribute("href"))
+      .toBe("/ai-governance-evidence/packages");
+    expect(screen.queryByText("POA&M Spreadsheet")).toBeNull();
   });
 });

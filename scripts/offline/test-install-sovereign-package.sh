@@ -3,9 +3,20 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+ROLE_ROOT="$TMP/role-guard"
 FAKE="$TMP/repo"; mkdir -p "$FAKE/scripts/offline" "$FAKE/artifacts/api-server/src/data"
 mkdir -p "$FAKE/node_modules" "$TMP/bin"
 cp "$ROOT/scripts/offline/install-sovereign-package.sh" "$FAKE/scripts/offline/"
+sed -i "s|ROLE_GUARD_ROOT=\"/\"|ROLE_GUARD_ROOT=\"$ROLE_ROOT\"|" "$FAKE/scripts/offline/install-sovereign-package.sh"
+cat >"$TMP/bin/uname" <<'SH'
+#!/usr/bin/env bash
+case "${1:-}" in
+  -s) printf 'Linux\n' ;;
+  -m) printf 'x86_64\n' ;;
+  *) exec /usr/bin/uname "$@" ;;
+esac
+SH
+chmod +x "$TMP/bin/uname"
 for s in install.sh build-codebook.sh provision-governed-nucleus-runtime.sh finetune-regulations.sh start.sh; do
   printf '#!/usr/bin/env bash\necho %s >> "${STAGE_MARKER:?}"\nexit 0\n' "$s" >"$FAKE/scripts/offline/$s"; chmod +x "$FAKE/scripts/offline/$s"
 done
@@ -39,7 +50,7 @@ printf '#!/usr/bin/env bash\necho "psql (PostgreSQL) 15"\n' >"$TMP/bin/psql"
 printf '#!/usr/bin/env bash\n[ "$1" = list ] && { echo "llama3.1 latest"; exit 0; }\nexit 0\n' >"$TMP/bin/ollama"
 chmod +x "$TMP/bin/psql" "$TMP/bin/ollama"
 cat >"$FAKE/artifacts/api-server/src/data/sovereign-package-manifest.json" <<'JSON'
-{"manifestVersion":"1.0.0","packageId":"test-sovereign","version":"1","minimumDiskGb":0,"requiredTools":["bash","node"],"platforms":[{"id":"linux","architectures":[{"id":"x86_64"}]}],"regulationPacks":[{"id":"nrc"}],"components":[{"id":"calculator-runtime","dependencies":[],"secretReferences":["DATABASE_URL"],"readinessProbes":[{"type":"http","path":"/relative","expectedStatus":204,"authRequired":false}]},{"id":"evidence","optional":true,"dependencies":["calculator-runtime"],"secretReferences":["EVIDENCE_KEY"],"readinessProbes":[{"type":"http","url":"http://localhost:7340/distinct","expectedStatus":201,"authRequired":false},{"type":"http","url":"https://example.com/forbidden","expectedStatus":200,"authRequired":false},{"type":"http","path":"/private","expectedStatus":200,"authRequired":true}]}]}
+{"manifestVersion":"1.0.0","packageId":"test-sovereign","version":"1","minimumDiskGb":0,"requiredTools":["bash","node"],"platforms":[{"id":"linux","architectures":[{"id":"x86_64"},{"id":"aarch64"}]}],"supportMatrix":{"linux/x86_64":{"nativeServiceComponentIds":[]},"linux/aarch64":{"nativeServiceComponentIds":["spiderclaw"]}},"regulationPacks":[{"id":"nrc"}],"components":[{"id":"calculator-runtime","dependencies":[],"secretReferences":["DATABASE_URL"],"readinessProbes":[{"type":"http","path":"/relative","expectedStatus":204,"authRequired":false}]},{"id":"evidence","optional":true,"dependencies":["calculator-runtime"],"secretReferences":["EVIDENCE_KEY"],"readinessProbes":[{"type":"http","url":"http://localhost:7340/distinct","expectedStatus":201,"authRequired":false},{"type":"http","url":"https://example.com/forbidden","expectedStatus":200,"authRequired":false},{"type":"http","path":"/private","expectedStatus":200,"authRequired":true}]},{"id":"spiderclaw","optional":true,"requiredOnTargets":["linux/aarch64"],"platforms":["linux"],"architectures":["aarch64"],"dependencies":[],"readinessProbes":[]}]}
 JSON
 export STAGE_MARKER="$TMP/stages"
 # The production native-service declaration must authenticate every sourced
@@ -48,6 +59,7 @@ export STAGE_MARKER="$TMP/stages"
 if ! node - "$ROOT/artifacts/api-server/src/data/sovereign-package-manifest.json" "$ROOT" <<'NODE'
 const fs=require("fs"),path=require("path"),crypto=require("crypto");
 const [file,root]=process.argv.slice(2), component=JSON.parse(fs.readFileSync(file)).components.find(x=>x.id==="spiderclaw");
+if(component.optional!==true||!component.requiredOnTargets?.includes("linux/aarch64")) process.exit(1);
 const artifacts=component.deliveryIntegrity.artifacts, required=["native-service-controller","native-service-contract","native-service-systemd","native-service-runtime"];
 for(const kind of required) {
  const a=artifacts.find(x=>x.kind===kind&&(!x.platform||x.platform==="linux"));
@@ -70,6 +82,21 @@ for(const c of m.components) c.deliveryIntegrity={integrityScope:"delivered-arti
 fs.writeFileSync(file,JSON.stringify(m));
 NODE
 run() { PATH="$TMP/bin:$PATH" SOVEREIGN_REPO_ROOT="$FAKE" SOVEREIGN_CONFIG_DIR="$FAKE/.guardian-posse" bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"; }
+mkdir -p "$TMP/arm-bin"
+cat >"$TMP/arm-bin/uname" <<'SH'
+#!/usr/bin/env bash
+case "${1:-}" in
+  -s) printf 'Linux\n' ;;
+  -m) printf 'aarch64\n' ;;
+  *) exec /usr/bin/uname "$@" ;;
+esac
+SH
+chmod +x "$TMP/arm-bin/uname"
+run_arm() {
+  PATH="$TMP/arm-bin:$TMP/bin:$PATH" \
+    SOVEREIGN_REPO_ROOT="$FAKE" SOVEREIGN_CONFIG_DIR="$FAKE/.guardian-posse" \
+    bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"
+}
 run_root() {
   PATH="$TMP/bin:$PATH" unshare -Ur env \
     PATH="$TMP/bin:$PATH" \
@@ -78,6 +105,18 @@ run_root() {
     STAGE_MARKER="$STAGE_MARKER" \
     bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"
 }
+run_arm_root() {
+  PATH="$TMP/arm-bin:$TMP/bin:$PATH" unshare -Ur env \
+    PATH="$TMP/arm-bin:$TMP/bin:$PATH" \
+    SOVEREIGN_REPO_ROOT="$FAKE" \
+    SOVEREIGN_CONFIG_DIR="$FAKE/.guardian-posse" \
+    STAGE_MARKER="$STAGE_MARKER" \
+    bash "$FAKE/scripts/offline/install-sovereign-package.sh" "$@"
+}
+grep -Fq 'const governedAcceptanceReady=!spiderclawIncluded;' "$FAKE/scripts/offline/install-sovereign-package.sh" &&
+  grep -Fq '&&governedAcceptanceReady' "$FAKE/scripts/offline/install-sovereign-package.sh" &&
+  grep -Fq 'ownerBoundReceiptRelay:"NOT_READY:' "$FAKE/scripts/offline/install-sovereign-package.sh" ||
+  { echo "FAIL SpiderClaw package readiness must require governed-action and owner-bound receipt evidence"; exit 1; }
 plan1="$(run --mode offline --component evidence --regulation-pack nrc --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --plan-only)"
 plan2="$(run --mode offline --regulation-pack nrc --component evidence --secret-ref EVIDENCE_KEY=vault://evidence --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only)"
 [ "$plan1" = "$plan2" ] || { echo "FAIL deterministic plan"; exit 1; }
@@ -85,7 +124,31 @@ grep -q 'Manifest version: 1.0.0' <<<"$plan1" && grep -q 'Included components: \
   { echo "FAIL component dependency closure plan"; exit 1; }
 [ "$(run --mode offline --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only | grep 'Included components:')" = 'Included components: ["calculator-runtime"]; regulation packs: []' ] ||
   { echo "FAIL default non-optional components"; exit 1; }
+[ "$(run_arm --mode offline --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only | grep 'Included components:')" = 'Included components: ["calculator-runtime","spiderclaw"]; regulation packs: []' ] ||
+  { echo "FAIL SpiderClaw is not a default on supported ARM64 Linux"; exit 1; }
+[ "$(run_arm --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --plan-only | grep 'Included components:')" = 'Included components: ["calculator-runtime","evidence","spiderclaw"]; regulation packs: []' ] ||
+  { echo "FAIL explicit unrelated picks bypassed the mandatory Linux ARM64 SpiderClaw component"; exit 1; }
+[[ "$(run --mode offline --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only | grep 'Included components:')" != *spiderclaw* ]] ||
+  { echo "FAIL unsupported x86_64 default unexpectedly selected SpiderClaw"; exit 1; }
+set +e
+unsupported_spider="$(run --mode offline --component spiderclaw --secret-ref DATABASE_URL=vault://db --non-interactive --plan-only 2>&1)"; unsupported_spider_rc=$?
+set -e
+[ "$unsupported_spider_rc" -ne 0 ] && grep -q 'Manifest validation failed' <<<"$unsupported_spider" ||
+  { echo "FAIL explicit unsupported SpiderClaw selection was not rejected"; exit 1; }
 [ ! -e "$FAKE/.guardian-posse" ] || { echo "FAIL plan-only mutation"; exit 1; }
+mkdir -p "$ROLE_ROOT/etc/systemd/system"
+printf 'owned by pre-existing role\n' >"$ROLE_ROOT/etc/systemd/system/spiderclaw.service"
+printf '#!/usr/bin/env bash\necho spiderclaw-installer >> "${STAGE_MARKER:?}"\n' >"$FAKE/scripts/offline/install-spiderclaw.sh"
+chmod +x "$FAKE/scripts/offline/install-spiderclaw.sh"
+set +e
+collision_out="$(run_arm_root --mode offline --component evidence --secret-ref DATABASE_URL=vault://db --secret-ref EVIDENCE_KEY=vault://evidence --non-interactive --skip-start 2>&1)"; collision_rc=$?
+set -e
+[ "$collision_rc" -ne 0 ] &&
+  grep -q 'Existing operational role state detected' <<<"$collision_out" &&
+  [ ! -e "$FAKE/.guardian-posse" ] &&
+  [ ! -e "$STAGE_MARKER" ] &&
+  grep -qx 'owned by pre-existing role' "$ROLE_ROOT/etc/systemd/system/spiderclaw.service" ||
+  { echo "FAIL role/unit collision was not refused before package mutation"; exit 1; }
 # Networking defaults to none and configuration is fail-closed until all three
 # explicit operator inputs are present. These are plan-only checks: no scanner
 # or network/device command can be invoked.

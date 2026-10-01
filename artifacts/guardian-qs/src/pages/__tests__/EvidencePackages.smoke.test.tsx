@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, screen } from "@testing-library/react";
 
 afterEach(cleanup);
 vi.mock("wouter", () => ({
@@ -26,5 +26,12 @@ describe("EvidencePackages — smoke", () => {
     const C = await load();
     render(<C />);
     expect(document.querySelector("[data-plugin-runtime-error-modal]")).toBeNull();
+  });
+  it("hands off to the canonical authenticated packages UI without legacy score/export claims", async () => {
+    const C = await load();
+    render(<C />);
+    expect(screen.getByRole("link", { name: "Open canonical evidence packages" }).getAttribute("href"))
+      .toBe("/ai-governance-evidence/packages");
+    expect(screen.queryByText("98 / 110 practices met")).toBeNull();
   });
 });

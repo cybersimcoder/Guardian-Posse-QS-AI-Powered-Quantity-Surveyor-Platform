@@ -8,8 +8,8 @@
 #  certifications from.
 #
 #  Optimised for Apple Silicon (M-series) with 16 GB+ unified memory.
-#  On M5 Max 48 GB the default model is llama3.1:32b; pass --model large to
-#  pull llama3.1:70b (~42 GB) for full capability.
+#  Re-runs preserve the model and provider in .env.offline. A first install uses
+#  Ollama's published llama3.2:3b tag; pass --model <tag> to select another tag.
 #
 #  Usage:
 #    bash scripts/offline/install-mac-hub.sh
@@ -17,7 +17,8 @@
 #
 #  Options:
 #    --port <n>          HTTP port for the hub API (default: 8080)
-#    --model <tag>       Ollama model tag  (default: llama3.1:32b)
+#    --full-platforms    Serve every Hub web platform; overrides CORE_ONLY=1
+#    --model <tag>       Exact Ollama model tag (default: llama3.2:3b)
 #    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
 #    --hub-ip <ip>       Override the auto-detected local IP that Pi nodes
 #                        should use to reach this hub (useful on multi-NIC Macs)
@@ -31,6 +32,14 @@
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
+#    --migrate-from <root>  Safely migrate live state from an old full checkout
+#    --backup-restore-confirmed
+#                        Required migration operator attestation: an approved,
+#                        consistent external PostgreSQL backup was restored
+#                        in isolation (the installer does not verify or copy it)
+#    --expected-source-commit <sha>
+#                        Exact Git commit required at the fresh destination;
+#                        old source HEAD is separately recorded and verified
 #
 #  What this script does (safe to re-run — every step is idempotent):
 #    1.  macOS + Homebrew guard
@@ -59,16 +68,21 @@ SKIP_MODEL=0
 WITH_ISABELLE=0
 UPDATE_URL_ONLY=0
 REMOVE_AUTOSTART=0
+MIGRATE_FROM=""
+BACKUP_RESTORE_CONFIRMED=0
+EXPECTED_SOURCE_COMMIT=""
+MIGRATION_APPLIED=0
 STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
+FULL_PLATFORMS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --port)       [[ $# -ge 2 ]] || { echo "ERROR: --port requires a value" >&2; exit 1; }
+    --port)       [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }
                   PORT_OVERRIDE="$2"; shift 2 ;;
-    --port=*)     PORT_OVERRIDE="${1#*=}"; shift ;;
-    --model)      [[ $# -ge 2 ]] || { echo "ERROR: --model requires a value" >&2; exit 1; }
+    --port=*)     PORT_OVERRIDE="${1#*=}"; [[ -n "$PORT_OVERRIDE" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }; shift ;;
+    --model)      [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }
                   MODEL_OVERRIDE="$2"; shift 2 ;;
-    --model=*)    MODEL_OVERRIDE="${1#*=}"; shift ;;
+    --model=*)    MODEL_OVERRIDE="${1#*=}"; [[ -n "$MODEL_OVERRIDE" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }; shift ;;
     --hub-ip)     [[ $# -ge 2 ]] || { echo "ERROR: --hub-ip requires a value" >&2; exit 1; }
                   HUB_IP_OVERRIDE="$2"; shift 2 ;;
     --hub-ip=*)   HUB_IP_OVERRIDE="${1#*=}"; shift ;;
@@ -83,9 +97,17 @@ while [[ $# -gt 0 ]]; do
     --advertise-host=*) ADVERTISE_HOST="${1#*=}"; shift ;;
     --skip-model)        SKIP_MODEL=1; shift ;;
     --strict-offline)    STRICT_OFFLINE=1; shift ;;
+    --full-platforms)    FULL_PLATFORMS=1; shift ;;
     --with-isabelle)     WITH_ISABELLE=1; shift ;;
     --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
     --remove-autostart)  REMOVE_AUTOSTART=1; shift ;;
+    --migrate-from) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }
+                       MIGRATE_FROM="$2"; shift 2 ;;
+    --migrate-from=*) MIGRATE_FROM="${1#*=}"; [[ -n "$MIGRATE_FROM" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }; shift ;;
+    --backup-restore-confirmed) BACKUP_RESTORE_CONFIRMED=1; shift ;;
+    --expected-source-commit) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }
+                              EXPECTED_SOURCE_COMMIT="$2"; shift 2 ;;
+    --expected-source-commit=*) EXPECTED_SOURCE_COMMIT="${1#*=}"; [[ -n "$EXPECTED_SOURCE_COMMIT" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }; shift ;;
     -h|--help)
       sed -n '2,/^[^#]/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -95,6 +117,18 @@ while [[ $# -gt 0 ]]; do
       exit 1 ;;
   esac
 done
+
+if [ -n "$MIGRATE_FROM" ]; then
+  [ "$BACKUP_RESTORE_CONFIRMED" = 1 ] ||
+    { echo "ERROR: --migrate-from requires --backup-restore-confirmed (operator attestation; not independent proof)." >&2; exit 1; }
+  [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9A-Fa-f]{40,64}$ ]] ||
+    { echo "ERROR: --migrate-from requires --expected-source-commit with the exact 40-64 digit Git commit." >&2; exit 1; }
+  [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
+    { echo "ERROR: --migrate-from cannot be combined with --update-url/--repair or --remove-autostart." >&2; exit 1; }
+else
+  [ "$BACKUP_RESTORE_CONFIRMED" = 0 ] && [ -z "$EXPECTED_SOURCE_COMMIT" ] ||
+    { echo "ERROR: --backup-restore-confirmed and --expected-source-commit require --migrate-from." >&2; exit 1; }
+fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
   # Homebrew service commands are retained for native host integration, but
@@ -107,34 +141,95 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+if [ -n "$MIGRATE_FROM" ]; then
+  command -v perl >/dev/null 2>&1 ||
+    { echo "ERROR: Perl is required for safe Mac Hub state migration." >&2; exit 1; }
+  perl "$REPO_ROOT/scripts/offline/migrate-mac-hub-state.pl" \
+    --source "$MIGRATE_FROM" --destination "$REPO_ROOT" \
+    --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+    --apply --backup-restore-confirmed ||
+    { echo "ERROR: live-state migration did not complete. If the private migration NOT_READY marker exists, startup is blocked until the exact migration command successfully resumes; do not remove the marker." >&2; exit 1; }
+  MIGRATION_APPLIED=1
+  # Rebase only the reviewed root-relative path variables in the caller's
+  # environment. External custody paths and all secret values are untouched.
+  for _migration_path_key in \
+    NUCLEUS_CODEBOOK_PATH SPIDERCLAW_STATE_DIR SPIDERCLAW_KEYS_DIR \
+    NUCLEUS_CREDENTIALS_DIR GOVERNED_NUCLEUS_STATE_DIR \
+    GOVERNED_NUCLEUS_ANCHOR_DIR GP_LOG_DIR GP_INSTALLATION_RECEIPT_PATH; do
+    _migration_path_value="${!_migration_path_key:-}"
+    case "$_migration_path_value" in
+      "$MIGRATE_FROM"/*)
+        export "$_migration_path_key=${REPO_ROOT}${_migration_path_value#"$MIGRATE_FROM"}"
+        ;;
+    esac
+  done
+fi
 source "$REPO_ROOT/scripts/offline/lib/network-address.sh"
 source "$REPO_ROOT/scripts/offline/lib/mac-hub-autostart-path.sh"
+source "$REPO_ROOT/scripts/offline/lib/hub-port-config.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
 
-# ── Model selection for Apple Silicon ─────────────────────────────────────────
-# Defaults by expected unified memory:
-#   ≥ 48 GB (M3 Max / M4 Max / M5 Max)  → llama3.1:32b  (safe default)
-#   large flag                           → llama3.1:70b  (~42 GB — needs 48 GB+)
-#   ≥ 32 GB (M2 Ultra / M3 Ultra)        → llama3.1:32b
-#   ≥ 16 GB (M2 Pro / M3 Pro)           → llama3.2:8b
-#   < 16 GB                              → llama3.2:3b
-if [ -z "$MODEL_OVERRIDE" ] || [ "$MODEL_OVERRIDE" = "large" ]; then
+# Read dotenv data as data, never source/eval an operator-controlled .env file.
+_read_env_value() {
+  local key="$1" value
+  [ -f "$ENV_FILE" ] || return 0
+  value="$(grep -m1 "^${key}=" "$ENV_FILE" 2>/dev/null | sed "s/^${key}=//" || true)"
+  case "$value" in
+    \"*\") value="${value#\"}"; value="${value%\"}" ;;
+    \'*\') value="${value#\'}"; value="${value%\'}" ;;
+  esac
+  printf '%s' "$value"
+}
+
+STORED_AI_PROVIDER="$(_read_env_value AI_PROVIDER_DEFAULT)"
+STORED_AI_LOCAL_BASE_URL="$(_read_env_value AI_LOCAL_BASE_URL)"
+STORED_AI_LOCAL_MODEL="$(_read_env_value AI_LOCAL_MODEL)"
+STORED_OFFLINE_MODEL="$(_read_env_value OFFLINE_MODEL)"
+STORED_NUCLEUS_CREDENTIALS_DIR="$(_read_env_value NUCLEUS_CREDENTIALS_DIR)"
+MODEL_ENV_BACKFILL=0
+if [ -n "$MODEL_OVERRIDE" ]; then
   if [ "$MODEL_OVERRIDE" = "large" ]; then
     OLLAMA_MODEL="llama3.1:70b"
   else
-    # Detect physical memory (sysctl on macOS)
-    MEM_BYTES="$(sysctl -n hw.memsize 2>/dev/null || echo 0)"
-    MEM_GB="$(( MEM_BYTES / 1073741824 ))"
-    if   [ "$MEM_GB" -ge 40 ]; then OLLAMA_MODEL="llama3.1:32b"
-    elif [ "$MEM_GB" -ge 24 ]; then OLLAMA_MODEL="llama3.1:32b"
-    elif [ "$MEM_GB" -ge 14 ]; then OLLAMA_MODEL="llama3.2:8b"
-    else                             OLLAMA_MODEL="llama3.2:3b"
-    fi
+    OLLAMA_MODEL="$MODEL_OVERRIDE"
   fi
+elif [ -n "$STORED_AI_LOCAL_MODEL" ] &&
+     { [ -z "$STORED_AI_PROVIDER" ] || [ "$STORED_AI_PROVIDER" = "local" ]; } &&
+     { [ -z "$STORED_AI_LOCAL_BASE_URL" ] || [ "$STORED_AI_LOCAL_BASE_URL" = "http://localhost:11434/v1" ]; }; then
+  # The existing local Ollama model is authoritative on an ordinary re-run.
+  OLLAMA_MODEL="$STORED_AI_LOCAL_MODEL"
+elif [ -n "$STORED_OFFLINE_MODEL" ] &&
+     { [ -z "$STORED_AI_PROVIDER" ] || [ "$STORED_AI_PROVIDER" = "local" ]; } &&
+     { [ -z "$STORED_AI_LOCAL_BASE_URL" ] || [ "$STORED_AI_LOCAL_BASE_URL" = "http://localhost:11434/v1" ]; }; then
+  OLLAMA_MODEL="$STORED_OFFLINE_MODEL"
+  if [ -z "$STORED_AI_LOCAL_MODEL" ]; then MODEL_ENV_BACKFILL=1; fi
+elif [ -n "${OFFLINE_MODEL:-}" ]; then
+  OLLAMA_MODEL="$OFFLINE_MODEL"
+  if [ -z "$STORED_AI_LOCAL_MODEL" ] &&
+     { [ -z "$STORED_AI_PROVIDER" ] || [ "$STORED_AI_PROVIDER" = "local" ]; } &&
+     { [ -z "$STORED_AI_LOCAL_BASE_URL" ] || [ "$STORED_AI_LOCAL_BASE_URL" = "http://localhost:11434/v1" ]; }; then
+    MODEL_ENV_BACKFILL=1
+  fi
+elif [ -z "$STORED_AI_LOCAL_MODEL" ] && [ ! -f "$ENV_FILE" ]; then
+  # One known published default only; avoid memory-based tags that may not exist.
+  OLLAMA_MODEL="llama3.2:3b"
+  MODEL_ENV_BACKFILL=1
+elif [ -z "$STORED_AI_LOCAL_MODEL" ] &&
+     { [ -z "$STORED_AI_PROVIDER" ] || [ "$STORED_AI_PROVIDER" = "local" ]; } &&
+     { [ -z "$STORED_AI_LOCAL_BASE_URL" ] || [ "$STORED_AI_LOCAL_BASE_URL" = "http://localhost:11434/v1" ]; }; then
+  OLLAMA_MODEL="llama3.2:3b"
+  MODEL_ENV_BACKFILL=1
 else
-  OLLAMA_MODEL="$MODEL_OVERRIDE"
+  # A different provider/model source remains untouched. Ollama is still kept
+  # independently ready for the Hub's local runtime capability.
+  OLLAMA_MODEL="llama3.2:3b"
+fi
+
+if [ -n "$OLLAMA_MODEL" ] && [[ ! "$OLLAMA_MODEL" =~ ^[A-Za-z0-9._/:+-]+$ ]]; then
+  echo "ERROR: invalid Ollama model tag '$OLLAMA_MODEL'; use --model with an exact tag." >&2
+  exit 1
 fi
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -147,6 +242,14 @@ info()  { echo -e "     $*"; }
 warn()  { echo -e "${YEL}  ⚠  $*${RST}"; }
 die()   { echo -e "${RED}  ✗  $*${RST}" >&2; echo "Questions? Email kojie@guardianposse.com" >&2; exit 1; }
 sep()   { echo -e "${BLD}────────────────────────────────────────────────────────────${RST}"; }
+
+_ollama_model_installed() {
+  local model="${1:-$OLLAMA_MODEL}"
+  command -v ollama >/dev/null 2>&1 &&
+    ollama list 2>/dev/null |
+      awk -v model="$model" 'NR > 1 && ($1 == model || $1 == model ":latest") { found=1 }
+        END { exit !found }'
+}
 
 # ── macOS guard ────────────────────────────────────────────────────────────────
 [ "$(uname -s)" = Darwin ] || die "This script is macOS only. For Linux, use scripts/offline/install.sh instead."
@@ -239,6 +342,18 @@ fi
 # reject protected roots before Homebrew, env, database, or plist changes.
 if [ "$UPDATE_URL_ONLY" != 1 ]; then
   gp_mac_hub_autostart_path_guard "$REPO_ROOT" "$REAL_HOME" || exit 1
+
+  # Do not mutate dependencies, .env.offline, documents, or launchd when any
+  # selected Hub listener is already occupied. Read only the port keys from the
+  # local config; never source or print credentials. Installation never adopts
+  # or stops an existing listener.
+  _PORT_GUARD_ARGS=(--env-file "$ENV_FILE" --local-config-only)
+  if [ "$FULL_PLATFORMS" = 1 ]; then _PORT_GUARD_ARGS+=(--full-platforms); fi
+  if [ -n "$PORT_OVERRIDE" ]; then _PORT_GUARD_ARGS+=(--api-port "$PORT_OVERRIDE"); fi
+  if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+    "${_PORT_GUARD_ARGS[@]}"; then
+    die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
+  fi
 fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────
@@ -372,9 +487,7 @@ strict_offline_preflight() {
       die "Strict offline mode requires an existing local Ollama installation; no Homebrew install will be attempted."
     curl -fsS http://127.0.0.1:11434/api/version >/dev/null 2>&1 ||
       die "Strict offline mode requires the local Ollama service to be running before installation."
-    ollama list 2>/dev/null |
-      awk -v model="$OLLAMA_MODEL" '$1 == model || $1 == model ":latest" { found=1 }
-        END { exit !found }' ||
+    _ollama_model_installed "$OLLAMA_MODEL" ||
       die "Strict offline mode requires model '$OLLAMA_MODEL' to be present locally; no model pull will be attempted."
 
     [ -f "$REPO_ROOT/pnpm-lock.yaml" ] &&
@@ -480,21 +593,23 @@ else
     [ "$i" -lt 30 ] || warn "Ollama did not respond after 30s."
   done
 
-  if [ "$SKIP_MODEL" = 1 ]; then
-    info "Skipping model pull (--skip-model)"
-  elif ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${OLLAMA_MODEL}"; then
+  if _ollama_model_installed "$OLLAMA_MODEL"; then
     ok "Model '$OLLAMA_MODEL' already pulled"
+  elif [ "$SKIP_MODEL" = 1 ]; then
+    die "--skip-model requested, but exact model '$OLLAMA_MODEL' is unavailable locally; install it with 'ollama pull $OLLAMA_MODEL' or select an installed tag."
   else
     [ "$STRICT_OFFLINE" != 1 ] ||
       die "Strict offline mode will not pull model '$OLLAMA_MODEL'; make it available locally and re-run."
-    info "Pulling $OLLAMA_MODEL — this may take a few minutes on first run..."
+    info "Pulling exact model tag $OLLAMA_MODEL — this may take a few minutes on first run..."
     if [ "$OLLAMA_MODEL" = "llama3.1:70b" ]; then
       warn "llama3.1:70b is ~42 GB — ensure you have 48 GB+ unified memory and ~50 GB disk."
       warn "Press Ctrl-C within 5 seconds to abort and choose a smaller model with --model."
       sleep 5
     fi
-    ollama pull "$OLLAMA_MODEL" \
-      || warn "Model pull failed. Pull manually later: ollama pull $OLLAMA_MODEL"
+    ollama pull "$OLLAMA_MODEL" ||
+      die "Ollama could not pull exact model tag '$OLLAMA_MODEL'; verify the published tag and network access, then re-run with --model <available-tag>."
+    _ollama_model_installed "$OLLAMA_MODEL" ||
+      die "Ollama pull completed but exact model '$OLLAMA_MODEL' is not listed; no fallback model will be selected."
   fi
 fi
 
@@ -539,7 +654,15 @@ set_env_var() {
 }
 # SYNC-MARKER-END: hub-env-set-fn
 
-HUB_PORT="${PORT_OVERRIDE:-8080}"
+STORED_HUB_PORT=""
+if STORED_HUB_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then
+  :
+else
+  _port_config_status=$?
+  [ "$_port_config_status" = 1 ] ||
+    die "The reserved Hub port configuration is not a supported literal; edit only numeric PORT settings and retry."
+fi
+HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"
 
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<ENVEOF
@@ -571,6 +694,7 @@ NUCLEUS_ENCODER_URL=http://localhost:7340
 NUCLEUS_DECODER_URL=http://localhost:7341
 NUCLEUS_CODEBOOK_PATH=${REPO_ROOT}/.nucleus/codebook.json
 SPIDERCLAW_STATE_DIR=${REPO_ROOT}/.nucleus/state
+SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys
 NUCLEUS_HUB=1
 #
 # ── Session security ──────────────────────────────────────────────────────────
@@ -647,15 +771,30 @@ else
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
   set_env_var "NUCLEUS_HUB"        "1"
-  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  if ! grep -q '^AI_PROVIDER_DEFAULT=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "AI_PROVIDER_DEFAULT" "local"
+  fi
+  if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
+    set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
-  set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
-  set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
+  fi
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^SPIDERCLAW_STATE_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_STATE_DIR" "${REPO_ROOT}/.nucleus/state"
+  fi
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
+  fi
   set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
   set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
   # SYNC-MARKER-END: hub-keys-update
   ok "Updated managed keys in existing $ENV_FILE"
+fi
+if [ "$FULL_PLATFORMS" = 1 ]; then
+  set_env_var "CORE_ONLY" "0"
 fi
 chmod 600 "$ENV_FILE"
 ok "Local Hub configuration is owner-only at $ENV_FILE; start.sh loads it for pnpm services"
@@ -690,11 +829,20 @@ pnpm --filter @guardian-posse/nucleus-sdk run build
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if [ "$(id -un)" = "$REAL_USER" ]; then
-  node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
+    node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
+    node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
+    die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 else
   # A root-owned Keychain entry would be unusable by the user's launch agent.
   sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
     node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
+    node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
+    die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 fi
 
 step "6b. Applying database schema"
@@ -777,6 +925,9 @@ PLIST_DIR="${REAL_HOME}/Library/LaunchAgents"
 PLIST_FILE="$PLIST_DIR/com.guardianposse.hub.plist"
 LABEL="com.guardianposse.hub"
 START_SH="$REPO_ROOT/scripts/offline/start.sh"
+LOG_STREAM="$REPO_ROOT/scripts/offline/log-stream.mjs"
+LOG_DIR="${REAL_HOME}/Library/Logs/Guardian Posse"
+NODE_EXECUTABLE="$(command -v node)"
 
 # Resolve Homebrew bin for the plist PATH
 BREW_BIN="/opt/homebrew/bin"
@@ -805,6 +956,10 @@ cat > "$PLIST_FILE" <<PLIST
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-hub.log</string>
+    <string>--</string>
     <string>/bin/bash</string>
     <string>${START_SH}</string>
     <string>--no-open</string>
@@ -823,15 +978,17 @@ cat > "$PLIST_FILE" <<PLIST
     <string>${SERVICE_PATH}</string>
     <key>HOME</key>
     <string>${HOME}</string>
+    <key>GP_LOG_DIR</key>
+    <string>${LOG_DIR}</string>
   </dict>
 
   <key>WorkingDirectory</key>
   <string>${REPO_ROOT}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-hub.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-hub-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 PLIST
@@ -839,7 +996,7 @@ PLIST
 # bootstrap gui/<uid> targets the user's GUI session — no root/LaunchDaemons confusion
 launchctl bootstrap "gui/${REAL_UID}" "$PLIST_FILE"
 ok "Hub launchd service installed → $LABEL (user=${REAL_USER}  uid=${REAL_UID})"
-info "Logs: /tmp/guardianposse-hub.log"
+info "Logs: ${LOG_DIR}/launchd-hub.log (bounded, with one rotated backup)"
 
 # ── 7b. Tray app launchd plist (com.guardianposse.tray) ───────────────────────
 step "7b. Menu-bar tray app autostart (launchd)"
@@ -864,6 +1021,10 @@ cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
 
   <key>ProgramArguments</key>
   <array>
+    <string>${NODE_EXECUTABLE}</string>
+    <string>${LOG_STREAM}</string>
+    <string>${LOG_DIR}/launchd-tray.log</string>
+    <string>--</string>
     <string>${ELECTRON_BIN}</string>
     <string>${MACOS_APP_DIR}</string>
   </array>
@@ -894,15 +1055,15 @@ cat > "$TRAY_PLIST_FILE" <<TRAY_PLIST
   <string>${MACOS_APP_DIR}</string>
 
   <key>StandardOutPath</key>
-  <string>/tmp/guardianposse-tray.log</string>
+  <string>/dev/null</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/guardianposse-tray-err.log</string>
+  <string>/dev/null</string>
 </dict>
 </plist>
 TRAY_PLIST
 
 ok "Tray app launchd service installed → $TRAY_LABEL (will auto-start on boot)"
-info "Tray logs: /tmp/guardianposse-tray.log"
+info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
@@ -1013,7 +1174,7 @@ API_HEALTH="http://localhost:${HUB_PORT}/health"
 RECEIPT_PATH="${GP_INSTALLATION_RECEIPT_PATH:-$REPO_ROOT/.guardian-posse/installation-readiness.json}"
 RECEIPT_CONFIG=""
 EXPECTED_ARCHITECTURE="darwin/$(uname -m)"
-READY_MODEL="${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-$OLLAMA_MODEL}}"
+READY_MODEL="$OLLAMA_MODEL"
 
 _poll_url() {
   local url="$1" attempts="${2:-30}" attempt
@@ -1036,18 +1197,32 @@ _poll_postgresql() {
 _poll_model() {
   local attempt
   for attempt in $(seq 1 20); do
-    ollama list 2>/dev/null | awk 'NR > 1 {print $1}' | grep -Fx -- "$READY_MODEL" >/dev/null 2>&1 && return 0
+    _ollama_model_installed "$READY_MODEL" && return 0
     sleep 1
   done
   return 1
 }
 
 _poll_gov_rnd() {
+  # This availability probe does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement.
   local attempt
   for attempt in $(seq 1 20); do
     if curl -sf --connect-timeout 2 --max-time 3 \
       "http://localhost:${HUB_PORT}/api/spiderclaw/field/status" |
-      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
+      node "$REPO_ROOT/scripts/offline/check-spiderclaw-field-status.mjs" --ready; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+_poll_spiderclaw_journal() {
+  local attempt
+  for attempt in $(seq 1 20); do
+    if curl -sf --connect-timeout 2 --max-time 3 \
+      "http://localhost:${HUB_PORT}/api/spiderclaw/governance/journal/verify" |
+      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(r.valid===true?0:1)}catch{process.exit(1)}})'; then
       return 0
     fi
     sleep 1
@@ -1070,7 +1245,8 @@ _poll_audit_storage() {
 
 info "Polling all required Hub domains (bounded retries)..."
 _api_ready=false; _postgres_ready=false; _encoder_ready=false; _decoder_ready=false
-_ollama_ready=false; _model_ready=false; _gov_ready=false; _audit_ready=false; _web_ready=true
+_ollama_ready=false; _model_ready=false; _gov_ready=false; _spiderclaw_journal_ready=false
+_audit_ready=false; _web_ready=true
 _poll_url "$API_HEALTH" 45 && _api_ready=true
 _poll_postgresql && _postgres_ready=true
 if [ "$_api_ready" = true ] && [ "$_postgres_ready" = true ] && command -v psql >/dev/null 2>&1; then
@@ -1098,6 +1274,7 @@ _poll_url "http://localhost:7341/health" 30 && _decoder_ready=true
 _poll_url "http://localhost:11434/api/version" 30 && _ollama_ready=true
 _poll_model && _model_ready=true
 _poll_gov_rnd && _gov_ready=true
+_poll_spiderclaw_journal && _spiderclaw_journal_ready=true
 _poll_audit_storage && _audit_ready=true
 
 # start.sh serves every Hub web artifact unless CORE_ONLY is explicitly set.
@@ -1128,7 +1305,7 @@ RECEIPT_CONFIG="$(mktemp "${TMPDIR:-/tmp}/gp-mac-hub-receipt.XXXXXX.json")"
 _release_version="$(git -C "$REPO_ROOT" describe --tags --always 2>/dev/null || echo "source-tree")"
 _bundle_digest="$(shasum -a 256 "$REPO_ROOT/pnpm-lock.yaml" 2>/dev/null | awk '{print $1}' || echo "unavailable")"
 export _api_ready _postgres_ready _encoder_ready _decoder_ready _ollama_ready _model_ready
-export _gov_ready _audit_ready _web_ready _release_version _bundle_digest EXPECTED_ARCHITECTURE
+export _gov_ready _spiderclaw_journal_ready _audit_ready _web_ready _release_version _bundle_digest EXPECTED_ARCHITECTURE
 export READY_MODEL HUB_PORT REPO_ROOT
 if ! node - "$RECEIPT_CONFIG" <<'NODE'
 const fs = require("fs");
@@ -1152,6 +1329,16 @@ const config = {
     api: env._release_version, node: version("node -v"), pnpm: version("pnpm -v"),
     postgresql: version("psql --version"), nucleus: nucleusVersion,
     ollama: version("ollama --version"), model: env.READY_MODEL,
+    spiderclawRuntime: yes("_gov_ready") ? "integrated-mac-hub-api" : "NOT_READY: integrated SpiderClaw identity/status prerequisites are incomplete",
+    spiderclawGovernanceJournal: yes("_spiderclaw_journal_ready") ? "VERIFIED_HASH_LINKED_LOCAL_ONLY" : "NOT_READY: local governance journal did not verify",
+    spiderclawSeparateDaemon: "NOT_INSTALLED: Mac Hub uses its integrated API; no colliding standalone daemon was started",
+    spiderclawGovernedAction: "NOT_READY: no operator-authorized signed action was executed by installation",
+    spiderclawReceiptBridge: "NOT_READY: no owner-bound receipt relay was configured or acknowledged",
+    spiderclawEffectiveEnforcement: "NOT_MEASURED",
+    spiderclawLocalRuntimeAvailability: yes("_gov_ready") && yes("_spiderclaw_journal_ready")
+      ? "AVAILABLE: integrated API identity prerequisites and local hash-linked journal verified"
+      : "NOT_READY: integrated API identity prerequisites or local hash-linked journal did not verify",
+    spiderclawGovernedInstallationAcceptance: "NOT_READY: no signed operator-authorized action or owner-bound receipt relay acknowledgement was verified",
   },
   dependencies: [
     { name: "node", required: true, present: version("command -v node") !== "unavailable" },
@@ -1166,7 +1353,7 @@ const config = {
     nucleusDecoder: { required: true, ready: yes("_decoder_ready"), detail: "Nucleus decoder health endpoint.", endpoint: "http://localhost:7341/health" },
     ollama: { required: true, ready: yes("_ollama_ready"), detail: "Ollama version endpoint.", endpoint: "http://localhost:11434/api/version" },
     model: { required: true, ready: yes("_model_ready"), detail: "Configured local model is listed by Ollama." },
-    govRnd: { required: true, ready: yes("_gov_ready"), detail: "SpiderClaw field-status route returned JSON; this does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement." },
+    govRnd: { required: true, ready: false, detail: "Governed installation acceptance is NOT_READY: no signed operator-authorized action was executed and no owner-bound receipt relay acknowledgement was verified. Local runtime availability is reported separately." },
     auditStorage: { required: true, ready: yes("_audit_ready"), detail: "Governance event store and write-once archive are initialized." },
     webSurfaces: { required: true, ready: yes("_web_ready"), detail: "Guardian QS and every required Hub web surface responded." },
   },
@@ -1225,14 +1412,15 @@ if [ ! -f "$ELECTRON_BIN" ]; then
 fi
 
 if [ -f "$ELECTRON_BIN" ]; then
-  # Bootstrap the tray plist now that node_modules exists
-  launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
-
-  # Launch immediately (background) so the tray icon appears without a reboot
-  nohup "$ELECTRON_BIN" "$MACOS_APP_DIR" \
-    > /tmp/guardianposse-tray.log 2>&1 &
-  ok "Menu-bar tray app launched (PID $!) — Guardian Posse icon now in your menu bar"
-  info "Tray logs: /tmp/guardianposse-tray.log"
+  # Re-bootstrap now that the executable exists. launchd owns process startup
+  # and stdout handling; do not launch a second unbounded nohup copy here.
+  launchctl bootout "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+  if launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE"; then
+    ok "Menu-bar tray LaunchAgent started — Guardian Posse icon will appear shortly"
+    info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
+  else
+    warn "Could not bootstrap the tray LaunchAgent; inspect launchd status and retry."
+  fi
 else
   warn "Electron binary not found — tray app not launched."
   warn "Install manually: cd $MACOS_APP_DIR && npm install && npm start"
@@ -1249,7 +1437,7 @@ echo
 echo -e "${BLD}  API + services:${RST}"
 echo -e "  Hub API:     ${CYN}${HUB_URL}${RST}"
 echo -e "  API health:  ${HUB_URL}/api/health"
-echo -e "  Logs:        /tmp/guardianposse-hub.log"
+echo -e "  Logs:        ${LOG_DIR}/launchd-hub.log (+ one bounded rotated backup)"
 echo -e "  Model:       ${OLLAMA_MODEL} (Ollama · Apple Silicon)"
 echo
 echo -e "${BLD}  Tip — to reopen the dashboard any time:${RST}"
@@ -1257,7 +1445,7 @@ echo -e "  ${CYN}open ${DASHBOARD_URL}${RST}"
 echo
 echo -e "${BLD}  Menu-bar tray app:${RST}"
 echo -e "  The Guardian Posse icon is already in your menu bar."
-echo -e "  Tray logs: /tmp/guardianposse-tray.log"
+echo -e "  Tray logs: ${LOG_DIR}/launchd-tray.log (+ one bounded rotated backup)"
 echo -e "  To relaunch manually: ${CYN}cd scripts/offline/macos-app && npm start${RST}"
 echo
 echo -e "${BLD}  Pi Node Connection Commands${RST}"
@@ -1275,8 +1463,12 @@ echo
 echo -e "  ${BLD}ARCS Certification (on each Pi, after install):${RST}"
 echo -e "  ${CYN}HUB_URL=${HUB_URL} bash scripts/arc/certify-pi-node.sh${RST}"
 echo
-echo -e "  ${BLD}SpiderClaw full install (Pi as full edge node):${RST}"
-echo -e "  ${CYN}sudo bash scripts/spiderclaw-pi/install.sh${RST}"
+echo -e "  ${BLD}Separate SpiderClaw Pi installation:${RST}"
+echo -e "  Build and verify an ARM64 Pi bundle, transfer it and its checksum/manifest"
+echo -e "  to the intended Pi, then run the Pi installer there (never on this Mac):"
+echo -e "  ${CYN}sudo bash install.sh --bundle=<local-archive> --bundle-sha256=<local-sha256> --bundle-manifest=<local-manifest>${RST}"
+echo -e "  Hub SpiderClaw field status checks Hub-local prerequisites only; Pi activation"
+echo -e "  requires separate on-device verification and operator acceptance."
 echo
 echo -e "${BLD}  Apple Silicon MLX fine-tuning (M5 Max — optional):${RST}"
 echo -e "  ${CYN}bash scripts/offline/mlx-lora-finetune.sh${RST}"

@@ -1043,71 +1043,30 @@ export default function CmmcReadiness() {
           </div>
         </section>
 
-        {/* ── Evidence Download Panel ─────────────────────────────────── */}
+        {/* ── Canonical evidence package handoff ─────────────────────── */}
         <section className="mt-10 border-2 border-primary/40 bg-primary/[0.03]">
           <div className="flex items-center justify-between gap-3 border-b border-primary/20 px-5 py-2 text-xs font-mono uppercase tracking-[0.2em]">
-            <span className="text-primary/90">Compliance Downloads</span>
+            <span className="text-primary/90">Evidence Snapshots</span>
             <span className="inline-flex items-center border border-primary/40 bg-primary/10 px-2 py-0.5 text-primary text-[10px]">
-              Requires sign-in
+              Owner-authenticated
             </span>
           </div>
           <div className="px-5 md:px-8 py-6">
             <h2 className="font-serif text-xl md:text-2xl font-bold tracking-tight text-foreground mb-1">
-              Evidence Package &amp; POA&amp;M Downloads
+              Open the canonical evidence package service
             </h2>
             <p className="text-sm leading-relaxed text-muted-foreground max-w-3xl mb-6">
-              These documents follow the continuous ATO "write → do → prove" cycle: each
-              download is generated live from the current platform posture, Merkle-rooted, and
-              ready for C3PAO pre-assessment review, FedRAMP package submission, or IEC 62443
-              assessor engagement. Sign in to download.
+              The previous static POA&amp;M and HTML exports have been retired because they contained
+              unsupported control claims. Generate and verify a persistent owner-scoped snapshot in
+              the canonical service; it reports source gaps and limitations and does not infer MET,
+              completion, freshness, or certification.
             </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <DownloadCard
-                title="POA&M Spreadsheet"
-                badge="CSV · DoD 12-Column"
-                badgeColor="text-amber-300 border-amber-500/40 bg-amber-500/10"
-                description="Plan of Action & Milestones — all open policy gaps with control references, responsible parties, scheduled completion dates, and corrective actions. Open in Excel or Google Sheets."
-                frameworks="CMMC L2 · 32 CFR Part 170 Appendix C · NIST SP 800-171"
-                endpoint="/api-server/api/evidence-packages/cmmc-l2/poam"
-                filename={`gp-cmmc-l2-poam-${new Date().toISOString().slice(0, 10)}.csv`}
-              />
-              <DownloadCard
-                title="Evidence Collection Document"
-                badge="HTML · Printable"
-                badgeColor="text-blue-300 border-blue-500/40 bg-blue-500/10"
-                description="Per-domain evidence collection record — for each CMMC L2 domain: the control requirement, implementation claim, evidence items, collection method, collection statement, and chain receipt. Covers CMMC, FedRAMP Moderate, and IEC 62443-2-4."
-                frameworks="CMMC L2 · FedRAMP Moderate · IEC 62443-2-4 · DoD cATO"
-                endpoint="/api-server/api/evidence-packages/cmmc-l2/evidence-collection"
-                filename={`gp-cmmc-l2-evidence-collection-${new Date().toISOString().slice(0, 10)}.html`}
-              />
-              <DownloadCard
-                title="Evidence Report (Summary)"
-                badge="HTML · Printable"
-                badgeColor="text-emerald-300 border-emerald-500/40 bg-emerald-500/10"
-                description="110-practice pre-assessment summary: domain score table, cryptographic receipt map, GP patent family chains, policy gap list, and audit infrastructure details. Merkle-rooted and C3PAO-ready."
-                frameworks="CMMC L2 · NIST SP 800-171 Rev 2 · DoD CMMC-AB"
-                endpoint="/api-server/api/evidence-packages/cmmc-l2?format=html"
-                filename={`gp-cmmc-l2-evidence-report-${new Date().toISOString().slice(0, 10)}.html`}
-              />
-              <DownloadCard
-                title="Evidence Package (Machine-Readable)"
-                badge="JSON · Re-derivable"
-                badgeColor="text-violet-300 border-violet-500/40 bg-violet-500/10"
-                description="Full structured evidence package with Merkle chain root, domain summary, GP chain receipts, and SPRS-aligned practice evidence. Ingestible by automated assessment tools and audit platforms."
-                frameworks="CMMC L2 · SPRS · NIST SP 800-171A"
-                endpoint="/api-server/api/evidence-packages/cmmc-l2"
-                filename={`gp-cmmc-l2-evidence-package-${new Date().toISOString().slice(0, 10)}.json`}
-              />
-            </div>
-
-            <p className="mt-5 border-l-2 border-blue-500/50 bg-blue-500/5 px-4 py-3 text-xs leading-relaxed text-blue-100/80 [&_strong]:text-blue-200">
-              <strong>Continuous ATO note.</strong> These packages are generated live — not pre-baked
-              snapshots. Every control score, receipt reference, and POAM entry reflects the current
-              platform posture at download time. For continuous authorization, re-download monthly and
-              compare the chain root. Each package includes a Merkle root over key content fields so
-              recipients can independently verify the package has not been altered.
-            </p>
+            <a
+              href="/ai-governance-evidence/packages"
+              className="inline-flex items-center border border-primary/50 bg-primary/10 px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-primary hover:bg-primary/20"
+            >
+              Open authenticated evidence snapshots
+            </a>
           </div>
         </section>
 
@@ -1192,81 +1151,6 @@ function EvidenceAdjudicationPanel({ observations, state }: {
         </div>
       </div>
     </section>
-  );
-}
-
-// ── DownloadCard ─────────────────────────────────────────────────────────────
-interface DownloadCardProps {
-  title: string;
-  badge: string;
-  badgeColor: string;
-  description: string;
-  frameworks: string;
-  endpoint: string;
-  filename: string;
-}
-
-function DownloadCard({ title, badge, badgeColor, description, frameworks, endpoint, filename }: DownloadCardProps) {
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error" | "auth">("idle");
-
-  async function handleDownload() {
-    setStatus("loading");
-    try {
-      const res = await fetch(endpoint, { credentials: "include" });
-      if (res.status === 401 || res.status === 403) {
-        setStatus("auth");
-        setTimeout(() => setStatus("idle"), 5000);
-        return;
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setStatus("done");
-      setTimeout(() => setStatus("idle"), 4000);
-    } catch {
-      setStatus("error");
-      setTimeout(() => setStatus("idle"), 4000);
-    }
-  }
-
-  const btnLabel =
-    status === "loading" ? "Generating…"
-    : status === "done" ? "Downloaded ✓"
-    : status === "auth" ? "Sign in required"
-    : status === "error" ? "Error — retry"
-    : `Download ${badge.split(" · ")[0]}`;
-
-  const btnClass =
-    status === "done" ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-300"
-    : status === "auth" ? "border-amber-500/50 bg-amber-500/10 text-amber-300"
-    : status === "error" ? "border-red-500/50 bg-red-500/10 text-red-300"
-    : "border-border hover:border-primary/50 hover:bg-primary/5 text-foreground";
-
-  return (
-    <div className="border border-border bg-card p-5 flex flex-col gap-3">
-      <div className="flex items-start justify-between gap-2">
-        <div className="font-mono text-sm font-semibold text-foreground">{title}</div>
-        <span className={`text-[10px] font-mono font-bold px-2 py-0.5 border rounded whitespace-nowrap ${badgeColor}`}>
-          {badge}
-        </span>
-      </div>
-      <p className="text-xs leading-relaxed text-muted-foreground flex-1">{description}</p>
-      <div className="text-[10px] font-mono text-primary/60 leading-relaxed">{frameworks}</div>
-      <button
-        onClick={handleDownload}
-        disabled={status === "loading"}
-        className={`mt-auto w-full text-xs font-mono font-semibold py-2 px-3 border rounded transition-colors ${btnClass} disabled:opacity-60 disabled:cursor-wait`}
-      >
-        {btnLabel}
-      </button>
-    </div>
   );
 }
 

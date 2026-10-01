@@ -112,7 +112,7 @@
     const params = new URLSearchParams(window.location.search);
     const attempt = parseInt(params.get("attempt") || "0", 10);
     const max     = parseInt(params.get("max")     || "30", 10);
-    const appUrl  = params.get("appUrl") || "http://localhost:5000";
+    const appUrl  = params.get("appUrl") || "http://localhost:5173";
 
     if (attempt > 0) {
       document.getElementById("attempt-line").textContent =

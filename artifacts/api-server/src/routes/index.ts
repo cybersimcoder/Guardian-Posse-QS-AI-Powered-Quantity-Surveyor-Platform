@@ -155,6 +155,7 @@ import spiderclawFieldRouter from "./spiderclaw-field.js";
 import spiderclawCoreRouter from "./spiderclaw-core.js";
 import spiderclawReceiptsRouter from "./spiderclaw-receipts.js";
 import spiderclawInstallRouter from "./spiderclaw-install.js";
+import scCommandAgentRouter from "./sc-command-agent.js";
 // Sprint 8: rtosPCM FAM-T (PCM-LXXIII–LXXVI)
 import stcreceiptRouter from "./stcreceipt";
 import wecreceiptRouter from "./wecreceipt";
@@ -231,6 +232,10 @@ import lsoaModelPreparationVerifyRouter from "./lsoa-model-preparation-verify.js
 import { pi2EvidenceRouter } from "./pi2-evidence.js";
 
 const router: IRouter = Router();
+// Static Overwatch metadata must precede every root-mounted child guard, not
+// just protectedRouter. Host observations and /agent operations retain their
+// own authentication, local activation, and ownership gates in this router.
+router.use("/spiderclaw", scCommandAgentRouter);
 
 router.use(auditMiddleware);
 
@@ -533,9 +538,9 @@ router.use(fdaCorpusRouter);
 import { hnlPublicRouter, hnlProtectedRouter } from "./hn-logs.js";
 router.use(hnlPublicRouter);            // POST /hn-logs/ingest — Pi bearer token, before auth wall
 
-// FAM-HCC — Hub Cluster Command public endpoints (GP-#2945–#2954)
-// HCCA SSE stream + HCCD Pi command poll + HCCE command-ack + HCCG Pi alert push.
-// Must stay BEFORE protectedRouter — SSE has no auth headers; Pi agents use HMAC auth.
+// FAM-HCC — Hub Cluster Command endpoints (GP-#2945–#2954)
+// Pi poll/ACK/alert routes use per-node HMAC; fleet and workspace actions verify
+// Clerk workspace membership internally. This router stays before protectedRouter.
 import { hccPublicRouter } from "./hcc.js";
 router.use(hccPublicRouter);
 
@@ -569,6 +574,11 @@ router.use(wlrPublicRouter);
 // the legacy bearer-token protectedRouter wall.
 import whiteLabelTelemetryRouter from "./white-label-telemetry.js";
 router.use(whiteLabelTelemetryRouter);
+
+// Clerk-authorized customer installation claims use a separately pinned key
+// from an existing owner-scoped enrollment; they are not HCC fleet status.
+import whiteLabelInstallationReceiptsRouter from "./white-label-installation-receipts.js";
+router.use(whiteLabelInstallationReceiptsRouter);
 
 // Customer provisioning and private tenant resources require verified Clerk
 // identity; mount before the broad legacy bearer-token auth wall.
@@ -1185,7 +1195,6 @@ import scJobsRouter from "./sc-jobs.js";
 import scRelayChatRouter from "./sc-relay-chat.js";
 import scContextMeterRouter from "./sc-context-meter.js";
 import scAgentEquipmentRouter from "./sc-agent-equipment.js";
-import scCommandAgentRouter from "./sc-command-agent.js";
 import scDailyBriefingRouter from "./sc-daily-briefing.js";
 import scInferenceAuditRouter from "./sc-inference-audit.js";
 router.use("/spiderclaw", scRagRouter);
@@ -1195,7 +1204,6 @@ router.use("/spiderclaw", scRelayChatRouter);
 router.use("/spiderclaw", scContextMeterRouter);
 // FAM-GOA: Governed Offline Agent Platform (GP-#1085–#1124)
 router.use("/spiderclaw", scAgentEquipmentRouter);
-router.use("/spiderclaw", scCommandAgentRouter);
 router.use("/spiderclaw", scDailyBriefingRouter);
 router.use("/spiderclaw", scInferenceAuditRouter);
 // FAM-GOA UX: CMMC L1 Coach (17/17 control coverage)
@@ -1226,6 +1234,8 @@ router.use("/otcomply/intelligence", otcomplyIntelligenceRouter);
 
 // ── CMMC Evidence Hub — unified status, evidence table, Excel/PDF exports, email
 import cmmcEvidenceHubRouter from "./cmmc-evidence-hub.js";
+import otcomplyReadObservationRouter from "./otcomply-read-observation.js";
+router.use("/cmmc-hub", otcomplyReadObservationRouter);
 router.use("/cmmc-hub", cmmcEvidenceHubRouter);
 
 // ── Multi-framework Evidence Hubs — FedRAMP · HIPAA · NERC CIP · SOC 2 ──────
@@ -1387,6 +1397,8 @@ router.use("/attestation", attestationRouter);
 // ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
 import piTelemetryRouter from "./pi-telemetry.js";
 router.use(piTelemetryRouter);
+import piComplianceIntelligenceRouter from "./pi-compliance-intelligence.js";
+router.use(piComplianceIntelligenceRouter);
 
 // Reference-only compliance broker: proposes and independently reviews
 // verified direct evidence; it never asserts automatic compliance.

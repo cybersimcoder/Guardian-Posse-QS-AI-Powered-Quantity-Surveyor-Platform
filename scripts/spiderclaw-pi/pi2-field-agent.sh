@@ -10,6 +10,54 @@ fail() {
   exit 1
 }
 
+check_hub_url() {
+  python3 - "$1" <<'PY'
+import ipaddress, re, sys
+from urllib.parse import urlsplit
+try:
+    raw = sys.argv[1]
+    if not re.fullmatch(r"[A-Za-z0-9:/._~\-\[\]]+", raw) or len(raw) > 2048:
+        raise ValueError("unsafe URL characters")
+    u = urlsplit(raw)
+    if not u.hostname or u.username is not None or u.password is not None:
+        raise ValueError("invalid authority")
+    if u.netloc.endswith(":"):
+        raise ValueError("empty port")
+    _ = u.port
+    if u.query or u.fragment:
+        raise ValueError("query and fragment are not allowed")
+    api_path = u.path.rstrip("/")
+    if not api_path.endswith("/api") or "//" in api_path:
+        raise ValueError("Hub URL must include the API base path ending in /api")
+    if any(part in {".", ".."} for part in api_path.split("/")):
+        raise ValueError("invalid API base path")
+    if u.scheme == "https":
+        raise SystemExit(0)
+    if u.scheme != "http":
+        raise ValueError("unsupported scheme")
+    host = u.hostname.lower()
+    try:
+        is_loopback = ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        is_loopback = host == "localhost"
+        if not re.fullmatch(r"(?=.{1,253}$)(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)(?:\.(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?))*", host):
+            raise ValueError("invalid DNS hostname")
+    if not is_loopback:
+        raise ValueError("cleartext HTTP is limited to loopback")
+except Exception:
+    raise SystemExit(1)
+PY
+}
+
+pi2_endpoint() {
+  local base="${1%/}"
+  case "$2" in
+    enroll) printf '%s/telemetry/pi2/enroll' "$base" ;;
+    ingest) printf '%s/telemetry/ingest' "$base" ;;
+    *) return 2 ;;
+  esac
+}
+
 require_supported_pi_host() {
   case "$(uname -m)" in
     aarch64|arm64) ;;
@@ -23,21 +71,31 @@ require_supported_pi_host() {
 HUB_URL=""
 ENROLLMENT_TOKEN=""
 NODE_ID_OVERRIDE=""
+CHECK_HUB_URL_ONLY=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --hub-url) HUB_URL="${2:-}"; shift 2 ;;
     --enrollment-token) ENROLLMENT_TOKEN="${2:-}"; shift 2 ;;
     --node-id) NODE_ID_OVERRIDE="${2:-}"; shift 2 ;;
-    *) echo "Usage: sudo bash pi2-field-agent.sh --hub-url http://PI1-LAN-IP:8080 --enrollment-token TOKEN [--node-id ID]" >&2; exit 2 ;;
+    --check-hub-url) HUB_URL="${2:-}"; CHECK_HUB_URL_ONLY=true; shift 2 ;;
+    *) echo "Usage: sudo bash pi2-field-agent.sh --hub-url https://PI1.example/api --enrollment-token TOKEN [--node-id ID]" >&2; exit 2 ;;
   esac
 done
 
+if [ "$CHECK_HUB_URL_ONLY" = true ]; then
+  check_hub_url "$HUB_URL" || {
+    echo "Hub URL must use HTTPS; HTTP is allowed only for an explicit loopback host." >&2
+    exit 2
+  }
+  exit 0
+fi
+
 [ "$(id -u)" -eq 0 ] || { echo "Run with sudo." >&2; exit 1; }
 require_supported_pi_host
-case "$HUB_URL" in
-  http://*|https://*) ;;
-  *) echo "--hub-url must start with http:// or https://." >&2; exit 2 ;;
-esac
+check_hub_url "$HUB_URL" || {
+  echo "--hub-url must use HTTPS; HTTP is allowed only for an explicit loopback host." >&2
+  exit 2
+}
 INSTALL_DIR="/opt/sovereignpi-pi2"
 install -d -m 0755 "$INSTALL_DIR"
 CONFIG_FILE="/etc/sovereignpi-pi2.env"
@@ -114,7 +172,7 @@ PY
 )"
 if [ "$ALREADY_ENROLLED" != true ]; then
   ENROLL_RESPONSE="$(curl --fail --silent --show-error --max-time 20 \
-    -X POST "${HUB_URL%/}/api/telemetry/pi2/enroll" \
+    -X POST "$(pi2_endpoint "$HUB_URL" enroll)" \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $ENROLLMENT_TOKEN" \
     --data "$ENROLL_BODY")" || {
@@ -203,7 +261,7 @@ print(json.dumps(body, separators=(",", ":")))
 PY
 )"
   if RESPONSE="$(curl --fail --silent --show-error --max-time 10 \
-    -X POST "${HUB_URL%/}/api/telemetry/ingest" \
+    -X POST "$(pi2_endpoint "$HUB_URL" ingest)" \
     -H "Content-Type: application/json" \
     --data "$BODY")"; then
     if NEXT_HASH="$(python3 - "$RESPONSE" <<'PY'
@@ -248,6 +306,10 @@ Group=$PI2_SERVICE_GROUP
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=50
+StandardOutput=journal
+StandardError=journal
 
 [Install]
 WantedBy=multi-user.target

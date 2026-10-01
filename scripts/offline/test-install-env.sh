@@ -119,6 +119,9 @@ apply_env_update() {
   fi
   # Nucleus Codec field server configuration (idempotent — safe to re-run)
   set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "$REPO_ROOT/.nucleus/spiderclaw-keys"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"
@@ -145,6 +148,8 @@ apply_env_update "$ENV" "" "$DEFAULT_URL"
 
 assert_contains     "$ENV" "DATABASE_URL=\"$CUSTOM_URL\""   "T1: custom URL preserved when ≠ default"
 assert_not_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T1: default URL not substituted for custom"
+assert_contains "$ENV" "SPIDERCLAW_KEYS_DIR=$_TMPDIR/.nucleus/spiderclaw-keys" \
+  "T1: SpiderClaw identity path is added as a role-local default"
 
 # ---------------------------------------------------------------------------
 # T2: Auto-derived URL is written when stored value matches default
@@ -155,11 +160,14 @@ cat > "$ENV" <<EOF
 DATABASE_URL="$DEFAULT_URL"
 AI_PROVIDER_DEFAULT=local
 PORT=8080
+SPIDERCLAW_KEYS_DIR=/mnt/existing-spiderclaw-keys
 EOF
 
 apply_env_update "$ENV" "" "$DEFAULT_URL"
 
 assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T2: default URL is updated when stored matches default"
+assert_contains "$ENV" "SPIDERCLAW_KEYS_DIR=/mnt/existing-spiderclaw-keys" \
+  "T2: existing SpiderClaw identity path is preserved"
 
 # ---------------------------------------------------------------------------
 # T3: --db-url flag overwrites a custom URL regardless
@@ -420,11 +428,11 @@ assert_not_contains "$ENV" "PORT=8080"                      "T17: default PORT n
 # must NOT silently leave the file unchanged; it must abort with a non-zero
 # exit code and print a helpful message naming the file and the fix.
 #
-# Coverage note — Nucleus codec keys (NUCLEUS_ENCODER_URL, NUCLEUS_DECODER_URL,
-# NUCLEUS_CODEBOOK_PATH, SPIDERCLAW_STATE_DIR):
+# Coverage note — Nucleus/SpiderClaw keys (NUCLEUS_ENCODER_URL, NUCLEUS_DECODER_URL,
+# NUCLEUS_CODEBOOK_PATH, SPIDERCLAW_STATE_DIR, SPIDERCLAW_KEYS_DIR):
 #   The set_env_var guard ( [ ! -w "$ENV_FILE" ] → exit 1 ) sits at the very
 #   TOP of the function, before any key-specific logic.  Every write in the
-#   db-port-update SYNC region — including the four Nucleus codec lines — goes
+#   db-port-update SYNC region — including the Nucleus/SpiderClaw keys — goes
 #   through exactly this function.  The very first call (DATABASE_URL) aborts
 #   the entire block when the file is read-only, so the Nucleus keys can never
 #   be silently left unset either.  T18b below additionally exercises those
@@ -465,11 +473,11 @@ fi
 assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18: file contents unchanged after read-only abort"
 
 # ---------------------------------------------------------------------------
-# T18b: read-only .env.offline blocks Nucleus codec key writes specifically
+# T18b: read-only .env.offline blocks Nucleus/SpiderClaw key writes specifically
 #
-# Purpose: directly exercise the four Nucleus codec key paths
+# Purpose: directly exercise the Nucleus/SpiderClaw codec key paths
 # (NUCLEUS_ENCODER_URL, NUCLEUS_DECODER_URL, NUCLEUS_CODEBOOK_PATH,
-# SPIDERCLAW_STATE_DIR) against a read-only file, rather than relying solely
+# SPIDERCLAW_STATE_DIR, SPIDERCLAW_KEYS_DIR) against a read-only file, rather than relying solely
 # on the DATABASE_URL write being the first to trip the guard.
 #
 # Approach: apply_env_update always writes DATABASE_URL before reaching the
@@ -479,7 +487,7 @@ assert_contains "$ENV" "DATABASE_URL=\"$DEFAULT_URL\""  "T18: file contents unch
 # ---------------------------------------------------------------------------
 
 # _apply_nucleus_only ENV_FILE REPO_ROOT
-#   Calls set_env_var for the four Nucleus codec keys only.  Uses the same
+#   Calls set_env_var for the Nucleus/SpiderClaw config keys only. Uses the same
 #   set_env_var implementation as apply_env_update (and therefore install.sh).
 _apply_nucleus_only() {
   local ENV_FILE="$1"
@@ -507,6 +515,9 @@ _apply_nucleus_only() {
 
   # Nucleus Codec field server configuration — mirrors db-port-update SYNC block.
   set_env_var "SPIDERCLAW_STATE_DIR"  "$REPO_ROOT/.nucleus/state"
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "$REPO_ROOT/.nucleus/spiderclaw-keys"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL"   "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL"   "http://localhost:7341"
   set_env_var "NUCLEUS_CODEBOOK_PATH" "$REPO_ROOT/.nucleus/codebook.json"
@@ -539,11 +550,12 @@ else
   printf '       got: %s\n' "$_t18b_out" >&2
 fi
 
-# None of the four Nucleus keys should have been written.
+# None of the Nucleus/SpiderClaw keys should have been written.
 assert_not_contains "$ENV" "NUCLEUS_ENCODER_URL"   "T18b: NUCLEUS_ENCODER_URL not written to read-only file"
 assert_not_contains "$ENV" "NUCLEUS_DECODER_URL"   "T18b: NUCLEUS_DECODER_URL not written to read-only file"
 assert_not_contains "$ENV" "NUCLEUS_CODEBOOK_PATH" "T18b: NUCLEUS_CODEBOOK_PATH not written to read-only file"
 assert_not_contains "$ENV" "SPIDERCLAW_STATE_DIR"  "T18b: SPIDERCLAW_STATE_DIR not written to read-only file"
+assert_not_contains "$ENV" "SPIDERCLAW_KEYS_DIR"  "T18b: SPIDERCLAW_KEYS_DIR not written to read-only file"
 
 # ---------------------------------------------------------------------------
 # Summary

@@ -5,6 +5,31 @@ prepares for. It is separate from the Kojie Field Toolkit.
 
 ## Local development
 
+### Unsigned Mac QA archive integrity
+
+Do not repair an archive checksum by simply recording the digest of an old ZIP.
+Rebuild the app first, then verify its packaged `dist` and regulation files
+against the current source build. This QA-only repacker preserves framework
+symlinks, checks ARM64 app identity, and verifies every ZIP entry before
+recording the archive checksum:
+
+```bash
+pnpm --filter @workspace/lsoa-agent run build
+CSC_IDENTITY_AUTO_DISCOVERY=false pnpm --filter @workspace/lsoa-agent exec \
+  electron-builder --mac --dir --arm64 --publish never \
+  -c.directories.output=/tmp/lsoa-qa-rebuild
+python3 desktop/lsoa-agent/scripts/repack-macos-qa.py \
+  --app "/tmp/lsoa-qa-rebuild/mac-arm64/Guardian Posse LSOA.app" --record
+python3 desktop/lsoa-agent/test/repack-macos-qa.test.py
+```
+
+Run those commands from the workspace root. The Python QA tooling requires
+Python 3.11 or newer. Recording a checksum does **not** sign, notarize, qualify,
+or publish the app. The tagged native-release acceptance gates remain required.
+After the final API, Nucleus SDK and governance-web builds, regenerate and check
+the complete shared-runtime inventory with `pnpm sovereign:integrity` and
+`node scripts/generate-sovereign-package-integrity.mjs --check`.
+
 ```bash
 pnpm --filter @workspace/lsoa-agent run build
 pnpm --filter @workspace/lsoa-agent run dev
@@ -91,6 +116,52 @@ Guardian Hub, Replit, Apple, or admin credentials.
 The first release supports local Ollama chat, local hash-linked evidence, and
 an explicit optional Guardian Hub session/sync. It does not execute terminal
 commands, access Replit projects, or contain production credentials.
+
+## Cyber Overwatch native integration
+
+The native panel reads the shared `@workspace/cyber-overwatch` catalog and
+offers only its fixed `host.processes`, `host.listeners`, and
+`host.security-posture` read-only executors. Unsupported platforms, permission
+denials, partial command failures, timeouts, and stale observations remain
+unknown or unavailable; firewall/disk signals are not a security conclusion.
+Catalog entries for stopping a process or isolating a host are knowledge only:
+the shared package provides no defense executor, and LSOA adds no containment
+action or privileged adapter.
+
+**Scan local host now** is an explicit local action. The separate 30-second
+passive watch is off by default, starts only after an explicit click, runs
+bounded non-overlapping samples in the native process, and is stopped on app
+shutdown. The opt-in is not persisted, so a restart leaves monitoring off.
+Its first successful process/listener sample pins an in-memory baseline for
+this local process/platform; later changes are observations, not attack
+classifications, approvals, or permissions. Disabling the watch or disconnecting
+Guardian Hub clears that baseline. Raw observation summaries are not sent to
+Guardian Hub, appended to signed chat receipts, or injected into local chat.
+Process/listener inventories with over 160 rows or discarded invalid rows are
+marked partial and never establish or contribute to deltas for that check.
+Manual renderer results expire after 65 seconds; stale responses from earlier
+scans or Hub/watch transitions are discarded.
+
+The native build stages the canonical dependency-free `index.cjs` as
+`dist/cyber-overwatch.cjs`, records its SHA-256 metadata, and resolves that
+bundled copy at runtime rather than relying on a workspace `node_modules`
+symlink.
+
+**Refresh configured Hub catalog** is another explicit action and requires the
+existing Guardian Hub opt-in. It requests only
+`/spiderclaw/native/overwatch/catalog` below the configured Hub API base, with an
+8-second timeout, no redirects, and a 256 KiB response limit. LSOA validates
+the bounded catalog schema and compares the shared canonical SHA-256 checksum.
+Parity is an integrity comparison, not a signature or proof of peer identity,
+freshness, authority, policy, coordination, or host acceptance. No catalog
+refresh runs automatically.
+
+Response readiness remains `NOT_READY`: missing signed identity, authority,
+fresh C2 evidence, and unsupported containment are not promoted by Hub
+reachability or catalog parity. Listener comparison has no configured LSOA
+service endpoints and does not imply host safety. This panel is a narrow
+read-only observation feature, not a combined or comprehensive security
+picture; failed and stale checks never show a healthy/secure verdict.
 
 ## Local MLX adapter training (Mac arm64 only)
 

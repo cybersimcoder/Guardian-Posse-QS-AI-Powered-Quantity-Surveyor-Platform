@@ -289,8 +289,9 @@ async function clerkIdentity(req: Request): Promise<{
   emailVerified: boolean;
 } | null> {
   const auth = getAuth(req);
-  const claimUserId = auth.sessionClaims?.userId;
-  const userId = auth.userId || (typeof claimUserId === "string" ? claimUserId : null);
+  // Only Clerk's verified auth context establishes the actor. User IDs copied
+  // from arbitrary session claims are not a fallback identity source.
+  const userId = auth.userId;
   if (!userId) return null;
 
   try {
@@ -321,7 +322,12 @@ async function authorizeWorkspace(
   req: Request,
   res: Response,
   slug: string,
-): Promise<{ partner: WorkspacePartnerRow; identity: { userId: string; email: string | null } } | null> {
+): Promise<{
+  partner: WorkspacePartnerRow;
+  identity: { userId: string; email: string | null };
+  role: string;
+} | null> {
+  res.setHeader("Cache-Control", "private, no-store");
   const identity = await clerkIdentity(req);
   if (!identity) {
     res.status(401).json({ error: "authentication_required" });
@@ -334,11 +340,9 @@ async function authorizeWorkspace(
     return null;
   }
 
-  if (isAdminEmail(identity.email)) return { partner, identity };
-
   await membershipReady;
-  const member = await pool.query<{ allowed: boolean }>(
-    `SELECT TRUE AS allowed
+  const member = await pool.query<{ allowed: boolean; role: string }>(
+    `SELECT TRUE AS allowed, role
      FROM white_label_workspace_members
      WHERE partner_slug = $1
        AND status = 'active'
@@ -354,8 +358,14 @@ async function authorizeWorkspace(
     return null;
   }
 
-  return { partner, identity };
+  return { partner, identity, role: member.rows[0].role };
 }
+
+// Shared by workspace-scoped operational routes (including HCC). The callback
+// resolves the workspace from server-owned registry data and requires an
+// active workspace membership for the verified Clerk user. A global
+// platform-admin email does not bypass workspace membership.
+export const requireWorkspaceAccess = authorizeWorkspace;
 
 function workspaceBrand(partner: WorkspacePartnerRow) {
   return {

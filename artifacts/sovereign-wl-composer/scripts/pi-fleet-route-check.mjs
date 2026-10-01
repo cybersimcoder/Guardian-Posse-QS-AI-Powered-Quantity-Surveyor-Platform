@@ -1,6 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fleetIdentitySubject } from '../src/lib/pi-fleet-identity.mjs';
+import { signedFleetSummary, signedReceiptStatusLabel } from '../src/lib/signed-fleet-presentation.mjs';
 
 const artifactRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const appPath = join(artifactRoot, 'src', 'App.tsx');
@@ -17,6 +19,7 @@ assert(existsSync(pagePath), 'the routed Pi Fleet page is missing');
 
 const appSource = readFileSync(appPath, 'utf8');
 const pageSource = readFileSync(pagePath, 'utf8');
+const hccPollSource = readFileSync(join(artifactRoot, '..', '..', 'scripts', 'offline', 'hcc-poll.sh'), 'utf8');
 
 assert(
   appSource.includes('import PiFleetPage from \'@/pages/pi-fleet\';'),
@@ -59,6 +62,48 @@ assert(
   pageSource.includes("Cloud receipts are not LAN discovery") &&
   pageSource.includes('/guardianposse-grid/pi-fleet'),
   'role and local discovery limits must be visible',
+);
+assert(
+  pageSource.includes('freshnessSeconds') &&
+  pageSource.includes('lastReceivedAt') &&
+  pageSource.includes('lastIssuedAt') &&
+  pageSource.includes('Retry owner-scoped receipts') &&
+  pageSource.includes('Dedicated Pi 3 SpiderClaw enrollment is unsupported'),
+  'signed receipt freshness, retry, and unsupported Pi 3 enrollment limits must be visible',
+);
+assert(
+  pageSource.includes('legacy shared-bearer operational telemetry') &&
+  pageSource.includes('not a node-signed receipt') &&
+  pageSource.includes('authorized installation receipt feed') &&
+  pageSource.includes('unsupported here'),
+  'workspace presence, signed telemetry, installation receipts, and Pi 3 readiness must remain distinct',
+);
+assert(
+  hccPollSource.includes('ACK_SEQUENCE_FILE') &&
+  hccPollSource.includes('hcc:ack:v1:${ack}') &&
+  hccPollSource.includes('ack_challenge') &&
+  hccPollSource.includes('sequence') &&
+  hccPollSource.includes('Signed ACK failed'),
+  'the Pi poller must persist monotonic sequence numbers and sign challenge-bound acknowledgements',
+);
+const freshSummary = signedFleetSummary([
+  { status: 'online' }, { status: 'stale' }, { status: 'enrolled' },
+]);
+assert(
+  JSON.stringify(freshSummary) === JSON.stringify({ total: 3, recent: 1, stale: 1, enrolled: 1 }),
+  'signed-fleet counts must reflect server-provided freshness statuses',
+);
+assert(signedReceiptStatusLabel('online') === 'Fresh signed receipt', 'fresh UI label is incorrect');
+assert(signedReceiptStatusLabel('stale') === 'Stale receipt / freshness gap', 'stale UI label is incorrect');
+assert(signedReceiptStatusLabel('enrolled') === 'Enrolled; no verified receipt', 'enrollment UI label is incorrect');
+const signedToken = (claims) => `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
+assert(
+  fleetIdentitySubject(signedToken({ source: 'clerk', clerkUserId: 'user_owner_123' })) === 'clerk:user_owner_123',
+  'signed-fleet presentation should key Clerk sessions to their immutable subject',
+);
+assert(
+  fleetIdentitySubject(signedToken({ source: 'clerk', clerkUserId: 'owner@example.test' })) === null,
+  'email claims must not be treated as stable owner subjects',
 );
 const securitySource = readFileSync(join(artifactRoot, 'src', 'pages', 'security.tsx'), 'utf8');
 assert(

@@ -349,6 +349,9 @@ function MatchJobBoardCard({
           USAJobs · Adzuna · Jooble
         </div>
       </div>
+      <p className="text-xs text-muted-foreground -mt-2 mb-4">
+        Fit is deterministic keyword overlap between signals extracted from the posting and your parsed resume plus resume text. These are suggestions to review; no application is sent unless you choose to submit.
+      </p>
 
       {busy && (
         <div className="flex items-center justify-center py-10 text-muted-foreground" data-testid="jobboard-busy">
