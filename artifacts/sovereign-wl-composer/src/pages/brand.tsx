@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createCustomerApi, CustomerApiError, useCustomerSession, validateLogo, type Membership } from '@/lib/customer-api';
+import { applyBfsLogo } from '@/lib/bfs-logo';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,8 @@ function BrandSession() {
   const [memberships, setMemberships] = useState<Membership[]>([]);
   const [slug, setSlug] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
+  const [bfsPreview, setBfsPreview] = useState(false);
+  const bfsLogoSrc = `${import.meta.env.BASE_URL}brown-federal-services-logo.png`;
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [logoError, setLogoError] = useState('');
@@ -71,6 +74,20 @@ function BrandSession() {
     finally { setUploading(false); }
   }
 
+  async function applyBfs() {
+    const target = slug;
+    setUploading(true); setLogoError(''); setLogoMessage('');
+    try {
+      await applyBfsLogo({
+        slug: target, role: memberships.find(m => m.slug === target)?.role,
+        baseUrl: import.meta.env.BASE_URL, upload: (s, f) => api.uploadLogo(s, f),
+      });
+      setVersion(value => value + 1);
+      setLogoMessage(`BFS logo saved for /${target}. Other workspaces were not changed.`);
+    } catch (cause) { setLogoError(cause instanceof Error ? cause.message : 'Could not apply the BFS logo.'); }
+    finally { setUploading(false); }
+  }
+
   if (!isLoaded) return null;
 
   return (
@@ -112,6 +129,12 @@ function BrandSession() {
               <CardDescription>Local preview only. These values are not saved to the customer server.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              <div className="flex items-center gap-3 rounded-lg border bg-secondary/20 p-3">
+                <img src={bfsLogoSrc} alt="Brown Federal Services" data-testid="img-bfs-preset" className="h-12 w-16 rounded bg-black object-contain" />
+                <div className="min-w-0 flex-1"><p className="text-sm font-medium">BFS brand preset</p><p className="text-xs text-muted-foreground">The toggle is a temporary local preview. Saving is a separate action below.</p>
+                  {session.isSignedIn && slug && <Button type="button" size="sm" className="mt-2" disabled={uploading} onClick={() => void applyBfs()} data-testid="button-apply-bfs-logo">Apply BFS logo to /{slug}</Button>}</div>
+                <Button type="button" size="sm" variant={bfsPreview ? 'default' : 'outline'} aria-pressed={bfsPreview} onClick={() => setBfsPreview(v => !v)} data-testid="button-bfs-preset">{bfsPreview ? 'Using BFS logo' : 'Use BFS logo'}</Button>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="orgName">Organization Name</Label>
                 <Input 
@@ -223,7 +246,7 @@ function BrandSession() {
                   className="w-8 h-8 rounded bg-white/20 flex items-center justify-center font-bold text-sm"
                   style={{ color: '#ffffff' }}
                 >
-                  {logoUrl ? <img src={logoUrl} alt="" className="h-full w-full rounded object-contain" /> : config.logoText.substring(0, 2).toUpperCase() || 'GP'}
+                  {bfsPreview ? <img src={bfsLogoSrc} alt="Brown Federal Services" data-testid="img-bfs-preview" className="h-full w-full rounded object-contain bg-black" /> : logoUrl ? <img src={logoUrl} alt="" className="h-full w-full rounded object-contain" /> : config.logoText.substring(0, 2).toUpperCase() || 'GP'}
                 </div>
                 <span className="font-bold tracking-wide">{config.logoText || 'Workspace'}</span>
               </div>

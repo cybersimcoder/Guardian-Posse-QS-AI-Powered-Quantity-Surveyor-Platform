@@ -570,6 +570,11 @@ router.use(wlrPublicRouter);
 import whiteLabelTelemetryRouter from "./white-label-telemetry.js";
 router.use(whiteLabelTelemetryRouter);
 
+// Clerk-authorized customer installation claims use a separately pinned key
+// from an existing owner-scoped enrollment; they are not HCC fleet status.
+import whiteLabelInstallationReceiptsRouter from "./white-label-installation-receipts.js";
+router.use(whiteLabelInstallationReceiptsRouter);
+
 // Customer provisioning and private tenant resources require verified Clerk
 // identity; mount before the broad legacy bearer-token auth wall.
 import whiteLabelCustomersRouter from "./white-label-customers.js";

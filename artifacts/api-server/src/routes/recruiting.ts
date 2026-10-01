@@ -8,6 +8,7 @@ import {
   recruitingCompaniesTable,
   recruitingMoodBoardsTable,
   recruitingPipelineTable,
+  recruitingPipelineStageEventsTable,
   recruitingNotesTable,
   recruiterMessagesTable,
   recruiterSequencesTable,
@@ -31,8 +32,6 @@ import {
 } from "../lib/hunterQuota.js";
 import { extractTags } from "../services/scoutScoring.js";
 import { deriveSkillsFromText } from "../services/skillExtraction.js";
-import { computeDepthBoost } from "../services/depthBoost.js";
-import { haystackContains } from "../services/synonyms.js";
 import { assessResumeSafety } from "../services/promptInjectionGuard.js";
 import { findTopJobMatches, scoreResumeAgainstJob, verifyJobKey } from "../services/resumeJobMatcher.js";
 import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
@@ -40,6 +39,8 @@ import { isAdminEmail } from "@workspace/admin-emails";
 import crypto from "node:crypto";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
+import { computeScoutResumeFit } from "../services/scoutResumeMatching.js";
+import { ensureScoutPriorityTables } from "../services/scoutPriorities.js";
 
 const router = Router();
 
@@ -2198,10 +2199,31 @@ router.post("/recruiting/pipeline", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const parsed = insertRecruitingPipelineSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
-    // Force ownerEmail from session
-    const [row] = await db.insert(recruitingPipelineTable)
-      .values({ ...parsed.data, ownerEmail: owner })
-      .returning();
+    await ensureScoutPriorityTables();
+    const row = await db.transaction(async (tx) => {
+      const [contact] = await tx.select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable).where(and(
+          eq(recruitingContactsTable.id, parsed.data.contactId),
+          eq(recruitingContactsTable.ownerEmail, owner),
+        )).limit(1);
+      if (!contact) return null;
+      const [created] = await tx.insert(recruitingPipelineTable)
+        .values({ ...parsed.data, ownerEmail: owner })
+        .returning();
+      if (created && typeof created.stage === "string") {
+        await tx.insert(recruitingPipelineStageEventsTable).values({
+          ownerEmail: owner,
+          contactId: created.contactId,
+          pipelineId: created.id,
+          fromStage: null,
+          toStage: created.stage,
+          actor: owner,
+          sourceRef: `pipeline:${created.id}`,
+        });
+      }
+      return created ?? null;
+    });
+    if (!row) return res.status(404).json({ error: "contact_not_found_or_not_owned" });
     return res.status(201).json(row);
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "create_failed") });
@@ -2214,14 +2236,41 @@ router.patch("/recruiting/pipeline/:id", async (req, res) => {
     if (!owner) return res.status(401).json({ error: "auth_required" });
     const id = Number(req.params.id);
     if (!id) return res.status(400).json({ error: "invalid_id" });
-    const { ownerEmail: _ignore, ...patch } = req.body || {};
-    const [row] = await db.update(recruitingPipelineTable)
-      .set({ ...patch, lastActivityAt: new Date() })
-      .where(and(
+    await ensureScoutPriorityTables();
+    const { ownerEmail: _ignore, id: _id, contactId: _contactId, ...patch } = req.body || {};
+    const row = await db.transaction(async (tx) => {
+      const [before] = await tx.select({
+        id: recruitingPipelineTable.id,
+        contactId: recruitingPipelineTable.contactId,
+        stage: recruitingPipelineTable.stage,
+      }).from(recruitingPipelineTable).where(and(
         eq(recruitingPipelineTable.id, id),
         eq(recruitingPipelineTable.ownerEmail, owner),
-      ))
-      .returning();
+      )).for("update").limit(1);
+      if (!before) return null;
+      const [ownedContact] = await tx.select({ id: recruitingContactsTable.id })
+        .from(recruitingContactsTable).where(and(
+          eq(recruitingContactsTable.id, before.contactId),
+          eq(recruitingContactsTable.ownerEmail, owner),
+        )).limit(1);
+      if (!ownedContact) return null;
+      const [updated] = await tx.update(recruitingPipelineTable)
+        .set({ ...patch, lastActivityAt: new Date() })
+        .where(and(eq(recruitingPipelineTable.id, id), eq(recruitingPipelineTable.ownerEmail, owner)))
+        .returning();
+      if (updated && typeof updated.stage === "string" && updated.stage !== before.stage) {
+        await tx.insert(recruitingPipelineStageEventsTable).values({
+          ownerEmail: owner,
+          contactId: before.contactId,
+          pipelineId: before.id,
+          fromStage: before.stage,
+          toStage: updated.stage,
+          actor: owner,
+          sourceRef: `pipeline:${before.id}`,
+        });
+      }
+      return updated ?? null;
+    });
     if (!row) return res.status(404).json({ error: "not_found_or_not_owner" });
     const stageOutcomes: Record<string, { action: string; outcome: "accepted" | "rejected" | "verified"; bucket: string }> = {
       contacted: { action: "candidate.contacted", outcome: "verified", bucket: "contacted" },
@@ -3567,108 +3616,8 @@ function normParsed(raw: any): ParsedResume {
 // they get scored on keyword overlap alone (the Jack-Pernice 19% bug). This
 // recovers years / a senior-title haystack / a rough cert count straight from
 // the extracted text so computeDepthBoost has something to work with.
-function deriveDepthFromText(text: string | null | undefined): { years: number | null; titleBlob: string; certCount: number } {
-  const t = (text ?? "").trim();
-  if (t.length < 40) return { years: null, titleBlob: "", certCount: 0 };
-  let years: number | null = null;
-  // Explicit "X years … experience" in either order — anchored to "exp" within
-  // a short window so a project duration ("completed over 5 years") or an
-  // unrelated tenure phrase can't masquerade as career experience. A phrase
-  // hit is trusted at full value (it directly states experience).
-  const phrasePatterns = [
-    /(\d{1,2})\+?\s*(?:years|yrs)[^.\n]{0,40}exp/i,
-    /exp[a-z]*[^.\n]{0,40}?(\d{1,2})\+?\s*(?:years|yrs)/i,
-  ];
-  for (const re of phrasePatterns) {
-    const m = t.match(re);
-    if (m) { const n = parseInt(m[1], 10); if (n >= 1 && n <= 70) { years = n; break; } }
-  }
-  // Fallback: span from the earliest plausible 4-digit year to now. This is a
-  // weak signal — a stray publication/standard/education year inflates it — so
-  // it is capped at 14 (the +6 tier), never enough to fabricate Senior (+12)
-  // or Veteran (+18) status from dates alone. A genuine veteran is recovered
-  // via the explicit phrase above, not here.
-  if (years == null) {
-    const now = new Date().getFullYear();
-    const ys = [...t.matchAll(/\b(19[6-9]\d|20[0-4]\d)\b/g)]
-      .map((m) => parseInt(m[1], 10))
-      .filter((y) => y >= 1960 && y <= now);
-    if (ys.length >= 2) { const span = now - Math.min(...ys); if (span >= 1) years = Math.min(span, 14); }
-  }
-  // Rough distinct-cert count (boost only needs >= 3, so precision is cheap).
-  const certSet = new Set<string>();
-  for (const m of t.matchAll(/\b(PE|PMP|CISSP|PhD|Ph\.?D|CHP|CCE|CAPM|CFA|CPA|EIT|SE|CCNA|CCNP|NQA-1|HAZWOPER|RCDD)\b/g)) {
-    certSet.add(m[1].toUpperCase().replace(/\./g, ""));
-  }
-  return { years, titleBlob: t, certCount: certSet.size };
-}
-
 function computeFit(parsed: ParsedResume, scoutTags: string[], rawText?: string | null): { score: number; baseScore: number; boost: number; signals: string[]; matched: string[]; missing: string[]; extra: string[] } {
-  const tags = (scoutTags ?? []).map((t) => String(t).trim()).filter(Boolean);
-  if (tags.length === 0) return { score: 0, baseScore: 0, boost: 0, signals: [], matched: [], missing: [], extra: parsed.skills.slice(0, 20) };
-  const haystack = [
-    ...parsed.skills,
-    parsed.summary ?? "",
-    parsed.currentTitle ?? "",
-    parsed.currentCompany ?? "",
-    ...parsed.experience.flatMap((e) => [
-      e.title ?? "",
-      e.company ?? "",
-      ...(e.bullets ?? []),
-    ]),
-    ...parsed.education.flatMap((e) => [e.school ?? "", e.degree ?? ""]),
-    ...parsed.certifications,
-  ].filter(Boolean).join(" \n ");
-  const matched: string[] = [];
-  const missing: string[] = [];
-  for (const tag of tags) {
-    if (haystackContains(haystack, tag)) matched.push(tag);
-    else missing.push(tag);
-  }
-  const matchedLower = new Set(matched.map((s) => s.toLowerCase()));
-  const extra = parsed.skills.filter((s) => !matchedLower.has(s.toLowerCase())).slice(0, 12);
-  const baseScore = Math.round((matched.length / tags.length) * 100);
-
-  // ── Depth / seniority boost ─────────────────────────────────────────────────
-  // Pure keyword overlap punishes seasoned generalists whose resumes pre-date
-  // current buzzwords (e.g. 45-yr veterans whose CV says "instrumentation" not
-  // "IoT"). When the candidate has substantive keyword overlap, we layer a
-  // small boost so deep experience can lift a borderline 40-49% into the
-  // "amber/green" review band.
-  //
-  // Score-semantics policy (architect-flagged):
-  //   - `score`      = boosted, recruiter-priority value. Used everywhere
-  //                    (ranking, UI bands, draft generation) so seasoned
-  //                    candidates surface. This is the canonical "fit" number.
-  //   - `baseScore`  = pure keyword overlap %. Used only as (a) a tiebreaker
-  //                    when boosted scores are equal so stronger keyword
-  //                    matches still beat lighter-overlap veterans on parity,
-  //                    and (b) a relevance floor: boost is suppressed when
-  //                    baseScore < 15 (i.e. ≤1 match out of 7+ tags) so a
-  //                    single accidental keyword hit + long tenure cannot
-  //                    fabricate a 30%+ score in a domain the candidate
-  //                    has no real overlap with.
-  // Depth/seniority boost — shared with the sourced-candidate path so every
-  // candidate (resume-uploaded OR sourced) is scored on one consistent scale.
-  // See services/depthBoost.ts for the rubric and the score-semantics policy.
-  // Prefer the structured parse; fall back to raw-text extraction per-field
-  // when the parser missed the work-history block (skills present but
-  // experience/years/certs empty — the Jack-Pernice case).
-  const structuredTitleBlob = [parsed.currentTitle ?? "", ...parsed.experience.map((e) => e.title ?? "")].join(" ").trim();
-  const wantTextFallback = parsed.totalYears == null || !structuredTitleBlob || parsed.certifications.length === 0;
-  const derived = wantTextFallback
-    ? deriveDepthFromText(rawText)
-    : { years: null as number | null, titleBlob: "", certCount: 0 };
-  const { boost, signals } = computeDepthBoost({
-    matchedCount: matched.length,
-    baseScorePct: baseScore,
-    years: parsed.totalYears ?? derived.years,
-    experienceCount: parsed.experience.length,
-    titleBlob: structuredTitleBlob || derived.titleBlob,
-    certCount: parsed.certifications.length || derived.certCount,
-  });
-  const score = Math.min(100, baseScore + boost);
-  return { score, baseScore, boost, signals, matched, missing, extra };
+  return computeScoutResumeFit(parsed, scoutTags, rawText);
 }
 
 // buildOutboundDraft — Gemini outbound email + call opener for a candidate.

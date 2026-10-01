@@ -3,6 +3,7 @@ import { AlertTriangle, Check, Copy, Lock, RefreshCw, ShieldQuestion } from 'luc
 import { Link } from 'wouter';
 import { useWorkspaceStore } from '@/lib/use-workspace';
 import { useCustomerSession } from '@/lib/customer-api';
+import InstallationReceipts from '@/components/customer-setup/installation-receipts';
 import {
   buildSetupChecklist, deriveSetupStatus, parseSetupProgress, serializeSetupProgress, validateCustomerSetupConfig,
   type CustomerSetupConfig, type SetupStep,
@@ -116,7 +117,7 @@ export default function SetupPage() {
         <div className="rounded-xl border border-border bg-card p-5" data-testid="status-readiness">
           <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800">Live readiness</p>
           <p className="text-xl font-semibold mt-2 flex items-center gap-2"><ShieldQuestion className="size-5" /> NOT VERIFIED</p>
-          <p className="text-xs text-muted-foreground mt-1">No owner-scoped receipts are available to this page.</p>
+          <p className="text-xs text-muted-foreground mt-1">A checklist or signed installation claim does not qualify a release or native target.</p>
         </div>
         <div className="rounded-xl bg-[#172a39] text-[#f5f3e9] border-l-4 border-[#d7a95f] p-5" data-testid="status-manifest">
           <p className="font-mono text-[10px] uppercase tracking-widest text-[#e1ba7f]">Package manifest</p>
@@ -124,6 +125,8 @@ export default function SetupPage() {
           <p className="text-xs mt-2 text-[#e1ba7f]">Ask your operator for a manifest check you can read.</p>
         </div>
       </section>
+
+      <InstallationReceipts />
 
       <section aria-labelledby="scope-title" className="rounded-2xl border border-border bg-card p-5 md:p-6 space-y-6">
         <h2 id="scope-title" className="text-xl font-semibold">Scope and values</h2>

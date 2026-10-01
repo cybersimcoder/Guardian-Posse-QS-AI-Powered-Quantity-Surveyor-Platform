@@ -17,7 +17,6 @@ import {
   recruiterMessagesTable,
   recruiterFeedbackTable,
   recruitingContactsTable,
-  recruitingPipelineTable,
   type RecruiterSequence,
   type RecruiterMessage,
 } from "@workspace/db";
@@ -32,6 +31,7 @@ import {
 import { sendGmail, isCandidateGmailConfigured, CANDIDATE_MAILBOX_EMAIL } from "../services/gmailSend.js";
 import { triggerPollOnce } from "../services/recruiterMailScheduler.js";
 import { triggerFollowupRun } from "../services/followupSequencer.js";
+import { upsertPipelineStageWithEvent } from "../services/scoutPriorities.js";
 import {
   extractTags,
   profileToTags,
@@ -230,32 +230,12 @@ async function materializeRunCandidate(contactId: number, owner: string): Promis
   // SELECT→INSERT race between simultaneous scout runs; ON CONFLICT DO
   // NOTHING remains an atomic last line of defense for any future unique
   // pipeline constraint.
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT pg_advisory_xact_lock(
-      hashtextextended(${`${owner}:${contactId}`}, 0)
-    )`);
-    const [contact] = await tx.select({ ownerEmail: recruitingContactsTable.ownerEmail })
-      .from(recruitingContactsTable)
-      .where(eq(recruitingContactsTable.id, contactId))
-      .limit(1);
-    if (!contact || contact.ownerEmail !== owner) return;
-
-    const existing = await tx.select({
-      id: recruitingPipelineTable.id,
-      stage: recruitingPipelineTable.stage,
-    }).from(recruitingPipelineTable)
-      .where(and(
-        eq(recruitingPipelineTable.contactId, contactId),
-        eq(recruitingPipelineTable.ownerEmail, owner),
-      ))
-      .orderBy(desc(recruitingPipelineTable.lastActivityAt))
-      .limit(1);
-    if (!shouldCreatePipelineCard(existing.length, existing[0]?.stage)) return;
-    await tx.insert(recruitingPipelineTable).values({
-      contactId,
-      stage: "new",
-      ownerEmail: owner,
-    }).onConflictDoNothing();
+  await upsertPipelineStageWithEvent({
+    contactId,
+    stage: "new",
+    actor: owner,
+    sourceRef: `scout-discovery:${contactId}`,
+    onlyIfMissing: true,
   });
 }
 
@@ -2604,22 +2584,12 @@ router.post("/recruiter/messages/:id/approve-and-send", handle(async (req: Reque
   // happens under the row lock acquired by ON CONFLICT. Failure to update
   // the pipeline must NOT block the send (the email already went out).
   try {
-    await db.execute(sql`
-      INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
-      VALUES (${msg.contactId}, 'contacted', ${actor(req)}, NOW())
-      ON CONFLICT (contact_id) DO UPDATE
-        SET stage = CASE
-          WHEN (CASE recruiting_pipeline.stage
-                  WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'replied' THEN 2
-                  WHEN 'qualified' THEN 3 WHEN 'interview' THEN 4 WHEN 'offer' THEN 5
-                  WHEN 'hired' THEN 6 WHEN 'rejected' THEN 7 ELSE -1
-                END) < 1
-            THEN 'contacted'
-            ELSE recruiting_pipeline.stage
-          END,
-          last_activity_at = NOW(),
-          owner_email = COALESCE(recruiting_pipeline.owner_email, EXCLUDED.owner_email)
-    `);
+    await upsertPipelineStageWithEvent({
+      contactId: msg.contactId,
+      stage: "contacted",
+      actor: actor(req),
+      sourceRef: `message:${id}`,
+    });
   } catch (pipeErr) {
     console.warn("[recruiter] pipeline upsert failed (send succeeded):", pipeErr instanceof Error ? pipeErr.message : pipeErr);
   }
@@ -2786,22 +2756,12 @@ router.post("/recruiter/messages/:id/send-reply", handle(async (req: Request, re
   // Pipeline: a two-way conversation is at least 'replied'. Monotonic upsert
   // (never downgrades a later stage). Failure must not block the send.
   try {
-    await db.execute(sql`
-      INSERT INTO recruiting_pipeline (contact_id, stage, owner_email, last_activity_at)
-      VALUES (${inbound.contactId}, 'replied', ${actor(req)}, NOW())
-      ON CONFLICT (contact_id) DO UPDATE
-        SET stage = CASE
-          WHEN (CASE recruiting_pipeline.stage
-                  WHEN 'new' THEN 0 WHEN 'contacted' THEN 1 WHEN 'replied' THEN 2
-                  WHEN 'qualified' THEN 3 WHEN 'interview' THEN 4 WHEN 'offer' THEN 5
-                  WHEN 'hired' THEN 6 WHEN 'rejected' THEN 7 ELSE -1
-                END) < 2
-            THEN 'replied'
-            ELSE recruiting_pipeline.stage
-          END,
-          last_activity_at = NOW(),
-          owner_email = COALESCE(recruiting_pipeline.owner_email, EXCLUDED.owner_email)
-    `);
+    await upsertPipelineStageWithEvent({
+      contactId: inbound.contactId,
+      stage: "replied",
+      actor: replyActor,
+      sourceRef: `message:${id}`,
+    });
   } catch (pipeErr) {
     console.warn("[recruiter] pipeline upsert failed (reply sent):", pipeErr instanceof Error ? pipeErr.message : pipeErr);
   }

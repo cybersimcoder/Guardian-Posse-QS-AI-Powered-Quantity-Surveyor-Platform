@@ -144,9 +144,12 @@
 - [Recruiter sender identity boundary](recruiter-sender-identity-boundary.md) — candidate mail must originate from the designated reply inbox; never use a different sender or silently fall back.
 - [Recruiter candidate ownership boundary](recruiter-candidate-ownership-boundary.md) — visibility requires both scout and contact ownership; global provider dedup can strand another owner's discovery.
 - [Application resume evidence](application-resume-evidence.md) — explicit candidate-bound retention enables application matching; never silently substitute the account's primary resume.
+- [Proposal generation and revision](proposal-generation-revision-boundary.md) — immutable generation ordering and optimistic edit revisions are separate; dirty drafts retain their original revision.
+- [Recruiter source authority](source-authority-serialization.md) — protect inserted inputs and delayed evidence-persisting reads, not only existing source rows.
 - [Recruiting NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not company-registry confirmation; require exact entity binding.
 - [Recruiter admin email identity](recruiter-admin-email-identity.md) — verified secondary Clerk addresses may establish admin identity; unverified aliases never do.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
 - [Clerk API-session identity](clerk-api-session-identity.md) — retain the verified subject across session exchange; changing to an email key can hide purchases or reset trials.
+- [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.

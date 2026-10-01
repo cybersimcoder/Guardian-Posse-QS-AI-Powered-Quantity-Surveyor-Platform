@@ -671,16 +671,27 @@ export function GlobalNav() {
             </div>
           </a>
 
+          <span aria-hidden="true" className="mx-3 h-6 w-px bg-white/20 shrink-0" />
+          <div className="flex items-center gap-2 shrink-0" role="group" aria-label="Brown Federal Services">
+            <img
+              src={`${import.meta.env.BASE_URL}brown-federal-services-logo.png`}
+              alt="Brown Federal Services"
+              data-testid="img-bfs-logo"
+              className="h-9 w-auto max-w-[96px] sm:max-w-[120px] object-contain bg-black rounded"
+            />
+          </div>
+
           <div className="flex-1" />
 
           {/* Desktop user controls */}
           <div className="relative hidden md:flex items-center gap-2 shrink-0">
             {userEmail && (
               <div
-                className="flex items-center justify-center w-7 h-7 rounded-lg border border-border/50 bg-background/60 shrink-0"
+                className="flex items-center gap-2 h-7 px-2 rounded-lg border border-border/50 bg-background/60 min-w-0"
                 title={userEmail}
               >
-                <UserCircle2 className="w-3.5 h-3.5 text-primary" />
+                <UserCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span data-testid="text-user-email" className="text-xs font-mono text-foreground/80 truncate max-w-[200px]">{userEmail}</span>
               </div>
             )}
             {openBillingPortal && (
@@ -706,6 +717,18 @@ export function GlobalNav() {
               <span className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest hidden lg:block">Live</span>
             </div>
           </div>
+
+          {/* Mobile signed-in email (always visible, truncated) */}
+          {userEmail && (
+            <div
+              className="md:hidden flex items-center gap-1.5 min-w-0 ml-2 shrink"
+              title={userEmail}
+              aria-label={`Signed in as ${userEmail}`}
+            >
+              <UserCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+              <span data-testid="text-user-email-mobile" className="text-[10px] font-mono text-foreground/80 truncate max-w-[34vw]">{userEmail}</span>
+            </div>
+          )}
 
           {/* Mobile hamburger */}
           <button

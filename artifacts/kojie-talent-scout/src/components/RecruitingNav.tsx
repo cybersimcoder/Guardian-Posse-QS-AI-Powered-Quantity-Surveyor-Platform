@@ -44,15 +44,13 @@ export function RecruitingNav({ current }: { current?: "moderation" | "board" | 
   }, []);
 
   const steps = [
-    { key: "moderation", icon: ShieldCheck, label: "Pending review",  count: s.pendingModeration, sub: "submissions",
-      href: "/guardian-qs/recruiting-moderation", accent: "amber" as const },
     { key: "board",      icon: Globe2,      label: "Public board",     count: s.approvedJobs,       sub: "approved jobs",
-      href: "/talent-scout/jobs",                  accent: "teal" as const },
+      href: "/talent-scout/jobs",                  accent: "teal" as "teal" | "amber" },
     { key: "scouts",     icon: Users,       label: "Active scouts",    count: s.activeScouts,       sub: "sequences",
-      href: "/talent-scout/app/scouts",            accent: "teal" as const },
+      href: "/talent-scout/app/scouts",            accent: "teal" as "teal" | "amber" },
     { key: "inbox",      icon: Inbox,       label: "Inbox",            count: s.inboxPending + s.inboxSent + s.inboxReplies,
       sub: `${s.inboxPending} pending · ${s.inboxSent} sent · ${s.inboxReplies} replies`,
-      href: "/talent-scout/app/inbox",             accent: "teal" as const },
+      href: "/talent-scout/app/inbox",             accent: "teal" as "teal" | "amber" },
   ];
 
   return (

@@ -21,6 +21,12 @@ An active signing key or an old verified receipt can identify an enrolled Pi, bu
 
 **How to apply:** Use enrolled IDs for suggested input only, preserve existing on-device IDs during reinstall, require an explicit home-to-node association and freshness policy before including live Pi status in HNS reporting.
 
+Public node/key identifiers and internal owner-qualified enrollment identifiers are different namespaces. Evidence adapters must resolve the appropriate identifier for each source while retaining the verified owner binding.
+
+**Why:** Scoped enrollment deliberately creates distinct internal identities. Fixtures that use identical public/internal IDs can pass while real enrollment and capability joins fail.
+
+**How to apply:** Resolve aliases from trusted enrollment records, never through an unscoped identifier fallback. Test integrations with distinct public/internal node and key IDs and independently stored capability identifiers.
+
 An offline Mac Hub can be installation-ready while neither Pi is observed. For fleet reporting, the Hub's active-key and fresh verified-receipt record is authoritative; a Pi's locally cached acknowledgment is diagnostic, while a LAN address alone is not identity. Installing offline without a ticket leaves enrollment pending rather than silently assigning a Pi identity on the Hub.
 
 **Why:** Existing Pis may remain on the same network yet still report to another API, have no enrollment, or be unreachable from the Hub. Treating physical presence as fleet recognition would give the operator a false positive.

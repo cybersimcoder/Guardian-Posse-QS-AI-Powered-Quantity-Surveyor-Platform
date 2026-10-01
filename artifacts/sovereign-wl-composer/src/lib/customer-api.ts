@@ -7,6 +7,83 @@ export type Profile = { email: string; role: string; status: string; lastSeen: s
 export type Member = { id: number; email: string; role: string; status: string; last_seen: string | null; created_at: string };
 export type ApiKey = { id: number; key_prefix: string; scope: string; created_by: string; created_at: string; last_used_at: string | null; revoked_at: string | null };
 export type AuditEvent = { id: number; actor: string; action: string; target: string | null; details: Record<string, unknown>; createdAt: string };
+export type InstallationReceiptFeed = {
+  format: 'gp.white-label-installation-receipt-feed/v1';
+  workspace: { slug: string; name: string };
+  generatedAt: string;
+  freshnessSeconds: number;
+  feedStatus: 'available' | 'mapping-required';
+  mappingRequirement: string | null;
+  targets: Array<{
+    mappingId: string;
+    nodeId: string;
+    role: string;
+    platform: string;
+    architecture: string;
+    productId: string;
+    catalogue: { id: string; packageId: string; version: string; digest: string };
+    catalogueTargetSupport: 'supported' | 'unsupported';
+    catalogueBindingStatus: 'current' | 'drifted';
+    release: {
+      releaseId: string;
+      componentId: string;
+      version: string;
+      artifactDigest: string;
+      manifestDigest: string;
+      qualification: { status: string; reasons: string[] };
+    };
+    issuer: { keyId: string; fingerprint: string; enrollmentStatus: string };
+    mappingStatus: 'active' | 'unsupported';
+    mappingStatusReasons: string[];
+    mappingAuthority: string;
+    nativeReadiness: { status: 'NOT_RELEASE_READY'; reason: string };
+  }>;
+  receipts: Array<{
+    receiptId: string;
+    target: { mappingId: string; nodeId: string; role: string; platform: string; architecture: string; productId: string } | null;
+    sequence: number;
+    issuedAt: string;
+    installedAt: string;
+    receivedAt: string;
+    receiptHash: string;
+    signature: { status: string; keyId: string; currentKeyStatus: string };
+    freshness: { status: 'fresh' | 'stale'; ageSeconds: number };
+    status: 'unqualified' | 'stale' | 'unsupported';
+    sourceReferences: string[];
+    installedArtifactDigests: string[];
+    claimedResult: string;
+    releaseQualification: { status: string; reasons: string[] };
+    nativeReadiness: { status: 'NOT_RELEASE_READY'; reason: string };
+  }>;
+  limitations: string[];
+};
+export type InstallationTargetOptions = {
+  workspace: { slug: string; name: string };
+  targets: Array<{ nodeId: string; keyId: string; role: string; productId: string }>;
+  releases: Array<{
+    releaseId: string;
+    componentId: string | null;
+    componentVersion: string | null;
+    bindingStatus: 'current' | 'unsupported';
+    qualificationStatus: string;
+    qualificationReasons: string[];
+    mappingEligible: boolean;
+  }>;
+  choices: Array<{
+    cataloguePackageId: string;
+    releaseId: string;
+    componentId: string;
+    componentVersion: string;
+    platform: string;
+    architecture: string;
+    catalogueTargetSupport: 'supported' | 'unsupported';
+    qualificationStatus: string;
+    qualificationReasons: string[];
+  }>;
+  choicesTruncated: boolean;
+  releasesTruncated: boolean;
+  source: string;
+};
 
 export class CustomerApiError extends Error {
   constructor(public status: number, message: string) { super(message.replaceAll('_', ' ')); }
@@ -30,6 +107,9 @@ const noSession: CustomerSession = {
 };
 const Context = createContext<CustomerSession>(noSession);
 export function useCustomerSession() { return useContext(Context); }
+export function CustomerSessionProvider({ session, children }: { session: CustomerSession; children: ReactNode }) {
+  return createElement(Context.Provider, { value: session }, children);
+}
 
 // Mounted only beneath a configured ClerkProvider. Without a publishable key,
 // the default context refuses all customer requests; Pi Fleet is independent.
@@ -92,6 +172,36 @@ export function createCustomerApi(session: Pick<CustomerSession, 'userId' | 'get
       request(endpoint(slug, `/api-keys/${id}`), { method: 'DELETE' }),
     audit: (slug: string, beforeId?: number): Promise<{ events: AuditEvent[]; nextBeforeId: number | null }> =>
       request(endpoint(slug, `/audit${beforeId ? `?beforeId=${beforeId}` : ''}`)),
+    installationReceipts: (slug: string): Promise<InstallationReceiptFeed> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-receipts`),
+    installationTargetOptions: (slug: string): Promise<InstallationTargetOptions> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-target-options`),
+    mapInstallationTarget: (slug: string, target: {
+      nodeId: string;
+      keyId: string;
+      platform: string;
+      architecture: string;
+      cataloguePackageId: string;
+      componentId: string;
+      componentVersion: string;
+      releaseId: string;
+    }): Promise<{ target: Record<string, unknown> }> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-targets`, {
+        method: 'POST',
+        body: JSON.stringify(target),
+      }),
+    submitInstallationReceipt: (slug: string, receipt: unknown): Promise<{
+      accepted: boolean;
+      idempotent: boolean;
+      receiptId: string;
+      receiptHash: string;
+      signatureStatus: string;
+      freshness: string;
+    }> =>
+      request(`/white-label-workspaces/${encodeURIComponent(slug)}/installation-receipts`, {
+        method: 'POST',
+        body: JSON.stringify(receipt),
+      }),
     logo: (slug: string): Promise<Blob> => request(endpoint(slug, '/logo'), {}, true),
     uploadLogo: (slug: string, file: File): Promise<{ uploaded: boolean }> => {
       const form = new FormData();
