@@ -10,6 +10,23 @@ The first desktop release is local-first:
   user's local filesystem trust boundary.
 - Guardian Hub registration and evidence synchronization are explicit,
   user-initiated actions.
+- Cyber Overwatch exposes only the shared fixed read-only host observations.
+  Its passive 30-second watch is opt-in, memory-only, non-overlapping, stopped
+  on shutdown, and not persisted across launches. Process/listener deltas are
+  observations, not attack classifications; raw observations are not uploaded.
+- Process/listener inventories beyond the 160-record bound or containing
+  discarded invalid rows are marked partial and excluded from per-check
+  baselines/deltas. Manual renderer observations expire after 65 seconds, and
+  pending results are invalidated on Hub/watch transitions.
+- The native build copies the canonical dependency-free Overwatch CommonJS
+  entry into `dist` with SHA-256 metadata; runtime loading is local to that
+  staged file, independent of workspace symlinks.
+- The configured Hub catalog is fetched only after an explicit click and only
+  when the existing Hub opt-in is enabled. The bounded response is checked
+  against the shared canonical SHA-256 catalog checksum. A match is not a
+  signature, peer identity, freshness, authority, or security proof.
+- Response readiness stays `NOT_READY`; there is no privileged adapter or
+  containment executor. Failed or stale observations do not imply host health.
 - The app does not run terminal commands, access Replit projects, or contain
   production/admin credentials.
 

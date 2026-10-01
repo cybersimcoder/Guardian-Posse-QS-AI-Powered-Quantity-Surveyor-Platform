@@ -5,7 +5,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 
 const harness = vi.hoisted(() => ({
   userId: null as string | null,
+  claimUserId: null as string | null,
   email: "member@brown.example",
+  adminEmail: false,
   memberAllowed: false,
   desktopBootstrapFails: false,
   cloudBootstrapFails: false,
@@ -14,7 +16,7 @@ const harness = vi.hoisted(() => ({
 }));
 
 vi.mock("@clerk/express", () => ({
-  getAuth: () => ({ userId: harness.userId, sessionClaims: {} }),
+  getAuth: () => ({ userId: harness.userId, sessionClaims: { userId: harness.claimUserId } }),
   clerkClient: {
     users: {
       getUser: async () => ({
@@ -30,7 +32,7 @@ vi.mock("@clerk/express", () => ({
 }));
 
 vi.mock("@workspace/admin-emails", () => ({
-  isAdminEmail: () => false,
+  isAdminEmail: () => harness.adminEmail,
 }));
 
 vi.mock("@workspace/db", () => ({
@@ -94,7 +96,9 @@ afterAll(async () => {
 
 beforeEach(() => {
   harness.userId = null;
+  harness.claimUserId = null;
   harness.email = "member@brown.example";
+  harness.adminEmail = false;
   harness.memberAllowed = false;
   harness.desktopBootstrapFails = false;
   harness.cloudBootstrapFails = false;
@@ -196,7 +200,23 @@ beforeEach(() => {
   });
 });
 
+it("requires active workspace membership even for a verified platform-admin email", async () => {
+  harness.userId = "platform-admin-user";
+  harness.email = "operator@gp.example";
+  harness.adminEmail = true;
+  const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/desktop-status`);
+  expect(response.status).toBe(403);
+  expect(await response.json()).toEqual({ error: "workspace_access_required" });
+});
+
 describe("white-label telemetry workspace authorization", () => {
+  it("rejects a claim-only user ID without a verified Clerk auth userId", async () => {
+    harness.claimUserId = "claim-only-user";
+    const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/telemetry`);
+    expect(response.status).toBe(401);
+    expect(await response.json()).toEqual({ error: "authentication_required" });
+  });
+
   it("rejects anonymous telemetry reads", async () => {
     const response = await fetch(`${baseUrl}/white-label-workspaces/brown-federal-services/telemetry`);
     expect(response.status).toBe(401);

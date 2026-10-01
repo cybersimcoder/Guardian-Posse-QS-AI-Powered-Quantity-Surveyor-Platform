@@ -29,6 +29,13 @@ for arg in "$@"; do
   case "$arg" in
     --no-open) NO_OPEN=1 ;;
     --keep-running-not-ready) KEEP_RUNNING_NOT_READY=1 ;;
+    -h|--help)
+      sed -n '7,18p' "${BASH_SOURCE[0]}" | sed 's/^# *//'
+      exit 0 ;;
+    *)
+      echo "ERROR: unsupported start.sh argument '$arg'." >&2
+      echo "Use only --no-open or --keep-running-not-ready; select ports with PORT/NUCLEUS_ENCODER_PORT/NUCLEUS_DECODER_PORT/GUARDIAN_PORT." >&2
+      exit 2 ;;
   esac
 done
 
@@ -42,15 +49,20 @@ _CALLER_GUARDIAN_PORT="${GUARDIAN_PORT:-}"
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 cd "$REPO_ROOT"
 
-# Create/refresh the local NC2 governance manifest before any services start.
-# This fingerprints only local artifacts; it does not run a simulator or apply
-# an optional codebook to lossless NC2-LZ77.
-bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
-
 if [ ! -f "$ENV_FILE" ]; then
   echo "ERROR: $ENV_FILE not found." >&2
   echo "Run 'bash scripts/offline/install.sh' first — this sets up Postgres," >&2
   echo "Ollama, the database, and this env file for you." >&2
+  exit 1
+fi
+
+# Refuse every selected listener collision before sourcing/ exporting local
+# credentials, provisioning artifacts, starting dependencies, building UI
+# bundles, or launching any Hub service. The guard reads only selected port
+# keys from the local env file and never adopts or stops a listener.
+if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+  --env-file "$ENV_FILE"; then
+  echo "ERROR: Hub listener preflight failed; no Hub startup mutations were made." >&2
   exit 1
 fi
 
@@ -69,6 +81,12 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+
+# Create/refresh the local NC2 governance manifest only after the port gate.
+# This fingerprints local artifacts; it does not run a simulator or apply an
+# optional codebook to lossless NC2-LZ77.
+bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
+
 LOG_STREAM="$REPO_ROOT/scripts/offline/log-stream.mjs"
 LOG_DIR="${GP_LOG_DIR:-$REPO_ROOT/.nucleus/logs}"
 mkdir -p "$LOG_DIR"
@@ -595,6 +613,7 @@ WEB_PID=$!
 #   CORE_ONLY=1 bash scripts/offline/start.sh
 
 SIBLING_PIDS=()
+_SIBLING_COUNT=0
 
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
@@ -669,6 +688,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
       pnpm --filter "${_pkg}" run serve
     SIBLING_PIDS+=($!)
+    _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
   echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
@@ -842,7 +862,6 @@ else
   UPDATE_CHECKER_PID=""
 fi
 
-_SIBLING_COUNT="${#SIBLING_PIDS[@]}"
 _TOTAL_SERVICES=$((5 + _SIBLING_COUNT))
 echo
 echo "Offline edition is running (${_TOTAL_SERVICES} services). Press Ctrl+C to stop."
@@ -863,8 +882,11 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
 echo "  Update Checker:         background (see $LOG_DIR/update-checker.log)"
-if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}" "$UPDATE_CHECKER_PID"
-else
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}"
+_SERVICE_PIDS=("$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID")
+if [[ "$_SIBLING_COUNT" -gt 0 ]]; then
+  _SERVICE_PIDS+=("${SIBLING_PIDS[@]}")
 fi
+if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
+  _SERVICE_PIDS+=("$UPDATE_CHECKER_PID")
+fi
+wait "${_SERVICE_PIDS[@]}"

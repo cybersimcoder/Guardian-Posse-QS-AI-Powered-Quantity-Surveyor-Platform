@@ -10,7 +10,7 @@
   "license": "SEE LICENSE IN LICENSE.txt",
   "main": "dist/main.js",
   "scripts": {
-    "build:main": "tsc -p tsconfig.json",
+    "build:main": "tsc -p tsconfig.json && node scripts/stage-overwatch.mjs",
     "copy:renderer": "node scripts/copy-renderer.mjs",
     "build": "pnpm run build:main && pnpm run copy:renderer",
     "dev": "pnpm run build && cross-env LSOA_DEV=1 electron dist/main.js",
@@ -26,7 +26,9 @@
     "check:windows:x64-package": "node scripts/check-windows-x64-package.mjs",
     "clean": "rimraf dist release"
   },
-  "dependencies": {},
+  "dependencies": {
+    "@workspace/cyber-overwatch": "workspace:*"
+  },
   "devDependencies": {
     "@types/node": "catalog:",
     "cross-env": "^7.0.3",

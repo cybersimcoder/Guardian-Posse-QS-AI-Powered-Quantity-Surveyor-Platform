@@ -117,6 +117,52 @@ The first release supports local Ollama chat, local hash-linked evidence, and
 an explicit optional Guardian Hub session/sync. It does not execute terminal
 commands, access Replit projects, or contain production credentials.
 
+## Cyber Overwatch native integration
+
+The native panel reads the shared `@workspace/cyber-overwatch` catalog and
+offers only its fixed `host.processes`, `host.listeners`, and
+`host.security-posture` read-only executors. Unsupported platforms, permission
+denials, partial command failures, timeouts, and stale observations remain
+unknown or unavailable; firewall/disk signals are not a security conclusion.
+Catalog entries for stopping a process or isolating a host are knowledge only:
+the shared package provides no defense executor, and LSOA adds no containment
+action or privileged adapter.
+
+**Scan local host now** is an explicit local action. The separate 30-second
+passive watch is off by default, starts only after an explicit click, runs
+bounded non-overlapping samples in the native process, and is stopped on app
+shutdown. The opt-in is not persisted, so a restart leaves monitoring off.
+Its first successful process/listener sample pins an in-memory baseline for
+this local process/platform; later changes are observations, not attack
+classifications, approvals, or permissions. Disabling the watch or disconnecting
+Guardian Hub clears that baseline. Raw observation summaries are not sent to
+Guardian Hub, appended to signed chat receipts, or injected into local chat.
+Process/listener inventories with over 160 rows or discarded invalid rows are
+marked partial and never establish or contribute to deltas for that check.
+Manual renderer results expire after 65 seconds; stale responses from earlier
+scans or Hub/watch transitions are discarded.
+
+The native build stages the canonical dependency-free `index.cjs` as
+`dist/cyber-overwatch.cjs`, records its SHA-256 metadata, and resolves that
+bundled copy at runtime rather than relying on a workspace `node_modules`
+symlink.
+
+**Refresh configured Hub catalog** is another explicit action and requires the
+existing Guardian Hub opt-in. It requests only
+`/spiderclaw/native/overwatch/catalog` below the configured Hub API base, with an
+8-second timeout, no redirects, and a 256 KiB response limit. LSOA validates
+the bounded catalog schema and compares the shared canonical SHA-256 checksum.
+Parity is an integrity comparison, not a signature or proof of peer identity,
+freshness, authority, policy, coordination, or host acceptance. No catalog
+refresh runs automatically.
+
+Response readiness remains `NOT_READY`: missing signed identity, authority,
+fresh C2 evidence, and unsupported containment are not promoted by Hub
+reachability or catalog parity. Listener comparison has no configured LSOA
+service endpoints and does not imply host safety. This panel is a narrow
+read-only observation feature, not a combined or comprehensive security
+picture; failed and stale checks never show a healthy/secure verdict.
+
 ## Local MLX adapter training (Mac arm64 only)
 
 The **Train an adapter on this Mac** section runs the fixed, bundled offline

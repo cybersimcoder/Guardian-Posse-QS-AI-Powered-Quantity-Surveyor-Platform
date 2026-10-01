@@ -108,6 +108,51 @@
         </aside>
       </section>
 
+      <section class="panel overwatch-panel" aria-labelledby="overwatch-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">LOCAL READ-ONLY OBSERVATIONS</p>
+            <h2 id="overwatch-heading">Cyber Overwatch</h2>
+          </div>
+          <span id="overwatch-state" class="chip">Monitor off</span>
+        </div>
+        <p class="panel-copy">The shared native catalog is reference information, not an executable permission list. Three fixed host observations use the package’s read-only executors. Monitoring is opt-in, memory-only, and disabled after app restart. First successful process/listener checks pin per-check local baselines; later differences are observations, not attack classifications or grants of permission.</p>
+        <div class="overwatch-actions">
+          <button id="overwatch-scan" class="secondary-button" type="button">Scan local host now</button>
+          <button id="overwatch-watch-enable" class="secondary-button" type="button">Enable 30-second local watch</button>
+          <button id="overwatch-watch-disable" class="text-button" type="button" disabled>Disable watch</button>
+          <button id="overwatch-peer-refresh" class="secondary-button" type="button" disabled>Refresh configured Hub catalog</button>
+        </div>
+        <p id="overwatch-message" class="form-message" role="status">No host observation has been requested in this session.</p>
+        <div class="overwatch-grid">
+          <div>
+            <h3>Shared knowledge catalog</h3>
+            <p class="overwatch-note">Read-only observations may be invoked explicitly. Defense skills are knowledge entries only; their executors are unavailable.</p>
+            <div id="overwatch-catalog" class="overwatch-list"><div class="empty-evidence">Loading local shared catalog…</div></div>
+          </div>
+          <div>
+            <h3>Observed host results</h3>
+            <p class="overwatch-note">Results are not receipts, signed identity, a complete security picture, or proof that the host is safe.</p>
+            <p id="overwatch-listener-comparison" class="overwatch-note">No configured LSOA listener endpoints are available for comparison.</p>
+            <div id="overwatch-observations" class="overwatch-list"><div class="empty-evidence">No observation requested.</div></div>
+          </div>
+        </div>
+        <div class="overwatch-grid summary-grid">
+          <div>
+            <h3>Watch deltas</h3>
+            <p id="overwatch-watch-detail" class="overwatch-note">No passive samples are running.</p>
+            <div id="overwatch-changes" class="overwatch-list"><div class="empty-evidence">First sample, when enabled, is baseline only.</div></div>
+          </div>
+          <div>
+            <h3>Peer catalog parity · explicit refresh only</h3>
+            <p id="overwatch-peer-result" class="overwatch-note">Not checked. A SHA-256 catalog match is not a signature, identity, freshness, authority, or security proof.</p>
+            <h3 class="readiness-heading">Response readiness</h3>
+            <p id="overwatch-readiness" class="overwatch-note">NOT_READY · missing identity, authority, fresh C2 evidence, and supported containment remain blockers.</p>
+          </div>
+        </div>
+        <p class="privacy-note">Process/listener observations stay local to this app and are not uploaded automatically. Overwatch creates no host listener and exposes no arbitrary terminal command or host-write action; containment has no executor. Listener comparison has no configured LSOA service endpoints and cannot establish host safety.</p>
+      </section>
+
       <section class="panel training-panel" aria-labelledby="training-heading">
         <div class="panel-heading">
           <div>

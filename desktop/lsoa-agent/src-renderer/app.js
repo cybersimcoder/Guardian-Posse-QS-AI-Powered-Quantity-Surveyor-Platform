@@ -52,6 +52,313 @@ function renderEvidence(records) {
   `).join("");
 }
 
+let overwatchCatalog = null;
+let manualOverwatchSnapshot = null;
+let manualOverwatchSnapshotAtMs = null;
+let manualOverwatchExpiryTimer = null;
+let overwatchRequestGeneration = 0;
+let peerCatalogRequestGeneration = 0;
+let overwatchWatchStatus = null;
+let hubOptedIn = false;
+let hubConfigSignature = null;
+let watchTransitionPending = false;
+const OVERWATCH_DISPLAY_STALE_AFTER_MS = 65_000;
+
+function invalidateManualOverwatchSnapshot() {
+  overwatchRequestGeneration += 1;
+  if (manualOverwatchExpiryTimer !== null) clearTimeout(manualOverwatchExpiryTimer);
+  manualOverwatchExpiryTimer = null;
+  manualOverwatchSnapshot = null;
+  manualOverwatchSnapshotAtMs = null;
+  $("overwatch-scan").disabled = Boolean(overwatchWatchStatus?.enabled || watchTransitionPending);
+  if (!overwatchWatchStatus?.enabled) renderOverwatchObservations([]);
+  return overwatchRequestGeneration;
+}
+
+function scheduleManualOverwatchExpiry(snapshot, requestGeneration) {
+  if (manualOverwatchExpiryTimer !== null) clearTimeout(manualOverwatchExpiryTimer);
+  const remaining = Math.max(
+    0,
+    OVERWATCH_DISPLAY_STALE_AFTER_MS - (Date.now() - manualOverwatchSnapshotAtMs),
+  );
+  manualOverwatchExpiryTimer = setTimeout(() => {
+    if (requestGeneration !== overwatchRequestGeneration || manualOverwatchSnapshot !== snapshot) return;
+    if (Date.now() - manualOverwatchSnapshotAtMs < OVERWATCH_DISPLAY_STALE_AFTER_MS) {
+      scheduleManualOverwatchExpiry(snapshot, requestGeneration);
+      return;
+    }
+    invalidateManualOverwatchSnapshot();
+    $("overwatch-message").textContent = "Manual host observations expired after 65 seconds. Run a fresh local observation before relying on them.";
+    $("overwatch-message").className = "form-message";
+  }, remaining);
+}
+
+function storeManualOverwatchSnapshot(snapshot, requestGeneration) {
+  if (requestGeneration !== overwatchRequestGeneration) return false;
+  const now = Date.now();
+  const observedAt = Date.parse(snapshot?.observedAt);
+  const timestamp = Number.isFinite(observedAt) && observedAt <= now ? observedAt : now;
+  if (now - timestamp >= OVERWATCH_DISPLAY_STALE_AFTER_MS) return false;
+  manualOverwatchSnapshot = snapshot;
+  manualOverwatchSnapshotAtMs = timestamp;
+  scheduleManualOverwatchExpiry(snapshot, requestGeneration);
+  return true;
+}
+
+function manualOverwatchSnapshotIsFresh() {
+  if (!manualOverwatchSnapshot || manualOverwatchSnapshotAtMs === null) return false;
+  if (Date.now() - manualOverwatchSnapshotAtMs >= OVERWATCH_DISPLAY_STALE_AFTER_MS) {
+    invalidateManualOverwatchSnapshot();
+    return false;
+  }
+  return true;
+}
+
+function invalidateHubBoundOverwatchState(reason = "Hub settings changed; prior peer parity was invalidated.") {
+  invalidateManualOverwatchSnapshot();
+  peerCatalogRequestGeneration += 1;
+  $("overwatch-peer-result").textContent = reason;
+}
+
+function applyHubConfig(config) {
+  const signature = JSON.stringify([
+    config.hubEnabled === true,
+    typeof config.hubUrl === "string" ? config.hubUrl : "",
+  ]);
+  if (hubConfigSignature !== null && hubConfigSignature !== signature) {
+    invalidateHubBoundOverwatchState();
+  }
+  hubConfigSignature = signature;
+}
+
+function observationDetails(observation) {
+  if (observation.skillId === "host.processes") {
+    const processes = observation.processes || [];
+    return `${processes.length} bounded process record${processes.length === 1 ? "" : "s"} retained in this renderer view${processes.length ? ` · ${processes.slice(0, 5).map((item) => `${item.command} (PID ${item.pid})`).join(", ")}` : ""}`;
+  }
+  if (observation.skillId === "host.listeners") {
+    const listeners = observation.listeners || [];
+    return `${listeners.length} TCP listener${listeners.length === 1 ? "" : "s"} observed${listeners.length ? ` · ${listeners.slice(0, 8).map((item) => `${item.host}:${item.port} (${item.process || "process unknown"})`).join(", ")}` : ""}`;
+  }
+  const components = observation.components || {};
+  return ["firewall", "diskEncryption"].map((id) => {
+    const component = components[id];
+    return `${id}: ${component ? `${component.value} (${component.status})` : "unknown"}`;
+  }).join(" · ");
+}
+
+function renderOverwatchCatalog(catalog, platform) {
+  overwatchCatalog = catalog;
+  const list = $("overwatch-catalog");
+  const skills = Array.isArray(catalog?.skills) ? catalog.skills : [];
+  if (!skills.length) {
+    list.innerHTML = '<div class="empty-evidence">The shared catalog has no validated skill entries.</div>';
+    return;
+  }
+  list.innerHTML = skills.map((skill) => {
+    const runnable = skill.category === "host"
+      && skill.access === "read_only"
+      && skill.executionStatus === "available"
+      && Array.isArray(skill.platforms)
+      && skill.platforms.includes(platform)
+      && ["host.processes", "host.listeners", "host.security-posture"].includes(skill.id);
+    return `<div class="overwatch-row">
+      <strong>${escapeHtml(skill.id)} · ${escapeHtml(skill.access)}</strong>
+      <span>${escapeHtml(skill.description)}</span>
+      <span class="observation-status">${escapeHtml(skill.executionStatus)}${runnable ? " · fixed read-only observation" : skill.access === "execution" ? " · no executor available" : " · unavailable on this platform"}</span>
+      ${runnable ? `<button type="button" class="text-button" data-overwatch-skill="${escapeHtml(skill.id)}">Run this observation</button>` : ""}
+    </div>`;
+  }).join("");
+  list.querySelectorAll("[data-overwatch-skill]").forEach((button) => {
+    button.addEventListener("click", () => void runOverwatchSkill(button.dataset.overwatchSkill));
+  });
+}
+
+function renderOverwatchObservations(observations) {
+  const list = $("overwatch-observations");
+  if (!observations?.length) {
+    list.innerHTML = '<div class="empty-evidence">No current host observations. Failed or stale checks do not imply health or safety.</div>';
+    return;
+  }
+  list.innerHTML = observations.map((observation) => `
+    <div class="overwatch-row">
+      <strong>${escapeHtml(observation.skillId)}</strong>
+      <span class="observation-status">${escapeHtml(observation.status)}${observation.platform ? ` · ${escapeHtml(observation.platform)}` : ""}</span>
+      <span>${escapeHtml(observationDetails(observation))}</span>
+      ${observation.reason ? `<p>${escapeHtml(observation.reason)}</p>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderOverwatchSnapshot(snapshot) {
+  if (!snapshot) return;
+  renderOverwatchObservations(snapshot.observations);
+  const readiness = snapshot.readiness;
+  const dimensions = readiness?.dimensions || {};
+  const readinessRows = Object.entries(dimensions)
+    .map(([name, result]) => `${name}: ${result.status || "unknown"}`);
+  $("overwatch-readiness").textContent = `${readiness?.status || "NOT_READY"} · ${readinessRows.join(" · ") || "Identity, authority, fresh C2 evidence, and containment are not established."} · containment unsupported; no security verdict`;
+  const conflicts = snapshot.listenerConflicts;
+  $("overwatch-listener-comparison").textContent = conflicts
+    ? `Listener comparison ${conflicts.status} · ${conflicts.conflicts.length} result(s) against 0 explicitly configured LSOA endpoints · host safety ${conflicts.hostSafety}.`
+    : "No listener comparison available.";
+}
+
+function renderOverwatchWatch(status) {
+  if (overwatchWatchStatus && overwatchWatchStatus.enabled !== status.enabled) {
+    invalidateManualOverwatchSnapshot();
+  }
+  overwatchWatchStatus = status;
+  $("overwatch-state").textContent = status.enabled
+    ? `${status.stale ? "Stale / unavailable" : status.status} · watch on`
+    : "Monitor off";
+  $("overwatch-watch-enable").disabled = Boolean(status.enabled);
+  $("overwatch-watch-disable").disabled = !status.enabled;
+  $("overwatch-scan").disabled = Boolean(status.enabled || watchTransitionPending);
+  $("overwatch-watch-detail").textContent = status.enabled
+    ? `${status.status}${status.stale ? " · stale; latest sample unavailable" : ""} · baseline ${status.baselineEstablished ? "established" : "not established"} · last sample ${status.lastRunAt ? new Date(status.lastRunAt).toLocaleTimeString() : "not yet"}. ${status.reason || "No security conclusion is inferred."}`
+    : status.reason || "No passive samples are running.";
+  const changes = $("overwatch-changes");
+  changes.innerHTML = status.changes?.length
+    ? status.changes.map((change) => `<div class="overwatch-row"><strong>${escapeHtml(change.type)}</strong><span>${escapeHtml(change.summary)}</span></div>`).join("")
+    : `<div class="empty-evidence">${status.enabled
+      ? (status.baselineEstablished ? "No process/listener differences reported for this sample." : "First sample is baseline only; no change is classified.")
+      : "First sample, when enabled, is baseline only."}</div>`;
+  if (status.enabled) {
+    renderOverwatchObservations(status.observations || []);
+  } else if (!status.enabled && !manualOverwatchSnapshot) {
+    renderOverwatchObservations([]);
+  }
+}
+
+async function refreshOverwatch(platform) {
+  try {
+    const [catalog, watchStatus] = await Promise.all([
+      lsoaAgent.getOverwatchCatalog(),
+      lsoaAgent.getOverwatchWatchStatus(),
+    ]);
+    renderOverwatchCatalog(catalog, platform);
+    renderOverwatchWatch(watchStatus);
+    if (!watchStatus.enabled && manualOverwatchSnapshotIsFresh()) {
+      renderOverwatchSnapshot(manualOverwatchSnapshot);
+    }
+  } catch (error) {
+    $("overwatch-message").textContent = error.message || "Local Overwatch catalog/status is unavailable.";
+    $("overwatch-message").className = "form-message error";
+    if (!overwatchCatalog) $("overwatch-catalog").innerHTML = '<div class="empty-evidence">Local shared catalog unavailable.</div>';
+  }
+}
+
+async function scanOverwatch() {
+  if (overwatchWatchStatus?.enabled || watchTransitionPending) {
+    $("overwatch-message").textContent = "Disable the passive watch before starting a separate manual scan.";
+    $("overwatch-message").className = "form-message";
+    return;
+  }
+  const requestGeneration = invalidateManualOverwatchSnapshot();
+  const startedAt = Date.now();
+  const message = $("overwatch-message");
+  message.textContent = "Running fixed, bounded local read-only observations…";
+  message.className = "form-message";
+  $("overwatch-scan").disabled = true;
+  try {
+    const snapshot = await lsoaAgent.scanOverwatch();
+    if (requestGeneration !== overwatchRequestGeneration) return;
+    if (Date.now() - startedAt >= OVERWATCH_DISPLAY_STALE_AFTER_MS) {
+      message.textContent = "The local scan response arrived after its 65-second freshness window and was discarded.";
+      message.className = "form-message";
+      return;
+    }
+    if (!storeManualOverwatchSnapshot(snapshot, requestGeneration)) {
+      message.textContent = "The local scan response is stale and was discarded.";
+      message.className = "form-message";
+      return;
+    }
+    renderOverwatchSnapshot(manualOverwatchSnapshot);
+    message.textContent = "Local observations completed or reported unavailable. Results are not receipts or a security verdict.";
+  } catch (error) {
+    if (requestGeneration === overwatchRequestGeneration) {
+      message.textContent = error.message || "Local observation scan failed.";
+      message.className = "form-message error";
+    }
+  } finally {
+    if (requestGeneration === overwatchRequestGeneration) $("overwatch-scan").disabled = false;
+  }
+}
+
+async function runOverwatchSkill(skillId) {
+  if (overwatchWatchStatus?.enabled || watchTransitionPending) {
+    $("overwatch-message").textContent = "Disable the passive watch before starting a separate manual observation.";
+    $("overwatch-message").className = "form-message";
+    return;
+  }
+  const requestGeneration = invalidateManualOverwatchSnapshot();
+  const startedAt = Date.now();
+  const message = $("overwatch-message");
+  message.textContent = `Running fixed read-only skill ${skillId}…`;
+  message.className = "form-message";
+  try {
+    const observation = await lsoaAgent.runOverwatchSkill(skillId);
+    if (requestGeneration !== overwatchRequestGeneration) return;
+    if (Date.now() - startedAt >= OVERWATCH_DISPLAY_STALE_AFTER_MS) {
+      message.textContent = "The local observation arrived after its 65-second freshness window and was discarded.";
+      message.className = "form-message";
+      return;
+    }
+    if (!storeManualOverwatchSnapshot({ observations: [observation] }, requestGeneration)) {
+      message.textContent = "The local observation is stale and was discarded.";
+      message.className = "form-message";
+      return;
+    }
+    renderOverwatchObservations(manualOverwatchSnapshot.observations);
+    message.textContent = `Observed ${observation.skillId}: ${observation.status}. This result is not a signed receipt.`;
+  } catch (error) {
+    if (requestGeneration === overwatchRequestGeneration) {
+      message.textContent = error.message || "The read-only observation could not be completed.";
+      message.className = "form-message error";
+    }
+  }
+}
+
+async function setOverwatchWatch(enabled) {
+  watchTransitionPending = true;
+  invalidateManualOverwatchSnapshot();
+  try {
+    const status = await lsoaAgent.setOverwatchWatch(enabled);
+    renderOverwatchWatch(status);
+    $("overwatch-message").textContent = enabled
+      ? "Local 30-second read-only watch enabled by explicit request. First sample is baseline only."
+      : "Local watch disabled; its baseline and observations were cleared.";
+    $("overwatch-message").className = "form-message";
+  } catch (error) {
+    $("overwatch-message").textContent = error.message || "Could not change the local watch setting.";
+    $("overwatch-message").className = "form-message error";
+  } finally {
+    watchTransitionPending = false;
+    $("overwatch-scan").disabled = Boolean(overwatchWatchStatus?.enabled);
+  }
+}
+
+async function refreshOverwatchPeerCatalog() {
+  const button = $("overwatch-peer-refresh");
+  const resultElement = $("overwatch-peer-result");
+  const requestGeneration = ++peerCatalogRequestGeneration;
+  const requestHubSignature = hubConfigSignature;
+  button.disabled = true;
+  resultElement.textContent = "Explicitly requesting the configured Hub catalog…";
+  try {
+    const result = await lsoaAgent.refreshOverwatchPeerCatalog();
+    if (requestGeneration !== peerCatalogRequestGeneration || requestHubSignature !== hubConfigSignature) return;
+    resultElement.textContent = `SHA-256 catalog parity ${result.parity ? "matches" : "differs"} · local ${result.localHash} · peer ${result.peerHash} · ${new Date(result.fetchedAt).toLocaleString()}. ${result.note}`;
+  } catch (error) {
+    if (requestGeneration === peerCatalogRequestGeneration && requestHubSignature === hubConfigSignature) {
+      resultElement.textContent = error.message || "Peer catalog refresh failed. No remote result is treated as trusted.";
+    }
+  } finally {
+    if (requestGeneration === peerCatalogRequestGeneration) button.disabled = !hubOptedIn;
+  }
+}
+
 async function refresh() {
   try {
     const [config, status, records, info] = await Promise.all([
@@ -68,6 +375,9 @@ async function refresh() {
     $("config-regulations").textContent = `${config.regulationPackVersion} · ${config.regulationPackHash.slice(0, 12)}…`;
     $("model-chip").textContent = config.approvedModel ? `${config.model} · approved` : config.model;
     if (document.activeElement !== $("hub-url")) $("hub-url").value = config.hubUrl || "";
+    applyHubConfig(config);
+    hubOptedIn = config.hubEnabled === true;
+    $("overwatch-peer-refresh").disabled = !hubOptedIn;
 
     setDot("ollama-dot", status.ollama.reachable && status.ollama.modelAvailable);
     $("ollama-status").textContent = status.ollama.reachable
@@ -88,6 +398,7 @@ async function refresh() {
     $("evidence-status").textContent = `${status.evidenceCount} receipt${status.evidenceCount === 1 ? "" : "s"}`;
     $("evidence-detail").textContent = status.evidenceValid ? "Local chain verifies cleanly." : "Chain needs review.";
     renderEvidence(records);
+    await refreshOverwatch(info.platform);
   } catch (error) {
     $("ollama-status").textContent = "Status unavailable";
     $("ollama-detail").textContent = error.message || "Could not read local status.";
@@ -154,6 +465,7 @@ async function exportEvidence() {
 }
 
 async function connectHub() {
+  invalidateHubBoundOverwatchState("Hub settings are being updated; previous peer parity and manual observations were invalidated.");
   const message = $("hub-message");
   const url = $("hub-url").value.trim();
   message.textContent = "Registering this local session…";
@@ -171,6 +483,7 @@ async function connectHub() {
 }
 
 async function disconnectHub() {
+  invalidateHubBoundOverwatchState("Guardian Hub disconnected; previous peer parity and manual observations were invalidated.");
   const message = $("hub-message");
   try {
     await lsoaAgent.disconnectHub();
@@ -247,6 +560,10 @@ $("verify-btn").addEventListener("click", verify);
 $("export-btn").addEventListener("click", exportEvidence);
 $("hub-connect").addEventListener("click", connectHub);
 $("hub-disconnect").addEventListener("click", disconnectHub);
+$("overwatch-scan").addEventListener("click", scanOverwatch);
+$("overwatch-watch-enable").addEventListener("click", () => void setOverwatchWatch(true));
+$("overwatch-watch-disable").addEventListener("click", () => void setOverwatchWatch(false));
+$("overwatch-peer-refresh").addEventListener("click", refreshOverwatchPeerCatalog);
 $("training-start").addEventListener("click", () => void trainingAction("start"));
 $("training-cancel").addEventListener("click", () => void trainingAction("cancel"));
 document.querySelectorAll("[data-training-select]").forEach((button) => {

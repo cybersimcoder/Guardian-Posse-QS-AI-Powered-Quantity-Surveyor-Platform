@@ -63,9 +63,9 @@ STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --port)       [[ $# -ge 2 ]] || { echo "ERROR: --port requires a value" >&2; exit 1; }
+    --port)       [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }
                   PORT_OVERRIDE="$2"; shift 2 ;;
-    --port=*)     PORT_OVERRIDE="${1#*=}"; shift ;;
+    --port=*)     PORT_OVERRIDE="${1#*=}"; [[ -n "$PORT_OVERRIDE" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }; shift ;;
     --model)      [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }
                   MODEL_OVERRIDE="$2"; shift 2 ;;
     --model=*)    MODEL_OVERRIDE="${1#*=}"; [[ -n "$MODEL_OVERRIDE" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }; shift ;;
@@ -109,6 +109,7 @@ fi
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 source "$REPO_ROOT/scripts/offline/lib/network-address.sh"
 source "$REPO_ROOT/scripts/offline/lib/mac-hub-autostart-path.sh"
+source "$REPO_ROOT/scripts/offline/lib/hub-port-config.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
@@ -283,6 +284,20 @@ fi
 # reject protected roots before Homebrew, env, database, or plist changes.
 if [ "$UPDATE_URL_ONLY" != 1 ]; then
   gp_mac_hub_autostart_path_guard "$REPO_ROOT" "$REAL_HOME" || exit 1
+
+  # Do not mutate dependencies, .env.offline, documents, or launchd when any
+  # selected Hub listener is already occupied. Read only the port keys from the
+  # local config; never source or print credentials. Installation never adopts
+  # or stops an existing listener.
+  if [ -n "$PORT_OVERRIDE" ]; then
+    if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+      --env-file "$ENV_FILE" --local-config-only --api-port "$PORT_OVERRIDE"; then
+      die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
+    fi
+  elif ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+    --env-file "$ENV_FILE" --local-config-only; then
+    die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
+  fi
 fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────
@@ -583,7 +598,15 @@ set_env_var() {
 }
 # SYNC-MARKER-END: hub-env-set-fn
 
-HUB_PORT="${PORT_OVERRIDE:-8080}"
+STORED_HUB_PORT=""
+if STORED_HUB_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then
+  :
+else
+  _port_config_status=$?
+  [ "$_port_config_status" = 1 ] ||
+    die "The reserved Hub port configuration is not a supported literal; edit only numeric PORT settings and retry."
+fi
+HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"
 
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<ENVEOF

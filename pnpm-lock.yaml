@@ -398,6 +398,9 @@ importers:
       '@workspace/api-zod':
         specifier: workspace:*
         version: link:../../lib/api-zod
+      '@workspace/cyber-overwatch':
+        specifier: workspace:*
+        version: link:../../lib/cyber-overwatch
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
@@ -2960,6 +2963,10 @@ importers:
         version: 5.9.3
 
   desktop/lsoa-agent:
+    dependencies:
+      '@workspace/cyber-overwatch':
+        specifier: workspace:*
+        version: link:../../lib/cyber-overwatch
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -3010,6 +3017,8 @@ importers:
         version: 19.1.0
 
   lib/cmmc-l2-practices: {}
+
+  lib/cyber-overwatch: {}
 
   lib/db:
     dependencies:

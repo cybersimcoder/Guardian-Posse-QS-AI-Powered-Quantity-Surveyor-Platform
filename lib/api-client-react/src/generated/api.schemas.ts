@@ -5,6 +5,201 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type SpiderClawOverwatchObserveInputSkillId = typeof SpiderClawOverwatchObserveInputSkillId[keyof typeof SpiderClawOverwatchObserveInputSkillId];
+
+
+export const SpiderClawOverwatchObserveInputSkillId = {
+  hostprocesses: 'host.processes',
+  hostlisteners: 'host.listeners',
+  'hostsecurity-posture': 'host.security-posture',
+  'defensestop-process': 'defense.stop-process',
+  'defenseisolate-host': 'defense.isolate-host',
+} as const;
+
+export interface SpiderClawOverwatchObserveInput {
+  skillId: SpiderClawOverwatchObserveInputSkillId;
+  /** @minimum 1 */
+  projectId?: number;
+}
+
+export type SpiderClawOverwatchCatalogSkillId = typeof SpiderClawOverwatchCatalogSkillId[keyof typeof SpiderClawOverwatchCatalogSkillId];
+
+
+export const SpiderClawOverwatchCatalogSkillId = {
+  hostprocesses: 'host.processes',
+  hostlisteners: 'host.listeners',
+  'hostsecurity-posture': 'host.security-posture',
+  'defensestop-process': 'defense.stop-process',
+  'defenseisolate-host': 'defense.isolate-host',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillCategory = typeof SpiderClawOverwatchCatalogSkillCategory[keyof typeof SpiderClawOverwatchCatalogSkillCategory];
+
+
+export const SpiderClawOverwatchCatalogSkillCategory = {
+  host: 'host',
+  defense: 'defense',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillAccess = typeof SpiderClawOverwatchCatalogSkillAccess[keyof typeof SpiderClawOverwatchCatalogSkillAccess];
+
+
+export const SpiderClawOverwatchCatalogSkillAccess = {
+  read_only: 'read_only',
+  execution: 'execution',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillPlatformsItem = typeof SpiderClawOverwatchCatalogSkillPlatformsItem[keyof typeof SpiderClawOverwatchCatalogSkillPlatformsItem];
+
+
+export const SpiderClawOverwatchCatalogSkillPlatformsItem = {
+  darwin: 'darwin',
+  linux: 'linux',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillExecutionStatus = typeof SpiderClawOverwatchCatalogSkillExecutionStatus[keyof typeof SpiderClawOverwatchCatalogSkillExecutionStatus];
+
+
+export const SpiderClawOverwatchCatalogSkillExecutionStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface SpiderClawOverwatchCatalogSkill {
+  id: SpiderClawOverwatchCatalogSkillId;
+  category: SpiderClawOverwatchCatalogSkillCategory;
+  access: SpiderClawOverwatchCatalogSkillAccess;
+  /** @maxLength 240 */
+  description: string;
+  /** @maxItems 8 */
+  platforms: SpiderClawOverwatchCatalogSkillPlatformsItem[];
+  executionStatus: SpiderClawOverwatchCatalogSkillExecutionStatus;
+}
+
+export type SpiderClawOverwatchCatalogIntegrationsItem = typeof SpiderClawOverwatchCatalogIntegrationsItem[keyof typeof SpiderClawOverwatchCatalogIntegrationsItem];
+
+
+export const SpiderClawOverwatchCatalogIntegrationsItem = {
+  desktop: 'desktop',
+  spiderclaw: 'spiderclaw',
+} as const;
+
+export interface SpiderClawOverwatchCatalog {
+  schemaVersion: 'gp-overwatch-catalog/v1';
+  version: 1;
+  /**
+     * @minItems 2
+     * @maxItems 2
+     */
+  integrations: SpiderClawOverwatchCatalogIntegrationsItem[];
+  /**
+     * @minItems 5
+     * @maxItems 5
+     */
+  skills: SpiderClawOverwatchCatalogSkill[];
+  checksumAlgorithm: 'sha256';
+  /** @pattern ^[a-f0-9]{64}$ */
+  checksum: string;
+}
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContextProvenance = {
+  packageName: '@workspace/cyber-overwatch';
+  schemaVersion: 'gp-overwatch-catalog/v1';
+  version: 1;
+  checksumAlgorithm: 'sha256';
+  /** @pattern ^[a-f0-9]{64}$ */
+  checksum: string;
+  checksumIsSignature: false;
+};
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContextCloudC2 = {
+  status: 'unknown';
+  /** @maxLength 240 */
+  reason: string;
+};
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContext = {
+  provenance: SpiderClawOverwatchPublicCatalogKnowledgeContextProvenance;
+  /** @maxItems 16 */
+  publicDescriptions: SpiderClawOverwatchCatalogSkill[];
+  cloudC2: SpiderClawOverwatchPublicCatalogKnowledgeContextCloudC2;
+};
+
+export interface SpiderClawOverwatchPublicCatalog {
+  catalog: SpiderClawOverwatchCatalog;
+  knowledgeContext: SpiderClawOverwatchPublicCatalogKnowledgeContext;
+}
+
+export type SpiderClawOverwatchObservationStatus = typeof SpiderClawOverwatchObservationStatus[keyof typeof SpiderClawOverwatchObservationStatus];
+
+
+export const SpiderClawOverwatchObservationStatus = {
+  observed: 'observed',
+  partial: 'partial',
+  unknown: 'unknown',
+  unsupported: 'unsupported',
+  denied: 'denied',
+  unavailable: 'unavailable',
+} as const;
+
+export type SpiderClawOverwatchObservationProcessesItem = { [key: string]: unknown };
+
+export type SpiderClawOverwatchObservationListenersItem = { [key: string]: unknown };
+
+export type SpiderClawOverwatchObservationComponents = { [key: string]: unknown };
+
+export interface SpiderClawOverwatchObservation {
+  skillId: string;
+  platform?: string;
+  status: SpiderClawOverwatchObservationStatus;
+  reason?: string;
+  processes?: SpiderClawOverwatchObservationProcessesItem[];
+  listeners?: SpiderClawOverwatchObservationListenersItem[];
+  posture?: 'unknown';
+  components?: SpiderClawOverwatchObservationComponents;
+  [key: string]: unknown;
+ }
+
+export type SpiderClawOverwatchObservationEnvelopeSource = {
+  catalogVersion: 1;
+  /** @pattern ^[a-f0-9]{64}$ */
+  catalogDigest: string;
+  checksumAlgorithm: 'sha256';
+  checksumIsSignature: false;
+};
+
+/**
+ * @nullable
+ */
+export type SpiderClawOverwatchObservationEnvelopeProject = {
+  /** @minimum 1 */
+  projectId: number;
+  ownerVerified: true;
+} | null;
+
+export type SpiderClawOverwatchObservationEnvelopeReadiness = {
+  status: 'NOT_READY';
+  ready: false;
+  [key: string]: unknown;
+ };
+
+export type SpiderClawOverwatchObservationEnvelopeCloudC2 = {
+  status: 'unknown';
+  /** @maxLength 240 */
+  reason: string;
+};
+
+export interface SpiderClawOverwatchObservationEnvelope {
+  source: SpiderClawOverwatchObservationEnvelopeSource;
+  /** @minLength 1 */
+  actor: string;
+  /** @nullable */
+  project: SpiderClawOverwatchObservationEnvelopeProject;
+  observation: SpiderClawOverwatchObservation;
+  readiness: SpiderClawOverwatchObservationEnvelopeReadiness;
+  cloudC2: SpiderClawOverwatchObservationEnvelopeCloudC2;
+}
+
 export type DcglRegulatoryRunInputInputMethod = typeof DcglRegulatoryRunInputInputMethod[keyof typeof DcglRegulatoryRunInputInputMethod];
 
 

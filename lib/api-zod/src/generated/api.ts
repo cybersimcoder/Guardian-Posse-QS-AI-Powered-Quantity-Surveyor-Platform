@@ -9,6 +9,159 @@ import * as zod from 'zod';
 
 
 /**
+ * Returns the canonical package catalog with bounded public descriptions and provenance. The SHA-256 checksum is an integrity checksum, not a signature. This response contains no host observations, credentials, or model-derived readiness claims.
+ * @summary Read the static shared SpiderClaw Cyber Overwatch catalog
+ */
+export const getSpiderClawOverwatchCatalogResponseCatalogIntegrationsMin = 2;
+export const getSpiderClawOverwatchCatalogResponseCatalogIntegrationsMax = 2;
+
+export const getSpiderClawOverwatchCatalogResponseCatalogSkillsItemDescriptionMax = 240;
+
+export const getSpiderClawOverwatchCatalogResponseCatalogSkillsItemPlatformsMax = 8;
+
+export const getSpiderClawOverwatchCatalogResponseCatalogSkillsMin = 5;
+export const getSpiderClawOverwatchCatalogResponseCatalogSkillsMax = 5;
+
+export const getSpiderClawOverwatchCatalogResponseCatalogChecksumRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getSpiderClawOverwatchCatalogResponseKnowledgeContextProvenanceChecksumRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsItemDescriptionMax = 240;
+
+export const getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsItemPlatformsMax = 8;
+
+export const getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsMax = 16;
+
+export const getSpiderClawOverwatchCatalogResponseKnowledgeContextCloudC2ReasonMax = 240;
+
+
+
+export const GetSpiderClawOverwatchCatalogResponse = zod.object({
+  "catalog": zod.object({
+  "schemaVersion": zod.literal("gp-overwatch-catalog/v1"),
+  "version": zod.literal(1),
+  "integrations": zod.array(zod.enum(['desktop', 'spiderclaw'])).min(getSpiderClawOverwatchCatalogResponseCatalogIntegrationsMin).max(getSpiderClawOverwatchCatalogResponseCatalogIntegrationsMax),
+  "skills": zod.array(zod.object({
+  "id": zod.enum(['host.processes', 'host.listeners', 'host.security-posture', 'defense.stop-process', 'defense.isolate-host']),
+  "category": zod.enum(['host', 'defense']),
+  "access": zod.enum(['read_only', 'execution']),
+  "description": zod.string().max(getSpiderClawOverwatchCatalogResponseCatalogSkillsItemDescriptionMax),
+  "platforms": zod.array(zod.enum(['darwin', 'linux'])).max(getSpiderClawOverwatchCatalogResponseCatalogSkillsItemPlatformsMax),
+  "executionStatus": zod.enum(['available', 'unavailable'])
+})).min(getSpiderClawOverwatchCatalogResponseCatalogSkillsMin).max(getSpiderClawOverwatchCatalogResponseCatalogSkillsMax),
+  "checksumAlgorithm": zod.literal("sha256"),
+  "checksum": zod.string().regex(getSpiderClawOverwatchCatalogResponseCatalogChecksumRegExp)
+}),
+  "knowledgeContext": zod.object({
+  "provenance": zod.object({
+  "packageName": zod.literal("@workspace/cyber-overwatch"),
+  "schemaVersion": zod.literal("gp-overwatch-catalog/v1"),
+  "version": zod.literal(1),
+  "checksumAlgorithm": zod.literal("sha256"),
+  "checksum": zod.string().regex(getSpiderClawOverwatchCatalogResponseKnowledgeContextProvenanceChecksumRegExp),
+  "checksumIsSignature": zod.literal(false)
+}),
+  "publicDescriptions": zod.array(zod.object({
+  "id": zod.enum(['host.processes', 'host.listeners', 'host.security-posture', 'defense.stop-process', 'defense.isolate-host']),
+  "category": zod.enum(['host', 'defense']),
+  "access": zod.enum(['read_only', 'execution']),
+  "description": zod.string().max(getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsItemDescriptionMax),
+  "platforms": zod.array(zod.enum(['darwin', 'linux'])).max(getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsItemPlatformsMax),
+  "executionStatus": zod.enum(['available', 'unavailable'])
+})).max(getSpiderClawOverwatchCatalogResponseKnowledgeContextPublicDescriptionsMax),
+  "cloudC2": zod.object({
+  "status": zod.literal("unknown"),
+  "reason": zod.string().max(getSpiderClawOverwatchCatalogResponseKnowledgeContextCloudC2ReasonMax)
+})
+})
+})
+
+
+/**
+ * Returns the package CATALOG object unchanged, without a route-specific wrapper.
+ * @summary Read the exact shared catalog envelope for native GUI parity
+ */
+export const getSpiderClawNativeOverwatchCatalogResponseIntegrationsMin = 2;
+export const getSpiderClawNativeOverwatchCatalogResponseIntegrationsMax = 2;
+
+export const getSpiderClawNativeOverwatchCatalogResponseSkillsItemDescriptionMax = 240;
+
+export const getSpiderClawNativeOverwatchCatalogResponseSkillsItemPlatformsMax = 8;
+
+export const getSpiderClawNativeOverwatchCatalogResponseSkillsMin = 5;
+export const getSpiderClawNativeOverwatchCatalogResponseSkillsMax = 5;
+
+export const getSpiderClawNativeOverwatchCatalogResponseChecksumRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetSpiderClawNativeOverwatchCatalogResponse = zod.object({
+  "schemaVersion": zod.literal("gp-overwatch-catalog/v1"),
+  "version": zod.literal(1),
+  "integrations": zod.array(zod.enum(['desktop', 'spiderclaw'])).min(getSpiderClawNativeOverwatchCatalogResponseIntegrationsMin).max(getSpiderClawNativeOverwatchCatalogResponseIntegrationsMax),
+  "skills": zod.array(zod.object({
+  "id": zod.enum(['host.processes', 'host.listeners', 'host.security-posture', 'defense.stop-process', 'defense.isolate-host']),
+  "category": zod.enum(['host', 'defense']),
+  "access": zod.enum(['read_only', 'execution']),
+  "description": zod.string().max(getSpiderClawNativeOverwatchCatalogResponseSkillsItemDescriptionMax),
+  "platforms": zod.array(zod.enum(['darwin', 'linux'])).max(getSpiderClawNativeOverwatchCatalogResponseSkillsItemPlatformsMax),
+  "executionStatus": zod.enum(['available', 'unavailable'])
+})).min(getSpiderClawNativeOverwatchCatalogResponseSkillsMin).max(getSpiderClawNativeOverwatchCatalogResponseSkillsMax),
+  "checksumAlgorithm": zod.literal("sha256"),
+  "checksum": zod.string().regex(getSpiderClawNativeOverwatchCatalogResponseChecksumRegExp)
+})
+
+
+/**
+ * Requires an authenticated administrator, explicit SPIDERCLAW_LOCAL_COMMANDS=1 activation, a loopback request, and a Darwin host. Only the three catalogued read-only host skills are executable; unknown or defense skills are rejected. A project-bound request must be made by the current project owner. Every successful response remains NOT_READY; no containment is performed.
+ * @summary Run one bounded, shared-executor local observation
+ */
+
+
+
+export const ObserveSpiderClawOverwatchSkillBody = zod.object({
+  "skillId": zod.enum(['host.processes', 'host.listeners', 'host.security-posture', 'defense.stop-process', 'defense.isolate-host']),
+  "projectId": zod.number().int().min(1).optional()
+})
+
+export const observeSpiderClawOverwatchSkillResponseSourceCatalogDigestRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const observeSpiderClawOverwatchSkillResponseCloudC2ReasonMax = 240;
+
+
+
+export const ObserveSpiderClawOverwatchSkillResponse = zod.object({
+  "source": zod.object({
+  "catalogVersion": zod.literal(1),
+  "catalogDigest": zod.string().regex(observeSpiderClawOverwatchSkillResponseSourceCatalogDigestRegExp),
+  "checksumAlgorithm": zod.literal("sha256"),
+  "checksumIsSignature": zod.literal(false)
+}),
+  "actor": zod.string().min(1),
+  "project": zod.object({
+  "projectId": zod.number().int().min(1),
+  "ownerVerified": zod.literal(true)
+}).nullable(),
+  "observation": zod.object({
+  "skillId": zod.string(),
+  "platform": zod.string().optional(),
+  "status": zod.enum(['observed', 'partial', 'unknown', 'unsupported', 'denied', 'unavailable']),
+  "reason": zod.string().optional(),
+  "processes": zod.array(zod.record(zod.string(), zod.unknown())).optional(),
+  "listeners": zod.array(zod.record(zod.string(), zod.unknown())).optional(),
+  "posture": zod.literal("unknown").optional(),
+  "components": zod.record(zod.string(), zod.unknown()).optional()
+}),
+  "readiness": zod.object({
+  "status": zod.literal("NOT_READY"),
+  "ready": zod.literal(false)
+}),
+  "cloudC2": zod.object({
+  "status": zod.literal("unknown"),
+  "reason": zod.string().max(observeSpiderClawOverwatchSkillResponseCloudC2ReasonMax)
+})
+})
+
+
+/**
  * Verifies the active registered Ed25519 key, campaign-to-owner binding, canonical GP-PI2-EVIDENCE-v1 receipt, and exact uploaded bytes. This proves a signed handoff only, not physical capture origin or analysis. The signature covers UTF-8 bytes of "GP-PI2-EVIDENCE-v1" followed by a NUL byte and compact, recursively key-sorted JSON of every receipt field except signature. All fields, including null filename/metadata values when unused, remain part of the signed object.
  * @summary Accept a key-signed passive Pi2 PCAP handoff
  */
