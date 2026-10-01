@@ -87,14 +87,7 @@
 - [Cross-domain governance identity](cross-domain-governance-identity.md) — a platform account email does not authorize access to Clerk-owned project decisions; keep evidence scopes separate.
 - [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
-- [macOS Hub LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — a LaunchAgent may be denied access to a repo in Downloads even when Terminal can read it; exit 126 is not a chmod diagnosis.
-- [Mac Hub toolchain selection](mac-hub-toolchain-selection.md) — preserve the selected Node and pnpm shim in launchd; Homebrew defaults may resolve to incompatible versions.
-- [Mac Hub NOT_READY supervisor loop](mac-hub-not-ready-supervisor-loop.md) — a launchd KeepAlive job must keep healthy child listeners up while retaining NOT_READY; manual acceptance still exits 20.
-- [Mac Hub sibling preview environment](mac-hub-sibling-preview-env.md) — some Vite configs fail without per-process BASE_PATH while defaulting siblings stay live; preserve the web gate.
-- [Mac Guardian QS API routing](mac-guardian-qs-api-routing.md) — a healthy listener on 8080 can be the wrong service; compare exact proxied routes with the Hub API port.
-- [Mac-local operator evidence boundary](mac-local-operator-evidence-boundary.md) — cross-owner Hub evidence requires local-only transport and platform super-admin authority, never a cloud or Clerk identity join.
-- [Mac Hub TypeScript reference outputs](mac-hub-typescript-references.md) — TS6305 on older Mac source may mean stale referenced declarations, not a failed source edit.
-- [Mac Nucleus Keychain recovery](mac-nucleus-keychain-recovery.md) — both existing field keys matched their enrollment requests after read-only hex-to-PEM decoding; do not rotate.
+- [Mac Hub field boundaries](mac-hub-boundaries-index.md) — native launch, toolchain, routing, local evidence, LAN discovery, UI freshness, and Edge heartbeat constraints.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
 - [PQCB v2 trust boundary](pqcb-v2-trust-boundary.md) — authoritative signatures require pinned keys; v1 transition binds a snapshot but cannot retroactively verify legacy PQC signatures.
 - [Sovereign WL Composer boundary](sovereign-wl-composer-boundary.md) — thin white-label control plane; integrate governed products without copying or weakening their boundaries.
@@ -118,9 +111,7 @@
 - [C2 Edge innovation bridge](c2-edge-innovation-bridge.md) — API key is transport-only; project tickets and live Ed25519 source state govern Edge admission and ledger projection.
 - [Protected subrouter mounting](protected-subrouter-mounting.md) — unscoped guards in root-mounted child routers can block unrelated later API routes.
 - [Bounded log forwarding](bounded-log-forwarding.md) — cap retries without discarding unsent positions; tie cursors to file identity and stream large batches instead of argv.
-- [Mac Hub LAN scan boundary](mac-hub-lan-scan-boundary.md) — cloud UI hands LAN discovery to the local Hub; only native macOS neighbor evidence may produce device records.
 - [Signed Pi fleet enrollment](signed-pi-fleet-enrollment.md) — ticket-bound key and post-redemption receipt prove enrollment; exact-key retries recover lost replies; LAN presence is not identity.
-- [Mac Hub UI build freshness](mac-hub-ui-build-freshness.md) — cached local web bundles must track source content and record the post-generation fingerprint.
 - [Office Wi-Fi passive monitoring](office-wifi-passive-monitoring.md) — Sovereign Pi monitors the existing router/APs out of band; 50 users is a planning target, not measured capacity.
 - [LAP production session boundary](lap-production-session-boundary.md) — agents use active opaque session tokens, not agent IDs alone; child routes must respect the parent `/api` mount.
 - [Offline proof versus relay completion](offline-proof-relay-completion.md) — a sealed, verified local CRTA chain remains proven when replayable relay work is honestly queued.
@@ -130,7 +121,6 @@
 - [Pi-to-Hub document custody](pi-hub-document-custody.md) — the Hub owns generated-document storage; remote Pi paths are metadata until the Hub receives and verifies the bytes.
 - [Pi-to-calculator data boundary](pi-calculator-data-boundary.md) — signed inputs and immutable screening receipts never prove site-basis approval, calibration, or release authority.
 - [Nucleus codebook and Edge placement](nucleus-edge-placement.md) — Hub owns GCQ governance; C2 Edge codec runtime needs measured demand and independent exact-byte qualification.
-- [Mac Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — show Edge online only from fresh authenticated beacons; cable presence and API self-tests are insufficient.
 - [Pi telemetry release boundary](pi-telemetry-release-boundary.md) — only owner-bound signed receipts can support production fleet presence; unsigned legacy ingest remains development-only.
 - [Publish schema constraint introspection](publish-schema-constraint-introspection.md) — an inline boolean CHECK can be doubled by publish-time schema diff; validate generated SQL after changing dev schema.
 - [SovereignPi fleet presence boundary](sovereignpi-fleet-presence-boundary.md) — shared-bearer heartbeats prove recent operational presence, not node identity; command authority stays workspace-bound.
@@ -153,6 +143,8 @@
 - [Recruiter review versus dispatch](recruiter-review-versus-dispatch.md) — approval records an exact-draft decision, not permission to bypass outreach compliance or automatically send.
 - [Recruiter sender identity boundary](recruiter-sender-identity-boundary.md) — candidate mail must originate from the designated reply inbox; never use a different sender or silently fall back.
 - [Recruiter candidate ownership boundary](recruiter-candidate-ownership-boundary.md) — visibility requires both scout and contact ownership; global provider dedup can strand another owner's discovery.
+- [Application resume evidence](application-resume-evidence.md) — explicit candidate-bound retention enables application matching; never silently substitute the account's primary resume.
+- [Recruiting NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not company-registry confirmation; require exact entity binding.
 - [Recruiter admin email identity](recruiter-admin-email-identity.md) — verified secondary Clerk addresses may establish admin identity; unverified aliases never do.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.

@@ -39,6 +39,7 @@ import { sendGmail, isGmailSendConfigured } from "../services/gmailSend.js";
 import { isAdminEmail } from "@workspace/admin-emails";
 import crypto from "node:crypto";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
+import { retainApplicationResume, readApplicationResume } from "../services/applicationResumeSnapshot.js";
 
 const router = Router();
 
@@ -4458,9 +4459,13 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
         .where(and(eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner)))
         .limit(1);
       if (!row) return res.status(404).json({ error: "not_found" });
+      const retainedResume = readApplicationResume(row.resumeSnapshot);
       return res.json({ record: {
-        source, id: row.id, filename: row.resumeFilename, mimeType: null,
-        parsed: null, extractedText: null, fitScore: row.fitScore, fitBreakdown: null,
+        source, id: row.id, filename: retainedResume?.filename ?? row.resumeFilename, mimeType: null,
+        parsed: retainedResume?.parsed ?? null, extractedText: retainedResume?.extractedText ?? null,
+        resumeRetainedAt: retainedResume?.retainedAt ?? null,
+        hasRetainedResume: row.resumeSnapshot != null,
+        fitScore: row.fitScore, fitBreakdown: null,
         scoutId: null,
         context: `Applied: ${row.jobTitle}${row.companyName ? ` @ ${row.companyName}` : ""}`,
         candidateName: row.candidateName, email: row.candidateEmail,
@@ -4477,9 +4482,8 @@ router.get("/recruiting/vault/resume/:source/:id", async (req, res) => {
 
 // Match the resume represented by one owner-scoped Vault entry against the
 // same owned-open + approved-public posting set used by the recruiter resume
-// detail. Applications intentionally return an unavailable state: that source
-// stores candidate/job metadata but no parsed resume or extracted text, and
-// substituting the account primary resume would score the wrong person.
+// detail. Application matching uses only explicitly retained, hash-verified
+// candidate evidence; never silently substitute the account primary resume.
 router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) => {
   try {
     const owner = ownerOf(req);
@@ -4519,21 +4523,86 @@ router.get("/recruiting/vault/resume/:source/:id/job-matches", async (req, res) 
     }
 
     const id = Number(rawId);
-    const [application] = await db.select({ id: recruitingJobApplicationsTable.id })
+    const [application] = await db.select({
+      id: recruitingJobApplicationsTable.id,
+      resumeSnapshot: recruitingJobApplicationsTable.resumeSnapshot,
+    })
       .from(recruitingJobApplicationsTable).where(and(
         eq(recruitingJobApplicationsTable.id, id),
         eq(recruitingJobApplicationsTable.ownerKey, owner),
       )).limit(1);
     if (!application) return res.status(404).json({ error: "not_found" });
+    const retainedResume = readApplicationResume(application.resumeSnapshot);
+    if (retainedResume) {
+      return res.json({ available: true, ...(await scoreResumeAgainstOpenPostings(owner, retainedResume)) });
+    }
     return res.json({
       available: false,
-      unavailableReason: "This application record does not retain parsed resume data or extracted resume text, so it cannot be scored without risking a match against a different resume.",
+      unavailableReason: "No verified resume copy is retained for this application. Select the candidate's document below to enable matching; your current primary resume is never substituted automatically.",
       matches: [],
       scannedJobs: 0,
       truncated: false,
     });
   } catch (err: any) {
     return res.status(500).json({ error: safeErrorMessage(err, "vault_job_match_failed") });
+  }
+});
+
+// Explicitly attach parsed evidence from a document the same owner can access.
+// Retention requires permission and matching candidate identity. Later source
+// uploads cannot change the snapshot used for this application.
+router.post("/recruiting/vault/resume/application/:id/document", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) return res.status(400).json({ error: "bad_id" });
+    const { source, resumeId, consent } = req.body ?? {};
+    if (consent !== true) return res.status(400).json({ error: "resume_retention_permission_required" });
+    if (source !== "scout" && source !== "primary") return res.status(400).json({ error: "bad_source" });
+    if ((source === "primary" && resumeId !== "me")
+      || (source === "scout" && (!["string", "number"].includes(typeof resumeId)
+        || !/^[1-9]\d*$/.test(String(resumeId)) || !Number.isSafeInteger(Number(resumeId))))) {
+      return res.status(400).json({ error: "bad_resume_id" });
+    }
+    const [application] = await db.select().from(recruitingJobApplicationsTable).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).limit(1);
+    if (!application) return res.status(404).json({ error: "not_found" });
+    const [resume] = source === "primary"
+      ? await db.select().from(recruitingUserResumesTable)
+          .where(eq(recruitingUserResumesTable.ownerKey, owner)).limit(1)
+      : await db.select().from(recruitingResumesTable).where(and(
+          eq(recruitingResumesTable.id, Number(resumeId)), eq(recruitingResumesTable.ownerKey, owner),
+        )).limit(1);
+    if (!resume) return res.status(404).json({ error: "resume_not_found" });
+    const snapshot = retainApplicationResume(application, resume, { type: source, id: String(resumeId) });
+    const retained = await db.update(recruitingJobApplicationsTable).set({ resumeSnapshot: snapshot }).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).returning({ id: recruitingJobApplicationsTable.id });
+    if (!retained.length) return res.status(404).json({ error: "not_found" });
+    return res.json({ retainedAt: snapshot.retainedAt, filename: snapshot.filename });
+  } catch (err: any) {
+    if (err?.message === "candidate_identity_mismatch" || err?.message === "resume_not_parsed") {
+      return res.status(409).json({ error: err.message });
+    }
+    return res.status(500).json({ error: "application_resume_retention_failed" });
+  }
+});
+
+router.delete("/recruiting/vault/resume/application/:id/document", async (req, res) => {
+  try {
+    const owner = ownerOf(req);
+    if (!owner) return res.status(401).json({ error: "auth_required" });
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) return res.status(400).json({ error: "bad_id" });
+    const removed = await db.update(recruitingJobApplicationsTable).set({ resumeSnapshot: null }).where(and(
+      eq(recruitingJobApplicationsTable.id, id), eq(recruitingJobApplicationsTable.ownerKey, owner),
+    )).returning({ id: recruitingJobApplicationsTable.id });
+    if (!removed.length) return res.status(404).json({ error: "not_found" });
+    return res.json({ removed: true });
+  } catch {
+    return res.status(500).json({ error: "application_resume_removal_failed" });
   }
 });
 

@@ -5,6 +5,31 @@ prepares for. It is separate from the Kojie Field Toolkit.
 
 ## Local development
 
+### Unsigned Mac QA archive integrity
+
+Do not repair an archive checksum by simply recording the digest of an old ZIP.
+Rebuild the app first, then verify its packaged `dist` and regulation files
+against the current source build. This QA-only repacker preserves framework
+symlinks, checks ARM64 app identity, and verifies every ZIP entry before
+recording the archive checksum:
+
+```bash
+pnpm --filter @workspace/lsoa-agent run build
+CSC_IDENTITY_AUTO_DISCOVERY=false pnpm --filter @workspace/lsoa-agent exec \
+  electron-builder --mac --dir --arm64 --publish never \
+  -c.directories.output=/tmp/lsoa-qa-rebuild
+python3 desktop/lsoa-agent/scripts/repack-macos-qa.py \
+  --app "/tmp/lsoa-qa-rebuild/mac-arm64/Guardian Posse LSOA.app" --record
+python3 desktop/lsoa-agent/test/repack-macos-qa.test.py
+```
+
+Run those commands from the workspace root. The Python QA tooling requires
+Python 3.11 or newer. Recording a checksum does **not** sign, notarize, qualify,
+or publish the app. The tagged native-release acceptance gates remain required.
+After the final API, Nucleus SDK and governance-web builds, regenerate and check
+the complete shared-runtime inventory with `pnpm sovereign:integrity` and
+`node scripts/generate-sovereign-package-integrity.mjs --check`.
+
 ```bash
 pnpm --filter @workspace/lsoa-agent run build
 pnpm --filter @workspace/lsoa-agent run dev

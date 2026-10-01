@@ -472,10 +472,23 @@ export interface VaultRecord {
   companyName?: string | null;
   notes?: string | null;
   status?: string | null;
+  // For application records, reflects snapshot presence even if integrity
+  // validation fails; it is used to keep owner-authorized removal available.
+  hasRetainedResume?: boolean;
   createdAt: string;
 }
 export async function getVaultResume(source: VaultSource, id: number | string): Promise<{ record: VaultRecord }> {
   return jsonFetch(`recruiting/vault/resume/${source}/${encodeURIComponent(String(id))}`);
+}
+
+export async function retainVaultApplicationResume(id: number | string, source: "scout" | "primary", resumeId: number | string) {
+  return jsonFetch(`recruiting/vault/resume/application/${encodeURIComponent(String(id))}/document`, {
+    method: "POST", body: JSON.stringify({ source, resumeId, consent: true }),
+  });
+}
+
+export async function removeVaultApplicationResume(id: number | string) {
+  return jsonFetch(`recruiting/vault/resume/application/${encodeURIComponent(String(id))}/document`, { method: "DELETE" });
 }
 
 export interface VaultJobMatchResponse {

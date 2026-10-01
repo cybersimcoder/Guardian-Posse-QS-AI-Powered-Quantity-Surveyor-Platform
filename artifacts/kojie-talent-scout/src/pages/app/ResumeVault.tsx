@@ -4,6 +4,7 @@ import {
   User, Briefcase, Star, ExternalLink,
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ApplicationResumeLink } from "@/components/ApplicationResumeLink";
 import {
   searchVault, getVaultResume, matchVaultResumeJobs,
   type VaultResult, type VaultRecord, type VaultSource, type CandidateJobMatch, type VaultJobMatchResponse,
@@ -226,6 +227,7 @@ function ResultRow({ r, skillsOnly, onOpen }: { r: VaultResult; skillsOnly: bool
 }
 
 function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () => void }) {
+  const [revision, setRevision] = useState(0);
   const [record, setRecord] = useState<VaultRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -236,13 +238,14 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
   useEffect(() => {
     let live = true;
     setLoading(true);
+    setRecord(null);
     setError(null);
     getVaultResume(result.source, result.id)
       .then((r) => { if (live) setRecord(r.record); })
       .catch((e: any) => { if (live) setError(e?.message ?? "Failed to load resume"); })
       .finally(() => { if (live) setLoading(false); });
     return () => { live = false; };
-  }, [result.source, result.id]);
+  }, [result.source, result.id, revision]);
 
   useEffect(() => {
     let live = true;
@@ -254,7 +257,7 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
       .catch((e: any) => { if (live) setJobMatchesError(e?.message ?? "Could not load job matches"); })
       .finally(() => { if (live) setJobMatchesLoading(false); });
     return () => { live = false; };
-  }, [result.source, result.id]);
+  }, [result.source, result.id, revision]);
 
   // Close on Escape.
   useEffect(() => {
@@ -400,6 +403,14 @@ function DetailDrawer({ result, onClose }: { result: VaultResult; onClose: () =>
                   </>
                 )}
               </Section>
+
+              {result.source === "application" && (
+                <Section title="Retained candidate copy">
+                  <ApplicationResumeLink key={`${result.id}:${revision}`}
+                    applicationId={result.id} retained={record.hasRetainedResume === true}
+                    onChanged={() => setRevision(value => value + 1)} />
+                </Section>
+              )}
 
               {parsed?.summary && (
                 <Section title="Summary">

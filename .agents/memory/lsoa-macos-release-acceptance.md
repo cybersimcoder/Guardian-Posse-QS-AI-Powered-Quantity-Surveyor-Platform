@@ -27,3 +27,20 @@ packages and let the separate tagged workflow attach release files. Publish
 the clean-Mac smoke script beside the ZIP and checksum manifest. The
 acceptance check must require arm64, codesign verification, Gatekeeper
 assessment, and a valid notarization ticket before launch.
+
+Never resolve a native-archive checksum mismatch by merely accepting the
+archive's current digest. Verify the packaged application source against the
+current compiled source before refreshing an unsigned QA inventory, and
+preserve native framework symlinks when creating the archive. Source parity
+requires nonempty expected build inputs, a real compiled entrypoint, and an
+exact runtime file set; an empty traversal cannot prove freshness.
+
+**Why:** A structurally valid ARM64 Mac ZIP contained older application logic
+than the current compiled runtime. A replacement checksum alone would have
+made stale code pass the delivered-byte gate; flattened symlinks also enlarged
+the archive unnecessarily.
+
+**How to apply:** Rebuild and inspect the app payload first, retain explicit
+unsigned QA classification, and regenerate the full runtime inventory only
+after the final builds. Source freshness and signed customer acceptance are
+separate checks.

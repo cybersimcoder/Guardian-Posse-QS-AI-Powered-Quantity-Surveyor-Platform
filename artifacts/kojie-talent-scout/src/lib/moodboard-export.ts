@@ -113,12 +113,12 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
         <tbody>${naicsCodes.map((item) => `
           <tr>
             <td class="mono"><b>NAICS ${esc(item.code)}</b></td>
-            <td class="mono muted">${item.sourceUrl ? `<a href="${esc(item.sourceUrl)}">Company website · ${esc(item.sourcePath)}</a>` : `Company website · ${esc(item.sourcePath)}`}</td>
+            <td class="mono muted">${item.sourceUrl ? `<a href="${esc(item.sourceUrl)}">Company website · ${esc(item.sourcePath)}</a>` : `Company website · ${esc(item.sourcePath)}`} · not registry-confirmed</td>
             <td>${esc(item.excerpt)}</td>
           </tr>
         `).join("")}</tbody>
       </table>`
-    : `<p class="muted italic">NAICS unknown — no exact 6-digit code was found in crawled company pages or available verified data. No code has been inferred.</p>`;
+    : `<p class="muted italic">NAICS unknown — no exact 6-digit code was found in crawled company pages. Company-page extraction only; registry data is not checked. No code has been inferred.</p>`;
 
   const dmRows = dm.length === 0
     ? `<p class="muted italic">No decision makers surfaced via Hunter.</p>`
@@ -285,7 +285,7 @@ export function exportMoodBoardReport(board: MoodBoardForExport): void {
     </section>
 
     <section class="avoid-break" style="margin-top:14pt;">
-      <h2>3 · NAICS Codes</h2>
+      <h2>3 · Website-sourced NAICS Codes (not registry-confirmed)</h2>
       ${naicsBlock}
     </section>
 

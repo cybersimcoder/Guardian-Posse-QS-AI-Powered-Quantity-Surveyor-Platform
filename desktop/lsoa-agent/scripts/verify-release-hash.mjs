@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
+import { sha256File } from "../../../scripts/lib/file-digest.mjs";
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 1) {
@@ -26,7 +26,7 @@ if (path.normalize(artifact.path) !== path.normalize(path.relative(process.cwd()
   throw new Error(`Manifest path ${artifact.path} does not match built file ${path.relative(process.cwd(), filePath)}`);
 }
 if (!fs.existsSync(filePath)) throw new Error(`Built archive is missing: ${filePath}`);
-const actual = crypto.createHash("sha256").update(fs.readFileSync(filePath)).digest("hex");
+const actual = sha256File(filePath);
 if (actual !== artifact.sha256) {
   throw new Error(`SHA-256 mismatch for ${platform}/${architecture}: expected ${artifact.sha256}, got ${actual}`);
 }

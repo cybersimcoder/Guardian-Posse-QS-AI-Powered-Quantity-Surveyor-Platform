@@ -601,7 +601,7 @@ export default function MoodBoard({ id }: { id: number }) {
                 <div key={`${item.code}-${item.sourceUrl}-${index}`} style={{ padding: "9px 11px", borderRadius: 8, background: bg, border: `1px solid ${border}` }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <strong style={{ fontFamily: "monospace", color: teal }}>NAICS {item.code}</strong>
-                    <span style={{ fontSize: 10.5, color: muted }}>Source: crawled company website · {item.sourcePath}</span>
+                    <span style={{ fontSize: 10.5, color: muted }}>Website-sourced from crawled company pages · {item.sourcePath} · not registry-confirmed</span>
                     {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noreferrer" style={{ color: teal, fontSize: 10.5, textDecoration: "none" }}>Open source</a>}
                   </div>
                   {item.excerpt && <div style={{ fontSize: 11.5, color: text, lineHeight: 1.5, marginTop: 5 }}>{item.excerpt}</div>}
@@ -610,7 +610,7 @@ export default function MoodBoard({ id }: { id: number }) {
             </div>
           ) : (
             <div style={{ fontSize: 12.5, color: muted }}>
-              NAICS unknown — no exact 6-digit code was found in crawled company pages or available verified data. No code has been inferred.
+              NAICS unknown — no exact 6-digit code was found in crawled company pages. Company-page extraction only; registry data is not checked. No code has been inferred.
             </div>
           )}
         </section>

@@ -276,3 +276,7 @@ KOJIE_TOOLS_PRODUCTION_URL = "https://kojieai.com"
 
 [objectStorage]
 defaultBucketID = "replit-objstore-703c78e0-8ef7-48bc-90ef-d466ecfcb652"
+
+[[ports]]
+localPort = 8080
+externalPort = 80

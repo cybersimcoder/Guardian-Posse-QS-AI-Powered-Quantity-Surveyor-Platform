@@ -6,6 +6,7 @@ const api = vi.hoisted(() => ({
   searchVault: vi.fn(),
   getVaultResume: vi.fn(),
   matchVaultResumeJobs: vi.fn(),
+  removeVaultApplicationResume: vi.fn(),
 }));
 
 vi.mock("@/components/layout/AppLayout", () => ({
@@ -16,6 +17,7 @@ vi.mock("@/lib/api", () => api);
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 describe("Resume Vault candidate job suggestions", () => {
@@ -100,5 +102,89 @@ describe("Resume Vault candidate job suggestions", () => {
     expect(screen.getByRole("link", { name: /Posting/ }).getAttribute("href"))
       .toBe("https://jobs.example.test/nuclear-engineer");
     await waitFor(() => expect(api.matchVaultResumeJobs).toHaveBeenCalledWith("scout", 17));
+  });
+
+  it("keeps removal available after matching fails and refetches application retention state", async () => {
+    const application = {
+      key: "application:42",
+      source: "application",
+      id: 42,
+      candidateName: "Taylor Candidate",
+      email: "taylor@example.test",
+      phone: null,
+      filename: "taylor.pdf",
+      skills: [],
+      context: "Applied: Nuclear Engineer",
+      scoutId: null,
+      fitScore: null,
+      createdAt: new Date().toISOString(),
+      snippet: null,
+    };
+    api.searchVault.mockResolvedValue({ query: "", total: 1, results: [application] });
+    api.getVaultResume
+      .mockResolvedValueOnce({
+        record: {
+          source: "application",
+          id: 42,
+          filename: "taylor.pdf",
+          mimeType: null,
+          parsed: null,
+          extractedText: null,
+          fitScore: null,
+          fitBreakdown: null,
+          scoutId: null,
+          context: "Applied: Nuclear Engineer",
+          candidateName: "Taylor Candidate",
+          email: "taylor@example.test",
+          applyUrl: null,
+          jobTitle: "Nuclear Engineer",
+          companyName: null,
+          notes: null,
+          status: "queued",
+          hasRetainedResume: true,
+          createdAt: new Date().toISOString(),
+        },
+      })
+      .mockResolvedValueOnce({
+        record: {
+          source: "application",
+          id: 42,
+          filename: "taylor.pdf",
+          mimeType: null,
+          parsed: null,
+          extractedText: null,
+          fitScore: null,
+          fitBreakdown: null,
+          scoutId: null,
+          context: "Applied: Nuclear Engineer",
+          candidateName: "Taylor Candidate",
+          email: "taylor@example.test",
+          applyUrl: null,
+          jobTitle: "Nuclear Engineer",
+          companyName: null,
+          notes: null,
+          status: "queued",
+          hasRetainedResume: false,
+          createdAt: new Date().toISOString(),
+        },
+      });
+    api.matchVaultResumeJobs.mockRejectedValue(new Error("Scoring failed"));
+    api.removeVaultApplicationResume.mockResolvedValue({ ok: true });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+
+    const { default: ResumeVaultPage } = await import("../app/ResumeVault");
+    render(<ResumeVaultPage />);
+    fireEvent.click(await screen.findByRole("button", { name: /Taylor Candidate/ }));
+
+    expect(await screen.findByText("Scoring failed")).toBeTruthy();
+    const removeButton = await screen.findByRole("button", { name: "Remove retained copy" });
+    fireEvent.click(removeButton);
+
+    await waitFor(() => {
+      expect(api.removeVaultApplicationResume).toHaveBeenCalledWith(42);
+      expect(api.getVaultResume).toHaveBeenCalledTimes(2);
+    });
+    expect(await screen.findByText("Find this candidate's document in your Resume Vault")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Remove retained copy" })).toBeNull();
   });
 });
