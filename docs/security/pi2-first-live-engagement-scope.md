@@ -3,6 +3,8 @@
 
 **Status: DRAFT / BLOCKED FOR ACTIVE EXECUTION.**
 
+**Baseline scope update:** The user confirmed the proposed Hub interface and reported tested checkpoint restoration. A three-request, non-mutating HTTP baseline is prepared for operator execution on Pi2. Full defense testing remains blocked; no live observations have been collected by this preparation.
+
 This scope records the administrator's requested engagement. It does not represent a server-created active campaign, an executed test or a validated live tracking connection.
 
 ## 1. Recorded window and authority
@@ -23,7 +25,7 @@ These addresses were supplied earlier. They are not being rediscovered or treate
 | Address / identity | Engagement role | Interface status |
 | --- | --- | --- |
 | 192.168.68.62 / pi2-pentesting | Existing Pen Testing Pi2; intended test origin and signed evidence producer | Existing operator execution path, enrolled key, owner and stop capability need validation; no inbound port scan is authorized by the origin role |
-| 192.168.68.54 / Mac Hub | Proposed software-boundary target and receipt observer | Installer source defaults to TCP 8080 and local `/health`; installed overrides and allowed routes/methods are not confirmed |
+| 192.168.68.54 / Mac Hub | Software-boundary target and receipt observer | User confirmed HTTP/TCP 8080 and GET `/health` for baseline. Other routes/methods are not confirmed |
 | 192.168.68.61 / Sovereign Pi1 | Defensive telemetry observer only | Not an active test target; preserve its existing identity and role |
 | 192.168.68.59 / Mac mini | Observer only if needed and approved | Not an active test target; no probing or installed changes |
 | gpcybersecurity.com | Proposed owned relay/application receiver | HTTPS/TCP 443 is a candidate interface; exact deployed relay routes, methods and protocol need confirmation |
@@ -82,7 +84,9 @@ Consequently an API stop acknowledgement is not a full kill switch. Before activ
 - Confirm that no retry, detached child or delayed worker survives the stop.
 - Establish a tested recovery procedure for any mutable fixture/database.
 
-No local stop method, operator access or verified restoration was supplied in the response containing the role “admin.” These remain admission gaps; do not choose an unverified `systemctl`, process name or service to kill.
+The user subsequently identified “supervisor used for tests and actions,” without its executable/service name or stop procedure, and reported tested restoration by returning to a previous checkpoint. Record restoration as operator-attested, not independently verified target recovery. The exact supervisor/local stop and its coverage remain admission gaps; do not choose an unverified `systemctl`, process name or service to kill.
+
+Replit's documented checkpoint rollback restores project state, with optional database restoration; published production database recovery uses a separate restore process. That does not establish recovery of the physical Mac/Pi filesystem, native database or running jobs. Reference: https://docs.replit.com/features/version-control/checkpoints-and-rollbacks .
 
 Until those gates pass, progression is limited to separately approved non-mutating baseline observations. Even baseline collection needs confirmed target interfaces and authorized source access; it is not permission to capture other users' packets.
 
@@ -99,3 +103,29 @@ Active execution is admitted only when:
 7. Current UTC time is within the requested window.
 
 If any condition fails, record the reason and do not dispatch. Do not fix missing live evidence by re-enrolling nodes, rotating keys, adopting historical receipts or disabling authentication.
+
+## 7. Operator-run live HTTP baseline
+
+The reviewed helper is `scripts/pi-telemetry/pi2-live-baseline.py`. Copy this standalone diagnostic file to Pi2 through the operator's existing approved access; do not update the Hub installation or alter Pi2's supervisor to run it.
+
+It requires Python 3 and the existing Linux `ip` command. Missing prerequisites stop the check; do not install anything automatically.
+
+Run on the existing Pi2 only, within the approved window:
+
+```bash
+(set -C; python3 pi2-live-baseline.py --acknowledge-scope > pi2-live-baseline.jsonl)
+```
+
+The shell's no-clobber flag refuses an existing report filename. Choose a new output filename if that report already exists, to preserve previous evidence. While it runs, a second local terminal can view actual events:
+
+```bash
+tail -f pi2-live-baseline.jsonl
+```
+
+The helper checks the Pi2 source address, binds outbound traffic to `192.168.68.62`, and makes at most three GET requests to the confirmed Hub `/health`, ten seconds apart. Each probe has a five-second maximum budget bounded by the remaining window. It uses no credentials or environment proxies, follows no redirects, retains no response-body text, and pauses on any failure, non-200 response or non-JSON object.
+
+Stop this foreground helper with Ctrl+C. This only stops this diagnostic helper; it is not a verified stop for the platform's native test/action supervisor. At 11:50 a.m. EDT it refuses further requests; after expiry it refuses to start. An independent monotonic budget prevents a wall-clock rollback from extending its run.
+
+Each JSONL event contains real UTC observation time, sample number, status, response size/digest and measured request duration. Signature, relay custody and defense enforcement remain explicitly NOT_CHECKED. Do not turn BASELINE_COMPLETE into a claim that the five defenses passed.
+
+Return this credential-free JSONL to reconcile live HTTP observations with the separately signed Pi Fleet receipts. Until it is run on Pi2 and the records are received, this preparation has **no live baseline results**.
