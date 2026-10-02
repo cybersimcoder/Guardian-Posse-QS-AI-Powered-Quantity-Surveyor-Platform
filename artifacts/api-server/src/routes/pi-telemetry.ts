@@ -53,6 +53,12 @@ function piTelemetryOwnerId(req: Request): string | null {
       clerkUserId = undefined;
     }
   }
+  // The Hub UI may send the API session issued by the verified Clerk exchange
+  // rather than a Clerk cookie. Only consume the subject after JWT verification;
+  // email-only legacy sessions and caller-supplied IDs are not owner identities.
+  const exchangedClerkUserId = token ? verifyToken(token)?.verifiedClerkUserId : undefined;
+  if (clerkUserId && exchangedClerkUserId && clerkUserId !== exchangedClerkUserId) return null;
+  clerkUserId ??= exchangedClerkUserId;
   if (clerkUserId) return `clerk:${clerkUserId}`;
 
   // Legacy email-only sessions have no immutable account subject. They may

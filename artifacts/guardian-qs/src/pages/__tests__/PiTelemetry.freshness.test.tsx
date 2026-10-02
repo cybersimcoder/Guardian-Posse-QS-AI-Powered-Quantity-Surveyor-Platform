@@ -8,6 +8,7 @@ vi.mock("@/lib/authContext", () => ({
 
 afterEach(() => {
   cleanup();
+  localStorage.removeItem("gp_token");
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -27,6 +28,39 @@ function response(status: number, body: unknown = {}) {
 }
 
 describe("PiTelemetry source, freshness, and failures", () => {
+  it("sends the verified API session on snapshots and stream and includes Edge nodes", async () => {
+    localStorage.setItem("gp_token", "fixture-api-session");
+    const requests = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/api/telemetry/nodes")) {
+        return response(200, { nodes: [{
+          node_id: "edge-session-test",
+          role: "edge",
+          label: "Mac Mini Session Test",
+          status: "online",
+          last_seen: new Date().toISOString(),
+          ip_address: null,
+        }] });
+      }
+      if (url.includes("/api/telemetry/packets")) return response(200, { packets: [] });
+      return response(401);
+    });
+    vi.stubGlobal("fetch", requests);
+    const Page = await loadComponent();
+    render(<Page />);
+    expect(await screen.findByText("Mac Mini Session Test")).toBeTruthy();
+    expect(screen.getByTestId("telemetry-node-status-edge-session-test").textContent).toBe("online");
+    for (const endpoint of ["/nodes", "/packets", "/stream"]) {
+      const call = vi.mocked(fetch).mock.calls.find(([url]) => String(url).includes(`/api/telemetry${endpoint}`));
+      expect(call).toBeDefined();
+      expect(call?.[1]).toMatchObject({
+        credentials: "include",
+        headers: { Authorization: "Bearer fixture-api-session" },
+      });
+      expect(String(call?.[0])).not.toContain("fixture-api-session");
+    }
+  });
+
   it("distinguishes connection errors and HTTP permission failures from node state", async () => {
     vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
