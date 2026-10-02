@@ -239,6 +239,11 @@ router.use("/spiderclaw", scCommandAgentRouter);
 
 router.use(auditMiddleware);
 
+// Telemetry owns endpoint-specific owner/operator/ticket/signature guards.
+// Mount before unrelated root-mounted catch-all routers so machine enrollment
+// and signed beacons reach those guards, without weakening authentication.
+router.use(piTelemetryRouter);
+
 // Narrow public native-Mac verification read. Keep before the protected wall;
 // it authenticates only the HMAC plan ticket and has no mutation endpoints.
 router.use(lsoaModelPreparationVerifyRouter);
@@ -1396,7 +1401,6 @@ router.use("/attestation", attestationRouter);
 
 // ── Pi Cubed: live telemetry mesh (FAM-PCT GP-#1264–#1271) ───────────────────
 import piTelemetryRouter from "./pi-telemetry.js";
-router.use(piTelemetryRouter);
 import piComplianceIntelligenceRouter from "./pi-compliance-intelligence.js";
 router.use(piComplianceIntelligenceRouter);
 

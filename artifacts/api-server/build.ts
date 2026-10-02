@@ -152,6 +152,10 @@ async function buildAll() {
   await mkdir(piAssetDir, { recursive: true });
   await writeFile(path.join(piAssetDir, "pi-fleet-agent.mjs"), piAgent);
   await writeFile(path.join(piAssetDir, "install-pi-fleet-agent.sh"), piInstaller);
+  await writeFile(
+    path.join(distDir, "edge-hosted-presence.cjs"),
+    await readFile(path.join(__dirname, "src/assets/edge-hosted-presence.cjs")),
+  );
   const inputDigest = computeApiBuildInputDigest(workspaceRoot);
   await writeFile(path.join(distDir, "build-inputs.sha256"), `${inputDigest}\n`);
   console.log(`recorded API build-input fingerprint ${inputDigest.slice(0, 16)}…`);

@@ -19,7 +19,7 @@ import {
 import router from "./routes";
 import { VG2_RUN_JSON_BODY_LIMIT } from "./routes/verigate-squared.js";
 import { WebhookHandlers } from "./webhookHandlers";
-import { requireApiKey, verifyPlatformToken } from "./middleware/security.js";
+import { requireApiKey, verifyPlatformToken, verifyToken } from "./middleware/security.js";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -664,8 +664,22 @@ function isPlatformPiOperatorRequest(req: Request): boolean {
   return !!token && verifyPlatformToken(token) !== null;
 }
 
+const PI_EXCHANGE_OWNER_BROWSER_RE = /^\/(?:api|api-server\/api)\/telemetry\/(?:nodes|packets|status|stream|edge\/hosted-presence\/installer|edge\/pairing-tickets)$/;
+
+function isVerifiedExchangePiOwnerRequest(req: Request): boolean {
+  // Only owner routes; never global/admin routes. Keep cookie-bearing requests
+  // in Clerk so the router can reject conflicting cookie/exchange subjects.
+  if (req.headers.cookie || !PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) return false;
+  if (req.method !== "GET" && !(req.method === "POST" && req.path.endsWith("/edge/pairing-tickets"))) return false;
+  const token = req.headers.authorization?.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  return !!token && !!verifyToken(token)?.verifiedClerkUserId;
+}
+
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (isPlatformPiOperatorRequest(req)) return next();
+  if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
+  if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
+    return res.status(401).json({ error: "local_hub_sign_in_required" });
+  }
   if (!process.env.CLERK_SECRET_KEY && isOfflineFleetBrowserReadPath(req.method, req.originalUrl)) {
     return res.status(401).json({ error: "local_hub_sign_in_required" });
   }
@@ -802,7 +816,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // other artifacts that don't use Clerk are unaffected.
 // CRM public-read routes skip both Clerk passes — they are fully anonymous.
 app.use((req: Request, res: Response, next: NextFunction) => {
-  if (isPlatformPiOperatorRequest(req)) return next();
+  if (isPlatformPiOperatorRequest(req) || isVerifiedExchangePiOwnerRequest(req)) return next();
+  if (!process.env.CLERK_SECRET_KEY && PI_EXCHANGE_OWNER_BROWSER_RE.test(req.originalUrl.split("?")[0])) {
+    return res.status(401).json({ error: "local_hub_sign_in_required" });
+  }
   if (req.method === "POST" && EDGE_PRESENCE_M2M_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }

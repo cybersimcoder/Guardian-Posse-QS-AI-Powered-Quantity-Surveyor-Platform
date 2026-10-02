@@ -16,3 +16,9 @@ Do not merge owner-scoped signed Pi presence with Nucleus field receipts by matc
 **How to apply:** Keep both sources and their provenance labels separate. Expose customer-specific field chains or compression only after explicit durable owner assignment at enrollment and an owner-scoped read gate. A signed field receipt authenticates node assertions and Hub chaining, not independently measured transmitted-byte savings or decoder output.
 
 An unassigned field node with any historical telemetry, including a heartbeat without a receipt, must not be assigned directly to a customer. **Why:** Its old uptime, activity counters, and timestamps would immediately appear as that customer's history, regardless of who actually operated it. **How to apply:** Only bind pristine unassigned field nodes; legacy-used nodes require an independent, reviewed migration that quarantines prior observations.
+
+For hosted visibility of the existing demonstration Mac mini, preserve the working local relay and add an isolated presence-only companion with a new cloud-paired identity. Never repoint or rerun the full Edge installer just to make hosted presence appear.
+
+**Why:** The user chose hosted-dashboard visibility first while retaining the functioning local Hub relay. Local and hosted ownership are distinct; attributing legacy rows or rewriting the existing service would disturb the installed fleet.
+
+**How to apply:** Keep companion keys, sequence, state and service independent. Preserve the dedicated static Ethernet layout and both existing Pi roles. Send no documents or commands. Presence, launchd registration, component health and signed/qualified release acceptance remain separate claims.

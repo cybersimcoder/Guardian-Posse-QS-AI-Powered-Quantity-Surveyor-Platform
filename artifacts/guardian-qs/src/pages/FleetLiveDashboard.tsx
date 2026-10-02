@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { LocalHubFleetView } from "@/components/LocalHubFleetView";
+import { EdgePresencePanel } from "@/components/EdgePresencePanel";
 
 const API = getApiBase();
 
@@ -285,6 +286,10 @@ function CloudFleetLiveDashboard() {
           </div>
         </div>
 
+        {isSignedIn && <div className="mx-auto max-w-7xl px-4 pb-4">
+          <p className="mb-2 text-xs text-gray-400">Paired Edge infrastructure is separate from managed-fleet command targets and fleet scores.</p>
+          <EdgePresencePanel />
+        </div>}
         <div className="mx-auto max-w-7xl px-4 pb-4 space-y-2">
           <form className="flex gap-2" onSubmit={event => { event.preventDefault(); setWorkspace(workspaceDraft.trim()); }}>
             <label>Workspace ID <input className="rounded bg-gray-900 p-2" value={workspaceDraft} onChange={event => setWorkspaceDraft(event.target.value)} maxLength={128} required /></label>

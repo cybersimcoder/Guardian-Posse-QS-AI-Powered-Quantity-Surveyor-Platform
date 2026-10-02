@@ -41,7 +41,7 @@ describe("cloud Fleet Live scope and routing", () => {
     window.history.replaceState({}, "", "/fleet-live?wlId=test-workspace");
     render(<FleetLiveDashboard />);
     act(() => Stream.instances[0].onerror?.());
-    expect(screen.getByRole("alert").textContent).toContain("Fleet stream unavailable");
+    expect(screen.getAllByRole("alert").some(alert => alert.textContent?.includes("Fleet stream unavailable"))).toBe(true);
     expect(screen.getByText("Fleet telemetry unavailable")).toBeTruthy();
     expect(screen.queryByText(/No Pi nodes are visible/)).toBeNull();
   });

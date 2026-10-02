@@ -4,6 +4,7 @@ import { Activity, AlertTriangle, ArrowUpRight, Clock3, Copy, KeyRound, Radio, R
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { getHubToken, hubFetch } from "@/lib/hubToken";
+import { HostedEdgeCompanionSetup } from "./HostedEdgeCompanionSetup";
 
 type EdgeNode = { nodeId: string; label: string; lastSeen: string | null; status: string };
 type Snapshot = { nodes: EdgeNode[]; capturedAt: number; authKey: string };
@@ -264,10 +265,11 @@ export function EdgePresencePanel({ onOpenEdgeInstall }: { onOpenEdgeInstall?: (
       <section aria-label="Pair Mac Mini Edge" className="border-t border-sky-900/50 bg-[#0b1b27] px-5 py-5 sm:px-6">
         <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300"><KeyRound className="h-4 w-4" /> Pair this Edge to the Hub</p>
         <ol className="mt-3 grid gap-2 text-xs leading-relaxed text-slate-400 sm:grid-cols-3">
-          <li><span className="font-mono text-sky-300">01 / Mac Mini</span><br />Supply an HTTPS Hub URL reachable from the Mac Mini with a trusted TLS certificate. Run the Edge installer until it prints its Node ID and waits at the hidden pairing prompt. Remote HTTP is refused.</li>
+          <li><span className="font-mono text-sky-300">01 / Mac Mini</span><br />Use a Hub URL with a trusted TLS certificate. For an existing working Edge relay, use the separate companion below, not the full installer. For a new full Edge install, run its installer until it prints its Node ID and waits at the hidden pairing prompt. Remote HTTP is refused.</li>
           <li><span className="font-mono text-sky-300">02 / This Hub</span><br />Enter that exact Node ID below. Create a one-time Edge pairing credential for this node; this page does not set the Mac Mini&apos;s Hub URL.</li>
           <li><span className="font-mono text-sky-300">03 / Back on Mac Mini</span><br />Copy the credential once and paste it into the hidden prompt within 5 minutes. It is not an Edge heartbeat or readiness proof.</li>
         </ol>
+        <HostedEdgeCompanionSetup key={authKey} ready={ready} />
         <form onSubmit={createPairingCredential} className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1 text-xs font-medium text-slate-300" htmlFor="edge-pairing-node-id">
             Node ID printed by installer
@@ -320,7 +322,7 @@ export function EdgePresencePanel({ onOpenEdgeInstall }: { onOpenEdgeInstall?: (
         <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300"><ShieldCheck className="h-4 w-4" /> If the Edge does not appear</p>
         <ol className="grid gap-3 text-xs leading-relaxed text-slate-400 md:grid-cols-3">
           <li><span className="mb-1 block font-mono text-sky-400">01 / Agent</span>On the Mac Mini, inspect the installed Edge LaunchAgent with <code className="text-slate-200">launchctl list | grep guardian</code> and its logs. Restart it if stopped; an installed plist alone is not a running beacon.</li>
-          <li><span className="mb-1 block font-mono text-sky-400">02 / Upstream</span>Check <code className="text-slate-200">UPSTREAM_HUB</code> in the Edge configuration. It must resolve to this Hub API, not the relay’s own :8090 address. Test connectivity from the Mac Mini.</li>
+          <li><span className="mb-1 block font-mono text-sky-400">02 / Upstream</span>For hosted presence, inspect the companion’s <code className="text-slate-200">status</code> output and HTTPS Hub API base. Leave the existing local relay’s <code className="text-slate-200">UPSTREAM_HUB</code> unchanged. Local and hosted Hubs have separate ownership and history.</li>
           <li><span className="mb-1 block font-mono text-sky-400">03 / Auth route</span>Confirm the Edge beacon reaches the Hub’s authenticated telemetry ingestion route with valid credentials. Inspect Hub auth/ingestion logs for 401, 403 or rejected node IDs; then refresh here.</li>
         </ol>
         <nav aria-label="Edge diagnostics and installation" className="mt-5 flex flex-wrap gap-2">

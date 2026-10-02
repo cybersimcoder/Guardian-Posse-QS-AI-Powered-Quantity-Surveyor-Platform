@@ -16,6 +16,7 @@ import {
   requirePiOperatorAdmin,
 } from "../middleware/piOperatorAdmin.js";
 import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
+import { readHostedPresenceInstaller } from "./edge-hosted-presence-assets.js";
 import { discoverNearbyPiServices } from "../lib/piBonjourDiscovery.js";
 import {
   receiptSigningPayload,
@@ -144,6 +145,20 @@ router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request,
 function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
   requirePiTelemetryOwner(req, res, next);
 }
+
+router.get("/telemetry/edge/hosted-presence/installer", requirePiTelemetryOwner, (req, res) => {
+  try {
+    const body = readHostedPresenceInstaller(import.meta.url);
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("Content-Disposition", 'attachment; filename="gp-edge-hosted-presence.cjs"');
+    res.setHeader("X-Content-SHA256", crypto.createHash("sha256").update(body).digest("hex"));
+    res.setHeader("X-Installer-Qualification", "unsigned-operator-helper-not-qualified-release");
+    res.send(body);
+  } catch (error) {
+    logRouteError(req, error, "Hosted Edge presence helper unavailable");
+    res.status(503).json({ error: "hosted_edge_presence_helper_unavailable" });
+  }
+});
 
 type PcmCyberActionRow = {
   recordId: unknown;

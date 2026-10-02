@@ -93,4 +93,16 @@ describe("full app offline platform Pi authentication", () => {
     expect(heartbeat.status).toBe(400);
     expect(await heartbeat.json()).toMatchObject({ error: "invalid_signed_edge_heartbeat" });
   });
+
+  it("serves the hosted companion through the full app only with a verified exchange owner", async () => {
+    const { generateClerkExchangeToken } = await import("./middleware/security.js");
+    const url = "/telemetry/edge/hosted-presence/installer";
+    expect((await get(url)).status).toBe(401);
+    const token = generateClerkExchangeToken("companion-smoke@example.test", false, "user_companion_smoke");
+    const download = await get(url, token);
+    expect(download.status).toBe(200);
+    expect(download.headers.get("x-installer-qualification")).toContain("not-qualified");
+    expect(await download.text()).toContain("com.guardianposse.edge-hosted-presence");
+    expect((await get("/telemetry/nodes", token)).status).toBe(200);
+  });
 });
