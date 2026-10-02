@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import GuardianGovernor from '../pages/GuardianGovernor';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { useExecuteAction, useGuardianPolicies } from '@/hooks/use-guardian-governor';
+import { useExecuteAction, useGuardianPolicies, useCreateGuardianPolicy } from '@/hooks/use-guardian-governor';
 
 const { mockPolicyData, mockProposalsData, mockExecuteAsync, mockToolData, mockAuthUser } = vi.hoisted(() => {
   return {
@@ -409,4 +409,49 @@ describe('GuardianGovernor UI', () => {
     // Reset mock implementation to original for safety
     vi.mocked(useProposeAction).mockRestore();
   });
+});
+
+it('sends an explicit scoped policy snapshot without silently granting other agents or hash actions', async () => {
+  const snapshot = vi.fn().mockResolvedValue({ ok: true });
+  vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
+  renderWithClient(<GuardianGovernor />);
+  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+  fireEvent.click(screen.getByText('Access'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
+  fireEvent.click(screen.getByLabelText('Require explicit task/resource scope'));
+  expect(screen.getByText('Snapshot New Policy').hasAttribute('disabled')).toBe(true);
+  fireEvent.change(screen.getByLabelText('Scoped agent'), { target: { value: 'test-agent' } });
+  fireEvent.change(screen.getByLabelText('Approved task ID'), { target: { value: 'task-a' } });
+  fireEvent.change(screen.getByLabelText('Approved resource IDs (comma-separated)'), { target: { value: 'resource-a, resource-a, resource-b' } });
+  fireEvent.click(screen.getByText('Snapshot New Policy'));
+  await waitFor(() => expect(snapshot).toHaveBeenCalledTimes(1));
+  expect(snapshot.mock.calls[0][0]).toEqual({
+    projectId: 123,
+    document: {
+      allowedAgentIds: ['test-agent'], allowedToolActions: { 'echo.record': ['record'] },
+      riskByAction: { record: 'medium' }, approvalRequired: { record: true }, maxPayloadBytes: 1048576,
+      taskResourceRules: [{ agentId: 'test-agent', toolId: 'echo.record', action: 'record', taskId: 'task-a', resourceIds: ['resource-a', 'resource-b'] }],
+    },
+  });
+});
+
+it('refuses wildcard scoped snapshots and clears task inputs when switching projects', async () => {
+  const snapshot = vi.fn();
+  vi.mocked(useCreateGuardianPolicy).mockReturnValue({ mutateAsync: snapshot, isPending: false } as any);
+  renderWithClient(<GuardianGovernor />);
+  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+  fireEvent.click(screen.getByText('Access'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
+  fireEvent.click(screen.getByLabelText('Require explicit task/resource scope'));
+  fireEvent.change(screen.getByLabelText('Scoped agent'), { target: { value: 'test-agent' } });
+  fireEvent.change(screen.getByLabelText('Approved task ID'), { target: { value: 'task-a' } });
+  fireEvent.change(screen.getByLabelText('Approved resource IDs (comma-separated)'), { target: { value: '*' } });
+  expect(screen.getByText('Snapshot New Policy').hasAttribute('disabled')).toBe(true);
+  expect(snapshot).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId('switch-project'));
+  fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
+  fireEvent.click(screen.getByText('Access'));
+  fireEvent.keyDown(screen.getByRole('tab', { name: 'Policy Management' }), { key: 'Enter' });
+  expect((screen.getByLabelText('Require explicit task/resource scope') as HTMLInputElement).checked).toBe(false);
+  expect(screen.queryByLabelText('Approved task ID')).toBeNull();
 });

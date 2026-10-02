@@ -9,7 +9,8 @@ import {
   projectsTable,
 } from "@workspace/db";
 import { requireAuth, getUserEmail, isAdmin } from "../middleware/security.js";
-import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
+import { appendTransition, appendGovernorReceipt, canonical, evaluateWithTx, safeAdapter, sha256, GovernorPolicyDeniedError, GovernorTaskScopeDeniedError, validateAdapterInput } from "../lib/guardian-governor.js";
+import { taskResourceRulesSchema } from "../lib/guardian-task-scope.js";
 
 const router = Router();
 /**
@@ -48,6 +49,7 @@ const policyDocument = z.object({
   riskByAction: z.record(id, z.enum(["low", "medium", "high", "critical"])),
   approvalRequired: z.record(id, z.boolean()),
   maxPayloadBytes: z.number().int().positive().max(10_000_000),
+  taskResourceRules: taskResourceRulesSchema.optional(),
 }).strict();
 const payload = z.unknown().refine((value) => value !== undefined, "payload is required");
 const proposalInput = z.object({
@@ -219,8 +221,12 @@ router.post("/proposals", async (req, res): Promise<void> => {
         evaluation = await evaluateWithTx(tx, parsed.data.projectId, parsed.data.agentId, parsed.data.toolId, parsed.data.action, parsed.data.payload);
       } catch (error) {
         if (!(error instanceof GovernorPolicyDeniedError)) throw error;
-        const receipt = await appendGovernorReceipt(tx, { projectId: parsed.data.projectId, eventType: "proposal.create", outcome: "denied", proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, payloadHash: sha256(canonical(parsed.data.payload)), actor: actor(req), detail: { reasonCode: "policy_or_adapter_denied" } });
-        return { denied: true as const, status: 403, reasonCode: "policy_or_adapter_denied", receiptId: receipt.id, receiptHash: receipt.receiptHash };
+        const reasonCode = error instanceof GovernorTaskScopeDeniedError ? "task_resource_scope_denied" : "policy_or_adapter_denied";
+        const receipt = await appendGovernorReceipt(tx, { projectId: parsed.data.projectId, eventType: "proposal.create", outcome: "denied", proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, payloadHash: sha256(canonical(parsed.data.payload)), actor: actor(req),
+          policyVersion: error instanceof GovernorTaskScopeDeniedError ? error.policyVersion : undefined,
+          policyDigest: error instanceof GovernorTaskScopeDeniedError ? error.policyDigest : undefined,
+          detail: { reasonCode } });
+        return { denied: true as const, status: 403, reasonCode, receiptId: receipt.id, receiptHash: receipt.receiptHash };
       }
       const leaseExpiresAt = new Date(Date.now() + 600_000);
       const [created] = await tx.insert(guardianProposalsTable).values({ projectId: parsed.data.projectId, proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, payload: sql`${canonical(parsed.data.payload)}::jsonb`, payloadHash: evaluation.payloadHash, policyDigest: evaluation.policy.digest, policyVersion: evaluation.policy.version, approvalRequired: evaluation.approvalRequired, leaseId, leaseExpiresAt }).returning();

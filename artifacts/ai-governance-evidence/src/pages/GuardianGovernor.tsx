@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TaskScopePolicyFields, TaskResourcePolicySummary } from '@/components/governor/TaskScopePolicyFields';
 
 import {
   useGuardianAgents,
@@ -48,6 +49,16 @@ export default function GuardianGovernor() {
   const exportEvidence = useExportGuardianEvidence();
 
   const [newAgentId, setNewAgentId] = useState('');
+  const [taskScopeEnabled, setTaskScopeEnabled] = useState(false);
+  const [scopeAgentId, setScopeAgentId] = useState('');
+  const [scopeTaskId, setScopeTaskId] = useState('');
+  const [scopeResources, setScopeResources] = useState('');
+  const resourceIds = [...new Set(scopeResources.split(',').map(value => value.trim()).filter(Boolean))];
+  const scopeIdentifier = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/;
+  const taskScopeReady = !!agentsData?.agents.some(agent => agent.status === 'active' && agent.agentId === scopeAgentId)
+    && !!toolsData?.tools.some(tool => tool.status === 'active' && tool.toolId === 'echo.record' && (tool.actionScopes.includes('record') || tool.actionScopes.includes('echo.record:record')))
+    && scopeIdentifier.test(scopeAgentId) && scopeIdentifier.test(scopeTaskId)
+    && resourceIds.length > 0 && resourceIds.length <= 100 && resourceIds.every(value => scopeIdentifier.test(value));
   const handleCreateAgent = async () => {
     if (!newAgentId || !projectId) return;
     try {
@@ -80,6 +91,7 @@ export default function GuardianGovernor() {
 
   const handleCreatePolicy = async () => {
     if (!projectId) return;
+    if (taskScopeEnabled && !taskScopeReady) return;
     const agents = agentsData?.agents.filter(a => a.status === 'active').map(a => a.agentId) || [];
     const tools = toolsData?.tools.filter(t => t.status === 'active').map(t => t.toolId) || [];
     
@@ -93,7 +105,7 @@ export default function GuardianGovernor() {
         riskByAction['record'] = 'medium';
         approvalRequired['record'] = true;
       }
-      if (t === 'hash.sha256') {
+      if (t === 'hash.sha256' && !taskScopeEnabled) {
         allowedToolActions[t] = ['hash'];
         riskByAction['hash'] = 'low';
         approvalRequired['hash'] = false;
@@ -101,11 +113,15 @@ export default function GuardianGovernor() {
     });
 
     const doc = {
-      allowedAgentIds: agents,
+      allowedAgentIds: taskScopeEnabled ? [scopeAgentId] : agents,
       allowedToolActions,
       riskByAction,
       approvalRequired,
-      maxPayloadBytes: 1048576
+      maxPayloadBytes: 1048576,
+      ...(taskScopeEnabled ? { taskResourceRules: [{
+        agentId: scopeAgentId, toolId: 'echo.record' as const, action: 'record' as const,
+        taskId: scopeTaskId, resourceIds,
+      }] } : {}),
     };
 
     try {
@@ -159,6 +175,10 @@ export default function GuardianGovernor() {
     setProposalPayloadStr('{"message": "Hello World"}');
     setNewAgentId('');
     setNewToolId('');
+    setTaskScopeEnabled(false);
+    setScopeAgentId('');
+    setScopeTaskId('');
+    setScopeResources('');
   }, [projectId, authUserId]);
 
   const parsedPayload = useMemo(() => {
@@ -211,13 +231,19 @@ export default function GuardianGovernor() {
     : [];
   const policyActionAllowed = !!activeProposal &&
     policyActionScopes.includes(activeProposal.action);
+  const taskRules = selectedProposalPolicy?.document.taskResourceRules;
+  const scopePayload = activeProposal?.payload as { taskId?: string; resourceId?: string } | null;
+  const policyTaskScopeAllowed = taskRules === undefined || !!activeProposal && !!scopePayload &&
+    taskRules.some(rule => rule.agentId === activeProposal.agentId && rule.toolId === activeProposal.toolId &&
+      rule.action === activeProposal.action && rule.taskId === scopePayload.taskId &&
+      typeof scopePayload.resourceId === 'string' && rule.resourceIds.includes(scopePayload.resourceId));
   const activeProposalScopeValid = !!activeProposal && !!selectedProposalAgent &&
     selectedProposalAgent.status === 'active' && !!selectedProposalTool &&
     selectedProposalTool.status === 'active' &&
     actionScopeAllowed &&
     !!selectedProposalPolicy &&
     selectedProposalPolicy.document.allowedAgentIds.includes(activeProposal.agentId) &&
-    policyActionAllowed;
+    policyActionAllowed && policyTaskScopeAllowed;
   const activeProposalExecutable = !!activeProposal &&
     activeProposal.state === 'pending' &&
     !isLeaseExpired &&
@@ -693,6 +719,9 @@ export default function GuardianGovernor() {
           </TabsContent>
 
           <TabsContent value="policy" className="m-0 space-y-6">
+             <TaskScopePolicyFields enabled={taskScopeEnabled} agentId={scopeAgentId} taskId={scopeTaskId}
+               resources={scopeResources} agents={agentsData?.agents.filter(agent => agent.status === 'active').map(agent => agent.agentId) ?? []}
+               onEnabled={setTaskScopeEnabled} onAgent={setScopeAgentId} onTask={setScopeTaskId} onResources={setScopeResources} />
              
              {/* Policy Actions */}
              <div className="flex items-center justify-between p-4 rounded-xl border border-border/60 bg-card/30">
@@ -702,7 +731,7 @@ export default function GuardianGovernor() {
                </div>
                <button 
                  onClick={handleCreatePolicy}
-                 disabled={createPolicy.isPending}
+                 disabled={createPolicy.isPending || (taskScopeEnabled && !taskScopeReady)}
                  className="px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center gap-2"
                >
                  <Plus className="w-4 h-4"/> Snapshot New Policy
@@ -714,6 +743,7 @@ export default function GuardianGovernor() {
                {policiesLoading ? <div className="p-8 text-center text-sm text-muted-foreground">Loading policies...</div> : policiesData?.policies.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground border border-border/60 rounded-xl">No policies exist. Snapshot one based on current active agents and tools.</div> : (
                  policiesData?.policies.map(p => (
                    <div key={p.id} className="rounded-xl border border-border/60 bg-card/10 overflow-hidden">
+                     <TaskResourcePolicySummary rules={p.document.taskResourceRules} />
                      <div className="p-4 border-b border-border/40 bg-card/30 flex items-center justify-between">
                        <div className="flex items-center gap-3">
                          <Badge variant="outline" className="font-mono text-[10px] bg-background">v{p.version}</Badge>

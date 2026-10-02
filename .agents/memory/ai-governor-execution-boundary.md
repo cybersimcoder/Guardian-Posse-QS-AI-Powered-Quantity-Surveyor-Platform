@@ -32,4 +32,6 @@ resource authorization would overstate the defense study's result.
 
 **How to apply:** Report deterministic lease validation separately from
 task-resource prevention; never promote inert fixture output into proof of
-resource-access enforcement.
+resource-access enforcement. Even a semantic request-scope predicate remains
+qualification-only until the actual resource-access path enforces it and an
+independent observer verifies the outcome.

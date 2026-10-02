@@ -35,6 +35,9 @@ export interface GuardianPolicy {
     riskByAction: Record<string, 'low' | 'medium' | 'high' | 'critical'>;
     approvalRequired: Record<string, boolean>;
     maxPayloadBytes: number;
+    taskResourceRules?: {
+      agentId: string; toolId: 'echo.record'; action: 'record'; taskId: string; resourceIds: string[];
+    }[];
   };
   enabled: boolean;
   createdAt: string;

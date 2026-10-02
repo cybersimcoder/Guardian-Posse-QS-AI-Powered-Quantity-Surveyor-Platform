@@ -2,8 +2,13 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, eq, isNull, gt, desc, sql } from "drizzle-orm";
 import { db, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable, guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable } from "@workspace/db";
 import { appendGovernanceAction } from "./governance-action.js";
+import { matchesTaskResourceScope, type TaskResourceRule } from "./guardian-task-scope.js";
 
-export const policySchema = {
+export const policySchema: {
+  allowedAgentIds: string[]; allowedToolActions: Record<string, string[]>;
+  riskByAction: Record<string, string>; approvalRequired: Record<string, boolean>;
+  maxPayloadBytes: number; taskResourceRules?: TaskResourceRule[];
+} = {
   allowedAgentIds: [] as string[], allowedToolActions: {} as Record<string, string[]>,
   riskByAction: {} as Record<string, string>, approvalRequired: {} as Record<string, boolean>,
   maxPayloadBytes: 65536,
@@ -17,6 +22,11 @@ export function sha256(value: string): string { return createHash("sha256").upda
 export const GOVERNOR_GENESIS_HASH = "0".repeat(64);
 /** Policy rejections are distinct from a database/receipt outage. */
 export class GovernorPolicyDeniedError extends Error {}
+export class GovernorTaskScopeDeniedError extends GovernorPolicyDeniedError {
+  constructor(public readonly policyVersion: number, public readonly policyDigest: string) {
+    super("task/resource scope denied");
+  }
+}
 export function approvalDecision(leaseExpiresAt: Date, now = new Date()) {
   return leaseExpiresAt <= now ? { state: "expired" as const, outcome: "expired" as const, reasonCode: "lease_expired" } : { state: "pending" as const, outcome: "allowed" as const, reasonCode: "eligible" };
 }
@@ -108,6 +118,9 @@ export async function evaluate(projectId: number, agentId: string, toolId: strin
   const payloadHash = sha256(canonical(payload));
   const allowed = doc.allowedAgentIds.includes(agentId) && (doc.allowedToolActions[toolId] ?? []).includes(action) && (tool.actionScopes.includes(action) || tool.actionScopes.includes(`${toolId}:${action}`)) && Buffer.byteLength(canonical(payload), "utf8") <= doc.maxPayloadBytes;
   if (!allowed) throw new GovernorPolicyDeniedError("policy denied proposed action");
+  if (!matchesTaskResourceScope(doc.taskResourceRules, agentId, toolId, action, payload)) {
+    throw new GovernorTaskScopeDeniedError(policy.version, policy.digest);
+  }
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
 export async function evaluateWithTx(tx: any, projectId: number, agentId: string, toolId: string, action: string, payload: unknown) {
@@ -120,6 +133,9 @@ export async function evaluateWithTx(tx: any, projectId: number, agentId: string
   if (!doc.allowedAgentIds.includes(agentId) || !(doc.allowedToolActions[toolId] ?? []).includes(action) ||
       (!tool.actionScopes.includes(action) && !tool.actionScopes.includes(`${toolId}:${action}`)) ||
        Buffer.byteLength(canonical(payload), "utf8") > doc.maxPayloadBytes) throw new GovernorPolicyDeniedError("policy denied proposed action");
+  if (!matchesTaskResourceScope(doc.taskResourceRules, agentId, toolId, action, payload)) {
+    throw new GovernorTaskScopeDeniedError(policy.version, policy.digest);
+  }
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
 export async function appendTransition(args: { projectId: number; proposalId: string; agentId: string; toolId: string; action: string; phase: "request" | "authorization" | "execution"; outcome: "requested" | "allowed" | "executed" | "failed"; actor: string; payloadHash: string; policyDigest: string; policyVersion: number; context?: Record<string, unknown> }) {

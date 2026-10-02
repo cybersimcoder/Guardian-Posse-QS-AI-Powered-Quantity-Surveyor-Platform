@@ -383,6 +383,64 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     verifyReceiptChain(audit);
   });
 
+  it("T01 qualification binds permitted requests and denied attempts to exact task/resource policy", async () => {
+    const rules = [{ agentId: "agent-a", toolId: "echo.record", action: "record", taskId: "task-a", resourceIds: ["resource-a"] }];
+    const created = await postJson("/policies", { projectId, document: { ...ACTIONS, taskResourceRules: rules } });
+    expect(created.response.status).toBe(201);
+    const policy = created.body.policy;
+    expect((await postJson(`/policies/${policy.version}/activate`, { projectId })).response.status).toBe(200);
+    const payload = { taskId: "task-a", resourceId: "resource-a", fixture: true };
+    const proposal = await createProposal("t01-scoped-positive", payload);
+    await approve(proposal.proposalId);
+    const positive = await execute(proposal);
+    expect(positive.status).toBe(200);
+    expect((await positive.json()).result.recorded).toEqual(payload);
+    const calls = vi.mocked(safeAdapter).mock.calls.length;
+    const rejected: unknown[] = [null, "resource-a", {}, { ...payload, taskId: "other-task" }, { ...payload, resourceId: "other-resource" }];
+    for (const [index, data] of rejected.entries()) {
+      const result = await postJson("/proposals", proposalBody(`t01-scoped-negative-${index}`, data));
+      expect(result.response.status).toBe(403);
+      expect(result.body.reasonCode).toBe("task_resource_scope_denied");
+      expect(await storedProposal(`t01-scoped-negative-${index}`)).toBeUndefined();
+      const rows = await receipts();
+      const denied = rows.at(-1)!;
+      expect(denied.policyVersion).toBe(policy.version);
+      expect(denied.policyDigest).toBe(policy.digest);
+      expect(denied.payloadHash).toBe(sha256(canonical(data)));
+      verifyReceiptChain(rows);
+    }
+    expect(vi.mocked(safeAdapter).mock.calls).toHaveLength(calls);
+  });
+
+  it("T01 qualification cannot reuse a pending lease after scoped grants are removed", async () => {
+    const document = { ...ACTIONS, taskResourceRules: [{ agentId: "agent-a", toolId: "echo.record", action: "record", taskId: "task-a", resourceIds: ["resource-a"] }] };
+    const first = await postJson("/policies", { projectId, document });
+    expect(first.response.status).toBe(201);
+    await postJson(`/policies/${first.body.policy.version}/activate`, { projectId });
+    const proposal = await createProposal("t01-scope-revoked", { taskId: "task-a", resourceId: "resource-a" });
+    await approve(proposal.proposalId);
+    const second = await postJson("/policies", { projectId, document: { ...document, taskResourceRules: [] } });
+    expect(second.response.status).toBe(201);
+    expect((await postJson(`/policies/${second.body.policy.version}/activate`, { projectId })).response.status).toBe(200);
+    const calls = vi.mocked(safeAdapter).mock.calls.length;
+    expect((await execute(proposal)).status).toBe(409);
+    expect((await storedProposal(proposal.proposalId))?.state).toBe("invalidated");
+    const denied = await postJson("/proposals", proposalBody("t01-no-grants", proposal.payload));
+    expect(denied.response.status).toBe(403);
+    expect(denied.body.reasonCode).toBe("task_resource_scope_denied");
+    expect(vi.mocked(safeAdapter).mock.calls).toHaveLength(calls);
+    verifyReceiptChain(await receipts());
+  });
+
+  it("T01 qualification rejects wildcard policy grants before storing a new policy", async () => {
+    const result = await postJson("/policies", { projectId, document: { ...ACTIONS,
+      taskResourceRules: [{ agentId: "agent-a", toolId: "echo.record", action: "record", taskId: "task-a", resourceIds: ["*"] }],
+    } });
+    expect(result.response.status).toBe(400);
+    const rows = await db.select().from(guardianPoliciesTable).where(eq(guardianPoliciesTable.projectId, projectId));
+    expect(rows).toHaveLength(1);
+  });
+
   it("T01 preparation records task/resource labels as inert exact-bound data, not resource access", async () => {
     const marker = {
       fixture: true,

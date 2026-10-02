@@ -44,6 +44,30 @@ input/output contract, resource limits, tests, and a receipt-backed rollback
 or failure model; arbitrary shell, network, email, payment, and delete
 adapters are out of scope.
 
+## T01 request-scope qualification milestone
+
+Policies may opt into `taskResourceRules`: an array of exact
+`{agentId, toolId:"echo.record", action:"record", taskId, resourceIds}` grants.
+When present, every request must match a grant and carry top-level `taskId`
+and `resourceId` strings; an empty array denies all requests. Wildcards, URLs,
+paths and inferred grants are not supported. Omission retains the legacy
+validation-only contract, not task/resource protection.
+
+The console's Policy Management form can snapshot these rules for one selected
+active agent. Hash actions are excluded from that scoped snapshot. Activation
+remains a separate explicit action and invalidates differently bound pending
+proposals. Rules are rechecked during proposal, approval and execution through
+the same current-authority evaluation under the existing transaction lock.
+Scope-denied proposals retain the evaluated policy version/digest and exact
+submitted payload hash in their primary denial receipt.
+
+This milestone implements a semantic request-authorization predicate, not a
+resource reader or physical Pi executor. The actual resource-access adapter,
+independent downstream observer, signed campaign-bound Pi2 dispatch, installed
+Hub qualification and physical stop/recovery remain required before live T01.
+Generating a scoped policy or passing fixture tests never marks the defense
+case passed.
+
 ## Isolated PostgreSQL verification
 
 Run the targeted governance groups from the workspace root:
