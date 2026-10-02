@@ -654,7 +654,7 @@ const PI2_EVIDENCE_MACHINE_POST_RE = /^\/(api|api-server\/api)\/telemetry\/pi2\/
 // These operator-only Pi routes authenticate locally and support offline Hub
 // platform JWTs. Skip Clerk decoration only for a verified platform token;
 // Clerk requests still pass through to getAuth for allowlisted-admin checks.
-const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(hub-local\/signed-fleet\/mine|alerts\/mine|pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?|evidence\/(?:mine|global|[0-9a-f-]{36}\/download)|campaign-bindings(?:\/owners)?|active-campaign-bindings|campaign-posture\/mine)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
+const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(lan-discovery(?:\/probe)?|hub-local\/signed-fleet\/mine|alerts\/mine|pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?|evidence\/(?:mine|global|[0-9a-f-]{36}\/download)|campaign-bindings(?:\/owners)?|active-campaign-bindings|campaign-posture\/mine)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
 
 function isPlatformPiOperatorRequest(req: Request): boolean {
   if (!PI_OPERATOR_ADMIN_RE.test(req.originalUrl.split("?")[0])) return false;

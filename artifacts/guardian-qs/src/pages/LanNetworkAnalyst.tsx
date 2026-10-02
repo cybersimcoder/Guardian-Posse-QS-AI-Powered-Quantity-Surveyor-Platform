@@ -187,12 +187,13 @@ export default function LanNetworkAnalyst() {
   const [tab, setTab]               = useState<"devices" | "reconciler" | "history">("devices");
   const [filter, setFilter]         = useState<"all" | "pi" | "rogue" | "lan-only">("all");
   const [scanError, setScanError]   = useState("");
+  const [loadError, setLoadError]   = useState("");
 
   const base = getApiBase();
   const runningOnMacHub = isOfflineHub();
-  const apiOrigin = runningOnMacHub && typeof window !== "undefined"
-    ? `http://${window.location.hostname}:8080`
-    : base;
+  // Use the installed frontend's API proxy; never downgrade an HTTPS Hub to
+  // hardcoded HTTP or bypass same-origin authentication through port 8080.
+  const apiOrigin = base;
 
   const lnaFetch = useCallback(async <T,>(path: string, options: RequestInit = {}): Promise<T> => {
     const response = await fetch(`${apiOrigin}/api/lna${path}`, {
@@ -216,8 +217,10 @@ export default function LanNetworkAnalyst() {
       setDevices(devRes.devices ?? []);
       setSessions(sesRes.sessions ?? []);
       setReconcile(recRes);
-    } catch {
-      // no sessions yet — that's fine
+      setLoadError("");
+    } catch (error) {
+      setDevices([]); setSessions([]); setReconcile(null);
+      setLoadError(error instanceof Error ? error.message : "LAN observations could not be loaded.");
     } finally {
       setLoading(false);
     }
@@ -268,6 +271,9 @@ export default function LanNetworkAnalyst() {
   return (
     <div className="min-h-screen bg-[#080b0d] text-slate-200 p-4 md:p-6">
       <SiteMeta title="LAN Network Analyst — Guardian Posse" description="Analyze LAN network posture, devices, and reconciliation results." />
+      {loadError && <p role="alert" className="mb-4 rounded border border-amber-500/40 p-3 text-sm text-amber-200">
+        {loadError} Discovery is unavailable; this is not evidence of an empty LAN.
+      </p>}
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div className="mb-6">

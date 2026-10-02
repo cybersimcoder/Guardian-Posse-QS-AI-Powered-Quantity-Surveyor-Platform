@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/authContext";
 import { apiHeaders, getApiBase } from "@/lib/api";
 import { localReceiptStatus, parseLocalSignedFleet, type LocalSignedFleet } from "@/lib/localSignedFleet";
 import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
+import { LocalLanDiscoveryPanel } from "./LocalLanDiscoveryPanel";
 
 /** Same fleet pages, local owner-scoped receipt source; no HCC command authority. */
 export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) {
@@ -54,7 +55,8 @@ export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) 
         <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 30 seconds</p>
       </header>
       <LocalHubAccountPanel />
-      <p className="text-sm text-amber-200">Observation only. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. This view does not authorize scans, containment or missions.</p>
+      <LocalLanDiscoveryPanel />
+      <p className="text-sm text-amber-200">Fleet evidence is separate from discovery. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. No subnet sweeps, containment, missions or automatic registration are authorized by this view.</p>
       {isSignedIn && <button className="rounded border border-white/30 px-3 py-2 disabled:opacity-50" type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}>Refresh local fleet</button>}
       {!isSignedIn && <p role="status">Local Hub sign-in is required to read fleet evidence.</p>}
       {loading && !snapshot && <p role="status">Reading local signed receipts…</p>}

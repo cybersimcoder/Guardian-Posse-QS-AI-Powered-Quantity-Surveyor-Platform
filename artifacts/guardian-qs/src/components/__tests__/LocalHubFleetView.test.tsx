@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { LocalHubFleetView } from "../LocalHubFleetView";
+vi.mock("../LocalLanDiscoveryPanel", () => ({
+  LocalLanDiscoveryPanel: () => <section aria-label="Local discovery and registration review">Local discovery</section>,
+}));
 const auth = vi.hoisted(() => ({ userId: "owner-a", isSignedIn: true, apiSessionStatus: "ready" }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => auth }));
 vi.mock("@/lib/api", () => ({ getApiBase: () => "/api-server", apiHeaders: () => ({ Authorization: "Bearer test-session" }) }));

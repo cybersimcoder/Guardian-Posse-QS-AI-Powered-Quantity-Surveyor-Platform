@@ -94,6 +94,21 @@ describe("full app offline platform Pi authentication", () => {
     expect(await heartbeat.json()).toMatchObject({ error: "invalid_signed_edge_heartbeat" });
   });
 
+  it("reaches native local discovery with platform auth but never probes from the cloud host", async () => {
+    const local = await get("/telemetry/lan-discovery", ownerToken);
+    expect(local.status).toBe(409);
+    expect(await local.json()).toMatchObject({ error: "mac_hub_required" });
+    const probe = (token: string, fields: unknown) => fetch(`${baseUrl}/api/telemetry/lan-discovery/probe`, {
+      method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify(fields),
+    });
+    expect((await probe(ownerToken, { interface: "en5", ip: "10.0.0.2", port: 8080 })).status).toBe(403);
+    const native = await probe(platformAdminToken, { interface: "en5", ip: "10.0.0.2", port: 8080 });
+    expect(native.status).toBe(409);
+    expect(await native.json()).toMatchObject({ error: "mac_hub_required" });
+    expect((await probe(platformAdminToken, { interface: "en5", ip: "10.0.0.2", port: 8080, command: "ignored" })).status).toBe(400);
+  });
+
   it("serves the hosted companion through the full app only with a verified exchange owner", async () => {
     const { generateClerkExchangeToken } = await import("./middleware/security.js");
     const url = "/telemetry/edge/hosted-presence/installer";

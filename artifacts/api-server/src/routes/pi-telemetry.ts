@@ -18,6 +18,7 @@ import {
 import { readEnrollmentKit } from "./pi-enrollment-kit-assets.js";
 import { readHostedPresenceInstaller } from "./edge-hosted-presence-assets.js";
 import { discoverNearbyPiServices } from "../lib/piBonjourDiscovery.js";
+import { discoverLocalLan, probeLocalService } from "../services/localLanDiscovery.js";
 import {
   receiptSigningPayload,
   type SignedTelemetryReceipt,
@@ -145,6 +146,39 @@ router.get("/telemetry/pi2/nearby", requirePiOperatorAdmin, async (req: Request,
 function requireTelemetryReadAccess(req: Request, res: Response, next: () => void): void {
   requirePiTelemetryOwner(req, res, next);
 }
+
+router.get("/telemetry/lan-discovery", requirePiTelemetryOwner, async (req, res) => {
+  try {
+    const snapshot = await discoverLocalLan();
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(snapshot);
+  } catch (error) {
+    const localOnly = error instanceof Error && error.message === "MAC_HUB_REQUIRED";
+    res.status(localOnly ? 409 : 503).json({
+      error: localOnly ? "mac_hub_required" : "local_lan_discovery_unavailable",
+      detail: localOnly ? "Open this view on the installed local Mac Hub; the hosted API cannot inspect your LAN."
+        : "Native neighbor observations are unavailable. No device or presence claim can be made.",
+    });
+  }
+});
+
+router.post("/telemetry/lan-discovery/probe", requirePiTelemetryOwner, requirePiOperatorAdmin, async (req, res) => {
+  const body = isRecord(req.body) ? req.body : {};
+  if (Object.keys(body).sort().join(",") !== "interface,ip,port") {
+    res.status(400).json({ error: "exact_local_probe_fields_required" }); return;
+  }
+  try {
+    const result = await probeLocalService(body.ip, body.interface, body.port);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json(result);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const status = message === "LOCAL_PROBE_BUSY" ? 429 : message === "MAC_HUB_REQUIRED" ? 409 :
+      ["INVALID_LOCAL_PROBE", "TARGET_NOT_ON_SELECTED_LOCAL_SUBNET"].includes(message) ? 400 : 503;
+    res.status(status).json({ error: status === 429 ? "local_service_check_busy" : status === 409 ? "mac_hub_required" :
+      status === 400 ? "target_and_port_must_match_selected_local_subnet" : "local_service_check_unavailable" });
+  }
+});
 
 router.get("/telemetry/edge/hosted-presence/installer", requirePiTelemetryOwner, (req, res) => {
   try {

@@ -1,5 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { parseMacHubArp } from "./lna.js";
+import { describe, expect, it, vi } from "vitest";
+import express from "express";
+import { pool } from "@workspace/db";
+import router, { parseMacHubArp } from "./lna.js";
+import * as discovery from "../services/localLanDiscovery.js";
 
 describe("Mac Hub LAN discovery", () => {
   it("identifies connected Raspberry Pi neighbors by OUI and hostname", () => {
@@ -16,5 +19,23 @@ describe("Mac Hub LAN discovery", () => {
       "192.168.1.43",
     ]);
     expect(devices[2]).toMatchObject({ hostname: "router.local", is_pi: false, is_rogue: false });
+  });
+
+  it("does not create a scan session when native discovery cannot run", async () => {
+    const query = vi.spyOn(pool, "query").mockRejectedValue(new Error("DB must not be touched"));
+    const native = vi.spyOn(discovery, "discoverLocalLan").mockRejectedValue(new Error("MAC_HUB_REQUIRED"));
+    const app = express(); app.use(express.json()); app.use(router);
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise<void>(resolve => server.once("listening", resolve));
+    try {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("test server not bound");
+      const response = await fetch(`http://127.0.0.1:${address.port}/lna/scan`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      expect(response.status).toBe(409);
+      expect(query).not.toHaveBeenCalled();
+    } finally {
+      await new Promise<void>(resolve => server.close(() => resolve()));
+      query.mockRestore(); native.mockRestore();
+    }
   });
 });
