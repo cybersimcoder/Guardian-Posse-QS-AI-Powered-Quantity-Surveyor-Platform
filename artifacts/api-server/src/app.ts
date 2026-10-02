@@ -761,7 +761,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  // These two metadata-only startup probes are public and must work on an
+  // These exact metadata-only readiness probes are public and must work on an
   // offline Hub with no Clerk keys. All other SpiderClaw/audit paths retain
   // their normal authentication and route-level gates.
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
