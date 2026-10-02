@@ -1152,3 +1152,17 @@ mtime_ms = 1790953434902
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ecb6c301-9099-42ab-a0f4-ec1b2400640c/27b89d14-c058-4de9-b3a2-0a457d1f6171"
 storage_version_token = "1790953625393900"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "3fJkYUKtU4dHpb2K_4AtM"
+uri = "file://deliverables/pi-fleet-defense-study-test-cards.pdf"
+type = "pdf"
+title = "Pi Fleet Defense Case — Tailored Live Test Cards"
+description = "Seven-page scenario-specific plan derived from the existing defense-case model: exact proposed owners, authority, stop stages, harmless negative tests, positive controls, independent evidence, and six-stage live observation mapping. All five cases remain NOT RUN."
+logical_id = "a42fea3b-01d0-423c-934d-a0cce3259d39"
+content_hash = "sha256:4bccec41b44c72820ea56fed87f13751b174f53f3b2ef8ad4ca6b3ef97d56857"
+size = 22113
+mtime_ms = 1790953865450
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a42fea3b-01d0-423c-934d-a0cce3259d39/ba73e0e3-9fb1-4c4e-87c2-a8219f6def62"
+storage_version_token = "1790953934997067"
+content_type = "application/pdf"

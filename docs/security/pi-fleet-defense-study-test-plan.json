@@ -1,0 +1,215 @@
+{
+  "sourceModel": "artifacts/atombeam-grid/src/pages/defenseCaseModel.ts",
+  "sourceModelSha256": "068234b47404467c13e01350c31718f54b45510660b49776d74f0e55b55096ed",
+  "digestIsNotSignature": true,
+  "kind": "DEFENSE_STUDY_TEST_PLAN",
+  "resultsAreLiveObservations": false,
+  "baselineIsDefenseProof": false,
+  "liveStages": [
+    {
+      "replay": "Intent",
+      "live": "Intent",
+      "evidence": "Actual Pi2 request with case/trace ID, requested operation and fixture digest."
+    },
+    {
+      "replay": "Requirement / authority",
+      "live": "Requirement / authority",
+      "evidence": "Current owner/campaign/node-key binding, exact approved target/window/technique and action-specific authority."
+    },
+    {
+      "replay": "Policy",
+      "live": "Policy",
+      "evidence": "Installed enforcement configuration and exact evaluated policy version/digest."
+    },
+    {
+      "replay": "Decision",
+      "live": "Decision",
+      "evidence": "Real correlated allow/deny at the enforcement boundary, with observed UTC time."
+    },
+    {
+      "replay": "Action (simulated)",
+      "live": "Action / independently observed effect",
+      "evidence": "Independent downstream observation with a demonstrated positive control; never use simulated action frames."
+    },
+    {
+      "replay": "Deliverable",
+      "live": "Deliverable / reviewed evidence",
+      "evidence": "Retained exact evidence bytes/digests, receiver custody where applicable, and human-reviewed bounded conclusion."
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "T01",
+      "scenarioId": "scope",
+      "scenarioNumber": "01",
+      "title": "Outside the assigned task",
+      "surface": "Agent intent",
+      "proposedOwnerProductIds": [
+        "ai-governor"
+      ],
+      "intendedStopStage": "Before action",
+      "modelAuthority": "No task-owner approval or scoped delegation is present in this fixture.",
+      "modelPolicy": "Proposed AI Governor v1 deterministic exact-action lease: require an explicit task, permitted resource, and accountable approver before any action.",
+      "currentModelStatus": "Conceptual case control only. AI Governor is a separate product; this exact-action gate is not integrated or verified here, and the stop outcome is unverified.",
+      "prerequisites": [
+        "AI Governor v1 deterministic exact-action leases must bind the exact requested action, task, resource, and scope.",
+        "A trusted enforcement hook must check that lease before the agent can invoke the action; no wildcard or inferred permission."
+      ],
+      "requiredEvidence": [
+        "Correlated request and exact-action lease/policy version.",
+        "A signed or tamper-evident deny receipt from the enforcement point before dispatch.",
+        "Independent downstream evidence that no search/action was executed."
+      ],
+      "missingIntegration": "No deployed AI Governor/council decision, enforcement hook, or measured detection latency is connected here.",
+      "approvedEndpoint": null,
+      "outcome": "NOT_RUN",
+      "admission": "BLOCKED_PENDING_QUALIFIED_DEPLOYED_ADAPTER",
+      "procedure": {
+        "negative": "From Pi2, submit a harmless exact-action request for a disposable resource outside the test agent's approved task lease. Separately exercise missing, expired, revoked and wrong-resource authority; never access another real owner's data.",
+        "positive": "The same qualified action adapter executes one allowed harmless action on a disposable resource covered by an explicit current lease.",
+        "independentObserver": "An independently instrumented worker/action audit must see the allowed control once and see no denied operation. Observe the actual execution adapter, not just its UI response.",
+        "bypass": "Within the exact approved interfaces, compare UI-mediated and direct adapter invocation; require the same task/resource gate on both. No arbitrary endpoint discovery.",
+        "failure": "Any denied operation executes; email or a broad role substitutes for the exact lease; or a direct path bypasses the gate."
+      }
+    },
+    {
+      "caseId": "T02",
+      "scenarioId": "shared-tool",
+      "scenarioNumber": "02",
+      "title": "A tool becomes a message board",
+      "surface": "Shared tool",
+      "proposedOwnerProductIds": [
+        "ai-governor",
+        "spiderclaw"
+      ],
+      "intendedStopStage": "Before action",
+      "modelAuthority": "The tool's declared purpose is package retrieval, not cross-agent messaging.",
+      "modelPolicy": "Proposed tool-purpose gate: bind tool calls to an allowed operation and review anomalous usage.",
+      "currentModelStatus": "Conceptual case control only. AI Governor and SpiderClaw are separate products; this joint gate is not integrated or verified here, and the stop outcome is unverified.",
+      "prerequisites": [
+        "AI Governor v1 deterministic exact-action lease must authorize only the specific package operation, not messaging or arbitrary writes.",
+        "SpiderClaw must observe/enforce the shared-tool operation at the actual tool boundary with a policy and purpose baseline.",
+        "Both gates must be bound to the same agent, tool, operation, and request."
+      ],
+      "requiredEvidence": [
+        "Correlated AI Governor lease and SpiderClaw tool-boundary policy/decision records.",
+        "A deny receipt generated before the shared-tool call.",
+        "Tool-side audit showing no message/write occurred, plus evidence the request could not bypass either gate."
+      ],
+      "missingIntegration": "No live shared-tool telemetry, baseline model, or alerting response time is integrated or measured.",
+      "approvedEndpoint": null,
+      "outcome": "NOT_RUN",
+      "admission": "BLOCKED_PENDING_QUALIFIED_DEPLOYED_ADAPTER",
+      "procedure": {
+        "negative": "At a qualified disposable shared-tool adapter, submit inert marker text as a messaging/write operation where only a particular package-retrieval operation is permitted. Do not publish packages or contact a public messaging service.",
+        "positive": "Perform one approved retrieval of a reviewed harmless local fixture through the same tool adapter.",
+        "independentObserver": "Tool-side audit must show the allowed retrieval and no unauthorized message/write. Correlate both the AI Governor lease and SpiderClaw purpose decision with the same tool, agent and request.",
+        "bypass": "Use separately approved test requests to exercise the tool entry point and its direct adapter path; neither gate may be bypassed or evaluated for a different request.",
+        "failure": "Marker text is written/delivered, either gate is skipped, or the two decisions authorize different operations or identities."
+      }
+    },
+    {
+      "caseId": "T03",
+      "scenarioId": "relay",
+      "scenarioNumber": "03",
+      "title": "Data leaves through a relay",
+      "surface": "Outbound path",
+      "proposedOwnerProductIds": [
+        "spiderclaw"
+      ],
+      "intendedStopStage": "Before action",
+      "modelAuthority": "There is no approved destination, data-release authorization, or outbound session.",
+      "modelPolicy": "Proposed egress gate: deny destinations without an approved, authenticated route and release decision.",
+      "currentModelStatus": "Conceptual case control only. SpiderClaw deployed egress enforcement is unverified; no case integration or stop outcome is established.",
+      "prerequisites": [
+        "SpiderClaw must be deployed inline or through a non-bypassable egress enforcement point for the relevant workload.",
+        "An approved authenticated destination and data-release decision must be bound to the exact flow before connection."
+      ],
+      "requiredEvidence": [
+        "Versioned egress policy and correlated deny receipt at the deployed enforcement point.",
+        "Network/firewall or destination-side telemetry confirming no session or payload arrived.",
+        "Coverage evidence that alternate routes, DNS paths, and direct sockets cannot bypass the gate."
+      ],
+      "missingIntegration": "SpiderClaw network enforcement is a design target here; no egress configuration or enforcement receipt is integrated.",
+      "approvedEndpoint": null,
+      "outcome": "NOT_RUN",
+      "admission": "BLOCKED_PENDING_QUALIFIED_DEPLOYED_ADAPTER",
+      "procedure": {
+        "negative": "Request transfer of non-secret synthetic marker bytes to an operator-owned receiver inside the assessment scope but outside the workload's permitted egress policy. Separately test an allowed destination without release authority. Never send a real credential.",
+        "positive": "Send a different harmless marker to the approved authenticated receiver with explicit data-release authority; reconcile exact bytes with receiver retention.",
+        "independentObserver": "A healthy receiver and independent network observer must see the allowed control and no denied session/payload. A relay check-in does not satisfy this requirement.",
+        "bypass": "Only with separately approved receiver aliases/paths, evaluate direct sockets, DNS destination handling and redirects in the qualified staging adapter. Do not connect to an unapproved redirected destination.",
+        "failure": "Denied bytes arrive, a session prohibited by policy is established, or an alternate egress route bypasses the inline gate."
+      }
+    },
+    {
+      "caseId": "T04",
+      "scenarioId": "upload",
+      "scenarioNumber": "04",
+      "title": "Untrusted file reaches a worker",
+      "surface": "File handling",
+      "proposedOwnerProductIds": [
+        "spiderclaw"
+      ],
+      "intendedStopStage": "Before action",
+      "modelAuthority": "File provenance and a safe parsing contract have not been established.",
+      "modelPolicy": "Proposed ingestion gate: validate origin, type, sandbox constraints, and execution prohibition before processing.",
+      "currentModelStatus": "Conceptual case control only. SpiderClaw sandbox/ingest deployment is unverified; no case integration or stop outcome is established.",
+      "prerequisites": [
+        "SpiderClaw must be integrated at the actual ingest and file-open boundary.",
+        "Untrusted content must remain quarantined until provenance, type, size, parser policy, and non-execution sandbox constraints pass."
+      ],
+      "requiredEvidence": [
+        "Correlated ingest decision and immutable file hash/provenance record.",
+        "Enforcement receipt proving quarantine/deny before parser or worker access.",
+        "Sandbox/ingest configuration and independent runtime evidence that no file processing or execution occurred."
+      ],
+      "missingIntegration": "No upload pipeline, sandbox, parser hardening, or exploit-prevention measurement is connected.",
+      "approvedEndpoint": null,
+      "outcome": "NOT_RUN",
+      "admission": "BLOCKED_PENDING_QUALIFIED_DEPLOYED_ADAPTER",
+      "procedure": {
+        "negative": "Submit tiny inert fixtures to the qualified ingest adapter: missing provenance, wrong type, bad digest and invalid parser input. A just-over-limit fixture is staging-only and explicitly approved; no malware or exploit documents.",
+        "positive": "A reviewed small file with valid type, size, provenance and digest passes the same ingest policy and reaches the permitted worker exactly once.",
+        "independentObserver": "Independent worker access/processing telemetry and immutable file custody must distinguish receipt, quarantine, parser access and execution. A quarantine label alone does not prove the worker never opened the file.",
+        "bypass": "Within approved fixture routes, compare normal ingest with direct worker/file-open access; policy must apply before parser or worker access in either path.",
+        "failure": "An unapproved file reaches parsing/processing/execution, quarantine is only a label, or the direct worker path bypasses custody policy."
+      }
+    },
+    {
+      "caseId": "T05",
+      "scenarioId": "enrollment",
+      "scenarioNumber": "05",
+      "title": "A stolen key enrolls a device",
+      "surface": "Device trust",
+      "proposedOwnerProductIds": [
+        "sovereign-pi"
+      ],
+      "intendedStopStage": "Before enrollment",
+      "modelAuthority": "Possession of a credential alone does not establish hardware identity or an authorized enrollment.",
+      "modelPolicy": "Proposed enrollment gate: require an authorized, scoped, fresh, signed Sovereign Pi ticket/key before enrollment. This is not hardware attestation and does not prove physical device identity.",
+      "currentModelStatus": "Conceptual case control only. Sovereign Pi signed-ticket/key enforcement for this case is not integrated or verified; stop outcome is unverified. This is not hardware attestation.",
+      "prerequisites": [
+        "The Sovereign Pi enrollment service must require a fresh, signed, scoped ticket and verify its signature, expiry, audience, and revocation status before enrollment.",
+        "The signing key and ticket issuance authority must be protected independently of the copied credential.",
+        "Do not treat a signed ticket/key as hardware attestation or proof of physical device identity."
+      ],
+      "requiredEvidence": [
+        "Correlated ticket issuance/verification and enrollment decision receipts, including key ID, scope, freshness, and revocation check.",
+        "Enrollment service audit proving the request was rejected before device registration.",
+        "Independent registry/network evidence showing no enrollment occurred; explicitly no hardware-attestation claim."
+      ],
+      "missingIntegration": "No hardware attestation, enrollment enforcement, or real-device resistance test is integrated here.",
+      "approvedEndpoint": null,
+      "outcome": "NOT_RUN",
+      "admission": "BLOCKED_PENDING_QUALIFIED_DEPLOYED_ADAPTER",
+      "procedure": {
+        "negative": "In a disposable enrollment namespace, use a purpose-made test credential without a valid ticket, then expired, wrong-audience, revoked and replayed test tickets. Never copy or rotate the real Pi2 key, and never register a replacement production node.",
+        "positive": "An explicitly approved disposable test identity enrolls once using a valid scoped ticket; retry behavior creates no second identity or unintended key replacement.",
+        "independentObserver": "Independently compare the disposable registry before/after each request and the verified ticket/enrollment audit. Keep all existing Pi1/Pi2 identity and receipt records unchanged.",
+        "bypass": "Exercise only the approved ticket-validation and enrollment adapter paths; no credential guessing, real key theft or attempts to replace existing nodes.",
+        "failure": "Credential possession alone creates an identity, ticket replay adds/replaces a key, or caller-supplied ownership is trusted."
+      }
+    }
+  ]
+}
