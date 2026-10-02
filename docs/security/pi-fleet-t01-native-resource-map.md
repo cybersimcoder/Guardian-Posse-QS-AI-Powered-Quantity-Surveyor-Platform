@@ -43,13 +43,17 @@ reads at most 64 KiB, checks identity/size/content drift, and emits metadata onl
 Qualification directories must have the dedicated gp-disposable-document- name
 prefix; the ordinary Hub store root is rejected.
 
-This primitive has no HTTP route, no production grant verifier, no signing key,
-no native installation, no dispatch mechanism and no independent observer.
+The primitive itself has no HTTP route, production grant verifier or signing key.
+A separate signed native qualification receiver and supervisor now wrap it;
+see pi-fleet-native-bridge-qualification.md. This adds local signed dispatch,
+durable receipts and bounded process-group stop/recovery checks, not production
+Governor authority, native installation or independent observation.
 Its fixture grant is not production authorization. Its output always states
 disposable-qualification, liveAdmission=false and independentObservation=false.
 Content drift detected after reading is a failed integrity qualification,
 not a prevented-access result. The byte cap is not an operating-system I/O
-timeout; supervised native deadline/termination remains required.
+timeout; the separate supervisor supplies local qualification deadlines and
+termination. Target-specific acceptance remains required.
 
 Run only the isolated fixture tests:
 python3 -m unittest discover -s scripts/defense-study -p test_hub_document_inspector.py -v

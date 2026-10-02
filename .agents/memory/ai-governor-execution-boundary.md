@@ -22,6 +22,18 @@ lost acknowledgements or physical stop/recovery.
 current campaign/window authority, independent target observation and supervised
 crash/stop acceptance before enabling live dispatch. Preparation is not activation.
 
+Native qualification trust roles remain distinct: source enrollment, issuer
+approval, native execution receipts and independent OS observation cannot
+substitute for one another. Disposable signed fixtures are not real Pi enrollment.
+
+**Why:** A correctly signed native read or stop receipt proves only that its
+producer asserted that outcome; it cannot establish independent absence of
+access, physical target installation or current platform authority.
+
+**How to apply:** Keep fixture/native-runtime qualification separate from live
+admission and target acceptance. Retain UNKNOWN/NOT RUN where source custody or
+independent observation is missing, even after the native runtime tests pass.
+
 Primary Governor receipts are authoritative; a secondary shared-feed projection
 failure must not relabel a committed action as failed or invite a retry.
 

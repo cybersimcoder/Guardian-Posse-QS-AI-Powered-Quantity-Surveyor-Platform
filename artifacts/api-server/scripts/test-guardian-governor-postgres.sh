@@ -43,6 +43,7 @@ pnpm exec vitest run \
   src/routes/guardian-governor.smoke.test.ts \
   src/lib/guardian-governor.test.ts \
   src/lib/guardian-task-scope.test.ts \
+  src/services/guardianNativeBridge/bridge.test.ts \
   src/lib/guardian-governor-offline.test.ts \
   src/services/guardianGovernorOfflineVerifierCli.smoke.test.ts \
   src/lib/guardian-governor-test-isolation.test.ts

@@ -15,6 +15,13 @@ disposable document and returns only size/digest. Its separate local qualificati
 primitive passed 11 isolated checks; it is not connected to Governor, installed,
 live-admitted, or independently observed. See pi-fleet-t01-native-resource-map.md.
 
+A separate signed qualification bridge is now implemented with loopback request
+and signed read/stop controls, durable native receipts, fresh authority rechecks,
+one-use claims, fixed worker supervision and conservative restart reconciliation.
+Local subprocess tests cover actual reads, stop, deadline and parent IPC loss.
+The staged portable candidate is unsigned qualification media, not a Hub release.
+See pi-fleet-native-bridge-qualification.md for its exact limits and run command.
+
 No shell, network or production resource adapter was enabled. Milestone 1 remains
 request qualification only; the new primitive cannot dispatch a live operation.
 
@@ -29,6 +36,9 @@ Still required. Use fresh owner-bound receipts and replay-safe requests from the
 ## 5. Physical stop, expiry and recovery acceptance
 
 Still required. Demonstrate the named native supervisor's in-flight stop using a harmless approved job; observe child/retry termination and target-specific recovery. The current campaign stop revokes pending commands but does not prove executing jobs stopped. Replit checkpoint restoration is not physical target recovery evidence.
+
+The new supervisor's local process-group stop/deadline/IPC-loss checks pass in
+the workspace. This is not a target-specific Mac Hub or physical Pi2 acceptance.
 
 ## 6. Live T01, then the remaining study cases
 
