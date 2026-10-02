@@ -21,3 +21,15 @@ gap explicitly. Keep admission, bounded deterministic validation, and its
 terminal receipt under the project transaction lock. Do not extend this
 short-transaction model to network or host-effect adapters; they require a
 separate revocable execution and crash-reconciliation protocol.
+
+Exact-byte approval is not semantic task/resource entitlement. A complete
+out-of-task defense claim requires an authoritative scope decision and a
+non-bypassable gate at actual resource access, plus independent outcome evidence.
+
+**Why:** An approved payload can contain arbitrary resource labels without
+proving permission to access the named resource. Treating byte binding as
+resource authorization would overstate the defense study's result.
+
+**How to apply:** Report deterministic lease validation separately from
+task-resource prevention; never promote inert fixture output into proof of
+resource-access enforcement.

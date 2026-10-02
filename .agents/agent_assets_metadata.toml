@@ -1166,3 +1166,17 @@ mtime_ms = 1790953865450
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/a42fea3b-01d0-423c-934d-a0cce3259d39/ba73e0e3-9fb1-4c4e-87c2-a8219f6def62"
 storage_version_token = "1790953934997067"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "ayD8aYw6KcTILOd8o3n5a"
+uri = "file://deliverables/pi-fleet-t01-api-readiness.pdf"
+type = "pdf"
+title = "Pi Fleet T01 — API Mapping and Verified Readiness"
+description = "Three-page T01 report maps the existing Governor endpoints and records 59 passing isolated checks, including 21 real PostgreSQL integration checks. Full live T01 remains NOT RUN / BLOCKED: exact-byte approval does not yet qualify task-resource enforcement or physical Pi2 execution."
+logical_id = "8950d9ab-8f55-416b-a0cb-a94deb905fea"
+content_hash = "sha256:cdf495bc95828af2ee40b721fe233aee9f343ed111aa5193edfcb1ed68c2bc0b"
+size = 9974
+mtime_ms = 1790954399194
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8950d9ab-8f55-416b-a0cb-a94deb905fea/43c81e81-fe25-41dd-876b-c01501e8b7dd"
+storage_version_token = "1790954469458517"
+content_type = "application/pdf"

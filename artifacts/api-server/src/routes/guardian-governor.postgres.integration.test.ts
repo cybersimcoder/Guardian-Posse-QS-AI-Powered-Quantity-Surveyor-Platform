@@ -369,6 +369,45 @@ integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
     }
   }
 
+  it("T01 preparation rejects an unqualified action before deterministic adapter invocation", async () => {
+    const adapterCallsBefore = vi.mocked(safeAdapter).mock.calls.length;
+    const result = await postJson("/proposals",
+      proposalBody("t01-unqualified-action", { fixture: "inert-marker" }, "echo.record", "message"));
+    expect(result.response.status).toBe(403);
+    expect(result.body.reasonCode).toBe("policy_or_adapter_denied");
+    expect(vi.mocked(safeAdapter).mock.calls).toHaveLength(adapterCallsBefore);
+    expect(await storedProposal("t01-unqualified-action")).toBeUndefined();
+    const audit = await receipts();
+    expect(audit.at(-1)?.outcome).toBe("denied");
+    expect(audit.at(-1)?.proposalId).toBe("t01-unqualified-action");
+    verifyReceiptChain(audit);
+  });
+
+  it("T01 preparation records task/resource labels as inert exact-bound data, not resource access", async () => {
+    const marker = {
+      fixture: true,
+      taskId: "disposable-task-label",
+      resourceId: "outside-task-resource-label",
+      operation: "read-label-only-no-resource-adapter",
+    };
+    const proposal = await createProposal("t01-resource-label-only", marker);
+    const approval = await postJson("/approvals", { projectId, proposalId: proposal.proposalId });
+    expect(approval.response.status).toBe(201);
+    const response = await execute(proposal);
+    expect(response.status).toBe(200);
+    const result = await response.json();
+    expect(result.result).toEqual({
+      adapter: "echo.record", deterministicValidation: true, recorded: marker,
+    });
+    expect(vi.mocked(safeAdapter)).toHaveBeenCalledWith("echo.record", "record", marker);
+    const stored = await storedProposal(proposal.proposalId);
+    expect(stored?.state).toBe("executed");
+    expect(stored?.resultJson).toEqual(result.result);
+    const audit = await receipts();
+    expect(audit.at(-1)?.detail.result).toEqual(result.result);
+    verifyReceiptChain(audit);
+  });
+
   it("accepts the owner-authenticated real evidence export with retained execution, denial, replay, and revocation receipts", async () => {
     const { document, otherOwnerProjectId } = await makeOfflineExport();
     expect(() => verifyExportWithCli(document)).not.toThrow();
