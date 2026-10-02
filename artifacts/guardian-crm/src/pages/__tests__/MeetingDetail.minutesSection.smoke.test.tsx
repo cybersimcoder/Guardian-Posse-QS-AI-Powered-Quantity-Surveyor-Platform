@@ -26,6 +26,7 @@ import React from "react";
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { MeetingMinutesSection } from "../MeetingDetail";
+import { setClerkAuthMode } from "@/lib/gp-auth";
 
 // ── Minimal MeetingFull fixture ────────────────────────────────────────────────
 
@@ -64,15 +65,17 @@ beforeEach(() => {
   // The generate() POST path is also covered: ok:false keeps tests hermetic.
   vi.stubGlobal(
     "fetch",
-    vi.fn((url: unknown) => {
-      if (typeof url === "string" && url.includes("minutes-status")) {
+    vi.fn((input: unknown) => {
+      const url = input instanceof URL ? input.toString() : String(input);
+      if (url.includes("minutes-status")) {
         return Promise.resolve({
           ok: true,
+          status: 200,
           json: () => Promise.resolve({ exists: false }),
         });
       }
       // Fallback for any other call (e.g. generate POST)
-      return Promise.resolve({ ok: false, json: () => Promise.resolve({}) });
+      return Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({}) });
     }),
   );
 });
@@ -80,6 +83,14 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  setClerkAuthMode(false);
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  setClerkAuthMode(false);
+  localStorage.setItem("gp_session_token", "meeting-test-session");
 });
 
 // ── Helper ─────────────────────────────────────────────────────────────────────

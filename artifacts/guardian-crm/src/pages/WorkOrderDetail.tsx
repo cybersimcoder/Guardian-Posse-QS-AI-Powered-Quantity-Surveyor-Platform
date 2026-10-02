@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { crmFetch } from "@/lib/crm-api";
 import {
   ArrowLeft, GitBranch, CheckCircle2, XCircle, Loader2,
   AlertTriangle, Clock, X, Plus, Shield, ChevronDown, ChevronUp,
@@ -59,13 +60,6 @@ interface WorkOrderDetail {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  const parts = base.replace(/\/$/, "").split("/");
-  parts.pop();
-  return parts.join("/") || "";
-}
-
 const CO_STATUS: Record<string, { label: string; color: string }> = {
   proposed:     { label: "PROPOSED",     color: "text-blue-400 border-blue-700/40 bg-blue-900/20" },
   under_review: { label: "UNDER REVIEW", color: "text-purple-400 border-purple-700/40 bg-purple-900/20" },
@@ -97,8 +91,7 @@ function ProposeModal({ open, onOpenChange, workOrderId, currentHash, onCreated 
     setErr("");
     setLoading(true);
     try {
-      const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/work-orders/${workOrderId}/change-orders`, {
+      const res = await crmFetch(`/api/crm/work-orders/${workOrderId}/change-orders`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -175,11 +168,10 @@ export function ChangeOrderCard({ co, onAction }: { co: ChangeOrder; onAction: (
     setLoading(action);
     setActionError("");
     try {
-      const base = getApiBase();
       const url = action === "implement"
-        ? `${base}/api/crm/change-orders/${co.id}/implement`
-        : `${base}/api/crm/change-orders/${co.id}/${action}`;
-      const res = await fetch(url, {
+        ? `/api/crm/change-orders/${co.id}/implement`
+        : `/api/crm/change-orders/${co.id}/${action}`;
+      const res = await crmFetch(url, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "approve" ? { approvedBy } : {}),
@@ -331,60 +323,64 @@ export default function WorkOrderDetail() {
   const [minutesOpen, setMinutesOpen] = useState(true);
   const [expandedMinute, setExpandedMinute] = useState<number | null>(null);
   const mountedRef = useRef(true);
+  const loadRequest = useRef(0);
+  const commsRequest = useRef(0);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
 
   const load = useCallback(async () => {
+    const currentRequest = ++loadRequest.current;
     setLoading(true);
     setLoadError(null);
-    const controller = new AbortController();
     try {
-      const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/work-orders/${id}`, { signal: controller.signal });
+      const res = await crmFetch(`/api/crm/work-orders/${id}`);
       if (!res.ok) {
         const j = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(j.error ?? `HTTP ${res.status}`);
       }
       const data = await res.json();
-      if (mountedRef.current) setWo(data);
+      if (!data || typeof data !== "object" || !Array.isArray(data.changeOrders)) {
+        throw new Error("Invalid work order response.");
+      }
+      if (mountedRef.current && currentRequest === loadRequest.current) setWo(data);
     } catch (e) {
-      if (mountedRef.current && (e as Error).name !== "AbortError") {
+      if (mountedRef.current && currentRequest === loadRequest.current && (e as Error).name !== "AbortError") {
         setLoadError(e instanceof Error ? e.message : "Failed to load work order");
       }
     } finally {
-      if (mountedRef.current) setLoading(false);
+      if (mountedRef.current && currentRequest === loadRequest.current) setLoading(false);
     }
-    return () => controller.abort();
   }, [id]);
 
   const loadComms = useCallback(async () => {
+    const currentRequest = ++commsRequest.current;
     setCommsError(null);
-    const controller = new AbortController();
     try {
-      const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/work-orders/${id}/communications`, { signal: controller.signal });
+      const res = await crmFetch(`/api/crm/work-orders/${id}/communications`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (mountedRef.current) setComms(Array.isArray(data) ? data : []);
+      if (!Array.isArray(data)) throw new Error("Invalid communications response.");
+      if (mountedRef.current && currentRequest === commsRequest.current) setComms(data);
     } catch (e) {
-      if (mountedRef.current && (e as Error).name !== "AbortError") {
+      if (mountedRef.current && currentRequest === commsRequest.current && (e as Error).name !== "AbortError") {
         setCommsError(e instanceof Error ? e.message : "Failed to load communications");
-        setComms([]);
       }
     }
-    return () => controller.abort();
   }, [id]);
 
-  useEffect(() => { load(); loadComms(); }, [load, loadComms]);
+  useEffect(() => {
+    void load();
+    void loadComms();
+    return () => { loadRequest.current++; commsRequest.current++; };
+  }, [load, loadComms]);
 
   async function generateNotification(notificationType: string, coId?: number) {
     setGenerating(true);
     setGenError(null);
     try {
-      const base = getApiBase();
       const endpoint = coId
-        ? `${base}/api/crm/change-orders/${coId}/generate-notification`
-        : `${base}/api/crm/work-orders/${id}/generate-notification`;
-      const res = await fetch(endpoint, {
+        ? `/api/crm/change-orders/${coId}/generate-notification`
+        : `/api/crm/work-orders/${id}/generate-notification`;
+      const res = await crmFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ notificationType }),

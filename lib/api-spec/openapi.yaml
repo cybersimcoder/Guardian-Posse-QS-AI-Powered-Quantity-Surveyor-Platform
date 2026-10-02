@@ -616,6 +616,7 @@ paths:
     get:
       operationId: getCrmAuditTrail
       tags: [crm]
+      security: [{ BearerAuth: [] }]
       summary: Full SHA256-chained audit trail of all CRM actions
       parameters:
         - name: limit
@@ -631,6 +632,24 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/CrmAuditEntry"
+
+  /crm/audit-trail/verify:
+    get:
+      operationId: getCrmAuditVerification
+      tags: [crm]
+      security: [{ BearerAuth: [] }]
+      summary: Verify the stored CRM hash chain without asserting keyed authentication
+      responses:
+        "200":
+          description: Canonical hash and predecessor checks with explicit legacy and truncation limits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CrmAuditVerification"
+        "401":
+          description: Verified sign-in required
+        "500":
+          description: Audit verification unavailable
 
   /healthz:
     get:
@@ -4852,6 +4871,50 @@ components:
         - sha256Hash
         - chainPosition
         - createdAt
+
+    CrmAuditVerification:
+      type: object
+      required:
+        - status
+        - valid
+        - structurallyValid
+        - cryptographicallyAuthenticated
+        - entriesChecked
+        - legacyUnverifiableEntries
+        - verifiedV2Entries
+        - firstBrokenEntryId
+        - prefixAnchored
+        - truncated
+        - cryptographicState
+        - note
+      properties:
+        status:
+          type: string
+          enum: [valid, valid_with_legacy_unverified, invalid]
+        valid:
+          type: boolean
+        structurallyValid:
+          type: boolean
+        cryptographicallyAuthenticated:
+          type: boolean
+          enum: [false]
+        entriesChecked:
+          type: integer
+        legacyUnverifiableEntries:
+          type: integer
+        verifiedV2Entries:
+          type: integer
+        firstBrokenEntryId:
+          type: ["integer", "null"]
+        prefixAnchored:
+          type: boolean
+        truncated:
+          type: boolean
+        cryptographicState:
+          type: string
+          enum: [unkeyed-sha256]
+        note:
+          type: string
 
     # ── ClaraNotes Schemas ────────────────────────────────────────────────────
     CnCase:

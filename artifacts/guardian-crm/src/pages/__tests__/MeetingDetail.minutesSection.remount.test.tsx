@@ -33,6 +33,7 @@ import {
   act,
 } from "@testing-library/react";
 import { MeetingMinutesSection } from "../MeetingDetail";
+import { setClerkAuthMode } from "@/lib/gp-auth";
 
 // ── Minimal fixture ────────────────────────────────────────────────────────────
 
@@ -77,6 +78,7 @@ function mockFetchWithExisting(
   return vi.fn((_url: unknown) => {
     return Promise.resolve({
       ok: true,
+      status: 200,
       json: () => Promise.resolve({ exists: true, comm }),
     });
   });
@@ -87,6 +89,7 @@ function mockFetchNoExisting(): ReturnType<typeof vi.fn> {
   return vi.fn((_url: unknown) => {
     return Promise.resolve({
       ok: true,
+      status: 200,
       json: () => Promise.resolve({ exists: false }),
     });
   });
@@ -102,6 +105,14 @@ function mockFetchPending(): ReturnType<typeof vi.fn> {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  localStorage.clear();
+  setClerkAuthMode(false);
+});
+
+beforeEach(() => {
+  localStorage.clear();
+  setClerkAuthMode(false);
+  localStorage.setItem("gp_session_token", "meeting-test-session");
 });
 
 // ── Helper ─────────────────────────────────────────────────────────────────────

@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "wouter";
 import {
   ArrowLeft, Video, Calendar, Clock, Users, MapPin, FileText,
-  Loader2, AlertCircle, Check, Edit2, Save, X, Upload, Download,
+  Loader2, AlertCircle, Check, Edit2, Save, Upload, Download,
   ChevronDown, ChevronUp, Lock, Zap, Sparkles, ExternalLink,
 } from "lucide-react";
+import { useGpAuthState } from "@/lib/gp-auth";
+import { crmFetch } from "@/lib/crm-api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -71,10 +73,13 @@ function EditableTextarea({ label, value, onSave }: {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   async function save() {
     setSaving(true);
+    setSaveError(null);
     try { await onSave(draft); setEditing(false); }
+    catch (error) { setSaveError(error instanceof Error ? error.message : "Save failed."); }
     finally { setSaving(false); }
   }
 
@@ -108,6 +113,7 @@ function EditableTextarea({ label, value, onSave }: {
               CANCEL
             </button>
           </div>
+          {saveError && <p className="text-xs font-mono text-red-400" role="alert">{saveError}</p>}
         </div>
       ) : (
         <div className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap">
@@ -120,7 +126,7 @@ function EditableTextarea({ label, value, onSave }: {
 
 // ── Transcript Section ────────────────────────────────────────────────────────
 
-function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRefresh: () => void }) {
+function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRefresh: () => Promise<void> }) {
   const [tab, setTab] = useState<"view"|"paste"|"upload">("view");
   const [pasteText, setPasteText] = useState("");
   const [saving, setSaving] = useState(false);
@@ -138,7 +144,7 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
     setSaveError(null);
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
+      const res = await crmFetch(`${base}/api/crm/meetings/${meeting.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ transcriptText: pasteText.trim() }),
@@ -147,7 +153,7 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
         const e = await res.json().catch(() => ({}));
         throw new Error((e as { error?: string }).error ?? `HTTP ${res.status}`);
       }
-      onRefresh();
+      await onRefresh();
       setTab("view");
       setPasteText("");
     } catch (e) {
@@ -162,12 +168,15 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
       const base = getApiBase();
 
       // Step 1: Request presigned URL
-      const urlRes = await fetch(`${base}/api/storage/uploads/request-url`, {
+      const urlRes = await crmFetch(`${base}/api/storage/uploads/request-url`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: file.name, size: file.size, contentType: file.type || "text/plain" }),
       });
-      if (!urlRes.ok) { setUploadProgress("Failed to get upload URL"); return; }
+      if (!urlRes.ok) {
+        const error = await urlRes.json().catch(() => ({})) as { error?: string };
+        throw new Error(error.error ?? `Failed to get upload URL (HTTP ${urlRes.status}).`);
+      }
       const { uploadURL, objectPath } = await urlRes.json();
 
       // Step 2: Upload directly to GCS
@@ -177,28 +186,45 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
         headers: { "Content-Type": file.type || "text/plain" },
         body: file,
       });
-      if (!putRes.ok) { setUploadProgress("Upload failed"); return; }
+      if (!putRes.ok) throw new Error(`Transcript upload failed (HTTP ${putRes.status}).`);
 
       // Step 3: Confirm on meeting record
       setUploadProgress("Confirming record…");
-      const confirmRes = await fetch(`${base}/api/crm/meetings/${meeting.id}`, {
+      const confirmRes = await crmFetch(`${base}/api/crm/meetings/${meeting.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ transcriptFileKey: objectPath, transcriptFilename: file.name }),
       });
-      if (!confirmRes.ok) { setUploadProgress("Failed to confirm upload record"); return; }
+      if (!confirmRes.ok) {
+        const error = await confirmRes.json().catch(() => ({})) as { error?: string };
+        throw new Error(error.error ?? `Failed to confirm transcript upload (HTTP ${confirmRes.status}).`);
+      }
 
       setUploadProgress("Upload complete");
-      onRefresh();
+      await onRefresh();
       setTab("view");
     } catch (e) {
       setUploadProgress(`Upload error: ${e instanceof Error ? e.message : "Unknown error"}`);
+      setSaveError(e instanceof Error ? e.message : "Transcript upload failed.");
     } finally { setUploading(false); }
   }
 
-  function downloadTranscript() {
+  async function downloadTranscript() {
     const base = getApiBase();
-    window.open(`${base}/api/crm/meetings/${meeting.id}/transcript-file`, "_blank");
+    setSaveError(null);
+    try {
+      const response = await crmFetch(`${base}/api/crm/meetings/${meeting.id}/transcript-file`);
+      if (!response.ok) throw new Error(`Transcript download failed (HTTP ${response.status}).`);
+      const blob = await response.blob();
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = meeting.transcriptFilename ?? "meeting-transcript";
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "Transcript download failed.");
+    }
   }
 
   return (
@@ -232,6 +258,7 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
       </div>
 
       <div className="p-4 space-y-3">
+        {saveError && <p className="flex items-center gap-1.5 text-xs font-mono text-red-400" role="alert"><AlertCircle className="w-3 h-3" />{saveError}</p>}
         {/* Paste text tab */}
         {tab === "paste" && (
           <div className="space-y-2">
@@ -352,31 +379,48 @@ function TranscriptSection({ meeting, onRefresh }: { meeting: MeetingFull; onRef
 }
 
 export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
+  const auth = useGpAuthState();
   const [status, setStatus] = useState<"idle" | "generating" | "done" | "error">("idle");
   const [result, setResult] = useState<{ id: number; referenceNumber: string; subject: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   // Existing minutes state — loaded on mount
   const [existing, setExisting] = useState<{ id: number; referenceNumber: string; subject: string; body?: string | null } | null>(null);
   const [existingLoaded, setExistingLoaded] = useState(false);
+  const [existingError, setExistingError] = useState<string | null>(null);
+  const [existingReload, setExistingReload] = useState(0);
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
   const [minutesExpanded, setMinutesExpanded] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setExisting(null);
+    setExistingLoaded(false);
+    setExistingError(null);
+    if (auth.status !== "ready") {
+      if (auth.status === "error") setExistingError(auth.error ?? "Could not establish an authenticated CRM session.");
+      if (auth.status === "signed-out") setExistingError("Sign in to check for existing meeting minutes.");
+      return () => { cancelled = true; };
+    }
     async function checkExisting() {
       try {
         const base = getApiBase();
-        const res = await fetch(`${base}/api/crm/meetings/${meeting.id}/minutes-status`);
-        if (!cancelled && res.ok) {
-          const data = await res.json() as { exists: boolean; comm?: { id: number; referenceNumber: string; subject: string; body?: string | null } };
-          setExisting(data.exists && data.comm ? data.comm : null);
+        const res = await crmFetch(`${base}/api/crm/meetings/${meeting.id}/minutes-status`);
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({})) as { error?: string };
+          throw new Error(error.error ?? `Could not check meeting minutes (HTTP ${res.status}).`);
         }
-      } catch { /* ignore */ }
-      if (!cancelled) setExistingLoaded(true);
+        const data = await res.json() as { exists: boolean; comm?: { id: number; referenceNumber: string; subject: string; body?: string | null } };
+        if (!cancelled) {
+          setExisting(data.exists && data.comm ? data.comm : null);
+          setExistingLoaded(true);
+        }
+      } catch (error) {
+        if (!cancelled) setExistingError(error instanceof Error ? error.message : "Could not check existing meeting minutes.");
+      }
     }
-    checkExisting();
+    void checkExisting();
     return () => { cancelled = true; };
-  }, [meeting.id]);
+  }, [meeting.id, auth.status, auth.subject, auth.error, existingReload]);
 
   async function generate(force = false) {
     if (!meeting.workOrderId) {
@@ -390,7 +434,7 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
     try {
       const base = getApiBase();
       const url = `${base}/api/crm/meetings/${meeting.id}/generate-minutes${force ? "?force=true" : ""}`;
-      const res = await fetch(url, {
+      const res = await crmFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       });
@@ -445,6 +489,12 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
       <div className="p-4 space-y-3">
         {status === "idle" && (
           <div className="space-y-3">
+            {existingError && (
+              <div className="flex items-center gap-2 text-xs font-mono text-red-400" role="alert">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {existingError}
+                <button onClick={() => setExistingReload(value => value + 1)} className="underline">RETRY</button>
+              </div>
+            )}
 
             {/* Existing-minutes badge + inline preview */}
             {hasExisting && existing && (
@@ -521,7 +571,7 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
             {!confirmRegenerate && (
               <button
                 onClick={() => hasExisting ? setConfirmRegenerate(true) : generate(false)}
-                disabled={!meeting.workOrderId || !existingLoaded}
+                disabled={!meeting.workOrderId || !existingLoaded || !!existingError}
                 className="flex items-center gap-2 px-4 py-2 bg-teal-900/40 border border-teal-700/50 text-teal-300 text-xs font-mono hover:bg-teal-900/60 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -579,46 +629,110 @@ export function MeetingMinutesSection({ meeting }: { meeting: MeetingFull }) {
 export default function MeetingDetail() {
   const params = useParams<{ id: string }>();
   const id = parseInt(params.id ?? "0");
+  const auth = useGpAuthState();
   const [meeting, setMeeting] = useState<MeetingFull | null>(null);
+  const [meetingSubject, setMeetingSubject] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const loadSequence = useRef(0);
+  const authRef = useRef({ status: auth.status, subject: auth.subject });
+  authRef.current = { status: auth.status, subject: auth.subject };
 
-  async function load() {
-    setLoading(true);
+  async function load(showLoading = true) {
+    if (auth.status !== "ready") return;
+    const subject = auth.subject ?? "platform";
+    const sequence = ++loadSequence.current;
+    if (showLoading) setLoading(true);
+    setLoadError(null);
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/meetings/${id}`);
-      if (res.ok) setMeeting(await res.json());
-    } catch { /* ignore */ }
-    finally { setLoading(false); }
+      const res = await crmFetch(`${base}/api/crm/meetings/${id}`);
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(error.error ?? `Could not load meeting (HTTP ${res.status}).`);
+      }
+      const data = await res.json() as MeetingFull;
+      if (sequence === loadSequence.current && authRef.current.status === "ready" && (authRef.current.subject ?? "platform") === subject) {
+        setMeeting(data);
+        setMeetingSubject(subject);
+      }
+    } catch (error) {
+      if (sequence === loadSequence.current && authRef.current.status === "ready" && (authRef.current.subject ?? "platform") === subject) {
+        setLoadError(error instanceof Error ? error.message : "Could not load meeting.");
+        if (!meeting || meeting.id !== id || meetingSubject !== subject) {
+          setMeeting(null);
+          setMeetingSubject(null);
+        }
+      }
+    } finally {
+      if (sequence === loadSequence.current && authRef.current.status === "ready" && (authRef.current.subject ?? "platform") === subject) setLoading(false);
+    }
   }
 
-  useEffect(() => { load(); }, [id]);
+  useEffect(() => {
+    const subject = auth.subject ?? "platform";
+    const sameMeeting = meetingSubject === subject && meeting?.id === id;
+    loadSequence.current += 1;
+    if ((auth.status === "loading" || auth.status === "error") && sameMeeting) {
+      setLoading(false);
+      return () => { loadSequence.current += 1; };
+    }
+    if (!sameMeeting) {
+      setMeeting(null);
+      setMeetingSubject(null);
+      setActionError(null);
+    }
+    setLoadError(null);
+    if (auth.status === "ready") {
+      void load(sameMeeting ? false : true);
+    } else {
+      setLoading(auth.status === "loading");
+      if (auth.status === "signed-out") setLoadError("Sign in to view this meeting.");
+      if (auth.status === "error") setLoadError(auth.error ?? "Could not establish an authenticated CRM session.");
+    }
+    return () => { loadSequence.current += 1; };
+  }, [id, auth.status, auth.subject, auth.error]);
 
   async function patch(data: Record<string, unknown>) {
     const base = getApiBase();
-    await fetch(`${base}/api/crm/meetings/${id}`, {
+    setActionError(null);
+    const response = await crmFetch(`${base}/api/crm/meetings/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({})) as { error?: string };
+      const message = error.error ?? `Could not save meeting (HTTP ${response.status}).`;
+      setActionError(message);
+      throw new Error(message);
+    }
     await load();
   }
 
-  if (loading) return (
+  const currentSubject = auth.subject ?? "platform";
+  const matchingMeeting = meetingSubject === currentSubject && meeting?.id === id ? meeting : null;
+  if (loading && !matchingMeeting) return (
     <div className="flex items-center justify-center h-64 gap-2 text-primary font-mono text-sm animate-pulse">
       <Loader2 className="w-4 h-4 animate-spin" /> LOADING MEETING…
     </div>
   );
 
-  if (!meeting) return (
+  const visibleMeeting = auth.status !== "signed-out" ? matchingMeeting : null;
+  if (!visibleMeeting) return (
     <div className="flex flex-col items-center justify-center h-64 gap-2 text-muted-foreground font-mono">
-      <Video className="w-8 h-8 opacity-30" />
-      MEETING NOT FOUND
+      {loadError ? <AlertCircle className="w-8 h-8 opacity-50 text-red-400" /> : <Video className="w-8 h-8 opacity-30" />}
+      {loadError ? <span role="alert" data-testid="status-meeting-detail-error">{loadError}</span> : "MEETING NOT FOUND"}
+      {auth.status === "ready" && loadError && (
+        <button onClick={() => void load()} className="text-primary text-sm mt-1" data-testid="button-retry-meeting-detail">RETRY</button>
+      )}
       <Link href="/meetings" className="text-primary text-sm mt-2">← Back to Meeting Log</Link>
     </div>
   );
 
-  const tm = TYPE_META[meeting.meetingType] ?? TYPE_META.meeting;
+  const meetingRecord = visibleMeeting;
+  const tm = TYPE_META[meetingRecord.meetingType] ?? TYPE_META.meeting;
 
   return (
     <div className="space-y-6 h-full flex flex-col overflow-y-auto pb-6">
@@ -633,18 +747,18 @@ export default function MeetingDetail() {
       <div className="flex-shrink-0 space-y-2">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 flex-wrap">
           <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight">{meeting.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight">{meetingRecord.title}</h1>
             <div className="flex items-center gap-3 flex-wrap">
               <span className={`px-2 py-0.5 border text-[10px] font-mono ${tm.color}`}>{tm.label}</span>
               <span className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-                <Calendar className="w-3.5 h-3.5" />{fmtFull(meeting.heldAt)}
+                <Calendar className="w-3.5 h-3.5" />{fmtFull(meetingRecord.heldAt)}
               </span>
-              {meeting.durationMinutes && (
+              {meetingRecord.durationMinutes && (
                 <span className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
-                  <Clock className="w-3.5 h-3.5" />{meeting.durationMinutes} min
+                  <Clock className="w-3.5 h-3.5" />{meetingRecord.durationMinutes} min
                 </span>
               )}
-              {meeting.followUpRequired && (
+              {meetingRecord.followUpRequired && (
                 <span className="flex items-center gap-1.5 text-xs font-mono text-yellow-400">
                   <AlertCircle className="w-3.5 h-3.5" /> Follow-up Required
                 </span>
@@ -652,26 +766,28 @@ export default function MeetingDetail() {
             </div>
           </div>
           <button
-            onClick={() => patch({ followUpRequired: !meeting.followUpRequired })}
+            onClick={() => void patch({ followUpRequired: !meetingRecord.followUpRequired }).catch(error => setActionError(error instanceof Error ? error.message : "Save failed."))}
             className={`flex items-center gap-1.5 px-3 py-1.5 border text-xs font-mono transition-colors ${
-              meeting.followUpRequired
+              meetingRecord.followUpRequired
                 ? "border-yellow-700/40 bg-yellow-900/20 text-yellow-400 hover:bg-yellow-900/10"
                 : "border-border/60 text-muted-foreground hover:border-yellow-700/40 hover:text-yellow-400"
             }`}
           >
             <AlertCircle className="w-3.5 h-3.5" />
-            {meeting.followUpRequired ? "CLEAR FOLLOW-UP" : "FLAG FOLLOW-UP"}
+            {meetingRecord.followUpRequired ? "CLEAR FOLLOW-UP" : "FLAG FOLLOW-UP"}
           </button>
         </div>
+        {loadError && <p className="text-xs font-mono text-red-400" role="alert" data-testid="status-meeting-detail-reload-error">{loadError}</p>}
+        {actionError && <p className="text-xs font-mono text-red-400" role="alert" data-testid="status-meeting-save-error">{actionError}</p>}
       </div>
 
       {/* Context cards */}
       <div className="flex-shrink-0 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { icon: Users,   label: "Contact",    value: meeting.contactName ?? "—",    sub: meeting.contactCompany },
-          { icon: MapPin,  label: "Location",   value: meeting.location ?? "—",       sub: null },
-          { icon: Users,   label: "Attendees",  value: meeting.attendees ?? "—",      sub: null },
-          { icon: Video,   label: "Work Order", value: meeting.workOrderTitle ?? (meeting.dealTitle ?? "—"), sub: null },
+          { icon: Users,   label: "Contact",    value: meetingRecord.contactName ?? "—",    sub: meetingRecord.contactCompany },
+          { icon: MapPin,  label: "Location",   value: meetingRecord.location ?? "—",       sub: null },
+          { icon: Users,   label: "Attendees",  value: meetingRecord.attendees ?? "—",      sub: null },
+          { icon: Video,   label: "Work Order", value: meetingRecord.workOrderTitle ?? (meetingRecord.dealTitle ?? "—"), sub: null },
         ].map(({ icon: Icon, label, value, sub }) => (
           <div key={label} className="border border-border/40 bg-card/20 px-3 py-2">
             <div className="text-[10px] font-mono uppercase text-muted-foreground/60 flex items-center gap-1.5 mb-1">
@@ -685,14 +801,14 @@ export default function MeetingDetail() {
 
       {/* Links */}
       <div className="flex-shrink-0 flex flex-wrap gap-2">
-        {meeting.contactId && (
-          <Link href={`/contacts/${meeting.contactId}`}
+        {meetingRecord.contactId && (
+          <Link href={`/contacts/${meetingRecord.contactId}`}
             className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors border border-border/30 px-2.5 py-1">
             → Contact Record
           </Link>
         )}
-        {meeting.contactId && (
-          <Link href={`/brief?contactId=${meeting.contactId}`}
+        {meetingRecord.contactId && (
+          <Link href={`/brief?contactId=${meetingRecord.contactId}`}
             className="flex items-center gap-1 text-[10px] font-mono text-primary border border-primary/40 bg-primary/5 hover:bg-primary/15 transition-colors px-2.5 py-1">
             <Zap className="w-3 h-3" /> Prepare Brief
           </Link>
@@ -701,14 +817,14 @@ export default function MeetingDetail() {
           className="flex items-center gap-1 text-[10px] font-mono text-violet-400 border border-violet-400/40 bg-violet-400/5 hover:bg-violet-400/15 transition-colors px-2.5 py-1">
           <Lock className="w-3 h-3" /> Secure Channel
         </Link>
-        {meeting.dealId && (
-          <Link href={`/deals/${meeting.dealId}`}
+        {meetingRecord.dealId && (
+          <Link href={`/deals/${meetingRecord.dealId}`}
             className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors border border-border/30 px-2.5 py-1">
             → Deal Record
           </Link>
         )}
-        {meeting.workOrderId && (
-          <Link href={`/work-orders/${meeting.workOrderId}`}
+        {meetingRecord.workOrderId && (
+          <Link href={`/work-orders/${meetingRecord.workOrderId}`}
             className="text-[10px] font-mono text-muted-foreground/50 hover:text-primary transition-colors border border-border/30 px-2.5 py-1">
             → Work Order
           </Link>
@@ -719,7 +835,7 @@ export default function MeetingDetail() {
       <div className="flex-shrink-0 border border-border/40 bg-card/10 p-4">
         <EditableTextarea
           label="Meeting Notes"
-          value={meeting.notes ?? ""}
+          value={meetingRecord.notes ?? ""}
           onSave={v => patch({ notes: v })}
         />
       </div>
@@ -728,25 +844,25 @@ export default function MeetingDetail() {
       <div className="flex-shrink-0 border border-border/40 bg-card/10 p-4">
         <EditableTextarea
           label="Outcome & Next Steps"
-          value={meeting.outcome ?? ""}
+          value={meetingRecord.outcome ?? ""}
           onSave={v => patch({ outcome: v })}
         />
       </div>
 
       {/* Transcript */}
       <div className="flex-shrink-0">
-        <TranscriptSection meeting={meeting} onRefresh={load} />
+        <TranscriptSection meeting={meetingRecord} onRefresh={load} />
       </div>
 
       {/* Generate Meeting Minutes */}
       <div className="flex-shrink-0">
-        <MeetingMinutesSection meeting={meeting} />
+        <MeetingMinutesSection meeting={meetingRecord} />
       </div>
 
       {/* CRTA Footer */}
       <div className="flex-shrink-0 border border-border/30 bg-card/10 p-3 flex items-center gap-2 text-[10px] font-mono text-muted-foreground/50">
         <Lock className="w-3 h-3" />
-        CRTA-CR: {meeting.crtaReceiptHash?.slice(0, 32) ?? "—"} · Created: {new Date(meeting.createdAt).toLocaleDateString()} · Updated: {new Date(meeting.updatedAt).toLocaleDateString()}
+        CRTA-CR: {meetingRecord.crtaReceiptHash?.slice(0, 32) ?? "—"} · Created: {new Date(meetingRecord.createdAt).toLocaleDateString()} · Updated: {new Date(meetingRecord.updatedAt).toLocaleDateString()}
       </div>
     </div>
   );

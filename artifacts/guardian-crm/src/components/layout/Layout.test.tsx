@@ -101,9 +101,9 @@ describe('Layout component responsive behavior', () => {
       '/convention', '/leads', '/contacts', '/clients',
       '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
-      '/communications', '/secure-comms', '/agent-comms', '/recruiting-moderation',
-      '/platform-alignment', '/pi-node-status', '/sovereign-pi',
-      '/activities', '/audit',
+      '/communications', '/secure-comms',
+      '/platform-alignment',
+      '/audit',
     ]);
     expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
       '01 Define the rules',
@@ -114,5 +114,21 @@ describe('Layout component responsive behavior', () => {
     expect(nav).not.toHaveTextContent('AI-assisted meeting prep');
     expect(nav).toHaveTextContent('Governed sales-note intake');
     expect(nav).toHaveTextContent('Review and route one document');
+  });
+
+  it('keeps GP Platform Sync but removes the screenshot links and Activities', async () => {
+    renderLayout();
+    const removed = ['Agent Comms', 'Recruiting Moderation', 'Pi Node Status', 'SovereignPi Fleet', 'Activities'];
+    for (const name of removed) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: 'GP Platform Sync' })).toHaveAttribute('href', '/platform-alignment');
+    expect(screen.getByRole('link', { name: 'Audit Trail' })).toHaveAttribute('href', '/audit');
+    fireEvent.click(screen.getByRole('button', { name: /open navigation/i }));
+    const dialog = await screen.findByRole('dialog', { name: /navigation menu/i });
+    for (const name of removed) {
+      expect(dialog.textContent).not.toContain(name);
+    }
+    expect(dialog.textContent).toContain('GP Platform Sync');
   });
 });

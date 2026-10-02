@@ -1,5 +1,5 @@
 import { useRoute, Link } from "wouter";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { 
   useGetCrmContact, 
   useListCrmDeals, 
@@ -12,6 +12,7 @@ import { CmmcBadge } from "@/components/ui/CmmcBadge";
 import { StageBadge } from "@/components/ui/StageBadge";
 import { CrtaReceipt } from "@/components/ui/CrtaReceipt";
 import { GovRndCoSig } from "@/components/ui/GovRndCoSig";
+import { crmFetch } from "@/lib/crm-api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,13 +23,6 @@ import {
 } from "lucide-react";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  const parts = base.replace(/\/$/, "").split("/");
-  parts.pop();
-  return parts.join("/") || "";
-}
 
 interface ScanFinding {
   standardId: string;
@@ -83,40 +77,55 @@ function GpComplianceScanPanel({ contactId }: { contactId: number }) {
   const [scanning, setScanning] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const requestId = useRef(0);
+  const scanOperation = useRef(0);
+
+  useEffect(() => () => { requestId.current++; scanOperation.current++; }, [contactId]);
 
   const loadScans = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiBase()}/api/crm/contacts/${contactId}/compliance-scans`);
+      const res = await crmFetch(`/api/crm/contacts/${contactId}/compliance-scans`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setScans(await res.json() as ComplianceScanActivity[]);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Invalid compliance scan history response.");
+      if (currentRequest === requestId.current) setScans(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load scans");
+      if (currentRequest === requestId.current) setError(e instanceof Error ? e.message : "Failed to load scans");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
     }
   }, [contactId]);
 
+  useEffect(() => {
+    setScans(null);
+    setError(null);
+  }, [contactId]);
+  useEffect(() => {
+    if (open && scans === null) void loadScans();
+  }, [open, scans, loadScans]);
+
   const runScan = useCallback(async () => {
+    const currentRequest = ++scanOperation.current;
     setScanning(true);
     setError(null);
     try {
-      const res = await fetch(`${getApiBase()}/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
+      const res = await crmFetch(`/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
       if (!res.ok) {
         const j = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(j.error ?? `HTTP ${res.status}`);
       }
-      await loadScans();
+      if (currentRequest === scanOperation.current) await loadScans();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Scan failed");
+      if (currentRequest === scanOperation.current) setError(e instanceof Error ? e.message : "Scan failed");
     } finally {
-      setScanning(false);
+      if (currentRequest === scanOperation.current) setScanning(false);
     }
   }, [contactId, loadScans]);
 
   const handleToggle = () => {
-    if (!open && scans === null) loadScans();
     setOpen(o => !o);
   };
 

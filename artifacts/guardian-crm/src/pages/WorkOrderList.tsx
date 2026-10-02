@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useListCrmContacts, useListCrmDeals } from "@workspace/api-client-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { crmFetch } from "@/lib/crm-api";
 import {
   ClipboardList, Plus, X, Loader2, AlertTriangle,
   Clock, CheckCircle2, Circle, ChevronRight, GitBranch,
@@ -33,13 +34,6 @@ interface WorkOrder {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  const parts = base.replace(/\/$/, "").split("/");
-  parts.pop();
-  return parts.join("/") || "";
-}
 
 const STATUS_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   draft:       { label: "DRAFT",       color: "text-muted-foreground border-border/40",         icon: Circle },
@@ -89,7 +83,6 @@ function CreateModal({ open, onOpenChange, onCreated }: { open: boolean; onOpenC
     setErr("");
     setLoading(true);
     try {
-      const base = getApiBase();
       const body: Record<string, unknown> = {
         contactId: parseInt(form.contactId),
         title: form.title,
@@ -101,7 +94,7 @@ function CreateModal({ open, onOpenChange, onCreated }: { open: boolean; onOpenC
         dueDate: form.dueDate || undefined,
       };
       if (form.dealId) body.dealId = parseInt(form.dealId);
-      const res = await fetch(`${base}/api/crm/work-orders`, {
+      const res = await crmFetch("/api/crm/work-orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -189,21 +182,38 @@ export default function WorkOrderList() {
   const [showCreate, setShowCreate] = useState(false);
   const [workOrders, setWorkOrders] = useState<WorkOrder[] | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState("all");
+  const requestId = useRef(0);
+  const mounted = useRef(true);
 
-  async function loadWorkOrders() {
+  const loadWorkOrders = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
+    setLoadError(null);
     try {
-      const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/work-orders`);
+      const res = await crmFetch("/api/crm/work-orders");
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(e.error ?? `HTTP ${res.status}`);
+      }
       const data = await res.json();
-      setWorkOrders(Array.isArray(data) ? data : []);
-    } catch { setWorkOrders([]); }
-    finally { setLoading(false); }
-  }
+      if (!Array.isArray(data)) throw new Error("Invalid work order list response.");
+      if (mounted.current && currentRequest === requestId.current) setWorkOrders(data);
+    } catch (e) {
+      if (mounted.current && currentRequest === requestId.current) {
+        setLoadError(e instanceof Error ? e.message : "Failed to load work orders");
+      }
+    } finally {
+      if (mounted.current && currentRequest === requestId.current) setLoading(false);
+    }
+  }, []);
 
-  // Load on mount
-  useEffect(() => { loadWorkOrders(); }, []);
+  useEffect(() => {
+    mounted.current = true;
+    void loadWorkOrders();
+    return () => { mounted.current = false; requestId.current++; };
+  }, [loadWorkOrders]);
 
   const safeWorkOrders = Array.isArray(workOrders) ? workOrders : [];
   const filtered = filterStatus === "all"
@@ -249,6 +259,12 @@ export default function WorkOrderList() {
         {loading ? (
           <div className="flex items-center justify-center h-32 gap-2 text-primary font-mono text-sm animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin" /> LOADING WORK ORDERS…
+          </div>
+        ) : loadError ? (
+          <div className="flex flex-col items-center justify-center h-32 text-red-400 font-mono text-sm gap-2">
+            <AlertTriangle className="w-5 h-5" />
+            <span>FAILED TO LOAD WORK ORDERS: {loadError}</span>
+            <button onClick={loadWorkOrders} className="text-primary underline">RETRY</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-32 text-muted-foreground font-mono text-sm gap-2">

@@ -88,13 +88,13 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card className="col-span-1 bg-card/50 border-border/50">
               <CardHeader>
-                <CardTitle className="text-lg">Recent Verified Activities</CardTitle>
+                <CardTitle className="text-lg">Recent CRM Records</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {dashboard.recentActivities.length === 0 ? (
                     <div className="text-sm text-muted-foreground py-4 font-mono text-center border border-dashed border-border">
-                      NO RECENT ACTIVITY DETECTED
+                      NO RECENT RECORDS
                     </div>
                   ) : (
                     dashboard.recentActivities.map(activity => (
@@ -119,8 +119,8 @@ export default function Dashboard() {
                   )}
                 </div>
                 <div className="mt-4 pt-4 border-t border-border/50 text-center">
-                  <Link href="/activities" className="text-xs font-mono text-primary hover:underline uppercase tracking-wider">
-                    View All Activities &rarr;
+                  <Link href="/audit" className="text-xs font-mono text-primary hover:underline uppercase tracking-wider">
+                    View Audit Trail &rarr;
                   </Link>
                 </div>
               </CardContent>

@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import {
-  Video, Calendar, Clock, Users, FileText, AlertCircle,
-  Loader2, Plus, X, ChevronRight, Search, Check, Zap,
+  Video, Calendar, FileText, AlertCircle,
+  Loader2, Plus, ChevronRight, Search, Check, Zap,
 } from "lucide-react";
+import { useGpAuthState } from "@/lib/gp-auth";
+import { crmFetch } from "@/lib/crm-api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -89,7 +91,7 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
     setErr(""); setLoading(true);
     try {
       const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/meetings`, {
+      const res = await crmFetch(`${base}/api/crm/meetings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -103,11 +105,16 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
           notes: form.notes || null,
         }),
       });
-      if (!res.ok) { const j = await res.json(); setErr(j.error ?? "Failed"); return; }
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({})) as { error?: string };
+        setErr(j.error ?? `Could not save meeting (HTTP ${res.status}).`);
+        return;
+      }
       const created = await res.json();
+      if (!Number.isFinite(created.id)) throw new Error("The saved meeting response did not include an ID.");
       onCreated(created.id);
       onOpenChange(false);
-    } catch { setErr("Network error"); }
+    } catch (error) { setErr(error instanceof Error ? error.message : "Network error"); }
     finally { setLoading(false); }
   }
 
@@ -194,7 +201,9 @@ function CreateModal({ open, onOpenChange, contacts, contactsError, onCreated }:
 
 export default function MeetingLog() {
   const [, navigate] = useLocation();
+  const auth = useGpAuthState();
   const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [dataSubject, setDataSubject] = useState<string | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -203,73 +212,97 @@ export default function MeetingLog() {
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [filterFollowUp, setFilterFollowUp] = useState(false);
-  const mountedRef = useRef(true);
-  useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  async function load() {
-    setLoading(true);
+  useEffect(() => {
+    const controller = new AbortController();
+    let current = true;
+    const subject = auth.subject ?? "platform";
+    const sameSubject = dataSubject === subject;
+
+    if ((auth.status === "loading" || auth.status === "error") && sameSubject) {
+      setLoading(false);
+      return () => { current = false; controller.abort(); };
+    }
+
+    if (!sameSubject) {
+      setMeetings([]);
+      setDataSubject(null);
+      setContacts([]);
+      setShowCreate(false);
+      setContactsError(null);
+    }
     setLoadError(null);
     setContactsError(null);
-    const controller = new AbortController();
+    setLoading(auth.status === "loading" || auth.status === "ready");
+
+    if (auth.status !== "ready") {
+      if (auth.status === "error") setLoadError(auth.error ?? "Could not establish an authenticated CRM session.");
+      if (auth.status === "signed-out") setLoadError("Sign in to view meetings.");
+      if (auth.status !== "loading") setLoading(false);
+      return () => { current = false; controller.abort(); };
+    }
+
     const base = getApiBase();
-    const [mResult, cResult] = await Promise.allSettled([
-      fetch(`${base}/api/crm/meetings`, { signal: controller.signal }),
-      fetch(`${base}/api/crm/contacts`, { signal: controller.signal }),
-    ]);
-    if (!mountedRef.current) return;
+    const options = { signal: controller.signal };
+    async function loadData() {
+      const [mResult, cResult] = await Promise.allSettled([
+        crmFetch(`${base}/api/crm/meetings`, options),
+        crmFetch(`${base}/api/crm/contacts`, options),
+      ]);
+      if (!current) return;
 
-    // Meetings (primary — drives the page error state)
-    if (mResult.status === "rejected") {
-      const name = (mResult.reason as Error)?.name;
-      if (name !== "AbortError") {
-        setLoadError((mResult.reason as Error)?.message ?? "Failed to load meetings");
-        setMeetings([]);
-      }
-    } else {
-      const mRes = mResult.value;
-      if (!mRes.ok) {
-        setLoadError(`Meetings: HTTP ${mRes.status}`);
-        setMeetings([]);
+      if (mResult.status === "rejected") {
+        if ((mResult.reason as Error)?.name !== "AbortError") {
+          setLoadError((mResult.reason as Error)?.message ?? "Failed to load meetings.");
+        }
+      } else if (!mResult.value.ok) {
+        const body = await mResult.value.json().catch(() => ({})) as { error?: string };
+        setLoadError(body.error ?? `Meetings request failed (HTTP ${mResult.value.status}).`);
       } else {
         try {
-          const mData = await mRes.json();
-          if (mountedRef.current) setMeetings(Array.isArray(mData) ? mData : []);
-        } catch {
-          setLoadError("Failed to parse meetings response");
-          setMeetings([]);
+          const data: unknown = await mResult.value.json();
+          if (!Array.isArray(data)) throw new Error("The meetings response was not a list.");
+          if (current) {
+            setMeetings(data as Meeting[]);
+            setDataSubject(auth.subject ?? "platform");
+          }
+        } catch (error) {
+          if (current) setLoadError(error instanceof Error ? error.message : "Failed to parse meetings response.");
         }
       }
-    }
 
-    // Contacts (secondary — failure is surfaced inside the Create modal only)
-    if (cResult.status === "rejected") {
-      const name = (cResult.reason as Error)?.name;
-      if (name !== "AbortError") {
-        setContactsError((cResult.reason as Error)?.message ?? "Could not load contacts");
-        setContacts([]);
-      }
-    } else {
-      const cRes = cResult.value;
-      if (!cRes.ok) {
-        setContactsError(`Could not load contacts (HTTP ${cRes.status})`);
-        setContacts([]);
+      if (cResult.status === "rejected") {
+        if ((cResult.reason as Error)?.name !== "AbortError") {
+          setContactsError((cResult.reason as Error)?.message ?? "Could not load contacts.");
+        }
+      } else if (!cResult.value.ok) {
+        const body = await cResult.value.json().catch(() => ({})) as { error?: string };
+        setContactsError(body.error ?? `Could not load contacts (HTTP ${cResult.value.status}).`);
       } else {
         try {
-          const cData = await cRes.json();
-          if (mountedRef.current) setContacts(Array.isArray(cData) ? cData : []);
-        } catch {
-          setContactsError("Could not parse contacts response");
-          setContacts([]);
+          const data: unknown = await cResult.value.json();
+          if (!Array.isArray(data)) throw new Error("The contacts response was not a list.");
+          if (current) setContacts(data as Contact[]);
+        } catch (error) {
+          if (current) setContactsError(error instanceof Error ? error.message : "Could not parse contacts response.");
         }
       }
-    }
 
-    if (mountedRef.current) setLoading(false);
+      if (current) setLoading(false);
+    }
+    void loadData();
+    return () => { current = false; controller.abort(); };
+  }, [auth.status, auth.subject, auth.error, reloadKey]);
+
+  function load() {
+    setReloadKey(key => key + 1);
   }
 
-  useEffect(() => { load(); }, []);
-
-  const filtered = meetings.filter(m => {
+  const safe = dataSubject === (auth.subject ?? "platform") && auth.status !== "signed-out" && Array.isArray(meetings)
+    ? meetings
+    : [];
+  const filtered = safe.filter(m => {
     if (filterType !== "all" && m.meetingType !== filterType) return false;
     if (filterFollowUp && !m.followUpRequired) return false;
     if (search) {
@@ -281,7 +314,6 @@ export default function MeetingLog() {
     return true;
   });
 
-  const safe = Array.isArray(meetings) ? meetings : [];
   const now = new Date();
   const thisMonth = safe.filter(m => {
     const d = new Date(m.heldAt);
@@ -299,7 +331,7 @@ export default function MeetingLog() {
         onOpenChange={setShowCreate}
         contacts={contacts}
         contactsError={contactsError}
-        onCreated={id => { setShowCreate(false); navigate(`/meetings/${id}`); }}
+        onCreated={id => { setReloadKey(key => key + 1); setShowCreate(false); navigate(`/meetings/${id}`); }}
       />
 
       {/* Header */}
@@ -364,14 +396,14 @@ export default function MeetingLog() {
 
       {/* Table */}
       <div className="flex-1 overflow-y-auto pb-2">
-        {loading ? (
+        {loading || auth.status === "loading" ? (
           <div className="flex items-center justify-center h-32 gap-2 text-primary font-mono text-sm animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin" /> LOADING MEETINGS…
           </div>
         ) : loadError ? (
-          <div className="flex flex-col items-center justify-center h-32 gap-3 border border-red-700/30 bg-red-900/10">
+          <div className="flex flex-col items-center justify-center h-32 gap-3 border border-red-700/30 bg-red-900/10" role="alert" data-testid="status-meetings-load-error">
             <AlertCircle className="w-6 h-6 text-red-400 opacity-70" />
-            <p className="text-xs text-red-400 font-mono">Failed to load meetings: {loadError}</p>
+            <p className="text-xs text-red-400 font-mono">{loadError}</p>
             <button
               onClick={load}
               className="text-primary text-xs font-mono border border-primary/40 px-3 py-1 hover:bg-primary/10 transition-colors"
@@ -388,7 +420,7 @@ export default function MeetingLog() {
             </button>
           </div>
         ) : (
-          <div className="border border-border/40 overflow-hidden">
+          <div className="border border-border/40 overflow-hidden" data-testid="list-meetings">
             <table className="w-full text-xs font-mono">
               <thead>
                 <tr className="border-b border-border/40 bg-card/30">
@@ -405,6 +437,7 @@ export default function MeetingLog() {
                     <tr
                       key={m.id}
                       className="border-b border-border/20 hover:bg-card/30 cursor-pointer transition-colors"
+                      data-testid={`row-meeting-${m.id}`}
                       onClick={() => navigate(`/meetings/${m.id}`)}
                     >
                       <td className="px-3 py-2.5 whitespace-nowrap">

@@ -834,6 +834,25 @@ export const GetCrmAuditTrailResponse = zod.array(GetCrmAuditTrailResponseItem)
 
 
 /**
+ * @summary Verify the stored CRM hash chain without asserting keyed authentication
+ */
+export const GetCrmAuditVerificationResponse = zod.object({
+  "status": zod.enum(['valid', 'valid_with_legacy_unverified', 'invalid']),
+  "valid": zod.boolean(),
+  "structurallyValid": zod.boolean(),
+  "cryptographicallyAuthenticated": zod.literal(false),
+  "entriesChecked": zod.number().int(),
+  "legacyUnverifiableEntries": zod.number().int(),
+  "verifiedV2Entries": zod.number().int(),
+  "firstBrokenEntryId": zod.number().int().nullable(),
+  "prefixAnchored": zod.boolean(),
+  "truncated": zod.boolean(),
+  "cryptographicState": zod.enum(['unkeyed-sha256']),
+  "note": zod.string()
+})
+
+
+/**
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({

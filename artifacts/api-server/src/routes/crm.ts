@@ -18,20 +18,30 @@ import {
   resolveLocalTimeoutMs,
 } from "../lib/localAiConfig.js";
 import { normalizeOpenAIChatBody } from "../lib/openaiCompat.js";
-import { requireAuth } from "../middleware/security.js";
+import { getUserEmail, requireAuth } from "../middleware/security.js";
 import { emitPersistedOutcome } from "../services/governedOutcomeEmitter.js";
 import { authorizeCrmDealMutation } from "../services/crmDealAuthorization.js";
+import { verifyCrmAuditChain } from "../lib/crmAuditIntegrity.js";
+import {
+  appendCrmAuditLog as appendAuditLog,
+  appendCrmAuditLogInTransaction as appendAuditLogInTransaction,
+} from "../services/crmAuditLog.js";
 
 export const crmRouter = Router();
+// CRM resources use the existing shared-workspace model. Authenticate the
+// entire CRM surface without assigning or backfilling ownership on legacy rows.
+crmRouter.use(requireAuth);
 crmRouter.use(crmClientsRouter);
 
 // ── Runtime column bootstrap for deal-close sealing ──────────────────────────
-pool.query(`
+if (process.env.NODE_ENV !== "test" || process.env.EPHEMERAL_DATABASE_TESTS === "1") {
+  pool.query(`
   ALTER TABLE crm_deals
     ADD COLUMN IF NOT EXISTS owner_email TEXT,
     ADD COLUMN IF NOT EXISTS close_crta_tag TEXT,
     ADD COLUMN IF NOT EXISTS cea_close_ref  TEXT
-`).catch(() => { /* table may not exist yet */ });
+  `).catch(() => { /* table may not exist yet */ });
+}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -74,30 +84,6 @@ async function mintCrtaReceipt(action: string, payload: object): Promise<{ hash:
   return { hash: `sha256:${hash}`, govCoSig };
 }
 
-async function appendAuditLog(action: string, entityType: string, entityId: number, payload: object): Promise<void> {
-  const lastEntry = await db
-    .select({ sha256Hash: crmAuditLog.sha256Hash, chainPosition: crmAuditLog.chainPosition })
-    .from(crmAuditLog)
-    .orderBy(desc(crmAuditLog.chainPosition))
-    .limit(1);
-
-  const prevHash = lastEntry[0]?.sha256Hash ?? null;
-  const chainPosition = (lastEntry[0]?.chainPosition ?? -1) + 1;
-  const data = JSON.stringify({ action, entityType, entityId, payload, prevHash, chainPosition });
-  const sha256Hash = `sha256:${sha256(data)}`;
-
-  await db.insert(crmAuditLog).values({
-    action,
-    entityType,
-    entityId,
-    actorLabel: "Guardian Posse CRM",
-    payload,
-    sha256Hash,
-    prevHash,
-    chainPosition,
-  });
-}
-
 // ── Contacts ─────────────────────────────────────────────────────────────────
 
 crmRouter.get("/contacts", async (req, res) => {
@@ -135,22 +121,25 @@ crmRouter.post("/contacts", async (req, res) => {
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect", cmmcPosture });
     const { hash } = await mintCrtaReceipt("contact.created", { firstName, lastName, company });
 
-    const [contact] = await db.insert(crmContacts).values({
-      firstName,
-      lastName,
-      email: email ?? null,
-      phone: phone ?? null,
-      company: company ?? null,
-      title: title ?? null,
-      stage: stage ?? "prospect",
-      omegaScore,
-      cmmcPosture: cmmcPosture ?? "none",
-      tags: tags ?? [],
-      notes: notes ?? null,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("contact.created", "contact", contact.id, { firstName, lastName });
+    const actor = getUserEmail(req) ?? "unknown";
+    const contact = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmContacts).values({
+        firstName,
+        lastName,
+        email: email ?? null,
+        phone: phone ?? null,
+        company: company ?? null,
+        title: title ?? null,
+        stage: stage ?? "prospect",
+        omegaScore,
+        cmmcPosture: cmmcPosture ?? "none",
+        tags: tags ?? [],
+        notes: notes ?? null,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "contact.created", "contact", created.id, { firstName, lastName }, actor);
+      return created;
+    });
     res.status(201).json({ ...contact, tags: (contact.tags as string[]) ?? [] });
   } catch (err) {
     console.error("[CRM] POST /contacts error:", err);
@@ -185,9 +174,12 @@ crmRouter.patch("/contacts/:id", async (req, res) => {
     updates.crtaReceiptHash = hash;
     updates.updatedAt = new Date();
 
-    const [updated] = await db.update(crmContacts).set(updates).where(eq(crmContacts.id, id)).returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmContacts).set(updates).where(eq(crmContacts.id, id)).returning();
+      if (row) await appendAuditLogInTransaction(tx, "contact.updated", "contact", id, updates, getUserEmail(req) ?? "unknown");
+      return row;
+    });
     if (!updated) return res.status(404).json({ error: "Contact not found" });
-    await appendAuditLog("contact.updated", "contact", id, updates);
     res.json({ ...updated, tags: (updated.tags as string[]) ?? [] });
   } catch (err) {
     console.error("[CRM] PATCH /contacts/:id error:", err);
@@ -198,8 +190,10 @@ crmRouter.patch("/contacts/:id", async (req, res) => {
 crmRouter.delete("/contacts/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    await db.delete(crmContacts).where(eq(crmContacts.id, id));
-    await appendAuditLog("contact.deleted", "contact", id, {});
+    await db.transaction(async tx => {
+      const [deleted] = await tx.delete(crmContacts).where(eq(crmContacts.id, id)).returning({ id: crmContacts.id });
+      if (deleted) await appendAuditLogInTransaction(tx, "contact.deleted", "contact", id, {}, getUserEmail(req) ?? "unknown");
+    });
     res.status(204).send();
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -241,23 +235,26 @@ crmRouter.post("/deals", requireAuth, async (req, res) => {
     const omegaScore = computeOmegaScore({ stage: stage ?? "prospect" });
     const { hash } = await mintCrtaReceipt("deal.created", { title, contactId, value });
 
-    const [deal] = await db.insert(crmDeals).values({
-      ownerEmail: (req as any).verifiedEmail,
-      title,
-      contactId,
-      value: value ?? 0,
-      stage: stage ?? "prospect",
-      omegaScore,
-      probability: probability ?? 0.5,
-      cmmcRequired: cmmcRequired ?? "none",
-      closeDate: closeDate ?? null,
-      description: description ?? null,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    const contact = await db.select().from(crmContacts).where(eq(crmContacts.id, contactId)).limit(1);
-    await appendAuditLog("deal.created", "deal", deal.id, { title, value });
-    res.status(201).json({ ...deal, contactName: contact[0] ? `${contact[0].firstName} ${contact[0].lastName}` : null });
+    const actor = getUserEmail(req) ?? "unknown";
+    const { deal, contact } = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmDeals).values({
+        ownerEmail: actor,
+        title,
+        contactId,
+        value: value ?? 0,
+        stage: stage ?? "prospect",
+        omegaScore,
+        probability: probability ?? 0.5,
+        cmmcRequired: cmmcRequired ?? "none",
+        closeDate: closeDate ?? null,
+        description: description ?? null,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "deal.created", "deal", created.id, { title, value }, actor);
+      const [linkedContact] = await tx.select().from(crmContacts).where(eq(crmContacts.id, contactId)).limit(1);
+      return { deal: created, contact: linkedContact };
+    });
+    res.status(201).json({ ...deal, contactName: contact ? `${contact.firstName} ${contact.lastName}` : null });
   } catch (err) {
     console.error("[CRM] POST /deals error:", err);
     res.status(500).json({ error: "Internal server error" });
@@ -323,10 +320,13 @@ crmRouter.patch("/deals/:id", requireAuth, async (req, res) => {
     updates.crtaReceiptHash = hash;
     updates.updatedAt = new Date();
 
-    const [updated] = await db.update(crmDeals).set(updates).where(eq(crmDeals.id, id)).returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmDeals).set(updates).where(eq(crmDeals.id, id)).returning();
+      if (row) await appendAuditLogInTransaction(tx, "deal.updated", "deal", id, updates, getUserEmail(req) ?? "unknown");
+      return row;
+    });
     if (!updated) return res.status(404).json({ error: "Deal not found" });
     const [contact] = await db.select().from(crmContacts).where(eq(crmContacts.id, updated.contactId));
-    await appendAuditLog("deal.updated", "deal", id, updates);
 
     // A persisted stage is an observed business outcome, not evidence that an
     // AI recommendation caused it. Emit only after the authenticated write.
@@ -373,7 +373,7 @@ crmRouter.patch("/deals/:id", requireAuth, async (req, res) => {
           operatorId: String(id),
         });
       } catch { /* non-blocking */ }
-      await appendAuditLog("deal.closed_won.sealed", "deal", id, { closeCrtaTag, ceaCloseRef });
+      await appendAuditLog("deal.closed_won.sealed", "deal", id, { closeCrtaTag, ceaCloseRef }, getUserEmail(req) ?? "unknown");
     }
 
     res.json({
@@ -390,8 +390,10 @@ crmRouter.patch("/deals/:id", requireAuth, async (req, res) => {
 crmRouter.delete("/deals/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    await db.delete(crmDeals).where(eq(crmDeals.id, id));
-    await appendAuditLog("deal.deleted", "deal", id, {});
+    await db.transaction(async tx => {
+      const [deleted] = await tx.delete(crmDeals).where(eq(crmDeals.id, id)).returning({ id: crmDeals.id });
+      if (deleted) await appendAuditLogInTransaction(tx, "deal.deleted", "deal", id, {}, getUserEmail(req) ?? "unknown");
+    });
     res.status(204).send();
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -423,18 +425,21 @@ crmRouter.post("/activities", async (req, res) => {
     const { contactId, dealId, type, subject, body, outcome } = req.body;
     const { hash, govCoSig } = await mintCrtaReceipt("activity.logged", { contactId, dealId, type, subject });
 
-    const [activity] = await db.insert(crmActivities).values({
-      contactId: contactId ?? null,
-      dealId: dealId ?? null,
-      type,
-      subject,
-      body: body ?? null,
-      outcome: outcome ?? null,
-      crtaReceiptHash: hash,
-      govRndCoSig: govCoSig,
-    }).returning();
-
-    await appendAuditLog("activity.logged", "activity", activity.id, { type, subject });
+    const actor = getUserEmail(req) ?? "unknown";
+    const activity = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmActivities).values({
+        contactId: contactId ?? null,
+        dealId: dealId ?? null,
+        type,
+        subject,
+        body: body ?? null,
+        outcome: outcome ?? null,
+        crtaReceiptHash: hash,
+        govRndCoSig: govCoSig,
+      }).returning();
+      await appendAuditLogInTransaction(tx, "activity.logged", "activity", created.id, { type, subject }, actor);
+      return created;
+    });
     res.status(201).json(activity);
   } catch (err) {
     console.error("[CRM] POST /activities error:", err);
@@ -577,24 +582,33 @@ crmRouter.post("/work-orders", async (req, res) => {
     const baselineHash = `sha256:${sha256(baselinePayload)}`;
     const { hash: crtaHash } = await mintCrtaReceipt("work_order.created", baselineData);
 
-    const [wo] = await db.insert(crmWorkOrders).values({
-      contactId,
-      dealId: dealId ?? null,
-      title,
-      description: description ?? null,
-      type: type ?? "implementation",
-      priority: priority ?? "medium",
-      status: "open",
-      assignee: assignee ?? null,
-      estimatedHours: estimatedHours ?? null,
-      dueDate: dueDate ?? null,
-      baselineHash,
-      currentHash: baselineHash,
-      changeOrderCount: 0,
-      crtaReceiptHash: crtaHash,
-    }).returning();
-
-    await appendAuditLog("work_order.created", "work_order", wo.id, { title, contactId, baselineHash });
+    const wo = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmWorkOrders).values({
+        contactId,
+        dealId: dealId ?? null,
+        title,
+        description: description ?? null,
+        type: type ?? "implementation",
+        priority: priority ?? "medium",
+        status: "open",
+        assignee: assignee ?? null,
+        estimatedHours: estimatedHours ?? null,
+        dueDate: dueDate ?? null,
+        baselineHash,
+        currentHash: baselineHash,
+        changeOrderCount: 0,
+        crtaReceiptHash: crtaHash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "work_order.created",
+        "work_order",
+        created.id,
+        { title, contactId, baselineHash },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json(wo);
   } catch (err) {
     console.error("[CRM] POST /work-orders error:", err);
@@ -630,9 +644,14 @@ crmRouter.patch("/work-orders/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     const updates = { ...req.body, updatedAt: new Date() };
-    const [updated] = await db.update(crmWorkOrders).set(updates).where(eq(crmWorkOrders.id, id)).returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmWorkOrders).set(updates).where(eq(crmWorkOrders.id, id)).returning();
+      if (row) {
+        await appendAuditLogInTransaction(tx, "work_order.updated", "work_order", id, updates, getUserEmail(req) ?? "unknown");
+      }
+      return row;
+    });
     if (!updated) return res.status(404).json({ error: "Work order not found" });
-    await appendAuditLog("work_order.updated", "work_order", id, updates);
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -653,22 +672,31 @@ crmRouter.post("/work-orders/:id/change-orders", async (req, res) => {
     // Sequence number = current change order count + 1
     const seqNum = (wo.changeOrderCount ?? 0) + 1;
 
-    const [co] = await db.insert(crmChangeOrders).values({
-      workOrderId,
-      sequenceNumber: seqNum,
-      changeType: changeType ?? "scope",
-      title,
-      description,
-      justification: justification ?? null,
-      impactAssessment: impactAssessment ?? null,
-      previousBaseline: previousBaseline ?? { capturedHash: wo.currentHash },
-      newBaseline: newBaseline ?? null,
-      status: "proposed",
-      prevReceiptHash: wo.currentHash,
-      chainPosition: seqNum,
-    }).returning();
-
-    await appendAuditLog("change_order.proposed", "change_order", co.id, { workOrderId, title, changeType });
+    const co = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmChangeOrders).values({
+        workOrderId,
+        sequenceNumber: seqNum,
+        changeType: changeType ?? "scope",
+        title,
+        description,
+        justification: justification ?? null,
+        impactAssessment: impactAssessment ?? null,
+        previousBaseline: previousBaseline ?? { capturedHash: wo.currentHash },
+        newBaseline: newBaseline ?? null,
+        status: "proposed",
+        prevReceiptHash: wo.currentHash,
+        chainPosition: seqNum,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "change_order.proposed",
+        "change_order",
+        created.id,
+        { workOrderId, title, changeType },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json(co);
   } catch (err) {
     console.error("[CRM] POST change-orders error:", err);
@@ -693,16 +721,27 @@ crmRouter.patch("/change-orders/:coId/approve", async (req, res) => {
       coId, workOrderId: co.workOrderId, changeType: co.changeType, approvedBy, prevHash: co.prevReceiptHash,
     });
 
-    const [updated] = await db.update(crmChangeOrders).set({
-      status: "approved",
-      approvedBy: approvedBy ?? "Guardian Posse",
-      approvedAt,
-      crtaReceiptHash: crtaHash,
-      govCoSig,
-      updatedAt: new Date(),
-    }).where(eq(crmChangeOrders.id, coId)).returning();
-
-    await appendAuditLog("change_order.approved", "change_order", coId, { workOrderId: co.workOrderId, approvedBy, crtaHash });
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmChangeOrders).set({
+        status: "approved",
+        approvedBy: approvedBy ?? "Guardian Posse",
+        approvedAt,
+        crtaReceiptHash: crtaHash,
+        govCoSig,
+        updatedAt: new Date(),
+      }).where(eq(crmChangeOrders.id, coId)).returning();
+      if (row) {
+        await appendAuditLogInTransaction(
+          tx,
+          "change_order.approved",
+          "change_order",
+          coId,
+          { workOrderId: co.workOrderId, approvedBy, crtaHash },
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return row;
+    });
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -715,12 +754,23 @@ crmRouter.patch("/change-orders/:coId/reject", async (req, res) => {
     const [co] = await db.select().from(crmChangeOrders).where(eq(crmChangeOrders.id, coId));
     if (!co) return res.status(404).json({ error: "Change order not found" });
 
-    const [updated] = await db.update(crmChangeOrders).set({
-      status: "rejected",
-      updatedAt: new Date(),
-    }).where(eq(crmChangeOrders.id, coId)).returning();
-
-    await appendAuditLog("change_order.rejected", "change_order", coId, { workOrderId: co.workOrderId });
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmChangeOrders).set({
+        status: "rejected",
+        updatedAt: new Date(),
+      }).where(eq(crmChangeOrders.id, coId)).returning();
+      if (row) {
+        await appendAuditLogInTransaction(
+          tx,
+          "change_order.rejected",
+          "change_order",
+          coId,
+          { workOrderId: co.workOrderId },
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return row;
+    });
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -741,19 +791,31 @@ crmRouter.patch("/change-orders/:coId/implement", async (req, res) => {
     const newCurrentHash = `sha256:${sha256(bslnPayload)}`;
     const { hash: bslnCrta } = await mintCrtaReceipt("baseline.propagated", { coId, workOrderId: co.workOrderId, newCurrentHash });
 
-    // Update the change order
-    await db.update(crmChangeOrders).set({ status: "implemented", implementedAt, updatedAt: new Date() }).where(eq(crmChangeOrders.id, coId));
-
-    // Update the work order's currentHash + increment changeOrderCount
-    const [wo] = await db.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, co.workOrderId));
-    const [updatedWo] = await db.update(crmWorkOrders).set({
-      currentHash: newCurrentHash,
-      changeOrderCount: (wo?.changeOrderCount ?? 0) + 1,
-      updatedAt: new Date(),
-    }).where(eq(crmWorkOrders.id, co.workOrderId)).returning();
-
-    await appendAuditLog("baseline.propagated", "work_order", co.workOrderId, { coId, newCurrentHash, bslnCrta });
-    res.json({ changeOrder: { ...co, status: "implemented", implementedAt }, workOrder: updatedWo, bslnCrtaHash: newCurrentHash });
+    const { implementedCo, updatedWo } = await db.transaction(async tx => {
+      const [implementedCo] = await tx.update(crmChangeOrders)
+        .set({ status: "implemented", implementedAt, updatedAt: new Date() })
+        .where(eq(crmChangeOrders.id, coId))
+        .returning();
+      const [wo] = await tx.select().from(crmWorkOrders).where(eq(crmWorkOrders.id, co.workOrderId));
+      const [updatedWo] = await tx.update(crmWorkOrders).set({
+        currentHash: newCurrentHash,
+        changeOrderCount: (wo?.changeOrderCount ?? 0) + 1,
+        updatedAt: new Date(),
+      }).where(eq(crmWorkOrders.id, co.workOrderId)).returning();
+      if (implementedCo && updatedWo) {
+        await appendAuditLogInTransaction(
+          tx,
+          "baseline.propagated",
+          "work_order",
+          co.workOrderId,
+          { coId, newCurrentHash, bslnCrta },
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return { implementedCo, updatedWo };
+    });
+    if (!implementedCo || !updatedWo) return res.status(404).json({ error: "Change order or work order not found" });
+    res.json({ changeOrder: implementedCo, workOrder: updatedWo, bslnCrtaHash: newCurrentHash });
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
   }
@@ -841,22 +903,31 @@ crmRouter.post("/meetings", async (req, res) => {
     if (!title || !heldAt) return res.status(400).json({ error: "title and heldAt required" });
 
     const { hash } = await mintCrtaReceipt("meeting.created", { title, meetingType, heldAt });
-    const [row] = await db.insert(crmMeetings).values({
-      title, meetingType: meetingType ?? "meeting",
-      heldAt: new Date(heldAt),
-      durationMinutes: durationMinutes ?? null,
-      contactId: contactId ?? null,
-      dealId: dealId ?? null,
-      workOrderId: workOrderId ?? null,
-      attendees: attendees ?? null,
-      location: location ?? null,
-      notes: notes ?? null,
-      outcome: outcome ?? null,
-      followUpRequired: followUpRequired ?? false,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("meeting.created", "meeting", row.id, { title, meetingType, heldAt });
+    const row = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmMeetings).values({
+        title, meetingType: meetingType ?? "meeting",
+        heldAt: new Date(heldAt),
+        durationMinutes: durationMinutes ?? null,
+        contactId: contactId ?? null,
+        dealId: dealId ?? null,
+        workOrderId: workOrderId ?? null,
+        attendees: attendees ?? null,
+        location: location ?? null,
+        notes: notes ?? null,
+        outcome: outcome ?? null,
+        followUpRequired: followUpRequired ?? false,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "meeting.created",
+        "meeting",
+        created.id,
+        { title, meetingType, heldAt },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json(row);
   } catch (err) {
     console.error("[CRM] POST /meetings error:", err);
@@ -908,9 +979,21 @@ crmRouter.patch("/meetings/:id", async (req, res) => {
     updates.updatedAt = new Date();
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const [updated] = await db.update(crmMeetings).set(updates as any).where(eq(crmMeetings.id, id)).returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmMeetings).set(updates as any).where(eq(crmMeetings.id, id)).returning();
+      if (row) {
+        await appendAuditLogInTransaction(
+          tx,
+          "meeting.updated",
+          "meeting",
+          id,
+          { fields: Object.keys(updates) },
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return row;
+    });
     if (!updated) return res.status(404).json({ error: "Meeting not found" });
-    await appendAuditLog("meeting.updated", "meeting", id, { fields: Object.keys(updates) });
     res.json(updated);
   } catch (err) {
     console.error("[CRM] PATCH /meetings/:id error:", err);
@@ -950,8 +1033,12 @@ crmRouter.get("/meetings/:id/transcript-file", async (req, res) => {
 crmRouter.delete("/meetings/:id", async (req, res) => {
   try {
     const id = parseInt(req.params.id);
-    await db.delete(crmMeetings).where(eq(crmMeetings.id, id));
-    await appendAuditLog("meeting.deleted", "meeting", id, {});
+    await db.transaction(async tx => {
+      const [deleted] = await tx.delete(crmMeetings).where(eq(crmMeetings.id, id)).returning({ id: crmMeetings.id });
+      if (deleted) {
+        await appendAuditLogInTransaction(tx, "meeting.deleted", "meeting", id, {}, getUserEmail(req) ?? "unknown");
+      }
+    });
     res.json({ deleted: true });
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -1016,24 +1103,33 @@ crmRouter.post("/work-orders/:id/communications", async (req, res) => {
     const refNum = `GP-CM-${workOrderId}-${Date.now().toString(36).toUpperCase()}`;
     const { hash } = await mintCrtaReceipt("communication.logged", { workOrderId, commType, subject, sentTo });
 
-    const [row] = await db.insert(crmCommunications).values({
-      workOrderId,
-      changeOrderId: changeOrderId ?? null,
-      contactId: wo.contactId,
-      commType: commType ?? "email",
-      direction: direction ?? "outbound",
-      subject,
-      body,
-      documentType: commType ?? "email",
-      generatedBy: "manual",
-      sentTo: sentTo ?? null,
-      sentBy: sentBy ?? "Guardian Posse",
-      effectiveDate: effectiveDate ?? null,
-      referenceNumber: refNum,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("communication.logged", "communication", row.id, { workOrderId, commType, subject });
+    const row = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmCommunications).values({
+        workOrderId,
+        changeOrderId: changeOrderId ?? null,
+        contactId: wo.contactId,
+        commType: commType ?? "email",
+        direction: direction ?? "outbound",
+        subject,
+        body,
+        documentType: commType ?? "email",
+        generatedBy: "manual",
+        sentTo: sentTo ?? null,
+        sentBy: sentBy ?? "Guardian Posse",
+        effectiveDate: effectiveDate ?? null,
+        referenceNumber: refNum,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "communication.logged",
+        "communication",
+        created.id,
+        { workOrderId, commType, subject },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json(row);
   } catch (err) {
     console.error("[CRM] POST /communications error:", err);
@@ -1138,26 +1234,35 @@ Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmat
     const refNum = `GP-CM-CO${String(co.sequenceNumber).padStart(3, "0")}-${notificationType.toUpperCase().slice(0, 4)}-${Date.now().toString(36).toUpperCase()}`;
     const { hash } = await mintCrtaReceipt("communication.generated", { coId, workOrderId: co.workOrderId, notificationType });
 
-    const [saved] = await db.insert(crmCommunications).values({
-      workOrderId: co.workOrderId,
-      changeOrderId: coId,
-      contactId: wo.contactId,
-      commType: notificationType,
-      direction: "outbound",
-      subject: doc.subject ?? `${doc.documentType ?? "Change Order Notification"} — CO-${String(co.sequenceNumber).padStart(3, "0")}`,
-      body: fullBody,
-      documentType: doc.documentType ?? "Change Order Notification Memorandum",
-      generatedBy: "ai",
-      sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
-      sentBy: "Guardian Posse CM Office",
-      effectiveDate: co.implementedAt
-        ? new Date(co.implementedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
-        : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-      referenceNumber: refNum,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("communication.generated", "communication", saved.id, { coId, notificationType, subject: saved.subject });
+    const saved = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmCommunications).values({
+        workOrderId: co.workOrderId,
+        changeOrderId: coId,
+        contactId: wo.contactId,
+        commType: notificationType,
+        direction: "outbound",
+        subject: doc.subject ?? `${doc.documentType ?? "Change Order Notification"} — CO-${String(co.sequenceNumber).padStart(3, "0")}`,
+        body: fullBody,
+        documentType: doc.documentType ?? "Change Order Notification Memorandum",
+        generatedBy: "ai",
+        sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
+        sentBy: "Guardian Posse CM Office",
+        effectiveDate: co.implementedAt
+          ? new Date(co.implementedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+          : new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        referenceNumber: refNum,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "communication.generated",
+        "communication",
+        created.id,
+        { coId, notificationType, subject: created.subject },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json({ ...saved, _generated: true });
   } catch (err) {
     console.error("[CRM] generate-notification error:", err);
@@ -1169,12 +1274,24 @@ Draft a formal ${notificationType === "confirmation" ? "Implementation Confirmat
 crmRouter.patch("/communications/:commId/acknowledge", async (req, res) => {
   try {
     const commId = parseInt(req.params.commId);
-    const [updated] = await db.update(crmCommunications)
-      .set({ acknowledgedAt: new Date() })
-      .where(eq(crmCommunications.id, commId))
-      .returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmCommunications)
+        .set({ acknowledgedAt: new Date() })
+        .where(eq(crmCommunications.id, commId))
+        .returning();
+      if (row) {
+        await appendAuditLogInTransaction(
+          tx,
+          "communication.acknowledged",
+          "communication",
+          commId,
+          {},
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return row;
+    });
     if (!updated) return res.status(404).json({ error: "Communication not found" });
-    await appendAuditLog("communication.acknowledged", "communication", commId, {});
     res.json(updated);
   } catch (err) {
     res.status(500).json({ error: "Internal server error" });
@@ -1237,23 +1354,32 @@ Draft a formal ${notificationType === "status_update" ? "status update memorandu
     const refNum = `GP-CM-WO${id}-${notificationType.toUpperCase().slice(0, 4)}-${Date.now().toString(36).toUpperCase()}`;
     const { hash } = await mintCrtaReceipt("communication.generated", { workOrderId: id, notificationType });
 
-    const [saved] = await db.insert(crmCommunications).values({
-      workOrderId: id,
-      contactId: wo.contactId,
-      commType: notificationType,
-      direction: "outbound",
-      subject: doc.subject ?? `Status Update — WO-${id}`,
-      body: fullBody,
-      documentType: doc.documentType ?? "Status Update Memorandum",
-      generatedBy: "ai",
-      sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
-      sentBy: "Guardian Posse CM Office",
-      effectiveDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-      referenceNumber: refNum,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("communication.generated", "communication", saved.id, { workOrderId: id, notificationType });
+    const saved = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmCommunications).values({
+        workOrderId: id,
+        contactId: wo.contactId,
+        commType: notificationType,
+        direction: "outbound",
+        subject: doc.subject ?? `Status Update — WO-${id}`,
+        body: fullBody,
+        documentType: doc.documentType ?? "Status Update Memorandum",
+        generatedBy: "ai",
+        sentTo: contact ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "") : null,
+        sentBy: "Guardian Posse CM Office",
+        effectiveDate: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        referenceNumber: refNum,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "communication.generated",
+        "communication",
+        created.id,
+        { workOrderId: id, notificationType },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
+    });
     res.status(201).json({ ...saved, _generated: true });
   } catch (err) {
     console.error("[CRM] WO generate-notification error:", err);
@@ -1516,7 +1642,7 @@ Generate the pre-meeting intelligence brief for this contact.`;
     gpFitScore: (brief as Record<string, unknown>).gpFitScore,
     hunterSkipped: hunterQuotaSkipped,
     hunterCreditsRemaining: hunterCreditsRemaining ?? undefined,
-  });
+  }, getUserEmail(req) ?? "unknown");
 
   // ── Hunter.io enrichment payload ─────────────────────────────────────────
   const hunterData = HUNTER_KEY
@@ -1611,19 +1737,6 @@ crmRouter.post("/meetings/:id/generate-minutes", async (req, res) => {
       });
     }
 
-    // If regenerating, archive all previous minutes for this meeting instead of deleting them
-    if (force && existingComms.length > 0) {
-      await db
-        .update(crmCommunications)
-        .set({ commType: "meeting_minutes_archived" })
-        .where(
-          and(
-            eq(crmCommunications.commType, "meeting_minutes"),
-            sql`${crmCommunications.referenceNumber} LIKE ${prefix}`
-          )
-        );
-    }
-
     const systemPrompt = `You are the official Minutes Secretary and HR/CM Documentation Officer for Guardian Posse.
 Your task is to produce formal, post-meeting Minutes in the style of an official HR or configuration-management record.
 
@@ -1702,26 +1815,44 @@ Produce formal Meeting Minutes from the above record.`;
     const refNum = `GP-MIN-MTG${id}-${Date.now().toString(36).toUpperCase()}`;
     const { hash } = await mintCrtaReceipt("meeting_minutes.generated", { meetingId: id, workOrderId: row.workOrderId });
 
-    const [saved] = await db.insert(crmCommunications).values({
-      workOrderId: row.workOrderId,
-      contactId: row.contactId ?? null,
-      commType: "meeting_minutes",
-      direction: "outbound",
-      subject: doc.subject ?? `Meeting Minutes — ${row.title} — ${heldAt}`,
-      body: fullBody,
-      documentType: doc.documentType ?? "Formal Meeting Minutes",
-      generatedBy: "ai",
-      sentTo: contact
-        ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "")
-        : null,
-      sentBy: "Guardian Posse CM Office",
-      effectiveDate: new Date(row.heldAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-      referenceNumber: refNum,
-      crtaReceiptHash: hash,
-    }).returning();
-
-    await appendAuditLog("meeting_minutes.generated", "communication", saved.id, {
-      meetingId: id, workOrderId: row.workOrderId, subject: saved.subject,
+    const saved = await db.transaction(async tx => {
+      if (force && existingComms.length > 0) {
+        await tx
+          .update(crmCommunications)
+          .set({ commType: "meeting_minutes_archived" })
+          .where(
+            and(
+              eq(crmCommunications.commType, "meeting_minutes"),
+              sql`${crmCommunications.referenceNumber} LIKE ${prefix}`,
+            ),
+          );
+      }
+      const [created] = await tx.insert(crmCommunications).values({
+        workOrderId: row.workOrderId!,
+        contactId: row.contactId ?? null,
+        commType: "meeting_minutes",
+        direction: "outbound",
+        subject: doc.subject ?? `Meeting Minutes — ${row.title} — ${heldAt}`,
+        body: fullBody,
+        documentType: doc.documentType ?? "Formal Meeting Minutes",
+        generatedBy: "ai",
+        sentTo: contact
+          ? `${contact.firstName} ${contact.lastName}` + (contact.email ? ` <${contact.email}>` : "")
+          : null,
+        sentBy: "Guardian Posse CM Office",
+        effectiveDate: new Date(row.heldAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        referenceNumber: refNum,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "meeting_minutes.generated",
+        "communication",
+        created.id,
+        { meetingId: id, workOrderId: row.workOrderId, subject: created.subject },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
     });
 
     res.status(201).json({ ...saved, _generated: true });
@@ -1859,20 +1990,25 @@ Return ONLY valid JSON:
       riskScore,
     });
 
-    const [activity] = await db.insert(crmActivities).values({
-      contactId: id,
-      type:     "compliance-scan",
-      subject:  `GP Compliance Scan — ${contact.company ?? contact.firstName + " " + contact.lastName}`,
-      body:     JSON.stringify(scanPayload),
-      outcome:  `Risk Score: ${riskScore} · Posture: ${overallPosture.toUpperCase()} · ${scanPayload.passCount}P/${scanPayload.failCount}F/${scanPayload.warnCount}W`,
-      crtaReceiptHash: hash,
-      govRndCoSig:     govCoSig,
-    }).returning();
-
-    await appendAuditLog("compliance-scan.completed", "contact", id, {
-      company: contact.company,
-      riskScore,
-      overallPosture,
+    const activity = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmActivities).values({
+        contactId: id,
+        type:     "compliance-scan",
+        subject:  `GP Compliance Scan — ${contact.company ?? contact.firstName + " " + contact.lastName}`,
+        body:     JSON.stringify(scanPayload),
+        outcome:  `Risk Score: ${riskScore} · Posture: ${overallPosture.toUpperCase()} · ${scanPayload.passCount}P/${scanPayload.failCount}F/${scanPayload.warnCount}W`,
+        crtaReceiptHash: hash,
+        govRndCoSig:     govCoSig,
+      }).returning();
+      await appendAuditLogInTransaction(
+        tx,
+        "compliance-scan.completed",
+        "activity",
+        created.id,
+        { contactId: id, company: contact.company, riskScore, overallPosture },
+        getUserEmail(req) ?? "unknown",
+      );
+      return created;
     });
 
     res.json({ ok: true, activity, scan: scanPayload, summary });
@@ -1885,10 +2021,36 @@ Return ONLY valid JSON:
 
 crmRouter.get("/audit-trail", async (req, res) => {
   try {
-    const limit = req.query.limit ? parseInt(req.query.limit as string) : 50;
-    const entries = await db.select().from(crmAuditLog).orderBy(desc(crmAuditLog.chainPosition)).limit(limit);
+    const requestedLimit = req.query.limit ? Number.parseInt(req.query.limit as string, 10) : 50;
+    const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(requestedLimit, 500)) : 50;
+    const entries = await db
+      .select()
+      .from(crmAuditLog)
+      .orderBy(desc(crmAuditLog.chainPosition), desc(crmAuditLog.id))
+      .limit(limit);
+    res.setHeader("X-CRM-Audit-Cryptographic-State", "unkeyed-sha256");
     res.json(entries);
   } catch (err) {
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+crmRouter.get("/audit-trail/verify", async (_req, res) => {
+  try {
+    const verificationLimit = 50_000;
+    const entries = await db
+      .select()
+      .from(crmAuditLog)
+      .orderBy(crmAuditLog.id)
+      .limit(verificationLimit);
+    const verification = verifyCrmAuditChain(entries, entries.length === verificationLimit);
+    res.json({
+      ...verification,
+      cryptographicState: "unkeyed-sha256",
+      note: "Legacy SHA-256 records are unkeyed and cannot be authenticated; original payload serialization cannot be safely reconstructed from JSONB.",
+    });
+  } catch (err) {
+    console.error("[CRM] GET /audit-trail/verify error:", err);
     res.status(500).json({ error: "Internal server error" });
   }
 });

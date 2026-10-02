@@ -1768,6 +1768,38 @@ export interface CrmAuditEntry {
   createdAt: string;
 }
 
+export type CrmAuditVerificationStatus = typeof CrmAuditVerificationStatus[keyof typeof CrmAuditVerificationStatus];
+
+
+export const CrmAuditVerificationStatus = {
+  valid: 'valid',
+  valid_with_legacy_unverified: 'valid_with_legacy_unverified',
+  invalid: 'invalid',
+} as const;
+
+export type CrmAuditVerificationCryptographicState = typeof CrmAuditVerificationCryptographicState[keyof typeof CrmAuditVerificationCryptographicState];
+
+
+export const CrmAuditVerificationCryptographicState = {
+  'unkeyed-sha256': 'unkeyed-sha256',
+} as const;
+
+export interface CrmAuditVerification {
+  status: CrmAuditVerificationStatus;
+  valid: boolean;
+  structurallyValid: boolean;
+  cryptographicallyAuthenticated: false;
+  entriesChecked: number;
+  legacyUnverifiableEntries: number;
+  verifiedV2Entries: number;
+  /** @nullable */
+  firstBrokenEntryId: number | null;
+  prefixAnchored: boolean;
+  truncated: boolean;
+  cryptographicState: CrmAuditVerificationCryptographicState;
+  note: string;
+}
+
 export interface CnCase {
   id: number;
   userId: string;

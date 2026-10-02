@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useListCrmContacts } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
+import { crmFetch } from "@/lib/crm-api";
 import {
   Loader2, Zap, Shield, AlertTriangle, CheckCircle2,
   ChevronRight, Users, MessageSquare, ExternalLink, Lock,
@@ -102,16 +103,6 @@ interface ComplianceScanActivity {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  if (typeof window !== "undefined") {
-    const parts = base.replace(/\/$/, "").split("/");
-    parts.pop();
-    return parts.join("/") || "";
-  }
-  return "";
-}
 
 const URGENCY_COLOR: Record<string, string> = {
   Critical: "text-red-400 border-red-700/40 bg-red-900/20",
@@ -294,41 +285,55 @@ function CompliancePostureSignal({ contactId }: { contactId: number }) {
   const [loading, setLoading] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const base = getApiBase();
+  const requestId = useRef(0);
+  const scanOperation = useRef(0);
+  useEffect(() => () => { requestId.current++; scanOperation.current++; }, [contactId]);
+  useEffect(() => {
+    setScan(null);
+    setScannedAt(null);
+    setError(null);
+  }, [contactId]);
 
   const loadLatest = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch(`${base}/api/crm/contacts/${contactId}/compliance-scans`);
-      if (!res.ok) return;
+      const res = await crmFetch(`/api/crm/contacts/${contactId}/compliance-scans`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const scans = await res.json() as ComplianceScanActivity[];
+      if (!Array.isArray(scans)) throw new Error("Invalid compliance scan history response.");
       if (scans.length > 0) {
         const payload = JSON.parse(scans[0].body) as ScanPayload;
-        setScan(payload);
-        setScannedAt(scans[0].createdAt);
+        if (currentRequest === requestId.current) {
+          setScan(payload);
+          setScannedAt(scans[0].createdAt);
+        }
       }
-    } catch { /* silent */ } finally {
-      setLoading(false);
+    } catch (e) {
+      if (currentRequest === requestId.current) setError(e instanceof Error ? e.message : "Failed to load scans");
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false);
     }
-  }, [contactId, base]);
+  }, [contactId]);
 
   useEffect(() => { loadLatest(); }, [loadLatest]);
 
   const runScan = async () => {
+    const currentRequest = ++scanOperation.current;
     setScanning(true);
     setError(null);
     try {
-      const res = await fetch(`${base}/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
+      const res = await crmFetch(`/api/crm/contacts/${contactId}/compliance-scan`, { method: "POST" });
       if (!res.ok) {
         const j = await res.json().catch(() => ({})) as { error?: string };
         throw new Error(j.error ?? `HTTP ${res.status}`);
       }
-      await loadLatest();
+      if (currentRequest === scanOperation.current) await loadLatest();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Scan failed");
+      if (currentRequest === scanOperation.current) setError(e instanceof Error ? e.message : "Scan failed");
     } finally {
-      setScanning(false);
+      if (currentRequest === scanOperation.current) setScanning(false);
     }
   };
 
@@ -429,6 +434,12 @@ export default function PreMeetingBrief() {
   const [result, setResult] = useState<BriefResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const autoTriggered = useRef(false);
+  const briefRequest = useRef(0);
+
+  useEffect(() => {
+    briefRequest.current++;
+    setLoading(false);
+  }, [selectedId]);
 
   // Read contactId from URL search params and auto-select + auto-generate
   useEffect(() => {
@@ -445,21 +456,22 @@ export default function PreMeetingBrief() {
   const generateBrief = useCallback(async (idOverride?: number) => {
     const id = idOverride ?? selectedId;
     if (!id) return;
+    const currentRequest = ++briefRequest.current;
     setLoading(true);
     setError(null);
     setResult(null);
     try {
-      const base = getApiBase();
-      const res = await fetch(`${base}/api/crm/contacts/${id}/brief`, { method: "POST" });
+      const res = await crmFetch(`/api/crm/contacts/${id}/brief`, { method: "POST" });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
         throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
       }
-      setResult(await res.json() as BriefResult);
+      const data = await res.json() as BriefResult;
+      if (currentRequest === briefRequest.current) setResult(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unknown error");
+      if (currentRequest === briefRequest.current) setError(e instanceof Error ? e.message : "Unknown error");
     } finally {
-      setLoading(false);
+      if (currentRequest === briefRequest.current) setLoading(false);
     }
   }, [selectedId]);
 

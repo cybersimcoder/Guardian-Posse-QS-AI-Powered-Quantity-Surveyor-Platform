@@ -81,6 +81,7 @@ function mockFetchCommsFail() {
 // ── Setup / teardown ───────────────────────────────────────────────────────────
 
 beforeEach(() => {
+  localStorage.setItem("gp_session_token", "work-order-test-session");
   vi.stubGlobal("fetch", mockFetchCommsFail());
 });
 

@@ -1,5 +1,5 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { useEffect, useRef } from "react";
+import { Switch, Route, Redirect, Router as WouterRouter } from "wouter";
+import { useLayoutEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ClerkProvider, useUser } from "@clerk/react";
 import { shadcn } from "@clerk/themes";
@@ -7,7 +7,9 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
-import { setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
+import { CrmDataRoute } from "@/components/CrmDataRoute";
+import { getGpSessionToken, setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
+import { setCrmSessionTokenProvider } from "@workspace/api-client-react";
 
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
@@ -16,7 +18,6 @@ import ClientList from "@/pages/ClientList";
 import DealList from "@/pages/DealList";
 import DealDetail from "@/pages/DealDetail";
 import PipelineView from "@/pages/Pipeline";
-import ActivityFeed from "@/pages/ActivityFeed";
 import AuditTrail from "@/pages/AuditTrail";
 import PreMeetingBrief from "@/pages/PreMeetingBrief";
 import WorkOrderList from "@/pages/WorkOrderList";
@@ -49,39 +50,40 @@ const queryClient = new QueryClient({
 });
 
 function Router() {
+  const clerkAvailable = Boolean(clerkPubKey);
   return (
     <Layout>
       <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/contacts" component={ContactList} />
-        <Route path="/contacts/:id" component={ContactDetail} />
-        <Route path="/clients" component={ClientList} />
-        <Route path="/clients/:id" component={ClientList} />
-        <Route path="/deals" component={DealList} />
-        <Route path="/deals/:id" component={DealDetail} />
-        <Route path="/pipeline" component={PipelineView} />
-        <Route path="/activities" component={ActivityFeed} />
-        <Route path="/audit" component={AuditTrail} />
-        <Route path="/brief" component={PreMeetingBrief} />
-        <Route path="/work-orders" component={WorkOrderList} />
-        <Route path="/work-orders/:id" component={WorkOrderDetail} />
-        <Route path="/meetings" component={MeetingLog} />
-        <Route path="/meetings/:id" component={MeetingDetail} />
-        <Route path="/communications" component={CommunicationHub} />
+        <Route path="/"><CrmDataRoute component={Dashboard} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/contacts"><CrmDataRoute component={ContactList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/contacts/:id"><CrmDataRoute component={ContactDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/clients"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/clients/:id"><CrmDataRoute component={ClientList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/deals"><CrmDataRoute component={DealList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/deals/:id"><CrmDataRoute component={DealDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/pipeline"><CrmDataRoute component={PipelineView} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/activities"><Redirect to="/audit" /></Route>
+        <Route path="/audit"><CrmDataRoute component={AuditTrail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/brief"><CrmDataRoute component={PreMeetingBrief} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/work-orders"><CrmDataRoute component={WorkOrderList} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/work-orders/:id"><CrmDataRoute component={WorkOrderDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/meetings"><CrmDataRoute component={MeetingLog} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/meetings/:id"><CrmDataRoute component={MeetingDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/communications"><CrmDataRoute component={CommunicationHub} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/cm-process" component={CMProcess} />
-        <Route path="/leads">{() => clerkPubKey ? <LeadPipeline /> : <div className="p-8 text-muted-foreground text-sm">Admin sign-in required to view lead pipeline.</div>}</Route>
-        <Route path="/sales-ai" component={SalesAi} />
-        <Route path="/recruiting-moderation" component={RecruitingModeration} />
-        <Route path="/secure-comms" component={SecureCommsHub} />
-        <Route path="/doc-intelligence" component={DocIntelligenceBridge} />
+        <Route path="/leads"><CrmDataRoute component={LeadPipeline} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/sales-ai"><CrmDataRoute component={SalesAi} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/recruiting-moderation"><CrmDataRoute component={RecruitingModeration} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/secure-comms"><CrmDataRoute component={SecureCommsHub} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/doc-intelligence"><CrmDataRoute component={DocIntelligenceBridge} clerkAvailable={clerkAvailable} /></Route>
         <Route path="/cm-standards" component={CMStandards} />
         <Route path="/platform-alignment" component={PlatformAlignment} />
-        <Route path="/projects" component={ProjectHub} />
-        <Route path="/projects/:id" component={ProjectDetail} />
-        <Route path="/agent-comms" component={AgentCommsSlack} />
-        <Route path="/pi-node-status" component={PiNodeStatusEditor} />
-        <Route path="/sovereign-pi" component={SovereignPiFleet} />
-        <Route path="/convention" component={ConventionHub} />
+        <Route path="/projects"><CrmDataRoute component={ProjectHub} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/projects/:id"><CrmDataRoute component={ProjectDetail} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/agent-comms"><CrmDataRoute component={AgentCommsSlack} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/pi-node-status"><CrmDataRoute component={PiNodeStatusEditor} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/sovereign-pi"><CrmDataRoute component={SovereignPiFleet} clerkAvailable={clerkAvailable} /></Route>
+        <Route path="/convention"><CrmDataRoute component={ConventionHub} clerkAvailable={clerkAvailable} /></Route>
         <Route component={NotFound} />
       </Switch>
     </Layout>
@@ -89,6 +91,7 @@ function Router() {
 }
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+setCrmSessionTokenProvider(getGpSessionToken);
 setClerkAuthMode(Boolean(clerkPubKey));
 
 // ── Clerk cookie → verified API session lifecycle ────────────────────────────
@@ -97,8 +100,9 @@ function ClerkExchangeEffect() {
   const subject = user?.id ?? null;
   const previousSubject = useRef<string | null | undefined>(undefined);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previousSubject.current !== undefined && previousSubject.current !== subject) {
+      void queryClient.cancelQueries();
       queryClient.clear();
     }
     if (isLoaded) previousSubject.current = subject;

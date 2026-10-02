@@ -1,5 +1,5 @@
 import { render, waitFor, fireEvent, screen } from '@testing-library/react';
-import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import DealDetail from '../pages/DealDetail';
@@ -9,6 +9,7 @@ import WorkOrderList from '../pages/WorkOrderList';
 import MeetingDetail from '../pages/MeetingDetail';
 import CMProcess from '../pages/CMProcess';
 import PlatformAlignment from '../pages/PlatformAlignment';
+import { setClerkAuthMode } from '@/lib/gp-auth';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 } },
@@ -32,6 +33,11 @@ vi.mock('@workspace/api-client-react', async (importOriginal) => {
 });
 
 describe('Responsive Component Invariants', () => {
+  afterEach(() => {
+    localStorage.removeItem('gp_session_token');
+    setClerkAuthMode(false);
+  });
+
   beforeAll(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -133,6 +139,8 @@ describe('Responsive Component Invariants', () => {
   });
 
   it('MeetingDetail stacks action buttons and headers', async () => {
+    localStorage.setItem('gp_session_token', 'responsive-test-session');
+    setClerkAuthMode(false);
     const { container } = renderWithProviders(<MeetingDetail />);
     await waitFor(() => {
       expect(container.innerHTML).toContain('flex-row');

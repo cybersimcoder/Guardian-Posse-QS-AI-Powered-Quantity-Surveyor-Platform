@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link } from "wouter";
 import {
   Mail, FileText, Phone, MessageSquare, Bell, CheckCircle2,
   Loader2, ChevronDown, ChevronUp, Calendar, Filter,
   Download, Users, Clock, AlertCircle, Archive,
 } from "lucide-react";
+import { crmFetch } from "@/lib/crm-api";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -33,13 +34,6 @@ interface Communication {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function getApiBase() {
-  const base = import.meta.env.BASE_URL ?? "/";
-  const parts = base.replace(/\/$/, "").split("/");
-  parts.pop();
-  return parts.join("/") || "";
-}
-
 const TYPE_META: Record<string, { label: string; icon: React.ElementType; color: string }> = {
   notification:    { label: "Change Notification",       icon: Bell,          color: "text-blue-400" },
   confirmation:    { label: "Implementation Confirmation", icon: CheckCircle2, color: "text-emerald-400" },
@@ -66,10 +60,11 @@ function CommCard({ comm, onAcknowledge }: { comm: Communication; onAcknowledge:
   async function acknowledge() {
     setAcking(true);
     try {
-      const res = await fetch(`${getApiBase()}/api/crm/communications/${comm.id}/acknowledge`, { method: "PATCH" });
+      const res = await crmFetch(`/api/crm/communications/${comm.id}/acknowledge`, { method: "PATCH" });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
         console.error("[CommunicationHub] acknowledge failed:", (e as { error?: string }).error ?? `HTTP ${res.status}`);
+        return;
       }
       onAcknowledge();
     } catch (e) {
@@ -176,21 +171,41 @@ function CommCard({ comm, onAcknowledge }: { comm: Communication; onAcknowledge:
 export default function CommunicationHub() {
   const [comms, setComms] = useState<Communication[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [filterType, setFilterType] = useState("all");
   const [filterDir, setFilterDir] = useState("all");
   const [search, setSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
 
-  async function load() {
+  const requestId = useRef(0);
+  const mounted = useRef(true);
+  const load = useCallback(async () => {
+    const currentRequest = ++requestId.current;
     setLoading(true);
+    setLoadError(null);
     try {
-      const data = await fetch(`${getApiBase()}/api/crm/communications`).then(r => r.json());
-      setComms(Array.isArray(data) ? data : []);
-    } catch { setComms([]); }
-    finally { setLoading(false); }
-  }
+      const res = await crmFetch("/api/crm/communications");
+      if (!res.ok) {
+        const e = await res.json().catch(() => ({})) as { error?: string };
+        throw new Error(e.error ?? `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Invalid communications list response.");
+      if (mounted.current && currentRequest === requestId.current) setComms(data);
+    } catch (e) {
+      if (mounted.current && currentRequest === requestId.current) {
+        setLoadError(e instanceof Error ? e.message : "Failed to load communications");
+      }
+    } finally {
+      if (mounted.current && currentRequest === requestId.current) setLoading(false);
+    }
+  }, []);
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    mounted.current = true;
+    void load();
+    return () => { mounted.current = false; requestId.current++; };
+  }, [load]);
 
   const archivedCount = comms.filter(c => c.commType === "meeting_minutes_archived").length;
 
@@ -289,6 +304,12 @@ export default function CommunicationHub() {
         {loading ? (
           <div className="flex items-center justify-center h-32 gap-2 text-primary font-mono text-sm animate-pulse">
             <Loader2 className="w-4 h-4 animate-spin" /> LOADING REGISTER…
+          </div>
+        ) : loadError ? (
+          <div className="flex flex-col items-center justify-center h-32 gap-2 text-red-400 font-mono text-sm border border-dashed border-border/30">
+            <AlertCircle className="w-5 h-5" />
+            <span>FAILED TO LOAD COMMUNICATIONS: {loadError}</span>
+            <button onClick={load} className="text-primary underline">RETRY</button>
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-32 gap-2 text-muted-foreground font-mono text-sm border border-dashed border-border/30">

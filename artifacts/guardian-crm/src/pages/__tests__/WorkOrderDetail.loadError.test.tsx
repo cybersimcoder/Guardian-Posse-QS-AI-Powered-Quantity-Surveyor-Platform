@@ -68,6 +68,7 @@ afterEach(() => {
 
 describe("WorkOrderDetail — work order load failure", () => {
   beforeEach(() => {
+    localStorage.setItem("gp_session_token", "work-order-test-session");
     vi.stubGlobal("fetch", mockFetchAllFail());
   });
 
@@ -132,6 +133,7 @@ describe("WorkOrderDetail — work order load failure", () => {
 
 describe("WorkOrderDetail — work order load failure (error from server body)", () => {
   it("shows HTTP status text when error body has no .error field", async () => {
+    localStorage.setItem("gp_session_token", "work-order-test-session");
     vi.stubGlobal(
       "fetch",
       vi.fn((_url: unknown) =>

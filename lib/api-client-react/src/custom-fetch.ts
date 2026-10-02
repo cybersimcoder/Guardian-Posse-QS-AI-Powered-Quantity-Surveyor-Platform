@@ -8,6 +8,16 @@ export type BodyType<T> = T;
 
 const NO_BODY_STATUS = new Set([204, 205, 304]);
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
+const CRM_API_PATH = /^\/api\/crm(?:\/|$)/;
+let crmSessionTokenProvider: (() => string | null) | null = null;
+
+/**
+ * Optional, app-scoped provider. Credentials are only attached to same-origin
+ * CRM API routes so configuring this in one workspace app cannot affect others.
+ */
+export function setCrmSessionTokenProvider(provider: (() => string | null) | null): void {
+  crmSessionTokenProvider = provider;
+}
 
 function isRequest(input: RequestInfo | URL): input is Request {
   return typeof Request !== "undefined" && input instanceof Request;
@@ -298,6 +308,15 @@ export async function customFetch<T = unknown>(
   }
 
   const requestInfo = { method, url: resolveUrl(input) };
+  const origin = typeof window === "undefined" ? undefined : window.location.origin;
+  if (crmSessionTokenProvider && origin) {
+    const url = new URL(requestInfo.url, origin);
+    if (url.origin === origin && CRM_API_PATH.test(url.pathname)) {
+      const token = crmSessionTokenProvider();
+      if (!token) throw new Error("Your authenticated CRM session is not ready. Please retry after signing in.");
+      headers.set("authorization", `Bearer ${token}`);
+    }
+  }
 
   const response = await fetch(input, { ...init, method, headers });
 

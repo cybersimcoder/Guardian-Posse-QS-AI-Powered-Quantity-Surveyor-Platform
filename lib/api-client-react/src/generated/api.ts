@@ -53,6 +53,7 @@ import type {
   CrmActivity,
   CrmActivityInput,
   CrmAuditEntry,
+  CrmAuditVerification,
   CrmContact,
   CrmContactInput,
   CrmContactUpdate,
@@ -2310,6 +2311,83 @@ export function useGetCrmAuditTrail<TData = Awaited<ReturnType<typeof getCrmAudi
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetCrmAuditTrailQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCrmAuditVerificationUrl = () => {
+
+
+
+
+  return `/api/crm/audit-trail/verify`
+}
+
+/**
+ * @summary Verify the stored CRM hash chain without asserting keyed authentication
+ */
+export const getCrmAuditVerification = async ( options?: Parameters<typeof customFetch>[1]): Promise<CrmAuditVerification> => {
+
+  return customFetch<CrmAuditVerification>(getGetCrmAuditVerificationUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCrmAuditVerificationQueryKey = () => {
+    return [
+    `/api/crm/audit-trail/verify`
+    ] as const;
+    }
+
+
+export const getGetCrmAuditVerificationQueryOptions = <TData = Awaited<ReturnType<typeof getCrmAuditVerification>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmAuditVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCrmAuditVerificationQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCrmAuditVerification>>> = ({ signal }) => getCrmAuditVerification({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCrmAuditVerification>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCrmAuditVerificationQueryResult = NonNullable<Awaited<ReturnType<typeof getCrmAuditVerification>>>
+export type GetCrmAuditVerificationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Verify the stored CRM hash chain without asserting keyed authentication
+ */
+
+export function useGetCrmAuditVerification<TData = Awaited<ReturnType<typeof getCrmAuditVerification>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCrmAuditVerification>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCrmAuditVerificationQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

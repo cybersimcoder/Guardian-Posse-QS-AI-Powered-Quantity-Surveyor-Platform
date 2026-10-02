@@ -11,10 +11,14 @@ import {
   crmInvoices,
   crmMeetings,
 } from "@workspace/db";
+import { getUserEmail } from "../middleware/security.js";
+import { appendCrmAuditLogInTransaction } from "../services/crmAuditLog.js";
 
 export const crmClientsRouter = Router();
 
-const invoiceTableReady = pool.query(`
+const invoiceTableReady = process.env.NODE_ENV === "test" && process.env.EPHEMERAL_DATABASE_TESTS !== "1"
+  ? Promise.resolve()
+  : pool.query(`
   CREATE TABLE IF NOT EXISTS crm_invoices (
     id SERIAL PRIMARY KEY,
     contact_id INTEGER NOT NULL REFERENCES crm_contacts(id),
@@ -222,19 +226,31 @@ crmClientsRouter.post("/invoices", async (req, res) => {
       invoiceNumber: number,
       amount: parsedAmount,
     });
-    const [invoice] = await db.insert(crmInvoices).values({
-      contactId: parsedContactId,
-      dealId: parsedDealId,
-      invoiceNumber: number,
-      description: description.trim().slice(0, 500),
-      amount: parsedAmount,
-      paidAmount: 0,
-      currency: "USD",
-      status: "draft",
-      dueAt: dueAt ? new Date(dueAt) : null,
-      notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 2000) : null,
-      crtaReceiptHash: hash,
-    }).returning();
+    const actor = getUserEmail(req) ?? "unknown";
+    const invoice = await db.transaction(async tx => {
+      const [created] = await tx.insert(crmInvoices).values({
+        contactId: parsedContactId,
+        dealId: parsedDealId,
+        invoiceNumber: number,
+        description: description.trim().slice(0, 500),
+        amount: parsedAmount,
+        paidAmount: 0,
+        currency: "USD",
+        status: "draft",
+        dueAt: dueAt ? new Date(dueAt) : null,
+        notes: typeof notes === "string" && notes.trim() ? notes.trim().slice(0, 2000) : null,
+        crtaReceiptHash: hash,
+      }).returning();
+      await appendCrmAuditLogInTransaction(
+        tx,
+        "invoice.created",
+        "invoice",
+        created.id,
+        { contactId: parsedContactId, invoiceNumber: number, amount: parsedAmount },
+        actor,
+      );
+      return created;
+    });
     return res.status(201).json(invoice);
   } catch (error) {
     console.error("[CRM clients] invoice create failed:", error);
@@ -256,15 +272,28 @@ crmClientsRouter.patch("/invoices/:id", async (req, res) => {
     if (!Number.isFinite(paidAmount) || paidAmount < 0 || paidAmount > Number(existing.amount)) {
       return res.status(400).json({ error: "paidAmount must be between 0 and the invoice amount" });
     }
-    const [updated] = await db.update(crmInvoices).set({
-      status,
-      paidAmount,
-      dueAt: req.body?.dueAt === undefined ? existing.dueAt : req.body.dueAt ? new Date(req.body.dueAt) : null,
-      paidAt: status === "paid" ? new Date() : null,
-      notes: req.body?.notes === undefined ? existing.notes : String(req.body.notes).slice(0, 2000),
-      crtaReceiptHash: receipt("invoice.updated", { id, status, paidAmount }),
-      updatedAt: new Date(),
-    }).where(eq(crmInvoices.id, id)).returning();
+    const updated = await db.transaction(async tx => {
+      const [row] = await tx.update(crmInvoices).set({
+        status,
+        paidAmount,
+        dueAt: req.body?.dueAt === undefined ? existing.dueAt : req.body.dueAt ? new Date(req.body.dueAt) : null,
+        paidAt: status === "paid" ? new Date() : null,
+        notes: req.body?.notes === undefined ? existing.notes : String(req.body.notes).slice(0, 2000),
+        crtaReceiptHash: receipt("invoice.updated", { id, status, paidAmount }),
+        updatedAt: new Date(),
+      }).where(eq(crmInvoices.id, id)).returning();
+      if (row) {
+        await appendCrmAuditLogInTransaction(
+          tx,
+          "invoice.updated",
+          "invoice",
+          id,
+          { status, paidAmount },
+          getUserEmail(req) ?? "unknown",
+        );
+      }
+      return row;
+    });
     return res.json(updated);
   } catch (error) {
     console.error("[CRM clients] invoice update failed:", error);
