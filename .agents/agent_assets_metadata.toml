@@ -1124,3 +1124,17 @@ mtime_ms = 1790896235704
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1cb7adb7-249b-4004-a367-51dae1d2184d/6735a427-c565-4f49-bd82-d05b9bbcb82c"
 storage_version_token = "1790896294581957"
 content_type = "text/html"
+
+[[outputs]]
+id = "o-UFvTJnYwnYvnEZ8lFvT"
+uri = "file://deliverables/gp-grid-pi2-defense-study-runbook.pdf"
+type = "pdf"
+title = "GP Grid Pi2 Defense Study — Penetration-Test Runbook"
+description = "Eight-page guide with scope and authorization worksheet, Pi2 tool readiness, five defense-case boundary tests, signed telemetry and relay custody checks, math-engine validation, stop conditions, and evidence reporting. Preparation only; no live tests executed."
+logical_id = "2c1ab630-1d22-4bf6-b772-5b0bea0293f1"
+content_hash = "sha256:3861e8e21242f8d7823bc047ce19ed24dd0fe8ea13e2864b9a51b2489d0dae33"
+size = 28450
+mtime_ms = 1790952276088
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2c1ab630-1d22-4bf6-b772-5b0bea0293f1/a9b252e2-fb59-4d74-8c95-d96da9a44b0a"
+storage_version_token = "1790952295086033"
+content_type = "application/pdf"

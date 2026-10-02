@@ -43,10 +43,21 @@ describe("GlobalNav — operational flow curation", () => {
       "Initial Hub Setup",
       "Configure Codebook",
       "Start Secure Video Call",
-      "Fleet Commissioning",
+      "Fleet Live",
+      "Live Pi Health",
     ]) {
       expect(navSource).toContain(retainedEntry);
     }
+  });
+
+  it("removes obsolete Fleet Commissioning without removing live fleet monitoring", () => {
+    expect(navSource).not.toContain("Fleet Commissioning");
+    expect(navSource).not.toContain("/fleet-commissioning");
+    const appSource = readFileSync(resolve(process.cwd(), "src/App.tsx"), "utf8");
+    expect(appSource).not.toContain("FleetCommissioning");
+    expect(appSource).not.toContain('path="/fleet-commissioning"');
+    expect(appSource).toContain('path="/fleet-live"');
+    expect(appSource).toContain('path="/pi-telemetry"');
   });
 
   it("surfaces the standalone Sovereign WL Composer in Apps without adding it to Command", () => {

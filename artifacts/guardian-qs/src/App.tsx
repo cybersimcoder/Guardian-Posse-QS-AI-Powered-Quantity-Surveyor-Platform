@@ -34,7 +34,6 @@ import HubNetworkControlPanel from "@/pages/HubNetworkControlPanel";
 import PqKeyRotationPanel from "@/pages/PqKeyRotationPanel";
 import SovereignHubPage from "@/pages/SovereignHubPage";
 import FleetLiveDashboard from "@/pages/FleetLiveDashboard";
-import FleetCommissioning from "@/pages/FleetCommissioning";
 import HubAutomations from "@/pages/HubAutomations";
 import SovereignDesktopAgent from "@/pages/SovereignDesktopAgent";
 import SovereignDogfoodingGate from "@/pages/SovereignDogfoodingGate";
@@ -968,7 +967,6 @@ function GatedRouter() {
             <Route path="/hub-network-control" component={HubNetworkControlPanel} />
             <Route path="/pq-key-rotation" component={PqKeyRotationPanel} />
             <Route path="/fleet-live" component={FleetLiveDashboard} />
-            <Route path="/fleet-commissioning" component={FleetCommissioning} />
             <Route path="/hub-automations" component={HubAutomations} />
             <Route path="/sovereign-hub" component={SovereignHubPage} />
             <Route path="/sovereign-desktop-agent" component={SovereignDesktopAgent} />
