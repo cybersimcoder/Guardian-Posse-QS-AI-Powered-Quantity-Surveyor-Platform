@@ -20,3 +20,14 @@ passed. Readable-looking diagnostics did not establish a valid data contract.
 **How to apply:** Validate complete records, record counts, multiple IPv4/IPv6
 owners, and nondefault configured ports. Linux tests with a Darwin probe fixture
 are synthetic; retain a separate native-shell acceptance step.
+
+A stopped service entry is not permission to start a second instance when a
+different supervisor already owns the active listener.
+
+**Why:** A physical Hub can retain a separate failed API LaunchAgent alongside
+a running full-Hub service group. Starting the dormant entry can introduce a
+second startup stack rather than repairing the active API.
+
+**How to apply:** Identify the listener's checkout, runtime mode, and supervising
+job before restarting it. Keep reverse-proxy upstream selection separate from
+service ownership; changing a proxy target does not authorize another runtime.
