@@ -33,16 +33,11 @@
 import { Router, Request, Response } from "express";
 import crypto from "crypto";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { requireMacHubReceiptSigning, signMacHubReceipt } from "../lib/macHubReceiptSigning.js";
 
 export const macHubReadinessRouter = Router();
 
 // ── CRTA sealing ─────────────────────────────────────────────────────────────
-
-function sealCrta(payload: object): string {
-  const raw = JSON.stringify(payload);
-  const secret = process.env.SESSION_SECRET ?? "dev-secret";
-  return crypto.createHmac("sha256", secret).update(raw).digest("hex").slice(0, 32);
-}
 
 // ── Hub state (in-memory; production: DB) ────────────────────────────────────
 
@@ -107,6 +102,7 @@ macHubReadinessRouter.get("/status", requireAuth, (_req: Request, res: Response)
 macHubReadinessRouter.post(
   "/boot-attest",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { machineId, model, secureBootPolicy, bootChainHash } = req.body as {
       machineId?: string;
@@ -127,7 +123,7 @@ macHubReadinessRouter.post(
     }
 
     const attestedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORA-CR", machineId, bootChainHash, secureBootPolicy, attestedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORA-CR", machineId, bootChainHash, secureBootPolicy, attestedAt });
 
     updateHub({ machineId, model, bootAttested: true });
 
@@ -159,6 +155,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/network-lock",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { approvedSSIDs, firewallEnabled, wireguardActive, captivePortalBlocked } = req.body as {
       approvedSSIDs?: string[];
@@ -181,7 +178,7 @@ macHubReadinessRouter.post(
     }
 
     const lockedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORB-CR", approvedSSIDs, firewallEnabled, wireguardActive, lockedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORB-CR", approvedSSIDs, firewallEnabled, wireguardActive, lockedAt });
     updateHub({ networkLocked: true });
 
     res.json({
@@ -212,6 +209,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/fleet-beacon",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { respondingNodes } = req.body as {
       respondingNodes?: Array<{ nodeId: string; ip: string; macModel?: string; pqKeyId?: string }>;
@@ -235,7 +233,7 @@ macHubReadinessRouter.post(
     }
 
     const discoveredAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORC-CR", enrolledCount: enrolled.length, discoveredAt });
+    const crtaTag = signMacHubReceipt({ op: "MORC-CR", enrolledCount: enrolled.length, discoveredAt });
     updateHub({ fleetDiscovered: enrolled.length });
 
     res.json({
@@ -265,6 +263,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/key-ceremony",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { ceremonyId, operatorId, escrowNodes } = req.body as {
       ceremonyId?: string;
@@ -285,7 +284,7 @@ macHubReadinessRouter.post(
       .slice(0, 48);
 
     const completedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORD-CR", ceremonyId, keyId, pubFingerprint, completedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORD-CR", ceremonyId, keyId, pubFingerprint, completedAt });
     updateHub({ keyCeremonyDone: true });
 
     res.json({
@@ -359,6 +358,7 @@ macHubReadinessRouter.get(
 macHubReadinessRouter.post(
   "/firmware-gate",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { macosVersion, securityPatchDate, firmwareSha256, sbomRef } = req.body as {
       macosVersion?: string;
@@ -384,7 +384,7 @@ macHubReadinessRouter.post(
     }
 
     const attestedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORF-CR", macosVersion, firmwareSha256, patchAge, attestedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORF-CR", macosVersion, firmwareSha256, patchAge, attestedAt });
     updateHub({ firmwareGatePassed: true });
 
     res.json({
@@ -416,6 +416,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/governance-lock",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { lockId, policyVersion, policyHash } = req.body as {
       lockId?: string;
@@ -428,7 +429,7 @@ macHubReadinessRouter.post(
     }
 
     const lockedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORG-CR", lockId, policyVersion, policyHash, lockedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORG-CR", lockId, policyVersion, policyHash, lockedAt });
     updateHub({ governanceLocked: true });
 
     res.json({
@@ -458,6 +459,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/offline-proof",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { localDbReachable, offlineBundleHash, lanFleetPingMs } = req.body as {
       localDbReachable?: boolean;
@@ -480,7 +482,7 @@ macHubReadinessRouter.post(
     }
 
     const provenAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: "MORH-CR", offlineBundleHash, avgPingMs: avgPing, provenAt });
+    const crtaTag = signMacHubReceipt({ op: "MORH-CR", offlineBundleHash, avgPingMs: avgPing, provenAt });
     updateHub({ offlineReady: true });
 
     res.json({
@@ -510,6 +512,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/mission-auth",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { operatorId, mfaToken, mfaMethod } = req.body as {
       operatorId?: string;
@@ -529,8 +532,8 @@ macHubReadinessRouter.post(
 
     // In production: validate mfaToken against TOTP secret / FIDO2 / Touch ID
     const authorisedAt = new Date().toISOString();
-    const sessionToken = sealCrta({ op: "MORI-CR-session", operatorId, mfaMethod, authorisedAt });
-    const crtaTag = sealCrta({ op: "MORI-CR", operatorId, mfaMethod, authorisedAt });
+    const sessionToken = signMacHubReceipt({ op: "MORI-CR-session", operatorId, mfaMethod, authorisedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORI-CR", operatorId, mfaMethod, authorisedAt });
     updateHub({ missionAuthorised: true });
 
     res.json({
@@ -561,6 +564,7 @@ macHubReadinessRouter.post(
 macHubReadinessRouter.post(
   "/quantum-seal",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { sealId } = req.body as { sealId?: string };
     if (!sealId) {
@@ -598,7 +602,7 @@ macHubReadinessRouter.post(
       .update(`ML-KEM-768:${sealId}:${stateDigest}`)
       .digest("hex");
 
-    const crtaTag = sealCrta({ op: "MORQ-CR", sealId, stateDigest, pqTag, sealedAt });
+    const crtaTag = signMacHubReceipt({ op: "MORQ-CR", sealId, stateDigest, pqTag, sealedAt });
     updateHub({ quantumSealed: true });
 
     res.json({

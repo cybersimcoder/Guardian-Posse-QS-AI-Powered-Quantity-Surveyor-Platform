@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Posse — Five-Host Human Runbook — 2026-10-01</title>
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{max-width:1120px;margin:0 auto;padding:20px;background:#f4f7f6;color:#152927;font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;background:#f4f7f6;border-bottom:1px solid #bfd0ca}header strong{font-size:1.05rem}button{border:0;border-radius:6px;padding:10px 16px;background:#155d52;color:#fff;font:inherit;font-weight:650;cursor:pointer}button:focus-visible{outline:3px solid #d39d2d;outline-offset:2px}.status{margin:18px 0 12px;padding:12px 16px;border-left:5px solid #b54b22;background:#fff3ed;color:#742b12;font-weight:750}pre{margin:0;padding:24px;border:1px solid #c9d7d2;border-radius:8px;background:#fff;color:#172d29;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}footer{padding:16px 2px;color:#53635f;font-size:.85rem}@media print{body{max-width:none;margin:0;padding:0;background:#fff;color:#000;font-size:10pt}header{position:static;padding:0 0 8px;border:0}button{display:none}.status{break-inside:avoid;margin:8px 0;padding:6px 9px;background:#fff;color:#000;border:2px solid #8d3819}pre{border:0;border-radius:0;padding:0;background:#fff;color:#000;font-size:8.5pt;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}footer{display:none}@page{margin:14mm}}
+</style>
+</head>
+<body>
+<header><strong>Guardian Posse — Five-Host Human Runbook</strong><button id="copy" type="button">Copy runbook text</button></header>
+<p class="status">PREPARATION / CONTROLLED_TESTS_ONLY — production acceptance is blocked.</p>
+<main><pre id="runbook">GUARDIAN POSSE — FIVE-HOST HUMAN RUNBOOK
+Quantity Surveyor platform / Mac Hub / Sovereign Pi / Pentest Pi / optional dedicated SpiderClaw Pi / Mac mini Edge
+Prepared: 2026-10-01
+Private repository: https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
+
+STATUS: PREPARATION / CONTROLLED_TESTS_ONLY
+PRODUCTION ACCEPTANCE: BLOCKED — NOT APPROVED, NOT SIGNED, NOT A PRODUCTION RELEASE.
+
+This is a human-run checklist, not a deployment script. Run only the block labelled for
+the physical host in front of you. Nothing in this document authorizes installation,
+enrollment, service replacement, active security testing, customer use, or a compliance
+claim. Do not treat a successful prerequisite check, health endpoint, heartbeat, hash,
+generated receipt, or signed-in UI view as release acceptance.
+
+RUN IN BASH — SHELL CONVENTION
+macOS Terminal commonly starts zsh; every shell block below is Bash. On EACH host,
+type `bash` as the first Terminal command, press Enter, wait for the Bash prompt, and
+then paste that host's labelled command blocks. Do not paste the shell-start command
+together with a later block. Blocks with `read -r -p` must run inside that Bash
+session, not zsh. After finishing that host, type `exit` to return to its prior shell.
+
+SOURCE AND CHANGE BOUNDARY — READ BEFORE COPYING ANYTHING
+• The authorized private GitHub repository and its default branch were verified today.
+  Observed master tip: 66c163fe0898bf34fc20f5e7a13d394c2d1ff248. A fresh live content
+  check confirmed `package.json` at that SHA but returned 404 for
+  `scripts/offline/dry-run-installation.mjs`; the master pin does not contain the
+  diagnostic used below.
+• Use the verified older review branch `review/sovereign-spiderclaw-2026-10-01`,
+  commit 3443b37908335e0e350aa75eac9dcc24de3dbf38, for this diagnostic-only runbook.
+  Its live file is present (blob f4213aaefc608ebd8fef66dc9d049a4832bfc6df). This is
+  historical test/prerequisite source, not current master or a current release.
+• Neither verified pin includes current workspace edits. Do not claim this review pin
+  or master has the new type fix, watch behavior, port helper, or guards. The newer
+  Overwatch package reference is 404 on master at this review. The current workspace
+  is dirty and has not been copied to GitHub.
+• Latest worker-reported local validation (not independently re-run in this docs-only
+  task): API typecheck at zero errors; the API build-fingerprint check and
+  `pnpm run sovereign:integrity+check` recorded passing; 28 related API tests plus
+  the disposable-DB white-label installation-receipts suite's 8/8 pass (36 total).
+  The suite used `SOVEREIGN_CANONICAL_WORKSPACE_ROOT=$PWD`.
+• Final focused source/port architecture re-review passed, resolving prior
+  blockers including probe timeouts, parser precedence, non-mutating behavior, and
+  true-LAN-unknown handling; earlier focused verifier/collision/syntax checks passed
+  23/23. The review snapshot's only delivery issue was HTML sync, now complete. Main
+  independently confirmed exact TXT/HTML parity, the REVIEW_BRANCH clone variable,
+  all five 3443 expected-commit flags, and authorized diagnostic blob 200. No broad
+  firewall change was made. An unrelated pre-existing install-contract Node test still
+  fails on a SpiderClaw field-status-shape assertion; this is not a port-helper failure.
+• The CMMC PDF inventory issue is resolved locally: the existing authentic delivered
+  artifact/inventory was repaired, not replaced by a mock resolver. The updated
+  manifest records 151 delivered files. It is UNSIGNED and has only a trust root;
+  no release signer/signature or independent release acceptance exists.
+• Release acceptance remains BLOCKED by untransferred workspace source, missing
+  independent signed/notarized release evidence, physical hardware acceptance,
+  and confirmed topology/trusted Edge HTTPS. Focused source/port review and document
+  parity are complete; those checks do not remove the remaining release gates.
+• The new fail-closed port helper and its start/installer guards remain workspace-only,
+  not transferred to either verified GitHub pin. Do not claim they are in those pins
+  or run workspace-only code on a host before approved transfer/signatures.
+• The historical review-branch clone below is for isolated inspection and read-only
+  diagnostics only. It is not current source or a tested/accepted release. Transfer of
+  latest code requires explicit private-branch approval, signatures/trust-root
+  verification, and the canonical asset. Do not edit, fetch, merge, push, reset, or pull
+  the operational checkout as part of this runbook.
+• Physical network topology, trusted non-loopback HTTPS Hub origin, signed native
+  media, installer provenance, and per-host backups/restore evidence remain unknown.
+  Stop wherever an actual value or authorized artifact is required; never guess it.
+
+0. OPERATOR SAFETY RULES — ALL HOSTS
+1. Use a separately named, clean clone. Preserve the real operational checkout and its
+   ignored/local files. Never use git reset --hard, clean, force-pull, or overwrite an
+   existing destination to make a checkout appear clean.
+2. Never print, paste, upload, or commit .env.offline, Nucleus credentials, API keys,
+   pairing tickets, database URLs, private keys, raw receipts, full launchd plists,
+   shell environments, or unfiltered readiness JSON. Do not place credentials in
+   command arguments, shell history, screenshots, chat, or these notes.
+3. Do not rotate/re-enroll identities. Preserve the Mac Nucleus encoder/decoder
+   identities, local .guardian state, journals/databases, and existing Pi identities.
+   Use the operator-approved encrypted backup/restore process before any mutation.
+4. No active scans, exploitation, broad pentest, customer install, or C2 action. Pentest
+   Pi remains passive-only unless a separate existing authorization names the target,
+   scope, technique, operator, and time window.
+5. A missing/unsupported adapter, terminal result, receipt, signer, trusted origin,
+   asset, or mapping is BLOCKED/NOT_READY—not success. No “production-ready,”
+   “secure,” “compliant,” or customer acceptance claim is permitted from this runbook.
+
+1. MAC HUB REPOSITORY DISCOVERY AND ISOLATED CLONE — RUN ON THE MAC HUB ONLY
+The authorized GitHub repository is named
+Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git (the actual `Surveyor`
+spelling). The operator may already have a local folder named either
+Guardian-Posse-QS-AI-Powered-Quantity-Survey-Platform (`Survey`) or
+Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform (`Surveyor`). Check both
+names at filesystem root, directly under HOME, under HOME/Downloads, and under
+HOME/MacHub, plus the established operational HOME/GuardianPosseHub. Downloads,
+Desktop, Documents, and cloud-synced folders are not safe runtime locations for the
+Mac Hub LaunchAgent.
+
+First inspect candidate presence, remote identity, and dirtiness without displaying any
+remote URL or changed filename. This only reports; it does not adopt or modify a tree.
+
+    set +x
+    REPO_NAME='Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform'
+    SURVEY_NAME='Guardian-Posse-QS-AI-Powered-Quantity-Survey-Platform'
+    for p in \
+      "$HOME/GuardianPosseHub" \
+      "/$SURVEY_NAME" "$HOME/$SURVEY_NAME" "$HOME/Downloads/$SURVEY_NAME" "$HOME/MacHub/$SURVEY_NAME" \
+      "/$REPO_NAME" "$HOME/$REPO_NAME" "$HOME/Downloads/$REPO_NAME" "$HOME/MacHub/$REPO_NAME"; do
+      [ -e "$p" ] || continue
+      printf '\nPRESENT: %s\n' "$p"
+      top="$(git -C "$p" rev-parse --show-toplevel 2&gt;/dev/null || true)"
+      if [ -z "$top" ]; then
+        echo 'Not a Git worktree; do not overwrite or adopt.'
+        continue
+      fi
+      remote="$(git -C "$p" remote get-url origin 2&gt;/dev/null || true)"
+      case "$remote" in
+        https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git|\
+        git@github.com:cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git|\
+        ssh://git@github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git)
+          echo 'Origin matches the expected private repository (URL withheld).'
+          ;;
+        *) echo 'Origin is absent or different (value withheld); STOP and review locally.' ;;
+      esac
+      if [ -n "$(git -C "$p" status --porcelain --untracked-files=all 2&gt;/dev/null)" ]; then
+        echo 'Tracked/untracked changes exist (filenames withheld); preserve this tree.'
+      else
+        echo 'Git worktree reports no tracked/untracked changes; ignored local state may still exist.'
+      fi
+      unset remote top
+    done
+
+If any candidate exists, stop before cloning/copying. An existing tree is not
+automatically selected even if clean and its origin matches. Have the repository owner
+identify the one intended tree and approve any copy. If multiple locations exist, do
+not choose the newest-looking one or create another copy. Never use the operational
+checkout as scratch space.
+
+Only when the chosen destination does not exist and the operator has approved a
+separate inspection clone, authenticate via GitHub's browser flow (no PAT in notes):
+
+    gh auth login --hostname github.com --git-protocol https --web
+    gh auth setup-git
+
+Choose ONE staging destination. The first is preferred for Mac Hub inspection.
+Downloads is inspection-only and must never be used as the LaunchAgent/runtime path.
+Do not execute both choices. For a Mac Hub runtime clone, verify the resolved parent
+is a HOME location outside Downloads, Desktop, Documents, and cloud-synced folders.
+
+    set -eu
+    REPO_NAME='Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform'
+    DEST="$HOME/MacHub/$REPO_NAME"
+    # Alternative only if selected instead: DEST="$HOME/Downloads/$REPO_NAME"
+    REVIEW_BRANCH='review/sovereign-spiderclaw-2026-10-01'
+    EXPECTED='3443b37908335e0e350aa75eac9dcc24de3dbf38'
+    mkdir -p "$(dirname "$DEST")"
+    DEST_PARENT="$(cd "$(dirname "$DEST")" &amp;&amp; pwd -P)"
+    case "$DEST_PARENT/" in
+      "$HOME/Downloads/"*|"$HOME/Desktop/"*|"$HOME/Documents/"*|\
+      "$HOME/Library/Mobile Documents/"*|"$HOME/Library/CloudStorage/"*)
+        if [ "$DEST" != "$HOME/Downloads/$REPO_NAME" ]; then
+          echo 'STOP: resolved destination is in a protected or cloud-synced folder.'
+          exit 2
+        fi
+        echo 'INSPECTION ONLY: Downloads clone; never run installer/start/LaunchAgent here.'
+        ;;
+    esac
+    test ! -e "$DEST" || { echo 'STOP: destination exists; no overwrite.'; exit 2; }
+    git clone --single-branch --branch "$REVIEW_BRANCH" \
+      https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+      "$DEST"
+    test "$(git -C "$DEST" rev-parse HEAD)" = "$EXPECTED" || {
+      echo 'STOP: review branch does not match its verified historical pin; do not use it.'
+      exit 2
+    }
+    test -f "$DEST/scripts/offline/dry-run-installation.mjs" || {
+      echo 'STOP: verified diagnostic file is absent; do not substitute workspace source.'
+      exit 2
+    }
+    test -z "$(git -C "$DEST" status --porcelain --untracked-files=all)" || {
+      echo 'STOP: clone is not clean; preserve and review locally.'
+      exit 2
+    }
+    echo 'Historical review diagnostic pin verified. It is not a current release.'
+
+If private authentication fails, stop; do not use a token URL, paste a PAT, or clone a
+public fork. If the review branch no longer resolves to its verified pin, stop and
+request fresh approval. This branch contains the diagnostic only; it is not current
+release source and excludes untransferred workspace code. Do not copy workspace-only
+code into this clone or represent it as GitHub content.
+
+MAC HUB SOURCE/RUNTIME PATH IS NOT A BACKUP
+The existing operational $HOME/GuardianPosseHub (if present) remains the old live
+root and must keep serving until its protected backup and restore are verified. The
+clean Git clone above preserves that root by not touching it; it does NOT copy ignored
+configuration, database, .guardian state, journals, or Keychain identities. Do not
+recursively `ditto` the live tree into Downloads, a ZIP, cloud storage, or an upload.
+Do not call a HOME working copy or FileVault-protected internal disk an encrypted
+backup. FileVault status for the live HOME does not prove that a separate backup
+volume is encrypted or restorable.
+
+For any later authorized state backup, require the actual approved encrypted mounted
+volume. Do not use a placeholder path or default location. Enter a real absolute
+directory selected and verified by the operator; this block only checks presence
+and obtains the operator's explicit acknowledgement. It performs no copy or backup.
+The operator must inspect the local `diskutil info` output and confirm the actual
+volume's encryption and organizational approval before acknowledging. Do not use
+global `fdesetup` status as proof of a separate destination. Do not enter passwords,
+keys, tokens, or other secrets at these prompts.
+
+RUN IN BASH — start Bash first as directed above, then paste this block.
+    unset GP_BACKUP_ROOT GP_BACKUP_ACK
+    read -r -p 'Actual approved mounted encrypted backup directory (absolute path): ' GP_BACKUP_ROOT
+    case "$GP_BACKUP_ROOT" in /*) ;; *)
+      echo 'Backup path must be an absolute path; stop.'
+      exit 2
+      ;;
+    esac
+    test -d "$GP_BACKUP_ROOT" || {
+      echo 'Approved backup directory is absent or not mounted; stop.'
+      exit 2
+    }
+    df -P "$GP_BACKUP_ROOT"
+    diskutil info "$GP_BACKUP_ROOT"
+    read -r -p 'After reviewing diskutil info, type CONFIRM APPROVED ENCRYPTED BACKUP VOLUME: ' GP_BACKUP_ACK
+    test "$GP_BACKUP_ACK" = 'CONFIRM APPROVED ENCRYPTED BACKUP VOLUME' || {
+      echo 'Backup volume not explicitly confirmed; stop.'
+      exit 2
+    }
+    unset GP_BACKUP_ACK
+
+Do not place backup contents in Downloads, iCloud/cloud-sync, a readable ZIP, or an
+upload. Use only the organization's approved encrypted backup/restore procedure;
+there is intentionally no generic recursive-copy/archive command here. While the
+old Hub remains running, the approved procedure must preserve and validate a
+restorable set covering:
+  [ ] Consistent local PostgreSQL data (approved pg_dump/database-backup procedure;
+      never put DATABASE_URL/password in argv, shell history, or logs).
+  [ ] .env.offline, Nucleus identities/Keychain material, .guardian state, journals,
+      audit receipts, and any host-local enrollment metadata.
+  [ ] A restoration test to an isolated approved location/database, with reviewer
+      evidence that identity/config and receipts remain intact.
+If the established procedure cannot back up or restore any required local state,
+leave the old service running and block installation. Do not rotate keys to resolve
+a comparison discrepancy. If the approved restore process exposes a file-level
+copy of .env.offline for a quiet integrity comparison, use only this read-only check;
+it prints no file content or digest and is not itself a backup/restore test:
+
+RUN IN BASH — same Bash session as the encrypted-volume confirmation, or repeat that gate.
+    test -n "${GP_BACKUP_ROOT:-}" &amp;&amp; test -d "$GP_BACKUP_ROOT" || {
+      echo 'Approved encrypted backup root is not active in this shell; repeat its confirmation gate.'
+      exit 2
+    }
+    read -r -p 'Existing live .env.offline absolute path: ' LIVE_ENV
+    read -r -p 'Restored .env.offline absolute path inside approved protected storage: ' RESTORED_ENV
+    case "$RESTORED_ENV" in "$GP_BACKUP_ROOT"/*) ;; *)
+      echo 'Restored file is outside the approved backup root; stop.'
+      exit 2
+      ;;
+    esac
+    test -f "$LIVE_ENV" &amp;&amp; test -f "$RESTORED_ENV" || {
+      echo 'One env file is absent; stop without printing either file.'
+      exit 2
+    }
+    cmp -s "$LIVE_ENV" "$RESTORED_ENV" || {
+      echo 'Env files differ; stop. Do not rotate or display credentials.'
+      exit 2
+    }
+    live_sha="$(shasum -a 256 "$LIVE_ENV" | awk '{print $1}')"
+    restored_sha="$(shasum -a 256 "$RESTORED_ENV" | awk '{print $1}')"
+    test "$live_sha" = "$restored_sha" || {
+      unset live_sha restored_sha
+      echo 'Quiet local SHA-256 comparison failed; stop.'
+      exit 2
+    }
+    unset live_sha restored_sha
+    echo '.env.offline matches byte-for-byte; digests withheld.'
+
+2. SAFE HOST DIAGNOSTICS — ONE BLOCK ON EACH ACTUAL HOST
+Run only after a clean, exact-pinned clone has been selected and the diagnostic file
+exists in that clone. The diagnostic must not be substituted from this workspace.
+Its documented exit 2 / NOT_RELEASE_READY is intentional; it means the diagnostic
+completed without certifying or installing anything. Exit 1 means stop and review.
+
+Shared source check (run inside the selected verified historical review clone on each host before a role block):
+
+This is an older test/prerequisite branch, not current master or a production release.
+    cd "$DEST"  # use the actual selected clone path on this host
+    test "$(git rev-parse HEAD)" = '3443b37908335e0e350aa75eac9dcc24de3dbf38' || {
+      echo 'STOP: source is not the verified historical review pin.'
+      exit 2
+    }
+    test -f scripts/offline/dry-run-installation.mjs || {
+      echo 'STOP: read-only diagnostic is absent from this source pin; do not substitute.'
+      exit 2
+    }
+    test -z "$(git status --porcelain --untracked-files=all)" || {
+      echo 'STOP: source tree is dirty; do not reset it.'
+      exit 2
+    }
+
+The following commands are host-scoped diagnostics, not install commands. Each reads
+the local OS/toolchain/service state and reports filtered readiness. Do not add
+`--json`, dump a receipt, source .env.offline into a transcript, or redirect output to
+chat. Record only host alias, OS/architecture, source pin, tool versions, check IDs,
+and blocked/pass status. A diagnostic's reported “passed” item is not acceptance.
+
+MAC HUB — APPLE SILICON; EXISTING NUCLEUS / LOCAL POSTGRES / LOCAL MODEL
+Run on the Mac Hub only. Preserve its existing Nucleus encoder/decoder identities,
+local .env.offline, local .guardian state, database, journals, and audit receipts.
+
+    sw_vers -productVersion
+    uname -m
+    node --version
+    pnpm --version
+    psql --version
+    pg_isready -h 127.0.0.1
+    ollama --version
+    ollama list
+    test -f "$HOME/Library/LaunchAgents/com.guardianposse.hub.plist" \
+      &amp;&amp; plutil -lint "$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+    launchctl list | awk '$3 == "com.guardianposse.hub" {print $1, $2, $3}'
+    set +e
+    node scripts/offline/dry-run-installation.mjs --role machub \
+      --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38
+    rc=$?
+    set -e
+    [ "$rc" -eq 2 ] || { echo "Unexpected diagnostic exit $rc; stop."; exit 2; }
+
+Exact local TCP listener map (no service is adopted, stopped, or changed). Compare
+privately with the protected Hub port settings; do not print .env.offline. QS is
+Guardian QS on 5173 in the current start contract. 8080 is the Hub API; 7340/7341
+are Nucleus; 5174 and 5176–5184 are sibling surfaces when CORE_ONLY is not 1.
+CORE_ONLY=1 intentionally omits sibling apps; an unset/other value is not proof every
+product is ready. Do not infer full-mode acceptance from a start message. RUN IN BASH;
+the probe's status is captured before any formatting. Exit 1 with empty output alone
+is NO_MATCH; every error, diagnostic, unexpected status, or ambiguous result is
+UNKNOWN—not “no listener.” The service/listener state is not changed.
+
+    for p in 8080 5173 5174 5176 5177 5178 5179 5180 5181 5182 5183 5184 7340 7341 3001; do
+      if probe="$(lsof -nP -iTCP:"$p" -sTCP:LISTEN 2&gt;&amp;1)"; then
+        rc=0
+      else
+        rc=$?
+      fi
+      if [ "$rc" -eq 1 ] &amp;&amp; [ -z "$probe" ]; then
+        printf 'TCP %s: NO_MATCH (lsof status 1, empty diagnostics)\n' "$p"
+      elif [ "$rc" -ne 0 ] || printf '%s\n' "$probe" | grep -q '^lsof:'; then
+        printf 'TCP %s: UNKNOWN (lsof status %s); diagnostics follow locally:\n%s\n' "$p" "$rc" "$probe"
+      else
+        rows="$(printf '%s\n' "$probe" | awk 'NR &gt; 1 {print $1, $2, $9}')"
+        if [ -n "$rows" ]; then
+          printf 'TCP %s: LISTENING\n%s\n' "$p" "$rows"
+        else
+          printf 'TCP %s: UNKNOWN (status 0 but no listener rows)\n' "$p"
+        fi
+      fi
+    done
+3001 is shown only to identify a legacy listener; it is not the Mac mini Edge health
+port or an instruction to start a legacy service. QS port settings may be customized;
+record actual configured values without revealing .env.offline.
+
+WORKSPACE-ONLY PORT HELPER — DO NOT RUN BEFORE APPROVED SOURCE TRANSFER
+The newer scripts/offline/check-hub-port-collisions.sh is reported as a read-only,
+fail-closed JSON mapper: it reports occupied/duplicate selected ports, never adopts
+or kills listeners, and reads only selected local port keys (not credentials). New
+start/installer guards are reported to run before mutation. These are NOT in the
+verified 66c163fe or historical 3443b379 pins. Do not use a copy from the dirty
+workspace as a substitute for signed, reviewed source. Latest worker-reported
+workspace status: the Darwin unknown/timeout and local .env versus CLI-override parity
+corrections are complete; 23/23 focused verifier, collision, and syntax checks passed.
+The checks include the shared non-executing dotenv parser, status/deadline handling,
+and conservative true-LAN-unknown behavior. No broad firewall change was made.
+Unknown, timeout, or mismatch remains BLOCKED—not a clear port. Focused architecture
+re-review passed; host use still requires approved source transfer and authorization.
+Prior PF/firewall advice is not approved: unknown LAN topology or origin remains a
+hard stop; do not change PF, firewall, port forwarding, or LAN bindings to work around
+a diagnostic.
+
+The helper and guards are workspace-only and absent from both verified GitHub pins.
+Do not run them on a host or imply they are in the older diagnostic branch. Focused
+re-review is complete, but only after approved private-branch transfer, exact commit
+review, independent signature/trust verification, and explicit host authorization may
+the helper from that approved source be considered on the Mac Hub. Enter the actual
+existing config path locally; do not assume it belongs to a staging clone. The output
+is filtered JSON, but keep it in the protected operator record and do not paste it into
+chat. Any occupied, duplicate, unknown, or timed-out port blocks; do not stop/adopt
+the owner. If this source/flag is absent or differs, stop rather than falling back to
+a workspace helper:
+
+RUN IN BASH — start Bash first as directed above, then paste this block.
+    read -r -p 'Actual protected Hub .env.offline path: ' HUB_ENV
+    test -f "$HUB_ENV" || { echo 'Hub env file absent; stop.'; exit 2; }
+    bash scripts/offline/check-hub-port-collisions.sh --env-file "$HUB_ENV"
+
+The transferred helper's supported CLI GUARDIAN_PORT/CORE_ONLY overrides are
+configuration inputs only, not secrets. Use an override only if the approved current
+host configuration explicitly requires it; otherwise let the approved local config
+select ports. QS is 5173 unless the approved setting selects another value. Do not
+show or source the whole env file to discover its keys.
+
+Mac Hub mutating boundaries:
+• scripts/offline/install-mac-hub.sh is an installer, not a preflight. Its
+  --strict-offline option still installs dependencies, configures the host and can
+  replace/bootstrap the Hub LaunchAgent. It requires already available exact local
+  dependencies, offline pnpm inputs, and the selected local model. The default path
+  can use network access. Neither --skip-model nor --skip-start makes it read-only.
+• `bash scripts/offline/start.sh` starts services and builds/provisions runtime files;
+  it is not a diagnostic. Use either the existing launchd supervisor or an explicitly
+  authorized manual session, never a second copy. SPIDERCLAW_LOCAL_COMMANDS is a
+  source-level local-command gate; do not enable/change it unless the approved host
+  configuration explicitly enables the supported loopback feature. It grants no
+  remote C2 or autonomous authority.
+• Strict ordering for any separately approved NEW deployment:
+  1) Keep the existing Hub service running while the approved encrypted backup
+     procedure preserves required configuration/keys, .guardian/journals/receipts,
+     and a consistent PostgreSQL backup; validate an isolated restore first.
+     Do not proceed if the backup procedure or restore is unproven.
+  2) Verify the approved source/branch/signatures, actual target and selected new
+     source root under HOME outside protected/cloud-synced folders. A Downloads clone
+     is inspection-only, not runtime. Never recursively copy the live state tree to
+     make a source clone or backup.
+  3) ONLY AFTER step 1 is complete, inspect the actual plist path and label below.
+     Require explicit input authorization, then boot out this Hub unit only. This
+     stops the old service. The installer itself also attempts bootout before
+     rewriting its plist, so this human gate must be completed before invoking any
+     mutating installer command.
+  4) Only after the confirmed bootout may the installer command below be considered.
+     If it fails, do not delete/overwrite the old root, retry blindly, start a second
+     copy, or run a guessed rollback. Keep the protected old tree and follow the
+     approved rollback/recovery procedure.
+
+Do not run the following stop block during diagnostics or before backup restore is
+validated. Inspect the actual plist locally (label, user, working directory and
+program path only; do not dump the full plist/environment). The human must type the
+exact path and backup/stop authorization. The block fails closed on a missing or
+mismatched plist and never targets another user's LaunchAgent:
+
+RUN IN BASH — start Bash first as directed above; do not run before backup restore approval.
+    set -eu
+    set -o pipefail
+    REPO_NAME='Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform'
+    read -r -p 'Approved signed source clone path under $HOME/MacHub: ' APPROVED_SOURCE
+    test -d "$APPROVED_SOURCE" || { echo 'Approved source root absent; stop.'; exit 2; }
+    SOURCE_ROOT="$(git -C "$APPROVED_SOURCE" rev-parse --show-toplevel 2&gt;/dev/null)" || {
+      echo 'Selected path is not a Git worktree; stop.'
+      exit 2
+    }
+    SOURCE_ROOT="$(cd "$SOURCE_ROOT" &amp;&amp; pwd -P)"
+    case "$SOURCE_ROOT/" in "$HOME/MacHub/"*) ;;
+      *)
+        echo 'STOP: installer source must be the separately approved HOME/MacHub clone, not Downloads or the operational root.'
+        exit 2
+        ;;
+    esac
+    cd "$SOURCE_ROOT"
+    ACTUAL_PLIST="$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+    read -r -p 'Type the exact inspected Hub plist path: ' CONFIRM_PATH
+    test "$CONFIRM_PATH" = "$ACTUAL_PLIST" &amp;&amp; test -f "$ACTUAL_PLIST" || {
+      echo 'Path mismatch or plist absent; stop.'
+      exit 2
+    }
+    plutil -lint "$ACTUAL_PLIST" || { echo 'Plist validation failed; stop.'; exit 2; }
+    LABEL="$(plutil -extract Label raw -o - "$ACTUAL_PLIST")"
+    test "$LABEL" = 'com.guardianposse.hub' || { unset LABEL; echo 'Unexpected label; stop.'; exit 2; }
+    unset LABEL
+    launchctl list | awk '$3 == "com.guardianposse.hub" {print $1, $2, $3}'
+    read -r -p 'Type BACKUP RESTORE VERIFIED AND STOP MY HUB SERVICE: ' STOP_ACK
+    test "$STOP_ACK" = 'BACKUP RESTORE VERIFIED AND STOP MY HUB SERVICE' || {
+      echo 'Backup/stop not explicitly authorized; old service remains running.'
+      exit 2
+    }
+    unset STOP_ACK
+    launchctl bootout "gui/$(id -u)" "$ACTUAL_PLIST"
+    LOADED="$(launchctl list | awk '$3 == "com.guardianposse.hub" {print $1, $2, $3}')"
+    if [ -n "$LOADED" ]; then
+      echo 'Hub label still appears loaded; do not run installer.'
+      exit 2
+    fi
+    unset LOADED
+    echo 'Own Hub label no longer appears loaded. Installer still requires separate approval.'
+
+Only after every previous gate, explicit change authorization, verified restore,
+reviewed signed source transfer, and successful own-unit bootout may a designated
+NEW-Hub installation use the actual current installer flags:
+
+RUN IN BASH — in the approved source root and after the preceding stop gate.
+    read -r -p 'Exact locally installed Ollama model tag approved for this Hub: ' MODEL
+    test -n "$MODEL" || { echo 'No model selected; stop.'; exit 2; }
+    bash scripts/offline/install-mac-hub.sh --strict-offline --model "$MODEL"
+
+`--strict-offline` is still a mutation. It requires local Node/pnpm/PNPM-store inputs,
+PostgreSQL, Ollama and that exact local model; a missing prerequisite blocks. Do not
+change it to the network-capable default or assume `--skip-start` is read-only.
+Installation writes configuration/state, schema, and launchd configuration.
+
+If an operator chooses a manual foreground run instead of launchd after a separately
+accepted installation, verify that the Hub launchd job and every competing copy are
+stopped first. The actual command is `bash scripts/offline/start.sh --no-open`. Never
+run it beside the launchd-managed Hub; it starts services and may build runtime
+outputs. The installer normally creates/bootstraps launchd, so a second manual start
+is not routine.
+• The optional GCQ codebook build is a mutating evaluation, not independent approval.
+  Never export its generated digest as “approved” merely because the same build made
+  it. If formal review requires an approved digest, obtain and enter the
+  non-credential value manually from an independent signed approval record. It does
+  not prove production readiness.
+• LSOA's actual development command is
+  `pnpm --filter @workspace/lsoa-agent run dev`; it builds/launches a desktop app and
+  is not preflight or release acceptance. The local Hub API base is
+  http://127.0.0.1:8080/api only when the operator has explicitly configured it;
+  integration is off by default and monitor-only, not C2 authority. Its presence is
+  not proof of authorization. Do not assume CORE_ONLY or any product surface is ready.
+• The native GUI may connect to the local Hub main API at http://127.0.0.1:8080/api
+  only after explicit local opt-in; routing is model-only. Do not imply remote/C2
+  reachability or silently enable a connector.
+
+PI 1 — EXISTING SOVEREIGN PI; PRESERVE ITS CURRENT ROLE AND JOURNAL
+Run only on the existing Pi 1. Do not install/reinstall a new SpiderClaw over
+/opt/spiderclaw. Preserve its current governed agent, credentials, .guardian state,
+local action journal, receipts, and database.
+
+    uname -a
+    cat /etc/os-release
+    node --version
+    systemctl list-units --type=service --state=running |
+      awk 'tolower($1) ~ /spiderclaw|guardian-posse|sovereign/ {print $1, $3, $4}'
+    set +e
+    node scripts/offline/dry-run-installation.mjs --role pi1 \
+      --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38
+    rc=$?
+    set -e
+    [ "$rc" -eq 2 ] || { echo "Unexpected diagnostic exit $rc; stop."; exit 2; }
+
+Do not use scripts/spiderclaw-pi/install.sh, the legacy `--standalone-extracted`
+path, a Pi image builder, or an installer generated for another host to “enhance”
+Pi 1. Any future upgrade requires approved exact ARM64 media, an encrypted protected
+backup and proven restore, identity continuity, exact role acceptance, and explicit
+operator approval. A service heartbeat/API response does not prove an action or
+terminal receipt.
+
+PI 2 — EXISTING PENTEST PI; PASSIVE MONITORING ONLY
+Run only on the existing authorized Pentest Pi. No active scan or test against any
+network or device is authorized by this runbook. Existing time-bounded,
+target/technique-specific campaign authorization remains required for any active work.
+
+    uname -a
+    cat /etc/os-release
+    node --version
+    systemctl is-active spiderclaw.service || true
+    systemctl is-enabled spiderclaw.service || true
+    set +e
+    node scripts/offline/dry-run-installation.mjs --role pi2 \
+      --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38
+    rc=$?
+    set -e
+    [ "$rc" -eq 2 ] || { echo "Unexpected diagnostic exit $rc; stop."; exit 2; }
+
+The source installer scripts/spiderclaw-pi/install-pentest-pi.sh has no harmless
+diagnostic mode. Do not invoke it for preflight or reinstall; it installs tools and
+services. Use https://kojieai.com/kojie only in the authenticated operator session to
+inspect the actual Pentest Pi target and governed authorization. Never copy its
+generated command, key, pairing token, or ticket into notes or chat; never pass raw
+secrets on a command line. If the authorized UI cannot safely collect a credential,
+stop and request a secure supported procedure. Missing governed journal/receipt or
+owner binding stays NOT_READY; do not enable tools or broaden authority to fill gaps.
+
+OPTIONAL PI 3 — NEW, DEDICATED ARM64 SPIDERCLAW COLLECTOR
+This is optional and is not Pi 1 or Pi 2. Do not proceed until the physical topology,
+host owner, separate identity, model/workload, protected backup and exact target
+architecture are confirmed. Do not reuse another Pi's state, keys, enrollment,
+service account, or directories. A 4-GiB planning floor is not a capacity guarantee.
+
+Read-only diagnostics on the dedicated target:
+
+    uname -a
+    cat /etc/os-release
+    node --version
+    ollama --version
+    ollama list
+    systemctl is-active spiderclaw.service || true
+    systemctl is-enabled spiderclaw.service || true
+    set +e
+    node scripts/offline/dry-run-installation.mjs --role spiderclaw-pi \
+      --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38
+    rc=$?
+    set -e
+    [ "$rc" -eq 2 ] || { echo "Unexpected diagnostic exit $rc; stop."; exit 2; }
+
+Installation is not a default action. scripts/spiderclaw-pi/install.sh is mutating:
+it installs packages/models, provisions keys, writes/enables a systemd unit, deploys
+apps, and starts services. --preflight-target and --verify-standalone-only are
+stage checks requiring actual staged inputs; --skip-start is not a dry-run.
+Proceed only after separate explicit authorization, an accepted source branch,
+independently authenticated publisher signature/trust roots, exact signed Linux
+ARM64 media, and verified archive/sidecar hashes and manifest. A checksum is not a
+publisher signature and an x86_64-built archive is not proof of ARM64 media.
+Never guess a bundle filename or download URL. Obtain actual selected file paths
+from the protected, authenticated release process; the following prompts accept
+paths only, not credentials. Stop unless all three approved files are present:
+
+RUN IN BASH — start Bash first as directed above, then paste this block.
+    read -r -p 'Approved ARM64 bundle absolute path: ' BUNDLE
+    read -r -p 'Approved bundle SHA-256 sidecar absolute path: ' SHA_FILE
+    read -r -p 'Approved bundle manifest absolute path: ' MANIFEST
+    case "$BUNDLE:$SHA_FILE:$MANIFEST" in /*:/*:/*) ;; *)
+      echo 'All approved media paths must be absolute; stop.'; exit 2 ;;
+    esac
+    test -f "$BUNDLE" &amp;&amp; test -f "$SHA_FILE" &amp;&amp; test -f "$MANIFEST" || {
+      echo 'Approved media missing; stop. Do not fetch or substitute a file.'
+      exit 2
+    }
+
+Only after a separate change ticket authorizes the mutation, and only with the files
+independently verified as above, the current installer flags are:
+
+    sudo bash scripts/spiderclaw-pi/install.sh \
+      --bundle="$BUNDLE" --bundle-sha256="$SHA_FILE" --bundle-manifest="$MANIFEST"
+
+Do not execute that block during preparation or preflight. Preserve approved media
+hashes and ticket references in the secure change record, not in chat. After a
+separately accepted installation, inspect only this Pi's existing unit:
+
+    systemctl is-enabled spiderclaw.service
+    systemctl is-active spiderclaw.service
+    ollama list
+
+Then prove reboot/supervisor recovery, configured model/health, independently
+enrolled identity, local governed journal, actual retained action/terminal receipts,
+and relay acknowledgement. A running service does not prove egress/firewall
+enforcement or authorize autonomous scanning.
+
+MAC MINI — SEPARATE C2 EDGE; OWNER-BOUND MODERN PAIRING
+Run only on the actual Apple Silicon Mac mini. It is not a second Hub/Nucleus identity.
+
+    sw_vers -productVersion
+    uname -m
+    node --version
+    nginx -v
+    set +e
+    node scripts/offline/dry-run-installation.mjs --role c2edge \
+      --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38
+    rc=$?
+    set -e
+    [ "$rc" -eq 2 ] || { echo "Unexpected diagnostic exit $rc; stop."; exit 2; }
+
+The correct trusted HTTPS Hub origin is currently unknown. Confirm real physical
+topology and a reachable, certificate-valid, non-loopback HTTPS origin before
+pairing. HTTP to a LAN IP, a fixture address, localhost, old hostname, or guessed
+origin is not an acceptable substitute. Use https://kojieai.com/kojie from the
+signed-in owner/operator session, select the actual Mac mini Edge and current
+supported onboarding flow, then manually verify the generated release/source and
+operator authorization. Keep the five-minute owner-bound pairing ticket inside the
+protected prompt only; never put it in a URL, shell command, environment, notes,
+screenshot, or Git. Preserve the generated Ed25519 identity.
+
+Do not use legacy scripts/c2edge/install-c2edge.sh, shared-bearer defaults, port
+3001, a curl|bash bootstrap, or an unauthenticated installation link. Do not invent
+installer flags or a release URL; if the signed-in current flow does not provide a
+verifiable supported path, stop. Any install is separately authorized and mutating.
+After a separately accepted install, these local checks are read-only:
+
+    curl --fail --silent --show-error http://127.0.0.1:8090/health
+    launchctl list | awk '$3 == "com.guardianposse.edge-heartbeat" {print $1, $2, $3}'
+
+Then verify in the authenticated Hub roster that this owner's Edge enrollment,
+fresh signed sequence/nonce beacons, and upstream relay are present. Local nginx
+health alone proves neither pairing, upstream delivery, codec, TLS, nor authorization.
+
+3. GOVERNANCE EVIDENCE REVIEW — AUTHENTICATED OWNER UI, EVERY ROLE
+Open https://kojieai.com/kojie in the authenticated operator session and use the
+current governance navigation/route determined from the actual live application
+source and UI. Do not guess an unauthenticated route, use anonymous curl, place
+bearer/API keys in commands, or assume the signed-in owner's scope equals a selected
+customer's scope. Source currently identifies the authenticated-owner resource as
+GET /api/compliance-intelligence/pi-lifecycle/mine; use the authenticated UI flow,
+not an unauthenticated curl example.
+
+Filter/review one host and one bounded time window at a time. Use host/agent identity,
+approved run/action identifier, time interval, and terminal outcome as filters.
+Confirm evidence, where supported, for:
+  [ ] Before action: actual agent identity, applicable policy, bounded authority,
+      operator/human approval, and current authorization window.
+  [ ] During action: actual retained steps/results, not a proposed plan or heartbeat.
+  [ ] Terminal outcome: completed, denied, failed, expired, or interrupted. Missing
+      outcome is a gap, not a successful completion.
+  [ ] Receipt source/integrity, sequence/chain continuity, freshness, and owner binding.
+  [ ] Relay acknowledgement and canonical compliance references/mapping review state.
+  [ ] Unsupported/missing adapters, evidence, or scope are visibly NOT_READY.
+
+Do not paste raw receipts, keys, secret values, or owner-wide records into chat.
+Capture only approved filtered status and secure evidence references in the
+organization's controlled record. Draft CMMC/NIST mappings are provisional and need
+independent human review; they neither satisfy a control nor certify compliance.
+Pi 1 credential-authenticated acknowledgement is not automatically a node-signed
+result. Passive evidence does not prove execution. Missing SpiderClaw owner binding
+remains a visible gap.
+
+4. BACKUP, CHANGE CONTROL, ACCEPTANCE, AND ROLLBACK — BEFORE ANY MUTATION
+[ ] Explicit private branch/change approval identifies exact full commit and changes;
+    latest local edits are transferred only through the approved private workflow.
+[x] CMMC PDF artifact/inventory repair is recorded against existing authentic files;
+    local inventory lists 151 delivered files. This is not a release signature.
+[x] Workspace validation is recorded: API typecheck zero errors; API build-fingerprint
+    gate and sovereign:integrity+check pass; 28 related API tests and 8/8 disposable-DB
+    white-label installation-receipts tests (36 total) pass. Tests are local-source
+    evidence, not target hardware or release-signer acceptance.
+[ ] Independently signed/notarized release inventory and signer/trust-root evidence;
+    current 151-file manifest is unsigned and is not a production release.
+[ ] Release inventory is exact-byte, signed by the independent approved signer, and
+    validated to pinned trust roots. A Git commit or SHA-256 alone is not a signature.
+[ ] The physical target has an owner, confirmed role/topology, approved trusted network
+    origin, compatible architecture, signed media, and a tested role-specific plan.
+[ ] Approved encrypted backup covers PostgreSQL data, .guardian state, local journals
+    and audit receipts, Nucleus/agent identity stores, and required configuration.
+    Validate restore before change. Never store keys/secrets in Git or this runbook.
+[ ] For the Mac Hub, preserve local .env.offline and Nucleus identities; verify any
+    copy quietly. Review actual plist path and require explicit operator authorization
+    before a command/installer can bootout or replace the loaded LaunchAgent.
+[ ] For Pi 1/Pi 2, retain existing identity/journal and do not reinstall as a shortcut.
+    For optional Pi 3/Mac mini, use separate roles, independent enrollment, and
+    explicit signed-in authorization.
+[ ] After separate approval, perform one host change at a time; retain prior release
+    and rollback material. Confirm supervisor boot/recovery, local model, services,
+    owner-bound enrollment, actual retained steps, terminal outcomes, and receipt relay.
+[ ] Review denied, failed, expired, interrupted, unsupported, and missing evidence
+    cases—not just successful flows. Reconcile each product/surface, including QS
+    on its observed configured port (5173 is the current QS default).
+[ ] No production/secure/compliant acceptance until all required independent
+    signatures, canonical assets, hardware, topology/TLS, governance, backup/restore,
+    runtime, and reviewer sign-offs exist.
+
+END STATE FOR THIS DOCUMENT
+Preparation and controlled tests only. No host installer, service change, pairing,
+enrollment, active scan, customer install, branch transfer, release publication, or
+production acceptance is executed or authorized by writing or following this
+checklist. Record blockers and request a new signed change plan; do not improvise.</pre></main>
+<footer>Self-contained printable export. The runbook text is embedded in this file; no external assets or services are required.</footer>
+<script>
+const copyButton=document.getElementById("copy");copyButton.addEventListener("click",async()=>{const text=document.getElementById("runbook").textContent;try{await navigator.clipboard.writeText(text);copyButton.textContent="Copied";}catch{const range=document.createRange();range.selectNodeContents(document.getElementById("runbook"));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);copyButton.textContent="Select the highlighted text and copy";}});
+</script>
+</body>
+</html>

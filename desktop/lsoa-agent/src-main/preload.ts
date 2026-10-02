@@ -14,6 +14,13 @@ const lsoaAgent = {
   disconnectHub: () => ipcRenderer.invoke("agent:hub:disconnect"),
   enrollSpiderClaw: (payload: { ticket: string; nodeId: string }) =>
     ipcRenderer.invoke("agent:spiderclaw:enroll", payload),
+  getOverwatchCatalog: () => ipcRenderer.invoke("agent:overwatch:catalog"),
+  runOverwatchSkill: (skillId: "host.processes" | "host.listeners" | "host.security-posture") =>
+    ipcRenderer.invoke("agent:overwatch:skill", skillId),
+  scanOverwatch: () => ipcRenderer.invoke("agent:overwatch:scan"),
+  getOverwatchWatchStatus: () => ipcRenderer.invoke("agent:overwatch:watch:status"),
+  setOverwatchWatch: (enabled: boolean) => ipcRenderer.invoke("agent:overwatch:watch:set", enabled),
+  refreshOverwatchPeerCatalog: () => ipcRenderer.invoke("agent:overwatch:peer-refresh"),
   selectTrainingInput: (kind: "plan" | "model" | "corpus" | "approval" | "evaluation" | "key") =>
     ipcRenderer.invoke("training:select", kind),
   getTrainingStatus: () => ipcRenderer.invoke("training:status"),

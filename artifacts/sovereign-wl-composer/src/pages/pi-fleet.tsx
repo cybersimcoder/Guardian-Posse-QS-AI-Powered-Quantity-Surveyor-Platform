@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWorkspaceStore } from '@/lib/use-workspace';
-import { platformSubject, sameFleetIdentity } from '@/lib/pi-fleet-identity.mjs';
+import { fleetIdentitySubject, sameFleetIdentity } from '@/lib/pi-fleet-identity.mjs';
+import { signedFleetSummary, signedReceiptStatusLabel } from '@/lib/signed-fleet-presentation.mjs';
 
 type Health = 'online' | 'stale' | 'dead';
 type CommandType = 'ping' | 'status' | 'recertify' | 'update' | 'restart';
@@ -26,6 +27,7 @@ type FleetNode = {
   ip_addr: string | null;
   hostname: string | null;
   arc_enrolled: boolean;
+  identity_class?: string;
   health: Health;
   health_score: number;
   pending_cmds: number;
@@ -71,6 +73,7 @@ type SignedNode = {
   status: 'online' | 'stale' | 'enrolled';
   lastVerifiedAt: string | null;
   lastReceivedAt: string | null;
+  lastIssuedAt: string | null;
   receiptHash: string | null;
   payload: { label?: string; hostname?: string };
 };
@@ -100,7 +103,7 @@ function authHeaders(): Record<string, string> {
 
 function currentFleetIdentity() {
   const token = localStorage.getItem('gp_token');
-  return { token, subject: platformSubject(token) };
+  return { token, subject: fleetIdentitySubject(token) };
 }
 
 // WL's auth source is the existing gp_token, not the branding/workspace slug.
@@ -159,7 +162,7 @@ export default function PiFleetPage() {
 
 function PiFleetContent({ authToken }: { authToken: string | null }) {
   const { config, isLoaded } = useWorkspaceStore();
-  const authSubject = platformSubject(authToken);
+  const authSubject = fleetIdentitySubject(authToken);
   const [snapshot, setSnapshot] = useState<FleetSnapshot | null>(null);
   const [signedResult, setSignedResult] = useState<{
     identity: { subject: string | null; token: string | null };
@@ -191,6 +194,11 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
   const signedCurrent = sameFleetIdentity(signedResult?.identity ?? null, identity);
   const signedFleet = signedCurrent ? signedResult?.fleet : null;
   const signedFleetError = signedCurrent ? signedResult?.error : null;
+  const signedNodes = signedFleet?.nodes ?? [];
+  const signedCounts = signedFleetSummary(signedNodes);
+  const roleSignedCount = (pattern: RegExp) => signedNodes.filter((node) =>
+    pattern.test(`${node.role ?? ''} ${node.payload?.label ?? ''} ${node.payload?.hostname ?? ''}`),
+  ).length;
 
   const loadFleet = useCallback(async (quiet = false) => {
     if (!quiet) setLoading(true);
@@ -288,7 +296,10 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
 
   async function acknowledgeAlert(alertId: string) {
     try {
-      await apiJson(`/hcc/alerts/${encodeURIComponent(alertId)}/ack`, { method: 'POST', body: '{}' });
+      await apiJson(`/hcc/alerts/${encodeURIComponent(alertId)}/ack`, {
+        method: 'POST',
+        body: JSON.stringify({ wlId }),
+      });
       await loadFleet(true);
     } catch (cause) {
       setError(cause instanceof FleetApiError ? cause : new FleetApiError(0, 'alert_ack_failed'));
@@ -298,6 +309,10 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
   async function enrollNode() {
     const nodeId = enrollNodeId.trim();
     if (!nodeId) return;
+    if (/\bpi[\s_-]*3\b|spider[\s_-]*claw|collector/i.test(nodeId)) {
+      setEnrollError('Dedicated Pi 3 SpiderClaw enrollment is unsupported; no credential was issued.');
+      return;
+    }
     if (forceReenroll && !window.confirm(`Rotate the ARC credential for ${nodeId}? The existing Pi credential will stop working.`)) return;
     setEnrolling(true);
     setEnrollError(null);
@@ -357,9 +372,9 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
           <CardContent className="p-5 flex gap-3">
             <KeyRound className="w-5 h-5 text-amber-500 shrink-0" />
             <div>
-              <div className="font-semibold">Admin session required</div>
+                <div className="font-semibold">Verified workspace access required</div>
               <p className="text-sm text-muted-foreground mt-1">
-                Fleet status and command dispatch require a current Guardian Posse admin session.
+                  Fleet status requires active Clerk membership in this workspace. Command dispatch, cancellation, and alert acknowledgment require the workspace superuser role.
               </p>
               <a href="/guardian-qs/" className="text-sm text-accent hover:underline mt-2 inline-block">
                 Sign in through Guardian QS
@@ -381,6 +396,9 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
         </Card>
       )}
 
+      <p className="mb-2 text-xs text-muted-foreground">
+        Workspace HCC fleet snapshot · legacy operational presence from shared-bearer heartbeats; not signed device identity.
+      </p>
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
         {([
           ['Fleet score', `${snapshot?.fleetScore ?? 0}/100`, ShieldCheck],
@@ -403,6 +421,48 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
         ))}
       </div>
 
+      <Card className="mb-6 border-dashed">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Pi role boundaries &amp; evidence alignment</CardTitle>
+          <p className="text-xs text-muted-foreground">
+            Workspace HCC presence above is legacy shared-bearer operational telemetry. It is not device-signed identity,
+            and these workspace counts never include another customer's nodes.
+          </p>
+        </CardHeader>
+        <CardContent className="grid gap-3 md:grid-cols-3">
+          <div className="rounded-md border p-3">
+            <div className="font-semibold text-sm">Pi 1 · Sovereign Pi</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Owner-bound signed receipts matching this reported role: {signedFleet ? roleSignedCount(/sovereign|pi[- ]?1/i) : 'unavailable'}.
+              Workspace operational presence is shown separately above.
+            </p>
+          </div>
+          <div className="rounded-md border p-3">
+            <div className="font-semibold text-sm">Pi 2 · Pen Testing Pi</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Owner-bound signed receipts matching this reported role: {signedFleet ? roleSignedCount(/pentest|pen[- ]?test|pi[- ]?2/i) : 'unavailable'}.
+              A heartbeat is not campaign authorization.
+            </p>
+          </div>
+          <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-3">
+            <div className="font-semibold text-sm">Pi 3 · Dedicated SpiderClaw collector</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {signedFleet
+                ? `Owner-bound signed receipts matching a reported collector role: ${roleSignedCount(/spiderclaw|collector/i)}.`
+                : 'Owner-bound role evidence is unavailable.'}
+              {' '}Collector adapter and governed-action owner binding are unsupported here; this role remains visible as a gap.
+              This page does not issue a Pi 3 enrollment or infer installation.
+            </p>
+          </div>
+          <div className="md:col-span-3 rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Installation evidence:</span> use the existing
+            {' '}<a className="text-accent underline" href="/sovereign-wl-composer/setup">authorized installation receipt feed</a>.
+            A verified receipt reports a signed installation claim and release binding; it does not prove physical presence,
+            current runtime enforcement, or hardware location.
+          </div>
+        </CardContent>
+      </Card>
+
       <Card className="mb-6 glass-panel">
         <CardHeader className="pb-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -413,15 +473,32 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
               </CardTitle>
               <p className="mt-1 text-xs text-muted-foreground">
                  Signed receipt observations for the authenticated Pi owner. This view is separate from {config.organizationName}'s
-                 workspace command fleet ({wlId}); a receipt does not prove physical location, LAN adjacency or hardware identity.
+                 workspace command fleet ({wlId}); it requires owner-bound Ed25519 receipts with fresh issuance and receipt times,
+                 and does not prove physical location or LAN adjacency.
               </p>
             </div>
-            <Badge variant={signedFleet?.nodes.some((node) => node.status === 'online') ? 'success' : 'outline'}>
-              {signedFleet ? `${signedFleet.nodes.filter((node) => node.status === 'online').length}/${signedFleet.nodes.length} recent` : 'Unavailable'}
-            </Badge>
+             <div className="flex items-center gap-2">
+               <Badge variant={signedCounts.recent > 0 ? 'success' : 'outline'}>
+                 {signedFleet ? `${signedCounts.recent}/${signedCounts.total} fresh` : 'Unavailable'}
+               </Badge>
+               <Button variant="outline" size="sm" onClick={() => void loadSignedFleet()}>
+                 <RefreshCw className="w-3 h-3 mr-2" /> Retry receipts
+               </Button>
+             </div>
           </div>
         </CardHeader>
         <CardContent className="pt-0">
+          {signedFleet && (
+            <div className="mb-3 flex flex-wrap gap-2 text-xs" data-testid="signed-fleet-counts">
+              <Badge variant="outline">Owner-bound keys: {signedCounts.total}</Badge>
+              <Badge variant="success">Fresh signed receipts: {signedCounts.recent}</Badge>
+              <Badge variant={signedCounts.stale > 0 ? 'warning' : 'outline'}>Stale / freshness gap: {signedCounts.stale}</Badge>
+              <Badge variant="outline">Enrolled, no verified receipt: {signedCounts.enrolled}</Badge>
+              <span className="self-center text-muted-foreground">
+                Receipt window: {signedFleet.freshnessSeconds}s · captured {relativeTime(signedFleet.capturedAt)}
+              </span>
+            </div>
+          )}
           <div className="divide-y rounded-md border">
             {(signedFleet?.nodes ?? []).map((node) => {
               const live = node.status === 'online';
@@ -436,10 +513,15 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
                   </div>
                   <div className="flex flex-wrap items-center gap-2 pl-4 text-[10px] font-mono text-muted-foreground sm:pl-0">
                     <span>reported ID: {node.nodeId}</span>
-                    <span>· verified {relativeTime(node.lastVerifiedAt)}</span>
+                    <span>· signature verified {relativeTime(node.lastVerifiedAt)}</span>
+                    <span>· server received {relativeTime(node.lastReceivedAt)}</span>
+                    <span>· signed issue {relativeTime(node.lastIssuedAt)}</span>
                     <Badge variant={live ? 'success' : 'outline'} className="text-[9px]">
-                      {live ? 'Recent receipt' : node.status === 'enrolled' ? 'Enrolled, no verified receipt' : 'Stale receipt'}
+                      {signedReceiptStatusLabel(node.status)}
                     </Badge>
+                    {!node.lastReceivedAt && node.status !== 'enrolled' && (
+                      <Badge variant="warning" className="text-[9px]">Receipt freshness gap</Badge>
+                    )}
                   </div>
                 </div>
               );
@@ -448,7 +530,10 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
               <div className="px-3 py-4 text-sm text-muted-foreground">No active signed Pi keys belong to this owner yet. This does not scan the local network.</div>
             )}
             {!signedFleet && (
-              <div role="alert" className="px-3 py-4 text-sm text-muted-foreground">{!authSubject ? 'Sign in with a platform owner account to view signed Pi receipts; this workspace has no account identity for cookie-only sessions.' : signedFleetError || 'Loading owner-scoped signed telemetry…'}</div>
+              <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-3 py-4 text-sm text-muted-foreground">
+                <span>{!authSubject ? 'Sign in with the enrolled Pi fleet owner account to view signed receipts.' : signedFleetError || 'Loading owner-scoped signed telemetry…'}</span>
+                <Button variant="outline" size="sm" onClick={() => void loadSignedFleet()}>Retry owner-scoped receipts</Button>
+              </div>
             )}
           </div>
           <div className="mt-4 border-t pt-4 text-xs text-muted-foreground space-y-2">
@@ -524,13 +609,13 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
                               <div className="flex gap-2 items-center flex-wrap">
                                 <span className="font-semibold font-mono truncate">{node.hostname || node.node_id}</span>
                                 <Badge variant="outline" className="capitalize">{node.health}</Badge>
-                                {node.arc_enrolled && <Badge variant="success">ARC enrolled</Badge>}
+                                {node.arc_enrolled && <Badge variant="outline">ARC shared-bearer enrolled</Badge>}
                                 {node.pending_cmds > 0 && <Badge variant="warning">{node.pending_cmds} pending</Badge>}
                               </div>
                               <div className="text-xs text-muted-foreground mt-1 flex gap-3 flex-wrap">
                                 <span>{node.node_id}</span>
                                 {node.ip_addr && <span>{node.ip_addr}</span>}
-                                <span>Seen {relativeTime(node.last_check_at)}</span>
+                                <span>Operational beacon {relativeTime(node.last_check_at)}</span>
                                 <span>Score {node.health_score}</span>
                               </div>
                             </div>
@@ -561,6 +646,9 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
                               })}
                             </div>
                             {!node.arc_enrolled && <p className="text-xs text-amber-500 mt-3">Commands remain disabled until ARC enrollment is complete.</p>}
+                            <p className="mt-3 text-xs text-muted-foreground">
+                              This HCC last-seen value is legacy operational presence, not a node-signed receipt or proof of physical installation.
+                            </p>
                             {Object.entries(feedback).filter(([key]) => key.startsWith(`${node.node_id}:`)).map(([key, value]) => (
                               value && <div key={key} className="text-xs font-mono text-muted-foreground mt-2">{key.split(':').at(-1)}: {value}</div>
                             ))}
@@ -597,14 +685,20 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
 
       {tab === 'audit' && (
         <Card>
-          <CardHeader><CardTitle className="text-base">Receipt-backed command lifecycle</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle className="text-base">Legacy HCC command lifecycle audit</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              The Hub CRTA seal and challenge-HMAC acknowledgement are legacy shared-bearer command evidence,
+              not an owner-bound Ed25519 node receipt.
+            </p>
+          </CardHeader>
           <CardContent>
             {audit.length === 0 ? <p className="text-sm text-muted-foreground">No commands have been issued for this workspace.</p> : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead><tr className="border-b text-left text-xs text-muted-foreground">
                     <th className="py-2 pr-4">Node</th><th className="py-2 pr-4">Command</th><th className="py-2 pr-4">State</th>
-                    <th className="py-2 pr-4">Issued</th><th className="py-2">CRTA receipt</th>
+                    <th className="py-2 pr-4">Issued</th><th className="py-2">Hub CRTA seal</th>
                   </tr></thead>
                   <tbody>{audit.map((item) => (
                     <tr key={item.id} className="border-b last:border-0">
@@ -628,12 +722,14 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><Cpu className="w-4 h-4" /> ARC node enrollment</CardTitle></CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Issue a distinct one-time credential for a physical Pi. The node is assigned to <span className="font-mono text-foreground">{wlId}</span>.
+                Issue a legacy shared-bearer HMAC credential for a pre-existing workspace node in <span className="font-mono text-foreground">{wlId}</span>.
+                This is operational command-channel enrollment, not a node-signed Ed25519 identity or physical-installation receipt.
+                Do not use it to enroll the dedicated Pi 3 SpiderClaw collector: its owner-bound adapter is unsupported here.
               </p>
               <div>
                 <label className="text-xs text-muted-foreground">Node ID</label>
                 <input value={enrollNodeId} onChange={(event) => setEnrollNodeId(event.target.value)}
-                  placeholder="pi-field-001" className="w-full h-10 mt-1 rounded-md border bg-background px-3 font-mono text-sm" />
+                  placeholder="existing-workspace-node-id" className="w-full h-10 mt-1 rounded-md border bg-background px-3 font-mono text-sm" />
               </div>
               <label className="flex items-start gap-3 border rounded-md p-3">
                 <input type="checkbox" checked={forceReenroll} onChange={(event) => setForceReenroll(event.target.checked)} className="mt-1" />
@@ -670,7 +766,7 @@ function PiFleetContent({ authToken }: { authToken: string | null }) {
       )}
 
       <div className="mt-6 text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
-        <span>Protected admin API</span><span>5-second live refresh</span><span>Per-node HMAC command channel</span>
+        <span>Clerk workspace membership</span><span>5-second live refresh</span><span>Per-node shared-bearer HMAC channel</span>
         <span>CRTA command receipts</span>{lastRefresh && <span>Updated {relativeTime(lastRefresh.toISOString())}</span>}
       </div>
     </div>

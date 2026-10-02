@@ -68,8 +68,8 @@ const router = Router();
 // ── OTComply → CMMC Evidence bridge ───────────────────────────────────────────
 //
 // When a parsed OTComply capture references an exact known CMMC L2 control ID,
-// this helper upserts a no-file artifact and an accepted exact link for that
-// control. It NEVER alters practice status or marks any control as MET.
+// this helper upserts a metadata-only artifact and a review-required exact link
+// for that control. It NEVER alters practice status or marks any control as MET.
 // Returns the artifactId and linkState so callers can attach them to their
 // response.
 
@@ -105,11 +105,15 @@ export async function bridgeOTComplyCapture(params: {
   const ownerEmail = proposedBy ?? OTCOMPLY_SYSTEM_EMAIL;
   const now        = new Date();
   const artifactId = crypto.randomUUID();
+  const provenance = sourceType === "verigate"
+    ? "Server-projected VeriGate run metadata; the persisted bundle root is retained as provenance, but no native document bytes are stored here."
+    : "OTComply metadata-only capture; no native document bytes are stored here. The source hash is retained as provenance metadata and is not a checksum of a locally stored file.";
+  const sourceDescription = `${description ?? `OTComply intelligence capture for ${controlId}`}\nEvidence provenance: ${provenance}`;
 
   try {
     return await db.transaction(async (tx) => {
-      // The partial unique index on (source_type, source_record_id) makes this
-      // insert race-safe. Concurrent bridge attempts converge on one artifact.
+      // The partial unique index on (owner_email, source_type, source_record_id)
+      // makes this tenant-scoped projection race-safe.
       const [inserted] = await tx
         .insert(cmmcEvidenceArtifactsTable)
         .values({
@@ -122,7 +126,7 @@ export async function bridgeOTComplyCapture(params: {
           sizeBytes:        0,
           objectPath:       null,  // no stored file for OTComply-only captures
           sha256:           docHash,
-          description:      description ?? `OTComply intelligence capture for ${controlId}`,
+          description:      sourceDescription,
           receiptId,
           receiptTag,
           receiptPrevTag,
@@ -135,16 +139,11 @@ export async function bridgeOTComplyCapture(params: {
 
       let resolvedArtifactId = inserted?.id;
       if (!resolvedArtifactId) {
-        const sourceIdentity = sourceType === "verigate"
-          ? dbAnd(
-              eq(cmmcEvidenceArtifactsTable.ownerEmail, ownerEmail),
-              eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
-              eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
-            )
-          : dbAnd(
-              eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
-              eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
-            );
+        const sourceIdentity = dbAnd(
+          eq(cmmcEvidenceArtifactsTable.ownerEmail, ownerEmail),
+          eq(cmmcEvidenceArtifactsTable.sourceType, sourceType),
+          eq(cmmcEvidenceArtifactsTable.sourceRecordId, sourceRecordId),
+        );
         const [existing] = await tx
           .select()
           .from(cmmcEvidenceArtifactsTable)
@@ -154,7 +153,7 @@ export async function bridgeOTComplyCapture(params: {
         resolvedArtifactId = existing.id;
       }
 
-      // Artifact and exact accepted link commit or roll back together.
+      // Artifact and exact suggested link commit or roll back together.
       const insertedLinks = await tx
         .insert(cmmcEvidenceLinksTable)
         .values({
@@ -164,12 +163,10 @@ export async function bridgeOTComplyCapture(params: {
           mappingType: "exact",
           confidence:  1.0,
           proposedBy:  ownerEmail,
-          state:       "accepted",
-           rationale:   sourceType === "verigate"
-             ? "Exact CMMC practice selected for a server-verified VeriGate run; reviewer completion remains separate"
-             : "Exact CMMC practice match via OTComply intelligence capture",
-          reviewedBy:  ownerEmail,
-          reviewedAt:  now,
+          state:       "suggested",
+          rationale:   `${sourceType === "verigate" ? "Exact CMMC practice selected for a server-verified VeriGate run" : "Exact CMMC practice match via OTComply intelligence capture"}; independent review required`,
+          reviewedBy:  null,
+          reviewedAt:  null,
         })
         .onConflictDoNothing()
         .returning();
@@ -1673,8 +1670,8 @@ router.post("/evidence/capture", requireAuth, requireAdmin, async (req: Request,
   evccPrevTag = evccTag;
 
   // ── OTComply → CMMC Evidence Registry bridge ─────────────────────────────
-  // For exact known CMMC L2 control IDs, upsert a no-file artifact and an
-  // accepted exact link. This is non-blocking and never alters practice status.
+  // For exact known CMMC L2 control IDs, upsert metadata-only evidence and a
+  // suggested exact mapping for independent review. This never alters posture.
   let evidenceBridge: { evidenceArtifactId?: string; evidenceLinkId?: number; evidenceLinkState?: string } = {};
   const bridgeResult = await bridgeOTComplyCapture({
     controlId:      cap.controlId,

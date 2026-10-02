@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
+import { useUser } from '@clerk/react';
 import {
   ShieldCheck, Database, Key, CheckCircle2, AlertTriangle, Lock, Plus, Link as LinkIcon, RefreshCw, Eye, X, Activity, Play, Check, ShieldAlert, Download, FileJson, FileText, CheckSquare, Clock
 } from 'lucide-react';
@@ -24,6 +25,8 @@ import {
 } from '@/hooks/use-guardian-governor';
 
 export default function GuardianGovernor() {
+  const { user } = useUser();
+  const authUserId = user?.id ?? null;
   const [projectIdInput, setProjectIdInput] = useState<string>('');
   const [projectId, setProjectId] = useState<number | null>(null);
 
@@ -102,8 +105,7 @@ export default function GuardianGovernor() {
       allowedToolActions,
       riskByAction,
       approvalRequired,
-      maxPayloadBytes: 1048576,
-      enabled: true
+      maxPayloadBytes: 1048576
     };
 
     try {
@@ -123,18 +125,41 @@ export default function GuardianGovernor() {
   const [selectedAgent, setSelectedAgent] = useState('');
   const [selectedTool, setSelectedTool] = useState('');
   
-  const [activeProposal, setActiveProposal] = useState<GuardianProposal | null>(null);
-  const [proposalApproved, setProposalApproved] = useState(false);
+  const [activeProposalState, setActiveProposalState] = useState<GuardianProposal | null>(null);
+  const [activeProposalOwnerId, setActiveProposalOwnerId] = useState<string | null>(null);
+  const activeProposal = activeProposalOwnerId === authUserId ? activeProposalState : null;
   const [executionResult, setExecutionResult] = useState<any>(null);
 
   useEffect(() => {
     if (activeProposal && proposalsData?.proposals) {
       const updated = proposalsData.proposals.find(p => p.proposalId === activeProposal.proposalId);
-      if (updated && updated.state !== activeProposal.state) {
-        setActiveProposal(prev => ({ ...prev!, ...updated }));
+      if (updated) {
+        setActiveProposalState(updated);
+        if (updated.resultJson) {
+          let result = updated.resultJson;
+          if (typeof result === 'string') {
+            try { result = JSON.parse(result); } catch {}
+          }
+          setExecutionResult({
+            result,
+            executionReceiptId: updated.executionReceiptId,
+            executionReceiptHash: updated.executionReceiptHash
+          });
+        }
       }
     }
-  }, [proposalsData, activeProposal?.proposalId, activeProposal?.state]);
+  }, [proposalsData, activeProposal?.proposalId]);
+
+  useEffect(() => {
+    setActiveProposalState(null);
+    setActiveProposalOwnerId(null);
+    setExecutionResult(null);
+    setSelectedAgent('');
+    setSelectedTool('');
+    setProposalPayloadStr('{"message": "Hello World"}');
+    setNewAgentId('');
+    setNewToolId('');
+  }, [projectId, authUserId]);
 
   const parsedPayload = useMemo(() => {
     try {
@@ -150,8 +175,9 @@ export default function GuardianGovernor() {
     const proposalId = `req-${Date.now()}`;
     try {
       const res = await proposeAction.mutateAsync({ projectId, proposalId, agentId: selectedAgent, toolId: selectedTool, action, payload: parsedPayload });
-      setActiveProposal(res.proposal);
-      setProposalApproved(false);
+      if (!res?.proposal) throw new Error('The server did not return the created proposal.');
+      setActiveProposalOwnerId(authUserId);
+      setActiveProposalState(res.proposal);
       setExecutionResult(null);
     } catch (e: any) { alert(e.message); }
   };
@@ -163,32 +189,78 @@ export default function GuardianGovernor() {
     return () => clearInterval(interval);
   }, [activeProposal]);
 
-  const isLeaseExpired = activeProposal ? new Date(activeProposal.leaseExpiresAt).getTime() < now : false;
+  const isLeaseExpired = activeProposal ? new Date(activeProposal.leaseExpiresAt).getTime() <= now : false;
+  const proposalApproved = !!activeProposal && !!proposalsData?.proposals.find(
+    proposal => proposal.proposalId === activeProposal.proposalId
+  )?.approvalGranted;
+  const selectedProposalAgent = activeProposal && agentsData?.agents.find(agent => agent.agentId === activeProposal.agentId);
+  const selectedProposalTool = activeProposal && toolsData?.tools.find(tool => tool.toolId === activeProposal.toolId);
+  const selectedProposalPolicy = activeProposal && policiesData?.policies.find(
+    policy => policy.enabled &&
+      policy.version === activeProposal.policyVersion &&
+      policy.digest === activeProposal.policyDigest
+  );
+  const qualifiedActionScope = activeProposal
+    ? `${activeProposal.toolId}:${activeProposal.action}`
+    : '';
+  const actionScopeAllowed = !!selectedProposalTool && !!activeProposal &&
+    (selectedProposalTool.actionScopes.includes(activeProposal.action) ||
+      selectedProposalTool.actionScopes.includes(qualifiedActionScope));
+  const policyActionScopes = selectedProposalPolicy && activeProposal
+    ? selectedProposalPolicy.document.allowedToolActions[activeProposal.toolId] ?? []
+    : [];
+  const policyActionAllowed = !!activeProposal &&
+    policyActionScopes.includes(activeProposal.action);
+  const activeProposalScopeValid = !!activeProposal && !!selectedProposalAgent &&
+    selectedProposalAgent.status === 'active' && !!selectedProposalTool &&
+    selectedProposalTool.status === 'active' &&
+    actionScopeAllowed &&
+    !!selectedProposalPolicy &&
+    selectedProposalPolicy.document.allowedAgentIds.includes(activeProposal.agentId) &&
+    policyActionAllowed;
+  const activeProposalExecutable = !!activeProposal &&
+    activeProposal.state === 'pending' &&
+    !isLeaseExpired &&
+    activeProposalScopeValid;
 
   const handleApprove = async () => {
-    if (!projectId || !activeProposal || isLeaseExpired) return;
+    if (!projectId || !activeProposal || !activeProposalExecutable || isLeaseExpired) return;
     try {
       const res = await approveAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId });
-      setProposalApproved(true);
-      const newExpiry = res.leaseExpiresAt || res.proposal?.leaseExpiresAt || res.approval?.leaseExpiresAt;
-      if (newExpiry) {
-        setActiveProposal(prev => prev ? { ...prev, leaseExpiresAt: newExpiry } : prev);
+      const updatedProposal = res?.proposal || res?.approval?.proposal;
+      if (updatedProposal) {
+        setActiveProposalState(prev => prev?.proposalId === updatedProposal.proposalId ? { ...prev, ...updatedProposal } : prev);
       }
     } catch (e: any) { alert(e.message); }
   };
 
   const handleExecute = async () => {
-    if (!projectId || !activeProposal || isLeaseExpired) return;
+    if (!projectId || !activeProposal || !activeProposalExecutable ||
+        (activeProposal.approvalRequired && !proposalApproved)) return;
     try {
-      const res = await executeAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, leaseId: activeProposal.leaseId, payload: parsedPayload });
+      const res = await executeAction.mutateAsync({ projectId, proposalId: activeProposal.proposalId, leaseId: activeProposal.leaseId, payload: activeProposal.payload });
       setExecutionResult(res);
     } catch (e: any) { alert(e.message); }
   };
 
   const resetFlow = () => {
-    setActiveProposal(null);
-    setProposalApproved(false);
+    setActiveProposalState(null);
+    setActiveProposalOwnerId(null);
     setExecutionResult(null);
+  };
+
+  const loadProposal = (proposal: GuardianProposal) => {
+    setActiveProposalOwnerId(authUserId);
+    setActiveProposalState(proposal);
+    let restoredResult = proposal.resultJson ?? null;
+    if (typeof restoredResult === 'string') {
+      try { restoredResult = JSON.parse(restoredResult); } catch {}
+    }
+    setExecutionResult(restoredResult ? {
+      result: restoredResult,
+      executionReceiptId: proposal.executionReceiptId,
+      executionReceiptHash: proposal.executionReceiptHash
+    } : null);
   };
 
   if (!projectId) {
@@ -239,19 +311,31 @@ export default function GuardianGovernor() {
             </div>
             <h1 className="text-3xl font-bold tracking-tight mb-2">Guardian Posse AI Governor</h1>
             <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-              Define deterministic tool scopes, mandate cryptographic exact-match execution, and issue constrained human approvals for autonomous AI systems.
+              Define deterministic tool scopes, mandate cryptographic exact-match execution, and issue constrained human approvals for autonomous AI systems. This console reports server-backed validation state; it does not claim live containment.
             </p>
           </div>
           
-          <button 
-            onClick={() => exportEvidence.mutate({ projectId })}
-            disabled={exportEvidence.isPending}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
-            aria-label="Download Evidence JSON"
-          >
-            <Download className="w-4 h-4" />
-            Download Evidence
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setProjectIdInput('');
+                setProjectId(null);
+              }}
+              data-testid="switch-project"
+              className="px-3 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
+            >
+              Switch Project
+            </button>
+            <button
+              onClick={() => exportEvidence.mutate({ projectId })}
+              disabled={exportEvidence.isPending}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-card border border-border hover:bg-muted/50 transition-colors text-sm font-semibold"
+              aria-label="Download Evidence JSON"
+            >
+              <Download className="w-4 h-4" />
+              Download Evidence
+            </button>
+          </div>
         </div>
 
         {/* Evidence Verification Warning */}
@@ -348,9 +432,14 @@ export default function GuardianGovernor() {
                         onClick={resetFlow}
                         className="w-full py-2.5 bg-muted/40 text-foreground border border-border text-sm font-semibold rounded-lg hover:bg-muted/60 transition-colors"
                       >
-                        Discard Proposal & Start Over
+                         Clear Selection & Start Over
                       </button>
                     )}
+                     {activeProposal && (
+                       <p className="text-xs text-muted-foreground">
+                         Clearing this browser selection does not revoke server authority. Revoke its agent or tool, or activate a replacement policy, to invalidate a pending scope.
+                       </p>
+                     )}
                  </div>
               </div>
 
@@ -366,13 +455,25 @@ export default function GuardianGovernor() {
                  ) : (
                    <div className="space-y-4">
                      <div className="p-3 bg-background/50 border border-border/60 rounded-lg space-y-2">
+                        <div className="flex justify-between text-xs font-mono">
+                          <span className="text-muted-foreground">Proposal:</span>
+                          <span className="text-foreground">{activeProposal.proposalId}</span>
+                        </div>
+                        <div className="flex justify-between text-xs font-mono">
+                          <span className="text-muted-foreground">Actor / Scope:</span>
+                          <span className="text-foreground">{activeProposal.agentId} · {activeProposal.toolId}/{activeProposal.action}</span>
+                        </div>
+                        <div className="flex justify-between text-xs font-mono">
+                          <span className="text-muted-foreground">State:</span>
+                          <span className="text-foreground">{activeProposal.state?.toUpperCase() ?? 'UNKNOWN'}</span>
+                        </div>
                        <div className="flex justify-between text-xs font-mono">
                          <span className="text-muted-foreground">Lease ID:</span>
                          <span className="text-foreground">{activeProposal.leaseId}</span>
                        </div>
                        <div className="flex justify-between text-xs font-mono">
                          <span className="text-muted-foreground">Expiration:</span>
-                         <span className={new Date(activeProposal.leaseExpiresAt) < new Date() ? "text-red-400" : "text-emerald-400"}>
+                          <span className={isLeaseExpired ? "text-red-400" : "text-emerald-400"}>
                            {new Date(activeProposal.leaseExpiresAt).toLocaleTimeString()}
                          </span>
                        </div>
@@ -386,7 +487,7 @@ export default function GuardianGovernor() {
                        </div>
                      </div>
 
-                     {activeProposal.approvalRequired && !proposalApproved && !executionResult && (
+                      {activeProposal.approvalRequired && !proposalApproved && !executionResult && activeProposal.state === 'pending' && (
                        <div className={`p-4 border rounded-lg space-y-3 ${isLeaseExpired ? 'border-red-500/30 bg-red-500/5' : 'border-amber-500/30 bg-amber-500/5'}`} data-testid="approval-step">
                          <div className={`flex items-center gap-2 text-sm font-semibold ${isLeaseExpired ? 'text-red-400' : 'text-amber-400'}`}>
                            {isLeaseExpired ? <AlertTriangle className="w-4 h-4" /> : <ShieldAlert className="w-4 h-4" />}
@@ -395,11 +496,12 @@ export default function GuardianGovernor() {
                          <p className={`text-xs leading-relaxed ${isLeaseExpired ? 'text-red-400/80' : 'text-muted-foreground'}`}>
                            {isLeaseExpired 
                              ? 'The lease for this proposal has expired. You must compose a new proposal.'
-                             : <>Policy v{activeProposal.policyVersion} mandates explicit approval for the `<strong className="text-foreground">{activeProposal.action}</strong>` action. Verify the exact payload hash `<strong className="font-mono text-foreground">{activeProposal.payloadHash.substring(0, 16)}...</strong>` matches your intent.</>}
+                              : <>Policy v{activeProposal.policyVersion} mandates explicit approval for <strong className="text-foreground">{activeProposal.agentId} · {activeProposal.toolId}/{activeProposal.action}</strong>. Confirm this payload hash matches your intent: <strong className="font-mono text-foreground">{activeProposal.payloadHash.substring(0, 16)}...</strong>.</>}
                          </p>
+                          {!activeProposalScopeValid && <p className="text-xs text-red-400">The actor, tool scope, or active policy no longer matches this proposal.</p>}
                          <button 
                            onClick={handleApprove}
-                           disabled={approveAction.isPending || isLeaseExpired}
+                            disabled={approveAction.isPending || isLeaseExpired || !activeProposalScopeValid}
                            className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
                              isLeaseExpired 
                                ? 'bg-red-500/50 cursor-not-allowed opacity-50' 
@@ -411,35 +513,42 @@ export default function GuardianGovernor() {
                        </div>
                      )}
 
-                     {(proposalApproved || !activeProposal.approvalRequired) && !executionResult && (
+                      {(proposalApproved || !activeProposal.approvalRequired) && !executionResult && activeProposal.state === 'pending' && (
                        <div className={`p-4 border rounded-lg space-y-3 ${isLeaseExpired ? 'border-red-500/30 bg-red-500/5' : 'border-emerald-500/30 bg-emerald-500/5'}`}>
                          <div className={`flex items-center gap-2 text-sm font-semibold ${isLeaseExpired ? 'text-red-400' : 'text-emerald-400'}`}>
                            {isLeaseExpired ? <AlertTriangle className="w-4 h-4" /> : <CheckSquare className="w-4 h-4" />}
-                           {isLeaseExpired ? 'Lease Expired' : 'Ready for Execution'}
+                            {isLeaseExpired ? 'Lease Expired' : 'Ready to Submit'}
                          </div>
                          <p className={`text-xs leading-relaxed ${isLeaseExpired ? 'text-red-400/80' : 'text-emerald-400/80'}`}>
                            {isLeaseExpired 
                              ? 'The lease for this proposal has expired. You must compose a new proposal.'
-                             : 'Proposal is authorized and lease is active. The system will reject any payload that does not exact-match the proposed hash.'}
+                              : 'Latest server-backed proposal, approval, scope, and policy data indicate eligibility to submit. The server revalidates eligibility and the exact-match hash; execution uses the stored proposal payload.'}
                          </p>
+                          {!activeProposalScopeValid && <p className="text-xs text-red-400">Execution is disabled because the actor, exact tool scope, or matching active policy changed.</p>}
                          <button 
                            onClick={handleExecute}
-                           disabled={executeAction.isPending || isLeaseExpired}
+                            disabled={executeAction.isPending || !activeProposalExecutable}
                            className={`w-full py-2 text-white text-sm font-semibold rounded-md transition-colors ${
-                             isLeaseExpired 
+                              !activeProposalExecutable
                                ? 'bg-red-500/50 cursor-not-allowed opacity-50' 
                                : 'bg-emerald-500 hover:bg-emerald-600'
                            }`}
                          >
-                           {executeAction.isPending ? 'Executing...' : isLeaseExpired ? 'Expired' : 'Execute Authorized Action'}
+                            {executeAction.isPending ? 'Executing...' : isLeaseExpired ? 'Expired' : !activeProposalScopeValid ? 'Scope or Policy Changed' : activeProposal.state !== 'pending' ? 'Proposal Not Pending' : 'Execute Authorized Action'}
                          </button>
                        </div>
                      )}
 
+                      {activeProposal.state !== 'pending' && !executionResult && (
+                        <div className="p-4 border border-border/60 bg-background/40 rounded-lg text-sm">
+                          Proposal is terminal ({activeProposal.state}). It can be inspected here but not approved or executed.
+                        </div>
+                      )}
+
                      {executionResult && (
                        <div className="p-4 border border-blue-500/30 bg-blue-500/5 rounded-lg space-y-3">
                          <div className="flex items-center gap-2 text-blue-400 text-sm font-semibold">
-                           <CheckCircle2 className="w-4 h-4" /> Execution Complete
+                            <CheckCircle2 className="w-4 h-4" /> Execution Endpoint Response
                          </div>
                          {(executionResult.executionReceiptId || executionResult.executionReceiptHash) && (
                            <div className="flex flex-col gap-1 text-[10px] font-mono text-blue-300/80 mb-2">
@@ -461,17 +570,23 @@ export default function GuardianGovernor() {
             {/* Recent Actions History */}
             <div className="rounded-xl border border-border/60 bg-card/10 overflow-hidden relative p-5">
                <h2 className="text-sm font-semibold mb-4">Recent Proposals</h2>
-               {proposalsLoading ? <div className="text-sm text-muted-foreground">Loading...</div> : proposalsData?.proposals.length === 0 ? <div className="text-sm text-muted-foreground">No recent proposals.</div> : (
+               {proposalsLoading ? <div className="text-sm text-muted-foreground">Loading...</div> : !proposalsData?.proposals.length ? <div className="text-sm text-muted-foreground">No recent proposals.</div> : (
                   <div className="divide-y divide-border/40 max-h-64 overflow-y-auto pr-2">
                     {proposalsData?.proposals.map(prop => (
                        <div key={prop.id} className="py-3 flex items-center justify-between text-sm">
                          <div>
                            <div className="font-mono text-xs">{prop.proposalId}</div>
                            <div className="text-[10px] text-muted-foreground">{prop.agentId} • {prop.toolId} ({prop.action})</div>
+                            {prop.executionReceiptId && <div className="text-[10px] text-muted-foreground">Receipt: {prop.executionReceiptId}</div>}
                          </div>
-                         <Badge variant="outline" className={`text-[10px] ${prop.state === 'executed' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : prop.state === 'executing' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : prop.state === 'pending' ? 'text-amber-400 border-amber-500/30 bg-amber-500/10' : prop.state === 'failed' || prop.state === 'invalidated' || prop.state === 'denied' ? 'text-red-400 border-red-500/30 bg-red-500/10' : 'text-muted-foreground bg-muted/30 border-border/50'}`}>
-                           {prop.state.toUpperCase()}
-                         </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className={`text-[10px] ${prop.state === 'executed' ? 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10' : prop.state === 'executing' ? 'text-blue-400 border-blue-500/30 bg-blue-500/10' : prop.state === 'pending' ? 'text-amber-400 border-amber-500/30 bg-amber-500/10' : prop.state === 'failed' || prop.state === 'invalidated' || prop.state === 'denied' || prop.state === 'expired' ? 'text-red-400 border-red-500/30 bg-red-500/10' : 'text-muted-foreground bg-muted/30 border-border/50'}`}>
+                              {prop.state.toUpperCase()}
+                            </Badge>
+                            <button onClick={() => loadProposal(prop)} className="text-xs text-primary hover:underline">
+                              {prop.state === 'pending' ? 'Resume' : 'Inspect'}
+                            </button>
+                          </div>
                        </div>
                     ))}
                   </div>

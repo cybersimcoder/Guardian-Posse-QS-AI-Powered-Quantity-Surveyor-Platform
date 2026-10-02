@@ -1,31 +1,119 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Mail, KeyRound, Loader2, CheckCircle2, AlertCircle, Shield } from 'lucide-react';
 import { getApiBase } from '@/lib/api';
-import { setToken } from '@/lib/auth';
+import { authRetryDelayMs, hasClerkProviderConfig, setToken } from '@/lib/auth';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  clerkEnabled?: boolean;
+  onClerkSignIn?: () => void;
+  onSignedIn?: () => void;
 }
 
 type Step = 'email' | 'otp' | 'done';
 
-export default function SignInModal({ open, onClose }: Props) {
+let otpCooldownUntil = 0;
+
+export default function SignInModal({
+  open,
+  onClose,
+  clerkEnabled = hasClerkProviderConfig(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY),
+  onClerkSignIn,
+  onSignedIn,
+}: Props) {
   const [step, setStep]       = useState<Step>('email');
   const [email, setEmail]     = useState('');
   const [code, setCode]       = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError]     = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [cooldownSeconds, setCooldownSeconds] = useState(() =>
+    Math.max(0, Math.ceil((otpCooldownUntil - Date.now()) / 1000)),
+  );
+  const requestInFlightRef = useRef(false);
+  const requestGenerationRef = useRef(0);
+  const requestControllerRef = useRef<AbortController | null>(null);
+  const cooldownUntilRef = useRef(otpCooldownUntil);
+  const mountedRef = useRef(true);
+  const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function updateCooldownFromTimestamp() {
+    cooldownUntilRef.current = Math.max(cooldownUntilRef.current, otpCooldownUntil);
+    const remainingMs = cooldownUntilRef.current - Date.now();
+    if (remainingMs <= 0) {
+      cooldownUntilRef.current = 0;
+      otpCooldownUntil = 0;
+    }
+    const seconds = Math.max(0, Math.ceil(Math.max(0, remainingMs) / 1000));
+    if (mountedRef.current) setCooldownSeconds(seconds);
+    return seconds;
+  }
+
+  function applyOtpCooldown(
+    response: Response,
+    body: { retryAfterMs?: unknown },
+    message: (seconds: number) => string,
+    showError: boolean,
+  ) {
+    const delayMs = authRetryDelayMs(response, body) ?? 60_000;
+    otpCooldownUntil = Math.max(otpCooldownUntil, Date.now() + delayMs);
+    cooldownUntilRef.current = Math.max(cooldownUntilRef.current, otpCooldownUntil);
+    const seconds = updateCooldownFromTimestamp();
+    if (showError && mountedRef.current) setError(message(seconds));
+  }
+
+  useEffect(() => {
+    if (!open || cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      updateCooldownFromTimestamp();
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [open, cooldownSeconds > 0]);
+
+  useEffect(() => {
+    if (open) updateCooldownFromTimestamp();
+  }, [open]);
+
+  useEffect(() => () => {
+    mountedRef.current = false;
+    requestGenerationRef.current += 1;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    requestInFlightRef.current = false;
+    if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    if (open) updateCooldownFromTimestamp();
+    else {
+      invalidatePendingRequest();
+      if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+      completionTimerRef.current = null;
+      setLoading(false);
+    }
+  }, [open]);
+
+  function invalidatePendingRequest() {
+    requestGenerationRef.current += 1;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    requestInFlightRef.current = false;
+  }
 
   function reset() {
+    if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+    completionTimerRef.current = null;
+    invalidatePendingRequest();
     setStep('email');
     setEmail('');
     setCode('');
     setError(null);
     setLoading(false);
     setIsAdmin(false);
+    updateCooldownFromTimestamp();
   }
 
   function handleClose() {
@@ -33,13 +121,29 @@ export default function SignInModal({ open, onClose }: Props) {
     onClose();
   }
 
+  function handleClerkSignIn() {
+    if (onClerkSignIn) {
+      onClerkSignIn();
+      return;
+    }
+    const basePath = (import.meta.env.BASE_URL ?? '').replace(/\/$/, '');
+    window.location.assign(`${basePath}/sign-in`);
+  }
+
   async function sendOtp(e: React.FormEvent) {
     e.preventDefault();
+    if (requestInFlightRef.current || Date.now() < cooldownUntilRef.current) return;
     const trimmed = email.trim().toLowerCase();
     if (!trimmed.includes('@')) {
       setError('Enter a valid email address.');
       return;
     }
+    requestInFlightRef.current = true;
+    const requestId = ++requestGenerationRef.current;
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
+    const isCurrentRequest = () =>
+      requestGenerationRef.current === requestId && !controller.signal.aborted;
     setLoading(true);
     setError(null);
     try {
@@ -48,27 +152,49 @@ export default function SignInModal({ open, onClose }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: trimmed }),
+        signal: controller.signal,
       });
-      const body = await res.json() as { sent?: boolean; error?: string };
+      const body = await res.json() as { sent?: boolean; error?: string; retryAfterMs?: number; retryAfter?: string | number };
+      if (res.status === 429) {
+        applyOtpCooldown(res, body, seconds =>
+          `Too many code requests. Please wait ${seconds} seconds before requesting another code.`,
+        isCurrentRequest());
+      }
+      if (!isCurrentRequest()) return;
       if (!res.ok) {
-        setError(body.error ?? `Server error (HTTP ${res.status})`);
+        if (res.status !== 429) {
+          setError(body.error ?? `Server error (HTTP ${res.status})`);
+        }
         return;
       }
       setStep('otp');
-    } catch {
-      setError('Network error — could not reach the API.');
+    } catch (err) {
+      if (isCurrentRequest()) {
+        setError(err instanceof Error ? err.message : 'Network error — could not reach the API.');
+      }
     } finally {
-      setLoading(false);
+      if (requestGenerationRef.current === requestId) {
+        requestInFlightRef.current = false;
+        requestControllerRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
   async function verifyOtp(e: React.FormEvent) {
     e.preventDefault();
+    if (requestInFlightRef.current || Date.now() < cooldownUntilRef.current) return;
     const trimmedCode = code.trim();
     if (trimmedCode.length !== 6) {
       setError('Enter the 6-digit code from your email.');
       return;
     }
+    requestInFlightRef.current = true;
+    const requestId = ++requestGenerationRef.current;
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
+    const isCurrentRequest = () =>
+      requestGenerationRef.current === requestId && !controller.signal.aborted;
     setLoading(true);
     setError(null);
     try {
@@ -77,10 +203,23 @@ export default function SignInModal({ open, onClose }: Props) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase(), code: trimmedCode }),
+        signal: controller.signal,
       });
-      const body = await res.json() as { token?: string; isAdmin?: boolean; error?: string };
+      const body = await res.json() as {
+        token?: string;
+        isAdmin?: boolean;
+        error?: string;
+        retryAfterMs?: number;
+        retryAfter?: string | number;
+      };
+      if (res.status === 429) {
+        applyOtpCooldown(res, body, seconds =>
+          `Too many verification attempts. Please wait ${seconds} seconds before trying again.`,
+        isCurrentRequest());
+      }
+      if (!isCurrentRequest()) return;
       if (!res.ok) {
-        setError(body.error ?? `Server error (HTTP ${res.status})`);
+        if (res.status !== 429) setError(body.error ?? `Server error (HTTP ${res.status})`);
         return;
       }
       if (!body.token) {
@@ -90,12 +229,22 @@ export default function SignInModal({ open, onClose }: Props) {
       setToken(body.token);
       setIsAdmin(!!body.isAdmin);
       setStep('done');
+      if (onSignedIn) {
+        onSignedIn();
+        return;
+      }
       // Auto-close after 1.5 s
-      setTimeout(() => { reset(); onClose(); }, 1500);
-    } catch {
-      setError('Network error — could not reach the API.');
+      completionTimerRef.current = setTimeout(() => { reset(); onClose(); }, 1500);
+    } catch (err) {
+      if (isCurrentRequest()) {
+        setError(err instanceof Error ? err.message : 'Network error — could not reach the API.');
+      }
     } finally {
-      setLoading(false);
+      if (requestGenerationRef.current === requestId) {
+        requestInFlightRef.current = false;
+        requestControllerRef.current = null;
+        setLoading(false);
+      }
     }
   }
 
@@ -150,7 +299,24 @@ export default function SignInModal({ open, onClose }: Props) {
 
               {/* Step: email */}
               {step === 'email' && (
-                <form onSubmit={sendOtp} className="space-y-4">
+                <div className="space-y-4">
+                  {clerkEnabled && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleClerkSignIn}
+                        className="w-full flex items-center justify-center gap-2 py-2.5 border border-border/70 bg-background text-sm font-semibold rounded hover:bg-muted/40 transition-colors"
+                      >
+                        Continue with Google
+                      </button>
+                      <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 uppercase tracking-wider">
+                        <span className="h-px bg-border/70 flex-1" />
+                        or continue with email
+                        <span className="h-px bg-border/70 flex-1" />
+                      </div>
+                    </>
+                  )}
+                  <form onSubmit={sendOtp} className="space-y-4">
                   <div>
                     <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
                       Email address
@@ -170,7 +336,7 @@ export default function SignInModal({ open, onClose }: Props) {
                   </div>
 
                   {error && (
-                    <div className="flex items-start gap-2 text-xs text-red-400 bg-red-900/20 border border-red-700/30 rounded px-3 py-2">
+                    <div role="alert" className="flex items-start gap-2 text-xs text-red-400 bg-red-900/20 border border-red-700/30 rounded px-3 py-2">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       {error}
                     </div>
@@ -178,17 +344,18 @@ export default function SignInModal({ open, onClose }: Props) {
 
                   <button
                     type="submit"
-                    disabled={loading || !email.trim()}
+                    disabled={loading || cooldownSeconds > 0 || !email.trim()}
                     className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
-                    {loading ? 'Sending…' : 'Send verification code'}
+                    {loading ? 'Sending…' : cooldownSeconds > 0 ? `Try again in ${cooldownSeconds}s` : 'Send verification code'}
                   </button>
 
                   <p className="text-[10px] text-muted-foreground/60 text-center">
                     A 6-digit code will be sent to your email. Admin access requires an authorised address.
                   </p>
-                </form>
+                  </form>
+                </div>
               )}
 
               {/* Step: otp */}
@@ -222,7 +389,7 @@ export default function SignInModal({ open, onClose }: Props) {
                   </div>
 
                   {error && (
-                    <div className="flex items-start gap-2 text-xs text-red-400 bg-red-900/20 border border-red-700/30 rounded px-3 py-2">
+                    <div role="alert" className="flex items-start gap-2 text-xs text-red-400 bg-red-900/20 border border-red-700/30 rounded px-3 py-2">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                       {error}
                     </div>
@@ -230,11 +397,11 @@ export default function SignInModal({ open, onClose }: Props) {
 
                   <button
                     type="submit"
-                    disabled={loading || code.length !== 6}
+                    disabled={loading || cooldownSeconds > 0 || code.length !== 6}
                     className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                   >
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
-                    {loading ? 'Verifying…' : 'Verify & sign in'}
+                    {loading ? 'Verifying…' : cooldownSeconds > 0 ? `Try again in ${cooldownSeconds}s` : 'Verify & sign in'}
                   </button>
 
                   <button

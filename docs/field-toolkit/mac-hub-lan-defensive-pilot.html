@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guardian Posse — Mac Hub LAN Defensive Pilot</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#152536;background:#edf2f6}
+body{max-width:1000px;margin:32px auto;padding:0 22px}main{background:white;padding:32px;border:1px solid #d5dfe7;border-radius:12px}
+h1{font-size:30px;margin:8px 0}h2{font-size:21px;margin-top:30px}h3{font-size:17px}p,li,td,th{line-height:1.55}a{color:#075c92}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;color:#34586f}.status{display:inline-block;padding:7px 12px;background:#fff0cf;border:1px solid #dba54d;border-radius:6px;font-weight:700}
+.note{padding:14px 18px;background:#eef5fa;border-left:4px solid #19749c}.warn{background:#fff6e7;border-color:#b87912}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:12px;border:1px solid #d8e1e8;vertical-align:top}th{background:#edf3f7}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#142536;color:#f4f7fa;padding:16px;border-radius:6px}code{font-family:ui-monospace,monospace;font-size:13px}
+.small{font-size:13px;color:#4c6272}.checklist li{margin-bottom:9px}.checklist input{margin-right:8px}
+@media(max-width:650px){main{padding:20px}body{padding:0 10px}table{font-size:12px}td,th{padding:7px}h1{font-size:25px}}
+@media print{body{margin:0;padding:0;background:white}main{border:0;padding:0}pre{background:#f2f4f6;color:#152536;border:1px solid #ccc}h2,h3{break-after:avoid}tr,.note,pre{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">GUARDIAN POSSE · OPERATOR PREPARATION · 2026-10-01</div>
+<h1>Mac Hub LAN Defensive Pilot</h1>
+<p class="status">PROPOSED · NOT AUTHORIZED FOR LIVE EXECUTION</p>
+<p>Selected environment: the operator-owned Mac Hub LAN. <strong>Operator-reported target: <code>192.168.68.54</code>, single host only.</strong> Its current address-to-host identity has not been independently verified. The test window, approved service ports, management exceptions, and Pi 3 enrollment are not yet supplied. This document prepares the scope; it neither runs tests nor changes the network.</p>
+<div class="note"><strong>Intended sequence:</strong> Pi 2 assessment → verified finding → reviewed ATT&amp;CK mapping → exact-target approval → supported defensive adapter → independent Pi 2 retest. A catalogue entry, queued command, signed observation, or healthy API does not prove successful containment.</div>
+
+<h2>1. Preserve the working installation</h2>
+<ul>
+<li>Keep Sovereign Pi 1, HaK5 Pen Testing Pi 2, and intended SpiderClaw Pi 3 separate, with independent owner-bound identities and credentials.</li>
+<li>Do not start <code>/mission</code>, run installers, migrate the database, rotate keys, restart native services, or overwrite runtime/state directories during this baseline.</li>
+<li>Preserve the existing Mac Hub management session and required Pi-to-Hub flows. An occupied port on a running Hub is not permission to stop its owning process.</li>
+<li>Keep local model access loopback-only. Nucleus or other existing LAN services require their own documented client/transport policy; do not close them merely because they listen on the LAN.</li>
+<li>The earlier reviewed Mac source pin does not automatically include subsequent development hardening. No fresh hardware installation or signed customer release is established by this document.</li>
+</ul>
+
+<h2>2. Local-only baseline, before any remote probes</h2>
+<p>On the physical Mac, an operator may collect these read-only observations locally. Do not run them on the cloud workspace and call the result Mac evidence. Do not paste credentials, environment-file contents, private keys, packet payloads, or personal data into reports.</p>
+<pre><code>sw_vers
+uname -m
+lsof -nP -iTCP -sTCP:LISTEN -Fpcn
+
+# From an already reviewed local repository checkout:
+bash scripts/offline/check-hub-port-collisions.sh --local-config-only</code></pre>
+<p class="small">The lsof field selection reports process IDs, command names, and listener endpoints without the username column. Record output, errors, exit status, capture time, and reviewed source identity locally. The collision script is a startup preflight: occupied ports can produce a nonzero result on a healthy running Hub. Missing permissions, missing probes, timeouts, incomplete output, or malformed JSON remain UNKNOWN. This is not a complete UDP or privileged-process inventory.</p>
+<p>The existing <code>verify-hub-ports.sh</code> also performs connection probes, including LAN reachability. It is not part of this local-only stage. Reserve it for the approved host/window; it cannot prove reachability from Pi 2 merely by connecting from the Mac itself. Do not invoke hardening scripts, firewall commands, or its legacy <code>--fix</code> option during preparation.</p>
+
+<h2>3. Proposed checks and ATT&amp;CK references</h2>
+<p>These are defensive review mappings, not approved attack simulations, technique-coverage claims, or proof that exploitation was prevented. Every live check needs separate scope approval.</p>
+<table>
+<thead><tr><th>Reference</th><th>Proposed bounded check</th><th>Required evidence and limit</th></tr></thead>
+<tbody>
+<tr><td><a href="https://attack.mitre.org/techniques/T1046/">T1046 · Network Service Discovery</a></td><td>From Pi 2, measure TCP reachability to the exact Mac IP and only operator-approved service ports.</td><td>Compare with the Mac listener baseline and named-client policy. No subnet discovery, UDP sweep, vulnerability scripts, or assumption that all reachable ports should close.</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1190/">T1190 · Exploit Public-Facing Application</a></td><td>Review API exposure and patch status. On approved LAN routes, perform bounded authentication-denial checks without real credentials or exploit payloads.</td><td>Public health routes may legitimately return success; protected routes must deny unauthorized access without side effects. A LAN API is not automatically public-facing. CORS is neither authentication nor a firewall, and these checks do not execute T1190.</td></tr>
+<tr><td><a href="https://attack.mitre.org/techniques/T1059/">T1059 · Command and Scripting Interpreter</a></td><td>Exercise synthetic command-policy fixtures for off-target parameters, unapproved tools, expiry, replay, and revocation.</td><td>No arbitrary shell payloads on the Mac. Live admission remains blocked until the actual executable destination is policy-bound and the exact enrolled node supplies signed, replay-safe authority.</td></tr>
+</tbody></table>
+
+<h2>4. Safety envelope for the proposed first remote pass</h2>
+<ul>
+<li>Proposed exact target: <code>192.168.68.54</code> only. Reverify the address-to-host binding before any approved live pass. No subnet ranges, neighbors, router/APs, third-party endpoints, or production-domain testing.</li>
+<li>Named TCP ports only; proposed ceiling: one connection/request per second, one pass, three-second per-attempt timeout, and no automatic retries. These limits still require approval.</li>
+<li>No password guessing, exploit execution, load tests, captures of other users' traffic, persistence, honeypot deployment, process termination, isolation, or firewall changes.</li>
+<li>Stop on operator request, scope ambiguity, management-session loss, new service instability, unexpected side effects, or an unavailable identity/authority check. Never automatically “repair” a failed probe.</li>
+<li>Any future defensive change needs a separate exact rule/action approval, protected management exceptions, an executable rollback, supported adapter, and measured retest. Rollback preparation is required even though the workspace checkpoint currently has no new successful rollback point.</li>
+</ul>
+
+<h2>5. Tool catalogue observations</h2>
+<p>Public pages inspected: <a href="https://gpcybersecurity.com/">gpcybersecurity.com</a> and <a href="https://gpcybersecurity.com/services">its services page</a>. The services page describes seven managed security-agent families, six OpenClaw scan types, eight PCAP War Room tools, and 42 Cisco auditor checks. These are different counting units, not a deduplicated executable inventory.</p>
+<p>An unauthenticated fetch of the linked <a href="https://gpcybersecurity.com/vps/dashboard">VPS Command Center</a> returned landing-page content rather than an inventory. No 1,800-row installed-tool manifest was obtained from the pages inspected. This does not establish that the inventory is absent behind sign-in.</p>
+<p>Before selecting tools, retain an owner-approved inventory export with stable tool ID, version, executable/adapter identity, supported OS/architecture, execution node, allowed arguments and target derivation, privilege requirement, installation evidence, signature/hash provenance, and approved policy. Separate <strong>Installed &amp; Measured</strong>, <strong>Implemented but Unqualified</strong>, <strong>Reference-only</strong>, and <strong>Proposed</strong>. Never execute instructions captured in findings.</p>
+
+<h2>6. Readiness gates — currently unaccepted</h2>
+<ul class="checklist">
+<li><label><input type="checkbox">Reported Mac IP 192.168.68.54 verified on the target; approved service/management-client list recorded.</label></li>
+<li><label><input type="checkbox">Named operator, testing window/timezone, exclusions, and stop conditions approved.</label></li>
+<li><label><input type="checkbox">Fresh Pi 2 owner-bound identity verified; Pi 3 physical status and independent enrollment verified.</label></li>
+<li><label><input type="checkbox">Local Mac baseline collected; probe gaps and native JSON acceptance resolved.</label></li>
+<li><label><input type="checkbox">Installed executable inventory retained; selected tools and adapters individually qualified.</label></li>
+<li><label><input type="checkbox">Executable-target binding, signed dispatch, durable replay rejection, expiry, and revocation verified for every selected executor.</label></li>
+<li><label><input type="checkbox">Exact defensive change, management exceptions, rollback, and independent retest accepted.</label></li>
+</ul>
+<p class="small">Checkboxes are planning aids only. Checking a box is not a signed approval or retained evidence. Record terminal outcomes as completed, denied, failed, expired, interrupted, or not run; missing outcomes remain gaps.</p>
+<div class="note warn"><strong>Current evidence boundary:</strong> Development API hardening has focused source-test/build evidence only. The previous focused pass had 83 passing tests and one platform-specific skip. The dependency scan reported 18 high advisories; the static scan was incomplete; the latest full suite was not green. Those results do not establish physical Mac/Pi readiness, a deployable signed release, or an effective defensive fleet.</div>
+<p class="small">Prepared from reviewed workspace scripts and public pages fetched on 2026-10-01. No live Mac/Pi test, production scan, or enforcement action was performed. Print this self-contained document through the browser's Print dialog if a PDF working copy is needed.</p>
+</main></body></html>

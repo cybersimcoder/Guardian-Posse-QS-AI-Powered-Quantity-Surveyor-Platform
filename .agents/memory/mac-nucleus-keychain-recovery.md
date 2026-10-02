@@ -19,3 +19,16 @@ sequence continuity despite valid existing key material.
 and build the reviewed loader fix on the copied Mac repository with an exact
 source guard, then verify processes and receipts separately. Never rerun
 credential initialization, rotate keys, or print private bytes or identifiers.
+
+Keep inspection source separate from live identity custody. A clean review clone
+does not need a copy of the operational credentials to inspect their correspondence.
+
+**Why:** A user-reported read-only preflight blocked identity availability in a
+fresh clone, while the verified checker explicitly directed at the existing Hub
+state returned MATCH for both roles. The default lookup location was the problem,
+not evidence that preserved keys were missing or invalid.
+
+**How to apply:** Determine the existing runtime from the narrowly inspected Hub
+service configuration and direct the reviewed checker at the existing credential
+directory for that invocation only. Do not copy credentials into an inspection
+clone, recreate state, or treat MATCH as live-process, enrollment, or release proof.

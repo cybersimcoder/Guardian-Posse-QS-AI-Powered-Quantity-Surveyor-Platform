@@ -81,14 +81,14 @@ describe('Layout component responsive behavior', () => {
     expect(mainArea).toHaveClass('h-[100dvh]');
   });
 
-  it('includes the Guardian Posse product destinations in the sidebar cluster', () => {
+  it('removes Plan & commit and the three requested links while preserving other CRM tools', () => {
     renderLayout();
-
-    expect(screen.getByRole('link', { name: 'Products catalogue' })).toHaveAttribute('href', '/products');
-    expect(screen.getByRole('link', { name: 'SpiderClaw Standalone' })).toHaveAttribute(
-      'href',
-      '/guardianposse-grid/spiderclaw-standalone',
-    );
+    expect(screen.queryByRole('heading', { name: /plan & commit/i })).not.toBeInTheDocument();
+    for (const name of ['Pre-Meeting Brief', 'Products catalogue', 'SpiderClaw Standalone']) {
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole('link', { name: 'Meetings' })).toHaveAttribute('href', '/meetings');
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '/projects');
   });
 
   it('orders every CRM route by use from defining the work to reviewing its record', () => {
@@ -99,7 +99,7 @@ describe('Layout component responsive behavior', () => {
       '/',
       '/cm-standards', '/cm-process',
       '/convention', '/leads', '/contacts', '/clients',
-      '/brief', '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
+      '/meetings', '/sales-ai', '/deals', '/pipeline', '/projects',
       '/doc-intelligence', '/work-orders',
       '/communications', '/secure-comms', '/agent-comms', '/recruiting-moderation',
       '/platform-alignment', '/pi-node-status', '/sovereign-pi',
@@ -108,11 +108,10 @@ describe('Layout component responsive behavior', () => {
     expect(Array.from(nav.querySelectorAll('h2'), heading => heading.textContent?.trim())).toEqual([
       '01 Define the rules',
       '02 Discover & qualify',
-      '03 Plan & commit',
-      '04 Execute & coordinate',
-      '05 Review the record',
+      '03 Execute & coordinate',
+      '04 Review the record',
     ]);
-    expect(nav).toHaveTextContent('AI-assisted meeting prep');
+    expect(nav).not.toHaveTextContent('AI-assisted meeting prep');
     expect(nav).toHaveTextContent('Governed sales-note intake');
     expect(nav).toHaveTextContent('Review and route one document');
   });

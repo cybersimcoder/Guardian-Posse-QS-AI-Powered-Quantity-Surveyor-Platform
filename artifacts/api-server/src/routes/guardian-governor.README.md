@@ -1,6 +1,6 @@
 # Guardian Posse AI Governor (v1)
 
-This admin-only, authenticated surface is project scoped under
+This authenticated project-owner or current-allowlist-admin surface is scoped under
 `/api/guardian-governor`. Agents and tools are independently revocable.
 Policies are immutable, versioned documents; only one enabled version is used
 for deterministic evaluation. Payloads are canonicalized (sorted object keys)
@@ -8,18 +8,76 @@ and SHA-256 hashed before proposal, approval, and execution.
 
 Approvals bind the project, agent, tool, action, exact payload hash, policy
 version/digest, and a governance receipt. Execution claims a short-lived lease
-atomically before calling an adapter, so replay and mutation fail closed.
+atomically, keeping the same project transaction lock through the bounded
+adapter and its result receipt. Revocation and policy activation use that lock
+too: whichever transaction wins is ordered first; revocation never retroactively
+undoes completed validation. Replay and payload mutation fail closed.
 The only v1 adapters are deterministic validation adapters: `echo.record`
 returns the exact supplied payload, and `hash.sha256` hashes a supplied text
 string. They do not perform general execution or network/filesystem/shell
 side effects.
 
-Receipts are appended to the existing tamper-evident governance stream. Chain
-integrity is operational evidence, not independent certification. Evidence
-export inherits that limitation. Deployments must provision the tables with
+Primary receipts are committed in the project-scoped Governor hash chain with
+state changes. Valid known-actor proposal denials and execution/approval
+rejections retain reason-coded receipts; expiry terminalizes a pending lease.
+Successful approvals retain their lease and expiry; repeating an approval
+returns the existing binding without extending the lease. Receipt/storage
+outages return unavailable and roll back, not an invented policy denial.
+
+The shared governance stream is a secondary projection. Its failure is logged
+but cannot turn a committed primary outcome into a failed action. Evidence
+exports contain the primary chain, including retained results and denied
+attempts. Chain consistency is not a signature, independent provenance,
+nonrepudiation, certification, or an externally anchored clock.
+
+Registered agent metadata is not physical-node attestation. No live LAN action
+or containment is admitted here. Revoking an agent/tool or replacing its policy
+invalidates affected pending proposals; clearing a browser selection does not
+cancel a server lease. The console restores exact-bound approval state and
+results from current server data rather than local approval flags.
+
+Deployments must provision the tables with
 `pnpm --filter @workspace/db run push` (no startup DDL is performed).
 
 Future adapters require an explicit allowlisted implementation, deterministic
 input/output contract, resource limits, tests, and a receipt-backed rollback
 or failure model; arbitrary shell, network, email, payment, and delete
 adapters are out of scope.
+
+## Isolated PostgreSQL verification
+
+Run the targeted governance groups from the workspace root:
+
+```sh
+bash artifacts/api-server/scripts/test-guardian-governor-postgres.sh
+```
+
+The runner creates a private temporary PostgreSQL cluster using Unix sockets
+only, verifies its actual server data directory and database name before schema
+or fixture writes, applies the real Drizzle schema, and removes the cluster on
+exit. It does not provision or mutate the application's normal database.
+
+The integration suite uses two HTTP instances and independent PostgreSQL
+sessions. Controlled adapter barriers and observed PostgreSQL lock waiters
+verify execution/replay, agent/tool revocation, and policy replacement ordering.
+It also verifies concurrent first approvals and approval retries, canonical
+JSON and JSON-null persistence, payload/lease rejection, expiry, receipt-chain
+consistency, and receipt-insertion failure rollback.
+
+Real owner-scoped `GET /evidence?projectId=...` exports are also passed through
+the shipped standalone Governor verifier. An executed proposal's retained
+result must equal its exact-bound execution receipt result under canonical
+JSON. Missing/changed results, changed receipt details, duplicate receipt IDs,
+and references to another project's receipt fail verification. The fixed
+synthetic genesis fixtures and retained receipt preimages are not rewritten.
+
+Policy replacement may invalidate only pending, differently bound proposals
+in its own project. Completed results and other projects' proposals must remain
+unchanged. Raw SQL disjunctions are explicitly grouped to preserve that scope.
+
+Outside an explicit ephemeral invocation the integration suite skips. An
+explicit ephemeral invocation with missing or mismatched custody fails before
+fixtures; an environment flag or test-like database name alone is insufficient.
+Authentication and the secondary shared feed are test fixtures, so these tests
+do not qualify real browser sessions, physical nodes, native installations,
+signed evidence, or live LAN execution.

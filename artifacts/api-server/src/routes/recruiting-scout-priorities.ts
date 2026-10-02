@@ -51,6 +51,9 @@ function verifiedOwner(req: any): string | null {
   return typeof req.verifiedEmail === "string" && req.verifiedEmail.trim()
     ? req.verifiedEmail.trim().toLowerCase() : null;
 }
+function firstParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
 function errorResponse(res: any, error: unknown, code: string) {
   const message = error instanceof Error ? error.message : "";
   if (/AI provider|no API key|HTTP \d+/i.test(message)) return res.status(503).json({ error: "plan_provider_unavailable" });
@@ -130,7 +133,7 @@ router.post("/recruiting/agent/scout-priorities/:id/decision", requireAuth, asyn
   const parsed = priorityDecisionSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
   try {
-    const result = await withScoutPrioritySourceAuthority(owner, req.params.id, async (client, row) => {
+    const result = await withScoutPrioritySourceAuthority(owner, firstParam(req.params.id), async (client, row) => {
       if (!row || row.evidenceHash !== parsed.data.evidenceHash) return { error: "evidence_stale" as const };
       const updated = await client.query(`UPDATE recruiting_scout_priorities SET decision=$1,decision_actor=$2,
         decision_at=now(),decision_evidence_hash=$3,decision_custody_hash=$4,updated_at=now()
@@ -154,7 +157,7 @@ router.post("/recruiting/agent/scout-priorities/:id/decision", requireAuth, asyn
 router.post("/recruiting/agent/candidates/:candidateKey/scout-plans", requireAuth, async (req, res) => {
   const owner = verifiedOwner(req);
   if (!owner) return res.status(401).json({ error: "auth_required" });
-  const candidateId = normalizeId(req.params.candidateKey);
+  const candidateId = normalizeId(firstParam(req.params.candidateKey));
   if (!candidateId) return res.status(400).json({ error: "invalid_candidate_key" });
   const parsed = planCreateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
@@ -228,7 +231,7 @@ router.post("/recruiting/agent/candidates/:candidateKey/scout-plans", requireAut
 router.get("/recruiting/agent/candidates/:candidateKey/scout-plans", requireAuth, async (req, res) => {
   const owner = verifiedOwner(req);
   if (!owner) return res.status(401).json({ error: "auth_required" });
-  const candidateId = normalizeId(req.params.candidateKey);
+  const candidateId = normalizeId(firstParam(req.params.candidateKey));
   const scoutId = Number(req.query.scoutId);
   if (!candidateId || !Number.isSafeInteger(scoutId) || scoutId <= 0) return res.status(400).json({ error: "invalid_candidate_or_scout" });
   try {
@@ -241,7 +244,7 @@ router.get("/recruiting/agent/candidates/:candidateKey/scout-plans", requireAuth
     [owner, candidateId, scoutId]);
     if (!priority.rowCount) return res.json({ plans: [], evidenceHash: null });
     const result = await withScoutPrioritySourceAuthority(owner, priority.rows[0].id, async (client, current) => {
-      const plans = await client.query<any>(`SELECT * FROM recruiting_candidate_plans
+      const plans = await client.query(`SELECT * FROM recruiting_candidate_plans
         WHERE owner_email=$1 AND contact_id=$2 AND scout_id=$3
         ORDER BY created_at DESC,id DESC LIMIT 100 FOR UPDATE`,
       [owner, candidateId, scoutId]);
@@ -370,7 +373,7 @@ router.patch("/recruiting/agent/scout-plans/:planId/milestones/:milestoneId", re
 router.get("/recruiting/agent/candidates/:candidateKey/timeline", requireAuth, async (req, res) => {
   const owner = verifiedOwner(req);
   if (!owner) return res.status(401).json({ error: "auth_required" });
-  const contactId = normalizeId(req.params.candidateKey);
+  const contactId = normalizeId(firstParam(req.params.candidateKey));
   const scoutId = req.query.scoutId == null ? null : Number(req.query.scoutId);
   if (!contactId || (scoutId != null && (!Number.isSafeInteger(scoutId) || scoutId <= 0))) {
     return res.status(400).json({ error: "invalid_candidate_or_scout" });

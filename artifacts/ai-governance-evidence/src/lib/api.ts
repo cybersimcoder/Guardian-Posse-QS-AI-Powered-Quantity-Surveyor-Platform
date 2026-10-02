@@ -1,3 +1,5 @@
+import { getToken } from '@/lib/auth';
+
 /**
  * API base URL helper for the AI Governance Evidence artifact.
  *
@@ -19,7 +21,7 @@ export function getApiBase(): string {
 }
 
 export function getStoredToken(): string | null {
-  try { return localStorage.getItem('gp_token'); } catch { return null; }
+  return getToken();
 }
 
 export function apiHeaders(extra?: Record<string, string>): Record<string, string> {

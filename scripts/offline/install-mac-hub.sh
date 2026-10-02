@@ -17,6 +17,7 @@
 #
 #  Options:
 #    --port <n>          HTTP port for the hub API (default: 8080)
+#    --full-platforms    Serve every Hub web platform; overrides CORE_ONLY=1
 #    --model <tag>       Exact Ollama model tag (default: llama3.2:3b)
 #    --model large       Shorthand → llama3.1:70b  (requires 48 GB+ VRAM)
 #    --hub-ip <ip>       Override the auto-detected local IP that Pi nodes
@@ -31,6 +32,14 @@
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
+#    --migrate-from <root>  Safely migrate live state from an old full checkout
+#    --backup-restore-confirmed
+#                        Required migration operator attestation: an approved,
+#                        consistent external PostgreSQL backup was restored
+#                        in isolation (the installer does not verify or copy it)
+#    --expected-source-commit <sha>
+#                        Exact Git commit required at the fresh destination;
+#                        old source HEAD is separately recorded and verified
 #
 #  What this script does (safe to re-run — every step is idempotent):
 #    1.  macOS + Homebrew guard
@@ -59,13 +68,18 @@ SKIP_MODEL=0
 WITH_ISABELLE=0
 UPDATE_URL_ONLY=0
 REMOVE_AUTOSTART=0
+MIGRATE_FROM=""
+BACKUP_RESTORE_CONFIRMED=0
+EXPECTED_SOURCE_COMMIT=""
+MIGRATION_APPLIED=0
 STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
+FULL_PLATFORMS=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --port)       [[ $# -ge 2 ]] || { echo "ERROR: --port requires a value" >&2; exit 1; }
+    --port)       [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }
                   PORT_OVERRIDE="$2"; shift 2 ;;
-    --port=*)     PORT_OVERRIDE="${1#*=}"; shift ;;
+    --port=*)     PORT_OVERRIDE="${1#*=}"; [[ -n "$PORT_OVERRIDE" ]] || { echo "ERROR: --port requires a non-empty value" >&2; exit 1; }; shift ;;
     --model)      [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }
                   MODEL_OVERRIDE="$2"; shift 2 ;;
     --model=*)    MODEL_OVERRIDE="${1#*=}"; [[ -n "$MODEL_OVERRIDE" ]] || { echo "ERROR: --model requires a non-empty value" >&2; exit 1; }; shift ;;
@@ -83,9 +97,17 @@ while [[ $# -gt 0 ]]; do
     --advertise-host=*) ADVERTISE_HOST="${1#*=}"; shift ;;
     --skip-model)        SKIP_MODEL=1; shift ;;
     --strict-offline)    STRICT_OFFLINE=1; shift ;;
+    --full-platforms)    FULL_PLATFORMS=1; shift ;;
     --with-isabelle)     WITH_ISABELLE=1; shift ;;
     --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
     --remove-autostart)  REMOVE_AUTOSTART=1; shift ;;
+    --migrate-from) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }
+                       MIGRATE_FROM="$2"; shift 2 ;;
+    --migrate-from=*) MIGRATE_FROM="${1#*=}"; [[ -n "$MIGRATE_FROM" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }; shift ;;
+    --backup-restore-confirmed) BACKUP_RESTORE_CONFIRMED=1; shift ;;
+    --expected-source-commit) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }
+                              EXPECTED_SOURCE_COMMIT="$2"; shift 2 ;;
+    --expected-source-commit=*) EXPECTED_SOURCE_COMMIT="${1#*=}"; [[ -n "$EXPECTED_SOURCE_COMMIT" ]] || { echo "ERROR: --expected-source-commit requires an exact Git commit" >&2; exit 1; }; shift ;;
     -h|--help)
       sed -n '2,/^[^#]/p' "${BASH_SOURCE[0]}" | sed 's/^# \?//'
       exit 0 ;;
@@ -95,6 +117,18 @@ while [[ $# -gt 0 ]]; do
       exit 1 ;;
   esac
 done
+
+if [ -n "$MIGRATE_FROM" ]; then
+  [ "$BACKUP_RESTORE_CONFIRMED" = 1 ] ||
+    { echo "ERROR: --migrate-from requires --backup-restore-confirmed (operator attestation; not independent proof)." >&2; exit 1; }
+  [[ "$EXPECTED_SOURCE_COMMIT" =~ ^[0-9A-Fa-f]{40,64}$ ]] ||
+    { echo "ERROR: --migrate-from requires --expected-source-commit with the exact 40-64 digit Git commit." >&2; exit 1; }
+  [ "$UPDATE_URL_ONLY" = 0 ] && [ "$REMOVE_AUTOSTART" = 0 ] ||
+    { echo "ERROR: --migrate-from cannot be combined with --update-url/--repair or --remove-autostart." >&2; exit 1; }
+else
+  [ "$BACKUP_RESTORE_CONFIRMED" = 0 ] && [ -z "$EXPECTED_SOURCE_COMMIT" ] ||
+    { echo "ERROR: --backup-restore-confirmed and --expected-source-commit require --migrate-from." >&2; exit 1; }
+fi
 
 if [ "$STRICT_OFFLINE" = 1 ]; then
   # Homebrew service commands are retained for native host integration, but
@@ -107,8 +141,32 @@ fi
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 REPO_ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+if [ -n "$MIGRATE_FROM" ]; then
+  command -v perl >/dev/null 2>&1 ||
+    { echo "ERROR: Perl is required for safe Mac Hub state migration." >&2; exit 1; }
+  perl "$REPO_ROOT/scripts/offline/migrate-mac-hub-state.pl" \
+    --source "$MIGRATE_FROM" --destination "$REPO_ROOT" \
+    --expected-source-commit "$EXPECTED_SOURCE_COMMIT" \
+    --apply --backup-restore-confirmed ||
+    { echo "ERROR: live-state migration did not complete. If the private migration NOT_READY marker exists, startup is blocked until the exact migration command successfully resumes; do not remove the marker." >&2; exit 1; }
+  MIGRATION_APPLIED=1
+  # Rebase only the reviewed root-relative path variables in the caller's
+  # environment. External custody paths and all secret values are untouched.
+  for _migration_path_key in \
+    NUCLEUS_CODEBOOK_PATH SPIDERCLAW_STATE_DIR SPIDERCLAW_KEYS_DIR \
+    NUCLEUS_CREDENTIALS_DIR GOVERNED_NUCLEUS_STATE_DIR \
+    GOVERNED_NUCLEUS_ANCHOR_DIR GP_LOG_DIR GP_INSTALLATION_RECEIPT_PATH; do
+    _migration_path_value="${!_migration_path_key:-}"
+    case "$_migration_path_value" in
+      "$MIGRATE_FROM"/*)
+        export "$_migration_path_key=${REPO_ROOT}${_migration_path_value#"$MIGRATE_FROM"}"
+        ;;
+    esac
+  done
+fi
 source "$REPO_ROOT/scripts/offline/lib/network-address.sh"
 source "$REPO_ROOT/scripts/offline/lib/mac-hub-autostart-path.sh"
+source "$REPO_ROOT/scripts/offline/lib/hub-port-config.sh"
 ENV_FILE="$REPO_ROOT/.env.offline"
 HUB_INFO_FILE="$REPO_ROOT/hub-info.env"
 DB_NAME="${OFFLINE_DB_NAME:-guardian_posse_local}"
@@ -129,6 +187,7 @@ STORED_AI_PROVIDER="$(_read_env_value AI_PROVIDER_DEFAULT)"
 STORED_AI_LOCAL_BASE_URL="$(_read_env_value AI_LOCAL_BASE_URL)"
 STORED_AI_LOCAL_MODEL="$(_read_env_value AI_LOCAL_MODEL)"
 STORED_OFFLINE_MODEL="$(_read_env_value OFFLINE_MODEL)"
+STORED_NUCLEUS_CREDENTIALS_DIR="$(_read_env_value NUCLEUS_CREDENTIALS_DIR)"
 MODEL_ENV_BACKFILL=0
 if [ -n "$MODEL_OVERRIDE" ]; then
   if [ "$MODEL_OVERRIDE" = "large" ]; then
@@ -283,6 +342,18 @@ fi
 # reject protected roots before Homebrew, env, database, or plist changes.
 if [ "$UPDATE_URL_ONLY" != 1 ]; then
   gp_mac_hub_autostart_path_guard "$REPO_ROOT" "$REAL_HOME" || exit 1
+
+  # Do not mutate dependencies, .env.offline, documents, or launchd when any
+  # selected Hub listener is already occupied. Read only the port keys from the
+  # local config; never source or print credentials. Installation never adopts
+  # or stops an existing listener.
+  _PORT_GUARD_ARGS=(--env-file "$ENV_FILE" --local-config-only)
+  if [ "$FULL_PLATFORMS" = 1 ]; then _PORT_GUARD_ARGS+=(--full-platforms); fi
+  if [ -n "$PORT_OVERRIDE" ]; then _PORT_GUARD_ARGS+=(--api-port "$PORT_OVERRIDE"); fi
+  if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+    "${_PORT_GUARD_ARGS[@]}"; then
+    die "Hub port preflight failed. Stop only the verified owning Hub unit, then retry."
+  fi
 fi
 
 # ── 1. Homebrew ───────────────────────────────────────────────────────────────
@@ -583,7 +654,15 @@ set_env_var() {
 }
 # SYNC-MARKER-END: hub-env-set-fn
 
-HUB_PORT="${PORT_OVERRIDE:-8080}"
+STORED_HUB_PORT=""
+if STORED_HUB_PORT="$(gp_hub_config_value "$ENV_FILE" PORT)"; then
+  :
+else
+  _port_config_status=$?
+  [ "$_port_config_status" = 1 ] ||
+    die "The reserved Hub port configuration is not a supported literal; edit only numeric PORT settings and retry."
+fi
+HUB_PORT="${PORT_OVERRIDE:-${STORED_HUB_PORT:-8080}}"
 
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<ENVEOF
@@ -700,8 +779,12 @@ else
   fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
-  set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
-  set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
+  fi
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^SPIDERCLAW_STATE_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_STATE_DIR" "${REPO_ROOT}/.nucleus/state"
+  fi
   if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
     set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
   fi
@@ -709,6 +792,9 @@ else
   set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
   # SYNC-MARKER-END: hub-keys-update
   ok "Updated managed keys in existing $ENV_FILE"
+fi
+if [ "$FULL_PLATFORMS" = 1 ]; then
+  set_env_var "CORE_ONLY" "0"
 fi
 chmod 600 "$ENV_FILE"
 ok "Local Hub configuration is owner-only at $ENV_FILE; start.sh loads it for pnpm services"
@@ -743,14 +829,18 @@ pnpm --filter @guardian-posse/nucleus-sdk run build
 [ -f "$REPO_ROOT/lib/nucleus-sdk/dist/index.js" ] ||
   die "Nucleus SDK build output is missing; Hub API cannot start."
 if [ "$(id -un)" = "$REAL_USER" ]; then
-  node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
-  node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
+  NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
+    node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
+  NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
+    node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
     die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 else
   # A root-owned Keychain entry would be unusable by the user's launch agent.
   sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
     node "$REPO_ROOT/scripts/offline/provision-nucleus-credentials.mjs"
   sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$PATH" \
+    NUCLEUS_CREDENTIALS_DIR="${STORED_NUCLEUS_CREDENTIALS_DIR:-${NUCLEUS_CREDENTIALS_DIR:-}}" \
     node "$REPO_ROOT/scripts/offline/check-mac-nucleus-identities.mjs" ||
     die "Nucleus Keychain identities could not be verified; refusing Hub activation."
 fi
@@ -1107,18 +1197,19 @@ _poll_postgresql() {
 _poll_model() {
   local attempt
   for attempt in $(seq 1 20); do
-    ollama list 2>/dev/null | awk 'NR > 1 {print $1}' | grep -Fx -- "$READY_MODEL" >/dev/null 2>&1 && return 0
+    _ollama_model_installed "$READY_MODEL" && return 0
     sleep 1
   done
   return 1
 }
 
 _poll_gov_rnd() {
+  # This availability probe does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement.
   local attempt
   for attempt in $(seq 1 20); do
     if curl -sf --connect-timeout 2 --max-time 3 \
       "http://localhost:${HUB_PORT}/api/spiderclaw/field/status" |
-      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(r.phase===4&&r.ok===true&&r.keys?.provisioned===true?0:1)}catch{process.exit(1)}})'; then
+      node "$REPO_ROOT/scripts/offline/check-spiderclaw-field-status.mjs" --ready; then
       return 0
     fi
     sleep 1

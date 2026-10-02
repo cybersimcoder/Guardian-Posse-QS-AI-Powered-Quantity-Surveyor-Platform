@@ -14,3 +14,17 @@ Treat Fleet registration and check-in separately from governance evidence accept
 **Why:** A sender reported an online session, but both published hosts returned HTML to unauthenticated OPTIONS on check-in and 404 to the proposed evidence POST. Neither an OPTIONS response, an in-memory sender counter, nor a bare HTTP 2xx proves receiver custody.
 
 **How to apply:** Require a receipt-bound acknowledgement, then reconcile its ID and digest against a retained GP-side record and an exact retry. Keep the sender's structural check labelled receiver-reported until the deployed receiver implementation and persistence are verified.
+
+Keep the tool-catalogue source separate from the authorized assessment target.
+Consulting gpcybersecurity.com for capabilities does not expand an owned Mac
+Hub LAN pilot to include the public GP deployment.
+
+**Why:** The operator selected the Mac Hub LAN as the defensive assessment
+environment while naming gpcybersecurity.com as the tool-inventory source.
+Public catalogue descriptions and landing-page responses cannot establish
+installed native executors or target-specific authority.
+
+**How to apply:** Require a complete, provenance-bound inventory and measured
+installation evidence before admitting tools. Validate retrieval content, not
+just its HTTP success status; a landing page returned for a catalogue route
+is not a usable inventory. Keep live host/window/technique approval independent.

@@ -17,7 +17,7 @@ interface HubSnap {
   threshold: number; hexColor: string; score: number | null;
   met: number; partial: number; notMet: number; na: number;
   total: number; overdue: number; trend30d: number | null;
-  status: 'AUTHORIZED' | 'AT_RISK' | 'NON_COMPLIANT' | 'NO_DATA';
+  status: string | null;
 }
 interface CexrSummary {
   avgScore: number | null; totalControls: number; totalMet: number;
@@ -28,12 +28,27 @@ interface CexrData {
   generatedAt: string; summary: CexrSummary; frameworks: HubSnap[];
 }
 
-const STATUS_CONFIG = {
+const STATUS_CONFIG: Record<string, { icon: typeof ShieldCheck; cls: string; bg: string; label: string }> = {
   AUTHORIZED:    { icon: ShieldCheck,    cls: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30', label: 'AUTHORIZED'     },
   AT_RISK:       { icon: AlertTriangle,  cls: 'text-amber-400',   bg: 'bg-amber-500/10 border-amber-500/30',   label: 'AT RISK'        },
   NON_COMPLIANT: { icon: XCircle,        cls: 'text-red-400',     bg: 'bg-red-500/10 border-red-500/30',       label: 'NON-COMPLIANT'  },
   NO_DATA:       { icon: Minus,          cls: 'text-muted-foreground', bg: 'bg-muted/20 border-border/30',     label: 'NO DATA'        },
+  NO_EVIDENCE:   { icon: Minus,          cls: 'text-muted-foreground', bg: 'bg-muted/20 border-border/30',     label: 'NO EVIDENCE'    },
+  EVIDENCE_ONLY: { icon: FileText,       cls: 'text-sky-400',      bg: 'bg-sky-500/10 border-sky-500/30',      label: 'EVIDENCE ONLY'  },
 };
+
+function statusConfig(status: unknown) {
+  if (typeof status === 'string' && STATUS_CONFIG[status]) return STATUS_CONFIG[status];
+  const unknownStatus = typeof status === 'string' && status.trim()
+    ? `UNKNOWN · ${status}`
+    : 'UNKNOWN STATUS';
+  return {
+    icon: AlertTriangle,
+    cls: 'text-amber-300',
+    bg: 'bg-amber-500/10 border-amber-500/30',
+    label: unknownStatus,
+  };
+}
 
 function TrendBadge({ trend }: { trend: number | null }) {
   if (trend === null) return <Minus className="w-3.5 h-3.5 text-muted-foreground" />;
@@ -247,7 +262,7 @@ export default function ExecutiveReport() {
                   </thead>
                   <tbody>
                     {data.frameworks.map((fw, idx) => {
-                      const cfg = STATUS_CONFIG[fw.status];
+                      const cfg = statusConfig(fw.status);
                       const Icon = cfg.icon;
                       const gap = fw.score !== null ? fw.score - fw.threshold : null;
                       return (

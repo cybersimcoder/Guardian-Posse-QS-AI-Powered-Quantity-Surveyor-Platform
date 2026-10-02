@@ -5,6 +5,7 @@ export * from "./generated/types";
 // re-export (TS2308). Re-export the zod schemas explicitly so the value wins and
 // the ambiguity is resolved; the inferred type stays available via z.infer.
 export {
+  CheckOTComplyReadObservationBody,
   CreateGovernanceReportPostureImportBody,
   CreateGovernanceReportRevisionBody,
   CreateGovernanceReportReviewBody,

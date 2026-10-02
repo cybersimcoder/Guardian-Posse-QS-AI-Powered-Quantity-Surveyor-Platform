@@ -1,9 +1,9 @@
 ---
 name: Clerk preview proxy isolation
-description: Environment boundary for Replit-managed Clerk script loading in Guardian QS preview and production.
+description: Environment boundary for Replit-managed Clerk script loading across Guardian QS and AI Governance Evidence.
 ---
 
-Guardian QS development preview must not pass the managed Clerk proxy URL to the browser, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
+Guardian QS and AI Governance Evidence development previews must not pass the managed Clerk proxy URL to the browser, even if that value is present in the Vite environment. Development loads Clerk directly; production continues to use the same-origin `/api/__clerk` proxy. Resolve the publishable key from the browser hostname so multi-domain builds receive the correct key.
 
 **Why:** The API Clerk proxy intentionally no-ops outside production. If a production-style proxy value reaches Vite development, Clerk requests its browser script from the disabled endpoint, receives JSON/401, and the runtime error overlay replaces the application.
 

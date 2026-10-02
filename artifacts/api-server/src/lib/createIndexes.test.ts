@@ -96,6 +96,19 @@ describe("createIndexes strict mode", () => {
     expect(indexPosition).toBeGreaterThan(tablePosition);
   });
 
+  it("migrates OTComply and collector idempotency to tenant-scoped source keys", async () => {
+    queryMock.mockResolvedValue({ rows: [] });
+    await createIndexes({ strict: true });
+    const ddls = queryMock.mock.calls.map(([ddl]) => String(ddl));
+    expect(ddls).toContain("DROP INDEX IF EXISTS cmmc_ea_otcomply_source_unique");
+    expect(ddls).toContain("DROP INDEX IF EXISTS cmmc_ea_collector_source_unique");
+    expect(ddls.filter(ddl =>
+      ddl.includes("ON cmmc_evidence_artifacts (owner_email, source_type, source_record_id)")
+    ).length).toBe(3);
+    expect(ddls.some(ddl => ddl.includes("cmmc_ea_otcomply_tenant_source_unique"))).toBe(true);
+    expect(ddls.some(ddl => ddl.includes("cmmc_ea_collector_tenant_source_unique"))).toBe(true);
+  });
+
   it("keeps project-binding reads disabled if the runtime table bootstrap fails", async () => {
     queryMock.mockImplementation(async (ddl: string) => {
       if (ddl.includes("CREATE TABLE IF NOT EXISTS otcomply_project_bindings")) {

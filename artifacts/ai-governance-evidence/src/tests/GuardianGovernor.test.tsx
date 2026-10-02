@@ -2,22 +2,37 @@ import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import GuardianGovernor from '../pages/GuardianGovernor';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { useGuardianPolicies } from '@/hooks/use-guardian-governor';
+import { useExecuteAction, useGuardianPolicies } from '@/hooks/use-guardian-governor';
 
-const { mockPolicyData, mockProposalsData } = vi.hoisted(() => {
+const { mockPolicyData, mockProposalsData, mockExecuteAsync, mockToolData, mockAuthUser } = vi.hoisted(() => {
   return {
     mockPolicyData: {
       policies: [{
-        id: 1, projectId: 123, version: 1, digest: 'abc', createdAt: '2023-01-01',
-        document: { allowedAgentIds: [], allowedToolActions: {}, riskByAction: {}, approvalRequired: {}, maxPayloadBytes: 1024, enabled: false },
+        id: 1, projectId: 123, version: 1, digest: 'test-digest', createdAt: '2023-01-01',
+        document: { allowedAgentIds: ['test-agent'], allowedToolActions: { 'echo.record': ['record'] }, riskByAction: { record: 'medium' }, approvalRequired: { record: true }, maxPayloadBytes: 1024 },
         enabled: true
       }]
     },
+    mockExecuteAsync: vi.fn().mockResolvedValue({
+      executionReceiptId: 'rcpt-123',
+      executionReceiptHash: 'hash-abc',
+      result: { ok: true }
+    }),
+    mockToolData: {
+      tools: [{ id: 1, toolId: 'echo.record', actionScopes: ['record'], status: 'active' }]
+    },
+    mockAuthUser: { user: { id: 'test-user' } },
     mockProposalsData: {
       proposals: [
         { id: 1, proposalId: 'prop-fail', state: 'failed', agentId: 'test-agent', toolId: 'echo.record', action: 'record' },
         { id: 2, proposalId: 'prop-inv', state: 'invalidated', agentId: 'test-agent', toolId: 'echo.record', action: 'record' },
-        { id: 3, proposalId: 'prop-exec', state: 'executed', agentId: 'test-agent', toolId: 'echo.record', action: 'record' }
+        { id: 3, proposalId: 'prop-exec', state: 'executed', agentId: 'test-agent', toolId: 'echo.record', action: 'record' },
+        {
+          id: 4, projectId: 123, proposalId: 'prop-123', agentId: 'test-agent', toolId: 'echo.record', action: 'record',
+          payload: { test: true }, payloadHash: 'test-hash-123', policyDigest: 'test-digest', policyVersion: 1,
+          approvalRequired: true, approvalGranted: false, leaseId: 'lease-456',
+          leaseExpiresAt: new Date(Date.now() + 60000).toISOString(), state: 'pending', createdAt: '2023-01-01'
+        }
       ]
     }
   };
@@ -28,13 +43,24 @@ afterEach(() => {
   vi.clearAllMocks();
   // reset to active
   mockPolicyData.policies[0].enabled = true;
+  const pendingProposal = mockProposalsData.proposals.find(proposal => proposal.proposalId === 'prop-123')!;
+  pendingProposal.approvalGranted = false;
+  pendingProposal.leaseId = 'lease-456';
+  pendingProposal.leaseExpiresAt = new Date(Date.now() + 60000).toISOString();
+  mockToolData.tools[0].actionScopes = ['record'];
+  mockPolicyData.policies[0].document.allowedToolActions['echo.record'] = ['record'];
+  mockAuthUser.user = { id: 'test-user' };
 });
+
+vi.mock('@clerk/react', () => ({
+  useUser: vi.fn(() => ({ user: mockAuthUser.user, isLoaded: true }))
+}));
 
 vi.mock('@/hooks/use-guardian-governor', () => ({
   useGuardianAgents: vi.fn(() => ({ data: { agents: [{ id: 1, agentId: 'test-agent', status: 'active' }] }, isLoading: false })),
   useCreateGuardianAgent: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useRevokeGuardianAgent: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
-  useGuardianTools: vi.fn(() => ({ data: { tools: [{ id: 1, toolId: 'echo.record', actionScopes: ['record'], status: 'active' }] }, isLoading: false })),
+  useGuardianTools: vi.fn(() => ({ data: mockToolData, isLoading: false })),
   useCreateGuardianTool: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useRevokeGuardianTool: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useGuardianPolicies: vi.fn(() => ({ data: mockPolicyData, isLoading: false })),
@@ -44,7 +70,13 @@ vi.mock('@/hooks/use-guardian-governor', () => ({
   useProposeAction: vi.fn(() => ({ 
     mutateAsync: vi.fn().mockResolvedValue({ 
       proposal: { 
+        id: 4,
+        projectId: 123,
         proposalId: 'prop-123', 
+        agentId: 'test-agent',
+        toolId: 'echo.record',
+        payload: { test: true },
+        state: 'pending',
         leaseId: 'lease-456', 
         leaseExpiresAt: new Date(Date.now() + 60000).toISOString(),
         policyDigest: 'test-digest',
@@ -62,14 +94,7 @@ vi.mock('@/hooks/use-guardian-governor', () => ({
     }), 
     isPending: false 
   })),
-  useExecuteAction: vi.fn(() => ({ 
-    mutateAsync: vi.fn().mockResolvedValue({ 
-      executionReceiptId: 'rcpt-123', 
-      executionReceiptHash: 'hash-abc', 
-      result: { ok: true } 
-    }), 
-    isPending: false 
-  })),
+  useExecuteAction: vi.fn(() => ({ mutateAsync: mockExecuteAsync, isPending: false })),
   useExportGuardianEvidence: vi.fn(() => ({ mutate: vi.fn(), isPending: false })),
 }));
 
@@ -77,11 +102,14 @@ function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   });
-  return render(
+  return {
+    ...render(
     <QueryClientProvider client={queryClient}>
       {ui}
     </QueryClientProvider>
-  );
+    ),
+    queryClient
+  };
 }
 
 describe('GuardianGovernor UI', () => {
@@ -191,8 +219,95 @@ describe('GuardianGovernor UI', () => {
     expect(screen.getByText('EXECUTED')).toBeDefined();
   });
 
-  it('updates lease expiry on approval and allows execution with receipt display', async () => {
+  it('allows terminal history inspection without offering execution', async () => {
     renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+
+    await waitFor(() => expect(screen.getAllByText('Inspect').length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByText('Inspect')[0]);
+
+    expect(screen.getByText(/Proposal is terminal/i)).toBeDefined();
+    expect(screen.queryByText('Execute Authorized Action')).toBeNull();
+  });
+
+  it('resumes pending proposals from server history with their stored payload metadata', async () => {
+    renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+
+    expect(screen.getAllByText('prop-123').length).toBeGreaterThan(0);
+    expect(screen.getByText('test-hash-123')).toBeDefined();
+    expect(screen.getByText('Authorize Payload')).toBeDefined();
+  });
+
+  it('accepts tool scopes qualified by the exact tool and action', async () => {
+    mockToolData.tools[0].actionScopes = ['echo.record:record'];
+    mockPolicyData.policies[0].document.allowedToolActions['echo.record'] = ['record'];
+
+    renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+
+    expect(screen.getByText('Authorize Payload')).toBeDefined();
+    expect(screen.queryByText(/no longer matches this proposal/i)).toBeNull();
+  });
+
+  it('clears proposal flow state when switching projects', async () => {
+    renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+    expect(screen.getByText('Locked for execution')).toBeDefined();
+    expect(screen.getByText(/does not revoke server authority/i)).toBeDefined();
+    expect(screen.getByText('Clear Selection & Start Over')).toBeDefined();
+
+    fireEvent.click(screen.getByTestId('switch-project'));
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '456' } });
+    fireEvent.click(screen.getByText('Access'));
+
+    await waitFor(() => expect(screen.getByText('Awaiting action proposal...')).toBeDefined());
+    expect(screen.queryByText('Locked for execution')).toBeNull();
+  });
+
+  it('clears the active selection immediately when authenticated identity changes', async () => {
+    const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+    expect(screen.getByText('Locked for execution')).toBeDefined();
+
+    mockAuthUser.user = { id: 'another-user' };
+    rerender(<QueryClientProvider client={queryClient}><GuardianGovernor /></QueryClientProvider>);
+
+    await waitFor(() => expect(screen.getByText('Awaiting action proposal...')).toBeDefined());
+    expect(screen.queryByText('Locked for execution')).toBeNull();
+  });
+
+  it('blocks execution when the matching active policy changes', async () => {
+    const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
+    fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
+    fireEvent.click(screen.getByText('Access'));
+    await waitFor(() => expect(screen.getByText('Resume')).toBeDefined());
+    fireEvent.click(screen.getByText('Resume'));
+    mockProposalsData.proposals.find(proposal => proposal.proposalId === 'prop-123')!.approvalGranted = true;
+    mockPolicyData.policies[0].enabled = false;
+
+    rerender(<QueryClientProvider client={queryClient}><GuardianGovernor /></QueryClientProvider>);
+
+    const execute = await screen.findByText('Scope or Policy Changed');
+    expect(execute.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('refreshes approval and same-state renewed lease before execution', async () => {
+    const { rerender, queryClient } = renderWithClient(<GuardianGovernor />);
     fireEvent.change(screen.getByPlaceholderText('Project ID'), { target: { value: '123' } });
     fireEvent.click(screen.getByText('Access'));
 
@@ -212,10 +327,21 @@ describe('GuardianGovernor UI', () => {
     // Approve the payload
     fireEvent.click(screen.getByText('Authorize Payload'));
 
+    // A successful mutation alone does not grant approval in the UI; wait for the server-backed list.
+    await waitFor(() => expect(screen.getByTestId('approval-step')).toBeDefined());
+    const renewedExpiry = new Date(Date.now() + 120000).toISOString();
+    const approvedProposal = mockProposalsData.proposals.find(proposal => proposal.proposalId === 'prop-123')!;
+    approvedProposal.approvalGranted = true;
+    approvedProposal.leaseId = 'lease-renewed';
+    approvedProposal.leaseExpiresAt = renewedExpiry;
+    rerender(<QueryClientProvider client={queryClient}><GuardianGovernor /></QueryClientProvider>);
+
     // Should transition to execution ready state
     await waitFor(() => {
       expect(screen.getByText('Execute Authorized Action')).toBeDefined();
-      expect(screen.getByText('Ready for Execution')).toBeDefined();
+      expect(screen.getByText('Ready to Submit')).toBeDefined();
+      expect(screen.getByText('lease-renewed')).toBeDefined();
+      expect(screen.getByText(new Date(renewedExpiry).toLocaleTimeString())).toBeDefined();
     });
 
     // Execute the action
@@ -223,9 +349,15 @@ describe('GuardianGovernor UI', () => {
 
     // Verify receipt appears
     await waitFor(() => {
-      expect(screen.getByText('Execution Complete')).toBeDefined();
+      expect(screen.getByText('Execution Endpoint Response')).toBeDefined();
       expect(screen.getByText(/Receipt ID: rcpt-123/)).toBeDefined();
       expect(screen.getByText(/Hash: hash-abc/)).toBeDefined();
+    });
+    expect(mockExecuteAsync).toHaveBeenCalledWith({
+      projectId: 123,
+      proposalId: 'prop-123',
+      leaseId: 'lease-renewed',
+      payload: { test: true }
     });
   });
 
@@ -235,6 +367,10 @@ describe('GuardianGovernor UI', () => {
       mutateAsync: vi.fn().mockResolvedValue({
         proposal: {
           proposalId: 'prop-exp',
+          state: 'pending',
+          agentId: 'test-agent',
+          toolId: 'echo.record',
+          payload: { test: true },
           leaseId: 'lease-exp',
           leaseExpiresAt: new Date(Date.now() - 10000).toISOString(),
           policyDigest: 'test-digest',

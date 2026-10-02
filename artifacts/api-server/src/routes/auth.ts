@@ -445,7 +445,7 @@ router.post('/auth/clerk-exchange', async (req, res) => {
   try {
     const user = await clerkClient.users.getUser(clerkUserId);
     const { email, isAdmin } = resolveClerkEmailIdentity(user);
-    if (!email) return res.status(400).json({ error: 'no_email' });
+    if (!email) return res.status(403).json({ error: 'verified_email_required' });
     const token = generateClerkExchangeToken(email, isAdmin, clerkUserId);
     return res.json({ token, email, isAdmin });
   } catch (err: any) {

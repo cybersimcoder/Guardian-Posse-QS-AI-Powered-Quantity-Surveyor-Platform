@@ -17,3 +17,15 @@ original output preimage.
 export digest, browser verifier, standalone verifier, and deterministic fixtures. Verify
 the retained immutable preimages, keep later finalization facts separate, and continue
 to label unsigned results as structural consistency rather than authenticated provenance.
+
+A valid receipt chain and recomputed bundle digest do not automatically verify
+the mutable projection beside that chain. Bind displayed result data to its
+exact primary outcome, including project, action, payload, and policy identity.
+
+**Why:** A table result can be changed while its receipt remains internally
+consistent; an unsigned whole-bundle checksum can also be recomputed. Verifying
+only the chain leaves a gap between the validated receipt and the result shown.
+
+**How to apply:** Compare retained output projections to canonical receipt
+output preimages. Reject missing or mismatched outputs and foreign receipt
+references, without rewriting historical receipts to match mutable rows.

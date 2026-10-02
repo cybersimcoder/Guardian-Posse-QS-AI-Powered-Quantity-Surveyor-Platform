@@ -1,0 +1,40 @@
+---
+name: Mac Hub source and state migration
+description: Upgrade source identity separately from preserved local operational custody.
+---
+
+Use `$HOME/GuardianPosseHub-fresh` as the approved fresh Mac Hub checkout location,
+unless the operator explicitly changes that project destination.
+
+**Why:** The operator approved a separate user-owned sibling directory rather
+than reusing a state-bearing destination, Downloads, or the protected macOS
+filesystem root.
+
+**How to apply:** Keep the older runtime intact. An existing destination is a
+collision to investigate, not permission to delete, overwrite, or merge it.
+Folder approval alone does not authorize service cutover or attest recovery.
+
+A fresh Mac Hub source pin applies to the destination, not to the older
+installed runtime. The old runtime may be dirty or extracted without Git.
+Record its observed identity honestly; never execute or copy its application
+code as part of state migration.
+
+**Why:** Requiring both trees to have the new commit would prevent an actual
+upgrade, including moving a previously installed Downloads package.
+
+**How to apply:** Independently verify the clean new source, same-user state
+ownership, existing Keychain correspondence, unchanged state inventory, and
+unloaded services. Preserve immutable journals, receipts, keys, queues, and
+codebooks byte-for-byte. Rebase only reviewed root-relative configuration
+paths; historical signed receipt paths are not editable migration metadata.
+
+Database backup/restore confirmation is operator attestation, not proof
+produced by a filesystem migration. A successful state copy is not live
+readiness or authorization to promote a codebook.
+
+**Why:** PostgreSQL and login-Keychain custody extend beyond the checkout,
+and configured paths or copied receipts do not prove a running new runtime.
+
+**How to apply:** Keep the old tree intact, require separately accepted
+recovery evidence, and obtain fresh target observations for startup, identity,
+journal continuity, offline operation, and restart acceptance.

@@ -471,15 +471,16 @@ export async function getScoutPriorityBoard(
   let truncated = scoutsResult.rows.length >= QUERY_LIMIT
     || discoveryResult.rows.length >= QUERY_LIMIT || uploadResult.rows.length >= QUERY_LIMIT
     || appResult.rows.length >= QUERY_LIMIT || selfApplyResumeResult.rows.length >= QUERY_LIMIT;
-  const grouped = new Map<string, {
+  type PriorityGroup = {
     scout: ScoutRow; contact: ContactRow; sources: Evidence[]; resumes: Array<{ parsed: any; text: string | null; createdAt: string }>;
     profileScores: number[];
-  }>();
+  };
+  const grouped = new Map<string, PriorityGroup>();
   const add = (scoutId: number, contact: ContactRow, evidence: Evidence, resume?: { parsed: any; text: string | null }, profileScore?: number | null) => {
     const scout = scouts.find((row) => row.id === scoutId);
     if (!scout || !contact || !Number.isSafeInteger(Number(contact.id))) return;
     const key = `${scoutId}:${contact.id}`;
-    const group = grouped.get(key) ?? { scout, contact, sources: [], resumes: [], profileScores: [] };
+    const group: PriorityGroup = grouped.get(key) ?? { scout, contact, sources: [], resumes: [], profileScores: [] };
     group.sources.push(evidence);
     if (resume) group.resumes.push({ ...resume, createdAt: evidence.capturedAt });
     if (typeof profileScore === "number" && Number.isFinite(profileScore)) group.profileScores.push(profileScore);

@@ -1,0 +1,784 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import express from "express";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const adapterHarness = vi.hoisted(() => ({
+  delegate: null as null | ((toolId: string, action: string, payload: unknown) => Promise<unknown>),
+}));
+
+vi.mock("../middleware/security.js", () => ({
+  requireAuth: (req: any, res: any, next: any) => {
+    if (req.headers["x-test-auth"] !== "yes") return res.status(401).json({ ok: false });
+    req.verifiedEmail = req.headers["x-test-email"] ?? "owner@example.test";
+    return next();
+  },
+  getUserEmail: (req: any) => req.verifiedEmail ?? null,
+  isAdmin: (email: string | null) => email?.toLowerCase() === "admin@example.test",
+}));
+
+vi.mock("../lib/governance-action.js", () => ({
+  appendGovernanceAction: vi.fn(async () => ({ rowId: 1 })),
+}));
+
+vi.mock("../lib/guardian-governor.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/guardian-governor.js")>();
+  adapterHarness.delegate = actual.safeAdapter;
+  return {
+    ...actual,
+    safeAdapter: vi.fn((...args: Parameters<typeof actual.safeAdapter>) => actual.safeAdapter(...args)),
+  };
+});
+
+import { and, eq } from "drizzle-orm";
+import {
+  db, pool, guardianAgentsTable, guardianToolsTable, guardianPoliciesTable,
+  guardianApprovalsTable, guardianProposalsTable, guardianGovernorReceiptsTable,
+  projectsTable,
+} from "@workspace/db";
+import guardianGovernorRouter from "./guardian-governor.js";
+import { appendGovernanceAction } from "../lib/governance-action.js";
+import {
+  canonical, GOVERNOR_GENESIS_HASH, governorReceiptPreimage, safeAdapter, sha256,
+} from "../lib/guardian-governor.js";
+import { assertGovernorTestDatabase } from "../../scripts/guardian-governor-test-isolation.js";
+
+const OWNER = "owner@example.test";
+const ADMIN = "admin@example.test";
+const OTHER_OWNER = "other-owner@example.test";
+const PAYLOAD = { value: 7, nested: { z: true, a: "ok" } };
+const EPHEMERAL_INTEGRATION_REQUESTED =
+  process.env.EPHEMERAL_DATABASE_TESTS === "1" || Boolean(process.env.GUARDIAN_GOVERNOR_TEST_ROOT);
+const ACTIONS = {
+  allowedAgentIds: ["agent-a"],
+  allowedToolActions: { "echo.record": ["record"], "hash.sha256": ["hash"] },
+  riskByAction: { record: "low", hash: "low" },
+  approvalRequired: { record: true, hash: false },
+  maxPayloadBytes: 100_000,
+};
+
+type Listener = { server: http.Server; base: string };
+const listeners: Listener[] = [];
+const projectIds: number[] = [];
+let projectId = 0;
+let requestSerial = 0;
+
+function startHttpInstance(): Promise<Listener> {
+  const app = express();
+  app.use(express.json());
+  app.use((req: any, _res, next) => {
+    req.log = { error: vi.fn() };
+    next();
+  });
+  app.use("/api/guardian-governor", guardianGovernorRouter);
+  const server = http.createServer(app);
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      server.removeListener("error", reject);
+      const listener = { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}` };
+      listeners.push(listener);
+      resolve(listener);
+    });
+  });
+}
+
+let firstListener: Listener;
+let secondListener: Listener;
+
+async function request(
+  method: string,
+  path: string,
+  body?: unknown,
+  options: { actor?: "owner" | "admin" | "other-owner"; instance?: Listener } = {},
+) {
+  const listener = options.instance ?? firstListener;
+  const headers: Record<string, string> = {
+    "x-test-auth": "yes",
+    "x-test-email": options.actor === "admin" ? ADMIN : options.actor === "other-owner" ? OTHER_OWNER : OWNER,
+  };
+  if (body !== undefined) headers["content-type"] = "application/json";
+  return fetch(`${listener.base}/api/guardian-governor${path}`, {
+    method, headers, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+}
+
+async function postJson(path: string, body: unknown, options: { actor?: "owner" | "admin" | "other-owner"; instance?: Listener } = {}) {
+  const response = await request("POST", path, body, options);
+  return { response, body: await response.json() as Record<string, any> };
+}
+
+async function configureProject() {
+  const agent = await postJson("/agents", { projectId, agentId: "agent-a", metadata: { fixture: true } });
+  expect(agent.response.status).toBe(201);
+  const toolEcho = await postJson("/tools", { projectId, toolId: "echo.record", actionScopes: ["record"] });
+  expect(toolEcho.response.status).toBe(201);
+  const toolHash = await postJson("/tools", { projectId, toolId: "hash.sha256", actionScopes: ["hash"] });
+  expect(toolHash.response.status).toBe(201);
+  const policy = await postJson("/policies", { projectId, document: ACTIONS });
+  expect(policy.response.status).toBe(201);
+  const active = await postJson(`/policies/${policy.body.policy.version}/activate`, { projectId });
+  expect(active.response.status).toBe(200);
+}
+
+function proposalBody(proposalId: string, payload: unknown = PAYLOAD, toolId = "echo.record", action = "record") {
+  return { projectId, agentId: "agent-a", toolId, action, proposalId, payload };
+}
+
+async function createProposal(proposalId: string, payload: unknown = PAYLOAD, toolId = "echo.record", action = "record") {
+  const { response, body } = await postJson("/proposals", proposalBody(proposalId, payload, toolId, action));
+  expect(response.status).toBe(201);
+  return body.proposal as {
+    proposalId: string; payload: unknown; leaseId: string; leaseExpiresAt: string; state: string;
+  };
+}
+
+async function approve(proposalId: string) {
+  const result = await postJson("/approvals", { projectId, proposalId });
+  expect(result.response.status).toBe(201);
+  return result.body;
+}
+
+async function execute(proposal: { proposalId: string; payload: unknown; leaseId: string }, data = proposal.payload, instance?: Listener) {
+  return request("POST", "/execute", {
+    projectId, proposalId: proposal.proposalId, leaseId: proposal.leaseId, payload: data,
+  }, { instance });
+}
+
+async function storedProposal(proposalId: string) {
+  const [row] = await db.select().from(guardianProposalsTable).where(and(
+    eq(guardianProposalsTable.projectId, projectId),
+    eq(guardianProposalsTable.proposalId, proposalId),
+  ));
+  return row;
+}
+
+async function receipts() {
+  return db.select().from(guardianGovernorReceiptsTable)
+    .where(eq(guardianGovernorReceiptsTable.projectId, projectId))
+    .orderBy(guardianGovernorReceiptsTable.sequence);
+}
+
+function verifyReceiptChain(rows: Awaited<ReturnType<typeof receipts>>) {
+  let predecessorHash = GOVERNOR_GENESIS_HASH;
+  rows.forEach((row, index) => {
+    expect(row.sequence).toBe(index + 1);
+    expect(row.predecessorHash).toBe(predecessorHash);
+    const preimage = governorReceiptPreimage({
+      projectId: row.projectId,
+      sequence: row.sequence,
+      eventType: row.eventType,
+      outcome: row.outcome,
+      proposalId: row.proposalId,
+      agentId: row.agentId,
+      toolId: row.toolId,
+      action: row.action,
+      payloadHash: row.payloadHash,
+      policyVersion: row.policyVersion,
+      policyDigest: row.policyDigest,
+      actor: row.actor,
+      detail: row.detail,
+      predecessorHash,
+    });
+    expect(row.receiptHash).toBe(sha256(preimage));
+    predecessorHash = row.receiptHash;
+  });
+}
+
+function resetAdapter() {
+  vi.mocked(safeAdapter).mockReset();
+  vi.mocked(safeAdapter).mockImplementation((...args) => adapterHarness.delegate!(...args));
+}
+
+async function getDistinctPinnedConnections() {
+  const first = await pool.connect();
+  const second = await pool.connect();
+  try {
+    const firstPid = await first.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    const secondPid = await second.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+    expect(firstPid.rows[0].pid).not.toBe(secondPid.rows[0].pid);
+    return { first, second, pids: [firstPid.rows[0].pid, secondPid.rows[0].pid] };
+  } catch (error) {
+    first.release();
+    second.release();
+    throw error;
+  }
+}
+
+async function waitForLockWaiters(minimum: number, deadlineMs = 8_000) {
+  const monitor = await pool.connect();
+  const deadline = Date.now() + deadlineMs;
+  try {
+    while (Date.now() < deadline) {
+      const result = await monitor.query<{
+        waiter_pid: number; blocker_pid: number; waiting_query: string;
+      }>(`
+        SELECT waiter.pid AS waiter_pid, blocker.pid AS blocker_pid, waiter.query AS waiting_query
+        FROM pg_stat_activity AS waiter
+        CROSS JOIN LATERAL unnest(pg_blocking_pids(waiter.pid)) AS blocking(pid)
+        JOIN pg_stat_activity AS blocker ON blocker.pid = blocking.pid
+        WHERE waiter.datname = current_database()
+          AND waiter.wait_event_type = 'Lock'
+          AND waiter.query ILIKE '%pg_advisory_xact_lock%'
+      `);
+      if (result.rows.length >= minimum) return result.rows;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    throw new Error(`Timed out waiting for ${minimum} PostgreSQL advisory-lock waiter(s)`);
+  } finally {
+    monitor.release();
+  }
+}
+
+async function makeAdapterBarrier() {
+  let entered!: () => void;
+  let release!: () => void;
+  const adapterEntered = new Promise<void>((resolve) => { entered = resolve; });
+  const hold = new Promise<void>((resolve) => { release = resolve; });
+  vi.mocked(safeAdapter).mockImplementationOnce(async (...args) => {
+    entered();
+    await hold;
+    return adapterHarness.delegate!(...args);
+  });
+  return { adapterEntered, release };
+}
+
+beforeAll(async () => {
+  // A missing runner, wrong database, or non-disposable server fails here before
+  // this file performs any test writes.
+  await assertGovernorTestDatabase(pool);
+  firstListener = await startHttpInstance();
+  secondListener = await startHttpInstance();
+}, 20_000);
+
+beforeEach(async () => {
+  resetAdapter();
+  vi.mocked(appendGovernanceAction).mockResolvedValue({ rowId: 1 } as any);
+  const [project] = await db.insert(projectsTable).values({
+    name: `guardian-governor-integration-${Date.now()}-${++requestSerial}`,
+    ownerEmail: OWNER,
+    status: "active",
+  }).returning({ id: projectsTable.id });
+  projectId = project.id;
+  projectIds.push(projectId);
+  await configureProject();
+}, 20_000);
+
+afterAll(async () => {
+  for (const listener of listeners) {
+    await new Promise<void>((resolve, reject) => listener.server.close((error) => error ? reject(error) : resolve()));
+  }
+  if (projectIds.length) await pool.query("DELETE FROM qs_projects WHERE id = ANY($1::int[])", [projectIds]);
+  await pool.end();
+}, 20_000);
+
+const integrationSuite = EPHEMERAL_INTEGRATION_REQUESTED ? describe : describe.skip;
+
+integrationSuite("Guardian Governor real PostgreSQL HTTP integration", () => {
+  async function makeOfflineExport() {
+    const executedProposal = await createProposal("offline-executed-null", null, "echo.record", "record");
+    await approve(executedProposal.proposalId);
+    const executionResponse = await execute(executedProposal);
+    expect(executionResponse.status).toBe(200);
+    const executionBody = await executionResponse.json();
+
+    const deniedProposal = await createProposal("offline-denied", { z: 2, a: 1 }, "echo.record", "record");
+    const deniedResponse = await execute(deniedProposal);
+    expect(deniedResponse.status).toBe(403);
+    expect((await deniedResponse.json()).reasonCode).toBe("approval_required");
+
+    const replayResponse = await execute(executedProposal);
+    expect(replayResponse.status).toBe(409);
+    expect((await replayResponse.json()).reasonCode).toBe("replay_terminal");
+
+    const revokedProposal = await createProposal("offline-revoked-pending", "will-be-invalidated", "echo.record", "record");
+    const revokeResponse = await request("POST", "/agents/agent-a/revoke", { projectId });
+    expect(revokeResponse.status).toBe(200);
+    expect((await storedProposal(revokedProposal.proposalId))?.state).toBe("invalidated");
+
+    const response = await request("GET", `/evidence?projectId=${projectId}`);
+    expect(response.status).toBe(200);
+    const document = await response.json() as Record<string, any>;
+    expect(document).toMatchObject({ exportFormat: "guardian-governor-v1", projectId });
+    const exportedExecution = document.proposals.find((row: any) => row.proposalId === executedProposal.proposalId);
+    expect(exportedExecution).toMatchObject({
+      payload: null,
+      state: "executed",
+      resultJson: executionBody.result,
+      executionReceiptHash: executionBody.executionReceiptHash,
+    });
+    const executionReceipt = document.receipts.find((row: any) => row.id === executionBody.executionReceiptId);
+    expect(executionReceipt.detail.result).toEqual(executionBody.result);
+    expect(document.receipts.some((row: any) =>
+      row.eventType === "execution" && row.outcome === "denied" && row.detail.reasonCode === "approval_required",
+    )).toBe(true);
+    expect(document.receipts.some((row: any) =>
+      row.eventType === "execution" && row.outcome === "denied" && row.detail.reasonCode === "replay_terminal",
+    )).toBe(true);
+    expect(document.receipts.some((row: any) => row.eventType === "agent.revoke" && row.outcome === "executed")).toBe(true);
+
+    const [otherOwnerProject] = await db.insert(projectsTable).values({
+      name: `guardian-governor-other-owner-${Date.now()}-${++requestSerial}`,
+      ownerEmail: OTHER_OWNER,
+      status: "active",
+    }).returning({ id: projectsTable.id });
+    projectIds.push(otherOwnerProject.id);
+    const [foreignProject] = await db.insert(projectsTable).values({
+      name: `guardian-governor-foreign-ledger-${Date.now()}-${++requestSerial}`,
+      ownerEmail: OWNER,
+      status: "active",
+    }).returning({ id: projectsTable.id });
+    projectIds.push(foreignProject.id);
+    const targetProjectId = projectId;
+    projectId = foreignProject.id;
+    let foreignExecutionReceiptId = 0;
+    try {
+      await configureProject();
+      const foreignProposal = await createProposal("foreign-execution-reference", "foreign-ledger-result", "echo.record", "record");
+      await approve(foreignProposal.proposalId);
+      const foreignExecution = await execute(foreignProposal);
+      expect(foreignExecution.status).toBe(200);
+      foreignExecutionReceiptId = (await foreignExecution.json()).executionReceiptId;
+    } finally {
+      projectId = targetProjectId;
+    }
+    return {
+      document,
+      executionProposalId: executedProposal.proposalId,
+      executionReceiptId: executionBody.executionReceiptId,
+      otherOwnerProjectId: otherOwnerProject.id,
+      foreignExecutionReceiptId,
+    };
+  }
+
+  function verifyExportWithCli(document: unknown) {
+    const directory = mkdtempSync(join(tmpdir(), "guardian-governor-offline-export-"));
+    const file = join(directory, "evidence.json");
+    try {
+      writeFileSync(file, JSON.stringify(document));
+      execFileSync(process.execPath, [
+        resolve(process.cwd(), "scripts/verify-guardian-governor-offline.mjs"),
+        file,
+      ], { stdio: "pipe" });
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+
+  it("accepts the owner-authenticated real evidence export with retained execution, denial, replay, and revocation receipts", async () => {
+    const { document, otherOwnerProjectId } = await makeOfflineExport();
+    expect(() => verifyExportWithCli(document)).not.toThrow();
+    expect((await request("GET", `/evidence?projectId=${otherOwnerProjectId}`)).status).toBe(404);
+    expect((await request("GET", `/evidence?projectId=${projectId}`, undefined, { actor: "other-owner" })).status).toBe(404);
+  });
+
+  it("rejects exported payload tampering", async () => {
+    const { document } = await makeOfflineExport();
+    const tampered = structuredClone(document);
+    tampered.proposals.find((row: any) => row.proposalId === "offline-executed-null").payload = { forged: true };
+    expect(() => verifyExportWithCli(tampered)).toThrow();
+  });
+
+  it("rejects exported retained-result tampering", async () => {
+    const { document } = await makeOfflineExport();
+    const tampered = structuredClone(document);
+    tampered.proposals.find((row: any) => row.proposalId === "offline-executed-null").resultJson = { forged: true };
+    expect(() => verifyExportWithCli(tampered)).toThrow();
+  });
+
+  it("rejects execution-receipt detail tampering through its receipt hash chain", async () => {
+    const { document, executionReceiptId } = await makeOfflineExport();
+    const tampered = structuredClone(document);
+    const receipt = tampered.receipts.find((row: any) => row.id === executionReceiptId);
+    receipt.detail.result.recorded = "forged";
+    expect(() => verifyExportWithCli(tampered)).toThrow();
+  });
+
+  it("rejects an execution-receipt reference substituted from another project", async () => {
+    const { document, executionProposalId, foreignExecutionReceiptId } = await makeOfflineExport();
+    const tampered = structuredClone(document);
+    const proposal = tampered.proposals.find((row: any) => row.proposalId === executionProposalId);
+    proposal.executionReceiptId = foreignExecutionReceiptId;
+    proposal.executionReceiptHash = "f".repeat(64);
+    expect(() => verifyExportWithCli(tampered)).toThrow();
+  });
+
+  it("round-trips JSON null, hashes canonical key order, and verifies the persisted receipt chain", async () => {
+    const nullProposal = await createProposal("json-null", null, "echo.record", "record");
+    expect(nullProposal.payload).toBeNull();
+    const reordered = { z: 1, a: [2, { y: true, x: "ok" }] };
+    const proposalResponse = await postJson("/proposals", proposalBody("canonical-order", reordered, "echo.record", "record"));
+    expect(proposalResponse.response.status).toBe(201);
+    const saved = proposalResponse.body.proposal;
+    expect(saved.payload).toEqual({ a: [2, { x: "ok", y: true }], z: 1 });
+    expect(saved.payloadHash).toBe(sha256(canonical({ a: [2, { x: "ok", y: true }], z: 1 })));
+    expect(saved.payloadHash).toBe(sha256(canonical({ z: 1, a: [2, { y: true, x: "ok" }] })));
+    verifyReceiptChain(await receipts());
+  });
+
+  it("denies exact-payload mutation and wrong leases, then expires an attempt with terminal state and receipt", async () => {
+    const proposal = await createProposal("payload-binding", "the-text", "hash.sha256", "hash");
+    const mutated = await execute(proposal, "changed");
+    expect(mutated.status).toBe(403);
+    expect((await mutated.json()).reasonCode).toBe("payload_mismatch");
+    const wrongLease = await request("POST", "/execute", {
+      projectId, proposalId: proposal.proposalId, leaseId: "lease:wrong", payload: proposal.payload,
+    });
+    expect(wrongLease.status).toBe(403);
+    expect((await wrongLease.json()).reasonCode).toBe("lease_mismatch");
+    await db.update(guardianProposalsTable).set({ leaseExpiresAt: new Date(Date.now() - 1_000) })
+      .where(and(eq(guardianProposalsTable.projectId, projectId), eq(guardianProposalsTable.proposalId, proposal.proposalId)));
+    const expired = await execute(proposal);
+    expect(expired.status).toBe(409);
+    expect((await expired.json()).reasonCode).toBe("lease_expired");
+    expect((await storedProposal(proposal.proposalId))?.state).toBe("expired");
+    expect((await receipts()).filter((row) => row.outcome === "expired")).toHaveLength(1);
+    expect(safeAdapter).not.toHaveBeenCalled();
+    verifyReceiptChain(await receipts());
+  });
+
+  it("replays approval idempotently, including concurrent requests, without extending its lease", async () => {
+    const proposal = await createProposal("approval-idempotency");
+    const first = await approve(proposal.proposalId);
+    const expiry = first.leaseExpiresAt;
+    const pinned = await getDistinctPinnedConnections();
+    try {
+      await pinned.first.query("BEGIN");
+      await pinned.first.query("SELECT pg_advisory_xact_lock($1)", [projectId]);
+      const one = postJson("/approvals", { projectId, proposalId: proposal.proposalId }, { instance: firstListener });
+      const two = postJson("/approvals", { projectId, proposalId: proposal.proposalId }, { instance: secondListener });
+      const waiting = await waitForLockWaiters(2);
+      expect(new Set(waiting.map((row) => row.waiter_pid)).size).toBe(2);
+      expect(waiting.some((row) => pinned.pids.includes(row.waiter_pid))).toBe(false);
+      await pinned.first.query("COMMIT");
+      const [a, b] = await Promise.all([one, two]);
+      expect([a.response.status, b.response.status].sort()).toEqual([200, 200]);
+      expect([a.body.replayed, b.body.replayed]).toEqual([true, true]);
+      expect(a.body.leaseExpiresAt).toBe(expiry);
+      expect(b.body.leaseExpiresAt).toBe(expiry);
+      const persisted = await storedProposal(proposal.proposalId);
+      expect(persisted?.leaseExpiresAt.toISOString()).toBe(new Date(expiry).toISOString());
+      const approvals = await db.select().from(guardianApprovalsTable).where(and(
+        eq(guardianApprovalsTable.projectId, projectId),
+        eq(guardianApprovalsTable.proposalId, proposal.proposalId),
+      ));
+      expect(approvals).toHaveLength(1);
+    } finally {
+      await pinned.first.query("ROLLBACK").catch(() => {});
+      pinned.first.release();
+      pinned.second.release();
+    }
+    verifyReceiptChain(await receipts());
+  });
+
+  it("creates one approval receipt for concurrent first approvals and keeps the original lease expiry", async () => {
+    const proposal = await createProposal("concurrent-first-approval");
+    const pinned = await getDistinctPinnedConnections();
+    try {
+      await pinned.first.query("BEGIN");
+      await pinned.first.query("SELECT pg_advisory_xact_lock($1)", [projectId]);
+      const one = postJson("/approvals", { projectId, proposalId: proposal.proposalId }, { instance: firstListener });
+      const two = postJson("/approvals", { projectId, proposalId: proposal.proposalId }, { instance: secondListener });
+      const waiting = await waitForLockWaiters(2);
+      expect(new Set(waiting.map((row) => row.waiter_pid)).size).toBe(2);
+      expect(waiting.every((row) => row.blocker_pid !== row.waiter_pid)).toBe(true);
+      await pinned.first.query("COMMIT");
+      const [a, b] = await Promise.all([one, two]);
+      expect([a.response.status, b.response.status].sort()).toEqual([200, 201]);
+      expect([a.body.replayed, b.body.replayed].sort()).toEqual([false, true]);
+      expect(a.body.leaseExpiresAt).toBe(b.body.leaseExpiresAt);
+      const persisted = await storedProposal(proposal.proposalId);
+      expect(persisted?.leaseExpiresAt.toISOString()).toBe(new Date(a.body.leaseExpiresAt).toISOString());
+      const approvals = await db.select().from(guardianApprovalsTable).where(and(
+        eq(guardianApprovalsTable.projectId, projectId),
+        eq(guardianApprovalsTable.proposalId, proposal.proposalId),
+      ));
+      expect(approvals).toHaveLength(1);
+      expect((await receipts()).filter((row) =>
+        row.eventType === "approval.create" && row.proposalId === proposal.proposalId,
+      )).toHaveLength(1);
+    } finally {
+      await pinned.first.query("ROLLBACK").catch(() => {});
+      pinned.first.release();
+      pinned.second.release();
+    }
+    verifyReceiptChain(await receipts());
+  });
+
+  it("executes only once for simultaneous replay requests and proves real PostgreSQL lock waiting", async () => {
+    const proposal = await createProposal("simultaneous-execute");
+    await approve(proposal.proposalId);
+    const pinned = await getDistinctPinnedConnections();
+    const barrier = await makeAdapterBarrier();
+    try {
+      const execution = execute(proposal, proposal.payload, firstListener);
+      await barrier.adapterEntered;
+      const replay = execute(proposal, proposal.payload, secondListener);
+      const waiting = await waitForLockWaiters(1);
+      expect(waiting[0].blocker_pid).not.toBe(waiting[0].waiter_pid);
+      expect(waiting[0].waiting_query.toLowerCase()).toContain("pg_advisory_xact_lock");
+      expect(pinned.pids).toHaveLength(2);
+      barrier.release();
+      const [first, second] = await Promise.all([execution, replay]);
+      expect([first.status, second.status].sort()).toEqual([200, 409]);
+      const denied = first.status === 409 ? await first.json() : await second.json();
+      expect(denied.reasonCode).toBe("replay_terminal");
+      expect(vi.mocked(safeAdapter)).toHaveBeenCalledTimes(1);
+      expect((await storedProposal(proposal.proposalId))?.state).toBe("executed");
+    } finally {
+      barrier.release();
+      pinned.first.release();
+      pinned.second.release();
+    }
+    verifyReceiptChain(await receipts());
+  });
+
+  it.each(["agent", "tool", "policy"] as const)(
+    "serializes execution-first against %s authority mutation using PostgreSQL locks",
+    async (kind) => {
+      const proposal = await createProposal(`exec-first-${kind}`, "hello", "hash.sha256", "hash");
+      let mutate: () => Promise<Response>;
+      if (kind === "agent") {
+        mutate = () => request("POST", "/agents/agent-a/revoke", { projectId }, { actor: "admin", instance: secondListener });
+      } else if (kind === "tool") {
+        mutate = () => request("POST", "/tools/hash.sha256/revoke", { projectId }, { actor: "admin", instance: secondListener });
+      } else {
+        const created = await postJson("/policies", {
+          projectId,
+          document: { ...ACTIONS, approvalRequired: { record: false, hash: false } },
+        });
+        expect(created.response.status).toBe(201);
+        mutate = () => request("POST", `/policies/${created.body.policy.version}/activate`, { projectId }, { actor: "admin", instance: secondListener });
+      }
+      const barrier = await makeAdapterBarrier();
+      const executing = execute(proposal);
+      try {
+        await barrier.adapterEntered;
+        const mutation = mutate();
+        const waiting = await waitForLockWaiters(1);
+        expect(waiting[0].waiting_query.toLowerCase()).toContain("pg_advisory_xact_lock");
+        barrier.release();
+        const executed = await executing;
+        const changed = await mutation;
+        expect(executed.status).toBe(200);
+        expect(changed.status).toBe(200);
+        expect((await storedProposal(proposal.proposalId))?.state).toBe("executed");
+        expect(safeAdapter).toHaveBeenCalledTimes(1);
+      } finally {
+        barrier.release();
+      }
+      verifyReceiptChain(await receipts());
+    },
+  );
+
+  it.each(["agent", "tool", "policy"] as const)(
+    "rejects execution after %s authority is revoked or replaced before admission",
+    async (kind) => {
+      const proposal = await createProposal(`mutation-first-${kind}`, "hello", "hash.sha256", "hash");
+      if (kind === "agent") {
+        const response = await request("POST", "/agents/agent-a/revoke", { projectId }, { actor: "admin" });
+        expect(response.status).toBe(200);
+      } else if (kind === "tool") {
+        const response = await request("POST", "/tools/hash.sha256/revoke", { projectId }, { actor: "admin" });
+        expect(response.status).toBe(200);
+      } else {
+        const next = await postJson("/policies", {
+          projectId,
+          document: { ...ACTIONS, allowedToolActions: { "echo.record": ["record"] } },
+        });
+        expect(next.response.status).toBe(201);
+        const activated = await request("POST", `/policies/${next.body.policy.version}/activate`, { projectId }, { actor: "admin" });
+        expect(activated.status).toBe(200);
+      }
+      const response = await execute(proposal);
+      expect(response.status).toBe(409);
+      expect((await response.json()).reasonCode).toBe("not_pending");
+      expect((await storedProposal(proposal.proposalId))?.state).toBe("invalidated");
+      expect(safeAdapter).not.toHaveBeenCalled();
+      verifyReceiptChain(await receipts());
+    },
+  );
+
+  it("invalidates only target-project proposals pending under a replaced policy", async () => {
+    const targetProjectId = projectId;
+    const targetOldPending = await createProposal("policy-scope-old-pending", "old", "hash.sha256", "hash");
+    const policyTwo = await postJson("/policies", {
+      projectId: targetProjectId,
+      document: { ...ACTIONS, maxPayloadBytes: 99_000 },
+    });
+    expect(policyTwo.response.status).toBe(201);
+    const activatedTwo = await request("POST", `/policies/${policyTwo.body.policy.version}/activate`, { projectId: targetProjectId });
+    expect(activatedTwo.status).toBe(200);
+    expect((await storedProposal(targetOldPending.proposalId))?.state).toBe("invalidated");
+
+    const changedPending = await createProposal("policy-scope-pending-v2", "pending-v2", "hash.sha256", "hash");
+    const executed = await createProposal("policy-scope-executed-v2", "executed-v2", "hash.sha256", "hash");
+    const executedResponse = await execute(executed);
+    expect(executedResponse.status).toBe(200);
+    const failed = await createProposal("policy-scope-failed-v2", "failed-v2", "hash.sha256", "hash");
+    vi.mocked(safeAdapter).mockRejectedValueOnce(new Error("controlled adapter failure"));
+    const failedResponse = await execute(failed);
+    expect(failedResponse.status).toBe(422);
+
+    const policyThree = await postJson("/policies", {
+      projectId: targetProjectId,
+      document: { ...ACTIONS, maxPayloadBytes: 98_000 },
+    });
+    expect(policyThree.response.status).toBe(201);
+    const executedBefore = await storedProposal(executed.proposalId);
+    const failedBefore = await storedProposal(failed.proposalId);
+    const executedSnapshot = {
+      state: executedBefore?.state,
+      resultJson: executedBefore?.resultJson,
+      executionReceiptId: executedBefore?.executionReceiptId,
+      executionReceiptHash: executedBefore?.executionReceiptHash,
+    };
+    const failedSnapshot = {
+      state: failedBefore?.state,
+      resultJson: failedBefore?.resultJson,
+      executionReceiptId: failedBefore?.executionReceiptId,
+      executionReceiptHash: failedBefore?.executionReceiptHash,
+    };
+    expect(executedSnapshot.state).toBe("executed");
+    expect(failedSnapshot.state).toBe("failed");
+
+    const otherProject = await db.insert(projectsTable).values({
+      name: `guardian-governor-other-project-${Date.now()}-${++requestSerial}`,
+      ownerEmail: OWNER,
+      status: "active",
+    }).returning({ id: projectsTable.id });
+    const otherProjectId = otherProject[0].id;
+    projectIds.push(otherProjectId);
+    projectId = otherProjectId;
+    let otherPendingId = "";
+    let otherExecutedId = "";
+    let otherSnapshots: Array<{
+      proposalId: string;
+      state: string;
+      resultJson: unknown;
+      executionReceiptId: number | null;
+      executionReceiptHash: string | null;
+    }> = [];
+    try {
+      await configureProject();
+      const otherPolicyTwo = await postJson("/policies", {
+        projectId: otherProjectId,
+        document: { ...ACTIONS, maxPayloadBytes: 97_000 },
+      });
+      expect(otherPolicyTwo.response.status).toBe(201);
+      const activatedOtherTwo = await request("POST", `/policies/${otherPolicyTwo.body.policy.version}/activate`, { projectId: otherProjectId });
+      expect(activatedOtherTwo.status).toBe(200);
+      const otherPending = await createProposal("other-project-pending", "other-pending", "hash.sha256", "hash");
+      const otherExecuted = await createProposal("other-project-executed", "other-executed", "hash.sha256", "hash");
+      expect((await execute(otherExecuted)).status).toBe(200);
+      otherPendingId = otherPending.proposalId;
+      otherExecutedId = otherExecuted.proposalId;
+      const rows = await db.select().from(guardianProposalsTable).where(eq(guardianProposalsTable.projectId, otherProjectId));
+      otherSnapshots = rows.map((row) => ({
+        proposalId: row.proposalId,
+        state: row.state,
+        resultJson: row.resultJson,
+        executionReceiptId: row.executionReceiptId,
+        executionReceiptHash: row.executionReceiptHash,
+      })).sort((a, b) => a.proposalId.localeCompare(b.proposalId));
+      expect(otherSnapshots.find((row) => row.proposalId === otherPendingId)?.state).toBe("pending");
+      expect(otherSnapshots.find((row) => row.proposalId === otherExecutedId)?.state).toBe("executed");
+    } finally {
+      projectId = targetProjectId;
+    }
+
+    const activatedThree = await request("POST", `/policies/${policyThree.body.policy.version}/activate`, { projectId: targetProjectId });
+    expect(activatedThree.status).toBe(200);
+    const targetPendingThree = await createProposal("policy-scope-pending-v3", "pending-v3", "hash.sha256", "hash");
+    const targetPolicyThreeReplay = await request("POST", `/policies/${policyThree.body.policy.version}/activate`, { projectId: targetProjectId });
+    expect(targetPolicyThreeReplay.status).toBe(200);
+
+    const targetAfter = await Promise.all([
+      storedProposal(changedPending.proposalId),
+      storedProposal(targetPendingThree.proposalId),
+      storedProposal(executed.proposalId),
+      storedProposal(failed.proposalId),
+    ]);
+    expect(targetAfter[0]?.state).toBe("invalidated");
+    expect(targetAfter[1]?.state).toBe("pending");
+    expect({
+      state: targetAfter[2]?.state,
+      resultJson: targetAfter[2]?.resultJson,
+      executionReceiptId: targetAfter[2]?.executionReceiptId,
+      executionReceiptHash: targetAfter[2]?.executionReceiptHash,
+    }).toEqual(executedSnapshot);
+    expect({
+      state: targetAfter[3]?.state,
+      resultJson: targetAfter[3]?.resultJson,
+      executionReceiptId: targetAfter[3]?.executionReceiptId,
+      executionReceiptHash: targetAfter[3]?.executionReceiptHash,
+    }).toEqual(failedSnapshot);
+    const otherAfter = await db.select().from(guardianProposalsTable).where(eq(guardianProposalsTable.projectId, otherProjectId));
+    expect(otherAfter.map((row) => ({
+      proposalId: row.proposalId,
+      state: row.state,
+      resultJson: row.resultJson,
+      executionReceiptId: row.executionReceiptId,
+      executionReceiptHash: row.executionReceiptHash,
+    })).sort((a, b) => a.proposalId.localeCompare(b.proposalId))).toEqual(otherSnapshots);
+    verifyReceiptChain(await receipts());
+  });
+
+  it("rolls back admission and receipts when a proposal-scoped PostgreSQL trigger rejects the execution receipt, then retries", async () => {
+    const proposal = await createProposal(`receipt-trigger-${++requestSerial}`, "hello", "hash.sha256", "hash");
+    const suffix = `${projectId}_${requestSerial}`.replaceAll(/[^a-zA-Z0-9_]/g, "");
+    const triggerName = `it_gov_reject_${suffix}`;
+    const functionName = `it_gov_reject_fn_${suffix}`;
+    await pool.query(`
+      CREATE FUNCTION ${functionName}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.project_id = TG_ARGV[0]::integer
+           AND NEW.proposal_id = TG_ARGV[1]
+           AND NEW.event_type = 'execution' THEN
+          RAISE EXCEPTION 'integration-test execution receipt rejection';
+        END IF;
+        RETURN NEW;
+      END
+      $$
+    `);
+    await pool.query(`
+      CREATE TRIGGER ${triggerName}
+      BEFORE INSERT ON guardian_governor_receipts
+      FOR EACH ROW EXECUTE FUNCTION ${functionName}('${projectId}', '${proposal.proposalId}')
+    `);
+    try {
+      const failed = await execute(proposal);
+      expect(failed.status).toBe(503);
+      expect((await storedProposal(proposal.proposalId))?.state).toBe("pending");
+      expect((await receipts()).some((row) => row.eventType === "execution" && row.proposalId === proposal.proposalId)).toBe(false);
+      expect(safeAdapter).toHaveBeenCalledTimes(1);
+    } finally {
+      await pool.query(`DROP TRIGGER IF EXISTS ${triggerName} ON guardian_governor_receipts`);
+      await pool.query(`DROP FUNCTION IF EXISTS ${functionName}()`);
+    }
+    const retried = await execute(proposal);
+    expect(retried.status).toBe(200);
+    expect((await storedProposal(proposal.proposalId))?.state).toBe("executed");
+    expect((await receipts()).filter((row) => row.eventType === "execution" && row.proposalId === proposal.proposalId)).toHaveLength(1);
+    verifyReceiptChain(await receipts());
+  });
+
+  it("projects primary execution despite legacy feed outage and records denied terminal replay", async () => {
+    const proposal = await createProposal("legacy-feed-failure", "hello", "hash.sha256", "hash");
+    vi.mocked(appendGovernanceAction).mockRejectedValueOnce(new Error("legacy feed unavailable"));
+    const first = await execute(proposal);
+    expect(first.status).toBe(200);
+    const firstBody = await first.json();
+    const replay = await execute(proposal);
+    expect(replay.status).toBe(409);
+    expect((await replay.json()).reasonCode).toBe("replay_terminal");
+    expect((await storedProposal(proposal.proposalId))?.executionReceiptHash).toBe(firstBody.executionReceiptHash);
+    const project = await request("GET", `/evidence?projectId=${projectId}`);
+    expect(project.status).toBe(200);
+    verifyReceiptChain(await receipts());
+  });
+});

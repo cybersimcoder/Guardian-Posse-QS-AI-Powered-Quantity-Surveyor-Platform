@@ -1,44 +1,126 @@
 /**
- * Thin helpers for the gp_session_token stored in localStorage.
+ * Thin helpers for the API session token stored in localStorage.
  * Dispatches a "gp-auth-changed" CustomEvent whenever the token changes
  * so any component that cares (e.g. useIsAdmin) can re-probe without polling.
  */
 
 const KEY = 'gp_session_token';
+const LEGACY_KEY = 'gp_token';
+
+export function hasClerkProviderConfig(publishableKey?: string | null): boolean {
+  return Boolean(publishableKey?.trim());
+}
+
+/** Ignore the managed Clerk proxy during Vite previews; production keeps it. */
+export function clerkProxyUrlForEnvironment(
+  isDevelopment: boolean,
+  configuredProxyUrl?: string,
+): string | undefined {
+  return isDevelopment ? undefined : configuredProxyUrl;
+}
+
+export class ClerkExchangeError extends Error {
+  constructor(readonly status: number, message: string, readonly retryAfterMs?: number) {
+    super(message);
+    this.name = 'ClerkExchangeError';
+  }
+}
+
+/** Honor both forms of Retry-After and the API's explicit cooldown. */
+export function authRetryDelayMs(
+  response: Pick<Response, 'status' | 'headers'>,
+  body: { retryAfterMs?: unknown } = {},
+): number | null {
+  const delays: number[] = [];
+  const header = response.headers?.get('Retry-After')?.trim();
+  if (header) {
+    const delay = /^\d+(?:\.\d+)?$/.test(header)
+      ? Number(header) * 1000
+      : Date.parse(header) - Date.now();
+    if (Number.isFinite(delay) && delay >= 0) delays.push(delay);
+  }
+  if (typeof body.retryAfterMs === 'number' &&
+      Number.isFinite(body.retryAfterMs) && body.retryAfterMs >= 0) {
+    delays.push(body.retryAfterMs);
+  }
+  if (delays.length) return Math.max(1000, ...delays);
+  return response.status === 429 ? 60_000 : null;
+}
 
 export function getToken(): string | null {
   try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
+    const token = localStorage.getItem(KEY);
+    if (token) return token;
+    // Upgrade the legacy API-client key in place. This is only a token-key
+    // migration; it does not infer or link an identity between auth systems.
+    const legacyToken = localStorage.getItem(LEGACY_KEY);
+    if (legacyToken) {
+      localStorage.setItem(KEY, legacyToken);
+      localStorage.removeItem(LEGACY_KEY);
+    }
+    return legacyToken;
+  } catch { return null; }
 }
 
 export function setToken(token: string): void {
   try {
     localStorage.setItem(KEY, token);
+    localStorage.removeItem(LEGACY_KEY);
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
   } catch {
-    // localStorage blocked (e.g. Safari private mode) — silent no-op
+    // Surface blocked storage to the caller so sign-in can't appear successful
+    // when the app cannot retain the resulting session.
+    throw new Error('Unable to store the sign-in session in this browser.');
   }
 }
 
-export function clearToken(): void {
+export function clearToken(options: { requestClerkSignOut?: boolean } = {}): void {
   try {
     localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
     window.dispatchEvent(new CustomEvent('gp-auth-changed'));
+    if (options.requestClerkSignOut !== false) {
+      window.dispatchEvent(new CustomEvent('gp-auth-signout-request'));
+    }
   } catch {
-    // silent
+    throw new Error('Unable to clear the sign-in session from this browser.');
   }
+}
+
+/** Exchange the browser's verified Clerk session cookie for the API JWT.
+ * The server derives the subject and email from its verified Clerk session.
+ */
+export async function exchangeClerkSession(apiBase: string, signal?: AbortSignal): Promise<string> {
+  const response = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
+    method: 'POST',
+    credentials: 'same-origin',
+    ...(signal ? { signal } : {}),
+  });
+  const result = await response.json().catch(() => ({})) as { token?: string; error?: string; retryAfterMs?: unknown };
+  if (!response.ok) {
+    throw new ClerkExchangeError(
+      response.status,
+      result.error ?? `Clerk session exchange failed (HTTP ${response.status}).`,
+      authRetryDelayMs(response, result) ?? undefined,
+    );
+  }
+  if (!result.token) throw new Error('Clerk session exchange returned no API token.');
+  return result.token;
 }
 
 /** Decode the stored JWT payload without verifying the signature (client-side only). */
-export function decodeTokenPayload(token: string): { email?: string; isAdmin?: boolean; exp?: number } | null {
+export function decodeTokenPayload(token: string): {
+  email?: string;
+  isAdmin?: boolean;
+  exp?: number;
+  source?: string;
+  clerkUserId?: string;
+} | null {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload as { email?: string; isAdmin?: boolean; exp?: number };
+    return payload as { email?: string; isAdmin?: boolean; exp?: number; source?: string; clerkUserId?: string };
   } catch {
     return null;
   }

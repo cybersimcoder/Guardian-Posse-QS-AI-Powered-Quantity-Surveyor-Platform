@@ -15,7 +15,7 @@ describe('AI Governance Evidence CUI Enclave — module integrity', () => {
     );
 
     expect(appSource).toContain('path="/cui-enclave"');
-    expect(appSource).toContain('<ProtectedRoute component={CuiEnclave} />');
+    expect(appSource).toContain('<AuthRoute clerk={clerkMode} component={CuiEnclave} />');
   });
 
   it('keeps the guided setup checks visible in the enclave workspace', () => {

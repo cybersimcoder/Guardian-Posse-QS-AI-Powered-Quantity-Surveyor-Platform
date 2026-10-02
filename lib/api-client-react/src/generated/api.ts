@@ -27,6 +27,7 @@ import type {
   AskQuestionRequest,
   BadRequestResponse,
   BoqItem,
+  CheckOTComplyReadObservationBody,
   CnAppealInput,
   CnAuditEntry,
   CnCase,
@@ -99,6 +100,7 @@ import type {
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
+  GetOTComplyReadObservationParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
   GovernanceReportPostureImportInput,
@@ -111,6 +113,14 @@ import type {
   GovernanceReportWorkspaceInput,
   GovernanceReportWorkspaceUpdate,
   GrokDraftResult,
+  GuardianGovernorApprovalEnvelope,
+  GuardianGovernorApprovalInput,
+  GuardianGovernorDenial,
+  GuardianGovernorExecutionEnvelope,
+  GuardianGovernorExecutionInput,
+  GuardianGovernorProposalEnvelope,
+  GuardianGovernorProposalInput,
+  GuardianGovernorProposalList,
   HealthStatus,
   ImportFpeFileBody,
   ListCnAuditParams,
@@ -119,6 +129,7 @@ import type {
   ListCrmDealsParams,
   ListFpeActivitiesParams,
   ListGeospatialGovernanceEventsParams,
+  ListGuardianGovernorProposalsParams,
   ListMeasurementsParams,
   ListMyDcglRegulatoryCalculationRunsParams,
   ListPhotosParams,
@@ -128,6 +139,7 @@ import type {
   MarssimSurveyUnit,
   Measurement,
   NotFoundResponse,
+  OTComplyReadObservationEnvelope,
   PentestPiAiReviewInput,
   Photo,
   PhotoSet,
@@ -142,6 +154,10 @@ import type {
   RadiationMeasurement,
   RegisterPhotoRequest,
   RegulationsReference,
+  SpiderClawOverwatchCatalog,
+  SpiderClawOverwatchObservationEnvelope,
+  SpiderClawOverwatchObserveInput,
+  SpiderClawOverwatchPublicCatalog,
   StatisticalTestResult,
   StitchJob,
   StitchRequest,
@@ -177,6 +193,241 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetSpiderClawOverwatchCatalogUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/catalog`
+}
+
+/**
+ * Returns the canonical package catalog with bounded public descriptions and provenance. The SHA-256 checksum is an integrity checksum, not a signature. This response contains no host observations, credentials, or model-derived readiness claims.
+ * @summary Read the static shared SpiderClaw Cyber Overwatch catalog
+ */
+export const getSpiderClawOverwatchCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawOverwatchPublicCatalog> => {
+
+  return customFetch<SpiderClawOverwatchPublicCatalog>(getGetSpiderClawOverwatchCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderClawOverwatchCatalogQueryKey = () => {
+    return [
+    `/api/spiderclaw/overwatch/catalog`
+    ] as const;
+    }
+
+
+export const getGetSpiderClawOverwatchCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderClawOverwatchCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>> = ({ signal }) => getSpiderClawOverwatchCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderClawOverwatchCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>>
+export type GetSpiderClawOverwatchCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the static shared SpiderClaw Cyber Overwatch catalog
+ */
+
+export function useGetSpiderClawOverwatchCatalog<TData = Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawOverwatchCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderClawOverwatchCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSpiderClawNativeOverwatchCatalogUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/native/overwatch/catalog`
+}
+
+/**
+ * Returns the package CATALOG object unchanged, without a route-specific wrapper.
+ * @summary Read the exact shared catalog envelope for native GUI parity
+ */
+export const getSpiderClawNativeOverwatchCatalog = async ( options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawOverwatchCatalog> => {
+
+  return customFetch<SpiderClawOverwatchCatalog>(getGetSpiderClawNativeOverwatchCatalogUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSpiderClawNativeOverwatchCatalogQueryKey = () => {
+    return [
+    `/api/spiderclaw/native/overwatch/catalog`
+    ] as const;
+    }
+
+
+export const getGetSpiderClawNativeOverwatchCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSpiderClawNativeOverwatchCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>> = ({ signal }) => getSpiderClawNativeOverwatchCatalog({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSpiderClawNativeOverwatchCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>>
+export type GetSpiderClawNativeOverwatchCatalogQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the exact shared catalog envelope for native GUI parity
+ */
+
+export function useGetSpiderClawNativeOverwatchCatalog<TData = Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSpiderClawNativeOverwatchCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSpiderClawNativeOverwatchCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getObserveSpiderClawOverwatchSkillUrl = () => {
+
+
+
+
+  return `/api/spiderclaw/overwatch/observe`
+}
+
+/**
+ * Requires an authenticated administrator, explicit SPIDERCLAW_LOCAL_COMMANDS=1 activation, a loopback request, and a Darwin host. Only the three catalogued read-only host skills are executable; unknown or defense skills are rejected. A project-bound request must be made by the current project owner. Every successful response remains NOT_READY; no containment is performed.
+ * @summary Run one bounded, shared-executor local observation
+ */
+export const observeSpiderClawOverwatchSkill = async (spiderClawOverwatchObserveInput: SpiderClawOverwatchObserveInput, options?: Parameters<typeof customFetch>[1]): Promise<SpiderClawOverwatchObservationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<SpiderClawOverwatchObservationEnvelope>(getObserveSpiderClawOverwatchSkillUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(spiderClawOverwatchObserveInput)
+  }
+);}
+
+
+
+
+
+export const getObserveSpiderClawOverwatchSkillMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>, TError,ObserveSpiderClawOverwatchSkillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>, TError,ObserveSpiderClawOverwatchSkillMutationVariables, TContext> => {
+
+const mutationKey = ['observeSpiderClawOverwatchSkill'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>, ObserveSpiderClawOverwatchSkillMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  observeSpiderClawOverwatchSkill(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ObserveSpiderClawOverwatchSkillMutationResult = NonNullable<Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>>
+    export type ObserveSpiderClawOverwatchSkillMutationBody = BodyType<SpiderClawOverwatchObserveInput>
+    export type ObserveSpiderClawOverwatchSkillMutationError = ErrorType<void>
+    export type ObserveSpiderClawOverwatchSkillMutationVariables = {data: BodyType<SpiderClawOverwatchObserveInput>}
+
+    /**
+ * @summary Run one bounded, shared-executor local observation
+ */
+export const useObserveSpiderClawOverwatchSkill = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>, TError,ObserveSpiderClawOverwatchSkillMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof observeSpiderClawOverwatchSkill>>,
+        TError,
+        ObserveSpiderClawOverwatchSkillMutationVariables,
+        TContext
+      > => {
+      return useMutation(getObserveSpiderClawOverwatchSkillMutationOptions(options));
+    }
 
 export const getUploadPi2SignedEvidenceUrl = () => {
 
@@ -9796,3 +10047,491 @@ export function useGetMyDcglRegulatoryCalculationRun<TData = Awaited<ReturnType<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+
+
+export const getGetOTComplyReadObservationUrl = (params: GetOTComplyReadObservationParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/cmmc-hub/evidence/otcomply/read-observation?${stringifiedParams}` : `/api/cmmc-hub/evidence/otcomply/read-observation`
+}
+
+/**
+ * Admin-only. Does not contact OTComply. An observation is HTTP metadata, not a provider receipt, approval, signature, or compliance determination.
+ * @summary Read the last sanitized observation for the project's current OTComply binding
+ */
+export const getOTComplyReadObservation = async (params: GetOTComplyReadObservationParams, options?: Parameters<typeof customFetch>[1]): Promise<OTComplyReadObservationEnvelope> => {
+
+  return customFetch<OTComplyReadObservationEnvelope>(getGetOTComplyReadObservationUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOTComplyReadObservationQueryKey = (params?: GetOTComplyReadObservationParams,) => {
+    return [
+    `/api/cmmc-hub/evidence/otcomply/read-observation`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetOTComplyReadObservationQueryOptions = <TData = Awaited<ReturnType<typeof getOTComplyReadObservation>>, TError = ErrorType<void>>(params: GetOTComplyReadObservationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOTComplyReadObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOTComplyReadObservationQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOTComplyReadObservation>>> = ({ signal }) => getOTComplyReadObservation(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOTComplyReadObservation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOTComplyReadObservationQueryResult = NonNullable<Awaited<ReturnType<typeof getOTComplyReadObservation>>>
+export type GetOTComplyReadObservationQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read the last sanitized observation for the project's current OTComply binding
+ */
+
+export function useGetOTComplyReadObservation<TData = Awaited<ReturnType<typeof getOTComplyReadObservation>>, TError = ErrorType<void>>(
+ params: GetOTComplyReadObservationParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOTComplyReadObservation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOTComplyReadObservationQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCheckOTComplyReadObservationUrl = () => {
+
+
+
+
+  return `/api/cmmc-hub/evidence/otcomply/read-observation/check`
+}
+
+/**
+ * Admin-only. The server selects the client from the durable project binding. No evidence is transferred, no provider writes occur, and no review or compliance state is changed.
+ * @summary Explicitly check provider HTTP access using external GET requests only
+ */
+export const checkOTComplyReadObservation = async (checkOTComplyReadObservationBody: CheckOTComplyReadObservationBody, options?: Parameters<typeof customFetch>[1]): Promise<OTComplyReadObservationEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<OTComplyReadObservationEnvelope>(getCheckOTComplyReadObservationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(checkOTComplyReadObservationBody)
+  }
+);}
+
+
+
+
+
+export const getCheckOTComplyReadObservationMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkOTComplyReadObservation>>, TError,CheckOTComplyReadObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkOTComplyReadObservation>>, TError,CheckOTComplyReadObservationMutationVariables, TContext> => {
+
+const mutationKey = ['checkOTComplyReadObservation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkOTComplyReadObservation>>, CheckOTComplyReadObservationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkOTComplyReadObservation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckOTComplyReadObservationMutationResult = NonNullable<Awaited<ReturnType<typeof checkOTComplyReadObservation>>>
+    export type CheckOTComplyReadObservationMutationBody = BodyType<CheckOTComplyReadObservationBody>
+    export type CheckOTComplyReadObservationMutationError = ErrorType<void>
+    export type CheckOTComplyReadObservationMutationVariables = {data: BodyType<CheckOTComplyReadObservationBody>}
+
+    /**
+ * @summary Explicitly check provider HTTP access using external GET requests only
+ */
+export const useCheckOTComplyReadObservation = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkOTComplyReadObservation>>, TError,CheckOTComplyReadObservationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof checkOTComplyReadObservation>>,
+        TError,
+        CheckOTComplyReadObservationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckOTComplyReadObservationMutationOptions(options));
+    }
+
+export const getListGuardianGovernorProposalsUrl = (params: ListGuardianGovernorProposalsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/guardian-governor/proposals?${stringifiedParams}` : `/api/guardian-governor/proposals`
+}
+
+/**
+ * @summary List owner/admin-scoped proposals and exact-bound approval status
+ */
+export const listGuardianGovernorProposals = async (params: ListGuardianGovernorProposalsParams, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorProposalList> => {
+
+  return customFetch<GuardianGovernorProposalList>(getListGuardianGovernorProposalsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGuardianGovernorProposalsQueryKey = (params?: ListGuardianGovernorProposalsParams,) => {
+    return [
+    `/api/guardian-governor/proposals`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListGuardianGovernorProposalsQueryOptions = <TData = Awaited<ReturnType<typeof listGuardianGovernorProposals>>, TError = ErrorType<void>>(params: ListGuardianGovernorProposalsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorProposals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGuardianGovernorProposalsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuardianGovernorProposals>>> = ({ signal }) => listGuardianGovernorProposals(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorProposals>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGuardianGovernorProposalsQueryResult = NonNullable<Awaited<ReturnType<typeof listGuardianGovernorProposals>>>
+export type ListGuardianGovernorProposalsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List owner/admin-scoped proposals and exact-bound approval status
+ */
+
+export function useListGuardianGovernorProposals<TData = Awaited<ReturnType<typeof listGuardianGovernorProposals>>, TError = ErrorType<void>>(
+ params: ListGuardianGovernorProposalsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuardianGovernorProposals>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGuardianGovernorProposalsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateGuardianGovernorProposalUrl = () => {
+
+
+
+
+  return `/api/guardian-governor/proposals`
+}
+
+/**
+ * @summary Bind a deterministic validation proposal to an exact payload and lease
+ */
+export const createGuardianGovernorProposal = async (guardianGovernorProposalInput: GuardianGovernorProposalInput, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorProposalEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GuardianGovernorProposalEnvelope>(getCreateGuardianGovernorProposalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guardianGovernorProposalInput)
+  }
+);}
+
+
+
+
+
+export const getCreateGuardianGovernorProposalMutationOptions = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGuardianGovernorProposal>>, TError,CreateGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGuardianGovernorProposal>>, TError,CreateGuardianGovernorProposalMutationVariables, TContext> => {
+
+const mutationKey = ['createGuardianGovernorProposal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGuardianGovernorProposal>>, CreateGuardianGovernorProposalMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createGuardianGovernorProposal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGuardianGovernorProposalMutationResult = NonNullable<Awaited<ReturnType<typeof createGuardianGovernorProposal>>>
+    export type CreateGuardianGovernorProposalMutationBody = BodyType<GuardianGovernorProposalInput>
+    export type CreateGuardianGovernorProposalMutationError = ErrorType<void | GuardianGovernorDenial>
+    export type CreateGuardianGovernorProposalMutationVariables = {data: BodyType<GuardianGovernorProposalInput>}
+
+    /**
+ * @summary Bind a deterministic validation proposal to an exact payload and lease
+ */
+export const useCreateGuardianGovernorProposal = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGuardianGovernorProposal>>, TError,CreateGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGuardianGovernorProposal>>,
+        TError,
+        CreateGuardianGovernorProposalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateGuardianGovernorProposalMutationOptions(options));
+    }
+
+export const getApproveGuardianGovernorProposalUrl = () => {
+
+
+
+
+  return `/api/guardian-governor/approvals`
+}
+
+/**
+ * @summary Approve the stored exact scope; retries do not extend the lease
+ */
+export const approveGuardianGovernorProposal = async (guardianGovernorApprovalInput: GuardianGovernorApprovalInput, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorApprovalEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GuardianGovernorApprovalEnvelope>(getApproveGuardianGovernorProposalUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guardianGovernorApprovalInput)
+  }
+);}
+
+
+
+
+
+export const getApproveGuardianGovernorProposalMutationOptions = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveGuardianGovernorProposal>>, TError,ApproveGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof approveGuardianGovernorProposal>>, TError,ApproveGuardianGovernorProposalMutationVariables, TContext> => {
+
+const mutationKey = ['approveGuardianGovernorProposal'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof approveGuardianGovernorProposal>>, ApproveGuardianGovernorProposalMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  approveGuardianGovernorProposal(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApproveGuardianGovernorProposalMutationResult = NonNullable<Awaited<ReturnType<typeof approveGuardianGovernorProposal>>>
+    export type ApproveGuardianGovernorProposalMutationBody = BodyType<GuardianGovernorApprovalInput>
+    export type ApproveGuardianGovernorProposalMutationError = ErrorType<void | GuardianGovernorDenial>
+    export type ApproveGuardianGovernorProposalMutationVariables = {data: BodyType<GuardianGovernorApprovalInput>}
+
+    /**
+ * @summary Approve the stored exact scope; retries do not extend the lease
+ */
+export const useApproveGuardianGovernorProposal = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof approveGuardianGovernorProposal>>, TError,ApproveGuardianGovernorProposalMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof approveGuardianGovernorProposal>>,
+        TError,
+        ApproveGuardianGovernorProposalMutationVariables,
+        TContext
+      > => {
+      return useMutation(getApproveGuardianGovernorProposalMutationOptions(options));
+    }
+
+export const getExecuteGuardianGovernorValidationUrl = () => {
+
+
+
+
+  return `/api/guardian-governor/execute`
+}
+
+/**
+ * @summary Execute only a bounded no-side-effect adapter under the project lock
+ */
+export const executeGuardianGovernorValidation = async (guardianGovernorExecutionInput: GuardianGovernorExecutionInput, options?: Parameters<typeof customFetch>[1]): Promise<GuardianGovernorExecutionEnvelope> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<GuardianGovernorExecutionEnvelope>(getExecuteGuardianGovernorValidationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(guardianGovernorExecutionInput)
+  }
+);}
+
+
+
+
+
+export const getExecuteGuardianGovernorValidationMutationOptions = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof executeGuardianGovernorValidation>>, TError,ExecuteGuardianGovernorValidationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof executeGuardianGovernorValidation>>, TError,ExecuteGuardianGovernorValidationMutationVariables, TContext> => {
+
+const mutationKey = ['executeGuardianGovernorValidation'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof executeGuardianGovernorValidation>>, ExecuteGuardianGovernorValidationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  executeGuardianGovernorValidation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ExecuteGuardianGovernorValidationMutationResult = NonNullable<Awaited<ReturnType<typeof executeGuardianGovernorValidation>>>
+    export type ExecuteGuardianGovernorValidationMutationBody = BodyType<GuardianGovernorExecutionInput>
+    export type ExecuteGuardianGovernorValidationMutationError = ErrorType<void | GuardianGovernorDenial>
+    export type ExecuteGuardianGovernorValidationMutationVariables = {data: BodyType<GuardianGovernorExecutionInput>}
+
+    /**
+ * @summary Execute only a bounded no-side-effect adapter under the project lock
+ */
+export const useExecuteGuardianGovernorValidation = <TError = ErrorType<void | GuardianGovernorDenial>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof executeGuardianGovernorValidation>>, TError,ExecuteGuardianGovernorValidationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof executeGuardianGovernorValidation>>,
+        TError,
+        ExecuteGuardianGovernorValidationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getExecuteGuardianGovernorValidationMutationOptions(options));
+    }

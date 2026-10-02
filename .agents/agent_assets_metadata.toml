@@ -998,3 +998,129 @@ mtime_ms = 1790607828702
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1b39fe99-1f2f-4dd0-a83d-6ad10723bc01/fe32c886-1028-4a94-84b0-314e6367ecd0"
 storage_version_token = "1790607841613992"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "EIhtBz9JgR8glB_DhSfWs"
+uri = "file://.agents/outputs/sovereign-installation/production-dry-run-checklist.html"
+type = "html"
+title = "Five-host installation notes — verified private source"
+description = "Copy/paste checklist pinned to private review commit 3443b37908335e0e350aa75eac9dcc24de3dbf38. Covers Mac Hub, Pi1, Pi2, additional SpiderClaw Pi, Mac mini C2 Edge, required governance and honest production acceptance gates."
+logical_id = "99bdcb64-2849-4529-a59e-e0951321368e"
+content_hash = "sha256:f13f814423bd0117222787a85abe959ba3b51cf33347a837844f6743627f3cde"
+size = 12207
+mtime_ms = 1790876645520
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/99bdcb64-2849-4529-a59e-e0951321368e/0f1eef0d-0f8d-4d3c-92be-4c5bf1dce927"
+storage_version_token = "1790876656129816"
+content_type = "text/html"
+
+[[outputs]]
+id = "6qW2vcQss9uXyj-HaQtT3"
+uri = "file://.agents/outputs/sovereign-installation/production-dry-run-checklist.txt"
+type = "text"
+title = "Plain-text copy/paste installation checklist"
+description = "Exact private clone and source pin, separate read-only commands for each host, identity/role preservation, recovery and compliance-intelligence checks. No placeholder tokens or IPs."
+logical_id = "58a51e84-22ef-4ade-a8fa-990f8866ed1a"
+content_hash = "sha256:37c9befd0148e4f58d6e54053f6f2aa4fb06e8e4c52a48bb4e649b597ae31a2f"
+size = 10637
+mtime_ms = 1790876645520
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/58a51e84-22ef-4ade-a8fa-990f8866ed1a/46a2548e-ae6d-43b1-8a47-91f16cae639b"
+storage_version_token = "1790876656823942"
+content_type = "text/plain"
+
+[[outputs]]
+id = "gejDxDwlqQD7ajkT66krJ"
+uri = "file://.agents/outputs/sovereign-installation/five-host-command-checklist-2026-10-01.html"
+type = "html"
+title = "MacHub, Mini and Pi installation checklist — printable"
+description = "Detailed host-by-host commands, verified private GitHub source, port safeguards, identity preservation, governance checks and explicit deployment gates. Includes Print and Copy controls."
+logical_id = "877eb6ff-b354-44a3-bf5b-a3f1e7f98e04"
+content_hash = "sha256:ff1d144177010db08a83ce1b7efbcf9e91d7f6764960212a589b5c77187a9588"
+size = 45824
+mtime_ms = 1790883818566
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/877eb6ff-b354-44a3-bf5b-a3f1e7f98e04/f2491c73-4ee0-47b8-b484-50b81f6cb036"
+storage_version_token = "1790883856301770"
+content_type = "text/html"
+
+[[outputs]]
+id = "A-WhQenIehEgdn6rNXN8t"
+uri = "file://.agents/outputs/sovereign-installation/five-host-command-checklist-2026-10-01.txt"
+type = "text"
+title = "MacHub, Mini and Pi checklist — copy/paste text"
+description = "Plain-text command checklist. Preparation and controlled testing only; not a signed or physically accepted production release."
+logical_id = "83874038-9514-40ad-ad2f-4fdc14be3a89"
+content_hash = "sha256:0464293d768c9e9749d700f492283c7b9cbff29af21a812030c7a9d9c44bf546"
+size = 43105
+mtime_ms = 1790883817998
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/83874038-9514-40ad-ad2f-4fdc14be3a89/5a3374ae-9c8d-48b8-8bfd-7bfa6c2e6d5c"
+storage_version_token = "1790883857020284"
+content_type = "text/plain"
+
+[[outputs]]
+id = "hxO76nyZJMv5u0v-GQn-A"
+uri = "file://.agents/outputs/sovereign-installation/mac-hub-first-review-2026-10-01.html"
+type = "html"
+title = "MacBook Hub first — printable checklist"
+description = "Exact verified private review-branch clone, immutable source pin, Mac-only diagnostics and explicit stop-before-installation gates. Print and Copy controls included."
+logical_id = "89e4cde6-d5e2-440d-b05e-cb82c502e4fd"
+content_hash = "sha256:5779edf05bfe9732c3b610b4fbc6712c31c37841379bcf386d4b17ea5e15bd4d"
+size = 9993
+mtime_ms = 1790885795554
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/89e4cde6-d5e2-440d-b05e-cb82c502e4fd/3f24359f-c2e9-497f-ba69-3ec5617e6ff7"
+storage_version_token = "1790886025762461"
+content_type = "text/html"
+
+[[outputs]]
+id = "nvQ2yZGYXFTax443VbKy9"
+uri = "file://.agents/outputs/sovereign-installation/mac-hub-first-review-2026-10-01.txt"
+type = "text"
+title = "MacBook Hub first — copy/paste commands"
+description = "Plain-text checklist bound to the newly transferred, tested source snapshot. It preserves the existing runtime and credentials; no fleet rollout or production acceptance is implied."
+logical_id = "1f89fccf-7bae-41af-bb18-35dd1b7568c4"
+content_hash = "sha256:59a3c7fb4cde128804d6c152167c2449250c22a76b30a721ca1b35bbacd407c5"
+size = 8337
+mtime_ms = 1790885794994
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1f89fccf-7bae-41af-bb18-35dd1b7568c4/5957e4e7-b28b-4532-9462-e76efc5698c5"
+storage_version_token = "1790886026630620"
+content_type = "text/plain"
+
+[[outputs]]
+id = "eASbMaEdCeFp7PKNS7H1o"
+uri = "file://.agents/outputs/sovereign-installation/mac-hub-live-cutover-2026-10-01.html"
+type = "html"
+title = "Mac Hub cutover — approved destination"
+description = "Updated to use the approved $HOME/GuardianPosseHub folder. Includes the exact source pin and separate recovery, native-signing and physical acceptance gates."
+logical_id = "b74db55a-b8f7-4416-b484-d2c667d30d17"
+content_hash = "sha256:40c6417e09059ad7739e22d4de5b61cc8b51c5e6ffb6ac17ad11205b1b511979"
+size = 14368
+mtime_ms = 1790891743853
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b74db55a-b8f7-4416-b484-d2c667d30d17/cf5c7dce-258d-453d-855c-83ce77b49d38"
+storage_version_token = "1790891771503199"
+content_type = "text/html"
+
+[[outputs]]
+id = "TjwBitoFP_K_gy5k-QuLD"
+uri = "file://.agents/outputs/sovereign-installation/mac-hub-complete-source-sha256-2026-10-01.txt"
+type = "text"
+title = "Complete-source SHA-256 inventory"
+description = "7,753 source files tied to the exact private Git commit; includes file modes. This is a source inventory, not a release signature or physical readiness proof."
+logical_id = "b47f9122-0387-4b85-951e-302e6ce18f24"
+content_hash = "sha256:4ffca25becd34f7f295bdf5fa9efcce8b47851fd4190e444517cbf328382cbb2"
+size = 1012979
+mtime_ms = 1790891013721
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/b47f9122-0387-4b85-951e-302e6ce18f24/de4b0505-da67-4378-8d4f-935b973dbdae"
+storage_version_token = "1790891177553834"
+content_type = "text/plain"
+
+[[outputs]]
+id = "aRd5R2GWIA91LxMeuh-O5"
+uri = "file://docs/field-toolkit/mac-hub-lan-defensive-pilot.html"
+type = "html"
+title = "Mac Hub Defensive Pilot — Target 192.168.68.54"
+description = "Updated single-host preparation runbook. The address is operator-reported, not independently verified; remote tests and defensive changes remain unapproved."
+logical_id = "1cb7adb7-249b-4004-a367-51dae1d2184d"
+content_hash = "sha256:2090d89b371349c2eea4ab67bb45fadae467a813daffa3d19cd8cdf172be102d"
+size = 11289
+mtime_ms = 1790896235704
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/1cb7adb7-249b-4004-a367-51dae1d2184d/6735a427-c565-4f49-bd82-d05b9bbcb82c"
+storage_version_token = "1790896294581957"
+content_type = "text/html"

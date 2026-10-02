@@ -1,0 +1,14 @@
+---
+name: Recruiting governance decisions
+description: Topic index for candidate ownership, evidence provenance, proposal revision, and outreach authority.
+---
+
+- [Location whitelist](recruiting-location-whitelist.md) — require qualified locations; ambiguous city and state tokens can misclassify jobs.
+- [Review versus dispatch](recruiter-review-versus-dispatch.md) — approval records an exact-draft decision, not automatic outreach permission.
+- [Sender identity](recruiter-sender-identity-boundary.md) — use the designated reply inbox; never silently substitute another sender.
+- [Candidate ownership](recruiter-candidate-ownership-boundary.md) — both scout and contact ownership govern visibility.
+- [Application resume evidence](application-resume-evidence.md) — candidate-bound retained resumes govern matching; never substitute an account resume.
+- [Proposal generation and revision](proposal-generation-revision-boundary.md) — generation ordering differs from optimistic edit revision.
+- [Source authority](source-authority-serialization.md) — serialize inserted inputs and delayed evidence-persisting reads too.
+- [NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not registry confirmation.
+- [Admin email identity](recruiter-admin-email-identity.md) — only verified secondary addresses may establish admin identity.

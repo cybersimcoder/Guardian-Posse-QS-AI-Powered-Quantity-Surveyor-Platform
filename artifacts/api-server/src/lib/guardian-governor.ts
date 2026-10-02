@@ -15,6 +15,8 @@ export function canonical(value: unknown): string {
 }
 export function sha256(value: string): string { return createHash("sha256").update(value).digest("hex"); }
 export const GOVERNOR_GENESIS_HASH = "0".repeat(64);
+/** Policy rejections are distinct from a database/receipt outage. */
+export class GovernorPolicyDeniedError extends Error {}
 export function approvalDecision(leaseExpiresAt: Date, now = new Date()) {
   return leaseExpiresAt <= now ? { state: "expired" as const, outcome: "expired" as const, reasonCode: "lease_expired" } : { state: "pending" as const, outcome: "allowed" as const, reasonCode: "eligible" };
 }
@@ -101,23 +103,23 @@ export async function evaluate(projectId: number, agentId: string, toolId: strin
   const [agent] = await db.select().from(guardianAgentsTable).where(and(eq(guardianAgentsTable.projectId, projectId), eq(guardianAgentsTable.agentId, agentId), eq(guardianAgentsTable.status, "active")));
   const [tool] = await db.select().from(guardianToolsTable).where(and(eq(guardianToolsTable.projectId, projectId), eq(guardianToolsTable.toolId, toolId), eq(guardianToolsTable.status, "active")));
   const policy = await activePolicy(projectId);
-  if (!agent || !tool || !policy) throw new Error("agent, tool, or enabled policy is unavailable");
+  if (!agent || !tool || !policy) throw new GovernorPolicyDeniedError("agent, tool, or enabled policy is unavailable");
   const doc = policy.document as typeof policySchema;
   const payloadHash = sha256(canonical(payload));
   const allowed = doc.allowedAgentIds.includes(agentId) && (doc.allowedToolActions[toolId] ?? []).includes(action) && (tool.actionScopes.includes(action) || tool.actionScopes.includes(`${toolId}:${action}`)) && Buffer.byteLength(canonical(payload), "utf8") <= doc.maxPayloadBytes;
-  if (!allowed) throw new Error("policy denied proposed action");
+  if (!allowed) throw new GovernorPolicyDeniedError("policy denied proposed action");
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
 export async function evaluateWithTx(tx: any, projectId: number, agentId: string, toolId: string, action: string, payload: unknown) {
   const [agent] = await tx.select().from(guardianAgentsTable).where(and(eq(guardianAgentsTable.projectId, projectId), eq(guardianAgentsTable.agentId, agentId), eq(guardianAgentsTable.status, "active")));
   const [tool] = await tx.select().from(guardianToolsTable).where(and(eq(guardianToolsTable.projectId, projectId), eq(guardianToolsTable.toolId, toolId), eq(guardianToolsTable.status, "active")));
   const [policy] = await tx.select().from(guardianPoliciesTable).where(and(eq(guardianPoliciesTable.projectId, projectId), eq(guardianPoliciesTable.enabled, true))).orderBy(desc(guardianPoliciesTable.version)).limit(1);
-  if (!agent || !tool || !policy) throw new Error("agent, tool, or enabled policy is unavailable");
+  if (!agent || !tool || !policy) throw new GovernorPolicyDeniedError("agent, tool, or enabled policy is unavailable");
   const doc = policy.document as typeof policySchema;
   const payloadHash = sha256(canonical(payload));
   if (!doc.allowedAgentIds.includes(agentId) || !(doc.allowedToolActions[toolId] ?? []).includes(action) ||
       (!tool.actionScopes.includes(action) && !tool.actionScopes.includes(`${toolId}:${action}`)) ||
-      Buffer.byteLength(canonical(payload), "utf8") > doc.maxPayloadBytes) throw new Error("policy denied proposed action");
+       Buffer.byteLength(canonical(payload), "utf8") > doc.maxPayloadBytes) throw new GovernorPolicyDeniedError("policy denied proposed action");
   return { agent, tool, policy, payloadHash, approvalRequired: doc.approvalRequired[action] === true, risk: doc.riskByAction[action] ?? "low" };
 }
 export async function appendTransition(args: { projectId: number; proposalId: string; agentId: string; toolId: string; action: string; phase: "request" | "authorization" | "execution"; outcome: "requested" | "allowed" | "executed" | "failed"; actor: string; payloadHash: string; policyDigest: string; policyVersion: number; context?: Record<string, unknown> }) {
@@ -145,7 +147,13 @@ export async function recoverStaleExecuting(maxAgeMs = 15 * 60_000): Promise<num
     return recovered;
   } catch { return 0; }
 }
+export function validateAdapterInput(toolId: string, action: string, payload: unknown): void {
+  if (toolId === "echo.record" && action === "record") return;
+  if (toolId === "hash.sha256" && action === "hash" && typeof payload === "string") return;
+  throw new GovernorPolicyDeniedError("adapter or payload is not approved for deterministic validation");
+}
 export async function safeAdapter(toolId: string, action: string, payload: unknown) {
+  validateAdapterInput(toolId, action, payload);
   if (toolId === "echo.record" && action === "record") return { adapter: "echo.record", deterministicValidation: true, recorded: payload };
   if (toolId === "hash.sha256" && action === "hash") {
     if (typeof payload !== "string") throw new Error("hash.sha256 requires a supplied text string");

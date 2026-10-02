@@ -29,10 +29,26 @@ for arg in "$@"; do
   case "$arg" in
     --no-open) NO_OPEN=1 ;;
     --keep-running-not-ready) KEEP_RUNNING_NOT_READY=1 ;;
+    -h|--help)
+      sed -n '7,18p' "${BASH_SOURCE[0]}" | sed 's/^# *//'
+      exit 0 ;;
+    *)
+      echo "ERROR: unsupported start.sh argument '$arg'." >&2
+      echo "Use only --no-open or --keep-running-not-ready; select ports with PORT/NUCLEUS_ENCODER_PORT/NUCLEUS_DECODER_PORT/GUARDIAN_PORT." >&2
+      exit 2 ;;
   esac
 done
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# Interrupted migration is not a fresh installation. Block even supervised
+# diagnostic startup before loading secrets or provisioning any identity.
+if [ -L "$REPO_ROOT/.mac-hub-migration" ] ||
+   [ -e "$REPO_ROOT/.mac-hub-migration/NOT_READY" ] ||
+   [ -L "$REPO_ROOT/.mac-hub-migration/NOT_READY" ]; then
+  echo "ERROR: Mac Hub state migration is NOT_READY; startup is blocked." >&2
+  echo "Resume the exact migration command. Do not remove the marker or recreate keys." >&2
+  exit 22
+fi
 _CALLER_PORT="${PORT:-}"
 _CALLER_NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-}"
 _CALLER_NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-}"
@@ -42,15 +58,20 @@ _CALLER_GUARDIAN_PORT="${GUARDIAN_PORT:-}"
 ENV_FILE="${OFFLINE_ENV_FILE:-$REPO_ROOT/.env.offline}"
 cd "$REPO_ROOT"
 
-# Create/refresh the local NC2 governance manifest before any services start.
-# This fingerprints only local artifacts; it does not run a simulator or apply
-# an optional codebook to lossless NC2-LZ77.
-bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
-
 if [ ! -f "$ENV_FILE" ]; then
   echo "ERROR: $ENV_FILE not found." >&2
   echo "Run 'bash scripts/offline/install.sh' first — this sets up Postgres," >&2
   echo "Ollama, the database, and this env file for you." >&2
+  exit 1
+fi
+
+# Refuse every selected listener collision before sourcing/ exporting local
+# credentials, provisioning artifacts, starting dependencies, building UI
+# bundles, or launching any Hub service. The guard reads only selected port
+# keys from the local env file and never adopts or stops a listener.
+if ! bash "$REPO_ROOT/scripts/offline/check-hub-port-collisions.sh" \
+  --env-file "$ENV_FILE"; then
+  echo "ERROR: Hub listener preflight failed; no Hub startup mutations were made." >&2
   exit 1
 fi
 
@@ -69,6 +90,12 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+
+# Create/refresh the local NC2 governance manifest only after the port gate.
+# This fingerprints local artifacts; it does not run a simulator or apply an
+# optional codebook to lossless NC2-LZ77.
+bash "$REPO_ROOT/scripts/offline/provision-governed-nucleus-runtime.sh"
+
 LOG_STREAM="$REPO_ROOT/scripts/offline/log-stream.mjs"
 LOG_DIR="${GP_LOG_DIR:-$REPO_ROOT/.nucleus/logs}"
 mkdir -p "$LOG_DIR"
@@ -497,7 +524,7 @@ _API_BASE="http://localhost:${PORT:-8080}/api"
 # Only the macOS installation path provisions Keychain credentials here;
 # without operator enrollment, a created key is not an attested node.
 _nucleus_role_env() {
-  local role="$1" dir="$REPO_ROOT/.nucleus/credentials/$1"
+  local role="$1" dir="${NUCLEUS_CREDENTIALS_DIR:-$REPO_ROOT/.nucleus/credentials}/$1"
   if [ "$OS" != Darwin ]; then return 0; fi
   export NUCLEUS_NODE_ID="hub-${role}"
   export NUCLEUS_NODE_LABEL="Guardian Hub ${role}"
@@ -595,6 +622,7 @@ WEB_PID=$!
 #   CORE_ONLY=1 bash scripts/offline/start.sh
 
 SIBLING_PIDS=()
+_SIBLING_COUNT=0
 
 if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   # Each entry: "pkg-name:port:base-path"
@@ -669,6 +697,7 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     start_logged "${_app}" env BASE_PATH="${_base}" PORT="${_port}" \
       pnpm --filter "${_pkg}" run serve
     SIBLING_PIDS+=($!)
+    _SIBLING_COUNT=$((_SIBLING_COUNT + 1))
   done
 else
   echo "(CORE_ONLY=1: skipping sibling artifacts — GlobalNav cross-app links will use cloud URLs)"
@@ -706,10 +735,15 @@ _poll_url "http://localhost:${PORT:-8080}/health" 30 && _api_ready=true
 _poll_url "http://localhost:${NUCLEUS_ENCODER_PORT}/health" 20 && _encoder_ready=true
 _poll_url "http://localhost:${NUCLEUS_DECODER_PORT}/health" 20 && _decoder_ready=true
 _poll_url "http://localhost:11434/api/version" 20 && _ollama_ready=true
-ollama list 2>/dev/null | awk '{print $1}' | grep -q "^${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}" && _model_ready=true
+_ready_model="${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.2:3b}}"
+if ollama list 2>/dev/null |
+  awk -v model="$_ready_model" 'NR > 1 && ($1 == model || $1 == model ":latest") { found=1 } END { exit !found }'; then
+  _model_ready=true
+fi
+# This availability probe does not prove Pi installation, standalone SpiderClaw activation, or defense-case enforcement.
 if curl -sf --connect-timeout 2 --max-time 3 \
   "http://localhost:${PORT:-8080}/api/spiderclaw/field/status" 2>/dev/null |
-  node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
+  node "$REPO_ROOT/scripts/offline/check-spiderclaw-field-status.mjs" --ready; then
   _gov_ready=true
 fi
 if curl -sf --connect-timeout 2 --max-time 3 \
@@ -725,7 +759,7 @@ if [ "$_web_ready" = true ]; then
   for _ in $(seq 1 10); do
     if curl -sf --connect-timeout 2 --max-time 3 \
       "http://localhost:${GUARDIAN_PORT}/api/spiderclaw/field/status" 2>/dev/null |
-      node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>{try{const r=JSON.parse(s);process.exit(typeof r.phase==="number"&&typeof r.ok==="boolean"&&typeof r.keys?.provisioned==="boolean"?0:1)}catch{process.exit(1)}})'; then
+      node "$REPO_ROOT/scripts/offline/check-spiderclaw-field-status.mjs" --shape; then
       _web_api_ready=true
       break
     fi
@@ -764,7 +798,7 @@ cat > "$_receipt_config" <<EOF
     "postgresql":"$(psql --version 2>/dev/null | head -1)",
     "nucleus":"$(node -e 'try{process.stdout.write(require(process.argv[1]).version)}catch{process.stdout.write("unknown")}' "$REPO_ROOT/lib/nucleus-sdk/package.json")",
     "ollama":"$(ollama --version 2>/dev/null | head -1)",
-    "model":"${AI_LOCAL_MODEL:-${OFFLINE_MODEL:-llama3.1}}"
+    "model":"${_ready_model}"
   },
   "dependencies":[
     {"name":"node","required":true,"present":true,"version":"$(node -v)"},
@@ -842,7 +876,6 @@ else
   UPDATE_CHECKER_PID=""
 fi
 
-_SIBLING_COUNT="${#SIBLING_PIDS[@]}"
 _TOTAL_SERVICES=$((5 + _SIBLING_COUNT))
 echo
 echo "Offline edition is running (${_TOTAL_SERVICES} services). Press Ctrl+C to stop."
@@ -863,8 +896,11 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
   echo "  AutoSpec:               http://localhost:5184/autospec/"
 fi
 echo "  Update Checker:         background (see $LOG_DIR/update-checker.log)"
-if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}" "$UPDATE_CHECKER_PID"
-else
-  wait "$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID" "${SIBLING_PIDS[@]}"
+_SERVICE_PIDS=("$API_PID" "$ENCODER_PID" "$DECODER_PID" "$WEB_PID")
+if [[ "$_SIBLING_COUNT" -gt 0 ]]; then
+  _SERVICE_PIDS+=("${SIBLING_PIDS[@]}")
 fi
+if [[ -n "${UPDATE_CHECKER_PID:-}" ]]; then
+  _SERVICE_PIDS+=("$UPDATE_CHECKER_PID")
+fi
+wait "${_SERVICE_PIDS[@]}"

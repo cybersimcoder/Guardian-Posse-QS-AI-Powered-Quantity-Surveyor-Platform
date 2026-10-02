@@ -5,6 +5,377 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export type GuardianGovernorProposalInputToolId = typeof GuardianGovernorProposalInputToolId[keyof typeof GuardianGovernorProposalInputToolId];
+
+
+export const GuardianGovernorProposalInputToolId = {
+  echorecord: 'echo.record',
+  hashsha256: 'hash.sha256',
+} as const;
+
+export type GuardianGovernorProposalInputAction = typeof GuardianGovernorProposalInputAction[keyof typeof GuardianGovernorProposalInputAction];
+
+
+export const GuardianGovernorProposalInputAction = {
+  record: 'record',
+  hash: 'hash',
+} as const;
+
+export interface GuardianGovernorProposalInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  proposalId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  agentId: string;
+  toolId: GuardianGovernorProposalInputToolId;
+  action: GuardianGovernorProposalInputAction;
+  /** Supplied JSON value; hash.sha256 requires a text string. No executable shell/network payload. */
+  payload: unknown;
+}
+
+export interface GuardianGovernorApprovalInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  proposalId: string;
+}
+
+export interface GuardianGovernorExecutionInput {
+  /** @minimum 1 */
+  projectId: number;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  proposalId: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  leaseId: string;
+  /** Must match the stored canonical payload hash exactly */
+  payload: unknown;
+}
+
+export type GuardianGovernorProposalState = typeof GuardianGovernorProposalState[keyof typeof GuardianGovernorProposalState];
+
+
+export const GuardianGovernorProposalState = {
+  pending: 'pending',
+  executing: 'executing',
+  executed: 'executed',
+  denied: 'denied',
+  expired: 'expired',
+  invalidated: 'invalidated',
+  failed: 'failed',
+} as const;
+
+export interface GuardianGovernorProposal {
+  id: number;
+  projectId: number;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payload: unknown;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  approvalRequired: boolean;
+  /** A retained approval matches the exact proposal binding; not proof of current execution eligibility */
+  approvalGranted?: boolean;
+  leaseId: string;
+  leaseExpiresAt: string;
+  state: GuardianGovernorProposalState;
+  resultJson?: unknown;
+  /** @nullable */
+  executionReceiptId?: number | null;
+  /** @nullable */
+  executionReceiptHash?: string | null;
+  /** @nullable */
+  executingAt?: string | null;
+  createdAt: string;
+}
+
+export interface GuardianGovernorProposalList {
+  ok: boolean;
+  proposals: GuardianGovernorProposal[];
+}
+
+export interface GuardianGovernorProposalEnvelope {
+  ok: boolean;
+  proposal: GuardianGovernorProposal;
+}
+
+export interface GuardianGovernorApproval {
+  id: number;
+  projectId: number;
+  proposalId: string;
+  agentId: string;
+  toolId: string;
+  action: string;
+  payloadHash: string;
+  policyDigest: string;
+  policyVersion: number;
+  receiptId: number;
+  createdAt: string;
+}
+
+export interface GuardianGovernorApprovalEnvelope {
+  ok: boolean;
+  approval: GuardianGovernorApproval;
+  leaseExpiresAt: string;
+  replayed: boolean;
+}
+
+export interface GuardianGovernorExecutionEnvelope {
+  ok: boolean;
+  result: unknown;
+  leaseId: string;
+  executionReceiptId: number;
+  executionReceiptHash: string;
+}
+
+export interface GuardianGovernorDenial {
+  ok: boolean;
+  error: string;
+  denied: boolean;
+  status: number;
+  reasonCode: string;
+  state?: string;
+  receiptId: number;
+  receiptHash: string;
+}
+
+export type SpiderClawOverwatchObserveInputSkillId = typeof SpiderClawOverwatchObserveInputSkillId[keyof typeof SpiderClawOverwatchObserveInputSkillId];
+
+
+export const SpiderClawOverwatchObserveInputSkillId = {
+  hostprocesses: 'host.processes',
+  hostlisteners: 'host.listeners',
+  'hostsecurity-posture': 'host.security-posture',
+  'defensestop-process': 'defense.stop-process',
+  'defenseisolate-host': 'defense.isolate-host',
+} as const;
+
+export interface SpiderClawOverwatchObserveInput {
+  skillId: SpiderClawOverwatchObserveInputSkillId;
+  /** @minimum 1 */
+  projectId?: number;
+}
+
+export type SpiderClawOverwatchCatalogSkillId = typeof SpiderClawOverwatchCatalogSkillId[keyof typeof SpiderClawOverwatchCatalogSkillId];
+
+
+export const SpiderClawOverwatchCatalogSkillId = {
+  hostprocesses: 'host.processes',
+  hostlisteners: 'host.listeners',
+  'hostsecurity-posture': 'host.security-posture',
+  'defensestop-process': 'defense.stop-process',
+  'defenseisolate-host': 'defense.isolate-host',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillCategory = typeof SpiderClawOverwatchCatalogSkillCategory[keyof typeof SpiderClawOverwatchCatalogSkillCategory];
+
+
+export const SpiderClawOverwatchCatalogSkillCategory = {
+  host: 'host',
+  defense: 'defense',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillAccess = typeof SpiderClawOverwatchCatalogSkillAccess[keyof typeof SpiderClawOverwatchCatalogSkillAccess];
+
+
+export const SpiderClawOverwatchCatalogSkillAccess = {
+  read_only: 'read_only',
+  execution: 'execution',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillPlatformsItem = typeof SpiderClawOverwatchCatalogSkillPlatformsItem[keyof typeof SpiderClawOverwatchCatalogSkillPlatformsItem];
+
+
+export const SpiderClawOverwatchCatalogSkillPlatformsItem = {
+  darwin: 'darwin',
+  linux: 'linux',
+} as const;
+
+export type SpiderClawOverwatchCatalogSkillExecutionStatus = typeof SpiderClawOverwatchCatalogSkillExecutionStatus[keyof typeof SpiderClawOverwatchCatalogSkillExecutionStatus];
+
+
+export const SpiderClawOverwatchCatalogSkillExecutionStatus = {
+  available: 'available',
+  unavailable: 'unavailable',
+} as const;
+
+export interface SpiderClawOverwatchCatalogSkill {
+  id: SpiderClawOverwatchCatalogSkillId;
+  category: SpiderClawOverwatchCatalogSkillCategory;
+  access: SpiderClawOverwatchCatalogSkillAccess;
+  /** @maxLength 240 */
+  description: string;
+  /** @maxItems 8 */
+  platforms: SpiderClawOverwatchCatalogSkillPlatformsItem[];
+  executionStatus: SpiderClawOverwatchCatalogSkillExecutionStatus;
+}
+
+export type SpiderClawOverwatchCatalogIntegrationsItem = typeof SpiderClawOverwatchCatalogIntegrationsItem[keyof typeof SpiderClawOverwatchCatalogIntegrationsItem];
+
+
+export const SpiderClawOverwatchCatalogIntegrationsItem = {
+  desktop: 'desktop',
+  spiderclaw: 'spiderclaw',
+} as const;
+
+export interface SpiderClawOverwatchCatalog {
+  schemaVersion: 'gp-overwatch-catalog/v1';
+  version: 1;
+  /**
+     * @minItems 2
+     * @maxItems 2
+     */
+  integrations: SpiderClawOverwatchCatalogIntegrationsItem[];
+  /**
+     * @minItems 5
+     * @maxItems 5
+     */
+  skills: SpiderClawOverwatchCatalogSkill[];
+  checksumAlgorithm: 'sha256';
+  /** @pattern ^[a-f0-9]{64}$ */
+  checksum: string;
+}
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContextProvenance = {
+  packageName: '@workspace/cyber-overwatch';
+  schemaVersion: 'gp-overwatch-catalog/v1';
+  version: 1;
+  checksumAlgorithm: 'sha256';
+  /** @pattern ^[a-f0-9]{64}$ */
+  checksum: string;
+  checksumIsSignature: false;
+};
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContextCloudC2 = {
+  status: 'unknown';
+  /** @maxLength 240 */
+  reason: string;
+};
+
+export type SpiderClawOverwatchPublicCatalogKnowledgeContext = {
+  provenance: SpiderClawOverwatchPublicCatalogKnowledgeContextProvenance;
+  /** @maxItems 16 */
+  publicDescriptions: SpiderClawOverwatchCatalogSkill[];
+  cloudC2: SpiderClawOverwatchPublicCatalogKnowledgeContextCloudC2;
+};
+
+export interface SpiderClawOverwatchPublicCatalog {
+  catalog: SpiderClawOverwatchCatalog;
+  knowledgeContext: SpiderClawOverwatchPublicCatalogKnowledgeContext;
+}
+
+export type SpiderClawOverwatchObservationStatus = typeof SpiderClawOverwatchObservationStatus[keyof typeof SpiderClawOverwatchObservationStatus];
+
+
+export const SpiderClawOverwatchObservationStatus = {
+  observed: 'observed',
+  partial: 'partial',
+  unknown: 'unknown',
+  unsupported: 'unsupported',
+  denied: 'denied',
+  unavailable: 'unavailable',
+} as const;
+
+export type SpiderClawOverwatchObservationProcessesItem = { [key: string]: unknown };
+
+export type SpiderClawOverwatchObservationListenersItem = { [key: string]: unknown };
+
+export type SpiderClawOverwatchObservationComponents = { [key: string]: unknown };
+
+export interface SpiderClawOverwatchObservation {
+  skillId: string;
+  platform?: string;
+  status: SpiderClawOverwatchObservationStatus;
+  reason?: string;
+  processes?: SpiderClawOverwatchObservationProcessesItem[];
+  listeners?: SpiderClawOverwatchObservationListenersItem[];
+  posture?: 'unknown';
+  components?: SpiderClawOverwatchObservationComponents;
+  [key: string]: unknown;
+ }
+
+export type SpiderClawOverwatchObservationEnvelopeSource = {
+  catalogVersion: 1;
+  /** @pattern ^[a-f0-9]{64}$ */
+  catalogDigest: string;
+  checksumAlgorithm: 'sha256';
+  checksumIsSignature: false;
+};
+
+/**
+ * @nullable
+ */
+export type SpiderClawOverwatchObservationEnvelopeProject = {
+  /** @minimum 1 */
+  projectId: number;
+  ownerVerified: true;
+} | null;
+
+export type SpiderClawOverwatchObservationEnvelopeReadiness = {
+  status: 'NOT_READY';
+  ready: false;
+  [key: string]: unknown;
+ };
+
+export type SpiderClawOverwatchObservationEnvelopeCloudC2 = {
+  status: 'unknown';
+  /** @maxLength 240 */
+  reason: string;
+};
+
+export interface SpiderClawOverwatchObservationEnvelope {
+  source: SpiderClawOverwatchObservationEnvelopeSource;
+  /** @minLength 1 */
+  actor: string;
+  /** @nullable */
+  project: SpiderClawOverwatchObservationEnvelopeProject;
+  observation: SpiderClawOverwatchObservation;
+  readiness: SpiderClawOverwatchObservationEnvelopeReadiness;
+  cloudC2: SpiderClawOverwatchObservationEnvelopeCloudC2;
+}
+
+/**
+ * Sanitized endpoint status, body classification, byte count and canonical metadata checksum. Never contains credentials, provider document bodies, or provider approval claims.
+ * @nullable
+ */
+export type OTComplyReadObservationEnvelopeObservation = { [key: string]: unknown } | null;
+
+export type OTComplyReadObservationEnvelopeOutboundBoundary = {
+  receipt: 'not_observed';
+  providerReview: 'unknown';
+  approval: 'unknown';
+};
+
+export interface OTComplyReadObservationEnvelope {
+  ok?: boolean;
+  projectId: number;
+  clientId: string;
+  /**
+     * Sanitized endpoint status, body classification, byte count and canonical metadata checksum. Never contains credentials, provider document bodies, or provider approval claims.
+     * @nullable
+     */
+  observation: OTComplyReadObservationEnvelopeObservation;
+  outboundBoundary: OTComplyReadObservationEnvelopeOutboundBoundary;
+}
+
 export type DcglRegulatoryRunInputInputMethod = typeof DcglRegulatoryRunInputInputMethod[keyof typeof DcglRegulatoryRunInputInputMethod];
 
 
@@ -3256,4 +3627,23 @@ export type ListMyDcglRegulatoryCalculationRunsParams = {
  * @maximum 100
  */
 limit?: number;
+};
+
+export type GetOTComplyReadObservationParams = {
+/**
+ * @minimum 1
+ */
+projectId: number;
+};
+
+export type CheckOTComplyReadObservationBody = {
+  /** @minimum 1 */
+  projectId: number;
+};
+
+export type ListGuardianGovernorProposalsParams = {
+/**
+ * @minimum 1
+ */
+projectId: number;
 };

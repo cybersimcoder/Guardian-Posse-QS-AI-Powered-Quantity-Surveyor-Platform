@@ -41,9 +41,11 @@ import {
 } from "@workspace/db";
 import { eq, and, inArray, isNull } from "drizzle-orm";
 import { ObjectStorageService, ObjectNotFoundError } from "../lib/objectStorage.js";
+import { appendChainedAudit } from "../lib/audit-chain.js";
 import { fetchWithTimeout } from "../lib/aiUtils.js";
 import { isOTComplyProjectBindingSchemaReady } from "../lib/otcomplyProjectBindingSchema.js";
 import { loadVerifiedNucleusFieldReceipt } from "../lib/nucleusFieldReceiptVerification.js";
+import { cmmcReviewStatus } from "../services/evidencePackageIntegrity.js";
 import {
   domainHash,
   emitGovernedTrainingEvent,
@@ -1227,7 +1229,10 @@ function exposeLocalHubReceipt(res: Response, receipt: LocalHubDocumentReceipt |
 function formatArtifact(
   a: typeof cmmcEvidenceArtifactsTable.$inferSelect,
   links: (typeof cmmcEvidenceLinksTable.$inferSelect)[],
+  projectOwnerEmail: string | null = null,
 ) {
+  const manualCustodyReceipt = a.sourceType === "manual"
+    && a.receiptId?.startsWith("CMMC-MANUAL-CUSTODY-AUDIT/");
   return {
     id:             a.id,
     projectId:      a.projectId ?? null,
@@ -1238,10 +1243,30 @@ function formatArtifact(
     sizeBytes:      a.sizeBytes,
     sha256:         a.sha256,
     description:    a.description,
+    nativeFileStored: Boolean(a.objectPath),
+    reviewRequired: links.some(link => link.state === "suggested"),
+    custodyReceiptStatus: a.sourceType !== "manual"
+      ? null
+      : manualCustodyReceipt
+        ? a.receiptTag ? "recorded_keyed_chain_tag" : "recorded_unsigned_chain_reference"
+        : "not_recorded",
     collectedAt:    a.createdAt,
     createdAt:      a.createdAt,
     receipt: (a.receiptId || a.receiptTag)
-      ? { id: a.receiptId, tag: a.receiptTag, prevTag: a.receiptPrevTag, ts: a.receiptTs }
+      ? {
+          id: a.receiptId,
+          tag: a.receiptTag,
+          prevTag: a.receiptPrevTag,
+          ts: a.receiptTs,
+          ...(manualCustodyReceipt ? {
+            kind: "server-audit-hash-chain",
+            authenticated: Boolean(a.receiptTag),
+            independentSignature: false,
+            limitation: a.receiptTag
+              ? "Keyed audit-chain tag; not an independent signature."
+              : "Unsigned audit-chain reference; a metadata checksum alone is not an independent signature.",
+          } : {}),
+        }
       : null,
     otcomplyDelivery: (() => {
       const delivery = formatOTComplyDelivery(a.otcomplyDelivery);
@@ -1256,8 +1281,85 @@ function formatArtifact(
       state:       l.state,
       rationale:   l.rationale,
       reviewedAt:  l.reviewedAt ?? null,
+      reviewAudit: cmmcReviewStatus({
+        state: l.state,
+        reviewer: l.reviewedBy,
+        originatorEmail: a.ownerEmail,
+        proposerEmail: l.proposedBy,
+        projectOwnerEmail,
+      }),
     })),
   };
+}
+
+async function getProjectOwnerEmails(
+  artifacts: (typeof cmmcEvidenceArtifactsTable.$inferSelect)[],
+): Promise<Map<number, string | null>> {
+  const projectIds = [...new Set(artifacts.flatMap(artifact =>
+    artifact.projectId === null ? [] : [artifact.projectId],
+  ))];
+  if (projectIds.length === 0) return new Map();
+  const projects = await db.select({ id: projectsTable.id, ownerEmail: projectsTable.ownerEmail })
+    .from(projectsTable)
+    .where(inArray(projectsTable.id, projectIds));
+  return new Map(projects.map(project => [project.id, project.ownerEmail ?? null]));
+}
+
+/**
+ * Bind a finalized manual upload to the existing server audit chain. Receipt
+ * tags are copied only from the appended audit row's real integrity envelope;
+ * no signature or authenticated status is synthesized when signing is absent.
+ */
+async function appendManualCustodyReceipt(
+  artifact: typeof cmmcEvidenceArtifactsTable.$inferSelect,
+): Promise<typeof cmmcEvidenceArtifactsTable.$inferSelect> {
+  try {
+    const auditRowId = await appendChainedAudit({
+      stream: "cmmc-evidence-custody",
+      eventType: "cmmc.manual_artifact_finalized",
+      userEmail: artifact.ownerEmail,
+      method: "POST",
+      path: "/cmmc-hub/evidence/artifacts",
+      statusCode: 201,
+      metadata: {
+        artifactId: artifact.id,
+        sourceType: "manual",
+        objectPath: artifact.objectPath,
+        objectGeneration: artifact.objectGeneration,
+        sizeBytes: artifact.sizeBytes,
+        mimeType: artifact.mimeType,
+        sha256: artifact.sha256,
+        receiptBasis: "immutable-object-generation-and-sha256",
+        independentSignature: false,
+      },
+    });
+    if (auditRowId === null) return artifact;
+
+    const [auditRow] = await db.select().from(auditLogsTable)
+      .where(eq(auditLogsTable.id, auditRowId));
+    if (!auditRow) return artifact;
+    const integrity = (auditRow.metadata as Record<string, any> | null)?.integrity;
+    const actualMac = integrity?.keyed === true && typeof integrity.mac === "string"
+      ? integrity.mac
+      : null;
+    const actualPrevMac = actualMac && typeof integrity.prevMac === "string"
+      ? integrity.prevMac
+      : null;
+    const receiptTimestamp = auditRow.createdAt instanceof Date
+      ? auditRow.createdAt.toISOString()
+      : new Date(auditRow.createdAt ?? Date.now()).toISOString();
+    const [updated] = await db.update(cmmcEvidenceArtifactsTable).set({
+      receiptId: `CMMC-MANUAL-CUSTODY-AUDIT/${auditRowId}`,
+      receiptTag: actualMac,
+      receiptPrevTag: actualPrevMac,
+      receiptTs: receiptTimestamp,
+      updatedAt: new Date(),
+    }).where(eq(cmmcEvidenceArtifactsTable.id, artifact.id)).returning();
+    return updated ?? artifact;
+  } catch (err: any) {
+    console.error("[evidence] Failed to append manual custody receipt:", err?.message);
+    return artifact;
+  }
 }
 
 type OTComplyDelivery = {
@@ -1341,20 +1443,30 @@ function publicOTComplyDelivery(delivery: OTComplyDelivery): Omit<OTComplyDelive
 
 /**
  * Build the aggregate summary object for a set of visible artifacts + their links.
- * accepted = total accepted links across all artifacts
+ * accepted = total accepted links with an identified independent reviewer
  * suggested = total suggested links across all artifacts
- * stale = artifacts with no accepted links (may need review)
+ * stale = artifacts with no independently accepted links (may need review)
  */
 function buildSummary(
   artifacts: (typeof cmmcEvidenceArtifactsTable.$inferSelect)[],
   allLinks: (typeof cmmcEvidenceLinksTable.$inferSelect)[][],
+  projectOwnerEmails: Map<number, string | null>,
 ): { total: number; accepted: number; suggested: number; stale: number } {
   let accepted = 0;
   let suggested = 0;
   let stale = 0;
   for (let i = 0; i < artifacts.length; i++) {
     const links = allLinks[i];
-    const a = links.filter(l => l.state === "accepted").length;
+    const artifact = artifacts[i]!;
+    const projectOwnerEmail = artifact.projectId === null ? null : projectOwnerEmails.get(artifact.projectId) ?? null;
+    const a = links.filter(l => l.state === "accepted" &&
+      cmmcReviewStatus({
+        state: l.state,
+        reviewer: l.reviewedBy,
+        originatorEmail: artifact.ownerEmail,
+        proposerEmail: l.proposedBy,
+        projectOwnerEmail,
+      }) === "reviewer_identity_recorded").length;
     const s = links.filter(l => l.state === "suggested").length;
     accepted  += a;
     suggested += s;
@@ -1412,6 +1524,7 @@ interface CollectorRunInput {
   scope: { environment: string; host: string; boundary?: string };
   projectId?: number | null;
   observations: CollectorObservationInput[];
+  rejectSourceReplay?: boolean;
 }
 
 interface NucleusRuntimeReceiptInput {
@@ -1762,10 +1875,10 @@ async function persistCollectorRun(input: CollectorRunInput, ownerEmail: string)
     previousTag = receiptTag;
     }
 
-    return await db.transaction(async (tx) => {
+    const persistedArtifacts = await db.transaction(async (tx) => {
       const created: ReturnType<typeof formatArtifact>[] = [];
       for (const item of prepared) {
-        const [artifact] = await tx.insert(cmmcEvidenceArtifactsTable).values({
+        const artifactValues = {
           id: item.artifactId,
           projectId,
           ownerEmail,
@@ -1784,21 +1897,83 @@ async function persistCollectorRun(input: CollectorRunInput, ownerEmail: string)
           receiptTs: item.capturedAt.toISOString(),
           createdAt: item.capturedAt,
           updatedAt: item.capturedAt,
-        }).returning();
-        const [link] = await tx.insert(cmmcEvidenceLinksTable).values({
-          artifactId: item.artifactId,
-          framework: "cmmc-l2",
-          controlId: item.observation.controlId,
-          mappingType: "exact",
-          confidence: 1,
-          proposedBy: ownerEmail,
-          state: "suggested",
-          rationale: "Exact practice ID supplied by authenticated collector; independent review required",
-        }).returning();
+        };
+        const [insertedArtifact] = await tx.insert(cmmcEvidenceArtifactsTable)
+          .values(artifactValues)
+          .onConflictDoNothing()
+          .returning();
+        let artifact = insertedArtifact;
+        let link: typeof cmmcEvidenceLinksTable.$inferSelect | undefined;
+
+        if (!artifact) {
+          const [existingArtifact] = await tx.select().from(cmmcEvidenceArtifactsTable)
+            .where(and(
+              eq(cmmcEvidenceArtifactsTable.ownerEmail, ownerEmail),
+              eq(cmmcEvidenceArtifactsTable.sourceType, "collector"),
+              eq(cmmcEvidenceArtifactsTable.sourceRecordId, item.sourceRecordId),
+            ))
+            .limit(1);
+          if (!existingArtifact || existingArtifact.projectId !== projectId) {
+            throw Object.assign(new Error("collector source identity conflict"), {
+              code: "CMMC_SOURCE_IDENTITY_MISMATCH",
+            });
+          }
+          if (input.rejectSourceReplay) {
+            throw Object.assign(new Error("single-use source receipt replay"), {
+              code: "CMMC_SOURCE_REPLAY",
+            });
+          }
+          let storedPayload: Record<string, unknown>;
+          try {
+            storedPayload = JSON.parse(existingArtifact.description);
+          } catch {
+            throw Object.assign(new Error("collector source identity metadata invalid"), {
+              code: "CMMC_SOURCE_IDENTITY_MISMATCH",
+            });
+          }
+          const { capturedAt: _storedCapturedAt, ...storedSourcePayload } = storedPayload;
+          const { capturedAt: _currentCapturedAt, ...currentSourcePayload } = item.payload;
+          if (canonicalJson(storedSourcePayload) !== canonicalJson(currentSourcePayload)) {
+            throw Object.assign(new Error("collector source identity content conflict"), {
+              code: "CMMC_SOURCE_IDENTITY_MISMATCH",
+            });
+          }
+          artifact = existingArtifact;
+          [link] = await tx.select().from(cmmcEvidenceLinksTable)
+            .where(and(
+              eq(cmmcEvidenceLinksTable.artifactId, existingArtifact.id),
+              eq(cmmcEvidenceLinksTable.controlId, item.observation.controlId),
+            ))
+            .limit(1);
+          if (!link) {
+            throw Object.assign(new Error("collector source identity mapping conflict"), {
+              code: "CMMC_SOURCE_IDENTITY_MISMATCH",
+            });
+          }
+        } else {
+          [link] = await tx.insert(cmmcEvidenceLinksTable).values({
+            artifactId: item.artifactId,
+            framework: "cmmc-l2",
+            controlId: item.observation.controlId,
+            mappingType: "exact",
+            confidence: 1,
+            proposedBy: ownerEmail,
+            state: "suggested",
+            rationale: "Exact practice ID supplied by authenticated collector; independent review required",
+          }).onConflictDoNothing().returning();
+        }
+        if (!link) throw new Error("collector artifact was persisted without its exact mapping");
         created.push(formatArtifact(artifact, [link]));
       }
       return created;
     });
+    await Promise.all(prepared.map(item => {
+      const persisted = persistedArtifacts.find(artifact => artifact.sourceRecordId === item.sourceRecordId);
+      return persisted?.id === item.artifactId
+        ? Promise.resolve()
+        : evidenceStorage.deleteObjectEntity(item.stored.objectPath).catch(() => undefined);
+    }));
+    return persistedArtifacts;
   } catch (error) {
     await Promise.all(prepared.map(item =>
       evidenceStorage.deleteObjectEntity(item.stored.objectPath).catch(() => undefined)));
@@ -1849,6 +2024,9 @@ router.post("/evidence/collector-runs", requireClerkAdminOrLegacyAuth, requireAd
   } catch (error: any) {
     if (error?.code === "23505") {
       res.status(409).json({ error: "collector_run_replay" }); return;
+    }
+    if (error?.code === "CMMC_SOURCE_IDENTITY_MISMATCH") {
+      res.status(409).json({ error: "collector_source_identity_conflict" }); return;
     }
     console.error("[cmmc-evidence] Collector run failed:", error?.message ?? error);
     res.status(502).json({ error: "collector_persistence_failed" });
@@ -2045,6 +2223,7 @@ router.post("/evidence/collect-nucleus-receipt", requireClerkAdminOrLegacyAuth, 
     },
     projectId,
     observations,
+    rejectSourceReplay: true,
   };
 
   try {
@@ -2061,7 +2240,7 @@ router.post("/evidence/collect-nucleus-receipt", requireClerkAdminOrLegacyAuth, 
       artifacts,
     });
   } catch (error: any) {
-    if (error?.code === "23505") {
+    if (error?.code === "23505" || error?.code === "CMMC_SOURCE_REPLAY") {
       res.status(409).json({ error: "nucleus_receipt_replay" }); return;
     }
     console.error("[cmmc-evidence] Nucleus receipt collection failed:", error?.message ?? error);
@@ -2124,7 +2303,7 @@ router.post("/evidence/collect-nucleus-verified", requireClerkAdminOrLegacyAuth,
   const input: CollectorRunInput = {
     runId: `nucleus-verified-${receipt.receiptId}`, collector: { id: email, version: "nucleus-field-hub-verified/v1" },
     scope: { environment: body.environment as string, host: receipt.nodeId, boundary: body.boundary as string },
-    projectId, observations,
+    projectId, observations, rejectSourceReplay: true,
   };
   try {
     const artifacts = await persistCollectorRun(input, email);
@@ -2132,7 +2311,9 @@ router.post("/evidence/collect-nucleus-verified", requireClerkAdminOrLegacyAuth,
       verification: "hub_verified_receipt_provenance_and_integrity",
       mappedControls: observations.map(observation => ({ controlId: observation.controlId, result: observation.result })), artifacts });
   } catch (error: any) {
-    if (error?.code === "23505") { res.status(409).json({ error: "nucleus_receipt_replay" }); return; }
+    if (error?.code === "23505" || error?.code === "CMMC_SOURCE_REPLAY") {
+      res.status(409).json({ error: "nucleus_receipt_replay" }); return;
+    }
     res.status(502).json({ error: "nucleus_receipt_persistence_failed" });
   }
 });
@@ -2500,12 +2681,14 @@ router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Re
   }
 
   // ── 4. Project access check ────────────────────────────────────────────────
+  let projectOwnerEmail: string | null = null;
   if (normalizedProjectId !== null) {
     const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, normalizedProjectId));
     if (!proj) { res.status(404).json({ error: "project_not_found" }); return; }
     if (!isAdmin(email) && proj.ownerEmail !== email) {
       res.status(403).json({ error: "project_access_denied" }); return;
     }
+    projectOwnerEmail = proj.ownerEmail ?? null;
   }
 
   // ── 5. Verify object exists in GCS ────────────────────────────────────────
@@ -2591,7 +2774,7 @@ router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Re
   const artifactId = crypto.randomUUID();
   const now = new Date();
 
-  // ── 9. Atomically insert artifact and every accepted manual link ───────────
+  // ── 9. Atomically insert artifact and every suggested manual mapping ───────
   let artifact: typeof cmmcEvidenceArtifactsTable.$inferSelect;
   let linkedLinks: (typeof cmmcEvidenceLinksTable.$inferSelect)[] = [];
   try {
@@ -2626,10 +2809,10 @@ router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Re
             mappingType: "manual",
             confidence:  1.0,
             proposedBy:  email,
-            state:       "accepted",
-            rationale:   "Explicitly selected by uploader",
-            reviewedBy:  email,
-            reviewedAt:  now,
+            state:       "suggested",
+            rationale:   "Uploader proposed this control mapping; independent review is required",
+            reviewedBy:  null,
+            reviewedAt:  null,
           })))
           .onConflictDoNothing()
           .returning();
@@ -2647,6 +2830,8 @@ router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Re
     res.status(500).json({ error: "db_error", detail: err?.message }); return;
   }
 
+  artifact = await appendManualCustodyReceipt(artifact);
+
   // Best-effort cleanup of the mutable staging object. Even if cleanup fails,
   // the registry references only the immutable finalized object.
   void evidenceStorage.deleteObjectEntity(objectPath).catch((err: any) => {
@@ -2655,7 +2840,7 @@ router.post("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Re
 
   res.status(201).json({
     ok:       true,
-    artifact: formatArtifact(artifact, linkedLinks),
+    artifact: formatArtifact(artifact, linkedLinks, projectOwnerEmail),
   });
 });
 
@@ -2738,8 +2923,11 @@ router.get("/evidence/artifacts", requireClerkAdminOrLegacyAuth, async (req: Req
     )
   );
 
-  const result  = visible.map((a, i) => formatArtifact(a, allLinks[i]));
-  const summary = buildSummary(visible, allLinks);
+  const projectOwnerEmails = await getProjectOwnerEmails(visible);
+  const result  = visible.map((a, i) =>
+    formatArtifact(a, allLinks[i], a.projectId === null ? null : projectOwnerEmails.get(a.projectId) ?? null),
+  );
+  const summary = buildSummary(visible, allLinks, projectOwnerEmails);
 
   res.json({ artifacts: result, summary });
 });
@@ -3417,9 +3605,6 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
 
   if (!artifact) { res.status(404).json({ error: "artifact_not_found" }); return; }
 
-  if (artifact.sourceType === "collector" && state === "accepted" && artifact.ownerEmail === email) {
-    res.status(409).json({ error: "independent_reviewer_required" }); return;
-  }
   if (artifact.sourceType === "collector" && state === "accepted") {
     try {
       const observation = JSON.parse(artifact.description) as {
@@ -3441,12 +3626,23 @@ router.patch("/evidence/links/:id", requireClerkAdminOrLegacyAuth, async (req: R
     }
   }
 
+  let project: typeof projectsTable.$inferSelect | undefined;
+  if (artifact.projectId) {
+    [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, artifact.projectId));
+  }
+  const normalizedEmail = email.trim().toLowerCase();
+  const verifiedOwnerIdentities = new Set([
+    artifact.ownerEmail,
+    link.proposedBy,
+    project?.ownerEmail,
+  ].filter((identity): identity is string => typeof identity === "string")
+    .map(identity => identity.trim().toLowerCase()));
+  if (state === "accepted" && verifiedOwnerIdentities.has(normalizedEmail)) {
+    res.status(409).json({ error: "independent_reviewer_required" }); return;
+  }
+
   if (!isAdmin(email) && artifact.ownerEmail !== email) {
-    let projectAccess = false;
-    if (artifact.projectId) {
-      const [proj] = await db.select().from(projectsTable).where(eq(projectsTable.id, artifact.projectId));
-      projectAccess = Boolean(proj && proj.ownerEmail === email);
-    }
+    const projectAccess = Boolean(project && project.ownerEmail === email);
     if (!projectAccess) {
       res.status(403).json({ error: "access_denied" }); return;
     }

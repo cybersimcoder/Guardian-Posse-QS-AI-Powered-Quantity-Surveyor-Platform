@@ -44,3 +44,15 @@ the archive unnecessarily.
 unsigned QA classification, and regenerate the full runtime inventory only
 after the final builds. Source freshness and signed customer acceptance are
 separate checks.
+
+Allow validated relative framework links that resolve within the application;
+do not impose a blanket no-symlink requirement on native release ZIPs.
+
+**Why:** Electron's normal signed framework layout uses internal version links.
+Rejecting every link blocks legitimate Apple Silicon releases rather than
+providing a useful trust boundary.
+
+**How to apply:** Validate archive and extracted link graphs, reject escaping,
+cyclic, dangling, or link-ancestor writes, and retain the native Apple trust
+checks. Treat application and launcher activation as one recoverable change;
+retain their previous versions until final verification succeeds.

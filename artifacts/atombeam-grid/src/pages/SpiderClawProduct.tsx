@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { 
   TerminalSquare, ShieldCheck, Download, 
-  Cpu, FileCode2, ArrowRight,
+  FileCode2, ArrowRight,
   Server, HardDrive, RefreshCw,
   LockKeyhole, Network, Activity
 } from "lucide-react";
@@ -16,33 +16,6 @@ const fadeUp = {
 const stagger = {
   visible: { transition: { staggerChildren: 0.15 } }
 };
-
-const commercialPlans = [
-  {
-    name: "Evaluation Media",
-    price: "$0",
-    term: "self-managed",
-    detail: "The complete install kit, checksum, dry-run, and local verification path. No support or readiness commitment.",
-  },
-  {
-    name: "Supported Node",
-    price: "$4,900",
-    term: "per Linux host / year",
-    detail: "Release-update entitlement, one remote installation acceptance session, and standard remote support for the supported package boundary.",
-  },
-  {
-    name: "Controlled Fleet",
-    price: "$19,900",
-    term: "up to 5 Linux hosts / year",
-    detail: "The supported-node scope across a bounded fleet, with a named deployment inventory and coordinated acceptance record.",
-  },
-  {
-    name: "Enterprise",
-    price: "Scoped",
-    term: "annual agreement",
-    detail: "Custom host count, disconnected delivery procedure, support terms, and customer-specific acceptance evidence.",
-  },
-];
 
 const ClaimSeal = ({ type }: { type: 'Built' | 'Measured' | 'Proposed' | 'Synthetic' | 'Disclosure' }) => {
   const styles = {
@@ -66,12 +39,12 @@ export default function SpiderClawProduct() {
         <title>SpiderClaw Standalone Evidence Collector | Guardian Posse</title>
         <meta
           name="description"
-          content="Governed evidence-collection service on customer-owned Linux x86_64 or aarch64 hosts. Exact, inspectable, and procurement-ready field equipment documentation."
+          content="SpiderClaw 1.0.0 unsigned Linux evaluation kit, read-only host-role diagnostics, governance gates, and the explicit status of the not-yet-accepted ARM64 Pi release."
         />
         <meta property="og:title" content="SpiderClaw Standalone Evidence Collector" />
         <meta
           property="og:description"
-          content="Governed evidence-collection service on customer-owned Linux x86_64 or aarch64 hosts. Exact, inspectable, and procurement-ready field equipment documentation."
+          content="SpiderClaw 1.0.0 unsigned Linux evaluation kit, read-only host-role diagnostics, governance gates, and the explicit status of the not-yet-accepted ARM64 Pi release."
         />
         <meta property="og:type" content="website" />
       </Helmet>
@@ -95,7 +68,7 @@ export default function SpiderClawProduct() {
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground mb-3">Guardian Posse, LLC · Verified AI Systems</p>
                   <div className="inline-flex border border-emerald-500/30 bg-emerald-500/5 px-3 py-1 mb-8">
-                    <span className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">Unclassified // Installation Evidence</span>
+                    <span className="font-mono text-[10px] uppercase tracking-widest text-amber-400">Unclassified // Evaluation Instructions</span>
                   </div>
                   <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-normal text-foreground mb-4">
                     SpiderClaw Standalone
@@ -111,17 +84,19 @@ export default function SpiderClawProduct() {
                     <span className="text-foreground/60 uppercase">Issued</span>
                     <span className="text-foreground font-bold">Current</span>
                     <span className="text-foreground/60 uppercase">Status</span>
-                    <span className="text-[#D4FF00] font-bold">Installable Linux Release</span>
+                    <span className="text-amber-400 font-bold">Unsigned Evaluation Kit</span>
+                    <span className="text-foreground/60 uppercase">Pi3 ARM64</span>
+                    <span className="text-amber-400 font-bold">Release not accepted</span>
                   </div>
                 </div>
               </div>
 
               <div className="font-sans text-muted-foreground text-[15px] leading-relaxed max-w-4xl space-y-4">
                 <p>
-                  <strong>THIS INSTRUMENT</strong> serves as the definitive specification for the Guardian Posse SpiderClaw Standalone installer. It binds the operational capabilities, architectural boundaries, and verifiable evidence trail produced during local deployment on customer-owned Linux x86_64 and aarch64 infrastructure.
+                  <strong>THIS PAGE</strong> describes the published SpiderClaw 1.0.0 generic Linux kit for isolated evaluation and gives read-only role diagnostics for the current five-host deployment profile. It is not production acceptance or a claim that a native ARM64 Pi3 release has been accepted.
                 </p>
                 <p>
-                  It is binding only as a statement of current capability, not of fielded performance. SpiderClaw operates as a governed evidence-collection service and does not guarantee compliance, automatic findings, or absolute operational immunity. Field performance has not been established by this package test. Anything tunable may or may not require revision as operational data arrives.
+                  The generic kit has no cryptographic publisher signature. Its same-location SHA-256 sidecar detects byte changes; it does not authenticate a publisher. No customer Pi installation, provider write, campaign action, or production publication is authorized or evidenced by these instructions. Model health, owner-bound authority, terminal receipts, and reviewed compliance mappings remain separate acceptance gates.
                 </p>
               </div>
             </motion.div>
@@ -131,32 +106,32 @@ export default function SpiderClawProduct() {
               <div className="flex flex-wrap items-center gap-4 mb-8">
                 <span className="font-mono text-sm font-bold text-[#D4FF00]">§1</span>
                 <h2 className="font-serif text-3xl md:text-4xl text-foreground m-0">Scope & Architecture</h2>
-                <ClaimSeal type="Built" />
+                <ClaimSeal type="Disclosure" />
               </div>
               <div className="space-y-6 text-muted-foreground font-sans text-base leading-relaxed max-w-4xl">
                 <p className="text-lg text-foreground/90">
-                  SpiderClaw Standalone is an evidence-collection and validation agent deployed directly onto customer-owned hosts. It establishes a local API and field-status endpoints to monitor governance and evidence chains without relying on external administration loops during isolated operation.
+                  Version 1.0.0 is an unsigned generic Linux evaluation kit. It is not a role-aware Pi release: do not apply it to Sovereign Pi1, Pentest Pi2, or the planned dedicated SpiderClaw Pi3.
                 </p>
                 <ul className="space-y-6 mt-8">
                   <li className="flex gap-5 border border-border/40 bg-card/20 p-5 hover:border-[#D4FF00]/30 transition-colors">
                     <Server className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
                     <div>
-                      <strong className="text-foreground block mb-1">Target Platforms</strong>
-                      <span>Explicitly restricted to Linux x86_64 and aarch64 architectures. The installer verifies architecture constraints before unpacking.</span>
+                      <strong className="text-foreground block mb-1">Evaluation host only</strong>
+                      <span>The embedded installer accepts Linux x86_64 or aarch64, requires systemd and Node.js 20+, and uses the existing local Ollama service/model. That architecture check does not establish Raspberry Pi release qualification. Use a fresh, dedicated lab host, not an operational role device.</span>
                     </div>
                   </li>
                   <li className="flex gap-5 border border-border/40 bg-card/20 p-5 hover:border-[#D4FF00]/30 transition-colors">
                     <HardDrive className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-foreground block mb-1">Excluded Dependencies</strong>
-                      <span>The installation archive strictly excludes PostgreSQL data, the Ollama daemon, underlying model weights, and operator configuration. These must be independently provisioned or attached per the customer’s secure baseline.</span>
+                      <span>The kit excludes PostgreSQL data, the Ollama daemon, model weights, operator configuration, and cryptographic publisher signature. The embedded INSTALL.md additionally requires curl, a loopback Ollama service, and the configured local model already installed.</span>
                     </div>
                   </li>
                   <li className="flex gap-5 border border-border/40 bg-card/20 p-5 hover:border-[#D4FF00]/30 transition-colors">
                     <Network className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-foreground block mb-1">Systemd Integration</strong>
-                      <span>Establishes persistent availability via systemd service registration, providing atomic current/previous activation.</span>
+                      <span>The generic installer manages <code>spiderclaw.service</code>, port 8080, <code>/opt/spiderclaw-package</code>, and <code>/etc/spiderclaw/service.env</code>. It does not first prove those names, paths, or listener are unoccupied. Manually establish they are unused on the dedicated evaluation host before execution; stop if anything is present or ambiguous.</span>
                     </div>
                   </li>
                 </ul>
@@ -172,20 +147,20 @@ export default function SpiderClawProduct() {
               </div>
               <div className="space-y-6 text-muted-foreground font-sans text-base leading-relaxed max-w-4xl">
                 <p className="text-lg text-foreground/90">
-                  Deployment relies on a locally supplied archive and SHA-256 sidecar. The installer mandates strict verification passes before persisting state changes.
+                  The download is inspectable before execution. Verify both the downloaded kit and its nested runtime archive, review the included instructions and file list, then run only the non-mutating candidate check until the host and change are approved.
                 </p>
                 <ul className="space-y-6 mt-8">
                   <li className="flex gap-5">
                     <FileCode2 className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">Internal Release-Manifest Verification:</strong> Ensures the unpacked files match the internal bill of materials. Includes native SPDX 2.3 SBOM validation.</span>
+                    <span><strong className="text-foreground">Checksum is not a signature:</strong> The kit sidecar is served beside the kit. It detects transfer changes but does not independently establish publisher identity or trusted release provenance.</span>
                   </li>
                   <li className="flex gap-5">
                     <ShieldCheck className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">Traversal-Safe Extraction:</strong> The unpack sequence prevents directory traversal attacks, ensuring artifacts only drop into the governed staging directory.</span>
+                    <span><strong className="text-foreground">Candidate integrity checks:</strong> The embedded installer checks the local archive SHA-256, archive paths, release manifest file hashes/modes, and SPDX 2.3 SBOM before activation. These are integrity checks, not a detached signature.</span>
                   </li>
                   <li className="flex gap-5">
                     <RefreshCw className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">Immutable Versioned Releases:</strong> Each installation establishes a distinct, immutable version boundary. Updates are deployed as separate staging layers rather than mutating live files.</span>
+                    <span><strong className="text-foreground">Dry-run boundary:</strong> <code>--dry-run</code> extracts to a temporary directory and checks candidate files/parsers without writing the install root or activating systemd. It is not a Pi2 installer dry-run, a host collision check, or production acceptance.</span>
                   </li>
                 </ul>
               </div>
@@ -200,20 +175,20 @@ export default function SpiderClawProduct() {
               </div>
               <div className="space-y-6 text-muted-foreground font-sans text-base leading-relaxed max-w-4xl">
                 <p className="text-lg text-foreground/90">
-                  Upon activation, the service does not infer readiness from installation. Its status operation probes the supported local runtime boundary before reporting READY.
+                  Do not infer readiness from extracted bytes, a running unit, a field-status route, or a successful install command. The kit's on-disk verification and the runtime status probe are separate checks.
                 </p>
                 <ul className="space-y-6 mt-8">
                   <li className="flex gap-5">
                     <Activity className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">Tripartite Status Probes:</strong> Status checks separately probe the local SpiderClaw API, the loopback Ollama interface, and the configured local AI model.</span>
+                    <span><strong className="text-foreground">Readiness evidence:</strong> The embedded INSTALL.md requires a loopback Ollama service and configured local model; the service status must report READY only after the API, Ollama, and model probes pass. Confirm the named model is actually installed and healthy on the evaluation host.</span>
                   </li>
                   <li className="flex gap-5">
                     <TerminalSquare className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">STAGED vs READY State:</strong> A normal installation reports <code className="text-[#D4FF00] bg-[#D4FF00]/10 px-1.5 py-0.5 text-[13px] mx-1">READY</code> only if the live API, Ollama, and model probes all pass concurrently. If <code className="text-foreground bg-card border border-border px-1.5 py-0.5 text-[13px] mx-1">--skip-start</code> is used, the system correctly remains <code className="text-amber-400 bg-amber-400/10 border border-amber-500/20 px-1.5 py-0.5 text-[13px] mx-1">STAGED/NOT_READY</code>.</span>
+                    <span><strong className="text-foreground">Know what each command proves:</strong> <code className="text-foreground bg-card border border-border px-1.5 py-0.5 text-[13px] mx-1">--verify-install</code> verifies installed manifest bytes; it does not itself probe service/model readiness. Use the service status output and verify that systemd supervision is enabled and active. STAGED or NOT_READY is not READY.</span>
                   </li>
                   <li className="flex gap-5">
                     <LockKeyhole className="h-6 w-6 text-[#D4FF00] shrink-0 mt-0.5" />
-                    <span><strong className="text-foreground">Receipt Serialization:</strong> The final JSON installation receipt is explicitly written as <code className="text-[#D4FF00] bg-[#D4FF00]/10 px-1.5 py-0.5 text-[13px] mx-1">signed: false</code>, asserting that it records an observed local event, not a globally attested claim from an external authority.</span>
+                    <span><strong className="text-foreground">Local receipt:</strong> The generic installer writes a local JSON receipt beneath <code className="text-foreground bg-card border border-border px-1.5 py-0.5 text-[13px] mx-1">/opt/spiderclaw-package/receipts</code> with the archive SHA-256 and <code className="text-[#D4FF00] bg-[#D4FF00]/10 px-1.5 py-0.5 text-[13px] mx-1">signed: false</code>. Retain it with status output and host/change identifiers; it is not an independent attestation or a compliance receipt.</span>
                   </li>
                 </ul>
               </div>
@@ -234,7 +209,7 @@ export default function SpiderClawProduct() {
                 <ul className="space-y-4 list-none pl-0">
                   <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>No Compliance Claims:</strong> SpiderClaw does not claim or grant compliance, certification, or authorization to operate (ATO).</li>
                   <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>No Automatic Findings:</strong> It does not guarantee automatic findings or zero-false-positive discovery.</li>
-                  <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>No Universal Air-Gap Readiness:</strong> It supports isolated network segments but does not claim universal air-gap readiness for all topologies.</li>
+                  <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>No Universal Air-Gap Readiness:</strong> This kit does not establish an air gap, egress enforcement, or topology-specific isolation.</li>
                   <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>No Control Implementation:</strong> We do not claim that metadata mappings inherently prove control implementation.</li>
                   <li className="flex gap-3"><span className="text-amber-500 mt-1">⊘</span><strong>Adaptability Hedge:</strong> Anything tunable or pre-fielded may or may not require updates or revision as operational data arrives.</li>
                 </ul>
@@ -245,30 +220,81 @@ export default function SpiderClawProduct() {
             <motion.article variants={fadeUp} className="mb-20 border-l-2 border-[#D4FF00] pl-6 md:pl-10 ml-2 md:ml-4">
               <div className="flex flex-wrap items-center gap-4 mb-8">
                 <span className="font-mono text-sm font-bold text-[#D4FF00]">§5</span>
-                <h2 className="font-serif text-3xl md:text-4xl text-foreground m-0">Commercial Terms & Acceptance</h2>
-                <ClaimSeal type="Disclosure" />
+                <h2 className="font-serif text-3xl md:text-4xl text-foreground m-0">Role Diagnostics & Governance Gate</h2>
+                <ClaimSeal type="Built" />
               </div>
-              <div className="grid gap-5 md:grid-cols-2">
-                {commercialPlans.map((plan) => (
-                  <div key={plan.name} className="border border-border/60 bg-card/30 p-6">
-                    <p className="font-mono text-[11px] uppercase tracking-widest text-[#D4FF00]">{plan.name}</p>
-                    <p className="mt-4 font-serif text-3xl text-foreground">{plan.price}</p>
-                    <p className="mt-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{plan.term}</p>
-                    <p className="mt-5 text-sm leading-relaxed text-muted-foreground">{plan.detail}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-6 grid gap-5 border border-border/60 bg-background/70 p-6 lg:grid-cols-2">
+              <div className="space-y-6 text-muted-foreground font-sans text-base leading-relaxed max-w-4xl">
+                <div className="border border-amber-500/30 bg-amber-500/5 p-6">
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-amber-400">Pi roles stay separate</p>
+                  <p className="mt-3 text-sm">
+                    Pi1 remains the existing Sovereign identity and local governed agent; do not run the legacy standalone Pi1 reinstall, which may remove installed <code>/opt/spiderclaw</code> contents. Pi2 remains the existing Pentest identity and passive campaign observer; active testing still requires current, scoped, time-bounded, technique-specific authorization. <code>install-pentest-pi.sh</code> mutates the host and is not a dry-run. Pi3 is a new, fresh, dedicated ARM64 SpiderClaw collector; use the native release's published prerequisites when available (the diagnostic's approximately 4 GiB RAM floor is planning guidance, not a capacity guarantee). Its accepted native production release is <strong className="text-amber-300">not available</strong>. Never repurpose Pi1/Pi2 or transfer their identities/credentials to the generic kit.
+                  </p>
+                </div>
+
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-emerald-400">Acceptance condition</p>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-[#D4FF00]">Read-only diagnostic source</p>
+                  <p className="mt-3 text-sm">
+                    For owner/operators with access to the private repository, the last-tested read-only host helper is pinned to commit <code className="text-foreground">3443b37908335e0e350aa75eac9dcc24de3dbf38</code> on <a className="text-[#D4FF00] underline" href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/tree/review/sovereign-spiderclaw-2026-10-01">review/sovereign-spiderclaw-2026-10-01</a>; commit ancestry and an independent source tree were checked through authorized GitHub review, not inferred from this local checkout. GitHub authentication and repository authorization are required. This pin identifies that diagnostic helper only; this public page's current edits are not represented by the pin, and neither source pin nor helper is signed runtime media.
+                  </p>
+                  <p className="mt-3 text-sm">
+                    On each intended physical host separately, use an isolated new checkout (do not reset or alter an operational checkout). Run the clone commands together in one terminal; they leave that terminal at the pinned checkout root with <code>$SOURCE_DIR</code> set. Then run exactly one matching role command there. The helper derives its source root from its script location; it has no <code>--source-root</code> argument. Authenticate interactively with GitHub CLI if needed; never put a PAT, password, enrollment token, or pairing ticket in a URL or command history.
+                  </p>
+                  <div className="mt-3 border border-border/60 bg-[#04080e] p-4 font-mono text-xs leading-relaxed text-foreground overflow-x-auto">
+                    <p># Only if private-repository authentication is not already set up</p>
+                    <p>gh auth login --hostname github.com --git-protocol https --web</p>
+                    <p>gh auth setup-git</p>
+                  </div>
+                  <div className="mt-4 border border-border/60 bg-[#04080e] p-5 font-mono text-xs leading-relaxed text-foreground overflow-x-auto">
+                    <p>set -eu</p>
+                    <p>mkdir -p "$HOME/GuardianPosse"</p>
+                    <p>SOURCE_DIR="$HOME/GuardianPosse/dry-run-$(date -u +%Y%m%dT%H%M%SZ)"</p>
+                    <p>git clone --depth 1 --branch review/sovereign-spiderclaw-2026-10-01 --single-branch https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git "$SOURCE_DIR"</p>
+                    <p>cd "$SOURCE_DIR"</p>
+                    <p>test "$(git rev-parse HEAD)" = "3443b37908335e0e350aa75eac9dcc24de3dbf38"</p>
+                    <p>git checkout --detach "3443b37908335e0e350aa75eac9dcc24de3dbf38"</p>
+                    <p>git status --short</p>
+                  </div>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-[#D4FF00]">Run one matching role command per physical host</p>
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    <div className="border border-border/50 bg-card/30 p-4">
+                      <p className="font-bold text-foreground">Mac Hub · Apple Silicon</p>
+                      <code className="mt-2 block break-all text-xs">node scripts/offline/dry-run-installation.mjs --role machub --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38</code>
+                    </div>
+                    <div className="border border-border/50 bg-card/30 p-4">
+                      <p className="font-bold text-foreground">Pi1 · existing Sovereign role</p>
+                      <code className="mt-2 block break-all text-xs">node scripts/offline/dry-run-installation.mjs --role pi1 --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38</code>
+                    </div>
+                    <div className="border border-border/50 bg-card/30 p-4">
+                      <p className="font-bold text-foreground">Pi2 · existing passive Pentest role</p>
+                      <code className="mt-2 block break-all text-xs">node scripts/offline/dry-run-installation.mjs --role pi2 --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38</code>
+                    </div>
+                    <div className="border border-border/50 bg-card/30 p-4">
+                      <p className="font-bold text-foreground">Pi3 · additional dedicated ARM64 collector</p>
+                      <code className="mt-2 block break-all text-xs">node scripts/offline/dry-run-installation.mjs --role spiderclaw-pi --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38</code>
+                    </div>
+                    <div className="border border-border/50 bg-card/30 p-4">
+                      <p className="font-bold text-foreground">Mac mini · C2 Edge</p>
+                      <code className="mt-2 block break-all text-xs">node scripts/offline/dry-run-installation.mjs --role c2edge --expected-commit 3443b37908335e0e350aa75eac9dcc24de3dbf38</code>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm">
+                    This helper performs read-only prerequisites/identity checks; it does not install, start/stop services, enroll, scan, write host files, or certify compliance. Each report intentionally returns <code>NOT_RELEASE_READY</code>, with signed-release/hardware acceptance and agent-governance evidence blocked; exit code 2 is that gate, not a failed install. Service health, model inventory, supervisor state, or a heartbeat is not proof of owner-bound enrollment, a signed beacon, or a terminal execution receipt. For the Mac mini Edge, verify fresh signed sequence/nonce beacons and relay acknowledgement in the authenticated Hub roster; for every role, review owner-scoped Setup/lifecycle evidence separately. Do not run the five commands on one host as though that host represented five roles.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-[#D4FF00]">White-label governance is required for every role</p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    Supported delivery is accepted only after the kit checksum, exact installed manifest, service activation, and live API, loopback Ollama, and configured-model probes pass on the named customer host. STAGED/NOT_READY is not accepted as READY.
+                    White-label profiles require configured, governed SpiderClaw coverage; an unavailable runtime or unsupported owner binding is NOT_READY, never a silently skipped checkbox. Sign in to the <a className="text-[#D4FF00] underline" href="https://kojieai.com/kojie">owner/operator console</a> and check the correct owner/workspace and target in its Setup/lifecycle view. Before any governed action, bind the verified actor/node identity, current bounded authority, applicable policy, and explicit human approval. Retain actual execution steps and tool results plus a terminal outcome (completed, denied, failed, expired, or interrupted); a heartbeat, plan, missing terminal event, or passive Pi2 observation is not execution proof.
                   </p>
                 </div>
                 <div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-amber-400">Not included</p>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-[#D4FF00]">Receipt and mapping review</p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                    Customer infrastructure, PostgreSQL data, Ollama, model weights, operator configuration, third-party licenses, managed assessment work, compliance determinations, and cryptographic publisher signatures are excluded.
+                    Review provenance/integrity, sequence continuity, freshness, owner binding, and relay acknowledgement. Map retained evidence to canonical requirements using a versioned mapping basis and human review state. Draft/unapproved mappings, unsupported adapters, missing owner binding, unsigned/unverifiable evidence, or missing terminal receipts remain visible as NOT_READY. A mapping is not control implementation, compliance, or certification. The authenticated owner-scoped read-only endpoint is <code>GET /api/compliance-intelligence/pi-lifecycle/mine</code>; do not put bearer credentials in examples or notes.
                   </p>
                 </div>
               </div>
@@ -278,16 +304,16 @@ export default function SpiderClawProduct() {
             <motion.article variants={fadeUp} className="mb-20 border-l-2 border-[#D4FF00] pl-6 md:pl-10 ml-2 md:ml-4">
               <div className="flex flex-wrap items-center gap-4 mb-8">
                 <span className="font-mono text-sm font-bold text-[#D4FF00]">§6</span>
-                <h2 className="font-serif text-3xl md:text-4xl text-foreground m-0">Schedule A: Target Operations</h2>
-                <ClaimSeal type="Built" />
+                <h2 className="font-serif text-3xl md:text-4xl text-foreground m-0">Generic Linux Kit: Evaluation Only</h2>
+                <ClaimSeal type="Disclosure" />
               </div>
               
               <div className="space-y-10 text-muted-foreground font-sans text-base leading-relaxed max-w-4xl">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="border border-border/60 bg-card/40 p-8 flex flex-col items-start hover:border-[#D4FF00]/40 transition-colors group">
                     <Download className="h-8 w-8 text-[#D4FF00] mb-5 group-hover:scale-110 transition-transform" />
-                    <h3 className="font-bold text-foreground mb-3 text-lg">Primary Install Kit</h3>
-                    <p className="text-sm mb-8 flex-grow">Version 1.0.0 · Linux x86_64 / aarch64 · .tar.gz format.</p>
+                    <h3 className="font-bold text-foreground mb-3 text-lg">SpiderClaw 1.0.0 Evaluation Kit</h3>
+                    <p className="text-sm mb-8 flex-grow">Generic Linux installer kit. Save the download to a fresh, isolated Linux evaluation host only; it is not accepted Pi3 media.</p>
                     <a href="/guardianposse-grid/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit" download="spiderclaw-install-kit-1.0.0.tar.gz" className="w-full text-center border border-[#D4FF00]/50 bg-[#D4FF00]/5 hover:bg-[#D4FF00]/15 text-[#D4FF00] px-4 py-3 font-mono text-sm transition-colors uppercase tracking-widest font-bold">
                       Download Kit
                     </a>
@@ -295,7 +321,7 @@ export default function SpiderClawProduct() {
                   <div className="border border-border/60 bg-card/40 p-8 flex flex-col items-start hover:border-[#D4FF00]/40 transition-colors group">
                     <FileCode2 className="h-8 w-8 text-[#D4FF00] mb-5 group-hover:scale-110 transition-transform" />
                     <h3 className="font-bold text-foreground mb-3 text-lg">SHA-256 Sidecar</h3>
-                    <p className="text-sm mb-8 flex-grow">Required for cryptographic verification before extraction.</p>
+                    <p className="text-sm mb-8 flex-grow">Integrity check against the downloaded kit bytes only. The sidecar is not a publisher signature or independent trust proof.</p>
                     <a href="/guardianposse-grid/downloads/spiderclaw/spiderclaw-install-kit-1.0.0.kit.sha256" download="spiderclaw-install-kit-1.0.0.tar.gz.sha256" className="w-full text-center border border-[#D4FF00]/50 bg-[#D4FF00]/5 hover:bg-[#D4FF00]/15 text-[#D4FF00] px-4 py-3 font-mono text-sm transition-colors uppercase tracking-widest font-bold">
                       Download Checksum
                     </a>
@@ -310,34 +336,52 @@ export default function SpiderClawProduct() {
                       <div className="h-3 w-3 rounded-full bg-border" />
                     </div>
                     <div className="ml-5 font-mono text-[11px] text-muted-foreground uppercase tracking-widest font-bold">
-                       Procurement-Ready Installation Sequence
+                       Download, Inspect & Evaluate — No Pipe-to-Shell
                     </div>
                   </div>
                   <div className="p-6 md:p-8 font-mono text-[14px] leading-relaxed text-muted-foreground overflow-x-auto selection:bg-[#D4FF00]/20 selection:text-[#D4FF00]">
-                    <p className="text-foreground/40 mb-2"># 1. Verify the kit checksum</p>
-                    <p className="text-foreground mb-8">sha256sum -c spiderclaw-install-kit-1.0.0.tar.gz.sha256</p>
-
-                    <p className="text-foreground/40 mb-2"># 2. Extract the checksum-verified kit</p>
-                    <p className="text-foreground mb-8">
-                      tar -xzf spiderclaw-install-kit-1.0.0.tar.gz<br/>
-                      cd spiderclaw-install-kit-1.0.0
-                    </p>
-
-                    <p className="text-foreground/40 mb-2"># 3. Inspect release manifest & execute dry-run</p>
-                    <p className="text-foreground mb-8">bash install-spiderclaw.sh --dry-run</p>
-
-                    <p className="text-foreground/40 mb-2"># 4. Perform atomic installation</p>
-                    <p className="text-foreground mb-8">sudo bash install-spiderclaw.sh --model llama3.2:3b</p>
-
-                    <p className="text-foreground/40 mb-2"># 5. Verify local system probes (API, Ollama, Model)</p>
-                    <p className="text-foreground mb-8">sudo bash install-spiderclaw.sh --verify-install</p>
-
-                    <p className="text-foreground/40 mb-2"># 6. Lifecycle operations (Rollback & Uninstall)</p>
-                    <p className="text-foreground">
-                      sudo bash install-spiderclaw.sh --rollback<br/>
-                      sudo bash install-spiderclaw.sh --uninstall
-                    </p>
+                    <p className="text-foreground/40 mb-2"># 1. Download the kit and sidecar using the buttons above into a new, empty directory</p>
+                    <p className="text-foreground mb-6">mkdir -m 700 -p "$HOME/spiderclaw-eval-1.0.0"<br/>cd "$HOME/spiderclaw-eval-1.0.0"</p>
+                    <p className="text-foreground/40 mb-2"># 2. Verify bytes, inspect the archive, then extract locally</p>
+                    <p className="text-foreground mb-6">sha256sum -c spiderclaw-install-kit-1.0.0.tar.gz.sha256<br/>tar -tzf spiderclaw-install-kit-1.0.0.tar.gz<br/>tar -xzf spiderclaw-install-kit-1.0.0.tar.gz<br/>cd spiderclaw-install-kit-1.0.0</p>
+                    <p className="text-foreground/40 mb-2"># 3. Review the kit's own instructions and nested runtime bytes</p>
+                    <p className="text-foreground mb-6">sed -n '1,200p' INSTALL.md<br/>sed -n '1,220p' install-spiderclaw.sh<br/>sha256sum -c spiderclaw-1.0.0-linux.tar.gz.sha256<br/>tar -tzf spiderclaw-1.0.0-linux.tar.gz</p>
+                    <p className="text-foreground/40 mb-2"># 4. Candidate-only verification; no sudo and no host installation</p>
+                    <p className="text-foreground">bash install-spiderclaw.sh --dry-run</p>
                   </div>
+                </div>
+
+                <div className="border border-amber-500/30 bg-amber-500/5 p-6">
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-amber-400">Optional install: isolated evaluation host only</p>
+                  <p className="mt-3 text-sm">
+                    Do not install this kit on Pi1, Pi2, or Pi3. The current installer is not a Pi-role installer and does not perform collision protection: it manages <code>spiderclaw.service</code>, port 8080, and writes the generic package/config paths. Proceed only on a newly provisioned, dedicated Linux evaluation machine after owner/change approval and a recoverable encrypted snapshot/backup. Its model must already be present in local Ollama; the sample below follows the published kit instructions.
+                  </p>
+                  <p className="mt-3 text-sm">
+                    First confirm Linux, x86_64 or aarch64, systemd, Node.js 20+, curl, local Ollama/model readiness, free port 8080, and no existing SpiderClaw unit or state at <code>/opt/spiderclaw-package</code> or <code>/etc/spiderclaw</code>. These commands only inspect the host; any existing entry, listener, identity, or ambiguity is a stop condition—not permission to overwrite it.
+                  </p>
+                  <div className="mt-4 border border-border/60 bg-[#04080e] p-5 font-mono text-xs leading-relaxed text-foreground overflow-x-auto">
+                    <p>uname -s &amp;&amp; uname -m &amp;&amp; node --version</p>
+                    <p>ollama list</p>
+                    <p>curl --fail --silent --show-error http://127.0.0.1:11434/api/tags</p>
+                    <p>systemctl list-unit-files spiderclaw.service</p>
+                    <p>sudo ss -ltnp 'sport = :8080'</p>
+                    <p>ls -ld /opt/spiderclaw-package /etc/spiderclaw 2&gt;/dev/null || true</p>
+                  </div>
+                  <p className="mt-4 text-sm">
+                    Only after review of those results, backup/snapshot verification, and explicit approval for this evaluation host:
+                  </p>
+                  <div className="mt-3 border border-border/60 bg-[#04080e] p-5 font-mono text-xs leading-relaxed text-foreground overflow-x-auto">
+                    <p>sudo bash install-spiderclaw.sh --model llama3.2:3b</p>
+                    <p>sudo bash install-spiderclaw.sh --verify-install</p>
+                    <p>sudo /opt/spiderclaw-package/current/runtime/service/servicectl.sh status</p>
+                    <p>sudo systemctl is-enabled spiderclaw.service</p>
+                    <p>sudo systemctl is-active spiderclaw.service</p>
+                    <p>ollama list</p>
+                    <p>sudo ls -l /opt/spiderclaw-package/receipts</p>
+                  </div>
+                  <p className="mt-4 text-sm">
+                    Retain the host ID, approved change, command exit codes/output, archive and release hashes, local JSON receipt, service/model probe results, and recovery evidence. Verify service supervision survives an approved reboot test. <code>--verify-install</code> is an installed-file check, not a readiness probe; record NOT_READY if the API/Ollama/model status is unhealthy. The receipt is unsigned and is not the owner-bound action/terminal receipt required by white-label governance. Rollback is a separately approved state change and requires an existing verified previous release; it does not replace restoring the protected backup.
+                  </p>
                 </div>
               </div>
             </motion.article>
@@ -345,7 +389,7 @@ export default function SpiderClawProduct() {
             {/* ATTESTATION & CTA */}
             <motion.div variants={fadeUp} className="mt-32 pt-16 border-t border-border/50 text-center max-w-4xl mx-auto">
               <p className="mb-10 font-serif text-xl md:text-2xl text-muted-foreground leading-relaxed italic">
-                We attest that the capabilities described in this instrument represent the current built and measured parameters of the SpiderClaw Standalone service. It establishes exact scope and result evidence for later review without claiming unsupported automated compliance.
+                This page documents the available unsigned Linux evaluation kit, its verified on-disk checks, and the gates still required for field acceptance. It does not attest a production Pi3 release, host installation, owner-bound execution, or compliance result.
               </p>
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/60 mb-16">
                 <p className="text-foreground font-bold mb-2">Guardian Posse, LLC</p>
@@ -365,7 +409,7 @@ export default function SpiderClawProduct() {
                   href="/guardianposse-grid/contact"
                   className="group flex h-14 w-full sm:w-auto items-center justify-center gap-3 border border-border bg-card/40 px-10 text-[13px] font-bold uppercase tracking-widest text-foreground transition-all hover:border-[#D4FF00]/50 hover:bg-card/80"
                 >
-                  Request Supported Deployment
+                  Request Release & Acceptance Review
                 </Link>
               </div>
             </motion.div>

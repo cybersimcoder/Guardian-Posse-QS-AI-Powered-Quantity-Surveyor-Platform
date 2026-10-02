@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Shield, Download, ChevronDown, ChevronUp, RefreshCw,
-  CheckCircle2, AlertCircle, Loader2, ExternalLink, Hash,
-  Clock, FileText, Building2,
+  CheckCircle2, AlertCircle, Loader2, Hash,
+  Clock, FileText,
 } from 'lucide-react';
-import { getApiBase } from '@/lib/api';
+import { apiHeaders, getApiBase } from '@/lib/api';
+import { getToken } from '@/lib/auth';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -18,23 +19,61 @@ interface DomainMeta {
 
 interface EvidencePackage {
   packageId: string;
+  snapshotId: string;
   generatedAt: string;
   generatedBy: string;
   domain: string;
   label: string;
   description: string;
-  chainRoot: string;
-  chainRootAlgorithm: string;
-  contact: { engagement: string; url: string; gp: string; email: string };
-  content: Record<string, unknown>;
+  scope: { type: string; ownerScopeId: string };
+  content: {
+    sourceCounts: { total: number; built: number; proposed: number; synthetic: number };
+    evidenceCount: number;
+    reviewedCount: number;
+    unreviewedCount: number;
+    observations: Array<Record<string, unknown>>;
+    reviews: Array<Record<string, unknown>>;
+    failures: Array<{ sourceId: string; detail: string }>;
+    freshness: {
+      capturedAt: string;
+      newestObservedAt: string | null;
+      status: string;
+      receipt: null;
+      limitation: string;
+    };
+    sources: Array<{
+      id: string;
+      status: 'Built' | 'Proposed' | 'Synthetic';
+      transportStatus: 'available' | 'failed' | 'not-integrated';
+      recordCount: number;
+      capturedAt: string;
+      observedAt: string | null;
+      limitations: string[];
+      failure?: string;
+    }>;
+    limitations: string[];
+    assessmentStatus: string;
+  };
+  integrity: {
+    algorithm: string;
+    digestBasisVersion: string;
+    digestScope: string;
+    fullDigest: string;
+    signature: { status: string; algorithm: string | null; keyId: string | null };
+  };
   disclaimer: string;
 }
 
 // ── Fetchers ──────────────────────────────────────────────────────────────────
 
+function packageHeaders(): Record<string, string> {
+  const token = getToken();
+  return apiHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+}
+
 async function fetchDomains(): Promise<DomainMeta[]> {
   const base = getApiBase();
-  const res = await fetch(`${base}/api/evidence-packages`);
+  const res = await fetch(`${base}/api/evidence-packages`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json() as { packages: DomainMeta[] };
   return data.packages;
@@ -42,9 +81,46 @@ async function fetchDomains(): Promise<DomainMeta[]> {
 
 async function fetchPackage(domain: string): Promise<EvidencePackage> {
   const base = getApiBase();
-  const res = await fetch(`${base}/api/evidence-packages/${domain}?preview=1`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const res = await fetch(`${base}/api/evidence-packages/${domain}?preview=1`, {
+    headers: packageHeaders(),
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(res.status === 401 ? 'Sign in to generate an owner-scoped snapshot.' : `HTTP ${res.status}`);
   return res.json() as Promise<EvidencePackage>;
+}
+
+interface VerificationResult {
+  snapshotId: string;
+  valid: boolean;
+  hashVerified: boolean;
+  expectedDigest: string;
+  actualDigest: string;
+  signatureStatus: string;
+  signatureVerified: boolean;
+  scopeVerified: boolean;
+  digestBasisVersion: string;
+  checkedAt: string;
+}
+
+async function verifyPackage(snapshotId: string): Promise<VerificationResult> {
+  const res = await fetch(`${getApiBase()}/api/evidence-packages/snapshots/${encodeURIComponent(snapshotId)}/verify`, {
+    headers: packageHeaders(),
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(res.status === 404 ? 'Snapshot not found for this signed-in owner.' : `HTTP ${res.status}`);
+  return res.json() as Promise<VerificationResult>;
+}
+
+function downloadPackage(packageData: EvidencePackage): void {
+  const blob = new Blob([JSON.stringify(packageData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `gp-evidence-${packageData.domain}-${packageData.snapshotId}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────
@@ -296,20 +372,158 @@ function ContentSection({ content }: { content: Record<string, unknown> }) {
   );
 }
 
+function EvidenceDetail({ packageData }: { packageData: EvidencePackage }) {
+  const { content } = packageData;
+  return (
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          ['Sources', content.sourceCounts.total],
+          ['Observed records', content.evidenceCount],
+          ['Reviewer-verified links', content.reviewedCount],
+          ['Unverified review links', content.unreviewedCount],
+        ].map(([label, value]) => (
+          <div key={label} className="bg-background/50 border border-border/50 rounded p-3">
+            <div className="text-xs text-muted-foreground mb-1">{label}</div>
+            <div className="font-mono text-lg font-semibold text-foreground">{value}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-background/40 border border-border/50 rounded-lg p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <FileText className="w-4 h-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">Collected source adapters</h3>
+        </div>
+        <div className="space-y-3">
+          {content.sources.map(source => (
+            <div key={source.id} className="border border-border/50 rounded p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-xs text-foreground">{source.id}</span>
+                <span className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                  source.status === 'Built' && source.transportStatus === 'available'
+                    ? 'bg-emerald-900/30 text-emerald-300'
+                    : 'bg-amber-900/30 text-amber-300'
+                }`}>
+                  {source.status} · {source.transportStatus}
+                </span>
+                <span className="text-xs text-muted-foreground">{source.recordCount} records</span>
+              </div>
+              <div className="mt-2 text-[11px] text-muted-foreground font-mono">
+                Captured {new Date(source.capturedAt).toLocaleString()}
+                {source.observedAt ? ` · newest observation ${new Date(source.observedAt).toLocaleString()}` : ' · no observation timestamp'}
+              </div>
+              {source.failure && <p className="mt-2 text-xs text-red-300">{source.failure}</p>}
+              {source.limitations.map((limitation, i) => (
+                <p key={i} className="mt-2 text-xs text-amber-200/80">{limitation}</p>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-background/40 border border-border/50 rounded-lg p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-foreground">Evidence observations</h3>
+          <span className="text-xs text-muted-foreground">Showing {Math.min(content.observations.length, 40)} of {content.observations.length}</span>
+        </div>
+        {content.observations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No evidence observations were returned by the available source adapters.</p>
+        ) : (
+          <div className="space-y-2 max-h-96 overflow-auto">
+            {content.observations.slice(0, 40).map((record, i) => (
+              <div key={`${String(record.sourceId)}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/30 pb-2 text-xs">
+                <span className="font-mono text-primary">{String(record.sourceId ?? '')}</span>
+                <span className="text-foreground">{String(record.artifactId ?? record.runId ?? record.recordId ?? record.receiptId ?? (record.projectId ? `Project ${record.projectId}` : 'Observation'))}</span>
+                {!!record.clientId && <span className="font-mono text-muted-foreground">Client {String(record.clientId)}</span>}
+                {!!record.observationStatus && <span className="font-mono text-amber-300">{String(record.observationStatus)}</span>}
+                {!!record.actorIdentityRecorded && <span className="text-muted-foreground">Operator identity recorded</span>}
+                {!!record.controlId && <span className="font-mono text-muted-foreground">{String(record.controlId)}</span>}
+                {!!record.reviewState && <span className="font-mono text-amber-300">Review: {String(record.reviewState)}</span>}
+                {!!record.reviewStatus && (
+                  <span className={`font-mono ${record.reviewStatus === 'reviewer_identity_recorded' ? 'text-emerald-300' : 'text-red-300'}`}>
+                    Review check: {String(record.reviewStatus)}
+                  </span>
+                )}
+                {!!record.reviewedBy && <span className="text-muted-foreground">Reviewed by {String(record.reviewedBy)}</span>}
+                {!!record.reviewedAt && <span className="font-mono text-muted-foreground">Reviewed {new Date(String(record.reviewedAt)).toLocaleString()}</span>}
+                {!!record.status && <span className="font-mono text-muted-foreground">Status: {String(record.status)}</span>}
+                {'terminalVerified' in record && (
+                  <span className="font-mono text-amber-300">
+                    Source terminalVerified flag: {String(record.terminalVerified)}
+                    {record.terminalHash ? ` · ${String(record.terminalHash).slice(0, 16)}…` : ' · no terminal hash'}
+                  </span>
+                )}
+                {!!record.sha256 && <span className="font-mono text-muted-foreground">SHA-256 {String(record.sha256).slice(0, 16)}…</span>}
+                {!!record.outputHash && <span className="font-mono text-muted-foreground">Output {String(record.outputHash).slice(0, 16)}…</span>}
+                {!!record.observationDigest && <span className="font-mono text-muted-foreground">Metadata digest {String(record.observationDigest).slice(0, 16)}… (not a signature)</span>}
+                {!!record.failureReason && <span className="text-red-300">Failure: {String(record.failureReason)}</span>}
+                {!!record.lastReplayError && <span className="text-red-300">Replay failure: {String(record.lastReplayError)}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-amber-950/20 border border-amber-800/40 rounded-lg p-4">
+        <div className="text-xs uppercase tracking-wider font-mono text-amber-200 mb-2">Limitations and assessment state</div>
+        <p className="text-xs text-amber-100/80 mb-2">
+          Assessment status: <strong>{content.assessmentStatus}</strong>. Freshness status: <strong>{content.freshness.status}</strong>.
+          No source completion, control MET, or current-freshness conclusion is inferred.
+        </p>
+        <p className="text-xs text-muted-foreground mb-2 font-mono">
+          Captured {new Date(content.freshness.capturedAt).toLocaleString()}
+          {content.freshness.newestObservedAt
+            ? ` · newest source observation ${new Date(content.freshness.newestObservedAt).toLocaleString()}`
+            : ' · no source observation timestamp'}
+        </p>
+        <p className="text-xs text-muted-foreground mb-2">{content.freshness.limitation}</p>
+        {content.limitations.map((limitation, i) => <p key={i} className="text-xs text-muted-foreground mt-1">• {limitation}</p>)}
+        {content.failures.map((failure, i) => (
+          <p key={i} className="text-xs text-red-300 mt-2">{failure.sourceId}: {failure.detail}</p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Package card ──────────────────────────────────────────────────────────────
 
 function PackageCard({ domain }: { domain: DomainMeta }) {
   const [open, setOpen] = useState(false);
-  const base = getApiBase();
+  const [authRevision, setAuthRevision] = useState(0);
+  const [verification, setVerification] = useState<VerificationResult | null>(null);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+  const authPartition = getToken()?.slice(-16) ?? 'anonymous';
+
+  useEffect(() => {
+    const onAuthChanged = () => {
+      setVerification(null);
+      setVerifyError(null);
+      setAuthRevision(value => value + 1);
+    };
+    window.addEventListener('gp-auth-changed', onAuthChanged);
+    return () => window.removeEventListener('gp-auth-changed', onAuthChanged);
+  }, []);
 
   const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ['evidence-package', domain.id],
+    queryKey: ['evidence-package', domain.id, authPartition, authRevision],
     queryFn: () => fetchPackage(domain.id),
     enabled: open,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
+    gcTime: 0,
   });
 
-  const downloadUrl = `${base}/api/evidence-packages/${domain.id}`;
+  const checkIntegrity = async () => {
+    if (!data) return;
+    setVerification(null);
+    setVerifyError(null);
+    try {
+      setVerification(await verifyPackage(data.snapshotId));
+    } catch (error) {
+      setVerifyError(error instanceof Error ? error.message : 'Verification unavailable.');
+    }
+  };
 
   return (
     <motion.div
@@ -318,7 +532,13 @@ function PackageCard({ domain }: { domain: DomainMeta }) {
     >
       {/* Header row */}
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen(o => {
+          if (!o) {
+            setVerification(null);
+            setVerifyError(null);
+          }
+          return !o;
+        })}
         className="w-full flex items-start gap-4 p-5 text-left group"
       >
         <div className="p-2.5 bg-primary/10 rounded-lg shrink-0 mt-0.5">
@@ -334,15 +554,6 @@ function PackageCard({ domain }: { domain: DomainMeta }) {
           </div>
         </div>
         <div className="shrink-0 flex items-center gap-2 pl-2">
-          <a
-            href={downloadUrl}
-            download
-            onClick={e => e.stopPropagation()}
-            className="p-2 rounded hover:bg-muted/60 text-muted-foreground hover:text-primary transition-colors"
-            title="Download JSON"
-          >
-            <Download className="w-4 h-4" />
-          </a>
           {open ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
         </div>
       </button>
@@ -377,7 +588,7 @@ function PackageCard({ domain }: { domain: DomainMeta }) {
               {data && (
                 <div className="space-y-5">
                   {/* Package metadata */}
-                  <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     <div className="bg-background/50 border border-border/50 rounded p-3">
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
                         <Hash className="w-3 h-3" /> Package ID
@@ -392,26 +603,52 @@ function PackageCard({ domain }: { domain: DomainMeta }) {
                     </div>
                     <div className="bg-background/50 border border-border/50 rounded p-3">
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1.5">
-                        <Shield className="w-3 h-3" /> Chain Root
+                        <Shield className="w-3 h-3" /> Full SHA-256 digest
                       </div>
-                      <div className="font-mono text-[10px] text-primary/80 break-all">{data.chainRoot.slice(0, 32)}…</div>
+                      <div className="font-mono text-[10px] text-primary/80 break-all">{data.integrity.fullDigest}</div>
+                    </div>
+                    <div className="bg-background/50 border border-border/50 rounded p-3">
+                      <div className="text-xs text-muted-foreground mb-1.5">Immutable snapshot</div>
+                      <div className="font-mono text-[10px] text-foreground break-all">{data.snapshotId}</div>
                     </div>
                   </div>
 
-                  {/* Contact */}
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground bg-background/30 border border-border/40 rounded p-3">
-                    <Building2 className="w-4 h-4 shrink-0 text-primary" />
-                    <span>
-                      Engagement: <span className="text-foreground font-medium">{data.contact.engagement}</span>
-                      {' · '}
-                      <a href={`https://${data.contact.gp}`} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
-                        {data.contact.gp} <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </span>
+                  <div className="bg-background/30 border border-border/40 rounded p-3 text-xs text-muted-foreground">
+                    Owner scope: <span className="font-mono text-foreground">{data.scope.type} · {data.scope.ownerScopeId}</span>
+                    <span className="mx-2">·</span>
+                    Assessment: <span className="font-mono text-amber-300">{data.content.assessmentStatus}</span>
+                    <span className="mx-2">·</span>
+                    Signature: <span className="font-mono text-amber-300">{data.integrity.signature.status}</span>
                   </div>
 
-                  {/* Content */}
-                  <ContentSection content={data.content} />
+                  <EvidenceDetail packageData={data} />
+
+                  <div className="rounded border border-border/50 bg-background/40 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <div className="text-sm font-semibold text-foreground">Snapshot integrity</div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {data.integrity.algorithm} · {data.integrity.digestBasisVersion}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={checkIntegrity}
+                        className="px-3 py-2 border border-primary/30 rounded text-xs text-primary hover:bg-primary/10"
+                      >
+                        Verify stored snapshot
+                      </button>
+                    </div>
+                    {verification && (
+                      <div className={`mt-3 text-xs ${verification.valid ? 'text-emerald-300' : 'text-red-300'}`}>
+                        <p>{verification.hashVerified ? 'Hash matches the complete stored package.' : 'Hash mismatch or owner scope mismatch.'}</p>
+                        <p className="mt-1">Signature: {verification.signatureVerified ? 'verified' : 'not signed'} (hash verification is not signature verification).</p>
+                        <p className="mt-1 font-mono break-all">Expected: {verification.expectedDigest}</p>
+                        <p className="font-mono break-all">Stored: {verification.actualDigest}</p>
+                      </div>
+                    )}
+                    {verifyError && <p className="mt-3 text-xs text-red-300">{verifyError}</p>}
+                  </div>
 
                   {/* Disclaimer */}
                   <div className="text-xs text-muted-foreground/70 italic border-t border-border/40 pt-4 leading-relaxed">
@@ -419,16 +656,16 @@ function PackageCard({ domain }: { domain: DomainMeta }) {
                   </div>
 
                   {/* Download CTA */}
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-muted-foreground font-mono">{data.chainRootAlgorithm}</span>
-                    <a
-                      href={downloadUrl}
-                      download
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <span className="text-xs text-muted-foreground font-mono">{data.integrity.digestScope}</span>
+                    <button
+                      type="button"
+                      onClick={() => downloadPackage(data)}
                       className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground text-sm font-semibold rounded hover:bg-primary/90 transition-all"
                     >
                       <Download className="w-4 h-4" />
-                      Download JSON
-                    </a>
+                      Download this snapshot
+                    </button>
                   </div>
                 </div>
               )}
@@ -460,13 +697,13 @@ export default function Packages() {
             transition={{ duration: 0.5 }}
           >
             <span className="inline-block px-4 py-1.5 rounded-full border border-primary/30 bg-primary/10 text-primary text-xs font-mono uppercase tracking-wider mb-4">
-              Live Evidence Packages
+              Authenticated Evidence Snapshots
             </span>
             <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
               Compliance <span className="text-primary italic" style={{ fontFamily: 'Georgia, serif' }}>Evidence</span>
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Self-generated posture artifacts — cryptographic chain roots over live platform evidence. Each package is re-derived on request from the current platform state.
+              Owner-bound snapshots of the evidence adapters that actually returned data. Each package shows source gaps, review metadata, freshness limitations, and a complete SHA-256 digest; a digest is not a signature or assessment.
             </p>
           </motion.div>
         </div>
@@ -549,8 +786,8 @@ export default function Packages() {
           {/* Note */}
           {domains && (
             <p className="mt-8 text-xs text-muted-foreground/60 text-center italic leading-relaxed">
-              These packages are self-generated posture artifacts. They support pre-assessment preparation and prospect engagement.
-              They are not certifications or third-party audit opinions. Download the JSON to include chain roots in your own evidence record.
+              Evidence observations and control links are not proof of implementation, a MET determination, or certification.
+              The package digest covers the complete snapshot and is distinct from a digital signature. Unsupported adapters and partial collection failures are shown as limitations.
             </p>
           )}
         </div>

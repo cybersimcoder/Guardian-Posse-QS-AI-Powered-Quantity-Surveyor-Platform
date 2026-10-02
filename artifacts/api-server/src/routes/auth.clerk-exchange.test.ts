@@ -6,7 +6,6 @@ import jwt from "jsonwebtoken";
 
 const mocks = vi.hoisted(() => ({
   getClerkUser: vi.fn(),
-  resolveClerkEmailIdentity: vi.fn(),
 }));
 
 const previousSessionSecret = process.env.SESSION_SECRET;
@@ -29,9 +28,6 @@ vi.mock("../emailService", () => ({
   sendOtpEmail: vi.fn(),
 }));
 vi.mock("@workspace/admin-emails", () => ({ isAdminEmail: () => false }));
-vi.mock("../services/clerkEmailIdentity.js", () => ({
-  resolveClerkEmailIdentity: mocks.resolveClerkEmailIdentity,
-}));
 
 const { default: authRouter } = await import("./auth.js");
 
@@ -72,11 +68,14 @@ async function withAuthServer<T>(
 }
 
 describe("POST /auth/clerk-exchange", () => {
-  it("mints a subject-bound API JWT from the canonical server-verified Clerk user ID", async () => {
-    mocks.getClerkUser.mockResolvedValue({ id: "user_canonical" });
-    mocks.resolveClerkEmailIdentity.mockReturnValue({
-      email: "verified@example.test",
-      isAdmin: false,
+  it("mints a subject-bound API JWT from a server-verified Clerk subject and email", async () => {
+    mocks.getClerkUser.mockResolvedValue({
+      id: "user_canonical",
+      primaryEmailAddressId: "primary",
+      emailAddresses: [
+        { id: "primary", emailAddress: "verified@example.test", verification: { status: "verified" } },
+        { id: "secondary", emailAddress: "unverified@example.test", verification: { status: "unverified" } },
+      ],
     });
 
     const result = await withAuthServer({
@@ -102,6 +101,32 @@ describe("POST /auth/clerk-exchange", () => {
     });
     expect(claims.clerkUserId).not.toBe("user_client_supplied");
     expect(claims.clerkUserId).not.toBe("user_claim_must_not_override");
+  });
+
+  it("does not issue an API JWT when the Clerk user has no verified email", async () => {
+    mocks.getClerkUser.mockResolvedValue({
+      id: "user_canonical",
+      primaryEmailAddressId: "primary",
+      emailAddresses: [
+        { id: "primary", emailAddress: "unverified@example.test", verification: { status: "unverified" } },
+      ],
+    });
+
+    const result = await withAuthServer({
+      userId: "user_canonical",
+      sessionClaims: { userId: "user_claim_must_not_override" },
+    }, async baseUrl => {
+      const response = await fetch(`${baseUrl}/auth/clerk-exchange`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: "user_client_supplied", email: "attacker@example.test" }),
+      });
+      return { status: response.status, body: await response.json() as Record<string, unknown> };
+    });
+
+    expect(result.status).toBe(403);
+    expect(result.body).toEqual({ error: "verified_email_required" });
+    expect(mocks.getClerkUser).toHaveBeenCalledWith("user_canonical");
   });
 
   it("does not exchange a client-supplied or session-claim-only user ID", async () => {

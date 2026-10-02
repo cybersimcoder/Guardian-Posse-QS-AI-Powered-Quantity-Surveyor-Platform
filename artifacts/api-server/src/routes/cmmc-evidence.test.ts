@@ -59,6 +59,7 @@ const stores = {
   policies:  new Map<string, any>(),
   linkSeq:   1,
   replayPaths: new Set<string>(),  // simulates the partial unique index
+  auditLogs: [] as any[],
   failNextLinkInsert: false,
   gcsContent: Buffer.from("fake evidence file content"),
   objectReads: 0,
@@ -72,6 +73,7 @@ function resetStores() {
   stores.policies.clear();
   stores.linkSeq = 1;
   stores.replayPaths.clear();
+  stores.auditLogs = [];
   stores.failNextLinkInsert = false;
   stores.gcsContent = Buffer.from("fake evidence file content");
   stores.objectReads = 0;
@@ -87,7 +89,25 @@ vi.mock("@workspace/db", () => {
     artifactId: `${name}.artifactId`,
     clientId: `${name}.clientId`,
     lockedAt: `${name}.lockedAt`,
+    ownerEmail: `${name}.ownerEmail`,
+    sourceType: `${name}.sourceType`,
+    sourceRecordId: `${name}.sourceRecordId`,
+    controlId: `${name}.controlId`,
+    state: `${name}.state`,
   });
+  const matchesCondition = (row: any, condition: any): boolean => {
+    if (!condition) return true;
+    if (condition._op === "and") return condition.args.every((arg: any) => matchesCondition(row, arg));
+    if (condition._op === "eq") {
+      const field = String(condition.column).split(".").pop();
+      return row[field] === condition.value;
+    }
+    if (condition._op === "isNull") {
+      const field = String(condition.column).split(".").pop();
+      return row[field] == null;
+    }
+    return true;
+  };
 
   const db: any = {
     insert: (table: any) => ({
@@ -99,8 +119,9 @@ vi.mock("@workspace/db", () => {
                 artifact =>
                   (vals.objectPath && artifact.objectPath === vals.objectPath) ||
                   (
-                    ["otcomply", "collector"].includes(vals.sourceType) &&
+                    ["otcomply", "collector", "verigate"].includes(vals.sourceType) &&
                     vals.sourceRecordId &&
+                    artifact.ownerEmail === vals.ownerEmail &&
                     artifact.sourceType === vals.sourceType &&
                     artifact.sourceRecordId === vals.sourceRecordId
                   ),
@@ -154,8 +175,9 @@ vi.mock("@workspace/db", () => {
             }
             const duplicateSource = [...stores.artifacts.values()].some(
               artifact =>
-                ["otcomply", "collector"].includes(vals.sourceType) &&
+                ["otcomply", "collector", "verigate"].includes(vals.sourceType) &&
                 vals.sourceRecordId &&
+                artifact.ownerEmail === vals.ownerEmail &&
                 artifact.sourceType === vals.sourceType &&
                 artifact.sourceRecordId === vals.sourceRecordId,
             );
@@ -202,60 +224,46 @@ vi.mock("@workspace/db", () => {
     select: () => ({
       from: (table: any) => ({
         where: (condition: any) => ({
-          // Return all rows that match (conditions are opaque — return all for simplicity;
-          // tests seed specific state and verify specific outcomes)
           then: async (resolve: any) => {
             if (table.__tableName === "cmmc_evidence_artifacts") {
-              const rows = [...stores.artifacts.values()];
-              return resolve(
-                condition?.column === "cmmc_evidence_artifacts.id"
-                  ? rows.filter(row => row.id === condition.value)
-                  : condition?.column === "cmmc_evidence_artifacts.projectId"
-                    ? rows.filter(row => row.projectId === condition.value)
-                    : rows,
-              );
+              return resolve([...stores.artifacts.values()].filter(row => matchesCondition(row, condition)));
             }
             if (table.__tableName === "cmmc_evidence_links") {
-              const rows = [...stores.links.values()];
-              return resolve(condition?.column === "cmmc_evidence_links.artifactId" ? rows.filter(row => row.artifactId === condition.value) : rows);
+              return resolve([...stores.links.values()].filter(row => matchesCondition(row, condition)));
             }
             if (table.__tableName === "qs_projects") {
-              const rows = [...stores.projects.values()];
-              return resolve(condition?.column === "qs_projects.id" ? rows.filter(row => row.id === condition.value) : rows);
+              return resolve([...stores.projects.values()].filter(row => matchesCondition(row, condition)));
             }
             if (table.__tableName === "otcomply_project_bindings") {
-              const rows = [...stores.bindings.values()];
-              return resolve(condition?.column === "otcomply_project_bindings.projectId" ? rows.filter(row => row.projectId === condition.value) : rows);
+              return resolve([...stores.bindings.values()].filter(row => matchesCondition(row, condition)));
             }
             if (table.__tableName === "cmmc_policy_documents") {
-              return resolve([...stores.policies.values()]);
+              return resolve([...stores.policies.values()].filter(row => matchesCondition(row, condition)));
+            }
+            if (table.__tableName === "audit_logs") {
+              return resolve(stores.auditLogs.filter(row => matchesCondition(row, condition)));
             }
             return resolve([]);
           },
           limit: (n: number) => ({
             then: async (resolve: any) => {
               if (table.__tableName === "cmmc_evidence_artifacts") {
-                const rows = [...stores.artifacts.values()];
-                return resolve((condition?.column === "cmmc_evidence_artifacts.id"
-                  ? rows.filter(row => row.id === condition.value)
-                  : condition?.column === "cmmc_evidence_artifacts.projectId"
-                    ? rows.filter(row => row.projectId === condition.value)
-                    : rows).slice(0, n));
+                return resolve([...stores.artifacts.values()].filter(row => matchesCondition(row, condition)).slice(0, n));
               }
               if (table.__tableName === "cmmc_evidence_links") {
-                const rows = [...stores.links.values()];
-                return resolve((condition?.column === "cmmc_evidence_links.artifactId" ? rows.filter(row => row.artifactId === condition.value) : rows).slice(0, n));
+                return resolve([...stores.links.values()].filter(row => matchesCondition(row, condition)).slice(0, n));
               }
               if (table.__tableName === "qs_projects") {
-                const rows = [...stores.projects.values()];
-                return resolve((condition?.column === "qs_projects.id" ? rows.filter(row => row.id === condition.value) : rows).slice(0, n));
+                return resolve([...stores.projects.values()].filter(row => matchesCondition(row, condition)).slice(0, n));
               }
               if (table.__tableName === "otcomply_project_bindings") {
-                const rows = [...stores.bindings.values()];
-                return resolve((condition?.column === "otcomply_project_bindings.projectId" ? rows.filter(row => row.projectId === condition.value) : rows).slice(0, n));
+                return resolve([...stores.bindings.values()].filter(row => matchesCondition(row, condition)).slice(0, n));
               }
               if (table.__tableName === "cmmc_policy_documents") {
-                return resolve([...stores.policies.values()].slice(0, n));
+                return resolve([...stores.policies.values()].filter(row => matchesCondition(row, condition)).slice(0, n));
+              }
+              if (table.__tableName === "audit_logs") {
+                return resolve(stores.auditLogs.filter(row => matchesCondition(row, condition)).slice(0, n));
               }
               return resolve([]);
             },
@@ -329,11 +337,10 @@ vi.mock("@workspace/db", () => {
               return [row];
             }
             if (table.__tableName === "cmmc_evidence_links") {
-              // Update first link in store (tests set up exactly one)
-              const first = [...stores.links.values()][0];
-              if (!first) return [];
-              Object.assign(first, vals);
-              return [first];
+              const row = [...stores.links.values()].find(item => matchesCondition(item, condition));
+              if (!row) return [];
+              Object.assign(row, vals);
+              return [row];
             }
             if (table.__tableName === "cmmc_policy_documents") {
               const first = [...stores.policies.values()][0];
@@ -342,10 +349,10 @@ vi.mock("@workspace/db", () => {
               return [first];
             }
             if (table.__tableName === "cmmc_evidence_artifacts") {
-              const first = [...stores.artifacts.values()][0];
-              if (!first) return [];
-              Object.assign(first, vals);
-              return [first];
+              const row = [...stores.artifacts.values()].find(item => matchesCondition(item, condition));
+              if (!row) return [];
+              Object.assign(row, vals);
+              return [row];
             }
             return [];
           },
@@ -380,6 +387,7 @@ vi.mock("@workspace/db", () => {
     cmmcPolicyDocumentsTable:   makeTable("cmmc_policy_documents"),
     projectsTable:              makeTable("qs_projects"),
     otcomplyProjectBindingsTable: makeTable("otcomply_project_bindings"),
+    auditLogsTable: makeTable("audit_logs"),
     pool: { connect: vi.fn() },
   };
 });
@@ -483,6 +491,28 @@ vi.mock("../lib/nucleusFieldReceiptVerification.js", () => ({
   loadVerifiedNucleusFieldReceipt: vi.fn(),
 }));
 
+vi.mock("../lib/audit-chain.js", () => ({
+  appendChainedAudit: vi.fn(async (input: any) => {
+    const id = stores.auditLogs.length + 1;
+    stores.auditLogs.push({
+      id,
+      createdAt: new Date(),
+      metadata: {
+        ...input.metadata,
+        chain: { stream: input.stream, schemaVersion: 1 },
+        integrity: {
+          alg: "none",
+          keyId: "unavailable",
+          mac: null,
+          keyed: false,
+          reason: "test record is intentionally unsigned",
+        },
+      },
+    });
+    return id;
+  }),
+}));
+
 // ── Import routers after mocks are set ───────────────────────────────────────
 
 const {
@@ -492,6 +522,7 @@ const {
 const { default: storageRouter }  = await import("./storage.js");
 const { fetchWithTimeout } = await import("../lib/aiUtils.js");
 const { loadVerifiedNucleusFieldReceipt } = await import("../lib/nucleusFieldReceiptVerification.js");
+const { appendChainedAudit } = await import("../lib/audit-chain.js");
 
 // ── App factory ──────────────────────────────────────────────────────────────
 
@@ -541,6 +572,7 @@ beforeEach(() => {
   setOTComplyProjectBindingSchemaReady(true);
   vi.mocked(fetchWithTimeout).mockReset();
   vi.mocked(loadVerifiedNucleusFieldReceipt).mockReset();
+  vi.mocked(appendChainedAudit).mockClear();
   delete process.env.OTCOMPLY_API_KEY;
   delete process.env.OTCOMPLY_NODE_KEY;
   delete process.env.OTCOMPLY_BASE_URL;
@@ -998,10 +1030,31 @@ describe("CMMC Evidence Registry — contract tests", () => {
     expect(Array.isArray(a.links)).toBe(true);
     expect(a.links.length).toBe(1);
     expect(a.links[0].controlId).toBe("AC.L2-3.1.3");
-    expect(a.links[0].state).toBe("accepted");
+    expect(a.links[0].state).toBe("suggested");
     expect(a.links[0].mappingType).toBe("manual");
-    // reviewedAt may be present but reviewedBy must NOT be
+    expect(a.links[0].reviewAudit).toBe("review_required");
     expect(a.links[0].reviewedBy).toBeUndefined();
+    expect(a.reviewRequired).toBe(true);
+    expect(a.nativeFileStored).toBe(true);
+    expect(a.custodyReceiptStatus).toBe("recorded_unsigned_chain_reference");
+    expect(a.receipt).toMatchObject({
+      id: "CMMC-MANUAL-CUSTODY-AUDIT/1",
+      tag: null,
+      kind: "server-audit-hash-chain",
+      authenticated: false,
+      independentSignature: false,
+      limitation: expect.stringContaining("not an independent signature"),
+    });
+    expect(vi.mocked(appendChainedAudit)).toHaveBeenCalledWith(expect.objectContaining({
+      stream: "cmmc-evidence-custody",
+      eventType: "cmmc.manual_artifact_finalized",
+      metadata: expect.objectContaining({
+        artifactId: a.id,
+        objectGeneration: TEST_GENERATION,
+        sha256: a.sha256,
+        independentSignature: false,
+      }),
+    }));
 
     // Forbidden fields must not appear
     expect(a.ownerEmail).toBeUndefined();
@@ -1043,13 +1096,32 @@ describe("CMMC Evidence Registry — contract tests", () => {
       mimeType: "application/pdf", sizeBytes: 200, sha256: "bbb",
       objectPath: null, sourceType: "otcomply", sourceRecordId: "cap-1",
       description: "d2", receiptId: "R1", receiptTag: "t1", receiptPrevTag: "t0",
-      receiptTs: "2024-01-01T00:00:00Z", createdAt: new Date(), updatedAt: new Date(), projectId: null,
+      receiptTs: "2024-01-01T00:00:00Z", createdAt: new Date(), updatedAt: new Date(), projectId: 42,
     });
+    stores.projects.set(42, { id: 42, ownerEmail: "project-owner@example.com" });
     // Seed a link for artifact 1
     stores.links.set(1, {
       id: 1, artifactId: aid1, controlId: "AC.L2-3.1.3", framework: "cmmc-l2",
       mappingType: "manual", confidence: 1.0, proposedBy: "user@example.com",
       state: "accepted", rationale: "Selected", reviewedBy: "user@example.com",
+      reviewedAt: new Date(), createdAt: new Date(),
+    });
+    stores.links.set(2, {
+      id: 2, artifactId: aid2, controlId: "AC.L2-3.1.4", framework: "cmmc-l2",
+      mappingType: "manual", confidence: 1.0, proposedBy: "proposer@example.com",
+      state: "accepted", rationale: "Project owner self-review", reviewedBy: "project-owner@example.com",
+      reviewedAt: new Date(), createdAt: new Date(),
+    });
+    stores.links.set(3, {
+      id: 3, artifactId: aid2, controlId: "AC.L2-3.1.5", framework: "cmmc-l2",
+      mappingType: "manual", confidence: 1.0, proposedBy: "proposer@example.com",
+      state: "accepted", rationale: "Reviewer missing", reviewedBy: null,
+      reviewedAt: null, createdAt: new Date(),
+    });
+    stores.links.set(4, {
+      id: 4, artifactId: aid2, controlId: "AC.L2-3.1.6", framework: "cmmc-l2",
+      mappingType: "manual", confidence: 1.0, proposedBy: "proposer@example.com",
+      state: "accepted", rationale: "Independent reviewer", reviewedBy: "reviewer@example.com",
       reviewedAt: new Date(), createdAt: new Date(),
     });
 
@@ -1088,6 +1160,11 @@ describe("CMMC Evidence Registry — contract tests", () => {
     const withReceipt = body.artifacts.find((a: any) => a.receipt !== null);
     expect(withReceipt?.receipt?.id).toBe("R1");
     expect(withReceipt?.receipt?.tag).toBe("t1");
+    expect(body.artifacts.find((a: any) => a.id === aid1)?.links[0].reviewAudit).toBe("invalid_self_review");
+    const projectOwnedArtifact = body.artifacts.find((a: any) => a.id === aid2);
+    expect(projectOwnedArtifact.links.map((link: any) => link.reviewAudit))
+      .toEqual(["invalid_self_review", "reviewer_identity_missing", "reviewer_identity_recorded"]);
+    expect(body.summary.accepted).toBe(1);
 
     const noReceipt = body.artifacts.find((a: any) => a.receipt === null);
     expect(noReceipt).toBeTruthy();
@@ -1103,7 +1180,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
   });
 
   // ── 15. PATCH link accept/reject ────────────────────────────────────────────
-  it("15a. PATCH /evidence/links/:id → accept updates state", async () => {
+  it("15a. PATCH /evidence/links/:id → blocks the artifact owner and allows an independent reviewer", async () => {
     // Seed artifact + link
     const aid = crypto.randomUUID();
     stores.artifacts.set(aid, {
@@ -1119,12 +1196,43 @@ describe("CMMC Evidence Registry — contract tests", () => {
       state: "suggested", rationale: "", reviewedBy: null, reviewedAt: null, createdAt: new Date(),
     });
 
-    const { status, body } = await call("PATCH", "user", "/cmmc-hub/evidence/links/10", {
+    const selfReview = await call("PATCH", "user", "/cmmc-hub/evidence/links/10", {
       state: "accepted", rationale: "Confirmed",
+    });
+    expect(selfReview.status).toBe(409);
+    expect(selfReview.body.error).toBe("independent_reviewer_required");
+
+    const { status, body } = await call("PATCH", "reviewer", "/cmmc-hub/evidence/links/10", {
+      state: "accepted", rationale: "Independently confirmed",
     });
     expect(status).toBe(200);
     expect(body.ok).toBe(true);
     expect(body.link.state).toBe("accepted");
+  });
+
+  it("blocks a verified project owner from accepting a source artifact they did not upload", async () => {
+    stores.projects.set(42, { id: 42, ownerEmail: "admin@example.com" });
+    const artifactId = crypto.randomUUID();
+    stores.artifacts.set(artifactId, {
+      id: artifactId, projectId: 42, ownerEmail: "collector@example.com",
+      originalFilename: "collector-record.json", mimeType: "application/json", sizeBytes: 24,
+      sha256: "f".repeat(64), objectPath: null, sourceType: "collector",
+      sourceRecordId: "foreign-owner-collector-run", description: JSON.stringify({
+        observedAt: new Date().toISOString(), freshnessHours: 24,
+      }),
+      receiptId: null, receiptTag: null, receiptPrevTag: null, receiptTs: null,
+      createdAt: new Date(), updatedAt: new Date(),
+    });
+    stores.links.set(31, {
+      id: 31, artifactId, framework: "cmmc-l2", controlId: "AU.L2-3.3.1",
+      mappingType: "exact", confidence: 1, proposedBy: "collector@example.com",
+      state: "suggested", rationale: "", reviewedBy: null, reviewedAt: null, createdAt: new Date(),
+    });
+    const selfReview = await call("PATCH", "admin", "/cmmc-hub/evidence/links/31", { state: "accepted" });
+    expect(selfReview.status).toBe(409);
+    expect(selfReview.body.error).toBe("independent_reviewer_required");
+    const independentReview = await call("PATCH", "reviewer", "/cmmc-hub/evidence/links/31", { state: "accepted" });
+    expect(independentReview.status).toBe(200);
   });
 
   it("15b. PATCH /evidence/links/:id → reject updates state", async () => {
@@ -1169,13 +1277,13 @@ describe("CMMC Evidence Registry — contract tests", () => {
   it("17. GET /storage/objects/evidence/* → 403 blocked prefix", async () => {
     const { status, body } = await call("GET", "user", "/storage/objects/evidence/secret");
     expect(status).toBe(403);
-    expect(body.error).toMatch(/evidence/i);
+    expect(body.error).toBe("Protected private objects cannot use a generic object route");
   });
   it("17b. GET /storage/objects/compliance-sources/* → 403 with no source bytes for every caller", async () => {
     for (const principal of ["anon", "user"]) {
       const { status, body } = await call("GET", principal, "/storage/objects/compliance-sources/cmmc-l2-rev2/nist/private-source");
       expect(status).toBe(403);
-      expect(body.error).toMatch(/compliance source/i);
+      expect(body.error).toBe("Protected private objects cannot use a generic object route");
       expect(JSON.stringify(body)).not.toContain("private-source");
     }
   });
@@ -1329,7 +1437,7 @@ describe("CMMC Evidence Registry — contract tests", () => {
     expect(stored.objectGeneration).toBe(TEST_GENERATION);
   });
 
-  it("B4. artifact and accepted links roll back together when link creation fails", async () => {
+  it("B4. artifact and suggested links roll back together when link creation fails", async () => {
     const token = mintToken();
     const request = {
       uploadToken: token,
@@ -1412,7 +1520,8 @@ describe("CMMC Evidence Registry — contract tests", () => {
       [...stores.artifacts.values()].filter(
         artifact =>
           artifact.sourceType === "otcomply" &&
-          artifact.sourceRecordId === params.sourceRecordId,
+          artifact.sourceRecordId === params.sourceRecordId &&
+          artifact.ownerEmail === params.proposedBy,
       ),
     ).toHaveLength(1);
     expect(
@@ -1421,9 +1530,86 @@ describe("CMMC Evidence Registry — contract tests", () => {
           link.artifactId === first?.artifactId &&
           link.controlId === params.controlId &&
           link.mappingType === "exact" &&
-          link.state === "accepted",
+          link.state === "suggested",
       ),
     ).toHaveLength(1);
+    expect(first?.linkState).toBe("suggested");
+    const bridged = stores.artifacts.get(first!.artifactId);
+    expect(bridged.sizeBytes).toBe(0);
+    expect(bridged.objectPath).toBeNull();
+    expect(bridged.description).toContain("no native document bytes are stored here");
+  });
+
+  it("B7a. same OTComply and VeriGate source IDs remain tenant-scoped and review-required", async () => {
+    const { bridgeOTComplyCapture } = await import("./otcomply-intelligence.js");
+    const base = {
+      controlId: "AC.L2-3.1.3",
+      sourceRecordId: "shared-source-run",
+      docHash: "c".repeat(64),
+      docName: "capture-or-run",
+      receiptTag: "source-tag",
+      receiptPrevTag: "source-prev",
+    };
+    const otTenantA = await bridgeOTComplyCapture({ ...base, proposedBy: "tenant-a@example.com" });
+    const otTenantB = await bridgeOTComplyCapture({ ...base, proposedBy: "tenant-b@example.com" });
+    const otTenantAReplay = await bridgeOTComplyCapture({ ...base, proposedBy: "tenant-a@example.com" });
+    expect(otTenantA?.artifactId).not.toBe(otTenantB?.artifactId);
+    expect(otTenantAReplay?.artifactId).toBe(otTenantA?.artifactId);
+
+    const verigateTenantA = await bridgeOTComplyCapture({
+      ...base,
+      proposedBy: "tenant-a@example.com",
+      sourceType: "verigate",
+    });
+    const verigateTenantB = await bridgeOTComplyCapture({
+      ...base,
+      proposedBy: "tenant-b@example.com",
+      sourceType: "verigate",
+    });
+    expect(verigateTenantA?.artifactId).not.toBe(verigateTenantB?.artifactId);
+
+    const projected = [...stores.artifacts.values()].filter(artifact =>
+      artifact.sourceRecordId === base.sourceRecordId,
+    );
+    expect(projected).toHaveLength(4);
+    expect(projected.every(artifact => artifact.sizeBytes === 0 && artifact.objectPath === null)).toBe(true);
+    expect(projected.every(artifact => artifact.description.includes("no native document bytes are stored here"))).toBe(true);
+    expect([...stores.links.values()].filter(link => projected.some(artifact => artifact.id === link.artifactId))
+      .every(link => link.state === "suggested" && link.reviewedBy === null && link.reviewedAt === null)).toBe(true);
+  });
+
+  it("B7b. OTComply and VeriGate source originators cannot approve their imported mappings", async () => {
+    const { bridgeOTComplyCapture } = await import("./otcomply-intelligence.js");
+    const base = {
+      controlId: "AC.L2-3.1.3",
+      docHash: "d".repeat(64),
+      docName: "source-metadata",
+      receiptTag: "capture-tag",
+      receiptPrevTag: "capture-prev",
+      proposedBy: "admin@example.com",
+    };
+    const imports = [
+      await bridgeOTComplyCapture({ ...base, sourceRecordId: "ot-import-review" }),
+      await bridgeOTComplyCapture({ ...base, sourceRecordId: "verigate-import-review", sourceType: "verigate" }),
+    ];
+    expect(imports.every(item => item?.linkState === "suggested")).toBe(true);
+    for (const imported of imports) {
+      const selfReview = await call(
+        "PATCH",
+        "admin",
+        `/cmmc-hub/evidence/links/${imported!.linkId}`,
+        { state: "accepted" },
+      );
+      expect(selfReview.status).toBe(409);
+      expect(selfReview.body.error).toBe("independent_reviewer_required");
+      const independentReview = await call(
+        "PATCH",
+        "reviewer",
+        `/cmmc-hub/evidence/links/${imported!.linkId}`,
+        { state: "accepted" },
+      );
+      expect(independentReview.status).toBe(200);
+    }
   });
 
   it("B8. fails closed when the server-side OTComply credential is absent", async () => {
@@ -1731,7 +1917,7 @@ describe("CMMC customer collector and OSCAL export", () => {
     expect(payload.scope.host).toBe("pi-cmmc-01");
   });
 
-  it("rejects unknown controls and rejects replayed collector records", async () => {
+  it("rejects unknown controls, converges exact collector replays, and rejects changed source identities", async () => {
     const invalid = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
       runId: "customer-run-bad1",
       collector: { id: "admin@example.com", version: "1.0.0" },
@@ -1747,8 +1933,20 @@ describe("CMMC customer collector and OSCAL export", () => {
       scope: { environment: "test", host: "pi-01" },
       observations: [observation],
     };
-    expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(201);
-    expect((await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request)).status).toBe(409);
+    const first = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request);
+    const replay = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", request);
+    expect(first.status).toBe(201);
+    expect(replay.status).toBe(201);
+    expect(replay.body.artifacts[0].id).toBe(first.body.artifacts[0].id);
+    expect(stores.artifacts.size).toBe(1);
+
+    const changedSource = await call("POST", "admin", "/cmmc-hub/evidence/collector-runs", {
+      ...request,
+      observations: [{ ...observation, summary: "A conflicting change under the same source identity." }],
+    });
+    expect(changedSource.status).toBe(409);
+    expect(changedSource.body.error).toBe("collector_source_identity_conflict");
+    expect(stores.artifacts.size).toBe(1);
   });
 
   it("turns a metadata-only Nucleus runtime receipt into exact suggested mappings and rejects replay", async () => {
@@ -2030,9 +2228,9 @@ describe("CMMC customer collector and OSCAL export", () => {
     expect(selfReview.status).toBe(409);
     expect(selfReview.body.error).toBe("independent_reviewer_required");
 
-    const reviewed = await call("PATCH", "user", `/cmmc-hub/evidence/links/${link.id}`, {
+    const reviewed = await call("PATCH", "reviewer", `/cmmc-hub/evidence/links/${link.id}`, {
       state: "accepted",
-      rationale: "Project owner independently reviewed the scoped raw observation.",
+      rationale: "Independent reviewer confirmed the scoped raw observation.",
     });
     expect(reviewed.status).toBe(200);
     expect(reviewed.body.link.state).toBe("accepted");

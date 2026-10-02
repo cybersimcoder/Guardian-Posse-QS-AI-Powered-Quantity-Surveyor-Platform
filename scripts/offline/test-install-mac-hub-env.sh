@@ -89,6 +89,10 @@ assert_unique_key() {
 apply_hub_env_update() {
   local ENV_FILE="$1"
   local REPO_ROOT="${2:-$_TMPDIR}"
+  local MIGRATION_APPLIED="${3:-0}"
+  local MODEL_OVERRIDE="${4:-}"
+  local MODEL_ENV_BACKFILL="${5:-0}"
+  local OLLAMA_MODEL="${6:-fixture-model}"
   local LOCAL_HUB_DIR="${REPO_ROOT}/.guardian-posse/hub-documents"
   local LOCAL_HUB_ID="test-hub"
 
@@ -116,11 +120,23 @@ apply_hub_env_update() {
   set_env_var "NODE_ROLE"           "hub"
   set_env_var "PI_HUB_MODE"        "1"
   set_env_var "NUCLEUS_HUB"        "1"
-  set_env_var "AI_PROVIDER_DEFAULT" "local"
+  if ! grep -q '^AI_PROVIDER_DEFAULT=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "AI_PROVIDER_DEFAULT" "local"
+  fi
+  if [ -n "$MODEL_OVERRIDE" ] || [ "$MODEL_ENV_BACKFILL" = 1 ]; then
+    set_env_var "AI_LOCAL_MODEL" "$OLLAMA_MODEL"
+  fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
-  set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
-  set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
+  fi
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^SPIDERCLAW_STATE_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_STATE_DIR" "${REPO_ROOT}/.nucleus/state"
+  fi
+  if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
+  fi
   set_env_var "GP_LOCAL_HUB_DIR" "\"${LOCAL_HUB_DIR}\""
   set_env_var "GP_LOCAL_HUB_ID"  "${LOCAL_HUB_ID}"
   # SYNC-MARKER-END: hub-keys-update
@@ -146,6 +162,27 @@ assert_contains "$ENV" "GP_LOCAL_HUB_DIR=\"$_TMPDIR/.guardian-posse/hub-document
   "T1: GP_LOCAL_HUB_DIR written to fresh file"
 assert_contains "$ENV" "GP_LOCAL_HUB_ID=test-hub" \
   "T1: stable GP_LOCAL_HUB_ID written to fresh file"
+
+# ---------------------------------------------------------------------------
+# T1-migration: a completed migration retains existing custom custody paths
+# instead of redirecting or initializing state at the default root.
+# ---------------------------------------------------------------------------
+ENV="$_TMPDIR/env1-migration"
+cat > "$ENV" <<EOF
+NUCLEUS_CODEBOOK_PATH=/private/custody/codebook.json
+SPIDERCLAW_STATE_DIR=/private/custody/spiderclaw-state
+SPIDERCLAW_KEYS_DIR=/private/custody/spiderclaw-keys
+NUCLEUS_CREDENTIALS_DIR=/private/custody/nucleus-identities
+EOF
+apply_hub_env_update "$ENV" "$_TMPDIR/new-root" 1
+assert_contains "$ENV" "NUCLEUS_CODEBOOK_PATH=/private/custody/codebook.json" \
+  "T1-migration: external custom codebook custody path survives installer config update"
+assert_contains "$ENV" "SPIDERCLAW_STATE_DIR=/private/custody/spiderclaw-state" \
+  "T1-migration: external custom state custody path survives installer config update"
+assert_contains "$ENV" "SPIDERCLAW_KEYS_DIR=/private/custody/spiderclaw-keys" \
+  "T1-migration: existing SpiderClaw keys path survives installer config update"
+assert_contains "$ENV" "NUCLEUS_CREDENTIALS_DIR=/private/custody/nucleus-identities" \
+  "T1-migration: external Nucleus identities are not redirected to a new root"
 
 # ---------------------------------------------------------------------------
 # T2: Existing file already has correct hub keys — values unchanged after re-run

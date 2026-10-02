@@ -42,6 +42,13 @@ createdb -h 127.0.0.1 -p "$PG_PORT" -U postgres "$PG_DBNAME"
 
 export DATABASE_URL="postgresql://postgres@127.0.0.1:${PG_PORT}/${PG_DBNAME}"
 export EPHEMERAL_DATABASE_TESTS="1"
+export GUARDIAN_GOVERNOR_TEST_ROOT="$PGDATA_DIR"
+node -e '
+  const fs = require("node:fs");
+  const [dataDirectory, socketDirectory, port] = process.argv.slice(1);
+  fs.writeFileSync(dataDirectory + "/.guardian-governor-test.json",
+    JSON.stringify({dataDirectory, socketDirectory, database:"legalverify_test", port:Number(port)}), {mode:0o600});
+' "$PGDATA_DIR" "$SOCKET_DIR" "$PG_PORT"
 # Every Vitest worker writes to the same disposable governance stream. Give
 # only that stream one isolated key so cross-worker appends remain verifiable
 # without changing the global audit-key state exercised by unit tests.

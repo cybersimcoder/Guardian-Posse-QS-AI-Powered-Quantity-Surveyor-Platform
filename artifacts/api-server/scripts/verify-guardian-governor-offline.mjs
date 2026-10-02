@@ -54,13 +54,19 @@ for (let i = 0; i < doc.receipts.length; i++) {
   prior = r.receiptHash;
 }
 if (!hex.test(doc.chainHead) || doc.chainHead !== prior) process.exit(1);
-const receipts = new Map(doc.receipts.map(r => [r.id, r]));
+const receipts = new Map();
+for (const r of doc.receipts) {
+  if (receipts.has(r.id)) process.exit(1);
+  receipts.set(r.id, r);
+}
 for (const p of doc.proposals) if (p.state === "executed") {
-  const r = [...doc.receipts].find(x => x.id === p.executionReceiptId);
+  const r = receipts.get(p.executionReceiptId);
   if (!r || p.executionReceiptHash !== r.receiptHash || r.projectId !== p.projectId ||
       r.proposalId !== p.proposalId || r.agentId !== p.agentId || r.toolId !== p.toolId ||
       r.action !== p.action || r.payloadHash !== p.payloadHash || r.policyVersion !== p.policyVersion ||
       r.policyDigest !== p.policyDigest || r.outcome !== "executed" ||
-      !r.detail || !Object.prototype.hasOwnProperty.call(r.detail, "result")) process.exit(1);
+      !Object.prototype.hasOwnProperty.call(p, "resultJson") ||
+      !r.detail || !Object.prototype.hasOwnProperty.call(r.detail, "result") ||
+      canonical(p.resultJson) !== canonical(r.detail.result)) process.exit(1);
 }
 process.exit(0);

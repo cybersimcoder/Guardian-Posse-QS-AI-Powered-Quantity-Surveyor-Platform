@@ -4,9 +4,11 @@ import cors from "cors";
 import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
+import { createInteractiveAuthLimiter, isInteractiveAuthPath } from "./middleware/interactiveAuthLimiter.js";
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
   CLERK_PROXY_PATH,
@@ -22,6 +24,7 @@ import http from "node:http";
 import path from "node:path";
 import { getPiBundle, resetPiBundleCache } from "./routes/kojie-hub.js";
 import { guardianFabricManifest } from "./lib/guardianFabric.js";
+import { isAllowedCorsOrigin } from "./lib/corsOrigin.js";
 
 const app: Express = express();
 
@@ -48,26 +51,10 @@ app.use(helmet({
 }));
 
 // ── CORS ────────────────────────────────────────────────────────────────────
-const ALLOWED_ORIGINS = [
-  /\.replit\.dev$/,
-  /\.janeway\.replit\.dev$/,
-  /\.replit\.app$/,
-  /localhost/,
-  /127\.0\.0\.1/,
-  /^https?:\/\/(www\.)?kojie\.works$/,
-  /^https?:\/\/(www\.)?kojieai\.com$/,
-  /^https?:\/\/(www\.)?kojak\.works$/,
-  /^https?:\/\/(www\.)?guardianposse\.com$/,
-  /^https?:\/\/(www\.)?gpcybersecurity\.com$/,
-  /^https?:\/\/(www\.)?aigoverner\.com$/,
-  /^https?:\/\/(www\.)?authentiaad\.com$/,
-  /^https?:\/\/authentiaad-[a-z0-9-]+\.replit\.app$/,
-  /^https?:\/\/authentiaad-[a-z0-9-]+\.replit\.dev$/,
-];
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin) return cb(null, true);              // server-to-server / curl
-    if (ALLOWED_ORIGINS.some(p => p.test(origin))) return cb(null, true);
+    if (isAllowedCorsOrigin(origin)) return cb(null, true);
     cb(new Error(`CORS: origin ${origin} not allowed`));
   },
   credentials: true,
@@ -98,6 +85,7 @@ const generalLimiter = rateLimit({
   // health aliases must always answer 200 once the port is open, regardless
   // of probe frequency.
   skip: (req) =>
+    isInteractiveAuthPath(req.path) ||
     req.path === "/health" ||
     req.path === "/healthz" ||
     req.path === "/api/health" ||
@@ -147,6 +135,9 @@ const externalApiLimiter = rateLimit({
   message:         { error: "external_api_rate_limit", retryAfterMs: 60000 },
 });
 
+// The dedicated bucket protects these exact sign-in routes; their existing
+// per-email OTP cooldown and failed-code lock remain enforced by auth.ts.
+app.use(createInteractiveAuthLimiter());
 app.use(generalLimiter);
 
 // ── Health check (before body parsers, Clerk, and routes — fast path) ────────
@@ -776,6 +767,11 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
     return next();
   }
+  // Only the two static Overwatch catalog GETs (plus their preview aliases)
+  // bypass Clerk here; observation routes continue through normal auth.
+  if (isPublicOverwatchCatalogPath(req.method, req.originalUrl)) {
+    return next();
+  }
   // Loot Ingest API — Pi2 nodes carry no Clerk session; requireApiKey is the gate.
   // LOOT_RE covers all loot sub-paths (list, pcap/list, pcap/upload, pcap/download,
   // ingest, by-id) so POST /pcap/upload and GET /pcap/download are not blocked.
@@ -859,6 +855,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     return next();
   }
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {
+    return next();
+  }
+  // Keep the exact same metadata-only exception for Clerk session decoration.
+  if (isPublicOverwatchCatalogPath(req.method, req.originalUrl)) {
     return next();
   }
   // Loot Ingest API — skip second Clerk decoration pass; requireApiKey gates writes.

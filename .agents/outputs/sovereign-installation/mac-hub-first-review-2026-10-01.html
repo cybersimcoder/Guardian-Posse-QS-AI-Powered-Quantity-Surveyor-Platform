@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MacBook Hub First — Verified Source Review</title><style>body{margin:0;background:#f5f6f8;color:#17202b;font:15px/1.5 system-ui,sans-serif}main{max-width:1060px;margin:32px auto;padding:30px;background:white;border:1px solid #d9dee5;border-radius:10px}h1{font-size:26px;margin:0 0 10px}p{margin:8px 0}button{padding:9px 16px;border:1px solid #8894a3;border-radius:5px;background:white;cursor:pointer;margin:0 8px 14px 0}pre{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}a{color:#174ea6}@media print{body{background:white}main{margin:0;padding:0;border:0;border-radius:0;max-width:none}button,.controls{display:none}pre{font-size:10px;line-height:1.4}@page{size:A4;margin:16mm}}</style></head><body><main><h1>MacBook Hub First</h1><p>Verified private source review — not a signed or accepted production release.</p><p class="controls"><a href="https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform/tree/3bab6ab28b02bf0e101899bcd1dc0fa9eba43dec">Inspect the exact private source</a></p><button onclick="window.print()">Print checklist</button><button id="copy">Copy checklist</button><pre id="checklist">GUARDIAN POSSE — MACBOOK HUB FIRST / PRIVATE SOURCE REVIEW
+Prepared 2026-10-01. Run on the MacBook Hub only; fleet installation/pairing comes later.
+STATUS: SOURCE TRANSFER VERIFIED. CONTROLLED PREPARATION ONLY. NOT A SIGNED PRODUCTION RELEASE.
+
+VERIFIED GITHUB TRANSFER
+Repository: https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git
+Private branch: review/machub-first-2026-10-01
+Immutable source pin: 3bab6ab28b02bf0e101899bcd1dc0fa9eba43dec
+Git tree: faead026cbcfa968ac348bdcd25ba0c853f83153
+82 scoped source paths were read back and verified by blob SHA and file mode.
+The complete Git tree was independently reconstructed and its SHA checked before publication.
+GitHub master remains 66c163fe0898bf34fc20f5e7a13d394c2d1ff248. No merge or force push occurred.
+Personal uploads, notes/screenshots, local credentials, dist/node_modules, private metadata,
+and unrelated CMMC/report/UI working edits were not added to this branch.
+This is a scoped candidate, NOT a snapshot of every uncommitted workspace change and NOT
+an independent publisher signature. It does not resolve the workspace checkpoint-index lock.
+
+WHAT WAS CHECKED ON THE ISOLATED SOURCE
+- Final API typecheck: zero diagnostics; API source build passes.
+- Native LSOA tests: 45/45; native macOS GUI was NOT executed.
+- Focused Overwatch/HCC source suites: 52 passed, 1 intentional skip.
+- Anonymous SpiderClaw pipeline authorization checks: 9/9.
+- Scout-priority type-fix regression tests: 17/17.
+- CRM navigation: 8/8; HCC poll/journal recovery: 4/4.
+- Port collision fixtures: 10 groups; endpoint verifier tests: 23/23; shell syntax passes.
+- Bash 3.2 empty-array hazards were corrected in the guard and core-only wait path.
+  Actual Bash 3.2/macOS execution remains unmeasured.
+
+WHAT IS STILL BLOCKED
+The rebuilt candidate does not match the committed runtime release evidence; the receipt
+integration suite stops at that gate. No signature was replaced or bypassed. The existing
+Hub/SpiderClaw response-shape contract-test failure also remains unresolved. Native
+signing/notarization, real Mac startup/reboot recovery, backup restoration, model/runtime
+acceptance, and end-to-end owner-bound execution receipts are not established by these tests.
+Do not install/start/replace services or call the candidate production-ready from this receipt.
+
+1. ENTER BASH ON THE MAC
+macOS Terminal normally starts zsh. Use Bash for the following command blocks:
+
+    bash
+
+Check already-installed prerequisites; do not install or update them in this phase:
+
+    command -v git gh node pnpm perl lsof psql pg_isready ollama
+    sw_vers -productVersion
+    uname -m
+    node --version
+    pnpm --version
+
+If a required command is missing, stop and record only its name. Do not change the toolchain.
+
+2. AUTHENTICATE TO THE EXISTING PRIVATE REPOSITORY
+Only if browser-based GitHub authentication is not already configured:
+
+    gh auth login --hostname github.com --git-protocol https --web
+    gh auth setup-git
+
+Never put a PAT/password in a URL, command argument, note, screenshot, or environment dump.
+
+3. MAKE A NEW INSPECTION CLONE — DO NOT OVERWRITE THE OPERATIONAL TREE
+The selected path is under HOME, outside Downloads/Desktop/Documents/iCloud. Check that
+HOME/MacHub is not a symlink into a protected/cloud-synced folder. This creates source files
+only; it does not install the Hub, move state, replace launchd, enroll nodes, or start services.
+Run the parent check separately and inspect the resolved path before proceeding:
+
+    mkdir -p "$HOME/MacHub"
+    (cd "$HOME/MacHub" &amp;&amp; pwd -P)
+
+If that resolves outside the intended unprotected HOME/MacHub folder, stop.
+Then run this block; it deliberately refuses an existing destination or a moved branch:
+
+    (
+      set -eu
+      DEST="$HOME/MacHub/Guardian-Posse-QS-AI-Powered-Quantity-Survey-Platform-review-20261001"
+      test ! -e "$DEST" || { echo "STOP: destination exists; preserve it."; exit 2; }
+      git clone --depth 1 --single-branch --branch review/machub-first-2026-10-01 \
+        https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git "$DEST"
+      cd "$DEST"
+      test "$(git rev-parse HEAD)" = "3bab6ab28b02bf0e101899bcd1dc0fa9eba43dec" || {
+        echo "STOP: source pin differs; do not reset, pull, or use it."; exit 2;
+      }
+      test -f scripts/offline/dry-run-installation.mjs
+      test -f scripts/offline/check-hub-port-collisions.sh
+      echo "Verified private Hub-first source pin. Not a signed production release."
+    )
+
+The real GitHub repository uses Surveyor. The local destination intentionally uses Survey.
+If clone fails or the pin differs, stop. Do not overwrite or update the existing runtime.
+
+4. RUN THE READ-ONLY MACHUB DIAGNOSTIC
+
+    cd "$HOME/MacHub/Guardian-Posse-QS-AI-Powered-Quantity-Survey-Platform-review-20261001"
+    node scripts/offline/dry-run-installation.mjs --role machub \
+      --expected-commit 3bab6ab28b02bf0e101899bcd1dc0fa9eba43dec
+
+Expected exit 2 / NOT_RELEASE_READY is intentional: this diagnostic cannot certify a release.
+Exit 1 means review a prerequisite failure. Do not add --json or paste complete raw receipts.
+A fresh inspection clone does not contain the existing host's .env.offline or identities.
+Missing host-local state in this clone is NOT permission to recreate or rotate the real state.
+
+5. INSPECT THE EXISTING HUB WITHOUT STARTING A SECOND COPY
+
+    pg_isready -h 127.0.0.1
+    ollama list
+    launchctl list | awk '$3 == "com.guardianposse.hub" {print $1, $2, $3}'
+
+Keep the current service running. Record only command outcomes, versions and approved
+model names; do not dump plists, shell environments, DB URLs, .env.offline or credentials.
+
+6. CHECK THE REAL SELECTED PORTS — NO LISTENER WILL BE KILLED OR ADOPTED
+Enter the ACTUAL existing protected Hub config path locally. This helper reads only the
+supported literal topology settings; it does not source the file or export its credentials.
+
+    read -r -p 'Actual existing Hub .env.offline absolute path: ' HUB_ENV
+    test -f "$HUB_ENV" &amp;&amp; \
+      bash scripts/offline/check-hub-port-collisions.sh --env-file "$HUB_ENV" --local-config-only
+
+Occupied ports are EXPECTED if the existing Hub is running. They mean a second startup is
+blocked, not that the old process should be killed. Probe failures/timeouts/unknown states
+are not free ports. Keep output in the protected local operator record. Port checks are a
+snapshot, not a reservation against later races. Do not use --fix to alter the firewall.
+The verifier's --fix is read-only; unknown LAN evidence remains incomplete/nonzero.
+Defaults: API 8080, QS 5173, Nucleus 7340/7341, Ollama 11434. Reuse of a port on another
+physical device is not a same-host listener conflict.
+
+7. STOP BEFORE ANY MUTATING INSTALLER OR STARTUP COMMAND
+Before installation/startup, separately require all of the following:
+[ ] Actual supported OS/architecture and selected existing Node/pnpm/model are confirmed.
+[ ] Existing runtime, Nucleus Keychain identities, DB, journals and config are preserved.
+[ ] Approved encrypted backup and isolated restore have been verified; never use Downloads,
+    iCloud, a readable ZIP, or a generic live-tree copy as a credential backup.
+[ ] Candidate release inventory is rebuilt and trusted release evidence matches its bytes.
+[ ] Required independent signature/notarization and target acceptance gates are met.
+[ ] Stop/replace ONLY the verified owning Hub unit, with explicit operator authorization.
+[ ] No second manual startup races the supervisor; actual node freshness and journal recovery
+    are checked; missing/denied/failed/interrupted receipts remain visible.
+
+The installer and start script are mutating even with offline/skip flags. Their execution is
+NOT part of this preparation step. Do not rotate keys or re-enroll to hide a readiness gap.
+Mac mini/Pi pairing and any additional SpiderClaw Pi remain deferred until the Hub evidence
+is reviewed. Passive observations/shared skills are not active containment authority.
+
+NEXT HANDOFF
+Supply only a REDACTED summary from this Mac: OS/architecture, Node/pnpm versions,
+diagnostic check IDs/status, existing supervisor status, and selected-port statuses.
+Do not send .env.offline, private keys, tokens, raw receipts, backup contents, or full plists.
+</pre></main><script>document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('checklist').textContent);document.getElementById('copy').textContent='Copied';}catch{document.getElementById('copy').textContent='Select and copy the text below';}};</script></body></html>

@@ -22,3 +22,15 @@ Persist large recursive Git tree responses to a temporary file and return only a
 **Why:** The notebook has a 32 MiB state limit; crossing it resets state and cancels pending helper jobs. A successful GitHub read can therefore interrupt unrelated implementation work merely through retained payload size.
 
 **How to apply:** Download and filter/store the response in the same impure block, log counts/hashes only, and keep blob contents scoped to each upload rather than notebook globals.
+
+Verify that the required command files exist at the exact source pin before printing clone-and-run instructions. A verified default-branch ref is not proof that it includes an earlier private review branch.
+
+**Why:** A live default branch with a newer timestamp lacked the diagnostic script present in the independently verified review branch. Selecting the newer ref would have produced a genuine but unusable checkout for the documented steps.
+
+**How to apply:** Read the required files through the authorized GitHub connection at the immutable commit. Distinguish the observed default tip, the runnable review source, and untransferred workspace changes. Never label an older runnable diagnostic pin as containing newly tested fixes.
+
+Validate a curated source export with all workspace-package links resolving inside its isolated source tree. Reusing installed third-party dependencies is acceptable; resolving project packages back into the live workspace is not.
+
+**Why:** Live-workspace package links can supply omitted helpers or newer generated types and falsely make a narrow export appear complete. A dirty workspace passing checks does not establish that a curated private branch passes them.
+
+**How to apply:** Curate mixed shared-file changes before validation, regenerate clients from the curated API specification, and bind the final file-byte manifest to the source actually tested. Independently reconstruct the full Git tree and verify the published branch's selected blobs/modes. Exclude uploads, credentials, metadata, and unrelated changes rather than treating private-branch approval as permission to copy everything.

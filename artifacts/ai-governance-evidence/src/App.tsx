@@ -1,14 +1,18 @@
-import { useState, useEffect } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useState, useEffect, useRef } from 'react';
+import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
+import { publishableKeyFromHost } from '@clerk/react/internal';
+import { shadcn } from '@clerk/themes';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { Route, Switch, Router as WouterRouter } from 'wouter';
+import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
 import { ShieldCheck } from 'lucide-react';
 
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import SignInModal from '@/components/SignInModal';
-import { getToken } from '@/lib/auth';
+import { clerkProxyUrlForEnvironment, ClerkExchangeError, clearToken, decodeTokenPayload, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken, tokenSecondsUntilExpiry } from '@/lib/auth';
+import { getApiBase } from '@/lib/api';
 
 import Home from '@/pages/Home';
 import Dashboard from '@/pages/Dashboard';
@@ -61,20 +65,114 @@ import ConnectionFabric from '@/pages/ConnectionFabric';
 import NotFound from '@/pages/not-found';
 
 const queryClient = new QueryClient();
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
+const configuredClerkKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const clerkPubKey = hasClerkProviderConfig(configuredClerkKey) && configuredClerkKey
+  ? publishableKeyFromHost(window.location.hostname, configuredClerkKey)
+  : undefined;
+const clerkProxyUrl = clerkProxyUrlForEnvironment(import.meta.env.DEV, import.meta.env.VITE_CLERK_PROXY_URL);
+const MAX_CLERK_AUTO_RETRIES = 3;
+const CLERK_RETRY_DELAY_MS = 5_000;
+let clerkSessionFailure: { userId: string; message: string } | null = null;
+
+function clearClerkSessionFailure(userId?: string) {
+  if (!clerkSessionFailure || (userId && clerkSessionFailure.userId !== userId)) return;
+  const previous = clerkSessionFailure;
+  clerkSessionFailure = null;
+  window.dispatchEvent(new CustomEvent('gp-auth-session-status', {
+    detail: { userId: previous.userId, message: null },
+  }));
+}
+
+function retainClerkSessionFailure(userId: string, message: string) {
+  clerkSessionFailure = { userId, message };
+  window.dispatchEvent(new CustomEvent('gp-auth-session-status', {
+    detail: { userId, message },
+  }));
+}
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || '/'
+    : path;
+}
 
 /** Wraps a page component — renders a sign-in wall if the user is not logged in. */
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function ProtectedRoute({ component: Component, clerkSubject, clerkLoaded = true, clerkMode = false }: {
+  component: React.ComponentType;
+  clerkSubject?: string;
+  clerkLoaded?: boolean;
+  clerkMode?: boolean;
+}) {
   const [token, setToken] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  const [exchangeError, setExchangeError] = useState<string | null>(() =>
+    clerkLoaded && clerkSubject && clerkSessionFailure?.userId === clerkSubject
+      ? clerkSessionFailure.message
+      : null,
+  );
 
   useEffect(() => {
-    const sync = () => setToken(getToken());
+    const sync = () => {
+      const currentToken = getToken();
+      setToken(currentToken);
+    };
     sync();
     window.addEventListener('gp-auth-changed', sync);
-    return () => window.removeEventListener('gp-auth-changed', sync);
-  }, []);
+    const handleError = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; message?: string }>).detail;
+      if (!clerkSubject || detail?.userId !== clerkSubject) return;
+      setExchangeError(detail.message ?? 'Could not establish a verified API session.');
+    };
+    const sessionStatus = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; message?: string | null }>).detail;
+      if (clerkSubject && detail?.userId === clerkSubject) setExchangeError(detail.message ?? null);
+    };
+    const clearError = () => {
+      if (getToken()) setExchangeError(null);
+    };
+    window.addEventListener('gp-auth-session-error', handleError);
+    window.addEventListener('gp-auth-session-status', sessionStatus);
+    window.addEventListener('gp-auth-changed', clearError);
+    return () => {
+      window.removeEventListener('gp-auth-changed', sync);
+      window.removeEventListener('gp-auth-session-error', handleError);
+      window.removeEventListener('gp-auth-session-status', sessionStatus);
+      window.removeEventListener('gp-auth-changed', clearError);
+    };
+  }, [clerkSubject]);
 
-  if (!token) {
+  useEffect(() => {
+    setExchangeError(clerkLoaded && clerkSubject && clerkSessionFailure?.userId === clerkSubject
+      ? clerkSessionFailure.message
+      : null);
+  }, [clerkSubject, clerkLoaded]);
+
+  const tokenClaims = token ? decodeTokenPayload(token) : null;
+  const validToken = clerkLoaded && !!tokenClaims?.exp && tokenClaims.exp > Math.floor(Date.now() / 1000) &&
+    (clerkSubject
+      ? tokenClaims.source === 'clerk' && tokenClaims.clerkUserId === clerkSubject
+      : !clerkMode || tokenClaims.source !== 'clerk');
+  if (!validToken) {
+    if (clerkMode && !clerkLoaded) {
+      return <div role="status" className="min-h-[70vh] flex items-center justify-center">Checking your signed-in account…</div>;
+    }
+    if (clerkSubject) {
+      return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center gap-4 px-4 py-20">
+          <h2 className="text-xl font-bold tracking-tight">
+            {exchangeError ? 'Verified session unavailable' : 'Finishing sign-in…'}
+          </h2>
+          {exchangeError && <p role="alert" className="max-w-md text-center text-sm text-red-400">{exchangeError}</p>}
+          {!exchangeError && <p role="status" className="text-sm text-muted-foreground">Establishing your verified API session.</p>}
+          {exchangeError && <button onClick={() => window.dispatchEvent(new CustomEvent('gp-auth-session-retry'))}
+            className="rounded border border-border px-4 py-2 text-sm">Retry session</button>}
+          <button onClick={() => window.dispatchEvent(new CustomEvent('gp-auth-signout-request'))}
+            className="rounded border border-border px-4 py-2 text-sm">Sign out</button>
+        </div>
+      );
+    }
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center gap-6 px-4 py-20">
         <div className="w-16 h-16 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center">
@@ -87,27 +185,573 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
           </p>
         </div>
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={() => clerkPubKey ? setLocation('/sign-in') : setModalOpen(true)}
           className="px-6 py-2.5 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity"
         >
           Sign In
         </button>
-        <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} />
+        <SignInModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          clerkEnabled={!!clerkPubKey}
+          onClerkSignIn={() => { setModalOpen(false); setLocation('/sign-in'); }}
+          onSignedIn={() => { setModalOpen(false); setLocation('/auth/complete', { replace: true }); }}
+        />
       </div>
     );
   }
 
-  return <Component />;
+  return <div data-testid="auth-protected-ready"><Component /></div>;
 }
 
-function Router() {
+function ClerkProtectedRoute({ component }: { component: React.ComponentType }) {
+  const { user, isLoaded } = useUser();
+  return <ProtectedRoute component={component} clerkSubject={user?.id} clerkLoaded={isLoaded} clerkMode />;
+}
+
+function ClerkSignInPage() {
+  const { user, isLoaded } = useUser();
+  const [, setLocation] = useLocation();
+  useEffect(() => {
+    if (isLoaded && user?.id) setLocation('/auth/complete', { replace: true });
+  }, [isLoaded, user?.id, setLocation]);
+  if (isLoaded && user?.id) return <div role="status">Finishing sign-in…</div>;
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`}
+        forceRedirectUrl={`${basePath}/auth/complete`} fallbackRedirectUrl={`${basePath}/auth/complete`} />
+    </div>
+  );
+}
+
+function ClerkSignUpPage() {
+  return (
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
+      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`}
+        forceRedirectUrl={`${basePath}/auth/complete`} fallbackRedirectUrl={`${basePath}/auth/complete`} />
+    </div>
+  );
+}
+
+function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false, signOut }: {
+  clerkSubject?: string;
+  clerkLoaded?: boolean;
+  clerkMode?: boolean;
+  signOut?: () => void;
+}) {
+  const [token, setCurrentToken] = useState(getToken);
+  const [error, setError] = useState<string | null>(() =>
+    clerkLoaded && clerkSubject && clerkSessionFailure?.userId === clerkSubject
+      ? clerkSessionFailure.message
+      : null,
+  );
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const syncToken = () => setCurrentToken(getToken());
+    const sessionError = (event: Event) => {
+      const detail = (event as CustomEvent<{ userId?: string; message?: string | null }>).detail;
+      if (!clerkSubject || detail?.userId !== clerkSubject) return;
+      setError(detail.message ?? null);
+    };
+    window.addEventListener('gp-auth-changed', syncToken);
+    window.addEventListener('gp-auth-session-error', sessionError);
+    return () => {
+      window.removeEventListener('gp-auth-changed', syncToken);
+      window.removeEventListener('gp-auth-session-error', sessionError);
+    };
+  }, [clerkSubject]);
+
+  useEffect(() => {
+    setError(clerkLoaded && clerkSubject && clerkSessionFailure?.userId === clerkSubject
+      ? clerkSessionFailure.message
+      : null);
+  }, [clerkSubject, clerkLoaded]);
+
+  const claims = token ? decodeTokenPayload(token) : null;
+  const tokenIsFresh = !!claims?.exp && claims.exp > Math.floor(Date.now() / 1000);
+  const verified = clerkLoaded && tokenIsFresh && (
+    clerkSubject
+      ? claims?.source === 'clerk' && claims.clerkUserId === clerkSubject
+      : !clerkMode || claims?.source !== 'clerk'
+  );
+  const signedOutWithoutSession = clerkLoaded && clerkMode && !clerkSubject && !verified && !error;
+  useEffect(() => {
+    if (verified) setLocation('/dashboard', { replace: true });
+  }, [verified, setLocation]);
+
+  if (verified) return <div role="status">Opening your verified dashboard…</div>;
+  if (signedOutWithoutSession) {
+    return (
+      <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold">No active sign-in session</h1>
+        <p role="status" className="max-w-md text-sm text-muted-foreground">
+          Sign in to establish a verified API session, or return to the public home page.
+        </p>
+        <button onClick={() => setLocation('/sign-in')}
+          className="rounded border border-border px-4 py-2 text-sm">Sign in</button>
+        <button onClick={() => setLocation('/', { replace: true })}
+          className="rounded border border-border px-4 py-2 text-sm">Public home</button>
+      </main>
+    );
+  }
+  return (
+    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+      <h1 className="text-2xl font-bold">
+        {!clerkLoaded ? 'Checking your signed-in account…' : error ? 'Could not finish sign-in' : 'Finishing sign-in…'}
+      </h1>
+      {!clerkLoaded
+        ? <p role="status" className="max-w-md text-sm text-muted-foreground">Waiting for Clerk to confirm the active account.</p>
+        : error
+        ? <p role="alert" className="max-w-md text-sm text-red-400">{error}</p>
+        : <p role="status" className="max-w-md text-sm text-muted-foreground">
+            {clerkSubject ? 'Waiting for a verified API session for your signed-in account.' : 'Verifying your sign-in session.'}
+          </p>}
+      {clerkLoaded && clerkSubject && <button onClick={() => { setError(null); window.dispatchEvent(new CustomEvent('gp-auth-session-retry')); }}
+        className="rounded border border-border px-4 py-2 text-sm">Retry session</button>}
+      <button onClick={() => {
+        if (clerkMode && signOut) signOut();
+        else clearToken();
+        setLocation('/', { replace: true });
+      }} className="rounded border border-border px-4 py-2 text-sm">Sign out</button>
+    </main>
+  );
+}
+
+function ClerkCompletionPage() {
+  const { user, isLoaded } = useUser();
+  const { signOut } = useClerk();
+  return <CompletionStatus clerkSubject={user?.id} clerkLoaded={isLoaded} clerkMode signOut={() => {
+    clearToken({ requestClerkSignOut: false });
+    void signOut({ redirectUrl: basePath || '/' });
+  }} />;
+}
+
+function OfflineCompletionPage() {
+  return <CompletionStatus />;
+}
+
+function ClerkHomeRoute() {
+  const { user, isLoaded } = useUser();
+  return <HomeRoute clerkSubject={user?.id} clerkLoaded={isLoaded} clerkMode />;
+}
+
+function OfflineHomeRoute() {
+  return <HomeRoute />;
+}
+
+function OfflineProtectedRoute({ component }: { component: React.ComponentType }) {
+  return <ProtectedRoute component={component} />;
+}
+
+function AuthRoute({ clerk, component }: { clerk: boolean; component: React.ComponentType }) {
+  return clerk ? <ClerkProtectedRoute component={component} /> : <OfflineProtectedRoute component={component} />;
+}
+
+function AuthHomeRoute({ clerk }: { clerk: boolean }) {
+  return clerk ? <ClerkHomeRoute /> : <OfflineHomeRoute />;
+}
+
+function HomeRoute({ clerkSubject, clerkLoaded = true, clerkMode = false }: {
+  clerkSubject?: string;
+  clerkLoaded?: boolean;
+  clerkMode?: boolean;
+}) {
+  const [, setLocation] = useLocation();
+  const token = getToken();
+  const claims = token ? decodeTokenPayload(token) : null;
+  const valid = !!claims?.exp && claims.exp > Math.floor(Date.now() / 1000);
+  const matchesSubject = clerkSubject
+    ? claims?.source === 'clerk' && claims.clerkUserId === clerkSubject
+    : !clerkMode || claims?.source !== 'clerk';
+  const accepted = clerkLoaded && valid && matchesSubject;
+  const shouldComplete = clerkLoaded && !!clerkSubject && !accepted;
+  useEffect(() => {
+    if (shouldComplete) setLocation('/auth/complete', { replace: true });
+    else if (accepted) setLocation('/dashboard', { replace: true });
+  }, [shouldComplete, accepted, setLocation]);
+  if (!clerkLoaded) return <Home />;
+  if (shouldComplete || accepted) return <div role="status">Opening your verified workspace…</div>;
+  return <Home />;
+}
+
+/** Preserve Clerk's callback suffix and browser state when upgrading legacy auth URLs. */
+function LegacyClerkRedirect({ kind }: { kind: 'sign-in' | 'sign-up' }) {
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const legacyPath = `${basePath}/auth/${kind}`;
+    const pathname = window.location.pathname;
+    const suffix = pathname.startsWith(legacyPath) ? pathname.slice(legacyPath.length) : '';
+    const target = `/${kind}${suffix}${window.location.search}${window.location.hash}`;
+    setLocation(target, { replace: true });
+  }, [kind, setLocation]);
+
+  return <div role="status">Redirecting to secure {kind}…</div>;
+}
+
+function ClerkUnavailablePage() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [, setLocation] = useLocation();
+  return (
+    <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-4 py-20">
+      <div className="max-w-md space-y-3 text-center">
+        <h1 className="text-2xl font-bold">Clerk sign-in is unavailable</h1>
+        <p role="alert" className="text-sm leading-relaxed text-muted-foreground">
+          Clerk authentication is not configured in this environment. You can still sign in with an email verification code.
+        </p>
+      </div>
+      <button
+        onClick={() => setModalOpen(true)}
+        className="rounded-lg bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+      >
+        Continue with email
+      </button>
+      <SignInModal open={modalOpen} onClose={() => setModalOpen(false)} clerkEnabled={false}
+        onSignedIn={() => { setModalOpen(false); setLocation('/auth/complete', { replace: true }); }} />
+    </div>
+  );
+}
+
+function ClerkSessionNotice() {
+  const [message, setMessage] = useState<string | null>(null);
+  const { user } = useUser();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    const handleSessionError = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string }>).detail;
+      setMessage(detail?.message ?? 'Could not establish a verified API session.');
+    };
+    const handleAuthChanged = () => {
+      if (getToken()) setMessage(null);
+    };
+    window.addEventListener('gp-auth-session-error', handleSessionError);
+    window.addEventListener('gp-auth-changed', handleAuthChanged);
+    return () => {
+      window.removeEventListener('gp-auth-session-error', handleSessionError);
+      window.removeEventListener('gp-auth-changed', handleAuthChanged);
+    };
+  }, []);
+
+  if (!message) return null;
+  return (
+    <div role="alert" className="fixed right-4 top-20 z-[60] flex max-w-xl items-center gap-4 rounded-lg border border-red-500/30 bg-card p-4 shadow-xl">
+      <p className="text-sm text-red-400">{message}</p>
+      <button
+        onClick={() => {
+          if (user?.id) window.dispatchEvent(new CustomEvent('gp-auth-session-retry'));
+          else setLocation('/sign-in');
+        }}
+        className="shrink-0 rounded border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted/50"
+      >
+        {user?.id ? 'Retry session' : 'Sign in again'}
+      </button>
+    </div>
+  );
+}
+
+/** Keep user-scoped API sessions and React Query data bound to one Clerk subject. */
+function ClerkAuthLifecycle() {
+  const { addListener, signOut } = useClerk();
+  const { user, isLoaded } = useUser();
+  const queryClient = useQueryClient();
+  const previousUserIdRef = useRef<string | null | undefined>(undefined);
+  const previousExchangeUserIdRef = useRef<string | null | undefined>(undefined);
+  const currentClerkUserIdRef = useRef<string | null>(user?.id ?? null);
+  const exchangeGenerationRef = useRef(0);
+  const exchangeAbortControllerRef = useRef<AbortController | null>(null);
+  const clerkSessionTokenRef = useRef<string | null>(null);
+  const signOutRequestedRef = useRef(false);
+
+  useEffect(() => {
+    if (previousUserIdRef.current === undefined) previousUserIdRef.current = user?.id ?? null;
+    const unsubscribe = addListener(({ user: changedUser }) => {
+      const userId = changedUser?.id ?? null;
+      currentClerkUserIdRef.current = userId;
+      if (previousUserIdRef.current !== undefined && previousUserIdRef.current !== userId) {
+        queryClient.clear();
+        clearClerkSessionFailure();
+        exchangeGenerationRef.current += 1;
+        exchangeAbortControllerRef.current?.abort();
+        exchangeAbortControllerRef.current = null;
+        clearToken({ requestClerkSignOut: false });
+      }
+      previousUserIdRef.current = userId;
+    });
+    return unsubscribe;
+  }, [addListener, queryClient]);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    const userId = user?.id ?? null;
+    currentClerkUserIdRef.current = userId;
+    const changedAccount = previousExchangeUserIdRef.current !== undefined &&
+      previousExchangeUserIdRef.current !== userId;
+    if (changedAccount) {
+      queryClient.clear();
+      clearClerkSessionFailure();
+      exchangeAbortControllerRef.current?.abort();
+      exchangeAbortControllerRef.current = null;
+      clearToken({ requestClerkSignOut: false });
+    }
+    previousExchangeUserIdRef.current = userId;
+
+    if (!userId) {
+      clerkSessionTokenRef.current = null;
+      return;
+    }
+
+    signOutRequestedRef.current = false;
+    let active = true;
+    let exchangeInFlight = false;
+    let retriesStopped = false;
+    let automaticRetryCount = 0;
+    let refreshTimer: number | undefined;
+    let reconcileTimer: number | undefined;
+
+    const clearRefreshTimer = () => {
+      if (refreshTimer !== undefined) window.clearTimeout(refreshTimer);
+      refreshTimer = undefined;
+    };
+
+    let retryNotBefore = 0;
+    const exchangeSession = async () => {
+      if (!active || signOutRequestedRef.current || exchangeInFlight || currentClerkUserIdRef.current !== userId) return;
+      const retryWaitMs = retryNotBefore - Date.now();
+      if (retryWaitMs > 0) {
+        clearRefreshTimer();
+        refreshTimer = window.setTimeout(() => {
+          refreshTimer = undefined;
+          void exchangeSession();
+        }, retryWaitMs);
+        return;
+      }
+      exchangeInFlight = true;
+      retriesStopped = false;
+      const requestGeneration = ++exchangeGenerationRef.current;
+      const requestController = new AbortController();
+      exchangeAbortControllerRef.current = requestController;
+      const isCurrentRequest = () =>
+        active &&
+        !signOutRequestedRef.current &&
+        exchangeGenerationRef.current === requestGeneration &&
+        currentClerkUserIdRef.current === userId &&
+        user?.id === userId;
+      clearRefreshTimer();
+      clerkSessionTokenRef.current = null;
+      clearToken({ requestClerkSignOut: false });
+      try {
+        const exchangeWithSignal = exchangeClerkSession as (apiBase: string, signal?: AbortSignal) => Promise<string>;
+        const token = await exchangeWithSignal(getApiBase(), requestController.signal);
+        if (!isCurrentRequest()) return;
+        const claims = decodeTokenPayload(token);
+        if (claims?.source !== 'clerk' || claims.clerkUserId !== userId) {
+          throw new ClerkExchangeError(403, 'clerk_subject_mismatch');
+        }
+        clerkSessionTokenRef.current = token;
+        clearClerkSessionFailure(userId);
+        setToken(token);
+        automaticRetryCount = 0;
+        retryNotBefore = 0;
+      } catch (error) {
+        if (isCurrentRequest()) {
+          clerkSessionTokenRef.current = null;
+          clearToken({ requestClerkSignOut: false });
+          const status = error instanceof ClerkExchangeError ? error.status : undefined;
+          const retryable = status === undefined || status === 408 || status === 429 || status >= 500;
+          const retryAfterMs = typeof error === 'object' && error !== null &&
+            'retryAfterMs' in error && typeof error.retryAfterMs === 'number'
+            ? error.retryAfterMs
+            : null;
+          if (retryAfterMs !== null && retryAfterMs >= 0) {
+            retryNotBefore = Math.max(retryNotBefore, Date.now() + retryAfterMs);
+          }
+          if (retryable && automaticRetryCount < MAX_CLERK_AUTO_RETRIES) {
+            automaticRetryCount += 1;
+            clearRefreshTimer();
+            refreshTimer = window.setTimeout(() => {
+              refreshTimer = undefined;
+              if (active && !signOutRequestedRef.current &&
+                currentClerkUserIdRef.current === userId && user?.id === userId) void exchangeSession();
+            }, retryNotBefore > Date.now()
+              ? Math.max(CLERK_RETRY_DELAY_MS, retryNotBefore - Date.now())
+              : CLERK_RETRY_DELAY_MS);
+          } else {
+            retriesStopped = true;
+            const message = error instanceof ClerkExchangeError && error.status === 403 &&
+              error.message === 'verified_email_required'
+              ? 'Verify an email address on your Clerk account, then retry the API session.'
+              : error instanceof ClerkExchangeError && error.status === 401
+                ? 'The Clerk session was not accepted by the API. Sign in again or retry.'
+                : 'Could not establish a verified API session. Check the connection, then retry.';
+            retainClerkSessionFailure(userId, message);
+            window.dispatchEvent(new CustomEvent('gp-auth-session-error', { detail: { userId, message } }));
+          }
+        }
+      } finally {
+        if (exchangeAbortControllerRef.current === requestController) {
+          exchangeAbortControllerRef.current = null;
+        }
+        if (exchangeGenerationRef.current === requestGeneration) exchangeInFlight = false;
+        if (isCurrentRequest() && !retriesStopped && clerkSessionTokenRef.current) scheduleRefresh();
+      }
+    };
+
+    const scheduleRefresh = () => {
+      if (!active || signOutRequestedRef.current || exchangeInFlight || retriesStopped ||
+        currentClerkUserIdRef.current !== userId) return;
+      clearRefreshTimer();
+      const token = getToken();
+      if (!token || token !== clerkSessionTokenRef.current) {
+        // A legacy/OTP token or a token from another source cannot stand in for
+        // the currently signed-in Clerk account, even if its key is shared.
+        void exchangeSession();
+        return;
+      }
+      const secondsUntilExpiry = tokenSecondsUntilExpiry(token);
+      if (secondsUntilExpiry === null) {
+        void exchangeSession();
+        return;
+      }
+      refreshTimer = window.setTimeout(
+        () => { void exchangeSession(); },
+        Math.max(0, (secondsUntilExpiry - 60) * 1000),
+      );
+    };
+
+    const handleAuthChanged = () => {
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      // clearToken dispatches this before the sign-out request event. Defer
+      // reconciliation one task so an intentional logout cannot start a new
+      // exchange in the gap before Clerk's signOut runs.
+      reconcileTimer = window.setTimeout(() => {
+        reconcileTimer = undefined;
+        const currentToken = getToken();
+        if (currentToken !== clerkSessionTokenRef.current) {
+          if (retriesStopped) {
+            if (currentToken) clearToken({ requestClerkSignOut: false });
+            return;
+          }
+          clearRefreshTimer();
+          scheduleRefresh();
+        }
+      }, 0);
+    };
+    const handleSessionRetry = () => {
+      if (!active || signOutRequestedRef.current || currentClerkUserIdRef.current !== userId ||
+        user?.id !== userId || exchangeInFlight) return;
+      clearClerkSessionFailure(userId);
+      automaticRetryCount = 0;
+      retriesStopped = false;
+      clearRefreshTimer();
+      void exchangeSession();
+    };
+    const handleSignOutIntent = () => {
+      signOutRequestedRef.current = true;
+      clearClerkSessionFailure(userId);
+      exchangeGenerationRef.current += 1;
+      exchangeAbortControllerRef.current?.abort();
+      exchangeAbortControllerRef.current = null;
+      exchangeInFlight = false;
+      clerkSessionTokenRef.current = null;
+      clearRefreshTimer();
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      reconcileTimer = undefined;
+    };
+
+    window.addEventListener('gp-auth-changed', handleAuthChanged);
+    window.addEventListener('gp-auth-signout-request', handleSignOutIntent);
+    window.addEventListener('gp-auth-session-retry', handleSessionRetry);
+    // Always obtain a fresh Clerk-bound API token after the callback, reload,
+    // or account change; never let a previously stored OTP token block it.
+    void exchangeSession();
+    return () => {
+      active = false;
+      exchangeGenerationRef.current += 1;
+      exchangeAbortControllerRef.current?.abort();
+      exchangeAbortControllerRef.current = null;
+      clearRefreshTimer();
+      if (reconcileTimer !== undefined) window.clearTimeout(reconcileTimer);
+      window.removeEventListener('gp-auth-changed', handleAuthChanged);
+      window.removeEventListener('gp-auth-signout-request', handleSignOutIntent);
+      window.removeEventListener('gp-auth-session-retry', handleSessionRetry);
+    };
+  }, [isLoaded, user?.id, queryClient]);
+
+  useEffect(() => {
+    const handleSignOutRequest = () => {
+      signOutRequestedRef.current = true;
+      queryClient.clear();
+      void signOut({ redirectUrl: basePath || '/' });
+    };
+    window.addEventListener('gp-auth-signout-request', handleSignOutRequest);
+    return () => window.removeEventListener('gp-auth-signout-request', handleSignOutRequest);
+  }, [queryClient, signOut]);
+
+  return null;
+}
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: 'clerk',
+  options: {
+    logoPlacement: 'inside' as const,
+    logoLinkUrl: basePath || '/',
+  },
+  variables: {
+    colorPrimary: 'hsl(43 74% 56%)',
+    colorForeground: 'hsl(210 40% 98%)',
+    colorMutedForeground: 'hsl(215 20% 65%)',
+    colorDanger: 'hsl(0 84% 60%)',
+    colorBackground: 'hsl(222 47% 11%)',
+    colorInput: 'hsl(222 47% 8%)',
+    colorInputForeground: 'hsl(210 40% 98%)',
+    colorNeutral: 'hsl(217 33% 25%)',
+    fontFamily: 'Inter, sans-serif',
+    borderRadius: '0.75rem',
+  },
+};
+
+function ClerkRoutes() {
+  const [, setLocation] = useLocation();
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey!}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      localization={{
+        signIn: { start: { title: 'Welcome back', subtitle: 'Sign in to your governance workspace' } },
+        signUp: { start: { title: 'Create your account', subtitle: 'Secure access to AI governance evidence' } },
+      }}
+      routerPush={to => setLocation(stripBase(to))}
+      routerReplace={to => setLocation(stripBase(to), { replace: true })}
+    >
+      <ClerkAuthLifecycle />
+      <ClerkSessionNotice />
+      <Switch>
+        <Route path="/auth/sign-in/*?" component={() => <LegacyClerkRedirect kind="sign-in" />} />
+        <Route path="/auth/sign-up/*?" component={() => <LegacyClerkRedirect kind="sign-up" />} />
+        <Route path="/auth/complete" component={ClerkCompletionPage} />
+        <Route path="/sign-in/*?" component={ClerkSignInPage} />
+        <Route path="/sign-up/*?" component={ClerkSignUpPage} />
+        <Route><Router clerkMode /></Route>
+      </Switch>
+      <Toaster />
+    </ClerkProvider>
+  );
+}
+
+function Router({ clerkMode = false }: { clerkMode?: boolean }) {
   return (
     <>
       <Navigation />
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/" component={() => <AuthHomeRoute clerk={clerkMode} />} />
+        {!clerkMode && <Route path="/auth/complete" component={OfflineCompletionPage} />}
         <Route path="/dashboard">
-          {() => <ProtectedRoute component={Dashboard} />}
+          {() => <AuthRoute clerk={clerkMode} component={Dashboard} />}
         </Route>
         <Route path="/registry" component={Registry} />
         <Route path="/packages" component={Packages} />
@@ -128,39 +772,39 @@ function Router() {
         <Route path="/cmmc-monitor" component={CmmcMonitor} />
         <Route path="/score/:token" component={CmmcScoreCard} />
         <Route path="/nuclear-compliance">
-          {() => <ProtectedRoute component={NuclearCompliance} />}
+          {() => <AuthRoute clerk={clerkMode} component={NuclearCompliance} />}
         </Route>
         {/* SpiderClaw compliance suite — require sign-in */}
         <Route path="/live-evidence">
-          {() => <ProtectedRoute component={LiveEvidence} />}
+          {() => <AuthRoute clerk={clerkMode} component={LiveEvidence} />}
         </Route>
         <Route path="/spiderclaw-compliance-portal">
-          {() => <ProtectedRoute component={SpiderclawCompliancePortal} />}
+          {() => <AuthRoute clerk={clerkMode} component={SpiderclawCompliancePortal} />}
         </Route>
         <Route path="/agent-activity">
-          {() => <ProtectedRoute component={AgentActivityLedger} />}
+          {() => <AuthRoute clerk={clerkMode} component={AgentActivityLedger} />}
         </Route>
         <Route path="/spiderclaw-compliance-repo">
-          {() => <ProtectedRoute component={SpiderclawComplianceRepo} />}
+          {() => <AuthRoute clerk={clerkMode} component={SpiderclawComplianceRepo} />}
         </Route>
         <Route path="/ai-governor">
-          {() => <ProtectedRoute component={GuardianGovernor} />}
+          {() => <AuthRoute clerk={clerkMode} component={GuardianGovernor} />}
         </Route>
         <Route path="/compliance-evidence-audit">
-          {() => <ProtectedRoute component={ComplianceEvidenceAuditPanel} />}
+          {() => <AuthRoute clerk={clerkMode} component={ComplianceEvidenceAuditPanel} />}
         </Route>
         <Route path="/zeroclaw-compliance">
-          {() => <ProtectedRoute component={ZeroClawCompliance} />}
+          {() => <AuthRoute clerk={clerkMode} component={ZeroClawCompliance} />}
         </Route>
         <Route path="/compliance-automation">
-          {() => <ProtectedRoute component={ComplianceAutomation} />}
+          {() => <AuthRoute clerk={clerkMode} component={ComplianceAutomation} />}
         </Route>
         {/* Hak5 Device Intelligence — login-required */}
         <Route path="/hak5-pentest">
-          {() => <ProtectedRoute component={Hak5BunnyWizard} />}
+          {() => <AuthRoute clerk={clerkMode} component={Hak5BunnyWizard} />}
         </Route>
         <Route path="/cui-enclave">
-          {() => <ProtectedRoute component={CuiEnclave} />}
+          {() => <AuthRoute clerk={clerkMode} component={CuiEnclave} />}
         </Route>
         {/* New framework evidence pages */}
         <Route path="/pci-dss" component={PciDssEvidence} />
@@ -176,7 +820,7 @@ function Router() {
         <Route path="/report-studio" component={ReportStudio} />
         <Route path="/geospatial-integration" component={GeospatialIntegration} />
         <Route path="/connection-fabric">
-          {() => <ProtectedRoute component={ConnectionFabric} />}
+          {() => <AuthRoute clerk={clerkMode} component={ConnectionFabric} />}
         </Route>
         <Route path="/about" component={About} />
         <Route component={NotFound} />
@@ -190,10 +834,20 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
+        <WouterRouter base={basePath}>
+          {clerkPubKey
+            ? <ClerkRoutes />
+            : <>
+                <Switch>
+                  <Route path="/auth/sign-in/*?" component={() => <LegacyClerkRedirect kind="sign-in" />} />
+                  <Route path="/auth/sign-up/*?" component={() => <LegacyClerkRedirect kind="sign-up" />} />
+                  <Route path="/sign-in/*?" component={ClerkUnavailablePage} />
+                  <Route path="/sign-up/*?" component={ClerkUnavailablePage} />
+                  <Route path="*" component={() => <Router />} />
+                </Switch>
+                <Toaster />
+              </>}
         </WouterRouter>
-        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );

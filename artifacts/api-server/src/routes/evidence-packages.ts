@@ -1,17 +1,25 @@
 /**
- * GET /api/evidence-packages              — list available packages
- * GET /api/evidence-packages/:domain      — download evidence package JSON
- * GET /api/evidence-packages/:domain/preview — in-page preview (no attachment header)
+ * GET /api/evidence-packages              — public catalogue metadata only
+ * GET /api/evidence-packages/:domain      — authenticated owner snapshot generation/download
+ * GET /api/evidence-packages/snapshots/:snapshotId/verify — owner-bound digest verification
  *
- * Auth: requireAuth (any authenticated platform user).
- * Packages are self-generated posture artifacts — they are not C3PAO certifications
- * and are clearly labelled as such.
+ * Evidence data is only generated and served to the verified owner. The public list
+ * contains catalogue descriptions only. Hash verification is distinct from signature
+ * verification; snapshots are not assessments or certifications.
  */
 import { Router } from "express";
 import { requireAuth } from "../middleware/security.js";
-import { db, auditLogsTable } from "@workspace/db";
-import { desc, count } from "drizzle-orm";
+import { db, pool, auditLogsTable } from "@workspace/db";
+import { desc, sql } from "drizzle-orm";
 import crypto from "crypto";
+import {
+  buildIntegrityEvidencePackage,
+  cmmcReviewStatus,
+  readOwnedEvidenceSnapshot,
+  verifyOwnedEvidenceSnapshot,
+  type EvidenceSourceCapture,
+} from "../services/evidencePackageIntegrity.js";
+import { ensureOTComplyReadObservationTable } from "../services/otcomplyReadObservation.js";
 
 const router = Router();
 
@@ -88,13 +96,13 @@ export function projectGovernanceEvidence(input: {
 // ── Domain catalogue ───────────────────────────────────────────────────────────
 
 const DOMAINS = [
-  { id: "cmmc-l1",           label: "CMMC Level 1",                    desc: "17 self-attested practices — DoD basic cyber hygiene" },
-  { id: "cmmc-l2",           label: "CMMC Level 2",                    desc: "110 practices mapped to receipt evidence — C3PAO-ready" },
-  { id: "fedramp-moderate",  label: "FedRAMP Moderate",                desc: "SC / AU / PE / CA / AC family controls — cloud authorization package" },
-  { id: "nerc-cip",          label: "NERC CIP",                        desc: "CIP-002 through CIP-014 — critical infrastructure protection evidence" },
-  { id: "nuclear-nrc",       label: "NRC 73.54 / 10 CFR 20",          desc: "Nuclear facility cyber protection plan evidence package" },
-  { id: "ato-continuous",    label: "Continuous ATO (cATO)",           desc: "CA-2 / CA-6 continuous authorization — cATO evidence bundle" },
-  { id: "platform-full",     label: "Full Platform Posture",           desc: "All frameworks combined — complete Guardian Posse evidence archive" },
+  { id: "cmmc-l1",           label: "CMMC Level 1",                   desc: "Owner-scoped CMMC registry evidence and human review metadata; no completion inference." },
+  { id: "cmmc-l2",           label: "CMMC Level 2",                   desc: "Owner-scoped CMMC registry evidence and human review metadata; no C3PAO readiness claim." },
+  { id: "fedramp-moderate",  label: "FedRAMP Moderate",               desc: "Evidence adapter not integrated; package reports the source gap rather than asserting control coverage." },
+  { id: "nerc-cip",          label: "NERC CIP",                       desc: "Evidence adapter not integrated; package reports the source gap rather than asserting control coverage." },
+  { id: "nuclear-nrc",       label: "NRC 73.54 / 10 CFR 20",         desc: "Evidence adapter not integrated; package reports the source gap rather than asserting control coverage." },
+  { id: "ato-continuous",    label: "Continuous ATO (cATO)",          desc: "Evidence adapter not integrated; package reports the source gap rather than asserting control coverage." },
+  { id: "platform-full",    label: "Full Platform Posture",          desc: "Owner-scoped CMMC, governance-run, and audit observations where source adapters are available; gaps remain explicit." },
 ] as const;
 
 type DomainId = typeof DOMAINS[number]["id"];
@@ -367,6 +375,364 @@ function buildPlatformFull(auditCount: number) {
 router.get("/", (_req, res) => {
   res.json({ packages: DOMAINS });
 });
+
+const SNAPSHOT_STORE_SQL = `
+  CREATE TABLE IF NOT EXISTS gp_evidence_package_snapshots (
+    snapshot_id UUID PRIMARY KEY,
+    owner_email TEXT NOT NULL,
+    package_domain TEXT NOT NULL,
+    snapshot_digest TEXT NOT NULL,
+    package_json JSONB NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (package_json->'integrity'->>'fullDigest' = snapshot_digest)
+  )
+`;
+let snapshotStoreReady: Promise<void> | null = null;
+
+async function ensureSnapshotStore(): Promise<void> {
+  if (!snapshotStoreReady) {
+    snapshotStoreReady = (async () => {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SET LOCAL statement_timeout = '3000ms'");
+        await client.query(SNAPSHOT_STORE_SQL);
+        await client.query(`
+          CREATE INDEX IF NOT EXISTS gp_evidence_package_owner_created_idx
+          ON gp_evidence_package_snapshots (owner_email, created_at DESC)
+        `);
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw error;
+      } finally {
+        client.release();
+      }
+    })().catch(error => {
+      snapshotStoreReady = null;
+      throw error;
+    });
+  }
+  await snapshotStoreReady;
+}
+
+function sourceCapture(
+  id: string,
+  records: Array<Record<string, unknown>>,
+  limitations: string[] = [],
+): EvidenceSourceCapture {
+  return {
+    id,
+    status: "Built",
+    transportStatus: "available",
+    recordCount: records.length,
+    records,
+    capturedAt: nowIso(),
+    observedAt: records.map(record => record.observedAt)
+      .filter((value): value is string => typeof value === "string")
+      .sort().at(-1) ?? null,
+    limitations,
+  };
+}
+
+function isoTimestamp(value: unknown): string | null {
+  if (value instanceof Date) return value.toISOString();
+  return typeof value === "string" ? value : null;
+}
+
+async function captureOptionalSource(
+  id: string,
+  read: () => Promise<EvidenceSourceCapture>,
+): Promise<EvidenceSourceCapture> {
+  try {
+    return await read();
+  } catch {
+    return {
+      id,
+      status: "Built",
+      transportStatus: "failed",
+      recordCount: 0,
+      records: [],
+      capturedAt: nowIso(),
+      observedAt: null,
+      limitations: [`${id} collection failed; this snapshot contains no records from that adapter.`],
+      failure: "Source collection failed.",
+    };
+  }
+}
+
+async function readCmmcRegistry(ownerEmail: string, domain: string): Promise<EvidenceSourceCapture> {
+  const linkScope = domain === "cmmc-l1" ? "cmmc-l1" : "cmmc-l2";
+  const result = await pool.query<Record<string, unknown>>(
+    `SELECT a.id AS artifact_id, a.owner_email AS artifact_owner_email,
+            a.source_type, a.source_record_id, a.sha256,
+            a.receipt_id, a.receipt_tag, a.receipt_prev_tag, a.receipt_ts, a.created_at,
+            l.control_id, l.mapping_type, l.confidence, l.state AS review_state,
+            l.proposed_by, l.reviewed_by, l.reviewed_at, p.owner_email AS project_owner_email
+       FROM cmmc_evidence_artifacts a
+       LEFT JOIN cmmc_evidence_links l
+         ON l.artifact_id = a.id AND ($2 = 'platform-full' OR l.framework = $2)
+       LEFT JOIN qs_projects p ON p.id = a.project_id
+      WHERE lower(a.owner_email) = lower($1) OR lower(p.owner_email) = lower($1)
+      ORDER BY a.created_at DESC, a.id, l.control_id
+      LIMIT 601`,
+    [ownerEmail, domain === "platform-full" ? domain : linkScope],
+  );
+  const artifacts = new Map<string, Record<string, unknown>>();
+  for (const row of result.rows) {
+    const artifactId = String(row.artifact_id);
+    let artifact = artifacts.get(artifactId);
+    if (!artifact) {
+      artifact = {
+        artifactId,
+        sourceType: row.source_type,
+        sourceRecordId: row.source_record_id,
+        sha256: row.sha256,
+        receiptId: row.receipt_id,
+        receiptTag: row.receipt_tag,
+        receiptPreviousTag: row.receipt_prev_tag,
+        receiptAt: isoTimestamp(row.receipt_ts),
+        observedAt: isoTimestamp(row.created_at),
+        controlLinks: [],
+      };
+      artifacts.set(artifactId, artifact);
+    }
+    if (row.control_id) {
+      const reviewStatus = cmmcReviewStatus({
+        state: row.review_state,
+        reviewer: row.reviewed_by,
+        originatorEmail: row.artifact_owner_email,
+        proposerEmail: row.proposed_by,
+        projectOwnerEmail: row.project_owner_email,
+      });
+      (artifact.controlLinks as Array<Record<string, unknown>>).push({
+        controlId: row.control_id,
+        mappingType: row.mapping_type,
+        confidence: row.confidence,
+        reviewState: row.review_state,
+        reviewStatus,
+        reviewerIdentityRecorded: reviewStatus === "reviewer_identity_recorded",
+        reviewedAt: isoTimestamp(row.reviewed_at),
+      });
+    }
+  }
+  const truncated = result.rows.length > 600;
+  return sourceCapture(
+    "cmmc-evidence-registry",
+    [...artifacts.values()],
+    [
+      "Evidence is not equivalent to practice implementation or MET status; no automatic completion is inferred.",
+      "Stored receipt identifiers and tags are included as source metadata only; this adapter does not validate their receipt chain.",
+      "Object bytes, private storage paths, filenames, and user-provided artifact descriptions are excluded.",
+      ...(truncated ? ["Registry row limit reached; additional records may not appear in this snapshot."] : []),
+      ...(domain === "cmmc-l1" ? ["Only CMMC L1 control links are included; unlinked artifacts remain visible without inferred control mapping."] : []),
+    ],
+  );
+}
+
+async function readOwnerAudit(ownerEmail: string): Promise<EvidenceSourceCapture> {
+  const rows = await db.select({
+    id: auditLogsTable.id,
+    eventType: auditLogsTable.eventType,
+    method: auditLogsTable.method,
+    path: auditLogsTable.path,
+    statusCode: auditLogsTable.statusCode,
+    createdAt: auditLogsTable.createdAt,
+  })
+    .from(auditLogsTable)
+    .where(sql`lower(${auditLogsTable.userEmail}) = lower(${ownerEmail})`)
+    .orderBy(desc(auditLogsTable.createdAt))
+    .limit(200);
+  return sourceCapture(
+    "owner-audit-log",
+    rows.map(row => ({
+      recordId: row.id,
+      eventType: row.eventType,
+      method: row.method,
+      path: row.path,
+      statusCode: row.statusCode,
+      observedAt: row.createdAt.toISOString(),
+    })),
+    [
+      "Only audit rows whose user_email matches the authenticated account case-insensitively are included; records with another or no actor are excluded.",
+      "Audit events are owner-attributed log observations; this adapter does not verify the source HMAC chain.",
+    ],
+  );
+}
+
+async function readOwnerGovernance(ownerEmail: string): Promise<EvidenceSourceCapture> {
+  const runs = await pool.query<Record<string, unknown>>(
+    `SELECT run_id, subject, operation, status, relay_state, terminal_hash,
+            terminal_verified, failure_reason, last_replay_error, started_at, finished_at, replayed_at
+       FROM gpcr_governance_runs
+      WHERE lower(owner_actor) = lower($1)
+      ORDER BY started_at DESC, run_id
+      LIMIT 51`,
+    [ownerEmail],
+  );
+  const scopedRuns = runs.rows.slice(0, 50);
+  const runIds = scopedRuns.map(row => String(row.run_id));
+  const receipts = runIds.length
+    ? await pool.query<Record<string, unknown>>(
+      `SELECT run_id, step_index, step_id, receipt_id, capability, status,
+              input_hash, output_hash, predecessor_hash, failure_reason, created_at
+         FROM gpcr_governance_receipts
+        WHERE run_id = ANY($1::uuid[])
+        ORDER BY run_id, step_index
+        LIMIT 401`,
+      [runIds],
+    )
+    : { rows: [] as Array<Record<string, unknown>> };
+  const byRun = new Map<string, Record<string, unknown>[]>();
+  for (const receipt of receipts.rows) {
+    const key = String(receipt.run_id);
+    const list = byRun.get(key) ?? [];
+    list.push({
+      stepIndex: receipt.step_index,
+      stepId: receipt.step_id,
+      receiptId: receipt.receipt_id,
+      capability: receipt.capability,
+      status: receipt.status,
+      inputHash: receipt.input_hash,
+      outputHash: receipt.output_hash,
+      predecessorHash: receipt.predecessor_hash,
+      failureReason: receipt.failure_reason,
+      observedAt: isoTimestamp(receipt.created_at),
+    });
+    byRun.set(key, list);
+  }
+  const records = scopedRuns.map(run => {
+    const runId = String(run.run_id);
+    return {
+      runId,
+      subject: run.subject,
+      operation: run.operation,
+      status: run.status,
+      relayState: run.relay_state,
+      terminalHash: run.terminal_hash,
+      terminalVerified: run.terminal_verified,
+      failureReason: run.failure_reason,
+      lastReplayError: run.last_replay_error,
+      startedAt: isoTimestamp(run.started_at),
+      finishedAt: isoTimestamp(run.finished_at),
+      replayedAt: isoTimestamp(run.replayed_at),
+      receipts: byRun.get(runId) ?? [],
+      observedAt: isoTimestamp(run.finished_at ?? run.started_at),
+    };
+  });
+  const limitations = [
+    "Governance receipts are structural records; no source signature is validated by this package.",
+    ...(runs.rows.length > 50 ? ["Governance run limit reached; older runs are not included."] : []),
+    ...(receipts.rows.length > 400 ? ["Governance receipt limit reached; some receipts may be omitted."] : []),
+    ...records.filter(run => run.terminalVerified !== true)
+      .map(run => `Governance run ${String(run.runId)} has no verified terminal record.`),
+    ...records.filter(run => run.receipts.length === 0)
+      .map(run => `Governance run ${String(run.runId)} has no terminal/step receipts available.`),
+  ];
+  return sourceCapture("owner-governance-ledger", records, limitations);
+}
+
+async function readOwnerOTComplyObservations(ownerEmail: string): Promise<EvidenceSourceCapture> {
+  // This only reads already-persisted, sanitized operator-check metadata. It
+  // deliberately never invokes the provider/check endpoint during generation.
+  await ensureOTComplyReadObservationTable();
+  const result = await pool.query<Record<string, unknown>>(
+    `SELECT p.id AS project_id, b.client_id, o.actor_email, o.observed_at,
+            o.health_http_status, o.health_body_kind, o.health_response_bytes,
+            o.documents_http_status, o.documents_access, o.documents_body_kind, o.documents_response_bytes,
+            o.openapi_http_status, o.openapi_body_kind, o.openapi_response_bytes, o.observation_digest
+       FROM qs_projects p
+       JOIN otcomply_project_bindings b ON b.project_id = p.id
+       LEFT JOIN otcomply_read_observations o
+         ON o.project_id = p.id AND o.client_id = b.client_id
+      WHERE lower(p.owner_email) = lower($1)
+      ORDER BY p.id
+      LIMIT 101`,
+    [ownerEmail],
+  );
+  const records = result.rows.slice(0, 100).map(row => {
+    const observedAt = isoTimestamp(row.observed_at);
+    const healthStatus = typeof row.health_http_status === "number" ? row.health_http_status : null;
+    return {
+      recordType: "otcomply-read-observation",
+      projectId: row.project_id,
+      clientId: row.client_id,
+      observationStatus: row.observation_digest ? "stored-observation" : "no-stored-observation",
+      actorIdentityRecorded: Boolean(row.actor_email),
+      observedAt,
+      observationDigest: row.observation_digest,
+      digestMeaning: row.observation_digest ? "canonical metadata checksum; not a signature" : null,
+      health: row.observation_digest ? {
+        httpStatus: healthStatus,
+        state: healthStatus !== null && healthStatus >= 200 && healthStatus < 300 ? "reachable" : "unavailable",
+        bodyKind: row.health_body_kind,
+        responseBytes: row.health_response_bytes,
+      } : null,
+      clientDocuments: row.observation_digest ? {
+        httpStatus: row.documents_http_status,
+        access: row.documents_access,
+        bodyKind: row.documents_body_kind,
+        responseBytes: row.documents_response_bytes,
+      } : null,
+      openapi: row.observation_digest ? {
+        httpStatus: row.openapi_http_status,
+        bodyKind: row.openapi_body_kind,
+        responseBytes: row.openapi_response_bytes,
+        featureSchema: "unknown",
+      } : null,
+      outboundBoundary: {
+        evidenceTransfer: "not_requested",
+        providerReceipt: "not_observed",
+        providerReview: "unknown",
+        approval: "unknown",
+      },
+    };
+  });
+  return sourceCapture("otcomply-read-observations", records, [
+    "Only sanitized observations already stored for projects owned by this account and their exact current client binding are included.",
+    "Snapshot generation performs no OTComply provider calls; projects without stored observations are shown as not observed, not as provider failures.",
+    "Reachability, access status, byte counts, and JSON presence are not evidence transfer, provider review, approval, CMMC coverage, or a freshness receipt.",
+    "Provider feature schema is unknown; the observation digest is a metadata checksum, not a signature.",
+    ...(result.rows.length > 100 ? ["OTComply observation row limit reached; additional bindings may be omitted."] : []),
+  ]);
+}
+
+function proposedSource(id: string, detail: string): EvidenceSourceCapture {
+  return {
+    id,
+    status: "Proposed",
+    transportStatus: "not-integrated",
+    recordCount: 0,
+    records: [],
+    capturedAt: nowIso(),
+    observedAt: null,
+    limitations: [detail],
+  };
+}
+
+async function collectDomainSources(domain: DomainId, ownerEmail: string): Promise<EvidenceSourceCapture[]> {
+  if (domain === "cmmc-l1" || domain === "cmmc-l2") {
+    return Promise.all([
+      captureOptionalSource("cmmc-evidence-registry", () => readCmmcRegistry(ownerEmail, domain)),
+      captureOptionalSource("owner-audit-log", () => readOwnerAudit(ownerEmail)),
+      captureOptionalSource("otcomply-read-observations", () => readOwnerOTComplyObservations(ownerEmail)),
+    ]);
+  }
+  if (domain === "platform-full") {
+    return Promise.all([
+      captureOptionalSource("cmmc-evidence-registry", () => readCmmcRegistry(ownerEmail, domain)),
+      captureOptionalSource("owner-audit-log", () => readOwnerAudit(ownerEmail)),
+      captureOptionalSource("owner-governance-ledger", () => readOwnerGovernance(ownerEmail)),
+      captureOptionalSource("otcomply-read-observations", () => readOwnerOTComplyObservations(ownerEmail)),
+    ]);
+  }
+  return [
+    proposedSource(
+      `${domain}-source-adapter`,
+      `No live ${domain} evidence source adapter is integrated. Static framework catalog statements are not emitted as evidence.`,
+    ),
+  ];
+}
 
 // ── HTML report builder for CMMC L2 ─────────────────────────────────────────
 function buildCmmcL2HtmlReport(generatedAt: string, packageId: string, chainRoot: string): string {
@@ -1252,31 +1618,51 @@ ${domainSections}
 
 // ── GET /api/evidence-packages/cmmc-l2/poam — POA&M CSV download ─────────────
 router.get("/cmmc-l2/poam", requireAuth, (req, res) => {
-  const packageId = buildPackageId("cmmc-l2");
-  const generatedAt = nowIso();
-  const csv = buildPoamCsv(generatedAt, packageId);
-  const filename = `gp-cmmc-l2-poam-${new Date().toISOString().slice(0, 10)}.csv`;
-  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("Content-Type", "text/csv; charset=utf-8");
-  // BOM for Excel UTF-8 auto-detection
-  return res.send("\uFEFF" + csv);
+  return res.status(410).json({
+    error: "static_poam_export_retired",
+    message: "The prior static POA&M export implied unsupported control status. Generate an owner-scoped evidence snapshot instead.",
+  });
 });
 
 // ── GET /api/evidence-packages/cmmc-l2/evidence-collection — full report ──────
 router.get("/cmmc-l2/evidence-collection", requireAuth, (req, res) => {
-  const packageId = buildPackageId("cmmc-l2");
-  const generatedAt = nowIso();
-  const leaves = [packageId, "cmmc-l2-evidence-collection", generatedAt];
-  const chainRoot = merkleRoot(leaves);
-  const html = buildEvidenceCollectionDocument(generatedAt, packageId, chainRoot);
-  const filename = `gp-cmmc-l2-evidence-collection-${new Date().toISOString().slice(0, 10)}.html`;
-  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("Content-Type", "text/html; charset=utf-8");
-  return res.send(html);
+  return res.status(410).json({
+    error: "static_evidence_collection_retired",
+    message: "The prior static collection report asserted uncollected evidence. Generate an owner-scoped evidence snapshot instead.",
+  });
 });
 
-// ── GET /api/evidence-packages/:domain — download (preview=1 public) ──────────
-router.get("/:domain", async (req, res) => {
+// ── Owner-bound immutable snapshot verification ───────────────────────────────
+router.get("/snapshots/:snapshotId/verify", requireAuth, async (req, res) => {
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerEmail = String((req as typeof req & { verifiedEmail?: string }).verifiedEmail ?? "").trim().toLowerCase();
+  const snapshotId = String(req.params["snapshotId"] ?? "");
+  if (!ownerEmail || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(snapshotId)) {
+    return res.status(404).json({ error: "evidence_snapshot_not_found" });
+  }
+  try {
+    const snapshot = await readOwnedEvidenceSnapshot(pool, snapshotId, ownerEmail);
+    if (!snapshot) return res.status(404).json({ error: "evidence_snapshot_not_found" });
+    const verification = verifyOwnedEvidenceSnapshot(snapshot, ownerEmail);
+    return res.json({
+      snapshotId,
+      valid: verification.valid,
+      hashVerified: verification.hashVerified,
+      expectedDigest: verification.expectedDigest,
+      actualDigest: verification.actualDigest,
+      signatureStatus: verification.signatureStatus,
+      signatureVerified: verification.signatureVerified,
+      scopeVerified: verification.scopeVerified,
+      digestBasisVersion: snapshot.packageData.integrity.digestBasisVersion,
+      checkedAt: nowIso(),
+    });
+  } catch {
+    return res.status(503).json({ error: "evidence_snapshot_verification_unavailable" });
+  }
+});
+
+// ── Authenticated owner-bound generation/download ─────────────────────────────
+router.get("/:domain", requireAuth, async (req, res) => {
   const { domain } = req.params as { domain: string };
   const preview = req.query["preview"] === "1";
 
@@ -1288,70 +1674,38 @@ router.get("/:domain", async (req, res) => {
     });
   }
 
+  res.setHeader("Cache-Control", "private, no-store");
+  const ownerEmail = String((req as typeof req & { verifiedEmail?: string }).verifiedEmail ?? "").trim().toLowerCase();
+  if (!ownerEmail) return res.status(401).json({ error: "Authentication required. Please sign in." });
+
   try {
-    // Pull live audit count for platform-full
-    let auditCount = 0;
-    if (domain === "platform-full") {
-      const r = await db.select({ n: count() }).from(auditLogsTable).limit(1);
-      auditCount = Number(r[0]?.n ?? 0);
+    if (req.query["format"] === "html") {
+      return res.status(410).json({
+        error: "static_report_retired",
+        message: "Static HTML evidence reports have been retired because they asserted evidence not collected from source adapters.",
+      });
     }
-
-    // Build domain-specific content
-    let domainContent: Record<string, unknown>;
-    switch (domain as DomainId) {
-      case "cmmc-l1":          domainContent = buildCmmcL1(); break;
-      case "cmmc-l2":          domainContent = buildCmmcL2(); break;
-      case "fedramp-moderate": domainContent = buildFedRampModerate(); break;
-      case "nerc-cip":         domainContent = buildNercCip(); break;
-      case "nuclear-nrc":      domainContent = buildNuclearNrc(); break;
-      case "ato-continuous":   domainContent = buildAtoContinuous(); break;
-      case "platform-full":    domainContent = buildPlatformFull(auditCount); break;
-      default:                 domainContent = {};
-    }
-
-    const packageId = buildPackageId(domain);
-    const generatedAt = nowIso();
-
-    // Build chain root over key content fields (re-derivable by recipient)
-    const leaves = [
-      packageId,
-      domainMeta.label,
-      generatedAt,
-      JSON.stringify(domainContent).slice(0, 2000), // deterministic excerpt
-    ];
-    const chainRoot = merkleRoot(leaves);
-
-    const evidencePackage = {
-      packageId,
-      generatedAt,
-      generatedBy: "Guardian Posse Platform — Evidence Package Service",
+    const sources = await collectDomainSources(domain as DomainId, ownerEmail);
+    const evidencePackage = buildIntegrityEvidencePackage({
       domain: domainMeta.id,
       label: domainMeta.label,
       description: domainMeta.desc,
-      chainRoot,
-      chainRootAlgorithm: "SHA-256 Merkle root over [packageId, label, generatedAt, contentExcerpt]",
-      contact: {
-        engagement: "Brown Federal Services (BFS)",
-        url: "https://brownfederalservices.com",
-        gp: "guardianposse.com",
-        email: "kojie@guardianposse.com",
-      },
-      content: domainContent,
-      disclaimer:
-        "This evidence package is a self-generated posture artifact produced by the Guardian Posse platform. " +
-        "It supports pre-assessment preparation and continuous posture monitoring. " +
-        "It is not a certification or third-party audit opinion. " +
-        "Formal certifications (CMMC C3PAO, FedRAMP P-ATO, NRC review) require the respective authorized bodies.",
-    };
-
-    // ── HTML report format (cmmc-l2 only) ──────────────────────────────────
-    if (req.query["format"] === "html" && domain === "cmmc-l2") {
-      const html = buildCmmcL2HtmlReport(generatedAt, packageId, chainRoot);
-      const filename = `gp-cmmc-l2-evidence-report-${new Date().toISOString().slice(0, 10)}.html`;
-      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.send(html);
-    }
+      ownerEmail,
+      sources,
+    });
+    await ensureSnapshotStore();
+    await pool.query(
+      `INSERT INTO gp_evidence_package_snapshots
+        (snapshot_id, owner_email, package_domain, snapshot_digest, package_json)
+       VALUES ($1, $2, $3, $4, $5::jsonb)`,
+      [
+        evidencePackage.snapshotId,
+        ownerEmail,
+        evidencePackage.domain,
+        evidencePackage.integrity.fullDigest,
+        JSON.stringify(evidencePackage),
+      ],
+    );
 
     if (!preview) {
       const filename = `gp-evidence-${domain}-${new Date().toISOString().slice(0, 10)}.json`;
@@ -1360,7 +1714,10 @@ router.get("/:domain", async (req, res) => {
     return res.json(evidencePackage);
   } catch (err) {
     console.error("[evidence-packages] error:", err);
-    return res.status(500).json({ error: "evidence_package_unavailable" });
+    return res.status(503).json({
+      error: "evidence_package_snapshot_unavailable",
+      message: "Source collection or immutable snapshot storage was unavailable. No unstored package was returned.",
+    });
   }
 });
 

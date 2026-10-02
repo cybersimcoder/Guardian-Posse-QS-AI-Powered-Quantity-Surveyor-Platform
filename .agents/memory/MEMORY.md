@@ -14,7 +14,7 @@
 - [Vitest mock and hook scoping](vitest-mock-hoisting-scoping.md) — hoisted mock factories cannot rely on test-file variables; returned reset functions may become cleanup callbacks.
 - [GHN embedded-script escaping](ghn-script-embedding-pitfall.md) — nested TS/bash/JS templates need distinct escaping; runtime bash variables require unquoted heredocs.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
-- [LSOA API route prefix](lsoa-api-route-prefix.md) — production uses `/api`; the path-routed preview uses `/api-server/api`; mixing them downloads SPA HTML instead of an installer.
+- [LSOA API route prefix](lsoa-api-route-prefix.md) — resolve current artifact routing; stale prefixes can return proxy errors or download SPA HTML instead of an installer.
 - [Ollama model customization boundary](ollama-model-customization.md) — `ollama pull` downloads a base model; Modelfiles customize behavior, while true fine-tuning needs a reviewed external LoRA/QLoRA process.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts (no path prefix) and acts as a wall: ANY route mounted after router.use(protectedRouter) is unreachable without auth, even if the route file itself has no requireAuth. Public routes (HNS deploy, MCP, Zapier webhooks) MUST be mounted BEFORE router.use(protectedRouter).
@@ -48,7 +48,7 @@
 - [AtomBeam readiness ladder + OSCAL export](readiness-ladder-model.md) — L0–L4 in readiness.ts; gen:oscal MANUAL; never promotes a rung auto.
 - [Partner showcase confidentiality + team capability matrix](partner-showcase-confidentiality.md) — never publish confidential investor PDF; /team data-driven via team.ts TEAM; required `basis` field.
 - [GP/Ark-Tos due-diligence response](gp-arktos-diligence-response.md) — NO CPWE holding co; gpcybersecurity.com; patents filed≠"Patent Pending"; legal/financial deferred to counsel.
-- [Recruiting location whitelist](recruiting-location-whitelist.md) — NO bare city tokens; comma-qualify state names (Richmond KY/CA, West Virginia traps).
+- [Recruiting governance](recruiting-governance-index.md) — ownership, resume and source provenance, location scope, proposal revisions, sender identity, and review-versus-dispatch boundaries.
 - [DARPA NeurPac proposal evidence](darpa-neurpac-proposal-evidence.md) — cybersecurity/regulatory mapping, >90% compaction claim, GP proofs/patents as evidence.
 - [SACL route auth pattern](sacl-route-auth.md) — POST /api/agentic/report + GET /api/agentic/stream are legitimately public (Pi agents / Zapier); all other SACL routes (/reports /metrics /synthesize /intelligence /command /status) require requireAuth.
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
@@ -127,29 +127,28 @@
 - [Fleet product attribution boundary](fleet-product-attribution-boundary.md) — configured products, signed Pi presence, and separate product receipts are distinct; never infer a complete action chain.
 - [Pi1 standalone evidence handoff](pi1-standalone-evidence-handoff.md) — extracted installers require explicit byte-verified handoff; a signed sovereign role alone is not an operator-bound Pi1 assignment.
 - [Nuclear calculator commercial boundary](nuclear-calculator-commercial-boundary.md) — basic calculations stay public; verified subscriptions gate reports, while offline delivery stays local and explicitly bounded.
-- [KojieHub two-Pi identity](kojiehub-two-pi-identity.md) — Sovereign Pi remains Pi 1; the separate Pen Testing Pi is Pi 2 and uses the dedicated signed pentest installer.
+- [KojieHub Pi role identity](kojiehub-two-pi-identity.md) — preserve Sovereign Pi 1 and HaK5 Pi 2; intended SpiderClaw Pi 3 needs separate identity and enforcement acceptance.
 - [GP_RTOS commercial boundary](gp-rtos-commercial-product-boundary.md) — approved product ladder and pricing; current release is POSIX proof, while native appliance evidence remains proposed.
 - [Static archive delivery encoding](static-archive-delivery-encoding.md) — serve checksum-bound gzip archives under a neutral transport extension to preserve exact bytes through preview routing.
 - [GP_RTOS release signing boundary](gp-rtos-release-signing-boundary.md) — verify dedicated detached signatures with independently pinned keys before executing customer media.
 - [VeriGate immutable release publication](verigate-immutable-release-publication.md) — build off-public; verify every companion signature; atomically publish an immutable version directory.
 - [Canonical product catalogue](canonical-product-catalogue.md) — `/products` is authoritative; all artifacts link there, and secondary catalogues must preserve licenses, evidence bounds, and current metrics.
 - [AI Governor execution boundary](ai-governor-execution-boundary.md) — exact actions use project locks, revocable authority, one-time leases, and transaction-bound receipts; v1 adapters have no external side effects.
+- [Drizzle raw disjunctions](drizzle-raw-disjunction-boundary.md) — raw OR fragments need explicit grouping; real PostgreSQL tests must preserve tenant and terminal-state boundaries.
 - [Governed Pi 2 pentest campaigns](governed-pi2-pentest-campaigns.md) — passive telemetry may continue; active commands require a durable scoped, timed, technique-specific authorization.
 - [AI escape testbed evidence boundary](ai-escape-testbed-boundary.md) — synthetic checks run in isolation; recorded results cannot prove a vendor breach was prevented.
 - [Pi 2 remote enclave installation](pi2-remote-enclave-installation.md) — mount once under `/api`; bypass Clerk narrowly; stream only session-declared exact bundles; credentials stay Pi-side.
 - [PCM4 Nucleus Edge boundary](pcm4-nucleus-edge-boundary.md) — NC2 is production lossless; signed Codebook Full mode is evaluation-only and exact-artifact-bound.
 - [NIST SP 800-160 alignment boundary](nist-800-160-alignment-boundary.md) — both volumes use native engineering elements and never masquerade as 800-53 controls.
 - [MINT home-network product boundary](mint-home-network-product-boundary.md) — first Pi 5 candidate stays pilot-only until signed release and clean-hardware qualification gates pass.
-- [Recruiter review versus dispatch](recruiter-review-versus-dispatch.md) — approval records an exact-draft decision, not permission to bypass outreach compliance or automatically send.
-- [Recruiter sender identity boundary](recruiter-sender-identity-boundary.md) — candidate mail must originate from the designated reply inbox; never use a different sender or silently fall back.
-- [Recruiter candidate ownership boundary](recruiter-candidate-ownership-boundary.md) — visibility requires both scout and contact ownership; global provider dedup can strand another owner's discovery.
-- [Application resume evidence](application-resume-evidence.md) — explicit candidate-bound retention enables application matching; never silently substitute the account's primary resume.
-- [Proposal generation and revision](proposal-generation-revision-boundary.md) — immutable generation ordering and optimistic edit revisions are separate; dirty drafts retain their original revision.
-- [Recruiter source authority](source-authority-serialization.md) — protect inserted inputs and delayed evidence-persisting reads, not only existing source rows.
-- [Recruiting NAICS provenance](recruiting-naics-provenance.md) — website and award classifications are not company-registry confirmation; require exact entity binding.
-- [Recruiter admin email identity](recruiter-admin-email-identity.md) — verified secondary Clerk addresses may establish admin identity; unverified aliases never do.
 - [GitHub baseline sync safety](github-baseline-sync-safety.md) — split ahead/behind counts explicitly; verify the live private remote before a fast-forward push, never force from a stale tracking ref.
 - [Perplexity Computer authorization boundary](perplexity-computer-authorization-boundary.md) — Agent API credentials do not grant Computer MCP access; require separate user OAuth before automated handoff.
 - [Guardian Posse SDVOSB status provenance](guardian-posse-sdvosb-status.md) — user confirmed current certified/verified SDVOSB status; no independent certification record was inspected.
 - [Clerk API-session identity](clerk-api-session-identity.md) — retain the verified subject across session exchange; changing to an email key can hide purchases or reset trials.
+- [Clerk and React runtime coupling](clerk-react-runtime-coupling.md) — SDK minor updates can tighten React patch requirements; keep the shared runtime aligned.
 - [BFS co-brand and recruiting scope](bfs-cobrand-recruiting-scope.md) — use supplied artwork at approved placements; keep Talent navigation recruiting-only and customer logo changes explicit.
+- [Evidence package snapshots](evidence-package-snapshot-boundary.md) — full-content owner-bound checksums preserve source gaps and never imply signatures or compliance.
+- [Native Overwatch authority](native-overwatch-authority-boundary.md) — shared skills and passive observations do not grant containment authority or prove trusted C2 coordination.
+- [Port preflight parity](port-preflight-configuration-parity.md) — diagnostics and startup must resolve the same literal configuration; failed probes and missing LAN evidence stay unknown.
+- [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
+- [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.

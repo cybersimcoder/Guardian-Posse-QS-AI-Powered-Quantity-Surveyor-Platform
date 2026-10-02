@@ -1,6 +1,6 @@
 ---
-name: KojieHub two-Pi identity
-description: Operator-confirmed identity and installer boundary for the two physical KojieHub Pi targets.
+name: KojieHub Pi role identity
+description: Preserve Pi 1 and Pi 2 identities while treating dedicated SpiderClaw Pi 3 as a separately verified role.
 ---
 
 Sovereign Pi remains Pi 1. The second physical target is Pi 2 — Pen Testing Pi—and must use the dedicated Pen Testing Pi installer.
@@ -14,3 +14,15 @@ The customer-facing theme for the two-node program is “Offense + Defense”: P
 **Why:** The operator chose offense/defense as the overall go-to-market theme for the two physical Pis; a product-navigation “LIVE” badge can otherwise be confused with verified device presence or an active test.
 
 **How to apply:** Use consistent role names across product marketing and operator views, but derive operational states from signed owner-bound evidence and separate campaign authorization. Never infer authority from marketing labels or heartbeat status.
+
+The operator's intended expanded topology assigns SpiderClaw to Pi 3, separate
+from Sovereign Pi 1 and HaK5 Pen Testing Pi 2.
+
+**Why:** The operator explicitly introduced a dedicated third defensive node.
+That designation must not renumber existing hardware or imply a verified
+enrollment, trusted coordinator, or working containment adapter.
+
+**How to apply:** Preserve the two existing identities and custody stores.
+Verify Pi 3's independent owner-bound enrollment and exact enforcement adapter
+before coordinating actions. Pi 2 results are review inputs, never automatic
+permission for Pi 3 to close ports, isolate hosts, or execute captured content.

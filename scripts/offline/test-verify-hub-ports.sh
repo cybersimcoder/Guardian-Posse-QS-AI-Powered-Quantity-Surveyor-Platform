@@ -15,6 +15,20 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY="$SCRIPT_DIR/verify-hub-ports.sh"
 PASS=0; FAIL=0
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/bin"
+
+cat > "$TMP/bin/uname" <<'UNAME'
+#!/bin/sh
+echo Linux
+UNAME
+cat > "$TMP/bin/nc" <<'NC'
+#!/bin/sh
+while [ "$#" -gt 2 ]; do shift; done
+[ "${1:-}" = "127.0.0.1" ]
+NC
+chmod +x "$TMP/bin/uname" "$TMP/bin/nc"
 
 ok()   { echo "  PASS  $*"; PASS=$((PASS+1)); }
 fail() { echo "  FAIL  $*"; FAIL=$((FAIL+1)); }
@@ -93,21 +107,32 @@ LOOPBACK_OUT="$(bash "$VERIFY" --hub-ip 127.0.0.1 2>&1 || true)"
 # Exit can be 0 or 1 depending on what's running — just check script doesn't crash
 if [[ $? -le 2 ]]; then ok "T-10: no crash with loopback hub-ip";
 else fail "T-10: script crashed with loopback hub-ip"; fi
+FIXTURE_OUT="$(PATH="$TMP/bin:$PATH" bash "$VERIFY" --quiet --hub-ip 127.0.0.1 2>&1 || true)"
+assert_contains "LISTENING LOCALLY; LAN UNKNOWN" "$FIXTURE_OUT" "T-10: loopback-only probe is explicitly LAN unknown"
+assert_contains "LAN reachability is UNKNOWN" "$FIXTURE_OUT" "T-10: unknown LAN has remediation"
+assert_not_contains "All hub ports are LAN-reachable" "$FIXTURE_OUT" "T-10: unknown LAN cannot pass verification"
 
 # ── T-11: Exit 2 reserved for --fix mode with changes ────────────────────────
 # We can't actually test --fix without sudo, but we can verify the logic path:
 # if no ports are blocked (loopback), --fix should exit 0 or emit no-action msg
 FIX_OUT="$(bash "$VERIFY" --hub-ip 127.0.0.1 --fix 2>&1 || true)"
-# On macOS with FW disabled OR on non-macOS: should not exit 2 (no blocked ports)
-if echo "$FIX_OUT" | grep -q "no blocked ports"; then
-  ok "T-11: --fix reports no-action when no ports blocked"
-else
-  ok "T-11: --fix ran without crash (platform-specific output)"
-fi
+assert_contains "read-only" "$FIX_OUT" "T-11: --fix is explicitly read-only"
+assert_not_contains "pfctl" "$FIX_OUT" "T-11: no ruleset replacement suggestion"
+assert_not_contains "ufw allow" "$FIX_OUT" "T-11: no broad firewall mutation suggestion"
+VERIFY_SOURCE="$(cat "$VERIFY")"
+assert_not_contains "sudo " "$VERIFY_SOURCE" "T-11: verifier contains no privileged mutation command"
+assert_not_contains "globalstate off" "$VERIFY_SOURCE" "T-11: verifier never disables the host firewall"
 
-# ── T-12: Port env vars honoured (PORT / GQS_PORT / NUCLEUS_*) ───────────────
-CUSTOM_OUT="$(PORT=9999 GQS_PORT=8888 bash "$VERIFY" --hub-ip 127.0.0.1 2>&1 || true)"
+# ── T-12: Port env vars honoured (PORT / GUARDIAN_PORT / NUCLEUS_*) ──────────
+CUSTOM_OUT="$(PORT=9999 GUARDIAN_PORT=8888 bash "$VERIFY" --hub-ip 127.0.0.1 2>&1 || true)"
 assert_contains "9999" "$CUSTOM_OUT" "T-12: custom PORT env var reflected in output"
+assert_contains "8888" "$CUSTOM_OUT" "T-12: custom GUARDIAN_PORT reflected in output"
+
+# ── T-13/14: Invalid or overlapping selected listeners are rejected ──────────
+INVALID_PORT_OUT="$(PORT=70000 bash "$VERIFY" --quiet 2>&1 || true)"
+assert_contains "invalid effective Hub port" "$INVALID_PORT_OUT" "T-13: out-of-range environment port is rejected"
+DUPLICATE_PORT_OUT="$(PORT=5174 bash "$VERIFY" --quiet 2>&1 || true)"
+assert_contains "selected Hub services share port 5174" "$DUPLICATE_PORT_OUT" "T-14: duplicate selected ports are rejected"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
 echo ""

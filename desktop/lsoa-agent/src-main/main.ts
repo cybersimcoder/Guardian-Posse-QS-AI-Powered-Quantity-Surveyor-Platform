@@ -23,6 +23,7 @@ import { verifyModelApproval, verifyPostTrainingEvaluation, verifyPreparationEvi
 import { v4ChainHash } from "./receipt-chain";
 import { makeReceiptRelayEnvelope, queueLocalReceipts, relayQueuedReceipts, SerialReceiptQueue, type ReceiptRelayEnvelope } from "./receipt-sync";
 import { cancelTraining, getTrainingStatus, selectTraining, startTraining, stopTrainingOnExit, type TrainingKind } from "./training";
+import { createGenerationCounter, createOverwatchService, fetchPeerCatalog } from "./overwatch";
 
 const APP_VERSION = "0.1.0";
 const DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434";
@@ -129,6 +130,8 @@ type ReceiptVerification = {
 let mainWindow: BrowserWindow | null = null;
 let receiptWriteQueue: Promise<void> = Promise.resolve();
 const receiptChainQueue = new SerialReceiptQueue();
+const overwatch = createOverwatchService({ platform: process.platform });
+const hubConfigGeneration = createGenerationCounter();
 
 function paths() {
   const home = app.getPath("home");
@@ -915,6 +918,7 @@ function hubFresh(state: AgentState): boolean {
 }
 
 async function disconnectHub() {
+  hubConfigGeneration.advance();
   const state = await readState();
   if (state.hubConnected && state.hubUrl) {
     try {
@@ -928,6 +932,7 @@ async function disconnectHub() {
   }
   await writeConfigValue("GP_HUB_ENABLED", "false");
   await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastError: undefined, hubLastConfirmedAt: undefined });
+  overwatch.clearBaseline("Guardian Hub disconnected; local watch continues only if explicitly enabled and uses a fresh baseline.");
   return { ok: true, hubConnected: false };
 }
 
@@ -1099,15 +1104,61 @@ function installIpcHandlers(): void {
     if (hubUrl && !isAllowedHubUrl(normalizeHubApiUrl(hubUrl))) {
       throw new Error("Hub URL must use HTTPS, or HTTP on localhost for development.");
     }
+    hubConfigGeneration.advance();
     await writeConfigValue("GP_HUB_URL", hubUrl ? normalizeHubApiUrl(hubUrl) : "");
     await writeConfigValue("GP_HUB_ENABLED", enabled ? "true" : "false");
     const state = await readState();
     await writeState({ ...state, hubConnected: false, hubUrl: "", hubLastConfirmedAt: undefined });
+    overwatch.clearBaseline("Guardian Hub settings changed; local watch will establish a new baseline on a later complete sample.");
     return publicConfig();
   });
   ipcMain.handle("agent:hub:connect", () => connectHub());
   ipcMain.handle("agent:hub:disconnect", () => disconnectHub());
   ipcMain.handle("agent:spiderclaw:enroll", (_event, payload: unknown) => enrollSpiderClaw(payload));
+  ipcMain.handle("agent:overwatch:catalog", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Overwatch catalog does not accept request data.");
+    return overwatch.getCatalog();
+  });
+  ipcMain.handle("agent:overwatch:skill", (_event, skillId: unknown) => {
+    if (skillId !== "host.processes" && skillId !== "host.listeners" && skillId !== "host.security-posture") {
+      throw new Error("Only an exact, shared host read-only skill ID is accepted.");
+    }
+    return overwatch.executeReadOnlySkill(skillId);
+  });
+  ipcMain.handle("agent:overwatch:scan", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("A local read-only scan does not accept request data.");
+    return overwatch.scanLocal();
+  });
+  ipcMain.handle("agent:overwatch:watch:status", (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Overwatch watch status does not accept request data.");
+    return overwatch.getWatchStatus();
+  });
+  ipcMain.handle("agent:overwatch:watch:set", (_event, enabled: unknown) => {
+    if (enabled !== true && enabled !== false) throw new Error("Passive watch requires an explicit boolean enable or disable action.");
+    return enabled ? overwatch.startWatch() : overwatch.stopWatch();
+  });
+  ipcMain.handle("agent:overwatch:peer-refresh", async (_event, payload: unknown) => {
+    if (payload !== undefined) throw new Error("Peer catalog refresh does not accept URL or request data.");
+    const capturedHubConfigGeneration = hubConfigGeneration.snapshot();
+    const config = await readConfig();
+    if (!config.hubEnabled) {
+      throw new Error("Enable the existing Guardian Hub opt-in before requesting peer catalog parity.");
+    }
+    const hubApiBase = normalizeHubApiUrl(config.hubUrl);
+    if (!hubApiBase || !isAllowedHubUrl(hubApiBase)) {
+      throw new Error("Peer catalog refresh requires the configured, allowed Guardian Hub API URL.");
+    }
+    const result = await fetchPeerCatalog(
+      hubApiBase,
+      (peerCatalog) => overwatch.comparePeerCatalog(peerCatalog),
+    );
+    const latest = await readConfig();
+    if (!hubConfigGeneration.isCurrent(capturedHubConfigGeneration)
+      || !latest.hubEnabled || normalizeHubApiUrl(latest.hubUrl) !== hubApiBase) {
+      throw new Error("Guardian Hub settings changed during peer catalog refresh.");
+    }
+    return result;
+  });
 }
 
 function hardenRenderer(): void {
@@ -1156,6 +1207,7 @@ if (!gotLock) {
 } else {
   let quittingAfterTraining = false;
   app.on("before-quit", (event) => {
+    overwatch.stopWatch();
     if (quittingAfterTraining || getTrainingStatus().phase !== "running") return;
     event.preventDefault();
     quittingAfterTraining = true;

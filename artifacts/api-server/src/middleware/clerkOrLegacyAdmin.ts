@@ -6,8 +6,7 @@ import { requireAuth } from "./security.js";
 function getClerkUserId(req: Request): string | null {
   try {
     const auth = getAuth(req);
-    const claimUserId = auth.sessionClaims?.userId;
-    return auth.userId || (typeof claimUserId === "string" ? claimUserId : null);
+    return auth.userId || null;
   } catch {
     return null;
   }

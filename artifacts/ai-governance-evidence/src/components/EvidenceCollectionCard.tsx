@@ -323,6 +323,165 @@ function OTComplyHandoff({ artifact, ready, projectId, clientId, blockedReason }
   );
 }
 
+interface OTComplyReadObservation {
+  schemaVersion: 'otcomply-read-observation/v1';
+  projectId: number;
+  clientId: string;
+  actorEmail: string;
+  observedAt: string;
+  health: { httpStatus: number | null; state: 'reachable' | 'unavailable' };
+  clientDocuments: {
+    httpStatus: number | null;
+    access: 'authorized' | 'unauthorized' | 'forbidden' | 'unknown';
+  };
+  openapi: { httpStatus: number | null; featureSchema: 'unknown' };
+  observationDigest: string;
+  digestMeaning: 'canonical metadata checksum; not a signature';
+  boundary: {
+    evidenceTransfer: 'not_requested';
+    providerReceipt: 'not_observed';
+    providerReview: 'unknown';
+    approval: 'unknown';
+  };
+}
+
+async function readOTComplyObservationResponse(response: Response): Promise<any> {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (response.status === 401) throw new Error('Sign in to run or view the OTComply read-only observation.');
+    if (response.status === 403) throw new Error('Admin access is required for this OTComply observation.');
+    if (body.error === 'project_binding_required') throw new Error('This project has no saved OTComply client binding.');
+    if (body.error === 'project_binding_changed') throw new Error('The project destination changed during the check. Refresh and review its binding.');
+    if (body.error === 'client_id_not_accepted') throw new Error('The server selects the destination from the project binding.');
+    throw new Error(`OTComply observation unavailable (HTTP ${response.status}).`);
+  }
+  return body;
+}
+
+function OTComplyReadObservationCard({ projectId, clientId }: { projectId: string; clientId: string }) {
+  const qc = useQueryClient();
+  const [checking, setChecking] = useState(false);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const queryKey = ['otcomply-read-observation', projectId, clientId];
+  const observationQuery = useQuery<OTComplyReadObservation | null>({
+    queryKey,
+    enabled: Boolean(projectId && clientId),
+    queryFn: async () => {
+      const response = await fetch(
+        `${getApiBase()}/api/cmmc-hub/evidence/otcomply/read-observation?projectId=${encodeURIComponent(projectId)}`,
+        { headers: apiHeaders(), credentials: 'include', cache: 'no-store' },
+      );
+      const body = await readOTComplyObservationResponse(response);
+      if (String(body.projectId) !== projectId || body.clientId !== clientId) {
+        throw new Error('Saved observation scope does not match the current project binding.');
+      }
+      return body.observation ?? null;
+    },
+    retry: false,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+
+  async function checkReadOnly() {
+    if (!projectId || !clientId || checking) return;
+    setChecking(true);
+    setCheckError(null);
+    try {
+      const bindingResponse = await fetch(
+        `${getApiBase()}/api/cmmc-hub/evidence/projects/${encodeURIComponent(projectId)}/otcomply-binding`,
+        { headers: apiHeaders(), credentials: 'include', cache: 'no-store' },
+      );
+      const latestBinding = await readOTComplyObservationResponse(bindingResponse);
+      if (
+        String(latestBinding.projectId) !== projectId
+        || latestBinding.configured !== true
+        || latestBinding.clientId !== clientId
+      ) {
+        throw new Error('The saved project destination changed. Refresh and review its binding before checking.');
+      }
+      const response = await fetch(
+        `${getApiBase()}/api/cmmc-hub/evidence/otcomply/read-observation/check`,
+        {
+          method: 'POST',
+          headers: apiHeaders(),
+          credentials: 'include',
+          cache: 'no-store',
+          body: JSON.stringify({ projectId: Number(projectId) }),
+        },
+      );
+      const body = await readOTComplyObservationResponse(response);
+      if (String(body.projectId) !== projectId || body.clientId !== clientId || !body.observation) {
+        throw new Error('Server response did not match the current project binding. Refresh before retrying.');
+      }
+      qc.setQueryData(queryKey, body.observation as OTComplyReadObservation);
+      setCheckError(null);
+    } catch (cause) {
+      setCheckError(cause instanceof Error ? cause.message : 'OTComply read-only observation failed.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  const observation = observationQuery.data;
+  const accessLabel = observation?.clientDocuments.access === 'authorized' ? 'Read authorized' :
+    observation?.clientDocuments.access === 'unauthorized' ? 'Not connected · HTTP 401' :
+    observation?.clientDocuments.access === 'forbidden' ? 'Forbidden · HTTP 403' :
+    'Access unknown';
+
+  return (
+    <section className="mt-3 rounded-lg border border-sky-500/25 bg-sky-950/15 p-3" data-testid="otcomply-read-observation">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-sky-200">Admin · live read-only observation</div>
+          <p className="mt-1 text-[10px] text-muted-foreground">
+            Project <span className="font-mono text-sky-100">#{projectId}</span> · bound client <span className="font-mono text-sky-100">{clientId}</span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={checkReadOnly}
+          disabled={checking || observationQuery.isFetching}
+          aria-busy={checking}
+          data-testid="button-otcomply-readonly-check"
+          className="rounded-md border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[10px] font-semibold text-sky-100 hover:bg-sky-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {checking ? 'Checking read-only endpoints…' : 'Check read-only status'}
+        </button>
+      </div>
+      {observationQuery.isFetching && !observation && (
+        <p className="mt-2 text-[10px] text-muted-foreground">Loading the last saved observation; no provider request is made.</p>
+      )}
+      {observationQuery.isError && (
+        <p role="alert" className="mt-2 text-[10px] text-amber-300">{observationQuery.error.message}</p>
+      )}
+      {observation && (
+        <div className="mt-2 grid gap-1 border-t border-sky-500/15 pt-2 text-[10px] sm:grid-cols-2" data-testid="status-otcomply-read-observation">
+          <p><span className="text-muted-foreground">Last checked:</span> {new Date(observation.observedAt).toLocaleString()}</p>
+          <p><span className="text-muted-foreground">Health:</span> {observation.health.state === 'reachable' ? 'Reachable' : 'Unavailable'}
+            {observation.health.httpStatus !== null && ` · HTTP ${observation.health.httpStatus}`}
+          </p>
+          <p><span className="text-muted-foreground">Bound-client documents:</span> {accessLabel}
+            {observation.clientDocuments.httpStatus !== null && observation.clientDocuments.access === 'unknown' && ` · HTTP ${observation.clientDocuments.httpStatus}`}
+          </p>
+          <p><span className="text-muted-foreground">Feature schema:</span> Unknown
+            {observation.openapi.httpStatus !== null && ` · OpenAPI endpoint HTTP ${observation.openapi.httpStatus}`}
+          </p>
+          <p className="sm:col-span-2 text-muted-foreground">
+            No outbound evidence transfer or provider receipt was observed. Provider review and approval remain unknown; this observation cannot change CMMC status.
+          </p>
+        </div>
+      )}
+      {!observation && !observationQuery.isFetching && !observationQuery.isError && (
+        <p className="mt-2 text-[10px] text-muted-foreground">No saved check for this exact project/client binding. Checking runs fixed external GET requests only.</p>
+      )}
+      {checkError && <p role="alert" className="mt-2 text-[10px] text-red-300" data-testid="error-otcomply-readonly">{checkError}</p>}
+      <p className="mt-2 text-[10px] text-muted-foreground">
+        This check does not send evidence, establish a receipt, approve provider records, or promote evidence into a control determination.
+      </p>
+    </section>
+  );
+}
+
 interface EvidenceSummary {
   total: number;
   accepted: number;
@@ -793,6 +952,13 @@ export function EvidenceCollectionCard({
           saving={bindingSaving}
           onSave={saveBinding}
         />}
+        {selectedProject && destination && binding?.configured && !bindingQuery.isError && (
+          <OTComplyReadObservationCard
+            key={`otcomply-read-observation:${selectedProject}:${destination}`}
+            projectId={selectedProject}
+            clientId={destination}
+          />
+        )}
       </div>
 
       {/* ── Feedback messages ── */}

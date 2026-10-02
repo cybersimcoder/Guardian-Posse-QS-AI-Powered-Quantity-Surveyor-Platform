@@ -14,3 +14,9 @@ Client caches and editable state must follow the stable actor, not a token fragm
 **Why:** Refreshing a credential must not discard the same person's edits; changing actors must not retain another person's candidate data. Query keys alone do not protect mount-loaded tables, selected dialogs, or late request responses.
 
 **How to apply:** Scope queries and materialized page state to the canonical actor. Suppress mismatched state during rendering, ignore late responses from a previous actor, and clear selections on actor changes. Decoded claims select a cache namespace only; the server remains responsible for authorization.
+
+Owner-scoped email identity must come from a Clerk-verified address. Custom user-ID claims cannot substitute for the canonical Clerk subject. A verified secondary administrator address may establish the existing administrator identity without changing the canonical subject.
+
+**Why:** A signed session proves its subject, not ownership of an attached unverified email or authority asserted through a customizable alias claim. Email-keyed evidence joins could otherwise select another person's records.
+
+**How to apply:** Require server-side verified email resolution, retain the canonical subject in exchanged sessions, and invalidate pending exchanges immediately on account-change events. Terminal exchange failures stop automatic refresh; transient failures use bounded delayed retries and an explicit user retry.
