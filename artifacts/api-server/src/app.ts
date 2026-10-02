@@ -8,6 +8,7 @@ import { createInteractiveAuthLimiter, isInteractiveAuthPath } from "./middlewar
 import { calcGuardMiddleware } from "./services/calcPromptGuard.js";
 import { clerkMiddleware } from "@clerk/express";
 import { isOfflineReadinessProbe } from "./lib/offlineReadinessProbe.js";
+import { isOfflineFleetBrowserReadPath } from "./lib/offlineFleetBrowserAccess.js";
 import { isPublicOverwatchCatalogPath } from "./lib/publicOverwatchCatalogPath.js";
 import { publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -653,7 +654,7 @@ const PI2_EVIDENCE_MACHINE_POST_RE = /^\/(api|api-server\/api)\/telemetry\/pi2\/
 // These operator-only Pi routes authenticate locally and support offline Hub
 // platform JWTs. Skip Clerk decoration only for a verified platform token;
 // Clerk requests still pass through to getAuth for allowlisted-admin checks.
-const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(alerts\/mine|pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?|evidence\/(?:mine|global|[0-9a-f-]{36}\/download)|campaign-bindings(?:\/owners)?|active-campaign-bindings|campaign-posture\/mine)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
+const PI_OPERATOR_ADMIN_RE = /^\/(api|api-server\/api)\/telemetry\/(hub-local\/signed-fleet\/mine|alerts\/mine|pi2\/(enrollment-kit|nearby|bootstrap-tokens(?:\/[^/]+\/status)?|evidence\/(?:mine|global|[0-9a-f-]{36}\/download)|campaign-bindings(?:\/owners)?|active-campaign-bindings|campaign-posture\/mine)|signed-fleet(?:\/(?:mine|global))?|node-identities(?:\/(?:mine|global))?|node-keys(?:\/[^/]+\/revoke)?|my-node-keys\/[^/]+\/[^/]+\/revoke|(?:nodes|packets|status|stream(?:\/global)?)|receipts\/\d+\/proof)$/;
 
 function isPlatformPiOperatorRequest(req: Request): boolean {
   if (!PI_OPERATOR_ADMIN_RE.test(req.originalUrl.split("?")[0])) return false;
@@ -665,6 +666,9 @@ function isPlatformPiOperatorRequest(req: Request): boolean {
 
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (isPlatformPiOperatorRequest(req)) return next();
+  if (!process.env.CLERK_SECRET_KEY && isOfflineFleetBrowserReadPath(req.method, req.originalUrl)) {
+    return res.status(401).json({ error: "local_hub_sign_in_required" });
+  }
   // Edge enrollment and beacons authenticate inside pi-telemetry.ts using the
   // one-time pairing ticket and enrolled Ed25519 key respectively.
   if (req.method === "POST" && EDGE_PRESENCE_M2M_RE.test(req.originalUrl.split("?")[0])) {

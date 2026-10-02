@@ -8,3 +8,11 @@ Global Nucleus field and SpiderClaw audit summaries can be viewed by a platform 
 **Why:** The shared API and database may hold records for multiple owners, while local platform identities do not prove Clerk tenancy. Even an authorized local operator should not receive raw node identifiers, key material, fingerprints, receipt hashes, or inference text from this summary.
 
 **How to apply:** When extending the local operator feed, retain a host-local gate in addition to the super-admin authorization, keep all reads bounded and non-mutating, and fail each optional source independently. A stored SpiderClaw inference entry is activity evidence, not proof of standalone activation or defense enforcement.
+
+## Local account setup is not Pi custody transfer
+
+Creating the first local administrator must not adopt historical Pi keys or receipts, re-enroll nodes, or grant cloud HCC workspace membership. Keep owner-scoped signed fleet evidence separate from the cross-owner local summaries described above.
+
+**Why:** Successful Pi-to-Hub HTTP checks can coexist with missing local account setup and unavailable signed fleet evidence. An authentication repair does not establish the existing nodes’ ownership or authorize changing their custody.
+
+**How to apply:** Preserve existing databases, keys and receipt continuity when repairing local sign-in. Report absent owner-scoped records honestly; any ownership reconciliation requires a separately reviewed, evidence-backed handoff.

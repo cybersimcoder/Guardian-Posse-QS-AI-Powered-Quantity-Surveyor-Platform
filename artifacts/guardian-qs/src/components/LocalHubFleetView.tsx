@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import { apiHeaders, getApiBase } from "@/lib/api";
+import { localReceiptStatus, parseLocalSignedFleet, type LocalSignedFleet } from "@/lib/localSignedFleet";
+import { LocalHubAccountPanel } from "./LocalHubAccountPanel";
+
+/** Same fleet pages, local owner-scoped receipt source; no HCC command authority. */
+export function LocalHubFleetView({ title = "Fleet Live" }: { title?: string }) {
+  const { userId, isSignedIn, apiSessionStatus } = useAuth();
+  const [snapshot, setSnapshot] = useState<LocalSignedFleet | null>(null);
+  const [snapshotOwner, setSnapshotOwner] = useState<string | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    setSnapshot(null); setError(null);
+    if (!isSignedIn || apiSessionStatus !== "ready") { setLoading(false); return; }
+    let active = true;
+    let current: AbortController | null = null;
+    async function read() {
+      current?.abort();
+      const controller = new AbortController();
+      current = controller;
+      setLoading(true);
+      try {
+        const response = await fetch(`${getApiBase()}/api/telemetry/hub-local/signed-fleet/mine`, {
+          headers: apiHeaders(), credentials: "include", cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+          ? `Local fleet access denied (HTTP ${response.status}). Validate your local Hub session.`
+          : `Local fleet unavailable (HTTP ${response.status}). Check the installed API, local database and Hub identity.`);
+        const data = parseLocalSignedFleet(await response.json());
+        if (!active || controller.signal.aborted) return;
+        setSnapshotOwner(userId); setSnapshot(data); setNow(Date.now()); setError(null);
+      } catch (failure) {
+        if (!active || controller.signal.aborted) return;
+        setSnapshot(null);
+        setError(failure instanceof Error ? failure.message : "Local fleet request failed.");
+      } finally {
+        if (active && !controller.signal.aborted) setLoading(false);
+      }
+    }
+    void read();
+    const poll = window.setInterval(() => { void read(); }, 30_000);
+    const clock = window.setInterval(() => setNow(Date.now()), 5_000);
+    return () => { active = false; current?.abort(); window.clearInterval(poll); window.clearInterval(clock); };
+  }, [userId, isSignedIn, apiSessionStatus, revision]);
+  const snapshotFresh = snapshot && now >= Date.parse(snapshot.capturedAt) &&
+    now - Date.parse(snapshot.capturedAt) <= snapshot.freshnessSeconds * 1000;
+  return <main className="min-h-screen bg-[#0A0F1E] p-4 text-white sm:p-6">
+    <div className="mx-auto max-w-7xl space-y-5">
+      <header><h1 className="text-2xl font-bold">{title}</h1>
+        <p className="mt-2 text-sm text-slate-300">Local Mac Hub · owner-scoped, Hub-accepted Ed25519 receipt evidence · refreshes every 30 seconds</p>
+      </header>
+      <LocalHubAccountPanel />
+      <p className="text-sm text-amber-200">Observation only. Network reachability, cached acknowledgments and an active key alone do not prove current reporting. This view does not authorize scans, containment or missions.</p>
+      {isSignedIn && <button className="rounded border border-white/30 px-3 py-2 disabled:opacity-50" type="button" disabled={loading} onClick={() => setRevision(n => n + 1)}>Refresh local fleet</button>}
+      {!isSignedIn && <p role="status">Local Hub sign-in is required to read fleet evidence.</p>}
+      {loading && !snapshot && <p role="status">Reading local signed receipts…</p>}
+      {error && <p className="rounded border border-red-400 p-3 text-red-200" role="alert">{error}</p>}
+      {isSignedIn && apiSessionStatus === "ready" && snapshotOwner === userId && snapshot && <section aria-label="Local signed Pi fleet" className="space-y-3">
+        <p>Hub: {snapshot.hub.hubId} · Snapshot: {new Date(snapshot.capturedAt).toLocaleString()}</p>
+        {!snapshotFresh && <p role="alert" className="text-amber-200">Snapshot stale or future-dated. Current reporting is unknown.</p>}
+        {snapshot.nodes.length === 0 ? <p>No signed Pi records are visible to this local owner. This does not prove the Pis are off or unenrolled elsewhere. Do not reinstall or re-enroll to populate this view.</p>
+          : <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+            <thead><tr>{["Node record / signed role", "Receipt status", "Issued / received", "Signed node-reported facts"].map(text => <th key={text} className="p-3">{text}</th>)}</tr></thead>
+            <tbody>{snapshot.nodes.map(node => <tr key={`${node.nodeId}:${node.keyId}`} className="border-t border-white/15">
+              <td className="p-3 break-all">{node.nodeId}<br />{node.role ?? "role unconfirmed"}<br /><span className="text-xs text-slate-400">Active signing key: {node.keyId}</span></td>
+              <td className="p-3">{localReceiptStatus(node, snapshot, now)}</td>
+              <td className="p-3">{node.lastIssuedAt ?? "no issue time"}<br />{node.lastReceivedAt ?? "no receipt time"}</td>
+              <td className="p-3"><pre className="max-w-sm whitespace-pre-wrap break-all">{Object.keys(node.payload).length ? JSON.stringify(node.payload.health ?? node.payload, null, 2) : "No signed health measurements"}</pre></td>
+            </tr>)}</tbody>
+          </table></div>}
+      </section>}
+      <p className="text-xs text-slate-400">Source: this Mac Hub’s local verified-receipt database, scoped to the verified operator identity. Role comes from signed receipt data. No claim of LAN adjacency, physical location, calibrated health measurements or effective enforcement.</p>
+    </div>
+  </main>;
+}

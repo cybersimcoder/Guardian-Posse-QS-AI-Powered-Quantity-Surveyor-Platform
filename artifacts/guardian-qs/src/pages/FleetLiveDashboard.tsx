@@ -5,6 +5,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { getApiBase, apiHeaders } from "@/lib/api";
+import { useAuth } from "@/lib/authContext";
+import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 
 const API = getApiBase();
 
@@ -89,6 +91,15 @@ const CMD_LABELS: Record<CommandType, { label: string; icon: string; color: stri
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function FleetLiveDashboard() {
+  const { authSource } = useAuth();
+  return authSource === "platform" ? <LocalHubFleetView /> : <CloudFleetLiveDashboard />;
+}
+
+function CloudFleetLiveDashboard() {
+  const { isSignedIn, userId } = useAuth();
+  const [workspace, setWorkspace] = useState(() => new URLSearchParams(window.location.search).get("wlId")?.trim().slice(0, 128) ?? "");
+  const [workspaceDraft, setWorkspaceDraft] = useState(workspace);
+  const [streamError, setStreamError] = useState<string | null>(null);
   const [nodes,       setNodes]       = useState<FleetNode[]>([]);
   const [alerts,      setAlerts]      = useState<FleetAlert[]>([]);
   const [fleetScore,  setFleetScore]  = useState(0);
@@ -105,22 +116,36 @@ export default function FleetLiveDashboard() {
   const [lastUpdate,  setLastUpdate]  = useState<Date | null>(null);
 
   const esRef = useRef<EventSource | null>(null);
+  const scopeRef = useRef("");
+  scopeRef.current = `${userId ?? ""}:${workspace}:${isSignedIn}`;
 
   // ── SSE connection (HCCA) ──────────────────────────────────────────────────
   useEffect(() => {
+    setNodes([]); setAlerts([]); setSelected(null); setLastUpdate(null);
+    setConnected(false); setTotal(0); setOnline(0); setStale(0); setDead(0); setFleetScore(0);
+    setStreamError(null); setCmdLoading({}); setCmdFeedback({});
+    if (!isSignedIn || !workspace) return;
+    let active = true;
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
     function connect() {
-      const es = new EventSource(`${API}/hcc/fleet/stream`);
+      if (!active) return;
+      const es = new EventSource(`${API}/api/hcc/fleet/stream?wlId=${encodeURIComponent(workspace)}`, { withCredentials: true });
       esRef.current = es;
 
-      es.onopen = () => setConnected(true);
+      es.onopen = () => { if (active) setStreamError(null); };
 
       es.onmessage = (e) => {
+        if (!active) return;
         try {
           const msg = JSON.parse(e.data as string) as {
             type: string; nodes?: FleetNode[]; total?: number;
             online?: number; stale?: number; dead?: number; fleetScore?: number;
           };
-          if (msg.type === "fleet" && msg.nodes) {
+          if (msg.type === "fleet" && Array.isArray(msg.nodes) && msg.nodes.every(node =>
+            node && typeof node.node_id === "string" && ["online", "stale", "dead"].includes(node.health))) {
+            if (!active) return;
+            setConnected(true);
+            setStreamError(null);
             setNodes(msg.nodes);
             setTotal(msg.total ?? 0);
             setOnline(msg.online ?? 0);
@@ -128,45 +153,65 @@ export default function FleetLiveDashboard() {
             setDead(msg.dead ?? 0);
             setFleetScore(msg.fleetScore ?? 0);
             setLastUpdate(new Date());
+          } else if (msg.type === "error") {
+            setConnected(false); setNodes([]); setLastUpdate(null);
+            setStreamError("Workspace fleet query failed. Current telemetry is unknown.");
           }
         } catch { /* ignore parse errors */ }
       };
 
       es.onerror = () => {
+        if (!active) return;
         setConnected(false);
+        setNodes([]); setLastUpdate(null);
+        setStreamError("Fleet stream unavailable. Check sign-in, workspace membership and the API.");
         es.close();
-        setTimeout(connect, 5_000); // reconnect after 5s
+        reconnectTimer = setTimeout(connect, 5_000);
       };
     }
     connect();
-    return () => { esRef.current?.close(); };
-  }, []);
+    return () => { active = false; if (reconnectTimer) clearTimeout(reconnectTimer); esRef.current?.close(); };
+  }, [workspace, userId, isSignedIn]);
+
+  useEffect(() => {
+    if (!lastUpdate) return;
+    const timer = setInterval(() => {
+      if (Date.now() - lastUpdate.getTime() > 15_000) {
+        setConnected(false); setNodes([]);
+        setStreamError("Fleet snapshot is stale. Current reporting is unknown.");
+      }
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [lastUpdate]);
 
   // ── Load alerts ───────────────────────────────────────────────────────────
   const loadAlerts = async () => {
-    const res = await fetch(`${API}/hcc/alerts?limit=20&unacked=true`, {
+    if (!isSignedIn || !workspace || !lastUpdate) return;
+    const scope = scopeRef.current;
+    const res = await fetch(`${API}/api/hcc/alerts?limit=20&unacked=true&wlId=${encodeURIComponent(workspace)}`, {
       headers: apiHeaders(),
       credentials: "include",
     }).catch(() => null);
-    if (res?.ok) {
+    if (res?.ok && scope === scopeRef.current) {
       const d = await res.json() as { alerts?: FleetAlert[] };
-      setAlerts(d.alerts ?? []);
+      if (scope === scopeRef.current) setAlerts(d.alerts ?? []);
     }
   };
 
-  useEffect(() => { void loadAlerts(); }, [lastUpdate]);
+  useEffect(() => { void loadAlerts(); }, [lastUpdate, workspace, isSignedIn]);
 
   // ── Issue command (HCCC) ──────────────────────────────────────────────────
   const issueCommand = async (nodeId: string, type: CommandType) => {
+    if (!isSignedIn || !workspace || !connected) return;
     const key = `${nodeId}:${type}`;
     setCmdLoading((p) => ({ ...p, [key]: true }));
     setCmdFeedback((p) => ({ ...p, [key]: "" }));
     try {
-      const res = await fetch(`${API}/hcc/command`, {
+      const res = await fetch(`${API}/api/hcc/command`, {
         method: "POST",
         headers: apiHeaders(),
         credentials: "include",
-        body: JSON.stringify({ nodeId, commandType: type }),
+        body: JSON.stringify({ nodeId, wlId: workspace, commandType: type }),
       });
       const d = await res.json() as { ok?: boolean; error?: string };
       setCmdFeedback((p) => ({
@@ -182,7 +227,8 @@ export default function FleetLiveDashboard() {
 
   // ── Ack alert ─────────────────────────────────────────────────────────────
   const ackAlert = async (alertId: string) => {
-    await fetch(`${API}/hcc/alerts/${alertId}/ack`, {
+    if (!isSignedIn || !workspace || !connected) return;
+    await fetch(`${API}/api/hcc/alerts/${alertId}/ack?wlId=${encodeURIComponent(workspace)}`, {
       method: "POST",
       headers: apiHeaders(),
       credentials: "include",
@@ -233,12 +279,22 @@ export default function FleetLiveDashboard() {
               {connected ? "LIVE" : "RECONNECTING"}
             </div>
             <div className={`text-2xl font-black tabular-nums ${scoreColor}`}>
-              {fleetScore}
+              {connected ? fleetScore : "—"}
               <span className="text-sm font-normal text-gray-500">/100</span>
             </div>
           </div>
         </div>
 
+        <div className="mx-auto max-w-7xl px-4 pb-4 space-y-2">
+          <form className="flex gap-2" onSubmit={event => { event.preventDefault(); setWorkspace(workspaceDraft.trim()); }}>
+            <label>Workspace ID <input className="rounded bg-gray-900 p-2" value={workspaceDraft} onChange={event => setWorkspaceDraft(event.target.value)} maxLength={128} required /></label>
+            <button className="rounded border border-gray-600 px-3" type="submit">Read workspace fleet</button>
+          </form>
+          {!isSignedIn && <p role="status">Sign in to read your authorized workspace fleet.</p>}
+          {!workspace && <p role="status">Select a workspace before requesting fleet data.</p>}
+          {streamError && <p role="alert" className="text-red-300">{streamError}</p>}
+          <p className="text-xs text-gray-400">Workspace-authorized legacy operational presence is not independently node-signed identity. A local platform account does not grant cloud workspace access.</p>
+        </div>
         {/* Stats strip */}
         <div className="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-6">
           {[
@@ -248,7 +304,7 @@ export default function FleetLiveDashboard() {
             { label: "Dead",   val: dead,   color: "text-red-400" },
           ].map(({ label, val, color }) => (
             <div key={label} className="flex items-baseline gap-1.5">
-              <span className={`text-xl font-bold tabular-nums ${color}`}>{val}</span>
+              <span className={`text-xl font-bold tabular-nums ${color}`}>{connected ? val : "—"}</span>
               <span className="text-xs text-gray-500">{label}</span>
             </div>
           ))}
@@ -279,10 +335,10 @@ export default function FleetLiveDashboard() {
                       : "text-gray-400 hover:bg-gray-800"
                   }`}
                 >
-                  {f === "all" ? `All (${total})` :
-                   f === "online" ? `Online (${online})` :
-                   f === "stale"  ? `Stale (${stale})` :
-                   `Dead (${dead})`}
+                  {f === "all" ? `All (${connected ? total : "—"})` :
+                   f === "online" ? `Online (${connected ? online : "—"})` :
+                   f === "stale"  ? `Stale (${connected ? stale : "—"})` :
+                   `Dead (${connected ? dead : "—"})`}
                 </button>
               ))}
             </div>
@@ -298,11 +354,11 @@ export default function FleetLiveDashboard() {
           {/* Node list */}
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24 text-gray-600">
-              {total === 0 ? (
+              {!connected || total === 0 ? (
                 <>
                   <div className="text-5xl mb-4">📡</div>
-                  <p className="text-sm font-medium text-gray-500">No Pi nodes have checked in yet</p>
-                  <p className="text-xs mt-1">Nodes appear here once they connect to this Hub</p>
+                  <p className="text-sm font-medium text-gray-500">{connected ? "No Pi nodes are visible in this workspace" : "Fleet telemetry unavailable"}</p>
+                  <p className="text-xs mt-1">A missing stream is not proof that a Pi is offline.</p>
                 </>
               ) : (
                 <>

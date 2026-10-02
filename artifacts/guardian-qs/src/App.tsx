@@ -343,7 +343,7 @@ function stripBase(path: string): string {
 }
 
 // When VITE_CLERK_PUBLISHABLE_KEY is absent (e.g. offline Pi deployment) the
-// app renders without Clerk auth — the API server bypasses auth via ENCLAVE_OFFLINE=1.
+// app renders without Clerk; protected local fleet pages require a platform session.
 const isOfflineMode = !clerkPubKey;
 
 // ⚠️  IMPORTANT: Do NOT call useClerk() or useUser() directly in page components.

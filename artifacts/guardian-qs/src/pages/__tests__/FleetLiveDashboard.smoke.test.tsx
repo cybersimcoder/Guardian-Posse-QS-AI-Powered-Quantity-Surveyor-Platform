@@ -78,11 +78,11 @@ describe("FleetLiveDashboard — smoke", () => {
     expect(screen.getByText("Fleet Live")).toBeTruthy();
   });
 
-  it("shows empty-state hint when no nodes have checked in", async () => {
+  it("shows unknown telemetry rather than inventing an empty healthy fleet", async () => {
     const C = await load();
     render(<C />);
     // EventSource mock never fires — nodes array stays empty; empty state should appear
-    const emptyMsg = screen.queryByText(/No Pi nodes have checked in yet/i);
+    const emptyMsg = screen.queryByText(/Fleet telemetry unavailable/i);
     expect(emptyMsg).toBeTruthy();
   });
 
