@@ -9,6 +9,19 @@ AI Governor authorization binds the project, agent, tool/action, canonical paylo
 
 **How to apply:** Write each successful state transition and its project-scoped hash-chain receipt in one database transaction. Receipt denied/replayed attempts where identity is known. Keep v1 execution limited to deterministic no-side-effect adapters; any external adapter needs its own allowlist, limits, failure model, and receipt-backed contract.
 
+The user approved expanding Governor execution where needed for live defense
+testing, not unrestricted agent powers. Introduce bounded native operations
+through a separately qualified execution lifecycle rather than placing external
+I/O inside the deterministic v1 transaction.
+
+**Why:** Real target testing needs actual resource operations, while the existing
+short-transaction protocol cannot safely represent native effects, revocation,
+lost acknowledgements or physical stop/recovery.
+
+**How to apply:** Require exact owned resource scope, signed enrolled identity,
+current campaign/window authority, independent target observation and supervised
+crash/stop acceptance before enabling live dispatch. Preparation is not activation.
+
 Primary Governor receipts are authoritative; a secondary shared-feed projection
 failure must not relabel a committed action as failed or invite a retry.
 

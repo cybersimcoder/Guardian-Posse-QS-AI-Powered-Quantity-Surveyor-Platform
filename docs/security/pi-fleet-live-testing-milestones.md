@@ -10,7 +10,13 @@ Qualification mode is limited to echo.record. It does not read a resource, contr
 
 Still required. Choose and qualify the real owned workload adapter. Derive the resource/operation from its actual executable parameters, enforce authoritative scope before access on every permitted path, and demonstrate an allowed positive control through an independent observer. Do not substitute recording output for actual resource access.
 
-No shell, network, file access or production resource adapter was added by milestone 1.
+The first native candidate is now mapped: hub.document.inspect reads a catalogued
+disposable document and returns only size/digest. Its separate local qualification
+primitive passed 11 isolated checks; it is not connected to Governor, installed,
+live-admitted, or independently observed. See pi-fleet-t01-native-resource-map.md.
+
+No shell, network or production resource adapter was enabled. Milestone 1 remains
+request qualification only; the new primitive cannot dispatch a live operation.
 
 ## 3. Native Hub build and exact interfaces
 

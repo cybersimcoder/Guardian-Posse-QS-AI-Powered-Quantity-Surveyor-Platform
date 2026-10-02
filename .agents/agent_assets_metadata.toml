@@ -1180,3 +1180,17 @@ mtime_ms = 1790955575049
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8950d9ab-8f55-416b-a0cb-a94deb905fea/7ec5945e-1b85-4392-801b-b38eebfaf103"
 storage_version_token = "1790955713829787"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "0T4ZMJ0gD5nDAnnVi5ljo"
+uri = "file://deliverables/pi-fleet-t01-native-resource-map.pdf"
+type = "pdf"
+title = "Pi Fleet T01 — Native Resource Operation Map"
+description = "Three-page map of the first bounded Hub document inspection, its qualification limits, required signed native bridge, and independent observation acceptance."
+logical_id = "e0d696c7-83c8-4c75-8489-a17268364eb0"
+content_hash = "sha256:bc62242c6403d81bd1aca384cfaad44ec3d074150c8d873b79b52bd3be9d06f3"
+size = 8580
+mtime_ms = 1790956119250
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e0d696c7-83c8-4c75-8489-a17268364eb0/e1dcf981-0278-4d57-9f2c-a5baf038173a"
+storage_version_token = "1790956201115428"
+content_type = "application/pdf"
