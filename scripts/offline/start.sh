@@ -90,6 +90,9 @@ set +a
 NUCLEUS_ENCODER_PORT="${NUCLEUS_ENCODER_PORT:-7340}"
 NUCLEUS_DECODER_PORT="${NUCLEUS_DECODER_PORT:-7341}"
 GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
+# The API deep-health probe must follow the UI port this supervisor launches,
+# not its legacy independent default or an inherited probe-only override.
+export GQS_PORT="$GUARDIAN_PORT"
 
 # Create/refresh the local NC2 governance manifest only after the port gate.
 # This fingerprints local artifacts; it does not run a simulator or apply an

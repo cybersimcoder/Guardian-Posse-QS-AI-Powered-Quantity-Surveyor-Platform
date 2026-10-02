@@ -269,4 +269,38 @@ grep -q 'unsupported start.sh argument' <<<"$START_FLAG_OUT" ||
   fail "unknown startup flags need explicit error"
 pass "unsupported start flags fail before startup work"
 
+# Execute the real environment-resolution block only, with a synthetic root
+# and a stub collision gate. Never execute the rest of the host startup script.
+grep -Fxq 'export GQS_PORT="$GUARDIAN_PORT"' "$SCRIPT_DIR/start.sh" ||
+  fail "startup must export the selected UI port to the API health probe"
+START_PORT_BLOCK="$(awk '
+  /^_CALLER_PORT=/ { capture=1 }
+  capture { print }
+  /^export GQS_PORT=/ { exit }
+' "$SCRIPT_DIR/start.sh")"
+[[ "$START_PORT_BLOCK" == *'_CALLER_PORT='* ]] ||
+  fail "startup environment-resolution block was not found"
+mkdir -p "$TMP/startup-root/scripts/offline"
+printf '#!/bin/bash\nexit 0\n' \
+  > "$TMP/startup-root/scripts/offline/check-hub-port-collisions.sh"
+printf '\n' > "$TMP/startup-default.env"
+printf 'GUARDIAN_PORT=9004\nGQS_PORT=5175\n' > "$TMP/startup-custom.env"
+check_startup_probe_port() {
+  local expected="$1" env_file="$2"
+  shift 2
+  env -u PORT -u GUARDIAN_PORT -u GQS_PORT \
+    -u NUCLEUS_ENCODER_PORT -u NUCLEUS_DECODER_PORT \
+    REPO_ROOT="$TMP/startup-root" OFFLINE_ENV_FILE="$env_file" \
+    EXPECTED_GQS="$expected" "$@" bash -eu -c "$START_PORT_BLOCK
+bash -eu -c '[[ \"\$GQS_PORT\" == \"\$EXPECTED_GQS\" ]]'
+" > /dev/null ||
+    fail "API child must inherit the actually selected Guardian QS port"
+}
+check_startup_probe_port 5173 "$TMP/startup-default.env"
+check_startup_probe_port 5173 "$TMP/startup-default.env" GQS_PORT=5175
+check_startup_probe_port 9004 "$TMP/startup-custom.env"
+check_startup_probe_port 9010 "$TMP/startup-custom.env" GUARDIAN_PORT=9010
+check_startup_probe_port 9004 "$TMP/startup-custom.env" GUARDIAN_PORT=
+pass "API probe inherits default, local, and caller-selected UI ports despite stale probe overrides"
+
 echo "PASS: focused Hub listener collision checks"

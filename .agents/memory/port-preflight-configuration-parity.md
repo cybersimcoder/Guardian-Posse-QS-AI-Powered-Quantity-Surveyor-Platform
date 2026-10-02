@@ -31,3 +31,17 @@ second startup stack rather than repairing the active API.
 **How to apply:** Identify the listener's checkout, runtime mode, and supervising
 job before restarting it. Keep reverse-proxy upstream selection separate from
 service ownership; changing a proxy target does not authorize another runtime.
+
+For a full Hub supervised installation, the selected web-runtime port owns the
+health-probe expectation; an independent probe default is not authority to move
+an already healthy web service.
+
+**Why:** A native Hub reported degraded web health while the web app answered
+both directly and through nginx. The probe was checking a different default
+port. Moving the working application would have changed more of the installation
+than correcting the diagnostic contract.
+
+**How to apply:** Pass the supervisor's actual selected web port to its API
+child after local configuration and caller overrides resolve. Keep explicit
+nondefault-port behavior and child-environment inheritance under regression
+tests; verify the corrected probe on the physical target before claiming health.
