@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
@@ -256,9 +256,11 @@ function CompletionStatus({ clerkSubject, clerkLoaded = true, clerkMode = false,
     };
     window.addEventListener('gp-auth-changed', syncToken);
     window.addEventListener('gp-auth-session-error', sessionError);
+    window.addEventListener('gp-auth-session-status', sessionError);
     return () => {
       window.removeEventListener('gp-auth-changed', syncToken);
       window.removeEventListener('gp-auth-session-error', sessionError);
+      window.removeEventListener('gp-auth-session-status', sessionError);
     };
   }, [clerkSubject]);
 
@@ -454,6 +456,9 @@ function ClerkSessionNotice() {
 /** Keep user-scoped API sessions and React Query data bound to one Clerk subject. */
 function ClerkAuthLifecycle() {
   const { addListener, signOut } = useClerk();
+  const { getToken: getClerkToken } = useAuth();
+  const getClerkTokenRef = useRef(getClerkToken);
+  getClerkTokenRef.current = getClerkToken;
   const { user, isLoaded } = useUser();
   const queryClient = useQueryClient();
   const previousUserIdRef = useRef<string | null | undefined>(undefined);
@@ -542,8 +547,9 @@ function ClerkAuthLifecycle() {
       clerkSessionTokenRef.current = null;
       clearToken({ requestClerkSignOut: false });
       try {
-        const exchangeWithSignal = exchangeClerkSession as (apiBase: string, signal?: AbortSignal) => Promise<string>;
-        const token = await exchangeWithSignal(getApiBase(), requestController.signal);
+        const token = await exchangeClerkSession(
+          getApiBase(), requestController.signal, () => getClerkTokenRef.current(),
+        );
         if (!isCurrentRequest()) return;
         const claims = decodeTokenPayload(token);
         if (claims?.source !== 'clerk' || claims.clerkUserId !== userId) {
@@ -568,6 +574,9 @@ function ClerkAuthLifecycle() {
             retryNotBefore = Math.max(retryNotBefore, Date.now() + retryAfterMs);
           }
           if (retryable && automaticRetryCount < MAX_CLERK_AUTO_RETRIES) {
+            retainClerkSessionFailure(userId, status === 408
+              ? 'The sign-in request timed out. Retrying automatically; you can also sign out and try again.'
+              : 'The API session is temporarily unavailable. Retrying automatically.');
             automaticRetryCount += 1;
             clearRefreshTimer();
             refreshTimer = window.setTimeout(() => {
@@ -584,6 +593,8 @@ function ClerkAuthLifecycle() {
               ? 'Verify an email address on your Clerk account, then retry the API session.'
               : error instanceof ClerkExchangeError && error.status === 401
                 ? 'The Clerk session was not accepted by the API. Sign in again or retry.'
+                : error instanceof ClerkExchangeError && error.status === 408
+                  ? 'The sign-in request timed out. Check the connection, then retry the session.'
                 : 'Could not establish a verified API session. Check the connection, then retry.';
             retainClerkSessionFailure(userId, message);
             window.dispatchEvent(new CustomEvent('gp-auth-session-error', { detail: { userId, message } }));

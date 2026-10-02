@@ -20,3 +20,9 @@ Owner-scoped email identity must come from a Clerk-verified address. Custom user
 **Why:** A signed session proves its subject, not ownership of an attached unverified email or authority asserted through a customizable alias claim. Email-keyed evidence joins could otherwise select another person's records.
 
 **How to apply:** Require server-side verified email resolution, retain the canonical subject in exchanged sessions, and invalidate pending exchanges immediately on account-change events. Terminal exchange failures stop automatic refresh; transient failures use bounded delayed retries and an explicit user retry.
+
+Bound the entire browser-to-API session handoff, including SDK credential acquisition and response parsing, not just the network request. Keep server verification authoritative when using an SDK-issued bearer credential instead of relying exclusively on cookies.
+
+**Why:** A pending handoff can leave the completion page waiting indefinitely and make a retry button ineffective. A loaded Clerk user alone does not prove that the API received an acceptable credential.
+
+**How to apply:** Account changes must cancel pending work; failures must survive route transitions and remain visible. Automated checks of these states do not establish that an existing user's published browser session now works.

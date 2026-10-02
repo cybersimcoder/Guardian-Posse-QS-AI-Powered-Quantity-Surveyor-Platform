@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiHeaders, getStoredToken } from './api';
-import { authRetryDelayMs, ClerkExchangeError, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken } from './auth';
+import { authRetryDelayMs, CLERK_EXCHANGE_TIMEOUT_MS, ClerkExchangeError, clerkProxyUrlForEnvironment, exchangeClerkSession, getToken, hasClerkProviderConfig, setToken } from './auth';
 
 afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe('API auth session', () => {
@@ -44,6 +45,7 @@ describe('API auth session', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api-base/api/auth/clerk-exchange', {
       method: 'POST',
       credentials: 'same-origin',
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -75,7 +77,58 @@ describe('API auth session', () => {
       expect((error as ClerkExchangeError).retryAfterMs).toBe(70000);
     }
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/clerk-exchange', {
-      method: 'POST', credentials: 'same-origin', signal: controller.signal,
+      method: 'POST', credentials: 'same-origin', signal: expect.any(AbortSignal),
     });
+  });
+
+  it('sends the SDK session credential, never a stored API token or client identity', async () => {
+    setToken('older-platform-token');
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ token: 'exchanged-api-token' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(exchangeClerkSession('', undefined, async () => 'sdk-credential')).resolves.toBe('exchanged-api-token');
+    expect(fetchMock).toHaveBeenCalledWith('/api/auth/clerk-exchange', {
+      method: 'POST', credentials: 'same-origin', signal: expect.any(AbortSignal),
+      headers: { Authorization: 'Bearer sdk-credential' },
+    });
+  });
+
+  it.each(['credential', 'network', 'body'])('bounds a stalled %s step', async (step) => {
+    vi.useFakeTimers();
+    const pending = new Promise<never>(() => {});
+    const fetchMock = vi.fn().mockImplementation(() => step === 'network'
+      ? pending : Promise.resolve({ ok: true, json: () => pending }));
+    vi.stubGlobal('fetch', fetchMock);
+    const request = exchangeClerkSession('', undefined,
+      () => step === 'credential' ? pending : Promise.resolve('sdk-credential'));
+    const result = expect(request).rejects.toMatchObject({ status: 408, message: 'clerk_exchange_timeout' });
+    await vi.advanceTimersByTimeAsync(CLERK_EXCHANGE_TIMEOUT_MS);
+    await result;
+    if (step === 'credential') expect(fetchMock).not.toHaveBeenCalled();
+    else expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('cancels on an account switch even when token acquisition is stalled', async () => {
+    const controller = new AbortController();
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    let resolveToken!: (token: string) => void;
+    const request = exchangeClerkSession('', controller.signal, () => new Promise(resolve => { resolveToken = resolve; }));
+    const result = expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    controller.abort();
+    await result;
+    resolveToken('previous-account-credential');
+    await Promise.resolve();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('does not exchange when the signed-in SDK cannot supply a credential', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(exchangeClerkSession('', undefined, async () => null))
+      .rejects.toMatchObject({ status: 503, message: 'clerk_token_unavailable' });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

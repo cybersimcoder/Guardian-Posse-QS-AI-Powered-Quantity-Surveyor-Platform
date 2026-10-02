@@ -87,25 +87,62 @@ export function clearToken(options: { requestClerkSignOut?: boolean } = {}): voi
   }
 }
 
-/** Exchange the browser's verified Clerk session cookie for the API JWT.
- * The server derives the subject and email from its verified Clerk session.
+export const CLERK_EXCHANGE_TIMEOUT_MS = 15_000;
+
+/** Clerk verifies the browser credential server-side; no client identity fields
+ * are trusted. Bound SDK token acquisition, network I/O, and body parsing alike.
  */
-export async function exchangeClerkSession(apiBase: string, signal?: AbortSignal): Promise<string> {
-  const response = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
-    method: 'POST',
-    credentials: 'same-origin',
-    ...(signal ? { signal } : {}),
+export async function exchangeClerkSession(
+  apiBase: string,
+  signal?: AbortSignal,
+  getClerkToken?: () => Promise<string | null>,
+): Promise<string> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let onAbort: (() => void) | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    onAbort = () => {
+      controller.abort();
+      reject(new DOMException('Session request cancelled.', 'AbortError'));
+    };
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+    signal?.addEventListener('abort', onAbort, { once: true });
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new ClerkExchangeError(408, 'clerk_exchange_timeout'));
+    }, CLERK_EXCHANGE_TIMEOUT_MS);
   });
-  const result = await response.json().catch(() => ({})) as { token?: string; error?: string; retryAfterMs?: unknown };
-  if (!response.ok) {
-    throw new ClerkExchangeError(
-      response.status,
-      result.error ?? `Clerk session exchange failed (HTTP ${response.status}).`,
-      authRetryDelayMs(response, result) ?? undefined,
-    );
+  try {
+    const request = (async () => {
+      if (controller.signal.aborted) throw new DOMException('Session request cancelled.', 'AbortError');
+      const credential = getClerkToken ? await getClerkToken() : null;
+      if (controller.signal.aborted) throw new DOMException('Session request cancelled.', 'AbortError');
+      if (getClerkToken && !credential) throw new ClerkExchangeError(503, 'clerk_token_unavailable');
+      const response = await fetch(`${apiBase}/api/auth/clerk-exchange`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        signal: controller.signal,
+        ...(credential ? { headers: { Authorization: `Bearer ${credential}` } } : {}),
+      });
+      const result = await response.json().catch(() => ({})) as { token?: string; error?: string; retryAfterMs?: unknown };
+      if (!response.ok) {
+        throw new ClerkExchangeError(
+          response.status,
+          result.error ?? `Clerk session exchange failed (HTTP ${response.status}).`,
+          authRetryDelayMs(response, result) ?? undefined,
+        );
+      }
+      if (!result.token) throw new Error('Clerk session exchange returned no API token.');
+      return result.token;
+    })();
+    return await Promise.race([deadline, request]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    if (onAbort) signal?.removeEventListener('abort', onAbort);
   }
-  if (!result.token) throw new Error('Clerk session exchange returned no API token.');
-  return result.token;
 }
 
 /** Decode the stored JWT payload without verifying the signature (client-side only). */

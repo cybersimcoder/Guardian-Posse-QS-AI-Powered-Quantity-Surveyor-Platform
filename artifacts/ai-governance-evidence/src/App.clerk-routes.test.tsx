@@ -7,6 +7,7 @@ const clerkState = vi.hoisted(() => ({
   user: null as { id: string } | null,
   isLoaded: true,
   listener: null as ((state: { user: { id: string } | null }) => void) | null,
+  getToken: vi.fn<() => Promise<string | null>>(),
 }));
 
 vi.mock('@clerk/react', async () => {
@@ -47,6 +48,7 @@ vi.mock('@clerk/react', async () => {
       signOut: vi.fn(),
     }),
     useUser: () => ({ user: clerkState.user, isLoaded: clerkState.isLoaded }),
+    useAuth: () => ({ getToken: clerkState.getToken }),
   };
 });
 
@@ -74,6 +76,7 @@ beforeEach(() => {
   clerkState.user = null;
   clerkState.isLoaded = true;
   clerkState.listener = null;
+  clerkState.getToken.mockReset().mockResolvedValue('clerk-sdk-session-credential');
 });
 
 afterEach(() => {
@@ -321,7 +324,7 @@ describe('configured Clerk routes', () => {
     const { default: App } = await import('./App');
     const { rerender } = render(<App />);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await act(async () => {
       clerkState.listener?.({ user: { id: 'user_current_subject' } });
       resolveOldExchange({
@@ -360,7 +363,7 @@ describe('configured Clerk routes', () => {
     const { default: App } = await import('./App');
     const { rerender } = render(<App />);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await act(async () => {
       clerkState.user = { id: 'same_clerk_subject' };
       rerender(<App />);
@@ -426,6 +429,38 @@ describe('configured Clerk routes', () => {
     expect(localStorage.getItem('gp_session_token')).toBe(verifiedToken);
   });
 
+  it('ends a stalled completion request, bounds retries, and recovers on manual retry', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn<(_url: string, _init?: RequestInit) => Promise<{
+      ok: boolean; json: () => Promise<{ token: string }>;
+    }>>(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+    clerkState.user = { id: 'stalled_completion_actor' };
+    window.history.replaceState({}, '', '/ai-governance-evidence/auth/complete');
+    vi.resetModules();
+    const { default: App } = await import('./App');
+    render(<App />);
+    await act(async () => { await vi.advanceTimersByTimeAsync(15_000); });
+    expect(screen.getByRole('heading', { name: 'Could not finish sign-in' })).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toMatch(/timed out.*retrying automatically/i);
+    expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(screen.getAllByRole('alert').some(element => /timed out.*retry the session/i.test(element.textContent ?? ''))).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    fetchMock.mockImplementation(() => Promise.resolve({
+      ok: true, json: async () => ({ token: tokenForUser('stalled_completion_actor') }),
+    }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Retry session' })[0]);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(screen.getByTestId('auth-protected-ready')).toBeTruthy();
+    expect(window.location.pathname).toBe('/ai-governance-evidence/dashboard');
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+      headers: { Authorization: 'Bearer clerk-sdk-session-credential' },
+    });
+  });
+
   it('keeps a rejected Clerk exchange on an explicit error state, never on public home', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: false,
@@ -487,7 +522,7 @@ describe('configured Clerk routes', () => {
 
     render(<App />);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId('auth-protected-ready')).toBeNull();
     expect(screen.getByText(/finishing sign-in/i)).toBeTruthy();
     resolveExchange({ ok: true, json: async () => ({ token: tokenForUser('reload_subject') }) });
