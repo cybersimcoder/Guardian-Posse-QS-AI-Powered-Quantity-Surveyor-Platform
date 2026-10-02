@@ -21,3 +21,16 @@ Recover the normal environment with a fresh Terminal tab rather than guessing
 custom toolchain paths. Use absolute system-tool paths for recovery checks, and
 distinguish a failed check from a confirmed negative result. Bash scripts do not
 have this tied-variable behavior; do not rewrite them merely for using `path`.
+
+Treat host-mutating command input and completed diagnostic output as separate
+states. A startup-wait message is not completion, and a `heredoc>` prompt means
+the shell is still collecting command input.
+
+**Why:** Re-pasting a repair while its first execution waits can queue a second
+restart even when the file patch itself is idempotent.
+
+**How to apply:** Prefer separate, short read-only verification after a one-time
+mutation. Never request another copy of a waiting repair. Cancel an unintended
+unfinished heredoc with Control+C; do not close its delimiter, which would
+execute the collected command. Require final status output before declaring
+target acceptance.

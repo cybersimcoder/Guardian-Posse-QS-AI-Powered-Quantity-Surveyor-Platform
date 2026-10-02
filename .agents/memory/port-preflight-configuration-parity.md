@@ -40,6 +40,8 @@ an already healthy web service.
 both directly and through nginx. The probe was checking a different default
 port. Moving the working application would have changed more of the installation
 than correcting the diagnostic contract.
+Native target acceptance confirmed that the probe could recover without
+changing the web listener.
 
 **How to apply:** Pass the supervisor's actual selected web port to its API
 child after local configuration and caller overrides resolve. Keep explicit
