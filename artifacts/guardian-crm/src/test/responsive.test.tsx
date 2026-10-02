@@ -86,10 +86,11 @@ describe('Responsive Component Invariants', () => {
     });
   });
 
-  it('SovereignPiFleet applies grid stacking and min-h-[44px] touch targets', async () => {
+  it('SovereignPiFleet keeps its public stacked header and touch targets when signed out', async () => {
     const { container } = renderWithProviders(<SovereignPiFleet />);
     await waitFor(() => {
-      expect(container.innerHTML).toContain('grid-cols-2');
+      expect(container.innerHTML).toContain('flex-col sm:flex-row');
+      expect(container.innerHTML).toContain('h-11');
     });
   });
 
@@ -148,7 +149,8 @@ describe('Responsive Component Invariants', () => {
   it('PlatformAlignment applies stacked tables/panels', async () => {
     const { container } = renderWithProviders(<PlatformAlignment />);
     await waitFor(() => {
-      expect(container.innerHTML).toContain('flex-row');
+      expect(container.innerHTML).toContain('sm:grid-cols-3');
+      expect(container.innerHTML).toContain('private-panels-auth-pending');
     });
   });
 });

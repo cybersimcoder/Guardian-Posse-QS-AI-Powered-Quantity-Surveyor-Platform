@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { getGpSessionToken } from "@/lib/gp-auth";
+import { useGpToken } from "@/hooks/useGpToken";
 
 const getApiBase = () => {
   const base = import.meta.env.BASE_URL ?? "/";
@@ -8,7 +10,7 @@ const getApiBase = () => {
 };
 
 const customFetch = async <T>(url: string, options?: RequestInit): Promise<T> => {
-  const token = localStorage.getItem("gp_token");
+  const token = getGpSessionToken();
   const headers = new Headers(options?.headers);
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
@@ -63,9 +65,11 @@ export type GetClientsResponse = {
 };
 
 export const useGetClients = () => {
+  const token = useGpToken();
   return useQuery<GetClientsResponse>({
     queryKey: ["/api/crm/clients"],
-    queryFn: () => customFetch<GetClientsResponse>(`${getApiBase()}/api/crm/clients`)
+    queryFn: () => customFetch<GetClientsResponse>(`${getApiBase()}/api/crm/clients`),
+    enabled: Boolean(token),
   });
 };
 
@@ -107,10 +111,11 @@ export type GetClientDetailResponse = {
 };
 
 export const useGetClientDetail = (id: number) => {
+  const token = useGpToken();
   return useQuery<GetClientDetailResponse>({
     queryKey: ["/api/crm/clients", id],
     queryFn: () => customFetch<GetClientDetailResponse>(`${getApiBase()}/api/crm/clients/${id}`),
-    enabled: !!id
+    enabled: !!id && Boolean(token)
   });
 };
 

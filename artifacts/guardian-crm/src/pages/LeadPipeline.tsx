@@ -1,10 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useAuth } from "@clerk/react";
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useGpToken } from "@/hooks/useGpToken";
-function getGpToken(): string | null {
-  try { return localStorage.getItem("gp_token"); } catch { return null; }
-}
+import { useGpAuthState } from "@/lib/gp-auth";
 import {
   Mail, Building2, MessageSquare, Globe, Calendar, Download,
   TrendingUp, DollarSign, Target, Trophy, CheckCircle2, UserPlus,
@@ -72,12 +69,12 @@ const SOURCE_COLORS: Record<string, string> = {
 };
 
 const CONTRACT_LS_KEY = "gqs-bd-pipeline";
-function loadContracts(): ContractState {
-  try { return JSON.parse(localStorage.getItem(CONTRACT_LS_KEY) ?? "{}"); }
+function loadContracts(scope: string): ContractState {
+  try { return JSON.parse(localStorage.getItem(`${CONTRACT_LS_KEY}:${scope}`) ?? "{}"); }
   catch { return {}; }
 }
-function saveContracts(c: ContractState) {
-  try { localStorage.setItem(CONTRACT_LS_KEY, JSON.stringify(c)); } catch {}
+function saveContracts(scope: string, c: ContractState) {
+  try { localStorage.setItem(`${CONTRACT_LS_KEY}:${scope}`, JSON.stringify(c)); } catch {}
 }
 
 function fmtVal(n: number) {
@@ -124,25 +121,20 @@ function PromoteResult({ result, onDismiss }: { result: { name: string | null; a
   );
 }
 
-type GetToken = () => Promise<string | null>;
 export default function LeadPipeline() {
-  if (CLERK_KEY) return <LeadPipelineWithClerk />;
-  return <LeadPipelineImpl getToken={async () => null} />;
+  const token = useGpToken();
+  const auth = useGpAuthState();
+  const cacheScope = auth.subject ? `clerk:${auth.subject}` : auth.status === "ready" ? "platform" : "signed-out";
+  return <LeadPipelineImpl key={cacheScope} token={token} authSubject={auth.subject} cacheScope={cacheScope} />;
 }
 
-function LeadPipelineWithClerk() {
-  const { getToken } = useAuth();
-  return <LeadPipelineImpl getToken={getToken} />;
-}
-
-const CLERK_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-
-function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
+function LeadPipelineImpl({ token, authSubject, cacheScope }: { token: string | null; authSubject: string | null; cacheScope: string }) {
   const qc = useQueryClient();
+  const leadsQueryKey = ["/api/leads", "protected", authSubject] as const;
 
   // Contract values: optimistic localStorage cache, synced from DB on load, persisted to DB on change.
-  const [contracts, setContracts] = useState<ContractState>(loadContracts);
-  useEffect(() => { saveContracts(contracts); }, [contracts]);
+  const [contracts, setContracts] = useState<ContractState>(() => loadContracts(cacheScope));
+  useEffect(() => { saveContracts(cacheScope, contracts); }, [cacheScope, contracts]);
 
   // Debounce timer ref per-lead
   const cvTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
@@ -152,9 +144,9 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
 
   // ── Fetch leads using Clerk session token ────────────────────────────────
   const { data: leads = [], isLoading, isError, error } = useQuery<Lead[]>({
-    queryKey: ["/api/leads", "protected"],
+    queryKey: leadsQueryKey,
+    enabled: Boolean(token),
     queryFn: async () => {
-      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -185,7 +177,6 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
 
   // ── Contract value PATCH (debounced server-side persist) ─────────────────
   const cvMutationFn = useCallback(async ({ id, contractValue }: { id: number; contractValue: number }) => {
-    const token = await getToken();
     const res = await fetch(`${API_BASE}/api/leads/${id}`, {
       method: "PATCH",
       headers: {
@@ -196,12 +187,12 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
     });
     if (!res.ok) throw new Error("Contract value update failed");
     return res.json() as Promise<Lead>;
-  }, [getToken]);
+  }, [token]);
 
   const cvMutation = useMutation({
     mutationFn: cvMutationFn,
     onSuccess: (updated) => {
-      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+      qc.setQueryData<Lead[]>(leadsQueryKey, (old = []) =>
         old.map(l => l.id === updated.id ? updated : l)
       );
     },
@@ -220,7 +211,6 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
   // ── Stage mutation (server-side persist) ────────────────────────────────
   const stageMutation = useMutation({
     mutationFn: async ({ id, followupStage }: { id: number; followupStage: string }) => {
-      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads/${id}`, {
         method: "PATCH",
         headers: {
@@ -233,7 +223,7 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
       return res.json() as Promise<Lead>;
     },
     onSuccess: (updated) => {
-      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+      qc.setQueryData<Lead[]>(leadsQueryKey, (old = []) =>
         old.map(l => l.id === updated.id ? updated : l)
       );
     },
@@ -243,7 +233,6 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
   async function promote(lead: Lead) {
     setPromotingId(lead.id);
     try {
-      const token = await getToken();
       const res = await fetch(`${API_BASE}/api/leads/${lead.id}/promote`, {
         method: "POST",
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
@@ -252,7 +241,7 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
       const json = await res.json();
       setPromoteResult({ name: lead.name, alreadyExisted: json.alreadyExisted });
       // Update lead as qualified in local cache
-      qc.setQueryData<Lead[]>(["/api/leads", "protected"], (old = []) =>
+      qc.setQueryData<Lead[]>(leadsQueryKey, (old = []) =>
         old.map(l => l.id === lead.id ? { ...l, isQualified: true, followupStage: "qualified" } : l)
       );
     } catch (err) {
@@ -299,7 +288,7 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
   useEffect(() => {
     if (leads.length === 0) return;
     try {
-      localStorage.setItem("gqs-bd-analytics", JSON.stringify({
+      localStorage.setItem(`gqs-bd-analytics:${cacheScope}`, JSON.stringify({
         pipelineValue: analytics.pipelineValue, wonRevenue: analytics.wonRevenue,
         winRatePct: analytics.winRatePct, winValueRatePct: analytics.winValueRatePct,
         avgDealSize: analytics.avgDealSize, winCount: analytics.winCount,
@@ -307,7 +296,7 @@ function LeadPipelineImpl({ getToken }: { getToken: GetToken }) {
         updatedAt: new Date().toISOString(),
       }));
     } catch {}
-  }, [analytics, leads.length]);
+  }, [analytics, leads.length, cacheScope]);
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">

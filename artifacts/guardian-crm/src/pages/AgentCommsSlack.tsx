@@ -4,6 +4,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { getGpSessionToken } from "@/lib/gp-auth";
+import { useGpToken } from "@/hooks/useGpToken";
 import {
   MessageSquare, Radio, Wifi, WifiOff, RefreshCw, Plus, Trash2,
   CheckCircle2, AlertCircle, Clock, Send, Hash, Activity,
@@ -20,7 +22,7 @@ function getApiBase() {
 function apiHeaders(extra?: Record<string, string>): Record<string, string> {
   const h: Record<string, string> = { "Content-Type": "application/json" };
   try {
-    const token = localStorage.getItem("gp_token");
+    const token = getGpSessionToken();
     if (token) h["Authorization"] = `Bearer ${token}`;
   } catch { /* localStorage unavailable (SSR / private browsing) */ }
   return { ...h, ...(extra ?? {}) };
@@ -109,20 +111,28 @@ export default function AgentCommsSlack() {
   const [addSaving,  setAddSaving]  = useState(false);
   const [expandedMsg, setExpandedMsg] = useState<string | null>(null);
   const [filterCh,   setFilterCh]   = useState<string>("all");
+  const sessionToken = useGpToken();
 
   const load = useCallback(async () => {
+    if (!sessionToken) {
+      setChannels([]);
+      setMessages([]);
+      setSyncLog([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [chR, msgR, syncR] = await Promise.all([
-        fetch(`${base}/api/slack/channels`,       { headers: apiHeaders() }),
-        fetch(`${base}/api/slack/feed?limit=30`,  { headers: apiHeaders() }),
-        fetch(`${base}/api/slack/sync-log`,        { headers: apiHeaders() }),
+        fetch(`${base}/api/slack/channels`,       { headers: { ...apiHeaders(), Authorization: `Bearer ${sessionToken}` } }),
+        fetch(`${base}/api/slack/feed?limit=30`,  { headers: { ...apiHeaders(), Authorization: `Bearer ${sessionToken}` } }),
+        fetch(`${base}/api/slack/sync-log`,        { headers: { ...apiHeaders(), Authorization: `Bearer ${sessionToken}` } }),
       ]);
       if (chR.ok)   { const d = await chR.json();   setChannels(d.channels ?? []); }
       if (msgR.ok)  { const d = await msgR.json();  setMessages(d.messages ?? []); }
       if (syncR.ok) { const d = await syncR.json(); setSyncLog(d.syncs ?? []); }
     } finally { setLoading(false); }
-  }, [base]);
+  }, [base, sessionToken]);
 
   useEffect(() => { load(); }, [load]);
 

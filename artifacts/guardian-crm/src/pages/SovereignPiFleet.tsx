@@ -4,8 +4,10 @@
  * GP-#1847–#1853 · FPEH-CR / GHUB-CR / MNTX-CR / PTEX-CR / PCMS-CR / PQPI-CR / CCPI-CR
  */
 
-import { useEffect, useState, useCallback, useSyncExternalStore } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Cpu, RefreshCw, AlertTriangle, WifiOff, Clock, Hash, Wifi } from "lucide-react";
+import { useGpToken } from "@/hooks/useGpToken";
+import { getGpSessionToken } from "@/lib/gp-auth";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "/api-server";
 
@@ -62,19 +64,6 @@ function fleetIdentitySubject(token: string | null): string | null {
   } catch {
     return null;
   }
-}
-
-function useFleetAuthToken() {
-  return useSyncExternalStore((onChange) => {
-    window.addEventListener("storage", onChange);
-    window.addEventListener("focus", onChange);
-    const timer = window.setInterval(onChange, 500);
-    return () => {
-      window.removeEventListener("storage", onChange);
-      window.removeEventListener("focus", onChange);
-      window.clearInterval(timer);
-    };
-  }, () => localStorage.getItem("gp_token"), () => null);
 }
 
 function formatAge(ms: number): string {
@@ -172,7 +161,7 @@ export default function SovereignPiFleet() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date | null>(null);
-  const authToken = useFleetAuthToken();
+  const authToken = useGpToken();
   const authSubject = fleetIdentitySubject(authToken);
   const data = legacyResult?.token === authToken ? legacyResult.fleet : null;
   const [signedResult, setSignedResult] = useState<{
@@ -185,6 +174,12 @@ export default function SovereignPiFleet() {
 
   const load = useCallback(async () => {
     const token = authToken;
+    if (!token) {
+      setLegacyResult(null);
+      setError("Sign in to the CRM to load fleet status.");
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -195,16 +190,16 @@ export default function SovereignPiFleet() {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json() as FleetResponse;
-      if (localStorage.getItem("gp_token") === token) {
+      if (getGpSessionToken() === token) {
         setLegacyResult({ token, fleet: json });
         setLastRefresh(new Date());
       }
     } catch (err) {
-      if (localStorage.getItem("gp_token") === token) {
+      if (getGpSessionToken() === token) {
         setError(err instanceof Error ? err.message : "Fetch failed");
       }
     } finally {
-      if (localStorage.getItem("gp_token") === token) setLoading(false);
+      if (getGpSessionToken() === token) setLoading(false);
     }
   }, [authToken]);
 
@@ -225,17 +220,19 @@ export default function SovereignPiFleet() {
       if (!Array.isArray(json.nodes) || typeof json.freshnessSeconds !== "number") {
         throw new Error("Invalid owner-bound signed-fleet response");
       }
-      if (localStorage.getItem("gp_token") === token) {
+      if (getGpSessionToken() === token) {
         setSignedResult({ token, fleet: json, error: null });
       }
     } catch (err) {
-      if (localStorage.getItem("gp_token") === token) {
+      if (getGpSessionToken() === token) {
         setSignedResult({ token, fleet: null, error: err instanceof Error ? err.message : "Signed fleet fetch failed" });
       }
     }
   }, [authToken]);
 
   useEffect(() => {
+    setLegacyResult(null);
+    setError(null);
     void load();
     const interval = setInterval(() => void load(), 30_000); // auto-refresh every 30s
     return () => clearInterval(interval);

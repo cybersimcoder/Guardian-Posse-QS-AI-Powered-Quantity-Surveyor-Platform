@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
+import { setClerkAuthMode, setClerkIdentityLoaded } from "@/lib/gp-auth";
 
 import Dashboard from "@/pages/Dashboard";
 import ContactList from "@/pages/ContactList";
@@ -87,38 +88,25 @@ function Router() {
   );
 }
 
-// ── Clerk → custom GP JWT exchange ───────────────────────────────────────────
-// After Clerk signs the user in, exchange the Clerk userId for a SESSION_SECRET
-// JWT via /api/auth/clerk-exchange and store it in localStorage as "gp_token".
-// Protected API routes (requireAuth + requireAdmin) validate this custom JWT.
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+setClerkAuthMode(Boolean(clerkPubKey));
+
+// ── Clerk cookie → verified API session lifecycle ────────────────────────────
 function ClerkExchangeEffect() {
   const { user, isLoaded } = useUser();
-  const exchangedRef = useRef<string | null>(null);
+  const subject = user?.id ?? null;
+  const previousSubject = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    if (!isLoaded || !user?.id) return;
-    if (exchangedRef.current === user.id) return;
-    exchangedRef.current = user.id;
-    const apiBase = (import.meta.env.VITE_API_BASE as string) ?? "";
-    fetch(`${apiBase}/api/auth/clerk-exchange`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clerkUserId: user.id }),
-    })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (data?.token) {
-          localStorage.setItem("gp_token", data.token);
-          window.dispatchEvent(new Event("gp-auth-ready"));
-        }
-      })
-      .catch(() => { /* non-fatal */ });
-  }, [isLoaded, user?.id]);
+    if (previousSubject.current !== undefined && previousSubject.current !== subject) {
+      queryClient.clear();
+    }
+    if (isLoaded) previousSubject.current = subject;
+    setClerkIdentityLoaded(isLoaded, subject);
+  }, [isLoaded, subject]);
 
   return null;
 }
-
-const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
 function App() {
   const inner = (

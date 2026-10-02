@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { getGpSessionToken } from "@/lib/gp-auth";
 import {
   Brain, FileSearch, Network, DollarSign, Clock, Copy,
   Loader2, ChevronRight, ChevronDown, ChevronUp, AlertTriangle,
@@ -153,7 +154,7 @@ function cmAction(docType: string) {
 }
 
 function authHeaders(): Record<string, string> {
-  const token = localStorage.getItem("gp_token");
+  const token = getGpSessionToken();
   return {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -255,7 +256,7 @@ function DocDetectivePanel() {
     if (!text.trim() || loading) return;
     setLoading(true); setError(null); setResult(null);
     try {
-      if (!localStorage.getItem("gp_token")) {
+      if (!getGpSessionToken()) {
         throw new Error("Authentication required. Sign in, then run DocDetective again.");
       }
       const res = await fetch(`${getApiBase()}/api/contractor-forensics/detect`, {

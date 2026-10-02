@@ -1,3 +1,5 @@
+import { getGpSessionToken } from "./gp-auth";
+
 export type CuiEnclaveStatus = {
   ok: true;
   enclave: true;
@@ -126,7 +128,7 @@ export function getCuiEnclaveBase(): string | null {
 }
 
 export function getGpToken(): string | null {
-  return localStorage.getItem("gp_token");
+  return getGpSessionToken();
 }
 
 function encodeUtf8Base64(value: string): string {

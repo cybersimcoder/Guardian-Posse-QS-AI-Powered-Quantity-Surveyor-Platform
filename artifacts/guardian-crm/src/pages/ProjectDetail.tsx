@@ -5,6 +5,8 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { getGpSessionToken } from "@/lib/gp-auth";
+import { useGpToken } from "@/hooks/useGpToken";
 import {
   Globe, Shield, Zap, GitBranch, Brain, Loader2, ChevronDown,
   ChevronUp, CheckCircle2, AlertCircle, ArrowRight, Cpu, Lock,
@@ -722,13 +724,14 @@ type ContractKeyWorkspace = {
 
 function crmApiHeaders(json = false): HeadersInit {
   const headers: Record<string, string> = {};
-  const token = localStorage.getItem("gp_token");
+  const token = getGpSessionToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (json) headers["Content-Type"] = "application/json";
   return headers;
 }
 
 export function ContractKeysTab({ projectId, customerName }: { projectId: number; customerName: string }) {
+  const sessionToken = useGpToken();
   const [workspace, setWorkspace] = useState<ContractKeyWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -742,17 +745,30 @@ export function ContractKeysTab({ projectId, customerName }: { projectId: number
   const [scopes, setScopes] = useState(["governance:write", "governance:read"]);
   const endpoint = `${getApiBase()}/api/crm/projects/${projectId}/contract-keys`;
 
-  const load = async () => {
+  const load = async (signal?: AbortSignal) => {
+    if (!getGpSessionToken()) {
+      setWorkspace(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true); setError(null);
     try {
-      const response = await fetch(endpoint, { headers: crmApiHeaders() });
+      const response = await fetch(endpoint, { headers: crmApiHeaders(), ...(signal ? { signal } : {}) });
+      if (signal?.aborted) return;
       if (!response.ok) throw new Error("Unable to load customer keys");
       setWorkspace(await response.json() as ContractKeyWorkspace);
     } catch (reason) {
+      if (signal?.aborted) return;
       setError(reason instanceof Error ? reason.message : "Unable to load customer keys");
-    } finally { setLoading(false); }
+    } finally { if (!signal?.aborted) setLoading(false); }
   };
-  useEffect(() => { void load(); }, [projectId]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setWorkspace(null);
+    if (sessionToken) void load(controller.signal);
+    else { setLoading(false); setError(null); }
+    return () => controller.abort();
+  }, [projectId, sessionToken]);
 
   const mutate = async (path: string, body?: unknown) => {
     setBusy(path); setError(null);

@@ -11,7 +11,7 @@ afterEach(() => {
 
 describe("ProjectDetail customer contract keys", () => {
   it("issues a project-bound Pi key, shows the token once, and never stores it", async () => {
-    localStorage.setItem("gp_token", "session-token");
+    localStorage.setItem("gp_session_token", "session-token");
     const storageWrite = vi.spyOn(Storage.prototype, "setItem");
     const namespace = "crm-project:42";
     const workspace = {

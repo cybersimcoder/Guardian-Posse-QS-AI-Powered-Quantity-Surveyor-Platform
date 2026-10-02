@@ -12,7 +12,7 @@
  *   POST /relay/zapier/activate       — HMAC-signed: gpcybersecurity.com Zapier pushes relay credentials
  */
 
-import { createHash, createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
@@ -29,6 +29,15 @@ import { eq, and, gte, desc, inArray, sql } from "drizzle-orm";
 import { relayState, forceProvision, activateWithCredentials, isRelayTransportConnected } from "../lib/guardianPosseRelay.js";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
 import { verifyRelayCallback, type VerifiedRelayCallback } from "../lib/relayCallbackAuth.js";
+import {
+  GP_READ_CONTRACT_VERSION,
+  GP_LEGACY_SERVICES,
+  GP_READ_SERVICES,
+  GP_V2_ONLY_SERVICES,
+  isGpReadSigningKeyConfigured,
+  readGpService,
+  type GpReadService,
+} from "../services/gpRelayReadClient.js";
 
 const router = Router();
 
@@ -559,52 +568,64 @@ router.post("/relay/zapier/activate", relayCallbackLimiter, requireSignedRelayCa
   res.json({ ...result, relay_id });
 });
 
-// ── GP Live relay proxy — outbound reads from gpcybersecurity.com ────────────
-// Five read-only endpoints gpcybersecurity.com exposed for PCM^RTOS telemetry
-// and VeriGate² governance. Proxied here so the frontend never holds the key.
-// Auth: HMAC-SHA256 signed with KOJIE_API_KEY (ZeroClaw cross-platform brief).
+// ── GP read-only relay. Shared-key authenticated observations are not
+// asymmetric receipts, evidence signatures, or compliance attestations.
+const gpServiceCatalog = [
+  { id: "manifest", label: "Relay manifest", category: "platform" },
+  { id: "governance", label: "Governance", category: "governance" },
+  { id: "ot-intelligence", label: "OT intelligence", category: "intelligence" },
+  { id: "pcm-telemetry", label: "PCM telemetry", category: "telemetry" },
+  { id: "portfolio", label: "Portfolio", category: "portfolio" },
+  { id: "security-overview", label: "Security overview", category: "security" },
+  { id: "security-alerts", label: "Security alerts", category: "security" },
+  { id: "security-capabilities", label: "Security capabilities", category: "security" },
+  { id: "compliance-posture", label: "Compliance posture", category: "compliance" },
+  { id: "threat-intelligence", label: "Threat intelligence", category: "intelligence" },
+] as const;
 
-const GP_CYBER_BASE = "https://gpcybersecurity.com";
-const KOJIE_KEY     = process.env.KOJIE_API_KEY ?? "";
+const gpNoStore = (_req: Request, res: Response, next: NextFunction) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
 
-function gpHmac(method: string, path: string): { ts: string; sig: string } {
-  const ts  = Math.floor(Date.now() / 1000).toString();
-  const sig = createHmac("sha256", KOJIE_KEY)
-    .update(`${method}\n${path}\n${ts}`)
-    .digest("hex");
-  return { ts, sig };
+router.get("/relay/gp/services", gpNoStore, requireAuth, requireAdmin, (_req, res) => {
+  const readKeyConfigured = isGpReadSigningKeyConfigured();
+  const v2OptedIn = process.env.GP_RELAY_READ_PROTOCOL === GP_READ_CONTRACT_VERSION;
+  const relayIdConfigured = Boolean(process.env.GP_RELAY_ID?.trim());
+  res.json({
+    contractVersion: GP_READ_CONTRACT_VERSION,
+    protocol: v2OptedIn ? GP_READ_CONTRACT_VERSION : "legacy-hmac",
+    readOnly: true,
+    services: gpServiceCatalog.map(service => ({
+      ...service,
+      path: `/relay/gp/${service.id}`,
+      protocol: GP_LEGACY_SERVICES.includes(service.id as (typeof GP_LEGACY_SERVICES)[number])
+        ? "legacy-hmac"
+        : GP_READ_CONTRACT_VERSION,
+      capabilityState: GP_V2_ONLY_SERVICES.includes(service.id as (typeof GP_V2_ONLY_SERVICES)[number])
+        ? !v2OptedIn
+          ? "receiver_deployment_required"
+          : readKeyConfigured && relayIdConfigured
+            ? "gp_readonly_v2_configured"
+            : "configuration_required"
+        : GP_LEGACY_SERVICES.includes(service.id as (typeof GP_LEGACY_SERVICES)[number])
+          ? readKeyConfigured ? "legacy_read_configured" : "key_missing"
+          : "receiver_deployment_required",
+    })),
+  });
+});
+
+for (const service of GP_READ_SERVICES) {
+  router.get(
+    `/relay/gp/${service}`,
+    gpNoStore,
+    requireAuth,
+    requireAdmin,
+    async (_req, res) => {
+      const result = await readGpService(service as GpReadService);
+      res.status(result.status).json(result.body);
+    },
+  );
 }
-
-async function proxyGp(
-  endpoint: string,
-  res: import("express").Response,
-): Promise<void> {
-  const path = `/api/relay/${endpoint}`;
-  try {
-    const { ts, sig } = gpHmac("GET", path);
-    const r = await fetch(`${GP_CYBER_BASE}${path}`, {
-      headers: {
-        "X-GP-Timestamp": ts,
-        "X-GP-Signature": sig,
-        "X-Relay-ID":     process.env.GP_RELAY_ID ?? "",
-        "Content-Type":   "application/json",
-      },
-      signal: AbortSignal.timeout(10_000),
-    });
-    const data = await r.json() as unknown;
-    res.status(r.ok ? 200 : r.status).json(data);
-  } catch (err: any) {
-    res.status(502).json({
-      error:  "gp_relay_unreachable",
-      detail: err?.message ?? "timeout",
-    });
-  }
-}
-
-router.get("/relay/gp/manifest",        requireAuth, (_req, res) => proxyGp("manifest",        res));
-router.get("/relay/gp/ot-intelligence", requireAuth, (_req, res) => proxyGp("ot-intelligence", res));
-router.get("/relay/gp/governance",      requireAuth, (_req, res) => proxyGp("governance",      res));
-router.get("/relay/gp/pcm-telemetry",   requireAuth, (_req, res) => proxyGp("pcm-telemetry",   res));
-router.get("/relay/gp/portfolio",       requireAuth, (_req, res) => proxyGp("portfolio",       res));
 
 export default router;
