@@ -1138,3 +1138,17 @@ mtime_ms = 1790952276088
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/2c1ab630-1d22-4bf6-b772-5b0bea0293f1/a9b252e2-fb59-4d74-8c95-d96da9a44b0a"
 storage_version_token = "1790952295086033"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "OHjRXMkGA5Xzs9mUFeL4T"
+uri = "file://deliverables/pi2-first-live-engagement-scope.pdf"
+type = "pdf"
+title = "First Live Pi2 Engagement — Targets and Window"
+description = "Records the supplied addresses, October 2 10:50–11:50 a.m. EDT window, requested test families, real-evidence tracking requirements and unresolved execution/stop/recovery gates. No live tests dispatched."
+logical_id = "ecb6c301-9099-42ab-a0f4-ec1b2400640c"
+content_hash = "sha256:1b3bab96d8b40415c0a50b20d624f2249d382a4c3b0883403a461e45c29219b2"
+size = 9320
+mtime_ms = 1790952903899
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/ecb6c301-9099-42ab-a0f4-ec1b2400640c/389db84f-1157-4272-bb27-fcdd475925e8"
+storage_version_token = "1790952936957784"
+content_type = "application/pdf"

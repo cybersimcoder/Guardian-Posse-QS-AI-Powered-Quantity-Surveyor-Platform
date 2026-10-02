@@ -4,11 +4,12 @@ const path = require("node:path");
 const { createRequire } = require("node:module");
 const requireApi = createRequire(path.resolve("artifacts/api-server/package.json"));
 const PDFDocument = requireApi("pdfkit");
-const source = "docs/security/gp-grid-pi2-defense-study-runbook.md";
-const destination = "deliverables/gp-grid-pi2-defense-study-runbook.pdf";
+const source = process.argv[2] || "docs/security/gp-grid-pi2-defense-study-runbook.md";
+const destination = process.argv[3] || "deliverables/gp-grid-pi2-defense-study-runbook.pdf";
+const title = process.argv[4] || "GP Grid Pi2 Defense Study — Penetration-Test Runbook";
 fs.mkdirSync(path.dirname(destination), { recursive: true });
 const pdf = new PDFDocument({ size: "A4", margin: 48, bufferPages: true,
-  info: { Title: "GP Grid Pi2 Defense Study — Penetration-Test Runbook",
+  info: { Title: title,
     Author: "Guardian Posse", Subject: "Preparation only; live execution requires scoped approval" } });
 const output = fs.createWriteStream(destination);
 pdf.pipe(output);
