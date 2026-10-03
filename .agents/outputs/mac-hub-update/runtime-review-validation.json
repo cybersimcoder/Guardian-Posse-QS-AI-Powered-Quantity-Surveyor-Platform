@@ -1,0 +1,24 @@
+{
+  "environment": "Linux, isolated workspace packages, reused installed third-party dependencies; no fresh frozen-lock or hardware acceptance",
+  "nodeRegressions": 24,
+  "apiRegressions": 78,
+  "guardianUiRegressions": 43,
+  "installerEnvironmentAssertions": 39,
+  "strictOfflineGroups": 8,
+  "nucleusBuild": "PASSED",
+  "sharedReferenceBuild": "PASSED",
+  "apiBuild": "PASSED",
+  "guardianUiBuild": "PASSED",
+  "guardianUiTypecheck": "PASSED",
+  "apiTypecheck": {
+    "status": "FAILED",
+    "errors": 27,
+    "files": [
+      "artifacts/api-server/src/routes/recruiting-scout-priorities.ts",
+      "artifacts/api-server/src/routes/white-label-installation-receipts.ts",
+      "artifacts/api-server/src/services/scoutPriorities.ts"
+    ],
+    "note": "These three modules are inherited unchanged from the review parent; installation remains blocked."
+  },
+  "nativeAcceptance": "NOT_VERIFIED"
+}

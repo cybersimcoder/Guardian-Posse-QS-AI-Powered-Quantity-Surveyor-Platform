@@ -1208,3 +1208,17 @@ mtime_ms = 1791064675987
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/46ec5a1e-385e-4ccc-8f81-2b81ab1c8f9b/cec53049-464e-4a92-ac4d-b4fd9c7205fc"
 storage_version_token = "1791064731893350"
 content_type = "text/html"
+
+[[outputs]]
+id = "PdZY1Eh3G1Tg-IWXmXcpG"
+uri = "file://.agents/outputs/mac-hub-update/runtime-review-handoff.html"
+type = "html"
+title = "Mac Hub LAN/runtime — verified private review handoff"
+description = "Exact private source pin, integrity checks, optional collision-safe Mac staging commands, validation results and installation blockers. No installer or service cutover has been run."
+logical_id = "d42ef3f5-dea4-4454-bb5d-b9abab8fce87"
+content_hash = "sha256:aa81186c265165a457f93888a87655210bedf4d5afd90e606c02742a57ecd467"
+size = 5744
+mtime_ms = 1791067412664
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d42ef3f5-dea4-4454-bb5d-b9abab8fce87/0ed6e929-a86f-46c6-8934-5944027c8db1"
+storage_version_token = "1791067470064824"
+content_type = "text/html"

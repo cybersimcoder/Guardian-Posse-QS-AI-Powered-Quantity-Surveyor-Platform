@@ -44,6 +44,24 @@ acceptance remain separate gates. Source checksums and Linux fixture tests do
 not satisfy those gates. Do not use the white-label auto-update applier for an
 unverified source snapshot.
 
+### Full Mac/LAN runtime source staged for review
+
+- Private branch: `review/mac-hub-lan-runtime-c1ce0abb74aa`
+- Immutable source: `c1ce0abb74aaf081e71f16b44974f80d3e645b33`
+- Review parent: `3443b37908335e0e350aa75eac9dcc24de3dbf38`
+- Selected changes: 74 files; integrity manifest: 7,193 source inputs.
+- GitHub master was not advanced. Uploaded blobs, the entire resulting Git tree,
+  and required command files at the exact pin were verified.
+- Core API and Guardian UI builds and Guardian UI typecheck passed in isolated
+  source. Focused Linux regressions passed.
+- API typecheck failed with 27 diagnostics in three unchanged inherited
+  recruiting/installation-receipt files. Installation remains blocked.
+
+This is the prior complete review source plus a curated Mac/LAN dependency
+closure, not an indiscriminate export of newer cloud-workspace changes.
+See `MAC_HUB_LAN_RUNTIME_REVIEW.md`. Source integrity is not a release signature;
+fresh frozen-lock dependency installation and physical qualification are pending.
+
 ## Safe initial diagnostics on the Mac
 
 **Native-profile compatibility gate:** An installed nginx-fronted Hub can use

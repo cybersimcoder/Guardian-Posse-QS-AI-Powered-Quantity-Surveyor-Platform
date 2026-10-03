@@ -1,0 +1,21 @@
+{
+  "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "cloneUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git",
+  "repositoryUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "branch": "review/mac-hub-lan-runtime-c1ce0abb74aa",
+  "commit": "c1ce0abb74aaf081e71f16b44974f80d3e645b33",
+  "parent": "3443b37908335e0e350aa75eac9dcc24de3dbf38",
+  "tree": "fb73442a3ee790cb0e90827b07c510d021279b97",
+  "defaultBranch": "66c163fe0898bf34fc20f5e7a13d394c2d1ff248",
+  "defaultBranchUnchanged": true,
+  "changedFiles": 74,
+  "sourceManifestFiles": 7193,
+  "manifestSha256": "86a2f5ab08616a4bec1cb0b5dafede0e7a6c7385ab773c930357e836115908ca",
+  "verifierSha256": "bd920487f95b3291bb4260cd8a5651fa0e1bb40fd471be82db611669b66c97ca",
+  "integrity": "All uploaded blobs and full resulting Git tree independently verified; required command files checked at immutable pin",
+  "installation": "NOT_RUN",
+  "nativeAcceptance": "NOT_VERIFIED",
+  "releaseSignature": "NOT_PROVIDED",
+  "apiTypecheck": "FAILED: 27 errors in three inherited modules",
+  "productionReady": false
+}

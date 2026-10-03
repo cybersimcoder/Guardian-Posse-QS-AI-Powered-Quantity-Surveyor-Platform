@@ -34,3 +34,14 @@ Validate a curated source export with all workspace-package links resolving insi
 **Why:** Live-workspace package links can supply omitted helpers or newer generated types and falsely make a narrow export appear complete. A dirty workspace passing checks does not establish that a curated private branch passes them.
 
 **How to apply:** Curate mixed shared-file changes before validation, regenerate clients from the curated API specification, and bind the final file-byte manifest to the source actually tested. Independently reconstruct the full Git tree and verify the published branch's selected blobs/modes. Exclude uploads, credentials, metadata, and unrelated changes rather than treating private-branch approval as permission to copy everything.
+
+Pace GitHub connection requests during source hydration and blob publication;
+do not assume small parallel batches are under the provider's burst limit.
+
+**Why:** A six-worker hydration burst received a per-repl `11/10 RPS` rejection
+despite successfully authorized credentials. This was throttling, not a reason
+to reconnect or handle credentials directly.
+
+**How to apply:** Use paced requests and bounded backoff only for explicit
+throttling. Preserve exact Git symlink bytes/modes while hydrating source, and
+reject symlinks whose targets escape the isolated checkout.
