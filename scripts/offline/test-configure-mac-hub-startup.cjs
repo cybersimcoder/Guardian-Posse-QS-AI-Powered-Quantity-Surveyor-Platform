@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { configureStartup } = require("./configure-mac-hub-startup.cjs");
+const { configureStartup, parseDisabledFlags } = require("./configure-mac-hub-startup.cjs");
 function fixture() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "gp-startup-test-"));
   const agents = path.join(home, "Library/LaunchAgents");
@@ -57,7 +57,7 @@ test("a failed enable restores flags and retains the original Electron configura
     return original(tool, args);
   };
   try {
-    assert.throws(() => configureStartup(f.options), /recovery completed/);
+    assert.throws(() => configureStartup(f.options), /failed at enable_hub; recovery verified/);
     assert.equal(fs.readFileSync(f.tray, "utf8"), "fixed Electron fixture");
     assert.equal(f.flags.tray, false);
   } finally { f.cleanup(); }
@@ -96,4 +96,83 @@ test("unverified launchctl postconditions cause rollback, never apparent success
 });
 test("cloud invocation cannot mutate a Mac policy", () => {
   assert.throws(() => configureStartup({ platform: "linux", apply: true }), /native Mac/);
+});
+test("native word-format and legacy boolean-format flags have identical meanings", () => {
+  for (const [enabled, disabled] of [["enabled", "disabled"], ["false", "true"]]) {
+    assert.deepEqual(parseDisabledFlags(`disabled services = {
+      "com.guardianposse.hub" => ${enabled}
+      "com.guardianposse.tray" => ${disabled}
+      "com.example.unrelated" => ${disabled}
+    }`), { hubDisabled: false, trayDisabled: true });
+  }
+  assert.deepEqual(parseDisabledFlags("disabled services = {\n}"), { hubDisabled: false, trayDisabled: false });
+});
+test("word-format apply verifies real policy and removes only the backed-up tray", () => {
+  const f = fixture(); const original = f.options.execute;
+  f.options.execute = (tool, args) => {
+    const output = original(tool, args);
+    return args[0] === "print-disabled"
+      ? `disabled services = {\n${output.replaceAll("=> true", "=> disabled").replaceAll("=> false", "=> enabled")}\n}`
+      : output;
+  };
+  try {
+    assert.equal(configureStartup(f.options).mode, "CONFIGURED_FOR_NEXT_LOGIN");
+    assert.equal(f.flags.tray, true); assert.equal(f.flags.hub, false);
+    assert.equal(fs.existsSync(f.tray), false);
+    assert.equal(fs.readFileSync(f.hub, "utf8"), "fixed Hub fixture");
+  } finally { f.cleanup(); }
+});
+test("unknown, incomplete, duplicate and empty policy output fail before mutation", () => {
+  for (const output of ["", "permission denied", '"com.guardianposse.tray" => disabled',
+    'disabled services = {\n"com.guardianposse.tray" => maybe\n}',
+    'disabled services = {\n"com.guardianposse.tray" => enabled\n"com.guardianposse.tray" => disabled\n}']) {
+    const f = fixture(); const original = f.options.execute;
+    f.options.execute = (tool, args) => args[0] === "print-disabled" ? output : original(tool, args);
+    try {
+      assert.throws(() => configureStartup(f.options), /launchctl policy output/);
+      assert.ok(!f.calls.some(call => ["enable", "disable"].includes(call[1])));
+      assert.ok(fs.existsSync(f.tray));
+    } finally { f.cleanup(); }
+  }
+});
+test("rollback command success with unverifiable flags is never reported as verified recovery", () => {
+  const f = fixture(); const original = f.options.execute; let reads = 0;
+  f.options.execute = (tool, args) => args[0] === "print-disabled" && ++reads > 1
+    ? "unknown native output" : original(tool, args);
+  try {
+    assert.throws(() => configureStartup(f.options), /failed at verify_login_flags; recovery requires operator review/);
+    assert.ok(fs.existsSync(f.tray));
+    assert.equal(f.flags.tray, false);
+    const recovery = fs.readdirSync(path.join(f.home, "Library/Application Support/Guardian Posse"))[0];
+    const record = JSON.parse(fs.readFileSync(path.join(f.home, "Library/Application Support/Guardian Posse", recovery, "policy.json"), "utf8"));
+    assert.equal(record.failureStage, "verify_login_flags");
+    assert.equal(record.applied, false); assert.equal(record.recoveryVerified, false);
+  } finally { f.cleanup(); }
+});
+test("verified recovery restores previously disabled overrides rather than blindly enabling jobs", () => {
+  const f = fixture(); const original = f.options.execute; let failed = false;
+  f.flags.hub = true; f.flags.tray = true;
+  f.options.execute = (tool, args) => {
+    if (args[0] === "enable" && args[1].endsWith(".hub") && !failed) {
+      failed = true; throw new Error("fixture failure");
+    }
+    return original(tool, args);
+  };
+  try {
+    assert.throws(() => configureStartup(f.options), /recovery verified/);
+    assert.deepEqual(f.flags, { hub: true, tray: true });
+    assert.ok(fs.existsSync(f.tray));
+  } finally { f.cleanup(); }
+});
+test("a concurrently changed Hub plist is preserved and recovery requires review", () => {
+  const f = fixture(); const original = f.options.execute; let reads = 0;
+  f.options.execute = (tool, args) => {
+    if (args[0] === "print-disabled" && ++reads === 2) fs.writeFileSync(f.hub, "concurrent owner change");
+    return original(tool, args);
+  };
+  try {
+    assert.throws(() => configureStartup(f.options), /failed at verify_hub_configuration; recovery requires operator review/);
+    assert.equal(fs.readFileSync(f.hub, "utf8"), "concurrent owner change");
+    assert.ok(fs.existsSync(f.tray));
+  } finally { f.cleanup(); }
 });
