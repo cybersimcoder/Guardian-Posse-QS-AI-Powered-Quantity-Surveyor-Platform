@@ -36,6 +36,8 @@ reading state back rather than relying on successful rollback commands.
 **Why:** A physical Mac printed `enabled`/`disabled` instead of boolean values.
 A boolean-only reader rejected the postcondition and rolled back an otherwise
 valid policy change; its old generic error hid the failed verification step.
+The operator subsequently confirmed that the word-format reader verified
+the native policy transaction without restarting the Hub.
 
 **How to apply:** Support recognized word and boolean formats, reject unknown
 or incomplete output, and report the failed stage without configuration

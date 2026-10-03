@@ -19,6 +19,13 @@ server ownership; Windows behavior is unchanged.
 
 ## Current delivery boundary
 
+The operator reported a successful native `CONFIGURED_FOR_NEXT_LOGIN` result
+from the corrected policy utility. Its native postconditions verified the
+next-login flags and unchanged primary Hub configuration before removing the
+backed-up tray plist. The running GUI was left alive and the Hub was not
+restarted. This is configuration evidence only; reboot, manual GUI lifecycle,
+full runtime delivery, and LAN-discovery acceptance remain unverified.
+
 These are source changes, not an installed or accepted native update.
 The LAN-discovery changes already prepared in this workspace must travel with
 the complete tested source, not a stale checkout or a startup-only patch.

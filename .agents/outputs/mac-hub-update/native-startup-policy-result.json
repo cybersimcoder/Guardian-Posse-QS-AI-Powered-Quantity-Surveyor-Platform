@@ -1,0 +1,12 @@
+{
+  "sourceCommit": "bfe92f3e5ccd3e917d5fcba268c16abecc3ed5d1",
+  "evidenceSource": "Operator-provided native tool result",
+  "mode": "CONFIGURED_FOR_NEXT_LOGIN",
+  "currentElectron": "left_running",
+  "hub": "not_restarted",
+  "recovery": "Retained privately on the Mac",
+  "scope": "Verified next-login policy transaction only",
+  "hardwareAcceptance": "NOT_VERIFIED",
+  "fullLanRuntimeUpdate": "PENDING",
+  "rebootAndManualGuiLifecycle": "NOT_VERIFIED"
+}

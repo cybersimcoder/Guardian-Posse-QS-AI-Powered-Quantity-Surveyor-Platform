@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mac Hub startup update — operator notes</title><style>body{max-width:960px;margin:32px auto;padding:0 22px;color:#192b2a;background:#f6f8f7;font:16px/1.6 system-ui}h1{font-size:28px}.status{border-left:4px solid #997034;background:#fff6e7;padding:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd6d3;padding:24px;font:14px/1.6 ui-monospace,monospace}</style><h1>Mac Hub startup update</h1><p class="status"><strong>Prepared source changes; not installed on the Mac.</strong><br>22 focused regressions passed for the corrected policy/parser and managed lifecycle. Earlier installer/offline checks used Linux fixtures. These are not native hardware acceptance. Startup-tool-only source is verified on a private review branch. Full runtime source transfer, signed release verification and target startup checks remain pending.</p><pre># Mac Hub update: automatic Hub, manual Electron
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mac Hub startup update — operator notes</title><style>body{max-width:960px;margin:32px auto;padding:0 22px;color:#192b2a;background:#f6f8f7;font:16px/1.6 system-ui}h1{font-size:28px}.status{border-left:4px solid #997034;background:#fff6e7;padding:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd6d3;padding:24px;font:14px/1.6 ui-monospace,monospace}</style><h1>Mac Hub startup update</h1><p class="status"><strong>Next-login policy configured on the Mac; full runtime update pending.</strong><br>22 focused regressions passed for the corrected policy/parser and managed lifecycle. Earlier installer/offline checks used Linux fixtures. These are not native hardware acceptance. Startup-tool-only source is verified on a private review branch. Full runtime source transfer, signed release verification and reboot and manual GUI lifecycle checks remain pending.</p><pre># Mac Hub update: automatic Hub, manual Electron
 
 ## Approved policy
 
@@ -18,6 +18,13 @@ Standalone desktop installations without a registered Hub keep their existing
 server ownership; Windows behavior is unchanged.
 
 ## Current delivery boundary
+
+The operator reported a successful native `CONFIGURED_FOR_NEXT_LOGIN` result
+from the corrected policy utility. Its native postconditions verified the
+next-login flags and unchanged primary Hub configuration before removing the
+backed-up tray plist. The running GUI was left alive and the Hub was not
+restarted. This is configuration evidence only; reboot, manual GUI lifecycle,
+full runtime delivery, and LAN-discovery acceptance remain unverified.
 
 These are source changes, not an installed or accepted native update.
 The LAN-discovery changes already prepared in this workspace must travel with
