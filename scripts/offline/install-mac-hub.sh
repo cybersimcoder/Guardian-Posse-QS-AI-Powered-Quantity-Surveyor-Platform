@@ -32,6 +32,7 @@
 #    --update-url        Re-detect DATABASE_URL and update .env.offline, then exit
 #    --repair            Alias for --update-url
 #    --remove-autostart  Remove the hub launchd service and exit
+#    --tray-autostart    Opt in to Electron login startup (default: manual)
 #    --migrate-from <root>  Safely migrate live state from an old full checkout
 #    --backup-restore-confirmed
 #                        Required migration operator attestation: an approved,
@@ -74,6 +75,7 @@ EXPECTED_SOURCE_COMMIT=""
 MIGRATION_APPLIED=0
 STRICT_OFFLINE="${GP_STRICT_OFFLINE:-0}"
 FULL_PLATFORMS=0
+TRAY_AUTOSTART=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -101,6 +103,7 @@ while [[ $# -gt 0 ]]; do
     --with-isabelle)     WITH_ISABELLE=1; shift ;;
     --update-url|--repair) UPDATE_URL_ONLY=1; shift ;;
     --remove-autostart)  REMOVE_AUTOSTART=1; shift ;;
+    --tray-autostart)    TRAY_AUTOSTART=1; shift ;;
     --migrate-from) [[ $# -ge 2 && -n "${2:-}" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }
                        MIGRATE_FROM="$2"; shift 2 ;;
     --migrate-from=*) MIGRATE_FROM="${1#*=}"; [[ -n "$MIGRATE_FROM" ]] || { echo "ERROR: --migrate-from requires a source checkout path" >&2; exit 1; }; shift ;;
@@ -994,12 +997,15 @@ cat > "$PLIST_FILE" <<PLIST
 PLIST
 
 # bootstrap gui/<uid> targets the user's GUI session — no root/LaunchDaemons confusion
+launchctl enable "gui/${REAL_UID}/${LABEL}"
 launchctl bootstrap "gui/${REAL_UID}" "$PLIST_FILE"
 ok "Hub launchd service installed → $LABEL (user=${REAL_USER}  uid=${REAL_UID})"
 info "Logs: ${LOG_DIR}/launchd-hub.log (bounded, with one rotated backup)"
 
 # ── 7b. Tray app launchd plist (com.guardianposse.tray) ───────────────────────
-step "7b. Menu-bar tray app autostart (launchd)"
+step "7b. Electron startup policy"
+MACOS_APP_DIR="$REPO_ROOT/scripts/offline/macos-app"
+if [ "$TRAY_AUTOSTART" = 1 ]; then
 
 MACOS_APP_DIR="$REPO_ROOT/scripts/offline/macos-app"
 TRAY_PLIST_DIR="$PLIST_DIR"
@@ -1064,6 +1070,19 @@ TRAY_PLIST
 
 ok "Tray app launchd service installed → $TRAY_LABEL (will auto-start on boot)"
 info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
+else
+  # Only future login policy changes. Do not kill an existing Electron instance
+  # that might still own children from an older installation.
+  if [ "$(id -u)" = "$REAL_UID" ]; then
+    HOME="$REAL_HOME" "$NODE_EXECUTABLE" "$REPO_ROOT/scripts/offline/configure-mac-hub-startup.cjs" --apply ||
+      die "Manual Electron startup policy could not be safely applied."
+  else
+    sudo -u "$REAL_USER" env HOME="$REAL_HOME" PATH="$SERVICE_PATH" \
+      "$NODE_EXECUTABLE" "$REPO_ROOT/scripts/offline/configure-mac-hub-startup.cjs" --apply ||
+      die "Manual Electron startup policy could not be safely applied."
+  fi
+  ok "Hub remains automatic; Electron is manual. Existing Electron is left running."
+fi
 
 # ── 8. Formal verification (optional) ─────────────────────────────────────────
 HARNESS="$REPO_ROOT/scripts/spiderclaw-pi/install-isabelle-harness.sh"
@@ -1411,16 +1430,21 @@ if [ ! -f "$ELECTRON_BIN" ]; then
   fi
 fi
 
-if [ -f "$ELECTRON_BIN" ]; then
+if [ -f "$ELECTRON_BIN" ] && [ "$TRAY_AUTOSTART" = 1 ]; then
   # Re-bootstrap now that the executable exists. launchd owns process startup
   # and stdout handling; do not launch a second unbounded nohup copy here.
   launchctl bootout "gui/${REAL_UID}" "$TRAY_PLIST_FILE" 2>/dev/null || true
+  launchctl enable "gui/${REAL_UID}/${TRAY_LABEL}" ||
+    die "Could not enable the explicitly requested Electron login service."
   if launchctl bootstrap "gui/${REAL_UID}" "$TRAY_PLIST_FILE"; then
     ok "Menu-bar tray LaunchAgent started — Guardian Posse icon will appear shortly"
     info "Tray logs: ${LOG_DIR}/launchd-tray.log (bounded, with one rotated backup)"
   else
     warn "Could not bootstrap the tray LaunchAgent; inspect launchd status and retry."
   fi
+elif [ "$TRAY_AUTOSTART" = 0 ]; then
+  ok "Electron is manual; launch it only when needed."
+  info "Open with the existing working toolchain: cd \"$MACOS_APP_DIR\" && npm start"
 else
   warn "Electron binary not found — tray app not launched."
   warn "Install manually: cd $MACOS_APP_DIR && npm install && npm start"

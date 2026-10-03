@@ -1,0 +1,117 @@
+# Mac Hub update: automatic Hub, manual Electron
+
+## Approved policy
+
+The Hub continues under the existing `com.guardianposse.hub` GUI LaunchAgent
+after sign-in. Electron is opened manually. This is **login startup**, not a
+system daemon guaranteed to run before a user signs in.
+
+An installed Hub supervisor is the server owner. Electron waits for the local
+Hub UI, uses its literal configured `GUARDIAN_PORT`, and does not start another
+server or stop the supervised Hub on quit. Inspection errors fail explicitly.
+The Electron-owned model switcher is disabled for a supervised Hub; use the
+Hub's authorized operator workflow instead.
+
+The Mac Hub installer now defaults to manual Electron. `--tray-autostart`
+retains explicit automatic-tray behavior for operators who choose it.
+Standalone desktop installations without a registered Hub keep their existing
+server ownership; Windows behavior is unchanged.
+
+## Current delivery boundary
+
+These are source changes, not an installed or accepted native update.
+The LAN-discovery changes already prepared in this workspace must travel with
+the complete tested source, not a stale checkout or a startup-only patch.
+No Mac, Pi, Edge, database, Keychain, model, enrollment, relay, or static
+Ethernet configuration was changed during this preparation.
+
+Before issuing an installation command, verify the **actual private repository,
+review branch, transferred immutable commit, and target runtime path**.
+Preserve the existing runtime and stage fresh source outside protected folders.
+An occupied `$HOME/GuardianPosseHub-fresh` is not permission to overwrite it.
+The source migration workflow requires reviewed backup/recovery and stopped
+services; do not invoke the full installer merely to change tray login policy.
+
+Native release signatures, Apple Silicon signing/notarization, and target-host
+acceptance remain separate gates. Source checksums and Linux fixture tests do
+not satisfy those gates. Do not use the white-label auto-update applier for an
+unverified source snapshot.
+
+## Safe initial diagnostics on the Mac
+
+Run these in a fresh Terminal tab. They are read-only and do not display
+`.env.offline`, Keychain entries, tokens, or credentials.
+
+```sh
+/bin/launchctl list | /usr/bin/awk '$3 == "com.guardianposse.hub" || $3 == "com.guardianposse.tray" {print}'
+/usr/bin/plutil -extract WorkingDirectory raw -o - "$HOME/Library/LaunchAgents/com.guardianposse.hub.plist"
+/usr/sbin/lsof -nP -iTCP:8080 -sTCP:LISTEN
+/usr/sbin/lsof -nP -iTCP:5173 -sTCP:LISTEN
+/bin/ps -axo pid,ppid,comm | /usr/bin/awk 'NR == 1 || tolower($0) ~ /(guardian|electron|node|pnpm|bash)/ {print}'
+```
+
+The two listener checks use the normal default ports, not discovered configuration.
+The process table includes executable names and parent IDs, not command
+arguments or environment values, so server ancestry can be reviewed.
+If custom ports are configured, inspect only the reviewed nonsecret port
+settings and use those ports. A process or listening port is not trusted Hub
+identity or installation-readiness evidence.
+
+## Narrow startup-policy tool, after exact-source verification
+
+From the verified source checkout, with the existing working Node toolchain:
+
+```sh
+node scripts/offline/configure-mac-hub-startup.cjs --status
+```
+
+This defaults to read-only. Run as the Hub's signed-in user, not with `sudo`.
+The tool refuses foreign/symlinked service files and a Hub runtime inside
+Downloads, Desktop, Documents, or cloud-controlled folders.
+
+After confirming the automatic Hub actually works independently of the old
+Electron process and reviewing recovery:
+
+```sh
+node scripts/offline/configure-mac-hub-startup.cjs --apply
+```
+
+**This changes next-login policy.** It disables only the tray login job,
+enables the existing Hub job for future login, and removes the tray plist only
+after copying its exact bytes to a private recovery directory. It never
+bootouts, kills, restarts, or rewrites the Hub. A currently running Electron
+instance is deliberately left running: an old instance might still own server
+children. Do not quit it or reboot until the Hub's independent operation and
+the update maintenance window have been confirmed.
+
+The result prints the private recovery directory. Keep it on the Mac.
+`policy.json` records the previous disabled flags and the tray checksum;
+`tray.plist`, when present, is the retained original configuration.
+Failures attempt to restore the two flags and any removed tray file and exit
+nonzero. Review the printed recovery location if restoration fails.
+
+## Recovery and native acceptance
+
+For a later intentional rollback, first review the local `policy.json`.
+Verify the retained `tray.plist` SHA-256 against `traySha256`, ensure its label
+is exactly `com.guardianposse.tray`, and ensure no new tray plist occupies the
+destination. Restore its exact bytes to the original user LaunchAgents path,
+then restore each label's prior enabled/disabled state with `launchctl`.
+Do not blindly enable both labels if the recorded original flags were disabled.
+These are configuration recovery steps, not authorization to replace keys,
+restore a database, or start a second Hub.
+
+After an authorized source/runtime update and maintenance window:
+
+- Sign in after restart: the Hub starts, Electron does not.
+- Check only the desktop app's separate macOS Login Item, if present. macOS
+  can also restore previously open apps when “Reopen windows when logging
+  back in” is selected; deselect that for the acceptance restart. Do not
+  disable the Hub background service or unrelated login items.
+- Open Electron manually: it connects without another Hub/server stack.
+- Quit Electron: the same supervised Hub remains available.
+- Verify the selected Node/pnpm pair under the service PATH.
+- Verify database, local model, Nucleus identities, integrated SpiderClaw,
+  independent Pi 1/Pi 2 roles, Edge/relay continuity, and receipt custody.
+- Verify signed-in LAN-discovery behavior on the physical network.
+- Keep unavailable evidence and governance acceptance explicitly NOT_READY.

@@ -1194,3 +1194,17 @@ mtime_ms = 1790956119250
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e0d696c7-83c8-4c75-8489-a17268364eb0/e1dcf981-0278-4d57-9f2c-a5baf038173a"
 storage_version_token = "1790956201115428"
 content_type = "application/pdf"
+
+[[outputs]]
+id = "-cyW03L9fzFNXBmPtfugq"
+uri = "file://.agents/outputs/mac-hub-update/mac-hub-startup-update.html"
+type = "html"
+title = "Mac Hub startup update — operator notes"
+description = "Prepared source changes, read-only Mac checks, recovery guidance, and native release limitations. Not an installed update."
+logical_id = "46ec5a1e-385e-4ccc-8f81-2b81ab1c8f9b"
+content_hash = "sha256:11cf09f5698efe33d1240966f5432c065dce82e6989aea146e69c81456e3e671"
+size = 6947
+mtime_ms = 1791061819005
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/46ec5a1e-385e-4ccc-8f81-2b81ab1c8f9b/23015c01-5e0a-4639-8aa1-55d214f460c5"
+storage_version_token = "1791061952686317"
+content_type = "text/html"

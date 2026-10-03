@@ -10,6 +10,7 @@
 
   "files": [
     "main.js",
+    "managed-hub.cjs",
     "preload.js",
     "setup.html",
     "model-switcher.html",

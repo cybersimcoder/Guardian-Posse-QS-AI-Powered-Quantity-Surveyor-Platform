@@ -15,6 +15,8 @@ fail() { printf ' FAIL %s\n' "$1" >&2; exit 1; }
 sed -n '/^strict_offline_preflight() {$/,/^# SYNC-MARKER-END: strict-offline-preflight$/p' \
   "$INSTALLER" | sed '$d' > "$TMP/preflight.sh"
 source "$TMP/preflight.sh"
+sed -n '/^_ollama_model_installed() {$/,/^}$/p' "$INSTALLER" > "$TMP/model-check.sh"
+source "$TMP/model-check.sh"
 
 STUBS="$TMP/bin"
 mkdir -p "$STUBS" "$TMP/repo" "$TMP/tmp" \

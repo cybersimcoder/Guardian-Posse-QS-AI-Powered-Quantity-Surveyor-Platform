@@ -16,3 +16,4 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 - [UI build freshness](mac-hub-ui-build-freshness.md) — cached bundles must track source content and the post-generation fingerprint.
 - [Mini Edge heartbeat contract](mac-mini-edge-heartbeat-contract.md) — fresh authenticated beacons establish presence, not cable status or API self-tests.
 - [Source and state migration](mac-hub-source-state-migration.md) — destination source pins and preserved historical custody are separate; database recovery remains operator evidence.
+- [Electron startup policy](mac-hub-electron-startup-policy.md) — automatic Hub after sign-in; manual Electron never owns an installed supervisor.

@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test test-transient-load.cjs release-gate.test.mjs",
+    "test": "node --test test-transient-load.cjs managed-hub.test.cjs release-gate.test.mjs",
     "prebuild": "node release-gate.mjs",
     "build": "bash ../build-macos-app.sh",
     "build:dmg": "bash ../build-macos-app.sh",

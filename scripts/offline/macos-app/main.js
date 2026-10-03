@@ -5,7 +5,8 @@
  * Responsibilities:
  *   1. On first launch, run the platform installer and show a native
  *      setup-progress window.
- *   2. On subsequent launches, start api-server + guardian-qs directly.
+ *   2. Attach to an installed Mac Hub supervisor; start servers only for the
+ *      standalone desktop profile.
  *   3. Open the app in an embedded BrowserWindow once the server is ready.
  *   4. Put a system-tray icon in the menu bar with Open / Quit options.
  *   5. On quit, cleanly stop all child processes.
@@ -34,6 +35,7 @@ const { spawn, execFile } = require("child_process");
 // ---------------------------------------------------------------------------
 const IS_WIN = process.platform === "win32";
 const IS_MAC = process.platform === "darwin";
+const { inspectManagedHub } = require("./managed-hub.cjs");
 const APPROVED_RELEASE_OWNER = "kojie-works";
 const APPROVED_RELEASE_REPOSITORY = "guardian-posse";
 const APPROVED_RELEASE_PAGE =
@@ -76,7 +78,8 @@ const ICON_PATH = IS_WIN
 // Ports used by the two services (must match .env.offline / start scripts)
 const API_PORT = 8080;
 const GQS_PORT = 5173;
-const APP_URL = `http://localhost:${GQS_PORT}`;
+let APP_URL = `http://localhost:${GQS_PORT}`;
+let managedExternally = false;
 
 // ---------------------------------------------------------------------------
 // Single-instance lock — must be acquired BEFORE app.whenReady().
@@ -210,6 +213,7 @@ function buildTrayMenu() {
 
   items.push({
     label: "Change Local Model…",
+    enabled: !managedExternally,
     click: () => openModelSwitcherWindow(),
   });
 
@@ -723,6 +727,17 @@ function runInstaller() {
 // Start servers
 // ---------------------------------------------------------------------------
 function startServers() {
+  if (managedExternally) {
+    // launchd owns this Hub. Opening or quitting Electron must not create or
+    // terminate a competing supervisor, even while the Hub is NOT_READY.
+    waitForServer(APP_URL, 90).then((ok) => {
+      if (app.isQuitting) return;
+      if (ok) { appReady = true; updateTray(); openAppWindow(); }
+      else dialog.showErrorBox("Supervised Hub unavailable",
+        "Electron did not start a second server. Check the existing com.guardianposse.hub service and its local logs.");
+    });
+    return;
+  }
   serverProc = spawnServers();
 
   // Collect stderr output so actionable messages from the start script (e.g.
@@ -791,6 +806,7 @@ function startServers() {
 }
 
 function stopServers() {
+  if (managedExternally) return;
   if (serverProc) {
     killProc(serverProc, "SIGTERM");
     serverProc = null;
@@ -873,6 +889,10 @@ ipcMain.handle("model-switcher-get-current", () => {
 });
 
 ipcMain.on("model-switcher-pull", (_event, model) => {
+  if (managedExternally) {
+    dialog.showErrorBox("Supervised Hub settings", "Change models through the local Hub's approved operator workflow, not the Electron-owned installer.");
+    return;
+  }
   if (!model || typeof model !== "string") return;
 
   const send = (type, text, extra = {}) => {
@@ -1004,6 +1024,7 @@ function setApplicationMenu() {
       submenu: [
         {
           label: "Change Local Model…",
+          enabled: !managedExternally,
           accelerator: "CmdOrCtrl+Shift+M",
           click() {
             openModelSwitcherWindow();
@@ -1083,6 +1104,9 @@ function setApplicationMenu() {
 // App lifecycle
 // ---------------------------------------------------------------------------
 app.whenReady().then(() => {
+  const supervised = IS_MAC ? inspectManagedHub() : { mode: "unmanaged" };
+  managedExternally = supervised.mode !== "unmanaged";
+  if (supervised.mode === "managed") APP_URL = supervised.url;
   // Native application menu (must come before any window is created so that
   // macOS picks it up immediately on the first focus event).
   setApplicationMenu();
@@ -1097,7 +1121,15 @@ app.whenReady().then(() => {
     else tray.popUpContextMenu();
   });
 
-  if (firstRunNeeded()) {
+  if (supervised.mode === "unknown") {
+    dialog.showErrorBox("Hub startup inspection failed", supervised.reason);
+    return;
+  }
+  if (supervised.mode === "managed") {
+    managedExternally = true;
+    APP_URL = supervised.url;
+    startServers();
+  } else if (firstRunNeeded()) {
     runInstaller();
   } else {
     startServers();
