@@ -1,0 +1,22 @@
+{
+  "repository": "cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform",
+  "cloneUrl": "https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git",
+  "branch": "review/mac-hub-startup-policy-589a7c19dfb7",
+  "commit": "589a7c19dfb79bd6c4bbe614676fbed4c0cc4618",
+  "parent": "66c163fe0898bf34fc20f5e7a13d394c2d1ff248",
+  "defaultBranchUnchangedAtVerification": true,
+  "scope": "Standalone next-login policy utility and its tests only. No LAN fixes or managed Electron runtime changes.",
+  "tool": {
+    "path": "scripts/offline/configure-mac-hub-startup.cjs",
+    "gitBlob": "9ed43a00ab244b2567e9f12ef748d0a91fe227a0",
+    "sha256": "f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079"
+  },
+  "test": {
+    "path": "scripts/offline/test-configure-mac-hub-startup.cjs",
+    "gitBlob": "90aa4b90a330ea6719eb7b9e8263a4ec66bb3970"
+  },
+  "verification": "Uploaded blob identities and pinned content identities verified; remote comparison contains exactly these two files.",
+  "nativeAcceptance": "NOT_VERIFIED",
+  "releaseSignature": "NOT_PROVIDED",
+  "installedOnMac": "NOT_CONFIRMED"
+}

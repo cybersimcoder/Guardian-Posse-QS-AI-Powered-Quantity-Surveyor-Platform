@@ -15,8 +15,10 @@ primary LaunchAgent simply because a newer installer template exists.
 
 **Why:** Native diagnostics showed nginx owning the default HTTP listener,
 no listener at the development UI port, and a Bash-owned Hub job separate from
-the Node/Electron tray job. That differs from the workspace's development
-startup template; listener presence alone does not identify the UI or API.
+the Node/Electron tray job. Later launcher inspection identified the standard
+offline start script, not a separate custom launcher. Process shape alone
+cannot identify the installation profile; listener presence alone does not
+identify the UI or API.
 
 **How to apply:** Inspect nonsecret launcher paths, source revision, actual
 listeners, and local HTTP status/content types before selecting an update

@@ -66,6 +66,53 @@ identity or installation-readiness evidence.
 
 ## Narrow startup-policy tool, after exact-source verification
 
+### Verified startup-only source transfer
+
+The private repository
+`cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
+now has a verified operator-tool branch:
+
+- Branch: `review/mac-hub-startup-policy-589a7c19dfb7`
+- Immutable commit: `589a7c19dfb79bd6c4bbe614676fbed4c0cc4618`
+- Tool SHA-256: `f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079`
+- Its parent matches the reported Mac baseline. The default branch was unchanged.
+- The remote comparison contains exactly the policy utility and its tests.
+
+**This is not the full Hub update.** It does not deliver the prepared LAN fixes
+or the managed Electron lifecycle. Do not replace the running checkout with
+this branch, reopen the old Electron instance, or reboot on this basis.
+The source pin and checksum are provenance/integrity checks, not a signed
+native release or physical acceptance.
+
+On the Mac, the following stages only the verified operator utility privately
+and runs its read-only status check. It uses the Node executable observed in
+the supplied process report. If fetching requires authentication, use the
+Mac's existing GitHub authentication; do not put a token in the URL.
+
+```sh
+(
+  set -eu
+  HUB_SOURCE="$HOME/GuardianPosseHub"
+  SOURCE_PIN=589a7c19dfb79bd6c4bbe614676fbed4c0cc4618
+  /usr/bin/git -C "$HUB_SOURCE" fetch --no-tags \
+    https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
+    refs/heads/review/mac-hub-startup-policy-589a7c19dfb7
+  [ "$(/usr/bin/git -C "$HUB_SOURCE" rev-parse FETCH_HEAD)" = "$SOURCE_PIN" ] || exit 1
+  TOOL_DIR=$(/usr/bin/mktemp -d "$HOME/GuardianPosse-startup-tool.XXXXXX")
+  TOOL_FILE="$TOOL_DIR/configure-mac-hub-startup.cjs"
+  /usr/bin/git -C "$HUB_SOURCE" show "$SOURCE_PIN:scripts/offline/configure-mac-hub-startup.cjs" > "$TOOL_FILE"
+  [ "$(/usr/bin/shasum -a 256 "$TOOL_FILE" | /usr/bin/awk '{print $1}')" = \
+    f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079 ] || exit 1
+  /usr/bin/printf 'Verified operator tool: %s\n' "$TOOL_FILE"
+  /opt/homebrew/Cellar/node@22/22.23.1/bin/node "$TOOL_FILE" --status
+)
+```
+
+This does not switch Git branches, modify tracked runtime files, change login
+policy, or restart anything. Keep the printed utility path on the Mac for the
+subsequent reviewed `--apply` operation. Stop and report any error; do not
+substitute unverified downloads or force a checkout.
+
 From the verified source checkout, with the existing working Node toolchain:
 
 ```sh

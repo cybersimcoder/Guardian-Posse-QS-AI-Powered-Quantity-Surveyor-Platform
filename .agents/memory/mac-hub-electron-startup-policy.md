@@ -16,3 +16,16 @@ Do not disable all autostart as a tray fix. An old Electron instance may still
 own server children, so a next-login policy change is not permission to quit
 it, restart services, or claim successful native acceptance. Keep standalone
 desktop-profile ownership separate from the installed Mac Hub profile.
+
+A standalone next-login policy utility may be transferred separately from a
+complete Hub update, but its delivery must not be described as delivering LAN
+fixes or the managed Electron lifecycle.
+
+**Why:** The physical Mac can remain on an older verified baseline while the
+workspace contains a much broader source change set. A narrow operator tool
+can preserve the working checkout and provide local recovery without
+authorizing a runtime cutover.
+
+**How to apply:** Verify its exact private source pin and bytes, state the
+startup-only scope, and leave the existing GUI running. Manual reopening and
+reboot acceptance still require the complete reviewed runtime update.
