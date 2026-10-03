@@ -100,7 +100,7 @@ Mac's existing GitHub authentication; do not put a token in the URL.
   [ "$(/usr/bin/git -C "$HUB_SOURCE" rev-parse FETCH_HEAD)" = "$SOURCE_PIN" ] || exit 1
   TOOL_DIR=$(/usr/bin/mktemp -d "$HOME/GuardianPosse-startup-tool.XXXXXX")
   TOOL_FILE="$TOOL_DIR/configure-mac-hub-startup.cjs"
-  /usr/bin/git -C "$HUB_SOURCE" show "$SOURCE_PIN:scripts/offline/configure-mac-hub-startup.cjs" > "$TOOL_FILE"
+  /usr/bin/git -C "$HUB_SOURCE" show '589a7c19dfb79bd6c4bbe614676fbed4c0cc4618:scripts/offline/configure-mac-hub-startup.cjs' > "$TOOL_FILE"
   [ "$(/usr/bin/shasum -a 256 "$TOOL_FILE" | /usr/bin/awk '{print $1}')" = \
     f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079 ] || exit 1
   /usr/bin/printf 'Verified operator tool: %s\n' "$TOOL_FILE"

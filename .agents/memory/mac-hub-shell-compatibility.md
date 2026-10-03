@@ -34,3 +34,15 @@ mutation. Never request another copy of a waiting repair. Cancel an unintended
 unfinished heredoc with Control+C; do not close its delimiter, which would
 execute the collected command. Require final status output before declaring
 target acceptance.
+
+Use a literal quoted Git object specification, or delimit the variable before
+the colon (`"${source_pin}:relative/file"`), in commands pasted into zsh.
+Do not use `"$source_pin:relative/file"`.
+
+**Why:** zsh treats a colon immediately after an unbraced variable as a
+parameter modifier. A verified fetch succeeded but the subsequent extraction
+used a mangled revision/file argument and stopped before running the tool.
+
+**How to apply:** For immutable operator instructions, prefer a literal
+`'commit:relative/file'` argument. Bash syntax checks alone cannot detect
+interactive zsh expansion differences.
