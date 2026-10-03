@@ -29,3 +29,15 @@ authorizing a runtime cutover.
 **How to apply:** Verify its exact private source pin and bytes, state the
 startup-only scope, and leave the existing GUI running. Manual reopening and
 reboot acceptance still require the complete reviewed runtime update.
+
+Interpret native login-policy output explicitly, and verify recovery by
+reading state back rather than relying on successful rollback commands.
+
+**Why:** A physical Mac printed `enabled`/`disabled` instead of boolean values.
+A boolean-only reader rejected the postcondition and rolled back an otherwise
+valid policy change; its old generic error hid the failed verification step.
+
+**How to apply:** Support recognized word and boolean formats, reject unknown
+or incomplete output, and report the failed stage without configuration
+contents. Confirm original flags and retained plist bytes before calling
+recovery verified. A matching backup alone does not prove restored flags.

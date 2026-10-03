@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mac Hub startup update — operator notes</title><style>body{max-width:960px;margin:32px auto;padding:0 22px;color:#192b2a;background:#f6f8f7;font:16px/1.6 system-ui}h1{font-size:28px}.status{border-left:4px solid #997034;background:#fff6e7;padding:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd6d3;padding:24px;font:14px/1.6 ui-monospace,monospace}</style><h1>Mac Hub startup update</h1><p class="status"><strong>Prepared source changes; not installed on the Mac.</strong><br>26 Node regressions, 102 installer assertions and 8 strict-offline checks passed using Linux fixtures. These are not native hardware acceptance. Startup-tool-only source is verified on a private review branch. Full runtime source transfer, signed release verification and target startup checks remain pending.</p><pre># Mac Hub update: automatic Hub, manual Electron
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mac Hub startup update — operator notes</title><style>body{max-width:960px;margin:32px auto;padding:0 22px;color:#192b2a;background:#f6f8f7;font:16px/1.6 system-ui}h1{font-size:28px}.status{border-left:4px solid #997034;background:#fff6e7;padding:18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #ccd6d3;padding:24px;font:14px/1.6 ui-monospace,monospace}</style><h1>Mac Hub startup update</h1><p class="status"><strong>Prepared source changes; not installed on the Mac.</strong><br>22 focused regressions passed for the corrected policy/parser and managed lifecycle. Earlier installer/offline checks used Linux fixtures. These are not native hardware acceptance. Startup-tool-only source is verified on a private review branch. Full runtime source transfer, signed release verification and target startup checks remain pending.</p><pre># Mac Hub update: automatic Hub, manual Electron
 
 ## Approved policy
 
@@ -72,11 +72,16 @@ The private repository
 `cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform`
 now has a verified operator-tool branch:
 
-- Branch: `review/mac-hub-startup-policy-589a7c19dfb7`
-- Immutable commit: `589a7c19dfb79bd6c4bbe614676fbed4c0cc4618`
-- Tool SHA-256: `f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079`
-- Its parent matches the reported Mac baseline. The default branch was unchanged.
+- Branch: `review/mac-hub-startup-policy-bfe92f3e5ccd`
+- Immutable commit: `bfe92f3e5ccd3e917d5fcba268c16abecc3ed5d1`
+- Tool SHA-256: `e405bf89d53642bc6a8699960cc3a359db3ac9229caf99a5a2b6df8caa939b3d`
+- Its ancestry includes the reported Mac baseline. The default branch was unchanged.
 - The remote comparison contains exactly the policy utility and its tests.
+- This corrected tool recognizes both native word-format and legacy boolean
+  login flags. The earlier source pin remains available, but do not reuse its
+  apply operation: it incorrectly rejected the native `disabled` spelling.
+- 22 focused fixture tests passed, including verified recovery and concurrent
+  Hub-configuration preservation. Physical acceptance remains pending.
 
 **This is not the full Hub update.** It does not deliver the prepared LAN fixes
 or the managed Electron lifecycle. Do not replace the running checkout with
@@ -93,16 +98,16 @@ Mac's existing GitHub authentication; do not put a token in the URL.
 (
   set -eu
   HUB_SOURCE="$HOME/GuardianPosseHub"
-  SOURCE_PIN=589a7c19dfb79bd6c4bbe614676fbed4c0cc4618
+  SOURCE_PIN=bfe92f3e5ccd3e917d5fcba268c16abecc3ed5d1
   /usr/bin/git -C "$HUB_SOURCE" fetch --no-tags \
     https://github.com/cybersimcoder/Guardian-Posse-QS-AI-Powered-Quantity-Surveyor-Platform.git \
-    refs/heads/review/mac-hub-startup-policy-589a7c19dfb7
+    refs/heads/review/mac-hub-startup-policy-bfe92f3e5ccd
   [ "$(/usr/bin/git -C "$HUB_SOURCE" rev-parse FETCH_HEAD)" = "$SOURCE_PIN" ] || exit 1
   TOOL_DIR=$(/usr/bin/mktemp -d "$HOME/GuardianPosse-startup-tool.XXXXXX")
   TOOL_FILE="$TOOL_DIR/configure-mac-hub-startup.cjs"
-  /usr/bin/git -C "$HUB_SOURCE" show '589a7c19dfb79bd6c4bbe614676fbed4c0cc4618:scripts/offline/configure-mac-hub-startup.cjs' &gt; "$TOOL_FILE"
+  /usr/bin/git -C "$HUB_SOURCE" show 'bfe92f3e5ccd3e917d5fcba268c16abecc3ed5d1:scripts/offline/configure-mac-hub-startup.cjs' &gt; "$TOOL_FILE"
   [ "$(/usr/bin/shasum -a 256 "$TOOL_FILE" | /usr/bin/awk '{print $1}')" = \
-    f5ae0b140f125533e3128c8144714e7792599ff073a97d2cdc2732deae58a079 ] || exit 1
+    e405bf89d53642bc6a8699960cc3a359db3ac9229caf99a5a2b6df8caa939b3d ] || exit 1
   /usr/bin/printf 'Verified operator tool: %s\n' "$TOOL_FILE"
   /opt/homebrew/Cellar/node@22/22.23.1/bin/node "$TOOL_FILE" --status
 )
@@ -142,7 +147,11 @@ The result prints the private recovery directory. Keep it on the Mac.
 `policy.json` records the previous disabled flags and the tray checksum;
 `tray.plist`, when present, is the retained original configuration.
 Failures attempt to restore the two flags and any removed tray file and exit
-nonzero. Review the printed recovery location if restoration fails.
+nonzero. The corrected utility reads flags back and checks original file bytes
+before reporting recovery verified. It names the failed stage and retains that
+stage in the local recovery record. Unknown output or changed primary Hub bytes
+requires operator review; it never overwrites the primary Hub to force recovery.
+Review the printed recovery location if restoration cannot be verified.
 
 ## Recovery and native acceptance
 

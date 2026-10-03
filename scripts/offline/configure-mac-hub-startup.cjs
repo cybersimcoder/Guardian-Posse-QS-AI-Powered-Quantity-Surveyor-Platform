@@ -9,6 +9,23 @@ const HUB = "com.guardianposse.hub";
 const TRAY = "com.guardianposse.tray";
 const digest = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
 
+/** launchctl versions render boolean overrides either as booleans or words. */
+function parseDisabledFlags(output) {
+  const text = String(output).trim();
+  const map = text.match(/^disabled services\s*=\s*\{([\s\S]*?)\}\s*$/);
+  const lines = (map ? map[1] : text).split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const values = new Map();
+  for (const line of lines) {
+    const row = line.match(/^"([^"]+)"\s*=>\s*(true|false|enabled|disabled)\s*,?$/);
+    if (!row || values.has(row[1])) throw new Error("Unrecognized or duplicate launchctl policy output.");
+    values.set(row[1], row[2] === "true" || row[2] === "disabled");
+  }
+  // An absent override means enabled only in a complete, recognized map.
+  if (!map && (!values.has(HUB) || !values.has(TRAY)))
+    throw new Error("Incomplete launchctl policy output.");
+  return { hubDisabled: values.get(HUB) ?? false, trayDisabled: values.get(TRAY) ?? false };
+}
+
 /** Next-login policy only: never bootout, kill, restart or rewrite the Hub. */
 function configureStartup(options = {}) {
   if ((options.platform || process.platform) !== "darwin") throw new Error("This operation requires the native Mac Hub.");
@@ -47,8 +64,7 @@ function configureStartup(options = {}) {
   const trayExists = fs.existsSync(trayFile);
   if (trayExists) { ownedFile(trayFile); if (extract(trayFile, "Label") !== TRAY) throw new Error("Unexpected tray service label."); }
   const disabledOutput = command("/bin/launchctl", ["print-disabled", `gui/${uid}`]);
-  const isDisabled = (label) => new RegExp(`"${label.replace(/\./g, "\\.")}"\\s*=>\\s*true\\b`).test(disabledOutput);
-  const before = { hubDisabled: isDisabled(HUB), trayDisabled: isDisabled(TRAY) };
+  const before = parseDisabledFlags(disabledOutput);
   if (!options.apply) return { mode: "READ_ONLY", ...before, trayPlistPresent: trayExists, changes: "none" };
   const recoveryParent = path.join(home, "Library/Application Support/Guardian Posse");
   for (const folder of [path.join(home, "Library/Application Support"), recoveryParent]) {
@@ -63,18 +79,23 @@ function configureStartup(options = {}) {
   const recordFile = path.join(recovery, "policy.json");
   const record = { ...before, trayPlistPresent: trayExists, traySha256: original ? digest(original) : null, applied: false };
   fs.writeFileSync(recordFile, JSON.stringify(record, null, 2), { mode: 0o600, flag: "wx" });
+  let stage = "disable_tray";
   try {
     command("/bin/launchctl", ["disable", `gui/${uid}/${TRAY}`]);
+    stage = "enable_hub";
     command("/bin/launchctl", ["enable", `gui/${uid}/${HUB}`]);
-    const after = command("/bin/launchctl", ["print-disabled", `gui/${uid}`]);
-    const flag = (label) => new RegExp(`"${label.replace(/\./g, "\\.")}"\\s*=>\\s*true\\b`).test(after);
-    if (!flag(TRAY) || flag(HUB) || digest(fs.readFileSync(hubFile)) !== hubHash)
-      throw new Error("Startup postconditions could not be verified.");
+    stage = "verify_login_flags";
+    const after = parseDisabledFlags(command("/bin/launchctl", ["print-disabled", `gui/${uid}`]));
+    if (!after.trayDisabled || after.hubDisabled) throw new Error("Startup flags could not be verified.");
+    stage = "verify_hub_configuration";
+    if (digest(fs.readFileSync(hubFile)) !== hubHash) throw new Error("Hub configuration changed.");
+    stage = "remove_backed_up_tray";
     if (original) {
       ownedFile(trayFile);
       if (digest(fs.readFileSync(trayFile)) !== record.traySha256) throw new Error("Tray configuration changed concurrently.");
       fs.unlinkSync(trayFile);
     }
+    stage = "write_completion_record";
     record.applied = true;
     fs.writeFileSync(recordFile, JSON.stringify(record, null, 2), { mode: 0o600 });
     return { mode: "CONFIGURED_FOR_NEXT_LOGIN", recovery, currentElectron: "left_running", hub: "not_restarted", hardwareAcceptance: "NOT_VERIFIED" };
@@ -88,7 +109,24 @@ function configureStartup(options = {}) {
     if (original && !fs.existsSync(trayFile)) {
       try { fs.writeFileSync(trayFile, original, { mode: 0o600, flag: "wx" }); } catch { restored = false; }
     }
-    throw new Error(`Startup policy failed; recovery ${restored ? "completed" : "requires operator review"} at ${recovery}.`);
+    // Successful rollback commands alone are not evidence of restored state.
+    try {
+      const flags = parseDisabledFlags(command("/bin/launchctl", ["print-disabled", `gui/${uid}`]));
+      if (flags.hubDisabled !== before.hubDisabled || flags.trayDisabled !== before.trayDisabled)
+        restored = false;
+      ownedFile(hubFile);
+      if (digest(fs.readFileSync(hubFile)) !== hubHash) restored = false;
+      if (original) {
+        ownedFile(trayFile);
+        if (digest(fs.readFileSync(trayFile)) !== record.traySha256) restored = false;
+      } else if (fs.existsSync(trayFile)) restored = false;
+    } catch { restored = false; }
+    record.applied = false;
+    record.failureStage = stage;
+    record.commandExitStatus = Number.isInteger(error.status) ? error.status : null;
+    record.recoveryVerified = restored;
+    try { fs.writeFileSync(recordFile, JSON.stringify(record, null, 2), { mode: 0o600 }); } catch { restored = false; }
+    throw new Error(`Startup policy failed at ${stage}; recovery ${restored ? "verified" : "requires operator review"} at ${recovery}.`);
   }
 }
 if (require.main === module) {
@@ -100,4 +138,4 @@ if (require.main === module) {
     catch (error) { console.error(error.message); process.exitCode = 1; }
   }
 }
-module.exports = { configureStartup };
+module.exports = { configureStartup, parseDisabledFlags };
