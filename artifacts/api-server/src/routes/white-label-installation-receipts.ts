@@ -315,7 +315,7 @@ async function lockAndRevalidateReceiptTarget(input: {
     mapping,
     enrolledPublicKeyPem: enrolledKey.public_key_pem,
     allowedArtifactDigests: releaseBinding.sourceDescriptor.artifacts.map((artifact) => artifact.sha256),
-    authority,
+    authority: { status: authority.status, reasons: authority.reasons },
     catalogueState,
   };
 }
@@ -888,11 +888,11 @@ router.get("/white-label-workspaces/:slug/installation-receipts", async (req: Re
       releases.set(releaseId, await promise);
     }));
     const generatedAt = new Date();
-    const targetById = new Map(targets.rows.map((target) => [target.mappingId, target]));
-    const catalogueByTarget = new Map(
+    const targetById = new Map<string, DbTargetRow>(targets.rows.map((target) => [target.mappingId, target]));
+    const catalogueByTarget = new Map<string, ReturnType<typeof currentCatalogueBinding>>(
       targets.rows.map((target) => [target.mappingId, currentCatalogueBinding(target)]),
     );
-    const authorityByTarget = new Map(targets.rows.map((target) => [
+    const authorityByTarget = new Map<string, ReturnType<typeof currentMappingAuthority>>(targets.rows.map((target) => [
       target.mappingId,
       currentMappingAuthority(target, access.workspace.piNodes.includes(target.nodeId)),
     ]));

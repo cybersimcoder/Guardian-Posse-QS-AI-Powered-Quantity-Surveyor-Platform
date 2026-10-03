@@ -22,12 +22,18 @@ lifecycle and LAN-discovery code; those have not yet been installed on the Mac.
 Focused source regressions and Linux API/Guardian UI builds passed with isolated
 workspace-package links and reused installed third-party dependencies.
 Shared TypeScript references and Nucleus were built from the isolated source.
-Guardian UI typecheck passed. The API typecheck failed in inherited recruiting
-and installation-receipt modules; see the manifest for details.
+Guardian UI typecheck passed. A subsequent isolated correction cleared all
+27 inherited API diagnostics in three recruiting/installation-receipt files.
+The API typecheck and build now pass; 17 recruiting evidence regressions and
+4 full-app authentication regressions passed.
 
-**Installation is blocked.** Passing builds are not a passing full typecheck,
+The installation-receipt regression suite remains **blocked before collection**:
+it requires manifest-declared compiled release assets absent from this source-only
+snapshot. Its canonical-root/package integrity checks were not bypassed.
+
+**Installation is blocked.** Passing builds and typechecks are not a passing
 fresh frozen-lock dependency installation, signed/notarized Apple Silicon
-release, or physical acceptance.
+release, or physical acceptance. See the manifest for the additional test limit.
 
 ## Read-only review
 
@@ -49,7 +55,8 @@ Its integrity result is explicitly not production readiness.
 ## Before any later cutover
 
 - Preserve the working Hub, GUI and both startup recovery directories.
-- Resolve the recorded typecheck failures and produce a separately reviewed pin.
+- Clear the packaged installation-receipt regression gate using exact qualified
+  release assets, not a substituted workspace or forged manifest.
 - Verify actual native UI/API routes; a listener or HTTP redirect is insufficient.
 - Confirm backup and recovery of the database and operational custody.
 - Preserve independent Pi roles, enrolled credentials, Nucleus, models, relay,

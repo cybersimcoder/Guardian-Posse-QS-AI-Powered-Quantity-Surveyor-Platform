@@ -1,6 +1,6 @@
 {
   "schema": "gp.mac-hub.review-source.v1",
-  "parent": "3443b37908335e0e350aa75eac9dcc24de3dbf38",
+  "parent": "c1ce0abb74aaf081e71f16b44974f80d3e645b33",
   "scope": "Selected Mac/LAN/runtime dependency closure on the preceding private review snapshot; not a complete cloud-workspace sync",
   "signature": "NOT_PROVIDED",
   "productionReady": false,
@@ -13,20 +13,24 @@
     "strictOfflineGroups": 8,
     "nucleusBuild": "PASSED",
     "sharedReferenceBuild": "PASSED",
-    "apiBuild": "PASSED",
+    "apiBuild": "PASSED_AFTER_TYPE_CORRECTIONS",
     "guardianUiBuild": "PASSED",
     "guardianUiTypecheck": "PASSED",
     "apiTypecheck": {
-      "status": "FAILED",
-      "errors": 27,
-      "files": [
-        "artifacts/api-server/src/routes/recruiting-scout-priorities.ts",
-        "artifacts/api-server/src/routes/white-label-installation-receipts.ts",
-        "artifacts/api-server/src/services/scoutPriorities.ts"
-      ],
-      "note": "These three modules are inherited unchanged from the review parent; installation remains blocked."
+      "status": "PASSED",
+      "errors": 0,
+      "note": "All 27 inherited diagnostics cleared with bounded parameter checks, explicit collection types and existing authority narrowing."
     },
-    "nativeAcceptance": "NOT_VERIFIED"
+    "nativeAcceptance": "NOT_VERIFIED",
+    "typeCorrectionRegressions": {
+      "recruiting": 17,
+      "fullAppOfflineAuthentication": 4,
+      "status": "PASSED"
+    },
+    "installationReceiptRegressions": {
+      "status": "BLOCKED_BEFORE_COLLECTION",
+      "reason": "Manifest-declared compiled release assets are absent from this source-only snapshot. Approved canonical-root and exact-byte package checks were not bypassed."
+    }
   },
   "files": [
     {
@@ -5617,7 +5621,7 @@
     {
       "path": "artifacts/api-server/src/routes/recruiting-scout-priorities.ts",
       "mode": "100644",
-      "sha256": "c840c1877d8f702af42bd9a1de8ea0da360a8ca7982179692e3c76c0d4f69802"
+      "sha256": "82ca2c752784d4199d19630ad55fac701df80a65d18c67ed28d8d0161aad3421"
     },
     {
       "path": "artifacts/api-server/src/routes/recruiting.smoke.test.ts",
@@ -6747,7 +6751,7 @@
     {
       "path": "artifacts/api-server/src/routes/white-label-installation-receipts.ts",
       "mode": "100644",
-      "sha256": "74c651494bcab9603f187eb43c88d40359234b6e94468248bcda171a6e34fc4d"
+      "sha256": "7e7c1ad4e3d2a032cf2c98a66ddd48399c96f8827a0e2783fbf9b1094b93d7a7"
     },
     {
       "path": "artifacts/api-server/src/routes/white-label-registry.integration.test.ts",
@@ -8707,7 +8711,7 @@
     {
       "path": "artifacts/api-server/src/services/scoutPriorities.ts",
       "mode": "100644",
-      "sha256": "6771452e75397b6733f37343c70e132e86bf5d32ca605e0c0bfa0695557040be"
+      "sha256": "9f709b016146da9b2240d11587a10e9859a4ba60ad35ae67f7bfc0574766294c"
     },
     {
       "path": "artifacts/api-server/src/services/scoutResumeMatching.ts",
@@ -30117,7 +30121,7 @@
     {
       "path": "docs/offline-edition/MAC_HUB_LAN_RUNTIME_REVIEW.md",
       "mode": "100644",
-      "sha256": "78aca511c8cabce111fcac4fd29238afb16eeb137c14bba8bfc137d9abe89b27"
+      "sha256": "612fe64d46a648f82119000c863020930903f312a5f30e950396436ef2daa9e9"
     },
     {
       "path": "formal/compliance-manifest.json",

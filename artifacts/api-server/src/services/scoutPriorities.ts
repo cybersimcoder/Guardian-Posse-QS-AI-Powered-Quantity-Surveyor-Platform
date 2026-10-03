@@ -479,7 +479,8 @@ export async function getScoutPriorityBoard(
     const scout = scouts.find((row) => row.id === scoutId);
     if (!scout || !contact || !Number.isSafeInteger(Number(contact.id))) return;
     const key = `${scoutId}:${contact.id}`;
-    const group = grouped.get(key) ?? { scout, contact, sources: [], resumes: [], profileScores: [] };
+    const group: NonNullable<ReturnType<typeof grouped.get>> =
+      grouped.get(key) ?? { scout, contact, sources: [], resumes: [], profileScores: [] };
     group.sources.push(evidence);
     if (resume) group.resumes.push({ ...resume, createdAt: evidence.capturedAt });
     if (typeof profileScore === "number" && Number.isFinite(profileScore)) group.profileScores.push(profileScore);

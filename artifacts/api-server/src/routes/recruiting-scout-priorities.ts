@@ -56,7 +56,8 @@ function errorResponse(res: any, error: unknown, code: string) {
   if (/AI provider|no API key|HTTP \d+/i.test(message)) return res.status(503).json({ error: "plan_provider_unavailable" });
   return res.status(503).json({ error: code });
 }
-function normalizeId(value: string) {
+function normalizeId(value: unknown) {
+  if (typeof value !== "string") return null;
   const match = value.match(/^(?:contact:)?([1-9]\d*)$/);
   return match ? Number(match[1]) : null;
 }
@@ -130,13 +131,15 @@ router.post("/recruiting/agent/scout-priorities/:id/decision", requireAuth, asyn
   const parsed = priorityDecisionSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid_input", details: parsed.error.flatten() });
   try {
-    const result = await withScoutPrioritySourceAuthority(owner, req.params.id, async (client, row) => {
+    const priorityId = req.params.id;
+    if (typeof priorityId !== "string") return res.status(400).json({ error: "invalid_priority_id" });
+    const result = await withScoutPrioritySourceAuthority(owner, priorityId, async (client, row) => {
       if (!row || row.evidenceHash !== parsed.data.evidenceHash) return { error: "evidence_stale" as const };
       const updated = await client.query(`UPDATE recruiting_scout_priorities SET decision=$1,decision_actor=$2,
         decision_at=now(),decision_evidence_hash=$3,decision_custody_hash=$4,updated_at=now()
         WHERE id=$5 AND owner_email=$2 AND evidence_hash=$3 AND custody_hash=$4
         RETURNING id,decision,decision_actor,decision_at,decision_evidence_hash`,
-      [parsed.data.decision, owner, row.evidenceHash, row.custodyHash, req.params.id]);
+      [parsed.data.decision, owner, row.evidenceHash, row.custodyHash, priorityId]);
       if (!updated.rowCount) return { error: "evidence_stale" as const };
       row.decision = {
         decision: updated.rows[0].decision, actor: updated.rows[0].decision_actor,
@@ -241,7 +244,7 @@ router.get("/recruiting/agent/candidates/:candidateKey/scout-plans", requireAuth
     [owner, candidateId, scoutId]);
     if (!priority.rowCount) return res.json({ plans: [], evidenceHash: null });
     const result = await withScoutPrioritySourceAuthority(owner, priority.rows[0].id, async (client, current) => {
-      const plans = await client.query<any>(`SELECT * FROM recruiting_candidate_plans
+      const plans = await client.query(`SELECT * FROM recruiting_candidate_plans
         WHERE owner_email=$1 AND contact_id=$2 AND scout_id=$3
         ORDER BY created_at DESC,id DESC LIMIT 100 FOR UPDATE`,
       [owner, candidateId, scoutId]);
