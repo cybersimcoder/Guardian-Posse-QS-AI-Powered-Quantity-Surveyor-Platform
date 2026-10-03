@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-03T23:09:53.987Z",
+  "origin": "https://kojieai.com",
+  "results": [
+    {
+      "path": "/api/healthz",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "READ_ONLY_RESPONSE_NOT_FULL_ACCEPTANCE"
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "READ_ONLY_RESPONSE_NOT_FULL_ACCEPTANCE"
+    },
+    {
+      "path": "/api/mac-hub-readiness/status",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "ANONYMOUS_REQUEST_DENIED_NOT_AUTHORIZED_WORKFLOW_PROOF"
+    },
+    {
+      "path": "/api/telemetry/signed-fleet/mine",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "ANONYMOUS_REQUEST_DENIED_NOT_AUTHORIZED_WORKFLOW_PROOF"
+    },
+    {
+      "path": "/api/spiderclaw/governance/journal/verify",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "ANONYMOUS_REQUEST_DENIED_NOT_AUTHORIZED_WORKFLOW_PROOF"
+    },
+    {
+      "path": "/api/guardian-governor/agents",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "jsonResponse": true,
+      "interpretation": "ANONYMOUS_REQUEST_DENIED_NOT_AUTHORIZED_WORKFLOW_PROOF"
+    }
+  ]
+}
