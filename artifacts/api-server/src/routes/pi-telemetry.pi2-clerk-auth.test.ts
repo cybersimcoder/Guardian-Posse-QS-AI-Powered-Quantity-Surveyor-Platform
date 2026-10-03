@@ -72,6 +72,54 @@ describe("Pi operator routes multi-session admin authorization", () => {
   let platformSuperAdminToken: string;
   let platformUserToken: string;
 
+  it("delivers the standalone helper only to a verified owner without credentials or legacy installer side effects", async () => {
+    const { generateClerkExchangeToken } = await import("../middleware/security.js");
+    const path = "/api/telemetry/edge/hosted-presence/installer";
+    expect((await fetch(baseUrl + path)).status).toBe(401);
+    const response = await fetch(baseUrl + path, {
+      headers: { authorization: `Bearer ${generateClerkExchangeToken("pi-user@example.test", false, "user_companion")}` },
+    });
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.headers.get("x-content-sha256")).toMatch(/^[a-f0-9]{64}$/);
+    expect(response.headers.get("x-installer-qualification")).toContain("not-qualified");
+    const source = await response.text();
+    expect(source).toContain("com.guardianposse.edge-hosted-presence");
+    expect(source).toContain("redirect: 'error'");
+    expect(source).not.toContain("brew services restart");
+    expect(source).not.toContain("pairingCredential: \"");
+  });
+
+  it("reads owner-scoped telemetry with a server-verified Clerk exchange subject, without a cookie", async () => {
+    const { generateClerkExchangeToken } = await import("../middleware/security.js");
+    poolQuery.mockClear();
+    const token = generateClerkExchangeToken("pi-user@example.test", false, "user_fleet_owner");
+    const response = await fetch(`${baseUrl}/api/telemetry/nodes`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(response.status).toBe(200);
+    const selected = poolQuery.mock.calls.find(([sql]) => sql.includes("WHERE n.owner_id = $1"));
+    expect(selected?.[1]).toEqual(["clerk:user_fleet_owner"]);
+  });
+
+  it("does not turn an email-only session or conflicting Clerk identities into fleet access", async () => {
+    const { generateToken, generateClerkExchangeToken } = await import("../middleware/security.js");
+    const legacy = generateToken("pi-user@example.test", true);
+    const response = await fetch(`${baseUrl}/api/telemetry/nodes`, {
+      headers: { authorization: `Bearer ${legacy}` },
+    });
+    expect(response.status).toBe(403);
+    const exchanged = generateClerkExchangeToken("pi-user@example.test", false, "user_fleet_owner");
+    const conflict = await fetch(`${baseUrl}/api/telemetry/nodes`, {
+      headers: { authorization: `Bearer ${exchanged}`, "x-test-clerk-user": "another-owner" },
+    });
+    expect(conflict.status).toBe(403);
+    const tampered = await fetch(`${baseUrl}/api/telemetry/nodes`, {
+      headers: { authorization: `Bearer ${exchanged.slice(0, -10)}xxxxxxxxxx` },
+    });
+    expect(tampered.status).toBe(401);
+  });
+
   const routeCases: {
     method: "POST" | "GET";
     path: string;

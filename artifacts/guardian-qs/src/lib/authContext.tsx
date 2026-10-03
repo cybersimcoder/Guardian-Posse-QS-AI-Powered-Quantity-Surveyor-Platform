@@ -1,23 +1,25 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
+import { useLocalHubSession, type LocalHubSession } from "./localHubSession";
 
-// Offline Pi: no VITE_CLERK_PUBLISHABLE_KEY → skip all Clerk hooks entirely.
-// The API server bypasses auth via ENCLAVE_OFFLINE=1 in that mode.
+// Offline Hub: use independently verified local platform accounts, not Clerk.
 const isOfflineMode = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 interface AuthContextValue {
+  authSource?: "clerk" | "platform";
+  localHub?: LocalHubSession;
   userEmail: string;
   userId?: string;
   signOut: () => void;
   openBillingPortal?: () => void;
-  /** true once Clerk has finished its initial load (always true in offline mode) */
+  /** true after the selected session authority finishes its initial check */
   isLoaded: boolean;
-  /** true when a user is actively signed in (always false in offline mode) */
+  /** true only after the selected authentication authority verifies the user */
   isSignedIn: boolean;
-  /** state of the verified Clerk browser session used by protected requests */
+  /** state of the verified session used by protected requests */
   apiSessionStatus: "loading" | "ready" | "error";
-  /** Exchange the current verified Clerk session for the API bearer token. */
+  /** Return the verified local token, or exchange the verified Clerk session. */
   getApiToken?: () => Promise<string | null>;
 }
 
@@ -105,21 +107,27 @@ function OnlineAuthProvider({ children }: { children: React.ReactNode }) {
   }, [getApiToken, isLoaded, user?.id]);
 
   return (
-      <AuthContext.Provider value={{ userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>
+      <AuthContext.Provider value={{ authSource: "clerk", userEmail: email, userId: user?.id, signOut, openBillingPortal, isLoaded, isSignedIn, apiSessionStatus, getApiToken }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
+function LocalAuthProvider({ children }: { children: React.ReactNode }) {
+  const localHub = useLocalHubSession();
+  return <AuthContext.Provider value={{
+    authSource: "platform", localHub,
+    userEmail: localHub.user?.email ?? "", userId: localHub.user?.id,
+    signOut: localHub.signOut, isLoaded: localHub.loaded, isSignedIn: !!localHub.user,
+    apiSessionStatus: !localHub.loaded ? "loading" : localHub.user ? "ready" : "error",
+    getApiToken: async () => localHub.user ? localStorage.getItem("platform_token") : null,
+  }}>{children}</AuthContext.Provider>;
+}
+
 // ── Public export — safe to render with or without ClerkProvider ──────────────
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   if (isOfflineMode) {
-    // No ClerkProvider ancestor on the Pi — provide safe stub values.
-    return (
-      <AuthContext.Provider value={{ userEmail: "", userId: undefined, signOut: () => {}, openBillingPortal: undefined, isLoaded: true, isSignedIn: false, apiSessionStatus: "ready", getApiToken: async () => null }}>
-        {children}
-      </AuthContext.Provider>
-    );
+    return <LocalAuthProvider>{children}</LocalAuthProvider>;
   }
   return <OnlineAuthProvider>{children}</OnlineAuthProvider>;
 }

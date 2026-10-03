@@ -32,16 +32,11 @@
 import { Router, Request, Response } from "express";
 import crypto from "crypto";
 import { requireAuth, requireAdmin } from "../middleware/security.js";
+import { requireMacHubReceiptSigning, signMacHubReceipt } from "../lib/macHubReceiptSigning.js";
 
 export const macHubMocRouter = Router();
 
 // ── CRTA sealing ─────────────────────────────────────────────────────────────
-
-function sealCrta(payload: object): string {
-  const raw = JSON.stringify(payload);
-  const secret = process.env.SESSION_SECRET ?? "dev-secret";
-  return crypto.createHmac("sha256", secret).update(raw).digest("hex").slice(0, 32);
-}
 
 // ── In-memory mission state ───────────────────────────────────────────────────
 
@@ -91,6 +86,7 @@ macHubMocRouter.get("/status", requireAuth, (_req: Request, res: Response) => {
 macHubMocRouter.post(
   "/mission/start",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, operatorId, objective, initialSteps } = req.body as {
       missionId?: string;
@@ -112,9 +108,9 @@ macHubMocRouter.post(
       stepId: s.stepId,
       name: s.name,
       completedAt: startedAt,
-      crtaTag: sealCrta({ op: "MOCA-CR-step", missionId, stepId: s.stepId, startedAt }),
+      crtaTag: signMacHubReceipt({ op: "MOCA-CR-step", missionId, stepId: s.stepId, startedAt }),
     }));
-    const missionCrtaTag = sealCrta({ op: "MOCA-CR", missionId, operatorId, objective, startedAt });
+    const missionCrtaTag = signMacHubReceipt({ op: "MOCA-CR", missionId, operatorId, objective, startedAt });
 
     const mission: ActiveMission = {
       missionId, operatorId, objective, startedAt,
@@ -151,6 +147,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/sitrep",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, nodeReports } = req.body as {
       missionId?: string;
@@ -174,7 +171,7 @@ macHubMocRouter.post(
     const avgLatency = nodeReports.reduce((s, n) => s + n.netLatencyMs, 0) / nodeReports.length;
 
     const threatLevel = anomalies.length === 0 ? "GREEN" : anomalies.length < 2 ? "AMBER" : "RED";
-    const crtaTag = sealCrta({ op: "MOCB-CR", missionId, threatLevel, anomalies, sampledAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCB-CR", missionId, threatLevel, anomalies, sampledAt });
 
     res.json({
       ok: true,
@@ -207,6 +204,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/evidence/harvest",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, crtaReceipts, harvestReason } = req.body as {
       missionId?: string;
@@ -223,7 +221,7 @@ macHubMocRouter.post(
       .createHash("sha256")
       .update(JSON.stringify(crtaReceipts))
       .digest("hex");
-    const crtaTag = sealCrta({ op: "MOCC-CR", missionId, packageHash, count: crtaReceipts.length, harvestedAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCC-CR", missionId, packageHash, count: crtaReceipts.length, harvestedAt });
 
     res.json({
       ok: true,
@@ -253,6 +251,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/incident/respond",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { incidentId, missionId, affectedNodes, severity, phase, containmentActions } = req.body as {
       incidentId?: string;
@@ -273,7 +272,7 @@ macHubMocRouter.post(
     }
 
     const respondedAt = new Date().toISOString();
-    const crtaTag = sealCrta({ op: `MOCD-CR:${phase}`, incidentId, missionId, severity, affectedNodes, respondedAt });
+    const crtaTag = signMacHubReceipt({ op: `MOCD-CR:${phase}`, incidentId, missionId, severity, affectedNodes, respondedAt });
 
     // Escalation rule: CRITICAL always notifies all adjacent nodes
     const escalate = severity === "CRITICAL";
@@ -310,6 +309,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/posture/reassess",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, nodePostureCheckins } = req.body as {
       missionId?: string;
@@ -335,7 +335,7 @@ macHubMocRouter.post(
     }));
     const driftCount = results.filter((r) => !r.policyCompliant).length;
     const postureGreen = driftCount === 0;
-    const crtaTag = sealCrta({ op: "MOCE-CR", missionId, postureGreen, driftCount, assessedAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCE-CR", missionId, postureGreen, driftCount, assessedAt });
 
     res.json({
       ok: true,
@@ -366,6 +366,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/mission/aar",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, operatorId, outcome, lessonsLearned, correctiveActions, totalCrtas } = req.body as {
       missionId?: string;
@@ -383,7 +384,7 @@ macHubMocRouter.post(
     const mission = missionStore.get(missionId);
     const filedAt = new Date().toISOString();
     const aarId = `AAR-${missionId}-${Date.now()}`;
-    const crtaTag = sealCrta({ op: "MOCF-CR", aarId, missionId, outcome, totalCrtas, filedAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCF-CR", aarId, missionId, outcome, totalCrtas, filedAt });
 
     if (mission) {
       mission.aarFiled = true;
@@ -421,6 +422,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/operator/handoff",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { handoffId, outgoingOperatorId, incomingOperatorId, mfaMethod, mfaToken, missionId } =
       req.body as {
@@ -445,8 +447,8 @@ macHubMocRouter.post(
       if (m) m.operatorId = incomingOperatorId;
     }
 
-    const newSessionToken = sealCrta({ op: "MOCG-CR-session", incomingOperatorId, mfaMethod, handoffAt });
-    const crtaTag = sealCrta({ op: "MOCG-CR", handoffId, outgoingOperatorId, incomingOperatorId, handoffAt });
+    const newSessionToken = signMacHubReceipt({ op: "MOCG-CR-session", incomingOperatorId, mfaMethod, handoffAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCG-CR", handoffId, outgoingOperatorId, incomingOperatorId, handoffAt });
 
     res.json({
       ok: true,
@@ -478,6 +480,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/hub/downgrade-check",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, currentMacosVersion, baselineMacosVersion, currentFirmwareSha, baselineFirmwareSha } =
       req.body as {
@@ -503,7 +506,7 @@ macHubMocRouter.post(
     const firmwareDrift = currentFirmwareSha !== baselineFirmwareSha;
     const integrityViolation = isDowngrade || firmwareDrift;
 
-    const crtaTag = sealCrta({ op: "MOCH-CR", missionId, integrityViolation, isDowngrade, firmwareDrift, checkedAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCH-CR", missionId, integrityViolation, isDowngrade, firmwareDrift, checkedAt });
 
     if (integrityViolation) {
       res.status(422).json({
@@ -550,6 +553,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/mission/abort",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, operatorId, abortReason, affectedNodes } = req.body as {
       missionId?: string;
@@ -571,9 +575,9 @@ macHubMocRouter.post(
     const abortedAt = new Date().toISOString();
     const nodeReceipts = affectedNodes.map((nodeId) => ({
       nodeId,
-      standDownCrta: sealCrta({ op: "MOCI-CR-standdown", missionId, nodeId, abortedAt }),
+      standDownCrta: signMacHubReceipt({ op: "MOCI-CR-standdown", missionId, nodeId, abortedAt }),
     }));
-    const missionCrtaTag = sealCrta({ op: "MOCI-CR", missionId, operatorId, abortReason, abortedAt });
+    const missionCrtaTag = signMacHubReceipt({ op: "MOCI-CR", missionId, operatorId, abortReason, abortedAt });
 
     if (mission) mission.status = "aborted";
 
@@ -606,6 +610,7 @@ macHubMocRouter.post(
 macHubMocRouter.post(
   "/mission/quantum-seal",
   requireAdmin,
+  requireMacHubReceiptSigning,
   (req: Request, res: Response) => {
     const { missionId, sealId, packageCrtaCount } = req.body as {
       missionId?: string;
@@ -640,7 +645,7 @@ macHubMocRouter.post(
       .update(`ML-KEM-768:${sealId}:${packageDigest}`)
       .digest("hex");
 
-    const crtaTag = sealCrta({ op: "MOCQ-CR", sealId, missionId, packageDigest, pqTag, sealedAt });
+    const crtaTag = signMacHubReceipt({ op: "MOCQ-CR", sealId, missionId, packageDigest, pqTag, sealedAt });
     mission.quantumSealed = true;
 
     res.json({

@@ -71,6 +71,7 @@ apply_hub_env_update() {
   local PORT_OVERRIDE="${3:-}"
   local UPDATE_URL_ONLY="${4:-0}"
   local MODEL_OVERRIDE="${5:-}"
+  local MIGRATION_APPLIED="${6:-0}"
   local LOCAL_HUB_DIR="${_TMPDIR}/.guardian-posse/hub-documents"
   local LOCAL_HUB_ID="test-hub"
 
@@ -119,8 +120,12 @@ apply_hub_env_update() {
   fi
   set_env_var "NUCLEUS_ENCODER_URL" "http://localhost:7340"
   set_env_var "NUCLEUS_DECODER_URL" "http://localhost:7341"
-  set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
-  set_env_var "SPIDERCLAW_STATE_DIR"  "${REPO_ROOT}/.nucleus/state"
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^NUCLEUS_CODEBOOK_PATH=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "NUCLEUS_CODEBOOK_PATH" "${REPO_ROOT}/.nucleus/codebook.json"
+  fi
+  if [ "$MIGRATION_APPLIED" != 1 ] || ! grep -q '^SPIDERCLAW_STATE_DIR=' "$ENV_FILE" 2>/dev/null; then
+    set_env_var "SPIDERCLAW_STATE_DIR" "${REPO_ROOT}/.nucleus/state"
+  fi
   if ! grep -q '^SPIDERCLAW_KEYS_DIR=' "$ENV_FILE" 2>/dev/null; then
     set_env_var "SPIDERCLAW_KEYS_DIR" "${REPO_ROOT}/.nucleus/spiderclaw-keys"
   fi
@@ -185,8 +190,11 @@ assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
   'SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys' \
   "Mac Hub has a role-local SpiderClaw identity directory default"
 assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
-  'r.phase===4&&r.ok===true&&r.keys?.provisioned===true' \
-  "Mac Hub does not accept field-status alone as SpiderClaw identity readiness"
+  'check-spiderclaw-field-status.mjs" --ready' \
+  "Mac Hub uses the shared --ready SpiderClaw field-status contract"
+assert_contains "$(dirname "${BASH_SOURCE[0]}")/check-spiderclaw-field-status.mjs" \
+  'fieldStatusMatches(value, args[0] === "--ready")' \
+  "shared SpiderClaw readiness contract is evaluated by the field-status checker"
 assert_contains "$(dirname "${BASH_SOURCE[0]}")/install-mac-hub.sh" \
   '/api/spiderclaw/governance/journal/verify' \
   "Mac Hub verifies its integrated local SpiderClaw governance journal"

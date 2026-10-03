@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import { hubFetch } from "@/lib/hubToken";
+import { LocalHubFleetView } from "@/components/LocalHubFleetView";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 import { HubEdgeActivity } from "@/components/HubEdgeActivity";
 import ProvenanceLegend, { freshAt, observedAt } from "@/components/ProvenanceLegend";
@@ -148,6 +150,11 @@ function requestError(resource: string, error: unknown) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function PiTelemetry() {
+  const { authSource } = useAuth();
+  return authSource === "platform" ? <LocalHubFleetView title="Live Pi Health" /> : <CloudPiTelemetry />;
+}
+
+function CloudPiTelemetry() {
   const [nodes, setNodes] = useState<TelemetryNode[]>([]);
   const [packets, setPackets] = useState<TelemetryPacket[]>([]);
   const [livePackets, setLivePackets] = useState<TelemetryPacket[]>([]);
@@ -171,7 +178,7 @@ export default function PiTelemetry() {
   const [pi2LastRead, setPi2LastRead] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TelemetryTab>(initialTelemetryTab);
   const streamRef = useRef<HTMLDivElement>(null);
-  const { isLoaded, isSignedIn, apiSessionStatus } = useAuth();
+  const { isLoaded, isSignedIn, apiSessionStatus, userId } = useAuth();
 
   const api = getApiBase();
 
@@ -183,7 +190,7 @@ export default function PiTelemetry() {
   const fetchNodes = useCallback(async () => {
     if (apiSessionStatus !== "ready") return;
     try {
-      const r = await fetch(`${api}/api/telemetry/nodes`, { credentials: "include" });
+      const r = await hubFetch(`${api}/api/telemetry/nodes`, { credentials: "include" }, userId);
       if (!r.ok) throw new Error(`Telemetry nodes HTTP ${r.status}`);
       const d = await r.json();
       if (!Array.isArray(d.nodes)) throw new Error("Telemetry nodes response did not contain a nodes array");
@@ -195,12 +202,12 @@ export default function PiTelemetry() {
       setNodesError(requestError("Node status", error));
     }
     finally { setLoadingNodes(false); }
-  }, [api, apiSessionStatus]);
+  }, [api, apiSessionStatus, userId]);
 
   const fetchPackets = useCallback(async () => {
     if (apiSessionStatus !== "ready") return;
     try {
-      const r = await fetch(`${api}/api/telemetry/packets?limit=30`, { credentials: "include" });
+      const r = await hubFetch(`${api}/api/telemetry/packets?limit=30`, { credentials: "include" }, userId);
       if (!r.ok) throw new Error(`Telemetry packets HTTP ${r.status}`);
       const d = await r.json();
       if (!Array.isArray(d.packets)) throw new Error("Telemetry packets response did not contain a packets array");
@@ -211,10 +218,10 @@ export default function PiTelemetry() {
     } catch (error) {
       setPacketsError(requestError("Packet history", error));
     }
-  }, [api, apiSessionStatus]);
+  }, [api, apiSessionStatus, userId]);
 
-  // Authenticated SSE stream. The browser sends the signed Clerk session cookie;
-  // fetch keeps the session out of query strings and supports streamed parsing.
+  // Send the verified API session (with Clerk cookie fallback) through the same
+  // Hub helper as snapshots. No identity/session token is placed in the URL.
   useEffect(() => {
     if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") {
       setSseStatus("disconnected");
@@ -227,10 +234,10 @@ export default function PiTelemetry() {
       setSseStatus("connecting");
       setSseError(null);
       try {
-        const response = await fetch(`${api}/api/telemetry/stream`, {
+        const response = await hubFetch(`${api}/api/telemetry/stream`, {
           credentials: "include",
           signal: controller.signal,
-        });
+        }, userId);
         if (!response.ok) throw new Error(`Telemetry stream HTTP ${response.status}`);
         if (!response.body) throw new Error("Telemetry stream response has no event body");
         setSseStatus("connected");
@@ -293,7 +300,7 @@ export default function PiTelemetry() {
       if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
       setSseStatus("disconnected");
     };
-  }, [api, apiSessionStatus, fetchNodes, isLoaded, isSignedIn]);
+  }, [api, apiSessionStatus, fetchNodes, isLoaded, isSignedIn, userId]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn || apiSessionStatus !== "ready") return;

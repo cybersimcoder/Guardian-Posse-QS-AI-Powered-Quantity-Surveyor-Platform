@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getApiBase } from "./api";
+
+type LocalUser = { id: string; email: string; name: string; role: string };
+export interface LocalHubSession {
+  user: LocalUser | null;
+  loaded: boolean;
+  setupComplete: boolean | null;
+  error: string | null;
+  refresh: () => Promise<void>;
+  authenticate: (mode: "login" | "setup", fields: Record<string, string>) => Promise<void>;
+  signOut: () => void;
+}
+
+function checkedUser(value: unknown): LocalUser {
+  const user = value as Partial<LocalUser> | null;
+  if (!user || typeof user.id !== "string" || typeof user.email !== "string" ||
+      typeof user.name !== "string" || !["viewer", "operator", "admin", "superAdmin"].includes(user.role ?? "")) {
+    throw new Error("The Hub returned an invalid account response.");
+  }
+  return user as LocalUser;
+}
+
+/** Never trust cached user/email/role claims. Restore identity through /platform/me. */
+export function useLocalHubSession(): LocalHubSession {
+  const [user, setUser] = useState<LocalUser | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [setupComplete, setSetupComplete] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const generation = useRef(0);
+  const alive = useRef(true);
+
+  const signOut = useCallback(() => {
+    generation.current++;
+    localStorage.removeItem("platform_token");
+    localStorage.removeItem("platform_user");
+    setUser(null);
+    setLoaded(true);
+    setError(null);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const revision = ++generation.current;
+    try {
+      const token = localStorage.getItem("platform_token");
+      if (token) {
+        const response = await fetch(`${getApiBase()}/api/platform/me`, {
+          headers: { Authorization: `Bearer ${token}` }, credentials: "include", cache: "no-store",
+        });
+        if (!response.ok) {
+          if (response.status === 401 || response.status === 403) {
+            if (alive.current && revision === generation.current) {
+              localStorage.removeItem("platform_token");
+              localStorage.removeItem("platform_user");
+            }
+          }
+          throw new Error(`Local session validation failed (HTTP ${response.status}). Sign in again or retry.`);
+        }
+        const data = await response.json();
+        const verifiedUser = checkedUser(data.user);
+        if (!alive.current || revision !== generation.current) return;
+        setUser(verifiedUser);
+        setSetupComplete(true);
+      } else {
+        const response = await fetch(`${getApiBase()}/api/platform/setup-status`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Local account setup check failed (HTTP ${response.status}).`);
+        const data = await response.json();
+        if (typeof data.setupComplete !== "boolean") throw new Error("Local account setup response is invalid.");
+        if (!alive.current || revision !== generation.current) return;
+        setUser(null);
+        setSetupComplete(data.setupComplete);
+      }
+      setError(null);
+    } catch (failure) {
+      if (!alive.current || revision !== generation.current) return;
+      setUser(null);
+      setError(failure instanceof Error ? failure.message : "Local account check failed.");
+    } finally {
+      if (alive.current && revision === generation.current) setLoaded(true);
+    }
+  }, []);
+
+  const authenticate = useCallback(async (mode: "login" | "setup", fields: Record<string, string>) => {
+    const revision = ++generation.current;
+    const response = await fetch(`${getApiBase()}/api/platform/${mode}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields), credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error(response.status === 409
+        ? "Local account setup is already complete. Retry the account check and sign in."
+        : `Local ${mode === "setup" ? "setup" : "sign-in"} failed (HTTP ${response.status}). Check your details.`);
+    }
+    const data = await response.json();
+    if (typeof data.token !== "string" || !data.token) throw new Error("The Hub did not issue a local session.");
+    // Verify the new session on the server before exposing any signed-in UI.
+    const verified = await fetch(`${getApiBase()}/api/platform/me`, {
+      headers: { Authorization: `Bearer ${data.token}` }, credentials: "include", cache: "no-store",
+    });
+    if (!verified.ok) throw new Error(`The new local session could not be verified (HTTP ${verified.status}).`);
+    const verifiedUser = checkedUser((await verified.json()).user);
+    if (!alive.current || revision !== generation.current) return;
+    localStorage.setItem("platform_token", data.token);
+    setUser(verifiedUser);
+    setSetupComplete(true);
+    setLoaded(true);
+    setError(null);
+  }, []);
+
+  useEffect(() => {
+    alive.current = true;
+    void refresh();
+    const onFocus = () => { void refresh(); };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("storage", onFocus);
+    const timer = window.setInterval(onFocus, 60_000);
+    return () => {
+      alive.current = false;
+      generation.current++;
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("storage", onFocus);
+      window.clearInterval(timer);
+    };
+  }, [refresh]);
+
+  return { user, loaded, setupComplete, error, refresh, authenticate, signOut };
+}

@@ -19,11 +19,9 @@
 import { Router, Request, Response } from "express";
 import { pool } from "@workspace/db";
 import crypto from "node:crypto";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { discoverLocalLan, parseLanNeighbors } from "../services/localLanDiscovery.js";
 
 const router = Router();
-const execFileAsync = promisify(execFile);
 
 // ── Hak5 trusted subnet registry ─────────────────────────────────────────────
 // These four /24 subnets correspond to the canonical factory-default IPs of
@@ -205,21 +203,13 @@ function simulateLanDevices() {
   ];
 }
 
-const RASPBERRY_PI_OUIS = ["b8:27:eb", "dc:a6:32", "e4:5f:01", "d8:3a:dd", "2c:cf:67"];
-
 export function parseMacHubArp(raw: string) {
-  return raw.split(/\r?\n/).flatMap((line) => {
-    const match = line.match(/^(.+?)\s+\((\d{1,3}(?:\.\d{1,3}){3})\)\s+at\s+([0-9a-f:]{17})\b/i);
-    if (!match) return [];
-    const hostname = match[1] === "?" ? null : match[1];
-    const ip = match[2];
-    const mac = match[3].toLowerCase();
-    const isPi = RASPBERRY_PI_OUIS.some((oui) => mac.startsWith(oui))
-      || /(^|[.-])(raspberrypi|pi|gp-pi)([.-]|$)/i.test(hostname ?? "");
-    return [{
-      mac,
-      ip,
-      hostname,
+  return parseLanNeighbors(raw).map(neighbor => {
+    const isPi = neighbor.hardwareHint === "possible_raspberry_pi";
+    return {
+      mac: neighbor.mac,
+      ip: neighbor.ip,
+      hostname: neighbor.hostname,
       os_guess: isPi ? "Raspberry Pi (identified by OUI or hostname)" : null,
       open_ports: [] as number[],
       is_pi: isPi,
@@ -228,31 +218,44 @@ export function parseMacHubArp(raw: string) {
       cloud_visible: false,
       mdns_services: [] as string[],
       anomaly_score: 0,
-    }];
+    };
   });
 }
 
 async function discoverMacHubDevices() {
-  if (process.platform !== "darwin") {
-    throw new Error("MAC_HUB_REQUIRED");
-  }
-
-  // Wake currently connected IPv4 neighbors before reading macOS's ARP table.
-  await execFileAsync("ping", ["-c", "1", "-W", "1000", "224.0.0.1"], { timeout: 3_000 }).catch(() => null);
-  const { stdout } = await execFileAsync("arp", ["-a"], { timeout: 10_000 });
-  return parseMacHubArp(stdout);
+  const snapshot = await discoverLocalLan();
+  return snapshot.neighbors.map(neighbor => ({
+    mac: neighbor.mac, ip: neighbor.ip, hostname: neighbor.hostname,
+    os_guess: neighbor.hardwareHint === "possible_raspberry_pi" ? "Possible Raspberry Pi (unverified OUI hint)" : null,
+    open_ports: [] as number[], mdns_services: [] as string[],
+    is_pi: neighbor.hardwareHint === "possible_raspberry_pi",
+    is_rogue: false, vendor: null, cloud_visible: false, anomaly_score: 0,
+  }));
 }
 
 // ── LNAA+LNAB+LNAC+LNAD+LNAE  POST /api/lna/scan ────────────────────────────
 router.post(
   ["/lna/scan", "/api/lna/scan", "/api-server/api/lna/scan"],
   async (req: Request, res: Response) => {
+    let sessionId: number | null = null;
     try {
       const user = (req as any).user;
-      const agentId = (req.body as any)?.agentId ?? "sim-desktop-agent-v1";
-      const agentVersion = (req.body as any)?.agentVersion ?? "0.1.0-sim";
+      const agentId = "mac-hub";
+      const agentVersion = "native-neighbor-observation";
 
-      // Create session
+      // Native capability must succeed before creating any session. Cloud calls
+      // and failed ARP reads must not leave phantom running scans in history.
+      let devices;
+      try {
+        devices = await discoverMacHubDevices();
+      } catch (error) {
+        if (error instanceof Error && error.message === "MAC_HUB_REQUIRED") {
+          res.status(409).json({ error: "mac_hub_required",
+            detail: "LAN discovery must run from the locally installed Mac Hub API, not the cloud API." });
+          return;
+        }
+        throw error;
+      }
       const { rows: [session] } = await pool.query(
         `INSERT INTO lna_scan_sessions
            (agent_id, agent_version, operator_email, status, started_at)
@@ -260,20 +263,7 @@ router.post(
          RETURNING id`,
         [agentId, agentVersion, user?.email ?? "system"],
       );
-      const sessionId: number = session.id;
-
-      let devices;
-      try {
-        devices = await discoverMacHubDevices();
-      } catch (error) {
-        if (error instanceof Error && error.message === "MAC_HUB_REQUIRED") {
-          return void res.status(409).json({
-            error: "mac_hub_required",
-            detail: "LAN discovery must run from the locally installed Mac Hub API, not the cloud API.",
-          });
-        }
-        throw error;
-      }
+      sessionId = session.id;
 
       // Persist each device (LNAC+LNAE)
       for (const d of devices) {
@@ -338,6 +328,9 @@ router.post(
       console.log(`[LNA] scan session=${sessionId} devices=${devices.length} rogues=${rogueCount} pis=${piCount}`);
       res.json({ ok: true, sessionId, deviceCount: devices.length, rogueCount, piCount, lanOnlyPiCount, crtaTag: sessionCrta });
     } catch (err) {
+      if (sessionId !== null) await pool.query(
+        "UPDATE lna_scan_sessions SET status='failed', completed_at=NOW() WHERE id=$1", [sessionId],
+      ).catch(() => undefined);
       console.error("[LNA] scan error:", err);
       res.status(500).json({ error: "scan failed" });
     }

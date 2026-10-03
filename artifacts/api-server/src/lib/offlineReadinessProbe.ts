@@ -5,5 +5,5 @@
 export function isOfflineReadinessProbe(method: string, originalUrl: string): boolean {
   if (method !== "GET") return false;
   const path = originalUrl.split("?")[0];
-  return /^\/(?:api|api-server\/api)\/(?:spiderclaw\/field\/status|log-agg\/install-readiness|nucleus\/status)\/?$/.test(path);
+  return /^\/(?:api|api-server\/api)\/(?:spiderclaw\/field\/status|log-agg\/install-readiness|nucleus\/status|hub\/health)\/?$/.test(path);
 }

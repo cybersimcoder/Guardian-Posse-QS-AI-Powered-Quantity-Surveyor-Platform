@@ -1,9 +1,13 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
 import express from "express";
 import type { Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pool } from "@workspace/db";
-import { generatePlatformToken, generateToken } from "../middleware/security.js";
+import { generatePlatformToken, generateToken, generateClerkExchangeToken } from "../middleware/security.js";
 import telemetryRouter, { ensurePiTelemetryTables } from "./pi-telemetry.js";
 import kojieHubRouter from "./kojie-hub.js";
 
@@ -170,5 +174,36 @@ describe("owner-bound Mac Mini Edge presence", () => {
     expect(script).not.toContain("KOJIE_API_KEY=");
     if (old === undefined) delete process.env.KOJIE_API_KEY;
     else process.env.KOJIE_API_KEY = old;
+  });
+
+  it("accepts the actual hosted companion protocol under its verified Clerk exchange owner", async () => {
+    const native = createRequire(import.meta.url)("../assets/edge-hosted-presence.cjs");
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "edge-companion-wire-"));
+    const root = path.join(temporary, "companion");
+    const config = native.prepare(root, "https://fixture.example.test");
+    const owner = `user_edge_companion_${suffix}`;
+    try {
+      const ticket = await request("/telemetry/edge/pairing-tickets", {
+        method: "POST", token: generateClerkExchangeToken("companion@example.test", false, owner),
+        body: { nodeId: config.nodeId },
+      });
+      expect(ticket.status).toBe(201);
+      const transport = (url: string, options: RequestInit) => fetch(
+        url.replace("https://fixture.example.test", baseUrl), options,
+      );
+      const acknowledgement = await native.pair(root, async () => ticket.body.pairingCredential, transport);
+      expect(acknowledgement).toMatchObject({ nodeId: config.nodeId, status: "online" });
+      const visible = await request("/telemetry/nodes", {
+        token: generateClerkExchangeToken("companion@example.test", false, owner),
+      });
+      expect(visible.body.nodes.some((node: any) => node.node_id === config.nodeId && node.role === "edge")).toBe(true);
+      const other = await request("/telemetry/nodes", { token: OWNER2_TOKEN });
+      expect(other.body.nodes.some((node: any) => node.node_id === config.nodeId)).toBe(false);
+    } finally {
+      await pool.query("DELETE FROM edge_pairing_tickets WHERE node_id=$1", [config.nodeId]);
+      await pool.query("DELETE FROM edge_node_identities WHERE node_id=$1", [config.nodeId]);
+      await pool.query("DELETE FROM pi_telemetry_nodes WHERE node_id=$1", [config.nodeId]);
+      fs.rmSync(temporary, { recursive: true, force: true });
+    }
   });
 });

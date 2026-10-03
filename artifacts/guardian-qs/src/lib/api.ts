@@ -7,6 +7,11 @@ export function getApiBase(): string {
 
 export function getStoredToken(): string | null {
   try {
+    // Local platform sessions are separate from hosted Clerk sessions.
+    if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
+      const platformToken = localStorage.getItem("platform_token");
+      if (platformToken) return platformToken;
+    }
     return localStorage.getItem("gp_token");
   } catch {
     return null;
