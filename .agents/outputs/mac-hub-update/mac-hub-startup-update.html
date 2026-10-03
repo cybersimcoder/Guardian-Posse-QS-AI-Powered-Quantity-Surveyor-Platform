@@ -39,6 +39,13 @@ unverified source snapshot.
 
 ## Safe initial diagnostics on the Mac
 
+**Native-profile compatibility gate:** An installed nginx-fronted Hub can use
+different UI/API ports and a custom Bash launcher rather than this workspace's
+development startup template. Preserve that proxy and primary launcher.
+Do not apply the generic full installer or choose port 5173 for Electron until
+the installed entrypoints and actual UI/API routes have been verified.
+A missing development listener alone does not mean the native Hub is down.
+
 Run these in a fresh Terminal tab. They are read-only and do not display
 `.env.offline`, Keychain entries, tokens, or credentials.
 

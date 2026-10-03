@@ -8,3 +8,18 @@ The Guardian QS web listener and the Hub API listener are separate. An HTTP 200 
 **Why:** On a physical Mac, the Hub API answered on a non-default port while another listener answered on the default port. Guardian QS loaded normally, but two exact Hub routes through its browser proxy returned 404. Treating either health response or the loaded page as a successful telemetry connection would have hidden the routing fault.
 
 **How to apply:** Check an expected Hub API route directly and through the Guardian QS same-origin preview proxy, comparing only HTTP status categories when reporting diagnostics. Set the proxy's upstream from the Hub API port independently of the Guardian QS web port; keep client-side SpiderClaw requests on the same-origin API path. After correcting routing, verify authentication and signed receipts separately rather than equating HTTP 200 with operational evidence.
+
+Preserve the installed native proxy and launcher profile during Mac updates.
+Do not infer the desktop UI address from development defaults or replace the
+primary LaunchAgent simply because a newer installer template exists.
+
+**Why:** Native diagnostics showed nginx owning the default HTTP listener,
+no listener at the development UI port, and a Bash-owned Hub job separate from
+the Node/Electron tray job. That differs from the workspace's development
+startup template; listener presence alone does not identify the UI or API.
+
+**How to apply:** Inspect nonsecret launcher paths, source revision, actual
+listeners, and local HTTP status/content types before selecting an update
+path. Do not kill parentless Node processes without identifying their service
+and ownership. Keep the tray's future-login policy change separate from a
+source cutover or current-process shutdown.
