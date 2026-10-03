@@ -45,3 +45,14 @@ to reconnect or handle credentials directly.
 **How to apply:** Use paced requests and bounded backoff only for explicit
 throttling. Preserve exact Git symlink bytes/modes while hydrating source, and
 reject symlinks whose targets escape the isolated checkout.
+
+Package-bound regression suites may require qualified compiled release assets
+even when the requested fix affects only source typing.
+
+**Why:** A source-only isolated review passed API typecheck/build and focused
+regressions but a package-bound suite could not collect without exact delivered
+assets. Pointing its canonical root at the live workspace would hide that limit.
+
+**How to apply:** Preserve approved-root and exact-byte checks. Report the suite
+as blocked before collection, not skipped/pass, until matching release assets
+are independently available. Source integrity is still not installation readiness.

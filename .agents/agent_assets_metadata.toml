@@ -1222,3 +1222,17 @@ mtime_ms = 1791067412664
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d42ef3f5-dea4-4454-bb5d-b9abab8fce87/0ed6e929-a86f-46c6-8934-5944027c8db1"
 storage_version_token = "1791067470064824"
 content_type = "text/html"
+
+[[outputs]]
+id = "Kjf2-fG-H5Kt6pn_p4ERk"
+uri = "file://.agents/outputs/mac-hub-update/runtime-review-typefix-handoff.html"
+type = "html"
+title = "Mac Hub review — API typecheck cleared"
+description = "Verified successor source pin, updated source-only Mac staging commands and checksums, passing typecheck/build results, and the remaining packaged-test/native acceptance limits."
+logical_id = "95589de2-0ad8-498b-8174-9e95956714a6"
+content_hash = "sha256:3495c98a4aa69b53399c33f95e4629dbef9a1296d4373f46d09f74df9975ef19"
+size = 6528
+mtime_ms = 1791068432876
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/95589de2-0ad8-498b-8174-9e95956714a6/1cad04e8-bfb3-4668-9209-bb67e03fe0e0"
+storage_version_token = "1791068442643503"
+content_type = "text/html"

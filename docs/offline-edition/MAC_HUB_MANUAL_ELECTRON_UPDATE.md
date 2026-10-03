@@ -62,6 +62,22 @@ closure, not an indiscriminate export of newer cloud-workspace changes.
 See `MAC_HUB_LAN_RUNTIME_REVIEW.md`. Source integrity is not a release signature;
 fresh frozen-lock dependency installation and physical qualification are pending.
 
+### API typecheck corrected in a successor review snapshot
+
+- Private branch: `review/mac-hub-typecheck-6e9cddd2cd22`
+- Immutable source: `6e9cddd2cd222d72224ea7f8976cb8b38dd7ac64`
+- Parent: the complete Mac/LAN runtime review snapshot above.
+- Five-file delta: three bounded API corrections, review notes and manifest.
+- API typecheck: zero errors. API build, 17 recruiting evidence regressions and
+  four full-app offline-authentication regressions passed.
+- Installation-receipt tests remain blocked before collection because required
+  compiled release assets are absent. No package/root checks were bypassed.
+- The full remote source tree and required command files were verified;
+  `master`, the prior review branch and the running Mac remain unchanged.
+
+Installation is still blocked by the packaged regression and native-release/
+hardware gates. Use the successor handoff for optional source-only staging.
+
 ## Safe initial diagnostics on the Mac
 
 **Native-profile compatibility gate:** An installed nginx-fronted Hub can use

@@ -17,6 +17,18 @@ for (const entry of selected) {
   fs.copyFileSync(path.join(info.source, entry.path), target);
   fs.chmodSync(target, fs.statSync(path.join(info.source, entry.path)).mode & 0o777);
 }
+const corrections = [
+  "artifacts/api-server/src/routes/recruiting-scout-priorities.ts",
+  "artifacts/api-server/src/routes/white-label-installation-receipts.ts",
+  "artifacts/api-server/src/services/scoutPriorities.ts",
+];
+const correctionRoot = path.join(info.source, ".agents/outputs/mac-hub-update/corrected-source");
+const presentCorrections = corrections.filter(p => fs.existsSync(path.join(correctionRoot, p)));
+if (presentCorrections.length && presentCorrections.length !== corrections.length)
+  throw new Error("Incomplete reviewed typecheck corrections");
+for (const p of presentCorrections) {
+  fs.copyFileSync(path.join(correctionRoot, p), path.join(info.destination, p));
+}
 const shared = [];
 const replaceOnce = (text, old, replacement) => {
   if (text.split(old).length !== 2) throw new Error("Ambiguous shared-file curation");
@@ -53,7 +65,7 @@ index = replaceOnce(index, "router.use(auditMiddleware);",
   "router.use(auditMiddleware);\n\n// Reach telemetry's endpoint-specific owner/operator/ticket/signature guards\n// before unrelated root-mounted catch-all middleware.\nrouter.use(piTelemetryRouter);");
 fs.writeFileSync(path.join(info.destination, indexPath), index);
 shared.push(indexPath);
-const files = [...new Set([...selected.map(e => e.path), ...shared])].sort().map(p => {
+const files = [...new Set([...selected.map(e => e.path), ...presentCorrections, ...shared])].sort().map(p => {
   const bytes = fs.readFileSync(path.join(info.destination, p));
   return {
     path: p, mode: fs.statSync(path.join(info.destination, p)).mode & 0o111 ? "100755" : "100644",
