@@ -9,6 +9,13 @@ The Guardian QS web listener and the Hub API listener are separate. An HTTP 200 
 
 **How to apply:** Check an expected Hub API route directly and through the Guardian QS same-origin preview proxy, comparing only HTTP status categories when reporting diagnostics. Set the proxy's upstream from the Hub API port independently of the Guardian QS web port; keep client-side SpiderClaw requests on the same-origin API path. After correcting routing, verify authentication and signed receipts separately rather than equating HTTP 200 with operational evidence.
 
+Read the installed nonsecret port selections and LaunchAgent overrides before
+giving physical health commands. Template defaults are not the working Mac's
+configuration, even after its original plist and running job are confirmed.
+
+**Why:** Default-port probes have returned misleading responses while the Hub UI
+remained available. Repeating a default URL cannot resolve listener identity.
+
 Preserve the installed native proxy and launcher profile during Mac updates.
 Do not infer the desktop UI address from development defaults or replace the
 primary LaunchAgent simply because a newer installer template exists.
