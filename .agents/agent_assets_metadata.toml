@@ -1362,3 +1362,17 @@ mtime_ms = 1791146584365
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8abd4f5b-edb9-4519-92c3-ae3d5a06c2a8/63a24fe6-1440-43bb-9f12-1390f1b31bcb"
 storage_version_token = "1791146644920595"
 content_type = "text/html"
+
+[[outputs]]
+id = "vVJS_MTMrZO0Gvo1tOM10"
+uri = "file://.local/exports/mac-hub-fresh-automatic-verification-review.html"
+type = "html"
+title = "Fresh Mac Hub — Compatible Verification Source Review"
+description = "Download the candidate rebased to your exact fresh checkout commit. Includes checksums and a read-only target checker. Nothing installed, migrated or restarted; complete native build and acceptance remain pending."
+logical_id = "cfc10cc1-5dd3-4c92-b3ca-e8d0a24035ec"
+content_hash = "sha256:50368ce152799971bd07d60fbc371a3cfd4805e441a4470697d6e77ce5ca1263"
+size = 372948
+mtime_ms = 1791147167345
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/cfc10cc1-5dd3-4c92-b3ca-e8d0a24035ec/37813da2-add5-459c-8e04-91ca7c66c16a"
+storage_version_token = "1791147206062249"
+content_type = "text/html"

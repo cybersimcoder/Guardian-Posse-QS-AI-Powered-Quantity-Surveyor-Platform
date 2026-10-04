@@ -52,3 +52,15 @@ discard those field fixes even when the desired UI change is additive.
 source preimage in a separate review, and require a fresh read-only target check
 before any separately approved publication. Source-review approval is not
 installation, schema execution, restart or service-cutover approval.
+
+An unchanged frontend entrypoint hash and a clean checkout are not enough to
+reuse an integration review prepared for a different source pin.
+
+**Why:** A fresh child commit retained the same entrypoint but changed the
+gateway, routing, schema, identity middleware and dependency manifests needed by
+the earlier review. Reusing that review would discard unrelated newer changes.
+
+**How to apply:** Check all integration preimages and new-file destinations
+against the exact fresh pin. Rebase in a separate review, preserving the newer
+identity and routing boundaries. Treat working-Mac exceptions proposed on fresh
+source as unaccepted source additions until native testing confirms them.
