@@ -44,8 +44,9 @@ export function useHubGovernanceTelemetry(projectId?: number) {
       cache: "no-store",
     });
     if (!response.ok && !(allowHealth503 && response.status === 503)) {
-      throw new Error(response.status === 401 ? "Sign in to read telemetry" :
-        response.status === 403 || response.status === 404 ? "Telemetry is unavailable for this identity or project" :
+      throw new Error(response.status === 401 ? "HTTP 401: sign in to read telemetry" :
+        response.status === 403 ? "HTTP 403: this identity is not authorized for the telemetry source or project" :
+        response.status === 404 ? "HTTP 404: telemetry source or owned project was not found; check the API host and published version" :
           `Telemetry source failed (HTTP ${response.status})`);
     }
     const contentType = response.headers.get("content-type") ?? "";

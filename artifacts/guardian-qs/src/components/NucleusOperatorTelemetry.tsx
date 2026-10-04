@@ -163,6 +163,12 @@ function Inner({ compact }: { compact: boolean }) {
     <section data-testid="nucleus-operator-telemetry" className="space-y-4 rounded-xl border border-cyan-900/60 bg-[#06101c] p-4 text-slate-200">
       {head}
       {strip}
+      <p className="rounded border border-slate-700 bg-slate-900/40 p-3 text-xs text-slate-300" data-testid="native-source-scope">
+        Local LSOA compression status is restricted to a loopback Hub. Cloud/path-routed requests
+        are deliberately denied; HTTP 403 here is not evidence that the server is offline.
+        Use the authorized native Hub for that runtime. Field compression metrics need actual
+        receipts from nodes owned by this account; missing receipts are not zero savings or a service outage.
+      </p>
       {compressionReadout}
 
       <div className="grid gap-2 rounded-lg border border-slate-800 bg-[#081426] p-3 text-xs leading-relaxed text-slate-300 md:grid-cols-2">

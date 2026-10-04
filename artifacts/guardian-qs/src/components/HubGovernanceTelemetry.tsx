@@ -132,9 +132,21 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
 
       <div data-testid="panel-probes" className="rounded-xl border border-slate-700 p-4">
         <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-slate-300">Service probes (API host)</h3>
+        <p className="mb-3 text-xs text-slate-400" data-testid="probe-scope-explanation">
+          These are database, Ollama and local-port checks on the configured API host, not a check of
+          the published website or your remote Mac. Nucleus daemon ports and a development web-server
+          port may be absent on a cloud server even while the website and API are online.
+          An in-process codec, a native daemon and a field receipt are separate evidence sources.
+        </p>
         {!health.data ? <p className="text-sm text-slate-400">{health.isPending ? "Loading probes" : "No probe data available."}</p> : (
           <div className={health.isError ? "opacity-60" : ""}>
             {health.isError && <p className="mb-2 text-xs text-rose-400">Retained from an earlier read. Not live.</p>}
+            <p className="mb-2 text-xs text-cyan-300" data-testid="api-response-status">
+              {health.isError || health.fetchStatus === "paused" || now < health.dataUpdatedAt || now - health.dataUpdatedAt > 60000
+                ? "An earlier API reply is retained; current API reachability is not confirmed."
+                : "API response received with probe results. A probe error does not mean the API is offline."}
+              {" "}Database probe: {health.data.services.postgres?.status ?? "not reported"}.
+            </p>
             <p className="text-sm" data-testid="text-health-status">Reported status: {health.data.status} - uptime {Math.round(health.data.uptime_s)} s - sampled {health.data.timestamp}</p>
             <ul className="mt-2 grid gap-1 sm:grid-cols-2">
               {Object.entries(health.data.services).map(([name, s]) => (

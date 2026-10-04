@@ -304,6 +304,7 @@ const COMMAND_MENU: DropdownMenuDef = {
       items: [
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
+        { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
         { name: "Site Composer",          path: "/sovereign-site-composer",    icon: Building2 },
         { name: "Settings",              path: "/settings",                   icon: Settings },
       ],

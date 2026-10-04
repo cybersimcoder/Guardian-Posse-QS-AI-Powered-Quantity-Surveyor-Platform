@@ -3,6 +3,18 @@ name: Port preflight configuration parity
 description: Why host diagnostics require the same literal configuration contract as startup and must preserve unknown probe states.
 ---
 
+Cloud dashboard health must distinguish API response availability from native
+Hub loopback probes and owner-bound field receipts. Preserve native preflight
+failure semantics rather than making absent services green for a cloud demo.
+
+**Why:** A responding hosted API with a successful database probe was reported
+as down because local codec/model/development-server ports were absent. Local
+LSOA compression also intentionally rejects cloud/path-routed requests.
+
+**How to apply:** Explain the scope and HTTP failure separately in the GUI.
+Do not relax loopback custody guards, launch native services, or fabricate field
+receipts to repair a hosted dashboard's appearance.
+
 Read-only host preflights must resolve topology/profile settings under the same precedence and literal-value contract as the actual launcher. Reject unsupported executable shell expressions instead of evaluating them or silently inspecting defaults.
 
 **Why:** A dotenv inspection can disagree with subsequent shell sourcing: an `export` assignment may be missed, and an explicitly empty profile setting may clear an inherited value. That can inspect a different set of listeners from the services actually launched. Supporting arbitrary shell evaluation in a diagnostic would also widen its authority.

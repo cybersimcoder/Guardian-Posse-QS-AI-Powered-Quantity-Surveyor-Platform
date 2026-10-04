@@ -13,6 +13,19 @@ const base = (o: object = {}) => ({ projects: q({ data: [{ id: 3, name: "Alpha" 
 describe("HubGovernanceTelemetry", () => {
   beforeEach(() => { hook.mockReset(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
+  it("distinguishes an online API and database from failed native loopback probes", () => {
+    hook.mockReturnValue(base({ health: q({ data: {
+      status: "error", services: {
+        postgres: { status: "ok", latency_ms: 5 },
+        nucleus_encoder: { status: "error", latency_ms: -1 },
+        guardian_qs: { status: "error", latency_ms: -1 },
+      }, uptime_s: 10, timestamp: new Date().toISOString(),
+    } }) }));
+    render(<HubGovernanceTelemetry />);
+    expect(screen.getByTestId("api-response-status").textContent).toMatch(/API response received.*Database probe: ok/);
+    expect(screen.getByTestId("probe-scope-explanation").textContent).toMatch(/not a check of the published website/);
+    expect(screen.getByTestId("probe-nucleus_encoder").textContent).toMatch(/error/);
+  });
   it("hides data when signed out", () => {
     hook.mockReturnValue(base({ authState: "signed-out", projects: q({ data: [{ id: 3, name: "Alpha" }] }) }));
     render(<HubGovernanceTelemetry />);

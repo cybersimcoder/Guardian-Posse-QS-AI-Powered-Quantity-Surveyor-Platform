@@ -27,8 +27,9 @@ export async function readHubOperatorJSON(
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!response.ok && !(allowHealth503 && response.status === 503)) {
-      throw new Error(response.status === 401 ? "Verified session required" :
-        response.status === 403 || response.status === 404 ? "Source unavailable for this identity or API host" :
+      throw new Error(response.status === 401 ? "Verified session required (HTTP 401)" :
+        response.status === 403 ? "Source unavailable: this identity is not authorized (HTTP 403)" :
+        response.status === 404 ? "Source unavailable for this identity or API host (HTTP 404); check the published version and source configuration" :
           `Operator source failed (HTTP ${response.status})`);
     }
     if (!(response.headers.get("content-type") ?? "").includes("application/json")) {

@@ -394,6 +394,7 @@ export function Sidebar({ projectId, mobileOpen, onMobileClose }: SidebarProps) 
       items: [
         { name: "Site Command Center",    path: "/site-command-center",        icon: Crosshair },
         { name: "Kojie Hub",              path: "/kojie",                      icon: Star },
+        { name: "Hub Governance",         path: "/hub-governance",             icon: ShieldCheck },
         { name: "Sovereign Package Install", path: "/sovereign-package-install", icon: Package },
         { name: "PCM Testbed",            path: "/guardianposse-grid/pcm-testbed", icon: FlaskConical, external: true },
         { name: "SpiderClaw V2",          path: "/spiderclaw-v2",              icon: Shield },

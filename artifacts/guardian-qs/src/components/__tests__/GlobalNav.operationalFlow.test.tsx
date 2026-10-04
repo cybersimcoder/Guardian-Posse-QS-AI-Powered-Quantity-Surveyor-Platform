@@ -67,11 +67,12 @@ describe("GlobalNav — operational flow curation", () => {
     expect(navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'))).not.toContain('Sovereign WL Composer');
   });
 
-  it("keeps exactly the four requested Command destinations", () => {
+  it("includes Hub Governance among the requested Command destinations", () => {
     const command = navSource.slice(navSource.indexOf('const COMMAND_MENU:'), navSource.indexOf('// ── Dropdown anchor'));
     expect([...command.matchAll(/\{ name: "([^"]+)",\s*path: "([^"]+)"/g)].map(([, name, path]) => [name, path])).toEqual([
       ["Site Command Center", "/site-command-center"],
       ["Kojie Hub", "/kojie"],
+      ["Hub Governance", "/hub-governance"],
       ["Site Composer", "/sovereign-site-composer"],
       ["Settings", "/settings"],
     ]);
