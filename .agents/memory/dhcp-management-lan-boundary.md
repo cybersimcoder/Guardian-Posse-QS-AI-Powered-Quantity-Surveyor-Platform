@@ -30,3 +30,18 @@ than migrate the fleet to `10.10.10.0/24`.
 connection settings. Treat loss of reachability as an interface, route, link,
 or firewall fault first; do not recommend renumbering unless an actual subnet
 overlap is demonstrated.
+
+The operator reported the Mac Hub's current DHCP address as `192.168.68.50`
+on 2026-10-04. Earlier field documents identify the Hub as `192.168.68.54`;
+that older lease must not override the latest operator report. Retained field
+records identify Mac mini `.59`, Sovereign Pi 1 `.61`, and pentesting Pi 2 `.62`
+on the same subnet; their current leases and reachability remain unverified.
+
+**Why:** The operator corrected an unnecessary repeat request for addresses
+already supplied. DHCP addresses change; the separately retained static
+Ethernet layout is not a replacement for the Wi-Fi/management address.
+
+**How to apply:** Consult retained topology before asking for URLs again. Use
+the latest reported Hub address for bounded read-only connectivity checks.
+Do not transfer an older exact-IP active-test authorization to a new lease,
+probe observer-only nodes, or infer a host is down from a cloud-side timeout.

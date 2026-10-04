@@ -70,3 +70,21 @@ The isolated review source, current workspace, published deployment and installe
 Mac are distinct targets. A pass on one must never be copied onto another.
 No services were restarted, credentials replaced, active scans performed, or
 physical network settings changed during the initial assessment.
+
+### Retained target addresses, updated 2026-10-04
+
+- Mac Hub: operator reports DHCP `192.168.68.50`; older `.54` records are not
+  current-address authority. The prior Hub baseline used HTTP port 8080 and
+  GET `/health`; current service binding has not been independently verified.
+- Mac mini: retained operator field record `192.168.68.59`, observer-only.
+- Sovereign Pi 1: retained operator field record `192.168.68.61`, independent
+  defensive observer.
+- Pentesting Pi 2: retained operator field record `192.168.68.62`, independent
+  test-origin role; this does not authorize new active testing.
+- Static `10.0.0.0/24` Ethernet remains separate and unchanged.
+
+Bounded HTTP requests from this workspace to the reported Hub on ports 80 and
+8080 timed out at connection establishment. This is a failed observation path,
+not proof that the Mac Hub is down. No current connectivity result was obtained
+for the Mac mini or Pis, and they were not probed. Earlier exact-target active
+test scopes must not silently carry over to the changed Hub address.
