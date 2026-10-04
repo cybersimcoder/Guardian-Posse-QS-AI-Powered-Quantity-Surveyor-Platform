@@ -49,7 +49,7 @@ interface FleetOp {
   regulatory: string;
   endpoint: string;
   buildBody: () => object;
-  status: "idle" | "running" | "pass" | "fail";
+  status: "idle" | "running" | "evaluated" | "fail";
   result?: OpResult;
 }
 
@@ -182,7 +182,7 @@ function makeOps(): FleetOp[] {
       receipt: "FSOF-CR",
       name: "Fleet Firmware Attestation",
       description:
-        "SBOM-sealed firmware hash verification across all nodes before any mission. Blocks ops if any node deviates.",
+        "Compares supplied fixture hashes against a fixture manifest. No firmware bytes, signed SBOM or measured boot are verified.",
       regulatory:
         "NIST SI-3 · SI-7 · SA-10 · CMMC SI.L2-3.14.2 · EO 14028 §4(e) SBOM",
       endpoint: "fleet-ops/firmware-attest",
@@ -206,14 +206,14 @@ function makeOps(): FleetOp[] {
       receipt: "FSOG-CR",
       name: "Fleet Governance Gate",
       description:
-        "Enforces GP policy baseline across all Pi nodes before any op. Blocks if any node reports a policy deviation.",
+        "Evaluates synthetic policy check-ins. This drift fixture exercises a blocked decision, not live fleet admission.",
       regulatory:
         "NIST CM-7 · CM-6 · CMMC CM.L2-3.4.6 / CM.L2-3.4.7 · IEC 62443 §4.3.3.6",
       endpoint: "fleet-ops/governance-gate",
       buildBody: () => ({
         gateId: `GATE-${Date.now()}`,
         policyVersion: "v2.4.1",
-        // server derives canonical hash from policyVersion — match it client-side
+        // Deliberate drift fixture: strings differ from the server's SHA-256 policy digest.
         nodeCheckins: [
           { nodeId: "pi-node-001", policyHash: "gp-policy:v2.4.1" },
           { nodeId: "pi-node-002", policyHash: "gp-policy:v2.4.1" },
@@ -228,7 +228,7 @@ function makeOps(): FleetOp[] {
       receipt: "FSOE-CR",
       name: "Fleet Egress Control",
       description:
-        "Per-fleet outbound traffic policy enforcement. Any node requesting an unapproved destination is blocked with a CRTA receipt.",
+        "Evaluates fixture destinations against a supplied allowlist. A denied decision does not install or enforce a host firewall.",
       regulatory:
         "NIST SC-5 · SC-7 · CMMC SC.L2-3.13.6 · IEC 62443 §4.3.4.3",
       endpoint: "fleet-ops/egress-control",
@@ -249,7 +249,7 @@ function makeOps(): FleetOp[] {
       receipt: "FSOQ-CR",
       name: "Fleet Quantum Seal",
       description:
-        "ML-KEM-768 / SHA-384 PQ-sealed compliance snapshot of the entire fleet. Merkle-anchored for audit-grade provability.",
+        "SHA-384/Merkle snapshot simulation. No ML-KEM encapsulation, authenticated fleet snapshot or compliance acceptance is demonstrated.",
       regulatory:
         "NIST CP-9 · AU-10 · SP 800-208 · CMMC SC.L2-3.13.10 · CISA CNSA 2.0",
       endpoint: "fleet-ops/quantum-seal",
@@ -263,7 +263,12 @@ function makeOps(): FleetOp[] {
 }
 
 // ── Status badge ─────────────────────────────────────────────────────────────
-function StatusBadge({ status }: { status: FleetOp["status"] }) {
+function decisionBlocked(result?: OpResult) {
+  return result?.gatePass === false || result?.allPass === false ||
+    result?.quorumMet === false || (typeof result?.blockedCount === "number" && result.blockedCount > 0);
+}
+
+function StatusBadge({ status, result }: { status: FleetOp["status"]; result?: OpResult }) {
   if (status === "idle")
     return <span className="text-xs text-slate-400 font-mono">IDLE</span>;
   if (status === "running")
@@ -272,8 +277,10 @@ function StatusBadge({ status }: { status: FleetOp["status"] }) {
         RUNNING
       </span>
     );
-  if (status === "pass")
-    return <span className="text-xs text-emerald-400 font-mono">PASS</span>;
+  if (status === "evaluated")
+    return decisionBlocked(result)
+      ? <span className="text-xs text-amber-400 font-mono">BLOCKED</span>
+      : <span className="text-xs text-sky-300 font-mono">EVALUATED</span>;
   return <span className="text-xs text-red-400 font-mono">FAIL</span>;
 }
 
@@ -283,11 +290,12 @@ function ResultPane({ op }: { op: FleetOp }) {
   const r = op.result;
   return (
     <div className="mt-2 rounded bg-slate-950 border border-slate-800 p-3 text-xs font-mono overflow-x-auto">
-      {op.status === "pass" ? (
+      {op.status === "evaluated" ? (
         <div className="space-y-1">
+          <div className="text-amber-300">SIMULATED · Hardware and production NOT VERIFIED</div>
           {r.crtaTag && (
             <div className="text-emerald-400">
-              CRTA:{" "}
+              CRTA-format local tag:{" "}
               <span className="text-emerald-300">{String(r.crtaTag)}</span>
             </div>
           )}
@@ -307,7 +315,7 @@ function ResultPane({ op }: { op: FleetOp }) {
           )}
           {r.pqTag && (
             <div className="text-violet-400">
-              PQ seal:{" "}
+              SHA-384 simulation tag (not ML-KEM):{" "}
               <span className="text-violet-300">
                 {String(r.pqTag).slice(0, 32)}…
               </span>
@@ -325,19 +333,19 @@ function ResultPane({ op }: { op: FleetOp }) {
           )}
           {r.blockedCount != null && (
             <div className="text-amber-400">
-              Egress blocked:{" "}
+              Fixture destinations denied:{" "}
               <span className="text-amber-300">{String(r.blockedCount)}</span>
             </div>
           )}
           {r.allPass != null && (
             <div className={r.allPass ? "text-emerald-400" : "text-red-400"}>
-              Firmware:{" "}
-              {r.allPass ? "ALL PASS" : `${String(r.failCount)} node(s) deviated`}
+              Firmware fixture:{" "}
+              {r.allPass ? "ALL MATCH" : `${String(r.failCount)} node(s) deviated`}
             </div>
           )}
           {r.gatePass != null && (
             <div className={r.gatePass ? "text-emerald-400" : "text-red-400"}>
-              Gate: {r.gatePass ? "OPEN — all nodes compliant" : `BLOCKED — ${String(r.deviatingCount)} node(s) deviated`}
+              Fixture gate: {r.gatePass ? "OPEN — supplied hashes match" : `BLOCKED — ${String(r.deviatingCount)} node(s) deviated`}
             </div>
           )}
         </div>
@@ -372,7 +380,8 @@ export default function FleetOpsPanel() {
         body: JSON.stringify(op.buildBody()),
       }, clerkUserId);
       const data: OpResult = await r.json();
-      updateOp(op.id, { status: r.ok ? "pass" : "fail", result: data });
+      const evaluated = r.ok && data?.ok === true && data.receipt === op.receipt && data.gp === op.gp;
+      updateOp(op.id, { status: evaluated ? "evaluated" : "fail", result: data });
     } catch (err) {
       updateOp(op.id, {
         status: "fail",
@@ -387,17 +396,17 @@ export default function FleetOpsPanel() {
     const fresh = makeOps();
     setOps(fresh);
     for (const op of fresh) {
-      // run against live state; patch after each
+      // Evaluate supplied fixtures against the server's in-memory simulation.
       await runSingle(op);
     }
     setRunning(false);
     setSequenceComplete(true);
   }
 
-  const passCount = ops.filter((o) => o.status === "pass").length;
+  const evaluatedCount = ops.filter((o) => o.status === "evaluated").length;
+  const blockedCount = ops.filter((o) => o.status === "evaluated" && decisionBlocked(o.result)).length;
   const failCount = ops.filter((o) => o.status === "fail").length;
-  const completeCount = passCount + failCount;
-  const qSeal = ops.find((o) => o.id === "fsoq");
+  const completeCount = evaluatedCount + failCount;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
@@ -406,7 +415,10 @@ export default function FleetOpsPanel() {
         adminEmail={user?.primaryEmailAddress?.emailAddress}
         getData={() => [
           { title: "Fleet Sovereign Operations Summary", rows: [
-            { label: "Operations Run", value: (ops ?? []).length },
+            { label: "Evidence Scope", value: "Synthetic fixtures / in-memory simulation; production NOT VERIFIED" },
+            { label: "Operations Evaluated", value: evaluatedCount },
+            { label: "Blocked Fixture Decisions", value: blockedCount },
+            { label: "Evaluation Errors", value: failCount },
             { label: "Running", value: running },
             { label: "Sequence Complete", value: sequenceComplete },
           ]},
@@ -424,11 +436,15 @@ export default function FleetOpsPanel() {
           Fleet Sovereign Operations
         </h1>
         <p className="text-slate-400 text-sm max-w-2xl">
-          10-invention sovereign fleet command pipeline — health attestation,
-          delta-deploy, mission broadcast, compliance quorum, coordinated
-          rollback, PQ key rotation, firmware attestation, governance gate,
-          egress control, and quantum seal. Every op emits a CRTA receipt
-          sealed with HMAC-SHA256.
+          Synthetic exercises for ten fleet mechanisms using fixed example
+          nodes and an in-memory registry. Evaluation completion is not a
+          passing test, hardware attestation or production admission. No device
+          is deployed, remediated or isolated by these fixture evaluations.
+        </p>
+        <p className="mt-3 text-sm text-amber-300">
+          SIMULATION ONLY · Mac/Pi hardware, firewall effects, PQ cryptography,
+          signed release and compliance acceptance remain NOT VERIFIED.
+          Regulatory labels below are proposed mapping references, not satisfied controls.
         </p>
 
         {/* Regulatory badges */}
@@ -459,7 +475,7 @@ export default function FleetOpsPanel() {
               {completeCount}/{ops.length} operations complete
             </span>
             <span>
-              {passCount} PASS · {failCount} FAIL
+              {evaluatedCount} EVALUATED · {blockedCount} BLOCKED decisions · {failCount} ERRORS
             </span>
           </div>
           <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -472,10 +488,7 @@ export default function FleetOpsPanel() {
           </div>
           {sequenceComplete && failCount === 0 && (
             <div className="mt-3 px-4 py-3 rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300 text-sm font-mono">
-              ✓ All 10 FAM-FSO mechanisms sealed · Fleet sovereign state verified
-              {qSeal?.result?.pqTag
-                ? ` · PQ seal: ${String(qSeal.result.pqTag).slice(0, 24)}…`
-                : ""}
+              Fixture sequence evaluated · {blockedCount} blocked decisions · Hardware and production NOT VERIFIED
             </div>
           )}
         </div>
@@ -508,8 +521,8 @@ export default function FleetOpsPanel() {
           <div
             key={op.id}
             className={`rounded-xl border p-5 transition-colors ${
-              op.status === "pass"
-                ? "border-emerald-800 bg-emerald-950/40"
+              op.status === "evaluated"
+                ? decisionBlocked(op.result) ? "border-amber-700 bg-amber-950/20" : "border-sky-800 bg-slate-900"
                 : op.status === "fail"
                   ? "border-red-800 bg-red-950/30"
                   : op.status === "running"
@@ -532,13 +545,14 @@ export default function FleetOpsPanel() {
                 <h3 className="font-semibold text-white text-sm">{op.name}</h3>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <StatusBadge status={op.status} />
+                <span className="text-xs text-amber-300 font-mono">SIMULATED</span>
+                <StatusBadge status={op.status} result={op.result} />
                 <button
                   onClick={() => runSingle(op)}
                   disabled={running}
                   className="px-2 py-1 text-xs rounded bg-slate-700 hover:bg-slate-600 text-slate-300 transition-colors disabled:opacity-40"
                 >
-                  Run
+                  Evaluate
                 </button>
               </div>
             </div>
@@ -558,12 +572,12 @@ export default function FleetOpsPanel() {
 
       {/* ── Security posture footer ── */}
       <div className="mt-10 border-t border-slate-800 pt-6 text-xs font-mono text-slate-400">
-        <div className="mb-1 text-slate-500">SECURITY POSTURE</div>
+        <div className="mb-1 text-slate-500">SIMULATION SCOPE — NOT MEASURED SECURITY POSTURE</div>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-1">
-          <div>SSRF guard: all outbound probes</div>
-          <div>HMAC-SHA256 CRTA sealing: every op</div>
+          <div>Fixture evaluation, not target-host probing</div>
+          <div>Server-local HMAC tags, not hardware signatures</div>
           <div>Merkle aggregation: health + firmware + key rotation</div>
-          <div>ML-KEM-768: PQ key rotation + quantum seal</div>
+          <div>SHA-384 tag simulation, not ML-KEM-768</div>
           <div>Quorum gate: N-of-M before sensitive ops</div>
           <div>Admin-only: requireAdmin on all mutation endpoints</div>
         </div>

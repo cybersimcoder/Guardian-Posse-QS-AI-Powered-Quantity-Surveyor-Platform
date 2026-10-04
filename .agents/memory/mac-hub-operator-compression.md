@@ -38,3 +38,12 @@ Separate payload factors from full delivered/wire-byte savings and PCM
 governance from codec compression. Missing metrics remain unavailable; further
 compression requires an approved identical-input comparison and exact restoration,
 not automatic activation or an invented improvement percentage.
+
+Qualify governance/PCM candidates on the operator's own equipment before
+customer production claims. Reconcile GitHub against an explicitly identified
+accepted source baseline, not merely a newer workspace or published hostname.
+
+**Why:** The operator explicitly requested equipment-first testing while
+bringing the Mac to production readiness and making the GitHub clone match
+production. That request does not identify the accepted production commit or
+authorize overwriting Mac-local work.

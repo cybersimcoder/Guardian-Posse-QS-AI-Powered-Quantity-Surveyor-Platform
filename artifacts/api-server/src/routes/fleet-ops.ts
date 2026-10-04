@@ -38,6 +38,21 @@ import { requireAuth, requireAdmin } from "../middleware/security.js";
 
 export const fleetOpsRouter = Router();
 
+// This router evaluates caller-supplied fixtures and an in-memory registry.
+// Scope every JSON response so exports cannot present it as target acceptance.
+fleetOpsRouter.use((_req, res, next) => {
+  const json = res.json.bind(res);
+  res.json = (body) => json({
+    ...body,
+    evidenceScope: "synthetic-in-memory-simulation",
+    hardwareVerified: false,
+    effectVerified: false,
+    productionReady: false,
+    receiptScope: "server-local-tag-not-independent-hardware-or-receiver-evidence",
+  });
+  next();
+});
+
 // ── CRTA sealing ─────────────────────────────────────────────────────────────
 
 function sealCrta(payload: object): string {
@@ -583,7 +598,8 @@ fleetOpsRouter.post(
       receipt: "FSOQ-CR",
       gp: "GP-#2049",
       sealId,
-      algorithm: "ML-KEM-768 / SHA-384",
+      algorithm: "SHA-384 simulation tag (not ML-KEM-768)",
+      mlKemExecuted: false,
       nodeCount: nodes.length,
       merkleRoot: merkleRoot_,
       pqTag,

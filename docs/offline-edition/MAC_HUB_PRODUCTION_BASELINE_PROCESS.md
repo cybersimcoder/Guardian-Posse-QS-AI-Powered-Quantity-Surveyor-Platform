@@ -23,9 +23,11 @@ The operator readout and new baseline collector were not on the inspected
 default-branch tip. These source changes therefore still need reviewed delivery.
 
 Before transfer, inspect the actual live branch through authenticated GitHub.
-Compare its commit ancestry with the source intended for delivery. Use a private
-review branch for this source consolidation; do not force push, rewrite the
-default branch or call the release synced while only a subset was transferred.
+Compare its commit ancestry with the source intended for delivery. Obtain
+approval for the source of truth, exact transfer scope and destination branch;
+the operator previously declined private-review-branch staging. Do not force
+push, rewrite the default branch or call the release synced while only a subset
+was transferred.
 Include installer helpers, operator components/hooks/schemas, API contracts,
 their tests and lockfile changes required by that exact source.
 

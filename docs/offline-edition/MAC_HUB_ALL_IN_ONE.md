@@ -9,7 +9,8 @@ the local core. A missing optional peer is still a gap for a mission specificall
 assigned to that peer.
 
 This is a source implementation, not a signed production release or proof of
-physical acceptance. GitHub delivery remains deferred by the operator.
+physical acceptance. Reviewed GitHub delivery and live Mac acceptance are not
+yet completed.
 
 ## Install through the existing path
 
@@ -155,6 +156,9 @@ revocable hardware authority and receiver acknowledgement are still separate
 acceptance obligations.
 
 ## Before production or mission start
+
+Use `MAC_HUB_EQUIPMENT_FIRST_QUALIFICATION.md` for the repeatable, read-only
+own-equipment report and the separate source-reconciliation process.
 
 Require actual native target evidence: signed delivered release, exact bytes,
 local Nucleus restoration measurements, fresh role-bound identities, local
