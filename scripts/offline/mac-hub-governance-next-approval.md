@@ -15,13 +15,20 @@ the deferred actions. No active mission is authorized.
   its child listeners. The local-model listener runs outside that selected job
   tree; inactive dedicated registrations do not justify duplicate startup.
 - The operator confirmed that the working database is local to this Mac.
-  The installer expects PostgreSQL; actual engine, instance and versions are
-  still unverified.
+  Native read-only metadata observed PostgreSQL 16.14 on loopback `::1:5432`,
+  matching the configured database and authentication identity. Configuration
+  bytes were unchanged; no application table data was read.
+- The selected psql and pg_dump are 15.18. The metadata query succeeded, but
+  pg_dump 15 cannot back up a PostgreSQL 16 server. Existing version-16 client
+  discovery is next; no installation, global relinking or server upgrade is
+  authorized.
+- The configured endpoint observation is not an attestation of the running
+  Hub's database session or the cluster's independent identity.
 - World-writable code directories and wildcard listeners require access-policy
   review. Parent-directory permissions, ACLs and firewall effectiveness have not
   been established.
 
-## Gate 1 — read-only local database preflight (approved scope; native check pending)
+## Gate 1 — read-only local database preflight (native metadata observed)
 
 Identify the configured Hub database instance and confirm local-only targeting.
 Use existing Mac authentication locally, with bounded read-only version and
@@ -41,6 +48,11 @@ application execution, package installation or service changes.
 Choose a client version compatible with the verified server. Define protected
 backup storage, confidentiality controls, retention, the exact database scope
 and a new isolated restore destination before exporting any data.
+
+Prefer an existing PostgreSQL 16 pg_dump/pg_restore pair for a version-16 restore
+rehearsal. A newer dump tool's ability to read version 16 does not guarantee its
+output restores into an older-major server. Do not upgrade or relink the working
+server/client installation merely to resolve backup-client selection.
 
 Create and verify a consistent database backup and rehearse restore into a
 separate, explicitly approved database. Never overwrite the live database or
@@ -100,6 +112,7 @@ target, and distinguish application availability from effective enforcement.
 
 ## Current decision
 
-Only Gate 1 has operator approval. Its native result is still pending.
+Only Gate 1 has operator approval. Its read-only metadata check passed;
+compatible backup/restore tool selection remains unresolved.
 Gates 2–5 remain unapproved and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.

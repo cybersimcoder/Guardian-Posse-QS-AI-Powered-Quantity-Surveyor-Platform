@@ -27,8 +27,9 @@ credentials/state, normalize its permissions, run database operations or change
 its services without separate scoped approval.
 
 The operator confirmed that the working Hub's database is local to the Mac,
-not the Replit workspace database. Its exact engine and instance still require
-native verification.
+not the Replit workspace database. Native preflight observed the configured
+PostgreSQL endpoint; live Hub-session binding and cluster attestation remain
+separate evidence.
 
 **Why:** Querying the cloud project's database cannot establish recovery or
 identity for the separate working installation.
@@ -37,6 +38,18 @@ identity for the separate working installation.
 recovery against the uniquely identified local Hub instance. Never point a
 candidate at the live database or infer that "local" authorizes backup, restore
 or schema changes.
+
+Verify PostgreSQL backup and restore clients separately from a successful psql
+metadata query. Prefer a same-major client pair for same-major recovery, selected
+by absolute path rather than changing global links or upgrading the live server.
+
+**Why:** The working Mac accepted metadata queries from a psql client older than
+its server, while the accompanying pg_dump could not back up that newer server.
+Newer dump output is also not guaranteed to restore into an older-major server.
+
+**How to apply:** Check existing installed tool pairs first. Backup-client
+discovery is read-only; installation, relinking, backup and restore need their
+own scoped approval and independent recovery evidence.
 
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
