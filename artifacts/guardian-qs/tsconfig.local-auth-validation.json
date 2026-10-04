@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/lib/hub-auth-mode.ts",
+    "src/lib/api.ts",
+    "src/lib/authContext.tsx",
+    "src/lib/localHubSession.ts",
+    "src/pages/LocalHubAccess.tsx"
+  ],
+  "references": []
+}

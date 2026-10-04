@@ -11,6 +11,8 @@ import { SdvosbBadge } from "@/components/SdvosbBadge";
 import { OllamaBanner } from "@/components/OllamaBanner";
 import BrownFederalSubscriptionRequired from "@/components/BrownFederalSubscriptionRequired";
 import { AuthProvider } from "@/lib/authContext";
+import { hubAuth } from "@/lib/hub-auth-mode";
+import LocalHubAccess from "@/pages/LocalHubAccess";
 import { logNav, getApiBase, apiHeaders } from "@/lib/api";
 import { isAdminEmail } from "@workspace/admin-emails";
 import NotFound from "@/pages/not-found";
@@ -321,7 +323,7 @@ const queryClient = new QueryClient({
 });
 
 const configuredClerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
-const clerkPubKey = configuredClerkPubKey
+const clerkPubKey = !hubAuth.local && configuredClerkPubKey
   ? publishableKeyFromHost(window.location.hostname, configuredClerkPubKey)
   : undefined;
 
@@ -344,7 +346,7 @@ function stripBase(path: string): string {
 
 // When VITE_CLERK_PUBLISHABLE_KEY is absent (e.g. offline Pi deployment) the
 // app renders without Clerk; protected local fleet pages require a platform session.
-const isOfflineMode = !clerkPubKey;
+const isOfflineMode = hubAuth.local;
 
 // ⚠️  IMPORTANT: Do NOT call useClerk() or useUser() directly in page components.
 //    Those hooks throw when there is no ClerkProvider ancestor (Pi / offline mode).
@@ -961,6 +963,8 @@ function GatedRouter() {
             <Route path="/hub-provision-panel" component={HubProvisionPanel} />
             <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
             <Route path="/hub-governance" component={HubGovernance} />
+            <Route path="/local-account" component={LocalHubAccess} />
+            <Route path="/sign-in">{isOfflineMode ? <LocalHubAccess /> : <SignInPage />}</Route>
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/hub-token-authority" component={HubTokenAuthorityPanel} />
@@ -1202,6 +1206,10 @@ function OfflineApp() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <ContextualOllamaBanner />
+        <aside className="border-b p-2 text-sm" aria-label="Local authentication">
+          <a href={`${basePath}/local-account`} className="underline">Local account setup / sign-in</a>
+          <span> — no Clerk or internet required for local identity; application permissions still apply.</span>
+        </aside>
         <Switch>
           <Route>
             {brownFederalWorkspace ? <BrownFederalAccessUnavailable /> : <Router />}
@@ -1214,6 +1222,11 @@ function OfflineApp() {
 }
 
 function App() {
+  if (hubAuth.error) return <main className="p-8" role="alert">
+    <h1>Application login needs configuration</h1><p>{hubAuth.error}</p>
+    <p>No unauthenticated access has been granted. Retry after configuration is restored.</p>
+    <button onClick={() => window.location.reload()}>Retry</button>
+  </main>;
   return (
     <WouterRouter base={basePath}>
       {isOfflineMode ? <OfflineApp /> : (

@@ -2,9 +2,10 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { useAuth as useClerkAuth, useClerk, useUser } from "@clerk/react";
 import { getApiBase } from "./api";
 import { useLocalHubSession, type LocalHubSession } from "./localHubSession";
+import { hubAuth } from "./hub-auth-mode";
 
 // Offline Hub: use independently verified local platform accounts, not Clerk.
-const isOfflineMode = !import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+const isOfflineMode = hubAuth.local;
 
 interface AuthContextValue {
   authSource?: "clerk" | "platform";

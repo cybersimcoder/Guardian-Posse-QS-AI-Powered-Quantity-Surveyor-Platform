@@ -756,8 +756,7 @@ SPIDERCLAW_KEYS_DIR=${REPO_ROOT}/.nucleus/spiderclaw-keys
 NUCLEUS_HUB=1
 #
 # ── Session security ──────────────────────────────────────────────────────────
-# Generate a strong JWT signing secret before exposing this hub to the network:
-#   echo "SESSION_SECRET=$(openssl rand -hex 32)" >> ${ENV_FILE}
+# A unique local signing secret is provisioned below; existing keys are preserved.
 #
 # ── ARCS Pi cert signing key ───────────────────────────────────────────────────
 # NODE_ARC_SECRET is a PER-NODE, least-privileged key used ONLY for Pi cert
@@ -770,7 +769,8 @@ NODE_ARC_SECRET=$(openssl rand -hex 32 2>/dev/null \
   || die "A cryptographically secure random generator is required for Hub enrollment.")
 #
 # ── Clerk (Guardian QS browser UI) ───────────────────────────────────────────
-# Copy from https://dashboard.clerk.com → API Keys (pk_test_… for local dev).
+# Optional hosted identity; local Hub login does not require a Clerk key.
+VITE_GP_AUTH_MODE=local
 VITE_CLERK_PUBLISHABLE_KEY=
 #
 # ── Guardian Posse relay ──────────────────────────────────────────────────────
@@ -866,6 +866,9 @@ if [ "$UPDATE_URL_ONLY" = 1 ]; then
 fi
 
 # ── 6. Dependencies + schema ──────────────────────────────────────────────────
+if ! node "$REPO_ROOT/scripts/offline/configure-local-hub-auth.cjs" "$ENV_FILE"; then
+  die "Local authentication provisioning failed. Configuration and account custody require review."
+fi
 step "6. Installing workspace dependencies"
 cd "$REPO_ROOT"
 if [ "$STRICT_OFFLINE" = 1 ]; then

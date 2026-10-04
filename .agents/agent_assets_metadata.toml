@@ -1320,3 +1320,17 @@ mtime_ms = 1791139268140
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8dc977aa-f684-42c3-9876-35cae4b61ee8/e9f7595c-0b05-4501-9253-d95473d91313"
 storage_version_token = "1791139345343066"
 content_type = "text/html"
+
+[[outputs]]
+id = "vgTe5hQ3xrsC0AHvwZhpt"
+uri = "file://.local/reports/mac-hub-local-first-access.html"
+type = "html"
+title = "Mac Hub — Local-First Access Audit"
+description = "11-application source audit, implemented login/provisioning changes, 32 passing focused checks and explicit remaining native/recovery acceptance requirements. Not an installer or native qualification."
+logical_id = "9c037584-9ede-4dc3-ac09-c0f0581205a2"
+content_hash = "sha256:7676354a7b81b3855268c03b75ae9d1180b01bd992dfdca7d17f1eba52f89f4f"
+size = 9282
+mtime_ms = 1791140981161
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9c037584-9ede-4dc3-ac09-c0f0581205a2/9fd84730-43c1-4826-9c28-5923f77b71c6"
+storage_version_token = "1791140981893644"
+content_type = "text/html"

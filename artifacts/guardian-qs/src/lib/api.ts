@@ -1,3 +1,5 @@
+import { hubAuth } from "./hub-auth-mode";
+
 export function getApiBase(): string {
   return (import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "").replace(
     "/guardian-qs",
@@ -8,10 +10,8 @@ export function getApiBase(): string {
 export function getStoredToken(): string | null {
   try {
     // Local platform sessions are separate from hosted Clerk sessions.
-    if (!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY) {
-      const platformToken = localStorage.getItem("platform_token");
-      if (platformToken) return platformToken;
-    }
+    if (hubAuth.error) return null;
+    if (hubAuth.local) return localStorage.getItem("platform_token");
     return localStorage.getItem("gp_token");
   } catch {
     return null;

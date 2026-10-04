@@ -64,9 +64,7 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
-}
+// No key means a configuration screen, never anonymous recruiting access.
 
 const clerkAppearance = {
   theme: shadcn,
@@ -415,6 +413,14 @@ function ClerkProviderWithRoutes() {
 }
 
 function App() {
+  if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
+    <h1 className="text-2xl font-semibold">Talent Scout needs cloud login</h1>
+    <p>Recruiting accounts and protected records require a configured Clerk identity.
+      A local Hub account does not transfer ownership or unlock these records.</p>
+    <p>Local Hub sign-in remains available in Guardian QS under Local account setup / sign-in.
+      Ask the administrator to configure cloud login securely.</p>
+    <button onClick={() => window.location.reload()}>Retry after configuration is restored</button>
+  </main>;
   return (
     <WouterRouter base={basePath}>
       <ClerkProviderWithRoutes />

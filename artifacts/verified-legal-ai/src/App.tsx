@@ -35,9 +35,7 @@ function stripBase(path: string): string {
     : path;
 }
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
-}
+// Missing hosted identity must render a usable diagnostic, not crash at import.
 
 const clerkAppearance = {
   theme: shadcn,
@@ -235,6 +233,14 @@ function ClerkProviderWithRoutes() {
 }
 
 function App() {
+  if (!clerkPubKey) return <main className="mx-auto max-w-xl space-y-4 p-8" role="status">
+    <h1 className="text-2xl font-semibold">Verified Legal AI needs cloud login</h1>
+    <p>This application's protected legal evidence requires a configured Clerk identity.
+      Local Hub accounts do not grant access to cloud-owned evidence.</p>
+    <p>Your local Hub account remains available in Guardian QS under Local account setup / sign-in.
+      Ask the administrator to provision cloud login for this application; do not paste keys into chat.</p>
+    <button onClick={() => window.location.reload()}>Retry after configuration is restored</button>
+  </main>;
   return (
     <>
       <div className="pcm-grid-bg" aria-hidden="true" />

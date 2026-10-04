@@ -1,0 +1,23 @@
+import { useAuth } from "@/lib/authContext";
+import { LocalHubAccountPanel } from "@/components/LocalHubAccountPanel";
+import { Link } from "wouter";
+
+export default function LocalHubAccess() {
+  const { localHub } = useAuth();
+  return <main className="mx-auto max-w-3xl space-y-6 p-6">
+    <h1 className="text-2xl font-semibold">Local Hub account</h1>
+    {localHub ? <LocalHubAccountPanel /> :
+      <p>This build uses cloud Clerk identity. Local accounts do not replace cloud permissions.</p>}
+    <section className="space-y-3">
+      <h2 className="text-xl font-semibold">Application access</h2>
+      <p>Local Hub login works without Clerk or internet. Each protected operation still checks your current account and permissions.</p>
+      <Link href="/hub-governance" className="underline">Open local project Governor</Link>
+      <p>Pi fleet and local Nucleus operator views use their own server-verified local authorization.
+        Public tools remain public. Cloud projects, recruiting, CRM and legal evidence are not
+        transferred to a local account just because its email matches.</p>
+      <p>If an existing account cannot sign in, retry the account check or use another authorized
+        local administrator. Setup cannot overwrite existing accounts. There is no anonymous
+        password reset or emergency administrator bypass.</p>
+    </section>
+  </main>;
+}

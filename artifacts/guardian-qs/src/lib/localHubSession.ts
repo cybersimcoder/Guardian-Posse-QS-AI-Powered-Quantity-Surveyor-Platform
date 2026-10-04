@@ -21,6 +21,18 @@ function checkedUser(value: unknown): LocalUser {
   return user as LocalUser;
 }
 
+async function localFetch(url: string, options: RequestInit) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12_000);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    // Keep the timeout active while reading the identity response, not just headers.
+    const data = response.ok ? await response.json() : null;
+    return { ok: response.ok, status: response.status, json: async () => data };
+  }
+  finally { clearTimeout(timer); }
+}
+
 /** Never trust cached user/email/role claims. Restore identity through /platform/me. */
 export function useLocalHubSession(): LocalHubSession {
   const [user, setUser] = useState<LocalUser | null>(null);
@@ -44,8 +56,8 @@ export function useLocalHubSession(): LocalHubSession {
     try {
       const token = localStorage.getItem("platform_token");
       if (token) {
-        const response = await fetch(`${getApiBase()}/api/platform/me`, {
-          headers: { Authorization: `Bearer ${token}` }, credentials: "include", cache: "no-store",
+        const response = await localFetch(`${getApiBase()}/api/platform/me`, {
+          headers: { Authorization: `Bearer ${token}` }, credentials: "omit", cache: "no-store",
         });
         if (!response.ok) {
           if (response.status === 401 || response.status === 403) {
@@ -62,7 +74,7 @@ export function useLocalHubSession(): LocalHubSession {
         setUser(verifiedUser);
         setSetupComplete(true);
       } else {
-        const response = await fetch(`${getApiBase()}/api/platform/setup-status`, { cache: "no-store" });
+        const response = await localFetch(`${getApiBase()}/api/platform/setup-status`, { credentials: "omit", cache: "no-store" });
         if (!response.ok) throw new Error(`Local account setup check failed (HTTP ${response.status}).`);
         const data = await response.json();
         if (typeof data.setupComplete !== "boolean") throw new Error("Local account setup response is invalid.");
@@ -82,9 +94,9 @@ export function useLocalHubSession(): LocalHubSession {
 
   const authenticate = useCallback(async (mode: "login" | "setup", fields: Record<string, string>) => {
     const revision = ++generation.current;
-    const response = await fetch(`${getApiBase()}/api/platform/${mode}`, {
+    const response = await localFetch(`${getApiBase()}/api/platform/${mode}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(fields), credentials: "include",
+      body: JSON.stringify(fields), credentials: "omit",
     });
     if (!response.ok) {
       throw new Error(response.status === 409
@@ -94,8 +106,8 @@ export function useLocalHubSession(): LocalHubSession {
     const data = await response.json();
     if (typeof data.token !== "string" || !data.token) throw new Error("The Hub did not issue a local session.");
     // Verify the new session on the server before exposing any signed-in UI.
-    const verified = await fetch(`${getApiBase()}/api/platform/me`, {
-      headers: { Authorization: `Bearer ${data.token}` }, credentials: "include", cache: "no-store",
+    const verified = await localFetch(`${getApiBase()}/api/platform/me`, {
+      headers: { Authorization: `Bearer ${data.token}` }, credentials: "omit", cache: "no-store",
     });
     if (!verified.ok) throw new Error(`The new local session could not be verified (HTTP ${verified.status}).`);
     const verifiedUser = checkedUser((await verified.json()).user);

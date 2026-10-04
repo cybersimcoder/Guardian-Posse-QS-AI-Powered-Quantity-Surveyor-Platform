@@ -60,7 +60,7 @@ cd "$REPO_ROOT"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "ERROR: $ENV_FILE not found." >&2
-  echo "Run 'bash scripts/offline/install.sh' first — this sets up Postgres," >&2
+  echo "Run the approved Mac Hub installer first — this sets up Postgres," >&2
   echo "Ollama, the database, and this env file for you." >&2
   exit 1
 fi
@@ -93,6 +93,14 @@ GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"
 # The API deep-health probe must follow the UI port this supervisor launches,
 # not its legacy independent default or an inherited probe-only override.
 export GQS_PORT="$GUARDIAN_PORT"
+# Native Hub identity is local regardless of optional Clerk key configuration.
+# Do not write, generate or rotate credentials during startup.
+export VITE_GP_AUTH_MODE=local
+if [ -z "${SESSION_SECRET:-}" ]; then
+  echo "ERROR: local session signing is not configured; no applications will be declared ready." >&2
+  echo "Reconcile authentication configuration with the approved Mac installer; do not reset existing accounts or keys." >&2
+  exit 23
+fi
 
 # Create/refresh the local NC2 governance manifest only after the port gate.
 # This fingerprints local artifacts; it does not run a simulator or apply an
@@ -582,17 +590,26 @@ echo "  -> Nucleus field servers ready"
 # 5173 (Vite's own default) which is safe on macOS and Linux.
 GUARDIAN_DIST="$REPO_ROOT/artifacts/guardian-qs/dist/public/index.html"
 GUARDIAN_BASE_MARKER="$REPO_ROOT/artifacts/guardian-qs/dist/public/.hub-base-path"
+_guardian_source_fingerprint() {
+  find "$REPO_ROOT/artifacts/guardian-qs/src" \
+    "$REPO_ROOT/artifacts/guardian-qs/package.json" \
+    "$REPO_ROOT/artifacts/guardian-qs/vite.config.ts" \
+    -type f -exec shasum -a 256 {} + |
+    LC_ALL=C sort | shasum -a 256 | awk '{print $1}'
+}
+GUARDIAN_BUILD_MARKER="/|auth:local|source:$(_guardian_source_fingerprint)"
 
 # Build the production bundle if it doesn't exist yet.  The build only needs
 # to run once after install (or after a code update via the GP update checker).
 # It is skipped on subsequent starts so the hub comes up in ~1 second instead
 # of waiting 30–60 s for Vite to JIT-compile everything.
-if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" != "/" ]; then
+if [ ! -f "$GUARDIAN_DIST" ] || [ "$(cat "$GUARDIAN_BASE_MARKER" 2>/dev/null)" != "$GUARDIAN_BUILD_MARKER" ]; then
   echo "Building Guardian QS (first run — this takes ~30 s)..."
   BASE_PATH="/" \
   VITE_CLERK_PUBLISHABLE_KEY="${VITE_CLERK_PUBLISHABLE_KEY:-}" \
     pnpm --filter @workspace/guardian-qs run build
-  printf '/\n' > "$GUARDIAN_BASE_MARKER"
+  GUARDIAN_BUILD_MARKER="/|auth:local|source:$(_guardian_source_fingerprint)"
+  printf '%s\n' "$GUARDIAN_BUILD_MARKER" > "$GUARDIAN_BASE_MARKER"
   echo "  -> Guardian QS build complete"
 fi
 
@@ -644,10 +661,11 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
 
   # A cached Vite dist must not hide updated local Pi Fleet code after a Hub
   # package update. Hash the build inputs, not only the base path/port.
-  _grid_source_fingerprint() {
-    local grid_root="$REPO_ROOT/artifacts/atombeam-grid"
-    find "$grid_root/src" "$grid_root/public" \
-      "$grid_root/index.html" "$grid_root/vite.config.ts" "$grid_root/package.json" \
+  _app_source_fingerprint() {
+    local grid_root="$REPO_ROOT/artifacts/$1"
+    local source_paths=("$grid_root/src" "$grid_root/index.html" "$grid_root/vite.config.ts" "$grid_root/package.json")
+    [ ! -d "$grid_root/public" ] || source_paths+=("$grid_root/public")
+    find "${source_paths[@]}" \
       -type f -exec shasum -a 256 {} + |
       LC_ALL=C sort | shasum -a 256 | awk '{print $1}'
   }
@@ -660,9 +678,10 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
     _pkg="@workspace/${_app}"
     _dist="${REPO_ROOT}/artifacts/${_app}/dist/public/index.html"
     _base_marker="${REPO_ROOT}/artifacts/${_app}/dist/public/.hub-base-path"
-    _build_marker="$_base"
+    _auth_config_fingerprint="$(printf '%s\n' "${VITE_CLERK_PUBLISHABLE_KEY:-}" "${VITE_CLERK_PROXY_URL:-}" | shasum -a 256 | awk '{print $1}')"
+    _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
     if [ "$_app" = "atombeam-grid" ]; then
-      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_grid_source_fingerprint)"
+      _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
     fi
 
     if [ ! -f "$_dist" ] || [ "$(cat "$_base_marker" 2>/dev/null)" != "$_build_marker" ]; then
@@ -682,7 +701,9 @@ if [[ "${CORE_ONLY:-0}" != "1" ]]; then
       # Export generators can update tracked inputs during a build. Record the
       # resulting fingerprint to avoid rebuilding unchanged sources on every boot.
       if [ "$_app" = "atombeam-grid" ]; then
-        _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_grid_source_fingerprint)"
+        _build_marker="${_base}|local-platform-auth|api-port:${PORT:-8080}|source:$(_app_source_fingerprint "$_app")"
+      else
+        _build_marker="${_base}|auth:local|config:${_auth_config_fingerprint}|source:$(_app_source_fingerprint "$_app")"
       fi
       printf '%s\n' "$_build_marker" > "$_base_marker"
       echo "  -> ${_app} build complete"

@@ -76,15 +76,5 @@ against the existing local account API. Keep local-token reads cookie-isolated,
 and show a separate gap for Clerk-governed projects rather than joining by email.
 This is a compatibility approach, not permission to claim native acceptance.
 
-Customer access is a delivery requirement: the user stated that applications
-must not become inaccessible because Clerk keys or account setup require manual
-configuration. Treat automated identity setup and tested authorized access as
-acceptance gates, not as an already verified capability.
-
-**Why:** The operator explicitly rejected installations that leave users unable
-to access applications because authentication was not provisioned.
-
-**How to apply:** Keep native local authentication independent of hosted Clerk
-availability, preserve working accounts and secrets, and check each installed
-application's authorization path. Do not solve availability by removing guards,
-implicitly transferring email-owned data, or distributing shared Clerk secrets.
+For customer identity provisioning and access acceptance, see
+[Mac Hub identity availability](mac-hub-identity-availability.md).
