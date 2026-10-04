@@ -73,3 +73,14 @@ while its consuming workspace's launcher remains unresolvable.
 build receipts and request approval for a narrowly scoped staged repair; refuse
 occupied paths rather than overwriting them or rerunning the completed build.
 Launcher presence alone is not runtime or production acceptance.
+
+For a one-file staged repair, use an explicit selected-Node launcher rather
+than changing the compiled target's mode or reinstalling dependencies.
+
+**Why:** Compiler outputs need not be executable files. A direct symlink can
+therefore remain unusable, while chmod or package relinking broadens the approved
+mutation beyond the new launcher and risks altering retained build evidence.
+
+**How to apply:** Bind the launcher to the existing target's inventory hash and
+the original build's Node selection. Create it exclusively, preserve existing
+bytes, and report creation separately from CLI execution.
