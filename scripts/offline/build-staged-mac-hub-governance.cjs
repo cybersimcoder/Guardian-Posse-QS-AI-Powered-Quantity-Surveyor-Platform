@@ -6,6 +6,7 @@ const PIN = "6c595022fa0875974e757991d1794e63bccf64c5";
 const TREE = "610a40c1d50c8e7a031e551fc53d4c9c01961fc5";
 const REVIEW_HASH = "944930d9c9741af6387ccaa7f8dd4f268e96c94463e5064f7665a1bc96dfdc4c";
 const INVENTORY_HASH = "1b05dc451f6796dac8fee3b83b05733a73401a1f8388af8cc72cbab90c6ba316";
+const REQUIRED_PNPM = "10.26.1";
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 function read(root, relative) {
   if (path.isAbsolute(relative) || /[\x00-\x1f\x7f\\]/.test(relative) ||
@@ -98,7 +99,7 @@ function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = r
     { flag: "wx", mode: 0o600 });
   const env = childEnvironment(stage), completed = [];
   const common = ["--config.manage-package-manager-versions=false", "--config.package-manager-strict=false"];
-  let step = "existing-pnpm-version";
+  let step = "existing-pnpm-version", pnpmVersion = null;
   function execute(label, command, args, capture = false) {
     step = label;
     const result = run(command, args, { cwd: source, env, step, capture });
@@ -106,8 +107,11 @@ function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = r
     return result;
   }
   try {
-    const pnpmVersion = execute(step, "pnpm", [...common, "--version"], true).trim();
-    if (!/^(9|10|11)\.\d+\.\d+$/.test(pnpmVersion)) throw Error("STOP: unsupported existing pnpm version");
+    pnpmVersion = execute(step, "pnpm", [...common, "--version"], true).trim();
+    step = "pnpm-compatibility-check";
+    if (pnpmVersion !== REQUIRED_PNPM)
+      throw Error("STOP: this approved frozen source requires pnpm " + REQUIRED_PNPM +
+        "; observed " + pnpmVersion + ". No package-manager change or dependency install was performed.");
     execute("frozen-dependency-install", "pnpm", [...common, "install", "--frozen-lockfile",
       "--ignore-scripts", "--ignore-pnpmfile", "--prod=false", "--store-dir", path.join(stage, "pnpm-store")]);
     execute("shared-library-types", "pnpm", [...common, "exec", "tsc", "--build"]);
@@ -172,13 +176,15 @@ function buildCandidate({ stage, expectedInventoryHash = INVENTORY_HASH, run = r
   } catch (error) {
     fs.writeFileSync(path.join(stage, "build-failed.json"),
       JSON.stringify({ status: "NATIVE_BUILD_FAILED", failedStep: step, completedSteps: completed,
+        node: process.versions.node, pnpm: pnpmVersion, requiredPnpm: REQUIRED_PNPM,
+        baseline: PIN, sourceInventorySha256: expectedInventoryHash,
         signing: "NOT_PERFORMED_OR_VERIFIED", nativeAcceptance: "NOT_VERIFIED",
         installation: "NOT_RUN", restart: "NOT_RUN", productionReady: false }, null, 2) + "\n",
       { flag: "wx", mode: 0o600 });
     throw error;
   }
 }
-module.exports = { buildCandidate, childEnvironment, PIN, TREE, REVIEW_HASH, INVENTORY_HASH };
+module.exports = { buildCandidate, childEnvironment, PIN, TREE, REVIEW_HASH, INVENTORY_HASH, REQUIRED_PNPM };
 if (require.main === module) {
   try {
     if (process.platform !== "darwin" || process.getuid?.() === 0 ||

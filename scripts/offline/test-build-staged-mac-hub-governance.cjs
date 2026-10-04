@@ -20,7 +20,7 @@ function fixture() {
   const put = (p, content) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, content); };
   function run(command, args, options) {
     calls.push({ command, args, ...options });
-    if (options.step === "existing-pnpm-version") return "10.32.1\n";
+    if (options.step === "existing-pnpm-version") return "10.26.1\n";
     if (options.step === "api-server-build") {
       put(path.join(source, "artifacts/api-server/dist/index.mjs"), "// fixture bundle\n");
       put(path.join(source, "artifacts/api-server/dist/build-inputs.sha256"), "a".repeat(64) + "\n");
@@ -98,6 +98,26 @@ test("a failing command and a changed lockfile never produce a success receipt",
 test("child environment has no inherited application or signing keys", () => {
   const env = childEnvironment("/fixture-stage");
   assert.deepEqual(Object.keys(env).filter(k => /TOKEN|SECRET|PASSWORD|DATABASE|SIGNING|CLERK|ADMIN|NODE_OPTIONS/.test(k)), []);
+});
+test("unreviewed pnpm versions are rejected before dependency installation and recorded", () => {
+  for (const version of ["9.15.0", "10.32.1", "11.0.0", "12.0.0"]) {
+    const f = fixture();
+    try {
+      f.options.run = (command, args, options) => {
+        f.calls.push({ command, args, ...options });
+        if (options.step !== "existing-pnpm-version") throw Error("unexpected install/compiler invocation");
+        return version + "\n";
+      };
+      assert.throws(() => buildCandidate(f.options), /requires pnpm 10\.26\.1/);
+      assert.equal(f.calls.length, 1);
+      const failure = JSON.parse(fs.readFileSync(path.join(f.stage, "build-failed.json")));
+      assert.equal(failure.failedStep, "pnpm-compatibility-check");
+      assert.equal(failure.pnpm, version);
+      assert.equal(failure.requiredPnpm, "10.26.1");
+      assert.equal(failure.productionReady, false);
+      assert.ok(!fs.existsSync(path.join(f.stage, "build-receipt.json")));
+    } finally { f.cleanup(); }
+  }
 });
 test("missing outputs and malformed API fingerprints never produce build acceptance", () => {
   for (const kind of ["missing", "fingerprint"]) {

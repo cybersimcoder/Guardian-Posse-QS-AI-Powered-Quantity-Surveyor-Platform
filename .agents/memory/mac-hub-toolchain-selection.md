@@ -28,3 +28,19 @@ than a Hub outage; the launchd plist carries a distinct service PATH.
 **How to apply:** For read-only Mac diagnostics, invoke stock macOS tools via
 absolute `/usr/bin` paths. Do not change the global Node/Homebrew selection or
 infer the service's PATH from the interactive shell's missing commands.
+
+Package-manager compatibility also includes configuration semantics, not just
+the Node version supported by the pnpm executable.
+
+**Why:** pnpm 11 stopped reading settings under `package.json#pnpm`. A Mac
+candidate using legacy root overrides passed its supply-chain policy check
+but failed frozen installation because the effective overrides differed from
+the committed lockfile. The lockfile reflected root settings rather than the
+different workspace-YAML settings.
+
+**How to apply:** Inspect the exact pinned root/workspace configuration and
+lockfile before allowing a pnpm major. Retain frozen-lockfile and hook-disabled
+installation. Do not silently migrate configuration, re-resolve dependencies,
+activate a global manager, or erase failed attempt records. A build-local
+manager download or a new staging destination requires explicit operator
+approval when the agreed build profile promises the existing toolchain only.

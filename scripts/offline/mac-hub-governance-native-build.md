@@ -18,7 +18,9 @@ release signatures or Governor action receipts.
 
 The root recursive workspace build is not used. The tool:
 
-1. Checks the existing pnpm version; no Corepack downloads or tool upgrades.
+1. Requires the reviewed pnpm 10.26.1 before installing; no Corepack downloads
+   or tool upgrades. pnpm 11 stops reading `package.json#pnpm` settings, so it
+   cannot interpret this pinned configuration equivalently.
 2. Installs with the frozen lockfile, dev dependencies, lifecycle hooks disabled,
    pnpmfile hooks disabled and a store inside the stage.
 3. Builds shared TypeScript references and the Nucleus SDK.
