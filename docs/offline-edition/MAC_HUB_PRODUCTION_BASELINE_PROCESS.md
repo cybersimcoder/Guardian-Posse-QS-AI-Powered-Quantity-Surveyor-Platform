@@ -24,6 +24,37 @@ Use `"${pin}:scripts/offline/start.sh"` for Git object specifications, never
 `"$pin:scripts/offline/start.sh"`: zsh interprets the latter as a modifier.
 Linux Bash syntax checks alone do not verify the user's interactive shell.
 
+### Bounded awake-supervision migration
+
+`configure-mac-hub-power.cjs` is a maintenance helper, not a replacement installer.
+It accepts only the existing user-owned legacy Bash-direct Hub job, with the
+original no-open and keep-running-not-ready arguments. It rejects other launch
+chains rather than guessing, installing packages, or overwriting local source.
+New all-in-one native installs use the existing shared
+`lib/mac-hub-power-profile.sh` policy; regression tests bind both paths to the
+same `/usr/bin/caffeinate -is` arguments.
+
+Run inspection first with the service's selected Node. Applying requires
+`--apply --approve-hub-restart`, an independently reviewed source commit and
+startup SHA-256, and the inspection's exact LaunchAgent SHA-256. Do not run
+another installer or edit the source/configuration concurrently. A maintenance
+lock also blocks the native installer.
+
+The helper retains a private, verified original plist and candidate in
+`Library/Application Support/Guardian Posse/hub-power-recovery-*`. It changes
+only ProgramArguments, waits for the old launchd process group to exit, and
+checks new-job-owned idle/system power assertions on AC. On failure it attempts
+byte-exact configuration recovery without overwriting concurrent changes or
+starting a competing process group. `MANUAL_RECOVERY_REQUIRED` means stop,
+retain the recovery folder, inspect the current target and request an exact
+recovery step; never blindly rerun the change or remove a maintenance lock.
+
+Keep the Terminal open until final JSON appears. Its unsigned observation does
+not verify Hub/API/Nucleus health, customer release signatures, enforcement or
+production readiness. Display sleep remains permitted, and FileVault settings
+are not changed: automatic pre-login startup after a locked FileVault reboot
+is not provided.
+
 For every Mac field change: retain the pre-change source/configuration
 identity, approve the exact operation, observe the result and keep recovery
 materials. Integrate only proven changes into the shared native installer or

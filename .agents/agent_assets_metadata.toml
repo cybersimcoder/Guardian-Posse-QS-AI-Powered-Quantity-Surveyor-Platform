@@ -1278,3 +1278,17 @@ mtime_ms = 1791122985448
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d69db66f-e792-4f80-a4cc-f146b229cbde/b219fb0b-3a2f-431f-8d03-a96b589d3765"
 storage_version_token = "1791123213897467"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "iiiWPB35PEJ5kkyjQ4wDB"
+uri = "file://.local/exports/mac-hub-power-guide.html"
+type = "html"
+title = "Mac Hub Awake Supervision — Operator Guide"
+description = "Exact checksum-checked Mac Terminal step, complete helper for review, scope limits and private recovery instructions. Unsigned maintenance candidate; physical Mac acceptance pending."
+logical_id = "404a14d0-3cee-48c7-9148-2306dbea733a"
+content_hash = "sha256:3ae9cc49cac10027122f9248331646a82b328934c28ec45698f9662223327ab9"
+size = 20042
+mtime_ms = 1791132641264
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/404a14d0-3cee-48c7-9148-2306dbea733a/299a177d-d183-45ae-9e6d-03aec3babe0f"
+storage_version_token = "1791132763957098"
+content_type = "text/html"

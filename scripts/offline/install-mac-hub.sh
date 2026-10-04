@@ -310,6 +310,10 @@ fi
 REAL_USER="${SUDO_USER:-$(whoami)}"
 REAL_UID=$(id -u "$REAL_USER")
 REAL_HOME=$(eval echo "~${REAL_USER}")
+if [ -e "${REAL_HOME}/Library/LaunchAgents/.gp-hub-power-update.lock" ]; then
+  echo "ERROR: a Hub power maintenance lock exists; preserve it and review the running maintenance operation." >&2
+  exit 1
+fi
 HUB_SERVICE_GROUP="$(id -gn "$REAL_USER")"
 LOCAL_HUB_DIR="${REAL_HOME}/Library/Application Support/Guardian Posse/hub-documents"
 LOCAL_HUB_ID="${GP_LOCAL_HUB_ID:-$(hostname -s 2>/dev/null || hostname)-hub}"

@@ -31,6 +31,7 @@ jobs:
           node --test scripts/offline/test-mac-hub-all-in-one.mjs
           node --test scripts/offline/test-mac-hub-qualification.mjs
           node --test scripts/offline/test-mac-hub-source-identity.mjs
+          node --test scripts/offline/test-mac-hub-power.mjs
           bash scripts/offline/test-provision-governed-nucleus-runtime.sh
           bash scripts/offline/test-nucleus-optional-codebook.sh
           node --test scripts/offline/test-hub-full-platforms.mjs

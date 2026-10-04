@@ -5,6 +5,7 @@ description: Index of native Mac Hub launch, routing, local operator evidence, a
 
 - [LaunchAgent protected folders](mac-hub-launchagent-protected-folders.md) — Terminal access does not establish launchd access; exit 126 is not a chmod diagnosis.
 - [Toolchain selection](mac-hub-toolchain-selection.md) — preserve the selected Node and pnpm shim in launchd.
+- [Power observations](mac-hub-power-observation.md) — disk policy is not live supervision; bind awake assertions to the actual Hub job.
 - [Mac shell compatibility](mac-hub-shell-compatibility.md) — Bash 3.2 needs native checks; interactive zsh `path` assignments overwrite `PATH`.
 - [NOT_READY supervisor loop](mac-hub-not-ready-supervisor-loop.md) — KeepAlive must retain healthy listeners without falsely promoting readiness.
 - [Sibling preview environment](mac-hub-sibling-preview-env.md) — supply each Vite process's required base path and preserve its web gate.

@@ -27,6 +27,8 @@
       "sources": [
         "scripts/offline/install-windows-hub.ps1",
         "scripts/offline/install-mac-hub.sh",
+        "scripts/offline/configure-mac-hub-power.cjs",
+        "scripts/offline/lib/mac-hub-power-profile.sh",
         "scripts/offline/start.sh",
         "scripts/offline/provision-nucleus-credentials.mjs",
         "scripts/offline/check-mac-nucleus-identities.mjs",

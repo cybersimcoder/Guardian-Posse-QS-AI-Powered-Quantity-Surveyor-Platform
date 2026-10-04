@@ -195,6 +195,8 @@ APP_PATH="${NEW_APP_PATHS[0]}"
 PACKAGED_ROOT="$APP_PATH/Contents/Resources/app"
 for source in \
   scripts/offline/install-mac-hub.sh \
+  scripts/offline/configure-mac-hub-power.cjs \
+  scripts/offline/lib/mac-hub-power-profile.sh \
   scripts/offline/start.sh \
   scripts/offline/provision-nucleus-credentials.mjs \
   scripts/offline/check-mac-nucleus-identities.mjs \
