@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
+import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import {
   hubHealthSchema, parseGovernanceEvidence, verifyGovernanceChain,
 } from "@/lib/hub-governance-telemetry";
@@ -12,7 +13,8 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   const auth = useAuth();
   const apiBase = getApiBase();
   const enabled = auth.isLoaded && auth.isSignedIn && !!auth.userId && auth.apiSessionStatus === "ready";
-  const identity = [auth.authSource ?? "unknown", auth.userId ?? "", enabled];
+  const projectEnabled = enabled && operatorAuthSource(auth) !== "platform";
+  const identity = [operatorAuthSource(auth), auth.userId ?? "", enabled];
   async function read(path: string, signal: AbortSignal, allowHealth503 = false) {
     // Older supported browser engines do not implement AbortSignal.any().
     const controller = new AbortController();
@@ -34,7 +36,7 @@ export function useHubGovernanceTelemetry(projectId?: number) {
       );
     });
     const response = await fetch(`${apiBase}/api${path}`, {
-      credentials: "include", signal: controller.signal,
+      credentials: operatorAuthSource(auth) === "platform" ? "omit" : "include", signal: controller.signal,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       cache: "no-store",
     });
@@ -75,7 +77,7 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   }
   const projects = useQuery({
     queryKey: ["hub-governance", apiBase, ...identity, "projects"],
-    enabled, queryFn: async ({ signal }) => projectsSchema.parse(await read("/projects", signal)),
+    enabled: projectEnabled, queryFn: async ({ signal }) => projectsSchema.parse(await read("/projects", signal)),
     staleTime: 10000, refetchInterval: 30000, retry: false,
   });
   const health = useQuery({
@@ -85,7 +87,7 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   });
   const governance = useQuery({
     queryKey: ["hub-governance", apiBase, ...identity, "evidence", projectId],
-    enabled: enabled && Number.isSafeInteger(projectId) && (projectId ?? 0) > 0,
+    enabled: projectEnabled && Number.isSafeInteger(projectId) && (projectId ?? 0) > 0,
     queryFn: async ({ signal }) => {
       const evidence = parseGovernanceEvidence(
         await read(`/guardian-governor/evidence?projectId=${projectId}`, signal), projectId!);
@@ -97,12 +99,13 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   return {
     projects, health, governance, enabled, apiBase,
     authState: !auth.isLoaded || auth.apiSessionStatus === "loading" ? "loading" :
-      !auth.isSignedIn ? "signed-out" : auth.apiSessionStatus === "error" || !auth.userId ? "session-error" : "ready",
+      !auth.isSignedIn ? "signed-out" : auth.apiSessionStatus === "error" || !auth.userId ? "session-error" :
+        operatorAuthSource(auth) === "platform" ? "source-gap" : "ready",
     refresh: () => {
       if (!enabled) return;
-      void projects.refetch();
+      if (projectEnabled) void projects.refetch();
       void health.refetch();
-      if (projectId && Number.isSafeInteger(projectId)) void governance.refetch();
+      if (projectEnabled && projectId && Number.isSafeInteger(projectId)) void governance.refetch();
     },
   };
 }

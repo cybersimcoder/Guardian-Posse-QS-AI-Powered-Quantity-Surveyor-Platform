@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useHubGovernanceTelemetry } from "./use-hub-governance-telemetry";
 
 const session = vi.hoisted(() => ({
-  authSource: "platform", userId: "test-owner", isLoaded: true, isSignedIn: true,
+  authSource: "clerk", userId: "test-owner", isLoaded: true, isSignedIn: true,
   apiSessionStatus: "ready", getApiToken: async () => "fixture-only-not-a-real-credential",
 }));
 vi.mock("@/lib/authContext", () => ({ useAuth: () => session }));
@@ -33,7 +33,17 @@ function mockReads(governanceResponse = () => json(evidence)) {
   return fetcher;
 }
 describe("authenticated Hub telemetry reads", () => {
-  beforeEach(() => { session.userId = "test-owner"; session.isSignedIn = true; session.apiSessionStatus = "ready"; });
+  beforeEach(() => { session.authSource = "clerk"; session.userId = "test-owner"; session.isSignedIn = true; session.apiSessionStatus = "ready"; });
+  it("never requests project or Governor evidence for a verified platform account", async () => {
+    session.authSource = "platform";
+    const fetcher = mockReads();
+    const { result } = renderHook(() => useHubGovernanceTelemetry(7), { wrapper });
+    await waitFor(() => expect(result.current.health.isSuccess).toBe(true));
+    expect(result.current.authState).toBe("source-gap");
+    expect(fetcher.mock.calls.every(([url]) => url === "/api/hub/health")).toBe(true);
+    expect(fetcher.mock.calls[0][1]?.credentials).toBe("omit");
+    expect(result.current.governance.data).toBeUndefined();
+  });
   afterEach(() => {
     cleanup(); clients.splice(0).forEach((client) => client.clear()); vi.unstubAllGlobals();
   });

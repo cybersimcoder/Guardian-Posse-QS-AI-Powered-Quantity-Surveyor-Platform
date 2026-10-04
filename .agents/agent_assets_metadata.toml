@@ -1292,3 +1292,17 @@ mtime_ms = 1791132641264
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/404a14d0-3cee-48c7-9148-2306dbea733a/299a177d-d183-45ae-9e6d-03aec3babe0f"
 storage_version_token = "1791132763957098"
 content_type = "text/html"
+
+[[outputs]]
+id = "rdX1y0D5hVKWXSHR_965R"
+uri = "file://.local/exports/mac-hub-governance-update-review.html"
+type = "html"
+title = "Mac Hub governance update — preparation review"
+description = "Scope, checks, private source location and native acceptance gates. No installation or restart command."
+logical_id = "9145900f-324e-4ea5-8f39-bea5799471cd"
+content_hash = "sha256:937f4220592175d116172232f88f5b00fc82123e4ae7022dbe53d02aaa3089f7"
+size = 4160
+mtime_ms = 1791135899768
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9145900f-324e-4ea5-8f39-bea5799471cd/a315cb39-ddb7-4214-9741-8f6e0b62d7e0"
+storage_version_token = "1791135900436619"
+content_type = "text/html"

@@ -61,3 +61,17 @@ then pushing to GitHub if needed, with no conversation-only installation fixes.
 and validate its result before advancing. Reuse shared installer helpers where
 appropriate; validate both delivery paths rather than assuming package parity.
 Do not push to GitHub on the operator's behalf without new explicit approval.
+
+An older working native Hub can have functional local-account login while its
+shared frontend authentication context still reports signed out. Successful
+health/API probes do not prove that a new operator view can use that account.
+
+**Why:** Equipment-first governance preparation encountered this compatibility
+gap in the installed baseline. Replacing the shared provider or upgrading the
+authentication SDK just to add visibility would broaden an approved narrow update.
+
+**How to apply:** Inspect the installed account and UI contracts first. Preserve
+the existing login; where appropriate, use a page-local, read-only session check
+against the existing local account API. Keep local-token reads cookie-isolated,
+and show a separate gap for Clerk-governed projects rather than joining by email.
+This is a compatibility approach, not permission to claim native acceptance.

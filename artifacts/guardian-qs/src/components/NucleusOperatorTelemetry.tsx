@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/lib/authContext";
+import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { useNucleusOperatorTelemetry } from "@/hooks/use-nucleus-operator-telemetry";
 import { compressionFreshness, receiptMetrics } from "@/lib/nucleus-operator-telemetry";
 
@@ -248,7 +249,7 @@ function Inner({ compact }: { compact: boolean }) {
 
 export function NucleusOperatorTelemetry({ compact = false }: { compact?: boolean }) {
   const auth = useAuth();
-  const key = `${auth.authSource ?? "unknown"}:${auth.userId ?? ""}:${auth.isSignedIn}`;
+  const key = `${operatorAuthSource(auth)}:${auth.userId ?? ""}:${auth.isSignedIn}`;
   return <Inner key={key} compact={compact} />;
 }
 export default NucleusOperatorTelemetry;

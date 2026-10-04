@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/authContext";
+import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
 import { useHubGovernanceTelemetry } from "@/hooks/use-hub-governance-telemetry";
 import { summarizeGovernance } from "@/lib/hub-governance-telemetry";
 
@@ -46,6 +47,7 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
       <section data-testid="state-auth" className="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-sm text-amber-200">
         {t.authState === "loading" ? "Checking session. No telemetry is shown until the session is ready."
           : t.authState === "signed-out" ? "Signed out. Sign in to read Mac Hub governance telemetry. No cached data is displayed."
+            : t.authState === "source-gap" ? "Local account verified, but ownership of Clerk-governed projects is not established. Project and Governor reads are not authorized by this identity."
             : "Session error. Telemetry is hidden until the API session is restored."}
       </section>
     );
@@ -165,7 +167,7 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
 
 export function HubGovernanceTelemetry({ initialProjectId }: { initialProjectId?: number }) {
   const auth = useAuth();
-  const key = `${auth.authSource ?? "unknown"}:${auth.userId ?? ""}:${auth.isSignedIn}`;
+  const key = `${operatorAuthSource(auth)}:${auth.userId ?? ""}:${auth.isSignedIn}`;
   return <Inner key={key} initialProjectId={initialProjectId} />;
 }
 export default HubGovernanceTelemetry;

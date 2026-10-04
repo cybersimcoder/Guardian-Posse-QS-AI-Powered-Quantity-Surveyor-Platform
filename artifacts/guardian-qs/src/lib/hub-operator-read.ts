@@ -1,7 +1,7 @@
 /** Bounded, authenticated reads only. No local-to-cloud fallback or mutation. */
 export async function readHubOperatorJSON(
   apiBase: string, path: string, getToken: (() => Promise<string | null>) | undefined,
-  signal: AbortSignal, allowHealth503 = false,
+  signal: AbortSignal, allowHealth503 = false, credentials: RequestCredentials = "include",
 ): Promise<unknown> {
   const controller = new AbortController();
   const cancel = () => controller.abort();
@@ -22,7 +22,8 @@ export async function readHubOperatorJSON(
       );
     });
     const response = await fetch(`${apiBase}/api${path}`, {
-      credentials: "include", cache: "no-store", signal: controller.signal,
+      method: "GET",
+      credentials, cache: "no-store", signal: controller.signal,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!response.ok && !(allowHealth503 && response.status === 503)) {
