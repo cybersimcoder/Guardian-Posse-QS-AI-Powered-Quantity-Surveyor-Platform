@@ -248,27 +248,37 @@ announce_pi_bonjour() {
   local temporary=""
 
   if [[ "$role" != "sovereign" && "$role" != "pentest" ]]; then
-    echo "WARNING: Bonjour advertisement skipped: invalid Pi role." >&2
-    return 0
+    echo "ERROR: required Bonjour advertisement has an invalid Pi role." >&2
+    return 1
   fi
   if [[ "$(uname -s 2>/dev/null || true)" != "Linux" ]]; then
-    return 0
+    echo "ERROR: Pi boot discovery requires a supported Linux system." >&2
+    return 1
   fi
   if ! command -v "$avahi_daemon" >/dev/null 2>&1; then
-    echo "WARNING: avahi-daemon is unavailable; Pi Bonjour advertisement was not installed." >&2
-    return 0
+    echo "ERROR: avahi-daemon is unavailable; required Pi boot discovery is NOT_READY. Install the approved avahi-daemon package and retry." >&2
+    return 1
+  fi
+  if [[ -L "$service_file" ]] || [[ -e "$service_file" && ! -f "$service_file" ]]; then
+    echo "ERROR: unsafe existing Pi discovery service; refusing replacement." >&2
+    return 1
+  fi
+  if [[ -f "$service_file" ]] &&
+     ! grep -Fq "<name replace-wildcards=\"yes\">Guardian Posse %h (${role}) Pi</name>" "$service_file"; then
+    echo "ERROR: occupied Pi discovery service has a foreign or conflicting role; refusing replacement." >&2
+    return 1
   fi
 
   if [[ -L "$services_dir" ]] ||
      ! mkdir -p "$services_dir" ||
      ! chmod 755 "$services_dir" ||
      ! chown root:root "$services_dir"; then
-    echo "WARNING: could not prepare root-owned Avahi service directory; Pi Bonjour advertisement was skipped." >&2
-    return 0
+    echo "ERROR: could not prepare root-owned Avahi service directory; required Pi discovery is NOT_READY." >&2
+    return 1
   fi
   temporary="$(mktemp "$services_dir/.gp-pi.service.XXXXXX")" || {
-    echo "WARNING: could not create Avahi service file; Pi Bonjour advertisement was skipped." >&2
-    return 0
+    echo "ERROR: could not create Avahi service file; required Pi discovery is NOT_READY." >&2
+    return 1
   }
   if ! cat >"$temporary" <<XML
 <?xml version="1.0" standalone="no"?>
@@ -285,20 +295,20 @@ announce_pi_bonjour() {
 XML
   then
     rm -f "$temporary" || true
-    echo "WARNING: could not write Avahi service file; Pi Bonjour advertisement was skipped." >&2
-    return 0
+    echo "ERROR: could not write Avahi service file; required Pi discovery is NOT_READY." >&2
+    return 1
   fi
   if ! chmod 644 "$temporary" || ! chown root:root "$temporary" ||
      ! mv -f "$temporary" "$service_file"; then
     rm -f "$temporary" || true
-    echo "WARNING: could not install root-owned Avahi service file; Pi Bonjour advertisement was skipped." >&2
-    return 0
+    echo "ERROR: could not install root-owned Avahi service file; required Pi discovery is NOT_READY." >&2
+    return 1
   fi
 
   if ! command -v systemctl >/dev/null 2>&1 ||
      ! systemctl enable --now avahi-daemon.service; then
-    echo "WARNING: Bonjour service file is installed, but avahi-daemon could not be enabled and started (system may be offline or systemd unavailable)." >&2
-    return 0
+    echo "ERROR: Bonjour service file is installed, but avahi-daemon could not be enabled and started; required Pi discovery is NOT_READY." >&2
+    return 1
   fi
   echo "Pi Bonjour discovery hint installed; it is spoofable and does not prove identity or SSH readiness."
 }
@@ -551,12 +561,17 @@ UNIT
     rm -f "$staged_config" "$staged_agent" "$staged_unit"; return 1;
   }
 
+  # Required discovery must succeed before replacing/starting the fleet agent.
+  # Announcements are hints only; enrollment and signed presence remain separate.
+  if ! announce_pi_bonjour "$ROLE"; then
+    rm -f "$staged_config" "$staged_agent" "$staged_unit"
+    return 1
+  fi
   if ! install_files_transactionally "$staged_agent" "$agent_file" \
       "$staged_config" "$config_file" "$staged_unit" "$unit_file" "$data_root"; then
     rm -f "$staged_config" "$staged_agent" "$staged_unit"
     return 1
   fi
-  announce_pi_bonjour "$ROLE"
 
   _pi_status="$INSTALL_STATUS"
   _pi_enrolled="$(node - "$_pi_status" <<'NODE'
