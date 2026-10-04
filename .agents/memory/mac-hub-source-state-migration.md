@@ -26,6 +26,18 @@ inferring service binding from the folder name. Do not overwrite it, copy
 credentials/state, normalize its permissions, run database operations or change
 its services without separate scoped approval.
 
+The operator confirmed that the working Hub's database is local to the Mac,
+not the Replit workspace database. Its exact engine and instance still require
+native verification.
+
+**Why:** Querying the cloud project's database cannot establish recovery or
+identity for the separate working installation.
+
+**How to apply:** Plan native, explicitly approved database preflight and
+recovery against the uniquely identified local Hub instance. Never point a
+candidate at the live database or infer that "local" authorizes backup, restore
+or schema changes.
+
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
 Record its observed identity honestly; never execute or copy its application
