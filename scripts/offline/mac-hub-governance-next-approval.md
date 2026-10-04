@@ -91,6 +91,28 @@ waive the preconditions below. The first native invocation is preflight-only.
   does change shared cluster metadata and consumes resources.
 - Backup and restore can consume CPU/disk and temporarily affect performance.
 
+### Native preflight stop — recovery remains blocked
+
+The operator returned `RESTORE_PREREQUISITES_REQUIRE_REVIEW`:
+
+- Database-creation privilege, unused proposed restore name, database-size
+  recognition and control-identifier recognition passed.
+- Extension approval and absence of custom functions did not pass.
+  Actual extension identities and function behavior have not been reviewed.
+  This is not evidence of corruption or malicious objects; do not remove
+  objects or widen the allowlist merely to produce a pass.
+- No event triggers, foreign servers/tables, subscriptions or publications were
+  reported by the catalog checks.
+- The operator could not confirm exclusion of the proposed recovery folder
+  from off-Mac sync and automatic external backups.
+- Execution stopped before storage-volume mapping, directory access/ACL and
+  free-space checks. Those conditions remain unobserved, not passed.
+- No backup, restore or recovery-file/database creation ran.
+
+Next investigations are read-only: resolve local backup custody and inventory
+restore-relevant objects without printing function bodies, default arguments,
+connection strings, credentials or application table data.
+
 ## Gate 3 — separately approved state/key continuity and access plan
 
 Identify configured external state paths and every relevant writer before
@@ -145,6 +167,8 @@ The read-only database metadata check passed;
 an existing matching-major backup/restore pair has been observed.
 Confidential storage and the exact isolated restore destination still need
 preflight before the approved conditional database export may execute.
+Gate 2 is blocked by unreviewed extensions/custom functions and unconfirmed
+local custody; storage checks have not yet run.
 Gate 2 has not executed any export or restore. Gates 3–5 remain unapproved
 and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.
