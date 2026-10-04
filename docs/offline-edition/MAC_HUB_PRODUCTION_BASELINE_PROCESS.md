@@ -26,6 +26,13 @@ Linux Bash syntax checks alone do not verify the user's interactive shell.
 
 ### Bounded awake-supervision migration
 
+**Field execution hold:** Do not rerun the earlier maintenance download or apply
+command. The source now handles delayed launchd registration removal, including
+registered jobs with no PID, and separates restored configuration from
+unverified job recovery after an attempted shutdown. Native target status must
+be inspected read-only before another maintenance command is issued. Source
+fixtures are not proof of native recovery.
+
 `configure-mac-hub-power.cjs` is a maintenance helper, not a replacement installer.
 It accepts only the existing user-owned legacy Bash-direct Hub job, with the
 original no-open and keep-running-not-ready arguments. It rejects other launch
@@ -48,6 +55,9 @@ byte-exact configuration recovery without overwriting concurrent changes or
 starting a competing process group. `MANUAL_RECOVERY_REQUIRED` means stop,
 retain the recovery folder, inspect the current target and request an exact
 recovery step; never blindly rerun the change or remove a maintenance lock.
+`ORIGINAL_CONFIGURATION_RESTORED_JOB_UNVERIFIED` likewise requires a fresh,
+explicit GUI-domain status check; restoring the plist cannot cancel a queued
+shutdown request.
 
 Keep the Terminal open until final JSON appears. Its unsigned observation does
 not verify Hub/API/Nucleus health, customer release signatures, enforcement or

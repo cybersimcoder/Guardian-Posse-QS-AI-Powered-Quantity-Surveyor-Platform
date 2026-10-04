@@ -20,15 +20,18 @@ function powerArguments(args, startup) {
   fail("UNSUPPORTED_LAUNCH_CHAIN");
 }
 
-function hubPid(listing) {
+function hubState(listing) {
   const rows = String(listing).trim().split(/\r?\n/);
   if (!/^PID\s+Status\s+Label$/.test(rows.shift()?.trim() || "")) fail("JOB_LIST_UNVERIFIED");
   const matches = rows.map(line => line.trim().split(/\s+/)).filter(row => row[2] === HUB);
   if (matches.length > 1) fail("DUPLICATE_JOB");
-  if (!matches.length || matches[0][0] === "-") return null;
+  if (!matches.length) return { registered: false, pid: null };
+  if (matches[0][0] === "-") return { registered: true, pid: null };
   if (!/^[1-9]\d*$/.test(matches[0][0])) fail("JOB_PID_UNVERIFIED");
-  return Number(matches[0][0]);
+  return { registered: true, pid: Number(matches[0][0]) };
 }
+
+function hubPid(listing) { return hubState(listing).pid; }
 
 function ownedAssertions(text, pid) {
   const own = String(text).split(/\r?\n/).filter(line =>
@@ -92,8 +95,15 @@ function configurePower(options = {}) {
     { env: gitEnv, encoding: "utf8", timeout: 5000, maxBuffer: 1024,
       stdio: ["ignore", "pipe", "pipe"] })).trim();
   if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)) fail("SOURCE_COMMIT_UNVERIFIED");
-  const state = () => hubPid(tool("/bin/launchctl", ["list"]));
-  const oldPid = state();
+  const state = () => hubState(tool("/bin/launchctl", ["list"]));
+  const waitJobAbsent = () => {
+    for (let i = 0; i < 120; i++) {
+      if (!state().registered) return;
+      pause();
+    }
+    fail("OLD_JOB_STILL_PRESENT");
+  };
+  const oldPid = state().pid;
   if (!oldPid) fail("EXISTING_JOB_NOT_RUNNING");
   if (path.basename(tool("/bin/ps", ["-p", String(oldPid), "-o", "comm="])) !==
       path.basename(originalConfig.ProgramArguments[0]) ||
@@ -145,7 +155,7 @@ function configurePower(options = {}) {
   try { fd = fs.openSync(lock, "wx", 0o600); } catch { fail("MAINTENANCE_LOCK_PRESENT"); }
   const lockStat = fs.fstatSync(fd);
   fs.closeSync(fd);
-  let recovery, staged, candidateHash, changed = false;
+  let recovery, staged, candidateHash, changed = false, shutdownAttempted = false;
   const atomicOriginal = () => {
     const tmp = path.join(agents, `.gp-hub-power-restore-${process.pid}.tmp`);
     fs.writeFileSync(tmp, original, { mode: stat.mode & 0o777, flag: "wx" });
@@ -178,20 +188,21 @@ function configurePower(options = {}) {
     save();
     // Snapshot/CAS guards; operator must not run another installer concurrently.
     if (sha(fs.readFileSync(file)) !== beforeHash || sha(fs.readFileSync(startup)) !== startupHash ||
-        state() !== oldPid) fail("TARGET_CHANGED_BEFORE_APPLY");
+        state().pid !== oldPid) fail("TARGET_CHANGED_BEFORE_APPLY");
     const replacement = path.join(agents, `.gp-hub-power-${process.pid}.tmp`);
     fs.writeFileSync(replacement, fs.readFileSync(staged), { mode: stat.mode & 0o777, flag: "wx" });
     fs.renameSync(replacement, file);
     changed = true;
     record.status = "CONFIGURATION_WRITTEN";
     save();
+    shutdownAttempted = true;
     tool("/bin/launchctl", ["bootout", service]);
-    if (state() !== null) fail("OLD_JOB_STILL_PRESENT");
+    waitJobAbsent();
     waitGroupExit(oldPid);
     tool("/bin/launchctl", ["bootstrap", domain, file]);
     let pid = null, assertions = { idle: false, system: false };
     for (let i = 0; i < 40; i++) {
-      pid = state();
+      pid = state().pid;
       if (pid) {
         const comm = tool("/bin/ps", ["-p", String(pid), "-o", "comm="]);
         const owner = tool("/bin/ps", ["-p", String(pid), "-o", "uid="]);
@@ -204,7 +215,7 @@ function configurePower(options = {}) {
     }
     if (!pid || !assertions.idle || !assertions.system) fail("OWNED_POWER_ASSERTIONS_UNVERIFIED");
     if (sha(fs.readFileSync(file)) !== candidateHash || sha(fs.readFileSync(startup)) !== startupHash ||
-        state() !== pid)
+        state().pid !== pid)
       fail("TARGET_CHANGED_AFTER_RESTART");
     record.status = "POWER_ASSERTIONS_OBSERVED";
     save();
@@ -221,22 +232,36 @@ function configurePower(options = {}) {
     } catch { /* Never overwrite missing or concurrently changed files. */ }
     if (recoverable) {
       try {
-        const activePid = state();
+        const activePid = state().pid;
         if (activePid === oldPid) {
           // A failure before bootout must not stop the still-working original.
           atomicOriginal();
-          rollback = "ORIGINAL_CONFIGURATION_AND_JOB_RESTORED";
+          // A queued bootout may still finish after this snapshot. Restoring
+          // the disk plist cannot cancel it or prove the original job survived.
+          rollback = shutdownAttempted
+            ? "ORIGINAL_CONFIGURATION_RESTORED_JOB_UNVERIFIED"
+            : "ORIGINAL_CONFIGURATION_AND_JOB_RESTORED";
         } else {
           if (activePid !== null) {
             tool("/bin/launchctl", ["bootout", service]);
             waitGroupExit(activePid);
           }
-          if (state() !== null) fail("ROLLBACK_JOB_STILL_PRESENT");
+          waitJobAbsent();
           waitGroupExit(oldPid);
           atomicOriginal();
           tool("/bin/launchctl", ["bootstrap", domain, file]);
-          if (!state()) fail("ORIGINAL_JOB_NOT_RUNNING");
-          rollback = "ORIGINAL_CONFIGURATION_AND_JOB_RESTORED";
+          rollback = "ORIGINAL_CONFIGURATION_RESTORED_JOB_UNVERIFIED";
+          for (let i = 0; i < 40; i++) {
+            const restoredPid = state().pid;
+            if (restoredPid &&
+                path.basename(tool("/bin/ps", ["-p", String(restoredPid), "-o", "comm="])) ===
+                  path.basename(originalConfig.ProgramArguments[0]) &&
+                tool("/bin/ps", ["-p", String(restoredPid), "-o", "uid="]) === String(uid)) {
+              rollback = "ORIGINAL_CONFIGURATION_AND_JOB_RESTORED";
+              break;
+            }
+            pause();
+          }
         }
       } catch { /* Keep recovery copies; never force another configuration. */ }
     }
@@ -260,7 +285,7 @@ function configurePower(options = {}) {
   }
 }
 
-module.exports = { configurePower, powerArguments, hubPid, ownedAssertions, CAFFEINATE, FLAGS };
+module.exports = { configurePower, powerArguments, hubPid, hubState, ownedAssertions, CAFFEINATE, FLAGS };
 if (require.main === module) {
   try {
     const options = {};

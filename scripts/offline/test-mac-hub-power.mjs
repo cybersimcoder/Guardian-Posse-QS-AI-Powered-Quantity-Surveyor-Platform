@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 const require = createRequire(import.meta.url);
-const { configurePower, powerArguments, hubPid, ownedAssertions, FLAGS } = require("./configure-mac-hub-power.cjs");
+const { configurePower, powerArguments, hubPid, hubState, ownedAssertions, FLAGS } = require("./configure-mac-hub-power.cjs");
 const sha = b => crypto.createHash("sha256").update(b).digest("hex");
 
 function fixture(behavior = {}) {
@@ -26,6 +26,7 @@ function fixture(behavior = {}) {
   fs.writeFileSync(file, JSON.stringify(config), { mode: 0o600 });
   const original = fs.readFileSync(file);
   let pid = 123, comm = "bash", groups = new Set([123]);
+  let pendingShutdown = 0;
   const calls = [];
   const execute = (bin, args) => {
     calls.push({ bin, args });
@@ -45,9 +46,20 @@ function fixture(behavior = {}) {
       return "";
     }
     if (bin === "/bin/launchctl") {
-      if (args[0] === "list") return `PID\tStatus\tLabel\n${pid ? `${pid}\t0\tcom.guardianposse.hub\n` : ""}`;
+      if (args[0] === "list") {
+        if (pendingShutdown > 0 && --pendingShutdown === 0) { pid = null; groups.clear(); }
+        const row = pid ? `${pid}\t0\tcom.guardianposse.hub\n` :
+          (behavior.idleRegistration && pendingShutdown > 0 ? "-\t0\tcom.guardianposse.hub\n" : "");
+        return `PID\tStatus\tLabel\n${row}`;
+      }
       if (args[0] === "print-disabled") return "disabled services = {\n}";
       if (args[0] === "bootout") {
+        if (behavior.shutdownNeverFinishes) return "";
+        if (behavior.delayedBootout) {
+          pendingShutdown = 5;
+          if (behavior.idleRegistration) pid = null;
+          return "";
+        }
         pid = null; if (!behavior.stuckGroup) groups.clear(); return "";
       }
       if (args[0] === "bootstrap") {
@@ -92,7 +104,27 @@ test("policy preserves the exact legacy arguments and matches the shared install
 test("PID and assertion parsers never adopt another job or another caffeinate", () => {
   assert.equal(hubPid("PID Status Label\n12 0 other.job"), null);
   assert.throws(() => hubPid("12 0 com.guardianposse.hub"));
+  assert.deepEqual(hubState("PID Status Label\n- 0 com.guardianposse.hub"),
+    { registered: true, pid: null });
   assert.deepEqual(ownedAssertions("pid 999(caffeinate): PreventSystemSleep", 12), { idle: false, system: false });
+});
+for (const idleRegistration of [false, true]) {
+  test(`bounded shutdown waiting handles delayed ${idleRegistration ? "idle registration removal" : "running job removal"}`, () => {
+    const f = fixture({ delayedBootout: true, idleRegistration });
+    try {
+      assert.equal(configurePower(f.options).status, "POWER_ASSERTIONS_OBSERVED");
+    } finally { f.close(); }
+  });
+}
+test("a pending shutdown cannot be reported as a restored running job", () => {
+  const f = fixture({ shutdownNeverFinishes: true });
+  try {
+    const result = configurePower(f.options);
+    assert.equal(result.reason, "OLD_JOB_STILL_PRESENT");
+    assert.equal(result.rollback, "ORIGINAL_CONFIGURATION_RESTORED_JOB_UNVERIFIED");
+    assert.deepEqual(fs.readFileSync(f.file), f.original);
+    assert.ok(!f.calls.some(c => c.args[0] === "bootstrap"));
+  } finally { f.close(); }
 });
 test("inspection is non-mutating and hides secret environment values", () => {
   const f = fixture();
