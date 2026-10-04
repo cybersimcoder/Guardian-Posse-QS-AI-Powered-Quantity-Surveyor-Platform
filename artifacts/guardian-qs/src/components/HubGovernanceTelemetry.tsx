@@ -1,0 +1,171 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/authContext";
+import { useHubGovernanceTelemetry } from "@/hooks/use-hub-governance-telemetry";
+import { summarizeGovernance } from "@/lib/hub-governance-telemetry";
+
+type Q = { isError: boolean; error: unknown; isPending: boolean; isFetching: boolean; fetchStatus?: string; dataUpdatedAt: number; data?: unknown };
+
+function Freshness({ q, label }: { q: Q; label: string }) {
+  const when = q.dataUpdatedAt ? new Date(q.dataUpdatedAt).toLocaleTimeString() : "never";
+  const age = q.dataUpdatedAt ? Date.now() - q.dataUpdatedAt : Infinity;
+  const state = q.isError ? (q.data ? "FAILED - showing retained data, NOT live" : "FAILED")
+    : q.fetchStatus === "paused" ? "PAUSED - NOT live"
+      : q.isPending ? "loading" : q.isFetching ? "refreshing"
+        : age < 0 ? "CLOCK GAP - NOT live" : age > 60000 ? "STALE - NOT live" : "recent read";
+  return (
+    <p className="text-[11px] font-mono text-slate-400" data-testid={`status-${label}`}>
+      {label}: {state} - last success {when}
+      {q.isError && <span className="text-rose-400"> - {(q.error as Error)?.message ?? "error"}</span>}
+    </p>
+  );
+}
+
+function Stat({ k, v, id }: { k: string; v: string | number; id: string }) {
+  return (
+    <div className="rounded-lg border border-slate-700/60 bg-slate-900/50 p-3">
+      <div className="text-[10px] uppercase tracking-wide text-slate-400">{k}</div>
+      <div className="text-xl font-mono text-slate-100" data-testid={`stat-${id}`}>{v}</div>
+    </div>
+  );
+}
+
+function Inner({ initialProjectId }: { initialProjectId?: number }) {
+  const [selected, setSelected] = useState<number | undefined>(initialProjectId);
+  const [manual, setManual] = useState("");
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  const t = useHubGovernanceTelemetry(selected);
+  const { projects, health, governance } = t;
+  const summary = governance.data ? summarizeGovernance(governance.data.evidence, now) : null;
+
+  if (t.authState !== "ready") {
+    return (
+      <section data-testid="state-auth" className="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-sm text-amber-200">
+        {t.authState === "loading" ? "Checking session. No telemetry is shown until the session is ready."
+          : t.authState === "signed-out" ? "Signed out. Sign in to read Mac Hub governance telemetry. No cached data is displayed."
+            : "Session error. Telemetry is hidden until the API session is restored."}
+      </section>
+    );
+  }
+
+  const list = projects.data ?? [];
+  const projectsUnavailable = projects.isError || !projects.data;
+  const manualId = Number(manual);
+  const manualValid = Number.isSafeInteger(manualId) && manualId > 0;
+  const rt = health.data?.runtime;
+  const ev = governance.data?.evidence;
+  const chain = governance.data?.chain;
+  const receipts = ev ? [...ev.receipts].slice(-20).reverse() : [];
+  const dataStale = governance.isError || governance.fetchStatus === "paused" ||
+    (governance.dataUpdatedAt > 0 && now - governance.dataUpdatedAt > 60000);
+
+  return (
+    <section data-testid="hub-governance-telemetry" className="space-y-5 text-slate-200">
+      <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-3 text-xs leading-relaxed text-slate-300">
+        Recorded governance and service probes from the configured API host. Installed-Mac acceptance is <strong>not independently verified by this view</strong>.
+        Existing v1 Governor adapters have no external host effects. Nothing on this view approves or executes anything.
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        {list.length > 0 && !projects.isError ? (
+          <label className="text-xs">Project
+            <select data-testid="select-project" value={selected ?? ""} onChange={(e) => setSelected(e.target.value ? Number(e.target.value) : undefined)}
+              className="mt-1 block rounded border border-slate-600 bg-slate-950 px-2 py-1.5 text-sm">
+              <option value="">Select a project</option>
+              {list.map((p) => <option key={p.id} value={p.id}>{p.name} (#{p.id})</option>)}
+            </select>
+          </label>
+        ) : (
+          <form className="text-xs" onSubmit={(e) => { e.preventDefault(); if (manualValid) setSelected(manualId); }}>
+            <label>Project ID (project list {projects.isPending ? "loading" : "unavailable or empty"})
+              <input data-testid="input-project-id" inputMode="numeric" value={manual} onChange={(e) => setManual(e.target.value)}
+                className="mt-1 block w-32 rounded border border-slate-600 bg-slate-950 px-2 py-1.5 text-sm font-mono" />
+            </label>
+            <button type="submit" disabled={!manualValid} data-testid="button-load-project"
+              className="mt-1 rounded border border-slate-600 px-2 py-1 disabled:opacity-40">Load</button>
+          </form>
+        )}
+        <button type="button" onClick={t.refresh} data-testid="button-refresh"
+          className="rounded border border-slate-600 px-3 py-1.5 text-sm hover:bg-slate-800">Refresh</button>
+      </div>
+
+      <div className="space-y-0.5">
+        <Freshness q={projects as Q} label="projects" />
+        <Freshness q={health as Q} label="probes" />
+        {selected !== undefined && <Freshness q={governance as Q} label="governance" />}
+      </div>
+
+      <div data-testid="panel-probes" className="rounded-xl border border-slate-700 p-4">
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-slate-300">Service probes (API host)</h3>
+        {!health.data ? <p className="text-sm text-slate-400">{health.isPending ? "Loading probes" : "No probe data available."}</p> : (
+          <div className={health.isError ? "opacity-60" : ""}>
+            {health.isError && <p className="mb-2 text-xs text-rose-400">Retained from an earlier read. Not live.</p>}
+            <p className="text-sm" data-testid="text-health-status">Reported status: {health.data.status} - uptime {Math.round(health.data.uptime_s)} s - sampled {health.data.timestamp}</p>
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+              {Object.entries(health.data.services).map(([name, s]) => (
+                <li key={name} className="flex justify-between rounded border border-slate-800 px-2 py-1 text-xs font-mono" data-testid={`probe-${name}`}>
+                  <span>{name}</span><span>{s.status} / {s.latency_ms} ms</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 rounded border border-slate-800 p-2 text-xs" data-testid="text-runtime">
+              {rt ? <>API host runtime: {rt.platform}/{rt.arch}. This describes the server running the API, not a physically verified Mac.
+                Host identity verified: {String(rt.hostIdentityVerified)}. Control effects verified: {String(rt.controlEffectsVerified)}.</>
+                : "Runtime scope not reported. No Mac identity is established."}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div data-testid="panel-governance" className="rounded-xl border border-slate-700 p-4">
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-widest text-slate-300">Governor receipts</h3>
+        {selected === undefined ? <p className="text-sm text-slate-400" data-testid="state-no-project">Select or enter a project to read its governance evidence.</p>
+          : !ev ? <p className="text-sm text-slate-400" data-testid="state-governance-empty">{governance.isPending ? "Loading evidence" : "Evidence could not be read for this project."}</p>
+            : (
+              <div className={dataStale ? "opacity-60" : ""}>
+                {dataStale && <p className="mb-2 text-xs text-rose-400" data-testid="text-stale">Latest read failed, paused or aged out. Values below are retained and not live.</p>}
+                {chain?.status !== "consistent" && chain?.status !== "empty" &&
+                  <p className="mb-2 text-xs text-amber-300">UNVERIFIED snapshot. Counts are recorded claims, not verified execution.</p>}
+                {summary && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <Stat id="proposals" k="Proposals" v={summary.proposals} />
+                  <Stat id="approvals" k="Recorded approvals" v={summary.recordedApprovals} />
+                  <Stat id="awaiting" k="Awaiting approval" v={summary.awaitingApproval} />
+                  <Stat id="executed" k="Executed receipts" v={summary.executed} />
+                  <Stat id="denied" k="Denied" v={summary.denied} />
+                  <Stat id="failed" k="Failed" v={summary.failed} />
+                  <Stat id="expired" k="Expired" v={summary.expired} />
+                  <Stat id="missing" k="Missing terminal" v={summary.missingTerminal} />
+                </div>}
+                <p className="mt-3 text-xs font-mono" data-testid="text-chain">
+                  Chain: {chain?.status ?? "unknown"} ({chain?.checked ?? 0} checked). {chain?.status === "consistent"
+                    ? "Unkeyed self-consistency only; not a signature, not native protection." : chain?.reason}
+                </p>
+                <p className="break-all text-[11px] font-mono text-slate-400" data-testid="text-chain-head">Head {ev.chainHead}</p>
+                <p className="mt-1 text-[11px] text-slate-400">Evidence freshness: {summary?.evidenceFreshness}. {ev.disclaimer}</p>
+                {receipts.length === 0 ? <p className="mt-3 text-sm text-slate-300" data-testid="state-no-receipts">Authenticated read succeeded. No governance receipts are recorded for this project.</p> : (
+                  <div className="mt-3 overflow-x-auto">
+                    <table className="w-full text-left text-xs font-mono" data-testid="table-receipts">
+                      <thead><tr className="text-slate-400"><th>Seq</th><th>Event</th><th>Outcome</th><th>Time</th><th>Hash</th></tr></thead>
+                      <tbody>{receipts.map((r) => (
+                        <tr key={r.id} className="border-t border-slate-800" data-testid={`row-receipt-${r.sequence}`}>
+                          <td>{r.sequence}</td><td>{r.eventType}</td><td>{r.outcome}</td><td>{r.createdAt}</td>
+                          <td title={r.receiptHash}>{r.receiptHash.slice(0, 12)}</td>
+                        </tr>))}</tbody>
+                    </table>
+                  </div>)}
+              </div>)}
+      </div>
+      {projectsUnavailable && !projects.isPending && <span className="hidden" data-testid="flag-projects-unavailable" />}
+    </section>
+  );
+}
+
+export function HubGovernanceTelemetry({ initialProjectId }: { initialProjectId?: number }) {
+  const auth = useAuth();
+  const key = `${auth.authSource ?? "unknown"}:${auth.userId ?? ""}:${auth.isSignedIn}`;
+  return <Inner key={key} initialProjectId={initialProjectId} />;
+}
+export default HubGovernanceTelemetry;

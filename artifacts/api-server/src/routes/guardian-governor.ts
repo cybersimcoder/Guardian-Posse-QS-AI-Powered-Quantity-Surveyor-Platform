@@ -233,7 +233,7 @@ router.post("/proposals", async (req, res): Promise<void> => {
       await appendGovernorReceipt(tx, { projectId: created.projectId, eventType: "proposal.create", outcome: "requested", proposalId: created.proposalId, agentId: created.agentId, toolId: created.toolId, action: created.action, payloadHash: created.payloadHash, policyVersion: created.policyVersion, policyDigest: created.policyDigest, actor: actor(req), detail: { leaseId, leaseExpiresAt: leaseExpiresAt.toISOString() } });
       return { row: created };
     });
-    if ("denied" in result) { res.status(result.status).json({ ok: false, error: "proposal denied", ...result }); return; }
+    if ("denied" in result) { res.status(result.status ?? 403).json({ ok: false, error: "proposal denied", ...result }); return; }
     const row = result.row;
     const evaluation = { payloadHash: row.payloadHash, policy: { digest: row.policyDigest, version: row.policyVersion } };
     await projectTransition(req, { projectId: parsed.data.projectId, proposalId: parsed.data.proposalId, agentId: parsed.data.agentId, toolId: parsed.data.toolId, action: parsed.data.action, phase: "request", outcome: "requested", actor: actor(req), payloadHash: evaluation.payloadHash, policyDigest: evaluation.policy.digest, policyVersion: evaluation.policy.version });

@@ -3,19 +3,13 @@
 - [Evidence-bound compliance predicates](evidence-bound-compliance-predicates.md) — SAT requires artifact-backed observations, distinct review, and exact governance bindings; labels never count as evidence.
 - [Host-affecting installer execution boundary](host-installer-execution-boundary.md) — execution is admin-only, host-bound, globally serialized, atomically claimed, and terminated as a process group.
 - [Post-merge reconciliation disconnect](post-merge-reconciliation-disconnect.md) — a runner disconnect can occur after successful setup when reconciliation restarts services; verify side effects before retrying.
-- [LSOA macOS release acceptance](lsoa-macos-release-acceptance.md) — tagged native releases must be signed/notarized; clean Apple Silicon checks run without any app or admin credentials.
-- [LSOA Linux release boundary](lsoa-linux-release-boundary.md) — Linux desktop support is x86_64-only and READY proves installed package/launcher integration, not a running GUI or model.
-- [Legacy macOS delivery gate](legacy-macos-delivery-gate.md) — legacy offline DMGs are manual-update, arm64-only releases; notarize and validate before, never after, publishing.
-- [LSOA local-model boundary](lsoa-local-model-boundary.md) — local chat is strictly HTTP loopback Ollama; a remote model URL would violate the local-only product claim.
-- [LSOA governed compression boundary](lsoa-governed-compression-boundary.md) — local NC2 compression may run only after loopback, codec-fingerprint, and byte-for-byte checks; codebook Full mode stays fail-closed pending acceptance.
+- [LSOA agent boundaries](lsoa-agent-boundaries-index.md) — native releases, loopback models, governed compression, enrollment, GUI evidence and connector limits.
 - [Patent DOCX presentation conversion](patent-docx-presentation-conversion.md) — preserve full visible titles; Word metadata caps at 255 chars; unresolved duplicate dockets block generated filing-style covers.
 - [FPE-HARVEST-Pi governed demo boundary](fpe-harvest-pi-governed-demo.md) — demo controls are human-approved simulated state only; only fresh enrolled Ed25519 nodes qualify; evidence stays sanitized and advisory.
 - [Production readiness validation](production-readiness-validation.md) — Pi guards must distinguish bootstrap from Express readiness; mailparser requires linkify-it 5.0.2, not v6’s changed CommonJS shape.
 - [Vitest mock and hook scoping](vitest-mock-hoisting-scoping.md) — hoisted mock factories cannot rely on test-file variables; returned reset functions may become cleanup callbacks.
 - [GHN embedded-script escaping](ghn-script-embedding-pitfall.md) — nested TS/bash/JS templates need distinct escaping; runtime bash variables require unquoted heredocs.
 - [Platform auth system](platform-auth-system.md) — local account system for offline/customer Hub deployments; platform_users + platform_invites tables; JWT source:"platform" in SESSION_SECRET; Clerk runs in parallel.
-- [LSOA API route prefix](lsoa-api-route-prefix.md) — resolve current artifact routing; stale prefixes can return proxy errors or download SPA HTML instead of an installer.
-- [Ollama model customization boundary](ollama-model-customization.md) — `ollama pull` downloads a base model; Modelfiles customize behavior, while true fine-tuning needs a reviewed external LoRA/QLoRA process.
 - [Historical GP family notes](family-notes-index.md) — topic pointers for Hub, Pi, RTOS, governance, codec, evidence, and security family decisions.
 - [MCP + ZEB public webhook routing](mcp-zeb-public-routing.md) — protectedRouter mounts (no path prefix) and acts as a wall: ANY route mounted after router.use(protectedRouter) is unreachable without auth, even if the route file itself has no requireAuth. Public routes (HNS deploy, MCP, Zapier webhooks) MUST be mounted BEFORE router.use(protectedRouter).
 - [ClaraNotes broad middleware ordering](claranotes-route-ordering.md) — ClaraNotes router.use() has no path guard; must mount protectedRouter BEFORE ClaraNotes in routes/index.ts or it intercepts all requests.
@@ -54,8 +48,6 @@
 - [White-label route isolation](white-label-route-document-isolation.md) — dedicated HTML plus branded auth, denial, and failure states prevent parent-brand leaks.
 - [Clerk browser telemetry access](clerk-browser-telemetry-access.md) — browser reads use verified Clerk session cookies, never a custom JWT minted from a client-supplied Clerk user ID.
 - [Clerk preview proxy isolation](clerk-preview-proxy-isolation.md) — managed proxy values can leak into Vite preview; dev must still load Clerk directly while production uses `/api/__clerk`.
-- [Desktop agent enrollment boundary](desktop-agent-enrollment-boundary.md) — installers use authenticated, single-use tickets; enrolled nodes use independent credentials, never the platform bootstrap key.
-- [Desktop GUI status evidence](desktop-gui-status-evidence.md) — authenticated receipt freshness can prove agent reporting, never that the local desktop GUI is currently running.
 - [Patent drawing PDF regeneration](patent-drawing-pdf-regeneration.md) — PDFKit rewrites creation metadata and document IDs; use the slug filter to avoid unrelated binary churn.
 - [MARSSIM adjusted-reference WRS guidance](marssim-adjusted-reference-wrs.md) — rank survey data against each raw reference result plus DCGL_W; distinguish published MARSSIM Rev. 1 from Rev. 2 draft guidance.
 - [SovereignPi ARM64 release boundary](sovereignpi-arm64-release-boundary.md) — x64-built archives must be unavailable as Pi installers; only matching ARM64 runtime bundles may pass the installer gate.
@@ -87,7 +79,6 @@
 - [Sovereign software value pricing](sovereign-software-value-pricing.md) — price high-consequence packages against governed economic exposure, not visible competitor seat-license floors.
 - [Governance feed source isolation](governance-feed-source-isolation.md) — optional governance data sources fail independently; missing tables must not hide core audit evidence.
 - [Cross-domain governance identity](cross-domain-governance-identity.md) — a platform account email does not authorize access to Clerk-owned project decisions; keep evidence scopes separate.
-- [LSOA Zapier dry-run boundary](lsoa-zapier-dry-run-boundary.md) — LSOA permits receipt-backed Zapier planning only; live payloads stay blocked pending a user-owned native connector.
 - [DHCP management LAN boundary](dhcp-management-lan-boundary.md) — default-route DHCP for peer URLs; explicit overrides allowed; static MINT crossover stays separate.
 - [Mac Hub field boundaries](mac-hub-boundaries-index.md) — native launch, toolchain, routing, local evidence, LAN discovery, UI freshness, and Edge heartbeat constraints.
 - [Governed Pi command lifecycle](governed-pi-command-lifecycle.md) — outbound commands use node credentials, leases, durable accept-before-effect journals, and terminal expiry/crash evidence.
@@ -157,3 +148,4 @@
 - [Mac Hub source and state migration](mac-hub-source-state-migration.md) — pin the fresh source separately; preserve older runtime custody and require independent target/recovery acceptance.
 - [Checkpoint lock diagnosis](checkpoint-lock-diagnosis.md) — INDEX_LOCKED can indicate an abandoned branch-reference lock, not a corrupt Git index.
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
+- [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.

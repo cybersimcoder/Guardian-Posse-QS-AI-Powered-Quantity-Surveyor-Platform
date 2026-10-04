@@ -5,7 +5,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 // NOTE: Do NOT import useClerk/useUser from @clerk/react directly in page
 // components — those hooks throw on the Pi (no ClerkProvider). Use useAuth()
 // from @/lib/authContext instead, which is always safe.
@@ -21,6 +21,7 @@ import {
   Target, Usb, Play, Settings, Hash, Clock,
 } from "lucide-react";
 import { useAuth } from "@/lib/authContext";
+import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { isSuperAdminEmail } from "@workspace/admin-emails";
 import { getApiBase, apiHeaders } from "@/lib/api";
 import FleetDeployTab from "@/components/FleetDeployTab";
@@ -1561,6 +1562,12 @@ export default function KojieHub() {
   // ── Authenticated KOJIE view ─────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-[#070711] text-slate-100">
+      <NucleusOperatorTelemetry compact />
+      <div className="mx-auto max-w-6xl px-6 pt-4">
+        <Link href="/hub-governance" data-testid="link-hub-governance" className="text-sm text-amber-300 underline">
+          Open Mac Hub Operator View
+        </Link>
+      </div>
       {/* ── Identity Banner ────────────────────────────────────────────────── */}
       <div className="border-b border-amber-900/40 bg-gradient-to-r from-amber-950/30 via-[#070711] to-[#070711] px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-6">

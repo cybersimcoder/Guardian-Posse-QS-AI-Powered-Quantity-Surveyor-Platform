@@ -15,6 +15,8 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { HubGovernanceTelemetry } from "@/components/HubGovernanceTelemetry";
+import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
@@ -497,6 +499,12 @@ export default function MacHubMissionOpsPanel() {
 
   return (
     <div className="min-h-screen bg-[#06060f] text-slate-100 p-6 font-sans">
+      <p className="mb-4 rounded border border-amber-700/50 p-3 text-sm text-amber-300" data-testid="mission-evidence-boundary">
+        Mission exercises use supplied inputs, including example operator and node identifiers.
+        A sealed statement is not proof of a live scan, containment or installed-Mac protection.
+        No active mission is started by this telemetry view.
+      </p>
+      <NucleusOperatorTelemetry compact />
       <ClusterAdminReport
         pageTitle="Mission Operations Center"
         adminEmail={user?.primaryEmailAddress?.emailAddress}
@@ -605,6 +613,7 @@ export default function MacHubMissionOpsPanel() {
         {renderPhaseGroup("POST-MISSION", "Post-Mission & Archival")}
       </div>
 
+      <div className="mt-10"><HubGovernanceTelemetry /></div>
       {/* Security posture footer */}
       <div className="mt-10 border-t border-[#1a1a2e] pt-6 text-xs font-mono text-slate-400">
         <div className="mb-1 text-slate-600">SECURITY POSTURE</div>

@@ -1,0 +1,62 @@
+/** Bounded, authenticated reads only. No local-to-cloud fallback or mutation. */
+export async function readHubOperatorJSON(
+  apiBase: string, path: string, getToken: (() => Promise<string | null>) | undefined,
+  signal: AbortSignal, allowHealth503 = false,
+): Promise<unknown> {
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal.addEventListener("abort", cancel, { once: true });
+  if (signal.aborted) cancel();
+  const timer = setTimeout(cancel, 12000);
+  try {
+    const token = await new Promise<string | null | undefined>((resolve, reject) => {
+      const stopped = () => {
+        controller.signal.removeEventListener("abort", stopped);
+        reject(new DOMException("Operator read cancelled or timed out", "AbortError"));
+      };
+      if (controller.signal.aborted) { stopped(); return; }
+      controller.signal.addEventListener("abort", stopped, { once: true });
+      Promise.resolve(getToken?.()).then(
+        (value) => { controller.signal.removeEventListener("abort", stopped); resolve(value); },
+        (error) => { controller.signal.removeEventListener("abort", stopped); reject(error); },
+      );
+    });
+    const response = await fetch(`${apiBase}/api${path}`, {
+      credentials: "include", cache: "no-store", signal: controller.signal,
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok && !(allowHealth503 && response.status === 503)) {
+      throw new Error(response.status === 401 ? "Verified session required" :
+        response.status === 403 || response.status === 404 ? "Source unavailable for this identity or API host" :
+          `Operator source failed (HTTP ${response.status})`);
+    }
+    if (!(response.headers.get("content-type") ?? "").includes("application/json")) {
+      throw new Error("API returned a page instead of operator data");
+    }
+    const reader = response.body?.getReader();
+    if (!reader) throw new Error("Operator response body is unavailable");
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 4 * 1024 * 1024) throw new Error("Operator response exceeds 4 MiB");
+        chunks.push(part.value);
+      }
+    } catch (error) {
+      await reader.cancel().catch(() => {});
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", cancel);
+  }
+}

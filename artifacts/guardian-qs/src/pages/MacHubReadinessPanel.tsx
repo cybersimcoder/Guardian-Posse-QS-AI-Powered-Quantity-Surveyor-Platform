@@ -20,6 +20,8 @@ import { useUser } from "@clerk/react";
 import { getApiBase } from "@/lib/api";
 import { hubFetch } from "@/lib/hubToken";
 import { isOfflineMode } from "@/lib/authContext";
+import { HubGovernanceTelemetry } from "@/components/HubGovernanceTelemetry";
+import { NucleusOperatorTelemetry } from "@/components/NucleusOperatorTelemetry";
 import { ClusterAdminReport } from "@/components/ClusterAdminReport";
 
 const API = getApiBase();
@@ -432,6 +434,12 @@ export default function MacHubReadinessPanel() {
 
   return (
     <div className="min-h-screen bg-background text-foreground p-4 md:p-8 font-sans max-w-5xl mx-auto">
+      <p className="mb-4 rounded border border-amber-700/50 p-3 text-sm text-amber-400" data-testid="readiness-evidence-boundary">
+        These stages evaluate supplied inputs and record receipts. Their results alone do not prove
+        the installed Mac's startup, enforcement or production acceptance. Use governance telemetry
+        below to inspect recorded activity; target-host acceptance remains separate.
+      </p>
+      <NucleusOperatorTelemetry compact />
       <ClusterAdminReport
         pageTitle="Mac Hub Readiness"
         adminEmail={user?.primaryEmailAddress?.emailAddress}
@@ -600,6 +608,7 @@ export default function MacHubReadinessPanel() {
         </div>
       </div>
 
+      <div className="mt-12"><HubGovernanceTelemetry /></div>
       {/* ── Security posture footer ── */}
       <div className="mt-12 border-t pt-8 text-sm text-muted-foreground">
         <div className="font-semibold text-foreground mb-4">Security Posture</div>

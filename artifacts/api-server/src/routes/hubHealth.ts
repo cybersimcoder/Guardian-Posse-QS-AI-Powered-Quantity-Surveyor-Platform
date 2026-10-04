@@ -136,6 +136,13 @@ router.get("/hub/health", async (_req, res) => {
     services,
     uptime_s: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
+    runtime: {
+      platform: process.platform,
+      arch: process.arch,
+      scope: "api-host",
+      hostIdentityVerified: false,
+      controlEffectsVerified: false,
+    },
   });
 });
 

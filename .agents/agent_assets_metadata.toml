@@ -1264,3 +1264,17 @@ mtime_ms = 1791121167708
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/f1ef1011-cb23-4266-914a-b840b63d8fd5/c3e9c692-ea94-4e2d-bdc7-429491d17d98"
 storage_version_token = "1791121315382169"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "z5WzOkgsahf9BizobmAxL"
+uri = "file://docs/offline-edition/MAC_HUB_GOVERNANCE_TELEMETRY_ACCEPTANCE.md"
+type = "text"
+title = "Mac Hub governance telemetry — acceptance checklist"
+description = "Real telemetry coverage, installation boundaries and the remaining installed-Mac acceptance checks. No physical Mac changes or production promotion were performed."
+logical_id = "d69db66f-e792-4f80-a4cc-f146b229cbde"
+content_hash = "sha256:93243f157d9fe30b2323743464f5b79e5ef721a0871432dbe5cdf1f180993394"
+size = 4002
+mtime_ms = 1791122985448
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/d69db66f-e792-4f80-a4cc-f146b229cbde/b219fb0b-3a2f-431f-8d03-a96b589d3765"
+storage_version_token = "1791123213897467"
+content_type = "text/markdown"

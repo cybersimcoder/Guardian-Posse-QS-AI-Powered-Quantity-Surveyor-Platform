@@ -25,6 +25,7 @@ import C2EdgeHub from "@/pages/C2EdgeHub";
 import PiCrossoverProvision from "@/pages/PiCrossoverProvision";
 import HubProvisionPanel from "@/pages/HubProvisionPanel";
 import FleetOpsPanel from "@/pages/FleetOpsPanel";
+import HubGovernance from "@/pages/HubGovernance";
 import MacHubReadinessPanel from "@/pages/MacHubReadinessPanel";
 import MacHubMissionOpsPanel from "@/pages/MacHubMissionOpsPanel";
 import HubTokenAuthorityPanel from "@/pages/HubTokenAuthorityPanel";
@@ -959,6 +960,7 @@ function GatedRouter() {
             <Route path="/pi-crossover-provision" component={PiCrossoverProvision} />
             <Route path="/hub-provision-panel" component={HubProvisionPanel} />
             <Route path="/fleet-ops-panel" component={FleetOpsPanel} />
+            <Route path="/hub-governance" component={HubGovernance} />
             <Route path="/mac-hub-readiness" component={MacHubReadinessPanel} />
             <Route path="/mac-hub-moc" component={MacHubMissionOpsPanel} />
             <Route path="/hub-token-authority" component={HubTokenAuthorityPanel} />
