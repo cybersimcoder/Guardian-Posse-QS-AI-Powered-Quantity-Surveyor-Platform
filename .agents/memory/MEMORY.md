@@ -150,3 +150,4 @@
 - [CRM operational record custody](crm-operational-record-custody.md) — preserve entered records and hidden-tab history; verify save/reload and rollback without touching real CRM data.
 - [Mac Hub operator compression](mac-hub-operator-compression.md) — preserve the user-reported working installation; keep Nucleus compression visible and evaluate existing tools with measured evidence.
 - [Scoped source validation](scoped-source-validation.md) — preserve package-local type resolution in off-artifact configs; slice success never implies a full application build.
+- [Bounded integration read results](bounded-integration-read-results.md) — compact external-read results before durable return; preserve tree scope and completeness.

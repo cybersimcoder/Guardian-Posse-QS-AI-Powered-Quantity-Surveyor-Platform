@@ -5,6 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { prepareLocalReview } from "./prepare-mac-hub-local-governor-review.mjs";
 
 export const BASELINE = "66c163fe0898bf34fc20f5e7a13d394c2d1ff248";
 export const APP = "artifacts/guardian-qs/src/App.tsx";
@@ -62,7 +63,12 @@ function readOwnedInput(root, relative) {
     throw Error(`Source escapes its root: ${relative}`);
   return fs.readFileSync(target);
 }
-export function prepare({ baselineDir, output, sourceRoot = process.cwd() }) {
+export function prepare({ baselineDir, output, sourceRoot = process.cwd(), mode = "frontend-only", localBaselineDir }) {
+  if (mode === "local-projects") return prepareLocalReview({
+    baselineDir, localBaselineDir, output, sourceRoot,
+    baselinePin: BASELINE, baselineBlobs: BASE_BLOBS, frontendPayload: PAYLOAD, patchApp,
+  });
+  if (mode !== "frontend-only") throw Error("Unsupported review profile");
   const baseline = {};
   for (const [file, blob] of Object.entries(BASE_BLOBS)) {
     const bytes = readOwnedInput(baselineDir, file);
@@ -80,6 +86,8 @@ export function prepare({ baselineDir, output, sourceRoot = process.cwd() }) {
   };
   if (Object.values(contracts).some(value => !value)) throw Error("Baseline source capability missing");
   const bytesByFile = new Map(PAYLOAD.map(file => [file, readOwnedInput(sourceRoot, file)]));
+  if ([...bytesByFile.values()].some(bytes => bytes.toString("utf8").includes("/platform/hub-governor")))
+    throw Error("Local-project UI requires the --local-projects backend/schema review; frontend-only export refused");
   const root = fs.realpathSync(sourceRoot);
   const stagedApp = patchApp(baseline[APP]);
   // Resolve all local imports transitively from new files, against either the
@@ -190,8 +198,14 @@ If any preimage differs, STOP and review the local change instead of overwriting
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
+    if (args.length === 7 && args[0] === "--local-projects" &&
+        args[1] === "--baseline-dir" && args[3] === "--local-baseline-dir" && args[5] === "--output") {
+      console.log(JSON.stringify(prepare({ mode: "local-projects", baselineDir: args[2],
+        localBaselineDir: args[4], output: args[6] }), null, 2));
+    } else {
     if (args.length !== 4 || args[0] !== "--baseline-dir" || args[2] !== "--output")
-      throw Error("Usage: --baseline-dir <verified-snapshots> --output <new-private-review-directory>");
+      throw Error("Usage: [--local-projects] --baseline-dir <snapshots> [--local-baseline-dir <extended-snapshots>] --output <new-private-review-directory>");
     console.log(JSON.stringify(prepare({ baselineDir: args[1], output: args[3] }), null, 2));
+    }
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

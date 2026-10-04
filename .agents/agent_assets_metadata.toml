@@ -1306,3 +1306,17 @@ mtime_ms = 1791135899768
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/9145900f-324e-4ea5-8f39-bea5799471cd/a315cb39-ddb7-4214-9741-8f6e0b62d7e0"
 storage_version_token = "1791135900436619"
 content_type = "text/html"
+
+[[outputs]]
+id = "uqZPlnAso8jFHEI38GWuC"
+uri = "file://.local/exports/mac-hub-local-governor-review.html"
+type = "html"
+title = "Mac Hub — Local Project Source Review"
+description = "Self-contained review guide with embedded downloads for the unsigned source archive and SHA-256 checksum. Includes UI, backend, additive schema, four bounded patches and a read-only source checker. No installation performed."
+logical_id = "8dc977aa-f684-42c3-9876-35cae4b61ee8"
+content_hash = "sha256:5ad4380adb20050201993329b8de257d93a92621917e7a4bd286c79675b88f0d"
+size = 233434
+mtime_ms = 1791139268140
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/8dc977aa-f684-42c3-9876-35cae4b61ee8/e9f7595c-0b05-4501-9253-d95473d91313"
+storage_version_token = "1791139345343066"
+content_type = "text/html"
