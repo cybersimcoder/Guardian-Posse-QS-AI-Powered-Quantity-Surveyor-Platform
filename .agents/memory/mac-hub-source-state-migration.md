@@ -14,6 +14,16 @@ filesystem root.
 collision to investigate, not permission to delete, overwrite, or merge it.
 Folder approval alone does not authorize service cutover or attest recovery.
 
+The operator identified `GuardianPosseHub` as the existing working installation
+to protect, distinct from the fresh checkout and isolated build stage.
+
+**Why:** The working installation holds operational continuity that the staged
+build does not establish or replace.
+
+**How to apply:** Verify its absolute native location rather than inferring it
+from the folder name. Do not overwrite it, copy credentials/state, run database
+operations or change its services without separate scoped approval.
+
 A fresh Mac Hub source pin applies to the destination, not to the older
 installed runtime. The old runtime may be dirty or extracted without Git.
 Record its observed identity honestly; never execute or copy its application
