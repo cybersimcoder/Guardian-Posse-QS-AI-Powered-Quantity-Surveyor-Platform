@@ -7,8 +7,20 @@ import { fieldStatusMatches } from "./check-spiderclaw-field-status.mjs";
 const start = readFileSync(resolve("scripts/offline/start.sh"), "utf8");
 const macInstall = readFileSync(resolve("scripts/offline/install-mac-hub.sh"), "utf8");
 const install = readFileSync(resolve("scripts/offline/install.sh"), "utf8");
+const sovereignInstall = readFileSync(resolve("scripts/offline/install-sovereign-package.sh"), "utf8");
 const macBuild = readFileSync(resolve("scripts/offline/build-macos-app.sh"), "utf8");
 const macPackage = readFileSync(resolve("scripts/offline/macos-app/electron-builder.json"), "utf8");
+// Source wiring only: this does not attest a shipped archive or native runtime.
+assert.equal(start.split('export GQS_PORT="$GUARDIAN_PORT"').length - 1, 1,
+  "shared startup must bind the API probe to the UI port exactly once");
+assert.ok(start.indexOf('export GQS_PORT="$GUARDIAN_PORT"') > start.indexOf('GUARDIAN_PORT="${GUARDIAN_PORT:-5173}"'),
+  "probe binding must occur after the selected UI port resolves");
+assert.ok(macInstall.includes('START_SH="$REPO_ROOT/scripts/offline/start.sh"'),
+  "native Mac installer must reference the shared startup");
+assert.ok(install.includes('exec bash "${REPO_ROOT}/scripts/offline/start.sh"'),
+  "core Hub installer must reference the shared startup");
+assert.ok(sovereignInstall.includes('GP_STRICT_OFFLINE=1 bash "$SCRIPT_DIR/install.sh"'),
+  "sovereign full-Hub installation must use the shared core installer");
 const apps = [
   ["forward-plan-engine", 5174, "/forward-plan-engine/"],
   ["atombeam-grid", 5176, "/guardianposse-grid/"],
@@ -72,4 +84,4 @@ for (const [body, flag, code] of [
   assert.equal(result.status, code);
   assert.equal(result.stdout, "", "status verifier must not expose a raw response");
 }
-console.log("PASS: all runnable GP web apps are built, served, and checked on Mac");
+console.log("PASS: Hub startup source contracts and installer wiring (not native Mac execution)");
