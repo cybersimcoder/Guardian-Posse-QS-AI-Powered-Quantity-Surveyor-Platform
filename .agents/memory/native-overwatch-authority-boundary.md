@@ -10,3 +10,18 @@ Shared catalogue parity proves matching metadata, not signed node identity, curr
 **Why:** Joining the desktop GUI, SpiderClaw, and cloud monitoring must not silently expand a local-first chat application's authority or turn knowledge packs and health/metadata responses into claims that attacks were stopped.
 
 **How to apply:** Distinguish local observations, catalogue parity, trusted identity, authorization, dispatched action, and independently verified effect. Treat failed, stale, truncated, or unclassified observations as gaps. Preserve outbound-only native networking rather than adding competing local listeners.
+
+Supported enrolled Pis and Mac minis must automatically start their installed
+services and advertise discovery when powered on. Production governance and
+cybersecurity must support actual authorized changes, not monitoring alone.
+Discovery is not automatic enrollment or authority for an unknown device.
+
+**Why:** The user explicitly stated that plugging in a Sovereign Pi, another Pi
+or a Mac mini must start broadcasting and working, and that production
+governance/cybersecurity will make changes.
+
+**How to apply:** Treat boot supervision, discovery and enforcement as distinct
+acceptance requirements. Implement and qualify real, scoped action adapters;
+do not substitute telemetry-only bridges. Establish the automatic-change policy
+and recovery boundary before changing running systems. Preserve existing node
+identities, independent roles, management access and network configuration.
