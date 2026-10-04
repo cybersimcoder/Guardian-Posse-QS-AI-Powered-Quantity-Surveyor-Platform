@@ -26,6 +26,9 @@ the deferred actions. No active mission is authorized.
   server upgrade is needed or authorized.
 - The configured endpoint observation is not an attestation of the running
   Hub's database session or the cluster's independent identity.
+- The operator reported `FileVault is On.` for the startup-volume status check.
+  This does not establish encryption of every backup destination or PostgreSQL
+  data volume; those locations require their own preflight before any export.
 - World-writable code directories and wildcard listeners require access-policy
   review. Parent-directory permissions, ACLs and firewall effectiveness have not
   been established.
@@ -64,6 +67,24 @@ approved custody controls.
 
 A database-only snapshot taken while the Hub is active is not proof of a
 consistent combined database/filesystem recovery point.
+
+### Proposed rehearsal scope — not yet approved
+
+- Source: only the configured local database verified by the read-only preflight.
+- Clients: the observed absolute-path PostgreSQL 16.14 dump/restore pair.
+- Backup: a new private timestamped directory under
+  `$HOME/GuardianPosseHub-recovery`; retain bytes locally until separately
+  approved removal. Reject unsafe or occupied destinations; never overwrite.
+- Restore: a newly created, uniquely named `gp_hub_recovery_<timestamp>` database;
+  this is logical database separation, not OS/network isolation.
+- Before export, verify actual storage protection, destination ownership/access,
+  available space and exact source identity. Missing evidence stops execution.
+- Review the archive before restore. Unsupported or potentially external-effect
+  objects require a stop and further isolation review, not blind execution.
+- No existing database-content changes, role changes, application execution,
+  state/key copying, service changes or cutover. Creating the recovery database
+  does change shared cluster metadata and consumes resources.
+- Backup and restore can consume CPU/disk and temporarily affect performance.
 
 ## Gate 3 — separately approved state/key continuity and access plan
 
