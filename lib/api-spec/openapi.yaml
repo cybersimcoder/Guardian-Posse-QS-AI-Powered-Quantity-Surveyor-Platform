@@ -48,6 +48,82 @@ tags:
   - name: cyber-overwatch
     description: Shared, bounded, read-only SpiderClaw Cyber Overwatch catalog and observations
 paths:
+  /platform/hub-governor/projects:
+    get:
+      operationId: listLocalGovernorProjects
+      summary: List projects owned by the current active local account
+      tags: [projects]
+      responses:
+        "200":
+          description: Separate local namespace; never email-linked to Clerk
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalGovernorProjectList"
+        "401":
+          description: Missing, inactive or mixed local session
+        "503":
+          description: Local project storage unavailable
+    post:
+      operationId: createLocalGovernorProject
+      summary: Atomically register local ownership and a hash-bound receipt
+      tags: [projects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LocalGovernorProjectInput"
+      responses:
+        "201":
+          description: Project and registration receipt committed together
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalGovernorRegistration"
+        "200":
+          description: Exact owner-bound retry without duplicate registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalGovernorRegistration"
+        "400":
+          description: Invalid or caller-supplied ownership fields
+        "401":
+          description: Missing, inactive or mixed local session
+        "403":
+          description: Current local role cannot register projects
+        "409":
+          description: Request ID already binds different inputs
+        "503":
+          description: Storage unavailable; no partial registration committed
+  /platform/hub-governor/evidence:
+    get:
+      operationId: getLocalGovernorEvidence
+      summary: Read owner-bound local project registration evidence
+      tags: [projects]
+      parameters:
+        - in: query
+          name: projectId
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Local registration only, not execution or independent signing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LocalGovernorEvidence"
+        "400":
+          description: Invalid or extra query fields
+        "401":
+          description: Missing, inactive or mixed local session
+        "404":
+          description: Non-owned or absent local project
+        "503":
+          description: Storage or receipt integrity unavailable
   /spiderclaw/overwatch/catalog:
     get:
       operationId: getSpiderClawOverwatchCatalog
@@ -3311,6 +3387,84 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
   schemas:
+    LocalGovernorProjectInput:
+      type: object
+      additionalProperties: false
+      required: [name, requestId]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        requestId: { type: string, format: uuid }
+    LocalGovernorProject:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+    LocalGovernorProjectList:
+      type: object
+      required: [identityDomain, ownerUserId, projects, truncated]
+      properties:
+        identityDomain: { type: string, enum: [platform] }
+        ownerUserId: { type: string, format: uuid }
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/LocalGovernorProject"
+        truncated: { type: boolean }
+    LocalGovernorRegistration:
+      type: object
+      required: [identityDomain, ownerUserId, project, replayed]
+      properties:
+        identityDomain: { type: string, enum: [platform] }
+        ownerUserId: { type: string, format: uuid }
+        project:
+          $ref: "#/components/schemas/LocalGovernorProject"
+        replayed: { type: boolean }
+    LocalGovernorEvidence:
+      type: object
+      required: [exportFormat, identityDomain, ownerUserId, projectId, proposals, approvals, receipts, chainHead, disclaimer]
+      properties:
+        exportFormat: { type: string, enum: [guardian-local-governor-v1] }
+        identityDomain: { type: string, enum: [platform] }
+        ownerUserId: { type: string, format: uuid }
+        projectId: { type: integer, minimum: 1 }
+        proposals:
+          type: array
+          maxItems: 0
+          items: { type: object }
+        approvals:
+          type: array
+          maxItems: 0
+          items: { type: object }
+        receipts:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            $ref: "#/components/schemas/LocalGovernorRegistrationReceipt"
+        chainHead: { type: string, pattern: "^[a-f0-9]{64}$" }
+        disclaimer: { type: string }
+    LocalGovernorRegistrationReceipt:
+      type: object
+      required: [id, projectId, sequence, eventType, outcome, actor, payloadHash, detail, predecessorHash, createdAt, receiptHash]
+      properties:
+        id: { type: integer, minimum: 1 }
+        projectId: { type: integer, minimum: 1 }
+        sequence: { type: integer, enum: [1] }
+        eventType: { type: string, enum: [local.project.create] }
+        outcome: { type: string, enum: [recorded] }
+        actor: { type: string }
+        payloadHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        detail:
+          type: object
+          required: [identityDomain, ownerUserId]
+          properties:
+            identityDomain: { type: string, enum: [platform] }
+            ownerUserId: { type: string, format: uuid }
+        predecessorHash: { type: string, pattern: "^0{64}$" }
+        createdAt: { type: string, format: date-time }
+        receiptHash: { type: string, pattern: "^[a-f0-9]{64}$" }
     GuardianGovernorProposalInput:
       type: object
       additionalProperties: false

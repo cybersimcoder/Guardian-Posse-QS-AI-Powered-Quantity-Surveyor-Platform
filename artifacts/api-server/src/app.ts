@@ -645,6 +645,7 @@ const PLATFORM_PUBLIC_RE = /^\/(api|api-server\/api)\/platform\/(setup-status|se
 // Authenticated platform routes (me, users, invite, change-password) also bypass Clerk
 // because platform users are not Clerk users — they auth via requirePlatformAuth instead.
 const PLATFORM_AUTH_RE = /^\/(api|api-server\/api)\/platform\/(me|users|invite|invites|change-password|hub-evidence)(\/|$)?(\?.*)?$/;
+import { isLocalGovernorAuthPath } from "./lib/local-governor-path.js";
 // POST /loot/ingest uses KOJIE_API_KEY bearer — Pi2 loot-sync.sh carries no Clerk session.
 const LOOT_INGEST_RE = /^\/(api|api-server\/api)\/loot\/ingest(\/|$)?(\?.*)?$/;
 // Audit log export — uses X-Admin-Key or platform JWT, never Clerk.
@@ -776,7 +777,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
     return next();
   }
   // These exact metadata-only readiness probes are public and must work on an
@@ -872,7 +873,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   if (PLATFORM_PUBLIC_RE.test(req.originalUrl.split("?")[0])) {
     return next();
   }
-  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0])) {
+  if (PLATFORM_AUTH_RE.test(req.originalUrl.split("?")[0]) || isLocalGovernorAuthPath(req.originalUrl)) {
     return next();
   }
   if (isOfflineReadinessProbe(req.method, req.originalUrl)) {

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getApiBase } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { operatorAuthSource } from "@/lib/hub-operator-auth-source";
+import { parseLocalProjects, registerLocalGovernorProject } from "@/lib/local-governor-client";
 import {
   hubHealthSchema, parseGovernanceEvidence, verifyGovernanceChain,
 } from "@/lib/hub-governance-telemetry";
@@ -13,7 +14,8 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   const auth = useAuth();
   const apiBase = getApiBase();
   const enabled = auth.isLoaded && auth.isSignedIn && !!auth.userId && auth.apiSessionStatus === "ready";
-  const projectEnabled = enabled && operatorAuthSource(auth) !== "platform";
+  const local = operatorAuthSource(auth) === "platform";
+  const projectEnabled = enabled;
   const identity = [operatorAuthSource(auth), auth.userId ?? "", enabled];
   async function read(path: string, signal: AbortSignal, allowHealth503 = false) {
     // Older supported browser engines do not implement AbortSignal.any().
@@ -35,6 +37,7 @@ export function useHubGovernanceTelemetry(projectId?: number) {
         (error) => { controller.signal.removeEventListener("abort", stopped); reject(error); },
       );
     });
+    if (local && !token) throw new Error("Verified local session required; cookie fallback is disabled");
     const response = await fetch(`${apiBase}/api${path}`, {
       credentials: operatorAuthSource(auth) === "platform" ? "omit" : "include", signal: controller.signal,
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -77,7 +80,9 @@ export function useHubGovernanceTelemetry(projectId?: number) {
   }
   const projects = useQuery({
     queryKey: ["hub-governance", apiBase, ...identity, "projects"],
-    enabled: projectEnabled, queryFn: async ({ signal }) => projectsSchema.parse(await read("/projects", signal)),
+    enabled: projectEnabled, queryFn: async ({ signal }) => local
+      ? parseLocalProjects(await read("/platform/hub-governor/projects", signal), auth.userId!)
+      : projectsSchema.parse(await read("/projects", signal)),
     staleTime: 10000, refetchInterval: 30000, retry: false,
   });
   const health = useQuery({
@@ -90,17 +95,23 @@ export function useHubGovernanceTelemetry(projectId?: number) {
     enabled: projectEnabled && Number.isSafeInteger(projectId) && (projectId ?? 0) > 0,
     queryFn: async ({ signal }) => {
       const evidence = parseGovernanceEvidence(
-        await read(`/guardian-governor/evidence?projectId=${projectId}`, signal), projectId!);
+        await read(`${local ? "/platform/hub-governor" : "/guardian-governor"}/evidence?projectId=${projectId}`, signal),
+        projectId!, local ? auth.userId : undefined);
       const chain = await verifyGovernanceChain(evidence);
       return { evidence, chain };
     },
     staleTime: 5000, refetchInterval: 10000, retry: false,
   });
   return {
-    projects, health, governance, enabled, apiBase,
+    projects, health, governance, enabled, apiBase, local,
+    registerLocalProject: async (name: string, requestId: string) => {
+      if (!local || !enabled || !auth.userId) throw Error("Verified local project namespace required");
+      const project = await registerLocalGovernorProject(apiBase, auth.userId, auth.getApiToken, name, requestId);
+      await projects.refetch();
+      return project;
+    },
     authState: !auth.isLoaded || auth.apiSessionStatus === "loading" ? "loading" :
-      !auth.isSignedIn ? "signed-out" : auth.apiSessionStatus === "error" || !auth.userId ? "session-error" :
-        operatorAuthSource(auth) === "platform" ? "source-gap" : "ready",
+      !auth.isSignedIn ? "signed-out" : auth.apiSessionStatus === "error" || !auth.userId ? "session-error" : "ready",
     refresh: () => {
       if (!enabled) return;
       if (projectEnabled) void projects.refetch();

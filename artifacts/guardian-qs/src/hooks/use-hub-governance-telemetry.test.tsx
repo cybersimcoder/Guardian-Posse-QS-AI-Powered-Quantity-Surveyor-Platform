@@ -34,13 +34,19 @@ function mockReads(governanceResponse = () => json(evidence)) {
 }
 describe("authenticated Hub telemetry reads", () => {
   beforeEach(() => { session.authSource = "clerk"; session.userId = "test-owner"; session.isSignedIn = true; session.apiSessionStatus = "ready"; });
-  it("never requests project or Governor evidence for a verified platform account", async () => {
+  it("uses only the separate local namespace for a verified platform account", async () => {
     session.authSource = "platform";
-    const fetcher = mockReads();
+    session.userId = "00000000-0000-4000-8000-000000000001";
+    const fetcher = vi.fn(async (url: string, _options?: RequestInit) => url === "/api/hub/health" ? json(health, 503) :
+      url === "/api/platform/hub-governor/projects" ? json({
+        identityDomain: "platform", ownerUserId: session.userId, projects: [],
+      }) : json({ error: "not-owned" }, 404));
+    vi.stubGlobal("fetch", fetcher);
     const { result } = renderHook(() => useHubGovernanceTelemetry(7), { wrapper });
     await waitFor(() => expect(result.current.health.isSuccess).toBe(true));
-    expect(result.current.authState).toBe("source-gap");
-    expect(fetcher.mock.calls.every(([url]) => url === "/api/hub/health")).toBe(true);
+    await waitFor(() => expect(result.current.governance.isError).toBe(true));
+    expect(result.current.authState).toBe("ready");
+    expect(fetcher.mock.calls.every(([url]) => url === "/api/hub/health" || url.startsWith("/api/platform/hub-governor/"))).toBe(true);
     expect(fetcher.mock.calls[0][1]?.credentials).toBe("omit");
     expect(result.current.governance.data).toBeUndefined();
   });

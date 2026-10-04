@@ -101,6 +101,7 @@ import type {
   GeospatialGovernanceEventRecord,
   GeospatialGovernanceReceipt,
   GetCrmAuditTrailParams,
+  GetLocalGovernorEvidenceParams,
   GetOTComplyReadObservationParams,
   GetWhiteLabelWorkspaceTelemetryParams,
   GovernanceReportPostureImport,
@@ -136,6 +137,10 @@ import type {
   ListPhotosParams,
   ListPi2CampaignOwnerBindings200,
   ListPi2EvidenceOwnerCandidates200,
+  LocalGovernorEvidence,
+  LocalGovernorProjectInput,
+  LocalGovernorProjectList,
+  LocalGovernorRegistration,
   MarssimSurvey,
   MarssimSurveyUnit,
   Measurement,
@@ -194,6 +199,245 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getListLocalGovernorProjectsUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/projects`
+}
+
+/**
+ * @summary List projects owned by the current active local account
+ */
+export const listLocalGovernorProjects = async ( options?: Parameters<typeof customFetch>[1]): Promise<LocalGovernorProjectList> => {
+
+  return customFetch<LocalGovernorProjectList>(getListLocalGovernorProjectsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListLocalGovernorProjectsQueryKey = () => {
+    return [
+    `/api/platform/hub-governor/projects`
+    ] as const;
+    }
+
+
+export const getListLocalGovernorProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listLocalGovernorProjects>>, TError = ErrorType<void>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLocalGovernorProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLocalGovernorProjectsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLocalGovernorProjects>>> = ({ signal }) => listLocalGovernorProjects({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLocalGovernorProjects>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListLocalGovernorProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listLocalGovernorProjects>>>
+export type ListLocalGovernorProjectsQueryError = ErrorType<void>
+
+
+/**
+ * @summary List projects owned by the current active local account
+ */
+
+export function useListLocalGovernorProjects<TData = Awaited<ReturnType<typeof listLocalGovernorProjects>>, TError = ErrorType<void>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listLocalGovernorProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListLocalGovernorProjectsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateLocalGovernorProjectUrl = () => {
+
+
+
+
+  return `/api/platform/hub-governor/projects`
+}
+
+/**
+ * @summary Atomically register local ownership and a hash-bound receipt
+ */
+export const createLocalGovernorProject = async (localGovernorProjectInput: LocalGovernorProjectInput, options?: Parameters<typeof customFetch>[1]): Promise<LocalGovernorRegistration> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Array.isArray(h)) return Object.fromEntries(h);
+    return h;
+  };
+return customFetch<LocalGovernorRegistration>(getCreateLocalGovernorProjectUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(localGovernorProjectInput)
+  }
+);}
+
+
+
+
+
+export const getCreateLocalGovernorProjectMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLocalGovernorProject>>, TError,CreateLocalGovernorProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLocalGovernorProject>>, TError,CreateLocalGovernorProjectMutationVariables, TContext> => {
+
+const mutationKey = ['createLocalGovernorProject'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLocalGovernorProject>>, CreateLocalGovernorProjectMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createLocalGovernorProject(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateLocalGovernorProjectMutationResult = NonNullable<Awaited<ReturnType<typeof createLocalGovernorProject>>>
+    export type CreateLocalGovernorProjectMutationBody = BodyType<LocalGovernorProjectInput>
+    export type CreateLocalGovernorProjectMutationError = ErrorType<void>
+    export type CreateLocalGovernorProjectMutationVariables = {data: BodyType<LocalGovernorProjectInput>}
+
+    /**
+ * @summary Atomically register local ownership and a hash-bound receipt
+ */
+export const useCreateLocalGovernorProject = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLocalGovernorProject>>, TError,CreateLocalGovernorProjectMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createLocalGovernorProject>>,
+        TError,
+        CreateLocalGovernorProjectMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateLocalGovernorProjectMutationOptions(options));
+    }
+
+export const getGetLocalGovernorEvidenceUrl = (params: GetLocalGovernorEvidenceParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/platform/hub-governor/evidence?${stringifiedParams}` : `/api/platform/hub-governor/evidence`
+}
+
+/**
+ * @summary Read owner-bound local project registration evidence
+ */
+export const getLocalGovernorEvidence = async (params: GetLocalGovernorEvidenceParams, options?: Parameters<typeof customFetch>[1]): Promise<LocalGovernorEvidence> => {
+
+  return customFetch<LocalGovernorEvidence>(getGetLocalGovernorEvidenceUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetLocalGovernorEvidenceQueryKey = (params?: GetLocalGovernorEvidenceParams,) => {
+    return [
+    `/api/platform/hub-governor/evidence`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetLocalGovernorEvidenceQueryOptions = <TData = Awaited<ReturnType<typeof getLocalGovernorEvidence>>, TError = ErrorType<void>>(params: GetLocalGovernorEvidenceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalGovernorEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetLocalGovernorEvidenceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getLocalGovernorEvidence>>> = ({ signal }) => getLocalGovernorEvidence(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getLocalGovernorEvidence>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetLocalGovernorEvidenceQueryResult = NonNullable<Awaited<ReturnType<typeof getLocalGovernorEvidence>>>
+export type GetLocalGovernorEvidenceQueryError = ErrorType<void>
+
+
+/**
+ * @summary Read owner-bound local project registration evidence
+ */
+
+export function useGetLocalGovernorEvidence<TData = Awaited<ReturnType<typeof getLocalGovernorEvidence>>, TError = ErrorType<void>>(
+ params: GetLocalGovernorEvidenceParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getLocalGovernorEvidence>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetLocalGovernorEvidenceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetSpiderClawOverwatchCatalogUrl = () => {
 

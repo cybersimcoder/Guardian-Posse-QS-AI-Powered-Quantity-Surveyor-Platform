@@ -9,6 +9,108 @@ import * as zod from 'zod';
 
 
 /**
+ * @summary List projects owned by the current active local account
+ */
+
+
+
+export const ListLocalGovernorProjectsResponse = zod.object({
+  "identityDomain": zod.enum(['platform']),
+  "ownerUserId": zod.string().uuid(),
+  "projects": zod.array(zod.object({
+  "id": zod.number().int().min(1),
+  "name": zod.string(),
+  "createdAt": zod.date()
+})),
+  "truncated": zod.boolean()
+})
+
+
+/**
+ * @summary Atomically register local ownership and a hash-bound receipt
+ */
+export const createLocalGovernorProjectBodyNameMax = 160;
+
+
+
+export const CreateLocalGovernorProjectBody = zod.object({
+  "name": zod.string().min(1).max(createLocalGovernorProjectBodyNameMax),
+  "requestId": zod.string().uuid()
+})
+
+
+
+
+export const CreateLocalGovernorProjectResponse = zod.object({
+  "identityDomain": zod.enum(['platform']),
+  "ownerUserId": zod.string().uuid(),
+  "project": zod.object({
+  "id": zod.number().int().min(1),
+  "name": zod.string(),
+  "createdAt": zod.date()
+}),
+  "replayed": zod.boolean()
+})
+
+
+/**
+ * @summary Read owner-bound local project registration evidence
+ */
+
+
+
+export const GetLocalGovernorEvidenceQueryParams = zod.object({
+  "projectId": zod.coerce.number().int().min(1)
+})
+
+
+export const getLocalGovernorEvidenceResponseProposalsMax = 0;
+
+export const getLocalGovernorEvidenceResponseApprovalsMax = 0;
+
+
+
+export const getLocalGovernorEvidenceResponseReceiptsItemPayloadHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getLocalGovernorEvidenceResponseReceiptsItemPredecessorHashRegExp = new RegExp('^0{64}$');
+export const getLocalGovernorEvidenceResponseReceiptsItemReceiptHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const getLocalGovernorEvidenceResponseReceiptsMax = 1;
+
+export const getLocalGovernorEvidenceResponseChainHeadRegExp = new RegExp('^[a-f0-9]{64}$');
+
+
+export const GetLocalGovernorEvidenceResponse = zod.object({
+  "exportFormat": zod.enum(['guardian-local-governor-v1']),
+  "identityDomain": zod.enum(['platform']),
+  "ownerUserId": zod.string().uuid(),
+  "projectId": zod.number().int().min(1),
+  "proposals": zod.array(zod.object({
+
+}).passthrough()).max(getLocalGovernorEvidenceResponseProposalsMax),
+  "approvals": zod.array(zod.object({
+
+}).passthrough()).max(getLocalGovernorEvidenceResponseApprovalsMax),
+  "receipts": zod.array(zod.object({
+  "id": zod.number().int().min(1),
+  "projectId": zod.number().int().min(1),
+  "sequence": zod.literal(1),
+  "eventType": zod.enum(['local.project.create']),
+  "outcome": zod.enum(['recorded']),
+  "actor": zod.string(),
+  "payloadHash": zod.string().regex(getLocalGovernorEvidenceResponseReceiptsItemPayloadHashRegExp),
+  "detail": zod.object({
+  "identityDomain": zod.enum(['platform']),
+  "ownerUserId": zod.string().uuid()
+}),
+  "predecessorHash": zod.string().regex(getLocalGovernorEvidenceResponseReceiptsItemPredecessorHashRegExp),
+  "createdAt": zod.date(),
+  "receiptHash": zod.string().regex(getLocalGovernorEvidenceResponseReceiptsItemReceiptHashRegExp)
+})).min(1).max(getLocalGovernorEvidenceResponseReceiptsMax),
+  "chainHead": zod.string().regex(getLocalGovernorEvidenceResponseChainHeadRegExp),
+  "disclaimer": zod.string()
+})
+
+
+/**
  * Returns the canonical package catalog with bounded public descriptions and provenance. The SHA-256 checksum is an integrity checksum, not a signature. This response contains no host observations, credentials, or model-derived readiness claims.
  * @summary Read the static shared SpiderClaw Cyber Overwatch catalog
  */

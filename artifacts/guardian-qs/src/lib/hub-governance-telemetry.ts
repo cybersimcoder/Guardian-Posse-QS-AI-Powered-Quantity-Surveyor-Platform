@@ -21,7 +21,8 @@ const receipt = z.object({
   actor: z.string(), detail: z.record(z.string(), z.unknown()), predecessorHash: hash, receiptHash: hash, createdAt: timestamp,
 });
 const evidence = z.object({
-  exportFormat: z.literal("guardian-governor-v1"), projectId,
+  exportFormat: z.enum(["guardian-governor-v1", "guardian-local-governor-v1"]), projectId,
+  identityDomain: z.literal("platform").optional(), ownerUserId: z.string().uuid().optional(),
   proposals: z.array(proposal).max(10000), approvals: z.array(approval).max(10000),
   receipts: z.array(receipt).max(10000), chainHead: hash, disclaimer: z.string(),
 });
@@ -30,8 +31,18 @@ export type GovernanceEvidence = z.infer<typeof evidence>;
 export type GovernanceReceipt = z.infer<typeof receipt>;
 export type ChainCheck = { status: "consistent" | "invalid" | "empty" | "unavailable"; checked: number; reason: string };
 
-export function parseGovernanceEvidence(input: unknown, expectedProject: number): GovernanceEvidence {
+export function parseGovernanceEvidence(input: unknown, expectedProject: number, localOwnerId?: string): GovernanceEvidence {
   const result = evidence.parse(input);
+  if (localOwnerId) {
+    if (result.exportFormat !== "guardian-local-governor-v1" || result.identityDomain !== "platform" ||
+        result.ownerUserId !== localOwnerId || result.proposals.length || result.approvals.length ||
+        result.receipts.length !== 1 || result.receipts.some(row =>
+          row.detail.identityDomain !== "platform" || row.detail.ownerUserId !== localOwnerId ||
+          row.actor !== `platform:${localOwnerId}` || row.eventType !== "local.project.create" || row.outcome !== "recorded"))
+      throw new Error("Local evidence ownership or namespace mismatch");
+  } else if (result.exportFormat !== "guardian-governor-v1" || result.identityDomain || result.ownerUserId) {
+    throw new Error("Project evidence belongs to a different identity domain");
+  }
   if (result.projectId !== expectedProject ||
       [...result.proposals, ...result.approvals, ...result.receipts].some((row) => row.projectId !== expectedProject)) {
     throw new Error("Governance evidence belongs to a different project");
@@ -72,6 +83,7 @@ export async function verifyGovernanceChain(data: GovernanceEvidence): Promise<C
       toolId: row.toolId, action: row.action, payloadHash: row.payloadHash,
       policyVersion: row.policyVersion, policyDigest: row.policyDigest,
       actor: row.actor, detail: row.detail, predecessorHash: row.predecessorHash,
+      ...(data.exportFormat === "guardian-local-governor-v1" ? { createdAt: row.createdAt } : {}),
     });
     const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(preimage));
     const actual = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");

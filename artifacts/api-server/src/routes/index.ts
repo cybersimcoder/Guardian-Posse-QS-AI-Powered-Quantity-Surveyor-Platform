@@ -293,6 +293,9 @@ router.use(nuclearSuiteStripeRouter);
 router.use(gpRtosStripeRouter);
 router.use(authRouter);
 router.use(platformAuthRouter);
+// Exact handlers authenticate local accounts themselves, before the Clerk wall.
+import localGovernorRouter from "./local-governor.js";
+router.use(localGovernorRouter);
 router.use(platformHubEvidenceRouter);
 router.use(worldsocialRouter);
 router.use(intakeRouter);

@@ -34,6 +34,10 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
   const [selected, setSelected] = useState<number | undefined>(initialProjectId);
   const [manual, setManual] = useState("");
   const [now, setNow] = useState(Date.now);
+  const [newName, setNewName] = useState("");
+  const [requestId, setRequestId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [creationError, setCreationError] = useState("");
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 5000);
     return () => clearInterval(timer);
@@ -47,7 +51,6 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
       <section data-testid="state-auth" className="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 text-sm text-amber-200">
         {t.authState === "loading" ? "Checking session. No telemetry is shown until the session is ready."
           : t.authState === "signed-out" ? "Signed out. Sign in to read Mac Hub governance telemetry. No cached data is displayed."
-            : t.authState === "source-gap" ? "Local account verified, but ownership of Clerk-governed projects is not established. Project and Governor reads are not authorized by this identity."
             : "Session error. Telemetry is hidden until the API session is restored."}
       </section>
     );
@@ -69,7 +72,34 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
       <div className="rounded-lg border border-slate-700 bg-slate-900/60 p-3 text-xs leading-relaxed text-slate-300">
         Recorded governance and service probes from the configured API host. Installed-Mac acceptance is <strong>not independently verified by this view</strong>.
         Existing v1 Governor adapters have no external host effects. Nothing on this view approves or executes anything.
+        {t.local && <p className="mt-2" data-testid="local-project-namespace">
+          Local account namespace only. Existing QS/Clerk projects are not imported or joined by email.
+          Registering a project records ownership, not agent execution or enforcement.
+          This local protocol is registration-only; its counts do not describe existing decision journals or installed app activity.
+        </p>}
       </div>
+
+      {t.local && <form className="flex flex-wrap items-end gap-2" data-testid="form-register-local-project"
+        onSubmit={async event => {
+          event.preventDefault(); if (saving || !newName.trim()) return;
+          setSaving(true); setCreationError("");
+          try {
+            const key = requestId || crypto.randomUUID(); setRequestId(key);
+            const created = await t.registerLocalProject(newName.trim(), key);
+            setSelected(created.id); setManual(String(created.id)); setNewName(""); setRequestId("");
+          } catch (error) { setCreationError(error instanceof Error ? error.message : "Local registration failed"); }
+          finally { setSaving(false); }
+        }}>
+        <label className="text-xs">New local project (operator/admin role required)
+          <input aria-label="New local project name" maxLength={160} disabled={saving} value={newName}
+            onChange={event => { setNewName(event.target.value); setRequestId(""); }}
+            className="mt-1 block rounded border border-slate-600 bg-slate-950 px-2 py-1.5 text-sm" />
+        </label>
+        <button disabled={saving || !newName.trim()} className="rounded border border-cyan-800 px-3 py-1.5 text-sm disabled:opacity-40">
+          {saving ? "Registering…" : "Register local project"}
+        </button>
+        {creationError && <p role="alert" className="basis-full text-xs text-rose-300">{creationError}</p>}
+      </form>}
 
       <div className="flex flex-wrap items-end gap-3">
         {list.length > 0 && !projects.isError ? (
@@ -132,6 +162,7 @@ function Inner({ initialProjectId }: { initialProjectId?: number }) {
                 {chain?.status !== "consistent" && chain?.status !== "empty" &&
                   <p className="mb-2 text-xs text-amber-300">UNVERIFIED snapshot. Counts are recorded claims, not verified execution.</p>}
                 {summary && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {t.local && <Stat id="registrations" k="Ownership receipts" v={ev.receipts.filter(r => r.eventType === "local.project.create").length} />}
                   <Stat id="proposals" k="Proposals" v={summary.proposals} />
                   <Stat id="approvals" k="Recorded approvals" v={summary.recordedApprovals} />
                   <Stat id="awaiting" k="Awaiting approval" v={summary.awaitingApproval} />

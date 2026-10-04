@@ -5,6 +5,140 @@
  * Guardian Posse QS API - AI-Powered Quantity Surveyor Platform
  * OpenAPI spec version: 0.2.0
  */
+export interface LocalGovernorProjectInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  requestId: string;
+}
+
+export interface LocalGovernorProject {
+  /** @minimum 1 */
+  id: number;
+  name: string;
+  createdAt: string;
+}
+
+export type LocalGovernorProjectListIdentityDomain = typeof LocalGovernorProjectListIdentityDomain[keyof typeof LocalGovernorProjectListIdentityDomain];
+
+
+export const LocalGovernorProjectListIdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export interface LocalGovernorProjectList {
+  identityDomain: LocalGovernorProjectListIdentityDomain;
+  ownerUserId: string;
+  projects: LocalGovernorProject[];
+  truncated: boolean;
+}
+
+export type LocalGovernorRegistrationIdentityDomain = typeof LocalGovernorRegistrationIdentityDomain[keyof typeof LocalGovernorRegistrationIdentityDomain];
+
+
+export const LocalGovernorRegistrationIdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export interface LocalGovernorRegistration {
+  identityDomain: LocalGovernorRegistrationIdentityDomain;
+  ownerUserId: string;
+  project: LocalGovernorProject;
+  replayed: boolean;
+}
+
+export type LocalGovernorEvidenceExportFormat = typeof LocalGovernorEvidenceExportFormat[keyof typeof LocalGovernorEvidenceExportFormat];
+
+
+export const LocalGovernorEvidenceExportFormat = {
+  'guardian-local-governor-v1': 'guardian-local-governor-v1',
+} as const;
+
+export type LocalGovernorEvidenceIdentityDomain = typeof LocalGovernorEvidenceIdentityDomain[keyof typeof LocalGovernorEvidenceIdentityDomain];
+
+
+export const LocalGovernorEvidenceIdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export type LocalGovernorEvidenceProposalsItem = { [key: string]: unknown };
+
+export type LocalGovernorEvidenceApprovalsItem = { [key: string]: unknown };
+
+export type LocalGovernorRegistrationReceiptSequence = typeof LocalGovernorRegistrationReceiptSequence[keyof typeof LocalGovernorRegistrationReceiptSequence];
+
+
+export const LocalGovernorRegistrationReceiptSequence = {
+  NUMBER_1: 1,
+} as const;
+
+export type LocalGovernorRegistrationReceiptEventType = typeof LocalGovernorRegistrationReceiptEventType[keyof typeof LocalGovernorRegistrationReceiptEventType];
+
+
+export const LocalGovernorRegistrationReceiptEventType = {
+  localprojectcreate: 'local.project.create',
+} as const;
+
+export type LocalGovernorRegistrationReceiptOutcome = typeof LocalGovernorRegistrationReceiptOutcome[keyof typeof LocalGovernorRegistrationReceiptOutcome];
+
+
+export const LocalGovernorRegistrationReceiptOutcome = {
+  recorded: 'recorded',
+} as const;
+
+export type LocalGovernorRegistrationReceiptDetailIdentityDomain = typeof LocalGovernorRegistrationReceiptDetailIdentityDomain[keyof typeof LocalGovernorRegistrationReceiptDetailIdentityDomain];
+
+
+export const LocalGovernorRegistrationReceiptDetailIdentityDomain = {
+  platform: 'platform',
+} as const;
+
+export type LocalGovernorRegistrationReceiptDetail = {
+  identityDomain: LocalGovernorRegistrationReceiptDetailIdentityDomain;
+  ownerUserId: string;
+};
+
+export interface LocalGovernorRegistrationReceipt {
+  /** @minimum 1 */
+  id: number;
+  /** @minimum 1 */
+  projectId: number;
+  sequence: LocalGovernorRegistrationReceiptSequence;
+  eventType: LocalGovernorRegistrationReceiptEventType;
+  outcome: LocalGovernorRegistrationReceiptOutcome;
+  actor: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  payloadHash: string;
+  detail: LocalGovernorRegistrationReceiptDetail;
+  /** @pattern ^0{64}$ */
+  predecessorHash: string;
+  createdAt: string;
+  /** @pattern ^[a-f0-9]{64}$ */
+  receiptHash: string;
+}
+
+export interface LocalGovernorEvidence {
+  exportFormat: LocalGovernorEvidenceExportFormat;
+  identityDomain: LocalGovernorEvidenceIdentityDomain;
+  ownerUserId: string;
+  /** @minimum 1 */
+  projectId: number;
+  /** @maxItems 0 */
+  proposals: LocalGovernorEvidenceProposalsItem[];
+  /** @maxItems 0 */
+  approvals: LocalGovernorEvidenceApprovalsItem[];
+  /**
+     * @minItems 1
+     * @maxItems 1
+     */
+  receipts: LocalGovernorRegistrationReceipt[];
+  /** @pattern ^[a-f0-9]{64}$ */
+  chainHead: string;
+  disclaimer: string;
+}
+
 export type GuardianGovernorProposalInputToolId = typeof GuardianGovernorProposalInputToolId[keyof typeof GuardianGovernorProposalInputToolId];
 
 
@@ -3544,6 +3678,13 @@ export type GeospatialGovernanceContentSha256Parameter = string;
  * Hexadecimal HMAC-SHA256 over method, path, timestamp, nonce, and body hash as documented by the contract endpoint.
  */
 export type GeospatialGovernanceSignatureParameter = string;
+
+export type GetLocalGovernorEvidenceParams = {
+/**
+ * @minimum 1
+ */
+projectId: number;
+};
 
 export type ListPi2CampaignOwnerBindings200BindingsItem = { [key: string]: unknown };
 

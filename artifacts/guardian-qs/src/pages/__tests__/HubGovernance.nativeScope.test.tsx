@@ -18,12 +18,12 @@ vi.mock("@/components/HubGovernanceTelemetry", () => ({
 }));
 afterEach(() => { cleanup(); mode.offline = true; });
 describe("native operator source separation", () => {
-  it("retains independent local telemetry but never mounts project reads with a platform account", () => {
+  it("mounts the separately owned local project path without inferring Clerk/email ownership", () => {
     render(<HubGovernance />);
     expect(screen.getByTestId("local-boundary")).toBeTruthy();
     expect(screen.getByTestId("nucleus-view")).toBeTruthy();
-    expect(screen.getByTestId("local-governor-identity-gap").textContent).toMatch(/verified binding/);
-    expect(screen.queryByTestId("project-governor-view")).toBeNull();
+    expect(screen.getByTestId("local-governor-identity-gap").textContent).toMatch(/no Clerk\/email binding/);
+    expect(screen.getByTestId("project-governor-view")).toBeTruthy();
   });
   it("retains existing Clerk-session project reads without mounting the local-token bridge", () => {
     mode.offline = false;
