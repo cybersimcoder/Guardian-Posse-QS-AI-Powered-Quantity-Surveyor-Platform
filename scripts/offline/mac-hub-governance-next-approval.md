@@ -21,7 +21,7 @@ the deferred actions. No active mission is authorized.
   review. Parent-directory permissions, ACLs and firewall effectiveness have not
   been established.
 
-## Gate 1 — read-only local database preflight (next approval)
+## Gate 1 — read-only local database preflight (approved scope; native check pending)
 
 Identify the configured Hub database instance and confirm local-only targeting.
 Use existing Mac authentication locally, with bounded read-only version and
@@ -100,5 +100,6 @@ target, and distinguish application availability from effective enforcement.
 
 ## Current decision
 
-Only Gate 1 is proposed next. Gates 2–5 remain unapproved and unexecuted.
+Only Gate 1 has operator approval. Its native result is still pending.
+Gates 2–5 remain unapproved and unexecuted.
 The overall installation remains **NOT_READY** / `productionReady: false`.
