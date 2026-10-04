@@ -78,3 +78,16 @@ alone is not proof of an exact pinned source copy.
 keep the original source and runtime untouched, and retain the final inventory
 hash preimage. Source-staging approval does not authorize package installation,
 a native build, database work, signing, service startup or cutover.
+
+Approved native compilation must not inherit application credentials or signing
+authority, and must not call the broad recursive workspace build.
+
+**Why:** The pinned root build includes unrelated products, while the API
+compiler contains an optional signing path. Neither capability follows from
+approval to install dependencies and compile an isolated Hub candidate.
+
+**How to apply:** Use reviewed targeted compiler commands, an allowlisted child
+environment without signing/application credentials, frozen-lockfile installs
+with hooks disabled, and private stage-local package configuration/storage.
+Fail explicitly rather than upgrading tools, changing the lockfile, executing
+database tests, or treating an unsigned build as installed/native-accepted.
