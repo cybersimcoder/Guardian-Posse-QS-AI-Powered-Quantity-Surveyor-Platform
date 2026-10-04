@@ -36,6 +36,8 @@ test("IPv6 and encoded credentials are parsed without exposing values", () => {
 });
 test("fixed metadata SQL only; transaction read-only and rollback", () => {
   assert.match(SQL, /^BEGIN READ ONLY;/); assert.match(SQL, /ROLLBACK;$/);
+  assert.match(SQL, /pg_catalog\.host\(pg_catalog\.inet_server_addr\(\)\)/);
+  assert.doesNotMatch(SQL, /inet_server_addr\(\)::text/);
   assert.doesNotMatch(SQL, /\b(?:INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|COPY|FROM)\b/i);
 });
 test("allowlisted child environment; passwords never in arguments; no startup rc", () => {
@@ -89,7 +91,36 @@ test("server metadata must match pinned endpoint, configured identity and readon
     assert.throws(() => verifyResult(JSON.stringify({ ...v, ...changed }), t, "127.0.0.1"));
   assert.throws(() => verifyResult("synthetic-secret", t, "127.0.0.1"));
 });
-async function simulatedNative(changedConfig = false) {
+test("IPv4/IPv6 host addresses match exactly; masked or different endpoints remain rejected", () => {
+  for (const address of ["127.0.0.1", "::1"]) {
+    const t = targetFrom(`DATABASE_URL=postgresql://tester@${address === "::1" ? "[::1]" : address}:5432/hub`, "mac-user");
+    const v = { version: "170006", database: "hub", user: "tester",
+      readOnly: "on", address, port: 5432 };
+    assert.equal(verifyResult(JSON.stringify(v), t, address), 170006);
+    for (const wrong of [`${address}/${address === "::1" ? "128" : "32"}`, "192.0.2.1", "::2"])
+      assert.throws(() => verifyResult(JSON.stringify({ ...v, address: wrong }), t, address),
+        e => e.checks.pinnedAddressMatches === false && e.checks.configuredDatabaseMatches === true);
+  }
+});
+test("mismatch diagnostics contain only fixed boolean checks, never server-returned identifiers", () => {
+  const t = targetFrom(`DATABASE_URL=${url}`, "mac-user");
+  const original = console.error, oldExit = process.exitCode;
+  let output;
+  console.error = text => { output = text; };
+  try {
+    try {
+      verifyResult(JSON.stringify({ version: "170006", database: "synthetic-secret",
+        user: "synthetic-secret", readOnly: "on", address: "::1/128", port: 5432 }), t, "::1");
+    } catch (e) { reportFailure(e); }
+    const v = JSON.parse(output);
+    assert.equal(v.checks.pinnedAddressMatches, false);
+    assert.equal(v.checks.configuredDatabaseMatches, false);
+    assert.equal(v.checks.authenticationIdentityMatches, false);
+    assert.equal(Object.values(v.checks).every(value => typeof value === "boolean"), true);
+    assert.equal(output.includes("synthetic-secret"), false);
+  } finally { console.error = original; process.exitCode = oldExit; }
+});
+async function simulatedNative(changedConfig = false, packedDelivery = false) {
   const commands = [], messages = [];
   let reads = 0;
   const fileMetadata = (directory, privateFile) => ({
@@ -121,11 +152,24 @@ async function simulatedNative(changedConfig = false) {
       }) };
     }};
     if (name === "node:path") return require(name);
+    if (["node:zlib", "node:crypto"].includes(name)) return require(name);
     throw Error("Unexpected import");
   };
   const context = { require: fakeRequire, module: { exports: {} }, process: fakeProcess,
     URL, Buffer, console: { log: text => messages.push(text), error: text => messages.push(text) } };
-  vm.runInNewContext(fs.readFileSync(require.resolve("./mac-hub-local-db-preflight.cjs"), "utf8"), context);
+  const source = fs.readFileSync(require.resolve("./mac-hub-local-db-preflight.cjs"));
+  if (packedDelivery) {
+    const zlib = require("node:zlib"), crypto = require("node:crypto");
+    const encoded = zlib.gzipSync(source).toString("base64");
+    const digest = crypto.createHash("sha256").update(source).digest("hex");
+    vm.runInNewContext(`
+      const packed = ${JSON.stringify(encoded)};
+      const code = require("node:zlib").gunzipSync(Buffer.from(packed, "base64"));
+      if (require("node:crypto").createHash("sha256").update(code).digest("hex") !== ${JSON.stringify(digest)})
+        throw Error("STOP: diagnostic checksum mismatch");
+      eval(code.toString("utf8"));
+    `, context);
+  } else vm.runInNewContext(source.toString("utf8"), context);
   await new Promise(resolve => setImmediate(resolve));
   return { commands, messages, reads, fakeProcess };
 }
@@ -149,5 +193,12 @@ test("whole command fails closed when configuration changes during the query", a
   const result = await simulatedNative(true);
   assert.equal(JSON.parse(result.messages[0]).reason, "CONFIG_CHANGED_DURING_CHECK");
   assert.equal(result.fakeProcess.exitCode, 1);
+  assert.equal(result.messages.join("").includes("synthetic-secret"), false);
+});
+test("shorter checksum-verified delivery executes the exact same diagnostic", async () => {
+  const result = await simulatedNative(false, true);
+  assert.equal(result.commands.length, 3);
+  assert.equal(result.commands[2].options.input, SQL);
+  assert.equal(JSON.parse(result.messages[0]).status, "LOCAL_DATABASE_READ_ONLY_METADATA_OBSERVED");
   assert.equal(result.messages.join("").includes("synthetic-secret"), false);
 });

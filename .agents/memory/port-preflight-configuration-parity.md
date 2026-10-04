@@ -59,3 +59,14 @@ changing the web listener.
 child after local configuration and caller overrides resolve. Keep explicit
 nondefault-port behavior and child-environment inheritance under regression
 tests; verify the corrected probe on the physical target before claiming health.
+
+Database-backed diagnostics must validate the database's actual serialization
+contract, not just the shapes invented by mocked client responses.
+
+**Why:** A native read-only preflight rejected metadata after synthetic checks
+passed; PostgreSQL's explicit inet-to-text cast retains a netmask, unlike the
+bare-address values supplied by the mocks.
+
+**How to apply:** Test real database output semantics as well as parser guards.
+Canonicalize representation without broadening permitted endpoints or weakening
+identity checks; retain boolean-only failure diagnostics and native acceptance.

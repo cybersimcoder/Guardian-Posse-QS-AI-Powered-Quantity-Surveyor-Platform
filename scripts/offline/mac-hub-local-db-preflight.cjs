@@ -6,7 +6,7 @@ SELECT pg_catalog.json_build_object(
  'version', pg_catalog.current_setting('server_version_num'),
  'database', pg_catalog.current_database(), 'user', SESSION_USER::text,
  'readOnly', pg_catalog.current_setting('transaction_read_only'),
- 'address', pg_catalog.inet_server_addr()::text,
+ 'address', pg_catalog.host(pg_catalog.inet_server_addr()),
  'port', pg_catalog.inet_server_port());
 ROLLBACK;`;
 class PreflightStop extends Error {
@@ -98,9 +98,19 @@ function connectionEnv(target, address, base) {
 function verifyResult(text, target, address) {
   let v;
   try { v = JSON.parse(text); } catch { stop("SERVER_METADATA_UNRECOGNIZED"); }
-  if (!v || v.readOnly !== "on" || v.database !== target.database ||
-      v.user !== target.user || v.address !== address || v.port !== target.port ||
-      !/^\d{5,6}$/.test(String(v.version))) stop("SERVER_IDENTITY_OR_READ_ONLY_MISMATCH");
+  const checks = {
+    readOnlyTransaction: v?.readOnly === "on",
+    configuredDatabaseMatches: v?.database === target.database,
+    authenticationIdentityMatches: v?.user === target.user,
+    pinnedAddressMatches: v?.address === address,
+    configuredPortMatches: v?.port === target.port,
+    serverVersionRecognized: /^\d{5,6}$/.test(String(v?.version))
+  };
+  if (Object.values(checks).some(value => !value)) {
+    const error = new PreflightStop("SERVER_IDENTITY_OR_READ_ONLY_MISMATCH");
+    error.checks = checks;
+    throw error;
+  }
   return Number(v.version);
 }
 async function run() {
@@ -142,6 +152,7 @@ function reportFailure(error) {
   // Never print caught messages: filesystem/libpq errors can contain sensitive data.
   console.error(JSON.stringify({ status: "STOP",
     reason: error instanceof PreflightStop ? error.code : "LOCAL_METADATA_UNAVAILABLE",
+    ...(error instanceof PreflightStop && error.checks ? { checks: error.checks } : {}),
     rawErrorsAndCredentials: "NOT_EMITTED", productionReady: false }, null, 2));
   process.exitCode = 1;
 }
