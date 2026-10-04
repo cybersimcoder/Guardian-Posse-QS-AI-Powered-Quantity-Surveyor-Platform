@@ -1236,3 +1236,17 @@ mtime_ms = 1791068432876
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/95589de2-0ad8-498b-8174-9e95956714a6/1cad04e8-bfb3-4668-9209-bb67e03fe0e0"
 storage_version_token = "1791068442643503"
 content_type = "text/html"
+
+[[outputs]]
+id = "DBNZfhbHLyaaqEggMhHBC"
+uri = "file://docs/offline-edition/PRODUCTION_CANDIDATE_GPRTOS_PREFLIGHT.md"
+type = "text"
+title = "Production candidate and GP_RTOS preflight"
+description = "Verified private source pin, checked package hashes, signing-trust requirements and remaining target-installation gates. No live device changes performed."
+logical_id = "e0d21efb-baf7-436b-ad01-701cdf70e7a2"
+content_hash = "sha256:a528f3e1a22b1320559345d1ec8681c58cbc1fd9d63631e7cf0601a5613776cb"
+size = 3339
+mtime_ms = 1791120565448
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:dab40d80-630e-4461-a5bf-3f8950a96b5b/e0d21efb-baf7-436b-ad01-701cdf70e7a2/f2984b35-0cdd-4f1a-9888-992976a1a8eb"
+storage_version_token = "1791120639584261"
+content_type = "text/markdown"
