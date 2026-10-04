@@ -104,8 +104,9 @@ parity, artifact signatures or physical runtime bytes.
 
 Before synchronization:
 
-1. Identify whether the source of truth is the working Mac, a published release,
-   or the reviewed workspace candidate.
+1. The operator selected the **working Mac Hub** as the authoritative source
+   baseline. Preserve its local fixes and integrate reviewed workspace
+   improvements; do not substitute the cloud release or candidate workspace.
 2. Obtain the Mac's clean/dirty status and immutable source evidence without
    uploading secrets, local backups, model files or customer data.
 3. Verify the live GitHub tip and ancestry. Missing local remote objects means

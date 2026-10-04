@@ -40,10 +40,24 @@ compression requires an approved identical-input comparison and exact restoratio
 not automatic activation or an invented improvement percentage.
 
 Qualify governance/PCM candidates on the operator's own equipment before
-customer production claims. Reconcile GitHub against an explicitly identified
-accepted source baseline, not merely a newer workspace or published hostname.
+customer production claims. The operator selected the **working Mac Hub** as
+the source of truth for GitHub reconciliation. Preserve its local fixes, then
+integrate reviewed workspace improvements; the cloud build is not authoritative.
 
 **Why:** The operator explicitly requested equipment-first testing while
 bringing the Mac to production readiness and making the GitHub clone match
-production. That request does not identify the accepted production commit or
-authorize overwriting Mac-local work.
+production, then explicitly selected the working Mac baseline. This identifies
+the intended source of truth, not its commit, source cleanliness, verified
+runtime bytes or permission to overwrite Mac-local work.
+
+The operator performs physical Mac changes with agent-guided Terminal steps
+and handles any GitHub push afterward. Proven field changes must roll into
+both white-label installation delivery and the KojieHub/Mac Hub installer.
+
+**Why:** The operator explicitly requested using their hands for Mac changes,
+then pushing to GitHub if needed, with no conversation-only installation fixes.
+
+**How to apply:** Give one bounded, exact-target step at a time, retain recovery
+and validate its result before advancing. Reuse shared installer helpers where
+appropriate; validate both delivery paths rather than assuming package parity.
+Do not push to GitHub on the operator's behalf without new explicit approval.

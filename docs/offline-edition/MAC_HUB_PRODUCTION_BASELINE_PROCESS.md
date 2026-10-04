@@ -2,6 +2,11 @@
 
 ## Operating rule
 
+The operator selected the working Mac as the source of truth and will perform
+physical changes through guided, per-step Terminal actions. The operator will
+handle any GitHub push afterward. This is not permission for an agent-driven
+push or service cutover.
+
 The working Mac Hub is the demo source. Preserve its toolchain, PostgreSQL,
 Keychain, Nucleus identities, immutable journals, receipt queues and codebooks.
 Do not reinstall over a dirty checkout, switch Wi-Fi or static Ethernet,
@@ -9,6 +14,15 @@ activate a codebook, change enforcement policy or start a mission as a diagnosti
 
 This process extends the existing `install-mac-hub.sh` path. It does not introduce
 a competing daemon or replace the installed stack.
+
+### Field-fix rollup
+
+For every Mac field change: retain the pre-change source/configuration
+identity, approve the exact operation, observe the result and keep recovery
+materials. Integrate only proven changes into the shared native installer or
+helper, then verify both KojieHub/Mac Hub and applicable white-label package
+delivery. A workspace test or a source-only component archive does not prove
+that either delivered installer contains the fix or passes physical acceptance.
 
 ## 1. Source custody and GitHub review
 
