@@ -64,3 +64,17 @@ the earlier review. Reusing that review would discard unrelated newer changes.
 against the exact fresh pin. Rebase in a separate review, preserving the newer
 identity and routing boundaries. Treat working-Mac exceptions proposed on fresh
 source as unaccepted source additions until native testing confirms them.
+
+For isolated source staging, export the exact reviewed Git objects rather than
+copying the whole working checkout. Verify the complete exported inventory and
+all resulting candidate bytes before accepting the staging result.
+
+**Why:** A working checkout can contain ignored credentials, dependency trees
+and local operational state even when its required source preimages match.
+Git archive attributes can also omit or substitute files, so an archive command
+alone is not proof of an exact pinned source copy.
+
+**How to apply:** Refuse occupied destinations and unsupported tracked entries,
+keep the original source and runtime untouched, and retain the final inventory
+hash preimage. Source-staging approval does not authorize package installation,
+a native build, database work, signing, service startup or cutover.
